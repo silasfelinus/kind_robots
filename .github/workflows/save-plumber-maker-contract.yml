@@ -73,6 +73,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
@@ -201,6 +202,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
+      - name: Verify Silica Steps reflection stones, ricochet prism locks, drip cave, blind Gear, Through the Pool and the timed Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts
       - name: Verify Thunder Station signal house, mast Gear, Eye of the Storm and Admiral Gust
         run: npx tsx utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race

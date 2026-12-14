@@ -186,6 +186,13 @@ export type WildwaterDef = {
    * space stage, and every foe there floats; leaving them ends the calm.
    */
   eyeOfStorm?: { from: number; to: number }
+  /**
+   * Through the Pool (Silica Steps): she steps into the reflection, so
+   * gravity reverses and she plays the crystal roof (its lowest row `roof`)
+   * over columns `from`..`to` upside down until the Pearl. Leaving those
+   * columns, or rising up into a skylight past the roof, ends it.
+   */
+  throughPool?: { from: number; to: number; roof: number }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -570,6 +577,43 @@ export type StageDef = {
    * turn; his third is fought inside the eye, weightless.
    */
   galeStation?: { deck: { left: number; top: number; size: number } }
+  /**
+   * Silica Steps (GEN2-WORLDS.md 6-1): reflecting pools. Each pool is an open
+   * pit across columns `from`..`to` whose still water starts at row
+   * `surface`. Its `stones` are solid one-way ledges drawn only in the pool's
+   * reflection, and a Gear hanging over a pool shows only there too.
+   */
+  silicaPools?: {
+    from: number
+    to: number
+    surface: number
+    stones: { row: number; from: number; to: number }[]
+  }[]
+  /**
+   * Crystal faces a Bottled Storm gust ricochets off. `/` turns a gust
+   * heading east to the north (and north to the east); `\` turns east to
+   * the south (and north to the west).
+   */
+  crystalFaces?: { col: number; row: number; face: '/' | '\\' }[]
+  /**
+   * Prism locks: a gust that reaches a prism lights it, and once every prism
+   * of a lock is lit at the same time the lock's crystal door (column `col`,
+   * rows `top`..`bottom`, authored solid) opens for good. With `hold`, a
+   * prism goes dark again `hold` ticks after it is lit (a time limit). Each
+   * prism's `shot` is a floor stretch (feet on row `row`, columns `from`..
+   * `to`) from which a gust fired east reaches it; `vial` is a Bottled Storm
+   * that waits on the floor west of the lock whenever she has none.
+   */
+  prismLocks?: {
+    prisms: {
+      col: number
+      row: number
+      shot: { row: number; from: number; to: number }
+    }[]
+    door: { col: number; top: number; bottom: number }
+    vial: { col: number; row: number }
+    hold?: number
+  }[]
   /** Rotating rideable gondolas around a fixed brass wheel hub. */
   clockWheel?: {
     col: number
@@ -5113,6 +5157,416 @@ function thunderRow(line: string, row: number): string {
   )
 }
 
+/**
+ * Silica Steps (GEN2-WORLDS.md 6-1, map node 6-1, Gen-1 code 6-1). The Gen-1
+ * course is kept up to its last flat floor; from there the cave runs on
+ * through crystal step bays, each a stair up to a terrace cut by a still pool
+ * whose stepping stones show only in its reflection. The yard hands her a
+ * Bottled Storm and a first prism lock: a crystal face turns her gust up to a
+ * prism that opens the crystal door. The quartz arch is the mid checkpoint,
+ * and a pipe on its deck drops into the drip cave under it. A two-face lock
+ * bay and the mirror pool follow: the Gear hangs over the mirror pool where
+ * only the water shows it, and a tap on its terrace starts Through the Pool,
+ * upside down along the crystal roof to the Pearl. The Test is a ricochet
+ * gallery of three prisms that each stay lit for a few seconds only.
+ */
+export const SILICA_SPLICE = 370
+export const SILICA_BAY_WIDTH = 44
+/** The still water of a step bay's pool starts at this row. */
+export const SILICA_BAY_SURFACE = 17
+type SilicaBay = { pool: 8 | 10 | 12; foe: string; heart?: true }
+export const SILICA_LOWER_BAYS: readonly SilicaBay[] = [
+  { pool: 8, foe: 'i' },
+  { pool: 10, foe: 'r' },
+  { pool: 8, foe: 'i' },
+  { pool: 12, foe: 'i' },
+  { pool: 10, foe: 'r' },
+  { pool: 8, foe: 'r' },
+  { pool: 12, foe: 'i' },
+  { pool: 10, foe: 'i' },
+  { pool: 12, foe: 'r' },
+]
+/** The first SILICA_UPPER_SPLIT upper bays come before the lock bay. */
+export const SILICA_UPPER_SPLIT = 4
+export const SILICA_UPPER_BAYS: readonly SilicaBay[] = [
+  { pool: 10, foe: 'r' },
+  { pool: 12, foe: 'i' },
+  { pool: 8, foe: 'r' },
+  { pool: 12, foe: 'i' },
+  { pool: 10, foe: 'i' },
+  { pool: 8, foe: 'r' },
+  { pool: 12, foe: 'i' },
+  { pool: 10, foe: 'r' },
+  { pool: 12, foe: 'i', heart: true },
+]
+/** Reflection-only stepping stones for each pool width (offsets in the pool). */
+const SILICA_BAY_STONES = {
+  8: [{ row: 16, from: 3, to: 4 }],
+  10: [
+    { row: 16, from: 2, to: 3 },
+    { row: 15, from: 6, to: 7 },
+  ],
+  12: [
+    { row: 16, from: 3, to: 4 },
+    { row: 15, from: 8, to: 9 },
+  ],
+} as const
+
+const SILICA_YARD_LEFT = SILICA_SPLICE
+const SILICA_LOWER_LEFT = SILICA_YARD_LEFT + 30
+const SILICA_ARCH_LEFT =
+  SILICA_LOWER_LEFT + SILICA_LOWER_BAYS.length * SILICA_BAY_WIDTH
+const SILICA_UPPER_A_LEFT = SILICA_ARCH_LEFT + 40
+const SILICA_LOCK_LEFT =
+  SILICA_UPPER_A_LEFT + SILICA_UPPER_SPLIT * SILICA_BAY_WIDTH
+const SILICA_UPPER_B_LEFT = SILICA_LOCK_LEFT + 40
+const SILICA_MIRROR_LEFT =
+  SILICA_UPPER_B_LEFT +
+  (SILICA_UPPER_BAYS.length - SILICA_UPPER_SPLIT) * SILICA_BAY_WIDTH
+const SILICA_TEST_LEFT = SILICA_MIRROR_LEFT + 70
+export const SILICA_INSERT = SILICA_TEST_LEFT + 56 - SILICA_SPLICE
+
+/** Every step bay, west to east, with its left column. */
+export const SILICA_BAYS = [
+  ...SILICA_LOWER_BAYS.map((bay, b) => ({
+    ...bay,
+    left: SILICA_LOWER_LEFT + b * SILICA_BAY_WIDTH,
+  })),
+  ...SILICA_UPPER_BAYS.map((bay, b) => ({
+    ...bay,
+    left:
+      b < SILICA_UPPER_SPLIT
+        ? SILICA_UPPER_A_LEFT + b * SILICA_BAY_WIDTH
+        : SILICA_UPPER_B_LEFT + (b - SILICA_UPPER_SPLIT) * SILICA_BAY_WIDTH,
+  })),
+]
+
+/** The entry yard: the Bottled Storm and the first, one-face prism lock. */
+export const SILICA_YARD = {
+  left: SILICA_YARD_LEFT,
+  face: { col: SILICA_YARD_LEFT + 14, row: 20 },
+  prism: { col: SILICA_YARD_LEFT + 14, row: 13 },
+  door: { col: SILICA_YARD_LEFT + 20, top: 13, bottom: 20 },
+}
+
+/**
+ * The quartz arch, the mid checkpoint: a crystal deck on two legs over the
+ * sealed drip cave, entered by the pipe on the deck.
+ */
+export const SILICA_ARCH = {
+  left: SILICA_ARCH_LEFT,
+  deck: { row: 14, from: SILICA_ARCH_LEFT + 6, to: SILICA_ARCH_LEFT + 33 },
+  legs: [6, 7, 32, 33].map((o) => SILICA_ARCH_LEFT + o),
+  checkpoint: SILICA_ARCH_LEFT + 14,
+  pipe: { col: SILICA_ARCH_LEFT + 24, row: 13 },
+  cave: {
+    from: SILICA_ARCH_LEFT + 8,
+    to: SILICA_ARCH_LEFT + 31,
+    top: 15,
+    floor: 21,
+    exit: SILICA_ARCH_LEFT + 12,
+    drips: [16, 20, 25, 29].map((o) => SILICA_ARCH_LEFT + o),
+    heart: SILICA_ARCH_LEFT + 30,
+  },
+}
+
+/** The lock bay: two faces carry the gust up and over to a high prism. */
+export const SILICA_LOCK_BAY = {
+  left: SILICA_LOCK_LEFT,
+  faces: [
+    { col: SILICA_LOCK_LEFT + 10, row: 20, face: '/' as const },
+    { col: SILICA_LOCK_LEFT + 10, row: 14, face: '/' as const },
+  ],
+  /** A face that turns a gust fired from too far east down into the floor. */
+  decoy: { col: SILICA_LOCK_LEFT + 16, row: 20, face: '\\' as const },
+  prism: { col: SILICA_LOCK_LEFT + 22, row: 14 },
+  door: { col: SILICA_LOCK_LEFT + 28, top: 13, bottom: 20 },
+}
+
+/**
+ * The mirror pool: a wide pool under the crystal roof. Its stones and the
+ * Gear show only in the water. The tap on the west terrace starts Through
+ * the Pool; upside down she walks the roof's underside, hopping its
+ * stalactites and skylights, to the Pearl over the east terrace.
+ */
+export const SILICA_MIRROR = {
+  left: SILICA_MIRROR_LEFT,
+  surface: 15,
+  pool: { from: SILICA_MIRROR_LEFT + 16, to: SILICA_MIRROR_LEFT + 51 },
+  stones: [
+    { row: 14, from: 19, to: 20 },
+    { row: 13, from: 24, to: 25 },
+    { row: 14, from: 29, to: 30 },
+    { row: 13, from: 34, to: 35 },
+    { row: 14, from: 40, to: 41 },
+    { row: 13, from: 45, to: 46 },
+    { row: 14, from: 49, to: 50 },
+  ].map((s) => ({
+    row: s.row,
+    from: SILICA_MIRROR_LEFT + s.from,
+    to: SILICA_MIRROR_LEFT + s.to,
+  })),
+  gear: { col: SILICA_MIRROR_LEFT + 38, row: 8 },
+  roof: { from: SILICA_MIRROR_LEFT + 4, to: SILICA_MIRROR_LEFT + 65, row: 2 },
+  walls: [SILICA_MIRROR_LEFT + 4, SILICA_MIRROR_LEFT + 65],
+  wallBottom: 9,
+  stalactites: [
+    { from: 20, to: 21, bottom: 4 },
+    { from: 35, to: 37, bottom: 5 },
+    { from: 50, to: 51, bottom: 4 },
+  ].map((s) => ({
+    from: SILICA_MIRROR_LEFT + s.from,
+    to: SILICA_MIRROR_LEFT + s.to,
+    bottom: s.bottom,
+  })),
+  skylights: [
+    { from: SILICA_MIRROR_LEFT + 27, to: SILICA_MIRROR_LEFT + 29 },
+    { from: SILICA_MIRROR_LEFT + 43, to: SILICA_MIRROR_LEFT + 45 },
+  ],
+  tap: { col: SILICA_MIRROR_LEFT + 12, row: 15 },
+  pearl: { col: SILICA_MIRROR_LEFT + 57, row: 4 },
+}
+
+/**
+ * The Test: three prisms in a ricochet gallery. Each stays lit for
+ * SILICA_TEST_HOLD ticks only, so all three must be lit in one quick run of
+ * shots before the gallery door opens.
+ */
+export const SILICA_TEST_HOLD = 330
+export const SILICA_TEST = {
+  left: SILICA_TEST_LEFT,
+  faces: [
+    { col: SILICA_TEST_LEFT + 10, row: 20, face: '/' as const },
+    { col: SILICA_TEST_LEFT + 22, row: 20, face: '/' as const },
+    { col: SILICA_TEST_LEFT + 22, row: 11, face: '/' as const },
+    { col: SILICA_TEST_LEFT + 38, row: 20, face: '/' as const },
+    { col: SILICA_TEST_LEFT + 38, row: 12, face: '\\' as const },
+  ],
+  decoy: { col: SILICA_TEST_LEFT + 18, row: 20, face: '\\' as const },
+  prisms: [
+    {
+      col: SILICA_TEST_LEFT + 10,
+      row: 14,
+      shot: { row: 21, from: SILICA_TEST_LEFT + 2, to: SILICA_TEST_LEFT + 7 },
+    },
+    {
+      col: SILICA_TEST_LEFT + 30,
+      row: 11,
+      shot: {
+        row: 21,
+        from: SILICA_TEST_LEFT + 18,
+        to: SILICA_TEST_LEFT + 20,
+      },
+    },
+    {
+      col: SILICA_TEST_LEFT + 33,
+      row: 12,
+      shot: {
+        row: 21,
+        from: SILICA_TEST_LEFT + 27,
+        to: SILICA_TEST_LEFT + 35,
+      },
+    },
+  ],
+  door: { col: SILICA_TEST_LEFT + 46, top: 11, bottom: 20 },
+}
+
+export const SILICA_POOLS: NonNullable<StageDef['silicaPools']> = [
+  ...SILICA_BAYS.map((bay) => ({
+    from: bay.left + 16,
+    to: bay.left + 15 + bay.pool,
+    surface: SILICA_BAY_SURFACE,
+    stones: SILICA_BAY_STONES[bay.pool].map((s) => ({
+      row: s.row,
+      from: bay.left + 16 + s.from,
+      to: bay.left + 16 + s.to,
+    })),
+  })),
+  {
+    ...SILICA_MIRROR.pool,
+    surface: SILICA_MIRROR.surface,
+    stones: SILICA_MIRROR.stones,
+  },
+]
+
+export const SILICA_FACES: NonNullable<StageDef['crystalFaces']> = [
+  { ...SILICA_YARD.face, face: '/' },
+  ...SILICA_LOCK_BAY.faces,
+  SILICA_LOCK_BAY.decoy,
+  ...SILICA_TEST.faces,
+  SILICA_TEST.decoy,
+]
+
+export const SILICA_LOCKS: NonNullable<StageDef['prismLocks']> = [
+  {
+    prisms: [
+      {
+        ...SILICA_YARD.prism,
+        shot: { row: 21, from: SILICA_YARD_LEFT + 4, to: SILICA_YARD_LEFT + 9 },
+      },
+    ],
+    door: SILICA_YARD.door,
+    vial: { col: SILICA_YARD_LEFT + 2, row: 20 },
+  },
+  {
+    prisms: [
+      {
+        ...SILICA_LOCK_BAY.prism,
+        shot: { row: 21, from: SILICA_LOCK_LEFT + 2, to: SILICA_LOCK_LEFT + 7 },
+      },
+    ],
+    door: SILICA_LOCK_BAY.door,
+    vial: { col: SILICA_LOCK_LEFT + 1, row: 20 },
+  },
+  {
+    prisms: SILICA_TEST.prisms,
+    door: SILICA_TEST.door,
+    vial: { col: SILICA_TEST_LEFT + 1, row: 20 },
+    hold: SILICA_TEST_HOLD,
+  },
+]
+
+/** The column's ground top row in a step bay (a pool column has none). */
+function silicaBayTop(bay: SilicaBay, o: number): number | null {
+  if (o >= 16 && o < 16 + bay.pool) return null
+  if (o < 8 || o >= 38) return 21
+  if (o < 14) return 20 - Math.floor((o - 8) / 2)
+  if (o < 32) return 17
+  return 18 + Math.floor((o - 32) / 2)
+}
+
+function silicaBayCell(bay: SilicaBay, o: number, row: number): string {
+  const top = silicaBayTop(bay, o)
+  if (top !== null && row >= top) return '#'
+  if (row === 20 && o === 4) return bay.foe
+  if (bay.heart && row === 20 && o === 40) return '+'
+  for (const stone of SILICA_BAY_STONES[bay.pool])
+    if (row === stone.row - 2 && o >= 16 + stone.from && o <= 16 + stone.to)
+      return 'o'
+  if (row === 16 && (o === 22 + bay.pool / 2 || o === 23 + bay.pool / 2))
+    return 'o'
+  return '.'
+}
+
+/** A crystal knob over each prism, and the locks' crystal doors. */
+function silicaLockCell(col: number, row: number): string | null {
+  for (const lock of SILICA_LOCKS) {
+    const { door } = lock
+    if (col === door.col && row >= door.top && row <= door.bottom) return 'B'
+    for (const prism of lock.prisms)
+      if (col === prism.col && row === prism.row - 1) return 'B'
+  }
+  return null
+}
+
+function silicaArchCell(col: number, row: number): string {
+  const arch = SILICA_ARCH
+  const o = col - arch.left
+  const { cave } = arch
+  if (row >= 22) return '#'
+  if (arch.legs.includes(col) && row >= arch.deck.row) return 'B'
+  if (col >= cave.from && col <= cave.to) {
+    if (row === arch.deck.row || row === cave.floor) return 'B'
+    if (row === cave.top && (col === cave.from || col === cave.to)) return 'B'
+    if (row === cave.floor - 1 && col === cave.exit) return 'E'
+    if (row === cave.top && cave.drips.includes(col)) return 'e'
+    if (row === cave.floor - 1 && col === cave.heart) return '+'
+    if (row === cave.floor - 1 && [18, 19, 22, 23].includes(o)) return 'o'
+    if (row === 18 && (o === 26 || o === 27)) return 'o'
+    if (row === arch.deck.row - 1 && col === arch.checkpoint) return 'K'
+    if (row === arch.pipe.row && col === arch.pipe.col) return 'D'
+    if (row === arch.deck.row - 2 && (o === 18 || o === 19)) return 'o'
+    return '.'
+  }
+  const top =
+    o < 2 ? 21 : o < 4 ? 19 : o < 6 ? 17 : o < 34 ? 99 : o < 36 ? 17 : 19
+  const finish = o >= 38 ? 21 : top
+  return row >= finish ? '#' : '.'
+}
+
+function silicaMirrorCell(col: number, row: number): string {
+  const m = SILICA_MIRROR
+  const o = col - m.left
+  if (col >= m.roof.from && col <= m.roof.to) {
+    const skylight = m.skylights.some((s) => col >= s.from && col <= s.to)
+    if (row <= m.roof.row && !skylight) return 'B'
+    if (m.walls.includes(col) && row <= m.wallBottom) return 'B'
+    for (const s of m.stalactites)
+      if (col >= s.from && col <= s.to && row > m.roof.row && row <= s.bottom)
+        return 'B'
+  }
+  if (col >= m.pool.from && col <= m.pool.to) {
+    for (const stone of m.stones)
+      if (row === stone.row - 2 && col === stone.from) return 'o'
+    if (col === m.gear.col && row === m.gear.row) return '*'
+    return '.'
+  }
+  const top =
+    o < 2
+      ? 21
+      : o < 4
+        ? 19
+        : o < 6
+          ? 17
+          : o < 62
+            ? 15
+            : o < 64
+              ? 17
+              : o < 66
+                ? 19
+                : 21
+  if (row >= top) return '#'
+  if (row === m.surface - 1 && (o === 8 || o === 9 || o === 55)) return 'o'
+  return '.'
+}
+
+function silicaTestCell(col: number, row: number): string {
+  const o = col - SILICA_TEST.left
+  if (row >= 21) return '#'
+  if (row === 19 && o >= 49 && o <= 53 && o % 2 === 1) return 'o'
+  return '.'
+}
+
+function silicaCell(col: number, row: number): string {
+  const lock = silicaLockCell(col, row)
+  if (lock) return lock
+  if (col < SILICA_LOWER_LEFT) {
+    const o = col - SILICA_YARD_LEFT
+    if (row >= 21) return '#'
+    if (row === 19 && o >= 24 && o <= 27) return 'o'
+    return '.'
+  }
+  if (col >= SILICA_ARCH_LEFT && col < SILICA_UPPER_A_LEFT)
+    return silicaArchCell(col, row)
+  if (col >= SILICA_LOCK_LEFT && col < SILICA_UPPER_B_LEFT) {
+    if (row >= 21) return '#'
+    if (
+      row === 16 &&
+      col - SILICA_LOCK_LEFT >= 33 &&
+      col - SILICA_LOCK_LEFT <= 35
+    )
+      return 'o'
+    return '.'
+  }
+  if (col >= SILICA_MIRROR_LEFT && col < SILICA_TEST_LEFT)
+    return silicaMirrorCell(col, row)
+  if (col >= SILICA_TEST_LEFT) return silicaTestCell(col, row)
+  const bay = SILICA_BAYS.find(
+    (b) => col >= b.left && col < b.left + SILICA_BAY_WIDTH,
+  )!
+  return silicaBayCell(bay, col - bay.left, row)
+}
+
+function silicaRow(line: string, row: number): string {
+  const approach = line.replace('*', '.')
+  let insert = ''
+  for (let col = SILICA_SPLICE; col < SILICA_SPLICE + SILICA_INSERT; col++)
+    insert += silicaCell(col, row)
+  return (
+    approach.slice(0, SILICA_SPLICE) + insert + approach.slice(SILICA_SPLICE)
+  )
+}
+
 export const WORLD_FIVE: StageDef[] = [
   {
     code: '5-1',
@@ -5255,6 +5709,20 @@ export const WORLD_SIX: StageDef[] = [
     code: '6-1',
     name: 'Silica Steps',
     switchBlocks: [{ chapel: '6-c', row: 16, from: 10, to: 13 }],
+    silicaPools: SILICA_POOLS,
+    crystalFaces: SILICA_FACES,
+    prismLocks: SILICA_LOCKS,
+    wildwater: {
+      name: 'Through the Pool',
+      tap: SILICA_MIRROR.tap,
+      pearl: SILICA_MIRROR.pearl,
+      steps: [],
+      throughPool: {
+        from: SILICA_MIRROR.roof.from + 1,
+        to: SILICA_MIRROR.roof.to - 1,
+        roof: SILICA_MIRROR.roof.row,
+      },
+    },
     rows: [
       '..................................................................................................................................................................................................................................................................................................................................................................................................',
       '...........................................................................................................................................................................................................................................................................................................................................................g......................................',
@@ -5280,7 +5748,7 @@ export const WORLD_SIX: StageDef[] = [
       '#################################################################################################################################################################################################:::::##################################################################.....###############.......................###############################################################################',
       '#################################################################################################################################################################################################.....##################################################################.....###############.......................###############################################################################',
       '#################################################################################################################################################################################################.....##################################################################.....###############.......................###############################################################################',
-    ],
+    ].map(silicaRow),
   },
   {
     code: '6-2',
@@ -11366,6 +11834,10 @@ export function parseStage(def: StageDef): Stage {
   for (const curtain of def.rootCurtains ?? [])
     for (let row = curtain.top; row <= curtain.bottom; row++)
       solid[row * cols + curtain.col] = SOLID_BLOCK
+  for (const pool of def.silicaPools ?? [])
+    for (const stone of pool.stones)
+      for (let col = stone.from; col <= stone.to; col++)
+        solid[stone.row * cols + col] = SOLID_LEDGE
   for (const sea of def.flooded ?? [])
     for (let row = sea.top; row <= sea.bottom; row++)
       for (let col = sea.from; col <= sea.to; col++)

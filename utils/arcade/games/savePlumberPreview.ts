@@ -991,7 +991,25 @@ export const HARVEST_DROP_FRAMES = 30
 export const HARVEST_PERIOD_FRAMES = 420
 /** How far above the chute's top the canopy hangs its fruit (rows). */
 export const HARVEST_CANOPY_ROWS = 3
-type Gust = { x: number; y: number; dir: number; life: number }
+type Gust = {
+  x: number
+  y: number
+  dir: number
+  life: number
+  /** Silica Steps: -1 rising or 1 falling after a crystal face turned it. */
+  rise?: number
+  /** The last tile cell it was checked in, so a face turns it only once. */
+  cell?: number
+}
+/** Silica Steps: how long a ricocheted gust carries on from each face. */
+export const GUST_LIFE = 48
+/** A prism lock while a course runs: when each prism was lit (-1 dark). */
+export type PrismLockState = {
+  def: NonNullable<StageDef['prismLocks']>[number]
+  lit: number[]
+  open: boolean
+  vial: Pickup
+}
 /** A brass key: carried one at a time, it opens one padlocked bolt. */
 export type BrassKey = {
   wheel?: boolean
@@ -1978,6 +1996,13 @@ export class PlumberRun implements ArcadeGameInstance {
     }[]
   } | null = null
   private stormPanel: StageDef['stormPanel']
+  /** Silica Steps: reflecting pools, crystal faces and prism locks. */
+  silicaPools: NonNullable<StageDef['silicaPools']> = []
+  private silicaHidden = new Set<number>()
+  private crystalFaces = new Map<number, '/' | '\\'>()
+  prismLocks: PrismLockState[] = []
+  /** Gusts turned by a crystal face on this course. */
+  ricochets = 0
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
   private wildwaterCells = new Set<number>()
@@ -3382,6 +3407,7 @@ export class PlumberRun implements ArcadeGameInstance {
           this.setSolid(col, ledge.row, SOLID_LEDGE)
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
+    this.loadSilica(def, stage.cols)
     this.hushCellar = def.hushCellar
     this.gusts = []
     this.thrown = []
@@ -5358,7 +5384,8 @@ export class PlumberRun implements ArcadeGameInstance {
     return (
       this.wildwaterActive &&
       (this.wildwater?.ceilingLoop === true ||
-        this.wildwater?.hullRoll === true)
+        this.wildwater?.hullRoll === true ||
+        !!this.wildwater?.throughPool)
     )
   }
 
@@ -5399,6 +5426,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.ground && keys.pressed.down) this.tryHushDoor()
     }
     this.collectWildPearl()
+    this.passThroughPool()
     this.camera = this.cameraTarget()
     this.cameraY = this.cameraTargetY()
   }
@@ -5744,6 +5772,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.updateGusts()
       this.updateThrown()
     }
+    this.updatePrismLocks()
     this.updateFortTide()
     if (this.updateBulwarkShaft()) return
     if (this.boss && !this.clockStopped) this.updateBoss(prevBottom)
@@ -7918,7 +7947,7 @@ export class PlumberRun implements ArcadeGameInstance {
         x: hero.x + this.facing * 16,
         y: hero.y + 12,
         dir: this.facing,
-        life: 48,
+        life: GUST_LIFE,
       })
     const box = this.toolBox()
     const inBox = (x: number, y: number) =>
@@ -8470,7 +8499,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const y = wild.tap.row * TILE
     if (Math.abs(this.hero.x - x) > 12 || Math.abs(this.hero.y + TALL - y) > 3)
       return false
-    if ((wild.ceilingLoop || wild.hullRoll) && this.mounted) return false
+    if ((wild.ceilingLoop || wild.hullRoll || wild.throughPool) && this.mounted)
+      return false
     if (wild.assembly && this.heldRoller) return false
     if (wild.bigTop && this.power !== 'ballast') {
       // Only the boots can carry her through the Big Top's gravity.
@@ -8641,7 +8671,7 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       }
     }
-    if (wild.ceilingLoop || wild.hullRoll) {
+    if (wild.ceilingLoop || wild.hullRoll || wild.throughPool) {
       this.ground = false
       this.ducking = false
       this.climbing = false
@@ -9659,9 +9689,11 @@ export class PlumberRun implements ArcadeGameInstance {
   private updateGusts() {
     for (const gust of this.gusts) {
       gust.x += gust.dir * 4.2
+      gust.y += (gust.rise ?? 0) * 4.2
       gust.life--
       const col = Math.floor(gust.x / TILE)
       const row = Math.floor(gust.y / TILE)
+      if (this.ricochetGust(gust, col, row)) continue
       const s = this.solidAt(col, row)
       const panel = this.stormPanel
       const room = this.mazeRooms?.[this.hushRoom]
@@ -9742,6 +9774,145 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.gusts = this.gusts.filter((g) => g.life > 0)
+  }
+
+  /**
+   * Silica Steps: index the reflecting pools' hidden stones and the crystal
+   * faces, and set up each prism lock with its Bottled Storm vial.
+   */
+  private loadSilica(def: StageDef, cols: number) {
+    this.silicaPools = def.silicaPools ?? []
+    this.silicaHidden.clear()
+    for (const pool of this.silicaPools)
+      for (const stone of pool.stones)
+        for (let col = stone.from; col <= stone.to; col++)
+          this.silicaHidden.add(stone.row * cols + col)
+    this.crystalFaces.clear()
+    for (const face of def.crystalFaces ?? [])
+      this.crystalFaces.set(face.row * cols + face.col, face.face)
+    this.ricochets = 0
+    this.prismLocks = (def.prismLocks ?? []).map((lock) => {
+      const vial: Pickup = {
+        x: (lock.vial.col + 0.5) * TILE,
+        y: (lock.vial.row + 1) * TILE - 8,
+        kind: 'bottled-storm',
+        taken: false,
+      }
+      this.pickups.push(vial)
+      return { def: lock, lit: lock.prisms.map(() => -1), open: false, vial }
+    })
+  }
+
+  /** The pool a tile column lies in, if any. */
+  silicaPoolAt(col: number) {
+    return this.silicaPools.find((pool) => col >= pool.from && col <= pool.to)
+  }
+
+  /** Whether the Gear hangs over a pool, so only the water shows it. */
+  private get gearInPool(): boolean {
+    const gear = this.gear
+    if (!gear) return false
+    const pool = this.silicaPoolAt(Math.floor(gear.x / TILE))
+    return !!pool && gear.y < pool.surface * TILE
+  }
+
+  /**
+   * A gust entering a crystal face turns through a right angle and carries
+   * on afresh; one reaching a prism lights it. True when the gust is spent.
+   */
+  private ricochetGust(gust: Gust, col: number, row: number): boolean {
+    if (!this.crystalFaces.size && !this.prismLocks.length) return false
+    const cell = row * this.stage.cols + col
+    if (gust.cell === cell || gust.life <= 0) return false
+    gust.cell = cell
+    for (const lock of this.prismLocks) {
+      const index = lock.def.prisms.findIndex(
+        (prism) => prism.col === col && prism.row === row,
+      )
+      if (index < 0) continue
+      if (!lock.open) {
+        lock.lit[index] = this.tick
+        playPlumberCue(this.sound, 'prismRing')
+      }
+      gust.life = 0
+      return true
+    }
+    const face = this.crystalFaces.get(cell)
+    if (!face) return false
+    const dx = gust.dir
+    const dy = gust.rise ?? 0
+    gust.dir = face === '/' ? -dy : dy
+    gust.rise = face === '/' ? -dx : dx
+    gust.x = (col + 0.5) * TILE
+    gust.y = (row + 0.5) * TILE
+    gust.life = GUST_LIFE
+    this.ricochets++
+    playPlumberCue(this.sound, 'crystalPing')
+    return false
+  }
+
+  /**
+   * Prism locks: a timed prism goes dark `hold` ticks after it was lit; with
+   * every prism lit together the crystal door opens for good. A spent vial
+   * fills again beside a shut lock whenever she has no Bottled Storm.
+   */
+  private updatePrismLocks() {
+    for (const lock of this.prismLocks) {
+      if (lock.open) continue
+      const hold = lock.def.hold
+      if (hold)
+        lock.lit = lock.lit.map((at) =>
+          at >= 0 && this.tick - at >= hold ? -1 : at,
+        )
+      if (lock.lit.every((at) => at >= 0)) {
+        lock.open = true
+        const { door } = lock.def
+        for (let row = door.top; row <= door.bottom; row++)
+          this.setSolid(door.col, row, 0)
+        playPlumberCue(this.sound, 'portal')
+        continue
+      }
+      const vial = lock.vial
+      if (
+        vial.taken &&
+        this.power !== 'bottled-storm' &&
+        Math.abs(this.hero.x - vial.x) > 3 * TILE
+      )
+        vial.taken = false
+    }
+  }
+
+  /** Through the Pool ends once she leaves the roof or rises into a skylight. */
+  private passThroughPool() {
+    const span = this.wildwater?.throughPool
+    if (!span || !this.wildwaterActive) return
+    const col = Math.floor(this.hero.x / TILE)
+    const lost = this.hero.y < (span.roof + 1) * TILE - 4
+    if (!lost && col >= span.from && col <= span.to) return
+    this.stopWildwater()
+    // Up into a skylight, she drops straight back down through it.
+    if (lost) this.hero.vx = 0
+  }
+
+  /**
+   * Pilot: the next prism a shut lock ahead still needs, and where to shoot
+   * it from. Null when no lock waits within reach.
+   */
+  private pilotPrismShot(): {
+    lock: PrismLockState
+    shot: { row: number; from: number; to: number }
+  } | null {
+    const col = Math.floor(this.hero.x / TILE)
+    for (const lock of this.prismLocks) {
+      if (lock.open || lock.def.door.col < col) continue
+      if (lock.def.door.col - col > 40) return null
+      const index = lock.lit.findIndex((at) => at < 0)
+      if (index < 0) return null
+      const shot = lock.def.prisms[index]!.shot
+      if (col < Math.min(shot.from, lock.def.vial.col) - 12) return null
+      return { lock, shot }
+    }
+    return null
   }
 
   private updateThrown() {
@@ -11891,6 +12062,27 @@ export class PlumberRun implements ArcadeGameInstance {
     if ((wall && !low) || (this.ducking && !this.headroom())) {
       input.held.down = true
       input.held.right = true
+      return input
+    }
+    // Silica Steps: a shut prism lock ahead. Fetch its vial if she has no
+    // Bottled Storm, then fire east from each prism's shot in turn.
+    const prism = this.pilotPrismShot()
+    if (prism) {
+      const { lock, shot } = prism
+      const vial = lock.vial
+      if (this.power !== 'bottled-storm' && !vial.taken) {
+        if (hero.x > vial.x + 4) input.held.left = true
+        else input.held.right = hero.x < vial.x - 4
+        return input
+      }
+      const from = shot.from * TILE + TILE / 2
+      const to = (shot.to + 1) * TILE - TILE / 2
+      const middle = (from + to) / 2
+      if (hero.x < from || (hero.x < middle && Math.abs(hero.vx) > 0.5)) {
+        input.held.right = hero.x < middle
+      } else if (hero.x > to) input.held.left = true
+      else if (this.facing < 0) input.held.right = true
+      else if (!this.cooldown && Math.abs(hero.vx) < 1.2) input.pressed.x = true
       return input
     }
     const gate = this.gateAhead()
@@ -14620,7 +14812,9 @@ export class PlumberRun implements ArcadeGameInstance {
       g.translate(-cx, -cy)
     }
     this.renderSortingYard(g)
+    this.renderSilicaPools(g)
     this.renderTiles(g)
+    this.renderSilicaCrystals(g)
     this.renderRodRunGirders(g)
     this.renderWindmillCloud(g)
     this.renderLamplightGantries(g)
@@ -15806,6 +16000,144 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /**
+   * Silica Steps: each reflecting pool's still water, and in it the mirror
+   * image of what hangs over it: the hidden stones (shown nowhere else), the
+   * pool's ledges and blocks, the Gear and the heroine herself.
+   */
+  private renderSilicaPools(g: CanvasRenderingContext2D) {
+    if (!this.silicaPools.length) return
+    const left = this.camera - TILE
+    const right = this.camera + W + TILE
+    const bottom = this.stage.rows * TILE
+    for (const pool of this.silicaPools) {
+      const x0 = pool.from * TILE
+      const x1 = (pool.to + 1) * TILE
+      if (x1 < left || x0 > right) continue
+      const y0 = pool.surface * TILE
+      const water = g.createLinearGradient(0, y0, 0, bottom)
+      water.addColorStop(0, '#2b5f7a')
+      water.addColorStop(1, '#0d1d33')
+      g.fillStyle = water
+      g.fillRect(x0, y0, x1 - x0, bottom - y0)
+      g.save()
+      g.beginPath()
+      g.rect(x0, y0, x1 - x0, bottom - y0)
+      g.clip()
+      g.translate(0, 2 * y0)
+      g.scale(1, -1)
+      g.globalAlpha = 0.85
+      const top = Math.max(0, pool.surface - 9)
+      for (let row = top; row < pool.surface; row++)
+        for (let col = pool.from; col <= pool.to; col++) {
+          const s = this.solidAt(col, row)
+          if (!s) continue
+          const x = col * TILE
+          const y = row * TILE
+          if (s === SOLID_LEDGE) {
+            g.fillStyle = '#9fe8ff'
+            g.fillRect(x, y, TILE, 6)
+            g.fillStyle = '#e8fbff'
+            g.fillRect(x + 2, y + 1, TILE - 4, 1)
+          } else {
+            g.fillStyle = '#5c7fa8'
+            g.fillRect(x, y, TILE, TILE)
+          }
+        }
+      this.renderGear(g, true)
+      const hero = this.hero
+      if (hero.x > x0 - TILE && hero.x < x1 + TILE) {
+        g.globalAlpha = 0.5
+        this.drawHeroSprite(g, hero.x, hero.y + TALL, null)
+      }
+      g.restore()
+      g.fillStyle = 'rgba(214, 246, 255, 0.55)'
+      g.fillRect(x0, y0, x1 - x0, 1)
+      g.fillStyle = 'rgba(214, 246, 255, 0.16)'
+      for (let k = 0; k < 6; k++) {
+        const y = y0 + 6 + k * 19
+        const drift = (this.tick * (0.3 + k * 0.07) + k * 37) % (x1 - x0)
+        g.fillRect(x0 + drift, y, 14 + (k % 3) * 6, 1)
+      }
+    }
+  }
+
+  /**
+   * Crystal faces, prisms (a lit one in a timed lock rings with its time
+   * left) and the crystal doors of shut prism locks; Through the Pool tints
+   * the cave the colour of the water.
+   */
+  private renderSilicaCrystals(g: CanvasRenderingContext2D) {
+    for (const [cell, face] of this.crystalFaces) {
+      const x = (cell % this.stage.cols) * TILE
+      const y = Math.floor(cell / this.stage.cols) * TILE
+      if (x < this.camera - TILE || x > this.camera + W) continue
+      g.strokeStyle = 'rgba(190, 240, 255, 0.35)'
+      g.lineWidth = 5
+      g.beginPath()
+      if (face === '/') {
+        g.moveTo(x + 1, y + TILE - 1)
+        g.lineTo(x + TILE - 1, y + 1)
+      } else {
+        g.moveTo(x + 1, y + 1)
+        g.lineTo(x + TILE - 1, y + TILE - 1)
+      }
+      g.stroke()
+      g.strokeStyle = '#e9fdff'
+      g.lineWidth = 2
+      g.stroke()
+    }
+    for (const lock of this.prismLocks) {
+      const { door, hold } = lock.def
+      if (!lock.open) {
+        const x = door.col * TILE
+        for (let row = door.top; row <= door.bottom; row++) {
+          const y = row * TILE
+          g.fillStyle = row % 2 ? '#8d6fc9' : '#a487dc'
+          g.fillRect(x + 1, y, TILE - 2, TILE)
+          g.fillStyle = 'rgba(244, 232, 255, 0.7)'
+          g.fillRect(x + 4, y + 2, 3, TILE - 6)
+        }
+      }
+      lock.def.prisms.forEach((prism, i) => {
+        const cx = (prism.col + 0.5) * TILE
+        const cy = (prism.row + 0.5) * TILE
+        const at = lock.lit[i]!
+        const lit = lock.open || at >= 0
+        if (lit) {
+          const glow = g.createRadialGradient(cx, cy, 0, cx, cy, 18)
+          glow.addColorStop(0, 'rgba(255, 236, 160, 0.7)')
+          glow.addColorStop(1, 'rgba(255, 236, 160, 0)')
+          g.fillStyle = glow
+          g.fillRect(cx - 18, cy - 18, 36, 36)
+        }
+        g.fillStyle = lit ? '#fff3b8' : '#7c88b8'
+        g.beginPath()
+        g.moveTo(cx, cy - 7)
+        g.lineTo(cx + 6, cy)
+        g.lineTo(cx, cy + 7)
+        g.lineTo(cx - 6, cy)
+        g.closePath()
+        g.fill()
+        g.strokeStyle = lit ? '#ffffff' : '#c3cdf0'
+        g.lineWidth = 1
+        g.stroke()
+        if (hold && at >= 0 && !lock.open) {
+          const left = 1 - (this.tick - at) / hold
+          g.strokeStyle = left < 0.3 ? '#ff9f7a' : '#ffe08a'
+          g.lineWidth = 2
+          g.beginPath()
+          g.arc(cx, cy, 10, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2)
+          g.stroke()
+        }
+      })
+    }
+    if (this.wildwaterActive && this.wildwater?.throughPool) {
+      g.fillStyle = 'rgba(96, 190, 236, 0.14)'
+      g.fillRect(this.camera, this.cameraY, W, H)
+    }
+  }
+
   private renderTiles(g: CanvasRenderingContext2D) {
     const first = Math.max(0, Math.floor(this.camera / TILE))
     const last = Math.min(this.stage.cols - 1, first + Math.ceil(W / TILE) + 1)
@@ -15881,6 +16213,7 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         if (!s) continue
         if (rodGirders && isRodRunGirderCell(col, row)) continue
+        if (this.silicaHidden.has(cell)) continue
         if (this.poweredRoseBlocks.has(cell)) {
           g.fillStyle = '#b94c88'
           g.fillRect(x, y, TILE, TILE)
@@ -18858,9 +19191,10 @@ export class PlumberRun implements ArcadeGameInstance {
     })
   }
 
-  private renderGear(g: CanvasRenderingContext2D) {
+  private renderGear(g: CanvasRenderingContext2D, mirrored = false) {
     const gear = this.gear
     if (!gear) return
+    if (this.gearInPool && !mirrored) return
     const t = this.tick
     const bob = Math.sin(t / 18) * 2
     if (gear.buoy) this.drawBuoyChain(g, gear.x, gear.y + bob)

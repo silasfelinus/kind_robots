@@ -252,6 +252,22 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 659, dur: 0.22, type: 'sine', vol: 0.04, at: 0.32 },
     ],
   },
+  /** Lightning Rod Run: a rod hums as its strike gathers (the telegraph). */
+  rodHum: {
+    fallback: 'warn',
+    notes: [
+      { freq: 110, to: 220, dur: 0.6, type: 'sawtooth', vol: 0.02 },
+      { freq: 880, to: 1320, dur: 0.5, type: 'sine', vol: 0.015, at: 0.1 },
+    ],
+  },
+  /** A strike cracks down onto a rod. */
+  rodStrike: {
+    fallback: 'boom',
+    notes: [
+      { freq: 1800, to: 160, dur: 0.16, noise: true, vol: 0.06 },
+      { freq: 90, to: 40, dur: 0.4, type: 'sine', vol: 0.06, at: 0.04 },
+    ],
+  },
   /** Airship Sorting Yard: a deck crate groans under her before it drops. */
   crateCreak: {
     fallback: 'warn',

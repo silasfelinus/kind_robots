@@ -1342,3 +1342,7 @@ const digestSource = readFileSync(
 assert.ok(digestSource.includes('mergeStudioCompletionPage'))
 assert.ok(digestSource.includes('current !== epoch'))
 assert.ok(digestSource.includes('addPacificDays(today, -1)'))
+// A finished creation can go straight into a game: admins get the same
+// Add to a game picker that resource pages use.
+assert.match(digestSource, /<kr-add-to-game\s+v-if="gameCard"/)
+assert.match(digestSource, /v-if="user\.isAdmin && 'entityId' in card"/)

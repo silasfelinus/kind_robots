@@ -891,6 +891,21 @@ for (const [code, target] of [
     run.update(input)
     assert.equal(run.bypassValveSeen, true, '3-2: lantern light shows it')
   }
+  if (code === '6-2') {
+    // Glowpipe Caverns: the valve shows only once a glowstone lights the
+    // dead glowpipe (verifyCabinetSavePlumberGlowpipe.test.ts carries it).
+    press(run, 'down')
+    assert.equal(run.mode, 'play', '6-2: the hidden valve refuses Down')
+    assert.equal(run.bypassValveSeen, false)
+    const dead = run.glowpipes.find((pipe) => pipe.dead)!
+    const stone = run.fruits.find((fruit) => fruit.lantern)!
+    stone.x = (dead.col + 0.5) * TILE
+    stone.y = (dead.bottom + 1) * TILE
+    run.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
+    run.ground = true
+    run.update(input)
+    assert.equal(run.bypassValveSeen, true, '6-2: the lit glowpipe shows it')
+  }
   press(run, 'down')
   assert.equal(run.mode, 'clear', code + ': deliberate secret clear')
   for (let i = 0; i < 200 && run.modeTimer; i++) run.update(input)

@@ -186,6 +186,12 @@ export type WildwaterDef = {
    * space stage, and every foe there floats; leaving them ends the calm.
    */
   eyeOfStorm?: { from: number; to: number }
+  /**
+   * Blackout Beat (GEN2-WORLDS.md 6-2 Glowpipe Caverns): the light pulses to
+   * the Wildwater score, so the crystal bridges in columns `from` to `to`
+   * stand only on the beat's pulse while it lasts.
+   */
+  blackoutBeat?: { from: number; to: number }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -387,6 +393,23 @@ export type StageDef = {
    * reaches it, then shown for the rest of the visit.
    */
   lanternValve?: true
+  /**
+   * Glowpipes (GEN2-WORLDS.md 6-2 Glowpipe Caverns): pipes from `top` to
+   * `bottom` at column `col` that pulse with the crystal bridges. The `dead`
+   * one stays dark until a glowstone is carried to it; lit, it shows the
+   * Bypass Valve (with `lanternValve`) for the rest of the visit.
+   */
+  glowpipes?: { col: number; top: number; bottom: number; dead?: true }[]
+  /**
+   * The stage's carryable moss lanterns are glowstones: only Pocket Lift
+   * lifts one (GEN2-WORLDS.md 6-2 Glowpipe Caverns).
+   */
+  glowstones?: true
+  /**
+   * Still pools whose surface is row `surface` across columns `from`..`to`:
+   * the crystal bridges above them show only in the pool's reflection.
+   */
+  glowPools?: { from: number; to: number; surface: number }[]
   /** A carried valve wheel required at the bypass valve. */
   secretWheel?: { col: number; row: number }
   stormPanel?: { col: number; top: number; bottom: number }
@@ -5250,6 +5273,339 @@ export const WORLD_FIVE: StageDef[] = [
   },
 ]
 
+// ---------------------------------------------------------------------------
+// Glowpipe Caverns (t-066): Gen-1 6-2 extended in place.
+// ---------------------------------------------------------------------------
+
+/**
+ * Glowpipe Caverns (GEN2-WORLDS.md 6-2, map node 6-2, Gen-1 code 6-2). The
+ * Gen-1 caverns are kept up to a flat floor near their end; there the glow
+ * galleries are let in: bays whose crystal bridges stand only while the
+ * glowpipes beside them pulse, some showing only in a still pool's
+ * reflection. The miners' lamp room is the mid checkpoint; its pipe door
+ * leads down into the lower mine, and its shelf holds a glowstone only
+ * Pocket Lift lifts. Carried to the dead glowpipe at the end of the spur
+ * tunnel, the glowstone lights it and shows the Bypass Valve (to 6-c). Past
+ * the Blackout Beat bay, a run of three bridge sections above the upper
+ * galleries, one pulse each, ends at the Gear. The Test is a long pulse
+ * bridge with a puddle mimic waiting at its far end; then the Gen-1 caverns
+ * resume, moved east by `GLOW_INSERT`.
+ */
+export const GLOW_SPLICE = 388
+/** The galleries' floor row: the Gen-1 floor at the splice. */
+export const GLOW_FLOOR = 15
+export const GLOW_BAY_WIDTH = 36
+/** Where each bay's pit (and its crystal bridge) begins, from its left. */
+export const GLOW_PIT = 14
+export type GlowBay = {
+  span: number
+  foe?: boolean
+  pool?: boolean
+  pillar?: boolean
+  heart?: boolean
+}
+export const GLOW_LOWER_BAYS: readonly GlowBay[] = [
+  { span: 6 },
+  { span: 8, foe: true },
+  { span: 7, pillar: true },
+  { span: 9, pool: true },
+  { span: 10, foe: true },
+  { span: 8, pillar: true, pool: true },
+  { span: 11, foe: true },
+  { span: 9, pool: true, pillar: true },
+  { span: 12, foe: true },
+  { span: 10, pool: true, heart: true },
+]
+export const GLOW_UPPER_BAYS: readonly GlowBay[] = [
+  { span: 8 },
+  { span: 10, foe: true },
+  { span: 9, pool: true },
+  { span: 11, pillar: true, foe: true },
+  { span: 10, pool: true },
+  { span: 12, foe: true },
+  { span: 9, pool: true, pillar: true },
+  { span: 13, foe: true },
+  { span: 11, pool: true },
+  { span: 12, foe: true, pillar: true },
+]
+const GLOW_LAMP_LEFT = GLOW_SPLICE + GLOW_LOWER_BAYS.length * GLOW_BAY_WIDTH
+/** The miners' lamp room: a walk-through hall, the mid checkpoint. */
+export const GLOW_LAMP = {
+  left: GLOW_LAMP_LEFT,
+  width: 36,
+  roof: { row: 8, from: GLOW_LAMP_LEFT + 4, to: GLOW_LAMP_LEFT + 31 },
+  /** Wall columns; each wall stands down to the doorway at `door`. */
+  walls: [4, 5, 30, 31].map((o) => GLOW_LAMP_LEFT + o),
+  door: 12,
+  checkpoint: GLOW_LAMP_LEFT + 14,
+  lift: { col: GLOW_LAMP_LEFT + 9, row: 14 },
+  shelf: { row: 12, from: GLOW_LAMP_LEFT + 23, to: GLOW_LAMP_LEFT + 25 },
+  glowstone: { col: GLOW_LAMP_LEFT + 24, row: 11 },
+  /** The pipe door down to the lower mine. */
+  pipe: GLOW_LAMP_LEFT + 19,
+  lamps: [
+    { col: GLOW_LAMP_LEFT + 8, row: 10 },
+    { col: GLOW_LAMP_LEFT + 27, row: 10 },
+  ],
+}
+/** The lower mine, a sealed gallery under the lamp room. */
+export const GLOW_MINE = {
+  left: GLOW_LAMP_LEFT + 2,
+  width: 32,
+  top: 16,
+  floor: 22,
+  exit: GLOW_LAMP_LEFT + 6,
+  carts: [GLOW_LAMP_LEFT + 13, GLOW_LAMP_LEFT + 14],
+  foe: GLOW_LAMP_LEFT + 21,
+  heart: GLOW_LAMP_LEFT + 30,
+  tokens: [9, 10, 11, 23, 24, 25].map((o) => GLOW_LAMP_LEFT + o),
+}
+const GLOW_SPUR_LEFT = GLOW_LAMP_LEFT + GLOW_LAMP.width
+/** The spur tunnel over the main line, a dead end at the dead glowpipe. */
+export const GLOW_SPUR = {
+  left: GLOW_SPUR_LEFT,
+  width: 30,
+  /** The tunnel's floor and ceiling rows, and its open (west) mouth. */
+  floor: 11,
+  ceiling: 7,
+  mouth: GLOW_SPUR_LEFT + 6,
+  /** The end wall's columns. */
+  end: GLOW_SPUR_LEFT + 28,
+  pipe: { col: GLOW_SPUR_LEFT + 27, top: 8, bottom: 10 },
+  valve: { col: GLOW_SPUR_LEFT + 24, row: 10 },
+}
+const GLOW_BEAT_LEFT = GLOW_SPUR_LEFT + GLOW_SPUR.width
+/** Posts and crystal spans of the Blackout Beat bay, from its left. */
+const GLOW_BEAT_POSTS = [10, 15, 20, 25, 30, 35]
+/** The Blackout Beat bay: the tap, then posts over the pit to the Pearl. */
+export const GLOW_BEAT = {
+  left: GLOW_BEAT_LEFT,
+  width: 45,
+  tap: { col: GLOW_BEAT_LEFT + 4, row: GLOW_FLOOR },
+  posts: GLOW_BEAT_POSTS.map((o) => GLOW_BEAT_LEFT + o),
+  from: GLOW_BEAT_LEFT + 12,
+  to: GLOW_BEAT_LEFT + 34,
+  /** The Pearl over the last post, on solid footing when the beat ends. */
+  pearl: { col: GLOW_BEAT_LEFT + GLOW_BEAT_POSTS.at(-1)!, row: GLOW_FLOOR },
+  /** The first stair up to the Gear's bridge run, on the far bank. */
+  stair: { row: 11, from: GLOW_BEAT_LEFT + 40, to: GLOW_BEAT_LEFT + 42 },
+}
+const GLOW_UPPER_LEFT = GLOW_BEAT_LEFT + GLOW_BEAT.width
+/**
+ * The Gear's bridge run above the upper galleries: three sections, each too
+ * long to cross with the next in one pulse, with landings between.
+ */
+export const GLOW_GEAR_RUN = {
+  row: 7,
+  start: GLOW_UPPER_LEFT + 1,
+  section: 24,
+  landing: 3,
+  sections: 3,
+}
+/** The landing at the run's east end, with the Gear over it. */
+export const GLOW_GEAR = {
+  col:
+    GLOW_GEAR_RUN.start +
+    GLOW_GEAR_RUN.sections * (GLOW_GEAR_RUN.section + GLOW_GEAR_RUN.landing) +
+    1,
+  row: GLOW_GEAR_RUN.row - 1,
+}
+const GLOW_TEST_LEFT = GLOW_UPPER_LEFT + GLOW_UPPER_BAYS.length * GLOW_BAY_WIDTH
+/** The Test: one long pulse bridge, a puddle mimic at its far end. */
+export const GLOW_TEST = {
+  left: GLOW_TEST_LEFT,
+  width: 36,
+  from: GLOW_TEST_LEFT + 8,
+  to: GLOW_TEST_LEFT + 25,
+  mimic: GLOW_TEST_LEFT + 27,
+}
+export const GLOW_INSERT = GLOW_TEST_LEFT + GLOW_TEST.width - GLOW_SPLICE
+
+/** Each bay's bridge columns, its left edge `left`. */
+export function glowBaySpan(bay: GlowBay, left: number) {
+  return { from: left + GLOW_PIT, to: left + GLOW_PIT + bay.span - 1 }
+}
+
+/** Every gallery bay with its left column, lower then upper. */
+export function glowBays(): { bay: GlowBay; left: number }[] {
+  return [
+    ...GLOW_LOWER_BAYS.map((bay, b) => ({
+      bay,
+      left: GLOW_SPLICE + b * GLOW_BAY_WIDTH,
+    })),
+    ...GLOW_UPPER_BAYS.map((bay, b) => ({
+      bay,
+      left: GLOW_UPPER_LEFT + b * GLOW_BAY_WIDTH,
+    })),
+  ]
+}
+
+/** The Gear run's bridge sections, west to east. */
+export function glowGearSections(): { from: number; to: number }[] {
+  const run = GLOW_GEAR_RUN
+  return Array.from({ length: run.sections }, (_, k) => {
+    const from = run.start + run.landing + k * (run.section + run.landing)
+    return { from, to: from + run.section - 1 }
+  })
+}
+
+function glowBayCell(bay: GlowBay, o: number, row: number): string {
+  const floor = GLOW_FLOOR
+  if (o >= GLOW_PIT && o < GLOW_PIT + bay.span) {
+    if (row === floor) return ':'
+    const middle = GLOW_PIT + Math.floor(bay.span / 2)
+    if (row === floor - 3 && Math.abs(o - middle) <= 1) return 'o'
+    return '.'
+  }
+  if (row >= floor) return '#'
+  if (
+    bay.pillar &&
+    (row === floor - 2 || row === floor - 1) &&
+    (o === 5 || o === 6)
+  )
+    return 'B'
+  if (bay.foe && row === floor - 1 && o === GLOW_PIT + bay.span + 3) return 'i'
+  if (bay.heart && row === floor - 1 && o === 10) return '+'
+  return '.'
+}
+
+function glowGearRunCell(col: number, row: number): string | null {
+  const run = GLOW_GEAR_RUN
+  const end = GLOW_GEAR.col + 1
+  if (col < run.start || col > end) return null
+  if (col === GLOW_GEAR.col && row === GLOW_GEAR.row) return '*'
+  if (row !== run.row) return null
+  for (const section of glowGearSections())
+    if (col >= section.from && col <= section.to) return ':'
+  return '='
+}
+
+function glowLampCell(col: number, row: number): string {
+  const lamp = GLOW_LAMP
+  const mine = GLOW_MINE
+  const o = col - lamp.left
+  if (row > GLOW_FLOOR) {
+    const m = col - mine.left
+    if (m < 0 || m >= mine.width) return '#'
+    if (m === 0 || m === mine.width - 1 || row === mine.top) return 'B'
+    if (row === mine.floor + 1) return 'B'
+    if (row === mine.floor) return col === mine.exit ? 'E' : '#'
+    if (mine.carts.includes(col) && row === mine.floor - 1) return 'B'
+    if (row === mine.floor - 1 && col === mine.foe) return 'i'
+    if (row === mine.floor - 1 && col === mine.heart) return '+'
+    if (row === mine.floor - 3 && mine.tokens.includes(col)) return 'o'
+    return '.'
+  }
+  if (row === GLOW_FLOOR) return col === lamp.pipe ? 'D' : '#'
+  if (row === lamp.roof.row && col >= lamp.roof.from && col <= lamp.roof.to)
+    return 'B'
+  if (lamp.walls.includes(col) && row > lamp.roof.row && row < lamp.door)
+    return 'B'
+  if (row === lamp.shelf.row && col >= lamp.shelf.from && col <= lamp.shelf.to)
+    return '='
+  if (col === lamp.glowstone.col && row === lamp.glowstone.row) return '{'
+  if (row === GLOW_FLOOR - 1 && col === lamp.checkpoint) return 'K'
+  if (col === lamp.lift.col && row === lamp.lift.row) return '3'
+  if (row === GLOW_FLOOR - 2 && (o === 11 || o === 12 || o === 16)) return 'o'
+  return '.'
+}
+
+function glowSpurCell(col: number, row: number): string {
+  const spur = GLOW_SPUR
+  if (row >= GLOW_FLOOR) return '#'
+  if (col < spur.mouth) return '.'
+  if (row === spur.floor || row === spur.ceiling) return 'B'
+  if (col >= spur.end && row > spur.ceiling && row < spur.floor) return 'B'
+  return '.'
+}
+
+function glowBeatCell(col: number, row: number): string {
+  const beat = GLOW_BEAT
+  const o = col - beat.left
+  const post = beat.posts.some((p) => col === p || col === p + 1)
+  if (col >= beat.posts[0]! && col <= beat.posts.at(-1)! + 1 && !post) {
+    if (row === GLOW_FLOOR) return ':'
+    if (row === GLOW_FLOOR - 3 && (col - beat.posts[0]!) % 5 === 3) return 'o'
+    return '.'
+  }
+  if (row >= GLOW_FLOOR) return '#'
+  if (row === beat.stair.row && col >= beat.stair.from && col <= beat.stair.to)
+    return '='
+  if (row === GLOW_FLOOR - 2 && (o === 1 || o === 2)) return 'o'
+  return '.'
+}
+
+function glowTestCell(col: number, row: number): string {
+  const test = GLOW_TEST
+  if (col >= test.from && col <= test.to) {
+    if (row === GLOW_FLOOR) return ':'
+    if (row === GLOW_FLOOR - 3 && (col - test.from) % 4 === 1) return 'o'
+    return '.'
+  }
+  if (row >= GLOW_FLOOR) return '#'
+  if (row === GLOW_FLOOR - 1 && col === test.mimic) return 'i'
+  return '.'
+}
+
+function glowGalleryRow(
+  bays: readonly GlowBay[],
+  left: number,
+  row: number,
+): string {
+  return bays
+    .map((bay, b) =>
+      Array.from({ length: GLOW_BAY_WIDTH }, (_, o) => {
+        const col = left + b * GLOW_BAY_WIDTH + o
+        return glowGearRunCell(col, row) ?? glowBayCell(bay, o, row)
+      }).join(''),
+    )
+    .join('')
+}
+
+function glowRow(line: string, row: number): string {
+  const approach = line.replace('*', '.')
+  const span = (from: number, width: number, cell: typeof glowSpurCell) =>
+    Array.from({ length: width }, (_, o) => cell(from + o, row)).join('')
+  return (
+    approach.slice(0, GLOW_SPLICE) +
+    glowGalleryRow(GLOW_LOWER_BAYS, GLOW_SPLICE, row) +
+    span(GLOW_LAMP.left, GLOW_LAMP.width, glowLampCell) +
+    span(GLOW_SPUR.left, GLOW_SPUR.width, glowSpurCell) +
+    span(GLOW_BEAT.left, GLOW_BEAT.width, glowBeatCell) +
+    glowGalleryRow(GLOW_UPPER_BAYS, GLOW_UPPER_LEFT, row) +
+    span(GLOW_TEST.left, GLOW_TEST.width, glowTestCell) +
+    approach.slice(GLOW_SPLICE)
+  )
+}
+
+/** Glowpipes beside every bridge, at the Gear run's landings, and the dead one. */
+export const GLOW_PIPES: NonNullable<StageDef['glowpipes']> = [
+  ...glowBays().flatMap(({ bay, left }) => {
+    const { from, to } = glowBaySpan(bay, left)
+    return [from - 1, to + 1].map((col) => ({
+      col,
+      top: GLOW_FLOOR - 4,
+      bottom: GLOW_FLOOR - 1,
+    }))
+  }),
+  ...[GLOW_BEAT.posts[0]! - 1, GLOW_BEAT.posts.at(-1)! + 2].map((col) => ({
+    col,
+    top: GLOW_FLOOR - 4,
+    bottom: GLOW_FLOOR - 1,
+  })),
+  ...[GLOW_TEST.from - 1, GLOW_TEST.to + 1].map((col) => ({
+    col,
+    top: GLOW_FLOOR - 4,
+    bottom: GLOW_FLOOR - 1,
+  })),
+  { ...GLOW_SPUR.pipe, dead: true as const },
+]
+
+/** The pools under the reflection bays' bridges. */
+export const GLOW_POOLS: NonNullable<StageDef['glowPools']> = glowBays()
+  .filter(({ bay }) => bay.pool)
+  .map(({ bay, left }) => ({ ...glowBaySpan(bay, left), surface: 20 }))
+
 export const WORLD_SIX: StageDef[] = [
   {
     code: '6-1',
@@ -5285,9 +5641,21 @@ export const WORLD_SIX: StageDef[] = [
   {
     code: '6-2',
     name: 'Glowpipe Caverns',
-    secretExit: { col: 235, row: 6 },
+    secretExit: { ...GLOW_SPUR.valve },
+    lanternValve: true,
+    glowstones: true,
+    glowpipes: GLOW_PIPES,
+    glowPools: GLOW_POOLS,
+    mossSconces: GLOW_LAMP.lamps,
     dark: true,
     switchBlocks: [{ chapel: '6-c', row: 14, from: 87, to: 91 }],
+    wildwater: {
+      name: 'Blackout Beat',
+      tap: GLOW_BEAT.tap,
+      pearl: GLOW_BEAT.pearl,
+      steps: [],
+      blackoutBeat: { from: GLOW_BEAT.from, to: GLOW_BEAT.to },
+    },
     rows: [
       '..........................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '............................................g.............................................................................................................................................................................................................g...............................................................................................................................................................................................',
@@ -5313,7 +5681,7 @@ export const WORLD_SIX: StageDef[] = [
       '#######################################################################################.....##########################################################################################################################################################################################################################################.......................#############################################################################################',
       '#######################################################################################.....##########################################################################################################################################################################################################################################.......................#############################################################################################',
       '#######################################################################################.....##########################################################################################################################################################################################################################################.......................#############################################################################################',
-    ],
+    ].map(glowRow),
   },
   {
     code: '6-3',

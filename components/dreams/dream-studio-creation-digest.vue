@@ -77,6 +77,17 @@
             by {{ card.by }}
           </p>
         </div>
+        <button
+          v-if="user.isAdmin && 'entityId' in card"
+          type="button"
+          class="kr-studio-add-to-game absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-1 text-[11px] font-black text-primary-content shadow-lg"
+          aria-haspopup="dialog"
+          :aria-label="'Add ' + card.title + ' to a game'"
+          @click="gameCard = card"
+        >
+          <Icon name="kind-icon:plus" class="size-3.5" />
+          Game
+        </button>
       </article>
       <div
         v-if="!busy && !cards.length && !error"
@@ -98,6 +109,14 @@
         More
       </button>
     </div>
+    <kr-add-to-game
+      v-if="gameCard"
+      :entity-type="gameCard.entityType"
+      :entity-id="gameCard.entityId"
+      :subject-name="gameCard.title"
+      :subject-art="gameCard.artUrl"
+      @close="gameCard = null"
+    />
   </section>
 </template>
 
@@ -119,6 +138,8 @@ const today = pacificDayKey(new Date())
 const day = ref(addPacificDays(today, -1))
 const kind = ref<'catalog' | 'art-set'>('catalog')
 const cards = ref<Card[]>([])
+// The finished creation whose Add to a game picker is open (admins only).
+const gameCard = ref<StudioCompletionCard | null>(null)
 const nextBefore = ref<number | null>(null)
 const busy = ref(false)
 const error = ref('')
@@ -128,6 +149,7 @@ let mounted = false
 let openedOnToday = false
 function reset() {
   epoch++
+  gameCard.value = null
   cards.value = []
   nextBefore.value = null
   busy.value = false
@@ -207,3 +229,10 @@ onBeforeUnmount(() => {
   reset()
 })
 </script>
+
+<style scoped>
+.kr-studio-add-to-game:hover,
+.kr-studio-add-to-game:focus-visible {
+  transform: scale(1.06);
+}
+</style>

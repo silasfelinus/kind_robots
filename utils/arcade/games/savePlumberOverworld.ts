@@ -22,6 +22,7 @@ import GEN2 from './savePlumberGen2Worlds.json'
 import {
   BEEKEEPERS_COTTAGE_NODE_ID,
   CAMPAIGN,
+  KITEMAKERS_LOFT_NODE_ID,
   DRIP_PARLOUR,
   HALL_OF_HUMS,
   LIGHTHOUSE_HUSH,
@@ -121,7 +122,7 @@ const LAYOUT: Record<string, [number, number]> = {
   'w5-start': [60, 215],
   '5-1': [110, 195],
   '5-2': [220, 205],
-  '5-b': [150, 165],
+  '5-b': [233, 230],
   '5-h': [250, 160],
   '5-3': [195, 128],
   '5-f': [270, 105],
@@ -277,6 +278,7 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     !!optionalCourseAtNode(node?.id) ||
     node?.id === TINKERS_COTTAGE_NODE_ID ||
     node?.id === BEEKEEPERS_COTTAGE_NODE_ID ||
+    node?.id === KITEMAKERS_LOFT_NODE_ID ||
     node?.id === '2-s' ||
     node?.id === '4-s'
   )

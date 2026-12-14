@@ -1,0 +1,46 @@
+name: Save the Plumber World 5 installed art receipts
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-world-5-receipts.yml'
+      - 'utils/scripts/verifyPlumberWorldFiveInstalled.ts'
+      - 'utils/arcade/games/savePlumberArtDelivery.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-world-5-receipts.yml'
+      - 'utils/scripts/verifyPlumberWorldFiveInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Check the World 5 keeper plan without credentials
+        if: github.event_name == 'pull_request'
+        run: npx tsx utils/scripts/verifyPlumberWorldFiveInstalled.ts
+      - name: Verify every World 5 keeper is installed and served (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_RECEIPTS_LIVE: '1'
+        run: npx tsx utils/scripts/verifyPlumberWorldFiveInstalled.ts

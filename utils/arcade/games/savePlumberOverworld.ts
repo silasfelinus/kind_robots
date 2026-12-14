@@ -112,7 +112,7 @@ const LAYOUT: Record<string, [number, number]> = {
   '4-s': [290, 185],
   '4-3': [250, 215],
   '4-h': [270, 125],
-  '4-c': [420, 195],
+  '4-c': [302, 94],
   '4-f': [330, 165],
   '4-4': [360, 100],
   '4-castle': [365, 48],
@@ -275,7 +275,8 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     !!optionalCourseAtNode(node?.id) ||
     node?.id === TINKERS_COTTAGE_NODE_ID ||
     node?.id === BEEKEEPERS_COTTAGE_NODE_ID ||
-    node?.id === '2-s'
+    node?.id === '2-s' ||
+    node?.id === '4-s'
   )
 }
 

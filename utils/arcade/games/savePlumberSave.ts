@@ -52,10 +52,12 @@ export const PLUMBER_POWERS = [
 
 export type PlumberPower = (typeof PLUMBER_POWERS)[number]
 export const TOOL_ROLL_CAPACITY = 6
-export type PlumberTool = PlumberPower | 'gurgle-whistle' | 'spare-heart'
+export type PlumberTool =
+  PlumberPower | 'gurgle-whistle' | 'spare-heart' | 'plumb-bob'
 
 function readTool(raw: unknown): PlumberTool | undefined {
-  if (raw === 'gurgle-whistle' || raw === 'spare-heart') return raw
+  if (raw === 'gurgle-whistle' || raw === 'spare-heart' || raw === 'plumb-bob')
+    return raw
   return readPower(raw)
 }
 

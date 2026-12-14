@@ -177,6 +177,7 @@ import {
   type HoneyLantern,
   optionalCourse,
   optionalCourseAtNode,
+  WILDWATER_COURSE_CODES,
   hushRoomWidth,
   hushDoorOffset,
   HUSH_CEILING_ROW,
@@ -247,6 +248,7 @@ import {
   nodeReachable,
   nodeBuilt,
   nodeGearCode,
+  SECRET_EXITS_READY,
   startId,
   stageNode,
   warpHeading,
@@ -379,6 +381,29 @@ const CHANDLER_STOCK = [
   label: string
   price: number
 }[]
+type PlumbBobFind = 'valve' | 'gear' | 'pearl'
+const PLUMB_BOB_GLYPH: Record<PlumbBobFind, string> = {
+  valve: 'V',
+  gear: '⚙',
+  pearl: '●',
+}
+/** 4-s Prize Booth (GEN2-WORLDS.md World 4): tickets are her tokens. */
+const PRIZE_BOOTH_NODE = '4-s'
+const PRIZE_BOOTH_STOCK = [
+  { item: 'ballast', label: 'Ballast vial', price: 20 },
+  { item: 'plumb-bob', label: 'Plumb Bob', price: 15 },
+  { item: 'spare-heart', label: 'Spare Heart', price: 15 },
+] as const satisfies readonly {
+  item: PlumberTool
+  label: string
+  price: number
+}[]
+const DUCHESS_JOKES = [
+  'I used to count down to the swing. Now I count change.',
+  'Every ticket is a second chance. I should know.',
+  'Prizes on the hour, every hour. I am never late now.',
+  'My chimes are mended. So are my prices.',
+] as const
 const LAST_WORLD = stageWorld(CAMPAIGN[CAMPAIGN.length - 1]!.code)
 
 /** The opening: painted cutscene, then two caption lines; `{name}` is the heroine. */
@@ -1530,7 +1555,49 @@ export class PlumberRun implements ArcadeGameInstance {
   shopCursor = 0
   shopNotice = ''
   get shopkeeper() {
+    if (this.prizeBooth)
+      return this.prizeHost ? 'The Tick-Tock Duchess' : 'Ticket Barker'
     return this.done.has('2-castle') ? 'Captain Barnaclejack' : 'Chandler'
+  }
+  /** She stands at the Prize Booth rather than the Chandler's Shop. */
+  get prizeBooth(): boolean {
+    return this.mapNodeId === PRIZE_BOOTH_NODE
+  }
+  get shopStock() {
+    return this.prizeBooth ? PRIZE_BOOTH_STOCK : CHANDLER_STOCK
+  }
+  /** After 4-castle the repaired Tick-Tock Duchess keeps the Prize Booth. */
+  get prizeHost(): boolean {
+    return this.prizeBooth && this.done.has('4-castle')
+  }
+  get prizeHostLine(): string {
+    if (!this.prizeHost) return ''
+    const fair = worldMap(4).nodes.filter((node) => this.done.has(node.id))
+    return DUCHESS_JOKES[fair.length % DUCHESS_JOKES.length]!
+  }
+  /** A used Plumb Bob: until her next map walk ends, nodes show what they still hide. */
+  plumbBob = false
+  /** What each reachable node of this world still hides, while a Plumb Bob is out. */
+  get plumbBobHints(): { node: string; hides: PlumbBobFind[] }[] {
+    if (!this.plumbBob) return []
+    const progress = this.progress
+    const world = mapNode(this.mapNodeId)?.world ?? 1
+    return worldMap(world).nodes.flatMap((node) => {
+      if (!nodeReachable(node.id, progress)) return []
+      const code = node.stage ?? optionalCourseAtNode(node.id)?.code
+      const gear = nodeGearCode(node)
+      const hides: PlumbBobFind[] = []
+      if (SECRET_EXITS_READY.has(node.id) && !this.secrets.has(node.id))
+        hides.push('valve')
+      if (gear && !this.gears.has(gear)) hides.push('gear')
+      if (
+        code &&
+        WILDWATER_COURSE_CODES.includes(code) &&
+        !this.pearls.has(code)
+      )
+        hides.push('pearl')
+      return hides.length ? [{ node: node.id, hides }] : []
+    })
   }
   private chapelCacheRun = false
   /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
@@ -2564,6 +2631,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.loadStage(this.stageIndex)
     this.mapWalk = null
     this.mapToast = 0
+    this.plumbBob = false
     this.mapReveal = reveal
     this.mapRevealTimer = reveal.length ? MAP_REVEAL : 0
     this.hero.vx = 0
@@ -2596,7 +2664,8 @@ export class PlumberRun implements ArcadeGameInstance {
       const item = this.toolRoll[0]!
       if (
         (item === 'spare-heart' && this.spareHeart) ||
-        (item === 'gurgle-whistle' && this.travelWithGurgle)
+        (item === 'gurgle-whistle' && this.travelWithGurgle) ||
+        (item === 'plumb-bob' && this.plumbBob)
       ) {
         this.sound.play('warn')
         return
@@ -2604,6 +2673,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.toolRoll.shift()
       if (item === 'spare-heart') this.spareHeart = true
       else if (item === 'gurgle-whistle') this.travelWithGurgle = true
+      else if (item === 'plumb-bob') this.plumbBob = true
       else {
         if (this.power && this.power !== item && !this.reserve)
           this.reserve = this.power
@@ -2648,7 +2718,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!(keys.pressed.a || keys.pressed.start)) return
     const node = mapNode(this.mapNodeId)
     if (!node || node.kind === 'start') return
-    if (node.id === '2-s') {
+    if (node.id === '2-s' || node.id === PRIZE_BOOTH_NODE) {
       this.shopCursor = 0
       this.shopNotice = ''
       this.sound.play('level')
@@ -2697,7 +2767,7 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (keys.pressed.up || keys.pressed.down) {
-      const count = CHANDLER_STOCK.length
+      const count = this.shopStock.length
       const delta = keys.pressed.up ? count - 1 : 1
       this.shopCursor = (this.shopCursor + delta) % count
       this.shopNotice = ''
@@ -2705,14 +2775,16 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (!(keys.pressed.a || keys.pressed.start)) return
-    const offer = CHANDLER_STOCK[this.shopCursor]!
+    const offer = this.shopStock[this.shopCursor]!
     if (this.toolRoll.length >= TOOL_ROLL_CAPACITY) {
       this.shopNotice = 'Tool roll full. Use an item on the map.'
       this.sound.play('warn')
       return
     }
     if (this.tokens < offer.price) {
-      this.shopNotice = 'Not enough tokens.'
+      this.shopNotice = this.prizeBooth
+        ? 'Not enough tickets.'
+        : 'Not enough tokens.'
       this.sound.play('warn')
       return
     }
@@ -13385,16 +13457,26 @@ export class PlumberRun implements ArcadeGameInstance {
     g.beginPath()
     g.roundRect(16, 9, W - 32, H - 18, 12)
     g.fill()
-    this.text(g, "CHANDLER'S SHOP", W / 2, 32, 20, '#ffd98a')
+    const booth = this.prizeBooth
+    const money = booth ? 'tickets' : 'tokens'
+    this.text(
+      g,
+      booth ? 'PRIZE BOOTH' : "CHANDLER'S SHOP",
+      W / 2,
+      32,
+      20,
+      '#ffd98a',
+    )
     this.text(g, this.shopkeeper, W / 2, 51, 12)
     this.text(
       g,
-      `TOKENS ${this.tokens}   ·   TOOL ROLL ${this.toolRoll.length}/6`,
+      `${money.toUpperCase()} ${this.tokens}   ·   TOOL ROLL ${this.toolRoll.length}/6`,
       W / 2,
       70,
       12,
     )
-    for (const [i, offer] of CHANDLER_STOCK.entries()) {
+    if (this.prizeHost) this.renderPrizeHost(g)
+    for (const [i, offer] of this.shopStock.entries()) {
       const y = 80 + i * 31
       const selected = i === this.shopCursor
       g.fillStyle = selected ? '#357d81' : '#234653'
@@ -13404,7 +13486,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, offer.label, 46, y + 18, 13, '#fff4dc', 'left')
       this.text(
         g,
-        `${offer.price} tokens`,
+        `${offer.price} ${money}`,
         W - 46,
         y + 18,
         12,
@@ -13412,8 +13494,33 @@ export class PlumberRun implements ArcadeGameInstance {
         'right',
       )
     }
+    if (this.prizeHost && !this.shopNotice)
+      this.read(g, `DUCHESS: ${this.prizeHostLine}`, W / 2, 196, 11, '#ffd98a')
     this.text(g, this.shopNotice || 'Use purchases on the map.', W / 2, 220, 11)
     this.text(g, 'UP / DOWN  SELECT    A  BUY    B  LEAVE', W / 2, 246, 11)
+  }
+
+  private renderPrizeHost(g: CanvasRenderingContext2D) {
+    const x = W - 52
+    const floor = 64
+    const name = 'Tick-Tock Duchess'
+    const drawn = drawSprite(g, bossAnimation(name).still, x, floor, 40, {
+      flipX: bossStillFlipX(name, -1),
+    })
+    if (!drawn) {
+      g.fillStyle = '#c9a24a'
+      g.beginPath()
+      g.arc(x, floor - 22, 13, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = '#3d2a14'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x, floor - 22)
+      g.lineTo(x, floor - 31)
+      g.moveTo(x, floor - 22)
+      g.lineTo(x + 6, floor - 22)
+      g.stroke()
+    }
   }
 
   private renderMap(g: CanvasRenderingContext2D) {
@@ -13500,6 +13607,9 @@ export class PlumberRun implements ArcadeGameInstance {
       g.arc(here.x, here.y, 14 + pulse * 12, 0, Math.PI * 2)
       g.stroke()
     }
+    const bobHints = new Map(
+      this.plumbBobHints.map((entry) => [entry.node, entry.hides] as const),
+    )
     for (const node of map.nodes) {
       const reachable = nodeReachable(node.id, progress)
       if (node.kind === 'start') {
@@ -13561,6 +13671,15 @@ export class PlumberRun implements ArcadeGameInstance {
         g.beginPath()
         g.arc(node.x + size / 2, node.y - size / 2, 4, 0, Math.PI * 2)
         g.fill()
+      }
+      const hint = bobHints.get(node.id)
+      if (hint) {
+        const label = hint.map((find) => PLUMB_BOB_GLYPH[find]).join(' ')
+        g.fillStyle = 'rgba(20, 24, 44, 0.85)'
+        g.beginPath()
+        g.roundRect(node.x - 16, node.y - size / 2 - 20, 32, 13, 4)
+        g.fill()
+        this.text(g, label, node.x, node.y - size / 2 - 10, 9, '#ff9fd6')
       }
     }
     const at = this.mapHeroPoint()

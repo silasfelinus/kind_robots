@@ -1508,6 +1508,40 @@ export class PlumberRun implements ArcadeGameInstance {
   get beatClock(): number {
     return this.tick - this.musicBoxPausedTicks
   }
+
+  /** Eye of the Storm's calm, while she is inside the eye's columns. */
+  get eyeCalm(): boolean {
+    const eye = this.wildwater?.eyeOfStorm
+    if (!eye || !this.wildwaterActive) return false
+    const col = this.hero.x / TILE
+    return col >= eye.from && col < eye.to + 1
+  }
+
+  /** Admiral Gust's Thunder Station arena, from his first gale to his fall. */
+  get galeStation(): boolean {
+    return (
+      !!this.galeStationDeck &&
+      this.locked &&
+      !this.autopilot &&
+      this.boss?.kind === 'gale'
+    )
+  }
+
+  /** Zero gravity: a space stage, the eye's calm, or the Admiral's eye. */
+  get weightless(): boolean {
+    return (
+      this.stage.space ||
+      this.eyeCalm ||
+      (this.galeStation && this.boss!.hp === 1)
+    )
+  }
+
+  private galeStationDeck: NonNullable<StageDef['galeStation']>['deck'] | null =
+    null
+  /** Creaks of the Admiral's filling sails before each gale. */
+  galeCreaks = 0
+  /** Quarter turns of the station deck. */
+  stationTurns = 0
   private clockWheel: StageDef['clockWheel']
   private millWheels: NonNullable<StageDef['millWheels']> = []
   private updrafts: NonNullable<StageDef['updrafts']> = []
@@ -1632,7 +1666,12 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Greenhouse Spin has turned its room: the planters inside hang as stairs. */
   greenhouseTurned = false
   /** A quarter turn in progress: +1 to the stair side, -1 back again. */
-  greenhouseTurn: { dir: 1 | -1; ticks: number } | null = null
+  greenhouseTurn: {
+    dir: 1 | -1
+    ticks: number
+    /** The square turning, when it is not Greenhouse Spin's room. */
+    spin?: { left: number; top: number; size: number }
+  } | null = null
   private turnedPlanters = new Map<Platform, { x: number; y: number }>()
   waves: Wave[] = []
   cargo: Cargo[] = []
@@ -2859,6 +2898,9 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.platforms = []
     this.clockWheel = def.clockWheel
+    this.galeStationDeck = def.galeStation?.deck ?? null
+    this.galeCreaks = 0
+    this.stationTurns = 0
     this.duchessChimes = 0
     this.duchessRewinds = 0
     this.duchessClockwork = []
@@ -5089,7 +5131,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private get swimming(): boolean {
     return (
-      !this.stage.space &&
+      !this.weightless &&
       (this.gurgleSurface !== null ||
         (this.power === 'tidecoat' && this.waterAt(this.hero.y + TALL - 6)))
     )
@@ -5244,7 +5286,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const usedMount = this.updateGurgle(keys)
     this.weighPlates()
     const runner = this.runnerOn
-    const move = this.stage.space
+    const move = this.weightless
       ? 0
       : runner
         ? 1
@@ -5254,12 +5296,12 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!swimming) this.tideKick = 0
     const zipped = !swimming && this.updateZipline(keys)
     const climbed = zipped || (!swimming && this.updateClimb(keys, move))
-    if (this.stage.space || climbed || swimming) {
+    if (this.weightless || climbed || swimming) {
       this.duckHeld = false
       this.ducking = false
     } else this.updateDuck(keys, move)
     this.running =
-      !this.stage.space && (runner || (keys.held.b === true && move !== 0))
+      !this.weightless && (runner || (keys.held.b === true && move !== 0))
     const top = runner ? this.runSpeed : this.running ? RUN_FAST : RUN
     // Her feet before this frame's fall (or climb); foes use it for stomps.
     let prevBottom = this.climbPrevBottom
@@ -5282,7 +5324,7 @@ export class PlumberRun implements ArcadeGameInstance {
               Math.floor(hero.x / TILE),
               Math.floor((hero.y + TALL + 2) / TILE),
             ) === SOLID_FRAGILE_ICE))
-      if (this.stage.space) this.updateAirPropulsion(keys)
+      if (this.weightless) this.updateAirPropulsion(keys)
       else if (runner) hero.vx += (top - hero.vx) * 0.25
       // A crouch keeps a run's momentum as a slide, then crawls.
       else if (this.ducking && this.ground) {
@@ -5319,8 +5361,8 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (Math.abs(hero.vx) < 0.05) hero.vx = 0
       if (move && !this.specialTimer) this.facing = move > 0 ? 1 : -1
-      if (!this.stage.space && keys.pressed.y) this.useSpecial()
-      if (!this.stage.space) this.driveSpecial(keys)
+      if (!this.weightless && keys.pressed.y) this.useSpecial()
+      if (!this.weightless) this.driveSpecial(keys)
       if (this.ground) this.stride += Math.abs(hero.vx) * 0.17
       const juice = this.inJuice()
       if (juice) hero.vx = Math.max(-JUICE_WALK, Math.min(JUICE_WALK, hero.vx))
@@ -5345,8 +5387,8 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.ground) this.grace = 7
       else if (this.grace) this.grace--
       if (this.clinging) this.grace = 7
-      const jumpDown = !this.stage.space && (keys.pressed.a || keys.pressed.up)
-      this.jumpHeld = !this.stage.space && (keys.held.a || keys.held.up)
+      const jumpDown = !this.weightless && (keys.pressed.a || keys.pressed.up)
+      this.jumpHeld = !this.weightless && (keys.held.a || keys.held.up)
       if (this.mounted && this.ground) this.gurgle!.hopped = false
       if (
         jumpDown &&
@@ -5365,7 +5407,7 @@ export class PlumberRun implements ArcadeGameInstance {
       else if (this.jumpBuffer) this.jumpBuffer--
       if (this.jumpBuffer && this.grace) this.startBufferedJump()
       if (hero.vy >= 0) this.sprung = false
-      if (!this.stage.space && !this.jumpHeld && !this.sprung && hero.vy < -3.4)
+      if (!this.weightless && !this.jumpHeld && !this.sprung && hero.vy < -3.4)
         hero.vy = -3.4
       const floating =
         this.power === 'springstep' && this.jumpHeld && hero.vy > 0
@@ -5374,7 +5416,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.jumpHeld &&
         hero.vy > 0 &&
         !(this.specialKind === 'pound' && this.specialTimer)
-      if (!this.stage.space)
+      if (!this.weightless)
         hero.vy = Math.min(
           sailing ? SAIL_FALL : floating ? 4 : 9,
           hero.vy +
@@ -5462,7 +5504,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.updateSprings(prevBottom)
       if (this.ground && !wasGround && this.jumpBuffer) this.startBufferedJump()
     }
-    if (this.stage.space) {
+    if (this.weightless) {
       // A vacuum stage still has a playable hull. No endless off-screen drift.
       if (hero.x < HALF) {
         hero.x = HALF
@@ -5499,12 +5541,13 @@ export class PlumberRun implements ArcadeGameInstance {
       !usedMount &&
       !usedTap &&
       !this.clockStopped &&
-      !this.stage.space &&
+      !this.weightless &&
       keys.pressed.x &&
       !this.cooldown
     )
       this.useTool(keys.held.down)
     this.collectWildPearl()
+    this.passEye()
     this.collectTokens()
     this.collectPickups()
     this.updateOrchard()
@@ -5752,7 +5795,7 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       dx = Math.min(dx, Math.max(0, edge - this.hero.x))
     }
-    const followRamp = this.ground && !this.riding && !this.stage.space
+    const followRamp = this.ground && !this.riding && !this.weightless
     if (!this.ducking) return this.moveX(this.hero, HALF, TALL, dx, followRamp)
     const body: Body = { ...this.hero, y: this.hero.y + DUCK }
     const hit = this.moveX(body, HALF, TALL - DUCK, dx, followRamp)
@@ -5836,7 +5879,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.zipRegrab ||
         this.climbing ||
         this.mounted ||
-        this.stage.space ||
+        this.weightless ||
         this.specialTimer
       )
         return false
@@ -5920,7 +5963,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updateClimb(keys: InputFrame, move: number): boolean {
     const hero = this.hero
-    if (this.stage.space || this.runnerOn || this.specialTimer) {
+    if (this.weightless || this.runnerOn || this.specialTimer) {
       this.climbing = false
       return false
     }
@@ -7996,6 +8039,7 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       }
     }
+    if (wild.eyeOfStorm) this.airPressure = AIR_PRESSURE_CAPACITY
     if (wild.spin) {
       this.turnGreenhouse(1)
       this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
@@ -8590,10 +8634,10 @@ export class PlumberRun implements ArcadeGameInstance {
    * Greenhouse Spin: turn the room's square interior a quarter turn, clockwise
    * (dir 1) or back (dir -1), with its tiles, the heroine and the planters
    * hanging inside it. Turned planters hang still at their new anchors.
+   * Thunder Station's deck turns the same way, given as `spin`.
    * Returns whether she was inside the room.
    */
-  private turnGreenhouse(dir: 1 | -1): boolean {
-    const spin = this.wildwater?.spin
+  private turnGreenhouse(dir: 1 | -1, spin = this.wildwater?.spin): boolean {
     if (!spin) return false
     const { left, top, size } = spin
     const cols = this.stage.cols
@@ -8693,6 +8737,24 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.hero.x < hall.from * TILE || this.hero.x >= (hall.to + 1) * TILE)
       return null
     return (hall.from + hall.to + 1) * TILE - this.hero.x
+  }
+
+  /** Eye of the Storm passes once she leaves the eye's columns. */
+  private passEye() {
+    if (this.wildwater?.eyeOfStorm && this.wildwaterActive && !this.eyeCalm)
+      this.stopWildwater()
+  }
+
+  /** In Eye of the Storm's calm every foe in the eye floats up and bobs. */
+  private floatInEye(foe: Foe): boolean {
+    const eye = this.wildwater?.eyeOfStorm
+    if (!eye || !this.wildwaterActive) return false
+    const col = foe.homeX / TILE
+    if (col < eye.from || col >= eye.to + 1) return false
+    const lift = foe.homeY - 3 * TILE + Math.sin(this.tick / 24 + col) * 4
+    foe.y += (lift - foe.y) * 0.04
+    foe.vy = 0
+    return true
   }
 
   private collectWildPearl() {
@@ -9741,7 +9803,7 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (foe.state === 'gone') continue
-      this.moveFoe(foe)
+      if (!this.floatInEye(foe)) this.moveFoe(foe)
       if (foe.fade) continue
       if (foe.y > this.stage.rows * TILE + 40) {
         foe.state = 'gone'
@@ -10471,6 +10533,26 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('extra')
   }
 
+  /**
+   * Admiral Gust's phases at Thunder Station: his second turns the station
+   * deck a quarter turn (Greenhouse Spin's turn), his third is the eye, where
+   * she floats and jets as on a space stage.
+   */
+  private advanceGaleStation(boss: Boss) {
+    const deck = this.galeStationDeck!
+    if (boss.hp === 2) {
+      this.turnGreenhouse(1, deck)
+      this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS, spin: deck }
+      this.stationTurns++
+      this.taunt('The station turns! Mind the deck!')
+      this.sound.play('warn')
+    } else if (boss.hp === 1) {
+      this.waves = []
+      this.airPressure = AIR_PRESSURE_CAPACITY
+      this.taunt('Into the eye! Jet with X and drop on me if you dare!')
+    }
+  }
+
   private releaseDuchessWheel(boss: Boss) {
     if (this.platforms.some((deck) => deck.finaleOrbit)) return
     const orbit = { started: this.tick, radiusX: 80, radiusY: 32, period: 180 }
@@ -10572,6 +10654,11 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         if (boss.kind === 'spigot' && boss.timer % 14 === 0)
           this.sound.play('warn')
+        if (this.galeStation && boss.timer % 15 === 0 && boss.timer > 0) {
+          // His sails fill and creak before each gale.
+          this.galeCreaks++
+          this.sound.play('blip')
+        }
         if (boss.timer <= 0) this.bossAttack(boss)
         break
       case 'burst':
@@ -11055,6 +11142,7 @@ export class PlumberRun implements ArcadeGameInstance {
           ? boss.taunts.hit[1]
           : boss.taunts.defeat,
     )
+    if (this.galeStation) this.advanceGaleStation(boss)
     if (this.pressureCastle) {
       boss.y = boss.floor
       this.waves = []
@@ -13828,7 +13916,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     const turn = this.greenhouseTurn
-    const spin = this.wildwater?.spin
+    const spin = turn?.spin ?? this.wildwater?.spin
     if (turn && spin) {
       // Greenhouse Spin: the room's quarter turn plays out around its middle.
       const cx = (spin.left + spin.size / 2) * TILE
@@ -13842,7 +13930,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
     if (this.highContrast) this.renderContrastEdges(g)
-    if (this.stage.space) this.renderSpaceFeatures(g)
+    if (this.weightless) this.renderSpaceFeatures(g)
     this.renderThings(g)
     this.renderPresses(g)
     this.renderWildwater(g)
@@ -13968,7 +14056,7 @@ export class PlumberRun implements ArcadeGameInstance {
         tide <= 300 && this.tick % 20 < 10 ? '#ffb3a8' : '#b6f1ff',
       )
     }
-    if (this.stage.space) {
+    if (this.weightless) {
       g.fillStyle = 'rgba(7, 14, 33, 0.84)'
       g.fillRect(8, H - 29, 265, 21)
       g.fillStyle = '#c7edff'
@@ -17195,6 +17283,25 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, PLUMBER_ART.prop('valve-switch'), x, y, 24)
       this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
       return
+    }
+    const eye = wild.eyeOfStorm
+    if (eye) {
+      // The calm: a still, pale column of sky over the eye.
+      g.fillStyle = 'rgba(214, 240, 255, 0.16)'
+      g.fillRect(
+        eye.from * TILE,
+        0,
+        (eye.to + 1 - eye.from) * TILE,
+        this.stage.rows * TILE,
+      )
+      this.text(
+        g,
+        'EYE OF THE STORM · X JETS',
+        ((eye.from + eye.to + 1) * TILE) / 2,
+        3 * TILE,
+        10,
+        '#d6f0ff',
+      )
     }
     const pair = wild.mirrorPair
     if (pair) {

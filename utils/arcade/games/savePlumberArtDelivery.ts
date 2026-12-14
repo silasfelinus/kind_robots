@@ -496,6 +496,41 @@ export const SILICA_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Glowpipe Caverns keepers (Conductor GLOWPIPE-CAVERNS ledger, reviewed
+// 2026-12-14): the glowpipe cavern as the far backdrop over the 6-2 insert,
+// the miners' lamp room interior (also, dimmed, the lower mine's), and keyed
+// props for the glowpipes, the carried glowstone and the dead glowpipe at the
+// spur's end. Pulse timing, pool reflections, Blackout Beat, the glowstone's
+// light and collision stay code-owned; opt-in, writes still require admin
+// curation.
+export const GLOWPIPE_DELIVERY_CANDIDATES = {
+  glowpipeCavernsBackdrop: {
+    path: `${ROOT}/props/glowpipe-caverns-backdrop.webp`,
+    job: 83721,
+    image: 289624,
+  },
+  glowpipeLampRoom: {
+    path: `${ROOT}/props/glowpipe-lamp-room-interior.webp`,
+    job: 83722,
+    image: 289625,
+  },
+  glowpipeGlowpipe: {
+    path: `${ROOT}/props/glowpipe-glowpipe.webp`,
+    job: 83723,
+    image: 289626,
+  },
+  glowpipeGlowstone: {
+    path: `${ROOT}/props/glowpipe-glowstone.webp`,
+    job: 83724,
+    image: 289627,
+  },
+  glowpipeDeadGlowpipe: {
+    path: `${ROOT}/props/glowpipe-dead-glowpipe.webp`,
+    job: 83725,
+    image: 289628,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Lightning Rod Run keepers (Conductor LIGHTNING-ROD-RUN ledger, reviewed
 // 2026-12-13): the storm-tower sky as the far backdrop, the coil room
 // interior inside the sealed coil room, and keyed props for the humming
@@ -770,6 +805,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...SILICA_DELIVERY_CANDIDATES,
+  ...GLOWPIPE_DELIVERY_CANDIDATES,
   ...ROD_RUN_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
   ...INN_DELIVERY_CANDIDATES,

@@ -855,6 +855,21 @@ type Waterspout = {
   timer: number
 }
 const GUST = 0.9
+/**
+ * The Weathercock (5-f Gondola Keep mid-boss): its tail rattles for
+ * WEATHERCOCK_RATTLE ticks (a rattle every WEATHERCOCK_RATTLE_STEP), then it
+ * spins for WEATHERCOCK_SPIN ticks, blowing a WEATHERCOCK_GALE gale that is
+ * faster than she can run; it idles WEATHERCOCK_IDLE ticks between spins. A
+ * Bottled Storm gust in the rattle jams its pivot for WEATHERCOCK_JAM ticks.
+ */
+export const WEATHERCOCK_RATTLE = 60
+export const WEATHERCOCK_RATTLE_STEP = 15
+export const WEATHERCOCK_SPIN = 90
+export const WEATHERCOCK_GALE = 4.6
+export const WEATHERCOCK_IDLE = 110
+export const WEATHERCOCK_JAM = 240
+/** The brass rooster's height over its pivot, for stomps and contact. */
+const WEATHERCOCK_TALL = 40
 /** Tailwind (5-2 Wildwater): the steady push of a reversed wind corridor. */
 export const TAILWIND = 2.4
 /** An updraft's lift on a gliding heroine, and the fastest it raises her. */
@@ -1838,6 +1853,18 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Old Pulpjaw's arena, if this stage holds it. */
   private pulpjawDef: StageDef['pulpjaw']
   private calliopeArena: StageDef['calliope']
+  /** A mid-boss arena's east wall, which opens on the rest of the course. */
+  private get midArenaEnd(): number | null {
+    return this.calliopeArena?.end ?? this.weathercockDef?.end ?? null
+  }
+  private weathercockDef: StageDef['weathercock']
+  /** Which way the Weathercock last swung the wind (east 1, west -1). */
+  weathercockDir: 1 | -1 = -1
+  weathercockRattles = 0
+  weathercockSpins = 0
+  weathercockJams = 0
+  weathercockOpen = false
+  private windRooms: NonNullable<StageDef['windRooms']> = []
   calliopePipes = 0
   calliopeReturns = 0
   calliopeNotes: { x: number; y: number; returning: boolean }[] = []
@@ -3295,6 +3322,12 @@ export class PlumberRun implements ArcadeGameInstance {
     this.clinging = false
     this.pulpjawDef = def.pulpjaw
     this.calliopeArena = def.calliope
+    this.weathercockDef = def.weathercock
+    this.weathercockDir = -1
+    this.weathercockRattles = 0
+    this.weathercockSpins = 0
+    this.weathercockJams = 0
+    this.weathercockOpen = false
     this.calliopePipes = 0
     this.calliopeReturns = 0
     this.calliopeNotes = []
@@ -3411,6 +3444,9 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       : null
     this.windy = new Uint8Array(stage.cols)
+    this.windRooms = def.windRooms ?? []
+    for (const room of this.windRooms)
+      this.windy.fill(1, room.from, Math.min(stage.cols, room.to + 1))
     this.goal = null
     this.secretWheelRequired = !!def.secretWheel
     this.lanternValve = def.lanternValve === true
@@ -3757,46 +3793,57 @@ export class PlumberRun implements ArcadeGameInstance {
           const pulpJaw = stage.code === '3-f'
           const bosun = stage.code === '2-f'
           const calliope = !!def.calliope
+          const weathercock = !!def.weathercock
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
             name: calliope
               ? 'The Calliope'
-              : foreman
-                ? 'Foreman Flange'
-                : pulpJaw
-                  ? 'Old Pulpjaw'
-                  : bosun
-                    ? 'Bosun Brine'
-                    : PLUMBER_WORLDS[world - 1]!.boss.name,
+              : weathercock
+                ? 'The Weathercock'
+                : foreman
+                  ? 'Foreman Flange'
+                  : pulpJaw
+                    ? 'Old Pulpjaw'
+                    : bosun
+                      ? 'Bosun Brine'
+                      : PLUMBER_WORLDS[world - 1]!.boss.name,
             taunts: calliope
               ? {
                   enter: 'Watch my pipes! Stomp a key to play my notes back.',
                   hit: ['A sour note!', 'Mind the tempo!'],
                   defeat: 'The encore is yours!',
                 }
-              : foreman
+              : weathercock
                 ? {
-                    enter: 'Stun a roller with your wrench, then send it back!',
-                    hit: [
-                      'My axle! You are not on the crew list!',
-                      'Time for the big wheel!',
-                    ],
-                    defeat: 'All right, all right! The dam is yours.',
+                    enter: 'Hear my tail rattle? Then the wind is mine!',
+                    hit: ['My pivot! Who bottled that?', 'Cock-a-doodle-gale!'],
+                    defeat: 'The wind is yours, little plumber.',
                   }
-                : pulpJaw
+                : foreman
                   ? {
-                      enter: 'Watch the dripping press! Strike when it lifts.',
-                      hit: ['My finest pulp!', 'No more free samples!'],
-                      defeat: 'The press is yours.',
+                      enter:
+                        'Stun a roller with your wrench, then send it back!',
+                      hit: [
+                        'My axle! You are not on the crew list!',
+                        'Time for the big wheel!',
+                      ],
+                      defeat: 'All right, all right! The dam is yours.',
                     }
-                  : bosun
+                  : pulpJaw
                     ? {
                         enter:
-                          'Two clacks, then I plug the drain! Throw a crate!',
-                        hit: ['Out of my drain!', 'Salt in the wound!'],
-                        defeat: 'Belay that! The bulwark is yours.',
+                          'Watch the dripping press! Strike when it lifts.',
+                        hit: ['My finest pulp!', 'No more free samples!'],
+                        defeat: 'The press is yours.',
                       }
-                    : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+                    : bosun
+                      ? {
+                          enter:
+                            'Two clacks, then I plug the drain! Throw a crate!',
+                          hit: ['Out of my drain!', 'Salt in the wound!'],
+                          defeat: 'Belay that! The bulwark is yours.',
+                        }
+                      : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,
@@ -5801,15 +5848,15 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.stage.gate !== null &&
       !this.locked &&
-      (!this.calliopeArena ||
-        (!this.activePipeRoom && hero.x < this.calliopeArena.end * TILE))
+      (this.midArenaEnd === null ||
+        (!this.activePipeRoom && hero.x < this.midArenaEnd * TILE))
     ) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
         if (
           this.assemblyFoes ||
           this.tiltRoller ||
-          this.calliopeArena ||
+          this.midArenaEnd !== null ||
           this.clockStopped
         )
           this.stopWildwater()
@@ -6511,8 +6558,29 @@ export class PlumberRun implements ArcadeGameInstance {
   windAt(x: number, t: number): number {
     const col = Math.floor(x / TILE)
     if (!this.windy[col]) return 0
+    if (this.deadCalm) return 0
     if (this.tailwindBlowing) return TAILWIND
-    return t % 300 < 150 ? -GUST : 0
+    const gusting = t % 300 < 150
+    if (!this.windRooms.length) return gusting ? -GUST : 0
+    const room = this.windRooms.find((r) => col >= r.from && col <= r.to)
+    if (!room) return 0
+    const cock = this.weathercockDef
+    if (cock && col > cock.gate && col < cock.end) {
+      // In the vane loft the wind is the Weathercock's: still while it
+      // stands, a gale while it spins, and its last way once it is beaten.
+      if (this.boss && this.locked)
+        return this.boss.state === 'burst'
+          ? this.weathercockDir * WEATHERCOCK_GALE
+          : 0
+      return gusting ? this.weathercockDir * GUST : 0
+    }
+    if (room.steady || gusting) return room.dir * (room.gust ?? GUST)
+    return 0
+  }
+
+  /** Dead Calm: the 5-f Wildwater has stilled every wind and updraft. */
+  get deadCalm(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.deadCalm
   }
 
   /** Tailwind: the 5-2 Wildwater has reversed every wind corridor. */
@@ -6522,6 +6590,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Whether a gliding heroine at (`x`, `y`) pixels is inside an updraft. */
   updraftAt(x: number, y: number): boolean {
+    if (this.deadCalm) return false
     const col = Math.floor(x / TILE)
     const row = Math.floor(y / TILE)
     return this.updrafts.some(
@@ -6848,9 +6917,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
-    if (this.locked && !this.calliopeOpen)
-      return this.calliopeArena
-        ? Math.max(0, this.calliopeArena.end * TILE - W)
+    if (this.locked && !this.calliopeOpen && !this.weathercockOpen)
+      return this.midArenaEnd !== null
+        ? Math.max(0, this.midArenaEnd * TILE - W)
         : max
     return Math.max(0, Math.min(max, this.hero.x - W * 0.5 + this.cameraLead))
   }
@@ -8654,6 +8723,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
     if (wild.charged) playPlumberCue(this.sound, 'rodHum')
+    if (wild.deadCalm) playPlumberCue(this.sound, 'deadCalm')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.tilt) {
@@ -9247,6 +9317,12 @@ export class PlumberRun implements ArcadeGameInstance {
   private passEye() {
     if (this.wildwater?.eyeOfStorm && this.wildwaterActive && !this.eyeCalm)
       this.stopWildwater()
+    // Dead Calm holds only over its own rooms: leaving them, or going down a
+    // pipe, lets the wind blow again.
+    const calm = this.deadCalm ? this.wildwater!.deadCalm! : null
+    const col = this.hero.x / TILE
+    if (calm && (this.activePipeRoom || col < calm.from || col >= calm.to + 1))
+      this.stopWildwater()
   }
 
   /** In Eye of the Storm's calm every foe in the eye floats up and bobs. */
@@ -9660,6 +9736,10 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const gust of this.gusts) {
       gust.x += gust.dir * 4.2
       gust.life--
+      if (this.jamWeathercock(gust)) {
+        gust.life = 0
+        continue
+      }
       const col = Math.floor(gust.x / TILE)
       const row = Math.floor(gust.y / TILE)
       const s = this.solidAt(col, row)
@@ -11095,6 +11175,7 @@ export class PlumberRun implements ArcadeGameInstance {
     boss.timer--
     if (this.pulpjawDef) return this.updatePulpjaw(boss, prevBottom)
     if (this.calliopeArena) return this.updateCalliope(boss, prevBottom)
+    if (this.weathercockDef) return this.updateWeathercock(boss, prevBottom)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = (this.stage.cols - 2) * TILE
     if (
@@ -11608,6 +11689,120 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeNotes = this.calliopeNotes.filter(
       (note) => note.x > arena.gate * TILE,
     )
+  }
+
+  /**
+   * The Weathercock (GEN2-WORLDS.md 5-f mid-boss): a brass rooster on its
+   * pivot. It stands, its tail rattles (the tell), then it spins and swings
+   * the wind round: the loft's gale blows the new way while it turns, faster
+   * than she can run, so only Ballast Boots hold her in place. A Bottled
+   * Storm gust that reaches it during the rattle jams the pivot; jammed, it
+   * droops and a stomp hurts it. Touching it while it spins hurts her.
+   */
+  private updateWeathercock(boss: Boss, prevBottom: number) {
+    const arena = this.weathercockDef!
+    const hero = this.hero
+    if (boss.state !== 'defeat') {
+      this.restockWeathercockStand(arena.boots, 'ballast')
+      this.restockWeathercockStand(arena.storm, 'bottled-storm')
+    }
+    switch (boss.state) {
+      case 'wait':
+        // It stands idle a moment once the gate shuts behind her.
+        boss.timer = WEATHERCOCK_IDLE
+        return
+      case 'walk':
+        if (boss.timer <= 0) {
+          boss.state = 'tell'
+          boss.timer = WEATHERCOCK_RATTLE
+        }
+        break
+      case 'tell':
+        if (
+          boss.timer > 0 &&
+          (WEATHERCOCK_RATTLE - boss.timer) % WEATHERCOCK_RATTLE_STEP === 0
+        ) {
+          this.weathercockRattles++
+          playPlumberCue(this.sound, 'tailRattle')
+        }
+        if (boss.timer <= 0) {
+          boss.state = 'burst'
+          boss.timer = WEATHERCOCK_SPIN
+          this.weathercockDir = this.weathercockDir === 1 ? -1 : 1
+          boss.dir = this.weathercockDir
+          this.weathercockSpins++
+          playPlumberCue(this.sound, 'vaneSpin')
+        }
+        break
+      case 'burst':
+      case 'recover':
+        if (boss.timer <= 0) {
+          boss.state = 'walk'
+          boss.timer = WEATHERCOCK_IDLE
+        }
+        break
+      case 'hurt':
+        if (boss.timer <= 0) {
+          boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+          boss.timer = boss.hp > 0 ? WEATHERCOCK_IDLE : 170
+        }
+        return
+      case 'defeat':
+        if (boss.timer <= 0) this.openWeathercockWall()
+        return
+    }
+    const top = boss.y - WEATHERCOCK_TALL
+    const close =
+      Math.abs(boss.x - hero.x) < HALF + 12 &&
+      hero.y + TALL > top &&
+      hero.y < boss.y
+    if (!close) return
+    const stomp = hero.vy > 0.5 && prevBottom <= top + 12
+    if (stomp && boss.state === 'recover') {
+      hero.vy = -7.2
+      this.hitBoss()
+    } else if (stomp) {
+      // A turning vane will not hold her: she glances off its comb.
+      hero.vy = -6
+      hero.vx = hero.x < boss.x ? -2 : 2
+    } else if (boss.state === 'burst') this.hurt(hero.x < boss.x ? -1 : 1)
+  }
+
+  /** A Weathercock stand puts out a fresh vial whenever she is not wearing it. */
+  private restockWeathercockStand(col: number, kind: PlumberPower) {
+    if (this.power === kind) return
+    const x = col * TILE + TILE / 2
+    const stocked = this.pickups.some(
+      (p) => !p.taken && p.kind === kind && Math.abs(p.x - x) < 2,
+    )
+    if (!stocked)
+      this.pickups.push({ x, y: this.boss!.floor - 8, kind, taken: false })
+  }
+
+  /** A Bottled Storm gust in the rattle jams the Weathercock's pivot. */
+  private jamWeathercock(gust: { x: number; y: number }): boolean {
+    const boss = this.boss
+    if (!this.weathercockDef || !boss || boss.state === 'defeat') return false
+    if (Math.abs(boss.x - gust.x) > 20) return false
+    if (Math.abs(boss.y - WEATHERCOCK_TALL / 2 - gust.y) > 28) return false
+    if (boss.state === 'tell') {
+      boss.state = 'recover'
+      boss.timer = WEATHERCOCK_JAM
+      this.weathercockJams++
+      this.taunt('My pivot is jammed!')
+      playPlumberCue(this.sound, 'pivotJam')
+    }
+    return true
+  }
+
+  /** The beaten Weathercock opens the loft's east wall onto the Test. */
+  private openWeathercockWall() {
+    const col = this.weathercockDef!.end
+    for (let row = 0; row < this.stage.rows; row++)
+      if (this.solidAt(col, row) === SOLID_BLOCK) this.setSolid(col, row, 0)
+    this.weathercockOpen = true
+    this.boss = null
+    this.sound.play('extra')
   }
 
   /** The beaten Calliope opens the arena's east wall onto the Test corridor. */
@@ -19050,28 +19245,27 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderWindAndCargo(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderUpdrafts(g)
-    const tail = this.tailwindBlowing
-    if (tail || t % 300 < 150) {
-      const first = Math.max(0, Math.floor(this.camera / TILE))
-      const last = Math.min(
-        this.stage.cols - 1,
-        first + Math.ceil(W / TILE) + 1,
-      )
-      g.strokeStyle = tail
+    // Streaks show each column's wind: its way, and gold when it is strong
+    // (Tailwind, the walkway gale, the Weathercock's spin).
+    const first = Math.max(0, Math.floor(this.camera / TILE))
+    const last = Math.min(this.stage.cols - 1, first + Math.ceil(W / TILE) + 1)
+    g.lineWidth = 1.5
+    for (let col = first; col <= last; col++) {
+      if (!this.windy[col]) continue
+      const wind = this.windAt((col + 0.5) * TILE, t)
+      if (!wind) continue
+      const strong = Math.abs(wind) > GUST
+      g.strokeStyle = strong
         ? 'rgba(255, 214, 120, 0.7)'
         : 'rgba(255, 255, 255, 0.55)'
-      g.lineWidth = 1.5
-      for (let col = first; col <= last; col++) {
-        if (!this.windy[col]) continue
-        for (let k = 0; k < 3; k++) {
-          const y = this.cameraY + 30 + ((col * 37 + k * 71) % 180)
-          const drift = (t * (tail ? 5 : 3) + k * 9 + col * 5) % TILE
-          const x = tail ? col * TILE + drift - 10 : col * TILE + TILE - drift
-          g.beginPath()
-          g.moveTo(x, y)
-          g.lineTo(x + 10, y)
-          g.stroke()
-        }
+      for (let k = 0; k < 3; k++) {
+        const y = this.cameraY + 30 + ((col * 37 + k * 71) % 180)
+        const drift = (t * (strong ? 5 : 3) + k * 9 + col * 5) % TILE
+        const x = wind > 0 ? col * TILE + drift - 10 : col * TILE + TILE - drift
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + 10, y)
+        g.stroke()
       }
     }
     for (const cargo of this.cargo) {
@@ -19427,6 +19621,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const boss = this.boss!
     if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
     if (this.calliopeArena) return this.renderCalliope(g, boss)
+    if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
     if (this.duchessArena && boss.hp > 0) {
       const telling = boss.state === 'tell' || boss.state === 'burst'
@@ -19975,6 +20170,80 @@ export class PlumberRun implements ArcadeGameInstance {
       10,
       '#ffe498',
     )
+  }
+
+  /**
+   * The Weathercock: a brass rooster on a pivot pole over its island. Its
+   * tail shakes while it rattles, it spins edge-on to face-on while it
+   * turns, and jammed it droops nose-down on its pivot.
+   */
+  private renderWeathercock(g: CanvasRenderingContext2D, boss: Boss) {
+    if (boss.state === 'defeat' && this.tick % 8 < 4) return
+    const t = this.tick
+    const pivot = boss.floor - 14
+    g.fillStyle = '#5b4a3a'
+    g.fillRect(boss.x - 2, pivot, 4, 14)
+    g.fillStyle = '#8f7a5c'
+    g.fillRect(boss.x - 8, boss.floor - 4, 16, 4)
+    // The compass arms under the bird: N, S, E, W.
+    g.fillStyle = '#c9a25a'
+    g.fillRect(boss.x - 14, pivot + 4, 28, 2)
+    const spin = boss.state === 'burst'
+    const jammed = boss.state === 'recover'
+    const face = spin ? Math.cos(t * 0.6) : boss.dir
+    const shake = boss.state === 'tell' ? Math.sin(t * 2.2) * 3 : 0
+    g.save()
+    g.translate(boss.x, pivot)
+    if (jammed) g.rotate(0.45 * boss.dir)
+    g.scale(Math.abs(face) < 0.15 ? 0.15 : face, 1)
+    const hurt = boss.state === 'hurt' && t % 6 < 3
+    // Tail feathers (the rattling part), body, neck, head, comb and beak.
+    g.fillStyle = hurt ? '#fff4d2' : '#b8862f'
+    g.beginPath()
+    g.moveTo(-6, -10)
+    g.lineTo(-20, -26 + shake)
+    g.lineTo(-18, -12 + shake)
+    g.lineTo(-22, -6 + shake)
+    g.closePath()
+    g.fill()
+    g.fillStyle = hurt ? '#fff4d2' : '#d9a441'
+    g.beginPath()
+    g.ellipse(0, -10, 10, 7, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillRect(5, -26, 5, 14)
+    g.beginPath()
+    g.arc(9, -28, 5, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#c4473a'
+    g.fillRect(7, -36, 6, 4)
+    g.fillStyle = '#7a5a22'
+    g.beginPath()
+    g.moveTo(13, -29)
+    g.lineTo(19, -27)
+    g.lineTo(13, -25)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#2e2018'
+    g.fillRect(10, -30, 2, 2)
+    g.restore()
+    if (boss.state === 'tell')
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = 'rgba(255, 228, 152, 0.8)'
+        g.beginPath()
+        g.arc(boss.x - 18 * boss.dir, pivot - 22, 6 + i * 4, 0, Math.PI / 2)
+        g.stroke()
+      }
+    const label =
+      boss.state === 'tell'
+        ? 'TAIL RATTLES'
+        : spin
+          ? this.weathercockDir > 0
+            ? 'WIND SWINGS EAST'
+            : 'WIND SWINGS WEST'
+          : jammed
+            ? 'PIVOT JAMMED · STOMP'
+            : 'BOOTS HOLD · STORM JAMS'
+    this.text(g, label, boss.x, boss.floor - 70, 9, '#ffe498')
   }
 
   private renderPulpjaw(g: CanvasRenderingContext2D, boss: Boss) {

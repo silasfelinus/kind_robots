@@ -277,6 +277,41 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 659, dur: 0.22, type: 'sine', vol: 0.04, at: 0.32 },
     ],
   },
+  /** Gondola Keep: the Weathercock's tail rattles before it spins. */
+  tailRattle: {
+    fallback: 'blip',
+    notes: [
+      { freq: 520, to: 470, dur: 0.04, type: 'square', vol: 0.03 },
+      { freq: 560, to: 500, dur: 0.04, type: 'square', vol: 0.03, at: 0.05 },
+      { freq: 1500, to: 900, dur: 0.06, noise: true, vol: 0.025, at: 0.02 },
+    ],
+  },
+  /** The Weathercock spins on its pivot and swings the wind round. */
+  vaneSpin: {
+    fallback: 'warn',
+    notes: [
+      { freq: 900, to: 300, dur: 0.45, noise: true, vol: 0.04 },
+      { freq: 196, to: 392, dur: 0.3, type: 'triangle', vol: 0.04, at: 0.05 },
+      { freq: 392, to: 247, dur: 0.2, type: 'triangle', vol: 0.035, at: 0.3 },
+    ],
+  },
+  /** A Bottled Storm gust jams the Weathercock's pivot with a clank. */
+  pivotJam: {
+    fallback: 'extra',
+    notes: [
+      { freq: 180, to: 120, dur: 0.08, type: 'square', vol: 0.06 },
+      { freq: 1240, to: 1180, dur: 0.18, type: 'sine', vol: 0.03, at: 0.02 },
+    ],
+  },
+  /** Dead Calm: every wind in the keep drops away to stillness. */
+  deadCalm: {
+    fallback: 'level',
+    notes: [
+      { freq: 600, to: 120, dur: 0.4, noise: true, vol: 0.03, lowpass: 900 },
+      { freq: 330, dur: 0.3, type: 'sine', vol: 0.035, at: 0.2 },
+      { freq: 262, dur: 0.4, type: 'sine', vol: 0.03, at: 0.45 },
+    ],
+  },
   /** Lightning Rod Run: a rod hums as its strike gathers (the telegraph). */
   rodHum: {
     fallback: 'warn',

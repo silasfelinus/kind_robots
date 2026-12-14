@@ -10,6 +10,7 @@ import {
   GONDOLA_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
   GLOWPIPE_DELIVERY_CANDIDATES,
+  HALL_OF_HUMS_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -81,6 +82,21 @@ import {
   glowpipeLampCrop,
   glowpipeMineBackdrop,
   glowpipePipeBox,
+  HALL_OF_HUMS_ART,
+  HALL_OF_HUMS_DOOR_HEIGHT,
+  HALL_OF_HUMS_GALLERY_BAND,
+  HALL_OF_HUMS_HAUNT_DROP,
+  HALL_OF_HUMS_HAUNT_HEIGHT,
+  HALL_OF_HUMS_ROOM_SHADE,
+  HALL_OF_HUMS_WHISPER_SHADE,
+  hallOfHumsArt,
+  hallOfHumsDoorSprite,
+  hallOfHumsGalleryTiles,
+  hallOfHumsHauntSprite,
+  hallOfHumsOrganBays,
+  hallOfHumsRoomBackdrops,
+  hallOfHumsWhisperBackdrop,
+  hallOfHumsWhisperCrop,
   ROD_RUN_CODE,
   ROD_RUN_COIL_BAND,
   ROD_RUN_ROD_HEIGHT,
@@ -231,6 +247,13 @@ import {
   GLOW_MINE,
   GLOW_SPLICE,
   GLOW_SPUR,
+  HALL_OF_HUMS,
+  HALL_OF_HUMS_NODE_ID,
+  HUM,
+  HUM_ROOMS,
+  HUSH_CEILING_ROW,
+  HUSH_FLOOR_ROW,
+  hushRoomWidth,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1629,6 +1652,188 @@ assert.equal(glowpipeArt('6-1'), null)
   assert.equal(glowpipePipeBox(pipes[0]!, NaN).w, 4 * TILE * 0.3)
   // The glowstone keeps to about a tile so it reads on its shelf.
   assert.ok(GLOWPIPE_STONE_HEIGHT >= 14 && GLOWPIPE_STONE_HEIGHT <= 2 * TILE)
+}
+
+// Hall of Hums (Hush House 6-h): four reviewed keepers, opt-in delivery; the
+// rejected wallpaper shade (289692) is not a candidate.
+assert.deepEqual(HALL_OF_HUMS_DELIVERY_CANDIDATES, {
+  hallOfHumsGallery: {
+    path: HALL_OF_HUMS_ART.gallery,
+    job: 83726,
+    image: 289688,
+  },
+  hallOfHumsOrganAlcove: {
+    path: HALL_OF_HUMS_ART.organ,
+    job: 83727,
+    image: 289689,
+  },
+  hallOfHumsHummingDoor: {
+    path: HALL_OF_HUMS_ART.door,
+    job: 83728,
+    image: 289690,
+  },
+  hallOfHumsChippedHaunt: {
+    path: HALL_OF_HUMS_ART.haunt,
+    job: 83729,
+    image: 289691,
+  },
+})
+assert.equal(new Set(Object.values(HALL_OF_HUMS_ART)).size, 4)
+assert.ok(
+  !Object.values(PLUMBER_DELIVERY_ART).some(
+    (keeper) => keeper.image === 289692 || keeper.job === 83730,
+  ),
+  'the rejected wallpaper shade is never delivered',
+)
+for (const [key, candidate] of Object.entries(
+  HALL_OF_HUMS_DELIVERY_CANDIDATES,
+)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.equal(
+    (PLUMBER_DELIVERY_ART as Record<string, unknown>)[key],
+    candidate,
+  )
+  assert.ok(candidate.path.includes('/props/hall-of-hums-'))
+  // Unloaded art always falls back to the code-drawn hall.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(plumberSpritePocketArea(HALL_OF_HUMS_ART.haunt), 12)
+assert.equal(plumberSpritePocketArea(HALL_OF_HUMS_ART.door), 0)
+assert.equal(plumberSpriteKeyTolerance(HALL_OF_HUMS_ART.door), 110)
+assert.equal(plumberSpriteKeyTolerance(HALL_OF_HUMS_ART.haunt), 80)
+assert.equal(plumberSpriteKeyTolerance(HALL_OF_HUMS_ART.gallery), 46)
+assert.equal(plumberSpriteKeyTolerance(HALL_OF_HUMS_ART.organ), 46)
+assert.equal(hallOfHumsArt(HALL_OF_HUMS_NODE_ID), HALL_OF_HUMS_ART)
+assert.equal(hallOfHumsArt(BECALMED_INN_NODE_ID), null)
+assert.equal(hallOfHumsArt('6-2'), null)
+{
+  assert.equal(HALL_OF_HUMS.code, HALL_OF_HUMS_NODE_ID)
+  const rows = HALL_OF_HUMS.rows
+  // Each room's plate fills wall to wall, under the ceiling, to the floor.
+  const slots = hallOfHumsRoomBackdrops()
+  assert.equal(slots.length, HUM_ROOMS.length)
+  for (const [index, room] of HUM_ROOMS.entries()) {
+    const slot = slots[index]!
+    const width = hushRoomWidth(room)
+    assert.equal(slot.x, (room.col + 1) * TILE)
+    assert.equal(slot.x + slot.w, (room.col + width - 1) * TILE)
+    assert.equal(slot.y, HUSH_CEILING_ROW * TILE)
+    assert.equal(slot.y + slot.h, HUSH_FLOOR_ROW * TILE)
+    assert.equal(rows[HUSH_CEILING_ROW - 1]![room.col + 1], 'B')
+    assert.equal(rows[HUSH_FLOOR_ROW]![room.col + 1], 'B')
+    assert.equal(rows[HUSH_CEILING_ROW]![room.col], 'B')
+    assert.equal(rows[HUSH_CEILING_ROW]![room.col + width - 1], 'B')
+    assert.equal(rows[HUSH_CEILING_ROW]![room.col + 1], '.')
+    // The gallery band tiles the slot exactly, at full height, unstretched.
+    const pieces = hallOfHumsGalleryTiles(1344, 768, slot)
+    assert.ok(pieces.length >= 1)
+    assert.equal(pieces[0]!.x, slot.x)
+    let at = slot.x
+    for (const piece of pieces) {
+      assert.ok(Math.abs(piece.x - at) < 1e-6)
+      at = piece.x + piece.w
+      assert.equal(piece.y, slot.y)
+      assert.equal(piece.h, slot.h)
+      assert.equal(piece.sh, 768)
+      assert.ok(
+        Math.abs(piece.sx - 1344 * HALL_OF_HUMS_GALLERY_BAND.left) < 1e-9,
+      )
+      assert.ok(Math.abs(piece.sw / piece.sh - piece.w / piece.h) < 1e-9)
+      assert.ok(
+        piece.sx + piece.sw <= 1344 * HALL_OF_HUMS_GALLERY_BAND.right + 1e-6,
+      )
+    }
+    assert.ok(Math.abs(at - (slot.x + slot.w)) < 1e-6)
+  }
+  assert.deepEqual(hallOfHumsGalleryTiles(0, 768, slots[0]!), [])
+  // The long rooms repeat the band many times over.
+  const long = slots[HUM.rooms.wallpaper]!
+  assert.ok(hallOfHumsGalleryTiles(1344, 768, long).length > 15)
+  // The whispering gallery's plate fills its dome, darker than the rooms.
+  const dome = hallOfHumsWhisperBackdrop()
+  const { whisper } = HUM
+  assert.equal(dome.x, (whisper.left + 1) * TILE)
+  assert.equal(dome.x + dome.w, (whisper.left + whisper.width - 1) * TILE)
+  assert.equal(dome.y, (whisper.top + 1) * TILE)
+  assert.equal(dome.y + dome.h, whisper.floor * TILE)
+  assert.equal(rows[whisper.top]![whisper.left + 1], 'B')
+  assert.equal(rows[whisper.top + 1]![whisper.left], 'B')
+  assert.equal(rows[whisper.top + 1]![whisper.left + 1], '.')
+  assert.equal(rows[whisper.floor]![whisper.left + 1], '#')
+  const domeCrop = hallOfHumsWhisperCrop(1344, 768)
+  assert.ok(Math.abs(domeCrop.sw / domeCrop.sh - dome.w / dome.h) < 1e-9)
+  assert.ok(domeCrop.sx >= 1344 * HALL_OF_HUMS_GALLERY_BAND.left - 1e-9)
+  assert.ok(
+    domeCrop.sx + domeCrop.sw <= 1344 * HALL_OF_HUMS_GALLERY_BAND.right + 1e-9,
+  )
+  assert.ok(HALL_OF_HUMS_WHISPER_SHADE > HALL_OF_HUMS_ROOM_SHADE)
+  assert.ok(HALL_OF_HUMS_ROOM_SHADE > 0 && HALL_OF_HUMS_WHISPER_SHADE < 1)
+  // Two organ bays in the Organ Alcove, at full room height and unstretched:
+  // one centred on the organ loft, one behind the mid checkpoint.
+  const alcove = slots[HUM.rooms.organ]!
+  const bays = hallOfHumsOrganBays(1344, 768)
+  assert.equal(bays.length, 2)
+  const { loft, checkpoint } = HUM.organ
+  for (const bay of bays) {
+    assert.equal(bay.y, alcove.y)
+    assert.equal(bay.h, alcove.h)
+    assert.ok(Math.abs(bay.sw / bay.sh - bay.w / bay.h) < 1e-9)
+    assert.ok(bay.x >= alcove.x && bay.x + bay.w <= alcove.x + alcove.w)
+  }
+  assert.ok(
+    Math.abs(
+      bays[0]!.x + bays[0]!.w / 2 - ((loft.from + loft.to + 1) / 2) * TILE,
+    ) < 1e-9,
+  )
+  assert.ok(
+    Math.abs(bays[1]!.x + bays[1]!.w / 2 - (checkpoint + 0.5) * TILE) < 1e-9,
+  )
+  assert.equal(rows[HUSH_FLOOR_ROW - 1]![checkpoint], 'K')
+  assert.equal(rows[loft.row]![loft.from], '=')
+  // The bays do not overlap, and the loft bay spans the loft and its pipes.
+  assert.ok(bays[0]!.x + bays[0]!.w < bays[1]!.x)
+  assert.ok(bays[0]!.x <= loft.from * TILE)
+  assert.ok(bays[0]!.x + bays[0]!.w >= (loft.to + 1) * TILE)
+  assert.deepEqual(hallOfHumsOrganBays(1344, 0), [])
+  // A painted door stands in its doorway; its leaf sits inside its frame.
+  const door = hallOfHumsDoorSprite(100, 200, 0.65)
+  assert.equal(door.h, HALL_OF_HUMS_DOOR_HEIGHT)
+  assert.equal(door.y + door.h, 200)
+  assert.ok(Math.abs(door.x + door.w / 2 - 100) < 1e-9)
+  assert.ok(door.leaf.x > door.x && door.leaf.x + door.leaf.w < door.x + door.w)
+  assert.ok(
+    door.leaf.y > door.y && door.leaf.y + door.leaf.h <= door.y + door.h,
+  )
+  assert.equal(
+    hallOfHumsDoorSprite(0, 0, NaN).w,
+    HALL_OF_HUMS_DOOR_HEIGHT * 0.65,
+  )
+  // The door keeps the valve's height so the cues above it stay clear.
+  assert.equal(HALL_OF_HUMS_DOOR_HEIGHT, 48)
+  // The haunt: its chip on the rim mirrors with her facing.
+  const right = hallOfHumsHauntSprite(100, 200, 1, 1.1)
+  const left = hallOfHumsHauntSprite(100, 200, -1, 1.1)
+  assert.equal(right.h, HALL_OF_HUMS_HAUNT_HEIGHT)
+  assert.equal(right.y + right.h, 200 + HALL_OF_HUMS_HAUNT_DROP)
+  assert.ok(Math.abs(right.x + right.w / 2 - 100) < 1e-9)
+  assert.equal(right.flip, false)
+  assert.equal(left.flip, true)
+  assert.ok(Math.abs(right.chip.x - 100 - (100 - left.chip.x)) < 1e-9)
+  assert.ok(right.chip.x > right.x && right.chip.x < right.x + right.w)
+  assert.ok(right.chip.y >= right.y && right.chip.y < right.y + right.h / 4)
+  assert.equal(
+    hallOfHumsHauntSprite(0, 0, 1, 0).w,
+    HALL_OF_HUMS_HAUNT_HEIGHT * 1.1,
+  )
+  assert.ok(
+    HALL_OF_HUMS_HAUNT_HEIGHT >= 20 && HALL_OF_HUMS_HAUNT_HEIGHT <= 2 * TILE,
+  )
 }
 
 // Rose Chapel (6-c): the reviewed crystal nave is the chapel's and its

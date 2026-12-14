@@ -47,6 +47,16 @@ import {
   silicaArt,
   silicaArchSprite,
   glowpipeArt,
+  hallOfHumsArt,
+  hallOfHumsDoorSprite,
+  hallOfHumsGalleryTiles,
+  hallOfHumsHauntSprite,
+  hallOfHumsOrganBays,
+  hallOfHumsRoomBackdrops,
+  hallOfHumsWhisperBackdrop,
+  hallOfHumsWhisperCrop,
+  HALL_OF_HUMS_ROOM_SHADE,
+  HALL_OF_HUMS_WHISPER_SHADE,
   glowpipeCavernFade,
   glowpipeLampBackdrop,
   glowpipeLampCrop,
@@ -15723,6 +15733,8 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       }
     }
+    const humPlates = painted ? hallOfHumsArt(this.stage.code) : null
+    if (humPlates) this.renderHallOfHumsBackdrops(g, humPlates)
     const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
     const bellowsPlate = bellows ? stagePlate(bellows) : null
     if (bellowsPlate)
@@ -16234,7 +16246,9 @@ export class PlumberRun implements ArcadeGameInstance {
           g.translate(0, y * 2)
           g.scale(1, -1)
         }
-        drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
+        if (this.humHall)
+          this.drawHumDoorProp(g, x, y, this.humDoorNote(index, side))
+        else drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
         if (this.innWindows.length)
@@ -16400,18 +16414,14 @@ export class PlumberRun implements ArcadeGameInstance {
     if (test < 0) {
       const x = at(30)
       const y = 14 * TILE + bob
-      drawTeacup(g, x, y, -1, t, 0.6)
+      this.drawHumTeacup(g, x, y, -1, 0.6)
       if (t - this.humDecoySang.at < 50)
         this.renderHumNote(g, x, y - 26, this.humDecoySang.note, 0.8)
     }
     if (test <= 0) {
       const x = at(-30)
       const y = 15.5 * TILE + bob
-      drawTeacup(g, x, y, 1, t, 1)
-      g.fillStyle = '#f8c76f'
-      g.fillRect(x - 8, y - 15, 16, 2)
-      g.fillStyle = '#3d3354'
-      g.fillRect(x + 3, y - 15, 4, 3)
+      this.drawHumTeacup(g, x, y, 1, 1, true)
       this.text(g, 'CHIPPED', x, y - 46, 8, '#f8c76f')
       if (t - this.humSang.at < 50) {
         this.renderHumNote(g, x, y - 26, this.humSang.note)
@@ -16473,7 +16483,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const a = t / 24 + (k * Math.PI * 2) / HUM_NOTES.length
       const x = cx + Math.cos(a) * 54
       const y = cy + Math.sin(a) * 22
-      drawTeacup(g, x, y, Math.cos(a) < 0 ? 1 : -1, t, 0.8)
+      this.drawHumTeacup(g, x, y, Math.cos(a) < 0 ? 1 : -1, 0.8)
       this.renderHumNote(g, x, y - 24, k, 0.9)
     }
     this.text(g, 'HUSH BREAKS · EVERY HAUNT SINGS', cx, cy - 58, 11, '#ffb3d9')
@@ -18256,6 +18266,151 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.highContrast || this.customLevel || this.endless) return null
     const art = glowpipeArt(this.stage.code)
     return art ? keyedSprite(art[key]) : null
+  }
+
+  /** A keyed Hall of Hums prop, or null until its art is delivered. */
+  private hallOfHumsProp(key: 'door' | 'haunt') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = hallOfHumsArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /**
+   * The hall's painted rooms: the damask door gallery tiled through every
+   * room, the organ bays in the Organ Alcove (behind its loft and its
+   * checkpoint) and the gallery again, darker, in the whispering gallery.
+   * Walls, pipes, the loft, doors, haunts and shades stay authored.
+   */
+  private renderHallOfHumsBackdrops(
+    g: CanvasRenderingContext2D,
+    art: NonNullable<ReturnType<typeof hallOfHumsArt>>,
+  ) {
+    const left = this.camera - TILE
+    const right = this.camera + W + TILE
+    const visible = (slot: { x: number; w: number }) =>
+      slot.x < right && slot.x + slot.w > left
+    const gallery = stagePlate(art.gallery)
+    if (gallery) {
+      const iw = gallery.naturalWidth || gallery.width
+      const ih = gallery.naturalHeight || gallery.height
+      for (const slot of hallOfHumsRoomBackdrops()) {
+        if (!visible(slot)) continue
+        for (const piece of hallOfHumsGalleryTiles(iw, ih, slot))
+          if (visible(piece))
+            g.drawImage(
+              gallery,
+              piece.sx,
+              piece.sy,
+              piece.sw,
+              piece.sh,
+              piece.x,
+              piece.y,
+              piece.w,
+              piece.h,
+            )
+        g.fillStyle = `rgba(14, 8, 24, ${HALL_OF_HUMS_ROOM_SHADE})`
+        g.fillRect(slot.x, slot.y, slot.w, slot.h)
+      }
+      const dome = hallOfHumsWhisperBackdrop()
+      if (visible(dome)) {
+        const { sx, sy, sw, sh } = hallOfHumsWhisperCrop(iw, ih)
+        if (sw > 0 && sh > 0) {
+          g.drawImage(gallery, sx, sy, sw, sh, dome.x, dome.y, dome.w, dome.h)
+          g.fillStyle = `rgba(8, 6, 18, ${HALL_OF_HUMS_WHISPER_SHADE})`
+          g.fillRect(dome.x, dome.y, dome.w, dome.h)
+        }
+      }
+    }
+    const organ = stagePlate(art.organ)
+    if (organ)
+      for (const bay of hallOfHumsOrganBays(
+        organ.naturalWidth || organ.width,
+        organ.naturalHeight || organ.height,
+      ))
+        if (visible(bay))
+          g.drawImage(
+            organ,
+            bay.sx,
+            bay.sy,
+            bay.sw,
+            bay.sh,
+            bay.x,
+            bay.y,
+            bay.w,
+            bay.h,
+          )
+  }
+
+  /**
+   * A haunted teacup: the painted haunt once delivered (Hall of Hums only),
+   * else the code-drawn cup. The chip mark, songs and labels stay drawn.
+   */
+  private drawHumTeacup(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    dir: number,
+    alpha: number,
+    chipped = false,
+  ) {
+    const painted = this.hallOfHumsProp('haunt')
+    if (!painted) {
+      drawTeacup(g, x, y, dir, this.tick, alpha)
+      if (chipped) {
+        g.fillStyle = '#f8c76f'
+        g.fillRect(x - 8, y - 15, 16, 2)
+        g.fillStyle = '#3d3354'
+        g.fillRect(x + 3, y - 15, 4, 3)
+      }
+      return
+    }
+    const box = hallOfHumsHauntSprite(x, y, dir, painted.width / painted.height)
+    g.save()
+    g.globalAlpha *= alpha
+    g.translate(box.x + (box.flip ? box.w : 0), box.y)
+    if (box.flip) g.scale(-1, 1)
+    g.drawImage(painted.canvas, 0, 0, box.w, box.h)
+    g.restore()
+    if (!chipped) return
+    // The chip: a dark bite out of the rim with a gold glint beside it, so
+    // the chipped haunt still stands apart from the plain decoys.
+    const { x: cx, y: cy } = box.chip
+    g.fillStyle = '#f8c76f'
+    g.fillRect(cx - 7, cy - 1, 4, 2)
+    g.fillRect(cx + 3, cy - 1, 4, 2)
+    g.fillStyle = '#3d3354'
+    g.beginPath()
+    g.moveTo(cx - 3, cy - 1)
+    g.lineTo(cx + 3, cy - 1)
+    g.lineTo(cx, cy + 4)
+    g.closePath()
+    g.fill()
+  }
+
+  /** The DO-RE-MI-SOL-LA door prop: painted (Hall of Hums), else the valve. */
+  private drawHumDoorProp(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    note: number,
+  ) {
+    const painted = this.hallOfHumsProp('door')
+    if (!painted) {
+      drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
+      return
+    }
+    const door = hallOfHumsDoorSprite(x, y, painted.width / painted.height)
+    g.drawImage(painted.canvas, door.x, door.y, door.w, door.h)
+    // The note's colour tints the leaf and caps the lintel, so each door's
+    // pitch reads without hearing it; the note cue still draws above.
+    const color = HUM_NOTES[note]!.color
+    g.save()
+    g.globalAlpha *= 0.32
+    g.fillStyle = color
+    g.fillRect(door.leaf.x, door.leaf.y, door.leaf.w, door.leaf.h)
+    g.restore()
+    g.fillStyle = color
+    g.fillRect(door.x, door.y - 1, door.w, 3)
   }
 
   /** A keyed Silica Steps prop, or null until its art is delivered. */

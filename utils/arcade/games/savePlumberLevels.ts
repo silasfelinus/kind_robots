@@ -419,6 +419,10 @@ export type StageDef = {
    * spout rises from.
    */
   hostWorld?: number
+  /** Descending shafts show more of the fall than the ceiling. */
+  descent?: true
+  /** Whole brittle crystal spans shatter on a hard Ballast Boots landing. */
+  crystalFloors?: { row: number; from: number; to: number }[]
   rows: string[]
   secretExit?: { col: number; row: number }
   /**
@@ -6857,7 +6861,7 @@ export const ROSE_CHAPEL_CODE = '6-c'
 
 /**
  * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
- * declare them with `roseRails`; 6-4, 7-4 and sky-4 are still to be built and
+ * declare them with `roseRails`; 7-4 and sky-4 are still to be built and
  * must add theirs, reading the saved clear through `roseRailsPowered`.
  */
 export const ROSE_RAIL_NODES = [
@@ -13785,6 +13789,89 @@ export const QUARTZ_KEEP: StageDef = {
   ),
 }
 
+/**
+ * The Long Drop (6-4, GEN2-WORLDS.md): a descending mine. The separate course
+ * code preserves Gen-1 6-4 for the castle. Upper windward shelf, brittle
+ * intermediate crystal floors, inspection checkpoint and lower Rose rails.
+ * The final Falling Up and mimic-puddle Test are authored in later slices.
+ */
+export const LONG_DROP_NODE_ID = '6-4'
+export const LONG_DROP = (() => {
+  // Each terrace has its own elevation and a generous landing bank. The
+  // first fall is substantially deeper, allowing a glide against the wind.
+  const heights = [12, 36, 48, 58, 68, 80, 90, 102, 112, 126]
+  const widths = [60, 80, 84, 78, 90, 86, 82, 78, 88, 110]
+  let next = 0
+  const terraces = heights.map((row, i) => {
+    const from = next
+    next += widths[i]!
+    return { from, to: next - 1, row }
+  })
+  const cave = { from: 78, to: 95, row: 30, gear: 86 }
+  const crystals = [2, 5, 7].map((i) => ({
+    row: terraces[i - 1]!.row + 7,
+    from: terraces[i]!.from,
+    to: terraces[i]!.from + 9,
+  }))
+  const mid = terraces[4]!
+  const finish = terraces[9]!
+  const rails = [
+    [finish.from + 29, finish.from + 31],
+    [finish.from + 53, finish.from + 55],
+  ] as const
+  return {
+    terraces,
+    cave,
+    crystals,
+    checkpoint: { col: mid.from + 25, row: mid.row },
+    finish,
+    rails,
+    goal: finish.to - 5,
+    rows: finish.row + 3,
+    width: next,
+  }
+})()
+
+function longDropCell(col: number, row: number): string {
+  const drop = LONG_DROP
+  const terrace = drop.terraces.find((t) => inSpan(col, t))!
+  if (drop.rails.some(([from, to]) => col >= from && col <= to) && row >= terrace.row)
+    return '.'
+  if (drop.crystals.some((span) => row === span.row && inSpan(col, span)))
+    return 'B'
+  if (inSpan(col, drop.cave)) {
+    if (row === drop.cave.row) return '='
+    if (row === drop.cave.row - 1 && col === drop.cave.gear) return '*'
+    if (row === drop.cave.row - 1 && (col === 81 || col === 91)) return 'o'
+  }
+  if (row >= terrace.row) return '#'
+  if (row !== terrace.row - 1) return '.'
+  if (col === 2) return '@'
+  if (col === 8) return '7'
+  if (drop.crystals.some((span) => col === span.from - 8)) return '5'
+  if (col === drop.checkpoint.col) return 'K'
+  if (col === drop.goal) return 'G'
+  // Fresh bellows before the second half and after the brittle floors.
+  if (col === drop.terraces[4]!.from + 5 || col === drop.finish.from + 5)
+    return '7'
+  if (col === terrace.from + 18 && terrace !== drop.terraces[0]) return '+'
+  if (col >= terrace.to - 15 && col < terrace.to - 4 && col % 3 === 0)
+    return 'o'
+  return '.'
+}
+
+export const LONG_DROP_COURSE: StageDef = {
+  code: '6-drop',
+  name: 'The Long Drop',
+  descent: true,
+  crystalFloors: LONG_DROP.crystals.map((span) => ({ ...span })),
+  switchBlocks: roseRails(LONG_DROP.finish.row, LONG_DROP.rails),
+  windRooms: [{ from: 60, to: 95, dir: -1, steady: true }],
+  rows: Array.from({ length: LONG_DROP.rows }, (_, row) =>
+    Array.from({ length: LONG_DROP.width }, (_, col) => longDropCell(col, row)).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -13796,6 +13883,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [WINDMILL_NODE_ID, WINDMILL_PLATFORM],
   [AIRSHIP_NODE_ID, AIRSHIP_SORTING_YARD],
   [ROD_RUN_NODE_ID, LIGHTNING_ROD_RUN],
+  [LONG_DROP_NODE_ID, LONG_DROP_COURSE],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -13884,6 +13972,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
   QUARTZ_KEEP.code,
+  LONG_DROP_COURSE.code,
 ]
 
 export function stageWorld(code: string): number {

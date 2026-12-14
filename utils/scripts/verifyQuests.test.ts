@@ -969,3 +969,50 @@ console.log('Superfamous shared quest book: OK')
   )
   console.log('Emperor of Dust shared quest book: OK')
 }
+
+// Cthulhuquarium (t-111): Charlotte's Errands. The tank is server-owned, so
+// every metric follows a confirmed server response, once per deed.
+{
+  const cqBook = questBookBySlug('cthulhuquarium')!
+  assert.ok(cqBook.daily.length >= 4)
+  assert.ok(cqBook.weekly.length >= 4)
+  assert.ok(cqBook.evergreen.length >= 5)
+  const store = read('stores/cthulhuquariumTankStore.ts')
+  for (const metric of new Set(
+    [...cqBook.daily, ...cqBook.weekly, ...cqBook.evergreen].map(
+      (quest) => quest.metric,
+    ),
+  ))
+    assert.equal(
+      store.split("questCount('" + metric + "'").length - 1,
+      1,
+      'cthulhuquarium reports ' + metric + ' from one action',
+    )
+  // Loading or settling the tank never counts toward an errand.
+  const loadBody = store.slice(
+    store.indexOf('async function load(): Promise<void>'),
+    store.indexOf('async function loadCatalog(): Promise<void>'),
+  )
+  assert.doesNotMatch(loadBody, /questCount\(/)
+  const game = read('components/cthulhuquarium/cthulhuquarium-game.vue')
+  assert.match(
+    game,
+    /<kr-quest-board\s+game="cthulhuquarium"\s+heading="Charlotte’s Errands"/,
+  )
+  assert.match(game, /data-testid="cq-errands-open"/)
+  assert.ok(
+    game.indexOf('await gameSaves.prepare(CTHULHUQUARIUM_QUEST_GAME)') <
+      game.indexOf('await tankStore.load()'),
+    'the account quest progress lands before the tank loads',
+  )
+  assert.match(
+    read('components/cthulhuquarium/cthulhuquarium-title-card.vue'),
+    /data-testid="cq-title-errands"/,
+  )
+  let state = emptyQuestState(noon)
+  state = recordQuestMetric(state, 'floor-opened', 1, noon)
+  const opened = claimQuest(cqBook, state, 'ever-floor', noon)
+  assert.equal(opened.stars, 3)
+  assert.equal(claimQuest(cqBook, opened.state, 'ever-floor', noon).stars, 0)
+  console.log('Cthulhuquarium shared quest book: OK')
+}

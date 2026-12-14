@@ -12,9 +12,10 @@
  *
  * Games that already keep an account save through their own route (Bespoke
  * Abode, Crystal Street, Deepheart, MONSTRIQUE, The Ruler Is Hooked, Kind
- * Tarot, Save the Plumber, Space Couch, Zuzu Gamebook, Slime City,
- * Cthulhuquarium) are not registered here: they are already saved across
- * devices, and moving them is a separate, per-game change.
+ * Tarot, Save the Plumber, Space Couch, Zuzu Gamebook, Slime City) are not
+ * registered here: they are already saved across devices, and moving them is
+ * a separate, per-game change. Cthulhuquarium's tank lives on the server; it
+ * registers only its quest progress, which has no other way across devices.
  */
 import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
 import { questStorageKey } from '../quests/registry'
@@ -128,6 +129,13 @@ const specs: GameSaveSpec[] = [
     // A finished 50-day reign packs to about 160 KB; the autosave and all
     // three slots can each hold one, so the default 512 KB is too small.
     maxBytes: 2 * 1024 * 1024,
+  },
+  {
+    slug: 'cthulhuquarium',
+    title: 'Cthulhuquarium',
+    // The tank itself is server-authoritative (/api/aquarium); only the
+    // shared quest board's device progress needs carrying.
+    keys: [questStorageKey('cthulhuquarium')],
   },
 ]
 

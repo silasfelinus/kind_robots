@@ -663,7 +663,7 @@ const canvas = new Proxy(
   playTest(driver)
   assert.equal(run.mode, 'clear')
   assert.equal(run.deaths, 1)
-  for (let i = 0; i < 400 && run.mode !== 'map'; i++) step()
+  for (let i = 0; i < 400 && (run.mode as string) !== 'map'; i++) step()
   assert.equal(run.mode, 'map')
   assert.ok(run.done.has('6-h'))
 }
@@ -791,7 +791,7 @@ const canvas = new Proxy(
     ticks >= 60 * 135 && ticks <= 60 * 270,
     `the course plays in its 4.5-minute band, 135-270 s (${ticks} ticks)`,
   )
-  for (let i = 0; i < 400 && run.mode !== 'map'; i++) driver.step()
+  for (let i = 0; i < 400 && (run.mode as string) !== 'map'; i++) driver.step()
   assert.equal(run.mode, 'map', 'back on the map')
   assert.ok(run.done.has('6-h'))
   assert.ok(nodeReachable('6-3', run.progress), 'the road on to 6-3 opens')

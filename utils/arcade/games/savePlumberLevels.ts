@@ -1045,6 +1045,23 @@ export type StageDef = {
    */
   lightningRods?: { col: number; row: number; period: number; phase: number }[]
   /**
+   * Echo bells (GEN2-WORLDS.md 6-f Quartz Keep's echo corridor Test). Each
+   * hangs over column `col` above the floor whose top is row `row`. Every
+   * `period` ticks (offset by `phase`) it tilts for a moment, the telegraph,
+   * then rings: a shockwave runs each way along the floor from the bell and
+   * dies at the walls of its chamber, columns `from` to `to`. Each ring takes
+   * the next height of `peal` in turn: `high` is ducked, `low` is jumped.
+   */
+  echoBells?: {
+    col: number
+    row: number
+    period: number
+    phase: number
+    peal: readonly ('high' | 'low')[]
+    from: number
+    to: number
+  }[]
+  /**
    * Wind rooms (GEN2-WORLDS.md 5-f Gondola Keep): the wind blows over the
    * columns `from` to `to` toward `dir` (east 1, west -1). It gusts for half
    * of every cycle like a wind corridor, or blows `steady` all the time;
@@ -13386,7 +13403,9 @@ export const GONDOLA_KEEP: StageDef = {
  * action echoes can backfire when she varies her moves. Crystal Growth, the
  * Wildwater, is tapped in the cutting room: every landing there plants a
  * crystal that grows into a ledge once she steps off it, and two stacked
- * crystals reach the Pearl. The echo corridor Test follows in a later slice.
+ * crystals reach the Pearl. Past the Warden, the echo corridor Test is a
+ * row of bell chambers in three parts: low peals she jumps, high peals she
+ * ducks, then changing peals whose bell's tilt names the height to come.
  */
 export const QUARTZ_NODE_ID = '6-f'
 const QUARTZ_FLOOR = 21
@@ -13458,16 +13477,45 @@ export const QUARTZ_LOWER_HALLS: readonly QuartzHallKind[] = [
   'one',
   'back',
   'two',
+  'back',
+  'one',
 ]
 export const QUARTZ_UPPER_HALLS: readonly QuartzHallKind[] = [
-  'back',
-  'one',
   'two',
   'back',
   'two',
   'one',
   'back',
   'two',
+]
+
+/**
+ * The echo corridor Test: bell chambers QUARTZ_CHAMBER_WIDTH tiles wide,
+ * each a lintel she walks under and one bell near its east end. A ring's
+ * shockwaves die at the chamber's walls before its bell tilts again.
+ */
+export const QUARTZ_CHAMBER_WIDTH = 28
+export const QUARTZ_BELL_PERIOD = 180
+/** Where a chamber's bell hangs, from its west lintel. */
+const QUARTZ_BELL_AT = 22
+type QuartzPeal = readonly ('high' | 'low')[]
+/** The corridor's three parts, chamber by chamber. */
+export const QUARTZ_CORRIDOR: readonly {
+  part: 'low' | 'high' | 'changing'
+  peals: readonly QuartzPeal[]
+}[] = [
+  { part: 'low', peals: [['low'], ['low'], ['low'], ['low']] },
+  { part: 'high', peals: [['high'], ['high'], ['high'], ['high']] },
+  {
+    part: 'changing',
+    peals: [
+      ['low', 'high'],
+      ['high', 'low'],
+      ['low', 'low', 'high'],
+      ['high', 'high', 'low'],
+      ['low', 'high', 'high'],
+    ],
+  },
 ]
 
 export const QUARTZ = (() => {
@@ -13522,7 +13570,27 @@ export const QUARTZ = (() => {
   )
   const gate = upperFrom + upper.length * QUARTZ_HALL_WIDTH
   const arena = { gate, end: gate + 24, warden: gate + 16 }
-  const finishFrom = arena.end + 1
+  const corridorFrom = arena.end + 1
+  const chambers = QUARTZ_CORRIDOR.flatMap(({ part, peals }) =>
+    peals.map((peal) => ({ part, peal })),
+  ).map(({ part, peal }, k) => {
+    const left = corridorFrom + k * QUARTZ_CHAMBER_WIDTH
+    return {
+      part,
+      peal,
+      left,
+      wall: left + QUARTZ_CHAMBER_WIDTH - 1,
+      bell: left + QUARTZ_BELL_AT,
+      /** Staggered, so no two neighbouring bells ring together. */
+      phase: (k * 67) % QUARTZ_BELL_PERIOD,
+    }
+  })
+  const corridor = {
+    from: corridorFrom,
+    end: corridorFrom + chambers.length * QUARTZ_CHAMBER_WIDTH,
+    chambers,
+  }
+  const finishFrom = corridor.end + 1
   const finish = { from: finishFrom, goal: finishFrom + 14 }
   const width = finishFrom + 28
   const left = width + 2
@@ -13535,6 +13603,7 @@ export const QUARTZ = (() => {
     upper,
     cutting,
     arena,
+    corridor,
     finish,
     width,
     /** The geode vault under the cutting room: three bounces to the Gear. */
@@ -13624,6 +13693,28 @@ function quartzArenaCell(col: number, row: number): string {
   return '.'
 }
 
+/** The echo bells, one per corridor chamber, in course order. */
+export const QUARTZ_BELLS: NonNullable<StageDef['echoBells']> =
+  QUARTZ.corridor.chambers.map((chamber) => ({
+    col: chamber.bell,
+    row: QUARTZ_FLOOR,
+    period: QUARTZ_BELL_PERIOD,
+    phase: chamber.phase,
+    peal: chamber.peal,
+    from: chamber.left,
+    to: chamber.wall,
+  }))
+
+function quartzCorridorCell(col: number, row: number): string {
+  const { corridor } = QUARTZ
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (col === corridor.end) return row <= QUARTZ_LINTEL ? 'B' : '.'
+  const o = (col - corridor.from) % QUARTZ_CHAMBER_WIDTH
+  if (o === 0 && row <= QUARTZ_LINTEL) return 'B'
+  if (row === QUARTZ_FLOOR - 4 && o >= 6 && o <= 12 && o % 3 === 0) return 'o'
+  return '.'
+}
+
 function quartzFinishCell(col: number, row: number): string {
   const { finish, width } = QUARTZ
   if (col === width - 1) return 'B'
@@ -13654,6 +13745,7 @@ function quartzCell(col: number, row: number): string {
   const lock = quartzLockCell(col, row)
   if (lock) return lock
   if (col >= K.finish.from) return quartzFinishCell(col, row)
+  if (col >= K.corridor.from) return quartzCorridorCell(col, row)
   if (col >= K.arena.gate) return quartzArenaCell(col, row)
   if (col >= K.cutting.from && col <= K.cutting.wall)
     return quartzCuttingCell(col, row)
@@ -13685,6 +13777,7 @@ export const QUARTZ_KEEP: StageDef = {
   },
   crystalFaces: QUARTZ_FACES,
   prismLocks: QUARTZ_LOCKS,
+  echoBells: QUARTZ_BELLS,
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: QUARTZ.vault.left + QUARTZ.vault.width }, (_, col) =>
       quartzCell(col, row),

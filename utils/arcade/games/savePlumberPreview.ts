@@ -1032,6 +1032,59 @@ export const ROD_BOLT = 16
 export const ROD_HEIGHT = 4
 export const ROD_REACH = 2 * TILE
 export const ROD_PULL = 5 * TILE
+/**
+ * Echo bells (6-f Quartz Keep's echo corridor Test): a bell tilts for
+ * ECHO_BELL_TILT ticks (half a second), its telegraph, then rings at the
+ * start of its next period. Each ring sends a shockwave both ways along its
+ * floor at ECHO_BELL_SPEED pixels a tick, ECHO_BELL_HIGH pixels up (ducked)
+ * or ECHO_BELL_LOW pixels up (jumped), until it reaches its chamber's walls.
+ */
+export const ECHO_BELL_TILT = 30
+export const ECHO_BELL_SPEED = 3
+export const ECHO_BELL_HIGH = 18
+export const ECHO_BELL_LOW = 5
+
+export type EchoBell = NonNullable<StageDef['echoBells']>[number]
+export type EchoBellWave = { x: number; y: number; dir: 1 | -1 }
+
+/** Ticks since a bell last rang, on tick `tick`. */
+export function echoBellPhase(bell: EchoBell, tick: number): number {
+  return (((tick + bell.phase) % bell.period) + bell.period) % bell.period
+}
+
+/** The height of the ring `ahead` rings from the last one (0: the last). */
+export function echoBellPeal(
+  bell: EchoBell,
+  tick: number,
+  ahead = 0,
+): 'high' | 'low' {
+  const ring = Math.floor((tick + bell.phase) / bell.period) + ahead
+  const n = bell.peal.length
+  return bell.peal[((ring % n) + n) % n]!
+}
+
+/** Whether a bell is tilting, its telegraph, on tick `tick`. */
+export function echoBellTilting(bell: EchoBell, tick: number): boolean {
+  return echoBellPhase(bell, tick) >= bell.period - ECHO_BELL_TILT
+}
+
+/** The last ring's shockwaves still inside the bell's chamber. */
+export function echoBellWaves(bell: EchoBell, tick: number): EchoBellWave[] {
+  if (tick + bell.phase < bell.period) return []
+  const age = echoBellPhase(bell, tick)
+  const x = (bell.col + 0.5) * TILE
+  const y =
+    bell.row * TILE -
+    (echoBellPeal(bell, tick) === 'high' ? ECHO_BELL_HIGH : ECHO_BELL_LOW)
+  const waves: EchoBellWave[] = []
+  for (const dir of [-1, 1] as const) {
+    const at = x + dir * ECHO_BELL_SPEED * age
+    if (at >= bell.from * TILE && at <= (bell.to + 1) * TILE)
+      waves.push({ x: at, y, dir })
+  }
+  return waves
+}
+
 /** Charged (5-4's Wildwater): how fast she walks up a wall. */
 export const CHARGED_CLIMB = 1.6
 
@@ -1940,6 +1993,9 @@ export class PlumberRun implements ArcadeGameInstance {
   lightningRods: LightningRod[] = []
   /** Strikes that hit her on this course (Lightning Rod Run). */
   rodStrikes = 0
+  /** Quartz Keep's echo bells, and the shockwaves that hit her. */
+  echoBells: EchoBell[] = []
+  bellHits = 0
   /** Charged: walking up a wall this tick, or stuck to a ceiling. */
   wallWalking = false
   ceilingWalking = false
@@ -3450,6 +3506,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.millWheels = def.millWheels ?? []
     this.lightningRods = def.lightningRods ?? []
     this.rodStrikes = 0
+    this.echoBells = def.echoBells ?? []
+    this.bellHits = 0
     this.wallWalking = false
     this.ceilingWalking = false
     this.updrafts = def.updrafts ?? []
@@ -6676,6 +6734,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.mode !== 'play') return
     this.updateLightningRods()
     if (this.mode !== 'play') return
+    this.updateEchoBells()
+    if (this.mode !== 'play') return
     if (!this.clockStopped) this.updateWinterHazards(prevBottom)
     if (this.stage.space) this.updateSpaceHazards()
     if (!this.clockStopped) {
@@ -7592,6 +7652,34 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hurt(hero.x < x ? -1 : 1)
       if (this.stageHits > hits) this.rodStrikes++
       if (this.mode !== 'play') return
+    }
+  }
+
+  /**
+   * Quartz Keep's echo bells: a bell she can see tilts with a warning, then
+   * rings; its shockwaves hurt her where they cross her body, inside its
+   * chamber only. Ducking clears a high ring, a jump clears a low one.
+   */
+  private updateEchoBells() {
+    if (!this.echoBells.length || this.activePipeRoom) return
+    const hero = this.hero
+    const feet = hero.y + TALL
+    const top = this.heroTop
+    for (const bell of this.echoBells) {
+      const at = echoBellPhase(bell, this.tick)
+      const inside =
+        hero.x >= bell.from * TILE - W * 0.25 &&
+        hero.x <= (bell.to + 1) * TILE + W * 0.25
+      if (inside && at === bell.period - ECHO_BELL_TILT) this.sound.play('warn')
+      if (inside && at === 0) this.sound.play('boom')
+      for (const wave of echoBellWaves(bell, this.tick)) {
+        if (Math.abs(wave.x - hero.x) >= HALF + 6) continue
+        if (top >= wave.y + 2 || feet <= wave.y - 2) continue
+        const hits = this.stageHits
+        this.hurt(wave.dir)
+        if (this.stageHits > hits) this.bellHits++
+        if (this.mode !== 'play') return
+      }
     }
   }
 
@@ -13654,6 +13742,9 @@ export class PlumberRun implements ArcadeGameInstance {
       input.held.right = true
       return input
     }
+    // Quartz Keep's echo corridor: crawl under a high ring, wait for a low
+    // one and hop it as it reaches her.
+    if (this.pilotEchoBell(input)) return input
     // Silica Steps: a shut prism lock ahead. Fetch its vial if she has no
     // Bottled Storm, then fire east from each prism's shot in turn.
     const prism = this.pilotPrismShot()
@@ -13887,6 +13978,58 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     input.held.right = (go || turn) && !input.held.left
     return input
+  }
+
+  /** The pilot's answer to an echo bell's shockwave coming at her, if any. */
+  private pilotEchoBell(input: InputFrame): boolean {
+    if (!this.echoBells.length) return false
+    const hero = this.hero
+    let high = false
+    let low = Infinity
+    for (const bell of this.echoBells) {
+      const waves = echoBellWaves(bell, this.tick)
+      // A ring is due: treat its waves as already at the bell.
+      if (echoBellTilting(bell, this.tick)) {
+        const x = (bell.col + 0.5) * TILE
+        if (x >= bell.from * TILE && x <= (bell.to + 1) * TILE)
+          waves.push({
+            x,
+            y: echoBellPeal(bell, this.tick, 1) === 'high' ? 0 : TILE * 99,
+            dir: hero.x < x ? -1 : 1,
+          })
+      }
+      for (const wave of waves) {
+        const dx = hero.x - wave.x
+        if (Math.sign(dx) !== wave.dir && Math.abs(dx) > HALF + 10) continue
+        const near = Math.abs(dx)
+        if (near > 96) continue
+        const isHigh =
+          wave.y === 0 ||
+          (wave.y !== TILE * 99 &&
+            wave.y < bell.row * TILE - (ECHO_BELL_HIGH + ECHO_BELL_LOW) / 2)
+        if (isHigh) high = high || near < 72
+        else low = Math.min(low, near)
+      }
+    }
+    if (high) {
+      input.held.down = true
+      input.held.right = true
+      return true
+    }
+    if (low === Infinity || low > 64) return false
+    if (low < HALF + 6 + ECHO_BELL_SPEED * 4) {
+      input.pressed.a = true
+      input.held.a = true
+      this.pilotHold = 9
+      this.pilotRight = false
+      return true
+    }
+    // Hold still and let it come: a wave from behind barely gains on her.
+    if (Math.abs(this.hero.vx) > 1) {
+      input.held.left = this.hero.vx > 0
+      input.held.right = this.hero.vx < 0
+    }
+    return true
   }
 
   /** Extras the pilot reaches for: the gear, powers and hearts still waiting ahead. */
@@ -19448,6 +19591,86 @@ export class PlumberRun implements ArcadeGameInstance {
     return art ? keyedSprite(art[key]) : null
   }
 
+  /**
+   * Echo bells: a quartz bell hung from a chain over its chamber. While it
+   * tilts it rocks, and a band lights across the chamber at the height of
+   * the coming ring with its answer (DUCK or JUMP); a ring's shockwaves
+   * are bright arcs running along the floor.
+   */
+  private renderEchoBells(g: CanvasRenderingContext2D) {
+    if (!this.echoBells.length) return
+    for (const bell of this.echoBells) {
+      const x = (bell.col + 0.5) * TILE
+      const base = bell.row * TILE
+      if (x < this.camera - W * 0.6 || x > this.camera + W * 1.6) continue
+      const tilting = echoBellTilting(bell, this.tick)
+      const at = echoBellPhase(bell, this.tick)
+      const coming = echoBellPeal(bell, this.tick, 1)
+      const top = base - 92
+      if (tilting) {
+        const pulse = 0.25 + 0.2 * Math.sin(this.tick * 0.7)
+        const y =
+          base - (coming === 'high' ? ECHO_BELL_HIGH : ECHO_BELL_LOW) - 3
+        g.fillStyle =
+          coming === 'high'
+            ? `rgba(196, 164, 255, ${pulse})`
+            : `rgba(150, 232, 255, ${pulse})`
+        g.fillRect(bell.from * TILE, y, (bell.to + 1 - bell.from) * TILE, 6)
+        this.text(
+          g,
+          coming === 'high' ? 'HIGH RING · DUCK' : 'LOW RING · JUMP',
+          x,
+          top - 6,
+          9,
+          coming === 'high' ? '#e4d5ff' : '#c8f4ff',
+        )
+      }
+      const swing = tilting
+        ? Math.sin(this.tick * 0.5) * 0.35
+        : at < 24
+          ? Math.sin(at * 0.5) * 0.25 * (1 - at / 24)
+          : 0
+      g.strokeStyle = '#6d6690'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x, top)
+      g.lineTo(x, top + 14)
+      g.stroke()
+      g.save()
+      g.translate(x, top + 14)
+      g.rotate(swing)
+      g.fillStyle = at < 12 ? '#f4eeff' : '#b9a8e8'
+      g.strokeStyle = '#4b3f78'
+      g.lineWidth = 1.5
+      g.beginPath()
+      g.moveTo(-5, 0)
+      g.lineTo(5, 0)
+      g.lineTo(11, 18)
+      g.lineTo(-11, 18)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      g.fillStyle = '#4b3f78'
+      g.beginPath()
+      g.arc(0, 20, 3, 0, Math.PI * 2)
+      g.fill()
+      g.restore()
+      for (const wave of echoBellWaves(bell, this.tick)) {
+        g.strokeStyle = wave.y < base - 10 ? '#e4d5ff' : '#c8f4ff'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(
+          wave.x,
+          wave.y,
+          5,
+          wave.dir > 0 ? -Math.PI / 2 : Math.PI / 2,
+          wave.dir > 0 ? Math.PI / 2 : (Math.PI * 3) / 2,
+        )
+        g.stroke()
+      }
+    }
+  }
+
   /** A keyed Lightning Rod Run prop, or null until its art is delivered. */
   private rodRunSprite(key: 'rod' | 'transformer' | 'girder') {
     if (this.highContrast || this.customLevel || this.endless) return null
@@ -19620,6 +19843,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderOrchardTrack(g)
     this.renderMillWheels(g)
     this.renderLightningRods(g)
+    this.renderEchoBells(g)
     this.renderSkipRopes(g)
     this.renderSortingBay(g)
     if (this.clockWheel) {

@@ -195,8 +195,6 @@ import {
   ropewayBackdropArt,
   ropewayCarSprite,
   ropewayRoomBackdrops,
-  GONDOLA,
-  GONDOLA_KEEP,
   ropewayStationBooth,
   plumberStageArt,
   plumberStageSlug,
@@ -206,6 +204,8 @@ import {
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
   CAMPAIGN,
+  GONDOLA,
+  GONDOLA_KEEP,
   LIGHTNING_ROD_RUN,
   ROD_RUN,
   SILICA_ARCH,

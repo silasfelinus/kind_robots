@@ -316,6 +316,7 @@
                 />
                 <daily-dream-reference-picker
                   :model-value="output.references ?? []"
+                  :output-kind="output.kind"
                   :is-public="visibility === 'public'"
                   :is-mature="mature"
                   :disabled="busy"
@@ -616,7 +617,7 @@
       class="kr-pane-scroll min-h-0 flex-1 space-y-4 rounded-2xl border border-base-300 bg-base-100 p-3"
     >
       <dream-studio-creation-digest v-if="canCreate" :key="viewerKey" />
-      <daily-digest-browser />
+      <daily-digest-browser v-else />
       <div
         v-if="!canCreate"
         class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-base-200 p-3"

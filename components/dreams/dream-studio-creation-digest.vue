@@ -2,36 +2,6 @@
   <section class="space-y-2" data-testid="dream-studio-creation-digest">
     <div class="flex flex-wrap items-center gap-1">
       <button
-        type="button"
-        class="btn btn-ghost btn-sm btn-circle"
-        aria-label="Previous day"
-        :disabled="busy"
-        @click="day = addPacificDays(day, -1)"
-      >
-        <Icon name="kind-icon:chevron-left" class="size-4" />
-      </button>
-      <label class="font-serif text-lg font-black">
-        <span class="sr-only">Pacific date</span>
-        <input
-          v-model="day"
-          type="date"
-          :max="today"
-          min="2000-01-01"
-          class="w-36 bg-transparent"
-          :disabled="busy"
-        />
-      </label>
-      <button
-        type="button"
-        class="btn btn-ghost btn-sm btn-circle"
-        aria-label="Next day"
-        :disabled="busy || day >= today"
-        @click="day = addPacificDays(day, 1)"
-      >
-        <Icon name="kind-icon:chevron-right" class="size-4" />
-      </button>
-      <span class="flex-1" />
-      <button
         v-for="option in ['catalog', 'art-set'] as const"
         :key="option"
         type="button"
@@ -49,11 +19,15 @@
       </button>
     </div>
     <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
-    <div class="flex gap-3 overflow-x-auto overscroll-x-contain pb-2">
+    <section v-for="group in groups" :key="group.day" class="space-y-2">
+      <h2 class="font-serif text-lg font-black">
+        {{ formatDay(group.day) }}
+      </h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
       <article
-        v-for="card in cards"
+        v-for="card in group.items"
         :key="card.key"
-        class="relative aspect-3/4 w-36 shrink-0 overflow-hidden rounded-2xl bg-neutral text-neutral-content shadow sm:w-44"
+        class="relative aspect-3/4 overflow-hidden rounded-2xl bg-neutral text-neutral-content shadow"
       >
         <img
           :src="card.artUrl"
@@ -66,7 +40,7 @@
         />
         <div class="absolute inset-x-0 bottom-0 p-2">
           <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">
-            {{ 'entityId' in card ? card.kind : 'Art Set' }}
+            {{ 'kind' in card ? card.kind : 'Art Set' }}
             <span v-if="card.isMature" class="text-warning"> · Mature</span>
             <span v-if="!card.isPublic"> · Private</span>
           </p>
@@ -77,6 +51,14 @@
             by {{ card.by }}
           </p>
         </div>
+        <button
+          v-if="archiveDream(card)"
+          type="button"
+          class="absolute inset-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary"
+          :aria-label="'Show dream details for ' + card.title"
+          :aria-expanded="expandedKey === card.key"
+          @click="expandedKey = expandedKey === card.key ? '' : card.key"
+        />
         <button
           v-if="user.isAdmin && 'entityId' in card"
           type="button"
@@ -89,26 +71,28 @@
           Game
         </button>
       </article>
-      <div
-        v-if="!busy && !cards.length && !error"
-        class="grid h-40 flex-1 place-items-center rounded-2xl border border-dashed border-base-300 text-sm opacity-60"
-      >
-        Nothing finished on this day.
       </div>
-      <div
-        v-if="busy && !cards.length"
-        class="h-40 w-36 shrink-0 animate-pulse rounded-2xl bg-base-300 sm:w-44"
+      <daily-digest-object-gallery
+        v-if="expandedDream && group.items.some((card) => card.key === expandedKey)"
+        :dream="expandedDream"
       />
-      <button
-        v-if="nextBefore !== null"
-        type="button"
-        class="grid w-24 shrink-0 place-items-center rounded-2xl border border-dashed border-base-300 text-sm font-semibold"
-        :disabled="busy"
-        @click="load(nextBefore)"
-      >
-        More
-      </button>
-    </div>
+    </section>
+    <p
+      v-if="!busy && !archive.loading && !groups.length && !error && !nextBefore"
+      class="p-4 text-center text-sm opacity-70"
+    >
+      No completed creations yet.
+    </p>
+    <p v-if="busy" role="status" class="p-3 text-sm">Loading creations…</p>
+    <button
+      v-if="nextBefore !== null || error"
+      type="button"
+      class="btn btn-ghost btn-sm w-full"
+      :disabled="busy"
+      @click="load(nextBefore ?? 0)"
+    >
+      {{ error ? 'Retry' : 'Load more creations' }}
+    </button>
     <kr-add-to-game
       v-if="gameCard"
       :entity-type="gameCard.entityType"
@@ -121,23 +105,80 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/userStore'
-import { performFetch } from '@/stores/utils'
-import { addPacificDays, pacificDayKey } from '@/utils/dailyDreamQueue'
+import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
+import { useDailyDreamRequestStore } from '@/stores/dailyDreamRequestStore'
+import { resolveEntityArtwork } from '@/utils/artImageSrc'
+import { pacificDayKey } from '@/utils/dailyDreamQueue'
 import {
+  groupStudioTimeline,
   mergeStudioCompletionPage,
   type StudioCompletionCard,
   type StudioArtSetCompletionCard,
-  type StudioCompletionPage,
 } from '@/utils/dailyDreamCompletionFeed'
 
 type Card = StudioCompletionCard | StudioArtSetCompletionCard
 const user = useUserStore()
-const today = pacificDayKey(new Date())
-const day = ref(addPacificDays(today, -1))
+const archive = useDailyDreamArchiveStore()
+const requests = useDailyDreamRequestStore()
 const kind = ref<'catalog' | 'art-set'>('catalog')
 const cards = ref<Card[]>([])
+const expandedKey = ref('')
+type LegacyCard = {
+  key: string
+  day: string
+  kind: 'Dream'
+  dreamId: number
+  title: string
+  artUrl: string
+  isPublic: boolean
+  isMature: boolean
+}
+type TimelineCard = Card | LegacyCard
+const groups = computed(() => {
+  const entries: TimelineCard[] = [...cards.value]
+  if (kind.value === 'catalog') {
+    for (const dream of archive.dreams) {
+      if (dream.studio) continue
+      const slugDate = String(dream.slug || '').match(/^daily-dream-(\\d{4}-\\d{2}-\\d{2})-/)?.[1]
+      const created = new Date(dream.createdAt)
+      if (!slugDate && !Number.isFinite(created.getTime())) continue
+      entries.push({
+        key: 'archive:' + dream.id,
+        day: slugDate || pacificDayKey(created),
+        kind: 'Dream',
+        dreamId: dream.id,
+        title: dream.title,
+        artUrl: resolveEntityArtwork(dream.ArtImage) ||
+          resolveEntityArtwork(dream.ArtImages?.[0]) ||
+          resolveEntityArtwork(dream.ArtCollection) ||
+          resolveEntityArtwork(dream.ArtCollections?.[0]?.ArtImages?.[0]) ||
+          resolveEntityArtwork(dream.ArtCollections?.[0]) ||
+          dream.PitchSheet?.imagePath ||
+          resolveEntityArtwork(dream) || '/images/amilogo.webp',
+        isPublic: dream.isPublic === true,
+        isMature: dream.isMature === true,
+      })
+    }
+  }
+  return groupStudioTimeline(entries)
+})
+function archiveDream(card: TimelineCard) {
+  const id = 'dreamId' in card ? card.dreamId :
+    'entityId' in card && card.entityType === 'dream' ? card.entityId : null
+  return id ? archive.dreams.find((dream) => dream.id === id) : undefined
+}
+const expandedDream = computed(() => {
+  const card = groups.value.flatMap((group) => group.items).find((item) => item.key === expandedKey.value)
+  return card ? archiveDream(card) : undefined
+})
+function formatDay(day: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(day + 'T12:00:00Z'))
+}
 // The finished creation whose Add to a game picker is open (admins only).
 const gameCard = ref<StudioCompletionCard | null>(null)
 const nextBefore = ref<number | null>(null)
@@ -145,11 +186,10 @@ const busy = ref(false)
 const error = ref('')
 let epoch = 0
 let mounted = false
-// The digest opens on yesterday; if that day is empty, show today instead.
-let openedOnToday = false
 function reset() {
   epoch++
   gameCard.value = null
+  expandedKey.value = ''
   cards.value = []
   nextBefore.value = null
   busy.value = false
@@ -158,7 +198,6 @@ function reset() {
 async function load(before = 0) {
   if (
     busy.value ||
-    !day.value ||
     !user.isLoggedIn ||
     (!user.isFamily && !user.isAdmin)
   )
@@ -167,32 +206,13 @@ async function load(before = 0) {
   const current = epoch
   busy.value = true
   try {
-    const query = new URLSearchParams({
-      day: day.value,
-      kind: kind.value,
-      before: String(before),
-    })
-    const response = await performFetch<StudioCompletionPage<Card>>(
-      '/api/daily-dream-studio/completions?' + query,
-      { cache: 'no-store' },
-    )
+    const page = await requests.completions(kind.value, before)
     if (current !== epoch) return
-    if (!response.success || !response.data || response.data.day !== day.value)
-      throw new Error(response.message || 'Unable to load creations.')
-    const visible = response.data.items.filter(
+    const visible = page.items.filter(
       (card) => !card.isMature || user.showMature,
     )
     cards.value = mergeStudioCompletionPage(before ? cards.value : [], visible)
-    nextBefore.value = response.data.nextBefore
-    if (
-      !before &&
-      !visible.length &&
-      !openedOnToday &&
-      day.value === addPacificDays(today, -1)
-    ) {
-      openedOnToday = true
-      day.value = today
-    }
+    nextBefore.value = page.nextBefore
   } catch (reason) {
     if (current === epoch)
       error.value =
@@ -203,7 +223,6 @@ async function load(before = 0) {
 }
 watch(
   [
-    day,
     kind,
     () =>
       [

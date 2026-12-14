@@ -1057,6 +1057,18 @@ export function silicaArchSprite(aspect: number) {
   }
 }
 
+/**
+ * Rose Chapel's crystal nave (Conductor art-prompts
+ * save-the-plumber-stage-6-c-rose-chapel), reviewed 2026-12-14 and served at
+ * its stage path: the backdrop of the chapel and its cache, off in high
+ * contrast, custom levels and endless, which keep the World 6 plate.
+ */
+export const ROSE_CHAPEL_ART = {
+  plate: PLUMBER_ART.stage('6-c', 'rose-chapel'),
+  job: 79710,
+  image: 283049,
+} as const
+
 export const GLOWPIPE_ART = {
   cavern: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeCavernsBackdrop.path,
   lamp: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeLampRoom.path,

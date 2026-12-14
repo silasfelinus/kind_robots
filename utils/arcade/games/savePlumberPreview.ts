@@ -184,6 +184,7 @@ import {
   GEAR_COURSE_CODES,
   chapelCourse,
   chapelCacheCourse,
+  roseRailsPowered,
   COTTAGE_PIPE_COLS,
   COTTAGE_PIPE_TOP,
   cottageRuns,
@@ -2344,6 +2345,11 @@ export class PlumberRun implements ArcadeGameInstance {
       secrets: [...this.secrets],
       gears: [...this.gears],
     }
+  }
+
+  /** Rose Chapel is cleared on this file: its pink rails stand solid. */
+  get roseRailsPowered(): boolean {
+    return roseRailsPowered(this.done)
   }
 
   /** Load a slot's memory into the run (or clear it for a new slot). */

@@ -19,6 +19,8 @@ import {
   AIRSHIP,
   RIGGING_POLE,
   RIGGING_TIERS,
+  INN,
+  BECALMED_INN_NODE_ID,
   PARADE_FLOATS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -41,6 +43,7 @@ import {
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
+  INN_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -355,6 +358,121 @@ export function riggingPoleBackdrop() {
 /** Big Top Rigging art only on stage 4-rigging. */
 export function riggingArt(code: string) {
   return code === RIGGING_CODE ? RIGGING_ART : null
+}
+
+export const INN_ART = {
+  interior: INN_DELIVERY_CANDIDATES.becalmedInnInterior.path,
+  tower: INN_DELIVERY_CANDIDATES.becalmedInnBellTower.path,
+  vane: INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path,
+  window: INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path,
+  furniture: INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path,
+} as const
+
+/** The Becalmed Inn art only on its Hush House, map node and stage 5-h. */
+export function innArt(code: string) {
+  return code === BECALMED_INN_NODE_ID ? INN_ART : null
+}
+
+/** The inn's dining room is the Hush House's far backdrop. */
+export function innBackdropArt(code: string): string | null {
+  return code === BECALMED_INN_NODE_ID ? INN_ART.interior : null
+}
+
+/**
+ * The dining room render came back letterboxed: only this band of its
+ * height (as fractions) is painted, so the backdrop draws from it alone.
+ */
+export const INN_INTERIOR_BAND = { top: 0.15, bottom: 0.81 }
+
+/** The painted band of the inn's backdrop, or null on every other stage. */
+export function innBackdropBand(code: string) {
+  return code === BECALMED_INN_NODE_ID ? INN_INTERIOR_BAND : null
+}
+
+/** The bell tower's painted interior: exactly the tower room's open space. */
+export function innTowerBackdrop() {
+  const { left, width, top, floor } = INN.tower
+  return {
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }
+}
+
+/**
+ * The weathervane sprite's pivot: the spindle (x) and the arrow's shaft (y),
+ * as fractions of the keyed crop; drawn this many pixels wide.
+ */
+export const INN_VANE_PIVOT = { x: 0.51, y: 0.29 }
+export const INN_VANE_WIDTH = 30
+
+/** The open window's pane inside its keyed crop, as fractions. */
+export const INN_WINDOW_PANE = {
+  left: 0.305,
+  right: 0.695,
+  top: 0.119,
+  bottom: 0.743,
+}
+/** The painted pane's width in stage pixels, centred on the two-tile window. */
+export const INN_WINDOW_PANE_WIDTH = 28
+
+/**
+ * The thrown-open window over a two-tile window at (x, y), in stage pixels:
+ * its pane centred on the window, and the pane itself (where the sky shows).
+ */
+export function innWindowSprite(x: number, y: number, aspect: number) {
+  const pane = INN_WINDOW_PANE
+  const w = INN_WINDOW_PANE_WIDTH / (pane.right - pane.left)
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.88)
+  const cx = x + TILE
+  const cy = y + TILE
+  const sx = cx - ((pane.left + pane.right) / 2) * w
+  const sy = cy - ((pane.top + pane.bottom) / 2) * h
+  return {
+    x: sx,
+    y: sy,
+    w,
+    h,
+    pane: {
+      x: sx + pane.left * w,
+      y: sy + pane.top * h,
+      w: (pane.right - pane.left) * w,
+      h: (pane.bottom - pane.top) * h,
+    },
+  }
+}
+
+/**
+ * The Storm Indoors furniture sheet holds three pieces side by side: each
+ * piece's source rectangle (fractions of the keyed crop) and where its
+ * standing surface sits in that piece (the chair's seat, the table's and
+ * the dresser's tops).
+ */
+export const INN_FURNITURE_PIECES = {
+  chair: { left: 0, right: 0.2, top: 0, bottom: 1, stand: 0.56 },
+  table: { left: 0.29, right: 0.57, top: 0.36, bottom: 1, stand: 0.01 },
+  dresser: { left: 0.64, right: 1, top: 0.355, bottom: 1, stand: 0.01 },
+} as const
+
+/**
+ * Where a furniture piece draws over its flying deck, in stage pixels: the
+ * piece spans the deck's width and its standing surface is the deck's top.
+ * `sheet` is the keyed sheet's width and height.
+ */
+export function innFurnitureSprite(
+  kind: keyof typeof INN_FURNITURE_PIECES,
+  deck: { x: number; y: number; w: number },
+  sheet: { width: number; height: number },
+) {
+  const piece = INN_FURNITURE_PIECES[kind]
+  const sx = piece.left * sheet.width
+  const sy = piece.top * sheet.height
+  const sw = (piece.right - piece.left) * sheet.width
+  const sh = (piece.bottom - piece.top) * sheet.height
+  const w = deck.w
+  const h = sw > 0 ? (w * sh) / sw : w
+  return { sx, sy, sw, sh, x: deck.x, y: deck.y - piece.stand * h, w, h }
 }
 
 export const ROPEWAY_ART = {
@@ -900,6 +1018,11 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
+  // The open window's pane is keyed backdrop sealed inside its frame.
+  [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 12],
+  // The chair's ladder back and the vane's curled tail seal keyed gaps too.
+  [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 12],
+  [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 1],
   // The parcel's bow loops and the hook's chain link and curve enclose pockets.
   [AIRSHIP_DELIVERY_CANDIDATES.airshipGearParcel.path, 12],
   [AIRSHIP_DELIVERY_CANDIDATES.airshipCraneHook.path, 12],
@@ -910,6 +1033,19 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
 export function plumberSpritePocketArea(src: string): number {
   return SEALED_BACKDROP_AREA.get(src) ?? 0
+}
+
+// The inn's window, vane and furniture carry a wide purple halo round
+// their outlines, so they key a little further from the backdrop colour.
+const KEY_TOLERANCE = new Map<string, number>([
+  [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
+  [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
+  [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],
+])
+
+/** How far from the backdrop colour a sprite's background is keyed. */
+export function plumberSpriteKeyTolerance(src: string): number {
+  return KEY_TOLERANCE.get(src) ?? 46
 }
 
 /** A delivered sprite with its background keyed out, once loaded; else null. */
@@ -935,7 +1071,7 @@ export function keyedSprite(src: string): KeyedSprite | null {
     pixels.data,
     w,
     h,
-    undefined,
+    plumberSpriteKeyTolerance(src),
     plumberSpritePocketArea(src),
   )
   if (!box) {

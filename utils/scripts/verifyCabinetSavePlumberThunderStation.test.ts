@@ -220,11 +220,12 @@ const fightInput = (run: PlumberRun): Input =>
   const run = fixture(THUNDER_GATE - 2)
   assert.equal(run.autopilot, false)
   const deck = THUNDER_DECK
+  const grid = () => (run as unknown as { solid: Uint8Array }).solid
   const deckCells = () => {
     const cells: number[] = []
     for (let j = 0; j < deck.size; j++)
       for (let i = 0; i < deck.size; i++)
-        cells.push(run.solid[(deck.top + j) * run.stage.cols + deck.left + i]!)
+        cells.push(grid()[(deck.top + j) * run.stage.cols + deck.left + i]!)
     return cells
   }
   const before = deckCells()

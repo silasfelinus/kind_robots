@@ -5,7 +5,7 @@ tabKey: daily-dream-studio
 label: Dream Studio
 title: Dream Studio
 subtitle: A workshop for worlds that haven't happened yet
-description: Browse the illustrated Daily Dream archive and explore the Family creative workshop. Generation queues and pitch review are under development.
+description: Pick resources, ask for pitches or a direct creation, react to Family pitches and find finished dreams in the Daily Dream digest.
 summary: Dream worlds, pitches and art sets.
 icon: kind-icon:moon
 titleArt: /title-art/projects-daily-dream-studio.webp
@@ -15,17 +15,14 @@ sort: 12
 tutorial:
   title: Dream Studio
   body: >-
-    Welcome opens the Studio's illustrated splash. Creations browses actual
-    historical Daily Dreams by date and opens their linked objects. Family
-    members and administrators can open Compose to arrange and save a draft,
-    add or remove resource types, choose shared and individual directions,
-    Facets and catalog references, and choose text pitches or direct creation.
-    Upcoming lists your saved requests; drafts can be reopened or cancelled.
-    Shared shows submitted public requests and their output progress to Family
-    members. Drafts, private requests, directions and pitches stay out of it.
-    Generation submission, Pitch Review and Art Sets are still in development.
-    Saving a draft does not schedule generation. Private and non-mature are
-    the defaults.
+    Create picks the resources for a new dream, with a shared direction, Facets
+    and catalog references from the Resources browser, then asks for text
+    pitches or goes straight to creation. Private and non-mature are the
+    defaults. Pitches shows your rounds to choose from and the Family's public
+    pitches to react to. Digest lists finished Studio creations by day; they
+    also appear in the Daily Dream digest for Family members and admins,
+    private and mature ones included, with mature work shown only to adults who
+    allow it. Art Sets plans larger batches of images from the same resources.
 ---
 
 Make worlds together, one dream at a time.

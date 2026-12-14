@@ -119,6 +119,31 @@ export type MazeRoom = {
   chase?: true
 }
 
+/**
+ * A Becalmed Inn window (GEN2-WORLDS.md 5-h). Its frame hangs on the back
+ * wall with its top-left cell at `col`/`row`. X beside its latch cord (the
+ * cord's column, with her feet resting on row `latchRow`) opens it, and every
+ * window sharing that cord, for `ticks`; then it slams shut. While open, the
+ * weathervanes over its Hush House room's doors point the forward way, and
+ * its draught fills the inclusive tile rectangle `draught`, catching a
+ * gliding Sailwing: she sinks only INN_DRAUGHT_SINK px a tick and is carried
+ * `push` (east 1, west -1) by the draught.
+ */
+export type InnWindow = {
+  col: number
+  row: number
+  latch: number
+  latchRow: number
+  ticks: number
+  draught: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    push: 1 | -1
+  }
+}
+
 export type WildwaterDef = {
   name: string
   tap: { col: number; row: number }
@@ -167,6 +192,25 @@ export type WildwaterDef = {
    */
   hares?: { col: number; row: number }[]
   lampOut?: { shades: { col: number; row: number }[] }
+  /**
+   * Storm Indoors (GEN2-WORLDS.md 5-h The Becalmed Inn): every window of the
+   * inn bursts open while Wildwater lasts, and each piece of `furniture`, a
+   * deck `w` tiles wide, flies to and fro between its two cells (deck left
+   * column, standing row) as a platform, easing through `travel` ticks and
+   * resting `dwell` ticks at each end; `phase` offsets its schedule. The
+   * windows shut and the furniture is put back on the Pearl or a death.
+   */
+  stormIndoors?: {
+    furniture: {
+      kind: 'chair' | 'table' | 'dresser'
+      w: number
+      from: { col: number; row: number }
+      to: { col: number; row: number }
+      travel: number
+      dwell: number
+      phase: number
+    }[]
+  }
   tilt?: {
     ramps: { col: number; row: number }[]
     supports: { row: number; from: number; to: number }[]
@@ -708,6 +752,12 @@ export type StageDef = {
     ticks: number
     steps: { row: number; from: number; to: number }[]
   }
+  /**
+   * The Becalmed Inn's windows (GEN2-WORLDS.md 5-h); see InnWindow. With any
+   * listed, no wind blows indoors: the Sailwing is dead weight anywhere but
+   * inside an open window's draught.
+   */
+  innWindows?: readonly InnWindow[]
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /**
@@ -6630,6 +6680,395 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   }),
 }
 
+/**
+ * The Becalmed Inn (5-h, GEN2-WORLDS.md): a Hush House on Cloudrail Commons
+ * where no wind blows indoors. The Sailwing she finds in the Taproom is dead
+ * weight anywhere but inside an open window's draught, and the weathervanes
+ * over each room's doors point the true route only while one of its windows
+ * is open; a pulled window stays open a few seconds, then slams shut in the
+ * still air. The Stair Hall's trapdoor pipe climbs into the bell tower (the
+ * sub-area). Stairwell gaps in the Guest Corridor and the Dining Room are
+ * crossed only on a window's draught, and the corridor's high window carries
+ * a glider from the wardrobe over to the linen loft and its Gear. The Dining
+ * Room holds the mid checkpoint and the Storm Indoors tap, whose flying
+ * furniture climbs to the Pearl. The Test is the window relay: one cord opens
+ * four windows whose draughts carry her across four rooms over the open
+ * stairwell on one glide, to the normal exit (the only exit).
+ */
+export const BECALMED_INN_NODE_ID = '5-h'
+/** Ticks a pulled window stays open, and the relay cord's longer breath. */
+export const INN_WINDOW_TICKS = 420
+export const INN_RELAY_TICKS = 480
+const INN_BOOT_ROOM = 48
+const INN_CORRIDOR = 72
+const INN_CORRIDOR_WIDTH = 620
+const INN_DINING = INN_CORRIDOR + INN_CORRIDOR_WIDTH
+const INN_DINING_WIDTH = 580
+const INN_PANTRY = INN_DINING + INN_DINING_WIDTH
+const INN_RELAY = INN_PANTRY + 24
+const INN_RELAY_WIDTH = 96
+const INN_TOWER = INN_RELAY + INN_RELAY_WIDTH
+
+export const INN_ROOMS: readonly MazeRoom[] = [
+  { name: 'Taproom', col: 0, drip: 'right' },
+  { name: 'Stair Hall', col: 24, drip: 'left' },
+  { name: 'Boot Room', col: INN_BOOT_ROOM, drip: 'right' },
+  {
+    name: 'Guest Corridor',
+    col: INN_CORRIDOR,
+    width: INN_CORRIDOR_WIDTH,
+    entry: 12,
+    drip: 'right',
+  },
+  {
+    name: 'Dining Room',
+    col: INN_DINING,
+    width: INN_DINING_WIDTH,
+    entry: INN_DINING_WIDTH - 12,
+    drip: 'left',
+  },
+  { name: 'Pantry', col: INN_PANTRY, drip: 'left' },
+  {
+    name: 'Window Relay',
+    col: INN_RELAY,
+    width: INN_RELAY_WIDTH,
+    entry: 12,
+    drip: 'right',
+  },
+]
+
+/** Every authored place in the inn, in absolute tile columns and rows. */
+export const INN = {
+  rooms: {
+    taproom: 0,
+    stairHall: 1,
+    bootRoom: 2,
+    corridor: 3,
+    dining: 4,
+    pantry: 5,
+    relay: 6,
+  },
+  start: 12,
+  /** Sailwing pickups on the floor: the Taproom's, and one by the checkpoint. */
+  sailwings: [9, INN_DINING + 558],
+  /** The Stair Hall trapdoor pipe up to the bell tower. */
+  bellPipe: 24 + 9,
+  /** Stairwell gaps are this many columns wide; a draught crosses each. */
+  gap: 13,
+  corridor: {
+    /** First column of each stairwell gap; each window blows east. */
+    bays: [44, 120, 300, 380, 460, 540].map((local) => INN_CORRIDOR + local),
+    hops: [
+      24, 84, 100, 150, 170, 230, 250, 270, 340, 356, 420, 436, 500, 516, 570,
+      586, 600,
+    ].map((local) => INN_CORRIDOR + local),
+  },
+  /**
+   * The Gear: a dresser and a chest either side of a wardrobe she climbs
+   * (from either side), a high window over it and the linen loft.
+   */
+  loft: {
+    dresser: { from: INN_CORRIDOR + 196, to: INN_CORRIDOR + 197, top: 18 },
+    wardrobe: { from: INN_CORRIDOR + 198, to: INN_CORRIDOR + 199, top: 15 },
+    chest: { from: INN_CORRIDOR + 200, to: INN_CORRIDOR + 201, top: 18 },
+    shelf: { row: 12, from: INN_CORRIDOR + 211, to: INN_CORRIDOR + 216 },
+    gear: { col: INN_CORRIDOR + 214, row: 11 },
+  },
+  dining: {
+    checkpoint: INN_DINING + 564,
+    /** First column of each stairwell gap; each window blows west. */
+    bays: [480, 400, 220, 140, 60].map((local) => INN_DINING + local),
+    /**
+     * The long stairwell: twice a bay's width, two windows on one cord, a
+     * small rehearsal for the relay.
+     */
+    stairwell: {
+      from: INN_DINING + 288,
+      to: INN_DINING + 313,
+      latch: INN_DINING + 316,
+    },
+    hops: [
+      520, 506, 460, 446, 380, 366, 350, 270, 256, 200, 186, 120, 104, 40, 24,
+    ].map((local) => INN_DINING + local),
+    tap: INN_DINING + 554,
+    pearl: { col: INN_DINING + 537, row: 9 },
+  },
+  relay: {
+    latch: INN_RELAY + 9,
+    step: { row: 18, from: INN_RELAY + 12, to: INN_RELAY + 14 },
+    ledge: { row: 16, from: INN_RELAY + 15, to: INN_RELAY + 21 },
+    /** Partition walls between the four rooms; each has an open window. */
+    partitions: [INN_RELAY + 24, INN_RELAY + 48, INN_RELAY + 72],
+    hole: { top: 9, bottom: 15 },
+    /** The open stairwell under the two middle rooms. */
+    pits: [
+      { from: INN_RELAY + 25, to: INN_RELAY + 47 },
+      { from: INN_RELAY + 49, to: INN_RELAY + 71 },
+    ],
+    names: ['Coat Room', 'Snug', 'Card Room', 'Landing'],
+  },
+  /** The bell tower: a sealed room set beside the inn, reached by pipe. */
+  tower: {
+    left: INN_TOWER,
+    width: 16,
+    top: 1,
+    floor: 20,
+    exit: INN_TOWER + 3,
+    ladder: { col: INN_TOWER + 12, top: 7 },
+    ledges: [
+      { row: 16, from: INN_TOWER + 3, to: INN_TOWER + 8 },
+      { row: 12, from: INN_TOWER + 5, to: INN_TOWER + 10 },
+      { row: 7, from: INN_TOWER + 3, to: INN_TOWER + 11 },
+    ],
+    heart: { col: INN_TOWER + 9, row: 6 },
+    bell: { col: INN_TOWER + 7, row: 3 },
+  },
+} as const
+
+/** The inn's windows: one per compact room, the bays, the loft and the relay. */
+function becalmedInnWindows(): InnWindow[] {
+  const room = (col: number, latch: number, push: 1 | -1): InnWindow => ({
+    col,
+    row: 11,
+    latch,
+    latchRow: HUSH_FLOOR_ROW,
+    ticks: INN_WINDOW_TICKS,
+    draught: { from: latch - 6, to: latch + 6, top: 12, bottom: 17, push },
+  })
+  const corridorEnd = INN_CORRIDOR + INN_CORRIDOR_WIDTH
+  const diningEnd = INN_DINING + INN_DINING_WIDTH
+  const { loft, relay, gap } = INN
+  const { stairwell } = INN.dining
+  return [
+    room(15, 15, 1),
+    room(24 + 14, 24 + 14, -1),
+    room(INN_BOOT_ROOM + 15, INN_BOOT_ROOM + 15, 1),
+    room(INN_CORRIDOR + 9, INN_CORRIDOR + 9, 1),
+    ...INN.corridor.bays.map((bay): InnWindow => ({
+      col: bay - 3,
+      row: 13,
+      latch: bay - 3,
+      latchRow: HUSH_FLOOR_ROW,
+      ticks: INN_WINDOW_TICKS,
+      draught: {
+        from: bay - 3,
+        to: bay + gap + 1,
+        top: 14,
+        bottom: 20,
+        push: 1,
+      },
+    })),
+    {
+      col: loft.wardrobe.from,
+      row: 9,
+      latch: loft.wardrobe.from,
+      latchRow: loft.wardrobe.top,
+      ticks: INN_WINDOW_TICKS,
+      draught: {
+        from: loft.wardrobe.from,
+        to: loft.shelf.to,
+        top: 8,
+        bottom: 14,
+        push: 1,
+      },
+    },
+    room(corridorEnd - 10, corridorEnd - 10, 1),
+    room(diningEnd - 11, diningEnd - 11, -1),
+    ...INN.dining.bays.map((bay): InnWindow => ({
+      col: bay + gap + 1,
+      row: 13,
+      latch: bay + gap + 2,
+      latchRow: HUSH_FLOOR_ROW,
+      ticks: INN_WINDOW_TICKS,
+      draught: {
+        from: bay - 2,
+        to: bay + gap + 2,
+        top: 14,
+        bottom: 20,
+        push: -1,
+      },
+    })),
+    ...[
+      {
+        col: stairwell.latch - 1,
+        from: stairwell.to - 12,
+        to: stairwell.latch,
+      },
+      {
+        col: stairwell.from + 12,
+        from: stairwell.from - 2,
+        to: stairwell.to - 13,
+      },
+    ].map(({ col, from, to }): InnWindow => ({
+      col,
+      row: 13,
+      latch: stairwell.latch,
+      latchRow: HUSH_FLOOR_ROW,
+      ticks: INN_WINDOW_TICKS,
+      draught: { from, to, top: 14, bottom: 20, push: -1 },
+    })),
+    room(INN_DINING + 9, INN_DINING + 9, -1),
+    room(INN_PANTRY + 8, INN_PANTRY + 8, -1),
+    ...[
+      { col: INN_RELAY + 17, from: relay.ledge.from, to: relay.partitions[0] },
+      {
+        col: INN_RELAY + 35,
+        from: relay.pits[0].from,
+        to: relay.partitions[1],
+      },
+      {
+        col: INN_RELAY + 59,
+        from: relay.pits[1].from,
+        to: relay.partitions[2],
+      },
+      {
+        col: INN_RELAY + 77,
+        from: relay.partitions[2] + 1,
+        to: INN_RELAY + 80,
+      },
+    ].map(({ col, from, to }): InnWindow => ({
+      col,
+      row: 10,
+      latch: relay.latch,
+      latchRow: HUSH_FLOOR_ROW,
+      ticks: INN_RELAY_TICKS,
+      draught: {
+        from,
+        to,
+        top: relay.hole.top,
+        bottom: relay.hole.bottom,
+        push: 1,
+      },
+    })),
+  ]
+}
+
+function innTowerCell(local: number, row: number): string {
+  const tower = INN.tower
+  const col = tower.left + local
+  if (row < tower.top) return '.'
+  if (row === tower.top || row > tower.floor) return 'B'
+  if (local === 0 || local === tower.width - 1) return 'B'
+  if (row === tower.floor) return col === tower.exit ? 'E' : '#'
+  if (col === tower.ladder.col && row >= tower.ladder.top) return '|'
+  for (const ledge of tower.ledges)
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (row === tower.heart.row && col === tower.heart.col) return '+'
+  for (const ledge of tower.ledges)
+    if (
+      row === ledge.row - 1 &&
+      col > ledge.from &&
+      col < ledge.to &&
+      (col - ledge.from) % 2 === 1
+    )
+      return 'o'
+  return '.'
+}
+
+function becalmedInnCell(col: number, row: number): string {
+  if (col >= INN.tower.left) return innTowerCell(col - INN.tower.left, row)
+  const { relay, loft, gap } = INN
+  const bays = [...INN.corridor.bays, ...INN.dining.bays]
+  const pit =
+    bays.some((bay) => col >= bay && col < bay + gap) ||
+    (col >= INN.dining.stairwell.from && col <= INN.dining.stairwell.to) ||
+    relay.pits.some((span) => col >= span.from && col <= span.to)
+  if (row >= HUSH_FLOOR_ROW) return pit ? '.' : 'B'
+  if (row === 7) return 'B'
+  if (row < HUSH_CEILING_ROW) return '.'
+  const room = INN_ROOMS.find(
+    (each) => col >= each.col && col < each.col + hushRoomWidth(each),
+  )!
+  const local = col - room.col
+  if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+  if (
+    (relay.partitions as readonly number[]).includes(col) &&
+    (row < relay.hole.top || row > relay.hole.bottom)
+  )
+    return 'B'
+  const hops: readonly number[] = [...INN.corridor.hops, ...INN.dining.hops]
+  if (row === 20 && hops.includes(col)) return 'B'
+  for (const stack of [loft.dresser, loft.wardrobe, loft.chest])
+    if (col >= stack.from && col <= stack.to && row >= stack.top) return 'B'
+  for (const ledge of [loft.shelf, relay.step, relay.ledge])
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (row === loft.gear.row && col === loft.gear.col) return '*'
+  if (
+    row === loft.shelf.row - 1 &&
+    (col === loft.shelf.from + 1 || col === loft.shelf.to)
+  )
+    return 'o'
+  // The relay's glide line: tokens through the middle of each room.
+  if (
+    row === 12 &&
+    relay.pits.some((span) => col > span.from && col < span.to) &&
+    (col - INN_RELAY) % 6 === 0
+  )
+    return 'o'
+  // A token on either side of each hop.
+  if (row === 19 && hops.some((hop) => Math.abs(hop - col) === 2)) return 'o'
+  return '.'
+}
+
+/** Seven Hush House rooms and the bell tower beside them. */
+export const BECALMED_INN: StageDef = {
+  code: BECALMED_INN_NODE_ID,
+  name: 'The Becalmed Inn',
+  mazeRooms: INN_ROOMS,
+  innWindows: becalmedInnWindows(),
+  gurgleWaits: true,
+  wildwater: {
+    name: 'Storm Indoors',
+    tap: { col: INN.dining.tap, row: HUSH_FLOOR_ROW },
+    pearl: { ...INN.dining.pearl },
+    steps: [],
+    stormIndoors: {
+      furniture: [
+        {
+          kind: 'chair',
+          w: 2,
+          from: { col: INN_DINING + 547, row: 18 },
+          to: { col: INN_DINING + 547, row: 16 },
+          travel: 60,
+          dwell: 40,
+          phase: 0,
+        },
+        {
+          kind: 'table',
+          w: 3,
+          from: { col: INN_DINING + 540, row: 15 },
+          to: { col: INN_DINING + 540, row: 13 },
+          travel: 70,
+          dwell: 40,
+          phase: 25,
+        },
+        {
+          kind: 'dresser',
+          w: 2,
+          from: { col: INN_DINING + 536, row: 12 },
+          to: { col: INN_DINING + 536, row: 10 },
+          travel: 60,
+          dwell: 40,
+          phase: 50,
+        },
+      ],
+    },
+  },
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line: string[] = Array.from({ length: INN_TOWER + 16 }, (_, col) =>
+      becalmedInnCell(col, row),
+    )
+    if (row === 20) {
+      line[INN.start] = '@'
+      for (const col of INN.sailwings) line[col] = '4'
+      line[INN.dining.checkpoint] = 'K'
+      for (const col of [7, 20, 27, 44]) line[col] = 'o'
+    }
+    if (row === HUSH_FLOOR_ROW) line[INN.bellPipe] = 'D'
+    return line.join('')
+  }),
+}
+
 const RUSTBOLT_APPROACH_START = 68
 const RUSTBOLT_BAY_WIDTH = 144
 const RUSTBOLT_BAYS = [
@@ -10164,6 +10603,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === DRIP_PARLOUR.code) return DRIP_PARLOUR
   if (code === HOLLOW_CIDER_HOUSE.code) return HOLLOW_CIDER_HOUSE
   if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
+  if (code === BECALMED_INN.code) return BECALMED_INN
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
@@ -10203,6 +10643,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
+  BECALMED_INN.code,
   RUSTBOLT_KEEP.code,
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
@@ -10221,6 +10662,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
+  BECALMED_INN.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
   BARNACLE_BULWARK.code,

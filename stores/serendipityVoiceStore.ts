@@ -4,7 +4,10 @@ import { useAnimationStore } from '@/stores/animationStore'
 import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
 import type { CharacterVoiceProfile } from '@/utils/characterVoiceProfile'
-import { devicePlaybackPlan, parsePlaybackGrant } from '@/utils/serendipityDevicePlayback'
+import {
+  devicePlaybackPlan,
+  parsePlaybackGrant,
+} from '@/utils/serendipityDevicePlayback'
 import {
   LeaseRequestError,
   type LeaseTransport,
@@ -88,35 +91,51 @@ export const useSerendipityVoiceStore = defineStore(
       timer: ReturnType<typeof setTimeout>
     } | null = null
 
-    async function playbackRequest(credential: string, action: 'acquire' | 'release', payload: Record<string, string>) {
-      const response = await fetch(DEFAULT_RELAY_URL + '/api/playback/' + action, {
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer ' + credential,
-          'content-type': 'application/json',
+    async function playbackRequest(
+      credential: string,
+      action: 'acquire' | 'release',
+      payload: Record<string, string>,
+    ) {
+      const response = await fetch(
+        DEFAULT_RELAY_URL + '/api/playback/' + action,
+        {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer ' + credential,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+          credentials: 'omit',
+          redirect: 'error',
+          cache: 'no-store',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(3000),
+          keepalive: action === 'release',
         },
-        body: JSON.stringify(payload),
-        credentials: 'omit',
-        redirect: 'error',
-        cache: 'no-store',
-        referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(3000),
-        keepalive: action === 'release',
-      })
-      if (!response.ok) throw new Error(
-        response.status === 409
-          ? 'Pause microphone listening or other playback before previewing.'
-          : 'Playback reservation unavailable. Connect an updated local relay.',
       )
+      if (!response.ok)
+        throw new Error(
+          response.status === 409
+            ? 'Pause microphone listening or other playback before previewing.'
+            : 'Playback reservation unavailable. Connect an updated local relay.',
+        )
       return response.json()
     }
-    function releasePlayback(lease: { credential: string; clientId: string; leaseId: string }) {
+    function releasePlayback(lease: {
+      credential: string
+      clientId: string
+      leaseId: string
+    }) {
       void playbackRequest(lease.credential, 'release', {
-        clientId: lease.clientId, leaseId: lease.leaseId,
-      }).catch(() => { /* The relay lease expires independently. */ })
+        clientId: lease.clientId,
+        leaseId: lease.leaseId,
+      }).catch(() => {
+        /* The relay lease expires independently. */
+      })
     }
     function hiddenPlayback() {
-      if (document.hidden) stopPlayback('Playback stopped when the page was hidden.')
+      if (document.hidden)
+        stopPlayback('Playback stopped when the page was hidden.')
     }
     function stopPlayback(message = '') {
       playbackGeneration++
@@ -134,22 +153,42 @@ export const useSerendipityVoiceStore = defineStore(
       playbackBusy.value = playbackInFlight
       playbackMessage.value = message
     }
-    function stopOnPageHide() { stopPlayback() }
-    async function playDeviceVoice(profile: CharacterVoiceProfile, text: string) {
-      if (!isClient() || !connected.value || !polling.value || !localCredential || document.hidden) {
-        playbackMessage.value = 'Connect the local relay before playing a voice.'
+    function stopOnPageHide() {
+      stopPlayback()
+    }
+    async function playDeviceVoice(
+      profile: CharacterVoiceProfile,
+      text: string,
+    ) {
+      if (
+        !isClient() ||
+        !connected.value ||
+        !polling.value ||
+        !localCredential ||
+        document.hidden
+      ) {
+        playbackMessage.value =
+          'Connect the local relay before playing a voice.'
         return
       }
       if (playbackBusy.value || playbackInFlight) return
       let plan: ReturnType<typeof devicePlaybackPlan>
-      try { plan = devicePlaybackPlan(profile, text) } catch {
+      try {
+        plan = devicePlaybackPlan(profile, text)
+      } catch {
         playbackMessage.value = 'Choose a valid local device voice.'
         return
       }
       const synth = window.speechSynthesis
-      const selected = synth?.getVoices().find(voice => voice.localService === true && voice.voiceURI === plan.voiceId)
+      const selected = synth
+        ?.getVoices()
+        .find(
+          (voice) =>
+            voice.localService === true && voice.voiceURI === plan.voiceId,
+        )
       if (!selected) {
-        playbackMessage.value = 'This saved local voice is unavailable on this device.'
+        playbackMessage.value =
+          'This saved local voice is unavailable on this device.'
         return
       }
       const session = generation
@@ -163,13 +202,25 @@ export const useSerendipityVoiceStore = defineStore(
       playbackMessage.value = 'Requesting exclusive playback…'
       document.addEventListener('visibilitychange', hiddenPlayback)
       window.addEventListener('pagehide', stopOnPageHide)
-      let granted: { credential: string; clientId: string; leaseId: string } | null = null
+      let granted: {
+        credential: string
+        clientId: string
+        leaseId: string
+      } | null = null
       try {
         const raw = await playbackRequest(credential, 'acquire', { clientId })
         const grant = parsePlaybackGrant(raw, performance.now() - started)
         granted = { credential, clientId, leaseId: grant.leaseId }
-        if (turn !== playbackGeneration || session !== generation || boot !== bootId ||
-          !connected.value || !polling.value || document.hidden || grant.durationMs <= 0) return
+        if (
+          turn !== playbackGeneration ||
+          session !== generation ||
+          boot !== bootId ||
+          !connected.value ||
+          !polling.value ||
+          document.hidden ||
+          grant.durationMs <= 0
+        )
+          return
         const utterance = new SpeechSynthesisUtterance(plan.text)
         utterance.voice = selected
         utterance.lang = selected.lang
@@ -178,14 +229,24 @@ export const useSerendipityVoiceStore = defineStore(
         const finish = (message: string) => {
           if (turn === playbackGeneration) stopPlayback(message)
         }
-        playing = { ...granted, timer: setTimeout(() => finish('Playback time limit reached.'), grant.durationMs) }
+        playing = {
+          ...granted,
+          timer: setTimeout(
+            () => finish('Playback time limit reached.'),
+            grant.durationMs,
+          ),
+        }
         granted = null
         utterance.onend = () => finish('Playback complete.')
         utterance.onerror = () => finish('Local playback failed.')
         synth.speak(utterance)
-        if (turn === playbackGeneration) playbackMessage.value = 'Playing local voice.'
+        if (turn === playbackGeneration)
+          playbackMessage.value = 'Playing local voice.'
       } catch (error) {
-        if (turn === playbackGeneration) stopPlayback(error instanceof Error ? error.message : 'Playback unavailable.')
+        if (turn === playbackGeneration)
+          stopPlayback(
+            error instanceof Error ? error.message : 'Playback unavailable.',
+          )
       } finally {
         if (granted) releasePlayback(granted)
         playbackInFlight = false
@@ -196,7 +257,13 @@ export const useSerendipityVoiceStore = defineStore(
         }
       }
     }
-    watch(connected, (value) => { if (!value) stopPlayback() }, { flush: 'sync' })
+    watch(
+      connected,
+      (value) => {
+        if (!value) stopPlayback()
+      },
+      { flush: 'sync' },
+    )
 
     const recentMessages = computed(() => messages.value.slice(-40))
 

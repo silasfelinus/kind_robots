@@ -204,13 +204,37 @@
         <p class="kr-text-dim-xs">
           Reference audio and audio LoRA require verified local resources.
         </p>
-        <div v-if="draft.engine.kind === 'device'" class="flex flex-wrap items-center gap-2">
-          <button type="button" class="btn btn-outline btn-sm" :disabled="!deviceVoicePresent || !validDraft || !voice.connected || voice.playbackBusy" @click="preview">
+        <div
+          v-if="draft.engine.kind === 'device'"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="
+              !deviceVoicePresent ||
+              !validDraft ||
+              !voice.connected ||
+              voice.playbackBusy
+            "
+            @click="preview"
+          >
             Preview voice
           </button>
-          <button type="button" class="btn btn-ghost btn-sm" :disabled="!voice.playbackBusy" @click="voice.stopPlayback('Playback stopped.')">Stop</button>
-          <p v-if="voice.playbackMessage" class="kr-text-dim-xs" role="status">{{ voice.playbackMessage }}</p>
-          <p v-else class="kr-text-dim-xs">Connect the relay and pause the microphone to preview locally.</p>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="!voice.playbackBusy"
+            @click="voice.stopPlayback('Playback stopped.')"
+          >
+            Stop
+          </button>
+          <p v-if="voice.playbackMessage" class="kr-text-dim-xs" role="status">
+            {{ voice.playbackMessage }}
+          </p>
+          <p v-else class="kr-text-dim-xs">
+            Connect the relay and pause the microphone to preview locally.
+          </p>
         </div>
         <button
           class="btn btn-primary btn-sm self-start"
@@ -366,7 +390,10 @@ async function save() {
 }
 function preview() {
   if (draft.value && validDraft.value)
-    void voice.playDeviceVoice(draft.value, 'Hello! This is a sample of my Serendipity voice.')
+    void voice.playDeviceVoice(
+      draft.value,
+      'Hello! This is a sample of my Serendipity voice.',
+    )
 }
 onBeforeUnmount(() => voice.stopPlayback())
 onMounted(() => {

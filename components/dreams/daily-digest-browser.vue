@@ -19,17 +19,21 @@
     </div>
 
     <div v-else class="min-h-[24rem]">
-      <div
-        class="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]"
-      >
+      <div class="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
         <figure
           class="relative min-h-72 overflow-hidden bg-primary/10 lg:min-h-[29rem]"
         >
           <img
             :src="displayImage"
-            :alt="activeDream ? `${activeDream.title} artwork` : 'Ami butterfly logo'"
+            :alt="
+              activeDream
+                ? `${activeDream.title} artwork`
+                : 'Ami butterfly logo'
+            "
             class="absolute inset-0 size-full"
-            :class="hasDreamArtwork ? 'object-cover' : 'object-contain p-12 sm:p-16'"
+            :class="
+              hasDreamArtwork ? 'object-cover' : 'object-contain p-12 sm:p-16'
+            "
             @error="imageFailed = true"
           />
           <div
@@ -55,6 +59,18 @@
             >
               {{ activeIndex + 1 }} of {{ digestDreams.length }}
             </span>
+            <template v-if="activeDream?.studio">
+              <span
+                v-if="activeDream.studio.isMature"
+                class="badge badge-warning rounded-xl shadow-sm"
+                >Mature</span
+              >
+              <span
+                v-if="!activeDream.studio.isPublic"
+                class="badge rounded-xl border-base-100/40 bg-base-content/60 text-base-100 shadow-sm"
+                >Private</span
+              >
+            </template>
           </div>
 
           <div class="absolute inset-x-0 bottom-0 p-5 text-base-100 sm:p-7">
@@ -62,9 +78,11 @@
               class="kr-text-eyebrow text-xs tracking-[0.18em] text-base-100/70"
             >
               {{
-                activeDream
-                  ? 'A world from the archive'
-                  : 'The archive is waking up'
+                activeDream?.studio
+                  ? `Dream Studio${activeDream.studio.by ? ` · by ${activeDream.studio.by}` : ''}`
+                  : activeDream
+                    ? 'A world from the archive'
+                    : 'The archive is waking up'
               }}
             </p>
             <h2 class="kr-text-black-2xl mt-1 leading-tight sm:text-3xl">
@@ -104,7 +122,9 @@
                 class="badge badge-outline gap-1 rounded-xl"
               >
                 <Icon name="kind-icon:map" class="kr-icon-3-5" />
-                {{ relatedDreamCount }} place{{ relatedDreamCount === 1 ? '' : 's' }}
+                {{ relatedDreamCount }} place{{
+                  relatedDreamCount === 1 ? '' : 's'
+                }}
               </span>
               <span
                 v-if="activeDream.Characters.length"
@@ -143,12 +163,10 @@
 
           <div v-else class="py-5">
             <p class="kr-text-black-lg">No Daily Dreams have landed yet.</p>
-            <p
-              class="kr-text-dim-sm mt-2 max-w-xl leading-relaxed"
-            >
-              This space follows the current Daily Dream model. As the backlog is
-              built and artwork finishes rendering, each day will appear here with
-              its world, cast, discoveries, scenarios, and images.
+            <p class="kr-text-dim-sm mt-2 max-w-xl leading-relaxed">
+              This space follows the current Daily Dream model. As the backlog
+              is built and artwork finishes rendering, each day will appear here
+              with its world, cast, discoveries, scenarios, and images.
             </p>
             <p
               v-if="archiveStore.lastError"
@@ -160,10 +178,7 @@
         </div>
       </div>
 
-      <daily-digest-object-gallery
-        v-if="activeDream"
-        :dream="activeDream"
-      />
+      <daily-digest-object-gallery v-if="activeDream" :dream="activeDream" />
 
       <div
         class="flex flex-col gap-3 border-t border-base-300 p-5 sm:flex-row sm:items-center sm:p-7"
@@ -197,7 +212,11 @@
           class="kr-select-sm min-w-0 flex-1"
           aria-label="Choose a daily digest"
         >
-          <option v-for="dream in digestDreams" :key="dream.id" :value="dream.id">
+          <option
+            v-for="dream in digestDreams"
+            :key="dream.id"
+            :value="dream.id"
+          >
             {{ formatDate(dateKey(dream)) }} · {{ dream.title }}
           </option>
         </select>

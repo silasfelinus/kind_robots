@@ -1441,6 +1441,12 @@ export type DailyDreamArtSet = Prisma.DailyDreamArtSetModel
  */
 export type DailyDreamFeedback = Prisma.DailyDreamFeedbackModel
 /**
+ * Model DailyDreamPitchReaction
+ * One changeable reaction per eligible member on one text pitch. Social
+ * feedback only: it never selects a pitch or changes the owner's queue.
+ */
+export type DailyDreamPitchReaction = Prisma.DailyDreamPitchReactionModel
+/**
  * Model DailyDreamComment
  * 
  */

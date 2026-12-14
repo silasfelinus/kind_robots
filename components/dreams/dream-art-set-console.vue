@@ -3,10 +3,6 @@
     <header class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="font-serif text-2xl font-black">Art Sets</h2>
-        <p class="text-sm opacity-70">
-          Plan up to 50 images. Preview the exact saved variations before
-          rendering.
-        </p>
       </div>
       <button
         type="button"
@@ -14,7 +10,8 @@
         :disabled="busy"
         @click="loadSaved()"
       >
-        Refresh saved sets
+        <Icon name="kind-icon:refresh-cw" class="size-4" />
+        <span class="sr-only">Refresh saved sets</span>
       </button>
     </header>
     <p
@@ -40,79 +37,59 @@
           placeholder="A glass city at twilight, painted in luminous inks…"
         />
       </label>
-      <div class="flex flex-wrap items-center gap-1">
-        <span class="text-xs font-semibold">Random resources:</span>
-        <button
-          v-for="option in ART_RANDOM_OBJECT_OPTIONS"
-          :key="option.type"
-          type="button"
-          class="btn btn-outline btn-xs"
-          :disabled="busy"
-          @click="insertToken(option.placeholder)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-      <div class="space-y-2 rounded-lg border border-base-300 p-2">
-        <h3 class="text-sm font-bold">Fixed resource gallery</h3>
-        <div class="flex flex-wrap gap-1">
-          <select
-            v-model="referenceType"
-            class="select select-sm select-bordered"
-            aria-label="Reference type"
-            :disabled="busy"
-            @change="referenceCards = []"
-          >
-            <option
-              v-for="option in ART_RANDOM_OBJECT_OPTIONS"
-              :key="option.type"
-              :value="option.type"
-            >
-              {{ option.label }}
-            </option>
-          </select>
-          <input
-            v-model="referenceSearch"
-            maxlength="80"
-            class="input input-bordered input-sm min-w-0 flex-1"
-            placeholder="Find resource"
-            :disabled="busy"
-          />
+      <div class="space-y-2 rounded-lg border border-base-300 bg-base-100 p-2">
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="text-xs font-bold">Resources</span>
           <button
+            v-for="option in ART_RANDOM_OBJECT_OPTIONS"
+            :key="option.type"
             type="button"
-            class="btn btn-primary btn-sm"
+            class="btn btn-xs rounded-full"
+            :class="referenceType === option.type ? 'btn-primary' : 'btn-ghost'"
             :disabled="busy"
-            @click="findReferences()"
+            @click="chooseReferenceType(option.type)"
           >
-            Search
+            {{ option.label }}
           </button>
+          <form
+            class="ml-auto flex min-w-40 flex-1 gap-1 @sm:max-w-64"
+            @submit.prevent="findReferences()"
+          >
+            <input
+              v-model="referenceSearch"
+              maxlength="80"
+              class="input input-bordered input-xs min-w-0 flex-1"
+              placeholder="Search"
+              aria-label="Search resources"
+              :disabled="busy"
+            />
+          </form>
         </div>
-        <div class="grid grid-cols-2 gap-2 @sm:grid-cols-4">
+        <div class="flex gap-2 overflow-x-auto pb-1">
           <button
-            v-for="card in referenceCards"
-            :key="card.id"
             type="button"
-            class="overflow-hidden rounded-lg border border-base-300 text-left"
+            class="grid w-28 shrink-0 place-items-center gap-1 rounded-xl border border-dashed border-primary/50 p-2 text-center text-xs font-bold"
             :disabled="busy"
-            @click="insertToken(fixedArtObjectKey(card.type, card.id))"
+            @click="insertToken(randomPlaceholder)"
           >
-            <div class="grid h-20 place-items-center bg-base-300">
-              <img
-                v-if="card.imageUrl"
-                :src="card.imageUrl"
-                alt=""
-                class="size-full object-cover"
-                loading="lazy"
-              />
-              <Icon v-else name="kind-icon:image" class="size-6" />
-            </div>
-            <p class="truncate p-1 text-xs font-semibold">{{ card.label }}</p>
+            <Icon name="kind-icon:dice" class="size-6" aria-hidden="true" />
+            Surprise me: a random {{ referenceLabel.toLowerCase() }}
           </button>
+          <kr-gallery
+            class="min-w-0 flex-1"
+            :items="referenceGallery"
+            :modes="[]"
+            mode="cards"
+            density="xs"
+            :loading="busy && !referenceCards.length"
+            empty-label="matching resources"
+            @open="pickReference"
+          />
         </div>
         <button
           v-if="referenceAfter !== null"
           type="button"
-          class="btn btn-ghost btn-xs"
+          class="btn btn-ghost btn-xs w-full"
           :disabled="busy"
           @click="findReferences(referenceAfter)"
         >
@@ -207,7 +184,7 @@
             class="checkbox checkbox-sm"
             :disabled="busy"
           />
-          Public intent</label
+          Public</label
         >
         <label v-if="userStore.showMature" class="flex items-center gap-1"
           ><input
@@ -229,7 +206,6 @@
       >
         Save and preview plan
       </button>
-      <p class="text-xs opacity-70">Planning does not enqueue any art.</p>
     </div>
     <div v-else class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -500,6 +476,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import type { GalleryItem } from '@/components/gallery/kr-gallery.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useDreamArtSetStore } from '@/stores/dreamArtSetStore'
 import { useArtFixedReferenceStore } from '@/stores/artFixedReferenceStore'
@@ -554,6 +531,40 @@ const referenceType = ref<ArtRandomObjectType>('character')
 const referenceSearch = ref('')
 const referenceCards = ref<FixedArtReferenceCard[]>([])
 const referenceAfter = ref<number | null>(null)
+const referenceLabel = computed(
+  () =>
+    ART_RANDOM_OBJECT_OPTIONS.find(
+      (option) => option.type === referenceType.value,
+    )?.label ?? 'Resource',
+)
+const randomPlaceholder = computed(
+  () =>
+    ART_RANDOM_OBJECT_OPTIONS.find(
+      (option) => option.type === referenceType.value,
+    )?.placeholder ?? '',
+)
+const referenceGallery = computed<GalleryItem[]>(() =>
+  referenceCards.value.map((card) => ({
+    id: card.id,
+    title: card.label,
+    source: card.imageUrl ? { imagePath: card.imageUrl } : undefined,
+    placeholderIcon: 'kind-icon:image',
+    badges: prompt.value.includes(fixedArtObjectKey(card.type, card.id))
+      ? [{ label: '✓ Added', class: 'badge-primary' }]
+      : [],
+  })),
+)
+function chooseReferenceType(type: ArtRandomObjectType) {
+  if (referenceType.value === type && referenceCards.value.length) return
+  referenceType.value = type
+  referenceCards.value = []
+  referenceAfter.value = null
+  void findReferences()
+}
+function pickReference(entry: GalleryItem) {
+  const card = referenceCards.value.find((row) => row.id === entry.id)
+  if (card) insertToken(fixedArtObjectKey(card.type, card.id))
+}
 const saved = ref<DreamArtSetSummary[]>([])
 const savedAfter = ref<number | null>(null)
 const preview = ref<DreamArtSetPreview | null>(null)
@@ -852,6 +863,6 @@ async function queuePage() {
 }
 onMounted(() => {
   seed.value = crypto.getRandomValues(new Uint32Array(1))[0]! & 0x7fffffff
-  void loadSaved()
+  void loadSaved().then(() => findReferences())
 })
 </script>

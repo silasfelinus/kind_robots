@@ -267,6 +267,7 @@ export type DailyDreamPitchWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"DailyDreamPitch"> | Date | string
   Request?: Prisma.XOR<Prisma.DailyDreamRequestScalarRelationFilter, Prisma.DailyDreamRequestWhereInput>
   Output?: Prisma.XOR<Prisma.DailyDreamOutputScalarRelationFilter, Prisma.DailyDreamOutputWhereInput>
+  Reactions?: Prisma.DailyDreamPitchReactionListRelationFilter
 }
 
 export type DailyDreamPitchOrderByWithRelationInput = {
@@ -281,6 +282,7 @@ export type DailyDreamPitchOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   Request?: Prisma.DailyDreamRequestOrderByWithRelationInput
   Output?: Prisma.DailyDreamOutputOrderByWithRelationInput
+  Reactions?: Prisma.DailyDreamPitchReactionOrderByRelationAggregateInput
   _relevance?: Prisma.DailyDreamPitchOrderByRelevanceInput
 }
 
@@ -300,6 +302,7 @@ export type DailyDreamPitchWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"DailyDreamPitch"> | Date | string
   Request?: Prisma.XOR<Prisma.DailyDreamRequestScalarRelationFilter, Prisma.DailyDreamRequestWhereInput>
   Output?: Prisma.XOR<Prisma.DailyDreamOutputScalarRelationFilter, Prisma.DailyDreamOutputWhereInput>
+  Reactions?: Prisma.DailyDreamPitchReactionListRelationFilter
 }, "id" | "outputId_round_ordinal">
 
 export type DailyDreamPitchOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type DailyDreamPitchCreateInput = {
   createdAt?: Date | string
   Request: Prisma.DailyDreamRequestCreateNestedOneWithoutPitchesInput
   Output: Prisma.DailyDreamOutputCreateNestedOneWithoutPitchesInput
+  Reactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchUncheckedCreateInput = {
@@ -355,6 +359,7 @@ export type DailyDreamPitchUncheckedCreateInput = {
   title: string
   body: string
   createdAt?: Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchUpdateInput = {
@@ -366,6 +371,7 @@ export type DailyDreamPitchUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Request?: Prisma.DailyDreamRequestUpdateOneRequiredWithoutPitchesNestedInput
   Output?: Prisma.DailyDreamOutputUpdateOneRequiredWithoutPitchesNestedInput
+  Reactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchUncheckedUpdateInput = {
@@ -378,6 +384,7 @@ export type DailyDreamPitchUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchCreateManyInput = {
@@ -487,6 +494,11 @@ export type DailyDreamPitchSumOrderByAggregateInput = {
   ordinal?: Prisma.SortOrder
 }
 
+export type DailyDreamPitchScalarRelationFilter = {
+  is?: Prisma.DailyDreamPitchWhereInput
+  isNot?: Prisma.DailyDreamPitchWhereInput
+}
+
 export type DailyDreamPitchCreateNestedManyWithoutRequestInput = {
   create?: Prisma.XOR<Prisma.DailyDreamPitchCreateWithoutRequestInput, Prisma.DailyDreamPitchUncheckedCreateWithoutRequestInput> | Prisma.DailyDreamPitchCreateWithoutRequestInput[] | Prisma.DailyDreamPitchUncheckedCreateWithoutRequestInput[]
   connectOrCreate?: Prisma.DailyDreamPitchCreateOrConnectWithoutRequestInput | Prisma.DailyDreamPitchCreateOrConnectWithoutRequestInput[]
@@ -571,6 +583,20 @@ export type DailyDreamPitchUncheckedUpdateManyWithoutOutputNestedInput = {
   deleteMany?: Prisma.DailyDreamPitchScalarWhereInput | Prisma.DailyDreamPitchScalarWhereInput[]
 }
 
+export type DailyDreamPitchCreateNestedOneWithoutReactionsInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamPitchCreateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedCreateWithoutReactionsInput>
+  connectOrCreate?: Prisma.DailyDreamPitchCreateOrConnectWithoutReactionsInput
+  connect?: Prisma.DailyDreamPitchWhereUniqueInput
+}
+
+export type DailyDreamPitchUpdateOneRequiredWithoutReactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamPitchCreateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedCreateWithoutReactionsInput>
+  connectOrCreate?: Prisma.DailyDreamPitchCreateOrConnectWithoutReactionsInput
+  upsert?: Prisma.DailyDreamPitchUpsertWithoutReactionsInput
+  connect?: Prisma.DailyDreamPitchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DailyDreamPitchUpdateToOneWithWhereWithoutReactionsInput, Prisma.DailyDreamPitchUpdateWithoutReactionsInput>, Prisma.DailyDreamPitchUncheckedUpdateWithoutReactionsInput>
+}
+
 export type DailyDreamPitchCreateWithoutRequestInput = {
   round: number
   ordinal: number
@@ -579,6 +605,7 @@ export type DailyDreamPitchCreateWithoutRequestInput = {
   body: string
   createdAt?: Date | string
   Output: Prisma.DailyDreamOutputCreateNestedOneWithoutPitchesInput
+  Reactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchUncheckedCreateWithoutRequestInput = {
@@ -590,6 +617,7 @@ export type DailyDreamPitchUncheckedCreateWithoutRequestInput = {
   title: string
   body: string
   createdAt?: Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchCreateOrConnectWithoutRequestInput = {
@@ -641,6 +669,7 @@ export type DailyDreamPitchCreateWithoutOutputInput = {
   body: string
   createdAt?: Date | string
   Request: Prisma.DailyDreamRequestCreateNestedOneWithoutPitchesInput
+  Reactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchUncheckedCreateWithoutOutputInput = {
@@ -652,6 +681,7 @@ export type DailyDreamPitchUncheckedCreateWithoutOutputInput = {
   title: string
   body: string
   createdAt?: Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutPitchInput
 }
 
 export type DailyDreamPitchCreateOrConnectWithoutOutputInput = {
@@ -680,6 +710,68 @@ export type DailyDreamPitchUpdateManyWithWhereWithoutOutputInput = {
   data: Prisma.XOR<Prisma.DailyDreamPitchUpdateManyMutationInput, Prisma.DailyDreamPitchUncheckedUpdateManyWithoutOutputInput>
 }
 
+export type DailyDreamPitchCreateWithoutReactionsInput = {
+  round: number
+  ordinal: number
+  provider: string
+  title: string
+  body: string
+  createdAt?: Date | string
+  Request: Prisma.DailyDreamRequestCreateNestedOneWithoutPitchesInput
+  Output: Prisma.DailyDreamOutputCreateNestedOneWithoutPitchesInput
+}
+
+export type DailyDreamPitchUncheckedCreateWithoutReactionsInput = {
+  id?: number
+  requestId: number
+  outputId: number
+  round: number
+  ordinal: number
+  provider: string
+  title: string
+  body: string
+  createdAt?: Date | string
+}
+
+export type DailyDreamPitchCreateOrConnectWithoutReactionsInput = {
+  where: Prisma.DailyDreamPitchWhereUniqueInput
+  create: Prisma.XOR<Prisma.DailyDreamPitchCreateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedCreateWithoutReactionsInput>
+}
+
+export type DailyDreamPitchUpsertWithoutReactionsInput = {
+  update: Prisma.XOR<Prisma.DailyDreamPitchUpdateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedUpdateWithoutReactionsInput>
+  create: Prisma.XOR<Prisma.DailyDreamPitchCreateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedCreateWithoutReactionsInput>
+  where?: Prisma.DailyDreamPitchWhereInput
+}
+
+export type DailyDreamPitchUpdateToOneWithWhereWithoutReactionsInput = {
+  where?: Prisma.DailyDreamPitchWhereInput
+  data: Prisma.XOR<Prisma.DailyDreamPitchUpdateWithoutReactionsInput, Prisma.DailyDreamPitchUncheckedUpdateWithoutReactionsInput>
+}
+
+export type DailyDreamPitchUpdateWithoutReactionsInput = {
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Request?: Prisma.DailyDreamRequestUpdateOneRequiredWithoutPitchesNestedInput
+  Output?: Prisma.DailyDreamOutputUpdateOneRequiredWithoutPitchesNestedInput
+}
+
+export type DailyDreamPitchUncheckedUpdateWithoutReactionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  requestId?: Prisma.IntFieldUpdateOperationsInput | number
+  outputId?: Prisma.IntFieldUpdateOperationsInput | number
+  round?: Prisma.IntFieldUpdateOperationsInput | number
+  ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type DailyDreamPitchCreateManyRequestInput = {
   id?: number
   outputId: number
@@ -699,6 +791,7 @@ export type DailyDreamPitchUpdateWithoutRequestInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Output?: Prisma.DailyDreamOutputUpdateOneRequiredWithoutPitchesNestedInput
+  Reactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchUncheckedUpdateWithoutRequestInput = {
@@ -710,6 +803,7 @@ export type DailyDreamPitchUncheckedUpdateWithoutRequestInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchUncheckedUpdateManyWithoutRequestInput = {
@@ -742,6 +836,7 @@ export type DailyDreamPitchUpdateWithoutOutputInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Request?: Prisma.DailyDreamRequestUpdateOneRequiredWithoutPitchesNestedInput
+  Reactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchUncheckedUpdateWithoutOutputInput = {
@@ -753,6 +848,7 @@ export type DailyDreamPitchUncheckedUpdateWithoutOutputInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   body?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Reactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutPitchNestedInput
 }
 
 export type DailyDreamPitchUncheckedUpdateManyWithoutOutputInput = {
@@ -767,6 +863,35 @@ export type DailyDreamPitchUncheckedUpdateManyWithoutOutputInput = {
 }
 
 
+/**
+ * Count Type DailyDreamPitchCountOutputType
+ */
+
+export type DailyDreamPitchCountOutputType = {
+  Reactions: number
+}
+
+export type DailyDreamPitchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Reactions?: boolean | DailyDreamPitchCountOutputTypeCountReactionsArgs
+}
+
+/**
+ * DailyDreamPitchCountOutputType without action
+ */
+export type DailyDreamPitchCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyDreamPitchCountOutputType
+   */
+  select?: Prisma.DailyDreamPitchCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DailyDreamPitchCountOutputType without action
+ */
+export type DailyDreamPitchCountOutputTypeCountReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyDreamPitchReactionWhereInput
+}
+
 
 export type DailyDreamPitchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -780,6 +905,8 @@ export type DailyDreamPitchSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdAt?: boolean
   Request?: boolean | Prisma.DailyDreamRequestDefaultArgs<ExtArgs>
   Output?: boolean | Prisma.DailyDreamOutputDefaultArgs<ExtArgs>
+  Reactions?: boolean | Prisma.DailyDreamPitch$ReactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.DailyDreamPitchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dailyDreamPitch"]>
 
 
@@ -800,6 +927,8 @@ export type DailyDreamPitchOmit<ExtArgs extends runtime.Types.Extensions.Interna
 export type DailyDreamPitchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Request?: boolean | Prisma.DailyDreamRequestDefaultArgs<ExtArgs>
   Output?: boolean | Prisma.DailyDreamOutputDefaultArgs<ExtArgs>
+  Reactions?: boolean | Prisma.DailyDreamPitch$ReactionsArgs<ExtArgs>
+  _count?: boolean | Prisma.DailyDreamPitchCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $DailyDreamPitchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -807,6 +936,7 @@ export type $DailyDreamPitchPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     Request: Prisma.$DailyDreamRequestPayload<ExtArgs>
     Output: Prisma.$DailyDreamOutputPayload<ExtArgs>
+    Reactions: Prisma.$DailyDreamPitchReactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1160,6 +1290,7 @@ export interface Prisma__DailyDreamPitchClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   Request<T extends Prisma.DailyDreamRequestDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamRequestDefaultArgs<ExtArgs>>): Prisma.Prisma__DailyDreamRequestClient<runtime.Types.Result.GetResult<Prisma.$DailyDreamRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   Output<T extends Prisma.DailyDreamOutputDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamOutputDefaultArgs<ExtArgs>>): Prisma.Prisma__DailyDreamOutputClient<runtime.Types.Result.GetResult<Prisma.$DailyDreamOutputPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  Reactions<T extends Prisma.DailyDreamPitch$ReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamPitch$ReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamPitchReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1543,6 +1674,30 @@ export type DailyDreamPitchDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many DailyDreamPitches to delete.
    */
   limit?: number
+}
+
+/**
+ * DailyDreamPitch.Reactions
+ */
+export type DailyDreamPitch$ReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyDreamPitchReaction
+   */
+  select?: Prisma.DailyDreamPitchReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyDreamPitchReaction
+   */
+  omit?: Prisma.DailyDreamPitchReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyDreamPitchReactionInclude<ExtArgs> | null
+  where?: Prisma.DailyDreamPitchReactionWhereInput
+  orderBy?: Prisma.DailyDreamPitchReactionOrderByWithRelationInput | Prisma.DailyDreamPitchReactionOrderByWithRelationInput[]
+  cursor?: Prisma.DailyDreamPitchReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyDreamPitchReactionScalarFieldEnum | Prisma.DailyDreamPitchReactionScalarFieldEnum[]
 }
 
 /**

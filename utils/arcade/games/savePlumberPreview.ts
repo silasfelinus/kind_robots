@@ -210,6 +210,24 @@ import {
   honeyLanterns,
   honeyLives,
   type HoneyLantern,
+  KITEMAKERS_LOFT,
+  KITE_CEILING_Y,
+  KITE_FLOOR_Y,
+  KITE_GOOD,
+  KITE_HOST_SPEED,
+  KITE_LOW_Y,
+  KITE_REEL,
+  KITE_RING_END_X,
+  KITE_RING_RADIUS,
+  KITE_RING_SPEED,
+  KITE_RING_START_X,
+  KITE_RING_Y,
+  KITE_ROUND_FRAMES,
+  KITE_STRONG,
+  KITE_TOP_Y,
+  KITE_TRAIL,
+  kiteRings,
+  type KiteRing,
   optionalCourse,
   optionalCourseAtNode,
   WILDWATER_COURSE_CODES,
@@ -1724,6 +1742,32 @@ export class PlumberRun implements ArcadeGameInstance {
     /** Whether this round can pay: stocked, and room in the Tool Roll. */
     paying: boolean
   } | null = null
+  /** World 5 courses cleared when a Kitemaker's Loft round last paid out. */
+  kitemaker = 0
+  kiteRun = false
+  /** The kite round under way in the Kitemaker's Loft. */
+  kiteRound: {
+    frame: number
+    schedule: readonly KiteRing[]
+    next: number
+    /** The kite's height (its centre, pixels); Up and Down reel it. */
+    kiteY: number
+    rings: { x: number; y: number }[]
+    threaded: number
+    missed: number
+    /** Each threaded ring's flash, where it was threaded. */
+    sparks: { x: number; y: number; until: number }[]
+    /** The breeze the rings ride: Admiral Gust's is gentler. */
+    speed: number
+    /** Whether this round can pay: stocked, and room in the Tool Roll. */
+    paying: boolean
+  } | null = null
+  /** What the last kite round paid, for the results banner. */
+  kiteOutcome: {
+    threaded: number
+    items: PlumberTool[]
+    result: 'paid' | 'quiet' | 'full'
+  } | null = null
   /** What the last honey round paid, for the results banner. */
   honeyOutcome: {
     caught: number
@@ -2454,6 +2498,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
     this.beekeeper = slot?.beekeeper ?? 0
+    this.kitemaker = slot?.kitemaker ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -2529,6 +2574,7 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
       ...(this.beekeeper ? { beekeeper: this.beekeeper } : {}),
+      ...(this.kitemaker ? { kitemaker: this.kitemaker } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -2866,6 +2912,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('intro', 150)
       return
     }
+    if (node.id === KITEMAKERS_LOFT.code) {
+      this.sound.play('level')
+      this.loadDef(KITEMAKERS_LOFT)
+      this.setMode('intro', 150)
+      return
+    }
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
@@ -3096,6 +3148,10 @@ export class PlumberRun implements ArcadeGameInstance {
       ).code
       return this.enterMap()
     }
+    if (this.kiteRun) {
+      this.mapNodeId = KITEMAKERS_LOFT.code
+      return this.enterMap()
+    }
     const node = stageNode(this.stage.code)
     if (node) this.mapNodeId = node.id
     if (!this.stage.space && !this.gurgleWaiting)
@@ -3174,6 +3230,22 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cottageOutcome = null
     this.honeyRun = def === BEEKEEPERS_COTTAGE
     this.honeyOutcome = null
+    this.kiteRun = def === KITEMAKERS_LOFT
+    this.kiteOutcome = null
+    this.kiteRound = this.kiteRun
+      ? {
+          frame: 0,
+          schedule: kiteRings(this.worldFiveClears),
+          next: 0,
+          kiteY: KITE_RING_Y[2]!,
+          rings: [],
+          threaded: 0,
+          missed: 0,
+          sparks: [],
+          speed: this.kiteHost ? KITE_HOST_SPEED : KITE_RING_SPEED,
+          paying: this.kiteStocked && this.toolRoll.length < TOOL_ROLL_CAPACITY,
+        }
+      : null
     this.honeyRound = this.honeyRun
       ? {
           frame: 0,
@@ -5869,6 +5941,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.updateHoneyRound()
       if (this.mode !== 'play') return
     }
+    if (this.kiteRun) {
+      this.updateKiteRound(keys)
+      if (this.mode !== 'play') return
+    }
     this.updatePlatforms()
     if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
@@ -7492,6 +7568,109 @@ export class PlumberRun implements ArcadeGameInstance {
       this.beekeeper = this.worldThreeClears
       this.honeyOutcome = { caught, lives, item, result: 'paid' }
       if (lives || item) playPlumberCue(this.sound, 'extraLife')
+      else this.sound.play('warn')
+    }
+    this.clearExit = 'normal'
+    this.setMode('clear', 200)
+  }
+
+  /** World 5 courses cleared so far: each new one restocks the loft. */
+  get worldFiveClears(): number {
+    return this.worldClears(5)
+  }
+
+  /** The loft has kites to fly: a World 5 course cleared since the last paid round. */
+  get kiteStocked(): boolean {
+    return this.worldFiveClears > this.kitemaker
+  }
+
+  /** After 5-castle the repaired Admiral Gust keeps the Kitemaker's Loft. */
+  get kiteHost(): boolean {
+    return this.done.has('5-castle')
+  }
+
+  get kiteHostLine(): string {
+    if (!this.kiteHost) return ''
+    const jokes = [
+      'I used to blow gales. Now I blow kites. Gentler on the knees.',
+      'Every ring is a little storm I let go of.',
+      'Mind the ribbon. I once lost a whole fleet that way.',
+      'They call me Admiral Breeze now. Nobody calls me that.',
+    ]
+    return jokes[this.worldFiveClears % jokes.length]!
+  }
+
+  /**
+   * One frame of the kite round: Up and Down reel the kite, which flies just
+   * downwind of her hand; rings come in on the seeded beat at the open east
+   * doors and ride the breeze west. A ring that passes the kite within its
+   * radius is threaded; one that reaches the west wall is missed. When the
+   * round's time is up and the last ring is gone, it pays and shows results.
+   */
+  private updateKiteRound(keys: InputFrame) {
+    const round = this.kiteRound
+    if (!round) return
+    round.frame++
+    if (keys.held.up)
+      round.kiteY = Math.max(KITE_TOP_Y, round.kiteY - KITE_REEL)
+    if (keys.held.down)
+      round.kiteY = Math.min(KITE_LOW_Y, round.kiteY + KITE_REEL)
+    const due = round.schedule[round.next]
+    if (due && round.frame >= due.at) {
+      round.rings.push({ x: KITE_RING_START_X, y: KITE_RING_Y[due.lane]! })
+      round.next++
+    }
+    const kiteX = this.hero.x - KITE_TRAIL
+    round.rings = round.rings.filter((ring) => {
+      const was = ring.x
+      ring.x -= round.speed
+      if (
+        was >= kiteX &&
+        ring.x < kiteX &&
+        Math.abs(ring.y - round.kiteY) <= KITE_RING_RADIUS
+      ) {
+        round.threaded++
+        round.sparks.push({ x: kiteX, y: ring.y, until: this.tick + 24 })
+        this.sound.play('pickup')
+        return false
+      }
+      if (ring.x > KITE_RING_END_X) return true
+      round.missed++
+      return false
+    })
+    round.sparks = round.sparks.filter((spark) => spark.until > this.tick)
+    if (
+      round.frame >= KITE_ROUND_FRAMES &&
+      round.next >= round.schedule.length &&
+      !round.rings.length
+    )
+      this.finishKiteRound()
+  }
+
+  /** Pay the round once per stock (as the other bonus rooms do) and show it. */
+  private finishKiteRound() {
+    const round = this.kiteRound!
+    const threaded = round.threaded
+    if (!round.paying) {
+      this.kiteOutcome = {
+        threaded,
+        items: [],
+        result: this.kiteStocked ? 'full' : 'quiet',
+      }
+      playPlumberCue(this.sound, 'portal')
+    } else {
+      const earned: PlumberTool[] = [
+        ...(threaded >= KITE_GOOD ? (['bellows'] as const) : []),
+        ...(threaded >= KITE_STRONG ? (['spare-heart'] as const) : []),
+      ]
+      const items = earned.slice(
+        0,
+        Math.max(0, TOOL_ROLL_CAPACITY - this.toolRoll.length),
+      )
+      this.toolRoll.push(...items)
+      this.kitemaker = this.worldFiveClears
+      this.kiteOutcome = { threaded, items, result: 'paid' }
+      if (items.length) playPlumberCue(this.sound, 'extraLife')
       else this.sound.play('warn')
     }
     this.clearExit = 'normal'
@@ -12772,6 +12951,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.customLevel) this.loadDef(this.customLevel)
     else if (this.cottageRun) this.loadDef(TINKERS_COTTAGE)
     else if (this.honeyRun) this.loadDef(BEEKEEPERS_COTTAGE)
+    else if (this.kiteRun) this.loadDef(KITEMAKERS_LOFT)
     else if (optional)
       this.loadDef(
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
@@ -13751,6 +13931,8 @@ export class PlumberRun implements ArcadeGameInstance {
           this.renderBanner(g, ...this.cottageBanner())
         else if (this.mode === 'clear' && this.honeyRun)
           this.renderBanner(g, ...this.honeyBanner())
+        else if (this.mode === 'clear' && this.kiteRun)
+          this.renderBanner(g, ...this.kiteBanner())
         else if (
           this.mode === 'play' &&
           this.cottageRun &&
@@ -14783,6 +14965,155 @@ export class PlumberRun implements ArcadeGameInstance {
     this.text(g, 'BARON', x, floor - 48, 9, '#fff4dc')
   }
 
+  private kiteIntro(): string {
+    if (!this.kiteStocked) return 'THE KITES ARE RESTING · CLEAR A NEW COURSE'
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      return 'TOOL ROLL FULL · A PRACTICE ROUND'
+    return `UP / DOWN REEL THE KITE · ${KITE_GOOD} RINGS FOR A GLIDER · ${KITE_STRONG} FOR A HEART`
+  }
+
+  private kiteBanner(): [string, string] {
+    const outcome = this.kiteOutcome
+    const threaded = outcome?.threaded ?? 0
+    if (outcome?.result === 'full')
+      return [
+        `${threaded} RINGS`,
+        'Tool roll full: a practice round. Use an item, then come back.',
+      ]
+    if (outcome?.result !== 'paid')
+      return [
+        `${threaded} RINGS`,
+        'The kites are resting. Clear a new World 5 course to restring them.',
+      ]
+    const prizes = outcome.items.map((item) =>
+      item === 'bellows'
+        ? 'BELLOWS GLIDER VIAL ADDED TO THE TOOL ROLL'
+        : 'SPARE HEART ADDED TO THE TOOL ROLL',
+    )
+    return [
+      `${threaded} RINGS!`,
+      prizes.length
+        ? prizes.join(' · ')
+        : `Thread ${KITE_GOOD} rings for a prize. Clear a new course to restring.`,
+    ]
+  }
+
+  /**
+   * The loft's sky wash through the open east doors, the breeze lines, the
+   * rings riding in and the flash of each one threaded (code-drawn until
+   * painted art arrives).
+   */
+  private renderKiteLoft(g: CanvasRenderingContext2D) {
+    const round = this.kiteRound
+    g.save()
+    g.fillStyle = 'rgba(150, 206, 236, 0.38)'
+    g.fillRect(TILE, KITE_CEILING_Y, 28 * TILE, KITE_FLOOR_Y - KITE_CEILING_Y)
+    g.fillStyle = '#6b4a2e'
+    for (let x = 2 * TILE; x < 29 * TILE; x += 3 * TILE)
+      g.fillRect(x, KITE_CEILING_Y, 3, 10)
+    g.strokeStyle = 'rgba(255, 255, 255, 0.28)'
+    g.lineWidth = 1
+    const drift = (this.tick * (round?.speed ?? KITE_RING_SPEED)) % 48
+    for (const y of KITE_RING_Y) {
+      for (let x = 29 * TILE - drift; x > TILE; x -= 48) {
+        g.beginPath()
+        g.moveTo(x, y + 5)
+        g.lineTo(x - 14, y + 5)
+        g.stroke()
+      }
+    }
+    g.fillStyle = '#3d2a1a'
+    g.fillRect(28 * TILE, KITE_CEILING_Y, 8, KITE_FLOOR_Y - KITE_CEILING_Y)
+    for (const ring of round?.rings ?? []) {
+      g.strokeStyle = '#e94f6a'
+      g.lineWidth = 3
+      g.beginPath()
+      g.ellipse(ring.x, ring.y, 5, KITE_RING_RADIUS + 1, 0, 0, Math.PI * 2)
+      g.stroke()
+      g.strokeStyle = '#ffe08a'
+      g.lineWidth = 1
+      g.beginPath()
+      g.ellipse(ring.x, ring.y, 5, KITE_RING_RADIUS + 1, 0, 0, Math.PI * 2)
+      g.stroke()
+      g.fillStyle = '#ffe08a'
+      g.fillRect(ring.x - 1, ring.y + KITE_RING_RADIUS, 2, 6)
+    }
+    for (const spark of round?.sparks ?? []) {
+      const fade = Math.max(0, (spark.until - this.tick) / 24)
+      g.fillStyle = `rgba(255, 236, 160, ${0.9 * fade})`
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI / 3) * k + this.tick / 6
+        g.fillRect(
+          spark.x + Math.cos(a) * 12 * (1 - fade / 2) - 1,
+          spark.y + Math.sin(a) * 12 * (1 - fade / 2) - 1,
+          3,
+          3,
+        )
+      }
+    }
+    g.restore()
+  }
+
+  /** The paper kite on its ribbon, from her raised hand. */
+  private renderKite(g: CanvasRenderingContext2D) {
+    const round = this.kiteRound
+    if (!round) return
+    const handX = this.hero.x + 2
+    const handY = this.hero.y - 2
+    const x = this.hero.x - KITE_TRAIL
+    const y = round.kiteY
+    const sway = Math.sin(this.tick / 9) * 1.5
+    g.save()
+    g.strokeStyle = '#f7f1e3'
+    g.lineWidth = 1
+    g.beginPath()
+    g.moveTo(handX, handY)
+    g.quadraticCurveTo(handX - 4, (handY + y) / 2, x, y + 8)
+    g.stroke()
+    g.fillStyle = '#4fb0c6'
+    g.beginPath()
+    g.moveTo(x, y - 9 + sway)
+    g.lineTo(x + 7, y)
+    g.lineTo(x, y + 9 - sway)
+    g.lineTo(x - 7, y)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#f2c14e'
+    g.beginPath()
+    g.moveTo(x, y - 9 + sway)
+    g.lineTo(x + 7, y)
+    g.lineTo(x, y)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = '#e94f6a'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(x, y + 9 - sway)
+    g.quadraticCurveTo(x + 6, y + 16, x + 1, y + 22 + sway)
+    g.stroke()
+    g.restore()
+  }
+
+  /** Admiral Gust (repaired) at the open east doors, blowing the breeze in. */
+  private renderKiteHost(g: CanvasRenderingContext2D) {
+    const x = 27 * TILE
+    const floor = KITE_FLOOR_Y
+    const name = 'Admiral Gust'
+    const drawn = drawSprite(g, bossAnimation(name).still, x, floor, 44, {
+      flipX: bossStillFlipX(name, -1),
+    })
+    if (!drawn) {
+      g.fillStyle = '#c9d6e8'
+      g.beginPath()
+      g.arc(x - 6, floor - 20, 11, 0, Math.PI * 2)
+      g.arc(x + 6, floor - 22, 13, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#2d3a5a'
+      g.fillRect(x - 9, floor - 38, 18, 5)
+    }
+    this.text(g, 'ADMIRAL', x, floor - 48, 9, '#fff4dc')
+  }
+
   private honeyIntro(): string {
     if (!this.honeyStocked) return 'THE HIVES ARE RESTING · CLEAR A NEW COURSE'
     if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
@@ -14973,13 +15304,15 @@ export class PlumberRun implements ArcadeGameInstance {
               ? this.cottageIntro()
               : this.honeyRun
                 ? this.honeyIntro()
-                : this.chapelCacheRun
-                  ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                    ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                    : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-                  : chapelCourse(this.stage.code)
-                    ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                    : `${this.displayName}  ×${this.lives}`,
+                : this.kiteRun
+                  ? this.kiteIntro()
+                  : this.chapelCacheRun
+                    ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                      ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                      : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                    : chapelCourse(this.stage.code)
+                      ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                      : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -14988,6 +15321,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.honeyRun && this.honeyKeeper) {
       this.read(g, `BARON: ${this.honeyKeeperLine}`, W / 2, 196, 11, '#ffd98a')
     }
+    if (this.kiteRun && this.kiteHost)
+      this.read(g, `ADMIRAL: ${this.kiteHostLine}`, W / 2, 196, 11, '#ffd98a')
   }
 
   private renderBanner(
@@ -15326,7 +15661,10 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.plate(
       g,
-      optionalCourse(this.stage.code) || this.cottageRun || this.honeyRun
+      optionalCourse(this.stage.code) ||
+        this.cottageRun ||
+        this.honeyRun ||
+        this.kiteRun
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
@@ -15399,6 +15737,10 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.honeyRun) {
       this.renderHoneyCottage(g)
       if (this.honeyKeeper) this.renderHoneyKeeper(g)
+    }
+    if (this.kiteRun) {
+      this.renderKiteLoft(g)
+      if (this.kiteHost) this.renderKiteHost(g)
     }
     if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
       drawSprite(
@@ -15890,6 +16232,7 @@ export class PlumberRun implements ArcadeGameInstance {
             : null,
       )
     if (this.honeyRun) this.renderHoneyJar(g)
+    if (this.kiteRun) this.renderKite(g)
     this.renderSpecial(g, true)
     g.restore()
     if (this.stage.snow) {
@@ -21987,6 +22330,15 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(
         g,
         `HONEY ${this.honeyRound.caught}  ·  ${Math.max(0, Math.ceil((HONEY_ROUND_FRAMES - this.honeyRound.frame) / 60))}s`,
+        W / 2,
+        46,
+        15,
+        '#ffd98a',
+      )
+    else if (this.kiteRound && this.mode === 'play')
+      this.text(
+        g,
+        `RINGS ${this.kiteRound.threaded}  ·  ${Math.max(0, Math.ceil((KITE_ROUND_FRAMES - this.kiteRound.frame) / 60))}s`,
         W / 2,
         46,
         15,

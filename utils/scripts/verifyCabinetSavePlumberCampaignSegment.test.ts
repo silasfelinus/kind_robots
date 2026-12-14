@@ -260,7 +260,10 @@ for (const world of [2, 3, 4] as const) {
   })
 }
 assert.equal(run.mapNodeId, startId(5))
-for (const node of [worldOne, ...Object.values(NORMAL_ROAD)].flat())
+for (const node of [
+  worldOne,
+  ...[2, 3, 4].map((w) => NORMAL_ROAD[w as 2 | 3 | 4]),
+].flat())
   assert.ok(run.done.has(node), node + ' survives the segment')
 assert.ok(feats.has('halfway'), 'Halfway There is earned at 4-castle')
 const deaths = run.deaths - startDeaths

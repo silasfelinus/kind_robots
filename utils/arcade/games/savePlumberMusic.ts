@@ -281,7 +281,7 @@ export const PLUMBER_ACTION_CUES = {
   rodHum: {
     fallback: 'warn',
     notes: [
-      { freq: 110, to: 220, dur: 0.6, type: 'sawtooth', vol: 0.02 },
+      { freq: 110, to: 220, dur: 0.5, type: 'sawtooth', vol: 0.02 },
       { freq: 880, to: 1320, dur: 0.5, type: 'sine', vol: 0.015, at: 0.1 },
     ],
   },

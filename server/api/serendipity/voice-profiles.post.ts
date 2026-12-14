@@ -75,7 +75,7 @@ export default defineEventHandler(async (event) => {
       },
       { isolationLevel: 'Serializable' },
     )
-    return { success: true, data: { profile } }
+    return { success: true, data: { userId, profile } }
   } catch (error) {
     const code = (error as { code?: string } | null)?.code
     if (code === 'P2002' || code === 'P2034') {

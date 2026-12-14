@@ -45,3 +45,5 @@ Reference audio and audio LoRA assignments are deliberately rejected until
 typed Resources, access checks and trusted capability verification land.
 Saving a device, stock or paid-provider preference does not invoke an engine.
 No existing radio recording, character voice text or image LoRA row is migrated.
+
+The private Serendipity Voices panel searches the authorized catalog, loads account overrides and edits local device or pinned Qwen stock preferences. Existing radio defaults remain available as starting values. Saving advances the revision and confirms the account-bound receipt. The UI deliberately does not play audio or alter runtime voice selection until playback and renderer integration are connected.

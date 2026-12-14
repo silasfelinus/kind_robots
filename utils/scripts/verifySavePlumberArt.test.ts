@@ -1943,7 +1943,7 @@ for (const [key, candidate] of Object.entries(THUNDER_DELIVERY_CANDIDATES)) {
 // authored facing right like the other world bosses; no Thunder slot
 // replaces them, so his look matches the map, intros and cast.
 assert.ok(
-  !Object.values(THUNDER_ART).includes(
+  !(Object.values(THUNDER_ART) as string[]).includes(
     PLUMBER_ART.boss('admiral-gust', 'idle'),
   ),
 )

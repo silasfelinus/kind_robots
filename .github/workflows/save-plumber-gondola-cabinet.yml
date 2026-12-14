@@ -1,0 +1,77 @@
+name: Gondola Keep original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-gondola-cabinet.yml'
+      - 'utils/scripts/verifyPlumberGondolaCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberGondolaOriginals.mjs'
+      - 'utils/scripts/verifyPlumberGondolaInstalled.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-gondola-cabinet.yml'
+      - 'utils/scripts/verifyPlumberGondolaCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberGondolaOriginals.mjs'
+      - 'utils/scripts/verifyPlumberGondolaInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  gondola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberGondolaCabinet.browser.test.mjs
+      - name: Fetch five pinned originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_GONDOLA_ORIGINALS: ${{ runner.temp }}/gondola-originals
+        run: node utils/scripts/fetchPlumberGondolaOriginals.mjs
+      - name: Verify actual original art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_GONDOLA_ORIGINALS: ${{ runner.temp }}/gondola-originals
+          PLUMBER_GONDOLA_CAPTURES: test-results/plumber-gondola/originals
+        run: node utils/scripts/verifyPlumberGondolaCabinet.browser.test.mjs
+      - name: Verify installed media against pinned delivery receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_GONDOLA_INSTALLED: ${{ runner.temp }}/gondola-installed
+        run: npx tsx utils/scripts/verifyPlumberGondolaInstalled.ts
+      - name: Verify installed art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_GONDOLA_ORIGINALS: ${{ runner.temp }}/gondola-installed
+          PLUMBER_GONDOLA_CAPTURES: test-results/plumber-gondola/installed
+        run: node utils/scripts/verifyPlumberGondolaCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-gondola-cabinet
+          path: test-results/plumber-gondola/
+          if-no-files-found: warn
+          retention-days: 14

@@ -7,6 +7,7 @@ import {
   BULWARK_DELIVERY_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
+  GONDOLA_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -42,6 +43,18 @@ import {
   CANOPY_ART,
   isCanopyPlankCell,
   isRodRunGirderCell,
+  GONDOLA_ART,
+  GONDOLA_BASKET,
+  GONDOLA_BLADE_SPAR,
+  GONDOLA_CODE,
+  GONDOLA_WEATHERCOCK,
+  GONDOLA_WINCH_FOCUS,
+  gondolaArt,
+  gondolaBackdropArt,
+  gondolaBasketSprite,
+  gondolaWeathercockSprite,
+  gondolaWinchBackdrop,
+  gondolaWinchCrop,
   ROD_RUN_ART,
   ROD_RUN_CODE,
   ROD_RUN_COIL_BAND,
@@ -181,6 +194,8 @@ import {
   CAMPAIGN,
   LIGHTNING_ROD_RUN,
   ROD_RUN,
+  GONDOLA,
+  GONDOLA_KEEP,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1368,6 +1383,93 @@ assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
   assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
+}
+
+// Gondola Keep (stage 5-f): five reviewed keepers, opt-in delivery.
+assert.deepEqual(GONDOLA_DELIVERY_CANDIDATES, {
+  gondolaKeepSky: { path: GONDOLA_ART.sky, job: 83716, image: 289612 },
+  gondolaKeepWinchRoom: { path: GONDOLA_ART.winch, job: 83717, image: 289613 },
+  gondolaKeepWeathercock: {
+    path: GONDOLA_ART.weathercock,
+    job: 83718,
+    image: 289614,
+  },
+  gondolaKeepGondola: { path: GONDOLA_ART.gondola, job: 83719, image: 289615 },
+  gondolaKeepWindmillBlade: {
+    path: GONDOLA_ART.blade,
+    job: 83720,
+    image: 289616,
+  },
+})
+assert.equal(new Set(Object.values(GONDOLA_ART)).size, 5)
+for (const [key, candidate] of Object.entries(GONDOLA_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.ok(candidate.path.includes('/props/gondola-keep-'))
+  // Unloaded art always falls back to the code-drawn keep.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+for (const path of [
+  GONDOLA_ART.weathercock,
+  GONDOLA_ART.gondola,
+  GONDOLA_ART.blade,
+])
+  assert.equal(plumberSpritePocketArea(path), 1)
+assert.equal(plumberSpritePocketArea(GONDOLA_ART.winch), 0)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.weathercock), 130)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.gondola), 80)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.blade), 100)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.sky), 46)
+assert.equal(gondolaArt(GONDOLA_CODE), GONDOLA_ART)
+assert.equal(gondolaArt('5-rod'), null)
+assert.equal(gondolaBackdropArt(GONDOLA_CODE), GONDOLA_ART.sky)
+assert.equal(gondolaBackdropArt('5-2'), null)
+{
+  assert.equal(GONDOLA_KEEP.code, GONDOLA_CODE)
+  const rows = GONDOLA_KEEP.rows
+  // The winch room plate fills exactly the room's open interior.
+  const { winch, floor } = GONDOLA
+  const slot = gondolaWinchBackdrop()
+  assert.equal(slot.x, (winch.from + 1) * TILE)
+  assert.equal(slot.x + slot.w, winch.wall * TILE)
+  assert.equal(slot.y, (winch.ceiling + 1) * TILE)
+  assert.equal(slot.y + slot.h, floor * TILE)
+  assert.equal(rows[winch.ceiling]![winch.from + 1], 'B')
+  assert.equal(rows[winch.ceiling + 1]![winch.from + 1], '.')
+  assert.equal(rows[winch.ceiling]![winch.wall], 'B')
+  // The crop keeps the slot's aspect and sits low on the drum and gears.
+  const crop = gondolaWinchCrop(1344, 768, slot.w, slot.h)
+  assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  assert.ok(crop.sy + crop.sh <= 768 + 1e-9)
+  assert.ok(
+    Math.abs(
+      crop.sy -
+        (768 - coverCrop(1344, 768, slot.w, slot.h).sh) * GONDOLA_WINCH_FOCUS,
+    ) < 1e-9,
+  )
+  // The painted Weathercock: its pole on the pivot, the foot in the plate.
+  const cock = gondolaWeathercockSprite(368 / 420)
+  assert.equal(cock.h, GONDOLA_WEATHERCOCK.height)
+  assert.ok(Math.abs(cock.x + GONDOLA_WEATHERCOCK.pole * cock.w) < 1e-9)
+  assert.ok(cock.y < 0 && cock.y + cock.h > 0)
+  // The painted gondola's rim is the car's deck; the rope meets the pulley.
+  const car = { x: 98 * TILE, y: floor * TILE, w: 3 * TILE }
+  const basket = gondolaBasketSprite(car, 451 / 253)
+  assert.equal(basket.w, car.w)
+  assert.ok(Math.abs(basket.y + GONDOLA_BASKET.rim * basket.h - car.y) < 1e-9)
+  assert.ok(
+    Math.abs(
+      car.y - basket.rope - (basket.y + GONDOLA_BASKET.pulley * basket.h),
+    ) < 1e-9,
+  )
+  // The rope stays under the rooms' bulkhead lintels (row 16).
+  assert.ok(car.y - basket.rope > 16 * TILE)
+  assert.ok(GONDOLA_BLADE_SPAR > 0.5 && GONDOLA_BLADE_SPAR < 1)
 }
 
 // Lightning Rod Run (stage 5-rod): five reviewed keepers, opt-in delivery.

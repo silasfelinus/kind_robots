@@ -124,9 +124,27 @@ for (const [foe, clips] of Object.entries(SETS)) {
   const have = clips.filter((c) => seen.has(c)).length
   assert.ok(have === 0 || have === clips.length, `${foe} atlas set is partial`)
 }
-assert.ok(
-  seen.has('coyote-walk') && seen.has('ghost-float') && seen.has('crow-fly'),
+for (const clip of [
+  'coyote-walk',
+  'ghost-float',
+  'crow-fly',
+  'slinger-walk',
+  'slinger-aim',
+  'slinger-fire',
+] as const)
+  assert.ok(seen.has(clip), `${clip} is not registered`)
+// The shot plays once over the 24-tick smoke beat of the rest phase, then holds its settled frame.
+const fire = foeAtlasFor('slinger-fire')
+assert.ok(fire && !fire.loop && fire.frames * fire.ticksPerFrame === 24)
+// The gunslinger's three clips share one cell and pivot, so he never jumps between poses.
+const slinger = (['slinger-walk', 'slinger-aim', 'slinger-fire'] as const).map(
+  (c) => foeAtlasFor(c),
 )
+for (const a of slinger)
+  assert.deepEqual(
+    [a?.frameWidth, a?.frameHeight, a?.anchorX, a?.anchorY],
+    [160, 160, 80, 154],
+  )
 assert.equal(
   foeAtlasFor('crow-fly')?.anchorY,
   96,

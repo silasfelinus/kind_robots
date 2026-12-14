@@ -71,6 +71,11 @@ export const VERIFIED_FOE_ATLASES: readonly FoeAtlas[] = [
   foe('ghost-float', 160, 160, 8, 4, 7, true, 289180),
   // FOE-CLIPS-1 (foe_clips_1_review): the storm crow's wingbeat, pivoted on its body centre.
   foe('crow-fly', 160, 192, 16, 4, 3, true, 289484, 'centre'),
+  // The skeleton gunslinger's full set, all from walk key 289176 on one scale and pivot: the walk
+  // loop (FOE-CLIPS-2), the hip aim held through the tell and the hip shot (FOE-CLIPS-3).
+  foe('slinger-walk', 160, 160, 8, 4, 5, true, 289523),
+  foe('slinger-aim', 160, 160, 8, 4, 6, true, 289525),
+  foe('slinger-fire', 160, 160, 8, 4, 3, false, 289539),
 ]
 
 export function foeAtlasFor(

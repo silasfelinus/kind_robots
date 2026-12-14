@@ -68,6 +68,12 @@ import {
   calliopeOrganSprite,
   calliopePistonSprite,
   calliopeRoomBackdrops,
+  clocktopArt,
+  clocktopBackdropArt,
+  clocktopFaceSprite,
+  clocktopGalleryBackdrops,
+  clocktopGondolaSprite,
+  CLOCKTOP_GALLERY_BAND,
   CALLIOPE_ORGAN_PIPES,
   CALLIOPE_ORGAN_PIPE_BOTTOM,
   windfallBackdropArt,
@@ -14230,6 +14236,7 @@ export class PlumberRun implements ArcadeGameInstance {
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             calliopeBackdropArt(this.stage.code) ??
+            clocktopBackdropArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
             (chapelCourse(this.stage.code)
@@ -14535,6 +14542,27 @@ export class PlumberRun implements ArcadeGameInstance {
             slot.h,
           )
       }
+    const gallery = painted ? clocktopArt(this.stage.code)?.gallery : null
+    const galleryPlate = gallery ? stagePlate(gallery) : null
+    if (galleryPlate) {
+      // Every gallery bay gets the painted gallery, cut from its letterboxed
+      // band; floors, ledges and belts stay authored.
+      const nw = galleryPlate.naturalWidth || galleryPlate.width
+      const nh = galleryPlate.naturalHeight || galleryPlate.height
+      const top = nh * CLOCKTOP_GALLERY_BAND.top
+      const band =
+        nh * (CLOCKTOP_GALLERY_BAND.bottom - CLOCKTOP_GALLERY_BAND.top)
+      for (const slot of clocktopGalleryBackdrops(this.stage.rows)) {
+        if (slot.x > this.camera + W || slot.x + slot.w < this.camera) continue
+        const { sx, sy, sw, sh } = coverCrop(nw, band, slot.w, slot.h)
+        if (sw <= 0 || sh <= 0) continue
+        g.save()
+        g.translate(slot.flip ? slot.x + slot.w : slot.x, slot.y)
+        if (slot.flip) g.scale(-1, 1)
+        g.drawImage(galleryPlate, sx, top + sy, sw, sh, 0, 0, slot.w, slot.h)
+        g.restore()
+      }
+    }
     const turn = this.greenhouseTurn
     const spin = turn?.spin ?? this.wildwater?.spin
     if (turn && spin) {
@@ -16756,6 +16784,12 @@ export class PlumberRun implements ArcadeGameInstance {
       const wheel = this.clockWheel
       const x = (wheel.col + 0.5) * TILE
       const y = wheel.row * TILE
+      const face = this.clocktopSprite('face')
+      if (face) {
+        // The painted great clock behind the wheel; spokes and hub turn over it.
+        const dial = clocktopFaceSprite(face.height / face.width)
+        g.drawImage(face.canvas, dial.x, dial.y, dial.w, dial.h)
+      }
       g.strokeStyle = '#b58747'
       g.lineWidth = 4
       g.beginPath()
@@ -16873,6 +16907,17 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(p.x, p.y, p.w, 8)
         g.fillStyle = p.w > 2 * TILE ? '#f3e6c4' : '#d49a55'
         g.fillRect(p.x, p.y, p.w, 3)
+        continue
+      }
+      const gondola =
+        p.kind === 'gondola' ? this.clocktopSprite('gondola') : null
+      if (gondola) {
+        // The painted cup's rim is the standing line.
+        const { x, y, w, h } = clocktopGondolaSprite(
+          p,
+          gondola.height / gondola.width,
+        )
+        g.drawImage(gondola.canvas, x, y, w, h)
         continue
       }
       if (p.kind === 'gondola') {
@@ -19797,6 +19842,13 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       g.fill()
     }
+  }
+
+  /** A keyed Clocktop Big Wheel prop, or null until its art is delivered. */
+  private clocktopSprite(key: 'gondola' | 'face') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = clocktopArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
   }
 
   /** A keyed Calliope Keep prop, or null until its art is delivered. */

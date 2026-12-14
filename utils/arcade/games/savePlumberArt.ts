@@ -25,6 +25,11 @@ import {
   BECALMED_INN_NODE_ID,
   CALLIOPE_BELLOWS,
   CALLIOPE_OFFBEAT,
+  CLOCKTOP_BAY_WIDTH,
+  CLOCKTOP_LOWER_BAYS,
+  CLOCKTOP_SPLICE,
+  CLOCKTOP_UPPER_BAYS,
+  CLOCKTOP_WHEEL,
   PARADE_FLOATS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -51,6 +56,7 @@ import {
   RIGGING_DELIVERY_CANDIDATES,
   INN_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
+  CLOCKTOP_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -627,6 +633,97 @@ export function calliopePistonSprite(
   const w = platform.w
   const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.4)
   return { x: platform.x, y: platform.y - CALLIOPE_PISTON_DECK.top * h, w, h }
+}
+
+export const CLOCKTOP_ART = {
+  interior: CLOCKTOP_DELIVERY_CANDIDATES.clocktopWheelInterior.path,
+  gallery: CLOCKTOP_DELIVERY_CANDIDATES.clocktopClockworkGallery.path,
+  gondola: CLOCKTOP_DELIVERY_CANDIDATES.clocktopGondola.path,
+  face: CLOCKTOP_DELIVERY_CANDIDATES.clocktopClockFace.path,
+} as const
+
+/** Clocktop Big Wheel is stage code 4-4 (map node 4-castle). */
+export const CLOCKTOP_CODE = '4-4'
+
+/** Clocktop Big Wheel art only on stage 4-4. */
+export function clocktopArt(code: string) {
+  return code === CLOCKTOP_CODE ? CLOCKTOP_ART : null
+}
+
+/** The big-wheel chamber interior is the castle's far backdrop. */
+export function clocktopBackdropArt(code: string): string | null {
+  return code === CLOCKTOP_CODE ? CLOCKTOP_ART.interior : null
+}
+
+/**
+ * The gallery render is letterboxed: its painted band, as fractions of the
+ * source height, between the flat dark bars above and below.
+ */
+export const CLOCKTOP_GALLERY_BAND = { top: 0.105, bottom: 0.9 }
+
+/**
+ * One clockwork gallery plate behind each gallery bay, in stage pixels: the
+ * full bay width and the stage's height, alternate bays mirrored so the
+ * repeat meets itself at every seam. The wheel chamber between the lower and
+ * upper galleries keeps the far backdrop.
+ */
+export function clocktopGalleryBackdrops(rows: number) {
+  const upper = CLOCKTOP_WHEEL.insert + CLOCKTOP_WHEEL.width
+  const bays = [
+    ...CLOCKTOP_LOWER_BAYS.map(
+      (_, i) => CLOCKTOP_SPLICE + i * CLOCKTOP_BAY_WIDTH,
+    ),
+    ...CLOCKTOP_UPPER_BAYS.map((_, i) => upper + i * CLOCKTOP_BAY_WIDTH),
+  ]
+  return bays.map((start, index) => ({
+    x: start * TILE,
+    y: 0,
+    w: CLOCKTOP_BAY_WIDTH * TILE,
+    h: rows * TILE,
+    flip: index % 2 === 1,
+  }))
+}
+
+/** Where the cup's rim, the standing line, sits in the keyed gondola sprite. */
+export const CLOCKTOP_GONDOLA_RIM = { top: 0.46 }
+
+/**
+ * The painted gondola over a wheel gondola, in stage pixels: the cup's rim
+ * spans the platform and is its standing line, so the canopy rises above
+ * and the stem and foot hang below.
+ */
+export function clocktopGondolaSprite(
+  platform: { x: number; y: number; w: number },
+  aspect: number,
+) {
+  const w = platform.w
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6)
+  return { x: platform.x, y: platform.y - CLOCKTOP_GONDOLA_RIM.top * h, w, h }
+}
+
+/** The painted dial's width in stage pixels, inside the gondolas' orbit. */
+export const CLOCKTOP_FACE_WIDTH = Math.round(
+  CLOCKTOP_WHEEL.radiusX * TILE * 1.6,
+)
+
+/** The dial's centre in the keyed clock face, below its crest. */
+export const CLOCKTOP_FACE_HUB = { x: 0.5, y: 0.56 }
+
+/**
+ * The great clock face behind the wheel, in stage pixels: its dial centred
+ * on the wheel hub, so the code-drawn spokes and hub turn over it.
+ */
+export function clocktopFaceSprite(aspect: number) {
+  const w = CLOCKTOP_FACE_WIDTH
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.15)
+  const cx = (CLOCKTOP_WHEEL.col + 0.5) * TILE
+  const cy = CLOCKTOP_WHEEL.row * TILE
+  return {
+    x: cx - CLOCKTOP_FACE_HUB.x * w,
+    y: cy - CLOCKTOP_FACE_HUB.y * h,
+    w,
+    h,
+  }
 }
 
 export const ROPEWAY_ART = {
@@ -1316,6 +1413,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   // The organ's pipe rack and the piston's gear enclose small keyed pockets.
   [CALLIOPE_DELIVERY_CANDIDATES.calliopeOrganFront.path, 12],
   [CALLIOPE_DELIVERY_CANDIDATES.calliopeBeatPiston.path, 12],
+  // The gondola and clock face seal no keyed pocket: the canopy and pole
+  // leave the gap to the cup open at the right.
 ])
 
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
@@ -1338,6 +1437,10 @@ const KEY_TOLERANCE = new Map<string, number>([
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 120],
   [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],
+  // The gondola and clock face carry a soft magenta fringe; past 80 the
+  // canopy's plum stripes start to key out.
+  [CLOCKTOP_DELIVERY_CANDIDATES.clocktopGondola.path, 80],
+  [CLOCKTOP_DELIVERY_CANDIDATES.clocktopClockFace.path, 80],
 ])
 
 /** How far from the backdrop colour a sprite's background is keyed. */

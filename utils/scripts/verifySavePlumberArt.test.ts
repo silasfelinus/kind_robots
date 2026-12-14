@@ -12,6 +12,7 @@ import {
   RIGGING_DELIVERY_CANDIDATES,
   INN_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
+  CLOCKTOP_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -122,6 +123,17 @@ import {
   calliopeOrganSprite,
   calliopePistonSprite,
   calliopeRoomBackdrops,
+  CLOCKTOP_ART,
+  CLOCKTOP_CODE,
+  CLOCKTOP_FACE_HUB,
+  CLOCKTOP_FACE_WIDTH,
+  CLOCKTOP_GALLERY_BAND,
+  CLOCKTOP_GONDOLA_RIM,
+  clocktopArt,
+  clocktopBackdropArt,
+  clocktopFaceSprite,
+  clocktopGalleryBackdrops,
+  clocktopGondolaSprite,
   AIRSHIP_ART,
   AIRSHIP_CODE,
   AIRSHIP_HOOK_PLANK,
@@ -174,6 +186,11 @@ import {
   CALLIOPE_BELLOWS,
   CALLIOPE_KEEP,
   CALLIOPE_OFFBEAT,
+  CLOCKTOP_BAY_WIDTH,
+  CLOCKTOP_LOWER_BAYS,
+  CLOCKTOP_SPLICE,
+  CLOCKTOP_UPPER_BAYS,
+  CLOCKTOP_WHEEL,
   ROPEWAY,
   ROPEWAY_HOME,
   WINDMILL,
@@ -1637,6 +1654,100 @@ assert.equal(calliopeBackdropArt('4-1'), null)
   )
   assert.equal(piston.x, platform.x)
   assert.equal(piston.w, platform.w)
+}
+
+// Clocktop Big Wheel (stage 4-4): four reviewed keepers, opt-in delivery.
+assert.deepEqual(CLOCKTOP_DELIVERY_CANDIDATES, {
+  clocktopWheelInterior: {
+    path: CLOCKTOP_ART.interior,
+    job: 83689,
+    image: 289519,
+  },
+  clocktopClockworkGallery: {
+    path: CLOCKTOP_ART.gallery,
+    job: 83690,
+    image: 289520,
+  },
+  clocktopGondola: { path: CLOCKTOP_ART.gondola, job: 83691, image: 289521 },
+  clocktopClockFace: { path: CLOCKTOP_ART.face, job: 83692, image: 289522 },
+})
+assert.equal(new Set(Object.values(CLOCKTOP_ART)).size, 4)
+for (const [key, candidate] of Object.entries(CLOCKTOP_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn castle.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The gondola and face open to the border everywhere and key a little wider.
+assert.equal(plumberSpritePocketArea(CLOCKTOP_ART.gondola), 0)
+assert.equal(plumberSpritePocketArea(CLOCKTOP_ART.face), 0)
+assert.equal(plumberSpriteKeyTolerance(CLOCKTOP_ART.gondola), 80)
+assert.equal(plumberSpriteKeyTolerance(CLOCKTOP_ART.face), 80)
+assert.equal(plumberSpriteKeyTolerance(CLOCKTOP_ART.interior), 46)
+assert.equal(clocktopArt(CLOCKTOP_CODE), CLOCKTOP_ART)
+assert.equal(clocktopArt(CALLIOPE_CODE), null)
+assert.equal(clocktopBackdropArt(CLOCKTOP_CODE), CLOCKTOP_ART.interior)
+assert.equal(clocktopBackdropArt('4-1'), null)
+{
+  const stage = WORLD_FOUR.find((def) => def.code === CLOCKTOP_CODE)!
+  assert.equal(stage.name, 'Clocktop Big Wheel')
+  assert.equal(stage.clockWheel, CLOCKTOP_WHEEL)
+  // The gallery source band sits inside the render's dark letterbox bars.
+  assert.ok(CLOCKTOP_GALLERY_BAND.top > 0.1 && CLOCKTOP_GALLERY_BAND.top < 0.12)
+  assert.ok(
+    CLOCKTOP_GALLERY_BAND.bottom > 0.88 && CLOCKTOP_GALLERY_BAND.bottom < 0.91,
+  )
+  // One gallery plate per bay, tiling both galleries and skipping the wheel.
+  const slots = clocktopGalleryBackdrops(stage.rows.length)
+  const bays = CLOCKTOP_LOWER_BAYS.length + CLOCKTOP_UPPER_BAYS.length
+  assert.equal(slots.length, bays)
+  const lowerEnd =
+    CLOCKTOP_SPLICE + CLOCKTOP_LOWER_BAYS.length * CLOCKTOP_BAY_WIDTH
+  assert.equal(lowerEnd, CLOCKTOP_WHEEL.insert)
+  for (const [index, slot] of slots.entries()) {
+    assert.equal(slot.w, CLOCKTOP_BAY_WIDTH * TILE)
+    assert.equal(slot.y, 0)
+    assert.equal(slot.h, stage.rows.length * TILE)
+    assert.equal(slot.flip, index % 2 === 1)
+    const col = slot.x / TILE
+    assert.ok(
+      col + CLOCKTOP_BAY_WIDTH <= CLOCKTOP_WHEEL.insert ||
+        col >= CLOCKTOP_WHEEL.insert + CLOCKTOP_WHEEL.width,
+    )
+    if (index) assert.ok(slot.x >= slots[index - 1]!.x + slots[index - 1]!.w)
+    // Each bay is a gallery bay: solid floor at row 21 under its first cell.
+    assert.equal(stage.rows[21]![col], '#')
+  }
+  assert.equal(slots[0]!.x, CLOCKTOP_SPLICE * TILE)
+  assert.equal(
+    slots.at(-1)!.x + slots.at(-1)!.w,
+    (CLOCKTOP_WHEEL.insert +
+      CLOCKTOP_WHEEL.width +
+      CLOCKTOP_UPPER_BAYS.length * CLOCKTOP_BAY_WIDTH) *
+      TILE,
+  )
+  // The painted cup's rim is the gondola's standing line and width.
+  const deck = { x: 100, y: 200, w: TILE * 3 }
+  const gondola = clocktopGondolaSprite(deck, 1.64)
+  assert.ok(
+    Math.abs(gondola.y + CLOCKTOP_GONDOLA_RIM.top * gondola.h - deck.y) < 1e-9,
+  )
+  assert.equal(gondola.x, deck.x)
+  assert.equal(gondola.w, deck.w)
+  assert.ok(CLOCKTOP_GONDOLA_RIM.top > 0.4 && CLOCKTOP_GONDOLA_RIM.top < 0.5)
+  // The dial centres on the wheel hub, inside the gondolas' orbit.
+  const face = clocktopFaceSprite(1.15)
+  const hubX = (CLOCKTOP_WHEEL.col + 0.5) * TILE
+  const hubY = CLOCKTOP_WHEEL.row * TILE
+  assert.ok(Math.abs(face.x + CLOCKTOP_FACE_HUB.x * face.w - hubX) < 1e-9)
+  assert.ok(Math.abs(face.y + CLOCKTOP_FACE_HUB.y * face.h - hubY) < 1e-9)
+  assert.equal(face.w, CLOCKTOP_FACE_WIDTH)
+  assert.ok(face.w / 2 < CLOCKTOP_WHEEL.radiusX * TILE)
 }
 
 // Ropeway Home (stage 5-ropeway): four reviewed keepers, opt-in delivery.

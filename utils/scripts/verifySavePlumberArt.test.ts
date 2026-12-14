@@ -8,6 +8,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
+  SILICA_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -56,6 +57,17 @@ import {
   gondolaWinchBackdrop,
   gondolaWinchCrop,
   ROD_RUN_ART,
+  SILICA_ART,
+  SILICA_CAVE_FADE,
+  SILICA_CODE,
+  SILICA_DRIP_BAND,
+  SILICA_FACE_HEIGHT,
+  SILICA_PRISM_HEIGHT,
+  silicaArchSprite,
+  silicaArt,
+  silicaCaveFade,
+  silicaDripBackdrop,
+  silicaDripCrop,
   ROD_RUN_CODE,
   ROD_RUN_COIL_BAND,
   ROD_RUN_ROD_HEIGHT,
@@ -183,6 +195,8 @@ import {
   ropewayBackdropArt,
   ropewayCarSprite,
   ropewayRoomBackdrops,
+  GONDOLA,
+  GONDOLA_KEEP,
   ropewayStationBooth,
   plumberStageArt,
   plumberStageSlug,
@@ -194,8 +208,9 @@ import {
   CAMPAIGN,
   LIGHTNING_ROD_RUN,
   ROD_RUN,
-  GONDOLA,
-  GONDOLA_KEEP,
+  SILICA_ARCH,
+  SILICA_INSERT,
+  SILICA_SPLICE,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1383,6 +1398,95 @@ assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
   assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
+}
+
+// Silica Steps (stage 6-1): five reviewed keepers, opt-in delivery.
+assert.deepEqual(SILICA_DELIVERY_CANDIDATES, {
+  silicaCaveBackdrop: { path: SILICA_ART.cave, job: 83711, image: 289601 },
+  silicaDripCave: { path: SILICA_ART.drip, job: 83712, image: 289602 },
+  silicaCrystalFace: { path: SILICA_ART.face, job: 83713, image: 289603 },
+  silicaPrism: { path: SILICA_ART.prism, job: 83714, image: 289604 },
+  silicaQuartzArch: { path: SILICA_ART.arch, job: 83715, image: 289605 },
+})
+assert.equal(new Set(Object.values(SILICA_ART)).size, 5)
+for (const [key, candidate] of Object.entries(SILICA_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.equal(
+    (PLUMBER_DELIVERY_ART as Record<string, unknown>)[key],
+    candidate,
+  )
+  // Unloaded art always falls back to the code-drawn cave.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The prism's ring cap encloses a keyed pocket.
+assert.equal(plumberSpritePocketArea(SILICA_ART.prism), 1)
+assert.equal(plumberSpritePocketArea(SILICA_ART.face), 0)
+assert.equal(plumberSpritePocketArea(SILICA_ART.arch), 0)
+assert.equal(plumberSpriteKeyTolerance(SILICA_ART.face), 46)
+assert.equal(plumberSpriteKeyTolerance(SILICA_ART.prism), 80)
+assert.equal(plumberSpriteKeyTolerance(SILICA_ART.arch), 110)
+assert.equal(plumberSpriteKeyTolerance(SILICA_ART.cave), 46)
+assert.equal(silicaArt(SILICA_CODE), SILICA_ART)
+assert.equal(silicaArt('6-2'), null)
+{
+  const stage = CAMPAIGN.find((s) => s.code === SILICA_CODE)!
+  const rows = stage.rows
+  // The cavern fades in over the columns before the splice, holds over the
+  // insert and fades out again into the Gen-1 finish.
+  const end = SILICA_SPLICE + SILICA_INSERT
+  assert.equal(silicaCaveFade('6-2', SILICA_SPLICE + 40), null)
+  assert.equal(
+    silicaCaveFade(SILICA_CODE, SILICA_SPLICE - SILICA_CAVE_FADE),
+    null,
+  )
+  assert.equal(silicaCaveFade(SILICA_CODE, SILICA_SPLICE)?.alpha, 1)
+  assert.equal(
+    silicaCaveFade(SILICA_CODE, SILICA_SPLICE)?.over,
+    SILICA_ART.cave,
+  )
+  assert.equal(silicaCaveFade(SILICA_CODE, end)?.alpha, 1)
+  assert.equal(silicaCaveFade(SILICA_CODE, end + SILICA_CAVE_FADE), null)
+  const half = silicaCaveFade(SILICA_CODE, SILICA_SPLICE - SILICA_CAVE_FADE / 2)
+  assert.ok(half && half.alpha > 0.4 && half.alpha < 0.6)
+  // The drip cave plate fills exactly the open space under the arch deck,
+  // between its legs and above the cave floor.
+  const { deck, cave, legs } = SILICA_ARCH
+  const slot = silicaDripBackdrop()
+  assert.equal(slot.x, cave.from * TILE)
+  assert.equal(slot.x + slot.w, (cave.to + 1) * TILE)
+  assert.equal(slot.y, (deck.row + 1) * TILE)
+  assert.equal(slot.y + slot.h, cave.floor * TILE)
+  assert.equal(rows[deck.row]![cave.from], 'B')
+  assert.equal(rows[cave.floor]![cave.to], 'B')
+  assert.equal(rows[cave.floor - 1]![cave.from - 1], 'B')
+  assert.ok(legs.includes(cave.from - 1) && legs.includes(cave.to + 1))
+  assert.equal(rows[cave.floor - 1]![cave.exit], 'E')
+  // The crop stays inside the render's painted band at the slot's aspect.
+  const crop = silicaDripCrop(1344, 768, slot.w, slot.h)
+  const band = SILICA_DRIP_BAND
+  assert.ok(crop.sx >= 1344 * band.left - 1e-9)
+  assert.ok(crop.sx + crop.sw <= 1344 * band.right + 1e-9)
+  assert.ok(crop.sy >= 768 * band.top - 1e-9)
+  assert.ok(crop.sy + crop.sh <= 768 * band.bottom + 1e-9)
+  assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  // The quartz arch stands on the deck, centred over the checkpoint flag.
+  const box = silicaArchSprite(1.4)
+  assert.equal(box.y + box.h, deck.row * TILE)
+  assert.ok(
+    Math.abs(box.x + box.w / 2 - (SILICA_ARCH.checkpoint + 0.5) * TILE) < 1e-9,
+  )
+  assert.equal(rows[deck.row - 1]![SILICA_ARCH.checkpoint], 'K')
+  for (let col = Math.floor(box.x / TILE); col * TILE < box.x + box.w; col++)
+    assert.equal(rows[deck.row]![col], 'B')
+  // Faces and prisms keep to about a tile so the angle and lit glow read.
+  assert.ok(SILICA_FACE_HEIGHT >= TILE && SILICA_FACE_HEIGHT <= 2 * TILE)
+  assert.ok(SILICA_PRISM_HEIGHT >= 14 && SILICA_PRISM_HEIGHT <= 2 * TILE)
 }
 
 // Gondola Keep (stage 5-f): five reviewed keepers, opt-in delivery.

@@ -850,11 +850,16 @@ export const useSerendipityVoiceStore = defineStore(
         const data = (await health.json()) as {
           bootId: string
           protocolVersion: number
+          characterQuestionRouting?: boolean
+          mode?: string
         }
         if (session !== generation || !polling.value) return
         if (data.protocolVersion !== 1 || data.bootId !== previousBoot) {
           connected.value = false
           throw new Error('Runtime restarted. Reconnect before sending.')
+        }
+        if (character && (data.characterQuestionRouting !== true || data.mode !== 'local-text')) {
+          throw new Error('Update the local relay and enable local text before sending character questions.')
         }
         if (!pending) {
           pending = {

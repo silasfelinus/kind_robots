@@ -1428,6 +1428,11 @@ export type DailyDreamPitchReaction = Prisma.DailyDreamPitchReactionModel
  */
 export type DailyDreamComment = Prisma.DailyDreamCommentModel
 /**
+ * Model CharacterVoiceSetting
+ * 
+ */
+export type CharacterVoiceSetting = Prisma.CharacterVoiceSettingModel
+/**
  * Model SiteStatDaily
  * 
  */

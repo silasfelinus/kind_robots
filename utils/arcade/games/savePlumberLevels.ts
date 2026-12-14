@@ -220,6 +220,13 @@ export type WildwaterDef = {
    * resting `dwell` ticks at each end; `phase` offsets its schedule. The
    * windows shut and the furniture is put back on the Pearl or a death.
    */
+  /**
+   * Hush Breaks (GEN2-WORLDS.md 6-h Hall of Hums): every haunt sings at once,
+   * every wallpaper shade in the house wakes and drifts after her, and more
+   * shades rise at `chasers`; the house is a chase until the Pearl or a death
+   * puts them back to sleep.
+   */
+  hushBreaks?: { chasers: { col: number; row: number }[] }
   stormIndoors?: {
     furniture: {
       kind: 'chair' | 'table' | 'dresser'
@@ -870,6 +877,8 @@ export type StageDef = {
    * inside an open window's draught.
    */
   innWindows?: readonly InnWindow[]
+  /** The Hall of Hums' singing haunts, humming doors and quiet floors; see HumHall. */
+  humHall?: HumHall
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /**
@@ -8128,6 +8137,354 @@ export const BECALMED_INN: StageDef = {
   }),
 }
 
+// --- 6-h Hall of Hums (conductor save-the-plumber t-068) ---------------------
+
+/**
+ * Hall of Hums (6-h, GEN2-WORLDS.md): a Hush House under the Crystal
+ * Underworks where every door hums a pitch. In each room a chipped haunt sings
+ * one note and a plain haunt another; the door that answers the chipped
+ * haunt's note leads on, the other loops back a room. Quiet floors run through
+ * the long rooms: stepping upright or landing on one wakes the wallpaper shades
+ * asleep over it, who drift after her until she leaves the room, so she
+ * crouch-walks across. A floor pipe in the Wallpaper Gallery climbs into the
+ * whispering gallery (the sub-area): the Bottled Storm on its floor, the Gear
+ * on its upper ring. The Organ Alcove holds the mid checkpoint, the Hush
+ * Breaks tap and, at the far end of the organ loft, the Pearl. In the Listening Room the left
+ * wall gives no echo when the haunts sing; a Bottled Storm gust breaks it open
+ * on the Bypass Valve, the secret exit up to sky-4. The Test is three rooms:
+ * the Score Room's chipped haunt sings a three-note phrase, each room's
+ * forward door hums the next note of it, and a shade stalks her throughout.
+ */
+export const HALL_OF_HUMS_NODE_ID = '6-h'
+
+/** The five pitches the hall's doors hum and its haunts sing. */
+export const HUM_NOTES = [
+  { name: 'DO', freq: 262, color: '#ff7a7a' },
+  { name: 'RE', freq: 294, color: '#ffb35c' },
+  { name: 'MI', freq: 330, color: '#ffe66d' },
+  { name: 'SOL', freq: 392, color: '#7be08f' },
+  { name: 'LA', freq: 440, color: '#7cc8ff' },
+] as const
+
+/**
+ * A Hall of Hums (StageDef.humHall). `hums[i]` belongs to maze room `i`: its
+ * forward door (the room's `drip` side) hums `sing`, the note its chipped
+ * haunt sings, and its back door hums `decoy`, the note its plain haunt
+ * sings. The Test rooms carry no haunts of their own: the first one's chipped
+ * haunt sings all three Test rooms' `sing` notes in order. Walking upright or
+ * landing on a quiet floor (inclusive columns) wakes the shades sleeping over
+ * it; `shades` are their resting cells on the wallpaper. `silentRoom` is the
+ * room whose left wall, the storm panel, gives no echo.
+ */
+export type HumHall = {
+  hums: readonly { sing: number; decoy: number }[]
+  test: readonly [number, number, number]
+  quietFloors: readonly { from: number; to: number }[]
+  shades: readonly { col: number; row: number }[]
+  silentRoom: number
+}
+
+const HUM_WALLPAPER = 48
+const HUM_WALLPAPER_WIDTH = 360
+const HUM_ORGAN = HUM_WALLPAPER + HUM_WALLPAPER_WIDTH
+const HUM_ORGAN_WIDTH = 200
+const HUM_LISTENING = HUM_ORGAN + HUM_ORGAN_WIDTH
+const HUM_PORTRAITS = HUM_LISTENING + HUSH_ROOM_WIDTH
+const HUM_PORTRAITS_WIDTH = 360
+const HUM_ANTECHAMBER = HUM_PORTRAITS + HUM_PORTRAITS_WIDTH
+const HUM_TEST = HUM_ANTECHAMBER + HUSH_ROOM_WIDTH
+const HUM_WHISPER = HUM_TEST + 3 * HUSH_ROOM_WIDTH
+
+export const HUM_ROOMS: readonly MazeRoom[] = [
+  { name: 'Foyer', col: 0, drip: 'right' },
+  { name: 'Tuning Parlour', col: 24, drip: 'left' },
+  {
+    name: 'Wallpaper Gallery',
+    col: HUM_WALLPAPER,
+    width: HUM_WALLPAPER_WIDTH,
+    entry: 12,
+    drip: 'right',
+  },
+  {
+    name: 'Organ Alcove',
+    col: HUM_ORGAN,
+    width: HUM_ORGAN_WIDTH,
+    entry: HUM_ORGAN_WIDTH - 12,
+    drip: 'left',
+  },
+  { name: 'Listening Room', col: HUM_LISTENING, drip: 'right' },
+  {
+    name: 'Portrait Gallery',
+    col: HUM_PORTRAITS,
+    width: HUM_PORTRAITS_WIDTH,
+    entry: HUM_PORTRAITS_WIDTH - 12,
+    drip: 'left',
+  },
+  { name: 'Antechamber', col: HUM_ANTECHAMBER, drip: 'left' },
+  { name: 'Score Room', col: HUM_TEST, drip: 'right' },
+  { name: 'Coda Room', col: HUM_TEST + 24, drip: 'right' },
+  { name: 'Cadence Room', col: HUM_TEST + 48, drip: 'left' },
+]
+
+const humSpans = (
+  base: number,
+  spans: readonly (readonly [number, number])[],
+) => spans.map(([from, to]) => ({ from: base + from, to: base + to }))
+
+/** Every authored place in the hall, in absolute tile columns and rows. */
+export const HUM = {
+  rooms: {
+    foyer: 0,
+    parlour: 1,
+    wallpaper: 2,
+    organ: 3,
+    listening: 4,
+    portraits: 5,
+    antechamber: 6,
+    score: 7,
+    coda: 8,
+    cadence: 9,
+  },
+  start: 12,
+  /** The Tuning Parlour's quiet floor, the first, under one sleeping shade. */
+  parlour: { quiet: humSpans(24, [[7, 17]]) },
+  wallpaper: {
+    quiet: humSpans(HUM_WALLPAPER, [
+      [40, 70],
+      [100, 134],
+      [170, 200],
+      [236, 270],
+      [316, 344],
+    ]),
+    /** Side tables she hops on the plain boards between the quiet floors. */
+    hops: [24, 84, 150, 216].map((local) => HUM_WALLPAPER + local),
+    /** A landing stair, up three steps and down again, four columns a step. */
+    stair: { from: HUM_WALLPAPER + 284, heights: [1, 2, 3, 2, 1] },
+    /** The floor pipe up into the whispering gallery. */
+    pipe: HUM_WALLPAPER + 90,
+  },
+  organ: {
+    checkpoint: HUM_ORGAN + 182,
+    tap: HUM_ORGAN + 125,
+    quiet: humSpans(HUM_ORGAN, [
+      [130, 160],
+      [20, 50],
+    ]),
+    hops: [170].map((local) => HUM_ORGAN + local),
+    /** Organ pipes, two columns wide, stepping up to the loft and down again. */
+    pipes: [
+      [118, 2],
+      [113, 4],
+      [108, 6],
+      [103, 8],
+      [97, 6],
+      [92, 4],
+      [87, 2],
+    ].map(([local, height]) => ({ col: HUM_ORGAN + local!, height: height! })),
+    loft: { row: 10, from: HUM_ORGAN + 86, to: HUM_ORGAN + 101 },
+    pearl: { col: HUM_ORGAN + 87, row: 10 },
+    /** Hush Breaks: shades rise out of the alcove's wallpaper behind her. */
+    chasers: [
+      { col: HUM_ORGAN + 178, row: 14 },
+      { col: HUM_ORGAN + 190, row: 11 },
+      { col: HUM_ORGAN + 166, row: 10 },
+    ],
+  },
+  listening: {
+    /** The silent wall: solid to the ceiling, its foot the storm panel. */
+    wall: HUM_LISTENING + 3,
+    panel: { top: 19, bottom: 20 },
+    valve: HUM_LISTENING + 2,
+  },
+  portraits: {
+    /** Portraits hung to knee height: she crawls under each. */
+    frames: humSpans(HUM_PORTRAITS, [
+      [320, 332],
+      [240, 254],
+      [160, 172],
+      [80, 92],
+    ]),
+    quiet: humSpans(HUM_PORTRAITS, [
+      [268, 302],
+      [190, 225],
+      [104, 140],
+      [20, 50],
+    ]),
+    hops: [340, 311, 150, 60].map((local) => HUM_PORTRAITS + local),
+  },
+  /** The whispering gallery: a sealed dome beside the hall, reached by pipe. */
+  whisper: {
+    left: HUM_WHISPER,
+    width: 20,
+    top: 1,
+    floor: 20,
+    exit: HUM_WHISPER + 3,
+    storm: HUM_WHISPER + 9,
+    ladder: { col: HUM_WHISPER + 15, top: 8 },
+    ledges: [
+      { row: 16, from: HUM_WHISPER + 3, to: HUM_WHISPER + 9 },
+      { row: 12, from: HUM_WHISPER + 5, to: HUM_WHISPER + 12 },
+      { row: 8, from: HUM_WHISPER + 3, to: HUM_WHISPER + 14 },
+    ],
+    heart: { col: HUM_WHISPER + 11, row: 11 },
+    gear: { col: HUM_WHISPER + 4, row: 7 },
+  },
+} as const
+
+const HUM_QUIET = [
+  ...HUM.parlour.quiet,
+  ...HUM.wallpaper.quiet,
+  ...HUM.organ.quiet,
+  ...HUM.portraits.quiet,
+]
+const HUM_HOPS: readonly number[] = [
+  ...HUM.wallpaper.hops,
+  ...HUM.organ.hops,
+  ...HUM.portraits.hops,
+]
+
+/** Two shades sleep over each long quiet floor, one over the parlour's. */
+function humShades(): { col: number; row: number }[] {
+  return HUM_QUIET.flatMap((span, i) =>
+    span.to - span.from < 20
+      ? [{ col: Math.round((span.from + span.to) / 2), row: 16 }]
+      : [
+          { col: span.from + 8, row: 16 + (i % 2) },
+          { col: span.to - 8, row: 17 - (i % 2) },
+        ],
+  )
+}
+
+function humWhisperCell(local: number, row: number): string {
+  const dome = HUM.whisper
+  const col = dome.left + local
+  if (row < dome.top) return '.'
+  if (row === dome.top || row > dome.floor) return 'B'
+  if (local === 0 || local === dome.width - 1) return 'B'
+  if (row === dome.floor) return col === dome.exit ? 'E' : '#'
+  if (col === dome.ladder.col && row >= dome.ladder.top) return '|'
+  for (const ledge of dome.ledges)
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (row === dome.heart.row && col === dome.heart.col) return '+'
+  if (row === dome.gear.row && col === dome.gear.col) return '*'
+  if (row === dome.floor - 1 && col === dome.storm) return '2'
+  for (const ledge of dome.ledges)
+    if (
+      row === ledge.row - 1 &&
+      col > ledge.from + 1 &&
+      col < ledge.to &&
+      (col - ledge.from) % 3 === 0
+    )
+      return 'o'
+  return '.'
+}
+
+function hallOfHumsCell(col: number, row: number): string {
+  if (col >= HUM.whisper.left)
+    return humWhisperCell(col - HUM.whisper.left, row)
+  if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+  if (row < HUSH_CEILING_ROW) return '.'
+  const room = HUM_ROOMS.find(
+    (each) => col >= each.col && col < each.col + hushRoomWidth(each),
+  )!
+  const local = col - room.col
+  if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+  if (col === HUM.listening.wall) return 'B'
+  for (const frame of HUM.portraits.frames)
+    if (col >= frame.from && col <= frame.to && row < 20) return 'B'
+  if (row === 20 && HUM_HOPS.includes(col)) return 'B'
+  const { stair } = HUM.wallpaper
+  const step = Math.floor((col - stair.from) / 4)
+  const rise = col >= stair.from ? stair.heights[step] : undefined
+  if (rise && row >= HUSH_FLOOR_ROW - rise) return 'B'
+  if (rise && row === HUSH_FLOOR_ROW - rise - 1 && (col - stair.from) % 4 === 1)
+    return 'o'
+  for (const pipe of HUM.organ.pipes)
+    if (
+      col >= pipe.col &&
+      col <= pipe.col + 1 &&
+      row >= HUSH_FLOOR_ROW - pipe.height
+    )
+      return 'B'
+  const { loft } = HUM.organ
+  if (row === loft.row && col >= loft.from && col <= loft.to) return '='
+  // Tokens: on each organ pipe, along the loft, beside each hop, and in a
+  // line across each quiet floor that a crouch-walk gathers.
+  for (const pipe of HUM.organ.pipes)
+    if (col === pipe.col && row === HUSH_FLOOR_ROW - pipe.height - 1) return 'o'
+  if (
+    row === loft.row - 1 &&
+    col > loft.from + 3 &&
+    col < loft.to &&
+    (col - loft.from) % 4 === 0
+  )
+    return 'o'
+  if (row === 19 && HUM_HOPS.some((hop) => Math.abs(hop - col) === 2))
+    return 'o'
+  if (
+    row === 20 &&
+    HUM_QUIET.some(
+      (span) =>
+        col > span.from + 1 && col < span.to - 1 && (col - span.from) % 6 === 3,
+    )
+  )
+    return 'o'
+  return '.'
+}
+
+/** Ten humming rooms, the whispering gallery beside them. */
+export const HALL_OF_HUMS: StageDef = {
+  code: HALL_OF_HUMS_NODE_ID,
+  name: 'Hall of Hums',
+  mazeRooms: HUM_ROOMS,
+  gurgleWaits: true,
+  humHall: {
+    hums: [
+      { sing: 2, decoy: 0 },
+      { sing: 4, decoy: 1 },
+      { sing: 0, decoy: 3 },
+      { sing: 3, decoy: 2 },
+      { sing: 1, decoy: 4 },
+      { sing: 2, decoy: 4 },
+      { sing: 3, decoy: 0 },
+      // The Test phrase is LA, DO, MI; each back door hums another of its notes.
+      { sing: 4, decoy: 2 },
+      { sing: 0, decoy: 4 },
+      { sing: 2, decoy: 0 },
+    ],
+    test: [HUM.rooms.score, HUM.rooms.coda, HUM.rooms.cadence],
+    quietFloors: HUM_QUIET,
+    shades: humShades(),
+    silentRoom: HUM.rooms.listening,
+  },
+  secretExit: { col: HUM.listening.valve, row: 20 },
+  stormPanel: {
+    col: HUM.listening.wall,
+    top: HUM.listening.panel.top,
+    bottom: HUM.listening.panel.bottom,
+  },
+  wildwater: {
+    name: 'Hush Breaks',
+    tap: { col: HUM.organ.tap, row: HUSH_FLOOR_ROW },
+    pearl: { ...HUM.organ.pearl },
+    steps: [],
+    hushBreaks: { chasers: HUM.organ.chasers.map((cell) => ({ ...cell })) },
+  },
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line: string[] = Array.from(
+      { length: HUM.whisper.left + HUM.whisper.width },
+      (_, col) => hallOfHumsCell(col, row),
+    )
+    if (row === 20) {
+      line[HUM.start] = '@'
+      line[HUM.organ.checkpoint] = 'K'
+      for (const col of [7, 17, 31, 41]) line[col] = 'o'
+    }
+    if (row === HUSH_FLOOR_ROW) line[HUM.wallpaper.pipe] = 'D'
+    return line.join('')
+  }),
+}
+
 const RUSTBOLT_APPROACH_START = 68
 const RUSTBOLT_BAY_WIDTH = 144
 const RUSTBOLT_BAYS = [
@@ -12168,6 +12525,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === HOLLOW_CIDER_HOUSE.code) return HOLLOW_CIDER_HOUSE
   if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
   if (code === BECALMED_INN.code) return BECALMED_INN
+  if (code === HALL_OF_HUMS.code) return HALL_OF_HUMS
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
@@ -12209,6 +12567,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
   BECALMED_INN.code,
+  HALL_OF_HUMS.code,
   RUSTBOLT_KEEP.code,
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
@@ -12230,6 +12589,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
   BECALMED_INN.code,
+  HALL_OF_HUMS.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
   BARNACLE_BULWARK.code,

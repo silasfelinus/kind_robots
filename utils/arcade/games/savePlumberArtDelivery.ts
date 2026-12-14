@@ -560,6 +560,35 @@ export const CALLIOPE_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Clocktop Big Wheel keepers (Conductor CLOCKTOP-BIG-WHEEL ledger, reviewed
+// 2026-12-14): the big-wheel chamber interior as the castle's far backdrop,
+// the clockwork gallery behind each gallery bay, the keyed gondola over each
+// wheel gondola and the keyed great clock face behind the wheel hub. The
+// wheel's turn, spokes, hub, clock stops and collision stay code-owned;
+// opt-in, writes still require admin curation.
+export const CLOCKTOP_DELIVERY_CANDIDATES = {
+  clocktopWheelInterior: {
+    path: `${ROOT}/props/clocktop-wheel-interior.webp`,
+    job: 83689,
+    image: 289519,
+  },
+  clocktopClockworkGallery: {
+    path: `${ROOT}/props/clocktop-clockwork-gallery.webp`,
+    job: 83690,
+    image: 289520,
+  },
+  clocktopGondola: {
+    path: `${ROOT}/props/clocktop-gondola.webp`,
+    job: 83691,
+    image: 289521,
+  },
+  clocktopClockFace: {
+    path: `${ROOT}/props/clocktop-clock-face.webp`,
+    job: 83692,
+    image: 289522,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Ropeway Home keepers (Conductor ROPEWAY-HOME ledger, reviewed 2026-12-13):
 // the cliff of hanging homes as the far backdrop, a home interior inside the
 // two front-door rooms, the keyed cable car over each moving car and the
@@ -644,6 +673,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...RIGGING_DELIVERY_CANDIDATES,
   ...INN_DELIVERY_CANDIDATES,
   ...CALLIOPE_DELIVERY_CANDIDATES,
+  ...CLOCKTOP_DELIVERY_CANDIDATES,
   ...ROPEWAY_DELIVERY_CANDIDATES,
   ...AIRSHIP_DELIVERY_CANDIDATES,
 } as const

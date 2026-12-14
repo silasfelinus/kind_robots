@@ -24,6 +24,8 @@ import {
   GLOW_LAMP,
   GLOW_MINE,
   GLOW_SPLICE,
+  QUARTZ,
+  QUARTZ_NODE_ID,
   ECHO_CONTROL,
   ECHO_GALLERY,
   ECHO_INSERT,
@@ -74,6 +76,7 @@ import {
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
   GLOWPIPE_DELIVERY_CANDIDATES,
+  QUARTZ_KEEP_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -1181,6 +1184,29 @@ export function glowpipePipeBox(
 /** The painted glowstone stands on her carry point, this tall. */
 export const GLOWPIPE_STONE_HEIGHT = 16
 
+export const QUARTZ_KEEP_ART = {
+  halls: QUARTZ_KEEP_DELIVERY_CANDIDATES.quartzKeepBackdrop.path,
+  cuttingRoom: QUARTZ_KEEP_DELIVERY_CANDIDATES.quartzKeepCuttingRoom.path,
+  warden: QUARTZ_KEEP_DELIVERY_CANDIDATES.quartzKeepWarden.path,
+  ledge: QUARTZ_KEEP_DELIVERY_CANDIDATES.quartzKeepLedge.path,
+  bell: QUARTZ_KEEP_DELIVERY_CANDIDATES.quartzKeepBell.path,
+} as const
+
+export function quartzKeepArt(code: string) {
+  return code === QUARTZ_NODE_ID ? QUARTZ_KEEP_ART : null
+}
+
+// Inside the lintel and above the floor. Leave the geode vault untouched.
+export function quartzCuttingBackdrop() {
+  const { from, wall, ceiling } = QUARTZ.cutting
+  return {
+    x: (from + 1) * TILE,
+    y: (ceiling + 1) * TILE,
+    w: (wall - from - 1) * TILE,
+    h: (QUARTZ.floor - ceiling - 1) * TILE,
+  }
+}
+
 export const ECHO_SLUICE_ART = {
   aqueduct: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceBackdrop.path,
   gallery: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceFloodedGallery.path,
@@ -2222,6 +2248,9 @@ const KEY_TOLERANCE = new Map<string, number>([
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path, 110],
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path, 110],
   // The noise gate's rivets and the pedestal's base hold a magenta fringe.
+  [QUARTZ_KEEP_ART.warden, 110],
+  [QUARTZ_KEEP_ART.ledge, 110],
+  [QUARTZ_KEEP_ART.bell, 110],
   [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceNoiseGate.path, 110],
   [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceHushGate.path, 110],
   [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceControl.path, 110],

@@ -561,6 +561,35 @@ export const HALL_OF_HUMS_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Reviewed Quartz Keep paintings. Opt in by key after installation checks.
+export const QUARTZ_KEEP_DELIVERY_CANDIDATES = {
+  quartzKeepBackdrop: {
+    path: `${ROOT}/props/quartz-keep-backdrop.webp`,
+    job: 83736,
+    image: 289844,
+  },
+  quartzKeepCuttingRoom: {
+    path: `${ROOT}/props/quartz-keep-cutting-room.webp`,
+    job: 83737,
+    image: 289845,
+  },
+  quartzKeepWarden: {
+    path: `${ROOT}/props/quartz-keep-warden.webp`,
+    job: 83738,
+    image: 289846,
+  },
+  quartzKeepLedge: {
+    path: `${ROOT}/props/quartz-keep-ledge.webp`,
+    job: 83739,
+    image: 289847,
+  },
+  quartzKeepBell: {
+    path: `${ROOT}/props/quartz-keep-bell.webp`,
+    job: 83740,
+    image: 289848,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Echo Sluice keepers (Conductor ECHO-SLUICE ledger, reviewed 2026-12-14):
 // the crystal aqueduct as the far backdrop over the 6-3 insert, the flooded
 // inspection gallery inside the sealed water room over the sluice control,
@@ -906,6 +935,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...GONDOLA_DELIVERY_CANDIDATES,
   ...SILICA_DELIVERY_CANDIDATES,
   ...GLOWPIPE_DELIVERY_CANDIDATES,
+  ...QUARTZ_KEEP_DELIVERY_CANDIDATES,
   ...ECHO_SLUICE_DELIVERY_CANDIDATES,
   ...HALL_OF_HUMS_DELIVERY_CANDIDATES,
   ...ROD_RUN_DELIVERY_CANDIDATES,

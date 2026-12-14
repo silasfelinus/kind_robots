@@ -47,6 +47,8 @@ import {
   silicaArt,
   silicaArchSprite,
   glowpipeArt,
+  quartzKeepArt,
+  quartzCuttingBackdrop,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -16449,6 +16451,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderStage(g: CanvasRenderingContext2D) {
     const max = Math.max(1, this.stage.cols * TILE - W)
     const painted = !this.customLevel && !this.endless && !this.highContrast
+    const quartz = painted ? quartzKeepArt(this.stage.code) : null
     const strongman = painted
       ? strongmanBackdrops(this.stage.code, (this.camera + W / 2) / TILE)
       : null
@@ -16463,6 +16466,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
         ? (strongman?.base ??
+            quartz?.halls ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??
@@ -16479,7 +16483,8 @@ export class PlumberRun implements ArcadeGameInstance {
               ? plumberStageArt(this.stage.code)
               : null))
         : null,
-      innBackdropBand(this.stage.code),
+      // Exclude the painted walkway: only solid terrain should span a pit.
+      quartz ? { top: 0, bottom: 0.76 } : innBackdropBand(this.stage.code),
     )
     // The next act's backdrop fades in over the act boundary; Thunder
     // Station's storm sky over the splice into the station extension, and
@@ -16866,6 +16871,25 @@ export class PlumberRun implements ArcadeGameInstance {
         if (shade > 0) {
           g.fillStyle = `rgba(8, 6, 18, ${shade})`
           g.fillRect(slot.x, slot.y, slot.w, slot.h)
+        }
+      }
+    }
+    if (quartz) {
+      const slot = quartzCuttingBackdrop()
+      if (slot.x < this.camera + W && slot.x + slot.w > this.camera) {
+        const room = stagePlate(quartz.cuttingRoom)
+        if (room) {
+          const { sx, sy, sw, sh } = coverCrop(
+            room.naturalWidth,
+            room.naturalHeight,
+            slot.w,
+            slot.h,
+          )
+          if (sw > 0 && sh > 0) {
+            g.drawImage(room, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+            g.fillStyle = 'rgba(23, 13, 50, 0.28)'
+            g.fillRect(slot.x, slot.y, slot.w, slot.h)
+          }
         }
       }
     }
@@ -18637,7 +18661,14 @@ export class PlumberRun implements ArcadeGameInstance {
           continue
         }
         if (this.crystalCells.has(cell)) {
-          drawGrownCrystal(g, x, y, col, row, this.solidAt(col, row - 1))
+          const above = this.solidAt(col, row - 1)
+          drawGrownCrystal(g, x, y, col, row, above)
+          const ledge = this.quartzProp('ledge')
+          if (ledge) {
+            // Keep the entire solid tile and the exposed landing edge legible.
+            const rim = above ? 0 : 3
+            g.drawImage(ledge.canvas, x, y + rim, TILE, TILE - rim)
+          }
           continue
         }
         if (this.poweredRoseBlocks.has(cell)) {
@@ -19446,6 +19477,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private quartzProp(key: 'warden' | 'ledge' | 'bell') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = quartzKeepArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /** A keyed Echo Sluice prop, or null until its art is delivered. */
   private echoSluiceProp(key: 'gate' | 'hush' | 'control') {
     if (this.highContrast || this.customLevel || this.endless) return null
@@ -19681,21 +19718,29 @@ export class PlumberRun implements ArcadeGameInstance {
       g.save()
       g.translate(x, top + 14)
       g.rotate(swing)
-      g.fillStyle = at < 12 ? '#f4eeff' : '#b9a8e8'
-      g.strokeStyle = '#4b3f78'
-      g.lineWidth = 1.5
-      g.beginPath()
-      g.moveTo(-5, 0)
-      g.lineTo(5, 0)
-      g.lineTo(11, 18)
-      g.lineTo(-11, 18)
-      g.closePath()
-      g.fill()
-      g.stroke()
-      g.fillStyle = '#4b3f78'
-      g.beginPath()
-      g.arc(0, 20, 3, 0, Math.PI * 2)
-      g.fill()
+      const painted = this.quartzProp('bell')
+      if (painted) {
+        const h = 27
+        const w = (h * painted.width) / painted.height
+        if (at < 12) g.filter = 'brightness(1.4)'
+        g.drawImage(painted.canvas, -w / 2, -2, w, h)
+      } else {
+        g.fillStyle = at < 12 ? '#f4eeff' : '#b9a8e8'
+        g.strokeStyle = '#4b3f78'
+        g.lineWidth = 1.5
+        g.beginPath()
+        g.moveTo(-5, 0)
+        g.lineTo(5, 0)
+        g.lineTo(11, 18)
+        g.lineTo(-11, 18)
+        g.closePath()
+        g.fill()
+        g.stroke()
+        g.fillStyle = '#4b3f78'
+        g.beginPath()
+        g.arc(0, 20, 3, 0, Math.PI * 2)
+        g.fill()
+      }
       g.restore()
       for (const wave of echoBellWaves(bell, this.tick)) {
         g.strokeStyle = wave.y < base - 10 ? '#e4d5ff' : '#c8f4ff'
@@ -22510,24 +22555,32 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(boss.x, boss.floor - 25)
     if (boss.state === 'tell') g.rotate(Math.sin(this.tick / 5) * 0.28)
     if (boss.state === 'hurt' && this.tick % 6 < 3) g.globalAlpha = 0.5
-    g.fillStyle = '#b9a7e5'
-    g.strokeStyle = '#42305d'
-    g.lineWidth = 2
-    g.beginPath()
-    g.moveTo(-16, 17)
-    g.lineTo(-10, -15)
-    g.lineTo(0, -22)
-    g.lineTo(10, -15)
-    g.lineTo(16, 17)
-    g.closePath()
-    g.fill()
-    g.stroke()
-    g.fillStyle = '#c18f53'
-    g.fillRect(-20, 15, 40, 6)
-    g.fillRect(-9, 21, 6, 4)
-    g.fillRect(3, 21, 6, 4)
-    g.fillStyle = '#42305d'
-    g.fillRect(-4, -5, 8, 5)
+    const painted = this.quartzProp('warden')
+    if (painted) {
+      const h = 48
+      const w = (h * painted.width) / painted.height
+      if (this.hero.x < boss.x) g.scale(-1, 1)
+      g.drawImage(painted.canvas, -w / 2, 25 - h, w, h)
+    } else {
+      g.fillStyle = '#b9a7e5'
+      g.strokeStyle = '#42305d'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(-16, 17)
+      g.lineTo(-10, -15)
+      g.lineTo(0, -22)
+      g.lineTo(10, -15)
+      g.lineTo(16, 17)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      g.fillStyle = '#c18f53'
+      g.fillRect(-20, 15, 40, 6)
+      g.fillRect(-9, 21, 6, 4)
+      g.fillRect(3, 21, 6, 4)
+      g.fillStyle = '#42305d'
+      g.fillRect(-4, -5, 8, 5)
+    }
     g.restore()
     for (const wave of this.echoWaves) {
       g.strokeStyle = '#e4d5ff'

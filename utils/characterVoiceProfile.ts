@@ -253,7 +253,9 @@ export function characterVoiceKey(subject: VoiceSubject): string {
 
 export type VoiceAvailability = {
   engineAvailable: (engine: VoiceEngine) => boolean
-  referenceVerified?: (engine: Extract<VoiceEngine, { kind: 'qwen-reference' }>) => boolean
+  referenceVerified?: (
+    engine: Extract<VoiceEngine, { kind: 'qwen-reference' }>,
+  ) => boolean
   adapterVerified?: (adapter: AudioAdapter) => boolean
   allowPaid?: boolean
 }
@@ -271,10 +273,7 @@ export function resolveCharacterVoice(
     availability.referenceVerified?.(valid.engine) !== true
   )
     return null
-  if (
-    valid.adapter &&
-    availability.adapterVerified?.(valid.adapter) !== true
-  )
+  if (valid.adapter && availability.adapterVerified?.(valid.adapter) !== true)
     return null
   return valid
 }

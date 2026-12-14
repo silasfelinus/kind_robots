@@ -135,7 +135,10 @@ const available = {
   engineAvailable: () => true,
   referenceVerified: () => true,
 }
-assert.deepEqual(resolveCharacterVoice(referenceProfile, available), referenceProfile)
+assert.deepEqual(
+  resolveCharacterVoice(referenceProfile, available),
+  referenceProfile,
+)
 const adapterProfile: CharacterVoiceProfile = {
   ...referenceProfile,
   adapter: {

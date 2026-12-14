@@ -531,6 +531,36 @@ export const GLOWPIPE_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Hall of Hums keepers (Conductor HALL-OF-HUMS ledger, reviewed 2026-12-14):
+// the damask door gallery inside the Hush House rooms (also, dimmed, the
+// whispering gallery's), the organ alcove behind its loft and checkpoint, and
+// keyed props for the humming doors and every teacup haunt. Door pitches, the
+// haunt songs and chip mark, quiet floors, the shades, the silent wall, Hush
+// Breaks and collision stay code-owned; opt-in, writes still require admin
+// curation. The wallpaper shade (289692) was rejected and is not listed.
+export const HALL_OF_HUMS_DELIVERY_CANDIDATES = {
+  hallOfHumsGallery: {
+    path: `${ROOT}/props/hall-of-hums-gallery.webp`,
+    job: 83726,
+    image: 289688,
+  },
+  hallOfHumsOrganAlcove: {
+    path: `${ROOT}/props/hall-of-hums-organ-alcove.webp`,
+    job: 83727,
+    image: 289689,
+  },
+  hallOfHumsHummingDoor: {
+    path: `${ROOT}/props/hall-of-hums-door.webp`,
+    job: 83728,
+    image: 289690,
+  },
+  hallOfHumsChippedHaunt: {
+    path: `${ROOT}/props/hall-of-hums-haunt.webp`,
+    job: 83729,
+    image: 289691,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Gondola Keep keepers (Conductor GONDOLA-KEEP ledger, reviewed 2026-12-14):
 // the keep-in-the-clouds sky as the far backdrop, the winch room interior
 // inside the winch room, and keyed props for The Weathercock's body, the
@@ -841,6 +871,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...GONDOLA_DELIVERY_CANDIDATES,
   ...SILICA_DELIVERY_CANDIDATES,
   ...GLOWPIPE_DELIVERY_CANDIDATES,
+  ...HALL_OF_HUMS_DELIVERY_CANDIDATES,
   ...ROD_RUN_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
   ...INN_DELIVERY_CANDIDATES,

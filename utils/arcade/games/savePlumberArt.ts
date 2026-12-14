@@ -24,6 +24,12 @@ import {
   GLOW_LAMP,
   GLOW_MINE,
   GLOW_SPLICE,
+  HALL_OF_HUMS_NODE_ID,
+  HUM,
+  HUM_ROOMS,
+  HUSH_CEILING_ROW,
+  HUSH_FLOOR_ROW,
+  hushRoomWidth,
   WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
@@ -64,6 +70,7 @@ import {
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
   GLOWPIPE_DELIVERY_CANDIDATES,
+  HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -1169,6 +1176,195 @@ export function glowpipePipeBox(
 /** The painted glowstone stands on her carry point, this tall. */
 export const GLOWPIPE_STONE_HEIGHT = 16
 
+export const HALL_OF_HUMS_ART = {
+  gallery: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsGallery.path,
+  organ: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsOrganAlcove.path,
+  door: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsHummingDoor.path,
+  haunt: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsChippedHaunt.path,
+} as const
+
+/** Hall of Hums art only on its Hush House, map node and stage 6-h. */
+export function hallOfHumsArt(code: string) {
+  return code === HALL_OF_HUMS_NODE_ID ? HALL_OF_HUMS_ART : null
+}
+
+/**
+ * Every hall room's painted interior in stage pixels: wall to wall, under
+ * the ceiling, down to the floor (doors, haunts, shades, quiet floors and
+ * the organ pipes stay authored and draw over it).
+ */
+export function hallOfHumsRoomBackdrops() {
+  return HUM_ROOMS.map((room) => ({
+    x: (room.col + 1) * TILE,
+    y: HUSH_CEILING_ROW * TILE,
+    w: (hushRoomWidth(room) - 2) * TILE,
+    h: (HUSH_FLOOR_ROW - HUSH_CEILING_ROW) * TILE,
+  }))
+}
+
+/** The whispering gallery's interior, inside its walls, dome and floor. */
+export function hallOfHumsWhisperBackdrop() {
+  const dome = HUM.whisper
+  return {
+    x: (dome.left + 1) * TILE,
+    y: (dome.top + 1) * TILE,
+    w: (dome.width - 2) * TILE,
+    h: (dome.floor - dome.top - 1) * TILE,
+  }
+}
+
+/**
+ * The gallery render repeats between these fractions of its width: sconce
+ * centre to sconce centre, three doors, so the long rooms run one unbroken
+ * row of doors and sconces.
+ */
+export const HALL_OF_HUMS_GALLERY_BAND = { left: 0.106, right: 0.88 }
+/** How dark the gallery is laid over each room, and the whispering gallery. */
+export const HALL_OF_HUMS_ROOM_SHADE = 0.25
+export const HALL_OF_HUMS_WHISPER_SHADE = 0.55
+
+/**
+ * The gallery band tiled left to right across a slot at its full height:
+ * each piece's source rectangle and where it draws (the last piece is cut
+ * at the slot's right edge).
+ */
+export function hallOfHumsGalleryTiles(
+  iw: number,
+  ih: number,
+  slot: { x: number; y: number; w: number; h: number },
+) {
+  const band = HALL_OF_HUMS_GALLERY_BAND
+  const sw = iw * (band.right - band.left)
+  if (sw <= 0 || ih <= 0 || slot.w <= 0 || slot.h <= 0) return []
+  const step = (sw * slot.h) / ih
+  const pieces = []
+  for (let at = 0; at < slot.w - 1e-6; at += step) {
+    const w = Math.min(step, slot.w - at)
+    pieces.push({
+      sx: iw * band.left,
+      sy: 0,
+      sw: (sw * w) / step,
+      sh: ih,
+      x: slot.x + at,
+      y: slot.y,
+      w,
+      h: slot.h,
+    })
+  }
+  return pieces
+}
+
+/** Cover crop of the gallery band into the whispering gallery's dome. */
+export function hallOfHumsWhisperCrop(iw: number, ih: number) {
+  const band = HALL_OF_HUMS_GALLERY_BAND
+  const slot = hallOfHumsWhisperBackdrop()
+  const crop = coverCrop(iw * (band.right - band.left), ih, slot.w, slot.h)
+  return { ...crop, sx: iw * band.left + crop.sx }
+}
+
+/**
+ * The organ render between the outer edges of its two stone pillars: a bay
+ * with the pipes, drapes and carved loft rail, which stands at full room
+ * height so its rail lines up with the organ loft.
+ */
+export const HALL_OF_HUMS_ORGAN_BAND = { left: 0.112, right: 0.889 }
+
+/**
+ * The organ bays in the Organ Alcove: one centred on the organ loft (over
+ * the stepped pipes) and one behind the mid checkpoint. The rest of the
+ * alcove keeps the gallery wallpaper.
+ */
+export function hallOfHumsOrganBays(iw: number, ih: number) {
+  const band = HALL_OF_HUMS_ORGAN_BAND
+  const sw = iw * (band.right - band.left)
+  if (sw <= 0 || ih <= 0) return []
+  const y = HUSH_CEILING_ROW * TILE
+  const h = (HUSH_FLOOR_ROW - HUSH_CEILING_ROW) * TILE
+  const w = (sw * h) / ih
+  const { loft, checkpoint } = HUM.organ
+  return [
+    ((loft.from + loft.to + 1) / 2) * TILE,
+    (checkpoint + 0.5) * TILE,
+  ].map((centre) => ({
+    sx: iw * band.left,
+    sy: 0,
+    sw,
+    sh: ih,
+    x: centre - w / 2,
+    y,
+    w,
+    h,
+  }))
+}
+
+/** A painted humming door stands in each doorway, this tall. */
+export const HALL_OF_HUMS_DOOR_HEIGHT = 48
+/**
+ * The door leaf inside the keyed door's frame, as fractions: the note's
+ * colour tints it so each door's pitch reads at a glance.
+ */
+export const HALL_OF_HUMS_DOOR_LEAF = {
+  left: 0.12,
+  right: 0.88,
+  top: 0.1,
+  bottom: 0.98,
+}
+
+/** The painted humming door over a doorway at (x, y); `aspect` is w / h. */
+export function hallOfHumsDoorSprite(x: number, y: number, aspect: number) {
+  const h = HALL_OF_HUMS_DOOR_HEIGHT
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.65)
+  const leaf = HALL_OF_HUMS_DOOR_LEAF
+  const left = x - w / 2
+  const top = y - h
+  return {
+    x: left,
+    y: top,
+    w,
+    h,
+    leaf: {
+      x: left + leaf.left * w,
+      y: top + leaf.top * h,
+      w: (leaf.right - leaf.left) * w,
+      h: (leaf.bottom - leaf.top) * h,
+    },
+  }
+}
+
+/**
+ * A painted teacup haunt, this tall with its wisp; its wisp hangs this far
+ * below the code-drawn cup's base so the cup sits where the old one did.
+ */
+export const HALL_OF_HUMS_HAUNT_HEIGHT = 28
+export const HALL_OF_HUMS_HAUNT_DROP = 6
+/** Where the rim's notch sits in the keyed haunt (fractions), facing right. */
+export const HALL_OF_HUMS_HAUNT_CHIP = { x: 0.69, y: 0.04 }
+
+/**
+ * The painted haunt over a cup base at (x, y), facing `dir` (1 right, -1
+ * left): its rectangle and the chip point on its rim. `aspect` is w / h.
+ */
+export function hallOfHumsHauntSprite(
+  x: number,
+  y: number,
+  dir: number,
+  aspect: number,
+) {
+  const h = HALL_OF_HUMS_HAUNT_HEIGHT
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.1)
+  const top = y + HALL_OF_HUMS_HAUNT_DROP - h
+  const chip = HALL_OF_HUMS_HAUNT_CHIP
+  const fx = dir < 0 ? 1 - chip.x : chip.x
+  return {
+    x: x - w / 2,
+    y: top,
+    w,
+    h,
+    flip: dir < 0,
+    chip: { x: x - w / 2 + fx * w, y: top + chip.y * h },
+  }
+}
+
 export const GONDOLA_ART = {
   sky: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepSky.path,
   winch: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWinchRoom.path,
@@ -1827,6 +2023,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 1],
   // The prism's ring cap encloses a keyed pocket.
   [SILICA_DELIVERY_CANDIDATES.silicaPrism.path, 1],
+  // The haunt's handle loop encloses a keyed pocket.
+  [HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsChippedHaunt.path, 12],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
   // The open window's pane is keyed backdrop sealed inside its frame.
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 12],
@@ -1875,6 +2073,10 @@ const KEY_TOLERANCE = new Map<string, number>([
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path, 110],
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path, 110],
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path, 110],
+  // The humming door's frame holds a magenta fringe; the haunt keys
+  // tighter so her pink wisp stays.
+  [HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsHummingDoor.path, 110],
+  [HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsChippedHaunt.path, 80],
   // The rod's tip glow leaves a pink halo round its cone and insulators; the
   // transformer's outline and the girder's lattice diamonds a purple fringe.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path, 110],

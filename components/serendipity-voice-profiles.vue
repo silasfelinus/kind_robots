@@ -202,9 +202,40 @@
           />
         </label>
         <p class="kr-text-dim-xs">
-          Reference audio, audio LoRA and sample playback require verified local
-          resources and playback arbitration.
+          Reference audio and audio LoRA require verified local resources.
         </p>
+        <div
+          v-if="draft.engine.kind === 'device'"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="
+              !deviceVoicePresent ||
+              !validDraft ||
+              !voice.connected ||
+              voice.playbackBusy
+            "
+            @click="preview"
+          >
+            Preview voice
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="!voice.playbackBusy"
+            @click="voice.stopPlayback('Playback stopped.')"
+          >
+            Stop
+          </button>
+          <p v-if="voice.playbackMessage" class="kr-text-dim-xs" role="status">
+            {{ voice.playbackMessage }}
+          </p>
+          <p v-else class="kr-text-dim-xs">
+            Connect the relay and pause the microphone to preview locally.
+          </p>
+        </div>
         <button
           class="btn btn-primary btn-sm self-start"
           type="submit"
@@ -219,7 +250,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import {
   characterVoiceKey,
@@ -232,6 +264,7 @@ import { parseVoiceSettingSave } from '@/utils/characterVoiceStorage'
 import { radioVoiceProfile, voiceCard } from '@/utils/slimeCity/radio/voices'
 
 const settings = useSerendipityVoiceProfileStore()
+const voice = useSerendipityVoiceStore()
 const query = ref('')
 const selectedKey = ref('')
 const draft = ref<CharacterVoiceProfile | null>(null)
@@ -268,12 +301,14 @@ const validDraft = computed(() => {
   }
 })
 async function search() {
+  voice.stopPlayback()
   selectedKey.value = ''
   draft.value = null
   message.value = ''
   await settings.refresh(query.value)
 }
 function select() {
+  voice.stopPlayback()
   message.value = ''
   const choice = settings.choices.find(
     (item) => characterVoiceKey(item) === selectedKey.value,
@@ -317,6 +352,7 @@ function select() {
     modelSize.value = draft.value.engine.model
 }
 function changeEngine() {
+  voice.stopPlayback()
   if (!draft.value) return
   if (engineKind.value === 'device')
     draft.value.engine = {
@@ -352,6 +388,14 @@ async function save() {
     message.value = 'Private voice profile saved.'
   }
 }
+function preview() {
+  if (draft.value && validDraft.value)
+    void voice.playDeviceVoice(
+      draft.value,
+      'Hello! This is a sample of my Serendipity voice.',
+    )
+}
+onBeforeUnmount(() => voice.stopPlayback())
 onMounted(() => {
   settings.scanDeviceVoices()
   void search()

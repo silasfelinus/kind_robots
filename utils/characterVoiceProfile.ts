@@ -202,7 +202,12 @@ export function parseCharacterVoiceProfile(
   const subject = object(row.subject)
   fields(subject, ['kind', 'id'])
   const kind = subject.kind
-  if (kind !== 'bot' && kind !== 'character' && kind !== 'radio' && kind !== 'assistant')
+  if (
+    kind !== 'bot' &&
+    kind !== 'character' &&
+    kind !== 'radio' &&
+    kind !== 'assistant'
+  )
     throw new Error('Invalid voice subject')
   const id = string(subject.id, 100)
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(id))

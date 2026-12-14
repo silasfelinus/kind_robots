@@ -74,36 +74,38 @@
     </header>
 
     <details class="kr-panel-tint-compact shrink-0" :open="!voice.connected">
-      <summary class="cursor-pointer text-xs font-semibold">Connection settings</summary>
+      <summary class="cursor-pointer text-xs font-semibold">
+        Connection settings
+      </summary>
       <div class="flex flex-wrap items-end gap-3 mt-2">
-      <label class="flex-1">
-        <span class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-1 block">
-          Local client credential
-        </span>
-        <input
-          v-model="credential"
-          class="kr-input-sm w-full"
-          type="password"
-          autocomplete="off"
-          placeholder="Separate local credential"
-          :disabled="voice.polling"
-        />
-      </label>
-      <p class="kr-text-dim-xs">
-        Optional local Windows runtime. Your account identifies your requests.
-      </p>
-      <button
-        v-if="user.isAdmin"
-        class="btn btn-ghost btn-xs"
-        type="button"
-        :disabled="repairingPlacement"
-        @click="repairPlacement"
-      >
-        {{ repairingPlacement ? 'Checking…' : 'Repair Project link' }}
-      </button>
-      <p v-if="placementMessage" class="kr-text-dim-xs" role="status">
-        {{ placementMessage }}
-      </p>
+        <label class="flex-1">
+          <span class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-1 block">
+            Local client credential
+          </span>
+          <input
+            v-model="credential"
+            class="kr-input-sm w-full"
+            type="password"
+            autocomplete="off"
+            placeholder="Separate local credential"
+            :disabled="voice.polling"
+          />
+        </label>
+        <p class="kr-text-dim-xs">
+          Optional local Windows runtime. Your account identifies your requests.
+        </p>
+        <button
+          v-if="user.isAdmin"
+          class="btn btn-ghost btn-xs"
+          type="button"
+          :disabled="repairingPlacement"
+          @click="repairPlacement"
+        >
+          {{ repairingPlacement ? 'Checking…' : 'Repair Project link' }}
+        </button>
+        <p v-if="placementMessage" class="kr-text-dim-xs" role="status">
+          {{ placementMessage }}
+        </p>
       </div>
     </details>
 
@@ -125,10 +127,22 @@
           Desktop microphone button (this account, this browser)
         </label>
         <label class="mt-2 flex items-center gap-2 text-xs">
-          <input type="checkbox" class="toggle toggle-xs" :checked="listener.pauseWhenHidden" @change="listener.setPauseWhenHidden(($event.target as HTMLInputElement).checked)" />
+          <input
+            type="checkbox"
+            class="toggle toggle-xs"
+            :checked="listener.pauseWhenHidden"
+            @change="
+              listener.setPauseWhenHidden(
+                ($event.target as HTMLInputElement).checked,
+              )
+            "
+          />
           Pause microphone when minimized or tab hidden
         </label>
-        <p v-if="!listener.pauseWhenHidden" class="kr-text-dim-xs">Background listening requested. Browser suspension or lease expiry can still stop capture.</p>
+        <p v-if="!listener.pauseWhenHidden" class="kr-text-dim-xs">
+          Background listening requested. Browser suspension or lease expiry can
+          still stop capture.
+        </p>
         <p class="kr-text-dim-xs mt-1">
           Uses on-device browser speech only and the Windows relay's single
           microphone lease. Never cloud recognition; no audio is stored.
@@ -176,7 +190,15 @@
           role="status"
         >
           <span class="h-2 w-2 animate-pulse rounded-full bg-warning" />
-          {{ listener.activity === 'speech' ? 'Speech detected' : listener.activity === 'audio' ? 'Microphone audio active' : listener.activity === 'started' ? 'Recognizer started' : 'Opening microphone…' }}
+          {{
+            listener.activity === 'speech'
+              ? 'Speech detected'
+              : listener.activity === 'audio'
+                ? 'Microphone audio active'
+                : listener.activity === 'started'
+                  ? 'Recognizer started'
+                  : 'Opening microphone…'
+          }}
         </span>
         <p
           v-if="listener.message"
@@ -186,11 +208,20 @@
         >
           {{ listener.message }}
         </p>
-        <div v-if="listener.state === 'listening' || listener.lastHeard" class="w-full rounded-lg border border-base-300 bg-base-100 p-2 text-sm" data-testid="serendipity-live-transcript">
-          <span class="block text-xs font-bold">Live transcript · local only</span>
+        <div
+          v-if="listener.state === 'listening' || listener.lastHeard"
+          class="w-full rounded-lg border border-base-300 bg-base-100 p-2 text-sm"
+          data-testid="serendipity-live-transcript"
+        >
+          <span class="block text-xs font-bold"
+            >Live transcript · local only</span
+          >
           <span v-if="listener.interimHeard">{{ listener.interimHeard }}</span>
           <span v-else-if="listener.lastHeard">{{ listener.lastHeard }}</span>
-          <span v-else class="kr-text-dim-xs">Waiting for recognized speech. No wake word needed to see text.</span>
+          <span v-else class="kr-text-dim-xs"
+            >Waiting for recognized speech. No wake word needed to see
+            text.</span
+          >
         </div>
       </div>
       <details class="mb-2">

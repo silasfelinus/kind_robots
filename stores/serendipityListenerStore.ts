@@ -42,7 +42,9 @@ export const useSerendipityListenerStore = defineStore(
     const message = ref('')
     const lastHeard = ref('')
     const interimHeard = ref('')
-    const activity = ref<'idle' | 'opening' | 'started' | 'audio' | 'speech'>('idle')
+    const activity = ref<'idle' | 'opening' | 'started' | 'audio' | 'speech'>(
+      'idle',
+    )
     const pauseWhenHidden = ref(true)
     const installing = ref(false)
 
@@ -68,7 +70,8 @@ export const useSerendipityListenerStore = defineStore(
       void pause()
       accountKey = accountId ? SETTING_PREFIX + accountId : null
       enabled.value = !!accountKey && storage()?.getItem(accountKey) === 'on'
-      pauseWhenHidden.value = !accountKey || storage()?.getItem(accountKey + ':background') !== 'on'
+      pauseWhenHidden.value =
+        !accountKey || storage()?.getItem(accountKey + ':background') !== 'on'
       speech.value = null
       message.value = ''
       lastHeard.value = ''
@@ -80,7 +83,12 @@ export const useSerendipityListenerStore = defineStore(
       pauseWhenHidden.value = value
       if (value) storage()?.removeItem(accountKey + ':background')
       else storage()?.setItem(accountKey + ':background', 'on')
-      if (value && typeof document !== 'undefined' && document.hidden && state.value !== 'off')
+      if (
+        value &&
+        typeof document !== 'undefined' &&
+        document.hidden &&
+        state.value !== 'off'
+      )
         fail('Tab hidden; listening paused.')
     }
 
@@ -175,7 +183,8 @@ export const useSerendipityListenerStore = defineStore(
       granted.onLost((reason) => {
         if (lease === granted && session === generation) fail(reason)
       })
-      const current = () => session === generation && lease === granted && granted.valid
+      const current = () =>
+        session === generation && lease === granted && granted.valid
       const created = createLocalRecognizer(LANG, {
         onActivity: (value) => {
           if (!current()) return
@@ -183,14 +192,17 @@ export const useSerendipityListenerStore = defineStore(
           if (value === 'audio' || value === 'speech')
             message.value = 'Listening locally for “Serendipity …”.'
         },
-        onInterim: (text) => { if (current()) interimHeard.value = text },
+        onInterim: (text) => {
+          if (current()) interimHeard.value = text
+        },
         onFinal: (transcript, confidence) =>
           void heard(session, granted, transcript, confidence),
         onError: (error) => {
           if (session !== generation) return
           if (error === 'no-speech') {
             interimHeard.value = ''
-            message.value = 'No speech recognized yet. Check the microphone input and try speaking.'
+            message.value =
+              'No speech recognized yet. Check the microphone input and try speaking.'
             return
           }
           if (error === 'aborted') return
@@ -347,7 +359,9 @@ export const useSerendipityListenerStore = defineStore(
       })
 
     if (typeof window !== 'undefined')
-      window.addEventListener('pagehide', () => { if (state.value !== 'off') void pause() })
+      window.addEventListener('pagehide', () => {
+        if (state.value !== 'off') void pause()
+      })
 
     return {
       enabled,

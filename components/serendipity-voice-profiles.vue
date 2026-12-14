@@ -33,10 +33,27 @@
     <p v-if="settings.error" class="kr-text-error-xs" role="alert">
       {{ settings.error }}
     </p>
-    <form v-if="draft" class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(100px,180px)_minmax(0,1fr)]" @submit.prevent="save">
-      <div class="aspect-[3/4] max-h-48 w-full max-w-48 overflow-hidden rounded-xl bg-base-200 sm:max-h-none">
-        <img v-if="selectedChoice?.portrait && !failedPortraits.has(selectedChoice.portrait)" :src="selectedChoice.portrait" :alt="draft.displayName" class="size-full object-cover" @error="portraitFailed(selectedChoice?.portrait)" />
-        <span v-else class="grid size-full place-items-center"><Icon name="kind-icon:butterfly" class="size-16 opacity-40" /></span>
+    <form
+      v-if="draft"
+      class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(100px,180px)_minmax(0,1fr)]"
+      @submit.prevent="save"
+    >
+      <div
+        class="aspect-[3/4] max-h-48 w-full max-w-48 overflow-hidden rounded-xl bg-base-200 sm:max-h-none"
+      >
+        <img
+          v-if="
+            selectedChoice?.portrait &&
+            !failedPortraits.has(selectedChoice.portrait)
+          "
+          :src="selectedChoice.portrait"
+          :alt="draft.displayName"
+          class="size-full object-cover"
+          @error="portraitFailed(selectedChoice?.portrait)"
+        />
+        <span v-else class="grid size-full place-items-center"
+          ><Icon name="kind-icon:butterfly" class="size-16 opacity-40"
+        /></span>
       </div>
       <fieldset
         class="flex flex-col gap-3"
@@ -127,69 +144,71 @@
           is made.
         </p>
         <details class="rounded-lg border border-base-300 p-2">
-          <summary class="cursor-pointer text-xs font-semibold">Speaking presets and advanced settings</summary>
-        <div class="mt-2 flex flex-wrap gap-1" aria-label="Speaking presets">
-          <button
-            v-for="preset in CHARACTER_VOICE_PRESETS"
-            :key="preset.name"
-            class="btn btn-xs"
-            type="button"
-            @click="applyPreset(preset)"
-          >
-            {{ preset.name }}
-          </button>
-        </div>
-        <p class="kr-text-dim-xs">
-          Presets adjust rate and pitch without replacing character acting
-          direction.
-        </p>
-        <div class="grid grid-cols-2 gap-2">
+          <summary class="cursor-pointer text-xs font-semibold">
+            Speaking presets and advanced settings
+          </summary>
+          <div class="mt-2 flex flex-wrap gap-1" aria-label="Speaking presets">
+            <button
+              v-for="preset in CHARACTER_VOICE_PRESETS"
+              :key="preset.name"
+              class="btn btn-xs"
+              type="button"
+              @click="applyPreset(preset)"
+            >
+              {{ preset.name }}
+            </button>
+          </div>
+          <p class="kr-text-dim-xs">
+            Presets adjust rate and pitch without replacing character acting
+            direction.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs font-semibold"
+              >Rate
+              <input
+                v-model.number="draft.rate"
+                class="kr-input-sm w-full"
+                type="number"
+                min="0.5"
+                max="2"
+                step="0.05"
+                required
+              />
+            </label>
+            <label class="text-xs font-semibold"
+              >Pitch
+              <input
+                v-model.number="draft.pitch"
+                class="kr-input-sm w-full"
+                type="number"
+                min="0"
+                max="2"
+                step="0.05"
+                required
+              />
+            </label>
+          </div>
           <label class="text-xs font-semibold"
-            >Rate
+            >Language
             <input
-              v-model.number="draft.rate"
+              v-model="draft.language"
               class="kr-input-sm w-full"
-              type="number"
-              min="0.5"
-              max="2"
-              step="0.05"
+              maxlength="35"
               required
             />
           </label>
           <label class="text-xs font-semibold"
-            >Pitch
-            <input
-              v-model.number="draft.pitch"
-              class="kr-input-sm w-full"
-              type="number"
-              min="0"
-              max="2"
-              step="0.05"
-              required
+            >Acting direction
+            <textarea
+              v-model="draft.instructions"
+              class="textarea textarea-bordered w-full"
+              maxlength="4000"
+              rows="3"
             />
           </label>
-        </div>
-        <label class="text-xs font-semibold"
-          >Language
-          <input
-            v-model="draft.language"
-            class="kr-input-sm w-full"
-            maxlength="35"
-            required
-          />
-        </label>
-        <label class="text-xs font-semibold"
-          >Acting direction
-          <textarea
-            v-model="draft.instructions"
-            class="textarea textarea-bordered w-full"
-            maxlength="4000"
-            rows="3"
-          />
-        </label>
-        <p class="kr-text-dim-xs">
-          Reference audio and audio LoRA require verified local resources.
-        </p>
+          <p class="kr-text-dim-xs">
+            Reference audio and audio LoRA require verified local resources.
+          </p>
         </details>
         <div
           v-if="draft.engine.kind === 'device'"
@@ -235,20 +254,76 @@
     <div class="flex items-center justify-between gap-2">
       <p class="font-semibold">Choose your companion</p>
       <div class="flex gap-1">
-        <button class="btn btn-xs" type="button" aria-label="Previous characters" @click="slide(-1)">‹</button>
-        <button class="btn btn-xs" type="button" aria-label="Next characters" @click="slide(1)">›</button>
+        <button
+          class="btn btn-xs"
+          type="button"
+          aria-label="Previous characters"
+          @click="slide(-1)"
+        >
+          ‹
+        </button>
+        <button
+          class="btn btn-xs"
+          type="button"
+          aria-label="Next characters"
+          @click="slide(1)"
+        >
+          ›
+        </button>
       </div>
     </div>
-    <div ref="gallery" class="kr-scroll flex shrink-0 snap-x gap-2 overflow-x-auto pb-2" aria-label="Character portrait gallery" data-testid="serendipity-character-gallery">
-      <button v-for="item in settings.choices" :key="characterVoiceKey(item)" type="button" class="relative w-24 shrink-0 snap-start overflow-hidden rounded-xl border-2 bg-base-200 text-left sm:w-28" :class="selectedKey === characterVoiceKey(item) ? 'border-primary' : 'border-base-300'" :aria-pressed="selectedKey === characterVoiceKey(item)" :disabled="settings.busy || !settings.loaded" @click="choose(characterVoiceKey(item))">
+    <div
+      ref="gallery"
+      class="kr-scroll flex shrink-0 snap-x gap-2 overflow-x-auto pb-2"
+      aria-label="Character portrait gallery"
+      data-testid="serendipity-character-gallery"
+    >
+      <button
+        v-for="item in settings.choices"
+        :key="characterVoiceKey(item)"
+        type="button"
+        class="relative w-24 shrink-0 snap-start overflow-hidden rounded-xl border-2 bg-base-200 text-left sm:w-28"
+        :class="
+          selectedKey === characterVoiceKey(item)
+            ? 'border-primary'
+            : 'border-base-300'
+        "
+        :aria-pressed="selectedKey === characterVoiceKey(item)"
+        :disabled="settings.busy || !settings.loaded"
+        @click="choose(characterVoiceKey(item))"
+      >
         <span class="relative block aspect-[3/4] overflow-hidden">
-          <img v-if="item.portrait && !failedPortraits.has(item.portrait)" :src="item.portrait" :alt="item.name" class="size-full object-cover" loading="lazy" @error="failedPortraits.add(item.portrait)" />
-          <span v-else class="grid size-full place-items-center bg-base-300 text-base-content/40"><Icon name="kind-icon:butterfly" class="size-12" /></span>
+          <img
+            v-if="item.portrait && !failedPortraits.has(item.portrait)"
+            :src="item.portrait"
+            :alt="item.name"
+            class="size-full object-cover"
+            loading="lazy"
+            @error="failedPortraits.add(item.portrait)"
+          />
+          <span
+            v-else
+            class="grid size-full place-items-center bg-base-300 text-base-content/40"
+            ><Icon name="kind-icon:butterfly" class="size-12"
+          /></span>
         </span>
-        <span class="block truncate px-2 py-1 text-xs font-bold">{{ item.name }}</span>
-        <span class="block px-2 pb-1 text-xs opacity-70">{{ item.kind }}{{ savedKeys.has(characterVoiceKey(item)) ? ' · saved' : '' }}</span>
+        <span class="block truncate px-2 py-1 text-xs font-bold">{{
+          item.name
+        }}</span>
+        <span class="block px-2 pb-1 text-xs opacity-70"
+          >{{ item.kind
+          }}{{ savedKeys.has(characterVoiceKey(item)) ? ' · saved' : '' }}</span
+        >
       </button>
-      <button v-if="settings.more" class="btn btn-outline shrink-0 self-center" type="button" :disabled="settings.busy" @click="loadMore">More characters</button>
+      <button
+        v-if="settings.more"
+        class="btn btn-outline shrink-0 self-center"
+        type="button"
+        :disabled="settings.busy"
+        @click="loadMore"
+      >
+        More characters
+      </button>
     </div>
     <div
       v-if="savedBot"
@@ -332,15 +407,30 @@ const query = ref('')
 const selectedKey = ref('')
 const gallery = ref<HTMLElement | null>(null)
 const failedPortraits = ref(new Set<string>())
-function portraitFailed(path?: string) { if (path) failedPortraits.value.add(path) }
+function portraitFailed(path?: string) {
+  if (path) failedPortraits.value.add(path)
+}
 const page = ref(0)
-const selectedChoice = computed(() => settings.choices.find(item => characterVoiceKey(item) === selectedKey.value))
+const selectedChoice = computed(() =>
+  settings.choices.find(
+    (item) => characterVoiceKey(item) === selectedKey.value,
+  ),
+)
 function slide(direction: number) {
   const el = gallery.value
-  if (el) el.scrollBy({ left: direction * Math.max(140, el.clientWidth * 0.85), behavior: 'smooth' })
+  if (el)
+    el.scrollBy({
+      left: direction * Math.max(140, el.clientWidth * 0.85),
+      behavior: 'smooth',
+    })
 }
-function choose(key: string) { selectedKey.value = key; select() }
-async function loadMore() { if (await settings.refresh(query.value, page.value + 1)) page.value++ }
+function choose(key: string) {
+  selectedKey.value = key
+  select()
+}
+async function loadMore() {
+  if (await settings.refresh(query.value, page.value + 1)) page.value++
+}
 const draft = ref<CharacterVoiceProfile | null>(null)
 const expectedRevision = ref(0)
 const engineKind = ref<'device' | 'qwen-custom' | 'openai'>('device')
@@ -427,7 +517,10 @@ function select() {
           revision: 1,
           subject: { kind: choice.kind, id: choice.id },
           displayName: choice.name,
-          engine: { kind: 'device', voiceId: settings.deviceVoices[0]?.id ?? '' },
+          engine: {
+            kind: 'device',
+            voiceId: settings.deviceVoices[0]?.id ?? '',
+          },
           instructions: '',
           language: 'en',
           rate: 1,
@@ -492,16 +585,31 @@ function preview() {
       'Hello! This is a sample of my Serendipity voice.',
     )
 }
-watch(() => settings.deviceVoices, (voices) => {
-  if (draft.value?.engine.kind === 'device' && !draft.value.engine.voiceId && expectedRevision.value === 0 && voices[0])
-    draft.value.engine.voiceId = voices[0].id
-})
+watch(
+  () => settings.deviceVoices,
+  (voices) => {
+    if (
+      draft.value?.engine.kind === 'device' &&
+      !draft.value.engine.voiceId &&
+      expectedRevision.value === 0 &&
+      voices[0]
+    )
+      draft.value.engine.voiceId = voices[0].id
+  },
+)
 onBeforeUnmount(() => {
   voice.cancelCharacterReply()
-  if (import.meta.client) window.speechSynthesis?.removeEventListener('voiceschanged', settings.scanDeviceVoices)
+  if (import.meta.client)
+    window.speechSynthesis?.removeEventListener(
+      'voiceschanged',
+      settings.scanDeviceVoices,
+    )
 })
 onMounted(() => {
-  window.speechSynthesis?.addEventListener('voiceschanged', settings.scanDeviceVoices)
+  window.speechSynthesis?.addEventListener(
+    'voiceschanged',
+    settings.scanDeviceVoices,
+  )
   settings.scanDeviceVoices()
   void search()
 })

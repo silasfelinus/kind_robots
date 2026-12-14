@@ -277,9 +277,16 @@ assert.match(
   /BrowserListenerLease\.acquire[\s\S]*createLocalRecognizer/,
   'acquire before opening the microphone',
 )
-assert.match(store, /document\.hidden && pauseWhenHidden\.value/, 'hidden tabs pause by default, with explicit opt-out')
+assert.match(
+  store,
+  /document\.hidden && pauseWhenHidden\.value/,
+  'hidden tabs pause by default, with explicit opt-out',
+)
 assert.match(store, /else if \(lease && !lease\.valid\)/)
-assert.match(store, /lastHeard\.value = transcript\.slice\(0, 2000\)[\s\S]*const task = wakeTask\(transcript\)/)
+assert.match(
+  store,
+  /lastHeard\.value = transcript\.slice\(0, 2000\)[\s\S]*const task = wakeTask\(transcript\)/,
+)
 assert.match(speech, /interimResults = true/)
 assert.match(speech, /handlers\.onInterim/)
 assert.match(store, /onActivity:/)

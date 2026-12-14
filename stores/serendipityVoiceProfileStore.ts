@@ -14,7 +14,10 @@ import {
   MAX_SAVED_VOICE_PROFILES,
 } from '@/utils/characterVoiceStorage'
 
-export type VoiceCatalogChoice = VoiceSubject & { name: string; portrait: string }
+export type VoiceCatalogChoice = VoiceSubject & {
+  name: string
+  portrait: string
+}
 
 export const useSerendipityVoiceProfileStore = defineStore(
   'serendipityVoiceProfiles',
@@ -67,7 +70,9 @@ export const useSerendipityVoiceProfileStore = defineStore(
           more: boolean
         }>(
           '/api/serendipity/voice-profiles?q=' +
-            encodeURIComponent(query.trim().slice(0, 100)) + '&page=' + page,
+            encodeURIComponent(query.trim().slice(0, 100)) +
+            '&page=' +
+            page,
           { cache: 'no-store', redirect: 'error' },
         )
         if (session !== generation || owner() !== accountId) return false
@@ -88,14 +93,33 @@ export const useSerendipityVoiceProfileStore = defineStore(
         )
           throw new Error('Duplicate saved profile')
         profiles.value = saved
-        const incoming = data.choices.filter(
-          (choice) =>
-            ['bot', 'character', 'radio', 'assistant'].includes(choice.kind) &&
-            typeof choice.id === 'string' &&
-            /^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) &&
-            typeof choice.name === 'string',
-        ).map(choice => ({ ...choice, portrait: catalogPortrait(typeof choice.portrait === 'string' ? choice.portrait : null) }))
-        choices.value = page === 0 ? incoming : [...new Map([...choices.value, ...incoming].map(item => [characterVoiceKey(item), item])).values()]
+        const incoming = data.choices
+          .filter(
+            (choice) =>
+              ['bot', 'character', 'radio', 'assistant'].includes(
+                choice.kind,
+              ) &&
+              typeof choice.id === 'string' &&
+              /^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) &&
+              typeof choice.name === 'string',
+          )
+          .map((choice) => ({
+            ...choice,
+            portrait: catalogPortrait(
+              typeof choice.portrait === 'string' ? choice.portrait : null,
+            ),
+          }))
+        choices.value =
+          page === 0
+            ? incoming
+            : [
+                ...new Map(
+                  [...choices.value, ...incoming].map((item) => [
+                    characterVoiceKey(item),
+                    item,
+                  ]),
+                ).values(),
+              ]
         more.value = data.more
         loaded.value = true
         return true

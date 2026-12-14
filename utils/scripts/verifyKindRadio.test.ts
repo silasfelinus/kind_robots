@@ -1417,7 +1417,16 @@ assert.match(voiceEditor, /data-testid="serendipity-character-gallery"/)
 assert.match(voiceEditor, /DEFAULT_SERENDIPITY_KEY/)
 assert.match(voiceEditor, /settings\.refresh\(query\.value, page\.value \+ 1\)/)
 
-const assistantProfile: CharacterVoiceProfile = { ...deviceProfile, subject: { kind: 'assistant', id: 'serendipity' }, displayName: 'Serendipity' }
+const assistantProfile: CharacterVoiceProfile = {
+  ...deviceProfile,
+  subject: { kind: 'assistant', id: 'serendipity' },
+  displayName: 'Serendipity',
+}
 assert.deepEqual(parseCharacterVoiceProfile(assistantProfile), assistantProfile)
-assert.throws(() => parseCharacterVoiceProfile({ ...assistantProfile, subject: { kind: 'assistant', id: 'other' } }))
+assert.throws(() =>
+  parseCharacterVoiceProfile({
+    ...assistantProfile,
+    subject: { kind: 'assistant', id: 'other' },
+  }),
+)
 assert.throws(() => characterQuestion(assistantProfile, 'Hello'))

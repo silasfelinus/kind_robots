@@ -5,7 +5,10 @@ import {
   setResponseHeader,
 } from 'h3'
 import prisma from '@/server/utils/prisma'
-import { catalogPortrait, SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
+import {
+  catalogPortrait,
+  SERENDIPITY_PORTRAIT,
+} from '@/utils/serendipityPortrait'
 import { RADIO_VOICES } from '@/utils/slimeCity/radio/voices'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { errorHandler } from '@/server/utils/error'
@@ -59,30 +62,90 @@ export default defineEventHandler(async (event) => {
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: page * 50,
         take: 51,
-        select: { slug: true, name: true, imagePath: true, avatarImage: true, ArtImage: { select: { imagePath: true, isPublic: true, isMature: true, isActive: true, userId: true } } },
+        select: {
+          slug: true,
+          name: true,
+          imagePath: true,
+          avatarImage: true,
+          ArtImage: {
+            select: {
+              imagePath: true,
+              isPublic: true,
+              isMature: true,
+              isActive: true,
+              userId: true,
+            },
+          },
+        },
       }),
       prisma.character.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         skip: page * 50,
         take: 51,
-        select: { slug: true, name: true, imagePath: true, ArtImage: { select: { imagePath: true, isPublic: true, isMature: true, isActive: true, userId: true } } },
+        select: {
+          slug: true,
+          name: true,
+          imagePath: true,
+          ArtImage: {
+            select: {
+              imagePath: true,
+              isPublic: true,
+              isMature: true,
+              isActive: true,
+              userId: true,
+            },
+          },
+        },
       }),
     ])
-    const artPath = (art: typeof bots[number]['ArtImage']) => art?.isActive && !art.isMature && (art.isPublic || auth.isAdmin || art.userId === auth.user.id) ? art.imagePath : null
+    const artPath = (art: (typeof bots)[number]['ArtImage']) =>
+      art?.isActive &&
+      !art.isMature &&
+      (art.isPublic || auth.isAdmin || art.userId === auth.user.id)
+        ? art.imagePath
+        : null
     const choices = [
-      ...(page === 0 ? [{ kind: 'assistant', id: 'serendipity', name: 'Serendipity', portrait: SERENDIPITY_PORTRAIT }] : []),
-      ...bots
-        .slice(0, 50)
-        .map((row) => ({ kind: 'bot', id: row.slug, name: row.name, portrait: catalogPortrait(row.imagePath, row.avatarImage, artPath(row.ArtImage)) })),
-      ...characters
-        .slice(0, 50)
-        .map((row) => ({ kind: 'character', id: row.slug, name: row.name, portrait: catalogPortrait(row.imagePath, artPath(row.ArtImage)) })),
-      ...(page === 0 ? RADIO_VOICES.filter(
-        (card) =>
-          !q ||
-          (card.name + ' ' + card.id).toLowerCase().includes(q.toLowerCase()),
-      ).map((card) => ({ kind: 'radio', id: card.id, name: card.name, portrait: '' })) : []),
+      ...(page === 0
+        ? [
+            {
+              kind: 'assistant',
+              id: 'serendipity',
+              name: 'Serendipity',
+              portrait: SERENDIPITY_PORTRAIT,
+            },
+          ]
+        : []),
+      ...bots.slice(0, 50).map((row) => ({
+        kind: 'bot',
+        id: row.slug,
+        name: row.name,
+        portrait: catalogPortrait(
+          row.imagePath,
+          row.avatarImage,
+          artPath(row.ArtImage),
+        ),
+      })),
+      ...characters.slice(0, 50).map((row) => ({
+        kind: 'character',
+        id: row.slug,
+        name: row.name,
+        portrait: catalogPortrait(row.imagePath, artPath(row.ArtImage)),
+      })),
+      ...(page === 0
+        ? RADIO_VOICES.filter(
+            (card) =>
+              !q ||
+              (card.name + ' ' + card.id)
+                .toLowerCase()
+                .includes(q.toLowerCase()),
+          ).map((card) => ({
+            kind: 'radio',
+            id: card.id,
+            name: card.name,
+            portrait: '',
+          }))
+        : []),
     ].filter((row) => row.id && /^[a-z0-9][a-z0-9_-]{0,99}$/.test(row.id))
     return {
       success: true,

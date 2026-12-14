@@ -36,9 +36,26 @@ import {
   mirrorHallArt,
   mirrorHallBackdrop,
   isRodRunGirderCell,
+  gondolaArt,
+  gondolaBackdropArt,
+  gondolaBasketSprite,
+  gondolaWeathercockSprite,
+  gondolaWinchBackdrop,
+  gondolaWinchCrop,
+  GONDOLA_BLADE_SPAR,
   rodRunArt,
   silicaArt,
   silicaArchSprite,
+  glowpipeArt,
+  glowpipeCavernFade,
+  glowpipeLampBackdrop,
+  glowpipeLampCrop,
+  glowpipeMineBackdrop,
+  glowpipePipeBox,
+  GLOWPIPE_LAMP_FOCUS,
+  GLOWPIPE_MINE_FOCUS,
+  GLOWPIPE_MINE_SHADE,
+  GLOWPIPE_STONE_HEIGHT,
   silicaCaveFade,
   silicaDripBackdrop,
   silicaDripCrop,
@@ -4188,6 +4205,15 @@ export class PlumberRun implements ArcadeGameInstance {
     g.beginPath()
     g.arc(x, y - 8, 12, 0, Math.PI * 2)
     g.fill()
+    const painted = this.glowpipeProp('stone')
+    if (painted) {
+      // The painted glowstone on her carry point; the soft glow above and
+      // its light radius stay code-drawn.
+      const h = GLOWPIPE_STONE_HEIGHT
+      const w = (painted.width / painted.height) * h
+      g.drawImage(painted.canvas, x - w / 2, y - h, w, h)
+      return
+    }
     g.fillStyle = '#ffd27a'
     g.beginPath()
     g.moveTo(x, y - 16)
@@ -4251,12 +4277,33 @@ export class PlumberRun implements ArcadeGameInstance {
           g.restore()
         }
     }
+    const paintedPipe = this.glowpipeProp('pipe')
+    const paintedDead = this.glowpipeProp('dead')
     for (const pipe of this.glowpipes) {
       const x = pipe.col * TILE
       if (x < left || x > right) continue
       const lit = this.glowpipeLit(pipe)
       const top = pipe.top * TILE
       const height = (pipe.bottom + 1 - pipe.top) * TILE
+      // The painted pipe: a live one is dimmed while dark; the dead one
+      // keeps its dark pipe and valve wheel until a glowstone lights it,
+      // then shows as a glowing pipe. The pulse core stays code-drawn on
+      // top so lit and dark read at a glance.
+      const sprite = pipe.dead && !lit ? paintedDead : paintedPipe
+      if (sprite) {
+        const box = glowpipePipeBox(pipe, sprite.width / sprite.height)
+        g.save()
+        if (!lit) g.globalAlpha *= pipe.dead ? 1 : 0.55
+        g.drawImage(sprite.canvas, box.x, box.y, box.w, box.h)
+        g.restore()
+        if (lit) {
+          g.fillStyle = pipe.dead
+            ? 'rgba(255, 210, 122, 0.7)'
+            : 'rgba(225, 210, 255, 0.65)'
+          g.fillRect(x + 7, top + height * 0.12, 2, height * 0.76)
+        }
+        continue
+      }
       g.fillStyle = '#3b3550'
       g.fillRect(x + 4, top, 8, height)
       g.fillStyle = lit
@@ -15271,6 +15318,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
+            gondolaBackdropArt(this.stage.code) ??
             rodRunBackdropArt(this.stage.code) ??
             airshipBackdropArt(this.stage.code) ??
             innBackdropArt(this.stage.code) ??
@@ -15288,14 +15336,16 @@ export class PlumberRun implements ArcadeGameInstance {
     )
     // The next act's backdrop fades in over the act boundary; Thunder
     // Station's storm sky over the splice into the station extension, and
-    // Silica Steps' crystal cavern over its insert only.
+    // Silica Steps' crystal cavern and Glowpipe Caverns' glowpipe cavern
+    // over their inserts only.
     const fadeCol = (this.camera + W / 2) / TILE
     const fade =
       strongman?.over && strongman.alpha > 0
         ? strongman
         : painted
           ? (thunderSkyFade(this.stage.code, fadeCol) ??
-            silicaCaveFade(this.stage.code, fadeCol))
+            silicaCaveFade(this.stage.code, fadeCol) ??
+            glowpipeCavernFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -15577,6 +15627,21 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(booth.canvas, x, y, w, h)
       }
     }
+    // Gondola Keep's painted winch room inside its walls, under its ceiling;
+    // the drum, well, gondola and doors stay authored.
+    const winch = painted ? gondolaArt(this.stage.code)?.winch : null
+    const winchPlate = winch ? stagePlate(winch) : null
+    if (winchPlate) {
+      const slot = gondolaWinchBackdrop()
+      const { sx, sy, sw, sh } = gondolaWinchCrop(
+        winchPlate.naturalWidth || winchPlate.width,
+        winchPlate.naturalHeight || winchPlate.height,
+        slot.w,
+        slot.h,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(winchPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+    }
     const rodPlates = painted ? rodRunArt(this.stage.code) : null
     if (rodPlates) {
       // The painted coil room inside its walls, cut from the render's framed
@@ -15623,6 +15688,33 @@ export class PlumberRun implements ArcadeGameInstance {
       if (arch) {
         const box = silicaArchSprite(arch.width / arch.height)
         g.drawImage(arch.canvas, box.x, box.y, box.w, box.h)
+      }
+    }
+    const glowPlates = painted ? glowpipeArt(this.stage.code) : null
+    const lampPlate = glowPlates ? stagePlate(glowPlates.lamp) : null
+    if (lampPlate) {
+      // The miners' lamp room's painted interior; the lower mine reuses it,
+      // cropped to its floor and dimmed. Lamps, the shelf, the glowstone,
+      // the checkpoint, carts and the pipe doors stay authored.
+      const iw = lampPlate.naturalWidth || lampPlate.width
+      const ih = lampPlate.naturalHeight || lampPlate.height
+      for (const [slot, focus, shade] of [
+        [glowpipeLampBackdrop(), GLOWPIPE_LAMP_FOCUS, 0],
+        [glowpipeMineBackdrop(), GLOWPIPE_MINE_FOCUS, GLOWPIPE_MINE_SHADE],
+      ] as const) {
+        const { sx, sy, sw, sh } = glowpipeLampCrop(
+          iw,
+          ih,
+          slot.w,
+          slot.h,
+          focus,
+        )
+        if (sw <= 0 || sh <= 0) continue
+        g.drawImage(lampPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        if (shade > 0) {
+          g.fillStyle = `rgba(8, 6, 18, ${shade})`
+          g.fillRect(slot.x, slot.y, slot.w, slot.h)
+        }
       }
     }
     const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
@@ -17984,7 +18076,13 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderCableCar(g: CanvasRenderingContext2D, p: Platform) {
     const run = p.cable
     if (!run) return
-    const rope = 30
+    // Gondola Keep's painted basket hangs its rim (the deck) lower under the
+    // pulley than the code-drawn cabin's roof, so the haul rope runs higher.
+    const basket = this.gondolaSprite('gondola')
+    const basketBox = basket
+      ? gondolaBasketSprite(p, basket.height / basket.width)
+      : null
+    const rope = basketBox ? basketBox.rope : 30
     const half = p.w / 2
     g.strokeStyle = '#3c3430'
     g.lineWidth = 2
@@ -17998,6 +18096,16 @@ export class PlumberRun implements ArcadeGameInstance {
     ] as const) {
       g.fillStyle = '#5b4636'
       g.fillRect(x + half - 6, y - rope - 6, 12, 8)
+    }
+    if (basket && basketBox) {
+      g.drawImage(
+        basket.canvas,
+        basketBox.x,
+        basketBox.y,
+        basketBox.w,
+        basketBox.h,
+      )
+      return
     }
     const carArt =
       !this.highContrast && !this.customLevel && !this.endless
@@ -18137,10 +18245,24 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /** A keyed Glowpipe Caverns prop, or null until its art is delivered. */
+  private glowpipeProp(key: 'pipe' | 'stone' | 'dead') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = glowpipeArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /** A keyed Silica Steps prop, or null until its art is delivered. */
   private silicaSprite(key: 'face' | 'prism' | 'arch') {
     if (this.highContrast || this.customLevel || this.endless) return null
     const art = silicaArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /** A keyed Gondola Keep prop, or null until its art is delivered. */
+  private gondolaSprite(key: 'weathercock' | 'gondola' | 'blade') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = gondolaArt(this.stage.code)
     return art ? keyedSprite(art[key]) : null
   }
 
@@ -18197,10 +18319,29 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       if (wheel.look === 'sail') {
         const blade = this.windmillSprite('sail')
+        const upright = blade ? null : this.gondolaSprite('blade')
         for (const deck of decks) {
           const tipX = deck.x + deck.w / 2
           const tipY = deck.y + 4
           const angle = Math.atan2(tipY - y, tipX - x)
+          if (upright) {
+            // Gondola Keep's painted blade stands upright in its render: its
+            // spar runs from the hub (its foot) out to the sail deck.
+            const length = Math.hypot(tipX - x, tipY - y)
+            const width = (length * upright.width) / upright.height
+            g.save()
+            g.translate(x, y)
+            g.rotate(angle + Math.PI / 2)
+            g.drawImage(
+              upright.canvas,
+              -GONDOLA_BLADE_SPAR * width,
+              -length,
+              width,
+              length,
+            )
+            g.restore()
+            continue
+          }
           if (blade) {
             // The painted blade's spar runs from the hub to its sail deck.
             const length = Math.hypot(tipX - x, tipY - y)
@@ -21455,6 +21596,58 @@ export class PlumberRun implements ArcadeGameInstance {
     if (boss.state === 'defeat' && this.tick % 8 < 4) return
     const t = this.tick
     const pivot = boss.floor - 14
+    const spin = boss.state === 'burst'
+    const jammed = boss.state === 'recover'
+    const face = spin ? Math.cos(t * 0.6) : boss.dir
+    const shake = boss.state === 'tell' ? Math.sin(t * 2.2) * 3 : 0
+    const painted = this.gondolaSprite('weathercock')
+    if (painted) {
+      // The painted rooster on its compass cross and pole: it shivers while
+      // its tail rattles, spins edge-on to face-on and droops when jammed.
+      // Its cut-off pole foot stands in the code-drawn base plate.
+      const box = gondolaWeathercockSprite(painted.width / painted.height)
+      const hinge = boss.floor - 2 - box.h - box.y
+      g.save()
+      g.translate(boss.x, hinge)
+      if (jammed) g.rotate(0.45 * boss.dir)
+      else if (shake) g.rotate(shake * 0.02)
+      g.scale(Math.abs(face) < 0.15 ? 0.15 : face, 1)
+      if (boss.state === 'hurt' && t % 6 < 3) g.globalAlpha = 0.5
+      g.drawImage(painted.canvas, box.x, box.y, box.w, box.h)
+      g.restore()
+      g.fillStyle = '#8f7a5c'
+      g.fillRect(boss.x - 8, boss.floor - 4, 16, 4)
+    } else this.renderWeathercockBody(g, boss, pivot, face, shake, jammed)
+    if (boss.state === 'tell')
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = 'rgba(255, 228, 152, 0.8)'
+        g.beginPath()
+        g.arc(boss.x - 18 * boss.dir, pivot - 22, 6 + i * 4, 0, Math.PI / 2)
+        g.stroke()
+      }
+    const label =
+      boss.state === 'tell'
+        ? 'TAIL RATTLES'
+        : spin
+          ? this.weathercockDir > 0
+            ? 'WIND SWINGS EAST'
+            : 'WIND SWINGS WEST'
+          : jammed
+            ? 'PIVOT JAMMED · STOMP'
+            : 'BOOTS HOLD · STORM JAMS'
+    this.text(g, label, boss.x, boss.floor - 70, 9, '#ffe498')
+  }
+
+  /** The code-drawn Weathercock, until its painted body is delivered. */
+  private renderWeathercockBody(
+    g: CanvasRenderingContext2D,
+    boss: Boss,
+    pivot: number,
+    face: number,
+    shake: number,
+    jammed: boolean,
+  ) {
+    const t = this.tick
     g.fillStyle = '#5b4a3a'
     g.fillRect(boss.x - 2, pivot, 4, 14)
     g.fillStyle = '#8f7a5c'
@@ -21462,10 +21655,6 @@ export class PlumberRun implements ArcadeGameInstance {
     // The compass arms under the bird: N, S, E, W.
     g.fillStyle = '#c9a25a'
     g.fillRect(boss.x - 14, pivot + 4, 28, 2)
-    const spin = boss.state === 'burst'
-    const jammed = boss.state === 'recover'
-    const face = spin ? Math.cos(t * 0.6) : boss.dir
-    const shake = boss.state === 'tell' ? Math.sin(t * 2.2) * 3 : 0
     g.save()
     g.translate(boss.x, pivot)
     if (jammed) g.rotate(0.45 * boss.dir)
@@ -21500,24 +21689,6 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = '#2e2018'
     g.fillRect(10, -30, 2, 2)
     g.restore()
-    if (boss.state === 'tell')
-      for (let i = 0; i < 3; i++) {
-        g.strokeStyle = 'rgba(255, 228, 152, 0.8)'
-        g.beginPath()
-        g.arc(boss.x - 18 * boss.dir, pivot - 22, 6 + i * 4, 0, Math.PI / 2)
-        g.stroke()
-      }
-    const label =
-      boss.state === 'tell'
-        ? 'TAIL RATTLES'
-        : spin
-          ? this.weathercockDir > 0
-            ? 'WIND SWINGS EAST'
-            : 'WIND SWINGS WEST'
-          : jammed
-            ? 'PIVOT JAMMED · STOMP'
-            : 'BOOTS HOLD · STORM JAMS'
-    this.text(g, label, boss.x, boss.floor - 70, 9, '#ffe498')
   }
 
   private renderPulpjaw(g: CanvasRenderingContext2D, boss: Boss) {

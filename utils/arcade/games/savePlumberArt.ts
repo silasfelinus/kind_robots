@@ -15,9 +15,15 @@ import {
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
   ROD_RUN,
+  GONDOLA,
   SILICA_ARCH,
   SILICA_INSERT,
   SILICA_SPLICE,
+  GLOW_FLOOR,
+  GLOW_INSERT,
+  GLOW_LAMP,
+  GLOW_MINE,
+  GLOW_SPLICE,
   WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
@@ -52,10 +58,12 @@ import {
   BLUEBELL_GEN2_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
+  GONDOLA_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
+  GLOWPIPE_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -1049,6 +1057,210 @@ export function silicaArchSprite(aspect: number) {
   }
 }
 
+export const GLOWPIPE_ART = {
+  cavern: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeCavernsBackdrop.path,
+  lamp: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeLampRoom.path,
+  pipe: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path,
+  stone: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path,
+  dead: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path,
+} as const
+
+/** Glowpipe Caverns is Gen-1 stage code 6-2 (map node 6-2). */
+export const GLOWPIPE_CODE = '6-2'
+
+/** Glowpipe Caverns art only on stage 6-2. */
+export function glowpipeArt(code: string) {
+  return code === GLOWPIPE_CODE ? GLOWPIPE_ART : null
+}
+
+/** Columns over which the glowpipe cavern fades in and out. */
+export const GLOWPIPE_CAVERN_FADE = 16
+
+/**
+ * The glowpipe cavern over the 6-2 insert only: it fades in over the Gen-1
+ * caverns' last columns before the splice (camera centre `col`), holds through
+ * the galleries, the lamp room, the spur, the Blackout Beat bay and the Test,
+ * and fades out again into the Gen-1 finish.
+ */
+export function glowpipeCavernFade(code: string, col: number) {
+  if (code !== GLOWPIPE_CODE) return null
+  const end = GLOW_SPLICE + GLOW_INSERT
+  const rise =
+    (col - (GLOW_SPLICE - GLOWPIPE_CAVERN_FADE)) / GLOWPIPE_CAVERN_FADE
+  const fall = (end + GLOWPIPE_CAVERN_FADE - col) / GLOWPIPE_CAVERN_FADE
+  const alpha = Math.max(0, Math.min(1, rise, fall))
+  return alpha > 0 ? { over: GLOWPIPE_ART.cavern, alpha } : null
+}
+
+/**
+ * The lamp room's painted interior in stage pixels: under its roof, between
+ * its outer walls, down to the floor (lamps, the shelf, the checkpoint and
+ * the pipe door stay authored and draw over it).
+ */
+export function glowpipeLampBackdrop() {
+  const lamp = GLOW_LAMP
+  return {
+    x: lamp.roof.from * TILE,
+    y: (lamp.roof.row + 1) * TILE,
+    w: (lamp.roof.to - lamp.roof.from + 1) * TILE,
+    h: (GLOW_FLOOR - lamp.roof.row - 1) * TILE,
+  }
+}
+
+/** The lower mine's interior in stage pixels, inside its walls and ceiling. */
+export function glowpipeMineBackdrop() {
+  const mine = GLOW_MINE
+  return {
+    x: (mine.left + 1) * TILE,
+    y: (mine.top + 1) * TILE,
+    w: (mine.width - 2) * TILE,
+    h: (mine.floor - mine.top - 1) * TILE,
+  }
+}
+
+/**
+ * Where the lamp room's crop sits in the render's spare height (0 top, 1
+ * bottom): the lamp room keeps both lantern racks and the glowstone shelves;
+ * the lower mine, reusing the same render dimmed, keeps its floor.
+ */
+export const GLOWPIPE_LAMP_FOCUS = 0.5
+export const GLOWPIPE_MINE_FOCUS = 0.9
+/** How dark the lower mine's reuse of the lamp room is laid over (0-1). */
+export const GLOWPIPE_MINE_SHADE = 0.5
+
+/** Cover crop of the lamp room render into a slot `w` x `h` at `focus`. */
+export function glowpipeLampCrop(
+  iw: number,
+  ih: number,
+  w: number,
+  h: number,
+  focus: number,
+) {
+  const crop = coverCrop(iw, ih, w, h)
+  const spare = ih - crop.sh
+  return { ...crop, sy: spare > 0 ? spare * focus : crop.sy }
+}
+
+/**
+ * A painted glowpipe fills its pipe's rows, centred on its column; `aspect`
+ * is the keyed sprite's width / height.
+ */
+export function glowpipePipeBox(
+  pipe: { col: number; top: number; bottom: number },
+  aspect: number,
+) {
+  const h = (pipe.bottom + 1 - pipe.top) * TILE
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.3)
+  return { x: (pipe.col + 0.5) * TILE - w / 2, y: pipe.top * TILE, w, h }
+}
+
+/** The painted glowstone stands on her carry point, this tall. */
+export const GLOWPIPE_STONE_HEIGHT = 16
+
+export const GONDOLA_ART = {
+  sky: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepSky.path,
+  winch: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWinchRoom.path,
+  weathercock: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWeathercock.path,
+  gondola: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepGondola.path,
+  blade: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWindmillBlade.path,
+} as const
+
+/** Gondola Keep is stage code 5-f (map node 5-f). */
+export const GONDOLA_CODE = '5-f'
+
+/** Gondola Keep art only on stage 5-f. */
+export function gondolaArt(code: string) {
+  return code === GONDOLA_CODE ? GONDOLA_ART : null
+}
+
+/** The keep in the clouds, gondolas on its cables, is the far backdrop. */
+export function gondolaBackdropArt(code: string): string | null {
+  return code === GONDOLA_CODE ? GONDOLA_ART.sky : null
+}
+
+/**
+ * The winch room's painted interior, in stage pixels: the open space under
+ * its ceiling between its walls, down to the floor (the drum, well, gondola,
+ * checkpoint and walkway door stay authored).
+ */
+export function gondolaWinchBackdrop() {
+  const { from, wall, ceiling } = GONDOLA.winch
+  return {
+    x: (from + 1) * TILE,
+    y: (ceiling + 1) * TILE,
+    w: (wall - from - 1) * TILE,
+    h: (GONDOLA.floor - ceiling - 1) * TILE,
+  }
+}
+
+/**
+ * The winch room slot is far wider than the render, so the cover crop takes
+ * a band of it this far down (0 top, 1 bottom): the rope drum and gears.
+ */
+export const GONDOLA_WINCH_FOCUS = 0.85
+
+/** Cover crop of the winch room render into a slot `w` x `h`. */
+export function gondolaWinchCrop(iw: number, ih: number, w: number, h: number) {
+  const crop = coverCrop(iw, ih, w, h)
+  const spare = ih - crop.sh
+  return {
+    ...crop,
+    sy: spare > 0 ? spare * GONDOLA_WINCH_FOCUS : crop.sy,
+  }
+}
+
+/**
+ * The painted Weathercock: drawn this tall over its island, its pole (at
+ * `pole` of the keyed width) on the pivot, the compass cross under the bird
+ * at `pivot` of its height. The render's pole runs off its bottom edge, so
+ * its foot stands in the code-drawn base plate, which hides the cut.
+ */
+export const GONDOLA_WEATHERCOCK = { height: 64, pole: 0.68, pivot: 0.73 }
+
+/**
+ * The painted Weathercock's rectangle relative to the pivot point on its
+ * pole (translate to the pole, then draw at x, y); `aspect` is width / height.
+ */
+export function gondolaWeathercockSprite(aspect: number) {
+  const h = GONDOLA_WEATHERCOCK.height
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.88)
+  return {
+    x: -GONDOLA_WEATHERCOCK.pole * w,
+    y: -GONDOLA_WEATHERCOCK.pivot * h,
+    w,
+    h,
+  }
+}
+
+/**
+ * The painted gondola: an open basket as wide as the car's deck, its rim at
+ * `rim` of the keyed height (she stands on the rim), its hanger's pulley at
+ * `pulley`, where the haul rope runs.
+ */
+export const GONDOLA_BASKET = { rim: 0.68, pulley: 0.06 }
+
+/** The painted gondola's rectangle on its car; `aspect` is height / width. */
+export function gondolaBasketSprite(
+  platform: { x: number; y: number; w: number },
+  aspect: number,
+) {
+  const w = platform.w
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.78)
+  return {
+    x: platform.x,
+    y: platform.y - GONDOLA_BASKET.rim * h,
+    w,
+    h,
+    rope: (GONDOLA_BASKET.rim - GONDOLA_BASKET.pulley) * h,
+  }
+}
+
+/**
+ * The painted windmill blade stands upright in its render: its spar at this
+ * fraction of the keyed width runs from the hub (bottom) to the tip (top).
+ */
+export const GONDOLA_BLADE_SPAR = 0.84
+
 export const ROD_RUN_ART = {
   sky: ROD_RUN_DELIVERY_CANDIDATES.rodRunStormSky.path,
   coil: ROD_RUN_DELIVERY_CANDIDATES.rodRunCoilRoom.path,
@@ -1594,6 +1806,11 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   // The car's hanger arm and the booth's windows enclose keyed pockets.
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
+  // The Weathercock's compass letters and tail feathers, the gondola's
+  // basket bars and the blade's sail frame enclose keyed pockets.
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWeathercock.path, 1],
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepGondola.path, 1],
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWindmillBlade.path, 1],
   // The storm girder's lattice diamonds are keyed backdrop it encloses.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 1],
   // The prism's ring cap encloses a keyed pocket.
@@ -1641,11 +1858,21 @@ const KEY_TOLERANCE = new Map<string, number>([
   // prism a lighter one.
   [SILICA_DELIVERY_CANDIDATES.silicaQuartzArch.path, 110],
   [SILICA_DELIVERY_CANDIDATES.silicaPrism.path, 80],
+  // The glowpipes' brass caps and the glowstone's facets hold a magenta
+  // fringe round their outlines.
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path, 110],
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path, 110],
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path, 110],
   // The rod's tip glow leaves a pink halo round its cone and insulators; the
   // transformer's outline and the girder's lattice diamonds a purple fringe.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path, 110],
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunTransformer.path, 120],
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 120],
+  // Gondola Keep's props carry a purple fringe round their outlines, widest
+  // between the Weathercock's tail feathers (the lavender basket keys tighter).
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWeathercock.path, 130],
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepGondola.path, 80],
+  [GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWindmillBlade.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],
   // The gondola and clock face carry a soft magenta fringe; past 80 the

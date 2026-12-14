@@ -1,0 +1,60 @@
+{
+  "status": "reviewed",
+  "heroine": "marisol",
+  "asset": "marisol-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 11,
+  "pivot": [80, 152],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [288830]
+    },
+    "jump": {
+      "first": 33,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [289085]
+    },
+    "landing": {
+      "first": 50,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [289086]
+    },
+    "skid": {
+      "first": 67,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [289087]
+    },
+    "hurt": {
+      "first": 84,
+      "count": 14,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [289088],
+      "sourceFrames": {
+        "289088": [3, 16]
+      }
+    },
+    "climb": {
+      "first": 98,
+      "count": 34,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [289313, 289314]
+    }
+  },
+  "review": {
+    "note": "Scheduled Conductor agent frame review 2026-12-14 (t-025): idle, jump, landing, skid, hurt 3-16 and climb 289313+289314 on model; matte clean on green; run omitted pending a single-stride source",
+    "omitted": []
+  }
+}

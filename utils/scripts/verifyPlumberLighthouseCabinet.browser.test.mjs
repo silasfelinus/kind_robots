@@ -87,8 +87,11 @@ try {
               : sources.get(image)
           if (name?.startsWith('lighthouse-')) {
             sources.set(this.canvas, name)
-            if (args.length === 4 && this.canvas.closest('#cabinet')) {
-              const [x, y, w, h] = args
+            if (
+              (args.length === 4 || args.length === 8) &&
+              this.canvas.closest('#cabinet')
+            ) {
+              const [x, y, w, h] = args.slice(-4)
               const m = this.getTransform()
               const a = new DOMPoint(x, y).matrixTransform(m)
               const b = new DOMPoint(x + w, y + h).matrixTransform(m)

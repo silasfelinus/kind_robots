@@ -120,7 +120,8 @@ try {
               : sources.get(image)
           if (names.includes(name)) {
             sources.set(this.canvas, name)
-            if (args.length === 4) record(this, name, ...args)
+            if (args.length === 4 || args.length === 8)
+              record(this, name, ...args.slice(-4))
           }
           return draw.call(this, image, ...args)
         }

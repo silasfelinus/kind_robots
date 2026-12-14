@@ -7,7 +7,9 @@ import {
   BULWARK_DELIVERY_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
+  GONDOLA_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
+  GLOWPIPE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -43,6 +45,18 @@ import {
   CANOPY_ART,
   isCanopyPlankCell,
   isRodRunGirderCell,
+  GONDOLA_ART,
+  GONDOLA_BASKET,
+  GONDOLA_BLADE_SPAR,
+  GONDOLA_CODE,
+  GONDOLA_WEATHERCOCK,
+  GONDOLA_WINCH_FOCUS,
+  gondolaArt,
+  gondolaBackdropArt,
+  gondolaBasketSprite,
+  gondolaWeathercockSprite,
+  gondolaWinchBackdrop,
+  gondolaWinchCrop,
   ROD_RUN_ART,
   SILICA_ART,
   SILICA_CAVE_FADE,
@@ -55,6 +69,18 @@ import {
   silicaCaveFade,
   silicaDripBackdrop,
   silicaDripCrop,
+  GLOWPIPE_ART,
+  GLOWPIPE_CAVERN_FADE,
+  GLOWPIPE_CODE,
+  GLOWPIPE_LAMP_FOCUS,
+  GLOWPIPE_MINE_FOCUS,
+  GLOWPIPE_STONE_HEIGHT,
+  glowpipeArt,
+  glowpipeCavernFade,
+  glowpipeLampBackdrop,
+  glowpipeLampCrop,
+  glowpipeMineBackdrop,
+  glowpipePipeBox,
   ROD_RUN_CODE,
   ROD_RUN_COIL_BAND,
   ROD_RUN_ROD_HEIGHT,
@@ -191,11 +217,19 @@ import {
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
   CAMPAIGN,
+  GONDOLA,
+  GONDOLA_KEEP,
   LIGHTNING_ROD_RUN,
   ROD_RUN,
   SILICA_ARCH,
   SILICA_INSERT,
   SILICA_SPLICE,
+  GLOW_FLOOR,
+  GLOW_INSERT,
+  GLOW_LAMP,
+  GLOW_MINE,
+  GLOW_SPLICE,
+  GLOW_SPUR,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1472,6 +1506,213 @@ assert.equal(silicaArt('6-2'), null)
   // Faces and prisms keep to about a tile so the angle and lit glow read.
   assert.ok(SILICA_FACE_HEIGHT >= TILE && SILICA_FACE_HEIGHT <= 2 * TILE)
   assert.ok(SILICA_PRISM_HEIGHT >= 14 && SILICA_PRISM_HEIGHT <= 2 * TILE)
+}
+
+// Glowpipe Caverns (stage 6-2): five reviewed keepers, opt-in delivery.
+assert.deepEqual(GLOWPIPE_DELIVERY_CANDIDATES, {
+  glowpipeCavernsBackdrop: {
+    path: GLOWPIPE_ART.cavern,
+    job: 83721,
+    image: 289624,
+  },
+  glowpipeLampRoom: { path: GLOWPIPE_ART.lamp, job: 83722, image: 289625 },
+  glowpipeGlowpipe: { path: GLOWPIPE_ART.pipe, job: 83723, image: 289626 },
+  glowpipeGlowstone: { path: GLOWPIPE_ART.stone, job: 83724, image: 289627 },
+  glowpipeDeadGlowpipe: { path: GLOWPIPE_ART.dead, job: 83725, image: 289628 },
+})
+assert.equal(new Set(Object.values(GLOWPIPE_ART)).size, 5)
+for (const [key, candidate] of Object.entries(GLOWPIPE_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.equal(
+    (PLUMBER_DELIVERY_ART as Record<string, unknown>)[key],
+    candidate,
+  )
+  // Unloaded art always falls back to the code-drawn caverns.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.pipe), 0)
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.dead), 0)
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.stone), 0)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.pipe), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.dead), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.stone), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.cavern), 46)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.lamp), 46)
+assert.equal(glowpipeArt(GLOWPIPE_CODE), GLOWPIPE_ART)
+assert.equal(glowpipeArt('6-1'), null)
+{
+  const stage = CAMPAIGN.find((s) => s.code === GLOWPIPE_CODE)!
+  const rows = stage.rows
+  // The cavern fades in before the splice, holds over the insert and fades
+  // out into the Gen-1 finish.
+  const end = GLOW_SPLICE + GLOW_INSERT
+  assert.equal(glowpipeCavernFade('6-1', GLOW_SPLICE + 40), null)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE - GLOWPIPE_CAVERN_FADE),
+    null,
+  )
+  assert.equal(glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE)?.alpha, 1)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE)?.over,
+    GLOWPIPE_ART.cavern,
+  )
+  assert.equal(glowpipeCavernFade(GLOWPIPE_CODE, end)?.alpha, 1)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, end + GLOWPIPE_CAVERN_FADE),
+    null,
+  )
+  const half = glowpipeCavernFade(
+    GLOWPIPE_CODE,
+    GLOW_SPLICE - GLOWPIPE_CAVERN_FADE / 2,
+  )
+  assert.ok(half && half.alpha > 0.4 && half.alpha < 0.6)
+  // The lamp room plate fills under the roof, wall to wall, to the floor.
+  const { roof, walls } = GLOW_LAMP
+  const lamp = glowpipeLampBackdrop()
+  assert.equal(lamp.x, roof.from * TILE)
+  assert.equal(lamp.x + lamp.w, (roof.to + 1) * TILE)
+  assert.equal(lamp.y, (roof.row + 1) * TILE)
+  assert.equal(lamp.y + lamp.h, GLOW_FLOOR * TILE)
+  assert.equal(rows[roof.row]![roof.from], 'B')
+  assert.equal(rows[roof.row]![roof.to], 'B')
+  assert.equal(rows[roof.row - 1]![roof.from], '.')
+  assert.equal(rows[GLOW_FLOOR]![roof.from], '#')
+  assert.ok(walls.includes(roof.from) && walls.includes(roof.to))
+  for (const col of walls) assert.equal(rows[roof.row + 1]![col], 'B')
+  // The lower mine reuses it inside its walls, under its ceiling.
+  const mine = glowpipeMineBackdrop()
+  assert.equal(mine.x, (GLOW_MINE.left + 1) * TILE)
+  assert.equal(mine.x + mine.w, (GLOW_MINE.left + GLOW_MINE.width - 1) * TILE)
+  assert.equal(mine.y, (GLOW_MINE.top + 1) * TILE)
+  assert.equal(mine.y + mine.h, GLOW_MINE.floor * TILE)
+  assert.equal(rows[GLOW_MINE.top]![GLOW_MINE.left + 1], 'B')
+  assert.equal(rows[GLOW_MINE.top + 1]![GLOW_MINE.left], 'B')
+  assert.equal(rows[GLOW_MINE.top + 1]![GLOW_MINE.left + 1], '.')
+  assert.equal(
+    rows[GLOW_MINE.top + 1]![GLOW_MINE.left + GLOW_MINE.width - 1],
+    'B',
+  )
+  // Both crops fill their slot's aspect from inside the render.
+  for (const [slot, focus] of [
+    [lamp, GLOWPIPE_LAMP_FOCUS],
+    [mine, GLOWPIPE_MINE_FOCUS],
+  ] as const) {
+    const crop = glowpipeLampCrop(1344, 768, slot.w, slot.h, focus)
+    assert.ok(crop.sx >= -1e-9 && crop.sx + crop.sw <= 1344 + 1e-9)
+    assert.ok(crop.sy >= -1e-9 && crop.sy + crop.sh <= 768 + 1e-9)
+    assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  }
+  // Every glowpipe (and the dead one) fills its rows, centred on its column.
+  const pipes = stage.glowpipes!
+  assert.ok(pipes.length > 40)
+  const dead = pipes.filter((p) => p.dead)
+  assert.equal(dead.length, 1)
+  assert.deepEqual(
+    { col: dead[0]!.col, top: dead[0]!.top, bottom: dead[0]!.bottom },
+    GLOW_SPUR.pipe,
+  )
+  for (const pipe of pipes) {
+    const box = glowpipePipeBox(pipe, 0.3)
+    assert.equal(box.y, pipe.top * TILE)
+    assert.equal(box.y + box.h, (pipe.bottom + 1) * TILE)
+    assert.ok(Math.abs(box.x + box.w / 2 - (pipe.col + 0.5) * TILE) < 1e-9)
+  }
+  assert.equal(glowpipePipeBox(pipes[0]!, NaN).w, 4 * TILE * 0.3)
+  // The glowstone keeps to about a tile so it reads on its shelf.
+  assert.ok(GLOWPIPE_STONE_HEIGHT >= 14 && GLOWPIPE_STONE_HEIGHT <= 2 * TILE)
+}
+
+// Gondola Keep (stage 5-f): five reviewed keepers, opt-in delivery.
+assert.deepEqual(GONDOLA_DELIVERY_CANDIDATES, {
+  gondolaKeepSky: { path: GONDOLA_ART.sky, job: 83716, image: 289612 },
+  gondolaKeepWinchRoom: { path: GONDOLA_ART.winch, job: 83717, image: 289613 },
+  gondolaKeepWeathercock: {
+    path: GONDOLA_ART.weathercock,
+    job: 83718,
+    image: 289614,
+  },
+  gondolaKeepGondola: { path: GONDOLA_ART.gondola, job: 83719, image: 289615 },
+  gondolaKeepWindmillBlade: {
+    path: GONDOLA_ART.blade,
+    job: 83720,
+    image: 289616,
+  },
+})
+assert.equal(new Set(Object.values(GONDOLA_ART)).size, 5)
+for (const [key, candidate] of Object.entries(GONDOLA_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.ok(candidate.path.includes('/props/gondola-keep-'))
+  // Unloaded art always falls back to the code-drawn keep.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+for (const path of [
+  GONDOLA_ART.weathercock,
+  GONDOLA_ART.gondola,
+  GONDOLA_ART.blade,
+])
+  assert.equal(plumberSpritePocketArea(path), 1)
+assert.equal(plumberSpritePocketArea(GONDOLA_ART.winch), 0)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.weathercock), 130)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.gondola), 80)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.blade), 100)
+assert.equal(plumberSpriteKeyTolerance(GONDOLA_ART.sky), 46)
+assert.equal(gondolaArt(GONDOLA_CODE), GONDOLA_ART)
+assert.equal(gondolaArt('5-rod'), null)
+assert.equal(gondolaBackdropArt(GONDOLA_CODE), GONDOLA_ART.sky)
+assert.equal(gondolaBackdropArt('5-2'), null)
+{
+  assert.equal(GONDOLA_KEEP.code, GONDOLA_CODE)
+  const rows = GONDOLA_KEEP.rows
+  // The winch room plate fills exactly the room's open interior.
+  const { winch, floor } = GONDOLA
+  const slot = gondolaWinchBackdrop()
+  assert.equal(slot.x, (winch.from + 1) * TILE)
+  assert.equal(slot.x + slot.w, winch.wall * TILE)
+  assert.equal(slot.y, (winch.ceiling + 1) * TILE)
+  assert.equal(slot.y + slot.h, floor * TILE)
+  assert.equal(rows[winch.ceiling]![winch.from + 1], 'B')
+  assert.equal(rows[winch.ceiling + 1]![winch.from + 1], '.')
+  assert.equal(rows[winch.ceiling]![winch.wall], 'B')
+  // The crop keeps the slot's aspect and sits low on the drum and gears.
+  const crop = gondolaWinchCrop(1344, 768, slot.w, slot.h)
+  assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  assert.ok(crop.sy + crop.sh <= 768 + 1e-9)
+  assert.ok(
+    Math.abs(
+      crop.sy -
+        (768 - coverCrop(1344, 768, slot.w, slot.h).sh) * GONDOLA_WINCH_FOCUS,
+    ) < 1e-9,
+  )
+  // The painted Weathercock: its pole on the pivot, the foot in the plate.
+  const cock = gondolaWeathercockSprite(368 / 420)
+  assert.equal(cock.h, GONDOLA_WEATHERCOCK.height)
+  assert.ok(Math.abs(cock.x + GONDOLA_WEATHERCOCK.pole * cock.w) < 1e-9)
+  assert.ok(cock.y < 0 && cock.y + cock.h > 0)
+  // The painted gondola's rim is the car's deck; the rope meets the pulley.
+  const car = { x: 98 * TILE, y: floor * TILE, w: 3 * TILE }
+  const basket = gondolaBasketSprite(car, 451 / 253)
+  assert.equal(basket.w, car.w)
+  assert.ok(Math.abs(basket.y + GONDOLA_BASKET.rim * basket.h - car.y) < 1e-9)
+  assert.ok(
+    Math.abs(
+      car.y - basket.rope - (basket.y + GONDOLA_BASKET.pulley * basket.h),
+    ) < 1e-9,
+  )
+  // The rope stays under the rooms' bulkhead lintels (row 16).
+  assert.ok(car.y - basket.rope > 16 * TILE)
+  assert.ok(GONDOLA_BLADE_SPAR > 0.5 && GONDOLA_BLADE_SPAR < 1)
 }
 
 // Lightning Rod Run (stage 5-rod): five reviewed keepers, opt-in delivery.

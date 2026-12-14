@@ -13834,7 +13834,8 @@ export const QUARTZ_KEEP: StageDef = {
  * The Long Drop (6-4, GEN2-WORLDS.md): a descending mine. The separate course
  * code preserves Gen-1 6-4 for the castle. Upper windward shelf, brittle
  * intermediate crystal floors, inspection checkpoint and lower Rose rails.
- * The final Falling Up and mimic-puddle Test are authored in later slices.
+ * Falling Up reverses the descent beneath a sealed crystal ceiling.
+ * The final mimic-puddle Test is authored in a later slice.
  */
 export const LONG_DROP_NODE_ID = '6-4'
 export const LONG_DROP = (() => {
@@ -13848,13 +13849,21 @@ export const LONG_DROP = (() => {
     next += widths[i]!
     return { from, to: next - 1, row }
   })
-  const cave = { from: 78, to: 95, row: 30, gear: 86 }
+  // Eleven rows above the lower bank: a normal jump cannot reach the Gear.
+  const cave = { from: 78, to: 95, row: 25, gear: 86 }
   const crystals = [2, 5, 7].map((i) => ({
     row: terraces[i - 1]!.row + 7,
     from: terraces[i]!.from,
     to: terraces[i]!.from + 9,
   }))
   const mid = terraces[4]!
+  const fallingUp = {
+    roof: mid.row - 10,
+    from: mid.from + 32,
+    to: mid.from + 65,
+    tap: { col: mid.from + 37, row: mid.row },
+    pearl: { col: mid.from + 60, row: mid.row - 8 },
+  }
   const finish = terraces[9]!
   const rails = [
     [finish.from + 29, finish.from + 31],
@@ -13863,6 +13872,7 @@ export const LONG_DROP = (() => {
   return {
     terraces,
     cave,
+    fallingUp,
     crystals,
     checkpoint: { col: mid.from + 25, row: mid.row },
     finish,
@@ -13888,10 +13898,14 @@ function longDropCell(col: number, row: number): string {
   )
     return 'B'
   if (col >= drop.cave.from && col <= drop.cave.to) {
-    if (row === drop.cave.row) return '='
+    if (row === drop.cave.row) return 'B'
     if (row === drop.cave.row - 1 && col === drop.cave.gear) return '*'
     if (row === drop.cave.row - 1 && (col === 81 || col === 91)) return 'o'
   }
+  if (
+    row === drop.fallingUp.roof &&
+    col >= drop.fallingUp.from && col <= drop.fallingUp.to
+  ) return 'B'
   if (row >= terrace.row) return '#'
   if (row !== terrace.row - 1) return '.'
   if (col === 2) return '@'
@@ -13912,6 +13926,17 @@ export const LONG_DROP_COURSE: StageDef = {
   code: '6-drop',
   name: 'The Long Drop',
   descent: true,
+  wildwater: {
+    name: 'Falling Up',
+    tap: LONG_DROP.fallingUp.tap,
+    pearl: LONG_DROP.fallingUp.pearl,
+    steps: [],
+    throughPool: {
+      from: LONG_DROP.fallingUp.from + 1,
+      to: LONG_DROP.fallingUp.to - 1,
+      roof: LONG_DROP.fallingUp.roof,
+    },
+  },
   crystalFloors: LONG_DROP.crystals.map((span) => ({ ...span })),
   switchBlocks: roseRails(LONG_DROP.finish.row, LONG_DROP.rails),
   windRooms: [{ from: 60, to: 95, dir: -1, steady: true }],
@@ -13998,6 +14023,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
+  LONG_DROP_COURSE.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

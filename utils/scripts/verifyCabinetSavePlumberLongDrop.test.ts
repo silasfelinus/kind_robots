@@ -12,6 +12,7 @@ import {
   ROSE_CHAPEL_CODE,
   SOLID_BLOCK,
   TILE,
+  WILDWATER_COURSE_CODES,
   optionalCourse,
   optionalCourseAtNode,
   parseStage,
@@ -133,6 +134,7 @@ for (const powered of [false, true]) {
   assert.ok(run.checkpoints.some((flag) => flag.reached))
   assert.ok(maxY >= (drop.finish.row - 2) * TILE)
   assert.equal(run.crystalFloorBreaks, drop.crystals.length)
+  assert.ok(!run.gears.has(def.code), 'the ordinary drop misses the high Gear')
   assert.equal(jumped.size, powered ? 0 : drop.rails.length)
   for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
   assert.equal(modeOf(run), 'map')
@@ -171,4 +173,49 @@ for (const powered of [false, true]) {
   }
 }
 
-console.log('Save the Plumber Long Drop descent: ok')
+// The windward shelf is well beyond ordinary jump height from below. A
+// sustained glide from the opening terrace reaches it before falling too far.
+for (const glide of [false, true]) {
+  const run = fromMap(false, 3)
+  const target = (drop.cave.gear + 0.5) * TILE
+  for (let i = 0; i < 1600 && modeOf(run) === 'play' && run.hero.x < target + 12; i++) {
+    const overLip = run.hero.x >= (drop.terraces[0]!.to - 2) * TILE
+    frame(run, glide && overLip ? ['right', 'b', 'a'] : ['right', 'b'])
+  }
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.gears.has(def.code), glide, 'only the glide reaches the raised shelf')
+  if (glide) {
+    assert.ok(run.gear?.taken)
+    assert.ok(run.hero.y + HERO_TALL <= (drop.cave.row + 1) * TILE)
+  }
+}
+
+// Falling Up is a genuine gravity reversal with a ceiling route. Enter it
+// from the lower bank, rise to the crystal roof, walk upside down to the
+// Pearl and return to the floor under ordinary gravity.
+assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+assert.equal(def.wildwater?.name, 'Falling Up')
+{
+  const run = fromMap(false, 0)
+  const { tap, roof, pearl } = drop.fallingUp
+  run.hero.x = (tap.col + 0.5) * TILE
+  run.hero.y = tap.row * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.ok(run.ground)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive)
+  for (let i = 0; i < 160 && !run.ground; i++) frame(run)
+  assert.ok(run.ground)
+  assert.ok(Math.abs(run.hero.y - (roof + 1) * TILE) <= 2)
+  for (let i = 0; i < 240 && !run.pearls.has(def.code); i++) frame(run, ['right'])
+  assert.ok(run.pearls.has(def.code), 'ceiling walk reaches Falling Up Pearl')
+  assert.ok(!run.wildwaterActive)
+  assert.ok(run.hero.x >= (pearl.col - 1) * TILE)
+  for (let i = 0; i < 160 && !run.ground; i++) frame(run)
+  assert.ok(run.ground)
+  assert.equal(feetRow(run), tap.row)
+}
+
+console.log('Save the Plumber Long Drop descent, windward Gear and Falling Up: ok')

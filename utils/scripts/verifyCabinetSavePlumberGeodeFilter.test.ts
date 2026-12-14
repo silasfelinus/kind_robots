@@ -73,12 +73,13 @@ function fromMap() {
       ],
     }),
   })
+  const mode = () => run.mode as string
   frame(run, [], ['start'])
-  for (let i = 0; i < 6 && run.mode !== 'play'; i++) {
+  for (let i = 0; i < 6 && mode() !== 'play'; i++) {
     frame(run, [], ['a'])
-    for (let j = 0; j < 240 && run.mode !== 'play'; j++) frame(run)
+    for (let j = 0; j < 240 && mode() !== 'play'; j++) frame(run)
   }
-  assert.equal(run.mode, 'play')
+  assert.equal(mode(), 'play')
   assert.equal(run.stage.code, '6-4')
   return run
 }

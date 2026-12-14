@@ -99,6 +99,10 @@ function touchable(index: number): {
       // Boots slam breaks (verifySavePlumberOverworld.test.ts plays that
       // slam); once broken, the exit must still be reachable with plain moves.
       if (def.mirrorHall && def.code === '4-3') g.openMirrorCrack()
+      // 6-3's noise gates lift to any loud landing, gust or pound
+      // (verifyCabinetSavePlumberEchoSluice.test.ts rings them); count them
+      // open. The hush gate stays shut: it guards the Gear.
+      for (const gate of g.echoGates) if (!gate.hush) gate.open = Infinity
       g.foes.length = 0
       g.platforms.length = 0
       g.mode = 'play'
@@ -166,7 +170,12 @@ CAMPAIGN.forEach((def, index) => {
   // Conservatory) crowns a lantern seven rows above the roof walk;
   // verifyCabinetSavePlumberConservatory.test.ts carries the nook's
   // springfruit to the lantern and bounces up to it.
+  // A hush-gate Gear (6-3 Echo Sluice) waits behind a gate that only a
+  // dropped crate's soft thud lifts;
+  // verifyCabinetSavePlumberEchoSluice.test.ts carries the crate to it.
+  const hushGear = def.echoGates?.some((gate) => gate.hush)
   if (
+    hushGear ||
     def.buoyGear ||
     def.waterspout ||
     def.rustValve ||
@@ -176,7 +185,7 @@ CAMPAIGN.forEach((def, index) => {
   )
     assert.ok(
       !touched[gear.row * cols + gear.col],
-      `${def.code}'s ${def.buoyGear ? 'buoy-chain' : def.waterspout ? 'waterspout' : def.rustValve ? 'rust-valve' : def.valveLock ? 'valve-lock' : def.roofLanternGear ? 'roof-lantern' : 'canopy'} Golden Gear is out of plain reach`,
+      `${def.code}'s ${hushGear ? 'hush-gate' : def.buoyGear ? 'buoy-chain' : def.waterspout ? 'waterspout' : def.rustValve ? 'rust-valve' : def.valveLock ? 'valve-lock' : def.roofLanternGear ? 'roof-lantern' : 'canopy'} Golden Gear is out of plain reach`,
     )
   else
     assert.ok(
@@ -191,8 +200,18 @@ CAMPAIGN.forEach((def, index) => {
     )
     assert.ok(secretStand, `${def.code}'s secret exit has reachable footing`)
   }
+  // A heart sunk in a flooded room (water above and to both sides) is a
+  // Tidecoat swim's reward, not a plain-move pickup; 6-3's flooded gallery
+  // heart is swum to in verifyCabinetSavePlumberEchoSluice.test.ts.
+  const sunk = (col: number, row: number) =>
+    [
+      def.rows[row - 1]?.[col],
+      def.rows[row]?.[col - 1],
+      def.rows[row]?.[col + 1],
+    ].every((cell) => cell === 'w')
   for (const power of spawns.filter(
-    (s) => s.kind === 'heart' || s.kind.startsWith('power'),
+    (s) =>
+      (s.kind === 'heart' && !sunk(s.col, s.row)) || s.kind.startsWith('power'),
   ))
     assert.ok(
       touched[power.row * cols + power.col],

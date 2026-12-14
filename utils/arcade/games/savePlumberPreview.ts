@@ -620,6 +620,7 @@ type Platform = {
     | 'float'
     | 'cable'
     | 'crate'
+    | 'echo'
   x: number
   y: number
   w: number
@@ -634,6 +635,8 @@ type Platform = {
   /** An Airship Sorting Yard deck crate (StageDef.sortingCrates). */
   sorting?: SortingCrate
   trapeze?: { radius: number; period: number }
+  /** Sound Made Solid: a ring-wave's footstep (its centre, base and birth). */
+  echo?: { x: number; y: number; born: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
   innFlight?: InnFlight
   /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
@@ -1064,6 +1067,21 @@ export const BLACKOUT_PERIOD = 2 * BLACKOUT_BEAT_TICKS
 export const BLACKOUT_LIT = 32
 /** How near a glowstone must come to the dead glowpipe to light it. */
 export const DEAD_GLOWPIPE_REACH = 40
+/** Echo Sluice: a loud noise lifts gates and wakes mimics this far away. */
+export const ECHO_REACH = 7 * TILE
+/** How far a dropped crate's soft thud carries (the hush gate's reach). */
+export const ECHO_HUSH_REACH = 4 * TILE
+/** Ticks a noise gate stays lifted after a noise reaches it. */
+export const ECHO_OPEN = 240
+/** Sound Made Solid: a ring-wave rises this far, at this speed (px a tick). */
+export const ECHO_RING_RISE = 2.5 * TILE
+export const ECHO_RING_SPEED = 1.2
+/** A ring-wave's solid width, centred on her footstep. */
+export const ECHO_RING_WIDTH = 5 * TILE
+/** No ring-wave rises above this height (px from the top of the stage). */
+const ECHO_RING_CEILING = 2 * TILE
+/** A ring-wave lasts this many ticks from her footstep, then fades away. */
+export const ECHO_RING_LIFE = 120
 /** Zipline slide: starting speed, top speed and downhill pull per tick. */
 const ZIP_START = 2.4
 const ZIP_TOP = 5.6
@@ -1969,6 +1987,15 @@ export class PlumberRun implements ArcadeGameInstance {
   private glowstones = false
   /** The tick Blackout Beat's first pulse began. */
   private blackoutStart = 0
+  /**
+   * Echo Sluice: the noise gates, each with the ticks it stays lifted, and
+   * the rings each noise sends out (drawn only).
+   */
+  echoGates: (NonNullable<StageDef['echoGates']>[number] & { open: number })[] =
+    []
+  echoPings: { x: number; y: number; age: number; loud: boolean }[] = []
+  /** Sound Made Solid: the ring-wave her last footstep left, if any. */
+  echoRing: Platform | null = null
   /** Whether a lantern's light has revealed this visit's Bypass Valve. */
   bypassValveSeen = false
   /** Light-shy root curtains (StageDef.rootCurtains) and their state. */
@@ -3753,6 +3780,9 @@ export class PlumberRun implements ArcadeGameInstance {
     this.glowpipes = def.glowpipes ?? []
     this.glowPools = def.glowPools ?? []
     this.glowstones = def.glowstones === true
+    this.echoGates = (def.echoGates ?? []).map((gate) => ({ ...gate, open: 0 }))
+    this.echoPings = []
+    this.echoRing = null
     this.rootCurtains = (def.rootCurtains ?? []).map((curtain) => ({
       ...curtain,
       open: false,
@@ -4212,6 +4242,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Whether the sluice cells in a column are lifted (by their own lock). */
   sluiceOpenAt(col: number): boolean {
+    const echo = this.echoGateAt(col)
+    if (echo) return echo.open > 0
     const lock = this.plateLockAt(col)
     return lock < 0 ? this.sluiceOpen : this.plateLockOpen[lock] === true
   }
@@ -4337,6 +4369,206 @@ export class PlumberRun implements ArcadeGameInstance {
    * reflection, and the glowpipes, pulsing with the bridges (the dead one
    * dark until a glowstone lights it).
    */
+  // -------------------------------------------------------------------------
+  // Echo Sluice (t-069): noise gates, noise and Sound Made Solid.
+  // -------------------------------------------------------------------------
+
+  /** The Echo Sluice noise gate standing in column `col`, if any. */
+  private echoGateAt(col: number) {
+    if (!this.echoGates.length) return undefined
+    return this.echoGates.find((gate) => gate.col === col)
+  }
+
+  /** Whether her body overlaps any cell of a noise gate. */
+  private heroInEchoGate(gate: { col: number; top: number; bottom: number }) {
+    for (let row = gate.top; row <= gate.bottom; row++)
+      if (this.heroOverlapsCell(gate.col, row)) return true
+    return false
+  }
+
+  /** Pixels from (x, y) to a noise gate's nearest cell. */
+  echoGateDistance(
+    gate: { col: number; top: number; bottom: number },
+    x: number,
+    y: number,
+  ): number {
+    const top = gate.top * TILE
+    const bottom = (gate.bottom + 1) * TILE
+    const dy = y < top ? top - y : y > bottom ? y - bottom : 0
+    return Math.hypot((gate.col + 0.5) * TILE - x, dy)
+  }
+
+  /**
+   * A noise at (x, y) (GEN2-WORLDS.md 6-3 Echo Sluice). A loud one (a ground
+   * pound, a Ballast Boots landing, a Bottled Storm gust) lifts every noise
+   * gate within ECHO_REACH and wakes the sleeping puddle mimics there, but
+   * shuts the hush gate. A soft one (a dropped crate's thud) lifts only the
+   * hush gate, the quietest, within ECHO_HUSH_REACH, and wakes nothing.
+   */
+  private makeNoise(x: number, y: number, loud: boolean) {
+    if (!this.echoGates.length) return
+    this.echoPings.push({ x, y, age: 0, loud })
+    let lifted = false
+    for (const gate of this.echoGates) {
+      const reach = loud ? ECHO_REACH : ECHO_HUSH_REACH
+      if (this.echoGateDistance(gate, x, y) > reach) continue
+      const hush = gate.hush === true
+      if (hush && loud) {
+        if (!this.heroInEchoGate(gate)) gate.open = 0
+        continue
+      }
+      if (hush !== !loud) continue
+      if (!gate.open) lifted = true
+      gate.open = ECHO_OPEN
+    }
+    if (lifted) this.sound.play('extra')
+    if (!loud) return
+    for (const foe of this.foes) {
+      if (foe.kind !== 'puddle-mimic' || foe.state !== 'idle' || foe.fade)
+        continue
+      if (Math.hypot(foe.x - x, foe.y - 10 - y) > ECHO_REACH) continue
+      foe.state = 'walk'
+      foe.timer = 110
+      foe.dir = this.hero.x < foe.x ? -1 : 1
+    }
+  }
+
+  /** Lifted noise gates drop again when their time runs out, never onto her. */
+  private updateEchoGates() {
+    if (!this.echoGates.length) return
+    for (const gate of this.echoGates)
+      if (gate.open > 1 || (gate.open === 1 && !this.heroInEchoGate(gate)))
+        gate.open--
+    for (const ping of this.echoPings) ping.age++
+    this.echoPings = this.echoPings.filter((ping) => ping.age < 40)
+  }
+
+  /** Sound Made Solid is on, and column `col` lies in its water. */
+  soundSolidAt(col: number): boolean {
+    const zone = this.wildwaterActive ? this.wildwater?.soundSolid : undefined
+    return !!zone && col >= zone.from && col <= zone.to
+  }
+
+  /**
+   * Sound Made Solid: her footstep leaves a ring-wave under her feet, as wide
+   * as ECHO_RING_WIDTH. It rises ECHO_RING_RISE and carries her while she
+   * stands on it; her next footstep replaces it, and it fades after
+   * ECHO_RING_LIFE.
+   */
+  private leaveRingWave() {
+    const hero = this.hero
+    if (!this.soundSolidAt(Math.floor(hero.x / TILE))) return
+    this.clearRingWave()
+    const feet = hero.y + TALL
+    const ring: Platform = {
+      kind: 'echo',
+      x: hero.x - ECHO_RING_WIDTH / 2,
+      y: feet,
+      w: ECHO_RING_WIDTH,
+      baseX: hero.x,
+      baseY: feet,
+      sign: 0,
+      dx: 0,
+      dy: 0,
+      echo: { x: hero.x, y: feet, born: this.tick },
+    }
+    this.platforms.push(ring)
+    this.echoRing = ring
+    this.riding = ring
+    this.ground = true
+    this.sound.play('blip')
+  }
+
+  /** The ring-wave's place at tick `t`: risen by its age, never too high. */
+  private ringWaveAt(p: Platform, t: number): { x: number; y: number } {
+    const echo = p.echo!
+    const rise = Math.min(
+      ECHO_RING_RISE,
+      Math.max(0, t - echo.born) * ECHO_RING_SPEED,
+    )
+    return {
+      x: echo.x - ECHO_RING_WIDTH / 2,
+      y: Math.max(Math.min(echo.y, ECHO_RING_CEILING), echo.y - rise),
+    }
+  }
+
+  /** The ring-wave fades when its time is up. */
+  private updateRingWave() {
+    const ring = this.echoRing
+    if (ring && this.tick - ring.echo!.born >= ECHO_RING_LIFE)
+      this.clearRingWave()
+  }
+
+  private clearRingWave() {
+    const ring = this.echoRing
+    if (!ring) return
+    this.platforms = this.platforms.filter((p) => p !== ring)
+    if (this.riding === ring) {
+      this.riding = null
+      this.ground = false
+    }
+    this.echoRing = null
+  }
+
+  /**
+   * Echo Sluice: the rings each noise sends out, the hush gate's mark, and the
+   * ring-wave of Sound Made Solid.
+   */
+  private renderEcho(g: CanvasRenderingContext2D) {
+    if (!this.echoGates.length) return
+    for (const ping of this.echoPings) {
+      const fade = 1 - ping.age / 40
+      g.strokeStyle = ping.loud
+        ? `rgba(170, 236, 255, ${0.8 * fade})`
+        : `rgba(255, 214, 140, ${0.8 * fade})`
+      g.lineWidth = 2
+      for (const k of [0, 10]) {
+        const radius = (ping.loud ? 3 : 1.6) * ping.age + k
+        if (radius <= 0) continue
+        g.beginPath()
+        g.arc(ping.x, ping.y, radius, 0, Math.PI * 2)
+        g.stroke()
+      }
+    }
+    for (const gate of this.echoGates) {
+      const x = (gate.col + 0.5) * TILE
+      const y = ((gate.top + gate.bottom + 1) / 2) * TILE
+      if (gate.hush)
+        this.text(g, 'HUSH', x, y, 7, gate.open ? '#ffe2a8' : '#c9b48a')
+      else if (gate.open > 0 && gate.open < 60 && this.tick % 10 < 5) {
+        g.fillStyle = 'rgba(170, 236, 255, 0.45)'
+        g.fillRect(gate.col * TILE + 2, gate.top * TILE, TILE - 4, 3)
+      }
+    }
+  }
+
+  /** A ring-wave: bright concentric arcs, the solid one on top. */
+  private drawRingWave(g: CanvasRenderingContext2D, p: Platform) {
+    const age = this.tick - p.echo!.born
+    const fade = age > ECHO_RING_LIFE - 30 ? (ECHO_RING_LIFE - age) / 30 : 1
+    const cx = p.x + p.w / 2
+    const spread = Math.min(1, age / 20)
+    g.save()
+    g.globalAlpha = Math.max(0, fade)
+    for (const k of [0, 1, 2]) {
+      g.strokeStyle =
+        k === 0 ? 'rgba(200, 245, 255, 0.95)' : 'rgba(140, 220, 255, 0.4)'
+      g.lineWidth = k === 0 ? 3 : 1.5
+      g.beginPath()
+      g.ellipse(
+        cx,
+        p.y + 2 + k * 5,
+        (p.w / 2) * (0.5 + 0.5 * spread) + k * 6 * spread,
+        3 + k * 2,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.stroke()
+    }
+    g.restore()
+  }
+
   private renderGlowpipes(g: CanvasRenderingContext2D) {
     if (!this.glowpipes.length && !this.glowPools.length) return
     const left = this.camera - TILE * 2
@@ -5720,6 +5952,7 @@ export class PlumberRun implements ArcadeGameInstance {
           row >= 0 &&
           row < this.stage.rows &&
           this.solid[row * this.stage.cols + col] === SOLID_SLUICE &&
+          !this.echoGateAt(col) &&
           this.plateLockAt(col) === lock
         )
           return true
@@ -5945,6 +6178,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.updateKiteRound(keys)
       if (this.mode !== 'play') return
     }
+    this.updateRingWave()
     this.updatePlatforms()
     if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
@@ -5966,6 +6200,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const usedMount = this.updateGurgle(keys)
     this.weighPlates()
+    this.updateEchoGates()
     const runner = this.runnerOn
     const move = this.weightless
       ? 0
@@ -6198,7 +6433,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.power === 'ballast' && landingSpeed >= BALLAST_SLAM) {
           this.ringStriker()
           this.seesawLanding(hero.x, hero.y + TALL)
+          // Echo Sluice: a Ballast Boots landing is a noise.
+          this.makeNoise(hero.x, hero.y + TALL, true)
         }
+        this.leaveRingWave()
       } else if (this.landed) this.landed--
       if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
@@ -6760,6 +6998,7 @@ export class PlumberRun implements ArcadeGameInstance {
       case 'pound':
         if (!air) {
           this.shock(hero.x, hero.y + TALL, 48)
+          this.makeNoise(hero.x, hero.y + TALL, true)
           this.specialCooldown = 45
           return
         }
@@ -6831,6 +7070,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.specialCooldown = 45
     const hero = this.hero
     this.shock(hero.x, hero.y + TALL, 56)
+    this.makeNoise(hero.x, hero.y + TALL, true)
     const row = Math.floor((hero.y + TALL + 2) / TILE)
     for (let dx = -1; dx <= 1; dx++) {
       const col = Math.floor(hero.x / TILE) + dx
@@ -8824,13 +9064,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('shoot')
       return
     }
-    if (this.power === 'bottled-storm')
+    if (this.power === 'bottled-storm') {
       this.gusts.push({
         x: hero.x + this.facing * 16,
         y: hero.y + 12,
         dir: this.facing,
         life: GUST_LIFE,
       })
+      // Echo Sluice: the gust's crack is a noise.
+      this.makeNoise(hero.x, hero.y + TALL / 2, true)
+    }
     const box = this.toolBox()
     const inBox = (x: number, y: number) =>
       x >= box.left - 10 &&
@@ -9967,6 +10210,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    this.clearRingWave()
     if (this.ceilingWalking) this.hero.vy = 0.5
     this.wallWalking = false
     this.ceilingWalking = false
@@ -10654,7 +10898,11 @@ export class PlumberRun implements ArcadeGameInstance {
         this.score += 70
         this.gainTokens(1)
         gust.life = 0
-      } else if (isWall(s)) gust.life = 0
+      } else if (isWall(s)) {
+        gust.life = 0
+        // Echo Sluice: a gust that cracks against a noise gate rings it.
+        if (this.echoGateAt(col)) this.makeNoise(gust.x, gust.y, true)
+      }
       for (const foe of this.foes) {
         if (!gust.life || foe.state === 'gone' || foe.fade) continue
         if (foe.kind === 'minnow' && foe.y >= foe.homeY) continue
@@ -10893,6 +11141,8 @@ export class PlumberRun implements ArcadeGameInstance {
           this.setSolid(col, restRow, SOLID_CRATE)
         done = true
         this.sound.play('boom')
+        // Echo Sluice: a dropped crate's thud is the one soft noise.
+        if (!crate.log) this.makeNoise(crate.x, crate.y + 8, false)
       }
       if (done || crate.y > this.stage.rows * TILE) crate.y = 1e9
     }
@@ -13067,6 +13317,15 @@ export class PlumberRun implements ArcadeGameInstance {
       input.held.a = this.pilotHold > 0
       if (this.pilotHold) this.pilotHold--
       input.held.right = this.pilotRight
+      // Echo Sluice: still over firm ground with a shut noise gate ahead,
+      // check the drift, so she lands short of the pit before that gate.
+      if (hero.vx > 1 && this.pilotEchoGate()) {
+        const col = Math.floor(hero.x / TILE)
+        if ([0, 1, 2].every((k) => this.pilotFloorBelow(col + k))) {
+          input.held.right = false
+          input.held.left = true
+        }
+      }
       return input
     }
     if (this.pilotSeek !== null) {
@@ -13122,6 +13381,33 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (hero.x > to) input.held.left = true
       else if (this.facing < 0) input.held.right = true
       else if (!this.cooldown && Math.abs(hero.vx) < 1.2) input.pressed.x = true
+      return input
+    }
+    // Echo Sluice: a shut noise gate just ahead. Stand and make a noise to
+    // lift it: a Ballast Boots hop, a Bottled Storm gust or a ground pound.
+    if (this.ground && this.pilotEchoGate()) {
+      // Stop first: a hop with way on would carry her off an island.
+      if (Math.abs(hero.vx) > 0.2) {
+        // Counter-steer only while she is really moving; let friction
+        // settle the last of it, or she jitters about the stop.
+        if (Math.abs(hero.vx) > 1) {
+          input.held.left = hero.vx > 0
+          input.held.right = hero.vx < 0
+        }
+        return input
+      }
+      if (this.power === 'ballast') {
+        input.pressed.a = true
+        input.held.a = true
+        this.pilotHold = 15
+        this.pilotRight = false
+        return input
+      }
+      if (this.facing < 0) input.held.right = true
+      else if (this.power === 'bottled-storm' && !this.cooldown)
+        input.pressed.x = true
+      else if (this.specialKind === 'pound' && !this.specialCooldown)
+        input.pressed.y = true
       return input
     }
     const gate = this.gateAhead()
@@ -13455,6 +13741,41 @@ export class PlumberRun implements ArcadeGameInstance {
     return input
   }
 
+  /**
+   * A noise gate (not the hush gate) close ahead of her that is shut, or about
+   * to drop, if any.
+   */
+  private pilotEchoGate() {
+    if (!this.echoGates.length) return undefined
+    const hero = this.hero
+    const top = Math.floor(hero.y / TILE)
+    const bottom = Math.floor((hero.y + TALL - 1) / TILE)
+    // A Bottled Storm gust carries a noise much further than she can.
+    // but only down a clear line: a step in the way stops the gust short.
+    const row = Math.floor((hero.y + TALL / 2) / TILE)
+    const from = Math.floor(hero.x / TILE) + 1
+    const clear = (col: number) => {
+      for (let c = from; c < col; c++)
+        if (isWall(this.solidAt(c, row))) return false
+      return true
+    }
+    return this.echoGates.find((gate) => {
+      if (gate.hush || gate.open >= 60) return false
+      if (gate.top > bottom || gate.bottom < top) return false
+      const ahead = (gate.col + 0.5) * TILE - hero.x
+      const reach = this.power === 'bottled-storm' && clear(gate.col) ? 10 : 6.5
+      return ahead > 0 && ahead < reach * TILE
+    })
+  }
+
+  /** Any wall in this column from her feet down: ground, not a pit. */
+  private pilotFloorBelow(col: number): boolean {
+    const feet = Math.floor((this.hero.y + TALL) / TILE)
+    for (let row = feet; row < this.stage.rows; row++)
+      if (isWall(this.solidAt(col, row))) return true
+    return false
+  }
+
   private gateAhead(): number | null {
     const from = Math.floor(this.hero.x / TILE)
     for (let col = from; col < from + 10; col++)
@@ -13485,6 +13806,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.echo) return this.ringWaveAt(p, t)
     if (p.trapeze) {
       const { radius, period } = p.trapeze
       const angle = 0.4 * Math.sin((2 * Math.PI * t) / period)
@@ -16141,6 +16463,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
     this.renderGlowpipes(g)
+    this.renderEcho(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderThings(g)
@@ -19005,6 +19328,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'FREE WHEEL', finale.baseX, finale.baseY - 4, 10, '#ffd883')
     }
     for (const p of this.platforms) {
+      if (p.echo) {
+        this.drawRingWave(g, p)
+        continue
+      }
       if (p.kind === 'frozen') {
         g.fillStyle = '#b3f1ff'
         g.fillRect(p.x, p.y, p.w, 4)

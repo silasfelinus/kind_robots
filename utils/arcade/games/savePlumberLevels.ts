@@ -193,6 +193,12 @@ export type WildwaterDef = {
    */
   blackoutBeat?: { from: number; to: number }
   /**
+   * Sound Made Solid (GEN2-WORLDS.md 6-3 Echo Sluice): in columns `from` to
+   * `to`, each footstep (a landing) leaves a solid ring-wave under her that
+   * rises and widens, and she can stand on it while it lasts.
+   */
+  soundSolid?: { from: number; to: number }
+  /**
    * Through the Pool (Silica Steps): she steps into the reflection, so
    * gravity reverses and she plays the crystal roof (its lowest row `roof`)
    * over columns `from`..`to` upside down until the Pearl. Leaving those
@@ -431,6 +437,15 @@ export type StageDef = {
    * the crystal bridges above them show only in the pool's reflection.
    */
   glowPools?: { from: number; to: number; surface: number }[]
+  /**
+   * Echo Sluice noise gates (GEN2-WORLDS.md 6-3): the sluice gate (`Z`)
+   * cells in column `col` from `top` to `bottom` lift for a while when a
+   * loud noise (a ground pound, a Ballast Boots landing, a Bottled Storm
+   * gust) sounds near them; loud noise also wakes puddle mimics in range. A
+   * `hush` gate is the quietest: only the soft thud of a dropped crate lifts
+   * it, and loud noise shuts it again.
+   */
+  echoGates?: { col: number; top: number; bottom: number; hush?: true }[]
   /** A carried valve wheel required at the bypass valve. */
   secretWheel?: { col: number; row: number }
   stormPanel?: { col: number; top: number; bottom: number }
@@ -6106,6 +6121,712 @@ export const GLOW_POOLS: NonNullable<StageDef['glowPools']> = glowBays()
   .filter(({ bay }) => bay.pool)
   .map(({ bay, left }) => ({ ...glowBaySpan(bay, left), surface: 20 }))
 
+// ---------------------------------------------------------------------------
+// Echo Sluice (t-069): Gen-1 6-3 extended in place.
+// ---------------------------------------------------------------------------
+
+/**
+ * Echo Sluice (GEN2-WORLDS.md 6-3, map node 6-3, Gen-1 code 6-3). The Gen-1
+ * sluice is kept up to the flat floor just past its Bottled Storm vial;
+ * there the echo works are let in. Sluice gates lift to noise (a ground
+ * pound, a Ballast Boots landing, a Bottled Storm gust), and the same noise
+ * wakes the puddle mimics in range: the bell yard, the lock steps over open
+ * water, the twin and long culverts, the sluice control (mid checkpoint,
+ * whose pipe door leads up into the flooded gallery for the Tidecoat), the
+ * echo steps, the hush loft (the quietest gate, which only a dropped crate's
+ * thud lifts, with the Gear behind it), the mimic marsh, the Sound Made
+ * Solid bay and the Test, a noise-gate sequence over open water. Then the
+ * Gen-1 sluice resumes, moved east by `ECHO_INSERT`.
+ */
+export const ECHO_SPLICE = 286
+/** The echo works' floor row: the Gen-1 floor at the splice. */
+export const ECHO_FLOOR = 17
+/** The first water row of every open-water pit. */
+export const ECHO_WATER = 18
+
+type EchoCell = (col: number, row: number) => string
+
+function echoGround(row: number): string {
+  return row >= ECHO_FLOOR ? '#' : '.'
+}
+
+function echoPit(row: number): string {
+  return row >= ECHO_WATER ? 'w' : '.'
+}
+
+/** The bell yard: two gates, mimics asleep behind each. Bottled Storm opens them. */
+export const ECHO_YARD = {
+  left: ECHO_SPLICE,
+  width: 44,
+  gates: [10, 28].map((o) => ECHO_SPLICE + o),
+  mimics: [13, 34, 38].map((o) => ECHO_SPLICE + o),
+}
+
+function echoYardCell(col: number, row: number): string {
+  const yard = ECHO_YARD
+  const o = col - yard.left
+  if (row >= ECHO_FLOOR) return '#'
+  if (yard.gates.includes(col)) return 'Z'
+  if (row === ECHO_FLOOR - 1 && yard.mimics.includes(col)) return 'i'
+  if (row === ECHO_FLOOR - 3 && [4, 5, 6, 20, 21, 22].includes(o)) return 'o'
+  return '.'
+}
+
+/**
+ * A lock run: islands over open water, a gate standing one column in from
+ * each island's east end. An island's top is `rise` rows above the floor.
+ */
+export type EchoLockStep = {
+  island: number
+  pit: number
+  rise?: number
+  mimic?: true
+}
+export type EchoLock = {
+  island: { from: number; to: number }
+  /** The island's top row (where she stands). */
+  top: number
+  gate: number
+  pit: { from: number; to: number }
+  mimic?: number
+}
+
+/** Each lock of a run starting at column `from`, west to east. */
+function echoLockRun(from: number, steps: readonly EchoLockStep[]): EchoLock[] {
+  let col = from
+  return steps.map((lock) => {
+    const island = { from: col, to: col + lock.island - 1 }
+    const pit = { from: island.to + 1, to: island.to + lock.pit }
+    col = pit.to + 1
+    return {
+      island,
+      top: ECHO_FLOOR - (lock.rise ?? 0),
+      gate: island.to - 1,
+      pit,
+      ...(lock.mimic ? { mimic: island.from + 4 } : {}),
+    }
+  })
+}
+
+function echoLockCell(locks: EchoLock[], col: number, row: number) {
+  for (const lock of locks) {
+    if (col >= lock.pit.from && col <= lock.pit.to) return echoPit(row)
+    if (col < lock.island.from || col > lock.island.to) continue
+    if (row >= lock.top) return '#'
+    if (col === lock.gate) return 'Z'
+    if (row === lock.top - 1 && col === lock.mimic) return 'i'
+    if (row === lock.top - 3 && col === lock.island.from + 4) return 'o'
+    return '.'
+  }
+  return null
+}
+
+function echoLockWidth(steps: readonly EchoLockStep[]): number {
+  return steps.reduce((sum, lock) => sum + lock.island + lock.pit, 0)
+}
+
+/** The lock steps: islands over open water, a gate at each island's east end. */
+export const ECHO_LOCK_STEPS: readonly EchoLockStep[] = [
+  { island: 8, pit: 3 },
+  { island: 7, pit: 4, mimic: true },
+  { island: 9, pit: 4 },
+  { island: 7, pit: 5, mimic: true },
+  { island: 8, pit: 4, mimic: true },
+  { island: 10, pit: 5 },
+]
+const ECHO_LOCKS_LEFT = ECHO_YARD.left + ECHO_YARD.width
+const ECHO_LOCKS_ENTRY = 6
+export const ECHO_LOCKS = {
+  left: ECHO_LOCKS_LEFT,
+  width: ECHO_LOCKS_ENTRY + echoLockWidth(ECHO_LOCK_STEPS) + 4,
+  /** Ballast Boots, on the dry approach. */
+  boots: { col: ECHO_LOCKS_LEFT + 3, row: ECHO_FLOOR - 1 },
+}
+
+/** Each lock step's island, gate, pit and sleeping mimic, west to east. */
+export function echoLocks(): EchoLock[] {
+  return echoLockRun(ECHO_LOCKS.left + ECHO_LOCKS_ENTRY, ECHO_LOCK_STEPS)
+}
+
+function echoLocksCell(col: number, row: number): string {
+  if (col === ECHO_LOCKS.boots.col && row === ECHO_LOCKS.boots.row) return '5'
+  return echoLockCell(echoLocks(), col, row) ?? echoGround(row)
+}
+
+const ECHO_CULVERT_LEFT = ECHO_LOCKS.left + ECHO_LOCKS.width
+/**
+ * The culverts: twin gates one noise lifts together (waking the nest between
+ * them), then a long low culvert whose two gates lie too far apart for one.
+ */
+export const ECHO_CULVERT = {
+  left: ECHO_CULVERT_LEFT,
+  width: 60,
+  twin: [8, 12].map((o) => ECHO_CULVERT_LEFT + o),
+  nest: [9, 10, 11].map((o) => ECHO_CULVERT_LEFT + o),
+  /** The long culvert's low ceiling, and its two gates under it. */
+  ceiling: {
+    row: 12,
+    from: ECHO_CULVERT_LEFT + 18,
+    to: ECHO_CULVERT_LEFT + 54,
+  },
+  long: [24, 44].map((o) => ECHO_CULVERT_LEFT + o),
+  mimics: [32, 38, 50].map((o) => ECHO_CULVERT_LEFT + o),
+}
+
+function echoCulvertCell(col: number, row: number): string {
+  const culvert = ECHO_CULVERT
+  const o = col - culvert.left
+  if (row >= ECHO_FLOOR) return '#'
+  const { ceiling } = culvert
+  if (row === ceiling.row && col >= ceiling.from && col <= ceiling.to)
+    return 'B'
+  if (culvert.twin.includes(col)) return 'Z'
+  if (culvert.long.includes(col) && row > ceiling.row) return 'Z'
+  if (row === ECHO_FLOOR - 1 && culvert.nest.includes(col)) return 'i'
+  if (row === ECHO_FLOOR - 1 && culvert.mimics.includes(col)) return 'i'
+  if (row === ECHO_FLOOR - 3 && (o === 3 || o === 15 || o === 57)) return 'o'
+  if (row === ECHO_FLOOR - 2 && o > 26 && o < 42 && o % 4 === 0) return 'o'
+  return '.'
+}
+
+const ECHO_SPILL_LEFT = ECHO_CULVERT.left + ECHO_CULVERT.width
+/** The spill locks: a lock run whose islands rise and fall over the water. */
+export const ECHO_SPILL_STEPS: readonly EchoLockStep[] = [
+  { island: 7, pit: 3, rise: 1 },
+  { island: 8, pit: 4, rise: 2, mimic: true },
+  { island: 7, pit: 3, rise: 3 },
+  { island: 9, pit: 4, rise: 1, mimic: true },
+  { island: 7, pit: 4 },
+  { island: 8, pit: 3, rise: 2, mimic: true },
+  { island: 10, pit: 4 },
+]
+const ECHO_SPILL_ENTRY = 4
+export const ECHO_SPILL = {
+  left: ECHO_SPILL_LEFT,
+  width: ECHO_SPILL_ENTRY + echoLockWidth(ECHO_SPILL_STEPS) + 4,
+}
+
+/** Each spill lock's island, gate, pit and sleeping mimic, west to east. */
+export function echoSpillLocks(): EchoLock[] {
+  return echoLockRun(ECHO_SPILL.left + ECHO_SPILL_ENTRY, ECHO_SPILL_STEPS)
+}
+
+function echoSpillCell(col: number, row: number): string {
+  return echoLockCell(echoSpillLocks(), col, row) ?? echoGround(row)
+}
+
+const ECHO_BELLS_LEFT = ECHO_SPILL.left + ECHO_SPILL.width
+/**
+ * The bell chain: a row of narrow chambers between gates, each gate lifted
+ * by its own noise, and each noise waking the mimic in the next chamber.
+ */
+export const ECHO_BELLS = {
+  left: ECHO_BELLS_LEFT,
+  width: 40,
+  gates: [8, 13, 18, 23, 28].map((o) => ECHO_BELLS_LEFT + o),
+  mimics: [11, 16, 21, 26].map((o) => ECHO_BELLS_LEFT + o),
+}
+
+function echoBellsCell(col: number, row: number): string {
+  const bells = ECHO_BELLS
+  const o = col - bells.left
+  if (row >= ECHO_FLOOR) return '#'
+  if (bells.gates.includes(col)) return 'Z'
+  if (row === ECHO_FLOOR - 1 && bells.mimics.includes(col)) return 'i'
+  if (row === ECHO_FLOOR - 3 && (o === 3 || o === 4 || o === 34)) return 'o'
+  return '.'
+}
+
+const ECHO_TOWER_LEFT = ECHO_BELLS.left + ECHO_BELLS.width
+/**
+ * The bell tower: a stair up to a high belfry with a gate and two mimics
+ * asleep on it, then a long leap down across open water.
+ */
+export const ECHO_TOWER = {
+  left: ECHO_TOWER_LEFT,
+  width: 52,
+  steps: [
+    { from: 6, to: 10, top: ECHO_FLOOR - 2 },
+    { from: 11, to: 15, top: ECHO_FLOOR - 4 },
+    { from: 16, to: 33, top: ECHO_FLOOR - 6 },
+  ].map((step) => ({
+    from: ECHO_TOWER_LEFT + step.from,
+    to: ECHO_TOWER_LEFT + step.to,
+    top: step.top,
+  })),
+  gate: ECHO_TOWER_LEFT + 24,
+  mimics: [20, 29].map((o) => ECHO_TOWER_LEFT + o),
+  pit: { from: ECHO_TOWER_LEFT + 34, to: ECHO_TOWER_LEFT + 39 },
+}
+
+function echoTowerCell(col: number, row: number): string {
+  const tower = ECHO_TOWER
+  const o = col - tower.left
+  if (col >= tower.pit.from && col <= tower.pit.to) return echoPit(row)
+  const step = tower.steps.find((s) => col >= s.from && col <= s.to)
+  const top = step?.top ?? ECHO_FLOOR
+  if (row >= top) return '#'
+  if (col === tower.gate) return 'Z'
+  if (row === top - 1 && tower.mimics.includes(col)) return 'i'
+  if (row === top - 3 && (o === 3 || o === 13 || o === 18 || o === 45))
+    return 'o'
+  return '.'
+}
+
+const ECHO_CONTROL_LEFT = ECHO_TOWER.left + ECHO_TOWER.width
+/**
+ * The sluice control, the mid checkpoint: a walk-through house whose control
+ * wheel (a valve switch) lifts the east sluice. Its shelf holds a Tidecoat,
+ * and its pipe door leads up into the flooded gallery.
+ */
+export const ECHO_CONTROL = {
+  left: ECHO_CONTROL_LEFT,
+  width: 40,
+  roof: { row: 10, from: ECHO_CONTROL_LEFT + 4, to: ECHO_CONTROL_LEFT + 35 },
+  /** Wall columns; each wall stands down to the doorway at `door`. */
+  walls: [4, 5, 34, 35].map((o) => ECHO_CONTROL_LEFT + o),
+  door: 13,
+  checkpoint: ECHO_CONTROL_LEFT + 10,
+  shelf: { row: 13, from: ECHO_CONTROL_LEFT + 14, to: ECHO_CONTROL_LEFT + 16 },
+  tidecoat: { col: ECHO_CONTROL_LEFT + 15, row: 12 },
+  /** The pipe door up to the flooded gallery. */
+  pipe: ECHO_CONTROL_LEFT + 20,
+  /** The control wheel, and the sluice it lifts (the east doorway). */
+  wheel: { col: ECHO_CONTROL_LEFT + 27, row: ECHO_FLOOR - 1 },
+  sluice: ECHO_CONTROL_LEFT + 35,
+  /** Bottled Storm, outside the east doorway. */
+  storm: { col: ECHO_CONTROL_LEFT + 38, row: ECHO_FLOOR - 1 },
+}
+/** The flooded gallery, a sealed water room over the sluice control. */
+export const ECHO_GALLERY = {
+  left: ECHO_CONTROL_LEFT + 2,
+  width: 32,
+  top: 1,
+  floor: 8,
+  /** The dry ledge with the exit pipe, at the gallery's west end. */
+  exit: ECHO_CONTROL_LEFT + 5,
+  water: { from: ECHO_CONTROL_LEFT + 9, to: ECHO_CONTROL_LEFT + 32 },
+  /** Pillars up from the floor, and one down from the roof. */
+  low: [14, 26].map((o) => ECHO_CONTROL_LEFT + o),
+  high: ECHO_CONTROL_LEFT + 20,
+  heart: ECHO_CONTROL_LEFT + 30,
+  tokens: [11, 17, 23, 29].map((o) => ECHO_CONTROL_LEFT + o),
+}
+
+function echoGalleryCell(col: number, row: number): string | null {
+  const gallery = ECHO_GALLERY
+  const m = col - gallery.left
+  if (m < 0 || m >= gallery.width || row < gallery.top) return null
+  if (row > gallery.floor + 1) return null
+  if (m === 0 || m === gallery.width - 1 || row === gallery.top) return 'B'
+  if (row === gallery.floor + 1) return 'B'
+  if (row === gallery.floor) return col === gallery.exit ? 'E' : '#'
+  const water = col >= gallery.water.from && col <= gallery.water.to
+  if (gallery.low.includes(col) && row >= gallery.floor - 2) return 'B'
+  if (col === gallery.high && row <= gallery.top + 3) return 'B'
+  if (row === gallery.floor - 1 && col === gallery.heart) return '+'
+  if (row === gallery.floor - 3 && gallery.tokens.includes(col)) return 'o'
+  return water ? 'w' : '.'
+}
+
+function echoControlCell(col: number, row: number): string {
+  const control = ECHO_CONTROL
+  const o = col - control.left
+  const gallery = echoGalleryCell(col, row)
+  if (gallery) return gallery
+  if (row === ECHO_FLOOR) return col === control.pipe ? 'D' : '#'
+  if (row > ECHO_FLOOR) return '#'
+  const { roof, shelf } = control
+  if (row === roof.row && col >= roof.from && col <= roof.to) return 'B'
+  if (control.walls.includes(col) && row > roof.row && row < control.door)
+    return 'B'
+  if (col === control.sluice && row >= control.door) return 'g'
+  if (row === shelf.row && col >= shelf.from && col <= shelf.to) return '='
+  if (col === control.tidecoat.col && row === control.tidecoat.row) return '6'
+  if (col === control.wheel.col && row === control.wheel.row) return 'v'
+  if (col === control.storm.col && row === control.storm.row) return '2'
+  if (row === ECHO_FLOOR - 1 && col === control.checkpoint) return 'K'
+  if (row === ECHO_FLOOR - 3 && (o === 8 || o === 23 || o === 31)) return 'o'
+  return '.'
+}
+
+const ECHO_SHOT_LEFT = ECHO_CONTROL.left + ECHO_CONTROL.width
+/**
+ * The long shot: each gate stands past a pit, beyond the reach of any noise
+ * she makes on the near lip. A Bottled Storm gust fired across cracks against
+ * it, and that rings it open.
+ */
+export const ECHO_SHOT = {
+  left: ECHO_SHOT_LEFT,
+  width: 44,
+  shots: [8, 26].map((o) => ({
+    from: ECHO_SHOT_LEFT + o,
+    to: ECHO_SHOT_LEFT + o + 4,
+    gate: ECHO_SHOT_LEFT + o + 7,
+  })),
+  mimic: ECHO_SHOT_LEFT + 20,
+}
+
+function echoShotCell(col: number, row: number): string {
+  const shot = ECHO_SHOT
+  const o = col - shot.left
+  if (shot.shots.some((s) => col >= s.from && col <= s.to)) return echoPit(row)
+  if (row >= ECHO_FLOOR) return '#'
+  if (shot.shots.some((s) => s.gate === col)) return 'Z'
+  if (row === ECHO_FLOOR - 1 && col === shot.mimic) return 'i'
+  if (row === ECHO_FLOOR - 4 && shot.shots.some((s) => s.from + 2 === col))
+    return 'o'
+  if (row === ECHO_FLOOR - 3 && (o === 3 || o === 38 || o === 39)) return 'o'
+  return '.'
+}
+
+const ECHO_STEPS_LEFT = ECHO_SHOT.left + ECHO_SHOT.width
+/** The echo steps: three raised steps, a gate and a sleeping mimic on each. */
+export const ECHO_STEPS = {
+  left: ECHO_STEPS_LEFT,
+  width: 48,
+  steps: [
+    { from: 6, to: 17, top: ECHO_FLOOR - 2, gate: 14, mimic: 9 },
+    { from: 18, to: 29, top: ECHO_FLOOR - 4, gate: 26, mimic: 21 },
+    { from: 30, to: 41, top: ECHO_FLOOR - 2, gate: 38, mimic: 33 },
+  ].map((step) => ({
+    from: ECHO_STEPS_LEFT + step.from,
+    to: ECHO_STEPS_LEFT + step.to,
+    top: step.top,
+    gate: ECHO_STEPS_LEFT + step.gate,
+    mimic: ECHO_STEPS_LEFT + step.mimic,
+  })),
+}
+
+function echoStepsCell(col: number, row: number): string {
+  const step = ECHO_STEPS.steps.find((s) => col >= s.from && col <= s.to)
+  const top = step?.top ?? ECHO_FLOOR
+  if (row >= top) return '#'
+  if (step && col === step.gate) return 'Z'
+  if (step && col === step.mimic && row === top - 1) return 'i'
+  if (step && row === top - 3 && col === step.from + 2) return 'o'
+  return '.'
+}
+
+const ECHO_AQUEDUCT_LEFT = ECHO_STEPS.left + ECHO_STEPS.width
+/**
+ * The aqueduct: a walkway high over a water trough, up a stair and down
+ * again, with three gates and a mimic asleep past each. A swimmer can pass
+ * under the gates through the trough.
+ */
+export const ECHO_AQUEDUCT = {
+  left: ECHO_AQUEDUCT_LEFT,
+  width: 64,
+  walk: { row: 13, from: ECHO_AQUEDUCT_LEFT + 4, to: ECHO_AQUEDUCT_LEFT + 59 },
+  trough: { from: ECHO_AQUEDUCT_LEFT + 6, to: ECHO_AQUEDUCT_LEFT + 57 },
+  /** The stair blocks up at the west end and down at the east end. */
+  stairs: [2, 3, 60, 61].map((o) => ECHO_AQUEDUCT_LEFT + o),
+  gates: [16, 32, 48].map((o) => ECHO_AQUEDUCT_LEFT + o),
+  mimics: [22, 38, 53].map((o) => ECHO_AQUEDUCT_LEFT + o),
+}
+
+function echoAqueductCell(col: number, row: number): string {
+  const duct = ECHO_AQUEDUCT
+  const o = col - duct.left
+  const { walk, trough } = duct
+  if (col >= trough.from && col <= trough.to && row > walk.row)
+    return echoPit(row)
+  if (row >= ECHO_FLOOR) return '#'
+  if (row === walk.row && col >= walk.from && col <= walk.to) return 'B'
+  if (duct.stairs.includes(col) && row >= ECHO_FLOOR - 2) return 'B'
+  if (row < walk.row && duct.gates.includes(col)) return 'Z'
+  if (row === walk.row - 1 && duct.mimics.includes(col)) return 'i'
+  if (row === walk.row - 3 && o > 8 && o < 56 && o % 8 === 4) return 'o'
+  return '.'
+}
+
+const ECHO_CISTERN_LEFT = ECHO_AQUEDUCT.left + ECHO_AQUEDUCT.width
+/**
+ * The cistern: the floor drops into a sunken basin with drain pools in it,
+ * three gates and their mimics, and a stair back up at the far side.
+ */
+export const ECHO_CISTERN = {
+  left: ECHO_CISTERN_LEFT,
+  width: 64,
+  basin: { from: ECHO_CISTERN_LEFT + 6, to: ECHO_CISTERN_LEFT + 53, top: 20 },
+  pools: [16, 36].map((o) => ({
+    from: ECHO_CISTERN_LEFT + o,
+    to: ECHO_CISTERN_LEFT + o + 2,
+  })),
+  /** The stair up out of the basin: its step's columns and top row. */
+  step: { from: ECHO_CISTERN_LEFT + 54, to: ECHO_CISTERN_LEFT + 55, top: 18 },
+  gates: [12, 28, 46].map((o) => ECHO_CISTERN_LEFT + o),
+  mimics: [22, 32, 50].map((o) => ECHO_CISTERN_LEFT + o),
+}
+
+function echoCisternCell(col: number, row: number): string {
+  const cistern = ECHO_CISTERN
+  const o = col - cistern.left
+  const { basin, step } = cistern
+  const inBasin = col >= basin.from && col <= basin.to
+  const top = inBasin
+    ? basin.top
+    : col >= step.from && col <= step.to
+      ? step.top
+      : ECHO_FLOOR
+  if (inBasin && cistern.pools.some((p) => col >= p.from && col <= p.to))
+    return row > basin.top ? 'w' : '.'
+  if (row >= top) return '#'
+  if (inBasin && cistern.gates.includes(col)) return 'Z'
+  if (row === top - 1 && cistern.mimics.includes(col)) return 'i'
+  if (row === top - 3 && inBasin && o % 8 === 2) return 'o'
+  return '.'
+}
+const ECHO_LOFT_LEFT = ECHO_CISTERN.left + ECHO_CISTERN.width
+/**
+ * The hush loft over the main line: a ledge up to it, Pocket Lift and a
+ * crate on its floor, and the quietest gate. Only a dropped crate's thud
+ * lifts it; behind it, in a sealed nook, is the Gear.
+ */
+export const ECHO_LOFT = {
+  left: ECHO_LOFT_LEFT,
+  width: 34,
+  ledge: { row: 13, from: ECHO_LOFT_LEFT + 2, to: ECHO_LOFT_LEFT + 4 },
+  floor: 9,
+  ceiling: 4,
+  from: ECHO_LOFT_LEFT + 6,
+  to: ECHO_LOFT_LEFT + 30,
+  lift: { col: ECHO_LOFT_LEFT + 9, row: 8 },
+  crate: { col: ECHO_LOFT_LEFT + 14, row: 8 },
+  hush: ECHO_LOFT_LEFT + 22,
+  gear: { col: ECHO_LOFT_LEFT + 27, row: 8 },
+}
+
+function echoLoftCell(col: number, row: number): string {
+  const loft = ECHO_LOFT
+  const o = col - loft.left
+  if (row >= ECHO_FLOOR) return '#'
+  const { ledge } = loft
+  if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (col >= loft.from && col <= loft.to) {
+    if (row === loft.floor || row === loft.ceiling) return 'B'
+    if (col === loft.to && row > loft.ceiling && row < loft.floor) return 'B'
+    if (col === loft.hush && row > loft.ceiling && row < loft.floor) return 'Z'
+    if (col === loft.lift.col && row === loft.lift.row) return '3'
+    if (col === loft.crate.col && row === loft.crate.row) return 'c'
+    if (col === loft.gear.col && row === loft.gear.row) return '*'
+  }
+  if (row === ECHO_FLOOR - 3 && o >= 10 && o <= 24 && o % 2 === 0) return 'o'
+  return '.'
+}
+
+const ECHO_MARSH_LEFT = ECHO_LOFT.left + ECHO_LOFT.width
+/**
+ * The mimic marsh: Bottled Storm on the way in, a row of sleeping mimics,
+ * then a gate whose noise wakes them.
+ */
+export const ECHO_MARSH = {
+  left: ECHO_MARSH_LEFT,
+  width: 46,
+  mimics: [8, 12, 16, 20, 24].map((o) => ECHO_MARSH_LEFT + o),
+  gate: ECHO_MARSH_LEFT + 31,
+  heart: { col: ECHO_MARSH_LEFT + 38, row: ECHO_FLOOR - 1 },
+  /** Bottled Storm again, for a heroine who left the loft with Pocket Lift. */
+  storm: { col: ECHO_MARSH_LEFT + 2, row: ECHO_FLOOR - 1 },
+}
+
+function echoMarshCell(col: number, row: number): string {
+  const marsh = ECHO_MARSH
+  const o = col - marsh.left
+  if (row >= ECHO_FLOOR) return '#'
+  if (col === marsh.gate) return 'Z'
+  if (row === ECHO_FLOOR - 1 && marsh.mimics.includes(col)) return 'i'
+  if (col === marsh.heart.col && row === marsh.heart.row) return '+'
+  if (col === marsh.storm.col && row === marsh.storm.row) return '2'
+  if (row === ECHO_FLOOR - 3 && (o === 3 || o === 4 || o === 42)) return 'o'
+  return '.'
+}
+
+const ECHO_DRAINS_LEFT = ECHO_MARSH.left + ECHO_MARSH.width
+/**
+ * The drain shafts: three water shafts, each with its gate on the far lip,
+ * so she must ring it open from the near side before she jumps.
+ */
+export const ECHO_DRAINS = {
+  left: ECHO_DRAINS_LEFT,
+  width: 56,
+  shafts: [10, 24, 38].map((o) => ({
+    from: ECHO_DRAINS_LEFT + o,
+    to: ECHO_DRAINS_LEFT + o + 3,
+    gate: ECHO_DRAINS_LEFT + o + 5,
+    mimic: ECHO_DRAINS_LEFT + o + 9,
+  })),
+}
+
+function echoDrainsCell(col: number, row: number): string {
+  const drains = ECHO_DRAINS
+  const o = col - drains.left
+  const shaft = drains.shafts.find((s) => col >= s.from && col <= s.to)
+  if (shaft) return echoPit(row)
+  if (row >= ECHO_FLOOR) return '#'
+  if (drains.shafts.some((s) => s.gate === col)) return 'Z'
+  if (row === ECHO_FLOOR - 1 && drains.shafts.some((s) => s.mimic === col))
+    return 'i'
+  if (row === ECHO_FLOOR - 4 && drains.shafts.some((s) => s.from + 1 === col))
+    return 'o'
+  if (row === ECHO_FLOOR - 3 && (o === 3 || o === 52)) return 'o'
+  return '.'
+}
+const ECHO_BAY_LEFT = ECHO_DRAINS.left + ECHO_DRAINS.width
+const ECHO_BAY_POSTS = [14, 20, 26, 32, 38]
+/**
+ * The Sound Made Solid bay: the tap on the near bank, then open water
+ * crossed on posts. High over the middle post hangs the Pearl, which only
+ * a climb of rising ring-waves reaches.
+ */
+export const ECHO_BAY = {
+  left: ECHO_BAY_LEFT,
+  width: 48,
+  tap: { col: ECHO_BAY_LEFT + 5, row: ECHO_FLOOR },
+  pit: { from: ECHO_BAY_LEFT + 10, to: ECHO_BAY_LEFT + 41 },
+  posts: ECHO_BAY_POSTS.map((o) => ECHO_BAY_LEFT + o),
+  pearl: { col: ECHO_BAY_LEFT + ECHO_BAY_POSTS[2]!, row: 5 },
+}
+
+function echoBayCell(col: number, row: number): string {
+  const bay = ECHO_BAY
+  const o = col - bay.left
+  const post = bay.posts.some((p) => col === p || col === p + 1)
+  if (col >= bay.pit.from && col <= bay.pit.to && !post) {
+    if (row === ECHO_FLOOR - 3 && (col - bay.pit.from) % 6 === 2) return 'o'
+    return echoPit(row)
+  }
+  if (row >= ECHO_FLOOR) return '#'
+  if (row === ECHO_FLOOR - 3 && (o === 2 || o === 3 || o === 45)) return 'o'
+  return '.'
+}
+
+const ECHO_TEST_LEFT = ECHO_BAY.left + ECHO_BAY.width
+const ECHO_TEST_STRIDE = 11
+/**
+ * The Test, a noise-gate sequence over open water: Ballast Boots on the near
+ * bank, then four gates standing in the water between narrow posts, each
+ * lifted by its own noise, with a mimic asleep on each of the first posts.
+ */
+export const ECHO_TEST = {
+  left: ECHO_TEST_LEFT,
+  width: 58,
+  boots: { col: ECHO_TEST_LEFT + 3, row: ECHO_FLOOR - 1 },
+  /** The near bank's last column; four strides of gap, gate, gap, post follow. */
+  bank: ECHO_TEST_LEFT + 7,
+  gates: [0, 1, 2, 3].map((k) => ECHO_TEST_LEFT + 8 + k * ECHO_TEST_STRIDE + 2),
+  posts: [0, 1, 2, 3].map((k) => ({
+    from: ECHO_TEST_LEFT + 8 + k * ECHO_TEST_STRIDE + 5,
+    to: ECHO_TEST_LEFT + 8 + k * ECHO_TEST_STRIDE + 10,
+  })),
+  mimics: [0, 1, 2].map((k) => ECHO_TEST_LEFT + 8 + k * ECHO_TEST_STRIDE + 8),
+}
+
+function echoTestCell(col: number, row: number): string {
+  const test = ECHO_TEST
+  const o = col - test.left
+  if (col > test.bank && col < test.posts.at(-1)!.from) {
+    const post = test.posts.some((p) => col >= p.from && col <= p.to)
+    if (!post) {
+      if (test.gates.includes(col) && row <= ECHO_FLOOR) return 'Z'
+      return echoPit(row)
+    }
+  }
+  if (row >= ECHO_FLOOR) return '#'
+  if (col === test.boots.col && row === test.boots.row) return '5'
+  if (row === ECHO_FLOOR - 1 && test.mimics.includes(col)) return 'i'
+  if (row === ECHO_FLOOR - 3 && (o === 1 || o === 54 || o === 55)) return 'o'
+  return '.'
+}
+
+export const ECHO_INSERT = ECHO_TEST.left + ECHO_TEST.width - ECHO_SPLICE
+
+const ECHO_SECTIONS: { left: number; width: number; cell: EchoCell }[] = [
+  { ...ECHO_YARD, cell: echoYardCell },
+  { ...ECHO_LOCKS, cell: echoLocksCell },
+  { ...ECHO_CULVERT, cell: echoCulvertCell },
+  { ...ECHO_SPILL, cell: echoSpillCell },
+  { ...ECHO_BELLS, cell: echoBellsCell },
+  { ...ECHO_TOWER, cell: echoTowerCell },
+  { ...ECHO_CONTROL, cell: echoControlCell },
+  { ...ECHO_SHOT, cell: echoShotCell },
+  { ...ECHO_STEPS, cell: echoStepsCell },
+  { ...ECHO_AQUEDUCT, cell: echoAqueductCell },
+  { ...ECHO_CISTERN, cell: echoCisternCell },
+  { ...ECHO_LOFT, cell: echoLoftCell },
+  { ...ECHO_MARSH, cell: echoMarshCell },
+  { ...ECHO_DRAINS, cell: echoDrainsCell },
+  { ...ECHO_BAY, cell: echoBayCell },
+  { ...ECHO_TEST, cell: echoTestCell },
+]
+
+function echoRow(line: string, row: number): string {
+  const approach = line.replace('*', '.')
+  return (
+    approach.slice(0, ECHO_SPLICE) +
+    ECHO_SECTIONS.map(({ left, width, cell }) =>
+      Array.from({ length: width }, (_, o) => cell(left + o, row)).join(''),
+    ).join('') +
+    approach.slice(ECHO_SPLICE)
+  )
+}
+
+/** Every noise gate in the echo works, west to east (the hush gate too). */
+export const ECHO_GATES: NonNullable<StageDef['echoGates']> = [
+  ...ECHO_YARD.gates.map((col) => ({ col, top: 0, bottom: ECHO_FLOOR - 1 })),
+  ...echoLocks().map(({ gate, top }) => ({
+    col: gate,
+    top: 0,
+    bottom: top - 1,
+  })),
+  ...ECHO_CULVERT.twin.map((col) => ({ col, top: 0, bottom: ECHO_FLOOR - 1 })),
+  ...ECHO_CULVERT.long.map((col) => ({
+    col,
+    top: ECHO_CULVERT.ceiling.row + 1,
+    bottom: ECHO_FLOOR - 1,
+  })),
+  ...echoSpillLocks().map(({ gate, top }) => ({
+    col: gate,
+    top: 0,
+    bottom: top - 1,
+  })),
+  ...ECHO_BELLS.gates.map((col) => ({ col, top: 0, bottom: ECHO_FLOOR - 1 })),
+  { col: ECHO_TOWER.gate, top: 0, bottom: ECHO_TOWER.steps[2]!.top - 1 },
+  ...ECHO_SHOT.shots.map(({ gate }) => ({
+    col: gate,
+    top: 0,
+    bottom: ECHO_FLOOR - 1,
+  })),
+  ...ECHO_STEPS.steps.map((step) => ({
+    col: step.gate,
+    top: 0,
+    bottom: step.top - 1,
+  })),
+  ...ECHO_AQUEDUCT.gates.map((col) => ({
+    col,
+    top: 0,
+    bottom: ECHO_AQUEDUCT.walk.row - 1,
+  })),
+  ...ECHO_CISTERN.gates.map((col) => ({
+    col,
+    top: 0,
+    bottom: ECHO_CISTERN.basin.top - 1,
+  })),
+  {
+    col: ECHO_LOFT.hush,
+    top: ECHO_LOFT.ceiling + 1,
+    bottom: ECHO_LOFT.floor - 1,
+    hush: true as const,
+  },
+  { col: ECHO_MARSH.gate, top: 0, bottom: ECHO_FLOOR - 1 },
+  ...ECHO_DRAINS.shafts.map(({ gate }) => ({
+    col: gate,
+    top: 0,
+    bottom: ECHO_FLOOR - 1,
+  })),
+  ...ECHO_TEST.gates.map((col) => ({ col, top: 0, bottom: ECHO_FLOOR })),
+]
+
 /** Rose Chapel (GEN2-WORLDS.md 6-c): its valve powers pink rails elsewhere. */
 export const ROSE_CHAPEL_CODE = '6-c'
 
@@ -6242,6 +6963,14 @@ export const WORLD_SIX: StageDef[] = [
     name: 'Echo Sluice',
     dark: true,
     switchBlocks: [{ chapel: '4-c', row: 21, from: 53, to: 63 }],
+    echoGates: ECHO_GATES,
+    wildwater: {
+      name: 'Sound Made Solid',
+      tap: ECHO_BAY.tap,
+      pearl: ECHO_BAY.pearl,
+      steps: [],
+      soundSolid: { ...ECHO_BAY.pit },
+    },
     rows: [
       '.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '..............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.........................................................................................................................................................................................................................................................................................................................................................................................................................................',
@@ -6267,7 +6996,7 @@ export const WORLD_SIX: StageDef[] = [
       '############D########################:::::###########.......................#######################################################################.....###############.....................###################################################################################################################......................###########################.........................##############################################################################################################',
       '#####################################.....###########.......................#######################################################################.....###############.....................###################################################################################################################......................###########################.........................##############################################################################################################',
       '#####################################.....###########.......................#######################################################################.....###############.....................###################################################################################################################......................###########################.........................##############################################################################################################',
-    ],
+    ].map(echoRow),
   },
   {
     code: '6-4',

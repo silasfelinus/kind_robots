@@ -90,6 +90,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRoseChapel.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
@@ -230,6 +231,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts
       - name: Verify Glowpipe Caverns pulse bridges, lamp room, lower mine, glowstone secret, Blackout Beat and three-pulse Gear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts
+      - name: Verify Echo Sluice noise gates, sluice control, flooded gallery, hush-gate Gear, Sound Made Solid and the noise-gate Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts
       - name: Verify Rose Chapel route from the 6-2 secret, saved rails in 6-2, 7-2 and 8-3, cache revisit and chapel-free clears
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRoseChapel.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race

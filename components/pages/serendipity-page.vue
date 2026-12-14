@@ -66,6 +66,7 @@
           class="kr-btn-plain"
           :class="voice.polling ? 'btn-warning' : 'btn-primary'"
           type="button"
+          :disabled="voice.credentialVaultBusy && !voice.polling"
           @click="toggleConnection"
         >
           {{ voice.polling ? 'Disconnect' : 'Connect' }}
@@ -91,8 +92,31 @@
             :disabled="voice.polling"
           />
         </label>
+        <button
+          v-if="!voice.polling"
+          class="btn btn-outline btn-xs"
+          type="button"
+          :disabled="voice.credentialVaultBusy"
+          @click="connectSaved"
+        >
+          Connect with saved key
+        </button>
+        <button
+          v-if="voice.connected"
+          class="btn btn-outline btn-xs"
+          type="button"
+          :disabled="voice.credentialVaultBusy"
+          @click="voice.saveRelayCredential()"
+        >
+          Save key in password manager
+        </button>
         <p class="kr-text-dim-xs">
           Optional local Windows runtime. Your account identifies your requests.
+          Save a verified key using your browser password manager on a trusted
+          device. Remove it in your browser's password settings.
+        </p>
+        <p v-if="voice.credentialVaultMessage" class="kr-text-dim-xs" role="status">
+          {{ voice.credentialVaultMessage }}
         </p>
         <button
           v-if="user.isAdmin"
@@ -881,6 +905,12 @@ function roleClass(role: VoiceBusRole): string {
   if (role === 'voice') return 'bg-primary/20 text-primary'
   if (role === 'view') return 'bg-info/20 text-info'
   return 'bg-base-300 text-base-content/70'
+}
+
+function connectSaved(): void {
+  if (!allowed.value) return
+  credential.value = ''
+  void voice.connectSavedCredential()
 }
 
 function toggleConnection(): void {

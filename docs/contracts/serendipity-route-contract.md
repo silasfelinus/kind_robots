@@ -9,8 +9,17 @@ Serendipity is the canonical voice-led product identity in Kind Robots.
 - Voice Lab links to `/serendipity`.
 
 The browser bridge targets only http://127.0.0.1:4173, requires explicit
-session-only local authentication and exact runtime origin opt-in. No relay
-URL or credential is persisted. A fresh connection or runtime boot baselines
+explicit local authentication and exact runtime origin opt-in. The raw relay
+credential remains in memory during a connection and is cleared on disconnect,
+account change or navigation; no URL or secret is written to application
+storage or the Kind Robots server. After an authenticated connection the user
+may explicitly save the separate relay credential via the browser's password
+manager (secure-context PasswordCredential API). Reconnect requires a
+user-mediated selection of the matching account-specific relay entry; no
+silent credential retrieval or microphone start. Browser support and password
+sync depend on browser settings; use a trusted profile and delete the entry
+in its password manager to forget it. Unsupported browsers retain manual
+Connect. A fresh connection or runtime boot baselines
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
 

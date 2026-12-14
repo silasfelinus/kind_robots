@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
 
 const rootPath = 'content/serendipity.md'
 const channelPath = 'content/channels/projects/serendipity.md'
@@ -78,6 +79,21 @@ assert.match(store, /commandsData\.bootId !== messagesData\.bootId/)
 assert.match(store, /localCredential = ''/)
 assert.match(component, /type="password"/)
 assert.match(component, /voice\.start\(credential\.value\)/)
+assert.match(store, /mediation: 'required'/)
+assert.match(store, /navigator\.credentials\.store/)
+assert.match(store, /vaultAbort\?\.abort\(\)/)
+assert.match(store, /accountId !== vaultAccountId\(\)/)
+assert.match(component, /Connect with saved key/)
+assert.match(component, /Save key in password manager/)
+const sample = 'x'.repeat(32)
+const entry = { type: 'password', id: relayCredentialId(12), password: sample }
+assert.equal(matchingRelayCredential(entry, 12), sample)
+assert.equal(matchingRelayCredential(entry, 13), null)
+assert.equal(matchingRelayCredential({ ...entry, id: 'account-login' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, type: 'public-key' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, password: 'short' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, password: sample + ' ' }, 12), null)
+assert.equal(matchingRelayCredential(null, 12), null)
 assert.doesNotMatch(component, /onMounted\(/)
 
 const placements = fs.readFileSync('utils/projectPlacements.ts', 'utf8')

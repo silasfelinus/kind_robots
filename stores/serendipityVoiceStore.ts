@@ -3,6 +3,12 @@ import { defineStore } from 'pinia'
 import { useAnimationStore } from '@/stores/animationStore'
 import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
+import { useUserStore } from '@/stores/userStore'
+import {
+  matchingRelayCredential,
+  passwordCredentialConstructor,
+  relayCredentialId,
+} from '@/utils/serendipityCredentialVault'
 import type { CharacterVoiceProfile } from '@/utils/characterVoiceProfile'
 import {
   characterQuestion,
@@ -64,9 +70,14 @@ export const useSerendipityVoiceStore = defineStore(
   () => {
     const animationStore = useAnimationStore()
     const themeStore = useThemeStore()
+    const userStore = useUserStore()
 
     const relayBaseUrl = computed(() => DEFAULT_RELAY_URL)
     let localCredential = ''
+    const credentialVaultBusy = ref(false)
+    const credentialVaultMessage = ref('')
+    let vaultOperation = 0
+    let vaultAbort: AbortController | null = null
     let generation = 0
     let bootId: string | null = null
     let pending: { text: string; requestId: string; createdAt: number } | null =
@@ -283,6 +294,100 @@ export const useSerendipityVoiceStore = defineStore(
 
     function isClient(): boolean {
       return typeof window !== 'undefined'
+    }
+
+    function vaultAccountId(): number | null {
+      if (
+        !userStore.isLoggedIn ||
+        (!userStore.isAdmin && !userStore.isFamily)
+      )
+        return null
+      return userStore.user?.id ?? null
+    }
+
+    async function saveRelayCredential() {
+      const accountId = vaultAccountId()
+      if (
+        !accountId ||
+        !connected.value ||
+        !polling.value ||
+        !localCredential ||
+        credentialVaultBusy.value
+      )
+        return
+      const Password = passwordCredentialConstructor()
+      if (!Password) {
+        credentialVaultMessage.value =
+          'Browser password-manager access is unavailable. Use manual Connect.'
+        return
+      }
+      const operation = ++vaultOperation
+      credentialVaultBusy.value = true
+      credentialVaultMessage.value = ''
+      try {
+        await navigator.credentials.store(
+          new Password({
+            id: relayCredentialId(accountId),
+            name: 'Serendipity local relay',
+            password: localCredential,
+          }),
+        )
+        if (operation === vaultOperation && accountId === vaultAccountId())
+          credentialVaultMessage.value =
+            'Password manager request finished. Accept its save prompt if shown.'
+      } catch {
+        if (operation === vaultOperation)
+          credentialVaultMessage.value = 'Password manager did not save the key.'
+      } finally {
+        if (operation === vaultOperation) credentialVaultBusy.value = false
+      }
+    }
+
+    async function connectSavedCredential() {
+      const accountId = vaultAccountId()
+      if (!accountId || polling.value || credentialVaultBusy.value) return
+      if (!passwordCredentialConstructor()) {
+        credentialVaultMessage.value =
+          'Browser password-manager access is unavailable. Use manual Connect.'
+        return
+      }
+      const operation = ++vaultOperation
+      const session = generation
+      const controller = new AbortController()
+      vaultAbort = controller
+      credentialVaultBusy.value = true
+      credentialVaultMessage.value = ''
+      try {
+        const options = {
+          password: true,
+          mediation: 'required' as const,
+          signal: controller.signal,
+        }
+        const candidate = await navigator.credentials.get(options)
+        if (
+          operation !== vaultOperation ||
+          session !== generation ||
+          accountId !== vaultAccountId() ||
+          polling.value
+        )
+          return
+        const saved = matchingRelayCredential(candidate, accountId)
+        if (!saved) {
+          credentialVaultMessage.value =
+            'Select the Serendipity relay entry for this account, or enter the key.'
+          return
+        }
+        start(saved)
+      } catch {
+        if (operation === vaultOperation)
+          credentialVaultMessage.value =
+            'Password manager unavailable or cancelled. Use manual Connect.'
+      } finally {
+        if (operation === vaultOperation) {
+          vaultAbort = null
+          credentialVaultBusy.value = false
+        }
+      }
     }
 
     function setRelayBaseUrl(url: string): void {
@@ -723,6 +828,11 @@ export const useSerendipityVoiceStore = defineStore(
     )
 
     function stop(): void {
+      vaultOperation++
+      vaultAbort?.abort()
+      vaultAbort = null
+      credentialVaultBusy.value = false
+      credentialVaultMessage.value = ''
       cancelCharacterReply()
       stopPlayback()
       generation++
@@ -1019,6 +1129,10 @@ export const useSerendipityVoiceStore = defineStore(
       recentMessages,
       artRequests,
       setRelayBaseUrl,
+      credentialVaultBusy,
+      credentialVaultMessage,
+      saveRelayCredential,
+      connectSavedCredential,
       start,
       stop,
       pollOnce,

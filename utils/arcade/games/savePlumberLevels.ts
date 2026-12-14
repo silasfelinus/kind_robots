@@ -6903,7 +6903,7 @@ export function roseRails(
 export const GEODE_FILTER = {
   insert: 420,
   width: 192,
-  checkpoint: 310,
+  checkpoint: 330,
   alcove: { left: 474, right: 496, top: 2, floor: 10, door: 470, exit: 477, gear: 492 },
 }
 function geodeFilterRows(spine: string[]): string[] {
@@ -6911,10 +6911,7 @@ function geodeFilterRows(spine: string[]): string[] {
   return spine.map((line, row) => {
     const old = Array.from(line.replace('K', '.').replace('*', '.'))
     if (row === 16) old[checkpoint] = 'K'
-    // Insert a new checkpoint only on a real surface. The filter bed is
-    // graded to row 17 over three columns around its flag.
-    if (row >= 17 && row < 21)
-      for (let col = checkpoint - 1; col <= checkpoint + 1; col++) old[col] = '#'
+    // The original filter-bed roof already has a continuous row-17 bank.
     const added = Array.from({ length: width }, (_, i) => {
       const col = insert + i
       if (col >= alcove.left && col <= alcove.right && row >= alcove.top && row <= alcove.floor) {

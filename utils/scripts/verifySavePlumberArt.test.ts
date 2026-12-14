@@ -15,6 +15,7 @@ import {
   ROPEWAY_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
+  THUNDER_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -129,6 +130,17 @@ import {
   airshipBackdropArt,
   airshipHoldBackdrop,
   airshipHookSprite,
+  THUNDER_ART,
+  THUNDER_CODE,
+  THUNDER_GAUGE_HEIGHT,
+  THUNDER_HOUSE_FOCUS,
+  THUNDER_MAST_TIP,
+  THUNDER_SKY_FADE,
+  thunderArt,
+  thunderHouseBackdrop,
+  thunderHouseCrop,
+  thunderMastSprite,
+  thunderSkyFade,
   ROPEWAY_ART,
   WINDMILL_ART,
   WINDMILL_CLOUD_TOP,
@@ -183,6 +195,10 @@ import {
   WINDMILL_PLATFORM,
   AIRSHIP,
   AIRSHIP_SORTING_YARD,
+  THUNDER_EYE,
+  THUNDER_HOUSE,
+  THUNDER_SPLICE,
+  WORLD_FIVE,
   WORLD_FOUR,
   COTTONGEAR_LOOP,
   COTTONGEAR_TUNNEL,
@@ -200,6 +216,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
 import { PLUMBER_WORLDS } from '../arcade/games/savePlumberWorlds'
+import { bossStillFlipX } from '../arcade/games/savePlumberAnimations'
 import { emptyInput } from '../arcade/types'
 
 const stagePaths = PLUMBER_WORLDS.flatMap((world) =>
@@ -1786,6 +1803,103 @@ assert.equal(windmillBackdropArt('5-2'), null)
   assert.equal(island.w, (cloud.to - cloud.from + 1) * TILE)
   for (let col = cloud.from; col <= cloud.to; col++)
     assert.equal(rows[cloud.row]![col], '=')
+}
+
+// Thunder Station (stage 5-4, map node 5-castle): five reviewed keepers.
+assert.deepEqual(THUNDER_DELIVERY_CANDIDATES, {
+  thunderStationStormSky: { path: THUNDER_ART.sky, job: 83701, image: 289527 },
+  thunderSignalHouseInterior: {
+    path: THUNDER_ART.house,
+    job: 83702,
+    image: 289528,
+  },
+  admiralGustIdle: { path: THUNDER_ART.admiral, job: 83703, image: 289529 },
+  thunderStormMast: { path: THUNDER_ART.mast, job: 83704, image: 289530 },
+  thunderStormGauge: { path: THUNDER_ART.gauge, job: 83705, image: 289531 },
+})
+assert.equal(new Set(Object.values(THUNDER_ART)).size, 5)
+for (const [key, candidate] of Object.entries(THUNDER_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.equal(
+    (PLUMBER_DELIVERY_ART as Record<string, unknown>)[key],
+    candidate,
+  )
+  // Unloaded art always falls back to the code-drawn station.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The Admiral follows the boss still convention and faces left as painted.
+assert.equal(THUNDER_ART.admiral, PLUMBER_ART.boss('admiral-gust', 'idle'))
+assert.equal(bossStillFlipX('Admiral Gust', -1), false)
+assert.equal(bossStillFlipX('Admiral Gust', 1), true)
+// Rigging, lattice and handwheel pockets key out; the haloed sprites key wider.
+for (const path of [THUNDER_ART.admiral, THUNDER_ART.mast, THUNDER_ART.gauge])
+  assert.equal(plumberSpritePocketArea(path), 1)
+assert.equal(plumberSpritePocketArea(THUNDER_ART.house), 0)
+assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.admiral), 110)
+assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.mast), 140)
+assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.gauge), 80)
+assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.sky), 46)
+assert.equal(thunderArt(THUNDER_CODE), THUNDER_ART)
+assert.equal(thunderArt('5-rod'), null)
+assert.equal(thunderArt(AIRSHIP_CODE), null)
+// The storm sky fades in over the approach's last columns and holds after.
+assert.equal(
+  thunderSkyFade(THUNDER_CODE, THUNDER_SPLICE - THUNDER_SKY_FADE),
+  null,
+)
+assert.equal(thunderSkyFade(THUNDER_CODE, 10), null)
+assert.deepEqual(thunderSkyFade(THUNDER_CODE, THUNDER_SPLICE), {
+  over: THUNDER_ART.sky,
+  alpha: 1,
+})
+assert.equal(thunderSkyFade(THUNDER_CODE, THUNDER_SPLICE - 8)!.alpha, 0.5)
+assert.equal(thunderSkyFade(THUNDER_CODE, THUNDER_SPLICE + 300)!.alpha, 1)
+assert.equal(thunderSkyFade('5-rod', THUNDER_SPLICE + 10), null)
+{
+  const station = WORLD_FIVE.find((stage) => stage.code === THUNDER_CODE)!
+  assert.equal(station.name, 'Thunder Station')
+  assert.deepEqual(station.wildwater!.tap, THUNDER_EYE.tap)
+  const rows = station.rows
+  const { walls, roof, mast, gear } = THUNDER_HOUSE
+  // The interior plate fills the open room between the inner walls.
+  const slot = thunderHouseBackdrop()
+  assert.equal(slot.x, (walls[1]! + 1) * TILE)
+  assert.equal(slot.x + slot.w, walls[2]! * TILE)
+  assert.equal(slot.y, (roof.row + 1) * TILE)
+  assert.equal(slot.y + slot.h, 21 * TILE)
+  assert.equal(rows[roof.row]![walls[1]! + 1], 'B')
+  assert.equal(rows[roof.row + 1]![walls[1]!], 'B')
+  assert.equal(rows[roof.row + 1]![walls[2]!], 'B')
+  assert.equal(rows[21]![walls[1]! + 1], '#')
+  for (let row = roof.row + 1; row < 21; row++)
+    for (let col = walls[1]! + 1; col < walls[2]!; col++)
+      assert.ok('.oK'.includes(rows[row]![col]!), `room cell ${col},${row}`)
+  // The taller render crops low enough to keep its lever frame, never past.
+  const crop = thunderHouseCrop(1344, 768, slot.w, slot.h)
+  assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  assert.ok(crop.sy > (768 - crop.sh) / 2 && crop.sy + crop.sh <= 768)
+  assert.ok(THUNDER_HOUSE_FOCUS > 0.5 && THUNDER_HOUSE_FOCUS < 1)
+  // The mast stands on the roof, centred on the ladder: its foot is hidden
+  // in the roof row and its tip reaches the top of the stage.
+  assert.equal(rows[mast.top]![mast.col], '|')
+  assert.equal(rows[roof.row - 1]![mast.col], '|')
+  assert.equal(rows[gear.row]![gear.col], '*')
+  const art = thunderMastSprite(22 / 125)
+  assert.ok(Math.abs(art.x + art.w / 2 - (mast.col + 0.5) * TILE) < 1e-9)
+  assert.equal(art.y, THUNDER_MAST_TIP)
+  assert.ok(
+    art.y + art.h > roof.row * TILE && art.y + art.h < (roof.row + 1) * TILE,
+  )
+  // The storm gauge on the tap's floor stands taller than the plain valve.
+  assert.equal(rows[THUNDER_EYE.tap.row]![THUNDER_EYE.tap.col], '#')
+  assert.equal(rows[THUNDER_EYE.tap.row - 1]![THUNDER_EYE.tap.col], '.')
+  assert.ok(THUNDER_GAUGE_HEIGHT > 24 && THUNDER_GAUGE_HEIGHT < 3 * TILE)
 }
 
 // Airship Sorting Yard (stage 5-airship): five reviewed keepers, opt-in delivery.

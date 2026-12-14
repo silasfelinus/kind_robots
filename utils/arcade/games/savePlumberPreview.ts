@@ -39,6 +39,12 @@ import {
   airshipBackdropArt,
   airshipHoldBackdrop,
   airshipHookSprite,
+  thunderArt,
+  thunderHouseBackdrop,
+  thunderHouseCrop,
+  thunderMastSprite,
+  thunderSkyFade,
+  THUNDER_GAUGE_HEIGHT,
   ropewayArt,
   ropewayBackdropArt,
   ropewayCarSprite,
@@ -14236,16 +14242,23 @@ export class PlumberRun implements ArcadeGameInstance {
         : null,
       innBackdropBand(this.stage.code),
     )
-    if (strongman?.over && strongman.alpha > 0) {
-      // The next act's backdrop fades in over the act boundary.
-      const next = stagePlate(strongman.over)
+    // The next act's backdrop fades in over the act boundary; Thunder
+    // Station's storm sky over the splice into the station extension.
+    const fade =
+      strongman?.over && strongman.alpha > 0
+        ? strongman
+        : painted
+          ? thunderSkyFade(this.stage.code, (this.camera + W / 2) / TILE)
+          : null
+    if (fade?.over && fade.alpha > 0) {
+      const next = stagePlate(fade.over)
       if (next) {
         const cover =
           Math.max(W / next.naturalWidth, H / next.naturalHeight) * 1.18
         const pw = next.naturalWidth * cover
         const ph = next.naturalHeight * cover
         g.save()
-        g.globalAlpha *= strongman.alpha
+        g.globalAlpha *= fade.alpha
         g.drawImage(next, -(this.camera / max) * (pw - W), H - ph, pw, ph)
         g.restore()
       }
@@ -14462,6 +14475,39 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       if (sw > 0 && sh > 0)
         g.drawImage(holdPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+    }
+    const thunderPlates = painted ? thunderArt(this.stage.code) : null
+    if (thunderPlates) {
+      // The painted signal house room between its walls; walls, roof, step
+      // and checkpoint stay authored.
+      const housePlate = stagePlate(thunderPlates.house)
+      if (housePlate) {
+        const slot = thunderHouseBackdrop()
+        const { sx, sy, sw, sh } = thunderHouseCrop(
+          housePlate.naturalWidth || housePlate.width,
+          housePlate.naturalHeight || housePlate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(
+            housePlate,
+            sx,
+            sy,
+            sw,
+            sh,
+            slot.x,
+            slot.y,
+            slot.w,
+            slot.h,
+          )
+      }
+      // The storm mast behind the authored ladder; its foot hides in the roof.
+      const mast = keyedSprite(thunderPlates.mast)
+      if (mast) {
+        const slot = thunderMastSprite(mast.width / mast.height)
+        g.drawImage(mast.canvas, slot.x, slot.y, slot.w, slot.h)
+      }
     }
     const ropewayPlates = painted ? ropewayArt(this.stage.code) : null
     if (ropewayPlates) {
@@ -16401,6 +16447,12 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x, p.y, p.w, 5)
     g.fillStyle = nearEnd ? '#fff0a3' : '#e7ae62'
     g.fillRect(p.x, p.y, p.w, 2)
+  }
+
+  /** Thunder Station's art, unless painted art is off for this run. */
+  private thunderArtHere() {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    return thunderArt(this.stage.code)
   }
 
   /** A keyed Airship Sorting Yard prop, or null until its art is delivered. */
@@ -18373,8 +18425,14 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.wildwaterActive) {
       const x = wild.tap.col * TILE + TILE / 2
       const y = wild.tap.row * TILE
-      drawSprite(g, PLUMBER_ART.prop('valve-switch'), x, y, 24)
-      this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
+      // Thunder Station's tap is its painted storm gauge.
+      const gauge = wild.eyeOfStorm ? this.thunderArtHere()?.gauge : null
+      const tall =
+        gauge && drawSprite(g, gauge, x, y, THUNDER_GAUGE_HEIGHT)
+          ? THUNDER_GAUGE_HEIGHT
+          : 24
+      if (tall === 24) drawSprite(g, PLUMBER_ART.prop('valve-switch'), x, y, 24)
+      this.text(g, 'WILD TAP · X', x, y - tall - 6, 10, '#99f5ff')
       return
     }
     const eye = wild.eyeOfStorm
@@ -19469,15 +19527,18 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!ok) {
       const pose =
         boss.state === 'tell' || boss.state === 'burst' ? 'tell' : 'idle'
+      // Admiral Gust's one painted keeper stands in for every pose, and only
+      // where painted art plays; his tells and gales stay code-drawn on top.
+      const still =
+        boss.kind === 'gale'
+          ? (this.thunderArtHere()?.admiral ?? null)
+          : anim.still.replace('-idle.webp', `-${pose}.webp`)
       if (
-        !drawSprite(
-          g,
-          anim.still.replace('-idle.webp', `-${pose}.webp`),
-          boss.x + shake,
-          boss.y + 2,
-          tall,
-          { flipX: bossStillFlipX(boss.name, boss.dir) },
-        )
+        !still ||
+        !drawSprite(g, still, boss.x + shake, boss.y + 2, tall, {
+          flipX: bossStillFlipX(boss.name, boss.dir),
+          alpha: boss.state === 'hurt' && this.tick % 6 < 3 ? 0.5 : 1,
+        })
       ) {
         if (boss.kind === 'flange') {
           drawSprite(

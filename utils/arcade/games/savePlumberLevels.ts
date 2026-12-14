@@ -380,6 +380,13 @@ export type WildwaterDef = {
    * only over columns `from` to `to`; leaving them ends it.
    */
   deadCalm?: { from: number; to: number }
+  /**
+   * Crystal Growth (GEN2-WORLDS.md 6-f Quartz Keep): over columns `from` to
+   * `to`, each landing plants a crystal two tiles wide under her feet. Once
+   * she is off it, it grows two rows tall, leaving a ledge for the rest of
+   * the section. Leaving the columns, the Pearl or a death shatters them.
+   */
+  crystalGrowth?: { from: number; to: number }
 }
 
 /**
@@ -13376,8 +13383,10 @@ export const GONDOLA_KEEP: StageDef = {
  * away: east into the first face, up the vault wall, over to the third face
  * and up to the prism, too high for any jump shot to cut the corner. Past
  * the cutting room more halls lead to the Echo Warden, whose repeated
- * action echoes can backfire when she varies her moves. Crystal Growth and
- * the echo corridor Test follow in later slices of t-070.
+ * action echoes can backfire when she varies her moves. Crystal Growth, the
+ * Wildwater, is tapped in the cutting room: every landing there plants a
+ * crystal that grows into a ledge once she steps off it, and two stacked
+ * crystals reach the Pearl. The echo corridor Test follows in a later slice.
  */
 export const QUARTZ_NODE_ID = '6-f'
 const QUARTZ_FLOOR = 21
@@ -13499,6 +13508,13 @@ export const QUARTZ = (() => {
     checkpoint: cutFrom + 4,
     door: cutFrom + 12,
     heart: cutFrom + 30,
+    /**
+     * Crystal Growth: the tap by the checkpoint, and the Pearl high over the
+     * east floor, out of reach of a plain jump from the floor or from one
+     * grown crystal. Two stacked crystals put it in reach.
+     */
+    tap: { col: cutFrom + 8, row: QUARTZ_FLOOR },
+    pearl: { col: cutFrom + 36, row: 11 },
   }
   const upperFrom = cutting.wall + 1
   const upper = QUARTZ_UPPER_HALLS.map((kind, k) =>
@@ -13657,6 +13673,16 @@ export const QUARTZ_KEEP: StageDef = {
   code: QUARTZ_NODE_ID,
   name: 'Quartz Keep',
   echoWarden: { gate: QUARTZ.arena.gate, end: QUARTZ.arena.end },
+  wildwater: {
+    name: 'Crystal Growth',
+    tap: { ...QUARTZ.cutting.tap },
+    pearl: { ...QUARTZ.cutting.pearl },
+    steps: [],
+    crystalGrowth: {
+      from: QUARTZ.cutting.from + 1,
+      to: QUARTZ.cutting.wall - 1,
+    },
+  },
   crystalFaces: QUARTZ_FACES,
   prismLocks: QUARTZ_LOCKS,
   rows: Array.from({ length: 24 }, (_, row) =>

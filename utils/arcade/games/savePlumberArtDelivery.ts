@@ -561,6 +561,41 @@ export const HALL_OF_HUMS_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Echo Sluice keepers (Conductor ECHO-SLUICE ledger, reviewed 2026-12-14):
+// the crystal aqueduct as the far backdrop over the 6-3 insert, the flooded
+// inspection gallery inside the sealed water room over the sluice control,
+// and keyed props for the noise gates, the hush gate and the sluice control's
+// lever pedestal. Gate state, sound radius, hush-gate logic, mimics and the
+// solid ring-waves stay code-owned; opt-in, writes still require admin
+// curation.
+export const ECHO_SLUICE_DELIVERY_CANDIDATES = {
+  echoSluiceBackdrop: {
+    path: `${ROOT}/props/echo-sluice-backdrop.webp`,
+    job: 83731,
+    image: 289839,
+  },
+  echoSluiceFloodedGallery: {
+    path: `${ROOT}/props/echo-sluice-flooded-gallery.webp`,
+    job: 83732,
+    image: 289840,
+  },
+  echoSluiceNoiseGate: {
+    path: `${ROOT}/props/echo-sluice-noise-gate.webp`,
+    job: 83733,
+    image: 289841,
+  },
+  echoSluiceHushGate: {
+    path: `${ROOT}/props/echo-sluice-hush-gate.webp`,
+    job: 83734,
+    image: 289842,
+  },
+  echoSluiceControl: {
+    path: `${ROOT}/props/echo-sluice-control.webp`,
+    job: 83735,
+    image: 289843,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Gondola Keep keepers (Conductor GONDOLA-KEEP ledger, reviewed 2026-12-14):
 // the keep-in-the-clouds sky as the far backdrop, the winch room interior
 // inside the winch room, and keyed props for The Weathercock's body, the
@@ -871,6 +906,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...GONDOLA_DELIVERY_CANDIDATES,
   ...SILICA_DELIVERY_CANDIDATES,
   ...GLOWPIPE_DELIVERY_CANDIDATES,
+  ...ECHO_SLUICE_DELIVERY_CANDIDATES,
   ...HALL_OF_HUMS_DELIVERY_CANDIDATES,
   ...ROD_RUN_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,

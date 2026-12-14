@@ -1,0 +1,77 @@
+name: Echo Sluice original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-echo-sluice-cabinet.yml'
+      - 'utils/scripts/verifyPlumberEchoSluiceCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberEchoSluiceOriginals.mjs'
+      - 'utils/scripts/verifyPlumberEchoSluiceInstalled.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-echo-sluice-cabinet.yml'
+      - 'utils/scripts/verifyPlumberEchoSluiceCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberEchoSluiceOriginals.mjs'
+      - 'utils/scripts/verifyPlumberEchoSluiceInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  echo-sluice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberEchoSluiceCabinet.browser.test.mjs
+      - name: Fetch five pinned originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ECHO_SLUICE_ORIGINALS: ${{ runner.temp }}/echo-sluice-originals
+        run: node utils/scripts/fetchPlumberEchoSluiceOriginals.mjs
+      - name: Verify actual original art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ECHO_SLUICE_ORIGINALS: ${{ runner.temp }}/echo-sluice-originals
+          PLUMBER_ECHO_SLUICE_CAPTURES: test-results/plumber-echo-sluice/originals
+        run: node utils/scripts/verifyPlumberEchoSluiceCabinet.browser.test.mjs
+      - name: Verify installed media against pinned delivery receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ECHO_SLUICE_INSTALLED: ${{ runner.temp }}/echo-sluice-installed
+        run: npx tsx utils/scripts/verifyPlumberEchoSluiceInstalled.ts
+      - name: Verify installed art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ECHO_SLUICE_ORIGINALS: ${{ runner.temp }}/echo-sluice-installed
+          PLUMBER_ECHO_SLUICE_CAPTURES: test-results/plumber-echo-sluice/installed
+        run: node utils/scripts/verifyPlumberEchoSluiceCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-echo-sluice-cabinet
+          path: test-results/plumber-echo-sluice/
+          if-no-files-found: warn
+          retention-days: 14

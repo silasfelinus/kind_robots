@@ -29,3 +29,19 @@ Use distinct audio resource types or a dedicated relation instead of
 misclassifying them as image embeddings/LoRAs. Verify actual model and
 adapter compatibility against the isolated speech benchmark before enabling
 rendering. Existing radio rendering and publication are unchanged.
+
+## Private saved settings
+
+The additive CharacterVoiceSetting table stores one account-local override per
+namespaced subject. The Family/Admin JWT endpoints
+GET and POST /api/serendipity/voice-profiles derive ownership from the session.
+POST accepts expectedRevision and a validated profile whose revision is exactly
+expectedRevision + 1. Creation uses revision zero as its precondition.
+Concurrent changes return conflict instead of overwriting another device.
+Only active, non-mature accessible catalog subjects or existing radio IDs may
+be assigned. Saved overrides are private, not global canon or render authority.
+
+Reference audio and audio LoRA assignments are deliberately rejected until
+typed Resources, access checks and trusted capability verification land.
+Saving a device, stock or paid-provider preference does not invoke an engine.
+No existing radio recording, character voice text or image LoRA row is migrated.

@@ -228,6 +228,7 @@ export const ModelName = {
   DailyDreamFeedback: 'DailyDreamFeedback',
   DailyDreamPitchReaction: 'DailyDreamPitchReaction',
   DailyDreamComment: 'DailyDreamComment',
+  CharacterVoiceSetting: 'CharacterVoiceSetting',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3528,6 +3529,18 @@ export const DailyDreamCommentScalarFieldEnum = {
 export type DailyDreamCommentScalarFieldEnum = (typeof DailyDreamCommentScalarFieldEnum)[keyof typeof DailyDreamCommentScalarFieldEnum]
 
 
+export const CharacterVoiceSettingScalarFieldEnum = {
+  userId: 'userId',
+  subjectKey: 'subjectKey',
+  revision: 'revision',
+  profileJson: 'profileJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CharacterVoiceSettingScalarFieldEnum = (typeof CharacterVoiceSettingScalarFieldEnum)[keyof typeof CharacterVoiceSettingScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -5637,6 +5650,14 @@ export const DailyDreamCommentOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyDreamCommentOrderByRelevanceFieldEnum = (typeof DailyDreamCommentOrderByRelevanceFieldEnum)[keyof typeof DailyDreamCommentOrderByRelevanceFieldEnum]
+
+
+export const CharacterVoiceSettingOrderByRelevanceFieldEnum = {
+  subjectKey: 'subjectKey',
+  profileJson: 'profileJson'
+} as const
+
+export type CharacterVoiceSettingOrderByRelevanceFieldEnum = (typeof CharacterVoiceSettingOrderByRelevanceFieldEnum)[keyof typeof CharacterVoiceSettingOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

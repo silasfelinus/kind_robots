@@ -1,4 +1,4 @@
-// The normal-route course drivers for Worlds 2-4, keyed by map node. Each
+// The normal-route course drivers for Worlds 2-5, keyed by map node. Each
 // driver supplies button frames to the live game; none injects a clear.
 import assert from 'node:assert/strict'
 import type { PlumberRun } from '../arcade/games/savePlumberPreview'
@@ -26,6 +26,13 @@ import {
   driveParadeStreet,
   driveStrongmanAlley,
 } from './savePlumberClockworkFairRoute'
+import { driveRopewayHome } from './savePlumberRopewayRoute'
+import { driveWindmillPlatform } from './savePlumberWindmillRoute'
+import { driveBecalmedInn } from './savePlumberInnRoute'
+import { driveAirshipYard } from './savePlumberAirshipRoute'
+import { driveGondolaKeep } from './savePlumberGondolaRoute'
+import { driveLightningRodRun } from './savePlumberRodRunRoute'
+import { driveThunderStation } from './savePlumberThunderRoute'
 
 const modeOf = (run: PlumberRun): string => run.mode
 
@@ -80,10 +87,11 @@ export function drivePressroom(run: PlumberRun) {
 }
 
 /** Each world's normal road, in map order, ending at its castle. */
-export const NORMAL_ROAD: Record<2 | 3 | 4, readonly string[]> = {
+export const NORMAL_ROAD: Record<2 | 3 | 4 | 5, readonly string[]> = {
   2: ['2-1', '2-2', '2-3', '2-h', '2-4', '2-f', '2-castle'],
   3: ['3-1', '3-2', '3-h', '3-3', '3-f', '3-4', '3-castle'],
   4: ['4-1', '4-2', '4-3', '4-h', '4-f', '4-4', '4-castle'],
+  5: ['5-1', '5-2', '5-h', '5-3', '5-f', '5-4', '5-castle'],
 }
 
 export const NORMAL_ROAD_DRIVERS: Record<string, (run: PlumberRun) => void> = {
@@ -116,4 +124,11 @@ export const NORMAL_ROAD_DRIVERS: Record<string, (run: PlumberRun) => void> = {
   '4-f': driveCalliopeKeep,
   '4-4': driveBigTopRigging,
   '4-castle': driveClocktop,
+  '5-1': driveRopewayHome,
+  '5-2': driveWindmillPlatform,
+  '5-h': driveBecalmedInn,
+  '5-3': driveAirshipYard,
+  '5-f': driveGondolaKeep,
+  '5-4': driveLightningRodRun,
+  '5-castle': driveThunderStation,
 }

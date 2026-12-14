@@ -102,6 +102,8 @@ export type PlumberSlot = {
   cottageRetry?: number
   /** World 3 courses cleared when a Beekeeper's Cottage round last paid. */
   beekeeper?: number
+  /** World 5 courses cleared when a Kitemaker's Loft round last paid. */
+  kitemaker?: number
   gurgle?: true
 }
 
@@ -508,6 +510,9 @@ export function readPlumberSlot(
       : {}),
     ...(count(r.beekeeper, 99) && r.beekeeper > 0
       ? { beekeeper: r.beekeeper }
+      : {}),
+    ...(count(r.kitemaker, 99) && r.kitemaker > 0
+      ? { kitemaker: r.kitemaker }
       : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }

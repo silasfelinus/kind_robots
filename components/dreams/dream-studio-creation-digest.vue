@@ -39,60 +39,63 @@
         {{ formatDay(group.day) }}
       </h2>
       <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
-      <article
-        v-for="card in group.items"
-        :key="card.key"
-        class="relative aspect-3/4 overflow-hidden rounded-2xl bg-neutral text-neutral-content shadow"
-      >
-        <img
-          :src="card.artUrl"
-          :alt="card.title"
-          loading="lazy"
-          class="absolute inset-0 size-full object-cover"
-        />
-        <div
-          class="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent"
-        />
-        <div class="absolute inset-x-0 bottom-0 p-2">
-          <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">
-            {{ 'kind' in card ? card.kind : 'Art Set' }}
-            <span v-if="card.isMature" class="text-warning"> · Mature</span>
-            <span v-if="!card.isPublic"> · Private</span>
-          </p>
-          <h3 class="line-clamp-2 font-serif text-sm font-black leading-tight">
-            {{ card.title }}
-          </h3>
-          <p v-if="'by' in card && card.by" class="text-[11px] opacity-80">
-            by {{ card.by }}
-          </p>
-        </div>
-        <button
-          v-if="archiveDream(card)"
-          type="button"
-          class="absolute left-1.5 top-1.5 rounded-full bg-neutral/80 px-2 py-1 text-[11px] font-bold text-neutral-content"
-          :aria-label="'Show dream details for ' + card.title"
-          :aria-expanded="expandedKey === card.key"
-          @click="expandedKey = expandedKey === card.key ? '' : card.key"
+        <article
+          v-for="card in group.items"
+          :key="card.key"
+          class="relative aspect-3/4 overflow-hidden rounded-2xl bg-neutral text-neutral-content shadow"
         >
-          {{ expandedKey === card.key ? 'Close' : 'Explore' }}
-        </button>
-        <button
-          v-if="user.isAdmin && 'entityId' in card"
-          type="button"
-          class="kr-studio-add-to-game absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-1 text-[11px] font-black text-primary-content shadow-lg"
-          aria-haspopup="dialog"
-          :aria-label="'Add ' + card.title + ' to a game'"
-          @click="gameCard = card"
-        >
-          <Icon name="kind-icon:plus" class="size-3.5" />
-          Game
-        </button>
-      </article>
+          <img
+            :src="card.artUrl"
+            :alt="card.title"
+            loading="lazy"
+            class="absolute inset-0 size-full object-cover"
+          />
+          <div
+            class="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent"
+          />
+          <div class="absolute inset-x-0 bottom-0 p-2">
+            <p
+              class="text-[10px] font-bold uppercase tracking-widest opacity-80"
+            >
+              {{ 'kind' in card ? card.kind : 'Art Set' }}
+              <span v-if="card.isMature" class="text-warning"> · Mature</span>
+              <span v-if="!card.isPublic"> · Private</span>
+            </p>
+            <h3
+              class="line-clamp-2 font-serif text-sm font-black leading-tight"
+            >
+              {{ card.title }}
+            </h3>
+            <p v-if="'by' in card && card.by" class="text-[11px] opacity-80">
+              by {{ card.by }}
+            </p>
+          </div>
+          <button
+            v-if="archiveDream(card)"
+            type="button"
+            class="absolute left-1.5 top-1.5 rounded-full bg-neutral/80 px-2 py-1 text-[11px] font-bold text-neutral-content"
+            :aria-label="'Show dream details for ' + card.title"
+            :aria-expanded="expandedKey === card.key"
+            @click="expandedKey = expandedKey === card.key ? '' : card.key"
+          >
+            {{ expandedKey === card.key ? 'Close' : 'Explore' }}
+          </button>
+          <button
+            v-if="user.isAdmin && 'entityId' in card"
+            type="button"
+            class="kr-studio-add-to-game absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-1 text-[11px] font-black text-primary-content shadow-lg"
+            aria-haspopup="dialog"
+            :aria-label="'Add ' + card.title + ' to a game'"
+            @click="gameCard = card"
+          >
+            <Icon name="kind-icon:plus" class="size-3.5" />
+            Game
+          </button>
+        </article>
       </div>
       <div
         v-if="
-          expandedDream &&
-          group.items.some((card) => card.key === expandedKey)
+          expandedDream && group.items.some((card) => card.key === expandedKey)
         "
         class="space-y-3 rounded-2xl border border-base-300 bg-base-200 p-3"
       >
@@ -108,7 +111,14 @@
       </div>
     </section>
     <p
-      v-if="!busy && !archive.loading && !groups.length && !error && !archive.lastError && !nextBefore"
+      v-if="
+        !busy &&
+        !archive.loading &&
+        !groups.length &&
+        !error &&
+        !archive.lastError &&
+        !nextBefore
+      "
       class="p-4 text-center text-sm opacity-70"
     >
       No completed creations yet.
@@ -171,7 +181,9 @@ const groups = computed(() => {
   if (kind.value === 'catalog') {
     for (const dream of archive.dreams) {
       if (dream.studio) continue
-      const slugDate = String(dream.slug || '').match(/^daily-dream-(\\d{4}-\\d{2}-\\d{2})-/)?.[1]
+      const slugDate = String(dream.slug || '').match(
+        /^daily-dream-(\\d{4}-\\d{2}-\\d{2})-/,
+      )?.[1]
       const created = new Date(dream.createdAt)
       if (!slugDate && !Number.isFinite(created.getTime())) continue
       entries.push({
@@ -180,13 +192,15 @@ const groups = computed(() => {
         kind: 'Dream',
         dreamId: dream.id,
         title: dream.title,
-        artUrl: resolveEntityArtwork(dream.ArtImage) ||
+        artUrl:
+          resolveEntityArtwork(dream.ArtImage) ||
           resolveEntityArtwork(dream.ArtImages?.[0]) ||
           resolveEntityArtwork(dream.ArtCollection) ||
           resolveEntityArtwork(dream.ArtCollections?.[0]?.ArtImages?.[0]) ||
           resolveEntityArtwork(dream.ArtCollections?.[0]) ||
           dream.PitchSheet?.imagePath ||
-          resolveEntityArtwork(dream) || '/images/amilogo.webp',
+          resolveEntityArtwork(dream) ||
+          '/images/amilogo.webp',
         isPublic: dream.isPublic === true,
         isMature: dream.isMature === true,
       })
@@ -204,7 +218,9 @@ function archiveDream(card: TimelineCard) {
   return id ? archive.dreams.find((dream) => dream.id === id) : undefined
 }
 const expandedDream = computed(() => {
-  const card = groups.value.flatMap((group) => group.items).find((item) => item.key === expandedKey.value)
+  const card = groups.value
+    .flatMap((group) => group.items)
+    .find((item) => item.key === expandedKey.value)
   return card ? archiveDream(card) : undefined
 })
 function formatDay(day: string) {
@@ -230,11 +246,7 @@ function reset() {
   error.value = ''
 }
 async function load(before = 0) {
-  if (
-    busy.value ||
-    !user.isLoggedIn ||
-    (!user.isFamily && !user.isAdmin)
-  )
+  if (busy.value || !user.isLoggedIn || (!user.isFamily && !user.isAdmin))
     return
   if (!before) reset()
   const current = epoch

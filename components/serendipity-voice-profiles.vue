@@ -59,6 +59,7 @@
         <div class="flex flex-wrap gap-1" aria-label="Speaking presets">
           <button v-for="preset in CHARACTER_VOICE_PRESETS" :key="preset.name" class="btn btn-xs" type="button" @click="applyPreset(preset)">{{ preset.name }}</button>
         </div>
+        <p class="kr-text-dim-xs">Presets adjust rate and pitch without replacing character acting direction.</p>
         <div class="grid grid-cols-2 gap-2">
           <label class="text-xs font-semibold">Rate
             <input v-model.number="draft.rate" class="kr-input-sm w-full" type="number" min="0.5" max="2" step="0.05" required />
@@ -156,7 +157,6 @@ function applyPreset(preset: VoicePreset) {
   if (!draft.value) return
   draft.value.rate = preset.rate
   draft.value.pitch = preset.pitch
-  if (preset.direction) draft.value.instructions = preset.direction
 }
 async function save() {
   if (!draft.value || !validDraft.value) return

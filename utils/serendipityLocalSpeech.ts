@@ -25,6 +25,9 @@ type RecognitionInstance = {
   maxAlternatives: number
   processLocally?: boolean
   onresult: ((event: RecognitionResultEvent) => void) | null
+  onstart: (() => void) | null
+  onaudiostart: (() => void) | null
+  onspeechstart: (() => void) | null
   onerror: ((event: { error: string }) => void) | null
   onend: (() => void) | null
   start: () => void
@@ -82,6 +85,8 @@ export async function installLocalSpeech(lang: string): Promise<boolean> {
 
 export type LocalRecognizerHandlers = {
   onFinal: (transcript: string, confidence: number) => void
+  onInterim?: (transcript: string) => void
+  onActivity?: (activity: 'started' | 'audio' | 'speech') => void
   onError: (error: string) => void
   onEnd: () => void
 }
@@ -101,15 +106,21 @@ export function createLocalRecognizer(
   if (recognition.processLocally !== true) return null
   recognition.lang = lang
   recognition.continuous = true
-  recognition.interimResults = false
+  recognition.interimResults = true
+  recognition.onstart = () => handlers.onActivity?.('started')
+  recognition.onaudiostart = () => handlers.onActivity?.('audio')
+  recognition.onspeechstart = () => handlers.onActivity?.('speech')
   recognition.maxAlternatives = 1
   recognition.onresult = (event) => {
+    const interim: string[] = []
     for (let index = event.resultIndex; index < event.results.length; index++) {
       const result = event.results[index]
       const best = result?.[0]
       if (result?.isFinal && best?.transcript)
         handlers.onFinal(best.transcript, best.confidence)
+      else if (best?.transcript) interim.push(best.transcript)
     }
+    handlers.onInterim?.(interim.join(' ').slice(0, 2000))
   }
   recognition.onerror = (event) => handlers.onError(event.error)
   recognition.onend = () => handlers.onEnd()

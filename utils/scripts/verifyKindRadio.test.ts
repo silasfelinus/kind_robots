@@ -1412,3 +1412,7 @@ assert.equal(
 assert.match(voiceEditor, /voice\.askCharacter/)
 assert.match(playbackStore, /request\('\/api\/replies\/' \+ requestId\)/)
 assert.match(playbackStore, /turn !== replyGeneration/)
+
+assert.match(voiceEditor, /data-testid="serendipity-character-gallery"/)
+assert.match(voiceEditor, /DEFAULT_SERENDIPITY_KEY/)
+assert.match(voiceEditor, /settings\.refresh\(query\.value, page\.value \+ 1\)/)

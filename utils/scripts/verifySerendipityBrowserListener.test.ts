@@ -277,7 +277,13 @@ assert.match(
   /BrowserListenerLease\.acquire[\s\S]*createLocalRecognizer/,
   'acquire before opening the microphone',
 )
-assert.match(store, /visibilitychange/, 'hidden tabs fail closed')
+assert.match(store, /document\.hidden && pauseWhenHidden\.value/, 'hidden tabs pause by default, with explicit opt-out')
+assert.match(store, /else if \(lease && !lease\.valid\)/)
+assert.match(store, /lastHeard\.value = transcript\.slice\(0, 2000\)[\s\S]*const task = wakeTask\(transcript\)/)
+assert.match(speech, /interimResults = true/)
+assert.match(speech, /handlers\.onInterim/)
+assert.match(store, /onActivity:/)
+assert.match(store, /pauseWhenHidden = ref\(true\)/)
 assert.doesNotMatch(store, /sendVoiceText/, 'speech never uses the typed route')
 const page = readFileSync(
   new URL('../../components/pages/serendipity-page.vue', import.meta.url),
@@ -289,6 +295,8 @@ assert.match(
   'speech uses only the leased route; typed input keeps the typed route',
 )
 assert.match(page, /listener\.loadSetting\(/)
+assert.match(page, /data-testid="serendipity-live-transcript"/)
+assert.match(page, /listener\.setPauseWhenHidden/)
 
 assert.match(page, /<header-page-tools v-if="listener.enabled">/)
 assert.match(page, /data-testid="serendipity-header-mic"/)

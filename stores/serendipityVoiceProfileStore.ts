@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
+import { catalogPortrait } from '@/utils/serendipityPortrait'
 import { performFetch } from '@/stores/utils'
 import {
   characterVoiceKey,
@@ -13,7 +14,7 @@ import {
   MAX_SAVED_VOICE_PROFILES,
 } from '@/utils/characterVoiceStorage'
 
-export type VoiceCatalogChoice = VoiceSubject & { name: string }
+export type VoiceCatalogChoice = VoiceSubject & { name: string; portrait: string }
 
 export const useSerendipityVoiceProfileStore = defineStore(
   'serendipityVoiceProfiles',
@@ -51,7 +52,7 @@ export const useSerendipityVoiceProfileStore = defineStore(
           name: voice.name + ' (' + voice.lang + ')',
         }))
     }
-    async function refresh(query = '') {
+    async function refresh(query = '', page = 0) {
       const accountId = owner()
       if (!accountId || busy.value) return false
       const session = generation
@@ -66,7 +67,7 @@ export const useSerendipityVoiceProfileStore = defineStore(
           more: boolean
         }>(
           '/api/serendipity/voice-profiles?q=' +
-            encodeURIComponent(query.trim().slice(0, 100)),
+            encodeURIComponent(query.trim().slice(0, 100)) + '&page=' + page,
           { cache: 'no-store', redirect: 'error' },
         )
         if (session !== generation || owner() !== accountId) return false
@@ -87,13 +88,14 @@ export const useSerendipityVoiceProfileStore = defineStore(
         )
           throw new Error('Duplicate saved profile')
         profiles.value = saved
-        choices.value = data.choices.filter(
+        const incoming = data.choices.filter(
           (choice) =>
-            ['bot', 'character', 'radio'].includes(choice.kind) &&
+            ['bot', 'character', 'radio', 'assistant'].includes(choice.kind) &&
             typeof choice.id === 'string' &&
             /^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) &&
             typeof choice.name === 'string',
-        )
+        ).map(choice => ({ ...choice, portrait: catalogPortrait(typeof choice.portrait === 'string' ? choice.portrait : null) }))
+        choices.value = page === 0 ? incoming : [...new Map([...choices.value, ...incoming].map(item => [characterVoiceKey(item), item])).values()]
         more.value = data.more
         loaded.value = true
         return true

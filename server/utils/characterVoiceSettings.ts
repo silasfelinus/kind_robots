@@ -23,6 +23,7 @@ export async function accessibleVoiceSubject(
   userId: number,
   isAdmin: boolean,
 ): Promise<boolean> {
+  if (subject.kind === 'assistant') return subject.id === 'serendipity'
   if (subject.kind === 'radio')
     return RADIO_VOICES.some((card) => card.id === subject.id)
   const where = {

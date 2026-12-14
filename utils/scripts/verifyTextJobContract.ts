@@ -654,7 +654,9 @@ assert.match(
 // Telemetry is independent of claim/summary recovery and must never release
 // a live inference lease or materialize scheduled work.
 const workerSource = route('worker.post.ts')
-const telemetryStart = workerSource.indexOf("if (body.operation === 'telemetry')")
+const telemetryStart = workerSource.indexOf(
+  "if (body.operation === 'telemetry')",
+)
 const claimStart = workerSource.indexOf("if (body.operation === 'claim'")
 assert.ok(telemetryStart >= 0 && claimStart > telemetryStart)
 const telemetryBranch = workerSource.slice(telemetryStart, claimStart)

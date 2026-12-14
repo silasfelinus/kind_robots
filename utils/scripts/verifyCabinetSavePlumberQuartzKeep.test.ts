@@ -5,8 +5,9 @@
 // crystal door that only its prism opens, and only a Bottled Storm gust
 // turned off the hall's crystal faces reaches the prism: one face straight
 // up, two faces up and over past a decoy, or up and back west. The Echo
-// Warden and the Crystal Growth Wildwater are covered here too; the echo
-// corridor Test remains a later slice of t-070. Every replay plays ordinary
+// Warden, the Crystal Growth Wildwater and the echo corridor Test (bell
+// chambers: low peals jumped, high peals ducked, then changing peals whose
+// tilt names the coming height) are covered too. Every replay plays ordinary
 // input frames; the localized witnesses start her at the beat they test. No
 // heroine special (Y) is pressed anywhere: the route uses the shared moveset.
 import assert from 'node:assert/strict'
@@ -14,6 +15,9 @@ import {
   CAMPAIGN,
   GEAR_COURSE_CODES,
   QUARTZ,
+  QUARTZ_BELLS,
+  QUARTZ_BELL_PERIOD,
+  QUARTZ_CHAMBER_WIDTH,
   QUARTZ_HALL_WIDTH,
   QUARTZ_KEEP,
   QUARTZ_LOCKS,
@@ -32,7 +36,18 @@ import {
   nodeReachable,
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
-import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  ECHO_BELL_HIGH,
+  ECHO_BELL_LOW,
+  ECHO_BELL_SPEED,
+  ECHO_BELL_TILT,
+  PlumberRun,
+  echoBellPeal,
+  echoBellPhase,
+  echoBellTilting,
+  echoBellWaves,
+  type EchoBell,
+} from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
@@ -41,7 +56,7 @@ const def = QUARTZ_KEEP
 const modeOf = (run: PlumberRun): string => run.mode
 type Input = ReturnType<typeof emptyInput>
 const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
-const { halls, cutting, vault, arena, finish } = QUARTZ
+const { halls, cutting, vault, arena, corridor, finish } = QUARTZ
 const FLOOR = QUARTZ.floor
 
 // Wiring: node 6-f plays Quartz Keep, a new course with its own code.
@@ -95,6 +110,47 @@ for (const hall of halls) {
   assert.equal(hall.wall - hall.left + 1, QUARTZ_HALL_WIDTH)
   assert.ok(hall.prism.col < hall.door.col, 'the prism is west of its door')
 }
+// The echo corridor: past the Warden's wall and before the goal, a bell in
+// every chamber, low peals, then high, then changing ones. Each ring's
+// shockwaves die at the chamber walls before the bell tilts again, and the
+// tilt is a cue of half a second.
+assert.equal(corridor.from, arena.end + 1)
+assert.ok(finish.from > corridor.end && finish.goal > corridor.end)
+assert.deepEqual(def.echoBells, QUARTZ_BELLS)
+assert.equal(QUARTZ_BELLS.length, corridor.chambers.length)
+assert.ok(ECHO_BELL_TILT <= 30, 'the tell is half a second or less')
+const parts = corridor.chambers.map((c) => c.part)
+assert.deepEqual([...new Set(parts)], ['low', 'high', 'changing'])
+for (const chamber of corridor.chambers) {
+  const peal = new Set(chamber.peal)
+  if (chamber.part === 'changing') assert.equal(peal.size, 2, 'it changes')
+  else assert.deepEqual([...peal], [chamber.part])
+  assert.equal(chamber.wall - chamber.left + 1, QUARTZ_CHAMBER_WIDTH)
+  assert.ok(chamber.bell > chamber.left && chamber.bell < chamber.wall)
+  // The lintel is overhead only: she walks under it, and no jump skips it.
+  assert.equal(solid(chamber.left, 16), SOLID_BLOCK)
+  for (let row = 17; row < FLOOR; row++)
+    assert.equal(solid(chamber.left, row), 0)
+}
+for (let k = 1; k < corridor.chambers.length; k++)
+  assert.notEqual(
+    corridor.chambers[k]!.phase,
+    corridor.chambers[k - 1]!.phase,
+    'neighbouring bells ring apart',
+  )
+assert.ok(
+  (QUARTZ_CHAMBER_WIDTH * TILE) / ECHO_BELL_SPEED <
+    QUARTZ_BELL_PERIOD - ECHO_BELL_TILT,
+  'a ring dies before its bell tilts again',
+)
+// Localized: over a whole cycle every wave stays inside its own chamber.
+for (const bell of QUARTZ_BELLS)
+  for (let t = 0; t < 3 * bell.period; t++)
+    for (const wave of echoBellWaves(bell, 1000 + t)) {
+      assert.ok(wave.x >= bell.from * TILE && wave.x <= (bell.to + 1) * TILE)
+      assert.ok(!echoBellTilting(bell, 1000 + t), 'no wave while it tilts')
+    }
+
 // The vault prism hangs far above any jump shot.
 assert.ok(vault.prism.row <= FLOOR - 14)
 for (const face of vault.faces.slice(1)) assert.ok(face.row <= FLOOR - 10)
@@ -243,6 +299,111 @@ const cuttingFlag = (run: PlumberRun) =>
   assert.equal(run.echoWardenOpen, false)
 }
 
+// The echo corridor Test, witness by witness. A chamber's bell tilts, then
+// rings, and its shockwave runs along the floor at the coming height.
+{
+  const bellOf = (part: string) => {
+    const k = corridor.chambers.findIndex((c) => c.part === part)
+    return { chamber: corridor.chambers[k]!, bell: QUARTZ_BELLS[k]! }
+  }
+  /** Wait at her spot until the bell's next ring reaches her. */
+  const untilRing = (run: PlumberRun, bell: EchoBell) => {
+    for (let i = 0; i < bell.period + 2; i++) {
+      if (echoBellTilting(bell, run.tick)) break
+      frame(run)
+    }
+    assert.ok(echoBellTilting(bell, run.tick), 'the bell tilts first')
+    const coming = echoBellPeal(bell, run.tick, 1)
+    for (let i = 0; i < ECHO_BELL_TILT + 1; i++) {
+      if (echoBellPhase(bell, run.tick) === 0) break
+      frame(run)
+    }
+    assert.equal(echoBellPeal(bell, run.tick), coming, 'the tilt named it')
+    return coming
+  }
+  /** Ticks until the ring's westward wave reaches x. */
+  const reach = (bell: EchoBell, x: number) =>
+    Math.floor(((bell.col + 0.5) * TILE - x) / ECHO_BELL_SPEED)
+
+  // Low peal: standing still, the low ring knocks her; a hop as it comes
+  // clears it.
+  {
+    const { chamber, bell } = bellOf('low')
+    const spot = chamber.left + 6
+    const stand = fixture(spot)
+    assert.equal(untilRing(stand, bell), 'low')
+    for (let i = 0; i < reach(bell, stand.hero.x) + 12; i++) frame(stand)
+    assert.equal(stand.bellHits, 1, 'a low ring knocks a standing heroine')
+    const hop = fixture(spot)
+    untilRing(hop, bell)
+    const wait = reach(bell, hop.hero.x) - 5
+    for (let i = 0; i < wait; i++) frame(hop)
+    frame(hop, ['a'], ['a'])
+    for (let i = 0; i < 14; i++) frame(hop, ['a'])
+    for (let i = 0; i < 40; i++) frame(hop)
+    assert.equal(hop.bellHits, 0, 'a hop clears the low ring')
+    assert.equal(hop.deaths, 0)
+    // Ducking does not: a low ring runs along the floor.
+    const duck = fixture(spot)
+    untilRing(duck, bell)
+    for (let i = 0; i < reach(bell, duck.hero.x) + 12; i++)
+      frame(duck, ['down'])
+    assert.equal(duck.bellHits, 1, 'no ducking under a low ring')
+  }
+  // High peal: standing still, the high ring knocks her; ducking clears it,
+  // and a hop into it does not.
+  {
+    const { chamber, bell } = bellOf('high')
+    const spot = chamber.left + 6
+    const stand = fixture(spot)
+    assert.equal(untilRing(stand, bell), 'high')
+    for (let i = 0; i < reach(bell, stand.hero.x) + 12; i++) frame(stand)
+    assert.equal(stand.bellHits, 1, 'a high ring knocks a standing heroine')
+    const duck = fixture(spot)
+    untilRing(duck, bell)
+    for (let i = 0; i < reach(bell, duck.hero.x) + 16; i++)
+      frame(duck, ['down'])
+    assert.equal(duck.bellHits, 0, 'ducking clears the high ring')
+    const hop = fixture(spot)
+    untilRing(hop, bell)
+    for (let i = 0; i < reach(bell, hop.hero.x) - 5; i++) frame(hop)
+    frame(hop, ['a'], ['a'])
+    for (let i = 0; i < 14; i++) frame(hop, ['a'])
+    assert.equal(hop.bellHits, 1, 'a hop meets the high ring')
+  }
+  // Changing peal: ring after ring the height changes, and each tilt names
+  // the ring to come; the ring's height is the one its tilt named.
+  {
+    const { bell } = bellOf('changing')
+    const seen: string[] = []
+    for (let t = bell.period; t < 6 * bell.period; t++) {
+      if (echoBellPhase(bell, t) !== bell.period - ECHO_BELL_TILT) continue
+      const named = echoBellPeal(bell, t, 1)
+      const after = t + ECHO_BELL_TILT + 2
+      const wave = echoBellWaves(bell, after)[0]!
+      const height = bell.row * TILE - wave.y
+      assert.equal(height, named === 'high' ? ECHO_BELL_HIGH : ECHO_BELL_LOW)
+      seen.push(named)
+    }
+    assert.ok(new Set(seen).size === 2, `the peal changes (${seen})`)
+  }
+  // A ring stays in its chamber: past the lintel, the next chamber's west
+  // floor is quiet while this bell rings.
+  {
+    const { chamber, bell } = bellOf('high')
+    const next = fixture(chamber.wall + 2)
+    for (let i = 0; i < 2 * bell.period; i++) frame(next, ['down'])
+    for (let i = 0; i < bell.period; i++) frame(next)
+    assert.equal(next.hero.x < (chamber.wall + 4) * TILE, true)
+    const neighbour = QUARTZ_BELLS[corridor.chambers.indexOf(chamber) + 1]!
+    const theirs = echoBellWaves(neighbour, next.tick)
+    assert.ok(theirs.every((w) => w.x >= neighbour.from * TILE))
+  }
+  console.log(
+    `Quartz Keep echo corridor: ${corridor.chambers.length} bell chambers (${parts.filter((p) => p === 'low').length} low, ${parts.filter((p) => p === 'high').length} high, ${parts.filter((p) => p === 'changing').length} changing)`,
+  )
+}
+
 // Wildwater, Crystal Growth: the tap in the cutting room makes every landing
 // plant a crystal that grows two rows once she steps off it. The Pearl hangs
 // out of reach of a plain jump from the floor or from one crystal; a second
@@ -324,12 +485,15 @@ for (const heroine of [3, 0]) {
   let ticks = 0
   let jump = 0
   let cutTicks = -1
-  while (modeOf(full) === 'play' && ticks < 60 * 300) {
+  let corridorTicks = -1
+  while (modeOf(full) === 'play' && ticks < 60 * 330) {
     const x = full.hero.x
     full.update(pilot.pilotInput())
     jump = Math.max(jump, Math.abs(full.hero.x - x))
     if (modeOf(full) === 'play') ticks++
     if (cutTicks < 0 && cuttingFlag(full).reached) cutTicks = ticks
+    if (corridorTicks < 0 && full.hero.x > corridor.from * TILE)
+      corridorTicks = ticks
   }
   assert.equal(full.mode, 'clear')
   assert.ok(full.cleared.includes(def.code), 'Quartz Keep cleared')
@@ -342,17 +506,21 @@ for (const heroine of [3, 0]) {
     'every hall door opened on the way',
   )
   assert.equal(full.gear?.taken, false, 'the Gear is a secret off the route')
-  // The corridor Test still adds the rest of the fortress timing band.
+  assert.equal(full.bellHits, 0, 'the corridor is crossed without a knock')
   assert.ok(
-    ticks >= 60 * 60 && ticks <= 60 * 200,
-    `the halls play in 60-200 s (${ticks} ticks)`,
+    ticks >= 60 * 150 && ticks <= 60 * 300,
+    `the fortress plays in 150-300 s (${ticks} ticks)`,
+  )
+  assert.ok(
+    ticks - corridorTicks >= 60 * 30,
+    `the echo corridor is a real Test (${((ticks - corridorTicks) / 60).toFixed(1)} s)`,
   )
   assert.ok(
     cutTicks > ticks * 0.3 && cutTicks < ticks * 0.6,
     `the cutting room is mid-course (${cutTicks} of ${ticks} ticks)`,
   )
   console.log(
-    `Quartz Keep connected halls (heroine ${heroine}): ${(ticks / 60).toFixed(2)} s, cutting room at ${(cutTicks / 60).toFixed(2)} s, ${full.ricochets} ricochets, ${stage.cols}x${stage.rows} tiles, ${full.deaths} deaths`,
+    `Quartz Keep connected clear (heroine ${heroine}): ${(ticks / 60).toFixed(2)} s, cutting room at ${(cutTicks / 60).toFixed(2)} s, corridor from ${(corridorTicks / 60).toFixed(2)} s, ${full.ricochets} ricochets, ${stage.cols}x${stage.rows} tiles, ${full.deaths} deaths`,
   )
   for (let i = 0; i < 1200 && modeOf(full) !== 'map'; i++) frame(full)
   assert.equal(modeOf(full), 'map', 'back on the map')
@@ -401,7 +569,7 @@ for (const heroine of [3, 0]) {
     'she respawns at the cutting room',
   )
   assert.ok(run.gears.has(def.code), 'the Gear is kept')
-  for (let i = 0; i < 60 * 200 && modeOf(run) === 'play'; i++)
+  for (let i = 0; i < 60 * 260 && modeOf(run) === 'play'; i++)
     run.update(pilot.pilotInput())
   assert.equal(modeOf(run), 'clear')
   assert.equal(run.deaths, 1)

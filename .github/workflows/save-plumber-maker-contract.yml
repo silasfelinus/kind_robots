@@ -241,7 +241,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts
       - name: Verify Gondola Keep wind rooms, winch gondola, walkway Gear, The Weathercock, Dead Calm and the windmill-blade Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGondolaKeep.test.ts
-      - name: Verify Quartz Keep ricochet halls, cutting room, geode vault three-bounce Gear
+      - name: Verify Quartz Keep ricochet halls, cutting room, geode vault Gear, Echo Warden, Crystal Growth and the echo corridor Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberQuartzKeep.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBellows.test.ts

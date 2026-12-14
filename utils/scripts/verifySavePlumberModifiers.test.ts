@@ -113,6 +113,11 @@ assert.deepEqual(
   'a locked modifier cannot be switched on',
 )
 assert.ok(PLUMBER_GRAVITY_SCALE.heavy > 1 && PLUMBER_GRAVITY_SCALE.low < 1)
+// Above ~1.15 the campaign's running-jump gaps stop clearing (t-107 tuning).
+assert.ok(
+  PLUMBER_GRAVITY_SCALE.heavy < 1.15,
+  'heavy keeps every authored gap clearable',
+)
 
 // --- Saves: old files, tampering, unique counting, cloud merges -----------
 const gears = (n: number) => GEAR_COURSE_CODES.slice(0, n)
@@ -375,7 +380,7 @@ for (const gravity of ['heavy', 'low'] as const) {
 const heavyApex = apex(jumpTrace(labRun(mods({ gravity: 'heavy' }))))
 const lowApex = apex(jumpTrace(labRun(mods({ gravity: 'low' }))))
 const normalApex = apex(normalTrace)
-assert.ok(heavyApex > normalApex + 8, 'heavy gravity jumps lower')
+assert.ok(heavyApex > normalApex + 6, 'heavy gravity jumps lower')
 assert.ok(lowApex < normalApex - 8, 'low gravity jumps higher')
 console.log(
   `Jump rise: normal ${(21 * TILE - HERO_TALL - normalApex).toFixed(1)}px, ` +

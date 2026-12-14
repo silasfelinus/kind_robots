@@ -1,124 +1,103 @@
 <template>
-  <section class="space-y-3 rounded-xl border border-base-300 bg-base-200 p-3">
-    <header class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h2 class="font-serif text-2xl font-bold">Creation digest</h2>
-        <p class="text-sm opacity-70">
-          Your delivered creations by Pacific date. Reading the archive never
-          starts generation.
-        </p>
-      </div>
+  <section class="space-y-2" data-testid="dream-studio-creation-digest">
+    <div class="flex flex-wrap items-center gap-1">
       <button
         type="button"
-        class="btn btn-sm btn-outline"
+        class="btn btn-ghost btn-sm btn-circle"
+        aria-label="Previous day"
         :disabled="busy"
-        @click="load()"
+        @click="day = addPacificDays(day, -1)"
       >
-        Refresh
+        <Icon name="kind-icon:chevron-left" class="size-4" />
       </button>
-    </header>
-    <div class="flex flex-wrap items-center gap-2">
-      <label class="flex items-center gap-2 text-sm font-semibold"
-        >Pacific date
+      <label class="font-serif text-lg font-black">
+        <span class="sr-only">Pacific date</span>
         <input
           v-model="day"
           type="date"
           :max="today"
           min="2000-01-01"
-          class="input input-bordered input-sm"
+          class="w-36 bg-transparent"
           :disabled="busy"
-      /></label>
+        />
+      </label>
       <button
         type="button"
-        class="btn btn-sm btn-ghost"
-        :disabled="busy"
-        @click="day = addPacificDays(today, -1)"
+        class="btn btn-ghost btn-sm btn-circle"
+        aria-label="Next day"
+        :disabled="busy || day >= today"
+        @click="day = addPacificDays(day, 1)"
       >
-        Previous day
+        <Icon name="kind-icon:chevron-right" class="size-4" />
       </button>
-      <button
-        type="button"
-        class="btn btn-sm btn-ghost"
-        :disabled="busy"
-        @click="day = today"
-      >
-        Today
-      </button>
+      <span class="flex-1" />
       <button
         v-for="option in ['catalog', 'art-set'] as const"
         :key="option"
         type="button"
-        class="btn btn-sm"
-        :class="kind === option ? 'btn-primary' : 'btn-outline'"
+        class="rounded-full px-3 py-1 text-sm font-semibold"
+        :class="
+          kind === option
+            ? 'bg-primary text-primary-content'
+            : 'hover:bg-base-200'
+        "
         :aria-pressed="kind === option"
         :disabled="busy"
         @click="kind = option"
       >
-        {{ option === 'catalog' ? 'Resources' : 'Art Sets' }}
+        {{ option === 'catalog' ? 'Creations' : 'My Art Sets' }}
       </button>
     </div>
     <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
-    <p v-if="busy" role="status" class="text-sm opacity-70">
-      Loading receipts…
-    </p>
-    <p
-      v-if="!busy && !cards.length && nextBefore === null && !error"
-      class="text-sm opacity-70"
-    >
-      No delivered creations found for this date.
-    </p>
-    <div
-      class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"
-    >
+    <div class="flex gap-3 overflow-x-auto overscroll-x-contain pb-2">
       <article
         v-for="card in cards"
         :key="card.key"
-        class="overflow-hidden rounded-lg border border-base-300 bg-base-100"
+        class="relative aspect-3/4 w-36 shrink-0 overflow-hidden rounded-2xl bg-neutral text-neutral-content shadow sm:w-44"
       >
         <img
           :src="card.artUrl"
           :alt="card.title"
           loading="lazy"
-          class="aspect-square w-full object-cover"
+          class="absolute inset-0 size-full object-cover"
         />
-        <div class="space-y-1 p-3">
-          <h3 class="font-serif font-bold">{{ card.title }}</h3>
-          <p v-if="'entityId' in card" class="text-xs opacity-70">
-            {{ card.kind }} #{{ card.entityId }} · Request #{{ card.requestId }}
+        <div
+          class="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent"
+        />
+        <div class="absolute inset-x-0 bottom-0 p-2">
+          <p class="text-[10px] font-bold uppercase tracking-widest opacity-80">
+            {{ 'entityId' in card ? card.kind : 'Art Set' }}
+            <span v-if="card.isMature" class="text-warning"> · Mature</span>
+            <span v-if="!card.isPublic"> · Private</span>
           </p>
-          <p v-else class="text-xs opacity-70">
-            Art Set #{{ card.setId }} · Image {{ card.ordinal }}
+          <h3 class="line-clamp-2 font-serif text-sm font-black leading-tight">
+            {{ card.title }}
+          </h3>
+          <p v-if="'by' in card && card.by" class="text-[11px] opacity-80">
+            by {{ card.by }}
           </p>
-          <p class="text-xs opacity-70">
-            Artwork #{{ card.artImageId }} ·
-            {{ card.isPublic ? 'Public' : 'Private' }}
-          </p>
-          <a
-            :href="card.artUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link text-sm"
-            >View delivered artwork</a
-          >
         </div>
       </article>
+      <div
+        v-if="!busy && !cards.length && !error"
+        class="grid h-40 flex-1 place-items-center rounded-2xl border border-dashed border-base-300 text-sm opacity-60"
+      >
+        Nothing finished on this day.
+      </div>
+      <div
+        v-if="busy && !cards.length"
+        class="h-40 w-36 shrink-0 animate-pulse rounded-2xl bg-base-300 sm:w-44"
+      />
+      <button
+        v-if="nextBefore !== null"
+        type="button"
+        class="grid w-24 shrink-0 place-items-center rounded-2xl border border-dashed border-base-300 text-sm font-semibold"
+        :disabled="busy"
+        @click="load(nextBefore)"
+      >
+        More
+      </button>
     </div>
-    <button
-      v-if="nextBefore !== null"
-      type="button"
-      class="btn btn-sm btn-outline"
-      :disabled="busy"
-      @click="load(nextBefore)"
-    >
-      Load more receipts
-    </button>
-    <p
-      v-if="!busy && !cards.length && nextBefore !== null"
-      class="text-xs opacity-70"
-    >
-      No matching receipts in this page. Older receipts may still match the
-      chosen date.
-    </p>
   </section>
 </template>
 
@@ -145,6 +124,8 @@ const busy = ref(false)
 const error = ref('')
 let epoch = 0
 let mounted = false
+// The digest opens on yesterday; if that day is empty, show today instead.
+let openedOnToday = false
 function reset() {
   epoch++
   cards.value = []
@@ -181,6 +162,15 @@ async function load(before = 0) {
     )
     cards.value = mergeStudioCompletionPage(before ? cards.value : [], visible)
     nextBefore.value = response.data.nextBefore
+    if (
+      !before &&
+      !visible.length &&
+      !openedOnToday &&
+      day.value === addPacificDays(today, -1)
+    ) {
+      openedOnToday = true
+      day.value = today
+    }
   } catch (reason) {
     if (current === epoch)
       error.value =

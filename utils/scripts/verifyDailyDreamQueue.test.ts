@@ -1267,7 +1267,17 @@ const completionFeed = readFileSync(
   'server/utils/dailyDreamCompletionFeed.ts',
   'utf8',
 )
-assert.ok(completionFeed.includes('dailyDreamDraftWhere(auth)'))
+// Family-wide: every active member's submitted requests, maturity-gated.
+assert.ok(
+  completionFeed.includes(
+    'dailyDreamFamilyCompletionScope(viewerShowsMature(auth.user))',
+  ),
+)
+assert.ok(completionFeed.includes('...(showMature ? {} : { isMature: false })'))
+assert.ok(
+  completionFeed.includes('job.userId !== parent.userId') ||
+    completionFeed.includes('userId: { in: owners }'),
+)
 assert.ok(completionFeed.includes("status: 'DELIVERED'"))
 assert.ok(!completionFeed.includes('.create('))
 assert.ok(!completionFeed.includes('.update('))

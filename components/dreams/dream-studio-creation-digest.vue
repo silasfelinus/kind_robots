@@ -19,6 +19,21 @@
       </button>
     </div>
     <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
+    <div
+      v-if="kind === 'catalog' && archive.lastError"
+      class="flex flex-wrap items-center gap-2 text-sm text-error"
+      role="alert"
+    >
+      {{ archive.lastError }}
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        :disabled="archive.loading"
+        @click="archive.fetchArchive(true)"
+      >
+        Retry archive
+      </button>
+    </div>
     <section v-for="group in groups" :key="group.day" class="space-y-2">
       <h2 class="font-serif text-lg font-black">
         {{ formatDay(group.day) }}
@@ -54,11 +69,13 @@
         <button
           v-if="archiveDream(card)"
           type="button"
-          class="absolute inset-0 rounded-2xl focus-visible:ring-2 focus-visible:ring-primary"
+          class="absolute left-1.5 top-1.5 rounded-full bg-neutral/80 px-2 py-1 text-[11px] font-bold text-neutral-content"
           :aria-label="'Show dream details for ' + card.title"
           :aria-expanded="expandedKey === card.key"
           @click="expandedKey = expandedKey === card.key ? '' : card.key"
-        />
+        >
+          {{ expandedKey === card.key ? 'Close' : 'Explore' }}
+        </button>
         <button
           v-if="user.isAdmin && 'entityId' in card"
           type="button"
@@ -72,13 +89,26 @@
         </button>
       </article>
       </div>
-      <daily-digest-object-gallery
-        v-if="expandedDream && group.items.some((card) => card.key === expandedKey)"
-        :dream="expandedDream"
-      />
+      <div
+        v-if="
+          expandedDream &&
+          group.items.some((card) => card.key === expandedKey)
+        "
+        class="space-y-3 rounded-2xl border border-base-300 bg-base-200 p-3"
+      >
+        <h3 class="font-serif text-lg font-black">{{ expandedDream.title }}</h3>
+        <p class="text-sm leading-relaxed">
+          {{
+            expandedDream.pitch ||
+            expandedDream.description ||
+            expandedDream.flavorText
+          }}
+        </p>
+        <daily-digest-object-gallery :dream="expandedDream" />
+      </div>
     </section>
     <p
-      v-if="!busy && !archive.loading && !groups.length && !error && !nextBefore"
+      v-if="!busy && !archive.loading && !groups.length && !error && !archive.lastError && !nextBefore"
       class="p-4 text-center text-sm opacity-70"
     >
       No completed creations yet.
@@ -165,8 +195,12 @@ const groups = computed(() => {
   return groupStudioTimeline(entries)
 })
 function archiveDream(card: TimelineCard) {
-  const id = 'dreamId' in card ? card.dreamId :
-    'entityId' in card && card.entityType === 'dream' ? card.entityId : null
+  const id =
+    'dreamId' in card
+      ? card.dreamId
+      : 'entityId' in card && card.entityType === 'dream'
+        ? card.entityId
+        : null
   return id ? archive.dreams.find((dream) => dream.id === id) : undefined
 }
 const expandedDream = computed(() => {
@@ -205,6 +239,7 @@ async function load(before = 0) {
   if (!before) reset()
   const current = epoch
   busy.value = true
+  error.value = ''
   try {
     const page = await requests.completions(kind.value, before)
     if (current !== epoch) return

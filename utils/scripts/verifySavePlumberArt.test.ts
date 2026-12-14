@@ -8,6 +8,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
+  GLOWPIPE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -55,6 +56,18 @@ import {
   silicaCaveFade,
   silicaDripBackdrop,
   silicaDripCrop,
+  GLOWPIPE_ART,
+  GLOWPIPE_CAVERN_FADE,
+  GLOWPIPE_CODE,
+  GLOWPIPE_LAMP_FOCUS,
+  GLOWPIPE_MINE_FOCUS,
+  GLOWPIPE_STONE_HEIGHT,
+  glowpipeArt,
+  glowpipeCavernFade,
+  glowpipeLampBackdrop,
+  glowpipeLampCrop,
+  glowpipeMineBackdrop,
+  glowpipePipeBox,
   ROD_RUN_CODE,
   ROD_RUN_COIL_BAND,
   ROD_RUN_ROD_HEIGHT,
@@ -196,6 +209,12 @@ import {
   SILICA_ARCH,
   SILICA_INSERT,
   SILICA_SPLICE,
+  GLOW_FLOOR,
+  GLOW_INSERT,
+  GLOW_LAMP,
+  GLOW_MINE,
+  GLOW_SPLICE,
+  GLOW_SPUR,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1472,6 +1491,126 @@ assert.equal(silicaArt('6-2'), null)
   // Faces and prisms keep to about a tile so the angle and lit glow read.
   assert.ok(SILICA_FACE_HEIGHT >= TILE && SILICA_FACE_HEIGHT <= 2 * TILE)
   assert.ok(SILICA_PRISM_HEIGHT >= 14 && SILICA_PRISM_HEIGHT <= 2 * TILE)
+}
+
+// Glowpipe Caverns (stage 6-2): five reviewed keepers, opt-in delivery.
+assert.deepEqual(GLOWPIPE_DELIVERY_CANDIDATES, {
+  glowpipeCavernsBackdrop: {
+    path: GLOWPIPE_ART.cavern,
+    job: 83721,
+    image: 289624,
+  },
+  glowpipeLampRoom: { path: GLOWPIPE_ART.lamp, job: 83722, image: 289625 },
+  glowpipeGlowpipe: { path: GLOWPIPE_ART.pipe, job: 83723, image: 289626 },
+  glowpipeGlowstone: { path: GLOWPIPE_ART.stone, job: 83724, image: 289627 },
+  glowpipeDeadGlowpipe: { path: GLOWPIPE_ART.dead, job: 83725, image: 289628 },
+})
+assert.equal(new Set(Object.values(GLOWPIPE_ART)).size, 5)
+for (const [key, candidate] of Object.entries(GLOWPIPE_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  assert.equal(
+    (PLUMBER_DELIVERY_ART as Record<string, unknown>)[key],
+    candidate,
+  )
+  // Unloaded art always falls back to the code-drawn caverns.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.pipe), 0)
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.dead), 0)
+assert.equal(plumberSpritePocketArea(GLOWPIPE_ART.stone), 0)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.pipe), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.dead), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.stone), 110)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.cavern), 46)
+assert.equal(plumberSpriteKeyTolerance(GLOWPIPE_ART.lamp), 46)
+assert.equal(glowpipeArt(GLOWPIPE_CODE), GLOWPIPE_ART)
+assert.equal(glowpipeArt('6-1'), null)
+{
+  const stage = CAMPAIGN.find((s) => s.code === GLOWPIPE_CODE)!
+  const rows = stage.rows
+  // The cavern fades in before the splice, holds over the insert and fades
+  // out into the Gen-1 finish.
+  const end = GLOW_SPLICE + GLOW_INSERT
+  assert.equal(glowpipeCavernFade('6-1', GLOW_SPLICE + 40), null)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE - GLOWPIPE_CAVERN_FADE),
+    null,
+  )
+  assert.equal(glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE)?.alpha, 1)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, GLOW_SPLICE)?.over,
+    GLOWPIPE_ART.cavern,
+  )
+  assert.equal(glowpipeCavernFade(GLOWPIPE_CODE, end)?.alpha, 1)
+  assert.equal(
+    glowpipeCavernFade(GLOWPIPE_CODE, end + GLOWPIPE_CAVERN_FADE),
+    null,
+  )
+  const half = glowpipeCavernFade(
+    GLOWPIPE_CODE,
+    GLOW_SPLICE - GLOWPIPE_CAVERN_FADE / 2,
+  )
+  assert.ok(half && half.alpha > 0.4 && half.alpha < 0.6)
+  // The lamp room plate fills under the roof, wall to wall, to the floor.
+  const { roof, walls } = GLOW_LAMP
+  const lamp = glowpipeLampBackdrop()
+  assert.equal(lamp.x, roof.from * TILE)
+  assert.equal(lamp.x + lamp.w, (roof.to + 1) * TILE)
+  assert.equal(lamp.y, (roof.row + 1) * TILE)
+  assert.equal(lamp.y + lamp.h, GLOW_FLOOR * TILE)
+  assert.equal(rows[roof.row]![roof.from], 'B')
+  assert.equal(rows[roof.row]![roof.to], 'B')
+  assert.equal(rows[roof.row - 1]![roof.from], '.')
+  assert.equal(rows[GLOW_FLOOR]![roof.from], '#')
+  assert.ok(walls.includes(roof.from) && walls.includes(roof.to))
+  for (const col of walls) assert.equal(rows[roof.row + 1]![col], 'B')
+  // The lower mine reuses it inside its walls, under its ceiling.
+  const mine = glowpipeMineBackdrop()
+  assert.equal(mine.x, (GLOW_MINE.left + 1) * TILE)
+  assert.equal(mine.x + mine.w, (GLOW_MINE.left + GLOW_MINE.width - 1) * TILE)
+  assert.equal(mine.y, (GLOW_MINE.top + 1) * TILE)
+  assert.equal(mine.y + mine.h, GLOW_MINE.floor * TILE)
+  assert.equal(rows[GLOW_MINE.top]![GLOW_MINE.left + 1], 'B')
+  assert.equal(rows[GLOW_MINE.top + 1]![GLOW_MINE.left], 'B')
+  assert.equal(rows[GLOW_MINE.top + 1]![GLOW_MINE.left + 1], '.')
+  assert.equal(
+    rows[GLOW_MINE.top + 1]![GLOW_MINE.left + GLOW_MINE.width - 1],
+    'B',
+  )
+  // Both crops fill their slot's aspect from inside the render.
+  for (const [slot, focus] of [
+    [lamp, GLOWPIPE_LAMP_FOCUS],
+    [mine, GLOWPIPE_MINE_FOCUS],
+  ] as const) {
+    const crop = glowpipeLampCrop(1344, 768, slot.w, slot.h, focus)
+    assert.ok(crop.sx >= -1e-9 && crop.sx + crop.sw <= 1344 + 1e-9)
+    assert.ok(crop.sy >= -1e-9 && crop.sy + crop.sh <= 768 + 1e-9)
+    assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  }
+  // Every glowpipe (and the dead one) fills its rows, centred on its column.
+  const pipes = stage.glowpipes!
+  assert.ok(pipes.length > 40)
+  const dead = pipes.filter((p) => p.dead)
+  assert.equal(dead.length, 1)
+  assert.deepEqual(
+    { col: dead[0]!.col, top: dead[0]!.top, bottom: dead[0]!.bottom },
+    GLOW_SPUR.pipe,
+  )
+  for (const pipe of pipes) {
+    const box = glowpipePipeBox(pipe, 0.3)
+    assert.equal(box.y, pipe.top * TILE)
+    assert.equal(box.y + box.h, (pipe.bottom + 1) * TILE)
+    assert.ok(Math.abs(box.x + box.w / 2 - (pipe.col + 0.5) * TILE) < 1e-9)
+  }
+  assert.equal(glowpipePipeBox(pipes[0]!, NaN).w, 4 * TILE * 0.3)
+  // The glowstone keeps to about a tile so it reads on its shelf.
+  assert.ok(GLOWPIPE_STONE_HEIGHT >= 14 && GLOWPIPE_STONE_HEIGHT <= 2 * TILE)
 }
 
 // Lightning Rod Run (stage 5-rod): five reviewed keepers, opt-in delivery.

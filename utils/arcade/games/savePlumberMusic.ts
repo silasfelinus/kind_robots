@@ -259,6 +259,122 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 640, to: 260, dur: 0.05, noise: true, vol: 0.05, at: 0.01 },
     ],
   },
+  /** Hall of Hums: each door's hum, DO RE MI SOL LA (savePlumberLevels HUM_NOTES). */
+  humDoor0: {
+    fallback: 'blip',
+    notes: [
+      { freq: 262, to: 264, dur: 0.3, type: 'sine', vol: 0.04, attack: 0.06 },
+    ],
+  },
+  humDoor1: {
+    fallback: 'blip',
+    notes: [
+      { freq: 294, to: 296, dur: 0.3, type: 'sine', vol: 0.04, attack: 0.06 },
+    ],
+  },
+  humDoor2: {
+    fallback: 'blip',
+    notes: [
+      { freq: 330, to: 332, dur: 0.3, type: 'sine', vol: 0.04, attack: 0.06 },
+    ],
+  },
+  humDoor3: {
+    fallback: 'blip',
+    notes: [
+      { freq: 392, to: 394, dur: 0.3, type: 'sine', vol: 0.04, attack: 0.06 },
+    ],
+  },
+  humDoor4: {
+    fallback: 'blip',
+    notes: [
+      { freq: 440, to: 442, dur: 0.3, type: 'sine', vol: 0.04, attack: 0.06 },
+    ],
+  },
+  /** ...and the same note a haunt sings, an octave up with a little waver. */
+  humSing0: {
+    fallback: 'extra',
+    notes: [
+      {
+        freq: 524,
+        to: 520,
+        dur: 0.36,
+        type: 'triangle',
+        vol: 0.045,
+        attack: 0.04,
+      },
+    ],
+  },
+  humSing1: {
+    fallback: 'extra',
+    notes: [
+      {
+        freq: 588,
+        to: 584,
+        dur: 0.36,
+        type: 'triangle',
+        vol: 0.045,
+        attack: 0.04,
+      },
+    ],
+  },
+  humSing2: {
+    fallback: 'extra',
+    notes: [
+      {
+        freq: 660,
+        to: 655,
+        dur: 0.36,
+        type: 'triangle',
+        vol: 0.045,
+        attack: 0.04,
+      },
+    ],
+  },
+  humSing3: {
+    fallback: 'extra',
+    notes: [
+      {
+        freq: 784,
+        to: 778,
+        dur: 0.36,
+        type: 'triangle',
+        vol: 0.045,
+        attack: 0.04,
+      },
+    ],
+  },
+  humSing4: {
+    fallback: 'extra',
+    notes: [
+      {
+        freq: 880,
+        to: 873,
+        dur: 0.36,
+        type: 'triangle',
+        vol: 0.045,
+        attack: 0.04,
+      },
+    ],
+  },
+  /** A wallpaper shade peels awake with a papery hiss. */
+  humShadeWake: {
+    fallback: 'warn',
+    notes: [
+      { freq: 2200, to: 900, dur: 0.28, noise: true, vol: 0.04, lowpass: 2600 },
+      { freq: 180, to: 140, dur: 0.24, type: 'sine', vol: 0.04, at: 0.06 },
+    ],
+  },
+  /** Hush Breaks: every haunt in the house sings at once. */
+  hushBreaks: {
+    fallback: 'warn',
+    notes: [
+      { freq: 524, dur: 0.45, type: 'triangle', vol: 0.03 },
+      { freq: 588, dur: 0.42, type: 'triangle', vol: 0.03, at: 0.02 },
+      { freq: 660, dur: 0.4, type: 'triangle', vol: 0.03, at: 0.04 },
+      { freq: 784, dur: 0.38, type: 'triangle', vol: 0.03, at: 0.06 },
+      { freq: 880, dur: 0.36, type: 'triangle', vol: 0.03, at: 0.08 },
+    ],
+  },
   /** Windmill Platform: her fins catch an updraft and lift. */
   updraft: {
     fallback: 'extra',

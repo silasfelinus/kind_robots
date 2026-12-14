@@ -24,6 +24,7 @@ import {
   CAMPAIGN,
   KITEMAKERS_LOFT_NODE_ID,
   DRIP_PARLOUR,
+  HALL_OF_HUMS,
   LIGHTHOUSE_HUSH,
   GEAR_COURSE_CODES,
   nodeOfCourse,
@@ -247,6 +248,7 @@ export const SECRET_EXITS_READY: ReadonlySet<string> = new Set([
     (def) => BY_STAGE.get(def.code)!.id,
   ),
   DRIP_PARLOUR.code,
+  HALL_OF_HUMS.code,
   LIGHTHOUSE_HUSH.code,
 ])
 

@@ -184,6 +184,7 @@ import {
   GEAR_COURSE_CODES,
   chapelCourse,
   chapelCacheCourse,
+  roseRailsPowered,
   COTTAGE_PIPE_COLS,
   COTTAGE_PIPE_TOP,
   cottageRuns,
@@ -229,6 +230,11 @@ import {
   BECALMED_INN_NODE_ID,
   INN,
   type InnWindow,
+  HALL_OF_HUMS_NODE_ID,
+  HUM,
+  HUM_NOTES,
+  type HumHall,
+  type MazeRoom,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
   CIDER_HATCH_CROSSING,
@@ -652,6 +658,44 @@ type InnFlight = {
 export const INN_DRAUGHT_SINK = 0.2
 export const INN_DRAUGHT_PUSH = 1.3
 
+/**
+ * Hall of Hums (6-h) timing, in ticks: a room's chipped haunt first sings
+ * HUM_SING_DELAY after she comes in, then every HUM_SING_PERIOD, and the plain
+ * haunt answers HUM_DECOY_OFFSET after it. The Score Room's haunt sings the
+ * Test phrase a note every HUM_PHRASE_GAP, again every HUM_PHRASE_PERIOD. A
+ * door hums each HUM_DOOR_PERIOD while she stands by it. Shades drift at these
+ * speeds (px a tick); the Test's stalker waits HUM_STALK_DELAY first.
+ */
+export const HUM_SING_DELAY = 30
+export const HUM_SING_PERIOD = 150
+export const HUM_DECOY_OFFSET = 50
+export const HUM_PHRASE_GAP = 30
+export const HUM_PHRASE_PERIOD = 240
+export const HUM_DOOR_PERIOD = 90
+export const HUM_SHADE_SPEED = 1.5
+export const HUM_CHASE_SPEED = 1.7
+export const HUM_STALK_SPEED = 1.3
+export const HUM_STALK_DELAY = 40
+const HUM_STALK_ROW = 11
+const HUM_DOOR_EAR = 40
+const HUM_STEP_LOUD = 0.3
+const HUM_LANDING_LOUD = 2
+const HUSH_BREAKS_PERIOD = 60
+const HUM_DOOR_CUES = [
+  'humDoor0',
+  'humDoor1',
+  'humDoor2',
+  'humDoor3',
+  'humDoor4',
+] as const
+const HUM_SING_CUES = [
+  'humSing0',
+  'humSing1',
+  'humSing2',
+  'humSing3',
+  'humSing4',
+] as const
+
 /** A cable car's run, in pixels: it shuttles between two docks. */
 type CableCarRun = {
   fromX: number
@@ -748,6 +792,19 @@ type Foe = Body & {
   /** A runner glider: flies straight at her at head height; duck, swing or stomp. */
   glide?: boolean
   wallpaperShade?: boolean
+  /**
+   * A Hall of Hums shade (StageDef.humHall): asleep on the wallpaper until a
+   * noise on its quiet floor wakes it, then it drifts straight at her through
+   * anything. A Hush Breaks `chaser` or the Test's `stalker` is always awake
+   * (the stalker hidden, `parked`, outside the Test, and still for `wait`).
+   */
+  humShade?: {
+    awake: boolean
+    chaser?: true
+    stalker?: true
+    parked?: boolean
+    wait?: number
+  }
   /**
    * A teacup haunt (World 1): floats without gravity and keeps this offset
    * from its formation's centre while the formation drifts toward the nearest
@@ -2207,6 +2264,24 @@ export class PlumberRun implements ArcadeGameInstance {
   innPulls = 0
   /** Storm Indoors: the furniture flying while Wildwater lasts. */
   private innFurniture: Platform[] = []
+  /** Hall of Hums (6-h): its haunts, humming doors, quiet floors and shades. */
+  humHall: HumHall | undefined = undefined
+  /** The hall room she was last seen in (-1 outside), and when she came in. */
+  humRoom = -1
+  private humEnteredAt = 0
+  /** Notes the chipped haunt has sung since she came into this room. */
+  humHeard: number[] = []
+  /** When a chipped haunt last sang (and which note), and the plain haunt. */
+  private humSang = { at: -999, note: 0 }
+  private humDecoySang = { at: -999, note: 0 }
+  /** When she last heard a door hum, and which door. */
+  humDoorHum = { at: -999, room: -1, side: 'left' as 'left' | 'right' }
+  /** Times a quiet floor woke its shades, and the Test's stalker. */
+  humNoises = 0
+  humStalker: Foe | null = null
+  private humWasGround = false
+  private humFallSpeed = 0
+  private hushBrokeAt = 0
   private ciderEnteredAt = 0
   /** Hollow Cider House: where each room's two doors lead right now. */
   private ciderDoors: CiderDoors[] = []
@@ -2388,6 +2463,11 @@ export class PlumberRun implements ArcadeGameInstance {
       secrets: [...this.secrets],
       gears: [...this.gears],
     }
+  }
+
+  /** Rose Chapel is cleared on this file: its pink rails stand solid. */
+  get roseRailsPowered(): boolean {
+    return roseRailsPowered(this.done)
   }
 
   /** Load a slot's memory into the run (or clear it for a new slot). */
@@ -4072,6 +4152,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     formTeacups(teacups)
+    this.loadHumHall(def)
     this.loadSortingYard(def)
     this.positionBalloonGear()
     this.tendVents()
@@ -6135,6 +6216,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.trackHushFlips()
     this.driftCiderHaunts()
     this.updateInnWindows()
+    this.updateHumHall()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
       if (this.mode !== 'play' || this.paradeInterior) return
@@ -8419,6 +8501,260 @@ export class PlumberRun implements ArcadeGameInstance {
     this.innFurniture = []
   }
 
+  // --- 6-h Hall of Hums (t-068) ---------------------------------------------
+
+  private loadHumHall(def: StageDef) {
+    const hall = def.humHall
+    this.humHall = hall
+    this.humRoom = -1
+    this.humEnteredAt = this.tick
+    this.humHeard = []
+    this.humSang = { at: -999, note: 0 }
+    this.humDecoySang = { at: -999, note: 0 }
+    this.humDoorHum = { at: -999, room: -1, side: 'left' }
+    this.humNoises = 0
+    this.humStalker = null
+    this.humWasGround = false
+    this.humFallSpeed = 0
+    this.hushBrokeAt = 0
+    if (!hall) return
+    for (const cell of hall.shades)
+      this.foes.push(this.humShadeFoe(cell.col, cell.row, { awake: false }))
+    this.humStalker = this.humShadeFoe(0, HUM_STALK_ROW - 1, {
+      awake: true,
+      stalker: true,
+      parked: true,
+    })
+    this.foes.push(this.humStalker)
+  }
+
+  private humShadeFoe(
+    col: number,
+    row: number,
+    shade: NonNullable<Foe['humShade']>,
+  ): Foe {
+    const x = (col + 0.5) * TILE
+    const y = (row + 1) * TILE
+    return {
+      kind: 'siphon-sprite',
+      wallpaperShade: true,
+      humShade: shade,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      dir: -1,
+      state: 'walk',
+      timer: 0,
+      fade: 0,
+      flipped: false,
+      homeX: x,
+      homeY: y,
+      carry: 0,
+      pad: null,
+    }
+  }
+
+  /** Hush Breaks is on: every haunt sings and the house is a chase. */
+  get hushBreaking(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.hushBreaks
+  }
+
+  /** A hall shade that can touch her: awake, not parked and done waiting. */
+  humShadeAwake(shade: NonNullable<Foe['humShade']>): boolean {
+    return (
+      shade.awake && !shade.parked && !(shade.wait && this.tick < shade.wait)
+    )
+  }
+
+  /** The note a hall door hums: its room's sung note if it leads on. */
+  humDoorNote(index: number, side: 'left' | 'right'): number {
+    const hum = this.humHall!.hums[index]!
+    return side === this.mazeRooms![index]!.drip ? hum.sing : hum.decoy
+  }
+
+  /** The walls of a hall room that echo its haunts' song: not the silent one. */
+  humEchoes(index: number): ('left' | 'right')[] {
+    return index === this.humHall?.silentRoom ? ['right'] : ['left', 'right']
+  }
+
+  /** The Test phrase the Score Room's chipped haunt sings. */
+  get humPhrase(): number[] {
+    const hall = this.humHall
+    return hall ? hall.test.map((room) => hall.hums[room]!.sing) : []
+  }
+
+  /** Sleeping shades hang on the wallpaper; woken ones drift straight at her. */
+  private moveHumShade(foe: Foe, shade: NonNullable<Foe['humShade']>) {
+    foe.vx = 0
+    if (!this.humShadeAwake(shade)) {
+      if (!shade.awake) {
+        foe.x = foe.homeX
+        foe.y = foe.homeY
+      }
+      return
+    }
+    const hero = this.hero
+    const speed = shade.chaser
+      ? HUM_CHASE_SPEED
+      : shade.stalker
+        ? HUM_STALK_SPEED
+        : HUM_SHADE_SPEED
+    const dx = hero.x - foe.x
+    const dy = hero.y + TALL - foe.y
+    const d = Math.hypot(dx, dy)
+    if (d < 0.01) return
+    const step = Math.min(speed, d)
+    foe.vx = (dx / d) * step
+    foe.x += foe.vx
+    foe.y += (dy / d) * step
+    foe.dir = dx < 0 ? -1 : 1
+  }
+
+  private updateHumHall() {
+    const hall = this.humHall
+    if (!hall || this.mode !== 'play') return
+    if (this.hushRoom !== this.humRoom) this.enterHumRoom(this.hushRoom)
+    if (this.hushBreaking) {
+      const since = this.tick - this.hushBrokeAt
+      if (since > 0 && since % HUSH_BREAKS_PERIOD === 0)
+        playPlumberCue(this.sound, 'hushBreaks')
+    } else {
+      this.singHumHaunts(hall)
+      this.hearHumDoor()
+      this.listenHumFloor(hall)
+    }
+    this.humWasGround = this.ground
+    this.humFallSpeed = this.hero.vy
+  }
+
+  /**
+   * She comes into a hall room (or leaves the hall rooms, -1): the shades go
+   * back to sleep, and in a Test room the stalker drops in after her.
+   */
+  private enterHumRoom(index: number) {
+    this.humRoom = index
+    this.humEnteredAt = this.tick
+    this.humHeard = []
+    const breaking = this.hushBreaking
+    if (!breaking)
+      for (const foe of this.foes) {
+        const shade = foe.humShade
+        if (!shade || shade.stalker || shade.chaser) continue
+        shade.awake = false
+        foe.x = foe.homeX
+        foe.y = foe.homeY
+      }
+    const stalker = this.humStalker
+    if (!stalker?.humShade) return
+    const room = this.mazeRooms?.[index]
+    const inTest = !!room && this.humHall!.test.includes(index)
+    stalker.humShade.parked = !inTest || breaking
+    if (!room || stalker.humShade.parked) return
+    stalker.x = (room.col + (room.entry ?? 12) + 0.5) * TILE
+    stalker.y = HUM_STALK_ROW * TILE
+    stalker.humShade.wait = this.tick + HUM_STALK_DELAY
+  }
+
+  /** The haunts' song in her room; in the Score Room, the Test phrase. */
+  private singHumHaunts(hall: HumHall) {
+    const index = this.humRoom
+    if (index < 0) return
+    const since = this.tick - this.humEnteredAt - HUM_SING_DELAY
+    if (since < 0) return
+    const test = hall.test.indexOf(index)
+    if (test > 0) return
+    if (test === 0) {
+      const k = (since % HUM_PHRASE_PERIOD) / HUM_PHRASE_GAP
+      if (Number.isInteger(k) && k < hall.test.length)
+        this.humSing(hall.hums[hall.test[k]!]!.sing, true)
+      return
+    }
+    const hum = hall.hums[index]!
+    const beat = since % HUM_SING_PERIOD
+    if (beat === 0) this.humSing(hum.sing, true)
+    else if (beat === HUM_DECOY_OFFSET) this.humSing(hum.decoy, false)
+  }
+
+  private humSing(note: number, chipped: boolean) {
+    if (chipped) {
+      this.humSang = { at: this.tick, note }
+      this.humHeard.push(note)
+    } else this.humDecoySang = { at: this.tick, note }
+    playPlumberCue(this.sound, HUM_SING_CUES[note]!)
+  }
+
+  /** A door hums its pitch while she stands by it. */
+  private hearHumDoor() {
+    const index = this.humRoom
+    const room = this.mazeRooms?.[index]
+    if (!room) return
+    for (const side of ['left', 'right'] as const) {
+      const x = (room.col + hushDoorOffset(room, side) + 0.5) * TILE
+      if (Math.abs(this.hero.x - x) > HUM_DOOR_EAR) continue
+      const last = this.humDoorHum
+      if (
+        last.room === index &&
+        last.side === side &&
+        this.tick - last.at < HUM_DOOR_PERIOD
+      )
+        return
+      this.humDoorHum = { at: this.tick, room: index, side }
+      playPlumberCue(this.sound, HUM_DOOR_CUES[this.humDoorNote(index, side)]!)
+      return
+    }
+  }
+
+  /**
+   * An upright step or a hard landing on a quiet floor wakes the shades
+   * asleep over it; a crouch-walk (or a slide) makes no sound.
+   */
+  private listenHumFloor(hall: HumHall) {
+    const hero = this.hero
+    if (!this.ground || Math.round(hero.y + TALL) !== HUSH_FLOOR_ROW * TILE)
+      return
+    const col = Math.floor(hero.x / TILE)
+    const span = hall.quietFloors.find(
+      (each) => col >= each.from && col <= each.to,
+    )
+    if (!span) return
+    const landed = !this.humWasGround && this.humFallSpeed > HUM_LANDING_LOUD
+    const stepped = !this.ducking && Math.abs(hero.vx) > HUM_STEP_LOUD
+    if (!landed && !stepped) return
+    let woke = false
+    for (const foe of this.foes) {
+      const shade = foe.humShade
+      if (!shade || shade.awake || shade.stalker || shade.chaser) continue
+      const home = Math.floor(foe.homeX / TILE)
+      if (home < span.from - 2 || home > span.to + 2) continue
+      shade.awake = true
+      woke = true
+    }
+    if (!woke) return
+    this.humNoises++
+    playPlumberCue(this.sound, 'humShadeWake')
+  }
+
+  /** Hush Breaks: every shade wakes and more rise behind her. */
+  private breakHush(breaks: { chasers: { col: number; row: number }[] }) {
+    this.hushBrokeAt = this.tick
+    for (const foe of this.foes)
+      if (foe.humShade && !foe.humShade.stalker) foe.humShade.awake = true
+    if (this.humStalker?.humShade) this.humStalker.humShade.parked = true
+    for (const cell of breaks.chasers)
+      this.foes.push(
+        this.humShadeFoe(cell.col, cell.row, { awake: true, chaser: true }),
+      )
+    playPlumberCue(this.sound, 'hushBreaks')
+  }
+
+  /** The Pearl or a death: the chasers go and the house falls asleep. */
+  private settleHush() {
+    if (!this.humHall) return
+    this.foes = this.foes.filter((foe) => !foe.humShade?.chaser)
+    this.humRoom = -2
+  }
+
   private toolBox() {
     const hero = this.hero
     const near = hero.x + this.facing * 6
@@ -9001,6 +9337,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** A wrench or a gust landing on a foe. */
   private strikeFoe(foe: Foe) {
+    if (foe.humShade) return
     if (foe.kind === 'moss-lantern') {
       if (foe.state !== 'flat') this.flatten(foe)
     } else if (foe.kind === 'gasket-golem' && foe.state !== 'stunned')
@@ -9236,6 +9573,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
+    if (wild.hushBreaks) this.breakHush(wild.hushBreaks)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
     if (wild.charged) playPlumberCue(this.sound, 'rodHum')
     if (wild.deadCalm) playPlumberCue(this.sound, 'deadCalm')
@@ -9659,6 +9997,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
     this.settleInnFurniture()
+    this.settleHush()
     if (this.wokenHares.length) {
       const hares = new Set(this.wokenHares)
       this.foes = this.foes.filter((foe) => !hares.has(foe))
@@ -10770,6 +11109,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.moveTeacup(foe)
       return
     }
+    if (foe.humShade) {
+      this.moveHumShade(foe, foe.humShade)
+      return
+    }
     if (foe.wallpaperShade) {
       const cellar = this.hushCellar!
       const inside =
@@ -11078,11 +11421,16 @@ export class PlumberRun implements ArcadeGameInstance {
       if (foe.kind === 'minnow' && foe.y >= foe.homeY) continue
       if (foe.kind === 'moss-lantern' && foe.state === 'flat') continue
       if (foe.kind === 'puddle-mimic' && foe.state === 'idle') continue
+      if (foe.humShade && !this.humShadeAwake(foe.humShade)) continue
       const overlap =
         Math.abs(foe.x - hero.x) < HALF + (foe.giant ? 16 : 9) &&
         hero.y + TALL > foe.y - (foe.giant ? 36 : 18) &&
         this.heroTop < foe.y
       if (!overlap || this.mode !== 'play') continue
+      if (foe.humShade) {
+        this.hurt(foe.x < hero.x ? 1 : -1)
+        continue
+      }
       const stomp = hero.vy > 0.5 && prevBottom <= foe.y - (foe.giant ? 26 : 10)
       if (this.shielded && !stomp) {
         if (this.specialKind === 'charge') this.strikeFoe(foe)
@@ -16191,6 +16539,8 @@ export class PlumberRun implements ArcadeGameInstance {
             '#ffe289',
           )
         }
+      } else if (this.humHall) {
+        this.renderHumCue(g, index, center)
       } else if (this.innWindows.length) {
         this.renderInnCue(g, index, center)
       } else if (this.fermentDoors) {
@@ -16232,6 +16582,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
         if (this.innWindows.length)
           this.renderInnVane(g, x, y - 70, this.innVaneNow(index))
+        if (this.humHall) this.renderHumDoor(g, x, y - 70, index, side)
         if (
           this.fermentDoors
             ? side === this.ciderLive(index)
@@ -16244,6 +16595,231 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.fermentDoors) this.renderCiderHaunts(g)
     if (this.innWindows.length) this.renderInnWindows(g)
+    if (this.humHall) this.renderHumHall(g)
+  }
+
+  // --- 6-h Hall of Hums drawing (t-068) ---------------------------------------
+
+  /** A hall room's cue line, and its quiet-floor reminder. */
+  private renderHumCue(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
+    const hall = this.humHall!
+    const test = hall.test.indexOf(index)
+    const cue =
+      test === 0
+        ? 'REMEMBER THE CHIPPED HAUNT’S SONG · A SHADE STALKS YOU'
+        : test > 0
+          ? `THE DOOR THAT HUMS NOTE ${test + 1} OF THE SONG`
+          : 'THE DOOR THAT ANSWERS THE CHIPPED HAUNT LEADS ON'
+    this.text(g, cue, center, 11 * TILE, 11, '#e9d6ff')
+    const room = this.mazeRooms![index]!
+    const right = room.col + hushRoomWidth(room)
+    if (
+      hall.quietFloors.some((span) => span.from >= room.col && span.to < right)
+    )
+      this.text(
+        g,
+        'QUIET FLOORS · CROUCH-WALK',
+        center,
+        12.2 * TILE,
+        10,
+        '#b6f1ff',
+      )
+  }
+
+  /** A note on the hall's staff: a coloured head, set higher for a higher pitch. */
+  private renderHumNote(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    note: number,
+    alpha = 1,
+  ) {
+    const each = HUM_NOTES[note]!
+    const head = y - note * 3
+    g.save()
+    g.globalAlpha = alpha
+    g.fillStyle = each.color
+    g.beginPath()
+    g.ellipse(x - 3, head, 5, 3.6, -0.4, 0, Math.PI * 2)
+    g.fill()
+    g.fillRect(x + 1, head - 16, 2, 16)
+    g.restore()
+    this.text(g, each.name, x, head + 14, 9, each.color)
+  }
+
+  /** The note a door hums, over it, with sound rings while she hears it. */
+  private renderHumDoor(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    index: number,
+    side: 'left' | 'right',
+  ) {
+    const note = this.humDoorNote(index, side)
+    this.renderHumNote(g, x, y, note)
+    const heard = this.humDoorHum
+    if (
+      heard.room !== index ||
+      heard.side !== side ||
+      this.tick - heard.at > 40
+    )
+      return
+    g.save()
+    g.strokeStyle = HUM_NOTES[note]!.color
+    g.lineWidth = 1.5
+    for (let k = 1; k <= 2; k++) {
+      g.beginPath()
+      g.arc(x, y - note * 3, 8 + k * 6, 0, Math.PI * 2)
+      g.stroke()
+    }
+    g.restore()
+  }
+
+  /**
+   * The hall's quiet floors and sleeping shades, the haunts singing in her
+   * room and the echo off its walls, the Score Room's song sheet, the
+   * whispering gallery, and Hush Breaks' circling choir.
+   */
+  private renderHumHall(g: CanvasRenderingContext2D) {
+    const hall = this.humHall!
+    const t = this.tick
+    const floor = HUSH_FLOOR_ROW * TILE
+    for (const span of hall.quietFloors) {
+      const left = span.from * TILE
+      const width = (span.to - span.from + 1) * TILE
+      g.fillStyle = 'rgba(120, 88, 168, 0.75)'
+      g.fillRect(left, floor - 3, width, 3)
+      g.fillStyle = 'rgba(222, 204, 255, 0.5)'
+      for (let x = left + 6; x < left + width; x += 12)
+        g.fillRect(x, floor - 2, 4, 1)
+      this.text(g, 'QUIET FLOOR', left + width / 2, floor + 11, 8, '#d9c8ff')
+    }
+    for (const foe of this.foes) {
+      const shade = foe.humShade
+      if (!shade || shade.awake || shade.parked) continue
+      const drift = (t / 20 + foe.homeX) % 6
+      this.text(g, 'z', foe.x + 9, foe.y - 24 - drift, 9, '#cfc4ff')
+    }
+    const pipe = this.stage.doors[0]
+    if (this.stage.code === HALL_OF_HUMS_NODE_ID && pipe)
+      this.text(
+        g,
+        '↓ WHISPERING GALLERY',
+        (pipe.col + 0.5) * TILE,
+        floor - 30,
+        9,
+      )
+    const room = this.mazeRooms?.[this.humRoom]
+    if (this.hushBreaking) this.renderHushBreaks(g)
+    else if (room) this.renderHumHaunts(g, room)
+    if (this.stage.code !== HALL_OF_HUMS_NODE_ID) return
+    const dome = HUM.whisper
+    const domeX = (dome.left + dome.width / 2) * TILE
+    this.text(g, 'WHISPERING GALLERY', domeX, (dome.top + 2) * TILE, 12)
+    this.text(
+      g,
+      'THE WALLS WHISPER: ONE OF US NEVER ECHOES',
+      domeX,
+      (dome.top + 3) * TILE,
+      8,
+      '#cfc4ff',
+    )
+  }
+
+  /** Her room's haunts above her: the chipped one sings the true note. */
+  private renderHumHaunts(g: CanvasRenderingContext2D, room: MazeRoom) {
+    const hall = this.humHall!
+    const index = this.humRoom
+    const test = hall.test.indexOf(index)
+    const t = this.tick
+    const left = (room.col + 2) * TILE
+    const right = (room.col + hushRoomWidth(room) - 2) * TILE
+    const at = (dx: number) => Math.max(left, Math.min(right, this.hero.x + dx))
+    const bob = Math.sin(t / 12) * 2
+    if (test < 0) {
+      const x = at(30)
+      const y = 14 * TILE + bob
+      drawTeacup(g, x, y, -1, t, 0.6)
+      if (t - this.humDecoySang.at < 50)
+        this.renderHumNote(g, x, y - 26, this.humDecoySang.note, 0.8)
+    }
+    if (test <= 0) {
+      const x = at(-30)
+      const y = 15.5 * TILE + bob
+      drawTeacup(g, x, y, 1, t, 1)
+      g.fillStyle = '#f8c76f'
+      g.fillRect(x - 8, y - 15, 16, 2)
+      g.fillStyle = '#3d3354'
+      g.fillRect(x + 3, y - 15, 4, 3)
+      this.text(g, 'CHIPPED', x, y - 46, 8, '#f8c76f')
+      if (t - this.humSang.at < 50) {
+        this.renderHumNote(g, x, y - 26, this.humSang.note)
+        this.renderHumEcho(g, room, index)
+      }
+    }
+    if (test === 0) {
+      const cx = (room.col + hushRoomWidth(room) / 2) * TILE
+      const cy = 13 * TILE
+      g.fillStyle = '#3b2a4f'
+      g.fillRect(cx - 54, cy - 30, 108, 44)
+      g.fillStyle = '#f3ead2'
+      g.fillRect(cx - 50, cy - 26, 100, 36)
+      g.fillStyle = '#8c7b66'
+      for (let k = 0; k < 5; k++) g.fillRect(cx - 46, cy - 18 + k * 5, 92, 1)
+      this.humPhrase.forEach((note, k) =>
+        this.renderHumNote(g, cx - 28 + k * 28, cy, note),
+      )
+      this.text(g, 'THE SONG', cx, cy - 34, 9, '#f8c76f')
+    }
+  }
+
+  /** Echo rings off a room's walls as the haunt sings; a silent wall gives none. */
+  private renderHumEcho(
+    g: CanvasRenderingContext2D,
+    room: MazeRoom,
+    index: number,
+  ) {
+    const y = 15 * TILE
+    const walls = this.humEchoes(index).map((side): [number, number] =>
+      side === 'left'
+        ? [(room.col + 1) * TILE, 1]
+        : [(room.col + hushRoomWidth(room) - 1) * TILE, -1],
+    )
+    g.save()
+    g.strokeStyle = 'rgba(214, 200, 255, 0.7)'
+    g.lineWidth = 1.5
+    for (const [x, dir] of walls)
+      for (let k = 1; k <= 3; k++) {
+        g.beginPath()
+        g.arc(
+          x,
+          y,
+          k * 7,
+          dir > 0 ? -0.9 : Math.PI - 0.9,
+          dir > 0 ? 0.9 : Math.PI + 0.9,
+        )
+        g.stroke()
+      }
+    g.restore()
+  }
+
+  /** Hush Breaks: the house's haunts circle her, each singing its own note. */
+  private renderHushBreaks(g: CanvasRenderingContext2D) {
+    const t = this.tick
+    const cx = this.hero.x
+    const cy = this.hero.y - 6
+    for (let k = 0; k < HUM_NOTES.length; k++) {
+      const a = t / 24 + (k * Math.PI * 2) / HUM_NOTES.length
+      const x = cx + Math.cos(a) * 54
+      const y = cy + Math.sin(a) * 22
+      drawTeacup(g, x, y, Math.cos(a) < 0 ? 1 : -1, t, 0.8)
+      this.renderHumNote(g, x, y - 24, k, 0.9)
+    }
+    this.text(g, 'HUSH BREAKS · EVERY HAUNT SINGS', cx, cy - 58, 11, '#ffb3d9')
   }
 
   /** The Becalmed Inn's room cue: idle vanes, or vanes the draught points. */
@@ -19002,7 +19578,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(flag.x + 2, flag.y - 30, 12, 8)
       }
     }
-    if (this.stormPanel && !this.stormPanelOpen) {
+    if (this.stormPanel && !this.stormPanelOpen && !this.humHall) {
       const panel = this.stormPanel
       const x = (panel.col + 0.5) * TILE
       const y = panel.top * TILE
@@ -20667,7 +21243,10 @@ export class PlumberRun implements ArcadeGameInstance {
         )
         continue
       }
-      const alpha = foe.fade ? Math.min(1, foe.fade / 12) : 1
+      if (foe.humShade?.parked) continue
+      const alpha =
+        (foe.fade ? Math.min(1, foe.fade / 12) : 1) *
+        (foe.humShade && !foe.humShade.awake ? 0.45 : 1)
       if (foe.teacup) {
         if (
           !drawSprite(g, PLUMBER_ART.enemy('teacup-haunt'), foe.x, foe.y, 24, {

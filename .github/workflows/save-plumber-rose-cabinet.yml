@@ -1,0 +1,55 @@
+name: Rose Chapel original art and device acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-rose-cabinet.yml'
+      - 'utils/scripts/verifyPlumberRoseCabinet.browser.test.mjs'
+      - 'utils/scripts/verifyPlumberRoseInstalled.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-rose-cabinet.yml'
+      - 'utils/scripts/verifyPlumberRoseCabinet.browser.test.mjs'
+      - 'utils/scripts/verifyPlumberRoseInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  rose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify chapel and cache draw the crystal nave, high contrast keeps the fallback
+        run: node utils/scripts/verifyPlumberRoseCabinet.browser.test.mjs
+      - name: Verify the served nave at phone, tablet and desktop sizes
+        env:
+          PLUMBER_ROSE_LIVE: '1'
+        run: node utils/scripts/verifyPlumberRoseCabinet.browser.test.mjs
+      - name: Verify served nave against the pinned original (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+        run: npx tsx utils/scripts/verifyPlumberRoseInstalled.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-rose-cabinet
+          path: test-results/plumber-rose/
+          if-no-files-found: warn
+          retention-days: 14

@@ -5,8 +5,8 @@
 // crystal door that only its prism opens, and only a Bottled Storm gust
 // turned off the hall's crystal faces reaches the prism: one face straight
 // up, two faces up and over past a decoy, or up and back west. The Echo
-// Warden is covered here too; Crystal Growth and the echo corridor Test
-// remain later slices of t-070. Every replay plays ordinary
+// Warden and the Crystal Growth Wildwater are covered here too; the echo
+// corridor Test remains a later slice of t-070. Every replay plays ordinary
 // input frames; the localized witnesses start her at the beat they test. No
 // heroine special (Y) is pressed anywhere: the route uses the shared moveset.
 import assert from 'node:assert/strict'
@@ -35,7 +35,7 @@ import {
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
-import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 const def = QUARTZ_KEEP
 const modeOf = (run: PlumberRun): string => run.mode
@@ -241,6 +241,78 @@ const cuttingFlag = (run: PlumberRun) =>
   for (let i = 0; i < 66; i++) frame(run)
   assert.equal(run.echoWaves.length, 3)
   assert.equal(run.echoWardenOpen, false)
+}
+
+// Wildwater, Crystal Growth: the tap in the cutting room makes every landing
+// plant a crystal that grows two rows once she steps off it. The Pearl hangs
+// out of reach of a plain jump from the floor or from one crystal; a second
+// crystal grown on the first puts it in reach. Leaving the cutting room
+// shatters the crystals and ends the Wildwater.
+{
+  const { tap, pearl } = cutting
+  const growth = def.wildwater?.crystalGrowth
+  assert.equal(def.wildwater?.name, 'Crystal Growth')
+  assert.ok(growth && growth.from > cutting.from && growth.to < cutting.wall)
+  assert.ok(pearl.col > growth.from && pearl.col < growth.to)
+  assert.ok(tap.col !== cutting.door, 'the tap is not the vault pipe')
+  const hop = (run: PlumberRun) => {
+    frame(run, ['a'], ['a'])
+    for (let i = 0; i < 120 && !(i > 2 && run.ground); i++) frame(run, ['a'])
+    for (let i = 0; i < 6; i++) frame(run)
+  }
+  const run = fixture(cutting.checkpoint + 1)
+  const start = run.tick
+  walkTo(run, tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(
+    run.wildwaterActive && run.crystalGrowing,
+    'the tap: Crystal Growth',
+  )
+  const col = pearl.col
+  // A plain jump from the floor under the Pearl falls short.
+  walkTo(run, col + 0.5)
+  assert.equal(run.crystalCells.size, 0, 'nothing grows before a landing')
+  hop(run)
+  assert.ok(!run.pearls.has(def.code), 'no plain jump reaches the Pearl')
+  assert.equal(run.crystalCells.size, 0, 'the crystal waits while she is on it')
+  // Off it, the crystal grows two rows: a ledge where she landed.
+  walkTo(run, col + 4.5)
+  for (const c of [col, col + 1])
+    for (const r of [FLOOR - 1, FLOOR - 2])
+      assert.equal(run.solidAt(c, r), SOLID_BLOCK, `crystal at ${c},${r}`)
+  assert.ok(run.solidAt(col, FLOOR - 3) === 0, 'two rows, no more')
+  // One crystal is not enough either.
+  assert.ok(jumpTo(run, col + 0.5, FLOOR - 2), 'up onto the crystal')
+  hop(run)
+  assert.ok(!run.pearls.has(def.code), 'one crystal falls short')
+  assert.equal(feetRow(run), FLOOR - 2, 'no crystal grows under a hop')
+  assert.equal(run.solidAt(col, FLOOR - 3), 0)
+  // Step off: the crystal planted on the first grows two rows more.
+  walkTo(run, col + 4.5)
+  assert.equal(run.solidAt(col, FLOOR - 4), SOLID_BLOCK, 'a second crystal')
+  assert.equal(feetRow(run), FLOOR, 'back on the floor')
+  assert.ok(jumpTo(run, col + 0.5, FLOOR - 4), 'up onto the stacked crystal')
+  hop(run)
+  assert.ok(run.pearls.has(def.code), 'the Pearl, from two crystals')
+  assert.equal(run.wildwaterActive, false, 'the Pearl ends Crystal Growth')
+  assert.equal(run.crystalCells.size, 0, 'and its crystals shatter')
+  assert.equal(run.solidAt(col, FLOOR - 1), 0)
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Quartz Keep Wildwater: Crystal Growth, two crystals to the Pearl in ${((run.tick - start) / 60).toFixed(1)} s`,
+  )
+  // The crystals hold only over the cutting room: leaving it ends them.
+  const away = fixture(cutting.checkpoint + 1)
+  walkTo(away, tap.col + 0.5)
+  frame(away, [], ['x'])
+  assert.ok(away.crystalGrowing)
+  hop(away)
+  walkTo(away, tap.col - 3.5)
+  assert.ok(away.crystalCells.size > 0, 'a crystal grew')
+  walkTo(away, cutting.from - 2)
+  assert.equal(away.wildwaterActive, false, 'leaving the room ends it')
+  assert.equal(away.crystalCells.size, 0)
+  assert.equal(away.solidAt(tap.col, FLOOR - 1), 0, 'the crystal shattered')
 }
 
 // 3. Connected clear from the map, for two heroines (the shared moveset):

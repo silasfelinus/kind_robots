@@ -1087,6 +1087,8 @@ export const ECHO_RING_RISE = 2.5 * TILE
 export const ECHO_RING_SPEED = 1.2
 /** A ring-wave's solid width, centred on her footstep. */
 export const ECHO_RING_WIDTH = 5 * TILE
+/** Crystal Growth: how many rows a planted crystal grows. */
+export const CRYSTAL_GROWTH_ROWS = 2
 /** No ring-wave rises above this height (px from the top of the stage). */
 const ECHO_RING_CEILING = 2 * TILE
 /** A ring-wave lasts this many ticks from her footstep, then fades away. */
@@ -2302,6 +2304,10 @@ export class PlumberRun implements ArcadeGameInstance {
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
   private wildwaterCells = new Set<number>()
+  /** Crystal Growth: the grown crystal cells (a subset of wildwaterCells). */
+  crystalCells = new Set<number>()
+  /** Crystal Growth: crystals planted under her that have not grown yet. */
+  crystalSeeds: { col: number; row: number }[] = []
   /** Low Tide: sea cells drained dry, flooded back when Wildwater ends. */
   private drainedCells = new Set<number>()
   /** Ticks since a Low Tide tap was turned; -1 while the sea is in. */
@@ -3815,6 +3821,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.echoGates = (def.echoGates ?? []).map((gate) => ({ ...gate, open: 0 }))
     this.echoPings = []
     this.echoRing = null
+    this.crystalCells.clear()
+    this.crystalSeeds = []
     this.rootCurtains = (def.rootCurtains ?? []).map((curtain) => ({
       ...curtain,
       open: false,
@@ -4485,6 +4493,65 @@ export class PlumberRun implements ArcadeGameInstance {
         gate.open--
     for (const ping of this.echoPings) ping.age++
     this.echoPings = this.echoPings.filter((ping) => ping.age < 40)
+  }
+
+  /** Crystal Growth (6-f Quartz Keep) is on. */
+  get crystalGrowing(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.crystalGrowth
+  }
+
+  /**
+   * Crystal Growth: a landing inside the section plants a crystal two tiles
+   * wide under her feet, on whatever she landed on (the floor, or a crystal
+   * already grown). It waits there until she is off it.
+   */
+  private plantCrystal() {
+    if (!this.crystalGrowing || this.activePipeRoom) return
+    const zone = this.wildwater!.crystalGrowth!
+    const hero = this.hero
+    const row = Math.round((hero.y + TALL) / TILE)
+    const col = Math.round(hero.x / TILE) - 1
+    if (col < zone.from || col + 1 > zone.to) return
+    if (row - CRYSTAL_GROWTH_ROWS < 0) return
+    if (
+      this.crystalSeeds.some(
+        (seed) => seed.row === row && Math.abs(seed.col - col) < 2,
+      )
+    )
+      return
+    this.crystalSeeds.push({ col, row })
+    this.sound.play('blip')
+  }
+
+  /**
+   * Crystal Growth: once she is clear of a planted crystal's columns, it grows
+   * CRYSTAL_GROWTH_ROWS rows up from where she landed and stays as a ledge
+   * for the rest of the Wildwater.
+   */
+  private growCrystals() {
+    if (!this.crystalSeeds.length) return
+    if (!this.crystalGrowing) {
+      this.crystalSeeds = []
+      return
+    }
+    const left = this.hero.x - HALF
+    const right = this.hero.x + HALF
+    this.crystalSeeds = this.crystalSeeds.filter((seed) => {
+      // While she is over it (standing, or jumping straight up off it) it
+      // waits: it grows only once she has stepped clear, so a crystal is a
+      // ledge to come back to, never a lift under her.
+      if (right > seed.col * TILE && left < (seed.col + 2) * TILE) return true
+      let grew = false
+      for (let r = seed.row - CRYSTAL_GROWTH_ROWS; r < seed.row; r++)
+        for (let c = seed.col; c < seed.col + 2; c++) {
+          if (this.solidAt(c, r)) continue
+          this.addWildwaterTile(c, r, SOLID_BLOCK)
+          this.crystalCells.add(r * this.stage.cols + c)
+          grew = true
+        }
+      if (grew) this.sound.play('pickup')
+      return false
+    })
   }
 
   /** Sound Made Solid is on, and column `col` lies in its water. */
@@ -6282,6 +6349,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.mode !== 'play') return
     }
     this.updateRingWave()
+    this.growCrystals()
     this.updatePlatforms()
     if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
@@ -6540,6 +6608,7 @@ export class PlumberRun implements ArcadeGameInstance {
           this.makeNoise(hero.x, hero.y + TALL, true)
         }
         this.leaveRingWave()
+        this.plantCrystal()
       } else if (this.landed) this.landed--
       if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
@@ -10320,6 +10389,9 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private stopWildwater() {
     this.clearRingWave()
+    if (this.crystalCells.size) this.sound.play('pop')
+    this.crystalCells.clear()
+    this.crystalSeeds = []
     if (this.ceilingWalking) this.hero.vy = 0.5
     this.wallWalking = false
     this.ceilingWalking = false
@@ -10539,6 +10611,13 @@ export class PlumberRun implements ArcadeGameInstance {
     const calm = this.deadCalm ? this.wildwater!.deadCalm! : null
     const col = this.hero.x / TILE
     if (calm && (this.activePipeRoom || col < calm.from || col >= calm.to + 1))
+      this.stopWildwater()
+    // Crystal Growth likewise holds only over its own section.
+    const growth = this.crystalGrowing ? this.wildwater!.crystalGrowth! : null
+    if (
+      growth &&
+      (this.activePipeRoom || col < growth.from || col >= growth.to + 1)
+    )
       this.stopWildwater()
   }
 
@@ -18372,6 +18451,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (!s) continue
         if (rodGirders && isRodRunGirderCell(col, row)) continue
         if (this.silicaHidden.has(cell)) continue
+        if (this.crystalCells.has(cell)) {
+          drawGrownCrystal(g, x, y, col, row, this.solidAt(col, row - 1))
+          continue
+        }
         if (this.poweredRoseBlocks.has(cell)) {
           g.fillStyle = '#b94c88'
           g.fillRect(x, y, TILE, TILE)
@@ -23081,3 +23164,30 @@ const module: ArcadeGameModule = {
 }
 export default module
 export const create = createSavePlumberPreview
+
+/** A Crystal Growth cell: rose quartz, its facets catching the light. */
+function drawGrownCrystal(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  col: number,
+  row: number,
+  above: number,
+) {
+  g.fillStyle = '#c98bd8'
+  g.fillRect(x, y, TILE, TILE)
+  g.fillStyle = '#9a5fb2'
+  g.fillRect(x, y + TILE - 3, TILE, 3)
+  g.fillStyle = 'rgba(255, 230, 255, 0.55)'
+  const flip = (col + row) % 2 === 0
+  g.beginPath()
+  g.moveTo(x + (flip ? 3 : 12), y + 3)
+  g.lineTo(x + (flip ? 8 : 7), y + 12)
+  g.lineTo(x + (flip ? 5 : 10), y + 13)
+  g.closePath()
+  g.fill()
+  if (!above) {
+    g.fillStyle = '#f5d7ff'
+    g.fillRect(x, y, TILE, 3)
+  }
+}

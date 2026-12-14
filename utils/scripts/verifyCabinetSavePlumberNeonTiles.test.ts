@@ -24,8 +24,7 @@ const def = CAMPAIGN[index]!
 const stage = parseStage(def)
 const modeOf = (run: PlumberRun): string => run.mode
 const floor = NEON_ROOF_ROW
-const tile = (col: number, row: number) =>
-  stage.solid[row * stage.cols + col]
+const tile = (col: number, row: number) => stage.solid[row * stage.cols + col]
 assert.equal(stage.cols, NEON_ROOF_END)
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.deepEqual(
@@ -58,7 +57,9 @@ function fromMap(heroine = 3) {
     resume: readPlumberFile({
       v: 3,
       active: 0,
-      slots: [{ heroine, stage: index, node: '7-1', score: 0, lives: 3, tokens: 0 }],
+      slots: [
+        { heroine, stage: index, node: '7-1', score: 0, lives: 3, tokens: 0 },
+      ],
     }),
   })
   frame(run, [], ['start'])
@@ -102,10 +103,8 @@ for (const lit of [false, true]) {
   const run = fromMap(lit ? 0 : 3)
   const sign = NEON_SIGNS[0]!
   stand(run, sign.from - 2)
-  for (let i = 0; i < 300 && run.bridgeLit(run.tick) === lit; i++)
-    frame(run)
-  for (let i = 0; i < 300 && run.bridgeLit(run.tick) !== lit; i++)
-    frame(run)
+  for (let i = 0; i < 300 && run.bridgeLit(run.tick) === lit; i++) frame(run)
+  for (let i = 0; i < 300 && run.bridgeLit(run.tick) !== lit; i++) frame(run)
   assert.equal(run.bridgeLit(run.tick), lit)
   assert.equal(run.solidAt(sign.from, floor), lit ? SOLID_BRIDGE : 0)
   for (
@@ -165,5 +164,7 @@ for (const lit of [false, true]) {
   }
   assert.equal(modeOf(run), 'clear')
   assert.equal(run.deaths, 0)
-  console.log(`Neon Tiles rooftop strip: ${(ticks / 60).toFixed(2)} s, zero deaths; glazed drift ${glazed.toFixed(1)} px vs ${plain.toFixed(1)} px`)
+  console.log(
+    `Neon Tiles rooftop strip: ${(ticks / 60).toFixed(2)} s, zero deaths; glazed drift ${glazed.toFixed(1)} px vs ${plain.toFixed(1)} px`,
+  )
 }

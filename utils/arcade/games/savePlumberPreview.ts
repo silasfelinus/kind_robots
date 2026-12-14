@@ -18928,7 +18928,14 @@ export class PlumberRun implements ArcadeGameInstance {
               g.fillStyle = '#fff7bf'
               g.fillRect(x, y, TILE, 2)
             }
-            this.text(g, letter, x + TILE / 2, y + 13, 10, left ? '#fff7bf' : '#917aa2')
+            this.text(
+              g,
+              letter,
+              x + TILE / 2,
+              y + 13,
+              10,
+              left ? '#fff7bf' : '#917aa2',
+            )
           } else if (!this.poolReflects(col, row))
             this.drawCrystalBridge(g, x, y, this.bridgeLeftAt(col))
         } else if (s === SOLID_BELT_LEFT || s === SOLID_BELT_RIGHT) {

@@ -7071,7 +7071,8 @@ export const NEON_SIGNS = NEON_WORDS.map((word, i) => {
   const from = NEON_ROOF_START + i * NEON_ROOF_WIDTH + 22
   return { word, from, to: from + word.length - 1 }
 })
-export const NEON_ROOF_END = NEON_ROOF_START + NEON_WORDS.length * NEON_ROOF_WIDTH
+export const NEON_ROOF_END =
+  NEON_ROOF_START + NEON_WORDS.length * NEON_ROOF_WIDTH
 export function neonSignLetter(col: number, row: number): string | undefined {
   if (row !== NEON_ROOF_ROW) return undefined
   const sign = NEON_SIGNS.find((s) => col >= s.from && col <= s.to)

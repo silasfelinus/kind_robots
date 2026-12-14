@@ -356,6 +356,17 @@ import {
 
 const W = 480
 const H = 270
+
+/** Faster burrows on each hit; final phase splits the light into four
+ * telegraphed shockwave lanes. Recovery stays generous for the shared jump.
+ */
+export function prismMoleTiming(hp: number) {
+  return {
+    dig: hp >= 3 ? 130 : hp === 2 ? 90 : 55,
+    tell: hp >= 3 ? 60 : hp === 2 ? 45 : 30,
+    offsets: hp <= 1 ? [-72, -24, 24, 72] : [-24, 24],
+  }
+}
 const GRAVITY = 0.43
 /** Upward speed of a Spillway Opens water sheet, in pixels per tick. */
 const ESCALATOR_RISE = 2.4
@@ -12781,7 +12792,10 @@ export class PlumberRun implements ArcadeGameInstance {
         boss.x = Math.max(left, Math.min(right, boss.x + step))
         if (boss.timer <= 0) {
           boss.state = 'tell'
-          boss.timer = boss.kind === 'chime' ? 80 : 60
+          boss.timer =
+            boss.kind === 'burrow' && this.stage.code === '6-4'
+              ? prismMoleTiming(boss.hp).tell
+              : boss.kind === 'chime' ? 80 : 60
           if (this.duchessArena) {
             this.duchessChimes = 0
             if (boss.hp === 2) this.seedDuchessFoes(boss)
@@ -12880,13 +12894,21 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.bosunArena) boss.timer = Math.max(1, boss.timer)
         else if (boss.timer <= 0) {
           boss.state = 'walk'
-          boss.timer = 100 + Math.floor(this.rng() * 60)
+          boss.timer =
+            boss.kind === 'burrow' && this.stage.code === '6-4'
+              ? prismMoleTiming(boss.hp).dig
+              : 100 + Math.floor(this.rng() * 60)
         }
         break
       case 'hurt':
         if (boss.timer <= 0) {
           boss.state = boss.hp > 0 ? 'walk' : 'defeat'
-          boss.timer = boss.hp > 0 ? 80 : 170
+          boss.timer =
+            boss.hp > 0
+              ? boss.kind === 'burrow' && this.stage.code === '6-4'
+                ? prismMoleTiming(boss.hp).dig
+                : 80
+              : 170
         }
         return
       case 'defeat':
@@ -13037,10 +13059,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('boom')
     } else if (boss.kind === 'burrow') {
       boss.timer = 24
-      this.waves.push(
-        { x: boss.x - 24, y: boss.y, dir: -1 },
-        { x: boss.x + 24, y: boss.y, dir: 1 },
-      )
+      const offsets =
+        this.stage.code === '6-4'
+          ? prismMoleTiming(boss.hp).offsets
+          : [-24, 24]
+      for (const offset of offsets)
+        this.waves.push({ x: boss.x + offset, y: boss.y, dir: offset < 0 ? -1 : 1 })
       this.sound.play('boom')
     } else if (boss.kind === 'dive') {
       boss.timer = 999
@@ -22786,12 +22810,19 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fill()
       g.strokeStyle = 'rgba(241, 234, 255, 0.6)'
       g.lineWidth = 2
-      for (let k = 0; k < 3; k++) {
-        const ray = boss.x - 30 + k * 30
+      const offsets =
+        this.stage.code === '6-4'
+          ? prismMoleTiming(boss.hp).offsets
+          : [-30, 0, 30]
+      for (const offset of offsets) {
         g.beginPath()
-        g.moveTo(ray + (k - 1) * 20, boss.y - 120)
-        g.lineTo(ray, boss.y - 6)
+        // Each shaft bends toward a marked eruption lane, rather than
+        // drawing an unrelated decorative beam.
+        g.moveTo(boss.x + offset * 1.7, boss.y - 120)
+        g.quadraticCurveTo(boss.x + offset * 1.4, boss.y - 60, boss.x + offset, boss.y - 6)
         g.stroke()
+        g.fillStyle = '#f1eaff'
+        g.fillRect(boss.x + offset - 5, boss.y - 3, 10, 3)
       }
       return
     }

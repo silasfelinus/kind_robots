@@ -245,6 +245,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberQuartzKeep.test.ts
       - name: Verify Long Drop connected descent, Ballast crystal floors and saved Rose rails
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLongDrop.test.ts
+      - name: Verify Geode Filter castle alcove, checkpoint and escalating Prism Mole
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberGeodeFilter.test.ts
       - name: Verify Neon Tiles glazed roof momentum and blinking sign crossings
         run: npx tsx utils/scripts/verifyCabinetSavePlumberNeonTiles.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry

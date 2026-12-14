@@ -1,4 +1,4 @@
-// Trusted-main only: read the five pinned originals, never write
+// Trusted-main only: read the four pinned originals, never write
 // production or expose the credential to the browser process.
 // Candidate originals: this check does not grant a keeper verdict.
 import assert from 'node:assert/strict'
@@ -14,7 +14,6 @@ const origin = 'https://kindrobots.org'
 const assets = [
   ['thunder-station-storm-sky', 83701, 289527],
   ['thunder-signal-house-interior', 83702, 289528],
-  ['admiral-gust-idle', 83703, 289529],
   ['thunder-storm-mast', 83704, 289530],
   ['thunder-storm-gauge', 83705, 289531],
 ]

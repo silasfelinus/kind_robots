@@ -18621,7 +18621,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (
           s === SOLID_BLOCK &&
           this.brittleFloors.some(
-            (floor) => floor.row === row && col >= floor.from && col <= floor.to,
+            (floor) =>
+              floor.row === row && col >= floor.from && col <= floor.to,
           )
         ) {
           g.fillStyle = this.highContrast ? '#ffffff' : '#c4b7ef'

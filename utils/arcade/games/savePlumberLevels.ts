@@ -13835,9 +13835,16 @@ export const LONG_DROP = (() => {
 function longDropCell(col: number, row: number): string {
   const drop = LONG_DROP
   const terrace = drop.terraces.find((t) => col >= t.from && col <= t.to)!
-  if (drop.rails.some(([from, to]) => col >= from && col <= to) && row >= terrace.row)
+  if (
+    drop.rails.some(([from, to]) => col >= from && col <= to) &&
+    row >= terrace.row
+  )
     return '.'
-  if (drop.crystals.some((span) => row === span.row && col >= span.from && col <= span.to))
+  if (
+    drop.crystals.some(
+      (span) => row === span.row && col >= span.from && col <= span.to,
+    )
+  )
     return 'B'
   if (col >= drop.cave.from && col <= drop.cave.to) {
     if (row === drop.cave.row) return '='
@@ -13868,7 +13875,9 @@ export const LONG_DROP_COURSE: StageDef = {
   switchBlocks: roseRails(LONG_DROP.finish.row, LONG_DROP.rails),
   windRooms: [{ from: 60, to: 95, dir: -1, steady: true }],
   rows: Array.from({ length: LONG_DROP.rows }, (_, row) =>
-    Array.from({ length: LONG_DROP.width }, (_, col) => longDropCell(col, row)).join(''),
+    Array.from({ length: LONG_DROP.width }, (_, col) =>
+      longDropCell(col, row),
+    ).join(''),
   ),
 }
 

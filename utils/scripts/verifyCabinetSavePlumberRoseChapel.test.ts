@@ -46,7 +46,8 @@ const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
 const directions = ['up', 'down', 'left', 'right'] as const
 const chapel = chapelCourse(ROSE_CHAPEL_CODE)!
 const railsIn = (code: string) =>
-  (optionalCourse(code) ?? CAMPAIGN.find((course) => course.code === code))!.switchBlocks!.filter(
+  (optionalCourse(code) ??
+    CAMPAIGN.find((course) => course.code === code))!.switchBlocks!.filter(
     (block) => block.chapel === ROSE_CHAPEL_CODE,
   )
 
@@ -126,7 +127,9 @@ function pilot(run: PlumberRun, done: () => boolean, limit = 60 * 400) {
     'unbuilt: their courses must add Rose rails when they are built',
   )
   for (const id of built) {
-    const def = optionalCourseAtNode(id) ?? CAMPAIGN.find((course) => course.code === mapNode(id)!.stage)!
+    const def =
+      optionalCourseAtNode(id) ??
+      CAMPAIGN.find((course) => course.code === mapNode(id)!.stage)!
     const code = def.code
     assert.equal(stageNode(code)?.id, id)
     const stage = parseStage(def)

@@ -35,12 +35,19 @@ assert.ok(nodeBuilt(mapNode(LONG_DROP_NODE_ID)))
 assert.equal(stageNode(def.code)?.id, LONG_DROP_NODE_ID)
 assert.ok(GEAR_COURSE_CODES.includes(def.code))
 assert.equal(stageNode('6-4')?.id, '6-castle')
-assert.notEqual(CAMPAIGN.find((course) => course.code === '6-4'), def)
+assert.notEqual(
+  CAMPAIGN.find((course) => course.code === '6-4'),
+  def,
+)
 const stage = parseStage(def)
-assert.ok(drop.terraces.every((t, i) => !i || t.row > drop.terraces[i - 1]!.row))
+assert.ok(
+  drop.terraces.every((t, i) => !i || t.row > drop.terraces[i - 1]!.row),
+)
 assert.equal(stage.start.row + 1, drop.terraces[0]!.row)
 assert.deepEqual(
-  stage.spawns.filter((s) => s.kind === 'gear').map(({ col, row }) => ({ col, row })),
+  stage.spawns
+    .filter((s) => s.kind === 'gear')
+    .map(({ col, row }) => ({ col, row })),
   [{ col: drop.cave.gear, row: drop.cave.row - 1 }],
 )
 for (const span of drop.crystals)
@@ -60,7 +67,11 @@ function fromMap(powered: boolean, heroine: number) {
         lives: 3,
         tokens: 0,
         done: [
-          '6-1', '6-2', '6-h', '6-3', '6-f',
+          '6-1',
+          '6-2',
+          '6-h',
+          '6-3',
+          '6-f',
           ...(powered ? [ROSE_CHAPEL_CODE] : []),
         ],
       },
@@ -99,8 +110,12 @@ for (const powered of [false, true]) {
     if (!powered && rail && run.ground && !jumped.has(rail[0])) {
       jumped.add(rail[0])
       frame(run, ['right', 'a', 'b'], ['a'])
-    } else if (!powered && drop.rails.some(([from, to]) =>
-      jumped.has(from) && col >= from - 2.2 && col < to + 2))
+    } else if (
+      !powered &&
+      drop.rails.some(
+        ([from, to]) => jumped.has(from) && col >= from - 2.2 && col < to + 2,
+      )
+    )
       frame(run, ['right', 'a', 'b'])
     else frame(run, ['right'])
     if (run.power === 'bellows') glidePicked = true
@@ -140,7 +155,11 @@ for (const powered of [false, true]) {
   run.hero.vy = 0
   for (let i = 0; i < 8; i++) frame(run)
   assert.equal(feetRow(run), drop.finish.row)
-  for (let i = 0; i < 120 && modeOf(run) === 'play' && run.hero.x < (to + 2.5) * TILE; i++)
+  for (
+    let i = 0;
+    i < 120 && modeOf(run) === 'play' && run.hero.x < (to + 2.5) * TILE;
+    i++
+  )
     frame(run, ['right'])
   if (powered) {
     assert.equal(modeOf(run), 'play')

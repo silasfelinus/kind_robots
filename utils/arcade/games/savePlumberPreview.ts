@@ -2215,6 +2215,10 @@ export class PlumberRun implements ArcadeGameInstance {
   weathercockOpen = false
   private windRooms: NonNullable<StageDef['windRooms']> = []
   private descent = false
+  private sootChaseDef: StageDef['sootChase']
+  sootTideY: number | null = null
+  sootTidePause = 0
+  sootBellReached = false
   private brittleFloors: NonNullable<StageDef['crystalFloors']> = []
   crystalFloorBreaks = 0
   calliopePipes = 0
@@ -3347,6 +3351,10 @@ export class PlumberRun implements ArcadeGameInstance {
           stage.solid[row * stage.cols + col] = SOLID_PIPE
     this.stage = stage
     this.descent = def.descent === true
+    this.sootChaseDef = def.sootChase
+    this.sootTideY = null
+    this.sootTidePause = 0
+    this.sootBellReached = false
     this.brittleFloors = def.crystalFloors ?? []
     this.crystalFloorBreaks = 0
     this.chapelCacheRun = def.chapelCache === true
@@ -6765,6 +6773,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateCaptainArena()
     this.updateBaronArena()
     this.updateCheckpoints()
+    if (this.updateSootTide()) return
     if (this.fireflies.length) this.leadFireflies()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
     if (
@@ -7859,6 +7868,62 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('boom')
       } else if (cargo.y > this.stage.rows * TILE) cargo.state = 'wait'
     }
+  }
+
+  /** The soot rises only after entry into the chase, not while exploring the
+   * old course or its attic. The bell gives one reprieve per life; on a
+   * checkpoint respawn the chase starts below her new position.
+   */
+  private updateSootTide(): boolean {
+    const chase = this.sootChaseDef
+    if (!chase) return false
+    const col = Math.floor(this.hero.x / TILE)
+    const feet = this.hero.y + TALL
+    if (this.sootTideY === null) {
+      if (col < chase.from || col > chase.to || this.activePipeRoom)
+        return false
+      this.sootTideY = feet + 110
+    }
+    if (!this.sootBellReached && col >= chase.bell) {
+      this.sootBellReached = true
+      this.sootTideY = Math.max(this.sootTideY, feet + 110)
+      this.sootTidePause = 180
+      this.sound.play('blip')
+    }
+    if (this.sootTidePause > 0) this.sootTidePause--
+    else this.sootTideY -= this.sootBellReached ? chase.finalRise : chase.rise
+    if (col < chase.from || col > chase.to || feet < this.sootTideY)
+      return false
+    this.sound.play('warn')
+    this.die()
+    return true
+  }
+
+  private renderSootTide(g: CanvasRenderingContext2D) {
+    const chase = this.sootChaseDef
+    const y = this.sootTideY
+    if (!chase || y === null || y > this.cameraY + H) return
+    const left = Math.max(chase.from * TILE, this.camera)
+    const right = Math.min((chase.to + 1) * TILE, this.camera + W)
+    if (right <= left) return
+    const bottom = this.cameraY + H
+    g.fillStyle = this.highContrast ? '#171717' : 'rgba(42, 25, 55, 0.82)'
+    g.fillRect(left, y, right - left, Math.max(0, bottom - y))
+    g.strokeStyle = '#f1ad69'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(left, y)
+    for (let x = left + 4; x <= right; x += 4)
+      g.lineTo(x, y + Math.sin((x + this.tick) / 13) * 3)
+    g.stroke()
+    this.text(
+      g,
+      this.sootTidePause ? 'BELL · REST' : 'SOOT RISING',
+      (left + right) / 2,
+      y - 5,
+      10,
+      '#ffd6a3',
+    )
   }
 
   private updateSoot() {
@@ -16995,6 +17060,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderMirrorHall(g)
     this.renderWinterHazards(g)
     this.renderMiteRain(g)
+    this.renderSootTide(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
     if (this.waterspout) this.renderWaterspout(g, this.waterspout)

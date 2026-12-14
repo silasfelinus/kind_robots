@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
         message: 'Invalid completion feed cursor.',
       })
     try {
-      studioCompletionDayRange(day)
+      if (day !== 'all') studioCompletionDayRange(day)
     } catch {
       throw createError({
         statusCode: 400,

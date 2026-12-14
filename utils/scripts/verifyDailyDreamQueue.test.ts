@@ -4,6 +4,7 @@ import {
   studioCompletionDayRange,
   studioCompletionCard,
   studioArtSetIdentity,
+  groupStudioTimeline,
   mergeStudioCompletionPage,
 } from '../dailyDreamCompletionFeed'
 import {
@@ -1341,7 +1342,19 @@ const digestSource = readFileSync(
 )
 assert.ok(digestSource.includes('mergeStudioCompletionPage'))
 assert.ok(digestSource.includes('current !== epoch'))
-assert.ok(digestSource.includes('addPacificDays(today, -1)'))
+assert.ok(digestSource.includes('groupStudioTimeline(entries)'))
+assert.ok(!digestSource.includes('type="date"'))
+assert.deepEqual(
+  groupStudioTimeline([
+    { day: '2026-12-12', key: 'a' },
+    { day: '2026-12-14', key: 'b' },
+    { day: '2026-12-12', key: 'c' },
+  ]).map((group) => [group.day, group.items.map((item) => item.key)]),
+  [
+    ['2026-12-14', ['b']],
+    ['2026-12-12', ['a', 'c']],
+  ],
+)
 // A finished creation can go straight into a game: admins get the same
 // Add to a game picker that resource pages use.
 assert.match(digestSource, /<kr-add-to-game\s+v-if="gameCard"/)

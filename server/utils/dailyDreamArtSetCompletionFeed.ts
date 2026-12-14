@@ -23,7 +23,7 @@ export async function readDailyDreamArtSetCompletionFeed(
   day: string,
   before: number,
 ) {
-  const range = studioCompletionDayRange(day)
+  const range = day === 'all' ? null : studioCompletionDayRange(day)
   const userId = auth.user.id
   const showMature = viewerShowsMature(auth.user)
   // Query the indexed owner/project job lane by ID. Bound the scanned page
@@ -93,7 +93,7 @@ export async function readDailyDreamArtSetCompletionFeed(
       },
       userId,
       isActive: true,
-      createdAt: { gte: range.start, lt: range.end },
+      ...(range ? { createdAt: { gte: range.start, lt: range.end } } : {}),
       ...(showMature ? {} : { isMature: false }),
     },
     select: {

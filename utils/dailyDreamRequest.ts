@@ -29,6 +29,23 @@ export type DailyDreamReference =
   | { mode: 'random'; kind: DailyDreamReferenceKind }
 export type DailyDreamOutputKind = (typeof DAILY_DREAM_OUTPUT_KINDS)[number]
 
+export function dailyDreamDefaultReferenceKind(
+  outputKind?: DailyDreamOutputKind,
+): DailyDreamReferenceKind {
+  switch (outputKind) {
+    case 'Dream Vibe':
+      return 'vibe'
+    case 'Location':
+      return 'location'
+    case 'Reward':
+      return 'reward'
+    case 'Scenario':
+      return 'scenario'
+    default:
+      return 'character'
+  }
+}
+
 export type DailyDreamOutputInput = {
   key: string
   kind: DailyDreamOutputKind

@@ -37,11 +37,20 @@ import {
   storeDailyDreamRandomSelections,
 } from '../dailyDreamStoredInput'
 import {
+  dailyDreamDefaultReferenceKind,
   effectiveDailyDreamFacetIds,
   normalizeDailyDreamDraft,
   normalizeDailyDreamInput,
   normalizeDailyDreamReferences,
 } from '../dailyDreamRequest'
+
+assert.deepEqual(
+  (['Dream Vibe', 'Location', 'Character', 'Reward', 'Scenario'] as const).map(
+    dailyDreamDefaultReferenceKind,
+  ),
+  ['vibe', 'location', 'character', 'reward', 'scenario'],
+)
+assert.equal(dailyDreamDefaultReferenceKind(), 'character')
 
 const input = {
   version: 1,
@@ -190,6 +199,8 @@ const referencePicker = readFileSync(
   'utf8',
 )
 assert.ok(referencePicker.includes('DAILY_DREAM_MAX_REFERENCES'))
+assert.ok(referencePicker.includes('kind.value = defaultKind.value'))
+assert.ok(studio.includes(':output-kind="output.kind"'))
 assert.ok(referencePicker.includes("mode: 'random'"))
 assert.ok(referencePicker.includes("mode: 'fixed'"))
 assert.ok(referencePicker.includes('epoch !== requestEpoch'))

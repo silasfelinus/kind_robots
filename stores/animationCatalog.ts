@@ -1515,6 +1515,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'meerkat-mob-sunrise',
+    label: 'Meerkat Mob Sunrise',
+    reveal:
+      'A Kalahari mob pops out of its burrows at sunrise to sunbathe, dig and play while a sentinel keeps watch from a termite mound',
+    icon: 'kind-icon:sun',
+    tooltip:
+      'A time-lapse day on the red Kalahari sand: at dawn meerkats pop out of their burrow mounds and turn their bellies to the sun, then scurry off with tails up to dig for grubs while pups tumble together, one stands guard on the termite mound and weaver birds fly to their nest in the acacia; when a hawk glides over the sentinel sounds the alarm and the whole mob dives underground, peeking back out once the sky is clear 🌅 hover to make nearby meerkats stand up and stare (too close and they dive), click a burrow to pop meerkats out, a meerkat to make it peep, the sand to drop a beetle for the nearest forager, or the sky to send a hawk over',
+    color: '#e49a5e',
+    releasedAt: '2026-12-14T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

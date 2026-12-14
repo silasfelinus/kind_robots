@@ -1,3 +1,4 @@
+import { characterQuestion, parseCharacterReply } from '../serendipityCharacterReply'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -1362,3 +1363,29 @@ assert.match(playbackStore, /'\/api\/playback\/' \+ action/)
 assert.match(playbackStore, /voice\.localService === true/)
 assert.match(playbackStore, /synth\.speak\(utterance\)/)
 assert.match(playbackStore, /document\.hidden/)
+
+const conversationProfile: CharacterVoiceProfile = {
+  ...deviceProfile,
+  subject: { kind: 'bot', id: 'ami' },
+}
+assert.equal(characterQuestion(conversationProfile, 'Hello  there').command, 'Serendipity: ask ami Hello there')
+assert.throws(() => characterQuestion(deviceProfile, 'Hello'))
+assert.throws(() => characterQuestion(conversationProfile, ' '))
+const confirmedCharacterReceipt = {
+  adapter: 'character',
+  request: { domain: 'character', characterSlug: 'ami' },
+  requiresConfirmation: false,
+  spokenText: 'A real reply.',
+  textJob: { id: 123, state: 'done' },
+}
+assert.deepEqual(parseCharacterReply(confirmedCharacterReceipt, 'ami', 123), {
+  jobId: 123, state: 'done', text: 'A real reply.',
+})
+assert.throws(() => parseCharacterReply(confirmedCharacterReceipt, 'other', 123))
+assert.throws(() => parseCharacterReply(confirmedCharacterReceipt, 'ami', 124))
+assert.throws(() => parseCharacterReply({ ...confirmedCharacterReceipt, requiresConfirmation: true }, 'ami'))
+assert.throws(() => parseCharacterReply({ ...confirmedCharacterReceipt, command: {} }, 'ami'))
+assert.equal(parseCharacterReply({ ...confirmedCharacterReceipt, textJob: { id: 123, state: 'queued' } }, 'ami').state, 'queued')
+assert.match(voiceEditor, /voice\.askCharacter/)
+assert.match(playbackStore, /request\('\/api\/replies\/' \+ requestId\)/)
+assert.match(playbackStore, /turn !== replyGeneration/)

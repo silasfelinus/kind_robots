@@ -7,7 +7,11 @@
 // that cannot handle audio (it would store the song as a png), ogg is audio rather
 // than video, and nothing about images or video changes for existing jobs.
 import assert from 'node:assert/strict'
-import { buildQwenSpeechPayload, QWEN_SPEECH_REVISIONS, supportedQwenSpeechRevisions } from '../qwenSpeechArtJob'
+import {
+  buildQwenSpeechPayload,
+  QWEN_SPEECH_REVISIONS,
+  supportedQwenSpeechRevisions,
+} from '../qwenSpeechArtJob'
 import type { CharacterVoiceProfile } from '../characterVoiceProfile'
 
 import { isAudioType, resolveArtImageSource } from '../artImageSource.js'
@@ -280,28 +284,76 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
 
 {
   const profile: CharacterVoiceProfile = {
-    version: 1, revision: 1, subject: { kind: 'bot', id: 'ami' },
-    displayName: 'AMI', engine: { kind: 'qwen-custom', model: '0.6B',
-      revision: QWEN_SPEECH_REVISIONS['0.6B'], voiceId: 'Ryan' },
-    instructions: '', language: 'en', rate: 1, pitch: 1,
+    version: 1,
+    revision: 1,
+    subject: { kind: 'bot', id: 'ami' },
+    displayName: 'AMI',
+    engine: {
+      kind: 'qwen-custom',
+      model: '0.6B',
+      revision: QWEN_SPEECH_REVISIONS['0.6B'],
+      voiceId: 'Ryan',
+    },
+    instructions: '',
+    language: 'en',
+    rate: 1,
+    pitch: 1,
   }
   const payload = buildQwenSpeechPayload(profile, 'Hello from AMI.', 7)
   const relay = { supportsInputImages: true, supportsAudio: true }
-  const capable = { ...relay, qwenSpeechRevisions: [QWEN_SPEECH_REVISIONS['0.6B']] }
+  const capable = {
+    ...relay,
+    qwenSpeechRevisions: [QWEN_SPEECH_REVISIONS['0.6B']],
+  }
   assert.equal(payload.save.isPublic, false)
   assert.equal(payload.workflow['1'].inputs.text, payload.promptString)
   assert.ok(isAudioArtJobPayload(payload))
   assert.equal(artJobClaimableBy(payload, relay), false)
   assert.equal(artJobClaimableBy(payload, capable), true)
   assert.equal(artJobClaimableBy(JSON.stringify(payload), capable), true)
-  assert.equal(artJobClaimableBy(payload, { ...capable, supportsAudio: false }), false)
-  assert.equal(artJobClaimableBy(payload, { ...relay, qwenSpeechRevisions: [QWEN_SPEECH_REVISIONS['1.7B']] }), false)
-  assert.equal(artJobClaimableBy({ ...payload, engine: 'comfy', audio: undefined }, relay), false)
-  assert.equal(artJobClaimableBy({ ...payload, save: { isPublic: true } }, capable), false)
-  assert.equal(artJobClaimableBy({ ...payload, promptString: 'different text' }, capable), false)
-  assert.deepEqual(supportedQwenSpeechRevisions([QWEN_SPEECH_REVISIONS['0.6B'], 'invalid', QWEN_SPEECH_REVISIONS['0.6B']]), [QWEN_SPEECH_REVISIONS['0.6B']])
-  assert.throws(() => buildQwenSpeechPayload({ ...profile, rate: 0.9 }, 'Hello', 7))
-  assert.throws(() => buildQwenSpeechPayload({ ...profile, instructions: 'Whisper' }, 'Hello', 7))
+  assert.equal(
+    artJobClaimableBy(payload, { ...capable, supportsAudio: false }),
+    false,
+  )
+  assert.equal(
+    artJobClaimableBy(payload, {
+      ...relay,
+      qwenSpeechRevisions: [QWEN_SPEECH_REVISIONS['1.7B']],
+    }),
+    false,
+  )
+  assert.equal(
+    artJobClaimableBy({ ...payload, engine: 'comfy', audio: undefined }, relay),
+    false,
+  )
+  assert.equal(
+    artJobClaimableBy({ ...payload, save: { isPublic: true } }, capable),
+    false,
+  )
+  assert.equal(
+    artJobClaimableBy({ ...payload, promptString: 'different text' }, capable),
+    false,
+  )
+  assert.deepEqual(
+    supportedQwenSpeechRevisions([
+      QWEN_SPEECH_REVISIONS['0.6B'],
+      'invalid',
+      QWEN_SPEECH_REVISIONS['0.6B'],
+    ]),
+    [QWEN_SPEECH_REVISIONS['0.6B']],
+  )
+  assert.throws(() =>
+    buildQwenSpeechPayload({ ...profile, rate: 0.9 }, 'Hello', 7),
+  )
+  assert.throws(() =>
+    buildQwenSpeechPayload({ ...profile, instructions: 'Whisper' }, 'Hello', 7),
+  )
   assert.throws(() => buildQwenSpeechPayload(profile, 'Hello', -1))
-  assert.throws(() => buildQwenSpeechPayload({ ...profile, engine: { kind: 'openai', voiceId: 'alloy' } }, 'Hello', 7))
+  assert.throws(() =>
+    buildQwenSpeechPayload(
+      { ...profile, engine: { kind: 'openai', voiceId: 'alloy' } },
+      'Hello',
+      7,
+    ),
+  )
 }

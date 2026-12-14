@@ -115,7 +115,9 @@ export default defineEventHandler(async (event) => {
 
     const supportsInputImages = body?.supportsInputImages === true
     const supportsAudio = body?.supportsAudio === true
-    const qwenSpeechRevisions = supportedQwenSpeechRevisions(body?.qwenSpeechRevisions)
+    const qwenSpeechRevisions = supportedQwenSpeechRevisions(
+      body?.qwenSpeechRevisions,
+    )
     const supportsVideoRestyle = body?.supportsVideoRestyle === true
     const supportsVideoRestyleGrabBag =
       body?.supportsVideoRestyleGrabBag === true

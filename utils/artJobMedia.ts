@@ -79,7 +79,10 @@ export function artJobClaimableBy(
 ): boolean {
   const body = payloadObject(payload)
   if (isQwenSpeechPayload(body))
-    return capabilities.supportsAudio === true && qwenSpeechClaimable(body, capabilities.qwenSpeechRevisions)
+    return (
+      capabilities.supportsAudio === true &&
+      qwenSpeechClaimable(body, capabilities.qwenSpeechRevisions)
+    )
   if (isVideoRestyleArtJobPayload(body))
     return (
       capabilities.supportsVideoRestyle === true &&

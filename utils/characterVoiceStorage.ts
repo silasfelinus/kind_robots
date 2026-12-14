@@ -10,7 +10,11 @@ export function parseVoiceSettingSave(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Invalid voice setting')
   const row = value as Record<string, unknown>
-  if (Object.keys(row).some((key) => !['expectedRevision', 'profile'].includes(key)))
+  if (
+    Object.keys(row).some(
+      (key) => !['expectedRevision', 'profile'].includes(key),
+    )
+  )
     throw new Error('Unknown voice setting field')
   const expectedRevision = row.expectedRevision
   if (
@@ -24,7 +28,9 @@ export function parseVoiceSettingSave(value: unknown) {
   if (profile.revision !== expectedRevision + 1)
     throw new Error('Voice setting revision must advance exactly once')
   if (profile.engine.kind === 'qwen-reference' || profile.adapter)
-    throw new Error('Reference and adapter storage requires verified audio resources')
+    throw new Error(
+      'Reference and adapter storage requires verified audio resources',
+    )
   return {
     expectedRevision,
     subjectKey: characterVoiceKey(profile.subject),

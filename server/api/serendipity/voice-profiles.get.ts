@@ -18,7 +18,10 @@ export default defineEventHandler(async (event) => {
       select: { subjectKey: true, revision: true, profileJson: true },
     })
     if (rows.length > MAX_SAVED_VOICE_PROFILES)
-      throw createError({ statusCode: 409, message: 'Voice setting limit exceeded.' })
+      throw createError({
+        statusCode: 409,
+        message: 'Voice setting limit exceeded.',
+      })
     return { success: true, data: { profiles: rows.map(decodeVoiceSetting) } }
   } catch (error) {
     const handled = errorHandler(error)

@@ -203,7 +203,11 @@ assert.throws(() =>
   parseVoiceSettingSave({ expectedRevision: 1, profile: deviceProfile }),
 )
 assert.throws(() =>
-  parseVoiceSettingSave({ expectedRevision: 0, profile: deviceProfile, userId: 1 }),
+  parseVoiceSettingSave({
+    expectedRevision: 0,
+    profile: deviceProfile,
+    userId: 1,
+  }),
 )
 assert.throws(() =>
   parseVoiceSettingSave({ expectedRevision: 1, profile: referenceProfile }),

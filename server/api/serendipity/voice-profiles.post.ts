@@ -31,33 +31,50 @@ export default defineEventHandler(async (event) => {
     const { profile, subjectKey, expectedRevision } = save
     const userId = auth.user.id
     if (!(await accessibleVoiceSubject(profile.subject, userId, auth.isAdmin)))
-      throw createError({ statusCode: 404, message: 'Voice subject not found.' })
+      throw createError({
+        statusCode: 404,
+        message: 'Voice subject not found.',
+      })
     const profileJson = JSON.stringify(profile)
     const stale = () =>
-      createError({ statusCode: 409, message: 'Voice profile changed. Reload before saving.' })
-    await prisma.$transaction(async (tx) => {
-      if (expectedRevision === 0) {
-        const existing = await tx.characterVoiceSetting.findUnique({
-          where: { userId_subjectKey: { userId, subjectKey } },
-          select: { revision: true },
-        })
-        if (existing) throw stale()
-        if (
-          (await tx.characterVoiceSetting.count({ where: { userId } })) >=
-          MAX_SAVED_VOICE_PROFILES
-        )
-          throw createError({ statusCode: 409, message: 'Voice setting limit reached.' })
-        await tx.characterVoiceSetting.create({
-          data: { userId, subjectKey, revision: profile.revision, profileJson },
-        })
-      } else {
-        const updated = await tx.characterVoiceSetting.updateMany({
-          where: { userId, subjectKey, revision: expectedRevision },
-          data: { revision: profile.revision, profileJson },
-        })
-        if (updated.count !== 1) throw stale()
-      }
-    }, { isolationLevel: 'Serializable' })
+      createError({
+        statusCode: 409,
+        message: 'Voice profile changed. Reload before saving.',
+      })
+    await prisma.$transaction(
+      async (tx) => {
+        if (expectedRevision === 0) {
+          const existing = await tx.characterVoiceSetting.findUnique({
+            where: { userId_subjectKey: { userId, subjectKey } },
+            select: { revision: true },
+          })
+          if (existing) throw stale()
+          if (
+            (await tx.characterVoiceSetting.count({ where: { userId } })) >=
+            MAX_SAVED_VOICE_PROFILES
+          )
+            throw createError({
+              statusCode: 409,
+              message: 'Voice setting limit reached.',
+            })
+          await tx.characterVoiceSetting.create({
+            data: {
+              userId,
+              subjectKey,
+              revision: profile.revision,
+              profileJson,
+            },
+          })
+        } else {
+          const updated = await tx.characterVoiceSetting.updateMany({
+            where: { userId, subjectKey, revision: expectedRevision },
+            data: { revision: profile.revision, profileJson },
+          })
+          if (updated.count !== 1) throw stale()
+        }
+      },
+      { isolationLevel: 'Serializable' },
+    )
     return { success: true, data: { profile } }
   } catch (error) {
     const code = (error as { code?: string } | null)?.code

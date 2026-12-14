@@ -10,13 +10,8 @@ import {
   worldCompletion,
 } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
-import { driveKelpglassMainRoute } from './savePlumberVentSlalomRoute'
-import { driveMoonpoolMainRoute } from './savePlumberMoonpoolRoute'
-import { driveDrydockMainRoute } from './savePlumberDrydockRoute'
-import { driveLighthouseMainRoute } from './savePlumberLighthouseRoute'
-import { driveBulwarkMainRoute } from './savePlumberBulwarkRoute'
-import { driveBoneyardMainRoute } from './savePlumberBoneyardRoute'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { NORMAL_ROAD_DRIVERS } from './savePlumberCampaignRoutes'
 
 const options = (resume: unknown) => ({
   rng: () => 0.5,
@@ -55,16 +50,6 @@ function walk(run: PlumberRun, destination: string) {
   assert.equal(run.mapNodeId, destination)
 }
 
-// The predictive pilot supplies buttons only; the live player physics remain
-// enabled, including moving piers, enemies, water, lives and checkpoints.
-function driveOpenCourse(run: PlumberRun) {
-  const pilot = run as unknown as { pilotInput(): InputFrame }
-  for (let i = 0; i < 36000; i++) {
-    if (run.mode === 'clear' || run.mode === 'over') break
-    run.update(run.mode === 'play' ? pilot.pilotInput() : emptyInput())
-  }
-}
-
 let run = resumeAdventure({
   v: 3,
   active: 0,
@@ -97,16 +82,7 @@ for (const [index, node] of worldTwo.entries()) {
   assert.equal(run.mode, 'play')
   const start = run.tick
   const deaths = run.deaths
-  if (node === '2-2') driveKelpglassMainRoute(run)
-  else if (node === '2-3') driveBoneyardMainRoute(run)
-  else if (node === '2-h') driveLighthouseMainRoute(run)
-  else if (node === '2-4') driveMoonpoolMainRoute(run)
-  else if (node === '2-f') driveBulwarkMainRoute(run)
-  else if (node === '2-castle') {
-    const result = driveDrydockMainRoute(run)
-    assert.deepEqual([...result.phases], [1, 2, 3, 4])
-    assert.ok(result.tidecoatInFlood)
-  } else driveOpenCourse(run)
+  NORMAL_ROAD_DRIVERS[node]!(run)
   assert.equal(
     run.mode,
     'clear',

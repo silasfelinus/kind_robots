@@ -2,12 +2,7 @@
 // The initial fixture represents completed Worlds 1 and 2, not World 3 progress.
 import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
-import {
-  CAMPAIGN,
-  SOLID_SLUICE,
-  FALSE_SWARM_CROSSING,
-  TILE,
-} from '../arcade/games/savePlumberLevels'
+import { CAMPAIGN, SOLID_SLUICE, TILE } from '../arcade/games/savePlumberLevels'
 import {
   nodeReachable,
   startId,
@@ -15,8 +10,8 @@ import {
   worldCompletion,
 } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
-import { driveApricotSlope } from './savePlumberApricotRoute'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { NORMAL_ROAD_DRIVERS } from './savePlumberCampaignRoutes'
 import {
   driveRootcellarMainRoute,
   frame as rootFrame,
@@ -25,14 +20,7 @@ import {
   walkTo,
 } from './savePlumberRootcellarRoute'
 import { ciderPilot } from './savePlumberCiderHouseRoute'
-import {
-  followBlueFirefly,
-  followSwarms,
-  pilotUntil,
-} from './savePlumberCanopiesRoute'
-import * as pressroom from './savePlumberPressroomRoute'
-import { driveWindfallRoute } from './savePlumberWindfallRoute'
-import { driveConservatoryMainRoute } from './savePlumberConservatoryRoute'
+import { followBlueFirefly } from './savePlumberCanopiesRoute'
 
 const options = (resume: unknown) => ({
   rng: () => 0.5,
@@ -74,47 +62,6 @@ function walk(run: PlumberRun, destination: string) {
 
 const modeOf = (run: PlumberRun): string => run.mode
 
-// The existing course drivers supply real button frames, not injected clears.
-function driveCanopies(run: PlumberRun) {
-  pilotUntil(
-    run,
-    () =>
-      run.ground &&
-      run.hero.x > (FALSE_SWARM_CROSSING.from - 1) * TILE &&
-      run.hero.x < FALSE_SWARM_CROSSING.from * TILE,
-    40000,
-  )
-  assert.equal(run.mode, 'play')
-  const crossing = followSwarms(run, 3)
-  assert.ok(!crossing.fell)
-  const pilot = run as unknown as { pilotInput(): InputFrame }
-  for (let i = 0; i < 40000; i++) {
-    // Read through modeOf so the earlier 'play' assertion does not narrow it.
-    const mode = modeOf(run)
-    if (mode === 'clear' || mode === 'over') break
-    run.update(mode === 'play' ? pilot.pilotInput() : emptyInput())
-  }
-}
-
-function drivePressroom(run: PlumberRun) {
-  pressroom.pilotUntil(run, () => run.hero.x > 126 * TILE)
-  assert.equal(run.boltsOpened, 2)
-  assert.ok(pressroom.climbReboundWall(run).rebounded)
-  pressroom.crossHighRoad(run)
-  pressroom.toCheckpoint(run)
-  assert.ok(pressroom.runBottlingLine(run).rebounded)
-  assert.ok(pressroom.crossVatHall(run).onVat)
-  const floor = pressroom.climbPressingFloor(run)
-  assert.ok(floor.onShelf && floor.rebounded)
-  const pit = pressroom.crossPulpPit(run)
-  assert.ok(pit.onBed && pit.bounced)
-  assert.ok(pressroom.runCrusherCorridor(run).carried)
-  pressroom.enterArena(run)
-  assert.equal(run.boss?.name, 'Old Pulpjaw')
-  assert.equal(pressroom.fightPulpjaw(run).valveHits, 3)
-  for (let i = 0; i < 400 && run.mode === 'play'; i++) pressroom.frame(run)
-}
-
 let run = resumeAdventure({
   v: 3,
   active: 0,
@@ -149,17 +96,7 @@ for (const [index, node] of worldThree.entries()) {
   assert.equal(run.mode, 'play')
   const start = run.tick
   const deaths = run.deaths
-  if (node === '3-1') driveApricotSlope(run)
-  else if (node === '3-2') driveRootcellarMainRoute(run)
-  else if (node === '3-h') ciderPilot(run).toExit()
-  else if (node === '3-3') driveCanopies(run)
-  else if (node === '3-f') drivePressroom(run)
-  else if (node === '3-4') driveWindfallRoute(run)
-  else if (node === '3-castle') {
-    const result = driveConservatoryMainRoute(run)
-    assert.deepEqual([...result.baron.phases], [1, 2, 3, 4])
-    assert.ok(result.sluice.opened)
-  }
+  NORMAL_ROAD_DRIVERS[node]!(run)
   assert.equal(
     run.mode,
     'clear',

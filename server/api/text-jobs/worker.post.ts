@@ -48,6 +48,16 @@ export default defineEventHandler(async (event) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw createError({ statusCode: 400, message: 'Invalid request.' })
     }
+    if (body.operation === 'telemetry') {
+      const filter = parseTextJobClaim(body)
+      recordTextWorkerPoll({
+        workerId: filter.workerId,
+        providers: filter.providers,
+        models: filter.models ?? [],
+        gpu: parseTextWorkerGpuReport(body.gpu),
+      })
+      return { success: true, data: { recorded: true }, statusCode: 200 }
+    }
     if (body.operation === 'claim' || body.operation === 'summary') {
       const filter = parseTextJobClaim(body)
       // Polls come only between jobs: a lease this worker still holds was

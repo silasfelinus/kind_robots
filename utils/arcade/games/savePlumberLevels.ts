@@ -12150,6 +12150,292 @@ export const GONDOLA_KEEP: StageDef = {
   ),
 }
 
+/**
+ * Quartz Keep (6-f, GEN2-WORLDS.md): a fortress of ricochet halls in the
+ * Crystal Underworks. Every hall is shut by a crystal door that only a prism
+ * opens, and only a Bottled Storm gust turned off the hall's crystal faces
+ * reaches the prism: one face straight up, two faces up and over past a
+ * decoy, or up and back west to a prism over her head. The cutting room is
+ * the mid checkpoint, and the pipe on its floor drops into the geode vault,
+ * where the Gear waits behind a crystal door whose prism hangs three bounces
+ * away: east into the first face, up the vault wall, over to the third face
+ * and up to the prism, too high for any jump shot to cut the corner. Past
+ * the cutting room more halls run on to the goal hall. (The Echo Warden, the
+ * Crystal Growth Wildwater and the echo corridor Test follow in later slices
+ * of conductor save-the-plumber t-070.)
+ */
+export const QUARTZ_NODE_ID = '6-f'
+const QUARTZ_FLOOR = 21
+/** A bulkhead between halls is wall from the top down to this row. */
+const QUARTZ_LINTEL = 16
+export const QUARTZ_HALL_WIDTH = 48
+/** Ordinary pits are five tiles wide. */
+const QUARTZ_PIT = 5
+
+type QuartzFace = { col: number; row: number; face: '/' | '\\' }
+type QuartzHallKind = 'one' | 'two' | 'back'
+/**
+ * The ricochet hall layouts, as offsets from a hall's left column: its
+ * faces (the decoy last, if any), its prism, the floor stretch the shot is
+ * fired from, the crystal door and what follows the door.
+ */
+const QUARTZ_HALL_KINDS = {
+  /** One face turns the gust straight up to the prism. */
+  one: {
+    faces: [{ col: 14, row: 20, face: '/' }],
+    prism: { col: 14, row: 13 },
+    shot: { from: 4, to: 9 },
+    door: 20,
+    pit: 25,
+    foe: 33,
+  },
+  /** Two faces carry it up and over; a shot fired too far east sinks. */
+  two: {
+    faces: [
+      { col: 10, row: 20, face: '/' },
+      { col: 10, row: 14, face: '/' },
+      { col: 16, row: 20, face: '\\' },
+    ],
+    prism: { col: 22, row: 14 },
+    shot: { from: 2, to: 7 },
+    door: 26,
+    pit: 30,
+    foe: null,
+  },
+  /** Up one face and back west off a second to a prism over her head. */
+  back: {
+    faces: [
+      { col: 12, row: 20, face: '/' },
+      { col: 12, row: 12, face: '\\' },
+    ],
+    prism: { col: 5, row: 12 },
+    shot: { from: 2, to: 8 },
+    door: 22,
+    pit: 27,
+    foe: 34,
+  },
+} as const satisfies Record<
+  QuartzHallKind,
+  {
+    faces: readonly QuartzFace[]
+    prism: { col: number; row: number }
+    shot: { from: number; to: number }
+    door: number
+    pit: number
+    foe: number | null
+  }
+>
+
+/** The halls before the cutting room, then the halls after it. */
+export const QUARTZ_LOWER_HALLS: readonly QuartzHallKind[] = [
+  'one',
+  'two',
+  'back',
+  'one',
+  'back',
+  'two',
+]
+export const QUARTZ_UPPER_HALLS: readonly QuartzHallKind[] = [
+  'back',
+  'one',
+  'two',
+  'back',
+  'two',
+  'one',
+  'back',
+  'two',
+]
+
+export const QUARTZ = (() => {
+  const entry = { from: 0, wall: 23 }
+  const lowerFrom = entry.wall + 1
+  const hall = (kind: QuartzHallKind, left: number, k: number) => {
+    const t = QUARTZ_HALL_KINDS[kind]
+    return {
+      kind,
+      left,
+      wall: left + QUARTZ_HALL_WIDTH - 1,
+      faces: t.faces.map((f) => ({
+        col: left + f.col,
+        row: f.row,
+        face: f.face,
+      })),
+      prism: { col: left + t.prism.col, row: t.prism.row },
+      shot: {
+        row: QUARTZ_FLOOR,
+        from: left + t.shot.from,
+        to: left + t.shot.to,
+      },
+      vial: { col: left + 1, row: QUARTZ_FLOOR - 1 },
+      door: { col: left + t.door, top: 13, bottom: QUARTZ_FLOOR - 1 },
+      pit: left + t.pit,
+      foe: t.foe === null ? null : left + t.foe,
+      look: k % 2 === 0 ? ('i' as const) : ('r' as const),
+    }
+  }
+  const lower = QUARTZ_LOWER_HALLS.map((kind, k) =>
+    hall(kind, lowerFrom + k * QUARTZ_HALL_WIDTH, k),
+  )
+  const cutFrom = lowerFrom + lower.length * QUARTZ_HALL_WIDTH
+  const cutting = {
+    from: cutFrom,
+    wall: cutFrom + 43,
+    ceiling: 8,
+    checkpoint: cutFrom + 4,
+    door: cutFrom + 12,
+    heart: cutFrom + 30,
+  }
+  const upperFrom = cutting.wall + 1
+  const upper = QUARTZ_UPPER_HALLS.map((kind, k) =>
+    hall(kind, upperFrom + k * QUARTZ_HALL_WIDTH, k + 1),
+  )
+  const finishFrom = upperFrom + upper.length * QUARTZ_HALL_WIDTH
+  const finish = { from: finishFrom, goal: finishFrom + 14 }
+  const width = finishFrom + 28
+  const left = width + 2
+  return {
+    floor: QUARTZ_FLOOR,
+    start: 2,
+    entry,
+    halls: [...lower, ...upper],
+    lower,
+    upper,
+    cutting,
+    finish,
+    width,
+    /** The geode vault under the cutting room: three bounces to the Gear. */
+    vault: {
+      left,
+      width: 34,
+      top: 3,
+      floor: QUARTZ_FLOOR,
+      exit: left + 3,
+      vial: { col: left + 5, row: QUARTZ_FLOOR - 1 },
+      shot: { row: QUARTZ_FLOOR, from: left + 6, to: left + 8 },
+      faces: [
+        { col: left + 12, row: 20, face: '/' as const },
+        { col: left + 12, row: 10, face: '/' as const },
+        { col: left + 20, row: 10, face: '/' as const },
+      ],
+      prism: { col: left + 20, row: 6 },
+      door: { col: left + 25, top: 4, bottom: QUARTZ_FLOOR - 1 },
+      gear: left + 29,
+    },
+  }
+})()
+
+export const QUARTZ_FACES: NonNullable<StageDef['crystalFaces']> = [
+  ...QUARTZ.halls.flatMap((hall) => hall.faces),
+  ...QUARTZ.vault.faces,
+]
+
+/** The halls' prism locks in course order, the geode vault's last. */
+export const QUARTZ_LOCKS: NonNullable<StageDef['prismLocks']> = [
+  ...QUARTZ.halls.map((hall) => ({
+    prisms: [{ ...hall.prism, shot: { ...hall.shot } }],
+    door: { ...hall.door },
+    vial: { ...hall.vial },
+  })),
+  {
+    prisms: [{ ...QUARTZ.vault.prism, shot: { ...QUARTZ.vault.shot } }],
+    door: { ...QUARTZ.vault.door },
+    vial: { ...QUARTZ.vault.vial },
+  },
+]
+
+/** The crystal doors (authored solid) and the crystal knob over each prism. */
+function quartzLockCell(col: number, row: number): string | null {
+  for (const lock of QUARTZ_LOCKS) {
+    const { door } = lock
+    if (col === door.col && row >= door.top && row <= door.bottom) return 'B'
+    for (const prism of lock.prisms)
+      if (col === prism.col && row === prism.row - 1) return 'B'
+  }
+  return null
+}
+
+function quartzVaultCell(col: number, row: number): string {
+  const v = QUARTZ.vault
+  const o = col - v.left
+  if (o < 0 || o >= v.width || row < v.top) return '.'
+  if (o === 0 || o === v.width - 1 || row === v.top || row > v.floor) return 'B'
+  const lock = quartzLockCell(col, row)
+  if (lock) return lock
+  if (row === v.floor) return col === v.exit ? 'E' : '#'
+  if (row === v.floor - 1 && col === v.gear) return '*'
+  if (row === 17 && o >= 15 && o <= 17) return 'o'
+  if (row === v.floor - 1 && (o === 27 || o === 31)) return 'o'
+  return '.'
+}
+
+type QuartzHall = (typeof QUARTZ.halls)[number]
+
+function quartzHallCell(hall: QuartzHall, col: number, row: number): string {
+  if (col === hall.wall && row <= QUARTZ_LINTEL) return 'B'
+  if (col >= hall.pit && col < hall.pit + QUARTZ_PIT)
+    return row === QUARTZ_FLOOR - 4 && (col - hall.pit) % 2 === 1 ? 'o' : '.'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === hall.foe) return hall.look
+  if (row === QUARTZ_FLOOR - 3 && col === hall.door.col + 2) return 'o'
+  return '.'
+}
+
+function quartzFinishCell(col: number, row: number): string {
+  const { finish, width } = QUARTZ
+  if (col === width - 1) return 'B'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === finish.goal) return 'G'
+  const o = col - finish.from
+  if (row === QUARTZ_FLOOR - 2 && o > 3 && o < 14 && o % 2 === 0) return 'o'
+  return '.'
+}
+
+function quartzCuttingCell(col: number, row: number): string {
+  const c = QUARTZ.cutting
+  if (col === c.wall && row <= QUARTZ_LINTEL) return 'B'
+  if (col > c.from && col < c.wall && row <= c.ceiling) return 'B'
+  if (row === QUARTZ_FLOOR && col === c.door) return 'D'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === c.checkpoint) return 'K'
+  if (row === QUARTZ_FLOOR - 1 && col === c.heart) return '+'
+  const o = col - c.from
+  if (row === QUARTZ_FLOOR - 3 && o >= 18 && o <= 26 && o % 2 === 0) return 'o'
+  return '.'
+}
+
+function quartzCell(col: number, row: number): string {
+  const K = QUARTZ
+  if (col >= K.vault.left) return quartzVaultCell(col, row)
+  if (col >= K.width) return '.'
+  const lock = quartzLockCell(col, row)
+  if (lock) return lock
+  if (col >= K.finish.from) return quartzFinishCell(col, row)
+  if (col >= K.cutting.from && col <= K.cutting.wall)
+    return quartzCuttingCell(col, row)
+  if (col <= K.entry.wall) {
+    if (col === K.entry.wall && row <= QUARTZ_LINTEL) return 'B'
+    if (row >= QUARTZ_FLOOR) return '#'
+    if (row === QUARTZ_FLOOR - 1 && col === K.start) return '@'
+    if (row === QUARTZ_FLOOR - 2 && col >= 10 && col <= 16 && col % 2 === 0)
+      return 'o'
+    return '.'
+  }
+  const hall = K.halls.find((h) => col >= h.left && col <= h.wall)!
+  return quartzHallCell(hall, col, row)
+}
+
+export const QUARTZ_KEEP: StageDef = {
+  code: QUARTZ_NODE_ID,
+  name: 'Quartz Keep',
+  crystalFaces: QUARTZ_FACES,
+  prismLocks: QUARTZ_LOCKS,
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: QUARTZ.vault.left + QUARTZ.vault.width }, (_, col) =>
+      quartzCell(col, row),
+    ).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -12174,6 +12460,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
+  if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -12244,6 +12531,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
+  QUARTZ_KEEP.code,
 ]
 
 export function stageWorld(code: string): number {

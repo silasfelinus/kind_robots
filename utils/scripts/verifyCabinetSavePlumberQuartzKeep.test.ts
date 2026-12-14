@@ -1,0 +1,322 @@
+// Real-input regression for Save the Plumber 6-f Quartz Keep (conductor
+// save-the-plumber t-070, GEN2-WORLDS.md 6-f), first slice: the ricochet
+// halls, the cutting room (mid checkpoint) and the geode vault (sub-area)
+// with the Gear behind a three-bounce ricochet. Every hall is shut by a
+// crystal door that only its prism opens, and only a Bottled Storm gust
+// turned off the hall's crystal faces reaches the prism: one face straight
+// up, two faces up and over past a decoy, or up and back west. The Echo
+// Warden, the Crystal Growth Wildwater and the echo corridor Test are later
+// slices of t-070 and are not asserted here. Every replay plays ordinary
+// input frames; the localized witnesses start her at the beat they test. No
+// heroine special (Y) is pressed anywhere: the route uses the shared moveset.
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  GEAR_COURSE_CODES,
+  QUARTZ,
+  QUARTZ_HALL_WIDTH,
+  QUARTZ_KEEP,
+  QUARTZ_LOCKS,
+  QUARTZ_NODE_ID,
+  SOLID_BLOCK,
+  TILE,
+  enclosedPipeRooms,
+  optionalCourse,
+  optionalCourseAtNode,
+  parseStage,
+  type StageDef,
+} from '../arcade/games/savePlumberLevels'
+import {
+  mapNode,
+  nodeBuilt,
+  nodeReachable,
+  stageNode,
+} from '../arcade/games/savePlumberOverworld'
+import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
+
+const def = QUARTZ_KEEP
+const modeOf = (run: PlumberRun): string => run.mode
+type Input = ReturnType<typeof emptyInput>
+const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
+const { halls, cutting, vault, finish } = QUARTZ
+const FLOOR = QUARTZ.floor
+
+// Wiring: node 6-f plays Quartz Keep, a new course with its own code.
+assert.equal(optionalCourseAtNode(QUARTZ_NODE_ID), def)
+assert.equal(optionalCourse(def.code), def)
+assert.equal(def.code, '6-f')
+assert.equal(def.name, 'Quartz Keep')
+assert.ok(nodeBuilt(mapNode(QUARTZ_NODE_ID)), 'node 6-f is playable')
+assert.equal(stageNode(def.code)?.id, QUARTZ_NODE_ID)
+assert.ok(GEAR_COURSE_CODES.includes(def.code))
+assert.ok(!CAMPAIGN.some((course) => course.code === def.code))
+
+// Layout.
+const stage = parseStage(def)
+const spawnsOf = (kind: string) =>
+  stage.spawns.filter((s) => s.kind === kind).map((s) => [s.col, s.row])
+assert.deepEqual(spawnsOf('goal'), [[finish.goal, FLOOR - 1]])
+assert.deepEqual(spawnsOf('gear'), [[vault.gear, FLOOR - 1]])
+assert.deepEqual(spawnsOf('checkpoint'), [[cutting.checkpoint, FLOOR - 1]])
+assert.equal(stage.gate, null, 'the Echo Warden arena is a later slice')
+assert.deepEqual(
+  stage.doors.map((door) => [door.col, door.row, door.to]),
+  [
+    [cutting.door, FLOOR, 1],
+    [vault.exit, FLOOR, 0],
+  ],
+)
+assert.equal(enclosedPipeRooms(stage).length, 1, 'the geode vault is sealed')
+assert.equal(QUARTZ_LOCKS.length, halls.length + 1, 'a lock per hall + vault')
+assert.ok(halls.length >= 12, `${halls.length} ricochet halls`)
+for (const kind of ['one', 'two', 'back'])
+  assert.ok(
+    halls.filter((h) => h.kind === kind).length >= 4,
+    `the ${kind}-face hall recurs`,
+  )
+for (let k = 1; k < halls.length; k++)
+  assert.notEqual(halls[k]!.kind, halls[k - 1]!.kind, 'no hall repeats twice')
+const cuttingAt = halls.findIndex((h) => h.left > cutting.from)
+assert.ok(
+  cuttingAt > halls.length * 0.3 && cuttingAt < halls.length * 0.6,
+  'the cutting room sits mid-course',
+)
+const solid = (col: number, row: number) => stage.solid[row * stage.cols + col]
+// Every crystal door is a shut wall taller than any jump, from the hall
+// floor up to the prism row, so the halls cannot be skipped.
+for (const lock of QUARTZ_LOCKS)
+  for (let row = lock.door.top; row <= lock.door.bottom; row++)
+    assert.equal(solid(lock.door.col, row), SOLID_BLOCK)
+for (const hall of halls) {
+  assert.equal(hall.wall - hall.left + 1, QUARTZ_HALL_WIDTH)
+  assert.ok(hall.prism.col < hall.door.col, 'the prism is west of its door')
+}
+// The vault prism hangs far above any jump shot.
+assert.ok(vault.prism.row <= FLOOR - 14)
+for (const face of vault.faces.slice(1)) assert.ok(face.row <= FLOOR - 10)
+
+/** A run of the course from a relocated spawn (localized witnesses only). */
+function fixture(col: number, row = FLOOR - 1) {
+  const rows = def.rows.map((line, r) => {
+    const clean = line.replace('@', '.')
+    return r === row ? clean.slice(0, col) + '@' + clean.slice(col + 1) : clean
+  })
+  const level: StageDef = { ...def, rows }
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: level },
+  )
+  for (let i = 0; i < 70; i++) run.update(emptyInput())
+  assert.equal(run.mode, 'play')
+  return run
+}
+
+/** Walk to x = `col` tiles, face east and fire one gust. */
+function shootFrom(run: PlumberRun, col: number) {
+  walkTo(run, col)
+  frame(run, ['right'])
+  for (let i = 0; i < 8; i++) frame(run)
+  for (let i = 0; i < 30 && run.cooldown; i++) frame(run)
+  frame(run, [], ['x'])
+  for (let i = 0; i < 160 && run.gusts.length; i++) frame(run)
+}
+
+const BOUNCES = { one: 1, two: 2, back: 2 } as const
+
+// 1. One witness hall of each kind: a gust fired straight at the door only
+// breaks on the crystal; fired from the authored stretch it ricochets off
+// the hall's faces to the prism and the crystal door opens.
+for (const kind of ['one', 'two', 'back'] as const) {
+  const k = halls.findIndex((h) => h.kind === kind)
+  const hall = halls[k]!
+  const run = fixture(hall.left + 1)
+  walkTo(run, hall.left + 1.5)
+  assert.equal(run.power, 'bottled-storm', `the ${kind} hall's vial`)
+  const lock = run.prismLocks[k]!
+  assert.equal(lock.open, false)
+  // Point blank at the door: nothing turns it up to the prism.
+  shootFrom(run, hall.door.col - 1.5)
+  assert.equal(lock.open, false, `${kind}: no face, no prism, the door holds`)
+  assert.ok(run.hero.x < hall.door.col * TILE, 'the shut door stops her')
+  if (kind === 'two') {
+    // Fired from between the first face and the decoy, it sinks.
+    const before = run.ricochets
+    shootFrom(run, hall.faces[2]!.col - 2)
+    assert.equal(lock.open, false, 'the decoy face sends it into the floor')
+    assert.equal(run.ricochets - before, 1)
+  }
+  const before = run.ricochets
+  shootFrom(run, (hall.shot.from + hall.shot.to + 1) / 2)
+  assert.equal(run.ricochets - before, BOUNCES[kind], `${kind}: bounces`)
+  assert.ok(lock.open, `${kind}: the prism lit and the crystal door opened`)
+  walkTo(run, hall.door.col + 2.5)
+  assert.ok(run.hero.x > hall.door.col * TILE, 'through the crystal door')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Quartz Keep ${kind}-face hall: ${BOUNCES[kind]} bounce(s), door open`,
+  )
+}
+
+// 2. The geode vault: a jump shot cannot reach the high faces and dies on
+// the shut door; the authored three-bounce ricochet lights the prism, the
+// door opens and the Gear is hers.
+{
+  const run = fixture(vault.exit + 1)
+  walkTo(run, vault.vial.col + 0.5)
+  assert.equal(run.power, 'bottled-storm', 'the vault vial')
+  const lock = run.prismLocks[QUARTZ_LOCKS.length - 1]!
+  // A jump shot from past the first face, at the top of the jump.
+  walkTo(run, vault.faces[0]!.col + 2.5)
+  frame(run, ['right'])
+  for (let i = 0; i < 30 && run.cooldown; i++) frame(run)
+  frame(run, ['a'], ['a'])
+  for (let i = 0; i < 14; i++) frame(run, ['a'])
+  frame(run, ['a'], ['x'])
+  for (let i = 0; i < 160 && (run.gusts.length || !run.ground); i++) frame(run)
+  assert.equal(lock.open, false, 'no jump shot cuts the corner')
+  const before = run.ricochets
+  shootFrom(run, (vault.shot.from + vault.shot.to + 1) / 2)
+  assert.equal(run.ricochets - before, 3, 'three bounces')
+  assert.ok(lock.open, 'the vault prism lit and its crystal door opened')
+  walkTo(run, vault.gear + 0.5)
+  assert.ok(run.gear?.taken && run.gears.has(def.code), 'the Gear')
+  assert.equal(run.deaths, 0)
+  console.log('Quartz Keep geode vault: three-bounce ricochet, Gear taken')
+}
+
+/** Start a campaign run on map node 6-f and press A to play it. */
+function fromMap(heroine: number): PlumberRun {
+  const file = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine,
+        stage: CAMPAIGN.findIndex((course) => course.code === '6-3'),
+        node: QUARTZ_NODE_ID,
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        done: ['6-1', '6-2', '6-h', '6-3'],
+      },
+    ],
+  })
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: file,
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let t = 0; t < 240 && modeOf(run) !== 'play'; t++) frame(run)
+  }
+  assert.equal(run.mode, 'play')
+  assert.equal(run.stage.code, def.code, 'node 6-f plays Quartz Keep')
+  return run
+}
+
+const cuttingFlag = (run: PlumberRun) =>
+  run.checkpoints.find((flag) => flag.x === (cutting.checkpoint + 0.5) * TILE)!
+
+// 3. Connected clear from the map, for two heroines (the shared moveset):
+// A on node 6-f and the predictive pilot's own frames open every hall's
+// crystal door and reach the goal. Nothing is relocated.
+for (const heroine of [3, 0]) {
+  const full = fromMap(heroine)
+  const pilot = pilotOf(full)
+  let ticks = 0
+  let jump = 0
+  let cutTicks = -1
+  while (modeOf(full) === 'play' && ticks < 60 * 300) {
+    const x = full.hero.x
+    full.update(pilot.pilotInput())
+    jump = Math.max(jump, Math.abs(full.hero.x - x))
+    if (modeOf(full) === 'play') ticks++
+    if (cutTicks < 0 && cuttingFlag(full).reached) cutTicks = ticks
+  }
+  assert.equal(full.mode, 'clear')
+  assert.ok(full.cleared.includes(def.code), 'Quartz Keep cleared')
+  assert.equal(full.deaths, 0, 'the connected course clears without a death')
+  assert.ok(jump < 2 * TILE, `no teleport (largest step ${jump} px)`)
+  assert.ok(
+    full.prismLocks.slice(0, halls.length).every((lock) => lock.open),
+    'every hall door opened on the way',
+  )
+  assert.equal(full.gear?.taken, false, 'the Gear is a secret off the route')
+  // This slice's halls alone; the Echo Warden and the Test add the rest of
+  // the five-minute fortress band (150-300 s) in later slices.
+  assert.ok(
+    ticks >= 60 * 60 && ticks <= 60 * 200,
+    `the halls play in 60-200 s (${ticks} ticks)`,
+  )
+  assert.ok(
+    cutTicks > ticks * 0.3 && cutTicks < ticks * 0.6,
+    `the cutting room is mid-course (${cutTicks} of ${ticks} ticks)`,
+  )
+  console.log(
+    `Quartz Keep connected halls (heroine ${heroine}): ${(ticks / 60).toFixed(2)} s, cutting room at ${(cutTicks / 60).toFixed(2)} s, ${full.ricochets} ricochets, ${stage.cols}x${stage.rows} tiles, ${full.deaths} deaths`,
+  )
+  for (let i = 0; i < 1200 && modeOf(full) !== 'map'; i++) frame(full)
+  assert.equal(modeOf(full), 'map', 'back on the map')
+  assert.ok(full.done.has(QUARTZ_NODE_ID), 'node 6-f is cleared on the map')
+  assert.ok(nodeReachable('6-4', full.progress), 'the road on to 6-4 opens')
+}
+
+// 4. Sub-area, secret, respawn and return, in one run from the map: the
+// pilot reaches the cutting room; she drops down its floor pipe into the
+// geode vault, takes the Gear by the three-bounce ricochet and climbs back
+// out; a fall into the last lower hall's pit respawns her at the cutting
+// room with the Gear kept; the pilot plays on to the goal and the map.
+{
+  const run = fromMap(3)
+  const pilot = pilotOf(run)
+  const go = (held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) =>
+    frame(run, held, pressed)
+  for (let i = 0; i < 60 * 200 && !cuttingFlag(run).reached; i++)
+    run.update(pilot.pilotInput())
+  assert.ok(cuttingFlag(run).reached, 'the cutting room checkpoint goes live')
+  assert.equal(run.deaths, 0)
+  walkTo(run, cutting.door + 0.5)
+  go([], ['down'])
+  for (let i = 0; i < 6; i++) go()
+  assert.ok(run.activePipeRoom, 'down in the geode vault')
+  assert.equal(feetRow(run), FLOOR, 'on the vault floor')
+  walkTo(run, vault.vial.col + 0.5)
+  assert.equal(run.power, 'bottled-storm', 'the vault vial')
+  const before = run.ricochets
+  shootFrom(run, (vault.shot.from + vault.shot.to + 1) / 2)
+  assert.equal(run.ricochets - before, 3, 'three bounces to the prism')
+  walkTo(run, vault.gear + 0.5)
+  assert.ok(run.gear?.taken && run.gears.has(def.code), 'the Gear')
+  walkTo(run, vault.exit + 0.5)
+  go([], ['down'])
+  for (let i = 0; i < 6; i++) go()
+  assert.ok(!run.activePipeRoom, 'back up in the cutting room')
+  assert.ok(Math.abs(run.hero.x - (cutting.door + 0.5) * TILE) < TILE)
+  // West into the last lower hall's pit: a real fall.
+  for (let i = 0; i < 600 && modeOf(run) === 'play'; i++) go(['left'])
+  assert.equal(modeOf(run), 'dying', 'the hall pit is a real fall')
+  for (let i = 0; i < 400 && modeOf(run) !== 'play'; i++) go()
+  assert.equal(run.deaths, 1)
+  assert.ok(
+    Math.abs(run.hero.x - (cutting.checkpoint + 0.5) * TILE) < TILE,
+    'she respawns at the cutting room',
+  )
+  assert.ok(run.gears.has(def.code), 'the Gear is kept')
+  for (let i = 0; i < 60 * 200 && modeOf(run) === 'play'; i++)
+    run.update(pilot.pilotInput())
+  assert.equal(modeOf(run), 'clear')
+  assert.equal(run.deaths, 1)
+  for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
+  assert.equal(modeOf(run), 'map', 'back on the map')
+  assert.ok(run.done.has(QUARTZ_NODE_ID) && run.gears.has(def.code))
+  console.log('Quartz Keep: geode vault Gear, cutting room respawn, return')
+}
+
+console.log('Save the Plumber Quartz Keep: ok')

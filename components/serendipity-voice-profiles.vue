@@ -1,5 +1,8 @@
 <template>
-  <section class="flex flex-col gap-3" data-testid="serendipity-voice-profiles">
+  <section
+    class="@container flex flex-col gap-3"
+    data-testid="serendipity-voice-profiles"
+  >
     <div class="flex items-center justify-between gap-2">
       <p class="font-semibold">Character voices</p>
       <button
@@ -35,7 +38,7 @@
     </p>
     <form
       v-if="draft"
-      class="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(100px,180px)_minmax(0,1fr)]"
+      class="grid grid-cols-[minmax(0,1fr)] gap-3 @sm:grid-cols-[minmax(100px,180px)_minmax(0,1fr)]"
       @submit.prevent="save"
     >
       <div

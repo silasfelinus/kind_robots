@@ -1145,6 +1145,10 @@ type Spring = {
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
 type Wave = { x: number; y: number; dir: number }
+type EchoAction = 'jump' | 'duck' | 'tool'
+const ECHO_WARDEN_LISTEN = 240
+const ECHO_WARDEN_TELL = 90
+const ECHO_WARDEN_BEAT = 22
 type Soot = { x: number; y: number; vx: number; vy: number; log?: true }
 export type { PlumberPower } from './savePlumberSave'
 type Pickup = {
@@ -2117,9 +2121,21 @@ export class PlumberRun implements ArcadeGameInstance {
   private calliopeArena: StageDef['calliope']
   /** A mid-boss arena's east wall, which opens on the rest of the course. */
   private get midArenaEnd(): number | null {
-    return this.calliopeArena?.end ?? this.weathercockDef?.end ?? null
+    return (
+      this.calliopeArena?.end ??
+      this.weathercockDef?.end ??
+      this.echoWardenDef?.end ??
+      null
+    )
   }
   private weathercockDef: StageDef['weathercock']
+  private echoWardenDef: StageDef['echoWarden']
+  echoActions: EchoAction[] = []
+  private echoQueue: EchoAction[] = []
+  echoWaves: Wave[] = []
+  echoBackfires = 0
+  echoRings = 0
+  echoWardenOpen = false
   /** Which way the Weathercock last swung the wind (east 1, west -1). */
   weathercockDir: 1 | -1 = -1
   weathercockRattles = 0
@@ -3648,6 +3664,13 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pulpjawDef = def.pulpjaw
     this.calliopeArena = def.calliope
     this.weathercockDef = def.weathercock
+    this.echoWardenDef = def.echoWarden
+    this.echoActions = []
+    this.echoQueue = []
+    this.echoWaves = []
+    this.echoBackfires = 0
+    this.echoRings = 0
+    this.echoWardenOpen = false
     this.weathercockDir = -1
     this.weathercockRattles = 0
     this.weathercockSpins = 0
@@ -4126,10 +4149,13 @@ export class PlumberRun implements ArcadeGameInstance {
           const bosun = stage.code === '2-f'
           const calliope = !!def.calliope
           const weathercock = !!def.weathercock
+          const echoWarden = !!def.echoWarden
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
-            name: calliope
-              ? 'The Calliope'
+            name: echoWarden
+              ? 'The Echo Warden'
+              : calliope
+                ? 'The Calliope'
               : weathercock
                 ? 'The Weathercock'
                 : foreman
@@ -4139,8 +4165,14 @@ export class PlumberRun implements ArcadeGameInstance {
                     : bosun
                       ? 'Bosun Brine'
                       : PLUMBER_WORLDS[world - 1]!.boss.name,
-            taunts: calliope
+            taunts: echoWarden
               ? {
+                  enter: 'Three actions! I ring them back. Vary your moves!',
+                  hit: ['My echo cracked!', 'Another discord!'],
+                  defeat: 'The keep is yours.',
+                }
+              : calliope
+                ? {
                   enter: 'Watch my pipes! Stomp a key to play my notes back.',
                   hit: ['A sour note!', 'Mind the tempo!'],
                   defeat: 'The encore is yours!',
@@ -6516,6 +6548,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updatePrismLocks()
     this.updateFortTide()
     if (this.updateBulwarkShaft()) return
+    if (this.echoWardenDef) this.recordEchoActions(keys)
     if (this.boss && !this.clockStopped) this.updateBoss(prevBottom)
     this.updateBosunDrain()
     this.updateCaptainArena()
@@ -7642,7 +7675,12 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
-    if (this.locked && !this.calliopeOpen && !this.weathercockOpen)
+    if (
+      this.locked &&
+      !this.calliopeOpen &&
+      !this.weathercockOpen &&
+      !this.echoWardenOpen
+    )
       return this.midArenaEnd !== null
         ? Math.max(0, this.midArenaEnd * TILE - W)
         : max
@@ -12440,6 +12478,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.pulpjawDef) return this.updatePulpjaw(boss, prevBottom)
     if (this.calliopeArena) return this.updateCalliope(boss, prevBottom)
     if (this.weathercockDef) return this.updateWeathercock(boss, prevBottom)
+    if (this.echoWardenDef) return this.updateEchoWarden(boss)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = (this.stage.cols - 2) * TILE
     if (
@@ -13059,6 +13098,103 @@ export class PlumberRun implements ArcadeGameInstance {
     return true
   }
 
+  private recordEchoActions(keys: InputFrame) {
+    const boss = this.boss
+    if (!this.locked || !boss || this.activePipeRoom) return
+    if (boss.state !== 'walk' && boss.state !== 'tell') return
+    const action = keys.pressed.a || keys.pressed.up
+      ? 'jump'
+      : keys.pressed.down
+        ? 'duck'
+        : keys.pressed.x
+          ? 'tool'
+          : null
+    if (!action) return
+    this.echoActions.push(action)
+    if (this.echoActions.length > 3) this.echoActions.shift()
+  }
+
+  private updateEchoWarden(boss: Boss) {
+    const arena = this.echoWardenDef!
+    for (const wave of this.echoWaves) {
+      wave.x += wave.dir * 3
+      if (
+        Math.abs(wave.x - this.hero.x) < HALF + 6 &&
+        this.heroTop < wave.y + 2 &&
+        this.hero.y + TALL > wave.y - 2
+      )
+        this.hurt(wave.dir)
+    }
+    this.echoWaves = this.echoWaves.filter(
+      (wave) => wave.x > arena.gate * TILE && wave.x < arena.end * TILE,
+    )
+    switch (boss.state) {
+      case 'wait':
+        boss.timer = ECHO_WARDEN_LISTEN
+        return
+      case 'walk':
+        if (boss.timer <= 0) {
+          boss.state = 'tell'
+          boss.timer = ECHO_WARDEN_TELL
+          this.sound.play('warn')
+        }
+        break
+      case 'tell':
+        if (boss.timer > 0) break
+        this.echoRings++
+        this.sound.play('boom')
+        if (this.echoActions.length === 3 && new Set(this.echoActions).size > 1) {
+          this.echoBackfires++
+          this.hitBoss(false, false, false, false, true)
+        } else {
+          this.echoQueue = Array.from(
+            { length: 3 },
+            (_, i) => this.echoActions[i] ?? 'duck',
+          )
+          boss.state = 'burst'
+          boss.timer = 3 * ECHO_WARDEN_BEAT
+        }
+        this.echoActions = []
+        break
+      case 'burst':
+        if (boss.timer % ECHO_WARDEN_BEAT === 0 && this.echoQueue.length) {
+          const action = this.echoQueue.shift()!
+          const height = action === 'jump' ? 18 : action === 'duck' ? 5 : 11
+          this.echoWaves.push({
+            x: boss.x,
+            y: boss.floor - height,
+            dir: this.hero.x < boss.x ? -1 : 1,
+          })
+          this.sound.play('blip')
+        }
+        if (boss.timer <= 0) {
+          boss.state = 'walk'
+          boss.timer = ECHO_WARDEN_LISTEN
+        }
+        break
+      case 'recover':
+        boss.state = 'walk'
+        boss.timer = ECHO_WARDEN_LISTEN
+        break
+      case 'hurt':
+        if (boss.timer <= 0) {
+          boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+          boss.timer = boss.hp > 0 ? ECHO_WARDEN_LISTEN : 170
+        }
+        break
+      case 'defeat':
+        if (boss.timer > 0) break
+        for (let row = 0; row < this.stage.rows; row++)
+          if (this.solidAt(arena.end, row) === SOLID_BLOCK)
+            this.setSolid(arena.end, row, 0)
+        this.echoWardenOpen = true
+        this.echoWaves = []
+        this.boss = null
+        this.sound.play('extra')
+        break
+    }
+  }
+
   /** The beaten Weathercock opens the loft's east wall onto the Test. */
   private openWeathercockWall() {
     const col = this.weathercockDef!.end
@@ -13085,8 +13221,10 @@ export class PlumberRun implements ArcadeGameInstance {
     crate = false,
     stem = false,
     returnedNote = false,
+    echoBackfire = false,
   ) {
     const boss = this.boss!
+    if (this.echoWardenDef && !echoBackfire) return
     if (this.calliopeArena && !returnedNote) return
     // Soft in phase three, the Baron only falls to a plucked stem.
     if (this.baronArena && this.baronPhase === 3 && !stem) return
@@ -14029,6 +14167,18 @@ export class PlumberRun implements ArcadeGameInstance {
   private pilotBoss(input: InputFrame): InputFrame {
     const hero = this.hero
     const boss = this.boss!
+    if (this.echoWardenDef) {
+      if (boss.state === 'walk' || boss.state === 'tell') {
+        if (!this.echoActions.length && this.ground) {
+          input.held.a = true
+          input.pressed.a = true
+        } else if (this.echoActions.length === 1 && this.ground) {
+          input.held.down = true
+          input.pressed.down = true
+        } else if (this.echoActions.length === 2) input.pressed.x = true
+      }
+      return input
+    }
     const dx = boss.x - hero.x
     const wave = this.waves.find(
       (w) => Math.abs(w.x - hero.x) < 56 && Math.sign(hero.x - w.x) === w.dir,
@@ -21869,11 +22019,58 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private renderEchoWarden(g: CanvasRenderingContext2D, boss: Boss) {
+    if (boss.state === 'defeat' && this.tick % 8 < 4) return
+    g.save()
+    g.translate(boss.x, boss.floor - 25)
+    if (boss.state === 'tell') g.rotate(Math.sin(this.tick / 5) * 0.28)
+    if (boss.state === 'hurt' && this.tick % 6 < 3) g.globalAlpha = 0.5
+    g.fillStyle = '#b9a7e5'
+    g.strokeStyle = '#42305d'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(-16, 17)
+    g.lineTo(-10, -15)
+    g.lineTo(0, -22)
+    g.lineTo(10, -15)
+    g.lineTo(16, 17)
+    g.closePath()
+    g.fill()
+    g.stroke()
+    g.fillStyle = '#c18f53'
+    g.fillRect(-20, 15, 40, 6)
+    g.fillRect(-9, 21, 6, 4)
+    g.fillRect(3, 21, 6, 4)
+    g.fillStyle = '#42305d'
+    g.fillRect(-4, -5, 8, 5)
+    g.restore()
+    for (const wave of this.echoWaves) {
+      g.strokeStyle = '#e4d5ff'
+      g.lineWidth = 3
+      g.beginPath()
+      g.arc(wave.x, wave.y, 5, -Math.PI / 2, Math.PI / 2)
+      g.stroke()
+    }
+    this.text(
+      g,
+      boss.state === 'tell'
+        ? 'TILT · ECHO COMING'
+        : boss.state === 'hurt'
+          ? 'DISCORD!'
+          : 'VARY YOUR LAST THREE MOVES',
+      boss.x,
+      boss.floor - 58,
+      9,
+      '#e4d5ff',
+    )
+  }
+
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
     if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
     if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
+    if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
     if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
     if (this.duchessArena && boss.hp > 0) {
       const telling = boss.state === 'tell' || boss.state === 'burst'

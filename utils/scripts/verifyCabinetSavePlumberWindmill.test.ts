@@ -1,8 +1,9 @@
 // Real-input regression for Save the Plumber 5-2 Windmill Platform (conductor
 // save-the-plumber t-058, GEN2-WORLDS.md 5-2). The Gen-1 street spine runs on
-// into the windmill country. The Sailwing (the Bellows Glider) waits at the
-// street end, and four wind corridors gust over the pits between the mill
-// posts: she glides them in the lulls. The miller's deck is the mid
+// into the windmill country. The Bellows Glider waits at the street end, and
+// seven wind corridors gust over the pits between the mill posts: she glides
+// them in the lulls, pumps the bellows for lift against a gust, and waits out
+// the mite rain that soaks the canvas over the fifth. The miller's deck is the mid
 // checkpoint; two doors open on windmill interiors whose gear wheels turn her
 // up to a loft. The sails turn over the tower: one sets her on the east
 // gallery for the Test, a long crosswind glide over a gap where paper kites
@@ -10,7 +11,9 @@
 // lifts her through the updraft above the top sail into the cloud bank, where
 // the Bypass Valve (to sky-3) stands on a cloud island. Tailwind (Wildwater)
 // reverses every corridor and raises race steps: a high-speed glide race to
-// the Pearl. Every check below plays real input frames.
+// the Pearl. Every check below plays real input frames. The glider's rules on
+// their own (and that the Sailwing is unchanged) are in
+// verifyCabinetSavePlumberBellows.test.ts.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
@@ -29,7 +32,11 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { stageNode } from '../arcade/games/savePlumberOverworld'
 import {
+  BELLOWS_PUMP_COST,
+  BELLOWS_REFILL,
+  BELLOWS_SOAK,
   HERO_TALL,
+  MITE_RAIN_DEPTH,
   PlumberRun,
   TAILWIND,
 } from '../arcade/games/savePlumberPreview'
@@ -80,7 +87,7 @@ assert.ok(
   ),
   "the miller's deck is the mid checkpoint",
 )
-assert.deepEqual(spawnsOf('power-sailwing'), [
+assert.deepEqual(spawnsOf('power-bellows'), [
   [WINDMILL.deck.glider, WINDMILL.deck.row - 1],
   [WINDMILL.glider.col, WINDMILL.glider.row],
 ])
@@ -94,6 +101,17 @@ assert.equal(
   WINDMILL.kites.length,
   'paper kites fly over the Test gap',
 )
+assert.deepEqual(
+  def.miteRain,
+  { ...WINDMILL.rain, offsets: [...WINDMILL.rain.offsets] },
+  'mite rain over the fourth post and the fifth corridor',
+)
+assert.equal(
+  WINDMILL.rain.from,
+  WINDMILL.posts[3].from,
+  'the rain starts on the fourth post',
+)
+assert.equal(WINDMILL.rain.to, WINDMILL.corridors[4].to)
 const windyCols = new Set(
   stage.spawns.filter((s) => s.kind === 'wind').map((s) => s.col),
 )
@@ -223,8 +241,31 @@ const lullLeft = (run: PlumberRun) =>
   run.tick % 300 < 150 ? 0 : 300 - (run.tick % 300)
 
 /**
+ * Mite rain she can see over the corridor ahead: an umbrella mite floating
+ * down between her and x = `col` tiles whose rain column reaches the height
+ * of her jump.
+ */
+const rainAhead = (run: PlumberRun, col: number) =>
+  run.foes.some(
+    (f) =>
+      f.kind === 'umbrella-mite' &&
+      f.state !== 'gone' &&
+      !f.fade &&
+      f.vy > 0 &&
+      f.x >= run.hero.x - 8 &&
+      f.x <= col * TILE &&
+      f.y + MITE_RAIN_DEPTH >= run.hero.y - 6 * TILE &&
+      f.y <= run.hero.y + HERO_TALL,
+  )
+
+/** Whether she can glide now: a long enough lull, dry fins, no rain ahead. */
+const clearToGlide = (run: PlumberRun, col: number, need: number) =>
+  lullLeft(run) >= need && !run.bellowsSoaked && !rainAhead(run, col)
+
+/**
  * Glide a wind corridor the way a player reads it: if a gust would catch
- * the glide, wait at the edge for the next lull, then run and glide.
+ * the glide, or mite rain has soaked her fins or will cross her path, wait
+ * at the edge for a dry lull, then run and glide.
  */
 function glideCorridor(
   run: PlumberRun,
@@ -235,7 +276,7 @@ function glideCorridor(
   need = 90,
 ) {
   walk(run, go, launch - 3)
-  for (let i = 0; i < 300 && lullLeft(run) < need; i++) go()
+  for (let i = 0; i < 1200 && !clearToGlide(run, col, need); i++) go()
   return glideTo(run, go, col, row, launch)
 }
 
@@ -460,7 +501,7 @@ function finish(run: PlumberRun, go: Step) {
   const go = stepOf(run)
   place(run, 405.5, WINDMILL.floor)
   walk(run, go, WINDMILL.glider.col + 0.5)
-  assert.equal(run.power, 'sailwing', 'she picks up the Bellows Glider')
+  assert.equal(run.power, 'bellows', 'she picks up the Bellows Glider')
   glideCorridors(run, go)
   throughGearRoom(run, go)
   climbTower(run, go)
@@ -493,7 +534,7 @@ function finish(run: PlumberRun, go: Step) {
   // On the stilt, standing still through a gust blows her off.
   const { stilt } = WINDMILL
   const idle = freshRun()
-  idle.power = 'sailwing'
+  idle.power = 'bellows'
   place(idle, stilt.from + 1, stilt.row)
   while (idle.tick % 300 !== 0) frame(idle)
   for (let i = 0; i < 200 && idle.deaths === 0; i++) frame(idle)
@@ -567,7 +608,7 @@ function finish(run: PlumberRun, go: Step) {
     Math.abs(run.hero.x - (WINDMILL.deck.checkpoint + 0.5) * TILE) < TILE,
   )
   walk(run, go, WINDMILL.deck.glider + 0.5)
-  assert.equal(run.power, 'sailwing', 'the spare glider on the deck')
+  assert.equal(run.power, 'bellows', 'the spare glider on the deck')
   climbTower(run, go)
   sailToGallery(run, go)
   assert.ok(glideTest(run, go), 'the Test again after the respawn')
@@ -609,7 +650,7 @@ function sailToTop(run: PlumberRun, go: Step) {
 
   const run = freshRun()
   const go = stepOf(run)
-  run.power = 'sailwing'
+  run.power = 'bellows'
   place(run, tower.from + 2.5, tower.top)
   sailToTop(run, go)
   // Hold still over the hatch while the sail turns out from under her.
@@ -653,7 +694,7 @@ function sailToTop(run: PlumberRun, go: Step) {
   }
   // Without the fins open, the jump from the top sail falls short.
   const short = freshRun()
-  short.power = 'sailwing'
+  short.power = 'bellows'
   place(short, WINDMILL.tower.from + 2.5, WINDMILL.tower.top)
   sailToTop(short, stepOf(short))
   rise(short, stepOf(short), false)
@@ -669,7 +710,7 @@ function sailToTop(run: PlumberRun, go: Step) {
   const notes: Notes[] = []
   const run = freshRun([], notes)
   const go = stepOf(run)
-  run.power = 'sailwing'
+  run.power = 'bellows'
   place(run, WINDMILL.tower.from + 2.5, WINDMILL.tower.top)
   sailToTop(run, go)
   assert.ok(
@@ -719,7 +760,7 @@ function sailToTop(run: PlumberRun, go: Step) {
   }
   // In still air the first race glide falls short of the next step.
   const still = freshRun()
-  still.power = 'sailwing'
+  still.power = 'bellows'
   place(still, wild.tap.col + 0.5, wild.tap.row)
   frame(still, [], ['x'])
   assert.ok(still.wildwaterActive)
@@ -740,7 +781,7 @@ function sailToTop(run: PlumberRun, go: Step) {
   const notes: Notes[] = []
   const run = freshRun([], notes)
   const go = stepOf(run)
-  run.power = 'sailwing'
+  run.power = 'bellows'
   assert.ok(run.windAt(corridor, 0) < 0)
   place(run, wild.tap.col + 0.5, wild.tap.row)
   frame(run, [], ['x'])
@@ -773,7 +814,316 @@ function sailToTop(run: PlumberRun, go: Step) {
   )
 }
 
-// 8. Connected clear from the map.
+/**
+ * A glide that pumps the bellows: A held, and whenever she sinks below the
+ * height of `row` less a tile and a half while short of x = `col` tiles, a
+ * tap of A (one frame released, then pressed) pumps a lift. Runs up to
+ * x = `launch` tiles first. Records the gauge after each tap.
+ */
+function pumpGlideTo(
+  run: PlumberRun,
+  go: Step,
+  col: number,
+  row: number,
+  launch: number,
+) {
+  for (let i = 0; i < 400 && run.hero.x < launch * TILE - 2; i++)
+    go(['right', 'b'])
+  const gauges: number[] = []
+  let release = false
+  for (let i = 0; i < 700; i++) {
+    if (modeOf(run) !== 'play') return { landed: false, gauges }
+    const hero = run.hero
+    const steer: ArcadeButton[] = hero.x < col * TILE - 6 ? ['right', 'b'] : []
+    if (release) {
+      release = false
+      go(steer)
+      continue
+    }
+    const pump =
+      i > 2 &&
+      hero.vy > 0 &&
+      hero.y + HERO_TALL > (row - 1.5) * TILE &&
+      run.bellowsPressure >= BELLOWS_PUMP_COST &&
+      hero.x < col * TILE - 24
+    const tap = i === 0 || (pump && !run.jumpHeld)
+    go(['a', ...steer], tap ? ['a'] : [])
+    if (pump && tap) gauges.push(run.bellowsPressure)
+    if (pump && !tap) release = true
+    if (i > 2 && run.ground) {
+      for (let k = 0; k < 6 && modeOf(run) === 'play'; k++) go()
+      return { landed: run.ground && feetRow(run) === row, gauges }
+    }
+  }
+  return { landed: false, gauges }
+}
+
+// 8. Bellows Glider pumps: launched into a gust over the third corridor, a
+// held glide is blown short, but pumping the bellows carries her over. Each
+// pump drains the gauge, and it refills once she stands on the post.
+{
+  const [, , c] = WINDMILL.corridors
+  const [, p2, p3] = WINDMILL.posts
+  const intoGust = (run: PlumberRun) => {
+    run.power = 'bellows'
+    place(run, p2.from + 2, p2.row)
+    while (run.tick % 300 !== 0) frame(run)
+  }
+  const held = freshRun()
+  intoGust(held)
+  glideTo(held, stepOf(held), p3.from + 3, p3.row, c.from - 0.6)
+  for (let i = 0; i < 300 && held.deaths === 0; i++) frame(held)
+  assert.equal(held.deaths, 1, 'a held glide into the gust drops short')
+
+  const sounds: Sounds = []
+  const run = freshRun(sounds)
+  const go = stepOf(run)
+  intoGust(run)
+  assert.equal(run.bellowsPressure, 1, 'a full gauge on the post')
+  const { landed, gauges } = pumpGlideTo(
+    run,
+    go,
+    p3.from + 3,
+    p3.row,
+    c.from - 0.6,
+  )
+  assert.ok(landed, 'pumping the bellows carries her over the gust')
+  assert.ok(gauges.length >= 2, `she pumps (${gauges.length} pumps)`)
+  for (const [k, gauge] of gauges.entries())
+    assert.ok(
+      Math.abs(gauge - (1 - BELLOWS_PUMP_COST * (k + 1))) < 1e-9,
+      `pump ${k + 1} drains the gauge`,
+    )
+  assert.ok(run.bellowsPressure < 1, 'still refilling as she lands')
+  for (let i = 0; i < 1 / BELLOWS_REFILL; i++) go()
+  assert.equal(run.bellowsPressure, 1, 'standing on the post refills it')
+  assert.equal(run.deaths, 0)
+}
+
+// 9. The gauge runs dry: over the Test gap, three pumps lift her and drain
+// it; a fourth tap finds it empty and only wheezes. The gallery refills it.
+{
+  const sounds: Sounds = []
+  const notes: Notes[] = []
+  const run = freshRun(sounds, notes)
+  const go = stepOf(run)
+  const { gallery } = WINDMILL
+  run.power = 'bellows'
+  place(run, gallery.to - 4, gallery.row)
+  for (let i = 0; i < 400 && run.hero.x < (gallery.to + 0.4) * TILE; i++)
+    go(['right', 'b'])
+  go(['a', 'right'], ['a'])
+  const after: { gauge: number; vy: number }[] = []
+  for (let i = 0; i < 400 && after.length < 4 && !run.ground; i++) {
+    if (run.hero.vy > 1) {
+      go(['right'])
+      const warned = sounds.length
+      go(['a', 'right'], ['a'])
+      after.push({ gauge: run.bellowsPressure, vy: run.hero.vy })
+      if (after.length === 4)
+        assert.ok(sounds.slice(warned).includes('warn'), 'an empty wheeze')
+    } else go(['a', 'right'])
+  }
+  assert.equal(after.length, 4, 'four taps while she glides')
+  for (const [k, tap] of after.slice(0, 3).entries()) {
+    assert.ok(tap.vy < 0, `pump ${k + 1} lifts her`)
+    assert.ok(Math.abs(tap.gauge - (1 - BELLOWS_PUMP_COST * (k + 1))) < 1e-9)
+  }
+  assert.ok(after[3]!.vy > 0, 'the fourth tap lifts nothing')
+  assert.equal(after[3]!.gauge, after[2]!.gauge, 'and drains nothing')
+  assert.ok(
+    notes.includes(PLUMBER_ACTION_CUES.updraft.notes),
+    'each pump puffs with the air cue',
+  )
+  // Back on the gallery the gauge refills, a little each tick.
+  const dry = freshRun()
+  dry.power = 'bellows'
+  place(dry, gallery.from + 2, gallery.row)
+  dry.bellowsPressure = 0.1
+  frame(dry)
+  assert.ok(Math.abs(dry.bellowsPressure - (0.1 + BELLOWS_REFILL)) < 1e-9)
+  for (let i = 0; i < 1 / BELLOWS_REFILL; i++) frame(dry)
+  assert.equal(dry.bellowsPressure, 1, 'full again on the ground')
+}
+
+// 10. The updraft refills the gauge: from the top sail the updraft carries
+// her up past its top, where she pumps twice and drifts back over it; the
+// gauge fills as the updraft takes her fins again, and she still reaches
+// the cloud island.
+{
+  const { cloud, updraft } = WINDMILL
+  const run = freshRun()
+  const go = stepOf(run)
+  run.power = 'bellows'
+  place(run, WINDMILL.tower.from + 2.5, WINDMILL.tower.top)
+  sailToTop(run, go)
+  const inDraft = () => run.updraftAt(run.hero.x, run.hero.y + HERO_TALL / 2)
+  go(['a'], ['a'])
+  let pumps = 0
+  let low = 1
+  let refilled = false
+  let risen = false
+  for (let i = 0; i < 600 && modeOf(run) === 'play'; i++) {
+    if (!risen) {
+      risen = !inDraft() && run.hero.vy > 0.5
+      go(['a'])
+      continue
+    }
+    const off = (updraft.from + updraft.to + 1) * (TILE / 2) - run.hero.x
+    const centre: ArcadeButton[] =
+      off > 8 ? ['right'] : off < -8 ? ['left'] : []
+    if (pumps < 2) {
+      if (run.hero.vy > 0.5) {
+        go(centre)
+        go(['a', ...centre], ['a'])
+        pumps++
+        low = run.bellowsPressure
+      } else go(['a', ...centre])
+      continue
+    }
+    if (!refilled) {
+      go(['a', ...centre])
+      refilled = inDraft() && !run.ground && run.bellowsPressure > low + 0.2
+      continue
+    }
+    const high = run.hero.y + HERO_TALL < (cloud.row - 1) * TILE
+    go(['a', ...(high || run.hero.vy > 0 ? ['right' as const] : [])])
+    if (run.ground) break
+  }
+  for (let i = 0; i < 6; i++) go()
+  assert.equal(pumps, 2, 'two pumps over the top of the updraft')
+  assert.ok(low < 1 - BELLOWS_PUMP_COST, 'the pumps drained the gauge')
+  assert.ok(refilled, 'the updraft refills the gauge while she is aloft')
+  assert.equal(feetRow(run), cloud.row, 'onto the cloud island')
+  assert.equal(run.deaths, 0)
+}
+
+// 11. Mite rain over the fifth corridor soaks the canvas. Umbrella mites
+// float down ahead of her on the fourth post; launched into their rain at
+// the start of a lull, the soaked fins will not glide and she drops into
+// the pit. Waiting on the post for a dry lull, she glides it.
+{
+  const p4 = WINDMILL.posts[3]
+  const p5 = WINDMILL.posts[4]
+  const e = WINDMILL.corridors[4]
+  // She steps onto the post (into the rain band) just before a lull, so the
+  // first mite floats down over the corridor during it.
+  const toPost = (run: PlumberRun) => {
+    run.power = 'bellows'
+    while (run.tick % 300 !== 130) frame(run)
+    place(run, e.from - 3.6, p4.row)
+  }
+  const notes: Notes[] = []
+  const wet = freshRun([], notes)
+  toPost(wet)
+  // A lull with dry fins, but a mite raining over the corridor ahead at
+  // the height of her glide.
+  const rainyLull = () =>
+    lullLeft(wet) >= 90 &&
+    !wet.bellowsSoaked &&
+    wet.foes.some(
+      (f) =>
+        f.rain &&
+        f.state !== 'gone' &&
+        f.x > wet.hero.x + 3 * TILE &&
+        f.x < wet.hero.x + 8 * TILE &&
+        f.y > (p4.row - 11) * TILE &&
+        f.y < (p4.row - 8) * TILE,
+    )
+  for (let i = 0; i < 1500 && !rainyLull(); i++) frame(wet)
+  assert.ok(rainyLull(), 'a mite rains over the corridor in a lull')
+  let soakedAt = -1
+  let fastest = 0
+  const watch: Step = (held, pressed) => {
+    frame(wet, held, pressed)
+    if (soakedAt < 0 && wet.bellowsSoaked) soakedAt = wet.tick
+    if (wet.bellowsSoaked) fastest = Math.max(fastest, wet.hero.vy)
+  }
+  glideTo(wet, watch, p5.from + 3, p5.row, e.from - 0.6)
+  assert.ok(soakedAt > 0, 'the rain soaks her fins mid-glide')
+  assert.ok(fastest > 1.8, 'soaked fins no longer glide')
+  assert.ok(
+    notes.includes(PLUMBER_ACTION_CUES.crateCreak.notes),
+    'the soaked canvas sags with a creak',
+  )
+  for (let i = 0; i < 300 && wet.deaths === 0; i++) frame(wet)
+  assert.equal(wet.deaths, 1, 'she drops into the corridor pit')
+  // A soak lasts three seconds: a pump tapped while soaked lifts nothing.
+  const pump = freshRun()
+  pump.power = 'bellows'
+  place(pump, WINDMILL.gallery.from + 2, WINDMILL.gallery.row)
+  pump.bellowsSoaked = BELLOWS_SOAK
+  frame(pump, ['a'], ['a'])
+  for (let i = 0; i < 80 && pump.hero.vy <= 1; i++) frame(pump, ['a'])
+  frame(pump)
+  frame(pump, ['a'], ['a'])
+  assert.ok(pump.hero.vy > 0, 'no pump while soaked')
+  assert.equal(pump.bellowsPressure, 1, 'and the gauge is untouched')
+  for (let i = 0; i < 400 && !pump.ground; i++) frame(pump)
+  for (let i = 0; i < BELLOWS_SOAK && pump.bellowsSoaked; i++) frame(pump)
+  assert.equal(pump.bellowsSoaked, 0, 'the canvas dries within three seconds')
+
+  const run = freshRun()
+  const go = stepOf(run)
+  toPost(run)
+  assert.ok(
+    glideCorridor(run, go, e.from - 0.6, p5.from + 3, p5.row),
+    'waiting for a dry lull, she glides the rain corridor',
+  )
+  assert.equal(run.bellowsSoaked, 0)
+  assert.equal(run.deaths, 0)
+}
+
+// 12. Paper kites tangle the fins over the Test gap. Gliding the gap without
+// swatting them, a kite catches her fins: it crumples, she is not hurt, but
+// the glide ends and she drops into the gap. Landing frees the fins.
+{
+  const { gallery, landing } = WINDMILL
+  const run = freshRun()
+  run.power = 'bellows'
+  place(run, gallery.to - 4, gallery.row)
+  while (run.tick % 300 !== 140) frame(run)
+  const hearts = run.hearts
+  let tangledAt = -1
+  let kite: PlumberRun['foes'][number] | undefined
+  let fastest = 0
+  const watch: Step = (held, pressed) => {
+    frame(run, held, pressed)
+    if (tangledAt < 0 && run.bellowsTangled) {
+      tangledAt = run.tick
+      kite = run.foes.find((f) => f.kind === 'paper-kite' && f.fade > 0)
+    }
+    if (run.bellowsTangled) fastest = Math.max(fastest, run.hero.vy)
+  }
+  glideTo(run, watch, landing.from + 3, landing.row, gallery.to + 0.4)
+  assert.ok(tangledAt > 0, 'a paper kite tangles her fins')
+  assert.ok(kite, 'the kite crumples on her fins')
+  assert.equal(run.hearts, hearts, 'a tangle is not a hit')
+  assert.ok(fastest > 1.8, 'tangled fins no longer glide')
+  for (let i = 0; i < 300 && run.deaths === 0; i++) frame(run)
+  assert.equal(run.deaths, 1, 'she drops into the Test gap')
+  // A tangle lasts only until she lands.
+  const fins = freshRun()
+  fins.power = 'bellows'
+  place(fins, gallery.from + 2, gallery.row)
+  fins.bellowsTangled = true
+  frame(fins)
+  assert.equal(fins.bellowsTangled, false, 'landing frees the fins')
+}
+
+// 13. No carrying while gliding. Windmill Platform has nothing to lift, so
+// the rule is played in verifyCabinetSavePlumberBellows.test.ts; here the
+// glider is shown to fail while her hands are full.
+{
+  const run = freshRun()
+  run.power = 'bellows'
+  place(run, WINDMILL.gallery.from + 2, WINDMILL.gallery.row)
+  assert.equal(run.finsOpen, true)
+  run.carrying = true
+  assert.equal(run.finsOpen, false, 'full hands close the fins')
+}
+
+// 14. Connected clear from the map.
 {
   const index = CAMPAIGN.findIndex((course) => course.code === '5-2')
   const file = readPlumberFile({
@@ -826,7 +1176,7 @@ function sailToTop(run: PlumberRun, go: Step) {
   assert.equal(full.deaths, 0, 'the pilot plays the street unhurt')
   const street = ticks
   walk(full, go, WINDMILL.glider.col + 0.5)
-  assert.equal(full.power, 'sailwing')
+  assert.equal(full.power, 'bellows')
   glideCorridors(full, go)
   const corridors = ticks
   throughGearRoom(full, go)

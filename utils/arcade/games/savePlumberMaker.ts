@@ -196,6 +196,11 @@ export const MAKER_GROUPS: MakerGroup[] = [
         icon: '≈',
         label: 'Tidecoat · swim Up/Jump, dive Down, B underwater kick',
       },
+      {
+        key: '7',
+        icon: '⌇',
+        label: 'Bellows Glider · hold Jump to glide, tap Jump to pump',
+      },
       { key: '+', icon: '♥', label: 'Water heart' },
     ],
   },

@@ -946,6 +946,15 @@ export const MITE_RAIN_DEPTH = 5 * TILE
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
+/** Ticks per beat of the Wildwater score (60 ticks a second). */
+export const BLACKOUT_BEAT_TICKS = Math.round(
+  3600 / PLUMBER_WILDWATER_MUSIC.bpm,
+)
+/** Blackout Beat pulses once every two beats, lit for BLACKOUT_LIT ticks. */
+export const BLACKOUT_PERIOD = 2 * BLACKOUT_BEAT_TICKS
+export const BLACKOUT_LIT = 32
+/** How near a glowstone must come to the dead glowpipe to light it. */
+export const DEAD_GLOWPIPE_REACH = 40
 /** Zipline slide: starting speed, top speed and downhill pull per tick. */
 const ZIP_START = 2.4
 const ZIP_TOP = 5.6
@@ -1819,6 +1828,12 @@ export class PlumberRun implements ArcadeGameInstance {
   private secretWheelRequired = false
   /** The secret exit waits in the dark until a moss lantern lights it. */
   private lanternValve = false
+  /** Glowpipe Caverns: the glowpipes, the still pools, and glowstones. */
+  glowpipes: NonNullable<StageDef['glowpipes']> = []
+  glowPools: NonNullable<StageDef['glowPools']> = []
+  private glowstones = false
+  /** The tick Blackout Beat's first pulse began. */
+  private blackoutStart = 0
   /** Whether a lantern's light has revealed this visit's Bypass Valve. */
   bypassValveSeen = false
   /** Light-shy root curtains (StageDef.rootCurtains) and their state. */
@@ -3549,6 +3564,9 @@ export class PlumberRun implements ArcadeGameInstance {
     this.secretWheelRequired = !!def.secretWheel
     this.lanternValve = def.lanternValve === true
     this.bypassValveSeen = false
+    this.glowpipes = def.glowpipes ?? []
+    this.glowPools = def.glowPools ?? []
+    this.glowstones = def.glowstones === true
     this.rootCurtains = (def.rootCurtains ?? []).map((curtain) => ({
       ...curtain,
       open: false,
@@ -3999,7 +4017,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (col < 0 || col >= this.stage.cols) return SOLID_BLOCK
     if (row < 0 || row >= this.stage.rows) return 0
     const s = this.solid[row * this.stage.cols + col]!
-    if (s === SOLID_BRIDGE && !this.bridgeLit(this.clock ?? this.tick)) return 0
+    if (s === SOLID_BRIDGE && !this.bridgeLitAt(col, this.clock ?? this.tick))
+      return 0
     if (s === SOLID_SLUICE && this.sluiceOpenAt(col)) return 0
     return s
   }
@@ -4021,10 +4040,153 @@ export class PlumberRun implements ArcadeGameInstance {
     return t % BRIDGE_CYCLE < BRIDGE_LIT
   }
 
+  /** Blackout Beat's pulse is on: the light flares on the score's beat. */
+  get blackoutActive(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.blackoutBeat
+  }
+
+  /** Whether Blackout Beat's light is up at tick `t` (one pulse per two beats). */
+  blackoutLit(t: number): boolean {
+    const phase =
+      (((t - this.blackoutStart) % BLACKOUT_PERIOD) + BLACKOUT_PERIOD) %
+      BLACKOUT_PERIOD
+    return phase < BLACKOUT_LIT
+  }
+
+  /** Whether the crystal bridge in column `col` stands at tick `t`. */
+  bridgeLitAt(col: number, t: number): boolean {
+    const beat = this.wildwater?.blackoutBeat
+    if (beat && this.blackoutActive && col >= beat.from && col <= beat.to)
+      return this.blackoutLit(t)
+    return this.bridgeLit(t)
+  }
+
+  /** The row a bridge cell is seen at: its reflection's, over a still pool. */
+  private poolRow(col: number, row: number): number {
+    const pool = this.glowPools.find(
+      (each) => col >= each.from && col <= each.to && row < each.surface,
+    )
+    return pool ? 2 * pool.surface - row - 1 : row
+  }
+
+  /** A crystal bridge cell over a still pool: seen only in its reflection. */
+  poolReflects(col: number, row: number): boolean {
+    return this.glowPools.some(
+      (pool) => col >= pool.from && col <= pool.to && row < pool.surface,
+    )
+  }
+
+  /** Whether a glowpipe is glowing now (the dead one, only once lit). */
+  glowpipeLit(pipe: NonNullable<StageDef['glowpipes']>[number]): boolean {
+    if (pipe.dead) return this.bypassValveSeen
+    return this.bridgeLitAt(pipe.col, this.tick)
+  }
+
   /** Ticks of light the crystal bridges have left (0 while dark). */
   private bridgeLeft(): number {
     const phase = this.tick % BRIDGE_CYCLE
     return phase < BRIDGE_LIT ? BRIDGE_LIT - phase : 0
+  }
+
+  /** Ticks of light left for the bridge in column `col` (Blackout Beat aware). */
+  private bridgeLeftAt(col: number): number {
+    const beat = this.wildwater?.blackoutBeat
+    if (!beat || !this.blackoutActive || col < beat.from || col > beat.to)
+      return this.bridgeLeft()
+    const phase =
+      (((this.tick - this.blackoutStart) % BLACKOUT_PERIOD) + BLACKOUT_PERIOD) %
+      BLACKOUT_PERIOD
+    return phase < BLACKOUT_LIT ? BLACKOUT_LIT - phase : 0
+  }
+
+  /** A glowstone (Glowpipe Caverns): a faceted crystal lump, softly lit. */
+  private drawGlowstone(g: CanvasRenderingContext2D, x: number, y: number) {
+    const pulse = 0.75 + 0.25 * Math.sin(this.tick / 12)
+    g.fillStyle = `rgba(255, 214, 122, ${0.35 * pulse})`
+    g.beginPath()
+    g.arc(x, y - 8, 12, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#ffd27a'
+    g.beginPath()
+    g.moveTo(x, y - 16)
+    g.lineTo(x + 7, y - 8)
+    g.lineTo(x + 4, y)
+    g.lineTo(x - 4, y)
+    g.lineTo(x - 7, y - 8)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#fff4cf'
+    g.fillRect(x - 2, y - 12, 3, 5)
+  }
+
+  private drawCrystalBridge(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    left: number,
+  ) {
+    const flicker = left > 0 && left < 45 && this.tick % 10 < 5
+    g.fillStyle =
+      left && !flicker
+        ? 'rgba(201, 182, 255, 0.85)'
+        : 'rgba(201, 182, 255, 0.18)'
+    g.fillRect(x, y, TILE, 6)
+    g.fillStyle = left ? '#f1eaff' : 'rgba(241, 234, 255, 0.3)'
+    g.fillRect(x + 2, y + 1, 4, 2)
+    g.fillRect(x + 9, y + 2, 3, 1)
+  }
+
+  /**
+   * Glowpipe Caverns: still pools that show the bridges above them only in
+   * reflection, and the glowpipes, pulsing with the bridges (the dead one
+   * dark until a glowstone lights it).
+   */
+  private renderGlowpipes(g: CanvasRenderingContext2D) {
+    if (!this.glowpipes.length && !this.glowPools.length) return
+    const left = this.camera - TILE * 2
+    const right = this.camera + W + TILE
+    for (const pool of this.glowPools) {
+      if ((pool.to + 1) * TILE < left || pool.from * TILE > right) continue
+      const top = pool.surface * TILE
+      const width = (pool.to + 1 - pool.from) * TILE
+      g.fillStyle = 'rgba(40, 70, 130, 0.55)'
+      g.fillRect(pool.from * TILE, top, width, this.stage.rows * TILE - top)
+      g.fillStyle = 'rgba(190, 220, 255, 0.5)'
+      g.fillRect(pool.from * TILE, top, width, 2)
+      for (let col = pool.from; col <= pool.to; col++)
+        for (let row = 0; row < pool.surface; row++) {
+          if (this.solid[row * this.stage.cols + col] !== SOLID_BRIDGE) continue
+          const mirror = 2 * pool.surface - row - 1
+          const ripple = Math.sin(this.tick / 16 + col) * 1.2
+          g.save()
+          g.globalAlpha = 0.75
+          this.drawCrystalBridge(
+            g,
+            col * TILE + ripple,
+            mirror * TILE + 10,
+            this.bridgeLeftAt(col),
+          )
+          g.restore()
+        }
+    }
+    for (const pipe of this.glowpipes) {
+      const x = pipe.col * TILE
+      if (x < left || x > right) continue
+      const lit = this.glowpipeLit(pipe)
+      const top = pipe.top * TILE
+      const height = (pipe.bottom + 1 - pipe.top) * TILE
+      g.fillStyle = '#3b3550'
+      g.fillRect(x + 4, top, 8, height)
+      g.fillStyle = lit
+        ? pipe.dead
+          ? '#ffd27a'
+          : 'rgba(186, 160, 255, 0.95)'
+        : 'rgba(110, 100, 140, 0.6)'
+      g.fillRect(x + 6, top + 2, 4, height - 4)
+      g.fillStyle = '#6d6688'
+      g.fillRect(x + 2, top, 12, 3)
+      g.fillRect(x + 2, top + height - 3, 12, 3)
+    }
   }
 
   private setSolid(col: number, row: number, value: number) {
@@ -8164,6 +8326,11 @@ export class PlumberRun implements ArcadeGameInstance {
         this.toolPathClear(candidate.x, candidate.y - 8),
     )
     if (!fruit) return false
+    if (fruit.lantern && this.glowstones && this.power !== 'pocket-lift') {
+      // A glowstone is too heavy for bare hands: only Pocket Lift lifts it.
+      this.sound.play('blip')
+      return false
+    }
     fruit.state = 'held'
     fruit.vx = fruit.vy = 0
     this.heldFruit = fruit
@@ -8384,7 +8551,19 @@ export class PlumberRun implements ArcadeGameInstance {
   private revealBypassValve() {
     const goal = this.secretGoal
     if (!goal || !this.lanternValve || this.bypassValveSeen) return
-    if (!this.lanternLit(goal.x, goal.y - 12)) return
+    const dead = this.glowpipes.find((pipe) => pipe.dead)
+    if (dead) {
+      // Glowpipe Caverns: a glowstone brought to the dead glowpipe lights it.
+      const x = (dead.col + 0.5) * TILE
+      const y = ((dead.top + dead.bottom + 1) / 2) * TILE
+      const near = this.fruits.some(
+        (fruit) =>
+          fruit.lantern &&
+          Math.abs(fruit.x - x) <= DEAD_GLOWPIPE_REACH &&
+          Math.abs(fruit.y - 10 - y) <= DEAD_GLOWPIPE_REACH,
+      )
+      if (!near) return
+    } else if (!this.lanternLit(goal.x, goal.y - 12)) return
     this.bypassValveSeen = true
     this.sound.play('extra')
   }
@@ -8709,6 +8888,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     if (wild.eyeOfStorm) this.airPressure = AIR_PRESSURE_CAPACITY
+    if (wild.blackoutBeat) this.blackoutStart = this.tick
     if (wild.spin) {
       this.turnGreenhouse(1)
       this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
@@ -15133,6 +15313,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWindmillCloud(g)
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
+    this.renderGlowpipes(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderThings(g)
@@ -16252,7 +16433,17 @@ export class PlumberRun implements ArcadeGameInstance {
       g.restore()
       return
     }
-    light(this.hero.x - cam, this.hero.y + 12, 92)
+    // Blackout Beat: her own light flares only on the score's pulse.
+    const pulse = !this.blackoutActive || this.blackoutLit(this.tick)
+    light(this.hero.x - cam, this.hero.y + 12, pulse ? 92 : 22)
+    for (const pipe of this.glowpipes)
+      if (this.glowpipeLit(pipe))
+        light(
+          (pipe.col + 0.5) * TILE - cam,
+          ((pipe.top + pipe.bottom + 1) / 2) * TILE,
+          pipe.dead ? 70 : 34,
+          0.8,
+        )
     for (const at of this.fireflyGlide) light(at.x - cam, at.y, 30, 0.8)
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
@@ -16279,13 +16470,16 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const flag of this.checkpoints)
       light(flag.x - cam, flag.y - 16, 30, 0.7)
     if (this.goal) light(this.goal.x - cam, this.goal.y - 20, 46, 0.8)
-    if (this.bridgeLeft()) {
+    if (this.bridgeLeft() || this.blackoutActive) {
       const first = Math.max(0, Math.floor(cam / TILE))
       const last = Math.min(this.stage.cols - 1, first + Math.ceil(W / TILE))
       for (let row = 0; row < this.stage.rows; row++)
         for (let col = first; col <= last; col += 2)
-          if (this.solid[row * this.stage.cols + col] === SOLID_BRIDGE)
-            light(col * TILE + 8 - cam, row * TILE, 26, 0.6)
+          if (
+            this.solid[row * this.stage.cols + col] === SOLID_BRIDGE &&
+            this.bridgeLeftAt(col)
+          )
+            light(col * TILE + 8 - cam, this.poolRow(col, row) * TILE, 26, 0.6)
     }
     for (const foe of this.foes)
       if (foe.kind === 'siphon-sprite' && foe.state !== 'gone')
@@ -16782,16 +16976,8 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = '#f3e4a2'
           g.fillRect(x + 3, y + 1, 3, 2)
         } else if (s === SOLID_BRIDGE) {
-          const left = this.bridgeLeft()
-          const flicker = left > 0 && left < 45 && this.tick % 10 < 5
-          g.fillStyle =
-            left && !flicker
-              ? 'rgba(201, 182, 255, 0.85)'
-              : 'rgba(201, 182, 255, 0.18)'
-          g.fillRect(x, y, TILE, 6)
-          g.fillStyle = left ? '#f1eaff' : 'rgba(241, 234, 255, 0.3)'
-          g.fillRect(x + 2, y + 1, 4, 2)
-          g.fillRect(x + 9, y + 2, 3, 1)
+          if (!this.poolReflects(col, row))
+            this.drawCrystalBridge(g, x, y, this.bridgeLeftAt(col))
         } else if (s === SOLID_BELT_LEFT || s === SOLID_BELT_RIGHT) {
           g.fillStyle = block ?? '#8e4a43'
           g.fillRect(x, y, TILE, TILE)
@@ -19601,6 +19787,10 @@ export class PlumberRun implements ArcadeGameInstance {
       if (fruit.state === 'held' && this.mode !== 'play') continue
       if (fruit.parcel) {
         this.drawGearParcel(g, fruit.x, fruit.y)
+        continue
+      }
+      if (fruit.lantern && this.glowstones) {
+        this.drawGlowstone(g, fruit.x, fruit.y)
         continue
       }
       if (fruit.lantern) {

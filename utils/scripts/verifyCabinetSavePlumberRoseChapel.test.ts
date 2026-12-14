@@ -22,6 +22,8 @@ import {
   SOLID_BRIDGE,
   TILE,
   chapelCourse,
+  optionalCourse,
+  optionalCourseAtNode,
   parseStage,
   roseRailsPowered,
 } from '../arcade/games/savePlumberLevels'
@@ -44,7 +46,8 @@ const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
 const directions = ['up', 'down', 'left', 'right'] as const
 const chapel = chapelCourse(ROSE_CHAPEL_CODE)!
 const railsIn = (code: string) =>
-  CAMPAIGN.find((course) => course.code === code)!.switchBlocks!.filter(
+  (optionalCourse(code) ??
+    CAMPAIGN.find((course) => course.code === code))!.switchBlocks!.filter(
     (block) => block.chapel === ROSE_CHAPEL_CODE,
   )
 
@@ -112,21 +115,23 @@ function pilot(run: PlumberRun, done: () => boolean, limit = 60 * 400) {
 }
 
 // Wiring: every built Rose-rail course carries rails at its walking surface,
-// across an open pit; the three still to build are listed for their tasks.
+// across an open pit; the two still to build are listed for their tasks.
 {
   assert.equal(chapel.name, 'Rose Chapel')
   assert.ok(nodeBuilt(mapNode('6-c')))
   const built = ROSE_RAIL_NODES.filter((id) => nodeBuilt(mapNode(id)))
-  assert.deepEqual(built, ['6-2', '7-2', '8-3'])
+  assert.deepEqual(built, ['6-2', '6-4', '7-2', '8-3'])
   assert.deepEqual(
     ROSE_RAIL_NODES.filter((id) => !nodeBuilt(mapNode(id))),
-    ['6-4', '7-4', 'sky-4'],
+    ['7-4', 'sky-4'],
     'unbuilt: their courses must add Rose rails when they are built',
   )
   for (const id of built) {
-    const code = mapNode(id)!.stage!
+    const def =
+      optionalCourseAtNode(id) ??
+      CAMPAIGN.find((course) => course.code === mapNode(id)!.stage)!
+    const code = def.code
     assert.equal(stageNode(code)?.id, id)
-    const def = CAMPAIGN.find((course) => course.code === code)!
     const stage = parseStage(def)
     const rails = railsIn(code)
     assert.ok(rails.length > 0, `${code} has Rose rails`)

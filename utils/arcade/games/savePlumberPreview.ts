@@ -2210,6 +2210,9 @@ export class PlumberRun implements ArcadeGameInstance {
   weathercockJams = 0
   weathercockOpen = false
   private windRooms: NonNullable<StageDef['windRooms']> = []
+  private descent = false
+  private brittleFloors: NonNullable<StageDef['crystalFloors']> = []
+  crystalFloorBreaks = 0
   calliopePipes = 0
   calliopeReturns = 0
   calliopeNotes: { x: number; y: number; returning: boolean }[] = []
@@ -3339,6 +3342,9 @@ export class PlumberRun implements ArcadeGameInstance {
         for (let row = COTTAGE_PIPE_TOP; row < COTTAGE_PIPE_TOP + 2; row++)
           stage.solid[row * stage.cols + col] = SOLID_PIPE
     this.stage = stage
+    this.descent = def.descent === true
+    this.brittleFloors = def.crystalFloors ?? []
+    this.crystalFloorBreaks = 0
     this.chapelCacheRun = def.chapelCache === true
     this.cottageRun = def === TINKERS_COTTAGE
     this.cottageOutcome = null
@@ -6660,6 +6666,7 @@ export class PlumberRun implements ArcadeGameInstance {
         )
           this.ballastLands()
         if (this.power === 'ballast' && landingSpeed >= BALLAST_SLAM) {
+          this.breakCrystalFloor()
           this.ringStriker()
           this.seesawLanding(hero.x, hero.y + TALL)
           // Echo Sluice: a Ballast Boots landing is a noise.
@@ -7316,6 +7323,22 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('boom')
   }
 
+  /** Only a hard landing in Ballast Boots breaks a marked quartz slab. */
+  private breakCrystalFloor() {
+    const row = Math.floor((this.hero.y + TALL + 2) / TILE)
+    const col = Math.floor(this.hero.x / TILE)
+    const span = this.brittleFloors.find(
+      (floor) => floor.row === row && col >= floor.from && col <= floor.to,
+    )
+    if (!span || this.solidAt(col, row) !== SOLID_BLOCK) return
+    for (let at = span.from; at <= span.to; at++)
+      this.setSolid(at, row, SOLID_EMPTY)
+    this.crystalFloorBreaks++
+    this.ground = false
+    this.grace = 0
+    this.sound.play('boom')
+  }
+
   /** A hard Ballast Boots landing: breaks the crates underfoot and jolts foes. */
   private ballastLands() {
     const hero = this.hero
@@ -7896,7 +7919,8 @@ export class PlumberRun implements ArcadeGameInstance {
       )
     const max = Math.max(0, this.stage.rows * TILE - H)
     if (this.locked && !this.pulpjawDef) return max
-    return Math.max(0, Math.min(max, this.hero.y + TALL / 2 - H * 0.55))
+    const anchor = this.descent ? 0.3 : 0.55
+    return Math.max(0, Math.min(max, this.hero.y + TALL / 2 - H * anchor))
   }
 
   private cameraTarget() {
@@ -18594,6 +18618,24 @@ export class PlumberRun implements ArcadeGameInstance {
         if (!s) continue
         if (rodGirders && isRodRunGirderCell(col, row)) continue
         if (this.silicaHidden.has(cell)) continue
+        if (
+          s === SOLID_BLOCK &&
+          this.brittleFloors.some(
+            (floor) =>
+              floor.row === row && col >= floor.from && col <= floor.to,
+          )
+        ) {
+          g.fillStyle = this.highContrast ? '#ffffff' : '#c4b7ef'
+          g.fillRect(x, y, TILE, TILE)
+          g.strokeStyle = '#493568'
+          g.beginPath()
+          g.moveTo(x + 2, y)
+          g.lineTo(x + 9, y + 7)
+          g.lineTo(x + 5, y + 11)
+          g.lineTo(x + 12, y + TILE)
+          g.stroke()
+          continue
+        }
         if (this.crystalCells.has(cell)) {
           drawGrownCrystal(g, x, y, col, row, this.solidAt(col, row - 1))
           continue

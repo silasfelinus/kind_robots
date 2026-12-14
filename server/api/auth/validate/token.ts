@@ -64,18 +64,28 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    const data = await prisma.user.findUnique({
+    const row = await prisma.user.findUnique({
       where: {
         id: verificationResult.userId,
       },
+      include: { UserRoles: { select: { role: true } } },
     })
 
-    if (!data) {
+    if (!row) {
       return {
         success: false,
         message: 'Token is valid, but the user was not found.',
         statusCode: 404,
       }
+    }
+
+    // A restored session must carry the complete role set (as /api/users/me
+    // does); without it a FAMILY grant on a USER account read as no access.
+    // Like login, never return the password hash.
+    const { UserRoles, password: _password, ...user } = row
+    const data = {
+      ...user,
+      roles: [...new Set([user.Role, ...UserRoles.map((grant) => grant.role)])],
     }
 
     // Restored sessions (token from localStorage, Google sign-in) never went

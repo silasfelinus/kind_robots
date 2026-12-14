@@ -35,6 +35,10 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  airshipArt,
+  airshipBackdropArt,
+  airshipHoldBackdrop,
+  airshipHookSprite,
   ropewayArt,
   ropewayBackdropArt,
   ropewayCarSprite,
@@ -13626,6 +13630,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
+            airshipBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
@@ -13833,6 +13838,20 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillRect(slot.x, slot.y, slot.w, slot.h)
         }
       }
+    }
+    const airshipHold = painted ? airshipArt(this.stage.code)?.hold : null
+    const holdPlate = airshipHold ? stagePlate(airshipHold) : null
+    if (holdPlate) {
+      // The painted hold sits inside its walls; crate stacks stay authored.
+      const slot = airshipHoldBackdrop()
+      const { sx, sy, sw, sh } = coverCrop(
+        holdPlate.naturalWidth || holdPlate.width,
+        holdPlate.naturalHeight || holdPlate.height,
+        slot.w,
+        slot.h,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(holdPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
     }
     const ropewayPlates = painted ? ropewayArt(this.stage.code) : null
     if (ropewayPlates) {
@@ -15340,8 +15359,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const shake =
       crate.state === 'creak' ? (Math.floor(this.tick / 2) % 2 ? 1 : -1) : 0
     const x = p.x + shake
+    const painted = this.airshipSprite('crate')
     for (let k = 0; k < 2; k++)
-      if (
+      if (painted) g.drawImage(painted.canvas, x + k * TILE, p.y, TILE, TILE)
+      else if (
         !drawSprite(
           g,
           PLUMBER_ART.prop('wooden-crate'),
@@ -15382,8 +15403,29 @@ export class PlumberRun implements ArcadeGameInstance {
     const swing = p.trapeze!
     const nearEnd =
       Math.abs((this.tick % (swing.period / 2)) - swing.period / 4) <= 8
-    const blockY = p.y - 12
     const centre = p.x + p.w / 2
+    const painted = this.airshipSprite('hook')
+    if (painted) {
+      const { x, y, w, h } = airshipHookSprite(
+        p,
+        painted.height / painted.width,
+      )
+      g.strokeStyle = nearEnd ? '#ffe498' : '#3c3430'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(p.baseX - 2, p.baseY)
+      g.lineTo(centre - 2, y + 1)
+      g.moveTo(p.baseX + 2, p.baseY)
+      g.lineTo(centre + 2, y + 1)
+      g.stroke()
+      g.drawImage(painted.canvas, x, y, w, h)
+      if (nearEnd) {
+        g.fillStyle = 'rgba(255, 240, 163, 0.85)'
+        g.fillRect(p.x, p.y, p.w, 2)
+      }
+      return
+    }
+    const blockY = p.y - 12
     g.strokeStyle = nearEnd ? '#ffe498' : '#3c3430'
     g.lineWidth = 2
     g.beginPath()
@@ -15404,8 +15446,19 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x, p.y, p.w, 2)
   }
 
+  /** A keyed Airship Sorting Yard prop, or null until its art is delivered. */
+  private airshipSprite(key: 'crate' | 'parcel' | 'hook') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = airshipArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /** The Gear's parcel: a crate stamped with a golden cog and tied with string. */
   private drawGearParcel(g: CanvasRenderingContext2D, x: number, y: number) {
+    const parcel = this.airshipSprite('parcel')
+      ? airshipArt(this.stage.code)
+      : null
+    if (parcel && drawSprite(g, parcel.parcel, x, y, 18)) return
     if (!drawSprite(g, PLUMBER_ART.prop('wooden-crate'), x, y, 18)) {
       g.fillStyle = '#b07a3e'
       g.fillRect(x - 9, y - 18, 18, 18)

@@ -525,6 +525,40 @@ export const ROPEWAY_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Airship Sorting Yard keepers (Conductor AIRSHIP-SORTING-YARD ledger,
+// reviewed 2026-12-13): the moored-airship sky as the far backdrop, the cargo
+// hold interior inside the warehouse hold, the keyed deck crate on each crate
+// slot, the Gear's parcel and the crane hook over its pallet. Crate timing,
+// Cargo Rains Up, the swing and collision stay code-owned; opt-in, writes
+// still require admin curation.
+export const AIRSHIP_DELIVERY_CANDIDATES = {
+  airshipYardSky: {
+    path: `${ROOT}/props/airship-yard-sky.webp`,
+    job: 83670,
+    image: 289497,
+  },
+  airshipCargoHold: {
+    path: `${ROOT}/props/airship-cargo-hold.webp`,
+    job: 83671,
+    image: 289498,
+  },
+  airshipSortingCrate: {
+    path: `${ROOT}/props/airship-sorting-crate.webp`,
+    job: 83672,
+    image: 289499,
+  },
+  airshipGearParcel: {
+    path: `${ROOT}/props/airship-gear-parcel.webp`,
+    job: 83673,
+    image: 289500,
+  },
+  airshipCraneHook: {
+    path: `${ROOT}/props/airship-crane-hook.webp`,
+    job: 83674,
+    image: 289501,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,
@@ -545,6 +579,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
   ...ROPEWAY_DELIVERY_CANDIDATES,
+  ...AIRSHIP_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

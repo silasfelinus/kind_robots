@@ -122,9 +122,13 @@ export async function assertDailyDreamReferences(
 const referenceCardSelect = {
   id: true,
   compactArtPrompt: true,
+  imagePath: true,
+  isPublic: true,
+  isMature: true,
   ArtImage: {
     select: {
       id: true,
+      userId: true,
       isPublic: true,
       isMature: true,
       isActive: true,
@@ -132,6 +136,47 @@ const referenceCardSelect = {
     },
   },
 } as const
+
+type ReferenceArtRow = {
+  imagePath: string | null
+  isPublic: boolean | null
+  isMature: boolean | null
+  ArtImage: {
+    id: number
+    userId: number | null
+    isPublic: boolean | null
+    isMature: boolean | null
+    isActive: boolean | null
+    fileType: string
+  } | null
+}
+
+/** Card art for an already authorized row. Owner-private art goes through the
+ * owner-gated file route; a public entity's own site path is the last resort.
+ * Mature art appears only on a mature request. */
+export function dailyDreamReferenceImageUrl(
+  row: ReferenceArtRow,
+  scope: Pick<DailyDreamReferenceScope, 'user' | 'isMature'>,
+): string | null {
+  const image = row.ArtImage
+  if (
+    image?.isActive === true &&
+    ['png', 'jpg', 'jpeg', 'webp'].includes(image.fileType.toLowerCase()) &&
+    (image.isMature !== true || scope.isMature) &&
+    ((image.isPublic === true && image.isMature !== true) ||
+      (scope.user.id != null && image.userId === scope.user.id))
+  )
+    return `/api/art/images/${image.id}/file`
+  const path = row.imagePath?.trim() ?? ''
+  if (
+    row.isPublic === true &&
+    row.isMature !== true &&
+    path.startsWith('/') &&
+    !path.startsWith('//')
+  )
+    return path
+  return null
+}
 
 const REFERENCE_PAGE_SIZE = 24
 
@@ -182,14 +227,7 @@ export async function listDailyDreamReferenceCards(
   return {
     items: page.map((row) => {
       const label = 'name' in row ? row.name : row.title
-      const image = row.ArtImage
-      const imageUrl =
-        image?.isPublic === true &&
-        image.isMature === false &&
-        image.isActive === true &&
-        ['png', 'jpg', 'jpeg', 'webp'].includes(image.fileType.toLowerCase())
-          ? `/api/art/images/${image.id}/file`
-          : null
+      const imageUrl = dailyDreamReferenceImageUrl(row, scope)
       return {
         id: row.id,
         kind,

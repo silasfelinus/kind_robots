@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import type {
   ArtCollection,
   ArtImage,
@@ -12,6 +12,7 @@ import type {
   Scenario,
 } from '~/prisma/generated/prisma/client'
 import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
 import { artContextRules, artSlotFraming } from '~/utils/entityArtPromptFraming'
 
 export type DailyDreamArchiveArt = Pick<
@@ -55,7 +56,15 @@ export type DailyDreamRelatedDream = Dream & {
   ArtCollections: DailyDreamArchiveCollection[]
 }
 
+/** Present on Dream Studio creations, which only Family and admins see. */
+export type DailyDreamStudioCredit = {
+  by: string | null
+  isPublic: boolean
+  isMature: boolean
+}
+
 export type DailyDreamArchiveEntry = Dream & {
+  studio?: DailyDreamStudioCredit | null
   PitchSheet: PitchSheet | null
   ArtImage: DailyDreamArchiveArt | null
   ArtImages: DailyDreamArchiveArt[]
@@ -223,6 +232,29 @@ export const useDailyDreamArchiveStore = defineStore(
     const loading = ref(false)
     const loaded = ref(false)
     const lastError = ref('')
+    const userStore = useUserStore()
+    let viewerEpoch = 0
+
+    // Family viewers receive private Studio creations: drop them the moment
+    // the account, role or mature preference changes, then reload.
+    watch(
+      () =>
+        [
+          userStore.userId,
+          userStore.isFamily,
+          userStore.isAdmin,
+          userStore.showMature,
+        ].join(':'),
+      () => {
+        viewerEpoch++
+        const hadArchive = loaded.value
+        dreams.value = []
+        loaded.value = false
+        loading.value = false
+        if (hadArchive) void fetchArchive(true)
+      },
+      { flush: 'sync' },
+    )
 
     function mergeObject(
       objectType: DailyDreamArchiveObjectType,
@@ -300,14 +332,16 @@ export const useDailyDreamArchiveStore = defineStore(
 
       loading.value = true
       lastError.value = ''
+      const epoch = viewerEpoch
 
       try {
         const response = await performFetch<DailyDreamArchiveEntry[]>(
           '/api/dreams/daily-archive',
-          force ? { cache: 'no-store' } : {},
+          { cache: 'no-store' },
           2,
           30_000,
         )
+        if (epoch !== viewerEpoch) return false
 
         if (!response.success || !Array.isArray(response.data)) {
           lastError.value =
@@ -325,7 +359,7 @@ export const useDailyDreamArchiveStore = defineStore(
             : 'Daily Dream archive could not be loaded.'
         return false
       } finally {
-        loading.value = false
+        if (epoch === viewerEpoch) loading.value = false
       }
     }
 

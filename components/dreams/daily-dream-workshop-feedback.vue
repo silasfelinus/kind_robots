@@ -2,12 +2,12 @@
   <section class="mt-3 space-y-2 border-t border-base-300 pt-2">
     <button
       type="button"
-      class="btn btn-sm btn-outline w-full"
+      class="btn btn-ghost btn-xs"
       :disabled="busy"
       :aria-expanded="open"
       @click="toggle"
     >
-      {{ open ? 'Hide feedback' : 'Votes, reactions & comments' }}
+      {{ open ? 'Hide comments' : 'Vote & comment' }}
     </button>
     <template v-if="open">
       <p v-if="error" role="alert" class="text-xs text-error">{{ error }}</p>
@@ -97,13 +97,9 @@
             maxlength="1000"
             class="textarea textarea-bordered w-full"
             :disabled="busy"
-            placeholder="A thought for the workshop…"
+            placeholder="Say something nice…"
           />
         </label>
-        <p class="text-xs opacity-70">
-          Visible to eligible workshop members. Feedback does not change the
-          owner's pitches or queue.
-        </p>
         <button
           type="button"
           class="btn btn-sm btn-primary"

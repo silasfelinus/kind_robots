@@ -651,6 +651,20 @@ assert.match(
   route('worker.post.ts'),
   /const filter = parseTextJobClaim\(body\)\s+(?:\/\/.*\s+)*await releaseAbandonedTextJobs\(filter\.workerId\)/,
 )
+// Telemetry is independent of claim/summary recovery and must never release
+// a live inference lease or materialize scheduled work.
+const workerSource = route('worker.post.ts')
+const telemetryStart = workerSource.indexOf("if (body.operation === 'telemetry')")
+const claimStart = workerSource.indexOf("if (body.operation === 'claim'")
+assert.ok(telemetryStart >= 0 && claimStart > telemetryStart)
+const telemetryBranch = workerSource.slice(telemetryStart, claimStart)
+assert.match(telemetryBranch, /parseTextJobClaim\(body\)/)
+assert.match(telemetryBranch, /recordTextWorkerPoll\(/)
+assert.match(telemetryBranch, /return \{ success: true/)
+assert.doesNotMatch(
+  telemetryBranch,
+  /releaseAbandonedTextJobs|reapTextJobs|claimTextJob|maybeMaterializeTextSchedules|heartbeatTextJob/,
+)
 const queueSource = readFileSync('server/utils/textJobQueue.ts', 'utf8')
 assert.match(
   queueSource,

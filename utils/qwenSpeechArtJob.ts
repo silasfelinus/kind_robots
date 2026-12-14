@@ -1,5 +1,6 @@
 import {
   parseCharacterVoiceProfile,
+  QWEN_CUSTOM_SPEAKERS,
   type CharacterVoiceProfile,
 } from './characterVoiceProfile'
 
@@ -104,6 +105,27 @@ export function qwenSpeechClaimable(
   const node = record(graph['1'])
   const inputs = record(node.inputs)
   const output = record(graph['2'])
+  const outputInputs = record(output.inputs)
+  const seed = audio.seed
+  const inputKeys = [
+    'text', 'speaker', 'model_size', 'device', 'precision', 'language',
+    'instruct', 'do_sample', 'max_new_tokens', 'attention', 'unload_models', 'seed',
+  ]
+  if (
+    typeof seed !== 'number' || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff ||
+    typeof body.promptString !== 'string' || !body.promptString.trim() ||
+    body.promptString.length > 1000 ||
+    typeof inputs.instruct !== 'string' || inputs.instruct.length > 5001 ||
+    (model === '0.6B' && inputs.instruct !== '') ||
+    Object.keys(inputs).length !== inputKeys.length ||
+    !inputKeys.every(key => Object.hasOwn(inputs, key)) ||
+    !QWEN_CUSTOM_SPEAKERS.some(speaker => speaker === audio.speaker) ||
+    Object.keys(outputInputs).length !== 2 ||
+    JSON.stringify(outputInputs.audio) !== JSON.stringify(['1', 0]) ||
+    outputInputs.filename_prefix !== 'serendipity-speech/line-' + seed ||
+    (Array.isArray(body.images) && body.images.length > 0) ||
+    body.targetRepo || body.imagePath
+  ) return false
   return body.engine === 'qwen-tts' &&
     body.media === 'audio' &&
     audio.model === 'qwen3-tts' &&
@@ -116,6 +138,10 @@ export function qwenSpeechClaimable(
     inputs.speaker === audio.speaker &&
     inputs.text === body.promptString &&
     inputs.unload_models === true &&
+    inputs.device === 'cuda' && inputs.precision === 'bf16' &&
+    inputs.language === 'English' && inputs.attention === 'sdpa' &&
+    inputs.do_sample === false && inputs.max_new_tokens === 1024 &&
+    inputs.seed === seed &&
     output.class_type === 'SaveAudio' &&
     record(body.save).isPublic === false
 }

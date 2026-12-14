@@ -24,15 +24,16 @@
         href="https://www.againstmalaria.com/amibot"
         target="_blank"
         rel="noopener"
-        class="btn btn-primary btn-lg mt-6 rounded-2xl"
+        aria-label="Donate to the Against Malaria Foundation at againstmalaria.com/amibot (opens in a new tab)"
+        class="btn btn-primary btn-lg mt-6 box-border max-w-full flex-nowrap whitespace-nowrap rounded-2xl"
       >
-        <Icon name="kind-icon:gift" class="kr-icon-5" />
-        Donate at againstmalaria.com/amibot
+        <Icon name="kind-icon:gift" class="kr-icon-5 shrink-0" />
+        Donate to AMF
       </a>
 
-      <p class="kr-text-dim-xs mt-2">
-        Opens the Against Malaria Foundation's official fundraiser page in a new
-        tab.
+      <p class="kr-text-dim-xs mt-2 break-words">
+        againstmalaria.com/amibot · AMF's official fundraiser page, opens in a
+        new tab.
       </p>
     </div>
 

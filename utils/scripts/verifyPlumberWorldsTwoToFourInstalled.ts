@@ -78,7 +78,7 @@ if (process.env.PLUMBER_RECEIPTS_LIVE !== '1') {
   const failures: string[] = []
   for (const [world, keepers] of Object.entries(WORLD_KEEPERS)) {
     const entries = Object.entries(keepers)
-    const response = await fetch(
+    const response: Response = await fetch(
       origin + '/api/admin/save-the-plumber/art-deliver',
       {
         method: 'POST',

@@ -47,6 +47,15 @@ import {
   silicaArt,
   silicaArchSprite,
   glowpipeArt,
+  echoSluiceArt,
+  echoAqueductFade,
+  echoControlSprite,
+  echoGalleryBackdrop,
+  echoGalleryCrop,
+  echoGatePieces,
+  ECHO_GALLERY_WATER_ALPHA,
+  ECHO_GATE_BAND,
+  ECHO_HUSH_BAND,
   hallOfHumsArt,
   hallOfHumsDoorSprite,
   hallOfHumsGalleryTiles,
@@ -4563,6 +4572,65 @@ export class PlumberRun implements ArcadeGameInstance {
         g.beginPath()
         g.arc(ping.x, ping.y, radius, 0, Math.PI * 2)
         g.stroke()
+      }
+    }
+    const flooded = this.echoSluicePlate('gallery')
+    if (flooded) {
+      // The flooded gallery reads through its water: the painted room laid
+      // over each water cell, translucent so the water still shows.
+      const slot = echoGalleryBackdrop()
+      const crop = echoGalleryCrop(
+        flooded.naturalWidth || flooded.width,
+        flooded.naturalHeight || flooded.height,
+      )
+      if (crop.sw > 0 && crop.sh > 0) {
+        const kx = crop.sw / slot.w
+        const ky = crop.sh / slot.h
+        g.save()
+        g.globalAlpha *= ECHO_GALLERY_WATER_ALPHA
+        for (let y = slot.y; y < slot.y + slot.h; y += TILE)
+          for (let x = slot.x; x < slot.x + slot.w; x += TILE) {
+            if (this.solidAt(x / TILE, y / TILE) !== SOLID_WATER) continue
+            g.drawImage(
+              flooded,
+              crop.sx + (x - slot.x) * kx,
+              crop.sy + (y - slot.y) * ky,
+              TILE * kx,
+              TILE * ky,
+              x,
+              y,
+              TILE,
+              TILE,
+            )
+          }
+        g.restore()
+      }
+    }
+    for (const gate of this.echoGates) {
+      // Closed gates in their painted plate: resonator and base at the
+      // bottom, the ribbed (or padded) body repeated up to the top.
+      const sprite = gate.open > 0 ? null : this.echoGateSprite(gate.col)
+      if (!sprite) continue
+      const pieces = echoGatePieces(
+        gate,
+        sprite.width / sprite.height,
+        gate.hush ? ECHO_HUSH_BAND : ECHO_GATE_BAND,
+      )
+      for (const piece of pieces) {
+        const sy = piece.st * sprite.height
+        const sh = (piece.sb - piece.st) * sprite.height
+        if (sh <= 0) continue
+        g.drawImage(
+          sprite.canvas,
+          0,
+          sy,
+          sprite.width,
+          sh,
+          piece.x,
+          piece.y,
+          piece.w,
+          piece.h,
+        )
       }
     }
     for (const gate of this.echoGates) {
@@ -16178,7 +16246,8 @@ export class PlumberRun implements ArcadeGameInstance {
         : painted
           ? (thunderSkyFade(this.stage.code, fadeCol) ??
             silicaCaveFade(this.stage.code, fadeCol) ??
-            glowpipeCavernFade(this.stage.code, fadeCol))
+            glowpipeCavernFade(this.stage.code, fadeCol) ??
+            echoAqueductFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -16553,6 +16622,29 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillRect(slot.x, slot.y, slot.w, slot.h)
         }
       }
+    }
+    const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
+    const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null
+    if (floodedPlate) {
+      // The flooded gallery's painted interior; its water, pillars, heart,
+      // tokens and exit pipe stay authored and draw over it.
+      const slot = echoGalleryBackdrop()
+      const { sx, sy, sw, sh } = echoGalleryCrop(
+        floodedPlate.naturalWidth || floodedPlate.width,
+        floodedPlate.naturalHeight || floodedPlate.height,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(
+          floodedPlate,
+          sx,
+          sy,
+          sw,
+          sh,
+          slot.x,
+          slot.y,
+          slot.w,
+          slot.h,
+        )
     }
     const humPlates = painted ? hallOfHumsArt(this.stage.code) : null
     if (humPlates) this.renderHallOfHumsBackdrops(g, humPlates)
@@ -18434,7 +18526,9 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x + 2, y + 2, TILE - 4, 3)
           }
         } else if (s === SOLID_SLUICE) {
-          if (this.sluiceOpenAt(col)) {
+          if (this.echoGateSprite(col) && !this.sluiceOpenAt(col)) {
+            // Echo Sluice's painted gate stands whole in renderEcho.
+          } else if (this.sluiceOpenAt(col)) {
             g.fillStyle = 'rgba(92, 120, 140, 0.35)'
             g.fillRect(x + 1, y, TILE - 2, 3)
           } else if (
@@ -19082,6 +19176,27 @@ export class PlumberRun implements ArcadeGameInstance {
           g.stroke()
         }
     }
+  }
+
+  /** A keyed Echo Sluice prop, or null until its art is delivered. */
+  private echoSluiceProp(key: 'gate' | 'hush' | 'control') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = echoSluiceArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /** An Echo Sluice painted room plate, or null until it is delivered. */
+  private echoSluicePlate(key: 'gallery') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = echoSluiceArt(this.stage.code)
+    return art ? stagePlate(art[key]) : null
+  }
+
+  /** The painted plate for the echo gate in `col`, or null. */
+  private echoGateSprite(col: number) {
+    const gate = this.echoGateAt(col)
+    if (!gate) return null
+    return this.echoSluiceProp(gate.hush ? 'hush' : 'gate')
   }
 
   /** A keyed Glowpipe Caverns prop, or null until its art is delivered. */
@@ -20048,6 +20163,20 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const valve of this.valves) {
       const turn = valve.open ? 0.8 : 0
+      const pedestal = this.echoSluiceProp('control')
+      if (pedestal) {
+        // Echo Sluice's painted sluice control; its indicator shows the
+        // east sluice's state (amber shut, green lifted).
+        const box = echoControlSprite(pedestal.width / pedestal.height)
+        if (Math.abs(box.x + box.w / 2 - valve.x) <= TILE) {
+          g.drawImage(pedestal.canvas, box.x, box.y, box.w, box.h)
+          g.fillStyle = valve.open ? '#8ad66b' : '#f0b45a'
+          g.beginPath()
+          g.arc(box.lamp.x, box.lamp.y, 1.6, 0, Math.PI * 2)
+          g.fill()
+          continue
+        }
+      }
       g.save()
       g.translate(valve.x, valve.y)
       if (

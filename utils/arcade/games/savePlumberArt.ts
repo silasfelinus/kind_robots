@@ -24,6 +24,10 @@ import {
   GLOW_LAMP,
   GLOW_MINE,
   GLOW_SPLICE,
+  ECHO_CONTROL,
+  ECHO_GALLERY,
+  ECHO_INSERT,
+  ECHO_SPLICE,
   HALL_OF_HUMS_NODE_ID,
   HUM,
   HUM_ROOMS,
@@ -70,6 +74,7 @@ import {
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
   GLOWPIPE_DELIVERY_CANDIDATES,
+  ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
@@ -1176,6 +1181,149 @@ export function glowpipePipeBox(
 /** The painted glowstone stands on her carry point, this tall. */
 export const GLOWPIPE_STONE_HEIGHT = 16
 
+export const ECHO_SLUICE_ART = {
+  aqueduct: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceBackdrop.path,
+  gallery: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceFloodedGallery.path,
+  gate: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceNoiseGate.path,
+  hush: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceHushGate.path,
+  control: ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceControl.path,
+} as const
+
+/** Echo Sluice is Gen-1 stage code 6-3 (map node 6-3). */
+export const ECHO_SLUICE_CODE = '6-3'
+
+/** Echo Sluice art only on stage 6-3. */
+export function echoSluiceArt(code: string) {
+  return code === ECHO_SLUICE_CODE ? ECHO_SLUICE_ART : null
+}
+
+/** Columns over which the crystal aqueduct fades in and out. */
+export const ECHO_AQUEDUCT_FADE = 16
+
+/**
+ * The crystal aqueduct over the 6-3 insert only: it fades in over the Gen-1
+ * sluice's last columns before the splice (camera centre `col`), holds from
+ * the bell yard through the Test, and fades out into the Gen-1 finish.
+ */
+export function echoAqueductFade(code: string, col: number) {
+  if (code !== ECHO_SLUICE_CODE) return null
+  const end = ECHO_SPLICE + ECHO_INSERT
+  const rise = (col - (ECHO_SPLICE - ECHO_AQUEDUCT_FADE)) / ECHO_AQUEDUCT_FADE
+  const fall = (end + ECHO_AQUEDUCT_FADE - col) / ECHO_AQUEDUCT_FADE
+  const alpha = Math.max(0, Math.min(1, rise, fall))
+  return alpha > 0 ? { over: ECHO_SLUICE_ART.aqueduct, alpha } : null
+}
+
+/**
+ * The flooded gallery's painted interior in stage pixels: inside its walls,
+ * under its roof, down to its floor (water, pillars, the heart, tokens and
+ * the exit pipe stay authored and draw over it).
+ */
+export function echoGalleryBackdrop() {
+  const gallery = ECHO_GALLERY
+  return {
+    x: (gallery.left + 1) * TILE,
+    y: (gallery.top + 1) * TILE,
+    w: (gallery.width - 2) * TILE,
+    h: (gallery.floor - gallery.top - 1) * TILE,
+  }
+}
+
+/**
+ * Where the gallery's crop sits in the render's spare height (0 top, 1
+ * bottom): low, so the paved floor ledge and crystal beds stay in the room.
+ */
+export const ECHO_GALLERY_FOCUS = 0.8
+
+/** How strongly the gallery plate shows through its water cells (0-1). */
+export const ECHO_GALLERY_WATER_ALPHA = 0.6
+
+/** Cover crop of the gallery render into its room, at ECHO_GALLERY_FOCUS. */
+export function echoGalleryCrop(iw: number, ih: number) {
+  const slot = echoGalleryBackdrop()
+  const crop = coverCrop(iw, ih, slot.w, slot.h)
+  const spare = ih - crop.sh
+  return { ...crop, sy: spare > 0 ? spare * ECHO_GALLERY_FOCUS : crop.sy }
+}
+
+/**
+ * A keyed gate's repeating body band, as fractions of its height: the noise
+ * gate's ribs above its resonator, and the whole padded hush plate (stacked
+ * panel on panel, so the quiet gate reads as quilted).
+ */
+export const ECHO_GATE_BAND = { top: 0.08, bottom: 0.32 }
+export const ECHO_HUSH_BAND = { top: 0, bottom: 1 }
+
+/**
+ * A painted gate filling its column (`top`..`bottom` rows) one tile wide:
+ * the whole keyed plate (resonator and base) stands at the bottom where the
+ * noise lands, and the body band repeats up to the gate's top (the last
+ * piece is cut there). `aspect` is the keyed sprite's width / height.
+ */
+export function echoGatePieces(
+  gate: { col: number; top: number; bottom: number },
+  aspect: number,
+  band: { top: number; bottom: number },
+) {
+  const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 0.85
+  const x = gate.col * TILE
+  const top = gate.top * TILE
+  const bottom = (gate.bottom + 1) * TILE
+  if (bottom <= top) return []
+  const plate = Math.min(TILE / a, bottom - top)
+  const pieces = [
+    {
+      st: 1 - plate / (TILE / a),
+      sb: 1,
+      x,
+      y: bottom - plate,
+      w: TILE,
+      h: plate,
+    },
+  ]
+  const step = ((band.bottom - band.top) * TILE) / a
+  if (step <= 0) return pieces
+  for (let y = bottom - plate; y > top + 1e-6; y -= step) {
+    const h = Math.min(step, y - top)
+    pieces.push({
+      st: band.bottom - ((band.bottom - band.top) * h) / step,
+      sb: band.bottom,
+      x,
+      y: y - h,
+      w: TILE,
+      h,
+    })
+  }
+  return pieces
+}
+
+/**
+ * The painted lever pedestal over the sluice control's wheel, this tall,
+ * standing on the floor at the wheel's column.
+ */
+export const ECHO_CONTROL_HEIGHT = 18
+/** Where the turquoise indicator sits in the keyed pedestal (fractions). */
+export const ECHO_CONTROL_LAMP = { x: 0.37, y: 0.5 }
+
+/** The painted pedestal's rectangle and indicator; `aspect` is w / h. */
+export function echoControlSprite(aspect: number) {
+  const h = ECHO_CONTROL_HEIGHT
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.65)
+  const { wheel } = ECHO_CONTROL
+  const x = (wheel.col + 0.5) * TILE - w / 2
+  const y = (wheel.row + 1) * TILE - h
+  return {
+    x,
+    y,
+    w,
+    h,
+    lamp: {
+      x: x + ECHO_CONTROL_LAMP.x * w,
+      y: y + ECHO_CONTROL_LAMP.y * h,
+    },
+  }
+}
+
 export const HALL_OF_HUMS_ART = {
   gallery: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsGallery.path,
   organ: HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsOrganAlcove.path,
@@ -2073,6 +2221,10 @@ const KEY_TOLERANCE = new Map<string, number>([
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path, 110],
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path, 110],
   [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path, 110],
+  // The noise gate's rivets and the pedestal's base hold a magenta fringe.
+  [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceNoiseGate.path, 110],
+  [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceHushGate.path, 110],
+  [ECHO_SLUICE_DELIVERY_CANDIDATES.echoSluiceControl.path, 110],
   // The humming door's frame holds a magenta fringe; the haunt keys
   // tighter so her pink wisp stays.
   [HALL_OF_HUMS_DELIVERY_CANDIDATES.hallOfHumsHummingDoor.path, 110],

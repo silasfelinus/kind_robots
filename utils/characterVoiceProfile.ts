@@ -1,5 +1,5 @@
 export type VoiceSubject = {
-  kind: 'bot' | 'character' | 'radio'
+  kind: 'bot' | 'character' | 'radio' | 'assistant'
   id: string
 }
 
@@ -202,11 +202,18 @@ export function parseCharacterVoiceProfile(
   const subject = object(row.subject)
   fields(subject, ['kind', 'id'])
   const kind = subject.kind
-  if (kind !== 'bot' && kind !== 'character' && kind !== 'radio')
+  if (
+    kind !== 'bot' &&
+    kind !== 'character' &&
+    kind !== 'radio' &&
+    kind !== 'assistant'
+  )
     throw new Error('Invalid voice subject')
   const id = string(subject.id, 100)
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(id))
     throw new Error('Invalid voice subject ID')
+  if (kind === 'assistant' && id !== 'serendipity')
+    throw new Error('Invalid assistant identity')
   const engine = parseEngine(row.engine)
   const profile: CharacterVoiceProfile = {
     version: 1,

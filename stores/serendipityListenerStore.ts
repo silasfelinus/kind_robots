@@ -41,6 +41,11 @@ export const useSerendipityListenerStore = defineStore(
     const speech = ref<LocalSpeechStatus | null>(null)
     const message = ref('')
     const lastHeard = ref('')
+    const interimHeard = ref('')
+    const activity = ref<'idle' | 'opening' | 'started' | 'audio' | 'speech'>(
+      'idle',
+    )
+    const pauseWhenHidden = ref(true)
     const installing = ref(false)
 
     let accountKey: string | null = null
@@ -65,9 +70,26 @@ export const useSerendipityListenerStore = defineStore(
       void pause()
       accountKey = accountId ? SETTING_PREFIX + accountId : null
       enabled.value = !!accountKey && storage()?.getItem(accountKey) === 'on'
+      pauseWhenHidden.value =
+        !accountKey || storage()?.getItem(accountKey + ':background') !== 'on'
       speech.value = null
       message.value = ''
       lastHeard.value = ''
+      interimHeard.value = ''
+    }
+
+    function setPauseWhenHidden(value: boolean) {
+      if (!accountKey) return
+      pauseWhenHidden.value = value
+      if (value) storage()?.removeItem(accountKey + ':background')
+      else storage()?.setItem(accountKey + ':background', 'on')
+      if (
+        value &&
+        typeof document !== 'undefined' &&
+        document.hidden &&
+        state.value !== 'off'
+      )
+        fail('Tab hidden; listening paused.')
     }
 
     function setEnabled(value: boolean): void {
@@ -113,11 +135,15 @@ export const useSerendipityListenerStore = defineStore(
       if (!enabled.value || state.value !== 'off') return
       const session = ++generation
       message.value = ''
+      lastHeard.value = ''
+      interimHeard.value = ''
+      activity.value = 'opening'
       state.value = 'checking'
       const status = await checkSpeech()
       if (session !== generation) return
       if (status !== 'available') {
         state.value = 'off'
+        activity.value = 'idle'
         message.value =
           status === 'downloadable' || status === 'downloading'
             ? 'Install on-device speech first. Nothing is sent to cloud recognition.'
@@ -157,21 +183,41 @@ export const useSerendipityListenerStore = defineStore(
       granted.onLost((reason) => {
         if (lease === granted && session === generation) fail(reason)
       })
+      const current = () =>
+        session === generation && lease === granted && granted.valid
       const created = createLocalRecognizer(LANG, {
+        onActivity: (value) => {
+          if (!current()) return
+          activity.value = value
+          if (value === 'audio' || value === 'speech')
+            message.value = 'Listening locally for “Serendipity …”.'
+        },
+        onInterim: (text) => {
+          if (current()) interimHeard.value = text
+        },
         onFinal: (transcript, confidence) =>
           void heard(session, granted, transcript, confidence),
         onError: (error) => {
           if (session !== generation) return
-          if (error === 'no-speech' || error === 'aborted') return
+          if (error === 'no-speech') {
+            interimHeard.value = ''
+            message.value =
+              'No speech recognized yet. Check the microphone input and try speaking.'
+            return
+          }
+          if (error === 'aborted') return
           fail(
             error === 'not-allowed' || error === 'service-not-allowed'
               ? 'Microphone permission was denied. Allow it in the browser to use voice.'
               : error === 'language-not-supported'
                 ? 'On-device speech is not installed for English.'
-                : 'Speech recognition stopped: ' + error,
+                : error === 'audio-capture'
+                  ? 'No microphone audio available. Check the Windows input device and browser permission.'
+                  : 'Speech recognition stopped: ' + error,
           )
         },
         onEnd: () => {
+          if (session !== generation && !ended) return
           recognizing = false
           if (ended) {
             ended()
@@ -201,16 +247,18 @@ export const useSerendipityListenerStore = defineStore(
       recognizer = created
       restarts = 0
       state.value = 'listening'
-      message.value = 'Listening locally for “Serendipity …”.'
+      message.value = 'Waiting for browser microphone capture…'
       startRecognizer()
     }
 
     function startRecognizer(): void {
       if (!recognizer || recognizing) return
       try {
-        recognizer.start()
+        activity.value = 'opening'
         recognizing = true
+        recognizer.start()
       } catch {
+        recognizing = false
         fail('Could not open the microphone.')
       }
     }
@@ -223,13 +271,14 @@ export const useSerendipityListenerStore = defineStore(
     ): Promise<void> {
       // Late or stale recognition after pause, loss or restart is discarded.
       if (session !== generation || lease !== owner || !owner.valid) return
+      lastHeard.value = transcript.slice(0, 2000)
+      interimHeard.value = ''
       const task = wakeTask(transcript)
       if (!task) return
       if (confidence > 0 && confidence < MIN_CONFIDENCE) {
         message.value = 'Heard the wake word but not clearly. Please repeat.'
         return
       }
-      lastHeard.value = 'Serendipity: ' + task
       try {
         await handler?.(task)
       } catch {
@@ -260,6 +309,8 @@ export const useSerendipityListenerStore = defineStore(
 
     async function pause(): Promise<void> {
       generation++
+      interimHeard.value = ''
+      activity.value = 'idle'
       const owner = lease
       const active = recognizer
       lease = null
@@ -300,12 +351,24 @@ export const useSerendipityListenerStore = defineStore(
 
     if (typeof document !== 'undefined')
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && state.value !== 'off')
+        if (state.value === 'off') return
+        if (document.hidden && pauseWhenHidden.value)
           fail('Tab hidden; listening paused.')
+        else if (lease && !lease.valid)
+          fail('Microphone lease expired while the tab was hidden.')
+      })
+
+    if (typeof window !== 'undefined')
+      window.addEventListener('pagehide', () => {
+        if (state.value !== 'off') void pause()
       })
 
     return {
       enabled,
+      pauseWhenHidden,
+      setPauseWhenHidden,
+      interimHeard,
+      activity,
       state,
       speech,
       message,

@@ -340,7 +340,66 @@ assert.equal(
   'the rejected one-armed Tala climb is not pinned',
 )
 // Undelivered roster atlases are never requested.
-assert.deepEqual([...DELIVERED_MOTION_HEROINES], ['pip'])
+assert.deepEqual([...DELIVERED_MOTION_HEROINES], ['pip', 'marisol', 'tala'])
 assert.equal(isMotionHeroine('pip'), true)
-assert.equal(isMotionHeroine('marisol'), false)
+assert.equal(isMotionHeroine('marisol'), true)
+assert.equal(isMotionHeroine('tala'), true)
 assert.equal(isMotionHeroine('jiwoo'), false)
+// Delivered roster atlases must parse; run (and Tala's climb) stay painted until reviewed.
+const shippedRoster = (heroine: 'marisol' | 'tala') =>
+  parseHeroineMotionManifest(
+    heroine,
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../public/save-the-plumber/${heroine}-motion.json`,
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    ),
+  )
+const shippedMarisol = shippedRoster('marisol')
+assert.ok(
+  shippedMarisol,
+  'shipped marisol-motion.json is a valid reviewed atlas',
+)
+assert.deepEqual(Object.keys(shippedMarisol.clips).sort(), [
+  'climb',
+  'hurt',
+  'idle',
+  'jump',
+  'landing',
+  'skid',
+])
+assert.notEqual(
+  heroineMotionFrame(shippedMarisol, { ...pose, climbing: true }),
+  null,
+  'Marisol animates climbing from 289313+289314',
+)
+const shippedTala = shippedRoster('tala')
+assert.ok(shippedTala, 'shipped tala-motion.json is a valid reviewed atlas')
+assert.deepEqual(Object.keys(shippedTala.clips).sort(), [
+  'hurt',
+  'idle',
+  'jump',
+  'landing',
+  'skid',
+])
+for (const atlas of [shippedMarisol, shippedTala]) {
+  assert.equal(
+    heroineMotionFrame(atlas, { ...pose, grounded: true, vx: 3, landed: 0 }),
+    null,
+    'running keeps the painted art until a reviewed run clip ships',
+  )
+  assert.notEqual(
+    heroineMotionFrame(atlas, { ...pose, grounded: true, vx: 0, landed: 0 }),
+    null,
+    'standing still plays the reviewed idle',
+  )
+}
+assert.equal(
+  heroineMotionFrame(shippedTala, { ...pose, climbing: true }),
+  null,
+  'Tala climbing keeps the painted art',
+)

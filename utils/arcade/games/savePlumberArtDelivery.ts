@@ -462,6 +462,40 @@ export const MIRROR_HALL_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Silica Steps keepers (Conductor SILICA-STEPS ledger, reviewed 2026-12-14):
+// the crystal cavern as the far backdrop over the Silica insert, the drip cave
+// interior under the quartz arch, and keyed props for the crystal faces, the
+// prism locks' prisms and the quartz arch over the mid checkpoint. Pool
+// reflections, ricochets, prism timing, Through the Pool and collision stay
+// code-owned; opt-in, writes still require admin curation.
+export const SILICA_DELIVERY_CANDIDATES = {
+  silicaCaveBackdrop: {
+    path: `${ROOT}/props/silica-cave-backdrop.webp`,
+    job: 83711,
+    image: 289601,
+  },
+  silicaDripCave: {
+    path: `${ROOT}/props/silica-drip-cave.webp`,
+    job: 83712,
+    image: 289602,
+  },
+  silicaCrystalFace: {
+    path: `${ROOT}/props/silica-crystal-face.webp`,
+    job: 83713,
+    image: 289603,
+  },
+  silicaPrism: {
+    path: `${ROOT}/props/silica-prism.webp`,
+    job: 83714,
+    image: 289604,
+  },
+  silicaQuartzArch: {
+    path: `${ROOT}/props/silica-quartz-arch.webp`,
+    job: 83715,
+    image: 289605,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Lightning Rod Run keepers (Conductor LIGHTNING-ROD-RUN ledger, reviewed
 // 2026-12-13): the storm-tower sky as the far backdrop, the coil room
 // interior inside the sealed coil room, and keyed props for the humming
@@ -735,6 +769,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...COTTONGEAR_DELIVERY_CANDIDATES,
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
+  ...SILICA_DELIVERY_CANDIDATES,
   ...ROD_RUN_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
   ...INN_DELIVERY_CANDIDATES,

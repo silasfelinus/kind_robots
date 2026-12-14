@@ -37,6 +37,13 @@ import {
   mirrorHallBackdrop,
   isRodRunGirderCell,
   rodRunArt,
+  silicaArt,
+  silicaArchSprite,
+  silicaCaveFade,
+  silicaDripBackdrop,
+  silicaDripCrop,
+  SILICA_FACE_HEIGHT,
+  SILICA_PRISM_HEIGHT,
   rodRunBackdropArt,
   rodRunCoilBackdrop,
   rodRunCoilCrop,
@@ -14444,12 +14451,15 @@ export class PlumberRun implements ArcadeGameInstance {
       innBackdropBand(this.stage.code),
     )
     // The next act's backdrop fades in over the act boundary; Thunder
-    // Station's storm sky over the splice into the station extension.
+    // Station's storm sky over the splice into the station extension, and
+    // Silica Steps' crystal cavern over its insert only.
+    const fadeCol = (this.camera + W / 2) / TILE
     const fade =
       strongman?.over && strongman.alpha > 0
         ? strongman
         : painted
-          ? thunderSkyFade(this.stage.code, (this.camera + W / 2) / TILE)
+          ? (thunderSkyFade(this.stage.code, fadeCol) ??
+            silicaCaveFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -14754,6 +14764,29 @@ export class PlumberRun implements ArcadeGameInstance {
           transformer.width / transformer.height,
         )
         g.drawImage(transformer.canvas, box.x, box.y, box.w, box.h)
+      }
+    }
+    const silicaPlates = painted ? silicaArt(this.stage.code) : null
+    if (silicaPlates) {
+      // The painted drip cave under the arch deck, cut from the render's
+      // framed band; drips, coins, the heart and the exit stay authored.
+      const dripPlate = stagePlate(silicaPlates.drip)
+      if (dripPlate) {
+        const slot = silicaDripBackdrop()
+        const { sx, sy, sw, sh } = silicaDripCrop(
+          dripPlate.naturalWidth || dripPlate.width,
+          dripPlate.naturalHeight || dripPlate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(dripPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+      // The quartz arch that names the mid checkpoint, over its flag.
+      const arch = this.silicaSprite('arch')
+      if (arch) {
+        const box = silicaArchSprite(arch.width / arch.height)
+        g.drawImage(arch.canvas, box.x, box.y, box.w, box.h)
       }
     }
     const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
@@ -16068,12 +16101,25 @@ export class PlumberRun implements ArcadeGameInstance {
    * the cave the colour of the water.
    */
   private renderSilicaCrystals(g: CanvasRenderingContext2D) {
+    const paintedFace = this.silicaSprite('face')
+    const paintedPrism = this.silicaSprite('prism')
     for (const [cell, face] of this.crystalFaces) {
       const x = (cell % this.stage.cols) * TILE
       const y = Math.floor(cell / this.stage.cols) * TILE
       if (x < this.camera - TILE || x > this.camera + W) continue
+      if (paintedFace) {
+        // The painted slab leans like `/`; a `\` face is drawn mirrored. A
+        // thin bright edge keeps the turning angle readable over it.
+        const h = SILICA_FACE_HEIGHT
+        const w = (paintedFace.width / paintedFace.height) * h
+        g.save()
+        g.translate(x + TILE / 2, y + TILE / 2)
+        if (face === '\\') g.scale(-1, 1)
+        g.drawImage(paintedFace.canvas, -w / 2, -h / 2, w, h)
+        g.restore()
+      }
       g.strokeStyle = 'rgba(190, 240, 255, 0.35)'
-      g.lineWidth = 5
+      g.lineWidth = paintedFace ? 3 : 5
       g.beginPath()
       if (face === '/') {
         g.moveTo(x + 1, y + TILE - 1)
@@ -16111,17 +16157,28 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = glow
           g.fillRect(cx - 18, cy - 18, 36, 36)
         }
-        g.fillStyle = lit ? '#fff3b8' : '#7c88b8'
-        g.beginPath()
-        g.moveTo(cx, cy - 7)
-        g.lineTo(cx + 6, cy)
-        g.lineTo(cx, cy + 7)
-        g.lineTo(cx - 6, cy)
-        g.closePath()
-        g.fill()
-        g.strokeStyle = lit ? '#ffffff' : '#c3cdf0'
-        g.lineWidth = 1
-        g.stroke()
+        if (paintedPrism) {
+          // The painted prism hangs from its crystal knob; a dark prism is
+          // dimmed, a lit one glows (the glow above) at full strength.
+          const h = SILICA_PRISM_HEIGHT
+          const w = (paintedPrism.width / paintedPrism.height) * h
+          g.save()
+          if (!lit) g.globalAlpha *= 0.6
+          g.drawImage(paintedPrism.canvas, cx - w / 2, cy - h / 2, w, h)
+          g.restore()
+        } else {
+          g.fillStyle = lit ? '#fff3b8' : '#7c88b8'
+          g.beginPath()
+          g.moveTo(cx, cy - 7)
+          g.lineTo(cx + 6, cy)
+          g.lineTo(cx, cy + 7)
+          g.lineTo(cx - 6, cy)
+          g.closePath()
+          g.fill()
+          g.strokeStyle = lit ? '#ffffff' : '#c3cdf0'
+          g.lineWidth = 1
+          g.stroke()
+        }
         if (hold && at >= 0 && !lock.open) {
           const left = 1 - (this.tick - at) / hold
           g.strokeStyle = left < 0.3 ? '#ff9f7a' : '#ffe08a'
@@ -17008,6 +17065,13 @@ export class PlumberRun implements ArcadeGameInstance {
           g.stroke()
         }
     }
+  }
+
+  /** A keyed Silica Steps prop, or null until its art is delivered. */
+  private silicaSprite(key: 'face' | 'prism' | 'arch') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = silicaArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
   }
 
   /** A keyed Lightning Rod Run prop, or null until its art is delivered. */

@@ -15,6 +15,9 @@ import {
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
   ROD_RUN,
+  SILICA_ARCH,
+  SILICA_INSERT,
+  SILICA_SPLICE,
   WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
@@ -52,6 +55,7 @@ import {
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
+  SILICA_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -936,6 +940,115 @@ export function airshipHookSprite(
   return { x: platform.x, y: platform.y - AIRSHIP_HOOK_PLANK.top * h, w, h }
 }
 
+export const SILICA_ART = {
+  cave: SILICA_DELIVERY_CANDIDATES.silicaCaveBackdrop.path,
+  drip: SILICA_DELIVERY_CANDIDATES.silicaDripCave.path,
+  face: SILICA_DELIVERY_CANDIDATES.silicaCrystalFace.path,
+  prism: SILICA_DELIVERY_CANDIDATES.silicaPrism.path,
+  arch: SILICA_DELIVERY_CANDIDATES.silicaQuartzArch.path,
+} as const
+
+/** Silica Steps is Gen-1 stage code 6-1 (map node 6-1). */
+export const SILICA_CODE = '6-1'
+
+/** Silica Steps art only on stage 6-1. */
+export function silicaArt(code: string) {
+  return code === SILICA_CODE ? SILICA_ART : null
+}
+
+/** Columns over which the crystal cavern fades in and out. */
+export const SILICA_CAVE_FADE = 16
+
+/**
+ * The crystal cavern over the Silica insert only: it fades in over the Gen-1
+ * course's last columns before the splice (camera centre `col`), holds
+ * through the bays, the arch, the mirror pool and the Test, and fades out
+ * again into the Gen-1 finish.
+ */
+export function silicaCaveFade(code: string, col: number) {
+  if (code !== SILICA_CODE) return null
+  const end = SILICA_SPLICE + SILICA_INSERT
+  const rise = (col - (SILICA_SPLICE - SILICA_CAVE_FADE)) / SILICA_CAVE_FADE
+  const fall = (end + SILICA_CAVE_FADE - col) / SILICA_CAVE_FADE
+  const alpha = Math.max(0, Math.min(1, rise, fall))
+  return alpha > 0 ? { over: SILICA_ART.cave, alpha } : null
+}
+
+/**
+ * The drip cave's painted interior, in stage pixels: the open space under the
+ * arch deck, between its legs and above the cave floor (drips, coins, the
+ * heart and the exit stay authored).
+ */
+export function silicaDripBackdrop() {
+  const { deck, cave } = SILICA_ARCH
+  return {
+    x: cave.from * TILE,
+    y: (deck.row + 1) * TILE,
+    w: (cave.to - cave.from + 1) * TILE,
+    h: (cave.floor - deck.row - 1) * TILE,
+  }
+}
+
+/**
+ * A dark frame rings the drip cave render: only this band of it (as
+ * fractions) is the painted grotto. The slot is far wider than the band, so
+ * the crop sits low in it (0 top, 1 bottom) to keep the sparkling floor pools.
+ */
+export const SILICA_DRIP_BAND = {
+  left: 0.05,
+  right: 0.96,
+  top: 0.06,
+  bottom: 0.95,
+}
+export const SILICA_DRIP_FOCUS = 0.8
+
+/** Cover crop of the drip cave's painted band into a slot `w` x `h`. */
+export function silicaDripCrop(iw: number, ih: number, w: number, h: number) {
+  const band = SILICA_DRIP_BAND
+  const bx = iw * band.left
+  const by = ih * band.top
+  const crop = coverCrop(
+    iw * (band.right - band.left),
+    ih * (band.bottom - band.top),
+    w,
+    h,
+  )
+  const spare = ih * (band.bottom - band.top) - crop.sh
+  return {
+    sx: bx + crop.sx,
+    sy: by + (spare > 0 ? spare * SILICA_DRIP_FOCUS : crop.sy),
+    sw: crop.sw,
+    sh: crop.sh,
+  }
+}
+
+/**
+ * A painted crystal face, centred on its tile, this tall. The slab is
+ * painted leaning like `/`; a `\` face draws it mirrored.
+ */
+export const SILICA_FACE_HEIGHT = 22
+
+/** The painted prism, centred where the code-drawn prism sat, this tall. */
+export const SILICA_PRISM_HEIGHT = 18
+
+/**
+ * The quartz arch stands on the arch deck over the mid checkpoint flag, this
+ * tall in stage pixels, so she walks through it to the checkpoint.
+ */
+export const SILICA_ARCH_HEIGHT = 56
+
+/** The painted quartz arch's rectangle; `aspect` is width / height. */
+export function silicaArchSprite(aspect: number) {
+  const h = SILICA_ARCH_HEIGHT
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.3)
+  return {
+    x: (SILICA_ARCH.checkpoint + 0.5) * TILE - w / 2,
+    y: SILICA_ARCH.deck.row * TILE - h,
+    w,
+    h,
+  }
+}
+
 export const ROD_RUN_ART = {
   sky: ROD_RUN_DELIVERY_CANDIDATES.rodRunStormSky.path,
   coil: ROD_RUN_DELIVERY_CANDIDATES.rodRunCoilRoom.path,
@@ -1483,6 +1596,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
   // The storm girder's lattice diamonds are keyed backdrop it encloses.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 1],
+  // The prism's ring cap encloses a keyed pocket.
+  [SILICA_DELIVERY_CANDIDATES.silicaPrism.path, 1],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
   // The open window's pane is keyed backdrop sealed inside its frame.
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 12],
@@ -1522,6 +1637,10 @@ const KEY_TOLERANCE = new Map<string, number>([
   [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 140],
   [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 80],
   [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],
+  // The quartz arch's studded crystals hold a wide magenta fringe; the
+  // prism a lighter one.
+  [SILICA_DELIVERY_CANDIDATES.silicaQuartzArch.path, 110],
+  [SILICA_DELIVERY_CANDIDATES.silicaPrism.path, 80],
   // The rod's tip glow leaves a pink halo round its cone and insulators; the
   // transformer's outline and the girder's lattice diamonds a purple fringe.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path, 110],

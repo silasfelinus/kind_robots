@@ -721,6 +721,7 @@ export type StageDef = {
     boots: number
     storm: number
   }
+  echoWarden?: { gate: number; end: number }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
   presses?: FruitPress[]
@@ -13374,9 +13375,9 @@ export const GONDOLA_KEEP: StageDef = {
  * where the Gear waits behind a crystal door whose prism hangs three bounces
  * away: east into the first face, up the vault wall, over to the third face
  * and up to the prism, too high for any jump shot to cut the corner. Past
- * the cutting room more halls run on to the goal hall. (The Echo Warden, the
- * Crystal Growth Wildwater and the echo corridor Test follow in later slices
- * of conductor save-the-plumber t-070.)
+ * the cutting room more halls lead to the Echo Warden, whose repeated
+ * action echoes can backfire when she varies her moves. Crystal Growth and
+ * the echo corridor Test follow in later slices of t-070.
  */
 export const QUARTZ_NODE_ID = '6-f'
 const QUARTZ_FLOOR = 21
@@ -13503,7 +13504,9 @@ export const QUARTZ = (() => {
   const upper = QUARTZ_UPPER_HALLS.map((kind, k) =>
     hall(kind, upperFrom + k * QUARTZ_HALL_WIDTH, k + 1),
   )
-  const finishFrom = upperFrom + upper.length * QUARTZ_HALL_WIDTH
+  const gate = upperFrom + upper.length * QUARTZ_HALL_WIDTH
+  const arena = { gate, end: gate + 24, warden: gate + 16 }
+  const finishFrom = arena.end + 1
   const finish = { from: finishFrom, goal: finishFrom + 14 }
   const width = finishFrom + 28
   const left = width + 2
@@ -13515,6 +13518,7 @@ export const QUARTZ = (() => {
     lower,
     upper,
     cutting,
+    arena,
     finish,
     width,
     /** The geode vault under the cutting room: three bounces to the Gear. */
@@ -13594,6 +13598,16 @@ function quartzHallCell(hall: QuartzHall, col: number, row: number): string {
   return '.'
 }
 
+function quartzArenaCell(col: number, row: number): string {
+  const { arena } = QUARTZ
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (col === arena.end) return 'B'
+  if (row !== QUARTZ_FLOOR - 1) return '.'
+  if (col === arena.gate) return 'X'
+  if (col === arena.warden) return 'M'
+  return '.'
+}
+
 function quartzFinishCell(col: number, row: number): string {
   const { finish, width } = QUARTZ
   if (col === width - 1) return 'B'
@@ -13624,6 +13638,7 @@ function quartzCell(col: number, row: number): string {
   const lock = quartzLockCell(col, row)
   if (lock) return lock
   if (col >= K.finish.from) return quartzFinishCell(col, row)
+  if (col >= K.arena.gate) return quartzArenaCell(col, row)
   if (col >= K.cutting.from && col <= K.cutting.wall)
     return quartzCuttingCell(col, row)
   if (col <= K.entry.wall) {
@@ -13641,6 +13656,7 @@ function quartzCell(col: number, row: number): string {
 export const QUARTZ_KEEP: StageDef = {
   code: QUARTZ_NODE_ID,
   name: 'Quartz Keep',
+  echoWarden: { gate: QUARTZ.arena.gate, end: QUARTZ.arena.end },
   crystalFaces: QUARTZ_FACES,
   prismLocks: QUARTZ_LOCKS,
   rows: Array.from({ length: 24 }, (_, row) =>

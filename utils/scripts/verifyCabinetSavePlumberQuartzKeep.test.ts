@@ -5,8 +5,8 @@
 // crystal door that only its prism opens, and only a Bottled Storm gust
 // turned off the hall's crystal faces reaches the prism: one face straight
 // up, two faces up and over past a decoy, or up and back west. The Echo
-// Warden, the Crystal Growth Wildwater and the echo corridor Test are later
-// slices of t-070 and are not asserted here. Every replay plays ordinary
+// Warden is covered here too; Crystal Growth and the echo corridor Test
+// remain later slices of t-070. Every replay plays ordinary
 // input frames; the localized witnesses start her at the beat they test. No
 // heroine special (Y) is pressed anywhere: the route uses the shared moveset.
 import assert from 'node:assert/strict'
@@ -41,7 +41,7 @@ const def = QUARTZ_KEEP
 const modeOf = (run: PlumberRun): string => run.mode
 type Input = ReturnType<typeof emptyInput>
 const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
-const { halls, cutting, vault, finish } = QUARTZ
+const { halls, cutting, vault, arena, finish } = QUARTZ
 const FLOOR = QUARTZ.floor
 
 // Wiring: node 6-f plays Quartz Keep, a new course with its own code.
@@ -61,7 +61,8 @@ const spawnsOf = (kind: string) =>
 assert.deepEqual(spawnsOf('goal'), [[finish.goal, FLOOR - 1]])
 assert.deepEqual(spawnsOf('gear'), [[vault.gear, FLOOR - 1]])
 assert.deepEqual(spawnsOf('checkpoint'), [[cutting.checkpoint, FLOOR - 1]])
-assert.equal(stage.gate, null, 'the Echo Warden arena is a later slice')
+assert.equal(stage.gate, arena.gate)
+assert.deepEqual(spawnsOf('boss'), [[arena.warden, FLOOR - 1]])
 assert.deepEqual(
   stage.doors.map((door) => [door.col, door.row, door.to]),
   [
@@ -224,6 +225,24 @@ function fromMap(heroine: number): PlumberRun {
 const cuttingFlag = (run: PlumberRun) =>
   run.checkpoints.find((flag) => flag.x === (cutting.checkpoint + 0.5) * TILE)!
 
+// A repeated action produces three echoes instead of an easy hit.
+{
+  const run = fixture(arena.gate + 4)
+  assert.ok(run.locked)
+  assert.equal(run.boss?.name, 'The Echo Warden')
+  for (let i = 0; i < 3; i++) {
+    frame(run, [], ['x'])
+    for (let j = 0; j < 12; j++) frame(run)
+  }
+  for (let i = 0; i < 400 && !run.echoRings; i++) frame(run)
+  assert.equal(run.echoRings, 1)
+  assert.equal(run.echoBackfires, 0)
+  assert.equal(run.boss?.hp, 3)
+  for (let i = 0; i < 66; i++) frame(run)
+  assert.equal(run.echoWaves.length, 3)
+  assert.equal(run.echoWardenOpen, false)
+}
+
 // 3. Connected clear from the map, for two heroines (the shared moveset):
 // A on node 6-f and the predictive pilot's own frames open every hall's
 // crystal door and reach the goal. Nothing is relocated.
@@ -243,14 +262,15 @@ for (const heroine of [3, 0]) {
   assert.equal(full.mode, 'clear')
   assert.ok(full.cleared.includes(def.code), 'Quartz Keep cleared')
   assert.equal(full.deaths, 0, 'the connected course clears without a death')
+  assert.equal(full.echoBackfires, 3, 'three varied sequences beat the Warden')
+  assert.ok(full.echoWardenOpen, 'the Warden opened the eastern wall')
   assert.ok(jump < 2 * TILE, `no teleport (largest step ${jump} px)`)
   assert.ok(
     full.prismLocks.slice(0, halls.length).every((lock) => lock.open),
     'every hall door opened on the way',
   )
   assert.equal(full.gear?.taken, false, 'the Gear is a secret off the route')
-  // This slice's halls alone; the Echo Warden and the Test add the rest of
-  // the five-minute fortress band (150-300 s) in later slices.
+  // The corridor Test still adds the rest of the fortress timing band.
   assert.ok(
     ticks >= 60 * 60 && ticks <= 60 * 200,
     `the halls play in 60-200 s (${ticks} ticks)`,
@@ -313,6 +333,7 @@ for (const heroine of [3, 0]) {
     run.update(pilot.pilotInput())
   assert.equal(modeOf(run), 'clear')
   assert.equal(run.deaths, 1)
+  assert.equal(run.echoBackfires, 3)
   for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
   assert.equal(modeOf(run), 'map', 'back on the map')
   assert.ok(run.done.has(QUARTZ_NODE_ID) && run.gears.has(def.code))

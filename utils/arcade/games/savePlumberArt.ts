@@ -14,6 +14,7 @@ import {
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
+  WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
   AIRSHIP,
@@ -40,6 +41,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -306,6 +308,77 @@ export function mirrorGalleryBackdrop() {
     y: (top + 1) * TILE,
     w: (width - 2) * TILE,
     h: (floor - top - 1) * TILE,
+  }
+}
+
+export const WINDMILL_ART = {
+  country: WINDMILL_DELIVERY_CANDIDATES.windmillCountryBackdrop.path,
+  gearRoom: WINDMILL_DELIVERY_CANDIDATES.windmillGearRoomInterior.path,
+  tower: WINDMILL_DELIVERY_CANDIDATES.windmillTower.path,
+  sail: WINDMILL_DELIVERY_CANDIDATES.windmillSail.path,
+  cloud: WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path,
+} as const
+
+/** Windmill Platform is stage code 5-windmill (map node 5-2). */
+export const WINDMILL_CODE = '5-windmill'
+
+/** Windmill Platform art only on stage 5-windmill. */
+export function windmillArt(code: string) {
+  return code === WINDMILL_CODE ? WINDMILL_ART : null
+}
+
+/** Windmill country is Windmill Platform's far backdrop. */
+export function windmillBackdropArt(code: string): string | null {
+  return code === WINDMILL_CODE ? WINDMILL_ART.country : null
+}
+
+/**
+ * The two windmill rooms' painted interiors, in stage pixels: exactly the
+ * open space inside each room's walls, roof and floor.
+ */
+export function windmillRoomBackdrops() {
+  return WINDMILL.rooms.map(({ left, top, floor, width }) => ({
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }))
+}
+
+/** The stone base's share of the keyed tower sprite's width. */
+export const WINDMILL_TOWER_BASE = 388 / 410
+
+/**
+ * The painted tower, in stage pixels: its stone base spans the mill's tile
+ * tower and stands on the yard floor, centred on the sail hub, so its cap
+ * rises to the hub. Drawn behind the tiles. `aspect` is height / width.
+ */
+export function windmillTowerSprite(aspect: number) {
+  const { tower, sails, floor } = WINDMILL
+  const w = ((tower.to - tower.from + 1) * TILE) / WINDMILL_TOWER_BASE
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 2.5)
+  return { x: sails.col * TILE - w / 2, y: floor * TILE - h, w, h }
+}
+
+/** Where the blade's straight spar runs in the keyed sail sprite. */
+export const WINDMILL_SAIL_SPAR = 0.93
+
+/** Where the flat top she stands on sits in the keyed cloud island sprite. */
+export const WINDMILL_CLOUD_TOP = 0.03
+
+/**
+ * The painted cloud island over the cloud ledge, in stage pixels: its flat
+ * top is the ledge's standing line and spans the ledge.
+ */
+export function windmillCloudSprite(aspect: number) {
+  const { cloud } = WINDMILL
+  const w = (cloud.to - cloud.from + 1) * TILE
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.35)
+  return {
+    x: cloud.from * TILE,
+    y: cloud.row * TILE - WINDMILL_CLOUD_TOP * h,
+    w,
+    h,
   }
 }
 
@@ -975,6 +1048,10 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
     (keeper) => [keeper.path, 12] as const,
   ),
   [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+  // The tower's balcony rail and the sail's lattice enclose keyed gaps only
+  // a few keyed pixels each.
+  [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 1],
+  [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 1],
   // The car's hanger arm and the booth's windows enclose keyed pockets.
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
@@ -992,6 +1069,19 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
 export function plumberSpritePocketArea(src: string): number {
   return SEALED_BACKDROP_AREA.get(src) ?? 0
+}
+
+// The windmill tower, sail and cloud island carry a wide purple halo round
+// their outlines, so they key a little further from the backdrop colour.
+const KEY_TOLERANCE = new Map<string, number>([
+  [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],
+  [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
+  [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],
+])
+
+/** How far from the backdrop colour a sprite's background is keyed. */
+export function plumberSpriteKeyTolerance(src: string): number {
+  return KEY_TOLERANCE.get(src) ?? 46
 }
 
 /** A delivered sprite with its background keyed out, once loaded; else null. */
@@ -1017,7 +1107,7 @@ export function keyedSprite(src: string): KeyedSprite | null {
     pixels.data,
     w,
     h,
-    undefined,
+    plumberSpriteKeyTolerance(src),
     plumberSpritePocketArea(src),
   )
   if (!box) {

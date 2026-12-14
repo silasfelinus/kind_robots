@@ -399,6 +399,40 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Windmill Platform keepers (Conductor WINDMILL-PLATFORM ledger, reviewed
+// 2026-12-13): windmill country as the far backdrop, a gear room interior in
+// both windmill rooms, the keyed tower behind the mill's tile tower, one sail
+// blade drawn along each turning sail and the cloud bank island on the cloud
+// ledge. Sail and gear decks, updrafts, kites and collision stay code-owned;
+// opt-in, writes still require admin curation.
+export const WINDMILL_DELIVERY_CANDIDATES = {
+  windmillCountryBackdrop: {
+    path: `${ROOT}/props/windmill-country-backdrop.webp`,
+    job: 83684,
+    image: 289514,
+  },
+  windmillGearRoomInterior: {
+    path: `${ROOT}/props/windmill-gear-room-interior.webp`,
+    job: 83685,
+    image: 289515,
+  },
+  windmillTower: {
+    path: `${ROOT}/props/windmill-tower.webp`,
+    job: 83686,
+    image: 289516,
+  },
+  windmillSail: {
+    path: `${ROOT}/props/windmill-sail.webp`,
+    job: 83687,
+    image: 289517,
+  },
+  cloudIsland: {
+    path: `${ROOT}/props/cloud-island.webp`,
+    job: 83688,
+    image: 289518,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Mirror Ticket Hall keepers (Conductor MIRROR-TICKET-HALL ledger): the four
 // renders an agent frame review kept on 2026-12-13. The ticket booth (83633)
 // and Hall of Two plate (83637) were rejected for magenta that survives the
@@ -556,6 +590,7 @@ export const AIRSHIP_DELIVERY_CANDIDATES = {
 
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
+  ...WINDMILL_DELIVERY_CANDIDATES,
   ...FOREMAN_DELIVERY_CANDIDATES,
   ...WHARVES_MARKET_ART,
   ...BONEYARD_DELIVERY_ART,

@@ -1,0 +1,77 @@
+name: Windmill Platform original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-windmill-cabinet.yml'
+      - 'utils/scripts/verifyPlumberWindmillCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberWindmillOriginals.mjs'
+      - 'utils/scripts/verifyPlumberWindmillInstalled.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-windmill-cabinet.yml'
+      - 'utils/scripts/verifyPlumberWindmillCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberWindmillOriginals.mjs'
+      - 'utils/scripts/verifyPlumberWindmillInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  windmill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberWindmillCabinet.browser.test.mjs
+      - name: Fetch five pinned originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_WINDMILL_ORIGINALS: ${{ runner.temp }}/windmill-originals
+        run: node utils/scripts/fetchPlumberWindmillOriginals.mjs
+      - name: Verify actual original art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_WINDMILL_ORIGINALS: ${{ runner.temp }}/windmill-originals
+          PLUMBER_WINDMILL_CAPTURES: test-results/plumber-windmill/originals
+        run: node utils/scripts/verifyPlumberWindmillCabinet.browser.test.mjs
+      - name: Verify installed media against pinned delivery receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_WINDMILL_INSTALLED: ${{ runner.temp }}/windmill-installed
+        run: npx tsx utils/scripts/verifyPlumberWindmillInstalled.ts
+      - name: Verify installed art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_WINDMILL_ORIGINALS: ${{ runner.temp }}/windmill-installed
+          PLUMBER_WINDMILL_CAPTURES: test-results/plumber-windmill/installed
+        run: node utils/scripts/verifyPlumberWindmillCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-windmill-cabinet
+          path: test-results/plumber-windmill/
+          if-no-files-found: warn
+          retention-days: 14

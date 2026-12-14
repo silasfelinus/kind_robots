@@ -1194,10 +1194,9 @@ export function plumberSpritePocketArea(src: string): number {
   return SEALED_BACKDROP_AREA.get(src) ?? 0
 }
 
-// The inn's window, vane and furniture carry a wide purple halo round
-// their outlines, so they key a little further from the backdrop colour.
-// The windmill tower, sail and cloud island carry a wide purple halo round
-// their outlines, so they key a little further from the backdrop colour.
+// The inn's window, vane and furniture and the windmill tower, sail and
+// cloud island carry a wide purple halo round their outlines, so they key a
+// little further from the backdrop colour.
 const KEY_TOLERANCE = new Map<string, number>([
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],

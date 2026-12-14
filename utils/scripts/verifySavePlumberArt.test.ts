@@ -97,7 +97,6 @@ import {
   innFurnitureSprite,
   innTowerBackdrop,
   innWindowSprite,
-  plumberSpriteKeyTolerance,
   riggingPoleBackdrop,
   riggingTentBackdrop,
   CALLIOPE_ART,

@@ -39,6 +39,10 @@ import {
   type CharacterVoiceProfile,
 } from '../characterVoiceProfile'
 import {
+  decodeVoiceSetting,
+  parseVoiceSettingSave,
+} from '../characterVoiceStorage'
+import {
   createMemoryStorage,
   installMemoryStorageFallback,
   storageBlocked,
@@ -177,6 +181,43 @@ assert.throws(() =>
   parseCharacterVoiceProfile({ ...referenceProfile, localPath: 'C:/private' }),
 )
 
+const deviceProfile: CharacterVoiceProfile = {
+  ...referenceProfile,
+  revision: 1,
+  engine: { kind: 'device', voiceId: 'local-fixture' },
+}
+const setting = parseVoiceSettingSave({
+  expectedRevision: 0,
+  profile: deviceProfile,
+})
+assert.equal(setting.subjectKey, 'character:sample-character')
+assert.deepEqual(
+  decodeVoiceSetting({
+    subjectKey: setting.subjectKey,
+    revision: 1,
+    profileJson: JSON.stringify(deviceProfile),
+  }),
+  deviceProfile,
+)
+assert.throws(() =>
+  parseVoiceSettingSave({ expectedRevision: 1, profile: deviceProfile }),
+)
+assert.throws(() =>
+  parseVoiceSettingSave({ expectedRevision: 0, profile: deviceProfile, userId: 1 }),
+)
+assert.throws(() =>
+  parseVoiceSettingSave({ expectedRevision: 1, profile: referenceProfile }),
+)
+assert.throws(() =>
+  parseVoiceSettingSave({ expectedRevision: 1, profile: adapterProfile }),
+)
+assert.throws(() =>
+  decodeVoiceSetting({
+    subjectKey: 'bot:sample-character',
+    revision: 1,
+    profileJson: JSON.stringify(deviceProfile),
+  }),
+)
 assert.equal(RADIO_STUDIO_STATIONS.length, 30)
 assert.equal(radioStudioStation('kind-spotify'), null)
 assert.equal(radioStudioStation('not-real'), null)

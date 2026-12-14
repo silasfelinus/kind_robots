@@ -7880,7 +7880,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const col = Math.floor(this.hero.x / TILE)
     const feet = this.hero.y + TALL
     if (this.sootTideY === null) {
-      if (col < chase.from || col > chase.to || this.activePipeRoom) return false
+      if (col < chase.from || col > chase.to || this.activePipeRoom)
+        return false
       this.sootTideY = feet + 110
     }
     if (!this.sootBellReached && col >= chase.bell) {
@@ -7891,7 +7892,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.sootTidePause > 0) this.sootTidePause--
     else this.sootTideY -= this.sootBellReached ? chase.finalRise : chase.rise
-    if (col < chase.from || col > chase.to || feet < this.sootTideY) return false
+    if (col < chase.from || col > chase.to || feet < this.sootTideY)
+      return false
     this.sound.play('warn')
     this.die()
     return true
@@ -7914,7 +7916,14 @@ export class PlumberRun implements ArcadeGameInstance {
     for (let x = left + 4; x <= right; x += 4)
       g.lineTo(x, y + Math.sin((x + this.tick) / 13) * 3)
     g.stroke()
-    this.text(g, this.sootTidePause ? 'BELL · REST' : 'SOOT RISING', (left + right) / 2, y - 5, 10, '#ffd6a3')
+    this.text(
+      g,
+      this.sootTidePause ? 'BELL · REST' : 'SOOT RISING',
+      (left + right) / 2,
+      y - 5,
+      10,
+      '#ffd6a3',
+    )
   }
 
   private updateSoot() {

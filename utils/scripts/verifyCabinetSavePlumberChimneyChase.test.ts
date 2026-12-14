@@ -11,7 +11,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { emptyInput } from '../arcade/types'
+import type { emptyInput } from '../arcade/types'
 import { frame } from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '7-2')
@@ -21,7 +21,9 @@ const stage = parseStage(def)
 assert.equal(stage.cols, chase.to + 1)
 assert.ok(chimneyRoofRow(chase.to) < chimneyRoofRow(chase.from))
 assert.ok(chase.finalRise > chase.rise)
-assert.ok(stage.spawns.some((s) => s.kind === 'checkpoint' && s.col === chase.bell))
+assert.ok(
+  stage.spawns.some((s) => s.kind === 'checkpoint' && s.col === chase.bell),
+)
 assert.deepEqual(
   stage.spawns.filter((s) => s.kind === 'goal').map((s) => [s.col, s.row]),
   [[chase.to - 4, chimneyRoofRow(chase.to - 4) - 1]],
@@ -37,7 +39,9 @@ function fromMap(heroine: number) {
     resume: readPlumberFile({
       v: 3,
       active: 0,
-      slots: [{ heroine, stage: index, node: '7-2', score: 0, lives: 3, tokens: 0 }],
+      slots: [
+        { heroine, stage: index, node: '7-2', score: 0, lives: 3, tokens: 0 },
+      ],
     }),
   })
   const mode = () => run.mode as string
@@ -78,7 +82,9 @@ function place(run: PlumberRun, col: number) {
 for (const heroine of [0, 3]) {
   const run = fromMap(heroine)
   place(run, chase.from + 2)
-  const pilot = run as unknown as { pilotInput(): ReturnType<typeof emptyInput> }
+  const pilot = run as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
   let ticks = 0
   let pause = false
   while (run.mode === 'play' && ticks < 5000) {
@@ -89,6 +95,13 @@ for (const heroine of [0, 3]) {
   assert.equal(run.mode, 'clear', `heroine ${heroine}: roof ascent`)
   assert.equal(run.deaths, 0)
   assert.ok(pause && run.sootBellReached)
-  assert.ok(run.checkpoints.some((flag) => flag.reached && Math.abs(flag.x - (chase.bell + 0.5) * TILE) < 1))
-  console.log(`Chimney Lantern Chase extension, heroine ${heroine}: ${(ticks / 60).toFixed(2)} s, bell reached, zero deaths`)
+  assert.ok(
+    run.checkpoints.some(
+      (flag) =>
+        flag.reached && Math.abs(flag.x - (chase.bell + 0.5) * TILE) < 1,
+    ),
+  )
+  console.log(
+    `Chimney Lantern Chase extension, heroine ${heroine}: ${(ticks / 60).toFixed(2)} s, bell reached, zero deaths`,
+  )
 }

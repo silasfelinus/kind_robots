@@ -422,7 +422,13 @@ export type StageDef = {
   /** Descending shafts show more of the fall than the ceiling. */
   descent?: true
   /** A rising soot tide pursues the heroine through an ascending roof run. */
-  sootChase?: { from: number; to: number; bell: number; rise: number; finalRise: number }
+  sootChase?: {
+    from: number
+    to: number
+    bell: number
+    rise: number
+    finalRise: number
+  }
   /** Whole brittle crystal spans shatter on a hard Ballast Boots landing. */
   crystalFloors?: { row: number; from: number; to: number }[]
   rows: string[]
@@ -7112,7 +7118,10 @@ export const CHIMNEY_CHASE = {
   finalRise: 0.34,
 }
 export function chimneyRoofRow(col: number): number {
-  return 21 - 2 * Math.max(0, Math.min(5, Math.floor((col - CHIMNEY_CHASE.from) / 24)))
+  return (
+    21 -
+    2 * Math.max(0, Math.min(5, Math.floor((col - CHIMNEY_CHASE.from) / 24)))
+  )
 }
 function chimneyChaseRows(spine: string[]): string[] {
   const chase = CHIMNEY_CHASE

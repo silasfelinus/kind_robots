@@ -46,6 +46,16 @@ import {
   rodRunArt,
   silicaArt,
   silicaArchSprite,
+  glowpipeArt,
+  glowpipeCavernFade,
+  glowpipeLampBackdrop,
+  glowpipeLampCrop,
+  glowpipeMineBackdrop,
+  glowpipePipeBox,
+  GLOWPIPE_LAMP_FOCUS,
+  GLOWPIPE_MINE_FOCUS,
+  GLOWPIPE_MINE_SHADE,
+  GLOWPIPE_STONE_HEIGHT,
   silicaCaveFade,
   silicaDripBackdrop,
   silicaDripCrop,
@@ -4120,6 +4130,15 @@ export class PlumberRun implements ArcadeGameInstance {
     g.beginPath()
     g.arc(x, y - 8, 12, 0, Math.PI * 2)
     g.fill()
+    const painted = this.glowpipeProp('stone')
+    if (painted) {
+      // The painted glowstone on her carry point; the soft glow above and
+      // its light radius stay code-drawn.
+      const h = GLOWPIPE_STONE_HEIGHT
+      const w = (painted.width / painted.height) * h
+      g.drawImage(painted.canvas, x - w / 2, y - h, w, h)
+      return
+    }
     g.fillStyle = '#ffd27a'
     g.beginPath()
     g.moveTo(x, y - 16)
@@ -4183,12 +4202,33 @@ export class PlumberRun implements ArcadeGameInstance {
           g.restore()
         }
     }
+    const paintedPipe = this.glowpipeProp('pipe')
+    const paintedDead = this.glowpipeProp('dead')
     for (const pipe of this.glowpipes) {
       const x = pipe.col * TILE
       if (x < left || x > right) continue
       const lit = this.glowpipeLit(pipe)
       const top = pipe.top * TILE
       const height = (pipe.bottom + 1 - pipe.top) * TILE
+      // The painted pipe: a live one is dimmed while dark; the dead one
+      // keeps its dark pipe and valve wheel until a glowstone lights it,
+      // then shows as a glowing pipe. The pulse core stays code-drawn on
+      // top so lit and dark read at a glance.
+      const sprite = pipe.dead && !lit ? paintedDead : paintedPipe
+      if (sprite) {
+        const box = glowpipePipeBox(pipe, sprite.width / sprite.height)
+        g.save()
+        if (!lit) g.globalAlpha *= pipe.dead ? 1 : 0.55
+        g.drawImage(sprite.canvas, box.x, box.y, box.w, box.h)
+        g.restore()
+        if (lit) {
+          g.fillStyle = pipe.dead
+            ? 'rgba(255, 210, 122, 0.7)'
+            : 'rgba(225, 210, 255, 0.65)'
+          g.fillRect(x + 7, top + height * 0.12, 2, height * 0.76)
+        }
+        continue
+      }
       g.fillStyle = '#3b3550'
       g.fillRect(x + 4, top, 8, height)
       g.fillStyle = lit
@@ -14954,14 +14994,16 @@ export class PlumberRun implements ArcadeGameInstance {
     )
     // The next act's backdrop fades in over the act boundary; Thunder
     // Station's storm sky over the splice into the station extension, and
-    // Silica Steps' crystal cavern over its insert only.
+    // Silica Steps' crystal cavern and Glowpipe Caverns' glowpipe cavern
+    // over their inserts only.
     const fadeCol = (this.camera + W / 2) / TILE
     const fade =
       strongman?.over && strongman.alpha > 0
         ? strongman
         : painted
           ? (thunderSkyFade(this.stage.code, fadeCol) ??
-            silicaCaveFade(this.stage.code, fadeCol))
+            silicaCaveFade(this.stage.code, fadeCol) ??
+            glowpipeCavernFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -15304,6 +15346,33 @@ export class PlumberRun implements ArcadeGameInstance {
       if (arch) {
         const box = silicaArchSprite(arch.width / arch.height)
         g.drawImage(arch.canvas, box.x, box.y, box.w, box.h)
+      }
+    }
+    const glowPlates = painted ? glowpipeArt(this.stage.code) : null
+    const lampPlate = glowPlates ? stagePlate(glowPlates.lamp) : null
+    if (lampPlate) {
+      // The miners' lamp room's painted interior; the lower mine reuses it,
+      // cropped to its floor and dimmed. Lamps, the shelf, the glowstone,
+      // the checkpoint, carts and the pipe doors stay authored.
+      const iw = lampPlate.naturalWidth || lampPlate.width
+      const ih = lampPlate.naturalHeight || lampPlate.height
+      for (const [slot, focus, shade] of [
+        [glowpipeLampBackdrop(), GLOWPIPE_LAMP_FOCUS, 0],
+        [glowpipeMineBackdrop(), GLOWPIPE_MINE_FOCUS, GLOWPIPE_MINE_SHADE],
+      ] as const) {
+        const { sx, sy, sw, sh } = glowpipeLampCrop(
+          iw,
+          ih,
+          slot.w,
+          slot.h,
+          focus,
+        )
+        if (sw <= 0 || sh <= 0) continue
+        g.drawImage(lampPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        if (shade > 0) {
+          g.fillStyle = `rgba(8, 6, 18, ${shade})`
+          g.fillRect(slot.x, slot.y, slot.w, slot.h)
+        }
       }
     }
     const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
@@ -17604,6 +17673,13 @@ export class PlumberRun implements ArcadeGameInstance {
           g.stroke()
         }
     }
+  }
+
+  /** A keyed Glowpipe Caverns prop, or null until its art is delivered. */
+  private glowpipeProp(key: 'pipe' | 'stone' | 'dead') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = glowpipeArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
   }
 
   /** A keyed Silica Steps prop, or null until its art is delivered. */

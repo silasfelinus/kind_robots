@@ -19,6 +19,11 @@ import {
   SILICA_ARCH,
   SILICA_INSERT,
   SILICA_SPLICE,
+  GLOW_FLOOR,
+  GLOW_INSERT,
+  GLOW_LAMP,
+  GLOW_MINE,
+  GLOW_SPLICE,
   WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
@@ -58,6 +63,7 @@ import {
   MIRROR_HALL_DELIVERY_CANDIDATES,
   ROD_RUN_DELIVERY_CANDIDATES,
   SILICA_DELIVERY_CANDIDATES,
+  GLOWPIPE_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -1051,6 +1057,106 @@ export function silicaArchSprite(aspect: number) {
   }
 }
 
+export const GLOWPIPE_ART = {
+  cavern: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeCavernsBackdrop.path,
+  lamp: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeLampRoom.path,
+  pipe: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path,
+  stone: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path,
+  dead: GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path,
+} as const
+
+/** Glowpipe Caverns is Gen-1 stage code 6-2 (map node 6-2). */
+export const GLOWPIPE_CODE = '6-2'
+
+/** Glowpipe Caverns art only on stage 6-2. */
+export function glowpipeArt(code: string) {
+  return code === GLOWPIPE_CODE ? GLOWPIPE_ART : null
+}
+
+/** Columns over which the glowpipe cavern fades in and out. */
+export const GLOWPIPE_CAVERN_FADE = 16
+
+/**
+ * The glowpipe cavern over the 6-2 insert only: it fades in over the Gen-1
+ * caverns' last columns before the splice (camera centre `col`), holds through
+ * the galleries, the lamp room, the spur, the Blackout Beat bay and the Test,
+ * and fades out again into the Gen-1 finish.
+ */
+export function glowpipeCavernFade(code: string, col: number) {
+  if (code !== GLOWPIPE_CODE) return null
+  const end = GLOW_SPLICE + GLOW_INSERT
+  const rise =
+    (col - (GLOW_SPLICE - GLOWPIPE_CAVERN_FADE)) / GLOWPIPE_CAVERN_FADE
+  const fall = (end + GLOWPIPE_CAVERN_FADE - col) / GLOWPIPE_CAVERN_FADE
+  const alpha = Math.max(0, Math.min(1, rise, fall))
+  return alpha > 0 ? { over: GLOWPIPE_ART.cavern, alpha } : null
+}
+
+/**
+ * The lamp room's painted interior in stage pixels: under its roof, between
+ * its outer walls, down to the floor (lamps, the shelf, the checkpoint and
+ * the pipe door stay authored and draw over it).
+ */
+export function glowpipeLampBackdrop() {
+  const lamp = GLOW_LAMP
+  return {
+    x: lamp.roof.from * TILE,
+    y: (lamp.roof.row + 1) * TILE,
+    w: (lamp.roof.to - lamp.roof.from + 1) * TILE,
+    h: (GLOW_FLOOR - lamp.roof.row - 1) * TILE,
+  }
+}
+
+/** The lower mine's interior in stage pixels, inside its walls and ceiling. */
+export function glowpipeMineBackdrop() {
+  const mine = GLOW_MINE
+  return {
+    x: (mine.left + 1) * TILE,
+    y: (mine.top + 1) * TILE,
+    w: (mine.width - 2) * TILE,
+    h: (mine.floor - mine.top - 1) * TILE,
+  }
+}
+
+/**
+ * Where the lamp room's crop sits in the render's spare height (0 top, 1
+ * bottom): the lamp room keeps both lantern racks and the glowstone shelves;
+ * the lower mine, reusing the same render dimmed, keeps its floor.
+ */
+export const GLOWPIPE_LAMP_FOCUS = 0.5
+export const GLOWPIPE_MINE_FOCUS = 0.9
+/** How dark the lower mine's reuse of the lamp room is laid over (0-1). */
+export const GLOWPIPE_MINE_SHADE = 0.5
+
+/** Cover crop of the lamp room render into a slot `w` x `h` at `focus`. */
+export function glowpipeLampCrop(
+  iw: number,
+  ih: number,
+  w: number,
+  h: number,
+  focus: number,
+) {
+  const crop = coverCrop(iw, ih, w, h)
+  const spare = ih - crop.sh
+  return { ...crop, sy: spare > 0 ? spare * focus : crop.sy }
+}
+
+/**
+ * A painted glowpipe fills its pipe's rows, centred on its column; `aspect`
+ * is the keyed sprite's width / height.
+ */
+export function glowpipePipeBox(
+  pipe: { col: number; top: number; bottom: number },
+  aspect: number,
+) {
+  const h = (pipe.bottom + 1 - pipe.top) * TILE
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.3)
+  return { x: (pipe.col + 0.5) * TILE - w / 2, y: pipe.top * TILE, w, h }
+}
+
+/** The painted glowstone stands on her carry point, this tall. */
+export const GLOWPIPE_STONE_HEIGHT = 16
+
 export const GONDOLA_ART = {
   sky: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepSky.path,
   winch: GONDOLA_DELIVERY_CANDIDATES.gondolaKeepWinchRoom.path,
@@ -1752,6 +1858,11 @@ const KEY_TOLERANCE = new Map<string, number>([
   // prism a lighter one.
   [SILICA_DELIVERY_CANDIDATES.silicaQuartzArch.path, 110],
   [SILICA_DELIVERY_CANDIDATES.silicaPrism.path, 80],
+  // The glowpipes' brass caps and the glowstone's facets hold a magenta
+  // fringe round their outlines.
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowpipe.path, 110],
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeDeadGlowpipe.path, 110],
+  [GLOWPIPE_DELIVERY_CANDIDATES.glowpipeGlowstone.path, 110],
   // The rod's tip glow leaves a pink halo round its cone and insulators; the
   // transformer's outline and the girder's lattice diamonds a purple fringe.
   [ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path, 110],

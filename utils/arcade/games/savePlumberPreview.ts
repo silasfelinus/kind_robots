@@ -276,6 +276,8 @@ import {
   type PipeRoom,
   type Stage,
   type StageDef,
+  NEON_ROOF_START,
+  neonSignLetter,
 } from './savePlumberLevels'
 import {
   PLUMBER_ROSTER,
@@ -18703,6 +18705,20 @@ export class PlumberRun implements ArcadeGameInstance {
           g.lineTo(x + 6, y + 13)
           if (cracks > 20) g.lineTo(x + 15, y + 15)
           g.stroke()
+        } else if (
+          s === SOLID_ICE &&
+          this.stage.code === '7-1' &&
+          !this.customLevel &&
+          col >= NEON_ROOF_START
+        ) {
+          // Glazed rooftop tiles use the existing ice momentum, but read as
+          // varnished night-market ceramics instead of snow-world ice.
+          g.fillStyle = this.highContrast ? '#ffffff' : '#593877'
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = this.highContrast ? '#202020' : '#ed91c8'
+          g.fillRect(x, y, TILE, 3)
+          g.fillStyle = '#2d193e'
+          g.fillRect(x + TILE - 1, y + 3, 1, TILE - 3)
         } else if (s === SOLID_ICE) {
           g.fillStyle = '#89cbe2'
           g.fillRect(x, y, TILE, TILE)
@@ -18896,7 +18912,24 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = '#f3e4a2'
           g.fillRect(x + 3, y + 1, 3, 2)
         } else if (s === SOLID_BRIDGE) {
-          if (!this.poolReflects(col, row))
+          const letter =
+            this.stage.code === '7-1' && !this.customLevel
+              ? neonSignLetter(col, row)
+              : undefined
+          if (letter) {
+            // The sign's lit and dark appearances share the actual collision
+            // clock; a dim outline is never drawn as a solid standing surface.
+            const left = this.bridgeLeftAt(col)
+            g.strokeStyle = left ? '#ffe89f' : '#654b7a'
+            g.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
+            if (left) {
+              g.fillStyle = this.highContrast ? '#fff' : '#b83e85'
+              g.fillRect(x + 2, y + 2, TILE - 4, TILE - 4)
+              g.fillStyle = '#fff7bf'
+              g.fillRect(x, y, TILE, 2)
+            }
+            this.text(g, letter, x + TILE / 2, y + 13, 10, left ? '#fff7bf' : '#917aa2')
+          } else if (!this.poolReflects(col, row))
             this.drawCrystalBridge(g, x, y, this.bridgeLeftAt(col))
         } else if (s === SOLID_BELT_LEFT || s === SOLID_BELT_RIGHT) {
           g.fillStyle = block ?? '#8e4a43'

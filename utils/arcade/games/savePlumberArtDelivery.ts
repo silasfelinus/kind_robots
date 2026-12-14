@@ -399,6 +399,40 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Windmill Platform keepers (Conductor WINDMILL-PLATFORM ledger, reviewed
+// 2026-12-13): windmill country as the far backdrop, a gear room interior in
+// both windmill rooms, the keyed tower behind the mill's tile tower, one sail
+// blade drawn along each turning sail and the cloud bank island on the cloud
+// ledge. Sail and gear decks, updrafts, kites and collision stay code-owned;
+// opt-in, writes still require admin curation.
+export const WINDMILL_DELIVERY_CANDIDATES = {
+  windmillCountryBackdrop: {
+    path: `${ROOT}/props/windmill-country-backdrop.webp`,
+    job: 83684,
+    image: 289514,
+  },
+  windmillGearRoomInterior: {
+    path: `${ROOT}/props/windmill-gear-room-interior.webp`,
+    job: 83685,
+    image: 289515,
+  },
+  windmillTower: {
+    path: `${ROOT}/props/windmill-tower.webp`,
+    job: 83686,
+    image: 289516,
+  },
+  windmillSail: {
+    path: `${ROOT}/props/windmill-sail.webp`,
+    job: 83687,
+    image: 289517,
+  },
+  cloudIsland: {
+    path: `${ROOT}/props/cloud-island.webp`,
+    job: 83688,
+    image: 289518,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Mirror Ticket Hall keepers (Conductor MIRROR-TICKET-HALL ledger): the four
 // renders an agent frame review kept on 2026-12-13. The ticket booth (83633)
 // and Hall of Two plate (83637) were rejected for magenta that survives the
@@ -459,6 +493,35 @@ export const RIGGING_DELIVERY_CANDIDATES = {
     path: `${ROOT}/props/rigging-collapse-canvas.webp`,
     job: 83665,
     image: 289490,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// Calliope Keep keepers (Conductor CALLIOPE-KEEP ledger, reviewed
+// 2026-12-13): the organ loft as the keep's far backdrop, the bellows room
+// inside the two pipe rooms, the keyed steam organ front for The Calliope and
+// the keyed beat piston over each piston deck. Beats, the music box, the
+// boss's pipes and collision stay code-owned; opt-in, writes still require
+// admin curation.
+export const CALLIOPE_DELIVERY_CANDIDATES = {
+  calliopeOrganLoft: {
+    path: `${ROOT}/props/calliope-organ-loft.webp`,
+    job: 83680,
+    image: 289510,
+  },
+  calliopeBellowsRoom: {
+    path: `${ROOT}/props/calliope-bellows-room.webp`,
+    job: 83681,
+    image: 289511,
+  },
+  calliopeOrganFront: {
+    path: `${ROOT}/props/calliope-organ-front.webp`,
+    job: 83682,
+    image: 289512,
+  },
+  calliopeBeatPiston: {
+    path: `${ROOT}/props/calliope-beat-piston.webp`,
+    job: 83683,
+    image: 289513,
   },
 } as const satisfies Record<string, PlumberKeeper>
 
@@ -527,6 +590,7 @@ export const AIRSHIP_DELIVERY_CANDIDATES = {
 
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
+  ...WINDMILL_DELIVERY_CANDIDATES,
   ...FOREMAN_DELIVERY_CANDIDATES,
   ...WHARVES_MARKET_ART,
   ...BONEYARD_DELIVERY_ART,
@@ -543,6 +607,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
+  ...CALLIOPE_DELIVERY_CANDIDATES,
   ...ROPEWAY_DELIVERY_CANDIDATES,
   ...AIRSHIP_DELIVERY_CANDIDATES,
 } as const

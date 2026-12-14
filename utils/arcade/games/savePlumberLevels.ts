@@ -32,6 +32,7 @@
  *   4  Sailwing power (hold jump during descent to glide)
  *   5  Ballast Boots power (heavy: headwinds and gales cannot push her)
  *   6  Tidecoat power (swim with Up/Jump, dive with Down)
+ *   7  Bellows Glider power (hold jump to glide, tap jump to pump a lift)
  *   +  water heart (restores a heart)
  *   *  the stage's Golden Gear (one per stage, harder to reach each world)
  *   !  a glider: flies at her at head height (duck under it, swing or stomp)
@@ -165,8 +166,8 @@ export type WildwaterDef = {
   /**
    * Tailwind (GEN2-WORLDS.md 5-2 Windmill Platform): every wind corridor
    * reverses into a steady tailwind while Wildwater lasts, so the course
-   * becomes a high-speed glide race. Only a heroine wearing the Sailwing
-   * (the Bellows Glider) may turn the tap.
+   * becomes a high-speed glide race. Only a heroine wearing a glider (the
+   * Bellows Glider, or the Sailwing) may turn the tap.
    */
   tailwind?: true
   /**
@@ -179,6 +180,12 @@ export type WildwaterDef = {
   tentCollapse?: { from: number; to: number; row: number }
   musicBox?: boolean
   clockStops?: boolean
+  /**
+   * Eye of the Storm (Thunder Station): dead calm over the columns `from` to
+   * `to`. While it lasts and she is inside them she is weightless, as on a
+   * space stage, and every foe there floats; leaving them ends the calm.
+   */
+  eyeOfStorm?: { from: number; to: number }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -557,6 +564,12 @@ export type StageDef = {
   planters?: { col: number; row: number; direction: 1 | -1 }[]
   /** A rideable pendulum platform; chimes mark the two swing endpoints. */
   trapeze?: { col: number; row: number; radius: number; period: number }
+  /**
+   * Admiral Gust's Thunder Station arena: his second phase turns the
+   * station's deck, the square `deck` (Greenhouse Spin's turn), a quarter
+   * turn; his third is fought inside the eye, weightless.
+   */
+  galeStation?: { deck: { left: number; top: number; size: number } }
   /** Rotating rideable gondolas around a fixed brass wheel hub. */
   clockWheel?: {
     col: number
@@ -583,8 +596,9 @@ export type StageDef = {
     look: 'sail' | 'gear'
   }[]
   /**
-   * Updrafts (inclusive tile rectangles): a heroine gliding on the Sailwing
-   * (the Bellows Glider, jump held) inside one is lifted instead of sinking.
+   * Updrafts (inclusive tile rectangles): a heroine gliding on the Bellows
+   * Glider or the Sailwing (jump held) inside one is lifted instead of
+   * sinking, and the Bellows Glider's gauge refills there.
    */
   updrafts?: { from: number; to: number; top: number; bottom: number }[]
   /** A pipe entrance which unlocks between beats, not on the beat. */
@@ -880,6 +894,7 @@ export type StageDef = {
    * Ropeway Home's Test: while she is between columns `from` and `to`, an
    * umbrella mite floats down from the top of the view every `period` ticks,
    * `offsets` tiles (in turn) from her column, with at most `max` aloft.
+   * Each drifts toward her unless `drift` sets its way (1 east, -1 west).
    */
   miteRain?: {
     from: number
@@ -887,6 +902,7 @@ export type StageDef = {
     period: number
     offsets: readonly number[]
     max: number
+    drift?: 1 | -1
   }
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
@@ -4674,7 +4690,10 @@ export const CLOCKTOP_UPPER_BAYS = [
   { drop: 2, foe: 'r', heart: true },
 ] as const
 type ClocktopBay =
-  (typeof CLOCKTOP_LOWER_BAYS)[number] | (typeof CLOCKTOP_UPPER_BAYS)[number]
+  | (typeof CLOCKTOP_LOWER_BAYS)[number]
+  | (typeof CLOCKTOP_UPPER_BAYS)[number]
+  | (typeof THUNDER_LOWER_BAYS)[number]
+  | (typeof THUNDER_UPPER_BAYS)[number]
 
 /** One bay cell at offset `o` (0..CLOCKTOP_BAY_WIDTH - 1) of row `row`. */
 function clocktopBayCell(bay: ClocktopBay, o: number, row: number): string {
@@ -4965,6 +4984,135 @@ export const WORLD_FOUR: StageDef[] = [
   },
 ]
 
+/**
+ * Thunder Station (GEN2-WORLDS.md 5-castle, map node 5-castle, Gen-1 code
+ * 5-4). The Gen-1 approach is kept up to its last flat floor; from there
+ * storm galleries in Clocktop's bay pattern lead to the signal house, the
+ * mid checkpoint, whose roof carries the storm mast with the Gear at its
+ * top. East of the house a storm gauge starts Eye of the Storm: dead calm
+ * with zero gravity, so she and every foe in the eye float, and only floating
+ * reaches the Pearl. The upper galleries lead on to the Gen-1 arena, where
+ * Admiral Gust's second phase turns the station deck a quarter turn and his
+ * third is fought inside the eye.
+ */
+export const THUNDER_SPLICE = 400
+export const THUNDER_LOWER_BAYS = [
+  { drop: 2, foe: 'n' },
+  { drop: 4, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 6, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 4, foe: 'r' },
+  { drop: 2, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 6, foe: 'n' },
+] as const
+export const THUNDER_UPPER_BAYS = [
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 6, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 6, foe: 'n' },
+  { drop: 4, foe: 'r', heart: true },
+] as const
+const THUNDER_HOUSE_LEFT =
+  THUNDER_SPLICE + THUNDER_LOWER_BAYS.length * CLOCKTOP_BAY_WIDTH
+/** The signal house: a walk-through hut whose roof carries the storm mast. */
+export const THUNDER_HOUSE = {
+  left: THUNDER_HOUSE_LEFT,
+  width: 36,
+  roof: { row: 14, from: THUNDER_HOUSE_LEFT + 4, to: THUNDER_HOUSE_LEFT + 27 },
+  /** Wall columns; each wall stands down to the doorway at `door`. */
+  walls: [4, 5, 26, 27].map((o) => THUNDER_HOUSE_LEFT + o),
+  door: 18,
+  checkpoint: THUNDER_HOUSE_LEFT + 16,
+  /** The step up to the roof, beside the west door. */
+  step: { row: 18, from: THUNDER_HOUSE_LEFT, to: THUNDER_HOUSE_LEFT + 2 },
+  mast: { col: THUNDER_HOUSE_LEFT + 20, top: 4 },
+  gear: { col: THUNDER_HOUSE_LEFT + 20, row: 3 },
+}
+const THUNDER_EYE_LEFT = THUNDER_HOUSE_LEFT + THUNDER_HOUSE.width
+/** The storm gauge yard, where Eye of the Storm is turned on. */
+export const THUNDER_EYE = {
+  from: THUNDER_EYE_LEFT,
+  to: THUNDER_EYE_LEFT + 47,
+  tap: { col: THUNDER_EYE_LEFT + 4, row: 21 },
+  pearl: { col: THUNDER_EYE_LEFT + 30, row: 6 },
+  floaters: [
+    { col: THUNDER_EYE_LEFT + 14, foe: 'j' },
+    { col: THUNDER_EYE_LEFT + 40, foe: 'r' },
+  ],
+  tokens: [9, 12, 15],
+}
+const THUNDER_UPPER_LEFT = THUNDER_EYE.to + 1
+export const THUNDER_INSERT =
+  THUNDER_UPPER_LEFT +
+  THUNDER_UPPER_BAYS.length * CLOCKTOP_BAY_WIDTH -
+  THUNDER_SPLICE
+/** Admiral Gust's gate, the Gen-1 arena's, after the upper galleries. */
+export const THUNDER_GATE = 408 + THUNDER_INSERT
+/** The station deck his second phase turns: the arena's west ledge in it. */
+export const THUNDER_DECK = { left: THUNDER_GATE + 5, top: 8, size: 12 }
+
+function thunderHouseCell(col: number, row: number): string {
+  const house = THUNDER_HOUSE
+  if (row >= 21) return '#'
+  if (row === house.roof.row && col >= house.roof.from && col <= house.roof.to)
+    return 'B'
+  if (house.walls.includes(col) && row > house.roof.row && row < house.door)
+    return 'B'
+  if (row === house.step.row && col >= house.step.from && col <= house.step.to)
+    return '='
+  if (col === house.mast.col && row >= house.mast.top && row < house.roof.row)
+    return '|'
+  if (col === house.gear.col && row === house.gear.row) return '*'
+  if (row === 20 && col === house.checkpoint) return 'K'
+  const o = col - house.left
+  if (row === 18 && (o === 10 || o === 11 || o === 21 || o === 22)) return 'o'
+  if (row === house.roof.row - 1 && (o === 8 || o === 9 || o === 13)) return 'o'
+  return '.'
+}
+
+function thunderEyeCell(col: number, row: number): string {
+  const eye = THUNDER_EYE
+  if (row >= 21) return '#'
+  for (const floater of eye.floaters)
+    if (row === 20 && col === floater.col) return floater.foe
+  if (col === eye.pearl.col && eye.tokens.includes(row)) return 'o'
+  return '.'
+}
+
+function thunderRow(line: string, row: number): string {
+  const approach = line.replace('*', '.')
+  const span = (from: number, to: number, cell: typeof thunderEyeCell) =>
+    Array.from({ length: to - from }, (_, o) => cell(from + o, row)).join('')
+  return (
+    approach.slice(0, THUNDER_SPLICE) +
+    clocktopGalleryRow(THUNDER_LOWER_BAYS, row) +
+    span(THUNDER_HOUSE_LEFT, THUNDER_EYE_LEFT, thunderHouseCell) +
+    span(THUNDER_EYE_LEFT, THUNDER_UPPER_LEFT, thunderEyeCell) +
+    clocktopGalleryRow(THUNDER_UPPER_BAYS, row) +
+    approach.slice(THUNDER_SPLICE)
+  )
+}
+
 export const WORLD_FIVE: StageDef[] = [
   {
     code: '5-1',
@@ -5065,6 +5213,14 @@ export const WORLD_FIVE: StageDef[] = [
   {
     code: '5-4',
     name: 'Thunder Station',
+    galeStation: { deck: THUNDER_DECK },
+    wildwater: {
+      name: 'Eye of the Storm',
+      tap: THUNDER_EYE.tap,
+      pearl: THUNDER_EYE.pearl,
+      steps: [],
+      eyeOfStorm: { from: THUNDER_EYE.from, to: THUNDER_EYE.to },
+    },
     rows: [
       '.................................................................................................................................................................................................................................................................~~~~~~~~~~~~~..........................................................................................................................................................................',
       '................................................................................................................................................................................................................................................................................................................................................Q.......................................................................................................',
@@ -5090,7 +5246,7 @@ export const WORLD_FIVE: StageDef[] = [
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
-    ],
+    ].map(thunderRow),
   },
 ]
 
@@ -5486,10 +5642,11 @@ export const WORLD_EIGHT: StageDef[] = [
 /**
  * Windmill Platform (5-2, GEN2-WORLDS.md): the Gen-1 spine runs on into the
  * windmill country of Cloudrail Commons. Its old goal and Gear are gone. The
- * Sailwing (the Bellows Glider) waits at the end of the street, and seven
- * wind corridors gust over the pits between the mill posts: one under an
- * aqueduct beam that keeps her glide low, the last with a stilt where she
- * must lean into the gusts. She glides them in the lulls. The
+ * Bellows Glider is introduced at the end of the street, and seven wind
+ * corridors gust over the pits between the mill posts: one under an aqueduct
+ * beam that keeps her glide low, one under mite rain that soaks the canvas,
+ * the last with a stilt where she must lean into the gusts. She glides them
+ * in the lulls, or pumps the bellows for lift against a gust. The
  * mill door opens on a windmill interior whose two gear wheels turn her up to
  * a loft pipe that comes out on the miller's deck, the mid checkpoint, with a
  * spare glider. The sails turn slowly over the tower; one carries her round
@@ -5530,6 +5687,19 @@ export const WINDMILL = {
   ],
   /** A stilt in the last corridor: the gusts blow her off unless she leans. */
   stilt: { row: 35, from: 553, to: 554 },
+  /**
+   * Mite rain over the fourth post and the fifth corridor: umbrella mites
+   * float down ahead of her and drift east across the corridor into its pit.
+   * Their rain soaks the glider's canvas, so she waits for a dry lull.
+   */
+  rain: {
+    from: 503,
+    to: 521,
+    period: 150,
+    offsets: [4, 6, 5],
+    max: 1,
+    drift: 1,
+  },
   /** The aqueduct beam over the sixth corridor: a low ceiling. */
   beam: { from: 529, to: 539, top: 28, bottom: 30 },
   /** The mill: its yard runs from the last corridor to the Test gap. */
@@ -5619,7 +5789,7 @@ function windmillRows(): string[] {
     const cells = line.split('')
     for (let col = WINDMILL_SPINE_COLS; col < WINDMILL_COLS; col++)
       cells[col] = windmillCell(col, row)
-    if (row === WINDMILL.glider.row) cells[WINDMILL.glider.col] = '4'
+    if (row === WINDMILL.glider.row) cells[WINDMILL.glider.col] = '7'
     rows.push(cells.join(''))
   }
   return rows
@@ -5713,7 +5883,7 @@ function windmillCell(col: number, row: number): string {
     if (row === span.row && col >= span.from && col <= span.to) return '='
   if (row === deck.row - 1) {
     if (col === deck.checkpoint) return 'K'
-    if (col === deck.glider) return '4'
+    if (col === deck.glider) return '7'
   }
   if (row === cloud.row - 1 && col >= cloud.from && col <= cloud.to - 3)
     return col % 2 ? 'o' : '.'
@@ -5738,6 +5908,7 @@ export const WINDMILL_PLATFORM: StageDef = {
     ),
   ],
   updrafts: [{ ...WINDMILL.updraft }],
+  miteRain: { ...WINDMILL.rain, offsets: [...WINDMILL.rain.offsets] },
   wildwater: {
     name: 'Tailwind',
     tap: { ...WINDMILL.wildwater.tap },
@@ -10997,6 +11168,7 @@ export type SpawnKind =
   | 'power-sailwing'
   | 'power-ballast'
   | 'power-tidecoat'
+  | 'power-bellows'
   | 'heart'
   | 'gear'
   | 'glider'
@@ -11082,6 +11254,7 @@ const SPAWNS: Record<string, SpawnKind> = {
   '4': 'power-sailwing',
   '5': 'power-ballast',
   '6': 'power-tidecoat',
+  '7': 'power-bellows',
   '+': 'heart',
   '*': 'gear',
   '!': 'glider',

@@ -9,6 +9,7 @@ import {
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
+  CALLIOPE_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
@@ -83,6 +84,17 @@ import {
   riggingArt,
   riggingPoleBackdrop,
   riggingTentBackdrop,
+  CALLIOPE_ART,
+  CALLIOPE_CODE,
+  CALLIOPE_ORGAN_HEIGHT,
+  CALLIOPE_ORGAN_PIPES,
+  CALLIOPE_ORGAN_PIPE_BOTTOM,
+  CALLIOPE_PISTON_DECK,
+  calliopeArt,
+  calliopeBackdropArt,
+  calliopeOrganSprite,
+  calliopePistonSprite,
+  calliopeRoomBackdrops,
   AIRSHIP_ART,
   AIRSHIP_CODE,
   AIRSHIP_HOOK_PLANK,
@@ -118,6 +130,9 @@ import {
   BIG_TOP_RIGGING,
   RIGGING_POLE,
   RIGGING_TIERS,
+  CALLIOPE_BELLOWS,
+  CALLIOPE_KEEP,
+  CALLIOPE_OFFBEAT,
   ROPEWAY,
   ROPEWAY_HOME,
   AIRSHIP,
@@ -1333,6 +1348,75 @@ assert.equal(riggingArt(MIRROR_HALL_CODE), null)
   assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start], 'B')
   assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start + 1], '.')
   assert.equal(tent.x + tent.w, RIGGING_POLE.start * TILE)
+}
+
+// Calliope Keep (stage 4-f): four reviewed keepers, opt-in delivery.
+assert.deepEqual(CALLIOPE_DELIVERY_CANDIDATES, {
+  calliopeOrganLoft: { path: CALLIOPE_ART.loft, job: 83680, image: 289510 },
+  calliopeBellowsRoom: {
+    path: CALLIOPE_ART.bellows,
+    job: 83681,
+    image: 289511,
+  },
+  calliopeOrganFront: { path: CALLIOPE_ART.organ, job: 83682, image: 289512 },
+  calliopeBeatPiston: { path: CALLIOPE_ART.piston, job: 83683, image: 289513 },
+})
+assert.equal(new Set(Object.values(CALLIOPE_ART)).size, 4)
+for (const [key, candidate] of Object.entries(CALLIOPE_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn keep.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.organ), 12)
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.piston), 12)
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.loft), 0)
+assert.equal(calliopeArt(CALLIOPE_CODE), CALLIOPE_ART)
+assert.equal(calliopeArt(RIGGING_CODE), null)
+assert.equal(calliopeBackdropArt(CALLIOPE_CODE), CALLIOPE_ART.loft)
+assert.equal(calliopeBackdropArt('4-1'), null)
+{
+  assert.equal(CALLIOPE_KEEP.code, CALLIOPE_CODE)
+  const rows = CALLIOPE_KEEP.rows
+  // Each pipe-room plate fills exactly its room's open interior.
+  const rooms = [CALLIOPE_BELLOWS, CALLIOPE_OFFBEAT]
+  const slots = calliopeRoomBackdrops()
+  assert.equal(slots.length, rooms.length)
+  for (const [index, room] of rooms.entries()) {
+    const slot = slots[index]!
+    assert.equal(slot.x, (room.start + 1) * TILE)
+    assert.equal(slot.x + slot.w, (room.start + room.width - 1) * TILE)
+    assert.equal(slot.y, (room.top + 1) * TILE)
+    assert.equal(slot.y + slot.h, room.floor * TILE)
+    assert.equal(rows[room.top]![room.start + 1], 'B')
+    assert.equal(rows[room.floor - 1]![room.start], 'B')
+    assert.equal(rows[room.floor]![room.exit], 'E')
+  }
+  // The organ stands on the boss floor, centred on The Calliope.
+  const organ = calliopeOrganSprite(400, 320, 1.61)
+  assert.equal(organ.y + organ.h, 320)
+  assert.equal(organ.h, CALLIOPE_ORGAN_HEIGHT)
+  assert.ok(Math.abs(organ.x + organ.w / 2 - 400) < 1e-9)
+  // Pipes run left (shortest) to right (tallest), inside the sprite.
+  for (const [i, pipe] of CALLIOPE_ORGAN_PIPES.entries()) {
+    assert.ok(pipe.left < pipe.right && pipe.right <= 1)
+    assert.ok(pipe.top < CALLIOPE_ORGAN_PIPE_BOTTOM)
+    if (i) assert.ok(pipe.top < CALLIOPE_ORGAN_PIPES[i - 1]!.top)
+  }
+  // The painted piston's striped deck is the platform's standing line and width.
+  const platform = { x: 100, y: 200, w: TILE * 3 }
+  const piston = calliopePistonSprite(platform, 0.4)
+  assert.ok(
+    Math.abs(piston.y + CALLIOPE_PISTON_DECK.top * piston.h - platform.y) <
+      1e-9,
+  )
+  assert.equal(piston.x, platform.x)
+  assert.equal(piston.w, platform.w)
 }
 
 // Ropeway Home (stage 5-ropeway): four reviewed keepers, opt-in delivery.

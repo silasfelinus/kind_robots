@@ -27,7 +27,17 @@ import {
   radioReadinessLabel,
 } from '../kindRadio/readiness'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
-import { RADIO_VOICES } from '../slimeCity/radio/voices'
+import {
+  RADIO_VOICES,
+  lineInstructions,
+  radioVoiceProfile,
+} from '../slimeCity/radio/voices'
+import {
+  characterVoiceKey,
+  parseCharacterVoiceProfile,
+  resolveCharacterVoice,
+  type CharacterVoiceProfile,
+} from '../characterVoiceProfile'
 import {
   createMemoryStorage,
   installMemoryStorageFallback,
@@ -72,6 +82,100 @@ for (const station of KIND_RADIO_STATIONS) {
     )
   }
 }
+
+for (const card of RADIO_VOICES) {
+  const profile = radioVoiceProfile(card)
+  assert.deepEqual(parseCharacterVoiceProfile(profile), profile)
+  assert.equal(characterVoiceKey(profile.subject), 'radio:' + card.id)
+  assert.deepEqual(profile.engine, { kind: 'openai', voiceId: card.voice })
+  assert.equal(
+    lineInstructions(card, 'Whisper.'),
+    card.instructions +
+      ' For this line: Whisper. Perform only the supplied line, in English, as a radio performance.',
+  )
+  assert.equal(
+    resolveCharacterVoice(profile, { engineAvailable: () => true }),
+    null,
+    'paid voice must never be an implicit fallback',
+  )
+  assert.deepEqual(
+    resolveCharacterVoice(profile, {
+      engineAvailable: () => true,
+      allowPaid: true,
+    }),
+    profile,
+  )
+}
+const voiceRevision = 'a'.repeat(40)
+const referenceProfile: CharacterVoiceProfile = {
+  version: 1,
+  revision: 2,
+  subject: { kind: 'character', id: 'sample-character' },
+  displayName: 'Sample character',
+  engine: {
+    kind: 'qwen-reference',
+    model: '0.6B',
+    revision: voiceRevision,
+    referenceResourceId: 42,
+    referenceTranscript: 'A synthetic reference line.',
+    rights: 'original-synthetic',
+    rightsRecord: 'fixture:synthetic',
+  },
+  instructions: 'Warm and articulate.',
+  language: 'en',
+  rate: 1,
+  pitch: 1,
+}
+assert.deepEqual(parseCharacterVoiceProfile(referenceProfile), referenceProfile)
+assert.equal(
+  resolveCharacterVoice(referenceProfile, { engineAvailable: () => true }),
+  null,
+)
+const available = {
+  engineAvailable: () => true,
+  referenceVerified: () => true,
+}
+assert.deepEqual(
+  resolveCharacterVoice(referenceProfile, available),
+  referenceProfile,
+)
+const adapterProfile: CharacterVoiceProfile = {
+  ...referenceProfile,
+  adapter: {
+    kind: 'audio-lora',
+    resourceId: 43,
+    baseModelRevision: voiceRevision,
+    sha256: 'b'.repeat(64),
+    rights: 'original-synthetic',
+    rightsRecord: 'fixture:adapter',
+  },
+}
+assert.equal(resolveCharacterVoice(adapterProfile, available), null)
+assert.deepEqual(
+  resolveCharacterVoice(adapterProfile, {
+    ...available,
+    adapterVerified: () => true,
+  }),
+  adapterProfile,
+)
+assert.throws(() =>
+  parseCharacterVoiceProfile({
+    ...adapterProfile,
+    adapter: { ...adapterProfile.adapter, baseModelRevision: 'c'.repeat(40) },
+  }),
+)
+assert.throws(() =>
+  parseCharacterVoiceProfile({
+    ...referenceProfile,
+    engine: { ...referenceProfile.engine, rightsRecord: '' },
+  }),
+)
+assert.throws(() =>
+  parseCharacterVoiceProfile({ ...referenceProfile, rate: Infinity }),
+)
+assert.throws(() =>
+  parseCharacterVoiceProfile({ ...referenceProfile, localPath: 'C:/private' }),
+)
 
 assert.equal(RADIO_STUDIO_STATIONS.length, 30)
 assert.equal(radioStudioStation('kind-spotify'), null)

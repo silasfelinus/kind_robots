@@ -13834,12 +13834,12 @@ export const LONG_DROP = (() => {
 
 function longDropCell(col: number, row: number): string {
   const drop = LONG_DROP
-  const terrace = drop.terraces.find((t) => inSpan(col, t))!
+  const terrace = drop.terraces.find((t) => col >= t.from && col <= t.to)!
   if (drop.rails.some(([from, to]) => col >= from && col <= to) && row >= terrace.row)
     return '.'
-  if (drop.crystals.some((span) => row === span.row && inSpan(col, span)))
+  if (drop.crystals.some((span) => row === span.row && col >= span.from && col <= span.to))
     return 'B'
-  if (inSpan(col, drop.cave)) {
+  if (col >= drop.cave.from && col <= drop.cave.to) {
     if (row === drop.cave.row) return '='
     if (row === drop.cave.row - 1 && col === drop.cave.gear) return '*'
     if (row === drop.cave.row - 1 && (col === 81 || col === 91)) return 'o'

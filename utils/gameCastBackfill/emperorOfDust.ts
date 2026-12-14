@@ -1,7 +1,7 @@
 // /utils/gameCastBackfill/emperorOfDust.ts
 //
 // Emperor of Dust cast, read from the game's fortress code: every follower
-// (secret followers stay hidden from other visitors), every named court
+// (secret followers included, and public like the rest), every named court
 // character, and the two mole leaders who have no other entry. Anonymous
 // petitioners ("A wagon-painter for hire") stay out: they are not characters
 // anyone would look up.
@@ -19,7 +19,6 @@ import {
   LOCAL_FACTION_DEFS,
 } from '../emperorOfDust/fortress/factions'
 import { FOLLOWERS } from '../emperorOfDust/fortress/followers'
-import { SECRET_FOLLOWERS } from '../emperorOfDust/fortress/followersSecret'
 import { MOLE_LEADERS } from '../emperorOfDust/fortress/moles'
 import { NPCS } from '../emperorOfDust/fortress/npcs'
 import { castSlug, type CastCharacter, type CastWave } from './index'
@@ -81,8 +80,6 @@ const factionName = (id: string | undefined): string | undefined =>
       LOCAL_FACTION_DEFS.find((def) => def.id === id)?.name)
     : undefined
 
-const SECRET_IDS = new Set(SECRET_FOLLOWERS.map((follower) => follower.id))
-
 function followers(): CastCharacter[] {
   return FOLLOWERS.map((follower) => {
     const origin = factionName(follower.origin)
@@ -95,7 +92,6 @@ function followers(): CastCharacter[] {
       role: 'follower',
       slug: castSlug(PREFIX, follower.name),
       matchByName: true,
-      secret: SECRET_IDS.has(follower.id),
       evidence: 'utils/emperorOfDust/fortress/followers.ts FOLLOWERS',
       fields: {
         species: follower.species,

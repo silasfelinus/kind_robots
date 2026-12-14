@@ -205,6 +205,7 @@ assert.equal(
       ROD_RUN_NODE_ID,
       GONDOLA_NODE_ID,
       QUARTZ_NODE_ID,
+      '6-4', // The Long Drop is distinct from the Gen-1 castle.
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

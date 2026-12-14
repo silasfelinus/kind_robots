@@ -11,6 +11,7 @@ import {
   RIGGING_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
+  AIRSHIP_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -94,6 +95,13 @@ import {
   calliopeOrganSprite,
   calliopePistonSprite,
   calliopeRoomBackdrops,
+  AIRSHIP_ART,
+  AIRSHIP_CODE,
+  AIRSHIP_HOOK_PLANK,
+  airshipArt,
+  airshipBackdropArt,
+  airshipHoldBackdrop,
+  airshipHookSprite,
   ROPEWAY_ART,
   ROPEWAY_CAR_ROOF,
   ROPEWAY_CODE,
@@ -127,6 +135,8 @@ import {
   CALLIOPE_OFFBEAT,
   ROPEWAY,
   ROPEWAY_HOME,
+  AIRSHIP,
+  AIRSHIP_SORTING_YARD,
   WORLD_FOUR,
   COTTONGEAR_LOOP,
   COTTONGEAR_TUNNEL,
@@ -1472,6 +1482,57 @@ assert.equal(ropewayBackdropArt('5-1'), null)
   assert.equal(car.y + ROPEWAY_CAR_ROOF.top * car.h, platform.y)
   assert.ok(Math.abs(car.w * ROPEWAY_CAR_ROOF.width - platform.w) < 1e-9)
   assert.equal(car.x + car.w / 2, platform.x + platform.w / 2)
+}
+
+// Airship Sorting Yard (stage 5-airship): five reviewed keepers, opt-in delivery.
+assert.deepEqual(AIRSHIP_DELIVERY_CANDIDATES, {
+  airshipYardSky: { path: AIRSHIP_ART.sky, job: 83670, image: 289497 },
+  airshipCargoHold: { path: AIRSHIP_ART.hold, job: 83671, image: 289498 },
+  airshipSortingCrate: { path: AIRSHIP_ART.crate, job: 83672, image: 289499 },
+  airshipGearParcel: { path: AIRSHIP_ART.parcel, job: 83673, image: 289500 },
+  airshipCraneHook: { path: AIRSHIP_ART.hook, job: 83674, image: 289501 },
+})
+assert.equal(new Set(Object.values(AIRSHIP_ART)).size, 5)
+for (const [key, candidate] of Object.entries(AIRSHIP_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn yard.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The parcel's bow loops and the hook's chain link enclose keyed pockets.
+assert.equal(plumberSpritePocketArea(AIRSHIP_ART.parcel), 12)
+assert.equal(plumberSpritePocketArea(AIRSHIP_ART.hook), 12)
+assert.equal(plumberSpritePocketArea(AIRSHIP_ART.crate), 0)
+assert.equal(airshipArt(AIRSHIP_CODE), AIRSHIP_ART)
+assert.equal(airshipArt(ROPEWAY_CODE), null)
+assert.equal(airshipBackdropArt(AIRSHIP_CODE), AIRSHIP_ART.sky)
+assert.equal(airshipBackdropArt('5-3'), null)
+{
+  assert.equal(AIRSHIP_SORTING_YARD.code, AIRSHIP_CODE)
+  const rows = AIRSHIP_SORTING_YARD.rows
+  // The hold plate fills exactly the hold's open interior.
+  const { hold } = AIRSHIP
+  const slot = airshipHoldBackdrop()
+  assert.equal(slot.x, (hold.left + 1) * TILE)
+  assert.equal(slot.x + slot.w, (hold.left + hold.width - 1) * TILE)
+  assert.equal(slot.y, (hold.top + 1) * TILE)
+  assert.equal(slot.y + slot.h, hold.floor * TILE)
+  assert.equal(rows[hold.top]![hold.left + 1], 'B')
+  assert.equal(rows[hold.floor - 1]![hold.left], 'B')
+  assert.equal(rows[hold.floor]![hold.exit], 'E')
+  // The painted hook's plank is the pallet's standing line and width.
+  const platform = { x: 100, y: 200, w: TILE * 2 }
+  const hook = airshipHookSprite(platform, 2.04)
+  assert.ok(
+    Math.abs(hook.y + AIRSHIP_HOOK_PLANK.top * hook.h - platform.y) < 1e-9,
+  )
+  assert.equal(hook.x, platform.x)
+  assert.equal(hook.w, platform.w)
 }
 
 console.log(

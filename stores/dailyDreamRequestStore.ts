@@ -1,8 +1,14 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
 import type { DailyDreamSharedPage } from '@/utils/dailyDreamShared'
+import type {
+  DreamPitchReaction,
+  DreamPitchReactionSummary,
+} from '@/utils/dailyDreamPitchReactions'
 import {
   normalizeDailyDreamDraft,
+  type DailyDreamReferenceKind,
+  type DailyDreamReferencePage,
   type DailyDreamRequestInput,
 } from '@/utils/dailyDreamRequest'
 
@@ -247,7 +253,57 @@ export const useDailyDreamRequestStore = defineStore(
         throw new Error(result.message || 'Could not reorder queue.')
     }
 
+    async function pitchReactions(
+      requestId: number,
+    ): Promise<Record<number, DreamPitchReactionSummary>> {
+      const result = await performFetch<
+        Record<number, DreamPitchReactionSummary>
+      >(`${endpoint}/${requestId}/pitch-reactions`, { cache: 'no-store' })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not load reactions.')
+      return result.data
+    }
+
+    async function reactToPitch(
+      pitchId: number,
+      reaction: DreamPitchReaction | null,
+    ): Promise<DreamPitchReactionSummary> {
+      const result = await performFetch<DreamPitchReactionSummary>(
+        `/api/daily-dream-studio/pitches/${pitchId}/reaction`,
+        { method: 'POST', body: JSON.stringify({ reaction }) },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not save reaction.')
+      return result.data
+    }
+
+    async function references(query: {
+      kind: DailyDreamReferenceKind
+      search: string
+      after: number
+      isPublic: boolean
+      isMature: boolean
+    }): Promise<DailyDreamReferencePage> {
+      const params = new URLSearchParams({
+        kind: query.kind,
+        search: query.search,
+        after: String(query.after),
+        isPublic: String(query.isPublic),
+        isMature: String(query.isMature),
+      })
+      const result = await performFetch<DailyDreamReferencePage>(
+        `/api/daily-dream-studio/references?${params}`,
+        { cache: 'no-store' },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not load resources.')
+      return result.data
+    }
+
     return {
+      pitchReactions,
+      reactToPitch,
+      references,
       list,
       swap,
       listShared,

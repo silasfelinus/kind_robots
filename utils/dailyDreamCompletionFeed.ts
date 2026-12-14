@@ -45,6 +45,8 @@ export type StudioCompletionCard = {
   artUrl: string
   isPublic: boolean
   isMature: boolean
+  /** Creator's username, for the Family digest. */
+  by?: string | null
 }
 type ScopeRow = {
   userId?: number | null

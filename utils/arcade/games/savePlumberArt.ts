@@ -16,6 +16,7 @@ import {
   MIRROR_HALL,
   MIRROR_LOOP,
   ROPEWAY,
+  AIRSHIP,
   RIGGING_POLE,
   RIGGING_TIERS,
   CALLIOPE_BELLOWS,
@@ -40,6 +41,7 @@ import {
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
+  AIRSHIP_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
@@ -508,6 +510,58 @@ export function ropewayCarSprite(
   }
 }
 
+export const AIRSHIP_ART = {
+  sky: AIRSHIP_DELIVERY_CANDIDATES.airshipYardSky.path,
+  hold: AIRSHIP_DELIVERY_CANDIDATES.airshipCargoHold.path,
+  crate: AIRSHIP_DELIVERY_CANDIDATES.airshipSortingCrate.path,
+  parcel: AIRSHIP_DELIVERY_CANDIDATES.airshipGearParcel.path,
+  hook: AIRSHIP_DELIVERY_CANDIDATES.airshipCraneHook.path,
+} as const
+
+/** Airship Sorting Yard is stage code 5-airship (map node 5-3). */
+export const AIRSHIP_CODE = '5-airship'
+
+/** Airship Sorting Yard art only on stage 5-airship. */
+export function airshipArt(code: string) {
+  return code === AIRSHIP_CODE ? AIRSHIP_ART : null
+}
+
+/** The moored airships over the clouds are the yard's far backdrop. */
+export function airshipBackdropArt(code: string): string | null {
+  return code === AIRSHIP_CODE ? AIRSHIP_ART.sky : null
+}
+
+/**
+ * The cargo hold's painted interior, in stage pixels: exactly the open space
+ * inside the hold's walls, roof and floor (crate stacks stay authored).
+ */
+export function airshipHoldBackdrop() {
+  const { left, top, floor, width } = AIRSHIP.hold
+  return {
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }
+}
+
+/** Where the plank she stands on sits in the keyed crane hook sprite. */
+export const AIRSHIP_HOOK_PLANK = { top: 0.83 }
+
+/**
+ * The painted crane hook over its swinging pallet, in stage pixels: the
+ * plank spans the pallet's width and its top is the standing line, so the
+ * block and chain rise toward the jib and the hook's tip hangs below.
+ */
+export function airshipHookSprite(
+  platform: { x: number; y: number; w: number },
+  aspect: number,
+) {
+  const w = platform.w
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 2)
+  return { x: platform.x, y: platform.y - AIRSHIP_HOOK_PLANK.top * h, w, h }
+}
+
 export const LAMPLIGHT_ART = {
   gantry: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightGantry.path,
   culvert: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightCulvert.path,
@@ -925,6 +979,9 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
+  // The parcel's bow loops and the hook's chain link and curve enclose pockets.
+  [AIRSHIP_DELIVERY_CANDIDATES.airshipGearParcel.path, 12],
+  [AIRSHIP_DELIVERY_CANDIDATES.airshipCraneHook.path, 12],
   // The Tent Collapse sheet's grommets are a few keyed pixels each.
   [RIGGING_DELIVERY_CANDIDATES.riggingCollapseCanvas.path, 1],
   // The organ's pipe rack and the piston's gear enclose small keyed pockets.

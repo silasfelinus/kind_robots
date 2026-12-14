@@ -837,7 +837,9 @@ for (const [code, target] of [
   assert.ok(!nodeReachable(target, run.progress), target + ' starts locked')
   press(run, 'a')
   press(run, 'a')
-  assert.equal(run.stage.code, code)
+  // A node that now plays a Gen-2 course (5-2 Windmill Platform) keeps the
+  // secret route on that course.
+  assert.equal(run.stage.code, optionalCourseAtNode(node.id)?.code ?? code)
   assert.equal(run.mode, 'play')
   const exit = run.secretGoal!
   run.foes.length = 0

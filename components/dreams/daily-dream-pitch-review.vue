@@ -1,22 +1,5 @@
 <template>
-  <section class="space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h2 class="font-serif text-2xl font-black">Pitch review</h2>
-        <p class="text-sm opacity-70">
-          Choose one concept per resource. Your final choice queues the bundle
-          for creation.
-        </p>
-      </div>
-      <button
-        type="button"
-        class="btn btn-ghost btn-sm"
-        :disabled="busy"
-        @click="emit('refresh')"
-      >
-        Refresh
-      </button>
-    </div>
+  <section class="space-y-5" data-testid="dream-studio-pitch-review">
     <p
       v-if="message"
       role="status"
@@ -25,145 +8,121 @@
     >
       {{ message }}
     </p>
-    <p v-if="!busy && !reviewable.length" class="text-sm opacity-70">
-      No requests ready for pitch review on this page.
-    </p>
-    <article
-      v-for="request in reviewable"
-      :key="request.id"
-      class="space-y-3 rounded-xl border border-base-300 bg-base-200 p-3"
+    <div
+      v-if="!busy && !reviewable.length"
+      class="grid place-items-center gap-2 py-16 text-center opacity-70"
     >
-      <header class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p class="font-semibold">
-            {{
-              request.input.sharedDirection || 'Creative bundle #' + request.id
-            }}
-          </p>
-          <p class="text-xs opacity-75">
-            {{ request.status.replaceAll('_', ' ') }} ·
-            {{
-              request.Outputs?.filter((o) => o.selectedPitchId !== null)
-                .length ?? 0
-            }}/{{ request.Outputs?.length ?? 0 }} chosen
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-1">
-          <button
-            type="button"
-            class="btn btn-xs btn-outline"
-            :disabled="busy"
-            @click="emit('revise', request, 'regenerate')"
-          >
-            Regenerate pitches
-          </button>
-          <button
-            v-if="request.status === 'QUEUED_FOR_CREATION'"
-            type="button"
-            class="btn btn-xs btn-ghost"
-            :disabled="busy"
-            @click="emit('revise', request, 'defer')"
-          >
-            Defer creation
-          </button>
-        </div>
+      <Icon name="kind-icon:cards" class="size-12" aria-hidden="true" />
+      <p class="font-serif text-lg font-bold">No pitches waiting</p>
+    </div>
+    <article v-for="request in reviewable" :key="request.id" class="space-y-3">
+      <header class="flex flex-wrap items-center gap-2">
+        <h3 class="min-w-0 flex-1 truncate font-serif text-xl font-black">
+          {{ request.input.sharedDirection || 'Dream #' + request.id }}
+        </h3>
+        <span class="text-xs font-semibold opacity-70"
+          >{{ chosenCount(request) }}/{{
+            request.Outputs?.length ?? 0
+          }}
+          chosen</span
+        >
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="busy"
+          @click="emit('revise', request, 'regenerate')"
+        >
+          <Icon name="kind-icon:refresh-cw" class="size-3.5" /> New pitches
+        </button>
+        <button
+          v-if="request.status === 'QUEUED_FOR_CREATION'"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="busy"
+          @click="emit('revise', request, 'defer')"
+        >
+          Hold
+        </button>
       </header>
       <div
         v-for="output in request.Outputs ?? []"
         :key="output.id + ':' + output.pitchRound + ':' + output.revision"
-        class="space-y-2 rounded-lg border border-base-300 bg-base-100 p-3"
+        class="space-y-2"
       >
-        <h3 class="font-bold">
-          {{ output.kind }} · Round {{ output.pitchRound }}
-        </h3>
-        <label class="block space-y-1">
-          <span class="text-xs font-semibold"
-            >Optional refinement before choosing</span
-          >
-          <textarea
+        <div class="flex flex-wrap items-center gap-2">
+          <h4 class="text-sm font-bold uppercase tracking-widest opacity-70">
+            {{ output.kind }}
+          </h4>
+          <input
             :value="commentFor(request, output)"
             maxlength="1000"
-            rows="2"
-            class="textarea textarea-bordered w-full"
+            class="input input-bordered input-xs min-w-0 flex-1"
             :disabled="busy"
+            :aria-label="'Note for the ' + output.kind + ' writer'"
+            placeholder="Optional note for the writer…"
             @input="setComment(request, output, $event)"
           />
-        </label>
+        </div>
         <div
-          class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2"
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3"
         >
-          <article
+          <dream-studio-pitch-card
             v-for="pitch in dailyDreamCurrentPitches(output)"
             :key="pitch.id"
-            class="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
-            :class="
-              output.selectedPitchId === pitch.id
-                ? 'border-primary bg-primary/10'
-                : 'border-base-300'
+            :pitch="pitch"
+            :kind="outputKind(output.kind)"
+            :chosen="output.selectedPitchId === pitch.id"
+            :choosable="true"
+            :busy="busy"
+            :summary="reactions[pitch.id] ?? null"
+            @reacted="reactions[pitch.id] = $event"
+            @choose="
+              emit(
+                'choose',
+                request,
+                output,
+                pitch.id,
+                commentFor(request, output),
+              )
             "
-          >
-            <h4 class="font-serif font-bold">{{ pitch.title }}</h4>
-            <p class="flex-1 whitespace-pre-wrap break-words text-sm">
-              {{ pitch.body }}
-            </p>
-            <button
-              type="button"
-              class="btn btn-sm"
-              :class="
-                output.selectedPitchId === pitch.id
-                  ? 'btn-primary'
-                  : 'btn-outline'
-              "
-              :disabled="busy"
-              :aria-pressed="output.selectedPitchId === pitch.id"
-              @click="
-                emit(
-                  'choose',
-                  request,
-                  output,
-                  pitch.id,
-                  commentFor(request, output),
-                )
-              "
-            >
-              {{
-                output.selectedPitchId === pitch.id
-                  ? 'Update chosen pitch'
-                  : 'Choose this pitch'
-              }}
-            </button>
-          </article>
+          />
         </div>
         <p
           v-if="!dailyDreamCurrentPitches(output).length"
           class="text-xs opacity-70"
         >
-          No current-round choices available. Refresh to check status.
+          Pitches are still being written.
         </p>
       </div>
     </article>
     <button
       v-if="hasMore"
       type="button"
-      class="btn btn-outline btn-sm"
+      class="btn btn-ghost btn-sm w-full"
       :disabled="busy"
       @click="emit('more')"
     >
-      Load older requests
+      Older requests
     </button>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type {
-  DailyDreamDraft,
-  DailyDreamOutputRow,
+import {
+  useDailyDreamRequestStore,
+  type DailyDreamDraft,
+  type DailyDreamOutputRow,
 } from '@/stores/dailyDreamRequestStore'
 import {
   dailyDreamQueueControls,
   dailyDreamCurrentPitches,
 } from '@/utils/dailyDreamQueueUi'
+import {
+  DAILY_DREAM_OUTPUT_KINDS,
+  type DailyDreamOutputKind,
+} from '@/utils/dailyDreamRequest'
+import type { DreamPitchReactionSummary } from '@/utils/dailyDreamPitchReactions'
 
 const props = defineProps<{
   requests: DailyDreamDraft[]
@@ -184,6 +143,7 @@ const emit = defineEmits<{
   ]
   revise: [request: DailyDreamDraft, action: 'regenerate' | 'defer']
 }>()
+const store = useDailyDreamRequestStore()
 const reviewable = computed(() =>
   props.requests.filter(
     (request) =>
@@ -191,6 +151,20 @@ const reviewable = computed(() =>
   ),
 )
 const comments = ref<Record<string, string>>({})
+const reactions = ref<Record<number, DreamPitchReactionSummary>>({})
+let reactionEpoch = 0
+
+function outputKind(kind: string): DailyDreamOutputKind {
+  return (
+    DAILY_DREAM_OUTPUT_KINDS.find((value) => value === kind) ?? 'Dream Vibe'
+  )
+}
+function chosenCount(request: DailyDreamDraft) {
+  return (
+    request.Outputs?.filter((output) => output.selectedPitchId !== null)
+      .length ?? 0
+  )
+}
 function key(request: DailyDreamDraft, output: DailyDreamOutputRow) {
   return [request.id, output.id, output.pitchRound, output.revision].join(':')
 }
@@ -203,13 +177,28 @@ function setComment(
   event: Event,
 ) {
   comments.value[key(request, output)] = (
-    event.target as HTMLTextAreaElement
+    event.target as HTMLInputElement
   ).value
+}
+async function loadReactions(rows: DailyDreamDraft[]) {
+  const epoch = ++reactionEpoch
+  const next: Record<number, DreamPitchReactionSummary> = {}
+  for (const request of rows) {
+    try {
+      Object.assign(next, await store.pitchReactions(request.id))
+    } catch {
+      continue
+    }
+    if (epoch !== reactionEpoch) return
+  }
+  if (epoch === reactionEpoch) reactions.value = next
 }
 watch(
   () => props.viewerKey,
   () => {
+    reactionEpoch++
     comments.value = {}
+    reactions.value = {}
   },
   { flush: 'sync' },
 )
@@ -224,7 +213,8 @@ watch(
     comments.value = Object.fromEntries(
       Object.entries(comments.value).filter(([id]) => live.has(id)),
     )
+    void loadReactions(rows)
   },
-  { flush: 'sync' },
+  { flush: 'sync', immediate: true },
 )
 </script>

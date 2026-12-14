@@ -38,9 +38,23 @@ export default defineEventHandler(async (event) => {
         isPublic: true,
         isMature: true,
         submittedAt: true,
+        input: true,
+        User: { select: { username: true } },
         Outputs: {
           orderBy: { id: 'asc' },
-          select: { kind: true, status: true },
+          select: {
+            kind: true,
+            status: true,
+            pitchRound: true,
+            selectedPitchId: true,
+            entityType: true,
+            entityId: true,
+            Pitches: {
+              orderBy: [{ round: 'desc' }, { ordinal: 'asc' }],
+              take: 10,
+              select: { id: true, round: true, title: true, body: true },
+            },
+          },
         },
       },
     })

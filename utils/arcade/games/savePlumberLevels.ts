@@ -138,6 +138,13 @@ export type WildwaterDef = {
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
   /**
+   * Tailwind (GEN2-WORLDS.md 5-2 Windmill Platform): every wind corridor
+   * reverses into a steady tailwind while Wildwater lasts, so the course
+   * becomes a high-speed glide race. Only a heroine wearing the Sailwing
+   * (the Bellows Glider) may turn the tap.
+   */
+  tailwind?: true
+  /**
    * Cargo Rains Up (GEN2-WORLDS.md 5-3 Airship Sorting Yard): every sorting
    * crate that gives way falls upward instead, carrying her with it, and
    * lodges in the rigging at its run's `ceiling` row for a while.
@@ -508,6 +515,27 @@ export type StageDef = {
     count: number
     period: number
   }
+  /**
+   * Windmill Platform's turning wheels (GEN2-WORLDS.md 5-2): the sails
+   * outside and the gear wheels of its interiors. `count` decks, each `deck`
+   * tiles wide, ride a circle `radius` tiles round the hub at pixel
+   * (`col` * TILE, `row` * TILE), one turn every `period` ticks, rising on
+   * the east side. `look` says whether it is drawn as sails or a gear.
+   */
+  millWheels?: {
+    col: number
+    row: number
+    radius: number
+    count: number
+    period: number
+    deck: number
+    look: 'sail' | 'gear'
+  }[]
+  /**
+   * Updrafts (inclusive tile rectangles): a heroine gliding on the Sailwing
+   * (the Bellows Glider, jump held) inside one is lifted instead of sinking.
+   */
+  updrafts?: { from: number; to: number; top: number; bottom: number }[]
   /** A pipe entrance which unlocks between beats, not on the beat. */
   offbeatDoor?: { col: number; row: number; period: number }
   /**
@@ -5390,6 +5418,271 @@ export const WORLD_EIGHT: StageDef[] = [
   },
 ]
 
+/**
+ * Windmill Platform (5-2, GEN2-WORLDS.md): the Gen-1 spine runs on into the
+ * windmill country of Cloudrail Commons. Its old goal and Gear are gone. The
+ * Sailwing (the Bellows Glider) waits at the end of the street, and seven
+ * wind corridors gust over the pits between the mill posts: one under an
+ * aqueduct beam that keeps her glide low, the last with a stilt where she
+ * must lean into the gusts. She glides them in the lulls. The
+ * mill door opens on a windmill interior whose two gear wheels turn her up to
+ * a loft pipe that comes out on the miller's deck, the mid checkpoint, with a
+ * spare glider. The sails turn slowly over the tower; one carries her round
+ * to the east gallery, whose door opens on a second gear room with a water
+ * heart, and where the Test begins: a long crosswind glide over a gap where
+ * paper kites fly. A sail ridden to the top lets her drop into the sail hub
+ * for the Gear, or open her fins in the updraft above the top sail and rise
+ * into the cloud bank, where the Bypass Valve (to sky-3) stands on a cloud
+ * island. Tailwind, the Wildwater, reverses every corridor and raises a stair
+ * of race steps: a high-speed glide race to the Pearl over the pits.
+ */
+export const WINDMILL_NODE_ID = '5-2'
+/** Rows of sky added above the Gen-1 spine. */
+export const WINDMILL_RISE = 16
+const WINDMILL_SPINE_COLS = 422
+const WINDMILL_COLS = 705
+/** Every row is a solid row she stands on; columns are tile columns. */
+export const WINDMILL = {
+  floor: 21 + WINDMILL_RISE,
+  glider: { col: 416, row: 21 + WINDMILL_RISE - 1 },
+  /** The wind corridors: open pits between the mill posts. */
+  corridors: [
+    { from: 434, to: 442 },
+    { from: 450, to: 462 },
+    { from: 470, to: 482 },
+    { from: 490, to: 502 },
+    { from: 510, to: 521 },
+    { from: 529, to: 539 },
+    { from: 546, to: 561 },
+  ],
+  posts: [
+    { row: 36, from: 443, to: 449 },
+    { row: 37, from: 463, to: 469 },
+    { row: 36, from: 483, to: 489 },
+    { row: 35, from: 503, to: 509 },
+    { row: 34, from: 522, to: 528 },
+    { row: 37, from: 540, to: 545 },
+  ],
+  /** A stilt in the last corridor: the gusts blow her off unless she leans. */
+  stilt: { row: 35, from: 553, to: 554 },
+  /** The aqueduct beam over the sixth corridor: a low ceiling. */
+  beam: { from: 529, to: 539, top: 28, bottom: 30 },
+  /** The mill: its yard runs from the last corridor to the Test gap. */
+  yard: { from: 562, to: 603 },
+  millDoor: 566,
+  /** The miller's deck: the mid checkpoint and a spare glider. */
+  deck: {
+    row: 31,
+    from: 573,
+    to: 581,
+    checkpoint: 575,
+    glider: 577,
+    door: 580,
+  },
+  ledge: { row: 28, from: 579, to: 582 },
+  tower: { from: 583, to: 590, top: 26 },
+  sails: { col: 587, row: 18, radius: 6, count: 4, period: 1800, deck: 3 },
+  /** The sail hub: a hollow box round the hub with a hatch in its roof. */
+  hub: { from: 584, to: 589, top: 16, floor: 19, hatch: [586, 587], gear: 588 },
+  updraft: { from: 585, to: 589, top: 1, bottom: 9 },
+  cloud: { row: 3, from: 590, to: 598, valve: 596 },
+  /** The east gallery: a sail sets her down here for the Test. */
+  gallery: { row: 18, from: 595, to: 603, door: 597 },
+  gap: { from: 604, to: 628 },
+  kites: [
+    { col: 615, row: 16 },
+    { col: 623, row: 20 },
+  ],
+  landing: { row: 22, from: 629, to: 636 },
+  home: { from: 637, to: 659, goal: 651 },
+  /**
+   * Windmill interiors in the rock past the goal: `left` is the west wall
+   * and `exit` the pipe she arrives by. The gear room under the mill door
+   * turns her up to a loft pipe that comes out on the miller's deck; the
+   * gallery's gear room keeps a water heart for the Test.
+   */
+  rooms: [
+    {
+      left: 663,
+      top: 16,
+      floor: 35,
+      width: 16,
+      exit: 665,
+      shelf: { row: 25, from: 671, to: 673 },
+      loft: { row: 20, from: 675, to: 677, pipe: 676 },
+      wheels: [
+        { col: 669, row: 30 },
+        { col: 674, row: 25 },
+      ],
+    },
+    {
+      left: 683,
+      top: 22,
+      floor: 35,
+      width: 16,
+      exit: 686,
+      loft: { row: 25, from: 694, to: 697, heart: 697 },
+      wheels: [{ col: 691, row: 30 }],
+    },
+  ],
+  /** Each interior gear wheel's teeth: radius, turn and deck width. */
+  gearWheel: { radius: 3, count: 4, period: 720, deck: 2 },
+  wildwater: {
+    tap: { col: 423, row: 21 + WINDMILL_RISE },
+    pearl: { col: 488, row: 26 },
+    steps: [
+      { row: 33, from: 424, to: 426 },
+      { row: 29, from: 420, to: 422 },
+      { row: 25, from: 424, to: 426 },
+      { row: 21, from: 426, to: 429 },
+      { row: 24, from: 457, to: 460 },
+      { row: 26, from: 486, to: 489 },
+    ],
+  },
+} as const
+
+function windmillRows(): string[] {
+  const spine = WORLD_FIVE.find((stage) => stage.code === '5-2')!.rows
+  const rows: string[] = []
+  for (let row = 0; row < WINDMILL_RISE + spine.length; row++) {
+    const spineRow = row - WINDMILL_RISE
+    let line =
+      spineRow >= 0
+        ? spine[spineRow]!.replace('G', '.').replace('*', '.')
+        : '.'.repeat(WINDMILL_SPINE_COLS)
+    line = line.padEnd(WINDMILL_COLS, '.')
+    const cells = line.split('')
+    for (let col = WINDMILL_SPINE_COLS; col < WINDMILL_COLS; col++)
+      cells[col] = windmillCell(col, row)
+    if (row === WINDMILL.glider.row) cells[WINDMILL.glider.col] = '4'
+    rows.push(cells.join(''))
+  }
+  return rows
+}
+
+/** A windmill interior: gear wheels turn her up to a loft. */
+function windmillRoomCell(index: number, col: number, row: number): string {
+  const room = WINDMILL.rooms[index]!
+  const o = col - room.left
+  if (
+    o === 0 ||
+    o === room.width - 1 ||
+    row === room.top ||
+    row === room.floor + 1
+  )
+    return 'B'
+  if (row === room.floor) return col === room.exit ? 'E' : '#'
+  const { loft } = room
+  if (row === loft.row && col >= loft.from && col <= loft.to)
+    return 'pipe' in loft && col === loft.pipe ? 'E' : '='
+  if (row === loft.row - 1 && col >= loft.from && col <= loft.to) {
+    if ('heart' in loft && col === loft.heart) return '+'
+    return 'pipe' in loft && col === loft.pipe ? '.' : 'o'
+  }
+  if ('shelf' in room) {
+    const { shelf } = room
+    if (row === shelf.row && col >= shelf.from && col <= shelf.to) return '='
+    if (row === shelf.row - 1 && col === shelf.from + 1) return 'o'
+  }
+  if (row === room.floor - 1 && (o === 5 || o === 9)) return 'o'
+  return '.'
+}
+
+function windmillCell(col: number, row: number): string {
+  const mill = WINDMILL
+  for (const [index, room] of mill.rooms.entries())
+    if (
+      col >= room.left &&
+      col < room.left + room.width &&
+      row >= room.top &&
+      row <= room.floor + 1
+    )
+      return windmillRoomCell(index, col, row)
+  if (col > mill.home.to) return row >= 12 ? '#' : '.'
+  const inGap = col >= mill.gap.from && col <= mill.gap.to
+  const corridor = mill.corridors.some((c) => col >= c.from && col <= c.to)
+  if (row === 0 && (corridor || inGap)) return '~'
+  const { beam } = mill
+  if (
+    col >= beam.from &&
+    col <= beam.to &&
+    row >= beam.top &&
+    row <= beam.bottom
+  )
+    return 'B'
+  // The mill posts, the Test landing and the open pits between them.
+  for (const post of [...mill.posts, mill.stilt, mill.landing])
+    if (col >= post.from && col <= post.to) {
+      if (row >= post.row) return '#'
+      const token = col === post.from + 2 || col === post.to - 2
+      return row === post.row - 1 && token ? 'o' : '.'
+    }
+  if (corridor || inGap) {
+    for (const kite of mill.kites)
+      if (col === kite.col && row === kite.row) return 'y'
+    return '.'
+  }
+  // The street end, the mill yard and the home stretch share the ground.
+  if (row >= mill.floor)
+    return col === mill.millDoor && row === mill.floor ? 'D' : '#'
+  if (row === mill.floor - 1) {
+    if (col === mill.home.goal) return 'G'
+    if (col === 427 || col === 429 || col === 432) return 'o'
+    if (col >= mill.yard.from + 2 && col <= mill.millDoor - 2) return 'o'
+  }
+  const { tower, hub, deck, ledge, cloud, gallery } = mill
+  if (col >= tower.from && col <= tower.to && row >= tower.top) return 'B'
+  if (col >= hub.from && col <= hub.to && row >= hub.top && row <= hub.floor) {
+    const hatch = (hub.hatch as readonly number[]).includes(col)
+    const wall =
+      col === hub.from ||
+      col === hub.to ||
+      row === hub.floor ||
+      (row === hub.top && !hatch)
+    if (wall) return 'B'
+    return row === hub.floor - 1 && col === hub.gear ? '*' : '.'
+  }
+  if (row === deck.row && col === deck.door) return 'D'
+  if (row === gallery.row && col === gallery.door) return 'D'
+  for (const span of [deck, ledge, cloud, gallery])
+    if (row === span.row && col >= span.from && col <= span.to) return '='
+  if (row === deck.row - 1) {
+    if (col === deck.checkpoint) return 'K'
+    if (col === deck.glider) return '4'
+  }
+  if (row === cloud.row - 1 && col >= cloud.from && col <= cloud.to - 3)
+    return col % 2 ? 'o' : '.'
+  const galleryToken = col > gallery.door && col <= gallery.to && col % 3 === 0
+  if (row === gallery.row - 1 && galleryToken) return 'o'
+  return '.'
+}
+
+export const WINDMILL_PLATFORM: StageDef = {
+  code: '5-windmill',
+  name: 'Windmill Platform',
+  secretExit: { col: WINDMILL.cloud.valve, row: WINDMILL.cloud.row - 1 },
+  millWheels: [
+    { ...WINDMILL.sails, look: 'sail' },
+    ...WINDMILL.rooms.flatMap((room) =>
+      room.wheels.map((wheel) => ({
+        ...WINDMILL.gearWheel,
+        col: wheel.col,
+        row: wheel.row,
+        look: 'gear' as const,
+      })),
+    ),
+  ],
+  updrafts: [{ ...WINDMILL.updraft }],
+  wildwater: {
+    name: 'Tailwind',
+    tap: { ...WINDMILL.wildwater.tap },
+    pearl: { ...WINDMILL.wildwater.pearl },
+    steps: WINDMILL.wildwater.steps.map((step) => ({ ...step })),
+    tailwind: true,
+  },
+  rows: windmillRows(),
+}
+
 /** Optional map courses never change the legacy campaign indices. */
 export const VERDIGRIS_CHAPEL: StageDef = {
   code: '1-c',
@@ -9863,6 +10156,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
   [RIGGING_NODE_ID, BIG_TOP_RIGGING],
   [ROPEWAY_NODE_ID, ROPEWAY_HOME],
+  [WINDMILL_NODE_ID, WINDMILL_PLATFORM],
   [AIRSHIP_NODE_ID, AIRSHIP_SORTING_YARD],
 ])
 
@@ -9918,6 +10212,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
+  WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
 ]
 
@@ -9936,6 +10231,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,
+  WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
 ]
 

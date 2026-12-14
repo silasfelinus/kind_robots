@@ -262,3 +262,34 @@ Dream Studio's Creations tab defaults to the previous completed Pacific calendar
 ### Shared workshop feedback
 
 Public submitted requests visible to a Family/Admin viewer under the existing maturity policy support one changeable vote (-1, 0, +1), one independent reaction and separate comments. Bundle feedback is not a catalog Reaction target: the additive request/user composite key guarantees one vote/reaction row without imposing a unique constraint on existing catalog comments. The comment receipt key makes retransmission idempotent and preserves distinct comments. Both reads and writes recheck the shared request scope in a serializable transaction; no admin bypass for private/draft/revoked/mature-hidden requests. Active eligible members contribute to counts and comments. No prompt, pitch, selection, private refinement, queue priority or lease is disclosed or changed. Comments are explicitly submitted as shared text. The schema migration is additive; no production migration was executed by this change.
+
+### Playtest pass (t-013)
+
+- **Agent handoff.** Whenever an agent-routed request has work to claim
+  (QUEUED/PITCHING for pitches, QUEUED_FOR_CREATION/MATERIALIZING for
+  creation), `server/utils/dreamStudioAgentTodo.ts` keeps one AGENT Todo open
+  under `serendipity:dream-studio:<id>` on the existing Serendipity dispatch
+  queue, and marks it DONE otherwise. Owner and worker routes sync it after
+  each call; an agent claim sweeps stale ones. The Todo text is server-written
+  and never contains member text. Conductor drives the stage with
+  `scripts/dream_studio_agent.py` (see conductor
+  `projects/daily-dream-studio/AGENT-WORKER.md`).
+- **Pitch reactions.** `DailyDreamPitchReaction` (additive table, one row per
+  pitch and member) stores ❤️ 👏 🤔 👎. GET
+  `/requests/:id/pitch-reactions` and POST `/pitches/:id/reaction`
+  (`{reaction: null}` clears) are limited to the current round of pitches the
+  member can already see: their own requests, or public shared requests under
+  the maturity policy. Reactions never change the owner's choice.
+- **Family pitches.** The shared request feed now carries the creator, shared
+  direction, current-round pitch titles/bodies, the chosen pitch and delivered
+  creation art. References, selection comments and leases stay private.
+- **Digest visibility.** Delivered Studio creations reach the Studio creation
+  digest and the Daily Digest for every Family member and admin, private
+  requests included (owner direction 2026-12-13). Mature creations show only
+  to viewers whose own adult preference is on; CHILD accounts never see them.
+  Visitors and signed-out readers see only the public archive. Private art is
+  served through `/api/daily-dream-studio/creations/:type/:id/art`, which
+  re-checks the same scope; the raw ArtImage routes stay owner-only.
+- **Session roles.** `/api/auth/validate/token` now returns `roles` (the
+  account role plus granted roles) and no longer returns the password hash, so
+  a restored session keeps its Family grant.

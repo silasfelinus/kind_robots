@@ -1,144 +1,165 @@
 <template>
-  <section class="mt-2 space-y-2 rounded-xl border border-base-300 p-2">
-    <div class="flex flex-wrap items-center justify-between gap-1">
-      <h3 class="text-sm font-bold">{{ label }}</h3>
-      <span class="text-xs opacity-70"
-        >{{ modelValue.length }}/{{ DAILY_DREAM_MAX_REFERENCES }}</span
+  <div class="flex flex-wrap items-center gap-1.5">
+    <span
+      v-if="label"
+      class="text-xs font-bold uppercase tracking-widest opacity-60"
+      >{{ label }}</span
+    >
+    <button
+      v-for="(reference, index) in modelValue"
+      :key="referenceKey(reference)"
+      type="button"
+      class="group flex max-w-48 items-center gap-1.5 rounded-full border border-base-300 bg-base-100 py-0.5 pl-0.5 pr-2 text-xs font-semibold hover:border-error"
+      :disabled="disabled"
+      :aria-label="'Remove ' + referenceLabel(reference)"
+      @click="remove(index)"
+    >
+      <span
+        class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full bg-base-300"
       >
-    </div>
-    <div v-if="modelValue.length" class="flex flex-wrap gap-1">
-      <button
-        v-for="(reference, index) in modelValue"
-        :key="referenceKey(reference)"
-        type="button"
-        class="btn btn-xs btn-outline max-w-full"
-        :disabled="disabled"
-        :aria-label="'Remove ' + referenceLabel(reference)"
-        @click="remove(index)"
+        <img
+          v-if="thumbs[referenceKey(reference)]"
+          :src="thumbs[referenceKey(reference)]"
+          alt=""
+          class="size-full object-cover"
+        />
+        <Icon
+          v-else
+          :name="
+            reference.mode === 'random' ? 'kind-icon:dice' : 'kind-icon:image'
+          "
+          class="size-3.5"
+        />
+      </span>
+      <span class="truncate">{{ referenceLabel(reference) }}</span>
+      <span class="opacity-50 group-hover:text-error" aria-hidden="true"
+        >×</span
       >
-        <span class="truncate">{{ referenceLabel(reference) }}</span> ×
-      </button>
-    </div>
+    </button>
     <button
       type="button"
-      class="btn btn-outline btn-sm w-full"
-      :disabled="disabled"
-      :aria-expanded="open"
-      @click="toggle"
+      class="flex items-center gap-1 rounded-full border border-dashed border-primary/60 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-40"
+      :disabled="!canAdd"
+      @click="openBrowser"
     >
-      {{ open ? 'Close resources' : '+ Add Resource' }}
+      <Icon name="kind-icon:plus" class="size-3.5" /> Resource
     </button>
-    <div v-if="open" class="space-y-2">
-      <p class="text-xs opacity-70">
-        Fixed resources stay constant. Random resources are chosen during
-        generation, not draft save.
-      </p>
-      <select
-        v-model="kind"
-        aria-label="Reference resource type"
-        class="select select-bordered select-sm w-full"
-        :disabled="disabled || loading"
-        @change="load()"
+
+    <div
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="'Add a resource to ' + (label || 'this dream')"
+      @click.self="close"
+      @keydown.esc="close"
+    >
+      <section
+        class="flex h-full max-h-[52rem] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-base-100 shadow-2xl"
       >
-        <option
-          v-for="value in DAILY_DREAM_REFERENCE_KINDS"
-          :key="value"
-          :value="value"
+        <header
+          class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-3"
         >
-          {{ kindLabel(value) }}
-        </option>
-      </select>
-      <button
-        type="button"
-        class="btn btn-secondary btn-sm w-full"
-        :disabled="!canAdd || has({ mode: 'random', kind })"
-        @click="add({ mode: 'random', kind })"
-      >
-        <Icon name="kind-icon:dice" class="size-4" /> Random
-        {{ kindLabel(kind) }}
-      </button>
-      <form class="flex gap-1" @submit.prevent="load()">
-        <input
-          v-model="search"
-          type="search"
-          maxlength="80"
-          aria-label="Search resources"
-          placeholder="Find a resource…"
-          class="input input-bordered input-sm min-w-0 flex-1"
-          :disabled="loading || disabled"
-        />
-        <button
-          type="submit"
-          class="btn btn-primary btn-sm"
-          :disabled="loading || disabled"
-        >
-          Search
-        </button>
-      </form>
-      <p v-if="error" role="alert" class="text-xs text-error">{{ error }}</p>
-      <p v-else-if="loading" role="status" class="text-xs">
-        Loading resources…
-      </p>
-      <p v-else-if="!items.length" class="text-xs opacity-70">
-        No eligible resources found.
-      </p>
-      <div class="kr-scroll max-h-64 overflow-y-auto">
-        <div class="grid grid-cols-2 gap-2">
+          <nav class="flex flex-1 flex-wrap gap-1" aria-label="Resource type">
+            <button
+              v-for="value in DAILY_DREAM_REFERENCE_KINDS"
+              :key="value"
+              type="button"
+              class="rounded-full px-3 py-1 text-sm font-semibold"
+              :class="
+                kind === value
+                  ? 'bg-primary text-primary-content'
+                  : 'hover:bg-base-200'
+              "
+              :aria-pressed="kind === value"
+              @click="setKind(value)"
+            >
+              {{ kindLabel(value) }}
+            </button>
+          </nav>
+          <form class="flex min-w-48 flex-1 gap-1" @submit.prevent="load()">
+            <input
+              v-model="search"
+              type="search"
+              maxlength="80"
+              aria-label="Search resources"
+              placeholder="Search…"
+              class="input input-bordered input-sm min-w-0 flex-1"
+              :disabled="loading"
+            />
+          </form>
           <button
-            v-for="item in items"
-            :key="item.id"
             type="button"
-            class="overflow-hidden rounded-lg border border-base-300 bg-base-100 text-left hover:border-primary disabled:opacity-50"
-            :disabled="
-              !canAdd || has({ mode: 'fixed', kind: item.kind, id: item.id })
-            "
-            @click="addFixed(item)"
+            class="btn btn-ghost btn-sm btn-circle"
+            aria-label="Close"
+            @click="close"
           >
-            <div class="flex h-20 items-center justify-center bg-base-300">
-              <img
-                v-if="item.imageUrl && !failedImages.has(item.id)"
-                :src="item.imageUrl"
-                alt=""
-                loading="lazy"
-                class="size-full object-cover"
-                @error="failedImages.add(item.id)"
-              />
-              <Icon v-else name="kind-icon:image" class="size-6 opacity-60" />
-            </div>
-            <div class="p-2">
-              <p class="truncate text-xs font-bold">{{ item.label }}</p>
-              <p class="line-clamp-2 text-xs opacity-70">{{ item.clause }}</p>
-            </div>
+            <Icon name="kind-icon:x" class="size-4" />
+          </button>
+        </header>
+        <div class="kr-scroll min-h-0 flex-1 p-3">
+          <button
+            type="button"
+            class="mb-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-secondary/60 p-3 text-left hover:bg-secondary/10 disabled:opacity-40"
+            :disabled="!canAdd || has({ mode: 'random', kind })"
+            @click="add({ mode: 'random', kind })"
+          >
+            <Icon name="kind-icon:dice" class="size-8 text-secondary" />
+            <span class="font-serif text-lg font-bold"
+              >Surprise me: a random {{ kindLabel(kind) }}</span
+            >
+          </button>
+          <p v-if="error" role="alert" class="mb-2 text-sm text-error">
+            {{ error }}
+          </p>
+          <kr-gallery
+            :items="galleryItems"
+            :modes="[]"
+            mode="cards"
+            density="sm"
+            :loading="loading"
+            empty-label="matching resources"
+            @open="pick"
+          />
+          <button
+            v-if="nextAfter !== null"
+            type="button"
+            class="btn btn-ghost btn-sm mt-3 w-full"
+            :disabled="loading"
+            @click="load(nextAfter)"
+          >
+            More
           </button>
         </div>
-      </div>
-      <button
-        v-if="nextAfter !== null"
-        type="button"
-        class="btn btn-ghost btn-xs w-full"
-        :disabled="loading || disabled"
-        @click="load(nextAfter)"
-      >
-        Load more
-      </button>
-      <p v-if="!canAdd && !disabled" class="text-xs opacity-70">
-        Reference limit reached. Remove a reference to add another.
-      </p>
+        <footer
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3 text-sm"
+        >
+          <span class="opacity-70"
+            >{{ modelValue.length }}/{{
+              DAILY_DREAM_MAX_REFERENCES
+            }}
+            added</span
+          >
+          <button type="button" class="btn btn-primary btn-sm" @click="close">
+            Done
+          </button>
+        </footer>
+      </section>
     </div>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
+import { useDailyDreamRequestStore } from '@/stores/dailyDreamRequestStore'
+import type { GalleryItem } from '@/components/gallery/kr-gallery.vue'
 import {
   DAILY_DREAM_MAX_REFERENCES,
   DAILY_DREAM_REFERENCE_KINDS,
   type DailyDreamReference,
   type DailyDreamReferenceCard,
   type DailyDreamReferenceKind,
-  type DailyDreamReferencePage,
 } from '@/utils/dailyDreamRequest'
 
 const props = defineProps<{
@@ -153,12 +174,13 @@ const emit = defineEmits<{
   'update:modelValue': [value: DailyDreamReference[]]
 }>()
 const userStore = useUserStore()
+const requests = useDailyDreamRequestStore()
 const open = ref(false)
 const kind = ref<DailyDreamReferenceKind>('character')
 const search = ref('')
 const items = ref<DailyDreamReferenceCard[]>([])
 const labels = ref<Record<string, string>>({})
-const failedImages = ref(new Set<number>())
+const thumbs = ref<Record<string, string>>({})
 const loading = ref(false)
 const error = ref('')
 const nextAfter = ref<number | null>(null)
@@ -167,6 +189,18 @@ const canAdd = computed(
     !props.disabled &&
     props.remaining > 0 &&
     props.modelValue.length < DAILY_DREAM_MAX_REFERENCES,
+)
+const galleryItems = computed<GalleryItem[]>(() =>
+  items.value.map((item) => ({
+    id: item.id,
+    title: item.label,
+    description: item.clause,
+    source: item.imageUrl ? { imagePath: item.imageUrl } : undefined,
+    placeholderIcon: 'kind-icon:image',
+    badges: has({ mode: 'fixed', kind: item.kind, id: item.id })
+      ? [{ label: '✓ Added', class: 'badge-primary' }]
+      : [],
+  })),
 )
 let loadedSearch = ''
 let epoch = 0
@@ -197,9 +231,16 @@ function add(reference: DailyDreamReference) {
   if (canAdd.value && !has(reference))
     emit('update:modelValue', [...props.modelValue, reference])
 }
-function addFixed(item: DailyDreamReferenceCard) {
+function pick(entry: GalleryItem) {
+  const item = items.value.find((row) => row.id === entry.id)
+  if (!item) return
   const reference = { mode: 'fixed', kind: item.kind, id: item.id } as const
+  const index = props.modelValue.findIndex(
+    (row) => referenceKey(row) === referenceKey(reference),
+  )
+  if (index >= 0) return remove(index)
   labels.value[referenceKey(reference)] = item.label
+  if (item.imageUrl) thumbs.value[referenceKey(reference)] = item.imageUrl
   add(reference)
 }
 function remove(index: number) {
@@ -213,7 +254,6 @@ function resetResults() {
   epoch++
   items.value = []
   nextAfter.value = null
-  failedImages.value = new Set()
   loading.value = false
   error.value = ''
 }
@@ -227,6 +267,7 @@ watch(
   () => {
     resetResults()
     labels.value = {}
+    thumbs.value = {}
     search.value = ''
     open.value = false
   },
@@ -242,29 +283,21 @@ async function load(after = 0) {
   loading.value = true
   error.value = ''
   try {
-    const query = new URLSearchParams({
+    const page = await requests.references({
       kind: kind.value,
       search: loadedSearch,
-      after: String(after),
-      isPublic: String(props.isPublic),
-      isMature: String(props.isMature),
+      after,
+      isPublic: props.isPublic,
+      isMature: props.isMature,
     })
-    const result = await performFetch<DailyDreamReferencePage>(
-      `/api/daily-dream-studio/references?${query}`,
-      { cache: 'no-store' },
-    )
     if (epoch !== requestEpoch) return
-    if (!result.success || !result.data)
-      throw new Error(result.message || 'Could not load resources.')
-    items.value = after
-      ? [...items.value, ...result.data.items]
-      : result.data.items
-    for (const item of result.data.items) {
-      labels.value[
-        referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
-      ] = item.label
+    items.value = after ? [...items.value, ...page.items] : page.items
+    for (const item of page.items) {
+      const key = referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
+      labels.value[key] = item.label
+      if (item.imageUrl) thumbs.value[key] = item.imageUrl
     }
-    nextAfter.value = result.data.nextAfter
+    nextAfter.value = page.nextAfter
   } catch (reason) {
     if (epoch === requestEpoch)
       error.value = reason instanceof Error ? reason.message : 'Search failed.'
@@ -272,9 +305,17 @@ async function load(after = 0) {
     if (epoch === requestEpoch) loading.value = false
   }
 }
-function toggle() {
-  open.value = !open.value
-  if (open.value) void load()
-  else resetResults()
+function setKind(value: DailyDreamReferenceKind) {
+  kind.value = value
+  void load()
+}
+function openBrowser() {
+  if (!canAdd.value) return
+  open.value = true
+  void load()
+}
+function close() {
+  open.value = false
+  resetResults()
 }
 </script>

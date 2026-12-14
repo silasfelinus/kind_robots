@@ -20,7 +20,7 @@
 // crimson only where it means danger (eyes, the Bull's tell, the Devil's ember skull).
 
 import { densityOf, drawBaked } from './bake'
-import { drawFoeAtlas } from './foeAtlas'
+import { drawFoeAtlas, type FoeAtlasClip } from './foeAtlas'
 import { INK, glow, mix, rgba } from '../snes'
 import type { FoeKind } from './world'
 
@@ -1611,6 +1611,27 @@ function paintGunslinger(
   b.stroke()
 }
 
+/** The painted gunslinger's muzzle and ember eye (sprite-local, facing left, feet at 0). */
+const PAINTED_SLINGER_MUZZLE: Pt = [-13.5, -14]
+const PAINTED_SLINGER_EYE: Pt = [-0.5, -28.5]
+/** Ticks of the rest phase after the shot (foes.ts); the smoke beat is its first 24. */
+const SLINGER_REST = 70
+
+/** The tell: a red glint swelling at the muzzle as the 42-tick draw runs down. */
+function slingerTell(
+  g: G,
+  mx: number,
+  my: number,
+  timer: number,
+  tick: number,
+) {
+  const p = 1 - Math.max(0, Math.min(1, timer / 42))
+  const pulse = 0.5 + 0.5 * Math.sin(tick / 2.2)
+  glow(g, mx, my, 5 + p * 7, CRIMSON[2], 0.45 + p * 0.4)
+  twinkle(g, mx, my, 1.8 + p * 2.6 + pulse * 0.8, CRIMSON[3])
+  twinkle(g, mx, my, 0.9 + p * 1.2, CRIMSON[4])
+}
+
 function drawGunslinger(g: G, f: FoeArtFoe, tick: number) {
   const face = f.face ?? (Math.sign(f.vx) || -1)
   const timer = f.timer ?? 0
@@ -1631,6 +1652,39 @@ function drawGunslinger(g: G, f: FoeArtFoe, tick: number) {
   const x = snap(g, f.x)
   const y = snap(g, f.y)
   groundShadow(g, x, y, 9)
+  // The painted Gen-2 set: the walk loop (standing still on its first frame, and through the
+  // holster beat), the hip aim held through the tell, and the hip shot once over the smoke beat.
+  const clip: FoeAtlasClip =
+    pose === 'draw'
+      ? 'slinger-aim'
+      : pose === 'smoke'
+        ? 'slinger-fire'
+        : 'slinger-walk'
+  const at =
+    clip === 'slinger-fire'
+      ? SLINGER_REST - timer
+      : clip === 'slinger-walk' && !(pose === 'walk' && moving)
+        ? 0
+        : f.t
+  if (drawFoeAtlas(g, clip, x, y, face, at)) {
+    glow(
+      g,
+      sideX(x, face, PAINTED_SLINGER_EYE[0]),
+      y + PAINTED_SLINGER_EYE[1],
+      2.2,
+      CRIMSON[3],
+      pose === 'draw' ? 0.7 : 0.25,
+    )
+    if (pose === 'draw')
+      slingerTell(
+        g,
+        sideX(x, face, PAINTED_SLINGER_MUZZLE[0]),
+        y + PAINTED_SLINGER_MUZZLE[1],
+        timer,
+        tick,
+      )
+    return
+  }
   foeSprite(
     g,
     `slinger-${pose}-${frame}-${hatOn ? 'hat' : 'bare'}`,
@@ -1644,13 +1698,13 @@ function drawGunslinger(g: G, f: FoeArtFoe, tick: number) {
   const ex = sideX(x, face, -2.2)
   glow(g, ex, y - 24.2, 2.6, CRIMSON[3], pose === 'draw' ? 0.8 : 0.35)
   if (pose === 'draw') {
-    const p = 1 - Math.max(0, Math.min(1, timer / 42))
-    const mx = sideX(x, face, SLINGER_MUZZLE[0])
-    const my = y + SLINGER_MUZZLE[1]
-    const pulse = 0.5 + 0.5 * Math.sin(tick / 2.2)
-    glow(g, mx, my, 5 + p * 7, CRIMSON[2], 0.45 + p * 0.4)
-    twinkle(g, mx, my, 1.8 + p * 2.6 + pulse * 0.8, CRIMSON[3])
-    twinkle(g, mx, my, 0.9 + p * 1.2, CRIMSON[4])
+    slingerTell(
+      g,
+      sideX(x, face, SLINGER_MUZZLE[0]),
+      y + SLINGER_MUZZLE[1],
+      timer,
+      tick,
+    )
   } else if (pose === 'smoke') {
     // Smoke curling off the barrel.
     const mx = sideX(x, face, -9.4)

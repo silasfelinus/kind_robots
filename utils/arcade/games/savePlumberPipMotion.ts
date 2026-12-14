@@ -49,7 +49,11 @@ const HEROINE_SOURCES = {
 export type MotionHeroine = keyof typeof HEROINE_SOURCES
 // Only heroines whose reviewed atlas is committed under public/save-the-plumber
 // are requested, so undelivered roster atlases never cost a 404.
-export const DELIVERED_MOTION_HEROINES: readonly MotionHeroine[] = ['pip']
+export const DELIVERED_MOTION_HEROINES: readonly MotionHeroine[] = [
+  'pip',
+  'marisol',
+  'tala',
+]
 
 export const isMotionHeroine = (key: string): key is MotionHeroine =>
   (DELIVERED_MOTION_HEROINES as readonly string[]).includes(key)

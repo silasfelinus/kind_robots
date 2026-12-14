@@ -354,6 +354,13 @@ export type WildwaterDef = {
    * upside down until she presses Down or jump, or the ceiling ends.
    */
   charged?: true
+  /**
+   * Dead Calm (GEN2-WORLDS.md 5-f Gondola Keep): every wind in the keep
+   * stops and every updraft dies while Wildwater lasts, so the glider routes
+   * fail and the `steps` make a precise jump course instead. The calm holds
+   * only over columns `from` to `to`; leaving them ends it.
+   */
+  deadCalm?: { from: number; to: number }
 }
 
 /**
@@ -652,6 +659,23 @@ export type StageDef = {
    * wall, which opens onto the rest of the course once the organ is beaten.
    */
   calliope?: { gate: number; end: number; keys: number[]; keyRow: number }
+  /**
+   * The Weathercock's arena (GEN2-WORLDS.md 5-f Gondola Keep mid-boss): a
+   * brass rooster on a pivot stands on the island between two drops. Its
+   * tail rattles before every spin, and each spin swings the wind round and
+   * blows a gale over the arena (columns `gate` + 1 to `end` - 1) that only
+   * Ballast Boots stand against. A Bottled Storm gust that reaches it while
+   * its tail rattles jams the pivot, and a stomp then hurts it. The stands at
+   * `boots` and `storm` restock whichever of the two she is not wearing.
+   * `end` is the arena's east wall, which opens once it is beaten.
+   */
+  weathercock?: {
+    gate: number
+    end: number
+    island: { from: number; to: number }
+    boots: number
+    storm: number
+  }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
   presses?: FruitPress[]
@@ -965,6 +989,19 @@ export type StageDef = {
    * the strike to a heroine from much further away.
    */
   lightningRods?: { col: number; row: number; period: number; phase: number }[]
+  /**
+   * Wind rooms (GEN2-WORLDS.md 5-f Gondola Keep): the wind blows over the
+   * columns `from` to `to` toward `dir` (east 1, west -1). It gusts for half
+   * of every cycle like a wind corridor, or blows `steady` all the time;
+   * `gust` overrides the push (pixels a tick) of an ordinary gust.
+   */
+  windRooms?: {
+    from: number
+    to: number
+    dir: 1 | -1
+    gust?: number
+    steady?: true
+  }[]
   /** Rain blows across the screen. */
   storm?: true
   snow?: boolean
@@ -11473,6 +11510,278 @@ export const LIGHTNING_ROD_RUN: StageDef = {
   ),
 }
 
+/**
+ * Gondola Keep (5-f, GEN2-WORLDS.md): a fortress on the cable line where the
+ * wind changes direction room by room. The gate yard gusts east; she takes
+ * the Bellows Glider at the door and glides the updraft hall's draught up
+ * over its high wall. The winch room is the mid checkpoint: its winch hauls
+ * a gondola across the well, and its pipe door leads out onto the walkway
+ * round the outside of the keep, where Ballast Boots wait and a steady gale
+ * blows from the Gear's end: only the boots walk her upwind to it. Past the
+ * winch the wind rooms alternate west and east, pits and gondola wells in
+ * turn, up to the vane loft, where The Weathercock turns on its island. Its
+ * tail rattles before each spin, and each spin swings the wind round in a
+ * gale over the loft; the boots hold her in place, and a Bottled Storm gust
+ * fired into the rattle jams its pivot for a stomp. Beaten, it opens the
+ * loft's east wall on the Test: two windmills whose blades carry her over
+ * the drop to the summit goal. Dead Calm, the Wildwater, stops every wind
+ * and the updraft with it, so the glider route up the hall fails and a
+ * stair of narrow ledges makes the keep a precise jump course to the Pearl
+ * on the wall top.
+ */
+export const GONDOLA_NODE_ID = '5-f'
+const GONDOLA_FLOOR = 21
+/** A bulkhead between rooms is wall from the top down to this row. */
+const GONDOLA_LINTEL = 16
+/** Wind rooms past the winch room, each this many columns, bulkhead last. */
+export const GONDOLA_ROOM_WIDTH = 40
+export const GONDOLA_ROOM_COUNT = 18
+const GONDOLA_ROOMS_FROM = 136
+/** Ordinary pits are five tiles wide. */
+const GONDOLA_PIT = 5
+
+export const GONDOLA = (() => {
+  const rooms = Array.from({ length: GONDOLA_ROOM_COUNT }, (_, k) => {
+    const start = GONDOLA_ROOMS_FROM + k * GONDOLA_ROOM_WIDTH
+    const gondola = k % 2 === 1
+    return {
+      start,
+      wall: start + GONDOLA_ROOM_WIDTH - 1,
+      dir: (k % 2 === 0 ? -1 : 1) as 1 | -1,
+      pits: gondola ? [start + 6] : [start + 8, start + 19, start + 30],
+      well: gondola ? { from: start + 16, to: start + 31 } : null,
+    }
+  })
+  const gate = GONDOLA_ROOMS_FROM + GONDOLA_ROOM_COUNT * GONDOLA_ROOM_WIDTH + 8
+  const test = gate + 27
+  const goal = test + 36
+  const width = test + 48
+  const walkway = width + 2
+  return {
+    floor: GONDOLA_FLOOR,
+    start: 2,
+    glider: 5,
+    /** The gate yard: the wind gusts east over three pits. */
+    yard: { from: 0, wall: 47, pits: [15, 26, 37], dir: 1 as const },
+    /** The updraft hall: a draught rises before a wall too high to jump. */
+    hall: {
+      from: 48,
+      wall: 84,
+      cliff: { from: 66, to: 71, top: 9 },
+      updraft: { from: 60, to: 65, top: 3, bottom: 20 },
+    },
+    /** The winch room: the checkpoint, the walkway door and the gondola well. */
+    winch: {
+      from: 85,
+      wall: 135,
+      ceiling: 8,
+      checkpoint: 88,
+      door: 92,
+      drum: 95,
+      well: { from: 98, to: 115 },
+      heart: 120,
+    },
+    rooms,
+    gate,
+    /** The vane loft: The Weathercock's island between two drops. */
+    arena: {
+      gate,
+      end: gate + 26,
+      boots: gate + 3,
+      storm: gate + 6,
+      pits: [gate + 9, gate + 16],
+      island: { from: gate + 11, to: gate + 15 },
+      cock: gate + 13,
+    },
+    /** The Test: two windmills carry her over the drop to the summit. */
+    test: {
+      from: test,
+      landing: { from: test, to: test + 13 },
+      post: { from: test + 18, to: test + 22, top: 15 },
+      summit: { from: test + 28, to: width - 1, top: 8, goal },
+      mills: [
+        { col: test + 11, row: 14 },
+        { col: test + 20, row: 6 },
+      ],
+      blade: { radius: 5, count: 4, period: 600, deck: 3 },
+    },
+    width,
+    /** The outside walkway round the keep: the Gear waits upwind. */
+    walkway: {
+      left: walkway,
+      width: 36,
+      top: 12,
+      floor: GONDOLA_FLOOR,
+      exit: walkway + 3,
+      boots: walkway + 5,
+      wind: { from: walkway + 7, to: walkway + 34, gust: 4.6 },
+      gear: walkway + 32,
+    },
+    wildwater: {
+      tap: { col: 9, row: GONDOLA_FLOOR },
+      pearl: { col: 69, row: 9 },
+      steps: [
+        { row: 18, from: 55, to: 56 },
+        { row: 15, from: 59, to: 60 },
+        { row: 12, from: 63, to: 64 },
+      ],
+      calm: { from: 0, to: 84 },
+    },
+  }
+})()
+
+/** The gondola that crosses each well, and the winch room's. */
+export const GONDOLA_CARS: NonNullable<StageDef['cableCars']> = [
+  {
+    from: { col: GONDOLA.winch.well.from, row: GONDOLA_FLOOR },
+    to: { col: GONDOLA.winch.well.to - 2, row: GONDOLA_FLOOR },
+    travel: 150,
+    dwell: 60,
+  },
+  ...GONDOLA.rooms.flatMap((room, k) =>
+    room.well
+      ? [
+          {
+            from: { col: room.well.from, row: GONDOLA_FLOOR },
+            to: { col: room.well.to - 2, row: GONDOLA_FLOOR },
+            travel: 150,
+            dwell: 70,
+            phase: k * 37,
+          },
+        ]
+      : [],
+  ),
+]
+
+/** The wind of every room: the yard, the rooms past the winch, the walkway. */
+export const GONDOLA_WIND: NonNullable<StageDef['windRooms']> = [
+  { from: GONDOLA.yard.from, to: GONDOLA.yard.wall - 1, dir: GONDOLA.yard.dir },
+  ...GONDOLA.rooms.map((room) => ({
+    from: room.start,
+    to: room.wall - 1,
+    dir: room.dir,
+  })),
+  {
+    from: GONDOLA.arena.gate + 1,
+    to: GONDOLA.arena.end - 1,
+    dir: -1,
+  },
+  {
+    from: GONDOLA.walkway.wind.from,
+    to: GONDOLA.walkway.wind.to,
+    dir: -1,
+    gust: GONDOLA.walkway.wind.gust,
+    steady: true,
+  },
+]
+
+const inSpan = (col: number, from: number, length: number) =>
+  col >= from && col < from + length
+
+function gondolaWalkwayCell(col: number, row: number): string {
+  const walk = GONDOLA.walkway
+  const o = col - walk.left
+  if (o < 0 || o >= walk.width || row < walk.top) return '.'
+  if (o === 0 || o === walk.width - 1 || row === walk.top || row > walk.floor)
+    return 'B'
+  if (row === walk.floor) return col === walk.exit ? 'E' : '#'
+  if (row === walk.floor - 1) {
+    if (col === walk.boots) return '5'
+    if (col === walk.gear) return '*'
+    if (col > walk.boots + 3 && col < walk.gear - 1 && o % 4 === 0) return 'o'
+  }
+  return '.'
+}
+
+function gondolaTestCell(col: number, row: number): string {
+  const { landing, post, summit } = GONDOLA.test
+  if (col >= landing.from && col <= landing.to)
+    return row >= GONDOLA_FLOOR ? '#' : '.'
+  if (col >= post.from && col <= post.to) return row >= post.top ? 'B' : '.'
+  if (col >= summit.from && col <= summit.to) {
+    if (row >= summit.top) return '#'
+    if (row === summit.top - 1 && col === summit.goal) return 'G'
+    if (row === summit.top - 1 && col > summit.goal && col % 2 === 0) return 'o'
+  }
+  return '.'
+}
+
+function gondolaArenaCell(col: number, row: number): string {
+  const arena = GONDOLA.arena
+  if (arena.pits.some((pit) => inSpan(col, pit, 2))) return '.'
+  if (row >= GONDOLA_FLOOR) return '#'
+  if (col === arena.end) return 'B'
+  if (row !== GONDOLA_FLOOR - 1) return '.'
+  if (col === arena.gate) return 'X'
+  if (col === arena.boots) return '5'
+  if (col === arena.storm) return '2'
+  if (col === arena.cock) return 'M'
+  return '.'
+}
+
+function gondolaCell(col: number, row: number): string {
+  const K = GONDOLA
+  if (col >= K.walkway.left) return gondolaWalkwayCell(col, row)
+  if (col >= K.width) return '.'
+  if (col >= K.test.from) return gondolaTestCell(col, row)
+  if (col >= K.arena.gate) return gondolaArenaCell(col, row)
+  const { yard, hall, winch, rooms } = K
+  const walls = [yard.wall, hall.wall, winch.wall, ...rooms.map((r) => r.wall)]
+  if (walls.includes(col) && row <= GONDOLA_LINTEL) return 'B'
+  if (col > winch.from && col < winch.wall && row <= winch.ceiling) return 'B'
+  const { cliff } = hall
+  if (col >= cliff.from && col <= cliff.to && row >= cliff.top) return 'B'
+  const pits = [...yard.pits, ...rooms.flatMap((room) => room.pits)]
+  const wells = [winch.well, ...rooms.flatMap((r) => (r.well ? [r.well] : []))]
+  const pit =
+    pits.some((start) => inSpan(col, start, GONDOLA_PIT)) ||
+    wells.some((well) => col >= well.from && col <= well.to)
+  if (pit) return row === GONDOLA_FLOOR - 4 && col % 2 === 1 ? 'o' : '.'
+  if (row === GONDOLA_FLOOR && col === winch.door) return 'D'
+  if (row >= GONDOLA_FLOOR) return '#'
+  if (row !== GONDOLA_FLOOR - 1) return '.'
+  if (col === K.start) return '@'
+  if (col === K.glider) return '7'
+  if (col === winch.checkpoint) return 'K'
+  if (col === winch.heart) return '+'
+  if (col > hall.cliff.to && col < hall.wall && col % 3 === 0) return 'o'
+  if (rooms.some((room) => col === room.start + 3)) return 'o'
+  return '.'
+}
+
+export const GONDOLA_KEEP: StageDef = {
+  code: GONDOLA_NODE_ID,
+  name: 'Gondola Keep',
+  windRooms: GONDOLA_WIND,
+  updrafts: [{ ...GONDOLA.hall.updraft }],
+  cableCars: GONDOLA_CARS,
+  millWheels: GONDOLA.test.mills.map((mill) => ({
+    ...GONDOLA.test.blade,
+    ...mill,
+    look: 'sail' as const,
+  })),
+  weathercock: {
+    gate: GONDOLA.arena.gate,
+    end: GONDOLA.arena.end,
+    island: { ...GONDOLA.arena.island },
+    boots: GONDOLA.arena.boots,
+    storm: GONDOLA.arena.storm,
+  },
+  wildwater: {
+    name: 'Dead Calm',
+    tap: { ...GONDOLA.wildwater.tap },
+    pearl: { ...GONDOLA.wildwater.pearl },
+    steps: GONDOLA.wildwater.steps.map((step) => ({ ...step })),
+    deadCalm: { ...GONDOLA.wildwater.calm },
+  },
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from(
+      { length: GONDOLA.walkway.left + GONDOLA.walkway.width },
+      (_, col) => gondolaCell(col, row),
+    ).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -11496,6 +11805,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
+  if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -11543,6 +11853,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
+  GONDOLA_KEEP.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -11564,6 +11875,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
+  GONDOLA_KEEP.code,
 ]
 
 export function stageWorld(code: string): number {

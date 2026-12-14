@@ -76,6 +76,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberGondolaKeep.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
@@ -210,6 +211,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Lightning Rod Run storm towers, humming rods, coil room, Charged Wildwater and the four-rod Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts
+      - name: Verify Gondola Keep wind rooms, winch gondola, walkway Gear, The Weathercock, Dead Calm and the windmill-blade Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberGondolaKeep.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBellows.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb

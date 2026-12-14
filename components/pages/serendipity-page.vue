@@ -696,8 +696,7 @@ function dispatchRelay(text: string, viaSpeech: boolean) {
   if (viaSpeech) {
     voice.cancelCharacterReply()
     void listener.sendLeased(task)
-  }
-  else void voice.sendVoiceText(text)
+  } else void voice.sendVoiceText(text)
 }
 listener.onRecognized((task) => {
   if (allowed.value) return send('Serendipity: ' + task, true)

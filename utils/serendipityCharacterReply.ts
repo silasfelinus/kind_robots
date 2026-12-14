@@ -9,7 +9,10 @@ export type CharacterReply = {
   text: string
 }
 
-export function characterQuestion(profile: CharacterVoiceProfile, text: string) {
+export function characterQuestion(
+  profile: CharacterVoiceProfile,
+  text: string,
+) {
   const voice = parseCharacterVoiceProfile(profile)
   if (voice.subject.kind !== 'bot')
     throw new Error('Only catalog bots support this conversation route.')
@@ -47,7 +50,13 @@ export function parseCharacterReply(
     !Number.isSafeInteger(jobId) ||
     jobId < 1 ||
     (expectedJobId !== undefined && jobId !== expectedJobId) ||
-    (state !== 'queued' && state !== 'done' && state !== 'failed' && state !== 'unknown')
-  ) throw new Error('No matching confirmed character reply. Check the existing text job before retrying.')
+    (state !== 'queued' &&
+      state !== 'done' &&
+      state !== 'failed' &&
+      state !== 'unknown')
+  )
+    throw new Error(
+      'No matching confirmed character reply. Check the existing text job before retrying.',
+    )
   return { jobId, state, text: row.spokenText }
 }

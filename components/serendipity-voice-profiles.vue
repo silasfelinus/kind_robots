@@ -245,21 +245,62 @@
         </button>
       </fieldset>
     </form>
-    <div v-if="savedBot" class="flex flex-col gap-2 rounded-xl border border-base-300 p-3">
+    <div
+      v-if="savedBot"
+      class="flex flex-col gap-2 rounded-xl border border-base-300 p-3"
+    >
       <p class="font-semibold">Talk to {{ savedBot.displayName }}</p>
-      <p class="kr-text-dim-xs">Uses the saved voice profile, not unsaved edits.</p>
+      <p class="kr-text-dim-xs">
+        Uses the saved voice profile, not unsaved edits.
+      </p>
       <form class="flex gap-2" @submit.prevent="ask">
-        <input v-model="question" class="kr-input-sm min-w-0 flex-1" maxlength="1800" placeholder="Ask your character…" aria-label="Character question" required />
-        <button class="btn btn-primary btn-sm" type="submit" :disabled="!voice.connected || voice.sending || !question.trim()">Ask</button>
+        <input
+          v-model="question"
+          class="kr-input-sm min-w-0 flex-1"
+          maxlength="1800"
+          placeholder="Ask your character…"
+          aria-label="Character question"
+          required
+        />
+        <button
+          class="btn btn-primary btn-sm"
+          type="submit"
+          :disabled="!voice.connected || voice.sending || !question.trim()"
+        >
+          Ask
+        </button>
       </form>
-      <label v-if="savedBot.engine.kind === 'device'" class="flex items-center gap-2 text-xs">
+      <label
+        v-if="savedBot.engine.kind === 'device'"
+        class="flex items-center gap-2 text-xs"
+      >
         <input v-model="speakReply" type="checkbox" class="toggle toggle-xs" />
         Speak completed replies with the saved device voice
       </label>
-      <p v-if="voice.characterReplyMessage" class="kr-text-dim-xs" role="status">{{ voice.characterReplyMessage }}</p>
-      <p v-if="voice.characterReply?.state === 'done'" class="whitespace-pre-wrap text-sm">{{ voice.characterReply.text }}</p>
-      <p v-if="voice.playbackMessage" class="kr-text-dim-xs" role="status">{{ voice.playbackMessage }}</p>
-      <button v-if="voice.characterWaiting || voice.playbackBusy" type="button" class="btn btn-ghost btn-xs self-start" @click="voice.cancelCharacterReply()">Stop following / speaking</button>
+      <p
+        v-if="voice.characterReplyMessage"
+        class="kr-text-dim-xs"
+        role="status"
+      >
+        {{ voice.characterReplyMessage }}
+      </p>
+      <p
+        v-if="voice.characterReply?.state === 'done'"
+        class="whitespace-pre-wrap text-sm"
+      >
+        {{ voice.characterReply.text }}
+      </p>
+      <p v-if="voice.playbackMessage" class="kr-text-dim-xs" role="status">
+        {{ voice.playbackMessage }}
+      </p>
+      <button
+        v-if="voice.characterWaiting || voice.playbackBusy"
+        type="button"
+        class="btn btn-ghost btn-xs self-start"
+        @click="voice.cancelCharacterReply()"
+      >
+        Stop following / speaking
+      </button>
     </div>
     <p v-if="message" class="kr-text-dim-xs" role="status">{{ message }}</p>
   </section>
@@ -290,7 +331,15 @@ const modelSize = ref<'0.6B' | '1.7B'>('0.6B')
 const message = ref('')
 const question = ref('')
 const speakReply = ref(false)
-const savedBot = computed(() => settings.loaded ? settings.profiles.find(item => item.subject.kind === 'bot' && characterVoiceKey(item.subject) === selectedKey.value) : undefined)
+const savedBot = computed(() =>
+  settings.loaded
+    ? settings.profiles.find(
+        (item) =>
+          item.subject.kind === 'bot' &&
+          characterVoiceKey(item.subject) === selectedKey.value,
+      )
+    : undefined,
+)
 async function ask() {
   if (!savedBot.value || !question.value.trim()) return
   await voice.askCharacter(savedBot.value, question.value, speakReply.value)

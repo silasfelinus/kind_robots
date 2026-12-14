@@ -283,7 +283,11 @@ const page = readFileSync(
   new URL('../../components/pages/serendipity-page.vue', import.meta.url),
   'utf8',
 )
-assert.match(page, /if \(viaSpeech\) void listener\.sendLeased\(task\)/)
+assert.match(
+  page,
+  /if \(viaSpeech\) \{[^}]*void listener\.sendLeased\(task\)[^}]*\} else void voice\.sendVoiceText\(text\)/,
+  'speech uses only the leased route; typed input keeps the typed route',
+)
 assert.match(page, /listener\.loadSetting\(/)
 
 assert.match(page, /<header-page-tools v-if="listener.enabled">/)

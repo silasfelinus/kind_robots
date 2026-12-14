@@ -693,8 +693,10 @@ function toggleMicrophone() {
 // speech route; typed input keeps the existing typed route.
 function dispatchRelay(text: string, viaSpeech: boolean) {
   const task = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
-  if (viaSpeech) void listener.sendLeased(task)
-  else void voice.sendVoiceText(text)
+  if (viaSpeech) {
+    voice.cancelCharacterReply()
+    void listener.sendLeased(task)
+  } else void voice.sendVoiceText(text)
 }
 listener.onRecognized((task) => {
   if (allowed.value) return send('Serendipity: ' + task, true)

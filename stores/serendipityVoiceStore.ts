@@ -5,6 +5,11 @@ import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
 import type { CharacterVoiceProfile } from '@/utils/characterVoiceProfile'
 import {
+  characterQuestion,
+  parseCharacterReply,
+  type CharacterReply,
+} from '@/utils/serendipityCharacterReply'
+import {
   devicePlaybackPlan,
   parsePlaybackGrant,
 } from '@/utils/serendipityDevicePlayback'
@@ -67,6 +72,15 @@ export const useSerendipityVoiceStore = defineStore(
     let pending: { text: string; requestId: string; createdAt: number } | null =
       null
     let pendingBoot: string | null = null
+    let pendingCharacter: {
+      profile: CharacterVoiceProfile
+      speak: boolean
+    } | null = null
+    let replyGeneration = 0
+    const characterReply = ref<CharacterReply | null>(null)
+    const characterReplyMessage = ref('')
+    const characterWaiting = ref(false)
+    let replyTimer: ReturnType<typeof setTimeout> | null = null
     const connected = ref(false)
     const polling = ref(false)
     const pollInFlight = ref(false)
@@ -627,6 +641,7 @@ export const useSerendipityVoiceStore = defineStore(
         // Baseline a new boot without replaying historical toggle commands.
         if (bootId !== commandsData.bootId) {
           stopPlayback()
+          cancelCharacterReply()
           const restarted = bootId !== null
           bootId = commandsData.bootId
           commandCursor.value = commandsData.cursor
@@ -699,15 +714,26 @@ export const useSerendipityVoiceStore = defineStore(
       pollTimer.value = setInterval(() => void pollOnce(), POLL_INTERVAL_MS)
     }
 
+    watch(
+      connected,
+      (value) => {
+        if (!value) cancelCharacterReply()
+      },
+      { flush: 'sync' },
+    )
+
     function stop(): void {
+      cancelCharacterReply()
       stopPlayback()
       generation++
+      sending.value = false
       polling.value = false
       connected.value = false
       localCredential = ''
       bootId = null
       pending = null
       pendingBoot = null
+      pendingCharacter = null
       messages.value = []
       artRequests.value = []
       lastAppliedText.value = null
@@ -718,7 +744,128 @@ export const useSerendipityVoiceStore = defineStore(
       }
     }
 
-    async function sendVoiceText(text: string): Promise<void> {
+    function cancelCharacterReply() {
+      replyGeneration++
+      if (replyTimer) clearTimeout(replyTimer)
+      replyTimer = null
+      characterWaiting.value = false
+      characterReply.value = null
+      characterReplyMessage.value = ''
+      stopPlayback()
+    }
+
+    function receiveCharacterReply(
+      reply: CharacterReply,
+      context: { profile: CharacterVoiceProfile; speak: boolean },
+      turn: number,
+    ) {
+      if (turn !== replyGeneration) return
+      characterReply.value = reply
+      characterWaiting.value = reply.state === 'queued'
+      characterReplyMessage.value =
+        reply.state === 'queued'
+          ? 'Waiting for the local text worker…'
+          : reply.state === 'done'
+            ? 'Reply received.'
+            : 'Text job did not complete. Check the existing job.'
+      if (
+        reply.state === 'done' &&
+        context.speak &&
+        context.profile.engine.kind === 'device'
+      )
+        void playDeviceVoice(context.profile, reply.text)
+    }
+
+    function followCharacterReply(
+      requestId: string,
+      jobId: number,
+      context: { profile: CharacterVoiceProfile; speak: boolean },
+      turn: number,
+      session: number,
+      boot: string | null,
+      deadline: number,
+    ) {
+      const live = () =>
+        turn === replyGeneration &&
+        session === generation &&
+        boot === bootId &&
+        polling.value &&
+        connected.value
+      if (!live()) return
+      if (Date.now() >= deadline) {
+        characterWaiting.value = false
+        characterReplyMessage.value =
+          'Reply wait expired. The durable text job remains in Kind Robots.'
+        return
+      }
+      replyTimer = setTimeout(async () => {
+        replyTimer = null
+        if (!live()) return
+        try {
+          const response = await request('/api/replies/' + requestId)
+          if (!live()) return
+          if ([401, 403, 404].includes(response.status)) {
+            characterWaiting.value = false
+            characterReplyMessage.value =
+              'Reply receipt unavailable. Check the existing text job.'
+            return
+          }
+          if (response.ok) {
+            const raw: unknown = await response.json()
+            if (!live()) return
+            let reply: CharacterReply
+            try {
+              reply = parseCharacterReply(
+                raw,
+                context.profile.subject.id,
+                jobId,
+              )
+            } catch {
+              characterWaiting.value = false
+              characterReplyMessage.value =
+                'Reply receipt did not match the original job.'
+              return
+            }
+            receiveCharacterReply(reply, context, turn)
+            if (reply.state !== 'queued') return
+          }
+        } catch {
+          /* A transient read failure never submits a second job. */
+        }
+        if (live())
+          followCharacterReply(
+            requestId,
+            jobId,
+            context,
+            turn,
+            session,
+            boot,
+            deadline,
+          )
+      }, 1000)
+    }
+
+    async function askCharacter(
+      profile: CharacterVoiceProfile,
+      text: string,
+      speak = false,
+    ) {
+      try {
+        const question = characterQuestion(profile, text)
+        await sendVoiceText(question.command, {
+          profile: question.voice,
+          speak,
+        })
+      } catch (error) {
+        characterReplyMessage.value =
+          error instanceof Error ? error.message : 'Invalid character question.'
+      }
+    }
+
+    async function sendVoiceText(
+      text: string,
+      character?: { profile: CharacterVoiceProfile; speak: boolean },
+    ): Promise<void> {
       if (!isClient() || !connected.value || !polling.value || sending.value)
         return
       const task = text
@@ -731,27 +878,46 @@ export const useSerendipityVoiceStore = defineStore(
         pending &&
         (pending.text !== normalized ||
           pendingBoot !== bootId ||
+          Boolean(pendingCharacter) !== Boolean(character) ||
+          (pendingCharacter &&
+            character &&
+            JSON.stringify(pendingCharacter) !== JSON.stringify(character)) ||
           Date.now() - pending.createdAt >= 240000)
       ) {
         lastError.value =
           'A previous send is unresolved. Retry the same command or disconnect before starting a new one.'
         return
       }
-      stopPlayback()
+      cancelCharacterReply()
+      const turn = replyGeneration
       const session = generation
       const previousBoot = bootId
       sending.value = true
+      if (character) {
+        characterWaiting.value = true
+        characterReplyMessage.value = 'Submitting character question…'
+      }
       try {
         const health = await request('/api/health')
         if (!health.ok) throw new Error('Local runtime health check failed.')
         const data = (await health.json()) as {
           bootId: string
           protocolVersion: number
+          characterQuestionRouting?: boolean
+          mode?: string
         }
         if (session !== generation || !polling.value) return
         if (data.protocolVersion !== 1 || data.bootId !== previousBoot) {
           connected.value = false
           throw new Error('Runtime restarted. Reconnect before sending.')
+        }
+        if (
+          character &&
+          (data.characterQuestionRouting !== true || data.mode !== 'local-text')
+        ) {
+          throw new Error(
+            'Update the local relay and enable local text before sending character questions.',
+          )
         }
         if (!pending) {
           pending = {
@@ -760,6 +926,7 @@ export const useSerendipityVoiceStore = defineStore(
             createdAt: Date.now(),
           }
           pendingBoot = previousBoot
+          pendingCharacter = character ?? null
         }
         const response = await request('/api/handle', {
           method: 'POST',
@@ -780,15 +947,48 @@ export const useSerendipityVoiceStore = defineStore(
             'No valid command receipt; retry retains the request ID.',
           )
         }
+        const confirmedRequestId = pending.requestId
+        const context = pendingCharacter
         pending = null
         pendingBoot = null
+        pendingCharacter = null
         lastError.value = null
+        if (context && turn === replyGeneration) {
+          try {
+            const reply = parseCharacterReply(
+              receipt,
+              context.profile.subject.id,
+            )
+            receiveCharacterReply(reply, context, turn)
+            if (reply.state === 'queued')
+              followCharacterReply(
+                confirmedRequestId,
+                reply.jobId,
+                context,
+                turn,
+                session,
+                previousBoot,
+                Date.now() + 240000,
+              )
+          } catch (error) {
+            characterWaiting.value = false
+            characterReplyMessage.value =
+              error instanceof Error
+                ? error.message
+                : 'Character reply unavailable.'
+          }
+        }
         await pollOnce()
       } catch (error) {
         if (session !== generation) return
         lastError.value = error instanceof Error ? error.message : 'Send failed'
+        if (character && turn === replyGeneration) {
+          characterWaiting.value = false
+          characterReplyMessage.value =
+            'Send not confirmed. Retry the same question or check the existing job.'
+        }
       } finally {
-        sending.value = false
+        if (session === generation) sending.value = false
       }
     }
 
@@ -825,6 +1025,11 @@ export const useSerendipityVoiceStore = defineStore(
       leaseTransport,
       currentBootId,
       sendVoiceText,
+      askCharacter,
+      cancelCharacterReply,
+      characterReply,
+      characterReplyMessage,
+      characterWaiting,
       playbackBusy,
       playbackMessage,
       playDeviceVoice,

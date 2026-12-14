@@ -6497,6 +6497,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private pumpBellows(): boolean {
     if (this.power !== 'bellows' || this.grace || this.ground) return false
     if (this.mounted || this.hero.vy <= 0 || !this.finsOpen) return false
+    // Indoors at the Becalmed Inn the canvas only bites in a window draught.
+    if (!this.innSailCatches()) return false
     if (this.bellowsPressure < BELLOWS_PUMP_COST) {
       this.sound.play('warn')
       return false
@@ -7586,7 +7588,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /**
-   * Whether the Sailwing can catch the air where she is. Indoors at the
+   * Whether a glider can catch the air where she is. Indoors at the
    * Becalmed Inn no wind blows, so only an open window's draught holds it.
    */
   private innSailCatches(): boolean {
@@ -7594,11 +7596,11 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.innDraughtAt(this.hero.x, this.hero.y + TALL / 2) !== 0
   }
 
-  /** The draught's push on a gliding Sailwing (jump held while falling). */
+  /** The draught's push on a gliding glider (jump held while falling). */
   private innDraughtPush(): number {
     if (
       !this.innWindows.length ||
-      this.power !== 'sailwing' ||
+      !(this.power === 'sailwing' || this.finsOpen) ||
       !this.jumpHeld ||
       this.ground ||
       this.hero.vy <= 0

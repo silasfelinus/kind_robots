@@ -6920,8 +6920,8 @@ export const INN = {
     relay: 6,
   },
   start: 12,
-  /** Sailwing pickups on the floor: the Taproom's, and one by the checkpoint. */
-  sailwings: [9, INN_DINING + 558],
+  /** Bellows Glider pickups on the floor: the Taproom's, and one by the checkpoint. */
+  gliders: [9, INN_DINING + 558],
   /** The Stair Hall trapdoor pipe up to the bell tower. */
   bellPipe: 24 + 9,
   /** Stairwell gaps are this many columns wide; a draught crosses each. */
@@ -7231,7 +7231,7 @@ export const BECALMED_INN: StageDef = {
     )
     if (row === 20) {
       line[INN.start] = '@'
-      for (const col of INN.sailwings) line[col] = '4'
+      for (const col of INN.gliders) line[col] = '7'
       line[INN.dining.checkpoint] = 'K'
       for (const col of [7, 20, 27, 44]) line[col] = 'o'
     }

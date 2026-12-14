@@ -1,6 +1,6 @@
 // Real-input regression for Save the Plumber 5-h The Becalmed Inn (conductor
 // save-the-plumber t-059, GEN2-WORLDS.md 5-h). A Hush House where no wind
-// blows indoors: the Sailwing is dead weight anywhere but in an open window's
+// blows indoors: the Bellows Glider is dead weight anywhere but in an open window's
 // draught, and the weathervanes over each room's doors point the true route
 // only while one of its windows is open. Mid: the Dining Room checkpoint.
 // Sub: the bell tower, by the Stair Hall trapdoor pipe. Gear: the linen loft
@@ -282,6 +282,23 @@ function glide({ run, step }: Driver, dir: 1 | -1, release?: () => boolean) {
   return { ticks, floating, maxFall }
 }
 
+/**
+ * Jump, glide until she falls, then tap jump once to try a bellows pump.
+ * Returns the gauge just after the tap (1 means the pump was refused).
+ */
+function pumpTry({ run, step }: Driver, dir: 1 | -1) {
+  const key: ArcadeButton = dir > 0 ? 'right' : 'left'
+  step(['a', key], ['a'])
+  for (let i = 0; i < 90 && !(i > 3 && run.hero.vy > 0 && !run.ground); i++)
+    step(['a', key])
+  step([key])
+  step(['a', key], ['a'])
+  const pressure = run.bellowsPressure
+  for (let i = 0; i < 300 && !run.ground; i++) step(['a', key])
+  for (let i = 0; i < 6; i++) step()
+  return pressure
+}
+
 /** Respawn after a death, back in play. */
 function respawn({ run, step }: Driver) {
   for (let i = 0; i < 400 && run.mode !== 'play'; i++) step()
@@ -308,22 +325,24 @@ const canvas = new Proxy(
 const VANE_LIT = '#f2c14e'
 const VANE_SLACK = '#8c8478'
 
-// --- Taproom: the Sailwing, a cord, the vanes and the slam ------------------
+// --- Taproom: the glider, a cord, the vanes and the slam ------------------
 {
   const sounds: string[] = []
   const driver = freshRun(sounds)
   const { run, step } = driver
   assert.equal(run.power, null)
-  walk(driver, INN.sailwings[0])
-  assert.equal(run.power, 'sailwing', 'the Taproom Sailwing')
+  walk(driver, INN.gliders[0])
+  assert.equal(run.power, 'bellows', 'the Taproom Bellows Glider')
   assert.equal(run.innVaneNow(taproom), null, 'becalmed: the vanes hang slack')
   styles.clear()
   run.render(canvas)
   assert.ok(styles.has(VANE_SLACK) && !styles.has(VANE_LIT))
   // Dead weight: a held jump indoors falls at full weight, no glide.
   const shut = glide(driver, 1)
-  assert.equal(shut.floating, 0, 'the Sailwing is dead weight indoors')
+  assert.equal(shut.floating, 0, 'the glider is dead weight indoors')
   assert.ok(shut.maxFall > 4, 'she falls at full weight')
+  // No wind indoors: a tap of jump mid-fall cannot pump the bellows.
+  assert.equal(pumpTry(driver, 1), 1, 'no pump in still air')
   const latch = windows.find((w) => w.col < 24)!.latch
   pull(driver, latch)
   assert.ok(sounds.includes('innWindowOpen'))
@@ -335,6 +354,9 @@ const VANE_SLACK = '#8c8478'
   walk(driver, latch - 4)
   const open = glide(driver, 1)
   assert.ok(open.floating > 20, 'the draught holds the glider')
+  // In the draught the canvas bites, so a tap pumps and drains the gauge.
+  walk(driver, latch - 4)
+  assert.ok(pumpTry(driver, 1) < 1, 'the draught lets the bellows pump')
   assert.ok(
     open.ticks > shut.ticks + 15,
     `and she stays aloft longer (${open.ticks} vs ${shut.ticks})`,
@@ -349,7 +371,7 @@ const VANE_SLACK = '#8c8478'
 {
   const driver = freshRun()
   const { run } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   // Taproom's back door just loops the Taproom.
   door(driver, taproom, 'left')
   assert.equal(roomOf(run), taproom, 'the Taproom back door goes nowhere')
@@ -372,7 +394,7 @@ const VANE_SLACK = '#8c8478'
 {
   const driver = freshRun()
   const { run, step } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   door(driver, taproom, 'right')
   walk(driver, INN.bellPipe)
   step(['down'], ['down'])
@@ -401,7 +423,7 @@ const VANE_SLACK = '#8c8478'
 {
   const driver = freshRun()
   const { run } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   place(driver, INN.loft.dresser.from - 3)
   const { dresser, wardrobe, shelf } = INN.loft
   assert.ok(jumpTo(driver, dresser.from + 0.5, dresser.top), 'onto the dresser')
@@ -434,9 +456,9 @@ const VANE_SLACK = '#8c8478'
   const driver = freshRun()
   const { run } = driver
   place(driver, diningRoom.col + (diningRoom.entry ?? 12))
-  walk(driver, INN.sailwings[1] - 1)
+  walk(driver, INN.gliders[1] - 1)
   assert.ok(run.checkpoints[0]?.reached, 'the Dining Room checkpoint')
-  assert.equal(run.power, 'sailwing', 'the checkpoint Sailwing')
+  assert.equal(run.power, 'bellows', 'the checkpoint Bellows Glider')
   const bay = INN.dining.bays[0]!
   walk(driver, bay + INN.gap)
   glide(driver, -1)
@@ -451,8 +473,8 @@ const VANE_SLACK = '#8c8478'
     windows.every((_, i) => !run.innWindowOpen(i)),
     'windows shut',
   )
-  walk(driver, INN.sailwings[1])
-  assert.equal(run.power, 'sailwing')
+  walk(driver, INN.gliders[1])
+  assert.equal(run.power, 'bellows')
   const latch = windows.find(
     (w) => w.draught.from < bay && w.draught.to >= bay + INN.gap,
   )!.latch
@@ -528,7 +550,7 @@ const landing = {
   // Shut: the glider falls into the stairwell.
   const driver = freshRun()
   const { run } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   place(driver, relayRoom.col + 12)
   climbToLedge(driver, false)
   glide(driver, 1)
@@ -539,7 +561,7 @@ const landing = {
   // A stale breath: the four windows shut before she launches.
   const driver = freshRun()
   const { run, step } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   place(driver, relayRoom.col + 12)
   pull(driver, INN.relay.latch)
   for (let i = 0; i < INN_RELAY_TICKS; i++) step()
@@ -552,7 +574,7 @@ const landing = {
 {
   const driver = freshRun()
   const { run, step } = driver
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   place(driver, relayRoom.col + 12)
   climbToLedge(driver, true)
   assert.equal(run.innVaneNow(relay), 'right')
@@ -639,7 +661,7 @@ const landing = {
       })
       .sort((a, b) => Math.abs(a.latch - near) - Math.abs(b.latch - near))[0]!
       .latch
-  walk(driver, INN.sailwings[0])
+  walk(driver, INN.gliders[0])
   readAndGo(taproom, roomLatch(taproom, 12))
   assert.equal(roomOf(run), stairHall)
   readAndGo(stairHall, roomLatch(stairHall, 36))

@@ -22,9 +22,14 @@
     />
     <div
       v-if="failed && (!fallback || fallbackFailed)"
-      class="absolute inset-0 grid place-items-center text-neutral-content/40"
+      class="absolute inset-0 flex items-center text-neutral-content/40"
+      :class="compact ? 'justify-end pr-3' : 'justify-center'"
     >
-      <Icon :name="icons[kind]" class="size-10" aria-hidden="true" />
+      <Icon
+        :name="icons[kind]"
+        :class="compact ? 'size-6' : 'size-10'"
+        aria-hidden="true"
+      />
     </div>
   </div>
 </template>
@@ -34,7 +39,12 @@ import { computed, ref, watch } from 'vue'
 import type { DailyDreamOutputKind } from '@/utils/dailyDreamRequest'
 import { dreamStudioCardArtUrl } from '@/utils/dreamStudioCardArt'
 
-const props = defineProps<{ kind: DailyDreamOutputKind; fallback?: string }>()
+const props = defineProps<{
+  kind: DailyDreamOutputKind
+  fallback?: string
+  /** Small tile: keep the fallback icon out of a left-aligned label. */
+  compact?: boolean
+}>()
 const src = computed(() => dreamStudioCardArtUrl(props.kind))
 const failed = ref(false)
 const fallbackFailed = ref(false)

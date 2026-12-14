@@ -1912,6 +1912,7 @@ model User {
   DailyDreamRequests     DailyDreamRequest[]
   DailyDreamFeedback DailyDreamFeedback[]
   DailyDreamComments DailyDreamComment[]
+  DailyDreamPitchReactions DailyDreamPitchReaction[]
   DailyDreamArtSets      DailyDreamArtSet[]
   SerendipityCommands    SerendipityCommand[]
 
@@ -4172,6 +4173,7 @@ model DailyDreamPitch {
   createdAt DateTime          @default(now())
   Request   DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
   Output    DailyDreamOutput  @relation(fields: [outputId], references: [id], onDelete: Restrict)
+  Reactions DailyDreamPitchReaction[]
 
   @@unique([outputId, round, ordinal])
   @@index([requestId, id])
@@ -4217,6 +4219,20 @@ model DailyDreamFeedback {
   User User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@id([requestId, userId])
+  @@index([userId])
+}
+
+/// One changeable reaction per eligible member on one text pitch. Social
+/// feedback only: it never selects a pitch or changes the owner's queue.
+model DailyDreamPitchReaction {
+  pitchId   Int
+  userId    Int
+  reaction  String          @db.VarChar(16)
+  updatedAt DateTime        @updatedAt
+  Pitch     DailyDreamPitch @relation(fields: [pitchId], references: [id], onDelete: Restrict)
+  User      User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([pitchId, userId])
   @@index([userId])
 }
 

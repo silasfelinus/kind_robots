@@ -5,6 +5,10 @@ import {
   requireDailyDreamWorker,
 } from '~/server/utils/dailyDreamQueue'
 import { parseDailyDreamClaim } from '~/server/utils/dailyDreamWorkerInput'
+import {
+  syncDreamStudioAgentTodo,
+  sweepDreamStudioAgentTodos,
+} from '~/server/utils/dreamStudioAgentTodo'
 
 // Worker pull: an agent (admin) or the render box (server key) claims the
 // next request routed to its provider for one stage, under a lease.
@@ -29,6 +33,9 @@ export default defineEventHandler(async (event) => {
       })
     setHeader(event, 'Cache-Control', 'private, no-store')
     const result = await claimDailyDreamWork(input)
+    if (input.provider === 'agent') await sweepDreamStudioAgentTodos()
+    else if (result.claim)
+      await syncDreamStudioAgentTodo(result.claim.request.id)
     return {
       success: true,
       data: result.claim

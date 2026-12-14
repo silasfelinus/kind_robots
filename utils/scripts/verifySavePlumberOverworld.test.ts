@@ -199,6 +199,7 @@ assert.equal(
       '4-2',
       '4-f',
       RIGGING_NODE_ID,
+      '5-h',
       ROD_RUN_NODE_ID,
     ],
     gears: [...GEAR_COURSE_CODES],

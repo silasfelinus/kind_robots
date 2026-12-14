@@ -70,6 +70,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRopeway.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberAirship.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts'
@@ -194,6 +195,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberAirship.test.ts
       - name: Verify Big Top Rigging light and heavy trampolines
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRigging.test.ts
+      - name: Verify The Becalmed Inn windows, vanes, bell tower, loft Gear, Storm Indoors and window relay
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race

@@ -5,6 +5,11 @@
 // that casts them sounds like the same person. A script line may add its own
 // direction on top of the card.
 
+import {
+  voiceActingDirection,
+  type CharacterVoiceProfile,
+} from '../../characterVoiceProfile'
+
 export const RADIO_TTS_VOICES = [
   'alloy',
   'ash',
@@ -482,14 +487,26 @@ export function voiceCard(id: string): RadioVoiceCard | null {
   return RADIO_VOICE_BY_ID[id] ?? null
 }
 
+export function radioVoiceProfile(card: RadioVoiceCard): CharacterVoiceProfile {
+  return {
+    version: 1,
+    revision: 1,
+    subject: { kind: 'radio', id: card.id },
+    displayName: card.name,
+    engine: { kind: 'openai', voiceId: card.voice },
+    instructions: card.instructions,
+    language: 'en',
+    rate: 1,
+    pitch: 1,
+  }
+}
+
 export function lineInstructions(
   card: RadioVoiceCard,
   direction?: string,
 ): string {
-  const parts = [card.instructions]
-  if (direction) parts.push(`For this line: ${direction}`)
-  parts.push(
+  return [
+    voiceActingDirection(radioVoiceProfile(card), direction),
     'Perform only the supplied line, in English, as a radio performance.',
-  )
-  return parts.join(' ')
+  ].join(' ')
 }

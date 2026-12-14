@@ -6097,6 +6097,46 @@ export const GLOW_POOLS: NonNullable<StageDef['glowPools']> = glowBays()
   .filter(({ bay }) => bay.pool)
   .map(({ bay, left }) => ({ ...glowBaySpan(bay, left), surface: 20 }))
 
+/** Rose Chapel (GEN2-WORLDS.md 6-c): its valve powers pink rails elsewhere. */
+export const ROSE_CHAPEL_CODE = '6-c'
+
+/**
+ * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
+ * declare them with `roseRails`; 6-4, 7-4 and sky-4 are still to be built and
+ * must add theirs, reading the saved clear through `roseRailsPowered`.
+ */
+export const ROSE_RAIL_NODES = [
+  '6-2',
+  '6-4',
+  '7-2',
+  '7-4',
+  '8-3',
+  'sky-4',
+] as const
+
+/** Whether a save's clears include Rose Chapel, so its rails stand solid. */
+export function roseRailsPowered(
+  done: Iterable<string> | { has(code: string): boolean },
+): boolean {
+  if ('has' in done && typeof done.has === 'function')
+    return done.has(ROSE_CHAPEL_CODE)
+  for (const code of done as Iterable<string>)
+    if (code === ROSE_CHAPEL_CODE) return true
+  return false
+}
+
+/**
+ * Rose rails on one row: each [from, to] span stands solid once Rose Chapel
+ * is cleared, outlined in pink until then. Put them at the walking surface,
+ * across a gap, never at the bottom of a pit she cannot climb out of.
+ */
+export function roseRails(
+  row: number,
+  spans: readonly (readonly [number, number])[],
+): NonNullable<StageDef['switchBlocks']> {
+  return spans.map(([from, to]) => ({ chapel: '6-c', row, from, to }))
+}
+
 export const WORLD_SIX: StageDef[] = [
   {
     code: '6-1',
@@ -6291,7 +6331,11 @@ export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-2',
     name: 'Chimney Lantern Chase',
-    switchBlocks: [{ chapel: '6-c', row: 21, from: 356, to: 378 }],
+    switchBlocks: roseRails(14, [
+      [356, 358],
+      [362, 363],
+      [367, 378],
+    ]),
     rows: [
       '............................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '.........................................................................................................................................................................................................................BBBBBBBBBBBBB......................................................................................................................................................................................................................',
@@ -6452,7 +6496,10 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-3',
     name: 'The Sky Siphon',
-    switchBlocks: [{ chapel: '6-c', row: 21, from: 152, to: 173 }],
+    switchBlocks: roseRails(14, [
+      [152, 158],
+      [162, 173],
+    ]),
     rows: [
       '..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '....................................................................................................................................................................................................g...................BBBBBBBBBBBBB......................................................................................................................................................................................................................................g..............................',

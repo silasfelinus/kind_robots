@@ -1680,9 +1680,9 @@ assert.deepEqual(HALL_OF_HUMS_DELIVERY_CANDIDATES, {
 })
 assert.equal(new Set(Object.values(HALL_OF_HUMS_ART)).size, 4)
 assert.ok(
-  !Object.values(PLUMBER_DELIVERY_ART).some(
-    (keeper) => keeper.image === 289692 || keeper.job === 83730,
-  ),
+  !Object.values(
+    PLUMBER_DELIVERY_ART as Record<string, { job: number; image: number }>,
+  ).some((keeper) => keeper.image === 289692 || keeper.job === 83730),
   'the rejected wallpaper shade is never delivered',
 )
 for (const [key, candidate] of Object.entries(

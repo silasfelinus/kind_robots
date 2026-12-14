@@ -655,9 +655,9 @@ export const ROPEWAY_DELIVERY_CANDIDATES = {
 
 // Thunder Station keepers (Conductor THUNDER-STATION ledger, reviewed
 // 2026-12-14): the storm sky as the far backdrop over the station extension,
-// the signal house interior inside the walk-through house, Admiral Gust's
-// keyed idle still for the World 5 gale boss, the storm mast behind the Gear
-// ladder and the Eye of the Storm tap gauge. Phases, the deck turn, the eye's
+// the signal house interior inside the walk-through house, the storm mast
+// behind the Gear ladder and the Eye of the Storm tap gauge. Admiral Gust
+// keeps the game's established boss stills. Phases, the deck turn, the eye's
 // float, tells and collision stay code-owned; opt-in, writes still require
 // admin curation.
 export const THUNDER_DELIVERY_CANDIDATES = {
@@ -670,11 +670,6 @@ export const THUNDER_DELIVERY_CANDIDATES = {
     path: `${ROOT}/props/thunder-signal-house-interior.webp`,
     job: 83702,
     image: 289528,
-  },
-  admiralGustIdle: {
-    path: `${ROOT}/bosses/admiral-gust-idle.webp`,
-    job: 83703,
-    image: 289529,
   },
   thunderStormMast: {
     path: `${ROOT}/props/thunder-storm-mast.webp`,

@@ -4156,15 +4156,15 @@ export class PlumberRun implements ArcadeGameInstance {
               ? 'The Echo Warden'
               : calliope
                 ? 'The Calliope'
-              : weathercock
-                ? 'The Weathercock'
-                : foreman
-                  ? 'Foreman Flange'
-                  : pulpJaw
-                    ? 'Old Pulpjaw'
-                    : bosun
-                      ? 'Bosun Brine'
-                      : PLUMBER_WORLDS[world - 1]!.boss.name,
+                : weathercock
+                  ? 'The Weathercock'
+                  : foreman
+                    ? 'Foreman Flange'
+                    : pulpJaw
+                      ? 'Old Pulpjaw'
+                      : bosun
+                        ? 'Bosun Brine'
+                        : PLUMBER_WORLDS[world - 1]!.boss.name,
             taunts: echoWarden
               ? {
                   enter: 'Three actions! I ring them back. Vary your moves!',
@@ -4173,41 +4173,44 @@ export class PlumberRun implements ArcadeGameInstance {
                 }
               : calliope
                 ? {
-                  enter: 'Watch my pipes! Stomp a key to play my notes back.',
-                  hit: ['A sour note!', 'Mind the tempo!'],
-                  defeat: 'The encore is yours!',
-                }
-              : weathercock
-                ? {
-                    enter: 'Hear my tail rattle? Then the wind is mine!',
-                    hit: ['My pivot! Who bottled that?', 'Cock-a-doodle-gale!'],
-                    defeat: 'The wind is yours, little plumber.',
+                    enter: 'Watch my pipes! Stomp a key to play my notes back.',
+                    hit: ['A sour note!', 'Mind the tempo!'],
+                    defeat: 'The encore is yours!',
                   }
-                : foreman
+                : weathercock
                   ? {
-                      enter:
-                        'Stun a roller with your wrench, then send it back!',
+                      enter: 'Hear my tail rattle? Then the wind is mine!',
                       hit: [
-                        'My axle! You are not on the crew list!',
-                        'Time for the big wheel!',
+                        'My pivot! Who bottled that?',
+                        'Cock-a-doodle-gale!',
                       ],
-                      defeat: 'All right, all right! The dam is yours.',
+                      defeat: 'The wind is yours, little plumber.',
                     }
-                  : pulpJaw
+                  : foreman
                     ? {
                         enter:
-                          'Watch the dripping press! Strike when it lifts.',
-                        hit: ['My finest pulp!', 'No more free samples!'],
-                        defeat: 'The press is yours.',
+                          'Stun a roller with your wrench, then send it back!',
+                        hit: [
+                          'My axle! You are not on the crew list!',
+                          'Time for the big wheel!',
+                        ],
+                        defeat: 'All right, all right! The dam is yours.',
                       }
-                    : bosun
+                    : pulpJaw
                       ? {
                           enter:
-                            'Two clacks, then I plug the drain! Throw a crate!',
-                          hit: ['Out of my drain!', 'Salt in the wound!'],
-                          defeat: 'Belay that! The bulwark is yours.',
+                            'Watch the dripping press! Strike when it lifts.',
+                          hit: ['My finest pulp!', 'No more free samples!'],
+                          defeat: 'The press is yours.',
                         }
-                      : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+                      : bosun
+                        ? {
+                            enter:
+                              'Two clacks, then I plug the drain! Throw a crate!',
+                            hit: ['Out of my drain!', 'Salt in the wound!'],
+                            defeat: 'Belay that! The bulwark is yours.',
+                          }
+                        : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,
@@ -13102,13 +13105,14 @@ export class PlumberRun implements ArcadeGameInstance {
     const boss = this.boss
     if (!this.locked || !boss || this.activePipeRoom) return
     if (boss.state !== 'walk' && boss.state !== 'tell') return
-    const action = keys.pressed.a || keys.pressed.up
-      ? 'jump'
-      : keys.pressed.down
-        ? 'duck'
-        : keys.pressed.x
-          ? 'tool'
-          : null
+    const action =
+      keys.pressed.a || keys.pressed.up
+        ? 'jump'
+        : keys.pressed.down
+          ? 'duck'
+          : keys.pressed.x
+            ? 'tool'
+            : null
     if (!action) return
     this.echoActions.push(action)
     if (this.echoActions.length > 3) this.echoActions.shift()
@@ -13143,7 +13147,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer > 0) break
         this.echoRings++
         this.sound.play('boom')
-        if (this.echoActions.length === 3 && new Set(this.echoActions).size > 1) {
+        if (
+          this.echoActions.length === 3 &&
+          new Set(this.echoActions).size > 1
+        ) {
           this.echoBackfires++
           this.hitBoss(false, false, false, false, true)
         } else {

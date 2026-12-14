@@ -7,9 +7,9 @@
 //
 // The game shows a villain's name and portrait only after you have faced
 // them, and every villain's backstory and central issue is the answer to its
-// mystery. So villains are linked as private rows (hidden from other
-// visitors) with only the logline, epithet, taunts and portrait, never the
-// backstory, central issue, clues, finale or endings. Delphine Hart's bio
+// mystery. So villain rows carry only the logline, epithet, taunts and
+// portrait, never the backstory, central issue, clues, finale or endings.
+// They are public like the rest of the cast (Silas, Dec 14). Delphine Hart's bio
 // states the Spring Queen mystery's answer, so her row keeps to her role, her
 // perk and her greeting.
 import avatarsData from '../crystalStreet/avatars.json'
@@ -114,7 +114,6 @@ function villains(): CastCharacter[] {
     role: 'villain',
     slug: castSlug(PREFIX, 'villain', villain.id),
     matchByName: false,
-    secret: true,
     evidence: `utils/crystalStreet/villains/${villain.id}.json (logline, epithet, taunts, portrait only)`,
     fields: {
       class: 'Villain',

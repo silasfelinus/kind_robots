@@ -18,6 +18,8 @@ import {
   MIRROR_LOOP,
   ROPEWAY,
   AIRSHIP,
+  THUNDER_HOUSE,
+  THUNDER_SPLICE,
   RIGGING_POLE,
   RIGGING_TIERS,
   INN,
@@ -46,6 +48,7 @@ import {
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
+  THUNDER_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
   INN_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
@@ -701,6 +704,88 @@ export function ropewayCarSprite(
   }
 }
 
+export const THUNDER_ART = {
+  sky: THUNDER_DELIVERY_CANDIDATES.thunderStationStormSky.path,
+  house: THUNDER_DELIVERY_CANDIDATES.thunderSignalHouseInterior.path,
+  admiral: THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path,
+  mast: THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path,
+  gauge: THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path,
+} as const
+
+/** Thunder Station is Gen-1 stage code 5-4 (map node 5-castle). */
+export const THUNDER_CODE = '5-4'
+
+/** Thunder Station art only on stage 5-4. */
+export function thunderArt(code: string) {
+  return code === THUNDER_CODE ? THUNDER_ART : null
+}
+
+/** Columns over which the storm sky fades in, ending at the splice. */
+export const THUNDER_SKY_FADE = 16
+
+/**
+ * The storm sky over the station extension: it fades in over the Gen-1
+ * approach's last columns (camera centre `col`) and holds from the splice
+ * on, through the galleries, the signal house, the eye and the arena.
+ */
+export function thunderSkyFade(code: string, col: number) {
+  if (code !== THUNDER_CODE) return null
+  const alpha = Math.max(
+    0,
+    Math.min(1, (col - (THUNDER_SPLICE - THUNDER_SKY_FADE)) / THUNDER_SKY_FADE),
+  )
+  return alpha > 0 ? { over: THUNDER_ART.sky, alpha } : null
+}
+
+/**
+ * The signal house's painted interior, in stage pixels: the open room
+ * between its inner walls, from under the roof down to the floor.
+ */
+export function thunderHouseBackdrop() {
+  const { walls, roof } = THUNDER_HOUSE
+  const left = walls[1]! + 1
+  const right = walls[2]!
+  return {
+    x: left * TILE,
+    y: (roof.row + 1) * TILE,
+    w: (right - left) * TILE,
+    h: (21 - roof.row - 1) * TILE,
+  }
+}
+
+/**
+ * The interior render is taller than the room: crop from this fraction of
+ * its spare height (0 top, 1 bottom) so the windows and lever frame show.
+ */
+export const THUNDER_HOUSE_FOCUS = 0.72
+
+/** Cover crop of a plate into a slot, biased vertically by `focus`. */
+export function thunderHouseCrop(iw: number, ih: number, w: number, h: number) {
+  const crop = coverCrop(iw, ih, w, h)
+  if (crop.sh < ih) crop.sy = (ih - crop.sh) * THUNDER_HOUSE_FOCUS
+  return crop
+}
+
+/**
+ * The storm mast stands on the signal house roof behind the authored ladder,
+ * centred on the mast column: its cut-off lattice foot sinks half a tile into
+ * the roof tiles and its lightning tip reaches the stage's top row, so the
+ * whole mast shows and the Gear hangs by its storm lantern.
+ */
+export const THUNDER_MAST_TIP = 4
+
+/** The painted mast's rectangle in stage pixels; `aspect` is width/height. */
+export function thunderMastSprite(aspect: number) {
+  const { mast, roof } = THUNDER_HOUSE
+  const foot = roof.row * TILE + TILE / 2
+  const h = foot - THUNDER_MAST_TIP
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.18)
+  return { x: (mast.col + 0.5) * TILE - w / 2, y: foot - h, w, h }
+}
+
+/** The storm gauge stands on the Wildwater tap's floor tile, this tall. */
+export const THUNDER_GAUGE_HEIGHT = 40
+
 export const AIRSHIP_ART = {
   sky: AIRSHIP_DELIVERY_CANDIDATES.airshipYardSky.path,
   hold: AIRSHIP_DELIVERY_CANDIDATES.airshipCargoHold.path,
@@ -1179,6 +1264,11 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   // The chair's ladder back and the vane's curled tail seal keyed gaps too.
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 12],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 1],
+  // Admiral Gust's rigging and sails and the mast's lattice and crow's nest
+  // railing enclose small keyed pockets; the gauge's handwheel spokes too.
+  [THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path, 1],
+  [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 1],
+  [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 1],
   // The parcel's bow loops and the hook's chain link and curve enclose pockets.
   [AIRSHIP_DELIVERY_CANDIDATES.airshipGearParcel.path, 12],
   [AIRSHIP_DELIVERY_CANDIDATES.airshipCraneHook.path, 12],
@@ -1201,6 +1291,11 @@ const KEY_TOLERANCE = new Map<string, number>([
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],
+  // Admiral Gust's rigging holds a purple fringe and the storm mast's thin
+  // lattice a wider one (any wider eats his sails); the gauge a lighter one.
+  [THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path, 110],
+  [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 140],
+  [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 80],
   [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],

@@ -108,7 +108,7 @@ export function bossAnimation(name: string): SheetAnimation {
  * renders face left. The mirror is applied at draw time so the delivered
  * source bytes stay pinned to their reviewed ArtImages.
  */
-const LEFT_FACING_BOSS_STILLS = new Set(['foreman-flange'])
+const LEFT_FACING_BOSS_STILLS = new Set(['foreman-flange', 'admiral-gust'])
 
 /** Whether a boss still must be mirrored to face its travel direction. */
 export function bossStillFlipX(name: string, dir: number): boolean {

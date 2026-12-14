@@ -47,6 +47,7 @@ export const PLUMBER_POWERS = [
   'sailwing',
   'ballast',
   'tidecoat',
+  'bellows',
 ] as const
 
 export type PlumberPower = (typeof PLUMBER_POWERS)[number]

@@ -787,6 +787,18 @@ export const TAILWIND = 2.4
 /** An updraft's lift on a gliding heroine, and the fastest it raises her. */
 const UPDRAFT_LIFT = 0.8
 export const UPDRAFT_RISE = 2.2
+/**
+ * The Bellows Glider (GEN2-WORLDS.md 5-2): a tap of jump while gliding pumps
+ * a short lift and drains BELLOWS_PUMP_COST of a full gauge (so three pumps
+ * from full); the gauge refills BELLOWS_REFILL a tick on the ground or inside
+ * an updraft. Mite rain soaks the canvas for BELLOWS_SOAK ticks (3 s).
+ */
+export const BELLOWS_PUMP = -3.4
+export const BELLOWS_PUMP_COST = 0.3
+export const BELLOWS_REFILL = 0.05
+export const BELLOWS_SOAK = 180
+/** An umbrella mite floating down rains on a column this deep below it. */
+export const MITE_RAIN_DEPTH = 5 * TILE
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
@@ -1513,6 +1525,12 @@ export class PlumberRun implements ArcadeGameInstance {
   private updrafts: NonNullable<StageDef['updrafts']> = []
   /** Whether she glided inside an updraft last tick (for its whoosh). */
   private inUpdraft = false
+  /** The Bellows Glider's pressure gauge, from 0 (empty) to 1 (full). */
+  bellowsPressure = 1
+  /** Ticks left until mite rain dries off the glider's canvas. */
+  bellowsSoaked = 0
+  /** A paper kite has tangled the fins: no glide until she lands. */
+  bellowsTangled = false
   /** Counted warnings, followed by the fourth-chime swing. */
   duchessChimes = 0
   duchessRewinds = 0
@@ -3416,6 +3434,7 @@ export class PlumberRun implements ArcadeGameInstance {
         case 'power-sailwing':
         case 'power-ballast':
         case 'power-tidecoat':
+        case 'power-bellows':
         case 'heart':
           this.pickups.push({
             x: cx,
@@ -3433,7 +3452,9 @@ export class PlumberRun implements ArcadeGameInstance {
                         ? 'sailwing'
                         : spawn.kind === 'power-ballast'
                           ? 'ballast'
-                          : 'tidecoat',
+                          : spawn.kind === 'power-bellows'
+                            ? 'bellows'
+                            : 'tidecoat',
             taken: false,
           })
           break
@@ -3647,6 +3668,9 @@ export class PlumberRun implements ArcadeGameInstance {
     this.heartCapacity = HEARTS
     this.hearts = HEARTS
     this.airPressure = AIR_PRESSURE_CAPACITY
+    this.bellowsPressure = 1
+    this.bellowsSoaked = 0
+    this.bellowsTangled = false
     this.airDockActive = false
     this.immune = 60
     this.facing = 1
@@ -4192,7 +4216,7 @@ export class PlumberRun implements ArcadeGameInstance {
       y,
       vx: 0,
       vy: 0,
-      dir: offset < 0 ? 1 : -1,
+      dir: rain.drift ?? (offset < 0 ? 1 : -1),
       state: 'walk',
       timer: 0,
       fade: 0,
@@ -5310,7 +5334,7 @@ export class PlumberRun implements ArcadeGameInstance {
         const gliding =
           !this.ground && hero.vy > 0 && (keys.held.a || keys.held.up)
         const drag =
-          gliding && this.power === 'sailwing'
+          gliding && (this.power === 'sailwing' || this.finsOpen)
             ? SAIL_DRAG
             : gliding && this.power === 'springstep'
               ? 0.985
@@ -5361,7 +5385,8 @@ export class PlumberRun implements ArcadeGameInstance {
         hero.vy = -6.5
         this.jumpBuffer = 0
         this.sound.play('shoot')
-      } else if (jumpDown) this.jumpBuffer = 7
+      } else if (jumpDown && this.pumpBellows()) this.jumpBuffer = 0
+      else if (jumpDown) this.jumpBuffer = 7
       else if (this.jumpBuffer) this.jumpBuffer--
       if (this.jumpBuffer && this.grace) this.startBufferedJump()
       if (hero.vy >= 0) this.sprung = false
@@ -5370,7 +5395,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const floating =
         this.power === 'springstep' && this.jumpHeld && hero.vy > 0
       const sailing =
-        this.power === 'sailwing' &&
+        (this.power === 'sailwing' || this.finsOpen) &&
         this.jumpHeld &&
         hero.vy > 0 &&
         !(this.specialKind === 'pound' && this.specialTimer)
@@ -5385,6 +5410,7 @@ export class PlumberRun implements ArcadeGameInstance {
         )
       if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
       this.updraftLift()
+      this.updateBellows()
       const cider = this.ciderUnderHero()
       if (cider !== null) {
         const sink = hero.y + TALL - cider - CIDER_FLOAT
@@ -6317,14 +6343,14 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /**
-   * An updraft lifts a heroine gliding on the Sailwing (the Bellows Glider):
+   * An updraft lifts a heroine gliding on the Sailwing or the Bellows Glider:
    * with jump held inside one she rises instead of sinking.
    */
   private updraftLift() {
     const hero = this.hero
     const lifted =
       this.updrafts.length > 0 &&
-      this.power === 'sailwing' &&
+      (this.power === 'sailwing' || this.finsOpen) &&
       this.jumpHeld &&
       !this.ground &&
       this.updraftAt(hero.x, hero.y + TALL / 2)
@@ -6333,6 +6359,93 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.inUpdraft) playPlumberCue(this.sound, 'updraft')
     }
     this.inUpdraft = lifted
+  }
+
+  /** Whatever she holds overhead: the Bellows Glider cannot glide under it. */
+  get handsFull(): boolean {
+    return (
+      this.carrying || !!this.heldRoller || !!this.heldFruit || !!this.heldKey
+    )
+  }
+
+  /** The Bellows Glider's fins can catch air: dry, untangled, hands free. */
+  get finsOpen(): boolean {
+    return (
+      this.power === 'bellows' &&
+      !this.bellowsSoaked &&
+      !this.bellowsTangled &&
+      !this.handsFull
+    )
+  }
+
+  /** She is gliding on the Bellows Glider: airborne, falling, jump held. */
+  get bellowsGliding(): boolean {
+    return this.finsOpen && !this.ground && this.jumpHeld && this.hero.vy > 0
+  }
+
+  /**
+   * A tap of jump while she glides on the Bellows Glider pumps a short lift
+   * and drains the gauge. True when the tap was spent on the bellows.
+   */
+  private pumpBellows(): boolean {
+    if (this.power !== 'bellows' || this.grace || this.ground) return false
+    if (this.mounted || this.hero.vy <= 0 || !this.finsOpen) return false
+    if (this.bellowsPressure < BELLOWS_PUMP_COST) {
+      this.sound.play('warn')
+      return false
+    }
+    this.bellowsPressure -= BELLOWS_PUMP_COST
+    this.hero.vy = BELLOWS_PUMP
+    playPlumberCue(this.sound, 'updraft')
+    return true
+  }
+
+  /**
+   * The Bellows Glider's gauge and canvas: it refills on the ground or inside
+   * an updraft, mite rain soaks it, and landing frees tangled fins.
+   */
+  private updateBellows() {
+    if (this.power !== 'bellows') {
+      this.bellowsPressure = 1
+      this.bellowsSoaked = 0
+      this.bellowsTangled = false
+      return
+    }
+    const hero = this.hero
+    if (this.ground) this.bellowsTangled = false
+    if (this.bellowsSoaked) this.bellowsSoaked--
+    if (this.underMiteRain()) {
+      if (!this.bellowsSoaked) playPlumberCue(this.sound, 'crateCreak')
+      this.bellowsSoaked = BELLOWS_SOAK
+    }
+    if (this.ground || this.updraftAt(hero.x, hero.y + TALL / 2))
+      this.bellowsPressure = Math.min(1, this.bellowsPressure + BELLOWS_REFILL)
+  }
+
+  /** An umbrella mite floating down rains on her from above. */
+  underMiteRain(): boolean {
+    const hero = this.hero
+    return this.foes.some((foe) => this.miteRainHits(foe, hero.x, hero.y))
+  }
+
+  /** Whether `foe` is an umbrella mite raining on a heroine at `x`, `top`. */
+  miteRainHits(foe: Foe, x: number, top: number): boolean {
+    return (
+      foe.kind === 'umbrella-mite' &&
+      foe.state !== 'gone' &&
+      !foe.fade &&
+      foe.vy > 0 &&
+      Math.abs(foe.x - x) < HALF + 6 &&
+      top >= foe.y - 8 &&
+      top <= foe.y + MITE_RAIN_DEPTH
+    )
+  }
+
+  /** A paper kite caught by her fins: it crumples and the glide ends. */
+  private tangleFins(foe: Foe) {
+    foe.fade = 24
+    this.bellowsTangled = true
+    playPlumberCue(this.sound, 'ropeWhip')
   }
 
   private beltUnder(body: Body): number {
@@ -7353,14 +7466,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.tossFruit(grab)
       return
     }
-    if (!this.mounted && !this.carrying && this.liftFruit()) return
+    // The Bellows Glider needs both hands while she glides: nothing is lifted.
+    const free = !this.carrying && !this.bellowsGliding
+    if (!this.mounted && free && this.liftFruit()) return
     // Mounted or not, free hands lift the waterspout's driftwood log.
-    if (!this.carrying && this.liftLog()) return
-    if (!grab && this.mounted && !this.carrying) {
+    if (free && this.liftLog()) return
+    if (!grab && this.mounted && free) {
       if (this.grabRoller(true) || this.slurpSmallFoe() || this.slurpSupply())
         return
     }
-    if (grab && !this.carrying && this.grabRoller()) return
+    if (grab && free && this.grabRoller()) return
     if (this.carrying) {
       this.carrying = false
       const log = this.waterspout?.log
@@ -7940,7 +8055,11 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('warn')
       return true
     }
-    if (wild.tailwind && this.power !== 'sailwing') {
+    if (
+      wild.tailwind &&
+      this.power !== 'sailwing' &&
+      this.power !== 'bellows'
+    ) {
       // The race is flown: without the glider the tailwind only blows her off.
       this.sound.play('warn')
       return true
@@ -9026,6 +9145,7 @@ export class PlumberRun implements ArcadeGameInstance {
           }
       return
     }
+    if (this.bellowsGliding) return
     for (const key of this.keys) {
       if (key.state !== 'waiting') continue
       if (Math.abs(key.x - hero.x) > 14) continue
@@ -9826,6 +9946,8 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       } else if (foe.kind === 'gasket-golem' && foe.state === 'stunned')
         continue
+      else if (foe.kind === 'paper-kite' && this.bellowsGliding)
+        this.tangleFins(foe)
       else if (foe.kind === 'glass-gull' && this.tokens > 0 && !foe.carry) {
         if (this.immune) continue
         foe.carry = Math.min(5, this.tokens)
@@ -11814,7 +11936,7 @@ export class PlumberRun implements ArcadeGameInstance {
     let scorched = false
     let vx = right ? body.vx : body.vx * 0.5
     const spring = this.power === 'springstep'
-    const sail = this.power === 'sailwing'
+    const sail = this.power === 'sailwing' || this.finsOpen
     let vy = spring ? SPRING_JUMP : JUMP
     for (let k = 1; k <= 120; k++) {
       this.clock = this.tick + k
@@ -13850,6 +13972,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderHushDoors(g)
     this.renderMirrorHall(g)
     this.renderWinterHazards(g)
+    this.renderMiteRain(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
     if (this.waterspout) this.renderWaterspout(g, this.waterspout)
@@ -14017,6 +14140,43 @@ export class PlumberRun implements ArcadeGameInstance {
         (111 * this.airPressure) / AIR_PRESSURE_CAPACITY,
         9,
       )
+    }
+  }
+
+  /**
+   * The Bellows Glider's pressure gauge beside the power badge: a brass tube
+   * that fills with air, blue and marked WET while mite rain soaks the canvas,
+   * and crossed out while a paper kite tangles the fins.
+   */
+  private renderBellowsGauge(g: CanvasRenderingContext2D) {
+    const x = 405
+    const top = 3
+    const tall = 34
+    g.fillStyle = 'rgba(28, 63, 82, 0.78)'
+    g.fillRect(x - 1, top - 1, 8, tall + 2)
+    g.strokeStyle = '#d9a95b'
+    g.lineWidth = 1
+    g.strokeRect(x - 0.5, top - 0.5, 7, tall + 1)
+    const fill = Math.round(tall * this.bellowsPressure)
+    g.fillStyle = this.bellowsSoaked
+      ? '#5ec8ef'
+      : this.bellowsPressure < BELLOWS_PUMP_COST
+        ? '#f9aa6c'
+        : '#ffe49a'
+    g.fillRect(x, top + tall - fill, 6, fill)
+    g.fillStyle = 'rgba(28, 63, 82, 0.9)'
+    for (let k = 1; k < 3; k++)
+      g.fillRect(x, top + tall - Math.round(tall * BELLOWS_PUMP_COST * k), 6, 1)
+    if (this.bellowsSoaked)
+      this.text(g, 'WET', x + 3, top + tall + 9, 7, '#8bdfff')
+    else if (this.bellowsTangled) {
+      g.strokeStyle = '#ff9a8a'
+      g.beginPath()
+      g.moveTo(x - 1, top + 4)
+      g.lineTo(x + 7, top + tall - 4)
+      g.moveTo(x + 7, top + 4)
+      g.lineTo(x - 1, top + tall - 4)
+      g.stroke()
     }
   }
 
@@ -17586,6 +17746,8 @@ export class PlumberRun implements ArcadeGameInstance {
           this.text(g, 'IRON', pickup.x, pickup.y + bob, 9, '#c9b8ff')
         else if (pickup.kind === 'tidecoat')
           this.text(g, 'TIDE', pickup.x, pickup.y + bob, 9, '#8bdfff')
+        else if (pickup.kind === 'bellows')
+          this.text(g, 'GLIDE', pickup.x, pickup.y + bob, 9, '#ffcf8f')
         else {
           g.fillStyle = pickup.kind === 'heart' ? '#5ec8ef' : '#ffd98a'
           g.fillRect(pickup.x - 6, pickup.y - 10 + bob, 12, 12)
@@ -17888,6 +18050,28 @@ export class PlumberRun implements ArcadeGameInstance {
       g.stroke()
       g.beginPath()
       g.arc(ball.x - 2, ball.y - 10, 5, this.tick / 8, this.tick / 8 + 3)
+      g.stroke()
+    }
+  }
+
+  /**
+   * While she wears the Bellows Glider, each umbrella mite floating down
+   * shows the rain column under it that would soak her canvas.
+   */
+  private renderMiteRain(g: CanvasRenderingContext2D) {
+    if (this.power !== 'bellows') return
+    g.strokeStyle = 'rgba(139, 223, 255, 0.55)'
+    g.lineWidth = 1
+    for (const foe of this.foes) {
+      if (foe.kind !== 'umbrella-mite' || foe.state === 'gone') continue
+      if (foe.fade || foe.vy <= 0) continue
+      g.beginPath()
+      for (let k = 0; k < 6; k++) {
+        const dx = (k - 2.5) * 4
+        const fall = (this.tick * 3 + k * 23) % MITE_RAIN_DEPTH
+        g.moveTo(foe.x + dx, foe.y + fall)
+        g.lineTo(foe.x + dx - 1, foe.y + fall + 6)
+      }
       g.stroke()
     }
   }
@@ -18757,7 +18941,10 @@ export class PlumberRun implements ArcadeGameInstance {
           this.text(g, 'IRON', 392, 16, 9, '#c9b8ff')
         else if (this.power === 'tidecoat')
           this.text(g, 'TIDE', 392, 16, 9, '#8bdfff')
+        else if (this.power === 'bellows')
+          this.text(g, 'GLIDE', 392, 16, 9, '#ffcf8f')
       }
+      if (this.power === 'bellows') this.renderBellowsGauge(g)
     }
     if (this.reserve) {
       // The reserve box: a small framed spare under the power badge.
@@ -18771,6 +18958,8 @@ export class PlumberRun implements ArcadeGameInstance {
           this.text(g, 'I', 392, 36, 9, '#c9b8ff')
         else if (this.reserve === 'tidecoat')
           this.text(g, 'T', 392, 36, 9, '#8bdfff')
+        else if (this.reserve === 'bellows')
+          this.text(g, 'G', 392, 36, 9, '#ffcf8f')
       }
     }
     this.text(

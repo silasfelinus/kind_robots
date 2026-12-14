@@ -32,6 +32,7 @@
  *   4  Sailwing power (hold jump during descent to glide)
  *   5  Ballast Boots power (heavy: headwinds and gales cannot push her)
  *   6  Tidecoat power (swim with Up/Jump, dive with Down)
+ *   7  Bellows Glider power (hold jump to glide, tap jump to pump a lift)
  *   +  water heart (restores a heart)
  *   *  the stage's Golden Gear (one per stage, harder to reach each world)
  *   !  a glider: flies at her at head height (duck under it, swing or stomp)
@@ -140,8 +141,8 @@ export type WildwaterDef = {
   /**
    * Tailwind (GEN2-WORLDS.md 5-2 Windmill Platform): every wind corridor
    * reverses into a steady tailwind while Wildwater lasts, so the course
-   * becomes a high-speed glide race. Only a heroine wearing the Sailwing
-   * (the Bellows Glider) may turn the tap.
+   * becomes a high-speed glide race. Only a heroine wearing a glider (the
+   * Bellows Glider, or the Sailwing) may turn the tap.
    */
   tailwind?: true
   /**
@@ -532,8 +533,9 @@ export type StageDef = {
     look: 'sail' | 'gear'
   }[]
   /**
-   * Updrafts (inclusive tile rectangles): a heroine gliding on the Sailwing
-   * (the Bellows Glider, jump held) inside one is lifted instead of sinking.
+   * Updrafts (inclusive tile rectangles): a heroine gliding on the Bellows
+   * Glider or the Sailwing (jump held) inside one is lifted instead of
+   * sinking, and the Bellows Glider's gauge refills there.
    */
   updrafts?: { from: number; to: number; top: number; bottom: number }[]
   /** A pipe entrance which unlocks between beats, not on the beat. */
@@ -823,6 +825,7 @@ export type StageDef = {
    * Ropeway Home's Test: while she is between columns `from` and `to`, an
    * umbrella mite floats down from the top of the view every `period` ticks,
    * `offsets` tiles (in turn) from her column, with at most `max` aloft.
+   * Each drifts toward her unless `drift` sets its way (1 east, -1 west).
    */
   miteRain?: {
     from: number
@@ -830,6 +833,7 @@ export type StageDef = {
     period: number
     offsets: readonly number[]
     max: number
+    drift?: 1 | -1
   }
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
@@ -5421,10 +5425,11 @@ export const WORLD_EIGHT: StageDef[] = [
 /**
  * Windmill Platform (5-2, GEN2-WORLDS.md): the Gen-1 spine runs on into the
  * windmill country of Cloudrail Commons. Its old goal and Gear are gone. The
- * Sailwing (the Bellows Glider) waits at the end of the street, and seven
- * wind corridors gust over the pits between the mill posts: one under an
- * aqueduct beam that keeps her glide low, the last with a stilt where she
- * must lean into the gusts. She glides them in the lulls. The
+ * Bellows Glider is introduced at the end of the street, and seven wind
+ * corridors gust over the pits between the mill posts: one under an aqueduct
+ * beam that keeps her glide low, one under mite rain that soaks the canvas,
+ * the last with a stilt where she must lean into the gusts. She glides them
+ * in the lulls, or pumps the bellows for lift against a gust. The
  * mill door opens on a windmill interior whose two gear wheels turn her up to
  * a loft pipe that comes out on the miller's deck, the mid checkpoint, with a
  * spare glider. The sails turn slowly over the tower; one carries her round
@@ -5465,6 +5470,19 @@ export const WINDMILL = {
   ],
   /** A stilt in the last corridor: the gusts blow her off unless she leans. */
   stilt: { row: 35, from: 553, to: 554 },
+  /**
+   * Mite rain over the fourth post and the fifth corridor: umbrella mites
+   * float down ahead of her and drift east across the corridor into its pit.
+   * Their rain soaks the glider's canvas, so she waits for a dry lull.
+   */
+  rain: {
+    from: 503,
+    to: 521,
+    period: 150,
+    offsets: [4, 6, 5],
+    max: 1,
+    drift: 1,
+  },
   /** The aqueduct beam over the sixth corridor: a low ceiling. */
   beam: { from: 529, to: 539, top: 28, bottom: 30 },
   /** The mill: its yard runs from the last corridor to the Test gap. */
@@ -5554,7 +5572,7 @@ function windmillRows(): string[] {
     const cells = line.split('')
     for (let col = WINDMILL_SPINE_COLS; col < WINDMILL_COLS; col++)
       cells[col] = windmillCell(col, row)
-    if (row === WINDMILL.glider.row) cells[WINDMILL.glider.col] = '4'
+    if (row === WINDMILL.glider.row) cells[WINDMILL.glider.col] = '7'
     rows.push(cells.join(''))
   }
   return rows
@@ -5648,7 +5666,7 @@ function windmillCell(col: number, row: number): string {
     if (row === span.row && col >= span.from && col <= span.to) return '='
   if (row === deck.row - 1) {
     if (col === deck.checkpoint) return 'K'
-    if (col === deck.glider) return '4'
+    if (col === deck.glider) return '7'
   }
   if (row === cloud.row - 1 && col >= cloud.from && col <= cloud.to - 3)
     return col % 2 ? 'o' : '.'
@@ -5673,6 +5691,7 @@ export const WINDMILL_PLATFORM: StageDef = {
     ),
   ],
   updrafts: [{ ...WINDMILL.updraft }],
+  miteRain: { ...WINDMILL.rain, offsets: [...WINDMILL.rain.offsets] },
   wildwater: {
     name: 'Tailwind',
     tap: { ...WINDMILL.wildwater.tap },
@@ -10305,6 +10324,7 @@ export type SpawnKind =
   | 'power-sailwing'
   | 'power-ballast'
   | 'power-tidecoat'
+  | 'power-bellows'
   | 'heart'
   | 'gear'
   | 'glider'
@@ -10390,6 +10410,7 @@ const SPAWNS: Record<string, SpawnKind> = {
   '4': 'power-sailwing',
   '5': 'power-ballast',
   '6': 'power-tidecoat',
+  '7': 'power-bellows',
   '+': 'heart',
   '*': 'gear',
   '!': 'glider',

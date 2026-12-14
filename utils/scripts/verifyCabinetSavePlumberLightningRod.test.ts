@@ -298,6 +298,7 @@ function coilRoom(run: PlumberRun, go: Step) {
   assert.equal(feetRow(run), coil.floor, 'down in the coil room')
   assert.ok(run.activePipeRoom, 'the camera keeps to the coil room')
   const [near, far] = coilRods
+  assert.ok(near && far, 'two humming rods in the coil room')
   passRod(run, go, near, 1)
   passRod(run, go, far, 1)
   walk(run, go, coil.heart + 0.5)

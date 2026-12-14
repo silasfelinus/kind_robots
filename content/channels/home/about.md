@@ -17,9 +17,9 @@ tutorial:
   title: About and Support
   body: >-
     This page explains Kind Robots in seven short cards: About, Purpose,
-    Vision, Values, Kaizen, Mascot and Monetization. The Giving and Gift Shop
-    buttons at the top lead to the two ways to help: a donation to the Against
-    Malaria Foundation, or a purchase. Community & Sponsors explains how the
+    Vision, Values, Kaizen, Mascot and Monetization. Open the page
+    title in the header to reach Giving and the Gift Shop, the two ways to
+    help: a donation to the Against Malaria Foundation, or a purchase. Community & Sponsors explains how the
     mission share of paid usage is recorded, and links to the AMIbot
     fundraiser and to friends of the project such as Cafe Purr and Mermaids of
     Venice.

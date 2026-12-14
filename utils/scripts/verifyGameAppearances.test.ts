@@ -29,8 +29,12 @@ import {
 import { groupGameAppearances } from '../gameAppearanceCards'
 import {
   GAME_CHARACTER_ENTRY_WAVES,
+  GAME_CHARACTER_PUBLISH_STEPS,
   ZUZU_CAST_ENTRIES_WAVE,
   buildGameCharacterEntriesSql,
+  buildGameCharacterPublishSql,
+  entryIsPublic,
+  gameCharacterPublishMigrationSuffix,
   gameCharacterEntriesMigrationSuffix,
   validateGameCharacterEntryWave,
 } from '../gameCharacterEntries'
@@ -233,8 +237,8 @@ assert.deepEqual(
   ['emperor-of-dust'],
 )
 
-// New Character entries: private rows written from each game, created only
-// when their slug is free, then linked to their games by slug and name.
+// New Character entries: rows written from each game, public unless mature,
+// created only when their slug is free, then linked by slug, name and owner.
 const backfilledGameEntities = new Set(
   allTargets.flatMap((target) =>
     target.links.map((link) => `${link.gameKey}:${link.gameEntityKey}`),
@@ -262,14 +266,20 @@ for (const wave of GAME_CHARACTER_ENTRY_WAVES) {
     `${wave.key} migration matches the builder; regenerate with planGameAppearanceBackfill.ts --entries ${wave.key} --sql`,
   )
   assert.doesNotMatch(sql, /\b(DROP|ALTER|TRUNCATE|DELETE)\b|^\s*UPDATE\s/im)
-  assert.doesNotMatch(
-    sql,
-    /`isPublic`[^;]*\bTRUE\b/,
-    'entries are never public',
-  )
+  if (wave.key !== 'zuzu-cast-entries') {
+    assert.equal(
+      wave.visibility,
+      'public-unless-mature',
+      `${wave.key}: game characters are public unless mature`,
+    )
+  }
   for (const entry of wave.entries) {
     assert.ok(!entrySlugs.has(entry.slug), `${entry.slug} is in one wave only`)
     entrySlugs.add(entry.slug)
+    assert.equal(
+      entryIsPublic(wave, entry),
+      wave.visibility === 'public-unless-mature' && !entry.isMature,
+    )
     assert.ok(
       sql.includes(
         `WHERE NOT EXISTS (SELECT 1 FROM \`Character\` c WHERE c.\`slug\` = '${entry.slug}');`,
@@ -296,6 +306,45 @@ for (const wave of GAME_CHARACTER_ENTRY_WAVES) {
         `${entry.name}: ${link.gameKey} ${link.gameEntityKey} is not already an existing row's link`,
       )
     }
+  }
+}
+const publishedWaves = new Set<string>()
+for (const step of GAME_CHARACTER_PUBLISH_STEPS) {
+  const migration = migrations.find((name) =>
+    name.endsWith(gameCharacterPublishMigrationSuffix(step)),
+  )
+  assert.ok(migration, `${step.key} publishing step has its migration`)
+  const waveMigration = migrations.find((name) =>
+    name.endsWith(
+      gameCharacterEntriesMigrationSuffix(
+        GAME_CHARACTER_ENTRY_WAVES.find((wave) => wave.key === step.waveKey)!,
+      ),
+    ),
+  )
+  assert.ok(
+    migrations.indexOf(waveMigration!) < migrations.indexOf(migration!),
+    `${step.key} runs after its wave`,
+  )
+  const sql = read(`prisma/migrations/${migration}/migration.sql`)
+  assert.equal(
+    sql,
+    buildGameCharacterPublishSql(step),
+    `${step.key} migration matches the builder; regenerate with planGameAppearanceBackfill.ts --publish ${step.key} --sql`,
+  )
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|TRUNCATE|DELETE|INSERT)\b/i)
+  assert.match(
+    sql,
+    /AND `userId` = 1 AND `isMature` = FALSE AND `isPublic` = FALSE;/,
+    `${step.key} changes only the wave's own private, non-mature rows`,
+  )
+  publishedWaves.add(step.waveKey)
+}
+for (const wave of GAME_CHARACTER_ENTRY_WAVES) {
+  if (wave.visibility === 'private') {
+    assert.ok(
+      publishedWaves.has(wave.key),
+      `${wave.key} shipped private, so a publishing step makes it public`,
+    )
   }
 }
 assert.equal(ZUZU_CAST_ENTRIES_WAVE.entries.length, 15)

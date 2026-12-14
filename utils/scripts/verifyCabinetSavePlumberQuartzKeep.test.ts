@@ -12,6 +12,21 @@
 // heroine special (Y) is pressed anywhere: the route uses the shared moveset.
 import assert from 'node:assert/strict'
 import {
+  QUARTZ_KEEP_ART,
+  quartzKeepArt,
+  quartzCuttingBackdrop,
+  plumberSpriteKeyTolerance,
+  plumberSpritePocketArea,
+  keyedSprite,
+  stagePlate,
+} from '../arcade/games/savePlumberArt'
+import {
+  QUARTZ_KEEP_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+  plumberKeeperShareRelative,
+} from '../arcade/games/savePlumberArtDelivery'
+import {
   CAMPAIGN,
   GEAR_COURSE_CODES,
   QUARTZ,
@@ -58,6 +73,43 @@ type Input = ReturnType<typeof emptyInput>
 const pilotOf = (run: PlumberRun) => run as unknown as { pilotInput(): Input }
 const { halls, cutting, vault, arena, corridor, finish } = QUARTZ
 const FLOOR = QUARTZ.floor
+
+// Opt-in paintings for this course only. The empty cache must still play.
+assert.equal(quartzKeepArt(def.code), QUARTZ_KEEP_ART)
+for (const other of ['6-3', '6-4', '6-drop', '6-h'])
+  assert.equal(quartzKeepArt(other), null)
+const room = quartzCuttingBackdrop()
+assert.equal(room.x, (cutting.from + 1) * TILE)
+assert.equal(room.x + room.w, cutting.wall * TILE)
+assert.equal(room.y, (cutting.ceiling + 1) * TILE)
+assert.equal(room.y + room.h, FLOOR * TILE)
+const defaults: readonly string[] = parsePlumberKeeperKeys(undefined)
+for (const [key, field, slug, job, image, keyed] of [
+  ['quartzKeepBackdrop', 'halls', 'backdrop', 83736, 289844, false],
+  [
+    'quartzKeepCuttingRoom',
+    'cuttingRoom',
+    'cutting-room',
+    83737,
+    289845,
+    false,
+  ],
+  ['quartzKeepWarden', 'warden', 'warden', 83738, 289846, true],
+  ['quartzKeepLedge', 'ledge', 'ledge', 83739, 289847, true],
+  ['quartzKeepBell', 'bell', 'bell', 83740, 289848, true],
+] as const) {
+  const path = QUARTZ_KEEP_ART[field]
+  const relative = 'arcade/save-the-plumber/props/quartz-keep-' + slug + '.webp'
+  assert.equal(path, '/images/' + relative)
+  assert.deepEqual(QUARTZ_KEEP_DELIVERY_CANDIDATES[key], { path, job, image })
+  assert.equal(PLUMBER_DELIVERY_ART[key], QUARTZ_KEEP_DELIVERY_CANDIDATES[key])
+  assert.equal(plumberKeeperShareRelative(PLUMBER_DELIVERY_ART[key]), relative)
+  assert.ok(!defaults.includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(plumberSpriteKeyTolerance(path), keyed ? 110 : 46)
+  assert.equal(plumberSpritePocketArea(path), 0)
+  assert.equal(keyed ? keyedSprite(path) : stagePlate(path), null)
+}
 
 // Wiring: node 6-f plays Quartz Keep, a new course with its own code.
 assert.equal(optionalCourseAtNode(QUARTZ_NODE_ID), def)

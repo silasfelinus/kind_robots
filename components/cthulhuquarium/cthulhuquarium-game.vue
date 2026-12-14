@@ -187,6 +187,22 @@
               </button>
               <button
                 type="button"
+                class="cq-hud-button relative"
+                data-testid="cq-errands-open"
+                :aria-label="errandsLabel"
+                :title="errandsLabel"
+                @click="openErrands"
+              >
+                <Icon name="kind-icon:star" class="size-4" />
+                <span
+                  v-if="tankStore.questsClaimable"
+                  class="badge badge-warning badge-xs absolute -right-1 -top-1"
+                  aria-hidden="true"
+                  >{{ tankStore.questsClaimable }}</span
+                >
+              </button>
+              <button
+                type="button"
                 class="cq-hud-button"
                 :aria-pressed="tankStore.soundOn"
                 :aria-label="
@@ -479,6 +495,25 @@
               class="cq-support-panel cq-scenery"
             >
               <h3 class="cq-rail-title">World &amp; story</h3>
+              <!-- cthulhuquarium/t-111: Charlotte's Errands, the shared
+                   daily, weekly and evergreen quest board. -->
+              <section
+                id="cq-errands"
+                ref="errandsSection"
+                class="cq-scenery-section"
+                data-testid="cq-errands"
+              >
+                <p class="text-sm opacity-80">
+                  Charlotte chalks new errands on the slate at midnight Pacific
+                  and every Monday; the rest stay up until you finish them. Your
+                  stars follow your account.
+                </p>
+                <kr-save-panel v-if="errandsConflict" game="cthulhuquarium" />
+                <kr-quest-board
+                  game="cthulhuquarium"
+                  heading="Charlotte’s Errands"
+                />
+              </section>
               <!-- cthulhuquarium/t-104: every scene seen, to watch again. -->
               <cthulhuquarium-memory-book @replay="closePanel" />
               <section class="cq-scenery-section">
@@ -924,6 +959,9 @@ import {
   type TankStock,
 } from '~/stores/cthulhuquariumTankStore'
 import { touchHitRadius } from '~/utils/aquariumTouch'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
+import { CTHULHUQUARIUM_QUEST_GAME } from '~/utils/quests/books/cthulhuquarium'
 import { useUserStore } from '~/stores/userStore'
 import {
   isTextEntry,
@@ -1336,10 +1374,30 @@ function openPanel(panel: AquariumPanel) {
       void tankStore.loadDecor()
   }
 }
-// cthulhuquarium/t-100: the title card's Memory Book and Settings buttons.
-function onTitleChoice(what: 'memories' | 'settings') {
+// cthulhuquarium/t-100: the title card's Memory Book, Errands and Settings.
+function onTitleChoice(what: 'memories' | 'settings' | 'errands') {
   if (what === 'settings') tankStore.openSettings()
+  else if (what === 'errands') openErrands()
   else selectPanel('scenery')
+}
+
+// cthulhuquarium/t-111: Charlotte's Errands. The quest progress rides the
+// shared save (utils/gameSaves/registry.ts); the tank itself is the server's.
+const gameSaves = useGameSaveStore()
+const errandsConflict = computed(
+  () => gameSaves.statusFor(CTHULHUQUARIUM_QUEST_GAME).phase === 'conflict',
+)
+const errandsLabel = computed(() =>
+  tankStore.questsClaimable
+    ? `Charlotte's Errands, ${tankStore.questsClaimable} ready to claim`
+    : "Charlotte's Errands",
+)
+const errandsSection = useTemplateRef<HTMLElement>('errandsSection')
+function openErrands() {
+  if (activePanel.value !== 'scenery') openPanel('scenery')
+  requestAnimationFrame(() =>
+    errandsSection.value?.scrollIntoView({ block: 'start' }),
+  )
 }
 
 function onVolume(value: number) {
@@ -2750,6 +2808,10 @@ onMounted(async () => {
   // load only after the story API answered (RC review, 2026-11-21).
   tankStore.loadSettings()
   tankStore.loadSoundPreference()
+  // The account's quest progress lands before anything can count toward it.
+  await gameSaves.prepare(CTHULHUQUARIUM_QUEST_GAME)
+  useQuestStore().load(CTHULHUQUARIUM_QUEST_GAME)
+  gameSaves.watch(CTHULHUQUARIUM_QUEST_GAME)
   await tankStore.load()
   await tankStore.loadCatalog()
   // cthulhuquarium/t-039: loaded eagerly, not lazily behind a panel toggle
@@ -2788,6 +2850,8 @@ onBeforeUnmount(() => {
   tankStore.flushCleanNow()
   tankStore.flushCollectNow()
   tankSound.dispose()
+  gameSaves.unwatch(CTHULHUQUARIUM_QUEST_GAME)
+  void gameSaves.autosave(CTHULHUQUARIUM_QUEST_GAME)
 })
 </script>
 

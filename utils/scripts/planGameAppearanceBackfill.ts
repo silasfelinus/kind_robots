@@ -7,12 +7,15 @@
 //   npx tsx utils/scripts/planGameAppearanceBackfill.ts --wave zuzu
 //   npx tsx utils/scripts/planGameAppearanceBackfill.ts --wave zuzu --sql
 //   npx tsx utils/scripts/planGameAppearanceBackfill.ts --entries zuzu-cast-entries [--sql]
+//   npx tsx utils/scripts/planGameAppearanceBackfill.ts --publish zuzu-cast-entries-public --sql
 //
 // --entries plans a wave of new Character entries (utils/gameCharacterEntries.ts):
 // the private rows it would create and the game links each one gets.
 import {
   GAME_CHARACTER_ENTRY_WAVES,
+  GAME_CHARACTER_PUBLISH_STEPS,
   buildGameCharacterEntriesSql,
+  buildGameCharacterPublishSql,
   validateGameCharacterEntryWave,
 } from '../gameCharacterEntries'
 import {
@@ -23,6 +26,22 @@ import {
 } from '../gameAppearanceBackfill'
 
 const args = process.argv.slice(2)
+
+const publishIndex = args.indexOf('--publish')
+if (publishIndex >= 0) {
+  const publishKey = args[publishIndex + 1]
+  const step = GAME_CHARACTER_PUBLISH_STEPS.find(
+    (item) => item.key === publishKey,
+  )
+  if (!step) {
+    console.error(
+      `Unknown publishing step "${publishKey}". Known: ${GAME_CHARACTER_PUBLISH_STEPS.map((item) => item.key).join(', ')}`,
+    )
+    process.exit(1)
+  }
+  process.stdout.write(buildGameCharacterPublishSql(step))
+  process.exit(0)
+}
 
 const entriesIndex = args.indexOf('--entries')
 if (entriesIndex >= 0) {

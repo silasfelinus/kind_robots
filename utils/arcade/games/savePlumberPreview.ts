@@ -46,6 +46,14 @@ import {
   ropewayStationBooth,
   riggingArt,
   riggingPoleBackdrop,
+  innArt,
+  innBackdropArt,
+  innBackdropBand,
+  innFurnitureSprite,
+  innTowerBackdrop,
+  innWindowSprite,
+  INN_VANE_PIVOT,
+  INN_VANE_WIDTH,
   riggingTentBackdrop,
   calliopeArt,
   calliopeBackdropArt,
@@ -12571,6 +12579,7 @@ export class PlumberRun implements ArcadeGameInstance {
     code: string,
     pan: number,
     preferred?: string | null,
+    band?: { top: number; bottom: number } | null,
   ) {
     const back = g.createLinearGradient(0, 0, 0, H)
     back.addColorStop(0, '#76d8d6')
@@ -12579,15 +12588,27 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = back
     g.fillRect(0, 0, W, H)
     const path = plumberStageArt(code)
-    const plate =
-      (preferred ? stagePlate(preferred) : null) ??
-      (path ? stagePlate(path) : null)
+    const chosen = preferred ? stagePlate(preferred) : null
+    const plate = chosen ?? (path ? stagePlate(path) : null)
     if (!plate) return
-    const cover =
-      Math.max(W / plate.naturalWidth, H / plate.naturalHeight) * 1.18
+    // A letterboxed render draws from its painted band alone.
+    const cut = chosen && band ? band : { top: 0, bottom: 1 }
+    const sy = plate.naturalHeight * cut.top
+    const sh = plate.naturalHeight * (cut.bottom - cut.top)
+    const cover = Math.max(W / plate.naturalWidth, H / sh) * 1.18
     const pw = plate.naturalWidth * cover
-    const ph = plate.naturalHeight * cover
-    g.drawImage(plate, -pan * (pw - W), H - ph, pw, ph)
+    const ph = sh * cover
+    g.drawImage(
+      plate,
+      0,
+      sy,
+      plate.naturalWidth,
+      sh,
+      -pan * (pw - W),
+      H - ph,
+      pw,
+      ph,
+    )
   }
 
   private text(
@@ -14058,6 +14079,7 @@ export class PlumberRun implements ArcadeGameInstance {
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             airshipBackdropArt(this.stage.code) ??
+            innBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             calliopeBackdropArt(this.stage.code) ??
@@ -14067,6 +14089,7 @@ export class PlumberRun implements ArcadeGameInstance {
               ? plumberStageArt(this.stage.code)
               : null))
         : null,
+      innBackdropBand(this.stage.code),
     )
     if (strongman?.over && strongman.alpha > 0) {
       // The next act's backdrop fades in over the act boundary.
@@ -14221,6 +14244,20 @@ export class PlumberRun implements ArcadeGameInstance {
         if (sw > 0 && sh > 0)
           g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
       }
+    }
+    const innTower = painted ? innArt(this.stage.code)?.tower : null
+    const towerPlate = innTower ? stagePlate(innTower) : null
+    if (towerPlate) {
+      // The painted tower room; its ledges, ladder and heart stay authored.
+      const slot = innTowerBackdrop()
+      const { sx, sy, sw, sh } = coverCrop(
+        towerPlate.naturalWidth || towerPlate.width,
+        towerPlate.naturalHeight || towerPlate.height,
+        slot.w,
+        slot.h,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(towerPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
     }
     const windmillPlates = painted ? windmillArt(this.stage.code) : null
     if (windmillPlates) {
@@ -14831,6 +14868,13 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /** A keyed Becalmed Inn prop, or null until its art is delivered. */
+  private innSprite(key: 'vane' | 'window' | 'furniture') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = innArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /**
    * A weathervane over a Hush House door: a brass arrow on a post that turns
    * to point the true route while a window is open, and hangs slack, nose
@@ -14842,6 +14886,28 @@ export class PlumberRun implements ArcadeGameInstance {
     y: number,
     point: 'left' | 'right' | null,
   ) {
+    const vane = this.innSprite('vane')
+    if (vane) {
+      // Painted brass vane pivoting on its spindle: bright and set while it
+      // points the route, dim and idly swaying while the inn is becalmed.
+      const w = INN_VANE_WIDTH
+      const h = (w * vane.height) / vane.width
+      g.save()
+      g.translate(x, y)
+      if (point === null) {
+        g.globalAlpha *= 0.55
+        g.rotate(Math.sin(this.tick / 40) * 0.08)
+      } else if (point === 'left') g.scale(-1, 1)
+      g.drawImage(
+        vane.canvas,
+        -INN_VANE_PIVOT.x * w,
+        -INN_VANE_PIVOT.y * h,
+        w,
+        h,
+      )
+      g.restore()
+      return
+    }
     g.fillStyle = '#5a4634'
     g.fillRect(x - 1, y, 2, 14)
     g.save()
@@ -14873,16 +14939,27 @@ export class PlumberRun implements ArcadeGameInstance {
       const open = this.innWindowOpen(i)
       const x = col * TILE
       const y = row * TILE
-      g.fillStyle = '#4a3326'
-      g.fillRect(x - 3, y - 3, 2 * TILE + 6, 2 * TILE + 6)
-      g.fillStyle = open ? '#9fd4f2' : '#22303f'
-      g.fillRect(x, y, 2 * TILE, 2 * TILE)
+      const painted = open ? this.innSprite('window') : null
+      if (painted) {
+        // The painted window thrown open: sky shows through its keyed pane.
+        const art = innWindowSprite(x, y, painted.height / painted.width)
+        g.fillStyle = '#9fd4f2'
+        g.fillRect(art.pane.x, art.pane.y, art.pane.w, art.pane.h)
+        g.drawImage(painted.canvas, art.x, art.y, art.w, art.h)
+      } else {
+        g.fillStyle = '#4a3326'
+        g.fillRect(x - 3, y - 3, 2 * TILE + 6, 2 * TILE + 6)
+        g.fillStyle = open ? '#9fd4f2' : '#22303f'
+        g.fillRect(x, y, 2 * TILE, 2 * TILE)
+      }
       if (open) {
-        g.fillStyle = '#f4f8ff'
-        g.fillRect(x + 4, y + 18, 12, 4)
-        g.fillStyle = '#7a5236'
-        g.fillRect(x - 10, y, 7, 2 * TILE)
-        g.fillRect(x + 2 * TILE + 3, y, 7, 2 * TILE)
+        if (!painted) {
+          g.fillStyle = '#f4f8ff'
+          g.fillRect(x + 4, y + 18, 12, 4)
+          g.fillStyle = '#7a5236'
+          g.fillRect(x - 10, y, 7, 2 * TILE)
+          g.fillRect(x + 2 * TILE + 3, y, 7, 2 * TILE)
+        }
         const left = draught.from * TILE
         const width = (draught.to - draught.from + 1) * TILE
         g.fillStyle = 'rgba(232, 246, 255, 0.5)'
@@ -14929,7 +15006,12 @@ export class PlumberRun implements ArcadeGameInstance {
         this.text(g, 'X', cordX, tassel - 6, 10, '#ffe2a0')
     }
     const { bell } = INN.tower
-    if (this.stage.code === BECALMED_INN_NODE_ID) {
+    const towerArt =
+      this.highContrast || this.customLevel || this.endless
+        ? null
+        : innArt(this.stage.code)?.tower
+    const paintedTower = !!(towerArt && stagePlate(towerArt))
+    if (this.stage.code === BECALMED_INN_NODE_ID && !paintedTower) {
       const bx = (bell.col + 0.5) * TILE
       const by = bell.row * TILE
       g.fillStyle = '#5a4634'
@@ -14954,6 +15036,29 @@ export class PlumberRun implements ArcadeGameInstance {
     flight: InnFlight,
   ) {
     const wobble = Math.sin((this.tick + p.x) / 9) * 1.5
+    const sheet = this.innSprite('furniture')
+    if (sheet) {
+      // The matching painted piece; its seat or top is the flying deck.
+      const art = innFurnitureSprite(flight.kind, p, sheet)
+      g.drawImage(
+        sheet.canvas,
+        art.sx,
+        art.sy,
+        art.sw,
+        art.sh,
+        art.x,
+        art.y + wobble,
+        art.w,
+        art.h,
+      )
+      // A warm edge keeps the standing line legible over the muted room.
+      g.fillStyle = 'rgba(255, 222, 150, 0.85)'
+      g.fillRect(p.x, p.y + wobble, p.w, 2)
+      g.fillStyle = 'rgba(232, 246, 255, 0.45)'
+      const streak = (this.tick * 2 + p.x) % 24
+      g.fillRect(p.x - 10 - streak, p.y + 8, 8, 1)
+      return
+    }
     g.save()
     g.translate(p.x, p.y + wobble)
     g.fillStyle = '#8a5a36'

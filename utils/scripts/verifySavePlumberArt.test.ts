@@ -9,6 +9,7 @@ import {
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
+  INN_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -84,6 +85,18 @@ import {
   RIGGING_ART,
   RIGGING_CODE,
   riggingArt,
+  INN_ART,
+  INN_FURNITURE_PIECES,
+  INN_INTERIOR_BAND,
+  INN_VANE_PIVOT,
+  INN_WINDOW_PANE,
+  INN_WINDOW_PANE_WIDTH,
+  innArt,
+  innBackdropArt,
+  innBackdropBand,
+  innFurnitureSprite,
+  innTowerBackdrop,
+  innWindowSprite,
   riggingPoleBackdrop,
   riggingTentBackdrop,
   CALLIOPE_ART,
@@ -139,6 +152,9 @@ import {
   MIRROR_HALL,
   MIRROR_LOOP,
   BIG_TOP_RIGGING,
+  BECALMED_INN,
+  BECALMED_INN_NODE_ID,
+  INN,
   RIGGING_POLE,
   RIGGING_TIERS,
   CALLIOPE_BELLOWS,
@@ -1361,6 +1377,90 @@ assert.equal(riggingArt(MIRROR_HALL_CODE), null)
   assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start], 'B')
   assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start + 1], '.')
   assert.equal(tent.x + tent.w, RIGGING_POLE.start * TILE)
+}
+
+// The Becalmed Inn (stage 5-h): five reviewed keepers, opt-in delivery.
+assert.deepEqual(INN_DELIVERY_CANDIDATES, {
+  becalmedInnInterior: { path: INN_ART.interior, job: 83675, image: 289505 },
+  becalmedInnBellTower: { path: INN_ART.tower, job: 83676, image: 289506 },
+  becalmedInnWeathervane: { path: INN_ART.vane, job: 83677, image: 289507 },
+  becalmedInnOpenWindow: { path: INN_ART.window, job: 83678, image: 289508 },
+  becalmedInnFlyingFurniture: {
+    path: INN_ART.furniture,
+    job: 83679,
+    image: 289509,
+  },
+})
+assert.equal(new Set(Object.values(INN_ART)).size, 5)
+for (const [key, candidate] of Object.entries(INN_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn inn.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The window's pane, the chair's ladder back and the vane's tail seal pockets.
+assert.equal(plumberSpritePocketArea(INN_ART.window), 12)
+assert.equal(plumberSpritePocketArea(INN_ART.furniture), 12)
+assert.equal(plumberSpritePocketArea(INN_ART.vane), 1)
+assert.equal(plumberSpritePocketArea(INN_ART.interior), 0)
+// Only the haloed props key wider; every other sprite keeps the default.
+for (const path of [INN_ART.window, INN_ART.vane, INN_ART.furniture])
+  assert.equal(plumberSpriteKeyTolerance(path), 110)
+assert.equal(plumberSpriteKeyTolerance(INN_ART.tower), 46)
+assert.equal(plumberSpriteKeyTolerance(RIGGING_ART.trapeze), 46)
+assert.equal(innArt(BECALMED_INN_NODE_ID), INN_ART)
+assert.equal(innArt(RIGGING_CODE), null)
+assert.equal(innBackdropArt(BECALMED_INN_NODE_ID), INN_ART.interior)
+assert.equal(innBackdropArt('5-3'), null)
+// The letterboxed dining room draws from its painted band only.
+assert.deepEqual(innBackdropBand(BECALMED_INN_NODE_ID), INN_INTERIOR_BAND)
+assert.equal(innBackdropBand(RIGGING_CODE), null)
+assert.ok(INN_INTERIOR_BAND.top > 0.1 && INN_INTERIOR_BAND.top < 0.2)
+assert.ok(INN_INTERIOR_BAND.bottom > 0.75 && INN_INTERIOR_BAND.bottom < 0.85)
+{
+  assert.equal(BECALMED_INN.code, BECALMED_INN_NODE_ID)
+  const rows = BECALMED_INN.rows
+  // The tower plate fills exactly the bell tower's open room.
+  const { tower } = INN
+  const slot = innTowerBackdrop()
+  assert.equal(slot.x, (tower.left + 1) * TILE)
+  assert.equal(slot.x + slot.w, (tower.left + tower.width - 1) * TILE)
+  assert.equal(slot.y, (tower.top + 1) * TILE)
+  assert.equal(slot.y + slot.h, tower.floor * TILE)
+  assert.equal(rows[tower.top]![tower.left + 1], 'B')
+  assert.equal(rows[tower.floor - 1]![tower.left], 'B')
+  assert.equal(rows[tower.floor]![tower.exit], 'E')
+  // The open window's pane is centred on the two-tile window.
+  const art = innWindowSprite(160, 176, 471 / 534)
+  assert.ok(Math.abs(art.pane.w - INN_WINDOW_PANE_WIDTH) < 1e-9)
+  assert.ok(Math.abs(art.pane.x + art.pane.w / 2 - (160 + TILE)) < 1e-9)
+  assert.ok(Math.abs(art.pane.y + art.pane.h / 2 - (176 + TILE)) < 1e-9)
+  assert.ok(INN_WINDOW_PANE.left < INN_WINDOW_PANE.right)
+  assert.ok(INN_VANE_PIVOT.x > 0.4 && INN_VANE_PIVOT.x < 0.6)
+  // The furniture sheet's three pieces do not overlap, left to right, and
+  // each piece's standing surface lands on its flying deck's top.
+  const { chair, table, dresser } = INN_FURNITURE_PIECES
+  assert.ok(chair.right < table.left && table.right < dresser.left)
+  const sheet = { width: 256, height: 93 }
+  const flying = BECALMED_INN.wildwater!.stormIndoors!.furniture
+  assert.deepEqual(
+    flying.map((piece) => piece.kind),
+    ['chair', 'table', 'dresser'],
+  )
+  for (const piece of flying) {
+    const deck = { x: 320, y: 200, w: piece.w * TILE }
+    const sprite = innFurnitureSprite(piece.kind, deck, sheet)
+    const stand = INN_FURNITURE_PIECES[piece.kind].stand
+    assert.ok(Math.abs(sprite.y + stand * sprite.h - deck.y) < 1e-9)
+    assert.equal(sprite.x, deck.x)
+    assert.equal(sprite.w, deck.w)
+    assert.ok(sprite.sx >= 0 && sprite.sx + sprite.sw <= sheet.width + 1e-9)
+  }
 }
 
 // Calliope Keep (stage 4-f): four reviewed keepers, opt-in delivery.

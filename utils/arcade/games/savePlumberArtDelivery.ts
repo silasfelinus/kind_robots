@@ -496,6 +496,41 @@ export const RIGGING_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Becalmed Inn keepers (Conductor BECALMED-INN ledger, reviewed 2026-12-13):
+// the dining room (cropped to its painted band) as the Hush House's far
+// backdrop, the bell tower interior inside the tower room, the keyed brass
+// weathervane over each door, the thrown-open window and the Storm Indoors
+// furniture sheet (chair, table, dresser). Draughts, vanes' direction,
+// furniture flights and collision stay code-owned; opt-in, writes still
+// require admin curation.
+export const INN_DELIVERY_CANDIDATES = {
+  becalmedInnInterior: {
+    path: `${ROOT}/props/becalmed-inn-interior.webp`,
+    job: 83675,
+    image: 289505,
+  },
+  becalmedInnBellTower: {
+    path: `${ROOT}/props/becalmed-inn-bell-tower.webp`,
+    job: 83676,
+    image: 289506,
+  },
+  becalmedInnWeathervane: {
+    path: `${ROOT}/props/becalmed-inn-weathervane.webp`,
+    job: 83677,
+    image: 289507,
+  },
+  becalmedInnOpenWindow: {
+    path: `${ROOT}/props/becalmed-inn-open-window.webp`,
+    job: 83678,
+    image: 289508,
+  },
+  becalmedInnFlyingFurniture: {
+    path: `${ROOT}/props/becalmed-inn-flying-furniture.webp`,
+    job: 83679,
+    image: 289509,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Calliope Keep keepers (Conductor CALLIOPE-KEEP ledger, reviewed
 // 2026-12-13): the organ loft as the keep's far backdrop, the bellows room
 // inside the two pipe rooms, the keyed steam organ front for The Calliope and
@@ -607,6 +642,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
+  ...INN_DELIVERY_CANDIDATES,
   ...CALLIOPE_DELIVERY_CANDIDATES,
   ...ROPEWAY_DELIVERY_CANDIDATES,
   ...AIRSHIP_DELIVERY_CANDIDATES,

@@ -55,7 +55,20 @@ import {
   INN_VANE_PIVOT,
   INN_VANE_WIDTH,
   riggingTentBackdrop,
+  calliopeArt,
+  calliopeBackdropArt,
+  calliopeOrganSprite,
+  calliopePistonSprite,
+  calliopeRoomBackdrops,
+  CALLIOPE_ORGAN_PIPES,
+  CALLIOPE_ORGAN_PIPE_BOTTOM,
   windfallBackdropArt,
+  windmillArt,
+  windmillBackdropArt,
+  windmillCloudSprite,
+  windmillRoomBackdrops,
+  windmillTowerSprite,
+  WINDMILL_SAIL_SPAR,
   LAMPLIGHT_ART,
   PARADE_ART,
   paradeFloatHullArt,
@@ -13857,7 +13870,9 @@ export class PlumberRun implements ArcadeGameInstance {
             innBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
+            calliopeBackdropArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
+            windmillBackdropArt(this.stage.code) ??
             (chapelCourse(this.stage.code)
               ? plumberStageArt(this.stage.code)
               : null))
@@ -14032,6 +14047,27 @@ export class PlumberRun implements ArcadeGameInstance {
       if (sw > 0 && sh > 0)
         g.drawImage(towerPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
     }
+    const windmillPlates = painted ? windmillArt(this.stage.code) : null
+    if (windmillPlates) {
+      // Painted rooms and tower only: walls, wheels, hub and decks stay authored.
+      const plate = stagePlate(windmillPlates.gearRoom)
+      if (plate)
+        for (const slot of windmillRoomBackdrops()) {
+          const { sx, sy, sw, sh } = coverCrop(
+            plate.naturalWidth || plate.width,
+            plate.naturalHeight || plate.height,
+            slot.w,
+            slot.h,
+          )
+          if (sw > 0 && sh > 0)
+            g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        }
+      const tower = keyedSprite(windmillPlates.tower)
+      if (tower) {
+        const { x, y, w, h } = windmillTowerSprite(tower.height / tower.width)
+        g.drawImage(tower.canvas, x, y, w, h)
+      }
+    }
     const riggingPlates = painted ? riggingArt(this.stage.code) : null
     if (riggingPlates) {
       // Painted backdrops only: tiers, pole ledges and doors stay authored.
@@ -14091,6 +14127,30 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(booth.canvas, x, y, w, h)
       }
     }
+    const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
+    const bellowsPlate = bellows ? stagePlate(bellows) : null
+    if (bellowsPlate)
+      // Both pipe rooms get the bellows room; vents and ledges stay authored.
+      for (const slot of calliopeRoomBackdrops()) {
+        const { sx, sy, sw, sh } = coverCrop(
+          bellowsPlate.naturalWidth || bellowsPlate.width,
+          bellowsPlate.naturalHeight || bellowsPlate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(
+            bellowsPlate,
+            sx,
+            sy,
+            sw,
+            sh,
+            slot.x,
+            slot.y,
+            slot.w,
+            slot.h,
+          )
+      }
     const turn = this.greenhouseTurn
     const spin = this.wildwater?.spin
     if (turn && spin) {
@@ -14103,6 +14163,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.renderSortingYard(g)
     this.renderTiles(g)
+    this.renderWindmillCloud(g)
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
     if (this.highContrast) this.renderContrastEdges(g)
@@ -16014,6 +16075,21 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /** A keyed Windmill Platform prop, or null until its art is delivered. */
+  private windmillSprite(key: 'sail' | 'cloud') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = windmillArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /** The painted cloud island over Windmill Platform's cloud ledge. */
+  private renderWindmillCloud(g: CanvasRenderingContext2D) {
+    const cloud = this.windmillSprite('cloud')
+    if (!cloud) return
+    const { x, y, w, h } = windmillCloudSprite(cloud.height / cloud.width)
+    g.drawImage(cloud.canvas, x, y, w, h)
+  }
+
   /**
    * Windmill Platform's wheels: canvas sails from the hub to each sail deck,
    * or a toothed gear wheel with a tooth under each deck.
@@ -16026,10 +16102,28 @@ export class PlumberRun implements ArcadeGameInstance {
         (p) => p.mill && p.baseX === x && p.baseY === y,
       )
       if (wheel.look === 'sail') {
+        const blade = this.windmillSprite('sail')
         for (const deck of decks) {
           const tipX = deck.x + deck.w / 2
           const tipY = deck.y + 4
           const angle = Math.atan2(tipY - y, tipX - x)
+          if (blade) {
+            // The painted blade's spar runs from the hub to its sail deck.
+            const length = Math.hypot(tipX - x, tipY - y)
+            const height = (length * blade.height) / blade.width
+            g.save()
+            g.translate(x, y)
+            g.rotate(angle)
+            g.drawImage(
+              blade.canvas,
+              0,
+              -WINDMILL_SAIL_SPAR * height,
+              length,
+              height,
+            )
+            g.restore()
+            continue
+          }
           const nx = -Math.sin(angle) * 9
           const ny = Math.cos(angle) * 9
           g.fillStyle = 'rgba(246, 236, 210, 0.85)'
@@ -16387,7 +16481,15 @@ export class PlumberRun implements ArcadeGameInstance {
           Math.max(0, this.stage.rows * TILE - p.y),
         )
       }
-      if (
+      const piston = p.kind === 'piston' ? this.calliopeSprite('piston') : null
+      if (piston) {
+        // The painted striped deck is the standing line.
+        const { x, y, w, h } = calliopePistonSprite(
+          p,
+          piston.height / piston.width,
+        )
+        g.drawImage(piston.canvas, x, y, w, h)
+      } else if (
         !drawSprite(
           g,
           '/images/arcade/save-the-plumber/props/brass-lift.webp',
@@ -19106,19 +19208,46 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
-  /** Old Pulpjaw: a press head on a screw, his plate, drips and crown valve. */
+  /** A keyed Calliope Keep prop, or null until its art is delivered. */
+  private calliopeSprite(key: 'organ' | 'piston') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = calliopeArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /** The Calliope: a steam organ whose pipes light, its keys and notes. */
   private renderCalliope(g: CanvasRenderingContext2D, boss: Boss) {
     const arena = this.calliopeArena!
     if (boss.state === 'defeat' && this.tick % 8 < 4) return
-    g.fillStyle = '#713e63'
-    g.fillRect(boss.x - 24, boss.floor - 58, 48, 58)
-    for (let i = 0; i < 3; i++) {
-      const x = boss.x - 20 + i * 16
-      const height = 64 + i * 8
-      g.fillStyle = i < this.calliopePipes ? '#ffe498' : '#ad8258'
-      g.fillRect(x, boss.floor - height, 12, height - 22)
-      g.fillStyle = '#614057'
-      g.fillRect(x + 2, boss.floor - height + 4, 8, 4)
+    const organ = this.calliopeSprite('organ')
+    if (organ) {
+      // Painted organ; each lit pipe glows over its painted pipe.
+      const { x, y, w, h } = calliopeOrganSprite(
+        boss.x,
+        boss.floor,
+        organ.height / organ.width,
+      )
+      g.drawImage(organ.canvas, x, y, w, h)
+      g.fillStyle = 'rgba(255, 228, 152, 0.6)'
+      for (const [i, pipe] of CALLIOPE_ORGAN_PIPES.entries())
+        if (i < this.calliopePipes)
+          g.fillRect(
+            x + pipe.left * w,
+            y + pipe.top * h,
+            (pipe.right - pipe.left) * w,
+            (CALLIOPE_ORGAN_PIPE_BOTTOM - pipe.top) * h,
+          )
+    } else {
+      g.fillStyle = '#713e63'
+      g.fillRect(boss.x - 24, boss.floor - 58, 48, 58)
+      for (let i = 0; i < 3; i++) {
+        const x = boss.x - 20 + i * 16
+        const height = 64 + i * 8
+        g.fillStyle = i < this.calliopePipes ? '#ffe498' : '#ad8258'
+        g.fillRect(x, boss.floor - height, 12, height - 22)
+        g.fillStyle = '#614057'
+        g.fillRect(x + 2, boss.floor - height + 4, 8, 4)
+      }
     }
     for (const col of arena.keys) {
       g.fillStyle = '#f7dfad'

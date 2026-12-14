@@ -14,6 +14,7 @@ import {
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
+  WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
   AIRSHIP,
@@ -21,6 +22,8 @@ import {
   RIGGING_TIERS,
   INN,
   BECALMED_INN_NODE_ID,
+  CALLIOPE_BELLOWS,
+  CALLIOPE_OFFBEAT,
   PARADE_FLOATS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -40,10 +43,12 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
   INN_DELIVERY_CANDIDATES,
+  CALLIOPE_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -309,6 +314,77 @@ export function mirrorGalleryBackdrop() {
   }
 }
 
+export const WINDMILL_ART = {
+  country: WINDMILL_DELIVERY_CANDIDATES.windmillCountryBackdrop.path,
+  gearRoom: WINDMILL_DELIVERY_CANDIDATES.windmillGearRoomInterior.path,
+  tower: WINDMILL_DELIVERY_CANDIDATES.windmillTower.path,
+  sail: WINDMILL_DELIVERY_CANDIDATES.windmillSail.path,
+  cloud: WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path,
+} as const
+
+/** Windmill Platform is stage code 5-windmill (map node 5-2). */
+export const WINDMILL_CODE = '5-windmill'
+
+/** Windmill Platform art only on stage 5-windmill. */
+export function windmillArt(code: string) {
+  return code === WINDMILL_CODE ? WINDMILL_ART : null
+}
+
+/** Windmill country is Windmill Platform's far backdrop. */
+export function windmillBackdropArt(code: string): string | null {
+  return code === WINDMILL_CODE ? WINDMILL_ART.country : null
+}
+
+/**
+ * The two windmill rooms' painted interiors, in stage pixels: exactly the
+ * open space inside each room's walls, roof and floor.
+ */
+export function windmillRoomBackdrops() {
+  return WINDMILL.rooms.map(({ left, top, floor, width }) => ({
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }))
+}
+
+/** The stone base's share of the keyed tower sprite's width. */
+export const WINDMILL_TOWER_BASE = 388 / 410
+
+/**
+ * The painted tower, in stage pixels: its stone base spans the mill's tile
+ * tower and stands on the yard floor, centred on the sail hub, so its cap
+ * rises to the hub. Drawn behind the tiles. `aspect` is height / width.
+ */
+export function windmillTowerSprite(aspect: number) {
+  const { tower, sails, floor } = WINDMILL
+  const w = ((tower.to - tower.from + 1) * TILE) / WINDMILL_TOWER_BASE
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 2.5)
+  return { x: sails.col * TILE - w / 2, y: floor * TILE - h, w, h }
+}
+
+/** Where the blade's straight spar runs in the keyed sail sprite. */
+export const WINDMILL_SAIL_SPAR = 0.93
+
+/** Where the flat top she stands on sits in the keyed cloud island sprite. */
+export const WINDMILL_CLOUD_TOP = 0.03
+
+/**
+ * The painted cloud island over the cloud ledge, in stage pixels: its flat
+ * top is the ledge's standing line and spans the ledge.
+ */
+export function windmillCloudSprite(aspect: number) {
+  const { cloud } = WINDMILL
+  const w = (cloud.to - cloud.from + 1) * TILE
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.35)
+  return {
+    x: cloud.from * TILE,
+    y: cloud.row * TILE - WINDMILL_CLOUD_TOP * h,
+    w,
+    h,
+  }
+}
+
 /** Mirror Ticket Hall art only on stage 4-3. */
 export function mirrorHallArt(code: string) {
   return code === MIRROR_HALL_CODE ? MIRROR_HALL_ART : null
@@ -473,6 +549,82 @@ export function innFurnitureSprite(
   const w = deck.w
   const h = sw > 0 ? (w * sh) / sw : w
   return { sx, sy, sw, sh, x: deck.x, y: deck.y - piece.stand * h, w, h }
+}
+
+export const CALLIOPE_ART = {
+  loft: CALLIOPE_DELIVERY_CANDIDATES.calliopeOrganLoft.path,
+  bellows: CALLIOPE_DELIVERY_CANDIDATES.calliopeBellowsRoom.path,
+  organ: CALLIOPE_DELIVERY_CANDIDATES.calliopeOrganFront.path,
+  piston: CALLIOPE_DELIVERY_CANDIDATES.calliopeBeatPiston.path,
+} as const
+
+/** Calliope Keep is stage code 4-f (map node 4-f). */
+export const CALLIOPE_CODE = '4-f'
+
+/** Calliope Keep art only on stage 4-f. */
+export function calliopeArt(code: string) {
+  return code === CALLIOPE_CODE ? CALLIOPE_ART : null
+}
+
+/** The organ loft is the keep's far backdrop. */
+export function calliopeBackdropArt(code: string): string | null {
+  return code === CALLIOPE_CODE ? CALLIOPE_ART.loft : null
+}
+
+/**
+ * The bellows and offbeat pipe rooms' painted interiors, in stage pixels:
+ * exactly the open space inside each room's walls, roof and floor.
+ */
+export function calliopeRoomBackdrops() {
+  return [CALLIOPE_BELLOWS, CALLIOPE_OFFBEAT].map(
+    ({ start, top, floor, width }) => ({
+      x: (start + 1) * TILE,
+      y: (top + 1) * TILE,
+      w: (width - 2) * TILE,
+      h: (floor - top - 1) * TILE,
+    }),
+  )
+}
+
+/** The painted organ's height in stage pixels, standing on the boss floor. */
+export const CALLIOPE_ORGAN_HEIGHT = 96
+
+/**
+ * The organ's three pipes in its keyed sprite, left (shortest) to right, as
+ * fractions of the sprite: each lights as The Calliope's code pipes do.
+ */
+export const CALLIOPE_ORGAN_PIPES = [
+  { left: 0.24, right: 0.34, top: 0.29 },
+  { left: 0.43, right: 0.54, top: 0.16 },
+  { left: 0.63, right: 0.77, top: 0.05 },
+] as const
+export const CALLIOPE_ORGAN_PIPE_BOTTOM = 0.48
+
+/**
+ * The painted steam organ in stage pixels: standing on the boss floor,
+ * centred on The Calliope. `aspect` is the keyed sprite's height / width.
+ */
+export function calliopeOrganSprite(cx: number, floor: number, aspect: number) {
+  const h = CALLIOPE_ORGAN_HEIGHT
+  const w = h / (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.6)
+  return { x: cx - w / 2, y: floor - h, w, h }
+}
+
+/** Where the striped deck she stands on sits in the keyed piston sprite. */
+export const CALLIOPE_PISTON_DECK = { top: 0.02 }
+
+/**
+ * The painted beat piston over a piston platform, in stage pixels: its
+ * striped deck spans the platform and its top is the standing line, so the
+ * brass body and gear hang below.
+ */
+export function calliopePistonSprite(
+  platform: { x: number; y: number; w: number },
+  aspect: number,
+) {
+  const w = platform.w
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.4)
+  return { x: platform.x, y: platform.y - CALLIOPE_PISTON_DECK.top * h, w, h }
 }
 
 export const ROPEWAY_ART = {
@@ -1014,6 +1166,10 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
     (keeper) => [keeper.path, 12] as const,
   ),
   [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+  // The tower's balcony rail and the sail's lattice enclose keyed gaps only
+  // a few keyed pixels each.
+  [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 1],
+  [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 1],
   // The car's hanger arm and the booth's windows enclose keyed pockets.
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
@@ -1028,6 +1184,9 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [AIRSHIP_DELIVERY_CANDIDATES.airshipCraneHook.path, 12],
   // The Tent Collapse sheet's grommets are a few keyed pixels each.
   [RIGGING_DELIVERY_CANDIDATES.riggingCollapseCanvas.path, 1],
+  // The organ's pipe rack and the piston's gear enclose small keyed pockets.
+  [CALLIOPE_DELIVERY_CANDIDATES.calliopeOrganFront.path, 12],
+  [CALLIOPE_DELIVERY_CANDIDATES.calliopeBeatPiston.path, 12],
 ])
 
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
@@ -1037,10 +1196,15 @@ export function plumberSpritePocketArea(src: string): number {
 
 // The inn's window, vane and furniture carry a wide purple halo round
 // their outlines, so they key a little further from the backdrop colour.
+// The windmill tower, sail and cloud island carry a wide purple halo round
+// their outlines, so they key a little further from the backdrop colour.
 const KEY_TOLERANCE = new Map<string, number>([
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],
+  [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],
+  [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
+  [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],
 ])
 
 /** How far from the backdrop colour a sprite's background is keyed. */

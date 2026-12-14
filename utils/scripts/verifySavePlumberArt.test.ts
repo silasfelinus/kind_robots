@@ -10,7 +10,9 @@ import {
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
   INN_DELIVERY_CANDIDATES,
+  CALLIOPE_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
+  WINDMILL_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -73,6 +75,7 @@ import {
   keyedSprite,
   plumberHeroine,
   plumberSpritePocketArea,
+  plumberSpriteKeyTolerance,
   MIRROR_HALL_ART,
   MIRROR_HALL_BACKDROP_ROWS,
   MIRROR_HALL_CODE,
@@ -97,6 +100,17 @@ import {
   plumberSpriteKeyTolerance,
   riggingPoleBackdrop,
   riggingTentBackdrop,
+  CALLIOPE_ART,
+  CALLIOPE_CODE,
+  CALLIOPE_ORGAN_HEIGHT,
+  CALLIOPE_ORGAN_PIPES,
+  CALLIOPE_ORGAN_PIPE_BOTTOM,
+  CALLIOPE_PISTON_DECK,
+  calliopeArt,
+  calliopeBackdropArt,
+  calliopeOrganSprite,
+  calliopePistonSprite,
+  calliopeRoomBackdrops,
   AIRSHIP_ART,
   AIRSHIP_CODE,
   AIRSHIP_HOOK_PLANK,
@@ -105,6 +119,15 @@ import {
   airshipHoldBackdrop,
   airshipHookSprite,
   ROPEWAY_ART,
+  WINDMILL_ART,
+  WINDMILL_CLOUD_TOP,
+  WINDMILL_CODE,
+  WINDMILL_TOWER_BASE,
+  windmillArt,
+  windmillBackdropArt,
+  windmillCloudSprite,
+  windmillRoomBackdrops,
+  windmillTowerSprite,
   ROPEWAY_CAR_ROOF,
   ROPEWAY_CODE,
   ROPEWAY_STATION_BOOTH_COLS,
@@ -135,8 +158,13 @@ import {
   INN,
   RIGGING_POLE,
   RIGGING_TIERS,
+  CALLIOPE_BELLOWS,
+  CALLIOPE_KEEP,
+  CALLIOPE_OFFBEAT,
   ROPEWAY,
   ROPEWAY_HOME,
+  WINDMILL,
+  WINDMILL_PLATFORM,
   AIRSHIP,
   AIRSHIP_SORTING_YARD,
   WORLD_FOUR,
@@ -1436,6 +1464,75 @@ assert.ok(INN_INTERIOR_BAND.bottom > 0.75 && INN_INTERIOR_BAND.bottom < 0.85)
   }
 }
 
+// Calliope Keep (stage 4-f): four reviewed keepers, opt-in delivery.
+assert.deepEqual(CALLIOPE_DELIVERY_CANDIDATES, {
+  calliopeOrganLoft: { path: CALLIOPE_ART.loft, job: 83680, image: 289510 },
+  calliopeBellowsRoom: {
+    path: CALLIOPE_ART.bellows,
+    job: 83681,
+    image: 289511,
+  },
+  calliopeOrganFront: { path: CALLIOPE_ART.organ, job: 83682, image: 289512 },
+  calliopeBeatPiston: { path: CALLIOPE_ART.piston, job: 83683, image: 289513 },
+})
+assert.equal(new Set(Object.values(CALLIOPE_ART)).size, 4)
+for (const [key, candidate] of Object.entries(CALLIOPE_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn keep.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.organ), 12)
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.piston), 12)
+assert.equal(plumberSpritePocketArea(CALLIOPE_ART.loft), 0)
+assert.equal(calliopeArt(CALLIOPE_CODE), CALLIOPE_ART)
+assert.equal(calliopeArt(RIGGING_CODE), null)
+assert.equal(calliopeBackdropArt(CALLIOPE_CODE), CALLIOPE_ART.loft)
+assert.equal(calliopeBackdropArt('4-1'), null)
+{
+  assert.equal(CALLIOPE_KEEP.code, CALLIOPE_CODE)
+  const rows = CALLIOPE_KEEP.rows
+  // Each pipe-room plate fills exactly its room's open interior.
+  const rooms = [CALLIOPE_BELLOWS, CALLIOPE_OFFBEAT]
+  const slots = calliopeRoomBackdrops()
+  assert.equal(slots.length, rooms.length)
+  for (const [index, room] of rooms.entries()) {
+    const slot = slots[index]!
+    assert.equal(slot.x, (room.start + 1) * TILE)
+    assert.equal(slot.x + slot.w, (room.start + room.width - 1) * TILE)
+    assert.equal(slot.y, (room.top + 1) * TILE)
+    assert.equal(slot.y + slot.h, room.floor * TILE)
+    assert.equal(rows[room.top]![room.start + 1], 'B')
+    assert.equal(rows[room.floor - 1]![room.start], 'B')
+    assert.equal(rows[room.floor]![room.exit], 'E')
+  }
+  // The organ stands on the boss floor, centred on The Calliope.
+  const organ = calliopeOrganSprite(400, 320, 1.61)
+  assert.equal(organ.y + organ.h, 320)
+  assert.equal(organ.h, CALLIOPE_ORGAN_HEIGHT)
+  assert.ok(Math.abs(organ.x + organ.w / 2 - 400) < 1e-9)
+  // Pipes run left (shortest) to right (tallest), inside the sprite.
+  for (const [i, pipe] of CALLIOPE_ORGAN_PIPES.entries()) {
+    assert.ok(pipe.left < pipe.right && pipe.right <= 1)
+    assert.ok(pipe.top < CALLIOPE_ORGAN_PIPE_BOTTOM)
+    if (i) assert.ok(pipe.top < CALLIOPE_ORGAN_PIPES[i - 1]!.top)
+  }
+  // The painted piston's striped deck is the platform's standing line and width.
+  const platform = { x: 100, y: 200, w: TILE * 3 }
+  const piston = calliopePistonSprite(platform, 0.4)
+  assert.ok(
+    Math.abs(piston.y + CALLIOPE_PISTON_DECK.top * piston.h - platform.y) <
+      1e-9,
+  )
+  assert.equal(piston.x, platform.x)
+  assert.equal(piston.w, platform.w)
+}
+
 // Ropeway Home (stage 5-ropeway): four reviewed keepers, opt-in delivery.
 assert.deepEqual(ROPEWAY_DELIVERY_CANDIDATES, {
   ropewayCliffHomes: { path: ROPEWAY_ART.cliff, job: 83666, image: 289491 },
@@ -1499,6 +1596,86 @@ assert.equal(ropewayBackdropArt('5-1'), null)
   assert.equal(car.y + ROPEWAY_CAR_ROOF.top * car.h, platform.y)
   assert.ok(Math.abs(car.w * ROPEWAY_CAR_ROOF.width - platform.w) < 1e-9)
   assert.equal(car.x + car.w / 2, platform.x + platform.w / 2)
+}
+
+// Windmill Platform (stage 5-windmill): five reviewed keepers, opt-in delivery.
+assert.deepEqual(WINDMILL_DELIVERY_CANDIDATES, {
+  windmillCountryBackdrop: {
+    path: WINDMILL_ART.country,
+    job: 83684,
+    image: 289514,
+  },
+  windmillGearRoomInterior: {
+    path: WINDMILL_ART.gearRoom,
+    job: 83685,
+    image: 289515,
+  },
+  windmillTower: { path: WINDMILL_ART.tower, job: 83686, image: 289516 },
+  windmillSail: { path: WINDMILL_ART.sail, job: 83687, image: 289517 },
+  cloudIsland: { path: WINDMILL_ART.cloud, job: 83688, image: 289518 },
+})
+assert.equal(new Set(Object.values(WINDMILL_ART)).size, 5)
+for (const [key, candidate] of Object.entries(WINDMILL_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn windmills.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The tower's balcony rail and the sail's lattice enclose tiny keyed gaps.
+assert.equal(plumberSpritePocketArea(WINDMILL_ART.tower), 1)
+assert.equal(plumberSpritePocketArea(WINDMILL_ART.sail), 1)
+assert.equal(plumberSpritePocketArea(WINDMILL_ART.cloud), 0)
+// Their purple outline halos key further out; everything else keeps 46.
+assert.equal(plumberSpriteKeyTolerance(WINDMILL_ART.tower), 100)
+assert.equal(plumberSpriteKeyTolerance(WINDMILL_ART.sail), 100)
+assert.equal(plumberSpriteKeyTolerance(WINDMILL_ART.cloud), 80)
+assert.equal(plumberSpriteKeyTolerance(WINDMILL_ART.country), 46)
+assert.equal(plumberSpriteKeyTolerance(ROPEWAY_ART.car), 46)
+assert.equal(windmillArt(WINDMILL_CODE), WINDMILL_ART)
+assert.equal(windmillArt(ROPEWAY_CODE), null)
+assert.equal(windmillBackdropArt(WINDMILL_CODE), WINDMILL_ART.country)
+assert.equal(windmillBackdropArt('5-2'), null)
+{
+  assert.equal(WINDMILL_PLATFORM.code, WINDMILL_CODE)
+  const rows = WINDMILL_PLATFORM.rows
+  // Each room plate fills exactly its room's open interior.
+  const rooms = windmillRoomBackdrops()
+  assert.equal(rooms.length, WINDMILL.rooms.length)
+  for (const [index, room] of WINDMILL.rooms.entries()) {
+    const slot = rooms[index]!
+    assert.equal(slot.x, (room.left + 1) * TILE)
+    assert.equal(slot.x + slot.w, (room.left + room.width - 1) * TILE)
+    assert.equal(slot.y, (room.top + 1) * TILE)
+    assert.equal(slot.y + slot.h, room.floor * TILE)
+    assert.equal(rows[room.top]![room.left + 1], 'B')
+    assert.equal(rows[room.floor]![room.exit], 'E')
+  }
+  // The tower's stone base spans the tile tower on the floor, under the hub.
+  const { tower, sails, floor, cloud } = WINDMILL
+  const body = windmillTowerSprite(2.49)
+  assert.ok(
+    Math.abs(
+      body.w * WINDMILL_TOWER_BASE - (tower.to - tower.from + 1) * TILE,
+    ) < 1e-9,
+  )
+  assert.equal(body.y + body.h, floor * TILE)
+  assert.equal(body.x + body.w / 2, sails.col * TILE)
+  assert.ok(body.y < sails.row * TILE)
+  // The cloud island's flat top is the cloud ledge's standing line.
+  const island = windmillCloudSprite(0.35)
+  assert.ok(
+    Math.abs(island.y + WINDMILL_CLOUD_TOP * island.h - cloud.row * TILE) <
+      1e-9,
+  )
+  assert.equal(island.x, cloud.from * TILE)
+  assert.equal(island.w, (cloud.to - cloud.from + 1) * TILE)
+  for (let col = cloud.from; col <= cloud.to; col++)
+    assert.equal(rows[cloud.row]![col], '=')
 }
 
 // Airship Sorting Yard (stage 5-airship): five reviewed keepers, opt-in delivery.

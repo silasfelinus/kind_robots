@@ -340,6 +340,13 @@ export type WildwaterDef = {
    * beat. When it sweeps along the step it trips her unless she is in the air.
    */
   skipRopes?: { row: number; from: number; to: number; phase: number }[]
+  /**
+   * Charged (GEN2-WORLDS.md 5-4 Lightning Rod Run): she is magnetized to the
+   * tower's iron while Wildwater lasts. Pressing into a wall walks her up it,
+   * and once her head meets a ceiling she sticks to it and walks along it
+   * upside down until she presses Down or jump, or the ceiling ends.
+   */
+  charged?: true
 }
 
 /**
@@ -906,6 +913,14 @@ export type StageDef = {
   darkZones?: { from: number; to: number; top: number; bottom: number }[]
   /** Moss lanterns fixed to tunnel walls: each lights the dark around it. */
   mossSconces?: { col: number; row: number }[]
+  /**
+   * Lightning rods (GEN2-WORLDS.md 5-4 Lightning Rod Run). Each stands on the
+   * floor whose top is row `row` at column `col`. Every `period` ticks
+   * (offset by `phase`) it hums for a moment, the telegraph, then takes a
+   * strike that fills the air of its storey near the rod. Ballast Boots draw
+   * the strike to a heroine from much further away.
+   */
+  lightningRods?: { col: number; row: number; period: number; phase: number }[]
   /** Rain blows across the screen. */
   storm?: true
   snow?: boolean
@@ -10758,6 +10773,238 @@ export const ROPEWAY_HOME: StageDef = {
   rows: ropewayRows(),
 }
 
+/**
+ * Lightning Rod Run (5-4, GEN2-WORLDS.md): a storm-tower climb under
+ * lightning. She starts in the tower's iron atrium and climbs the lower
+ * tower storey by storey, east and west in turn, hopping up through the
+ * one-way girder at the end of each storey. Every storey above the ground
+ * has a lightning rod that hums before each strike: she passes it between
+ * strikes. The lower tower tops out on the transformer landing, the mid
+ * checkpoint, where a pipe door leads down into the coil room and Ballast
+ * Boots wait at the edge of the storm gallery. Gusts sweep the gallery's
+ * girders over the drop; the boots hold her against them, but they draw a
+ * strike from five tiles away. The upper tower climbs on to the roof,
+ * where the Test is four rods on rising perches striking in sequence, and
+ * the summit goal beyond them. The Gear sits at the tip of the top rod over
+ * the summit, reached in the gap between two strikes. Charged, the
+ * Wildwater, magnetizes her: she walks up the atrium wall and along its
+ * ceiling to the Pearl.
+ */
+export const ROD_RUN_NODE_ID = '5-4'
+/** Rows from one storey's floor to the next. */
+export const ROD_STOREY = 4
+/** Storeys in each tower; even, so she tops out each tower at its west end. */
+export const ROD_STOREYS = 16
+const ROD_ROOF = 30
+const ROD_LANDING = ROD_ROOF + ROD_STOREY * ROD_STOREYS
+const ROD_BASE = ROD_LANDING + ROD_STOREY * ROD_STOREYS
+const ROD_COLS = 202
+const ROD_TEST_PERIOD = 160
+const ROD_TEST_STEP = 40
+export const ROD_RUN = {
+  base: ROD_BASE,
+  roof: ROD_ROOF,
+  /** The iron atrium she starts in: walled at column 0, roofed at `ceiling`. */
+  atrium: { wall: 0, ceiling: ROD_BASE - 11, start: 3 },
+  /** The lower and upper towers: walls, and the floor of each one's ground storey. */
+  towers: [
+    { west: 14, east: 55, ground: ROD_BASE },
+    { west: 120, east: 161, ground: ROD_LANDING },
+  ],
+  landing: {
+    row: ROD_LANDING,
+    to: 64,
+    checkpoint: 58,
+    door: 61,
+    boots: 63,
+  },
+  /** The storm gallery's girders, west to east; the last runs into the upper tower. */
+  girders: [
+    { from: 70, to: 74 },
+    { from: 80, to: 84 },
+    { from: 90, to: 94 },
+    { from: 100, to: 104 },
+    { from: 110, to: 119 },
+  ],
+  wind: { from: 65, to: 109 },
+  /** The roof runs on east of the upper tower as a terrace under the Test. */
+  terrace: { to: 190 },
+  /** The Test: four rods on rising perches over the terrace, striking in turn. */
+  perches: [166, 172, 178, 184].map((col, index) => ({
+    col,
+    row: ROD_ROOF - ROD_STOREY * (index + 1),
+  })),
+  test: { period: ROD_TEST_PERIOD, step: ROD_TEST_STEP },
+  /** The summit stands out over the open sky: nothing lies under its goal. */
+  summit: { row: ROD_ROOF - 20, from: 187, to: 198, goal: 197 },
+  /** The top rod's perch over the summit, and the Gear at the rod's tip. */
+  gearPerch: { row: ROD_ROOF - 24, col: 191, gear: ROD_ROOF - 27 },
+  /** The tower's coil room, a sealed chamber off the transformer landing. */
+  coil: {
+    left: 18,
+    width: 20,
+    top: 44,
+    floor: 52,
+    exit: 21,
+    heart: 36,
+    rods: [25, 32],
+  },
+  wildwater: {
+    tap: { col: 6, row: ROD_BASE },
+    pearl: { col: 8, row: ROD_BASE - 9 },
+  },
+} as const
+
+type RodTower = (typeof ROD_RUN.towers)[number]
+
+/** Whether storey `k` - 1 climbs to floor `k` at the tower's east end. */
+const rodClimbsEast = (k: number) => (k - 1) % 2 === 0
+
+/** The one-way girder in floor `k` (k >= 1) she hops up through. */
+export function rodClimbSpan(
+  tower: RodTower,
+  k: number,
+): { from: number; to: number } {
+  const from = rodClimbsEast(k) ? tower.east - 5 : tower.west + 2
+  return { from, to: from + 3 }
+}
+
+/** The rods on floor `k` of a tower: every even floor has a second rod. */
+const rodStoreyCols = (tower: RodTower, k: number) =>
+  k % 2 === 0
+    ? [tower.west + 14, tower.west + 27]
+    : [tower.west + 14 + (k % 3) * 6]
+
+export const ROD_RUN_RODS: NonNullable<StageDef['lightningRods']> = [
+  ...ROD_RUN.towers.flatMap((tower) =>
+    Array.from({ length: ROD_STOREYS - 1 }, (_, index) => {
+      const k = index + 1
+      const period = 150 + 30 * (k % 3)
+      return rodStoreyCols(tower, k).map((col, second) => ({
+        col,
+        row: tower.ground - ROD_STOREY * k,
+        period,
+        phase: (k * 53 + second * (period / 2)) % period,
+      }))
+    }).flat(),
+  ),
+  { col: 142, row: ROD_ROOF, period: 180, phase: 70 },
+  { col: 82, row: ROD_LANDING, period: 180, phase: 0 },
+  { col: 102, row: ROD_LANDING, period: 180, phase: 90 },
+  ...ROD_RUN.perches.map((perch, index) => ({
+    col: perch.col,
+    row: perch.row,
+    period: ROD_TEST_PERIOD,
+    phase: (ROD_TEST_PERIOD - ROD_TEST_STEP * index) % ROD_TEST_PERIOD,
+  })),
+  {
+    col: ROD_RUN.gearPerch.col,
+    row: ROD_RUN.gearPerch.row,
+    period: 120,
+    phase: 30,
+  },
+  ...ROD_RUN.coil.rods.map((col, index) => ({
+    col,
+    row: ROD_RUN.coil.floor,
+    period: 120,
+    phase: index * 60,
+  })),
+]
+
+function rodTowerCell(tower: RodTower, col: number, row: number): string {
+  const { west, east, ground } = tower
+  if (col === west || col === east)
+    return col === west && row >= ground - 3 && row < ground ? '.' : 'B'
+  if (row === ground) return ground === ROD_BASE ? '#' : 'B'
+  const k = (ground - row) / ROD_STOREY
+  if (Number.isInteger(k)) {
+    const span = rodClimbSpan(tower, k)
+    return col >= span.from && col <= span.to ? '=' : 'B'
+  }
+  const floor = ground - ROD_STOREY * Math.floor((ground - row) / ROD_STOREY)
+  if (row === floor - 1 && (col === west + 7 || col === east - 9)) return 'o'
+  return '.'
+}
+
+function rodCoilCell(col: number, row: number): string {
+  const room = ROD_RUN.coil
+  const o = col - room.left
+  if (
+    o === 0 ||
+    o === room.width - 1 ||
+    row === room.top ||
+    row === room.floor + 1
+  )
+    return 'B'
+  if (row === room.floor) return col === room.exit ? 'E' : '#'
+  if (row === room.floor - 1 && col === room.heart) return '+'
+  if (row === room.floor - 1 && (o === 6 || o === 10 || o === 15)) return 'o'
+  return '.'
+}
+
+function rodRunCell(col: number, row: number): string {
+  const R = ROD_RUN
+  const room = R.coil
+  if (
+    col >= room.left &&
+    col < room.left + room.width &&
+    row >= room.top &&
+    row <= room.floor + 1
+  )
+    return rodCoilCell(col, row)
+  const [lower, upper] = R.towers
+  if (row >= R.base) return col <= lower.east ? '#' : '.'
+  if (col === R.atrium.wall && row >= R.atrium.ceiling) return 'B'
+  if (row === R.atrium.ceiling && col <= lower.west) return 'B'
+  if (row === R.base - 1 && col === R.atrium.start) return '@'
+  for (const tower of [lower, upper])
+    if (
+      col >= tower.west &&
+      col <= tower.east &&
+      row >= tower.ground - ROD_STOREY * ROD_STOREYS &&
+      row <= tower.ground
+    )
+      return rodTowerCell(tower, col, row)
+  const { landing } = R
+  if (row === landing.row && col > lower.east && col <= landing.to)
+    return col === landing.door ? 'D' : 'B'
+  if (row === landing.row - 1 && col === landing.checkpoint) return 'K'
+  if (row === landing.row - 1 && col === landing.boots) return '5'
+  for (const [index, girder] of R.girders.entries()) {
+    if (col < girder.from || col > girder.to) continue
+    if (row === landing.row) return 'B'
+    if (row === landing.row - 1 && index % 2 === 0 && col === girder.from + 2)
+      return 'o'
+  }
+  if (row === 0 && col >= R.wind.from && col <= R.wind.to) return '~'
+  if (row === R.roof && col > upper.east && col <= R.terrace.to) return 'B'
+  for (const perch of R.perches)
+    if (row === perch.row && Math.abs(col - perch.col) <= 1) return '='
+  const { summit, gearPerch } = R
+  if (row === summit.row && col >= summit.from && col <= summit.to) return '='
+  if (row === summit.row - 1 && col === summit.goal) return 'G'
+  if (row === gearPerch.row && Math.abs(col - gearPerch.col) <= 1) return '='
+  if (row === gearPerch.gear && col === gearPerch.col) return '*'
+  return '.'
+}
+
+export const LIGHTNING_ROD_RUN: StageDef = {
+  code: '5-rod',
+  name: 'Lightning Rod Run',
+  storm: true,
+  lightningRods: ROD_RUN_RODS,
+  wildwater: {
+    name: 'Charged',
+    tap: { ...ROD_RUN.wildwater.tap },
+    pearl: { ...ROD_RUN.wildwater.pearl },
+    steps: [],
+    charged: true,
+  },
+  rows: Array.from({ length: ROD_BASE + 2 }, (_, row) =>
+    Array.from({ length: ROD_COLS }, (_, col) => rodRunCell(col, row)).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -10768,6 +11015,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [ROPEWAY_NODE_ID, ROPEWAY_HOME],
   [WINDMILL_NODE_ID, WINDMILL_PLATFORM],
   [AIRSHIP_NODE_ID, AIRSHIP_SORTING_YARD],
+  [ROD_RUN_NODE_ID, LIGHTNING_ROD_RUN],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -10826,6 +11074,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   BIG_TOP_RIGGING.code,
   WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
+  LIGHTNING_ROD_RUN.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -10846,6 +11095,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   ROPEWAY_HOME.code,
   WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
+  LIGHTNING_ROD_RUN.code,
 ]
 
 export function stageWorld(code: string): number {

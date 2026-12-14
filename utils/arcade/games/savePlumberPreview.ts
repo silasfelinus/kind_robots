@@ -841,6 +841,37 @@ export const TAILWIND = 2.4
 const UPDRAFT_LIFT = 0.8
 export const UPDRAFT_RISE = 2.2
 /**
+ * Lightning Rod Run (5-4): a rod hums for ROD_HUM ticks, its telegraph, then
+ * a strike lasts ROD_BOLT ticks at the end of every period. The strike fills
+ * ROD_HEIGHT rows of air above the rod's floor within ROD_REACH pixels of the
+ * rod, or within ROD_PULL of it for a heroine in Ballast Boots.
+ */
+export const ROD_HUM = 60
+export const ROD_BOLT = 16
+export const ROD_HEIGHT = 4
+export const ROD_REACH = 2 * TILE
+export const ROD_PULL = 5 * TILE
+/** Charged (5-4's Wildwater): how fast she walks up a wall. */
+export const CHARGED_CLIMB = 1.6
+
+export type LightningRod = NonNullable<StageDef['lightningRods']>[number]
+
+/** Ticks into a rod's cycle on tick `tick`. */
+export function lightningRodPhase(rod: LightningRod, tick: number): number {
+  return (((tick + rod.phase) % rod.period) + rod.period) % rod.period
+}
+
+/** What a rod is doing on tick `tick`: resting, humming or taking a strike. */
+export function lightningRodState(
+  rod: LightningRod,
+  tick: number,
+): 'idle' | 'hum' | 'strike' {
+  const at = lightningRodPhase(rod, tick)
+  if (at >= rod.period - ROD_BOLT) return 'strike'
+  return at >= rod.period - ROD_BOLT - ROD_HUM ? 'hum' : 'idle'
+}
+
+/**
  * The Bellows Glider (GEN2-WORLDS.md 5-2): a tap of jump while gliding pumps
  * a short lift and drains BELLOWS_PUMP_COST of a full gauge (so three pumps
  * from full); the gauge refills BELLOWS_REFILL a tick on the ground or inside
@@ -1609,6 +1640,12 @@ export class PlumberRun implements ArcadeGameInstance {
   stationTurns = 0
   private clockWheel: StageDef['clockWheel']
   private millWheels: NonNullable<StageDef['millWheels']> = []
+  lightningRods: LightningRod[] = []
+  /** Strikes that hit her on this course (Lightning Rod Run). */
+  rodStrikes = 0
+  /** Charged: walking up a wall this tick, or stuck to a ceiling. */
+  wallWalking = false
+  ceilingWalking = false
   private updrafts: NonNullable<StageDef['updrafts']> = []
   /** Whether she glided inside an updraft last tick (for its whoosh). */
   private inUpdraft = false
@@ -3008,6 +3045,10 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.millWheels = def.millWheels ?? []
+    this.lightningRods = def.lightningRods ?? []
+    this.rodStrikes = 0
+    this.wallWalking = false
+    this.ceilingWalking = false
     this.updrafts = def.updrafts ?? []
     this.inUpdraft = false
     for (const wheel of this.millWheels)
@@ -5349,6 +5390,7 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
+    if (this.ceilingWalking) return this.updateCeilingWalk(keys)
     if (this.honeyRun) {
       this.updateHoneyRound()
       if (this.mode !== 'play') return
@@ -5462,6 +5504,8 @@ export class PlumberRun implements ArcadeGameInstance {
       if (blocked && move) this.bigTopSmash(move > 0 ? 1 : -1)
       // Juice Flood: pressing into a wall while wading in juice clings to it.
       this.clinging = juice && !this.ground && move !== 0 && blocked
+      // Charged: pressing into an iron wall walks her up it.
+      this.wallWalking = this.charged && move !== 0 && blocked
       const push =
         this.heroWindAt(hero.x, this.tick) +
         this.beltUnder(hero) +
@@ -5521,6 +5565,7 @@ export class PlumberRun implements ArcadeGameInstance {
               (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
       if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
+      if (this.wallWalking) hero.vy = -CHARGED_CLIMB
       this.updraftLift()
       this.updateBellows()
       const cider = this.ciderUnderHero()
@@ -5551,6 +5596,15 @@ export class PlumberRun implements ArcadeGameInstance {
       if (hit === 'land') {
         hero.vy = 0
         this.ground = true
+      } else if (
+        hit === 'bump' &&
+        this.charged &&
+        (this.wallWalking || this.jumpHeld)
+      ) {
+        // Charged: her head meets the iron and she sticks to the ceiling.
+        hero.vy = 0
+        this.wallWalking = false
+        this.ceilingWalking = true
       } else if (hit === 'bump') hero.vy = 0.5
       if (hero.vy >= 0) {
         for (const p of this.platforms) {
@@ -5658,6 +5712,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.collectAirCanisters()
     if (!this.clockStopped) this.updateFoes(prevBottom)
     this.updateRopeway()
+    if (this.mode !== 'play') return
+    this.updateLightningRods()
     if (this.mode !== 'play') return
     if (!this.clockStopped) this.updateWinterHazards(prevBottom)
     if (this.stage.space) this.updateSpaceHazards()
@@ -6474,6 +6530,82 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.inUpdraft) playPlumberCue(this.sound, 'updraft')
     }
     this.inUpdraft = lifted
+  }
+
+  /** Charged: the 5-4 Wildwater has magnetized her to the tower's iron. */
+  get charged(): boolean {
+    return this.wildwaterActive && this.wildwater?.charged === true
+  }
+
+  /** Iron she can hang from: ground or block, never a ledge or ladder. */
+  private ironAt(x: number, y: number): boolean {
+    const s = this.solidAt(Math.floor(x / TILE), Math.floor(y / TILE))
+    return s === SOLID_GROUND || s === SOLID_BLOCK
+  }
+
+  /**
+   * Charged: stuck to an iron ceiling she walks along it upside down. Down or
+   * jump lets go, and so does walking off the ceiling's end.
+   */
+  private updateCeilingWalk(keys: InputFrame) {
+    const hero = this.hero
+    if (this.immune) this.immune--
+    const move = Number(keys.held.right) - Number(keys.held.left)
+    if (move) {
+      hero.vx = Math.max(-RUN, Math.min(RUN, hero.vx + move * 0.44))
+      this.facing = move > 0 ? 1 : -1
+    } else hero.vx *= 0.77
+    if (Math.abs(hero.vx) < 0.05) hero.vx = 0
+    if (this.heroMoveX(hero.vx)) hero.vx = 0
+    this.stride += Math.abs(hero.vx) * 0.17
+    const hanging =
+      this.ironAt(hero.x - HALF + 2, hero.y - 1) ||
+      this.ironAt(hero.x + HALF - 2, hero.y - 1)
+    if (
+      !this.charged ||
+      !hanging ||
+      keys.pressed.down ||
+      keys.pressed.a ||
+      keys.pressed.up
+    ) {
+      this.ceilingWalking = false
+      hero.vy = 0.5
+      this.ground = false
+    }
+    this.collectWildPearl()
+    this.updateLightningRods()
+    this.camera = this.cameraTarget()
+    this.cameraY = this.cameraTargetY()
+  }
+
+  /**
+   * Lightning Rod Run's rods: each hums (its telegraph), then takes a strike
+   * that hurts her anywhere in the air of its storey near the rod. Ballast
+   * Boots draw the strike to her from much further away.
+   */
+  private updateLightningRods() {
+    if (!this.lightningRods.length) return
+    const hero = this.hero
+    const feet = hero.y + TALL
+    for (const rod of this.lightningRods) {
+      const at = lightningRodPhase(rod, this.tick)
+      const x = (rod.col + 0.5) * TILE
+      const base = rod.row * TILE
+      const seen =
+        Math.abs(x - hero.x) < W * 0.6 && Math.abs(base - feet) < H * 0.6
+      if (seen && at === rod.period - ROD_BOLT - ROD_HUM)
+        playPlumberCue(this.sound, 'rodHum')
+      if (at < rod.period - ROD_BOLT) continue
+      if (seen && at === rod.period - ROD_BOLT)
+        playPlumberCue(this.sound, 'rodStrike')
+      const reach = this.power === 'ballast' ? ROD_PULL : ROD_REACH
+      if (Math.abs(hero.x - x) >= reach) continue
+      if (feet <= base - ROD_HEIGHT * TILE + 1 || feet > base + 2) continue
+      const hits = this.stageHits
+      this.hurt(hero.x < x ? -1 : 1)
+      if (this.stageHits > hits) this.rodStrikes++
+      if (this.mode !== 'play') return
+    }
   }
 
   /** Whatever she holds overhead: the Bellows Glider cannot glide under it. */
@@ -8501,6 +8633,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.reverseLifts) this.liftReverseAt = this.tick
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
+    if (wild.charged) playPlumberCue(this.sound, 'rodHum')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.tilt) {
@@ -8881,6 +9014,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.ceilingWalking) this.hero.vy = 0.5
+    this.wallWalking = false
+    this.ceilingWalking = false
     if (this.snappedCars.length) {
       this.platforms.push(...this.snappedCars)
       this.snappedCars = []
@@ -14437,7 +14573,14 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.boss) this.renderBoss(g)
     this.renderSpecial(g, false)
     const blink = this.immune && Math.floor(this.tick / 5) % 2
-    if (this.upsideParlour) {
+    if (this.charged) {
+      g.strokeStyle = `rgba(150, 220, 255, ${0.5 + 0.3 * Math.sin(this.tick * 0.5)})`
+      g.lineWidth = 1.5
+      g.beginPath()
+      g.arc(this.hero.x, this.hero.y + TALL / 2, 14, 0, Math.PI * 2)
+      g.stroke()
+    }
+    if (this.upsideParlour || this.ceilingWalking) {
       const center = this.hero.y + TALL / 2
       g.save()
       g.translate(0, center * 2)
@@ -16307,6 +16450,85 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x + 3, p.y + 21, p.w - 6, 3)
   }
 
+  /**
+   * Lightning rods: an iron rod with a brass tip on its floor. While it hums
+   * the tip glows and sparks and the floor it will strike lights up (amber
+   * and wider for a heroine in Ballast Boots); the strike is a jagged bolt
+   * down onto the tip, or bent onto her when the boots draw it.
+   */
+  private renderLightningRods(g: CanvasRenderingContext2D) {
+    if (!this.lightningRods.length) return
+    const hero = this.hero
+    const booted = this.power === 'ballast'
+    for (const rod of this.lightningRods) {
+      const x = (rod.col + 0.5) * TILE
+      const base = rod.row * TILE
+      if (x < this.camera - W * 0.2 || x > this.camera + W * 1.2) continue
+      if (base < this.cameraY - TILE || base > this.cameraY + H + 6 * TILE)
+        continue
+      const tip = base - 38
+      const state = lightningRodState(rod, this.tick)
+      const at = lightningRodPhase(rod, this.tick)
+      g.fillStyle = '#3a3f4f'
+      g.fillRect(x - 6, base - 3, 12, 3)
+      g.fillRect(x - 1.5, tip, 3, base - tip)
+      if (state === 'hum') {
+        const reach = booted ? ROD_PULL : ROD_REACH
+        const pulse = 0.35 + 0.25 * Math.sin(this.tick * 0.6)
+        g.fillStyle = booted
+          ? `rgba(255, 176, 64, ${pulse + 0.2})`
+          : `rgba(140, 210, 255, ${pulse + 0.2})`
+        g.fillRect(x - reach, base - 4, reach * 2, 4)
+        g.fillStyle = `rgba(190, 230, 255, ${pulse * 0.6})`
+        g.beginPath()
+        g.arc(x, tip, 9 + 3 * Math.sin(this.tick * 0.6), 0, Math.PI * 2)
+        g.fill()
+        g.strokeStyle = `rgba(200, 236, 255, ${0.5 + pulse})`
+        g.lineWidth = 1
+        for (let k = 0; k < 3; k++) {
+          const angle = this.tick * 0.31 + (k * Math.PI * 2) / 3
+          g.beginPath()
+          g.moveTo(x, tip)
+          g.lineTo(x + Math.cos(angle) * 8, tip + Math.sin(angle) * 6)
+          g.stroke()
+        }
+      }
+      g.fillStyle = state === 'idle' ? '#c99a4b' : '#fff6c8'
+      g.beginPath()
+      g.arc(x, tip, state === 'idle' ? 3 : 4, 0, Math.PI * 2)
+      g.fill()
+      if (state !== 'strike') continue
+      const feet = hero.y + TALL
+      const drawn =
+        booted &&
+        Math.abs(hero.x - x) < ROD_PULL &&
+        feet > base - ROD_HEIGHT * TILE + 1 &&
+        feet <= base + 2
+      const endX = drawn ? hero.x : x
+      const endY = drawn ? hero.y + TALL / 2 : tip
+      const top = Math.max(this.cameraY, base - (ROD_HEIGHT + 0.6) * TILE)
+      const fade = 1 - (at - (rod.period - ROD_BOLT)) / ROD_BOLT
+      g.fillStyle = `rgba(220, 240, 255, ${0.35 * fade})`
+      g.fillRect(x - ROD_REACH, top, ROD_REACH * 2, base - top)
+      for (const [width, colour] of [
+        [7, `rgba(120, 190, 255, ${0.6 * fade})`],
+        [2, `rgba(255, 255, 255, ${fade})`],
+      ] as const) {
+        g.strokeStyle = colour
+        g.lineWidth = width
+        g.beginPath()
+        g.moveTo(x + 4, top)
+        for (let k = 1; k < 6; k++) {
+          const f = k / 6
+          const jag = ((rod.col * 7 + k * 13 + this.tick) % 9) - 4
+          g.lineTo(x + (endX - x) * f + jag, top + (endY - top) * f)
+        }
+        g.lineTo(endX, endY)
+        g.stroke()
+      }
+    }
+  }
+
   /** Updrafts: pale streaks rising through the column of air. */
   private renderUpdrafts(g: CanvasRenderingContext2D) {
     const t = this.tick
@@ -16454,6 +16676,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     this.renderOrchardTrack(g)
     this.renderMillWheels(g)
+    this.renderLightningRods(g)
     this.renderSkipRopes(g)
     this.renderSortingBay(g)
     if (this.clockWheel) {

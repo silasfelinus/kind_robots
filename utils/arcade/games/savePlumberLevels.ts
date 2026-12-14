@@ -8013,6 +8013,87 @@ export const BEEKEEPERS_COTTAGE: StageDef = {
   }),
 }
 
+/**
+ * Kitemaker's Loft (5-b, GEN2-WORLDS.md): reached from Windmill Platform. She
+ * holds a paper kite's ribbon for one short round while ribbon rings ride the
+ * breeze in from the loft's open east doors; Up and Down reel the kite, and
+ * the kite threads every ring it meets. A good round adds a Bellows Glider
+ * vial to the Tool Roll and a strong one a Spare Heart too. Like the other
+ * bonus rooms it pays once per stock, refilled each time a new World 5
+ * course is cleared, and never counts toward a world's stages. After the
+ * castle the repaired Admiral Gust keeps the loft and blows a gentler breeze.
+ */
+export const KITEMAKERS_LOFT_NODE_ID = '5-b'
+/** The loft's ceiling underside and floorboards' top (pixels). */
+export const KITE_CEILING_Y = 8 * TILE
+export const KITE_FLOOR_Y = 21 * TILE
+/** How high and how low she can reel the kite (its centre, pixels). */
+export const KITE_TOP_Y = 9.5 * TILE
+export const KITE_LOW_Y = 17 * TILE
+/** Pixels a frame of Up or Down reels the kite. */
+export const KITE_REEL = 1.5
+/** The kite flies this far downwind (west) of her hand. */
+export const KITE_TRAIL = 10
+/** The heights the rings ride at (their centres, pixels), top to bottom. */
+export const KITE_RING_Y = [10, 11.5, 13, 14.5, 16].map((row) => row * TILE)
+/** Where rings come in at the open east doors and leave at the west wall. */
+export const KITE_RING_START_X = 28.5 * TILE
+export const KITE_RING_END_X = 1.5 * TILE
+/** How far off a ring's centre the kite still threads it. */
+export const KITE_RING_RADIUS = 10
+/** The breeze that carries the rings, and Admiral Gust's gentler one. */
+export const KITE_RING_SPEED = 1.25
+export const KITE_HOST_SPEED = 1
+export const KITE_ROUND_FRAMES = 1500
+/** Rings for the Bellows Glider vial, and for a Spare Heart as well. */
+export const KITE_GOOD = 8
+export const KITE_STRONG = 16
+export type KiteRing = { at: number; lane: number }
+/**
+ * When and at which height each ring comes in, seeded by the stock so a
+ * replay is identical. The beat tightens from 60 to 44 frames; a hop of two
+ * heights only follows a long beat, so a steady reel can meet every ring.
+ */
+export function kiteRings(seed: number): readonly KiteRing[] {
+  let state = (Math.imul(seed + 7, 2246822519) ^ 0x27d4eb2f) >>> 0
+  const roll = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const travel = Math.ceil(
+    (KITE_RING_START_X - KITE_RING_END_X) / KITE_RING_SPEED,
+  )
+  const last = KITE_RING_Y.length - 1
+  const out: KiteRing[] = []
+  let at = 45
+  let lane = 2
+  while (at + travel <= KITE_ROUND_FRAMES - 20) {
+    out.push({ at, lane })
+    const gap = Math.round(60 - (16 * at) / KITE_ROUND_FRAMES)
+    const step = gap >= 54 && roll() < 0.4 ? 2 : 1
+    let dir = roll() < 0.5 ? -1 : 1
+    if (lane + dir * step < 0 || lane + dir * step > last) dir = -dir
+    lane = Math.max(0, Math.min(last, lane + dir * step))
+    at += gap
+  }
+  return out
+}
+export const KITEMAKERS_LOFT: StageDef = {
+  code: KITEMAKERS_LOFT_NODE_ID,
+  name: "Kitemaker's Loft",
+  gurgleWaits: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 30 }, () => '.')
+    if (row < 8 || row >= 21) line.fill('#')
+    else {
+      line[0] = 'B'
+      line[29] = 'B'
+    }
+    if (row === 20) line[15] = '@'
+    return line.join('')
+  }),
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8

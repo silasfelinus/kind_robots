@@ -169,9 +169,26 @@ assert.ok(
   'anonymous petitioners stay out',
 )
 assert.ok(
-  emperor.characters.some((c) => c.secret),
-  'secret followers hidden',
+  !emperor.characters.some((c) => c.secret),
+  'secret followers are public like the rest (Silas, Dec 14)',
 )
+const publicFollowers = read(
+  'prisma/migrations/20261214220000_game_cast_public_followers/migration.sql',
+)
+for (const name of [
+  'Nettle Purl',
+  'Tiller Brassfin',
+  'Sera Vell',
+  'Tarn Daggerstep',
+  'Odo Rainglass',
+]) {
+  const follower = emperor.characters.find((c) => c.name === name)
+  assert.ok(follower, `${name} is an Emperor of Dust follower`)
+  assert.ok(
+    publicFollowers.includes(`'${follower.slug}'`),
+    `${name} is made public`,
+  )
+}
 
 const comet = CAST_WAVES.find((wave) => wave.key === 'comet-city')!
 const cometRoles = (key: string) =>

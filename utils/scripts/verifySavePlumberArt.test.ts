@@ -6,6 +6,7 @@ import {
   BONEYARD_DELIVERY_ART,
   BULWARK_DELIVERY_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
+  ROD_RUN_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
@@ -40,6 +41,17 @@ import {
   KELPGLASS_ART,
   CANOPY_ART,
   isCanopyPlankCell,
+  isRodRunGirderCell,
+  ROD_RUN_ART,
+  ROD_RUN_CODE,
+  ROD_RUN_COIL_BAND,
+  ROD_RUN_ROD_HEIGHT,
+  rodRunArt,
+  rodRunBackdropArt,
+  rodRunCoilBackdrop,
+  rodRunCoilCrop,
+  rodRunGirderDraws,
+  rodRunTransformerSprite,
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   WINDFALL_ART,
@@ -167,6 +179,8 @@ import {
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
   CAMPAIGN,
+  LIGHTNING_ROD_RUN,
+  ROD_RUN,
   STRONGMAN_ALLEY,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -1354,6 +1368,99 @@ assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
   assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
+}
+
+// Lightning Rod Run (stage 5-rod): five reviewed keepers, opt-in delivery.
+assert.deepEqual(ROD_RUN_DELIVERY_CANDIDATES, {
+  rodRunStormSky: { path: ROD_RUN_ART.sky, job: 83706, image: 289533 },
+  rodRunCoilRoom: { path: ROD_RUN_ART.coil, job: 83707, image: 289534 },
+  rodRunLightningRod: { path: ROD_RUN_ART.rod, job: 83708, image: 289535 },
+  rodRunTransformer: {
+    path: ROD_RUN_ART.transformer,
+    job: 83709,
+    image: 289536,
+  },
+  rodRunStormGirder: { path: ROD_RUN_ART.girder, job: 83710, image: 289537 },
+})
+assert.equal(new Set(Object.values(ROD_RUN_ART)).size, 5)
+for (const [key, candidate] of Object.entries(ROD_RUN_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn towers.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The girder's lattice diamonds are enclosed keyed pockets; the rod's glow,
+// the transformer's outline and the diamonds key wider for their fringes.
+assert.equal(plumberSpritePocketArea(ROD_RUN_ART.girder), 1)
+assert.equal(plumberSpritePocketArea(ROD_RUN_ART.rod), 0)
+assert.equal(plumberSpritePocketArea(ROD_RUN_ART.transformer), 0)
+assert.equal(plumberSpriteKeyTolerance(ROD_RUN_ART.rod), 110)
+assert.equal(plumberSpriteKeyTolerance(ROD_RUN_ART.transformer), 120)
+assert.equal(plumberSpriteKeyTolerance(ROD_RUN_ART.girder), 120)
+assert.equal(rodRunArt(ROD_RUN_CODE), ROD_RUN_ART)
+assert.equal(rodRunArt('5-airship'), null)
+assert.equal(rodRunBackdropArt(ROD_RUN_CODE), ROD_RUN_ART.sky)
+assert.equal(rodRunBackdropArt('5-4'), null)
+{
+  assert.equal(LIGHTNING_ROD_RUN.code, ROD_RUN_CODE)
+  const rows = LIGHTNING_ROD_RUN.rows
+  // The coil room plate fills exactly the room's open interior.
+  const { coil, landing, girders } = ROD_RUN
+  const slot = rodRunCoilBackdrop()
+  assert.equal(slot.x, (coil.left + 1) * TILE)
+  assert.equal(slot.x + slot.w, (coil.left + coil.width - 1) * TILE)
+  assert.equal(slot.y, (coil.top + 1) * TILE)
+  assert.equal(slot.y + slot.h, coil.floor * TILE)
+  assert.equal(rows[coil.top]![coil.left + 1], 'B')
+  assert.equal(rows[coil.floor - 1]![coil.left], 'B')
+  assert.equal(rows[coil.floor]![coil.exit], 'E')
+  // The crop stays inside the render's painted band at the slot's aspect.
+  const crop = rodRunCoilCrop(1344, 768, slot.w, slot.h)
+  const band = ROD_RUN_COIL_BAND
+  assert.ok(crop.sx >= 1344 * band.left - 1e-9)
+  assert.ok(crop.sx + crop.sw <= 1344 * band.right + 1e-9)
+  assert.ok(crop.sy >= 768 * band.top - 1e-9)
+  assert.ok(crop.sy + crop.sh <= 768 * band.bottom + 1e-9)
+  assert.ok(Math.abs(crop.sw / crop.sh - slot.w / slot.h) < 1e-9)
+  // The painted rod's cone sits on the code-drawn tip, 38 px over its floor.
+  assert.ok(ROD_RUN_ROD_HEIGHT > 38 && ROD_RUN_ROD_HEIGHT < 44)
+  // The transformer stands on the landing between the tower wall and the
+  // checkpoint flag.
+  const [lower] = ROD_RUN.towers
+  const box = rodRunTransformerSprite(243 / 267)
+  assert.equal(box.y + box.h, landing.row * TILE)
+  assert.ok(box.x >= (lower.east + 1) * TILE)
+  assert.ok(box.x + box.w <= landing.checkpoint * TILE)
+  for (let col = Math.floor(box.x / TILE); col * TILE < box.x + box.w; col++)
+    assert.equal(rows[landing.row]![col], 'B')
+  // The painted girders cover exactly the gallery's girder tiles, one tile
+  // tall on the landing row; short girders keep both riveted end plates.
+  for (let col = 0; col < LIGHTNING_ROD_RUN.rows[0]!.length; col++) {
+    const girder = girders.some((g) => col >= g.from && col <= g.to)
+    assert.equal(isRodRunGirderCell(col, landing.row), girder)
+    if (girder) assert.equal(rows[landing.row]![col], 'B')
+  }
+  assert.equal(isRodRunGirderCell(girders[0]!.from, landing.row - 1), false)
+  const draws = rodRunGirderDraws(256, 28)
+  for (const girder of girders) {
+    const left = girder.from * TILE
+    const right = (girder.to + 1) * TILE
+    const mine = draws.filter((d) => d.x >= left && d.x < right)
+    assert.ok(mine.length >= 1)
+    assert.equal(Math.min(...mine.map((d) => d.x)), left)
+    assert.equal(Math.max(...mine.map((d) => d.x + d.w)), right)
+    assert.equal(Math.min(...mine.map((d) => d.sx)), 0)
+    assert.ok(Math.abs(Math.max(...mine.map((d) => d.sx + d.sw)) - 256) < 1e-9)
+    for (const d of mine) {
+      assert.equal(d.y, landing.row * TILE)
+      assert.equal(d.h, TILE)
+    }
+  }
 }
 
 // Big Top Rigging (stage 4-rigging): five reviewed keepers, opt-in delivery.

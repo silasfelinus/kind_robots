@@ -14,6 +14,7 @@ import {
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
+  ROD_RUN,
   WINDMILL,
   MIRROR_LOOP,
   ROPEWAY,
@@ -50,6 +51,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  ROD_RUN_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   AIRSHIP_DELIVERY_CANDIDATES,
@@ -935,6 +937,131 @@ export function airshipHookSprite(
   return { x: platform.x, y: platform.y - AIRSHIP_HOOK_PLANK.top * h, w, h }
 }
 
+export const ROD_RUN_ART = {
+  sky: ROD_RUN_DELIVERY_CANDIDATES.rodRunStormSky.path,
+  coil: ROD_RUN_DELIVERY_CANDIDATES.rodRunCoilRoom.path,
+  rod: ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path,
+  transformer: ROD_RUN_DELIVERY_CANDIDATES.rodRunTransformer.path,
+  girder: ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path,
+} as const
+
+/** Lightning Rod Run is stage code 5-rod (map node 5-4). */
+export const ROD_RUN_CODE = '5-rod'
+
+/** Lightning Rod Run art only on stage 5-rod. */
+export function rodRunArt(code: string) {
+  return code === ROD_RUN_CODE ? ROD_RUN_ART : null
+}
+
+/** The storm towers over the cloud sea are the climb's far backdrop. */
+export function rodRunBackdropArt(code: string): string | null {
+  return code === ROD_RUN_CODE ? ROD_RUN_ART.sky : null
+}
+
+/**
+ * The coil room's painted interior, in stage pixels: exactly the open space
+ * inside the room's walls, roof and floor (rods, coins and exit stay authored).
+ */
+export function rodRunCoilBackdrop() {
+  const { left, width, top, floor } = ROD_RUN.coil
+  return {
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }
+}
+
+/**
+ * A dark ragged frame rings the coil room render: only this band of it (as
+ * fractions) is the painted room. The slot is far wider than the band, so the
+ * crop sits low in it (0 top, 1 bottom) to keep the porcelain coil bases.
+ */
+export const ROD_RUN_COIL_BAND = {
+  left: 0.1,
+  right: 0.93,
+  top: 0.08,
+  bottom: 0.92,
+}
+export const ROD_RUN_COIL_FOCUS = 0.75
+
+/** Cover crop of the coil room's painted band into a slot `w` x `h`. */
+export function rodRunCoilCrop(iw: number, ih: number, w: number, h: number) {
+  const band = ROD_RUN_COIL_BAND
+  const bx = iw * band.left
+  const by = ih * band.top
+  const crop = coverCrop(
+    iw * (band.right - band.left),
+    ih * (band.bottom - band.top),
+    w,
+    h,
+  )
+  const spare = ih * (band.bottom - band.top) - crop.sh
+  return {
+    sx: bx + crop.sx,
+    sy: by + (spare > 0 ? spare * ROD_RUN_COIL_FOCUS : crop.sy),
+    sw: crop.sw,
+    sh: crop.sh,
+  }
+}
+
+/**
+ * The painted rod stands on its floor this tall, so its glowing cone sits
+ * where the code-drawn tip, hum glow and strike land (38 px over the floor).
+ */
+export const ROD_RUN_ROD_HEIGHT = 41
+
+/**
+ * The transformer stands on the transformer landing against the lower
+ * tower's east wall, west of the checkpoint, this tall in stage pixels.
+ */
+export const ROD_RUN_TRANSFORMER_HEIGHT = 28
+
+/** The painted transformer's rectangle; `aspect` is width / height. */
+export function rodRunTransformerSprite(aspect: number) {
+  const [lower] = ROD_RUN.towers
+  const h = ROD_RUN_TRANSFORMER_HEIGHT
+  const w = h * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.9)
+  return {
+    x: (lower.east + 1) * TILE + 1,
+    y: ROD_RUN.landing.row * TILE - h,
+    w,
+    h,
+  }
+}
+
+/** Whether (col, row) is a storm gallery girder tile, painted over when delivered. */
+export function isRodRunGirderCell(col: number, row: number) {
+  return (
+    row === ROD_RUN.landing.row &&
+    ROD_RUN.girders.some((girder) => col >= girder.from && col <= girder.to)
+  )
+}
+
+/**
+ * The storm gallery's painted girders, one per authored girder, as source
+ * and stage spans: the keyed girder drawn one tile tall. A girder longer than
+ * the sprite stretches it; a shorter one keeps both riveted end plates and
+ * takes the lattice between from the sprite's two ends.
+ */
+export function rodRunGirderDraws(spriteW: number, spriteH: number) {
+  const row = ROD_RUN.landing.row
+  const natural = spriteH > 0 ? (spriteW / spriteH) * TILE : 0
+  return ROD_RUN.girders.flatMap((girder) => {
+    const x = girder.from * TILE
+    const w = (girder.to - girder.from + 1) * TILE
+    const y = row * TILE
+    if (natural <= 0) return []
+    if (w >= natural) return [{ sx: 0, sw: spriteW, x, w, y, h: TILE }]
+    const half = w / 2
+    const sw = (half / natural) * spriteW
+    return [
+      { sx: 0, sw, x, w: half, y, h: TILE },
+      { sx: spriteW - sw, sw, x: x + half, w: half, y, h: TILE },
+    ]
+  })
+}
+
 export const LAMPLIGHT_ART = {
   gantry: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightGantry.path,
   culvert: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightCulvert.path,
@@ -1355,6 +1482,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   // The car's hanger arm and the booth's windows enclose keyed pockets.
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
   [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
+  // The storm girder's lattice diamonds are keyed backdrop it encloses.
+  [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 1],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
   // The open window's pane is keyed backdrop sealed inside its frame.
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 12],
@@ -1396,6 +1525,11 @@ const KEY_TOLERANCE = new Map<string, number>([
   [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 140],
   [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 80],
   [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],
+  // The rod's tip glow leaves a pink halo round its cone and insulators; the
+  // transformer's outline and the girder's lattice diamonds a purple fringe.
+  [ROD_RUN_DELIVERY_CANDIDATES.rodRunLightningRod.path, 110],
+  [ROD_RUN_DELIVERY_CANDIDATES.rodRunTransformer.path, 120],
+  [ROD_RUN_DELIVERY_CANDIDATES.rodRunStormGirder.path, 120],
   [WINDMILL_DELIVERY_CANDIDATES.windmillSail.path, 100],
   [WINDMILL_DELIVERY_CANDIDATES.cloudIsland.path, 80],
   // The gondola and clock face carry a soft magenta fringe; past 80 the

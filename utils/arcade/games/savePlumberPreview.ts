@@ -35,6 +35,14 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  isRodRunGirderCell,
+  rodRunArt,
+  rodRunBackdropArt,
+  rodRunCoilBackdrop,
+  rodRunCoilCrop,
+  rodRunGirderDraws,
+  rodRunTransformerSprite,
+  ROD_RUN_ROD_HEIGHT,
   airshipArt,
   airshipBackdropArt,
   airshipHoldBackdrop,
@@ -14228,6 +14236,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
+            rodRunBackdropArt(this.stage.code) ??
             airshipBackdropArt(this.stage.code) ??
             innBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
@@ -14530,6 +14539,31 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(booth.canvas, x, y, w, h)
       }
     }
+    const rodPlates = painted ? rodRunArt(this.stage.code) : null
+    if (rodPlates) {
+      // The painted coil room inside its walls, cut from the render's framed
+      // band; rods, coins and the exit stay authored.
+      const coilPlate = stagePlate(rodPlates.coil)
+      if (coilPlate) {
+        const slot = rodRunCoilBackdrop()
+        const { sx, sy, sw, sh } = rodRunCoilCrop(
+          coilPlate.naturalWidth || coilPlate.width,
+          coilPlate.naturalHeight || coilPlate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(coilPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+      // The transformer that names the landing, west of its checkpoint.
+      const transformer = this.rodRunSprite('transformer')
+      if (transformer) {
+        const box = rodRunTransformerSprite(
+          transformer.width / transformer.height,
+        )
+        g.drawImage(transformer.canvas, box.x, box.y, box.w, box.h)
+      }
+    }
     const bellows = painted ? calliopeArt(this.stage.code)?.bellows : null
     const bellowsPlate = bellows ? stagePlate(bellows) : null
     if (bellowsPlate)
@@ -14587,6 +14621,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.renderSortingYard(g)
     this.renderTiles(g)
+    this.renderRodRunGirders(g)
     this.renderWindmillCloud(g)
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
@@ -15822,6 +15857,8 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.highContrast && this.stage.code === '2-3'
         ? tilePattern(g, MOONPOOL_ART.masonry, 32)
         : null
+    // Lightning Rod Run's painted girders replace the gallery's girder tiles.
+    const rodGirders = this.rodRunSprite('girder') !== null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -15843,6 +15880,7 @@ export class PlumberRun implements ArcadeGameInstance {
           g.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
         }
         if (!s) continue
+        if (rodGirders && isRodRunGirderCell(col, row)) continue
         if (this.poweredRoseBlocks.has(cell)) {
           g.fillStyle = '#b94c88'
           g.fillRect(x, y, TILE, TILE)
@@ -16540,6 +16578,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.lightningRods.length) return
     const hero = this.hero
     const booted = this.power === 'ballast'
+    const painted = this.rodRunSprite('rod')
     for (const rod of this.lightningRods) {
       const x = (rod.col + 0.5) * TILE
       const base = rod.row * TILE
@@ -16549,9 +16588,15 @@ export class PlumberRun implements ArcadeGameInstance {
       const tip = base - 38
       const state = lightningRodState(rod, this.tick)
       const at = lightningRodPhase(rod, this.tick)
-      g.fillStyle = '#3a3f4f'
-      g.fillRect(x - 6, base - 3, 12, 3)
-      g.fillRect(x - 1.5, tip, 3, base - tip)
+      if (painted) {
+        const h = ROD_RUN_ROD_HEIGHT
+        const w = (painted.width / painted.height) * h
+        g.drawImage(painted.canvas, x - w / 2, base - h, w, h)
+      } else {
+        g.fillStyle = '#3a3f4f'
+        g.fillRect(x - 6, base - 3, 12, 3)
+        g.fillRect(x - 1.5, tip, 3, base - tip)
+      }
       if (state === 'hum') {
         const reach = booted ? ROD_PULL : ROD_REACH
         const pulse = 0.35 + 0.25 * Math.sin(this.tick * 0.6)
@@ -16573,10 +16618,13 @@ export class PlumberRun implements ArcadeGameInstance {
           g.stroke()
         }
       }
-      g.fillStyle = state === 'idle' ? '#c99a4b' : '#fff6c8'
-      g.beginPath()
-      g.arc(x, tip, state === 'idle' ? 3 : 4, 0, Math.PI * 2)
-      g.fill()
+      if (!painted || state !== 'idle') {
+        // The painted cone is the idle tip; hum and strike still light it.
+        g.fillStyle = state === 'idle' ? '#c99a4b' : '#fff6c8'
+        g.beginPath()
+        g.arc(x, tip, state === 'idle' ? 3 : 4, 0, Math.PI * 2)
+        g.fill()
+      }
       if (state !== 'strike') continue
       const feet = hero.y + TALL
       const drawn =
@@ -16627,6 +16675,31 @@ export class PlumberRun implements ArcadeGameInstance {
           g.stroke()
         }
     }
+  }
+
+  /** A keyed Lightning Rod Run prop, or null until its art is delivered. */
+  private rodRunSprite(key: 'rod' | 'transformer' | 'girder') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = rodRunArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
+  /** The storm gallery's painted lattice girders over their girder tiles. */
+  private renderRodRunGirders(g: CanvasRenderingContext2D) {
+    const girder = this.rodRunSprite('girder')
+    if (!girder) return
+    for (const d of rodRunGirderDraws(girder.width, girder.height))
+      g.drawImage(
+        girder.canvas,
+        d.sx,
+        0,
+        d.sw,
+        girder.height,
+        d.x,
+        d.y,
+        d.w,
+        d.h,
+      )
   }
 
   /** A keyed Windmill Platform prop, or null until its art is delivered. */

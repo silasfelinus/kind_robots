@@ -462,6 +462,41 @@ export const MIRROR_HALL_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Lightning Rod Run keepers (Conductor LIGHTNING-ROD-RUN ledger, reviewed
+// 2026-12-13): the storm-tower sky as the far backdrop, the coil room
+// interior inside the sealed coil room, and keyed props for the humming
+// lightning rods, the transformer on the transformer landing and the storm
+// gallery's lattice girders. Rod hum and strike timing, gusts, Ballast Boots,
+// Charged Wildwater and collision stay code-owned; opt-in, writes still
+// require admin curation.
+export const ROD_RUN_DELIVERY_CANDIDATES = {
+  rodRunStormSky: {
+    path: `${ROOT}/props/rod-run-storm-sky.webp`,
+    job: 83706,
+    image: 289533,
+  },
+  rodRunCoilRoom: {
+    path: `${ROOT}/props/rod-run-coil-room.webp`,
+    job: 83707,
+    image: 289534,
+  },
+  rodRunLightningRod: {
+    path: `${ROOT}/props/rod-run-lightning-rod.webp`,
+    job: 83708,
+    image: 289535,
+  },
+  rodRunTransformer: {
+    path: `${ROOT}/props/rod-run-transformer.webp`,
+    job: 83709,
+    image: 289536,
+  },
+  rodRunStormGirder: {
+    path: `${ROOT}/props/rod-run-storm-girder.webp`,
+    job: 83710,
+    image: 289537,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Big Top Rigging keepers (Conductor BIG-TOP-RIGGING ledger, reviewed
 // 2026-12-13): the tent-interior backdrop behind the five opening tiers, the
 // hollow tent pole's interior, and keyed props for the trapeze bar, the
@@ -705,6 +740,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...COTTONGEAR_DELIVERY_CANDIDATES,
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
+  ...ROD_RUN_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
   ...INN_DELIVERY_CANDIDATES,
   ...CALLIOPE_DELIVERY_CANDIDATES,

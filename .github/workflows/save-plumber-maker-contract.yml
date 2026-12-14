@@ -72,6 +72,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
@@ -199,6 +200,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
+      - name: Verify Thunder Station signal house, mast Gear, Eye of the Storm and Admiral Gust
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry

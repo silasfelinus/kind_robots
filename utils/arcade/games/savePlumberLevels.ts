@@ -180,6 +180,12 @@ export type WildwaterDef = {
   tentCollapse?: { from: number; to: number; row: number }
   musicBox?: boolean
   clockStops?: boolean
+  /**
+   * Eye of the Storm (Thunder Station): dead calm over the columns `from` to
+   * `to`. While it lasts and she is inside them she is weightless, as on a
+   * space stage, and every foe there floats; leaving them ends the calm.
+   */
+  eyeOfStorm?: { from: number; to: number }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -551,6 +557,12 @@ export type StageDef = {
   planters?: { col: number; row: number; direction: 1 | -1 }[]
   /** A rideable pendulum platform; chimes mark the two swing endpoints. */
   trapeze?: { col: number; row: number; radius: number; period: number }
+  /**
+   * Admiral Gust's Thunder Station arena: his second phase turns the
+   * station's deck, the square `deck` (Greenhouse Spin's turn), a quarter
+   * turn; his third is fought inside the eye, weightless.
+   */
+  galeStation?: { deck: { left: number; top: number; size: number } }
   /** Rotating rideable gondolas around a fixed brass wheel hub. */
   clockWheel?: {
     col: number
@@ -4663,7 +4675,10 @@ export const CLOCKTOP_UPPER_BAYS = [
   { drop: 2, foe: 'r', heart: true },
 ] as const
 type ClocktopBay =
-  (typeof CLOCKTOP_LOWER_BAYS)[number] | (typeof CLOCKTOP_UPPER_BAYS)[number]
+  | (typeof CLOCKTOP_LOWER_BAYS)[number]
+  | (typeof CLOCKTOP_UPPER_BAYS)[number]
+  | (typeof THUNDER_LOWER_BAYS)[number]
+  | (typeof THUNDER_UPPER_BAYS)[number]
 
 /** One bay cell at offset `o` (0..CLOCKTOP_BAY_WIDTH - 1) of row `row`. */
 function clocktopBayCell(bay: ClocktopBay, o: number, row: number): string {
@@ -4954,6 +4969,135 @@ export const WORLD_FOUR: StageDef[] = [
   },
 ]
 
+/**
+ * Thunder Station (GEN2-WORLDS.md 5-castle, map node 5-castle, Gen-1 code
+ * 5-4). The Gen-1 approach is kept up to its last flat floor; from there
+ * storm galleries in Clocktop's bay pattern lead to the signal house, the
+ * mid checkpoint, whose roof carries the storm mast with the Gear at its
+ * top. East of the house a storm gauge starts Eye of the Storm: dead calm
+ * with zero gravity, so she and every foe in the eye float, and only floating
+ * reaches the Pearl. The upper galleries lead on to the Gen-1 arena, where
+ * Admiral Gust's second phase turns the station deck a quarter turn and his
+ * third is fought inside the eye.
+ */
+export const THUNDER_SPLICE = 400
+export const THUNDER_LOWER_BAYS = [
+  { drop: 2, foe: 'n' },
+  { drop: 4, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 6, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 4, foe: 'r' },
+  { drop: 2, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 6, foe: 'n' },
+] as const
+export const THUNDER_UPPER_BAYS = [
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 6, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'n' },
+  { drop: 2, foe: 'r' },
+  { drop: 4, foe: 'n' },
+  { belt: true, foe: 'r' },
+  { drop: 6, foe: 'n' },
+  { drop: 4, foe: 'r', heart: true },
+] as const
+const THUNDER_HOUSE_LEFT =
+  THUNDER_SPLICE + THUNDER_LOWER_BAYS.length * CLOCKTOP_BAY_WIDTH
+/** The signal house: a walk-through hut whose roof carries the storm mast. */
+export const THUNDER_HOUSE = {
+  left: THUNDER_HOUSE_LEFT,
+  width: 36,
+  roof: { row: 14, from: THUNDER_HOUSE_LEFT + 4, to: THUNDER_HOUSE_LEFT + 27 },
+  /** Wall columns; each wall stands down to the doorway at `door`. */
+  walls: [4, 5, 26, 27].map((o) => THUNDER_HOUSE_LEFT + o),
+  door: 18,
+  checkpoint: THUNDER_HOUSE_LEFT + 16,
+  /** The step up to the roof, beside the west door. */
+  step: { row: 18, from: THUNDER_HOUSE_LEFT, to: THUNDER_HOUSE_LEFT + 2 },
+  mast: { col: THUNDER_HOUSE_LEFT + 20, top: 4 },
+  gear: { col: THUNDER_HOUSE_LEFT + 20, row: 3 },
+}
+const THUNDER_EYE_LEFT = THUNDER_HOUSE_LEFT + THUNDER_HOUSE.width
+/** The storm gauge yard, where Eye of the Storm is turned on. */
+export const THUNDER_EYE = {
+  from: THUNDER_EYE_LEFT,
+  to: THUNDER_EYE_LEFT + 47,
+  tap: { col: THUNDER_EYE_LEFT + 4, row: 21 },
+  pearl: { col: THUNDER_EYE_LEFT + 30, row: 6 },
+  floaters: [
+    { col: THUNDER_EYE_LEFT + 14, foe: 'j' },
+    { col: THUNDER_EYE_LEFT + 40, foe: 'r' },
+  ],
+  tokens: [9, 12, 15],
+}
+const THUNDER_UPPER_LEFT = THUNDER_EYE.to + 1
+export const THUNDER_INSERT =
+  THUNDER_UPPER_LEFT +
+  THUNDER_UPPER_BAYS.length * CLOCKTOP_BAY_WIDTH -
+  THUNDER_SPLICE
+/** Admiral Gust's gate, the Gen-1 arena's, after the upper galleries. */
+export const THUNDER_GATE = 408 + THUNDER_INSERT
+/** The station deck his second phase turns: the arena's west ledge in it. */
+export const THUNDER_DECK = { left: THUNDER_GATE + 5, top: 8, size: 12 }
+
+function thunderHouseCell(col: number, row: number): string {
+  const house = THUNDER_HOUSE
+  if (row >= 21) return '#'
+  if (row === house.roof.row && col >= house.roof.from && col <= house.roof.to)
+    return 'B'
+  if (house.walls.includes(col) && row > house.roof.row && row < house.door)
+    return 'B'
+  if (row === house.step.row && col >= house.step.from && col <= house.step.to)
+    return '='
+  if (col === house.mast.col && row >= house.mast.top && row < house.roof.row)
+    return '|'
+  if (col === house.gear.col && row === house.gear.row) return '*'
+  if (row === 20 && col === house.checkpoint) return 'K'
+  const o = col - house.left
+  if (row === 18 && (o === 10 || o === 11 || o === 21 || o === 22)) return 'o'
+  if (row === house.roof.row - 1 && (o === 8 || o === 9 || o === 13)) return 'o'
+  return '.'
+}
+
+function thunderEyeCell(col: number, row: number): string {
+  const eye = THUNDER_EYE
+  if (row >= 21) return '#'
+  for (const floater of eye.floaters)
+    if (row === 20 && col === floater.col) return floater.foe
+  if (col === eye.pearl.col && eye.tokens.includes(row)) return 'o'
+  return '.'
+}
+
+function thunderRow(line: string, row: number): string {
+  const approach = line.replace('*', '.')
+  const span = (from: number, to: number, cell: typeof thunderEyeCell) =>
+    Array.from({ length: to - from }, (_, o) => cell(from + o, row)).join('')
+  return (
+    approach.slice(0, THUNDER_SPLICE) +
+    clocktopGalleryRow(THUNDER_LOWER_BAYS, row) +
+    span(THUNDER_HOUSE_LEFT, THUNDER_EYE_LEFT, thunderHouseCell) +
+    span(THUNDER_EYE_LEFT, THUNDER_UPPER_LEFT, thunderEyeCell) +
+    clocktopGalleryRow(THUNDER_UPPER_BAYS, row) +
+    approach.slice(THUNDER_SPLICE)
+  )
+}
+
 export const WORLD_FIVE: StageDef[] = [
   {
     code: '5-1',
@@ -5054,6 +5198,14 @@ export const WORLD_FIVE: StageDef[] = [
   {
     code: '5-4',
     name: 'Thunder Station',
+    galeStation: { deck: THUNDER_DECK },
+    wildwater: {
+      name: 'Eye of the Storm',
+      tap: THUNDER_EYE.tap,
+      pearl: THUNDER_EYE.pearl,
+      steps: [],
+      eyeOfStorm: { from: THUNDER_EYE.from, to: THUNDER_EYE.to },
+    },
     rows: [
       '.................................................................................................................................................................................................................................................................~~~~~~~~~~~~~..........................................................................................................................................................................',
       '................................................................................................................................................................................................................................................................................................................................................Q.......................................................................................................',
@@ -5079,7 +5231,7 @@ export const WORLD_FIVE: StageDef[] = [
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
       '###################################################################################################################################################.....................#####################################...........##############################################...#####################################################################################...........###############################################################################',
-    ],
+    ].map(thunderRow),
   },
 ]
 

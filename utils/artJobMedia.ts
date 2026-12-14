@@ -9,9 +9,12 @@
 // audio-unaware relay finds the .mp3 among Comfy's outputs, treats it as an
 // image, and save-generated would store the song as a png.
 
+import { isQwenSpeechPayload, qwenSpeechClaimable } from './qwenSpeechArtJob'
+
 export type ArtJobRelayCapabilities = {
   supportsInputImages: boolean
   supportsAudio: boolean
+  qwenSpeechRevisions?: readonly string[]
   supportsVideoRestyle?: boolean
   supportsVideoRestyleGrabBag?: boolean
   supportsVideoRestyleFast?: boolean
@@ -75,6 +78,11 @@ export function artJobClaimableBy(
   capabilities: ArtJobRelayCapabilities,
 ): boolean {
   const body = payloadObject(payload)
+  if (isQwenSpeechPayload(body))
+    return (
+      capabilities.supportsAudio === true &&
+      qwenSpeechClaimable(body, capabilities.qwenSpeechRevisions)
+    )
   if (isVideoRestyleArtJobPayload(body))
     return (
       capabilities.supportsVideoRestyle === true &&

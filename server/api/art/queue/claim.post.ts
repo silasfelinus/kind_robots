@@ -31,6 +31,7 @@ import {
   isVideoRestyleArtJobPayload,
 } from '~/utils/artJobMedia'
 import { createError, defineEventHandler, readBody } from 'h3'
+import { supportedQwenSpeechRevisions } from '~/utils/qwenSpeechArtJob'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
@@ -73,6 +74,7 @@ type ClaimRequestBody = {
   engines?: string[] | null
   supportsInputImages?: boolean | null
   supportsAudio?: boolean | null
+  qwenSpeechRevisions?: unknown
   supportsVideoRestyle?: boolean | null
   supportsVideoRestyleGrabBag?: boolean | null
   supportsVideoRestyleFast?: boolean | null
@@ -113,6 +115,9 @@ export default defineEventHandler(async (event) => {
 
     const supportsInputImages = body?.supportsInputImages === true
     const supportsAudio = body?.supportsAudio === true
+    const qwenSpeechRevisions = supportedQwenSpeechRevisions(
+      body?.qwenSpeechRevisions,
+    )
     const supportsVideoRestyle = body?.supportsVideoRestyle === true
     const supportsVideoRestyleGrabBag =
       body?.supportsVideoRestyleGrabBag === true
@@ -187,6 +192,7 @@ export default defineEventHandler(async (event) => {
           !artJobClaimableBy(pilot.payload, {
             supportsInputImages,
             supportsAudio,
+            qwenSpeechRevisions,
             supportsVideoRestyle,
             supportsVideoRestyleGrabBag,
             supportsVideoRestyleFast,
@@ -347,6 +353,7 @@ export default defineEventHandler(async (event) => {
           artJobClaimableBy(candidate.payload, {
             supportsInputImages,
             supportsAudio,
+            qwenSpeechRevisions,
             supportsVideoRestyle,
             supportsVideoRestyleGrabBag,
             supportsVideoRestyleFast,

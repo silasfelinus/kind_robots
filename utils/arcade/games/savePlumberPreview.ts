@@ -36,6 +36,13 @@ import {
   mirrorHallArt,
   mirrorHallBackdrop,
   isRodRunGirderCell,
+  gondolaArt,
+  gondolaBackdropArt,
+  gondolaBasketSprite,
+  gondolaWeathercockSprite,
+  gondolaWinchBackdrop,
+  gondolaWinchCrop,
+  GONDOLA_BLADE_SPAR,
   rodRunArt,
   silicaArt,
   silicaArchSprite,
@@ -14969,6 +14976,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
+            gondolaBackdropArt(this.stage.code) ??
             rodRunBackdropArt(this.stage.code) ??
             airshipBackdropArt(this.stage.code) ??
             innBackdropArt(this.stage.code) ??
@@ -15276,6 +15284,21 @@ export class PlumberRun implements ArcadeGameInstance {
         const { x, y, w, h } = ropewayStationBooth(booth.height / booth.width)
         g.drawImage(booth.canvas, x, y, w, h)
       }
+    }
+    // Gondola Keep's painted winch room inside its walls, under its ceiling;
+    // the drum, well, gondola and doors stay authored.
+    const winch = painted ? gondolaArt(this.stage.code)?.winch : null
+    const winchPlate = winch ? stagePlate(winch) : null
+    if (winchPlate) {
+      const slot = gondolaWinchBackdrop()
+      const { sx, sy, sw, sh } = gondolaWinchCrop(
+        winchPlate.naturalWidth || winchPlate.width,
+        winchPlate.naturalHeight || winchPlate.height,
+        slot.w,
+        slot.h,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(winchPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
     }
     const rodPlates = painted ? rodRunArt(this.stage.code) : null
     if (rodPlates) {
@@ -17483,7 +17506,13 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderCableCar(g: CanvasRenderingContext2D, p: Platform) {
     const run = p.cable
     if (!run) return
-    const rope = 30
+    // Gondola Keep's painted basket hangs its rim (the deck) lower under the
+    // pulley than the code-drawn cabin's roof, so the haul rope runs higher.
+    const basket = this.gondolaSprite('gondola')
+    const basketBox = basket
+      ? gondolaBasketSprite(p, basket.height / basket.width)
+      : null
+    const rope = basketBox ? basketBox.rope : 30
     const half = p.w / 2
     g.strokeStyle = '#3c3430'
     g.lineWidth = 2
@@ -17497,6 +17526,16 @@ export class PlumberRun implements ArcadeGameInstance {
     ] as const) {
       g.fillStyle = '#5b4636'
       g.fillRect(x + half - 6, y - rope - 6, 12, 8)
+    }
+    if (basket && basketBox) {
+      g.drawImage(
+        basket.canvas,
+        basketBox.x,
+        basketBox.y,
+        basketBox.w,
+        basketBox.h,
+      )
+      return
     }
     const carArt =
       !this.highContrast && !this.customLevel && !this.endless
@@ -17650,6 +17689,13 @@ export class PlumberRun implements ArcadeGameInstance {
     return art ? keyedSprite(art[key]) : null
   }
 
+  /** A keyed Gondola Keep prop, or null until its art is delivered. */
+  private gondolaSprite(key: 'weathercock' | 'gondola' | 'blade') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = gondolaArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /** A keyed Lightning Rod Run prop, or null until its art is delivered. */
   private rodRunSprite(key: 'rod' | 'transformer' | 'girder') {
     if (this.highContrast || this.customLevel || this.endless) return null
@@ -17703,10 +17749,29 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       if (wheel.look === 'sail') {
         const blade = this.windmillSprite('sail')
+        const upright = blade ? null : this.gondolaSprite('blade')
         for (const deck of decks) {
           const tipX = deck.x + deck.w / 2
           const tipY = deck.y + 4
           const angle = Math.atan2(tipY - y, tipX - x)
+          if (upright) {
+            // Gondola Keep's painted blade stands upright in its render: its
+            // spar runs from the hub (its foot) out to the sail deck.
+            const length = Math.hypot(tipX - x, tipY - y)
+            const width = (length * upright.width) / upright.height
+            g.save()
+            g.translate(x, y)
+            g.rotate(angle + Math.PI / 2)
+            g.drawImage(
+              upright.canvas,
+              -GONDOLA_BLADE_SPAR * width,
+              -length,
+              width,
+              length,
+            )
+            g.restore()
+            continue
+          }
           if (blade) {
             // The painted blade's spar runs from the hub to its sail deck.
             const length = Math.hypot(tipX - x, tipY - y)
@@ -20958,6 +21023,58 @@ export class PlumberRun implements ArcadeGameInstance {
     if (boss.state === 'defeat' && this.tick % 8 < 4) return
     const t = this.tick
     const pivot = boss.floor - 14
+    const spin = boss.state === 'burst'
+    const jammed = boss.state === 'recover'
+    const face = spin ? Math.cos(t * 0.6) : boss.dir
+    const shake = boss.state === 'tell' ? Math.sin(t * 2.2) * 3 : 0
+    const painted = this.gondolaSprite('weathercock')
+    if (painted) {
+      // The painted rooster on its compass cross and pole: it shivers while
+      // its tail rattles, spins edge-on to face-on and droops when jammed.
+      // Its cut-off pole foot stands in the code-drawn base plate.
+      const box = gondolaWeathercockSprite(painted.width / painted.height)
+      const hinge = boss.floor - 2 - box.h - box.y
+      g.save()
+      g.translate(boss.x, hinge)
+      if (jammed) g.rotate(0.45 * boss.dir)
+      else if (shake) g.rotate(shake * 0.02)
+      g.scale(Math.abs(face) < 0.15 ? 0.15 : face, 1)
+      if (boss.state === 'hurt' && t % 6 < 3) g.globalAlpha = 0.5
+      g.drawImage(painted.canvas, box.x, box.y, box.w, box.h)
+      g.restore()
+      g.fillStyle = '#8f7a5c'
+      g.fillRect(boss.x - 8, boss.floor - 4, 16, 4)
+    } else this.renderWeathercockBody(g, boss, pivot, face, shake, jammed)
+    if (boss.state === 'tell')
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = 'rgba(255, 228, 152, 0.8)'
+        g.beginPath()
+        g.arc(boss.x - 18 * boss.dir, pivot - 22, 6 + i * 4, 0, Math.PI / 2)
+        g.stroke()
+      }
+    const label =
+      boss.state === 'tell'
+        ? 'TAIL RATTLES'
+        : spin
+          ? this.weathercockDir > 0
+            ? 'WIND SWINGS EAST'
+            : 'WIND SWINGS WEST'
+          : jammed
+            ? 'PIVOT JAMMED · STOMP'
+            : 'BOOTS HOLD · STORM JAMS'
+    this.text(g, label, boss.x, boss.floor - 70, 9, '#ffe498')
+  }
+
+  /** The code-drawn Weathercock, until its painted body is delivered. */
+  private renderWeathercockBody(
+    g: CanvasRenderingContext2D,
+    boss: Boss,
+    pivot: number,
+    face: number,
+    shake: number,
+    jammed: boolean,
+  ) {
+    const t = this.tick
     g.fillStyle = '#5b4a3a'
     g.fillRect(boss.x - 2, pivot, 4, 14)
     g.fillStyle = '#8f7a5c'
@@ -20965,10 +21082,6 @@ export class PlumberRun implements ArcadeGameInstance {
     // The compass arms under the bird: N, S, E, W.
     g.fillStyle = '#c9a25a'
     g.fillRect(boss.x - 14, pivot + 4, 28, 2)
-    const spin = boss.state === 'burst'
-    const jammed = boss.state === 'recover'
-    const face = spin ? Math.cos(t * 0.6) : boss.dir
-    const shake = boss.state === 'tell' ? Math.sin(t * 2.2) * 3 : 0
     g.save()
     g.translate(boss.x, pivot)
     if (jammed) g.rotate(0.45 * boss.dir)
@@ -21003,24 +21116,6 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = '#2e2018'
     g.fillRect(10, -30, 2, 2)
     g.restore()
-    if (boss.state === 'tell')
-      for (let i = 0; i < 3; i++) {
-        g.strokeStyle = 'rgba(255, 228, 152, 0.8)'
-        g.beginPath()
-        g.arc(boss.x - 18 * boss.dir, pivot - 22, 6 + i * 4, 0, Math.PI / 2)
-        g.stroke()
-      }
-    const label =
-      boss.state === 'tell'
-        ? 'TAIL RATTLES'
-        : spin
-          ? this.weathercockDir > 0
-            ? 'WIND SWINGS EAST'
-            : 'WIND SWINGS WEST'
-          : jammed
-            ? 'PIVOT JAMMED · STOMP'
-            : 'BOOTS HOLD · STORM JAMS'
-    this.text(g, label, boss.x, boss.floor - 70, 9, '#ffe498')
   }
 
   private renderPulpjaw(g: CanvasRenderingContext2D, boss: Boss) {

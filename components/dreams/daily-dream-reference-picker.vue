@@ -42,7 +42,8 @@
       :disabled="!canAdd"
       @click="openBrowser"
     >
-      <Icon name="kind-icon:plus" class="size-3.5" /> Resource
+      <Icon name="kind-icon:plus" class="size-3.5" />
+      {{ props.outputKind ? kindLabel(defaultKind) : 'Resource' }}
     </button>
 
     <div
@@ -157,6 +158,8 @@ import type { GalleryItem } from '@/components/gallery/kr-gallery.vue'
 import {
   DAILY_DREAM_MAX_REFERENCES,
   DAILY_DREAM_REFERENCE_KINDS,
+  dailyDreamDefaultReferenceKind,
+  type DailyDreamOutputKind,
   type DailyDreamReference,
   type DailyDreamReferenceCard,
   type DailyDreamReferenceKind,
@@ -165,6 +168,7 @@ import {
 const props = defineProps<{
   modelValue: DailyDreamReference[]
   label: string
+  outputKind?: DailyDreamOutputKind
   isPublic: boolean
   isMature: boolean
   remaining: number
@@ -176,7 +180,10 @@ const emit = defineEmits<{
 const userStore = useUserStore()
 const requests = useDailyDreamRequestStore()
 const open = ref(false)
-const kind = ref<DailyDreamReferenceKind>('character')
+const defaultKind = computed(() =>
+  dailyDreamDefaultReferenceKind(props.outputKind),
+)
+const kind = ref<DailyDreamReferenceKind>(defaultKind.value)
 const search = ref('')
 const items = ref<DailyDreamReferenceCard[]>([])
 const labels = ref<Record<string, string>>({})
@@ -311,6 +318,8 @@ function setKind(value: DailyDreamReferenceKind) {
 }
 function openBrowser() {
   if (!canAdd.value) return
+  kind.value = defaultKind.value
+  search.value = ''
   open.value = true
   void load()
 }

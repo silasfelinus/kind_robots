@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
+import type {
+  StudioArtSetCompletionCard,
+  StudioCompletionCard,
+  StudioCompletionPage,
+} from '@/utils/dailyDreamCompletionFeed'
 import type { DailyDreamSharedPage } from '@/utils/dailyDreamShared'
 import type {
   DreamPitchReaction,
@@ -300,7 +305,22 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
+    async function completions(kind: 'catalog' | 'art-set', before: number) {
+      const params = new URLSearchParams({
+        day: 'all',
+        kind,
+        before: String(before),
+      })
+      const response = await performFetch<
+        StudioCompletionPage<StudioCompletionCard | StudioArtSetCompletionCard>
+      >('/api/daily-dream-studio/completions?' + params, { cache: 'no-store' })
+      if (!response.success || !response.data || response.data.day !== 'all')
+        throw new Error(response.message || 'Unable to load creations.')
+      return response.data
+    }
+
     return {
+      completions,
       pitchReactions,
       reactToPitch,
       references,

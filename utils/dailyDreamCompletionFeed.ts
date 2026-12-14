@@ -210,3 +210,17 @@ export function mergeStudioCompletionPage<T extends { key: string }>(
   for (const row of next) map.set(row.key, row)
   return [...map.values()]
 }
+
+export function groupStudioTimeline<T extends { day: string }>(
+  items: readonly T[],
+): { day: string; items: T[] }[] {
+  const groups = new Map<string, T[]>()
+  for (const item of items) {
+    const group = groups.get(item.day) ?? []
+    group.push(item)
+    groups.set(item.day, group)
+  }
+  return [...groups.entries()]
+    .sort(([left], [right]) => right.localeCompare(left))
+    .map(([day, items]) => ({ day, items }))
+}

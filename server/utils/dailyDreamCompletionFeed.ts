@@ -46,11 +46,11 @@ export async function readScopedCatalogCompletions(
   before: number,
   onlyId?: number,
 ) {
-  const range = studioCompletionDayRange(day)
+  const range = day === 'all' && !onlyId ? null : studioCompletionDayRange(day)
   const rows = await prisma.dailyDreamOutput.findMany({
     where: {
       status: 'DELIVERED',
-      updatedAt: { gte: range.start, lt: range.end },
+      ...(range ? { updatedAt: { gte: range.start, lt: range.end } } : {}),
       Request: { is: scope },
       ...(onlyId ? { id: onlyId } : before ? { id: { lt: before } } : {}),
     },

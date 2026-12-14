@@ -249,6 +249,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGeodeFilter.test.ts
       - name: Verify Neon Tiles glazed roof momentum and blinking sign crossings
         run: npx tsx utils/scripts/verifyCabinetSavePlumberNeonTiles.test.ts
+      - name: Verify Chimney Lantern Chase rising soot, bell respite and roof climb
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberChimneyChase.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBellows.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb

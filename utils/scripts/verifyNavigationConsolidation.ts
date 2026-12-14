@@ -331,11 +331,30 @@ assert.match(aboutTab, /\ntitle: Support\n/)
 assert.match(aboutTab, /\nroute: \/about\n/)
 assert.match(source('content/about.md'), /\ntitle: 'Support'\n/)
 assert.match(source('content/about.md'), /\n:about-page\n/)
+// Support/Giving/Gift Shop share the giftshop dashboard; the header picker's
+// "Now visiting" panel lists those siblings, so the about page no longer
+// carries its own in-page tab card (global-ui t-033).
 const aboutPage = source('components/pages/about-page.vue')
-for (const route of ['/about', '/giving', '/sanctuary']) {
+for (const route of ['/giving', '/sanctuary']) {
   assert.ok(
-    aboutPage.includes(`to="${route}"`),
-    `Support must link to ${route}`,
+    !aboutPage.includes(`to="${route}"`),
+    `About must not repeat the ${route} tab link in-page`,
+  )
+}
+const channelPicker = source('components/navigation/channel-select.vue')
+assert.ok(
+  channelPicker.includes('const siblingTabs = computed<ResolvedTab[]>'),
+  'Channel picker must list same-dashboard sibling tabs',
+)
+assert.ok(
+  channelPicker.includes('tab.dashboardKey === current.dashboardKey'),
+  'Sibling tabs must be grouped by dashboardKey',
+)
+for (const tabFile of ['about', 'giving', 'giftshop']) {
+  assert.match(
+    source(`content/channels/home/${tabFile}.md`),
+    /\ndashboardKey: giftshop\n/,
+    `${tabFile} must stay in the giftshop dashboard so the picker lists it`,
   )
 }
 
@@ -354,10 +373,7 @@ assert.equal(
   false,
   'Serendipity lives in Projects, not Admin',
 )
-assert.equal(
-  existsSync('content/channels/admin/retired/serendipity.md'),
-  false,
-)
+assert.equal(existsSync('content/channels/admin/retired/serendipity.md'), false)
 const serendipityTab = source('content/channels/projects/serendipity.md')
 assert.match(serendipityTab, /\nchannelKey: projects\n/)
 assert.doesNotMatch(serendipityTab, /\nparentTabKey: /)

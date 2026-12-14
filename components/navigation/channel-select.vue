@@ -100,6 +100,31 @@
           >
             {{ currentPageSubtitle }}
           </p>
+          <nav
+            v-if="siblingTabs.length"
+            class="mt-2 flex flex-wrap gap-1"
+            aria-label="Pages in this section"
+            data-testid="channel-sibling-tabs"
+          >
+            <button
+              v-for="tab in siblingTabs"
+              :key="tab.key"
+              type="button"
+              class="btn btn-xs max-w-full rounded-lg"
+              :class="
+                tab.tabKey === activeTab?.tabKey
+                  ? 'btn-primary'
+                  : 'btn-ghost border border-base-300/70'
+              "
+              :aria-current="
+                tab.tabKey === activeTab?.tabKey ? 'page' : undefined
+              "
+              @click="selectTab(activeChannel, tab)"
+            >
+              <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">{{ tab.label }}</span>
+            </button>
+          </nav>
         </section>
         <section
           v-for="channel in visibleChannels"
@@ -276,6 +301,31 @@
                 {{ currentPageSubtitle }}
               </p>
             </div>
+            <nav
+              v-if="siblingTabs.length"
+              class="flex shrink-0 flex-wrap justify-end gap-1"
+              aria-label="Pages in this section"
+              data-testid="channel-sibling-tabs"
+            >
+              <button
+                v-for="tab in siblingTabs"
+                :key="tab.key"
+                type="button"
+                class="btn btn-xs rounded-lg"
+                :class="
+                  tab.tabKey === activeTab?.tabKey
+                    ? 'btn-primary'
+                    : 'btn-ghost border border-base-300/70'
+                "
+                :aria-current="
+                  tab.tabKey === activeTab?.tabKey ? 'page' : undefined
+                "
+                @click="selectTab(activeChannel, tab)"
+              >
+                <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
+                {{ tab.label }}
+              </button>
+            </nav>
           </section>
           <button
             type="button"
@@ -688,6 +738,29 @@ const activeTab = computed<ResolvedTab | null>(() => {
     channel.tabs[0] ??
     null
   )
+})
+
+/*
+ * Sibling pages that share the current tab's dashboard (for example Support,
+ * Giving, Gift Shop and Cart under the home channel's giftshop dashboard).
+ * Several of these are navigation: false, and the home channel is dropped
+ * from the picker, so this row under "Now visiting" is how a visitor moves
+ * between them without an in-page tab card.
+ */
+const siblingTabs = computed<ResolvedTab[]>(() => {
+  const current = activeTab.value
+  if (!current?.dashboardKey || current.parentTabKey) return []
+
+  const siblings = activeChannel.value.tabs
+    .filter(
+      (tab) =>
+        tab.dashboardKey === current.dashboardKey &&
+        !tab.parentTabKey &&
+        Boolean(tab.route),
+    )
+    .sort((a, b) => a.sort - b.sort)
+
+  return siblings.length > 1 ? siblings : []
 })
 
 const liveHeadline = computed(() => pageStore.headlineFor(route.path))

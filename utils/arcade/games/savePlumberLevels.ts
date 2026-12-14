@@ -13904,8 +13904,10 @@ function longDropCell(col: number, row: number): string {
   }
   if (
     row === drop.fallingUp.roof &&
-    col >= drop.fallingUp.from && col <= drop.fallingUp.to
-  ) return 'B'
+    col >= drop.fallingUp.from &&
+    col <= drop.fallingUp.to
+  )
+    return 'B'
   if (row >= terrace.row) return '#'
   if (row !== terrace.row - 1) return '.'
   if (col === 2) return '@'

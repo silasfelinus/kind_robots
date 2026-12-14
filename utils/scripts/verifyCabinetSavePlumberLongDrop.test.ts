@@ -178,12 +178,20 @@ for (const powered of [false, true]) {
 for (const glide of [false, true]) {
   const run = fromMap(false, 3)
   const target = (drop.cave.gear + 0.5) * TILE
-  for (let i = 0; i < 1600 && modeOf(run) === 'play' && run.hero.x < target + 12; i++) {
+  for (
+    let i = 0;
+    i < 1600 && modeOf(run) === 'play' && run.hero.x < target + 12;
+    i++
+  ) {
     const overLip = run.hero.x >= (drop.terraces[0]!.to - 2) * TILE
     frame(run, glide && overLip ? ['right', 'b', 'a'] : ['right', 'b'])
   }
   assert.equal(modeOf(run), 'play')
-  assert.equal(run.gears.has(def.code), glide, 'only the glide reaches the raised shelf')
+  assert.equal(
+    run.gears.has(def.code),
+    glide,
+    'only the glide reaches the raised shelf',
+  )
   if (glide) {
     assert.ok(run.gear?.taken)
     assert.ok(run.hero.y + HERO_TALL <= (drop.cave.row + 1) * TILE)
@@ -209,7 +217,8 @@ assert.equal(def.wildwater?.name, 'Falling Up')
   for (let i = 0; i < 160 && !run.ground; i++) frame(run)
   assert.ok(run.ground)
   assert.ok(Math.abs(run.hero.y - (roof + 1) * TILE) <= 2)
-  for (let i = 0; i < 240 && !run.pearls.has(def.code); i++) frame(run, ['right'])
+  for (let i = 0; i < 240 && !run.pearls.has(def.code); i++)
+    frame(run, ['right'])
   assert.ok(run.pearls.has(def.code), 'ceiling walk reaches Falling Up Pearl')
   assert.ok(!run.wildwaterActive)
   assert.ok(run.hero.x >= (pearl.col - 1) * TILE)
@@ -218,4 +227,6 @@ assert.equal(def.wildwater?.name, 'Falling Up')
   assert.equal(feetRow(run), tap.row)
 }
 
-console.log('Save the Plumber Long Drop descent, windward Gear and Falling Up: ok')
+console.log(
+  'Save the Plumber Long Drop descent, windward Gear and Falling Up: ok',
+)

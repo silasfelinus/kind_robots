@@ -1,7 +1,7 @@
 <!-- components/cthulhuquarium/cthulhuquarium-title-card.vue
      The title card (conductor cthulhuquarium/t-100, the main-game standard):
      once per browser session, after the first intro, the shop's arrival plate
-     with the wordmark and four ways in. One tap and the tank is back; it never
+     with the wordmark and five ways in. One tap and the tank is back; it never
      blocks a returning keeper for more than that. -->
 <template>
   <Teleport to="body">
@@ -40,6 +40,21 @@
             <button
               type="button"
               class="btn btn-ghost btn-sm"
+              data-testid="cq-title-errands"
+              @click="choose('errands')"
+            >
+              <Icon name="kind-icon:star" class="size-4" />
+              Errands
+              <span
+                v-if="tankStore.questsClaimable"
+                class="badge badge-warning badge-sm"
+                :aria-label="`${tankStore.questsClaimable} ready to claim`"
+                >{{ tankStore.questsClaimable }}</span
+              >
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
               @click="choose('settings')"
             >
               <Icon name="kind-icon:settings" class="size-4" />
@@ -63,7 +78,9 @@ import { useCthulhuquariumTankStore } from '~/stores/cthulhuquariumTankStore'
 import { movingArt, plateArt } from '~/utils/cthulhuquariumArt'
 import { prefersReducedMotion } from '~/utils/cthulhuquariumSprites'
 
-const emit = defineEmits<{ open: [what: 'memories' | 'settings'] }>()
+const emit = defineEmits<{
+  open: [what: 'memories' | 'settings' | 'errands']
+}>()
 const tankStore = useCthulhuquariumTankStore()
 const enterRef = ref<HTMLButtonElement | null>(null)
 
@@ -90,7 +107,7 @@ function enter() {
   tankStore.closeTitle()
 }
 
-function choose(what: 'memories' | 'settings') {
+function choose(what: 'memories' | 'settings' | 'errands') {
   tankStore.closeTitle()
   emit('open', what)
 }

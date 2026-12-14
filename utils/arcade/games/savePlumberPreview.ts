@@ -12795,7 +12795,9 @@ export class PlumberRun implements ArcadeGameInstance {
           boss.timer =
             boss.kind === 'burrow' && this.stage.code === '6-4'
               ? prismMoleTiming(boss.hp).tell
-              : boss.kind === 'chime' ? 80 : 60
+              : boss.kind === 'chime'
+                ? 80
+                : 60
           if (this.duchessArena) {
             this.duchessChimes = 0
             if (boss.hp === 2) this.seedDuchessFoes(boss)
@@ -13060,11 +13062,13 @@ export class PlumberRun implements ArcadeGameInstance {
     } else if (boss.kind === 'burrow') {
       boss.timer = 24
       const offsets =
-        this.stage.code === '6-4'
-          ? prismMoleTiming(boss.hp).offsets
-          : [-24, 24]
+        this.stage.code === '6-4' ? prismMoleTiming(boss.hp).offsets : [-24, 24]
       for (const offset of offsets)
-        this.waves.push({ x: boss.x + offset, y: boss.y, dir: offset < 0 ? -1 : 1 })
+        this.waves.push({
+          x: boss.x + offset,
+          y: boss.y,
+          dir: offset < 0 ? -1 : 1,
+        })
       this.sound.play('boom')
     } else if (boss.kind === 'dive') {
       boss.timer = 999
@@ -22819,7 +22823,12 @@ export class PlumberRun implements ArcadeGameInstance {
         // Each shaft bends toward a marked eruption lane, rather than
         // drawing an unrelated decorative beam.
         g.moveTo(boss.x + offset * 1.7, boss.y - 120)
-        g.quadraticCurveTo(boss.x + offset * 1.4, boss.y - 60, boss.x + offset, boss.y - 6)
+        g.quadraticCurveTo(
+          boss.x + offset * 1.4,
+          boss.y - 60,
+          boss.x + offset,
+          boss.y - 6,
+        )
         g.stroke()
         g.fillStyle = '#f1eaff'
         g.fillRect(boss.x + offset - 5, boss.y - 3, 10, 3)

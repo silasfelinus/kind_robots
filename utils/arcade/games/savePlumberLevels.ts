@@ -6904,7 +6904,15 @@ export const GEODE_FILTER = {
   insert: 420,
   width: 192,
   checkpoint: 330,
-  alcove: { left: 474, right: 496, top: 2, floor: 10, door: 470, exit: 477, gear: 492 },
+  alcove: {
+    left: 474,
+    right: 496,
+    top: 2,
+    floor: 10,
+    door: 470,
+    exit: 477,
+    gear: 492,
+  },
 }
 function geodeFilterRows(spine: string[]): string[] {
   const { insert, width, checkpoint, alcove } = GEODE_FILTER
@@ -6914,12 +6922,27 @@ function geodeFilterRows(spine: string[]): string[] {
     // The original filter-bed roof already has a continuous row-17 bank.
     const added = Array.from({ length: width }, (_, i) => {
       const col = insert + i
-      if (col >= alcove.left && col <= alcove.right && row >= alcove.top && row <= alcove.floor) {
-        if (row === alcove.top || row === alcove.floor || col === alcove.left || col === alcove.right)
+      if (
+        col >= alcove.left &&
+        col <= alcove.right &&
+        row >= alcove.top &&
+        row <= alcove.floor
+      ) {
+        if (
+          row === alcove.top ||
+          row === alcove.floor ||
+          col === alcove.left ||
+          col === alcove.right
+        )
           return 'B'
         if (row === alcove.floor - 1 && col === alcove.gear) return '*'
         if (col === alcove.exit && row >= alcove.floor - 2) return 'E'
-        if (row === alcove.floor - 2 && col > alcove.left + 5 && col < alcove.right - 4 && col % 3 === 0)
+        if (
+          row === alcove.floor - 2 &&
+          col > alcove.left + 5 &&
+          col < alcove.right - 4 &&
+          col % 3 === 0
+        )
           return 'o'
         return '.'
       }
@@ -6927,7 +6950,8 @@ function geodeFilterRows(spine: string[]): string[] {
       if (col === alcove.door && (row === 19 || row === 20)) return 'D'
       const local = i % 32
       if (row === 18 && local >= 13 && local <= 17) return '='
-      if (row === 20 && local >= 19 && local <= 23 && local % 2 === 1) return 'o'
+      if (row === 20 && local >= 19 && local <= 23 && local % 2 === 1)
+        return 'o'
       if (row === 20 && local === 26) return '+'
       return '.'
     }).join('')

@@ -12,7 +12,11 @@ import {
   enclosedPipeRooms,
 } from '../arcade/games/savePlumberLevels'
 import { stageNode } from '../arcade/games/savePlumberOverworld'
-import { HERO_TALL, PlumberRun, prismMoleTiming } from '../arcade/games/savePlumberPreview'
+import {
+  HERO_TALL,
+  PlumberRun,
+  prismMoleTiming,
+} from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { frame } from './savePlumberCanopiesRoute'
 
@@ -33,13 +37,20 @@ assert.deepEqual(
 assert.equal(stage.doors.length, 2)
 assert.equal(enclosedPipeRooms(stage).length, 1)
 assert.equal(
-  stage.solid[GEODE_FILTER.alcove.floor * stage.cols + GEODE_FILTER.alcove.gear],
+  stage.solid[
+    GEODE_FILTER.alcove.floor * stage.cols + GEODE_FILTER.alcove.gear
+  ],
   SOLID_BLOCK,
 )
 const phases = [3, 2, 1].map(prismMoleTiming)
 assert.ok(phases[0]!.dig > phases[1]!.dig && phases[1]!.dig > phases[2]!.dig)
-assert.ok(phases[0]!.tell > phases[1]!.tell && phases[1]!.tell > phases[2]!.tell)
-assert.deepEqual(phases.map((phase) => phase.offsets.length), [2, 2, 4])
+assert.ok(
+  phases[0]!.tell > phases[1]!.tell && phases[1]!.tell > phases[2]!.tell,
+)
+assert.deepEqual(
+  phases.map((phase) => phase.offsets.length),
+  [2, 2, 4],
+)
 
 function fromMap() {
   const run = new PlumberRun({
@@ -50,7 +61,16 @@ function fromMap() {
     resume: readPlumberFile({
       v: 3,
       active: 0,
-      slots: [{ heroine: 3, stage: index, node: '6-castle', score: 0, lives: 3, tokens: 0 }],
+      slots: [
+        {
+          heroine: 3,
+          stage: index,
+          node: '6-castle',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+        },
+      ],
     }),
   })
   frame(run, [], ['start'])
@@ -84,6 +104,9 @@ for (const hp of [3, 2, 1]) {
   frame(run, ['a'], ['a'])
   assert.equal(state(), 'burst')
   assert.equal(run.waves.length, phase.offsets.length)
-  assert.deepEqual(run.waves.map((wave) => wave.dir), phase.offsets.map((x) => x < 0 ? -1 : 1))
+  assert.deepEqual(
+    run.waves.map((wave) => wave.dir),
+    phase.offsets.map((x) => (x < 0 ? -1 : 1)),
+  )
 }
 console.log('Geode Filter castle prism alcove and Prism Mole phases: ok')

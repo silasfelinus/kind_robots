@@ -38,6 +38,7 @@ import {
   resolveCharacterVoice,
   type CharacterVoiceProfile,
 } from '../characterVoiceProfile'
+import { devicePlaybackPlan, parsePlaybackGrant } from '../serendipityDevicePlayback'
 import {
   decodeVoiceSetting,
   parseVoiceSettingSave,
@@ -1325,3 +1326,21 @@ assert.match(
   readFileSync('components/pages/serendipity-page.vue', 'utf8'),
   /<SerendipityVoiceProfiles/,
 )
+
+assert.deepEqual(devicePlaybackPlan(deviceProfile, ' Hello '), {
+  voiceId: 'local-fixture', text: 'Hello', rate: 1, pitch: 1,
+})
+assert.throws(() => devicePlaybackPlan(referenceProfile, 'Hello'))
+assert.throws(() => devicePlaybackPlan(radioVoiceProfile(RADIO_VOICES[0]!), 'Hello'))
+assert.throws(() => devicePlaybackPlan(deviceProfile, ' '))
+const playbackGrant = { leaseId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', remainingMs: 60_000 }
+assert.equal(parsePlaybackGrant(playbackGrant, 200).durationMs, 45_000)
+assert.equal(parsePlaybackGrant({ ...playbackGrant, remainingMs: 6000 }, 200).durationMs, 800)
+assert.throws(() => parsePlaybackGrant({ ...playbackGrant, remainingMs: 60_001 }, 0))
+assert.throws(() => parsePlaybackGrant({ ...playbackGrant, leaseId: 'invalid' }, 0))
+assert.match(voiceEditor, /voice\.playDeviceVoice/)
+const playbackStore = readFileSync('stores/serendipityVoiceStore.ts', 'utf8')
+assert.match(playbackStore, /'\/api\/playback\/' \+ action/)
+assert.match(playbackStore, /voice\.localService === true/)
+assert.match(playbackStore, /synth\.speak\(utterance\)/)
+assert.match(playbackStore, /document\.hidden/)

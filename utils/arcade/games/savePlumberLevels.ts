@@ -226,6 +226,13 @@ export type WildwaterDef = {
    * resting `dwell` ticks at each end; `phase` offsets its schedule. The
    * windows shut and the furniture is put back on the Pearl or a death.
    */
+  /**
+   * Hush Breaks (GEN2-WORLDS.md 6-h Hall of Hums): every haunt sings at once,
+   * every wallpaper shade in the house wakes and drifts after her, and more
+   * shades rise at `chasers`; the house is a chase until the Pearl or a death
+   * puts them back to sleep.
+   */
+  hushBreaks?: { chasers: { col: number; row: number }[] }
   stormIndoors?: {
     furniture: {
       kind: 'chair' | 'table' | 'dresser'
@@ -885,6 +892,8 @@ export type StageDef = {
    * inside an open window's draught.
    */
   innWindows?: readonly InnWindow[]
+  /** The Hall of Hums' singing haunts, humming doors and quiet floors; see HumHall. */
+  humHall?: HumHall
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /**
@@ -6818,6 +6827,46 @@ export const ECHO_GATES: NonNullable<StageDef['echoGates']> = [
   ...ECHO_TEST.gates.map((col) => ({ col, top: 0, bottom: ECHO_FLOOR })),
 ]
 
+/** Rose Chapel (GEN2-WORLDS.md 6-c): its valve powers pink rails elsewhere. */
+export const ROSE_CHAPEL_CODE = '6-c'
+
+/**
+ * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
+ * declare them with `roseRails`; 6-4, 7-4 and sky-4 are still to be built and
+ * must add theirs, reading the saved clear through `roseRailsPowered`.
+ */
+export const ROSE_RAIL_NODES = [
+  '6-2',
+  '6-4',
+  '7-2',
+  '7-4',
+  '8-3',
+  'sky-4',
+] as const
+
+/** Whether a save's clears include Rose Chapel, so its rails stand solid. */
+export function roseRailsPowered(
+  done: Iterable<string> | { has(code: string): boolean },
+): boolean {
+  if ('has' in done && typeof done.has === 'function')
+    return done.has(ROSE_CHAPEL_CODE)
+  for (const code of done as Iterable<string>)
+    if (code === ROSE_CHAPEL_CODE) return true
+  return false
+}
+
+/**
+ * Rose rails on one row: each [from, to] span stands solid once Rose Chapel
+ * is cleared, outlined in pink until then. Put them at the walking surface,
+ * across a gap, never at the bottom of a pit she cannot climb out of.
+ */
+export function roseRails(
+  row: number,
+  spans: readonly (readonly [number, number])[],
+): NonNullable<StageDef['switchBlocks']> {
+  return spans.map(([from, to]) => ({ chapel: '6-c', row, from, to }))
+}
+
 export const WORLD_SIX: StageDef[] = [
   {
     code: '6-1',
@@ -7020,7 +7069,11 @@ export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-2',
     name: 'Chimney Lantern Chase',
-    switchBlocks: [{ chapel: '6-c', row: 21, from: 356, to: 378 }],
+    switchBlocks: roseRails(14, [
+      [356, 358],
+      [362, 363],
+      [367, 378],
+    ]),
     rows: [
       '............................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '.........................................................................................................................................................................................................................BBBBBBBBBBBBB......................................................................................................................................................................................................................',
@@ -7181,7 +7234,10 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-3',
     name: 'The Sky Siphon',
-    switchBlocks: [{ chapel: '6-c', row: 21, from: 152, to: 173 }],
+    switchBlocks: roseRails(14, [
+      [152, 158],
+      [162, 173],
+    ]),
     rows: [
       '..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '....................................................................................................................................................................................................g...................BBBBBBBBBBBBB......................................................................................................................................................................................................................................g..............................',
@@ -8853,6 +8909,354 @@ export const BECALMED_INN: StageDef = {
       for (const col of [7, 20, 27, 44]) line[col] = 'o'
     }
     if (row === HUSH_FLOOR_ROW) line[INN.bellPipe] = 'D'
+    return line.join('')
+  }),
+}
+
+// --- 6-h Hall of Hums (conductor save-the-plumber t-068) ---------------------
+
+/**
+ * Hall of Hums (6-h, GEN2-WORLDS.md): a Hush House under the Crystal
+ * Underworks where every door hums a pitch. In each room a chipped haunt sings
+ * one note and a plain haunt another; the door that answers the chipped
+ * haunt's note leads on, the other loops back a room. Quiet floors run through
+ * the long rooms: stepping upright or landing on one wakes the wallpaper shades
+ * asleep over it, who drift after her until she leaves the room, so she
+ * crouch-walks across. A floor pipe in the Wallpaper Gallery climbs into the
+ * whispering gallery (the sub-area): the Bottled Storm on its floor, the Gear
+ * on its upper ring. The Organ Alcove holds the mid checkpoint, the Hush
+ * Breaks tap and, at the far end of the organ loft, the Pearl. In the Listening Room the left
+ * wall gives no echo when the haunts sing; a Bottled Storm gust breaks it open
+ * on the Bypass Valve, the secret exit up to sky-4. The Test is three rooms:
+ * the Score Room's chipped haunt sings a three-note phrase, each room's
+ * forward door hums the next note of it, and a shade stalks her throughout.
+ */
+export const HALL_OF_HUMS_NODE_ID = '6-h'
+
+/** The five pitches the hall's doors hum and its haunts sing. */
+export const HUM_NOTES = [
+  { name: 'DO', freq: 262, color: '#ff7a7a' },
+  { name: 'RE', freq: 294, color: '#ffb35c' },
+  { name: 'MI', freq: 330, color: '#ffe66d' },
+  { name: 'SOL', freq: 392, color: '#7be08f' },
+  { name: 'LA', freq: 440, color: '#7cc8ff' },
+] as const
+
+/**
+ * A Hall of Hums (StageDef.humHall). `hums[i]` belongs to maze room `i`: its
+ * forward door (the room's `drip` side) hums `sing`, the note its chipped
+ * haunt sings, and its back door hums `decoy`, the note its plain haunt
+ * sings. The Test rooms carry no haunts of their own: the first one's chipped
+ * haunt sings all three Test rooms' `sing` notes in order. Walking upright or
+ * landing on a quiet floor (inclusive columns) wakes the shades sleeping over
+ * it; `shades` are their resting cells on the wallpaper. `silentRoom` is the
+ * room whose left wall, the storm panel, gives no echo.
+ */
+export type HumHall = {
+  hums: readonly { sing: number; decoy: number }[]
+  test: readonly [number, number, number]
+  quietFloors: readonly { from: number; to: number }[]
+  shades: readonly { col: number; row: number }[]
+  silentRoom: number
+}
+
+const HUM_WALLPAPER = 48
+const HUM_WALLPAPER_WIDTH = 360
+const HUM_ORGAN = HUM_WALLPAPER + HUM_WALLPAPER_WIDTH
+const HUM_ORGAN_WIDTH = 200
+const HUM_LISTENING = HUM_ORGAN + HUM_ORGAN_WIDTH
+const HUM_PORTRAITS = HUM_LISTENING + HUSH_ROOM_WIDTH
+const HUM_PORTRAITS_WIDTH = 360
+const HUM_ANTECHAMBER = HUM_PORTRAITS + HUM_PORTRAITS_WIDTH
+const HUM_TEST = HUM_ANTECHAMBER + HUSH_ROOM_WIDTH
+const HUM_WHISPER = HUM_TEST + 3 * HUSH_ROOM_WIDTH
+
+export const HUM_ROOMS: readonly MazeRoom[] = [
+  { name: 'Foyer', col: 0, drip: 'right' },
+  { name: 'Tuning Parlour', col: 24, drip: 'left' },
+  {
+    name: 'Wallpaper Gallery',
+    col: HUM_WALLPAPER,
+    width: HUM_WALLPAPER_WIDTH,
+    entry: 12,
+    drip: 'right',
+  },
+  {
+    name: 'Organ Alcove',
+    col: HUM_ORGAN,
+    width: HUM_ORGAN_WIDTH,
+    entry: HUM_ORGAN_WIDTH - 12,
+    drip: 'left',
+  },
+  { name: 'Listening Room', col: HUM_LISTENING, drip: 'right' },
+  {
+    name: 'Portrait Gallery',
+    col: HUM_PORTRAITS,
+    width: HUM_PORTRAITS_WIDTH,
+    entry: HUM_PORTRAITS_WIDTH - 12,
+    drip: 'left',
+  },
+  { name: 'Antechamber', col: HUM_ANTECHAMBER, drip: 'left' },
+  { name: 'Score Room', col: HUM_TEST, drip: 'right' },
+  { name: 'Coda Room', col: HUM_TEST + 24, drip: 'right' },
+  { name: 'Cadence Room', col: HUM_TEST + 48, drip: 'left' },
+]
+
+const humSpans = (
+  base: number,
+  spans: readonly (readonly [number, number])[],
+) => spans.map(([from, to]) => ({ from: base + from, to: base + to }))
+
+/** Every authored place in the hall, in absolute tile columns and rows. */
+export const HUM = {
+  rooms: {
+    foyer: 0,
+    parlour: 1,
+    wallpaper: 2,
+    organ: 3,
+    listening: 4,
+    portraits: 5,
+    antechamber: 6,
+    score: 7,
+    coda: 8,
+    cadence: 9,
+  },
+  start: 12,
+  /** The Tuning Parlour's quiet floor, the first, under one sleeping shade. */
+  parlour: { quiet: humSpans(24, [[7, 17]]) },
+  wallpaper: {
+    quiet: humSpans(HUM_WALLPAPER, [
+      [40, 70],
+      [100, 134],
+      [170, 200],
+      [236, 270],
+      [316, 344],
+    ]),
+    /** Side tables she hops on the plain boards between the quiet floors. */
+    hops: [24, 84, 150, 216].map((local) => HUM_WALLPAPER + local),
+    /** A landing stair, up three steps and down again, four columns a step. */
+    stair: { from: HUM_WALLPAPER + 284, heights: [1, 2, 3, 2, 1] },
+    /** The floor pipe up into the whispering gallery. */
+    pipe: HUM_WALLPAPER + 90,
+  },
+  organ: {
+    checkpoint: HUM_ORGAN + 182,
+    tap: HUM_ORGAN + 125,
+    quiet: humSpans(HUM_ORGAN, [
+      [130, 160],
+      [20, 50],
+    ]),
+    hops: [170].map((local) => HUM_ORGAN + local),
+    /** Organ pipes, two columns wide, stepping up to the loft and down again. */
+    pipes: [
+      [118, 2],
+      [113, 4],
+      [108, 6],
+      [103, 8],
+      [97, 6],
+      [92, 4],
+      [87, 2],
+    ].map(([local, height]) => ({ col: HUM_ORGAN + local!, height: height! })),
+    loft: { row: 10, from: HUM_ORGAN + 86, to: HUM_ORGAN + 101 },
+    pearl: { col: HUM_ORGAN + 87, row: 10 },
+    /** Hush Breaks: shades rise out of the alcove's wallpaper behind her. */
+    chasers: [
+      { col: HUM_ORGAN + 178, row: 14 },
+      { col: HUM_ORGAN + 190, row: 11 },
+      { col: HUM_ORGAN + 166, row: 10 },
+    ],
+  },
+  listening: {
+    /** The silent wall: solid to the ceiling, its foot the storm panel. */
+    wall: HUM_LISTENING + 3,
+    panel: { top: 19, bottom: 20 },
+    valve: HUM_LISTENING + 2,
+  },
+  portraits: {
+    /** Portraits hung to knee height: she crawls under each. */
+    frames: humSpans(HUM_PORTRAITS, [
+      [320, 332],
+      [240, 254],
+      [160, 172],
+      [80, 92],
+    ]),
+    quiet: humSpans(HUM_PORTRAITS, [
+      [268, 302],
+      [190, 225],
+      [104, 140],
+      [20, 50],
+    ]),
+    hops: [340, 311, 150, 60].map((local) => HUM_PORTRAITS + local),
+  },
+  /** The whispering gallery: a sealed dome beside the hall, reached by pipe. */
+  whisper: {
+    left: HUM_WHISPER,
+    width: 20,
+    top: 1,
+    floor: 20,
+    exit: HUM_WHISPER + 3,
+    storm: HUM_WHISPER + 9,
+    ladder: { col: HUM_WHISPER + 15, top: 8 },
+    ledges: [
+      { row: 16, from: HUM_WHISPER + 3, to: HUM_WHISPER + 9 },
+      { row: 12, from: HUM_WHISPER + 5, to: HUM_WHISPER + 12 },
+      { row: 8, from: HUM_WHISPER + 3, to: HUM_WHISPER + 14 },
+    ],
+    heart: { col: HUM_WHISPER + 11, row: 11 },
+    gear: { col: HUM_WHISPER + 4, row: 7 },
+  },
+} as const
+
+const HUM_QUIET = [
+  ...HUM.parlour.quiet,
+  ...HUM.wallpaper.quiet,
+  ...HUM.organ.quiet,
+  ...HUM.portraits.quiet,
+]
+const HUM_HOPS: readonly number[] = [
+  ...HUM.wallpaper.hops,
+  ...HUM.organ.hops,
+  ...HUM.portraits.hops,
+]
+
+/** Two shades sleep over each long quiet floor, one over the parlour's. */
+function humShades(): { col: number; row: number }[] {
+  return HUM_QUIET.flatMap((span, i) =>
+    span.to - span.from < 20
+      ? [{ col: Math.round((span.from + span.to) / 2), row: 16 }]
+      : [
+          { col: span.from + 8, row: 16 + (i % 2) },
+          { col: span.to - 8, row: 17 - (i % 2) },
+        ],
+  )
+}
+
+function humWhisperCell(local: number, row: number): string {
+  const dome = HUM.whisper
+  const col = dome.left + local
+  if (row < dome.top) return '.'
+  if (row === dome.top || row > dome.floor) return 'B'
+  if (local === 0 || local === dome.width - 1) return 'B'
+  if (row === dome.floor) return col === dome.exit ? 'E' : '#'
+  if (col === dome.ladder.col && row >= dome.ladder.top) return '|'
+  for (const ledge of dome.ledges)
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (row === dome.heart.row && col === dome.heart.col) return '+'
+  if (row === dome.gear.row && col === dome.gear.col) return '*'
+  if (row === dome.floor - 1 && col === dome.storm) return '2'
+  for (const ledge of dome.ledges)
+    if (
+      row === ledge.row - 1 &&
+      col > ledge.from + 1 &&
+      col < ledge.to &&
+      (col - ledge.from) % 3 === 0
+    )
+      return 'o'
+  return '.'
+}
+
+function hallOfHumsCell(col: number, row: number): string {
+  if (col >= HUM.whisper.left)
+    return humWhisperCell(col - HUM.whisper.left, row)
+  if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+  if (row < HUSH_CEILING_ROW) return '.'
+  const room = HUM_ROOMS.find(
+    (each) => col >= each.col && col < each.col + hushRoomWidth(each),
+  )!
+  const local = col - room.col
+  if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+  if (col === HUM.listening.wall) return 'B'
+  for (const frame of HUM.portraits.frames)
+    if (col >= frame.from && col <= frame.to && row < 20) return 'B'
+  if (row === 20 && HUM_HOPS.includes(col)) return 'B'
+  const { stair } = HUM.wallpaper
+  const step = Math.floor((col - stair.from) / 4)
+  const rise = col >= stair.from ? stair.heights[step] : undefined
+  if (rise && row >= HUSH_FLOOR_ROW - rise) return 'B'
+  if (rise && row === HUSH_FLOOR_ROW - rise - 1 && (col - stair.from) % 4 === 1)
+    return 'o'
+  for (const pipe of HUM.organ.pipes)
+    if (
+      col >= pipe.col &&
+      col <= pipe.col + 1 &&
+      row >= HUSH_FLOOR_ROW - pipe.height
+    )
+      return 'B'
+  const { loft } = HUM.organ
+  if (row === loft.row && col >= loft.from && col <= loft.to) return '='
+  // Tokens: on each organ pipe, along the loft, beside each hop, and in a
+  // line across each quiet floor that a crouch-walk gathers.
+  for (const pipe of HUM.organ.pipes)
+    if (col === pipe.col && row === HUSH_FLOOR_ROW - pipe.height - 1) return 'o'
+  if (
+    row === loft.row - 1 &&
+    col > loft.from + 3 &&
+    col < loft.to &&
+    (col - loft.from) % 4 === 0
+  )
+    return 'o'
+  if (row === 19 && HUM_HOPS.some((hop) => Math.abs(hop - col) === 2))
+    return 'o'
+  if (
+    row === 20 &&
+    HUM_QUIET.some(
+      (span) =>
+        col > span.from + 1 && col < span.to - 1 && (col - span.from) % 6 === 3,
+    )
+  )
+    return 'o'
+  return '.'
+}
+
+/** Ten humming rooms, the whispering gallery beside them. */
+export const HALL_OF_HUMS: StageDef = {
+  code: HALL_OF_HUMS_NODE_ID,
+  name: 'Hall of Hums',
+  mazeRooms: HUM_ROOMS,
+  gurgleWaits: true,
+  humHall: {
+    hums: [
+      { sing: 2, decoy: 0 },
+      { sing: 4, decoy: 1 },
+      { sing: 0, decoy: 3 },
+      { sing: 3, decoy: 2 },
+      { sing: 1, decoy: 4 },
+      { sing: 2, decoy: 4 },
+      { sing: 3, decoy: 0 },
+      // The Test phrase is LA, DO, MI; each back door hums another of its notes.
+      { sing: 4, decoy: 2 },
+      { sing: 0, decoy: 4 },
+      { sing: 2, decoy: 0 },
+    ],
+    test: [HUM.rooms.score, HUM.rooms.coda, HUM.rooms.cadence],
+    quietFloors: HUM_QUIET,
+    shades: humShades(),
+    silentRoom: HUM.rooms.listening,
+  },
+  secretExit: { col: HUM.listening.valve, row: 20 },
+  stormPanel: {
+    col: HUM.listening.wall,
+    top: HUM.listening.panel.top,
+    bottom: HUM.listening.panel.bottom,
+  },
+  wildwater: {
+    name: 'Hush Breaks',
+    tap: { col: HUM.organ.tap, row: HUSH_FLOOR_ROW },
+    pearl: { ...HUM.organ.pearl },
+    steps: [],
+    hushBreaks: { chasers: HUM.organ.chasers.map((cell) => ({ ...cell })) },
+  },
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line: string[] = Array.from(
+      { length: HUM.whisper.left + HUM.whisper.width },
+      (_, col) => hallOfHumsCell(col, row),
+    )
+    if (row === 20) {
+      line[HUM.start] = '@'
+      line[HUM.organ.checkpoint] = 'K'
+      for (const col of [7, 17, 31, 41]) line[col] = 'o'
+    }
+    if (row === HUSH_FLOOR_ROW) line[HUM.wallpaper.pipe] = 'D'
     return line.join('')
   }),
 }
@@ -12879,6 +13283,292 @@ export const GONDOLA_KEEP: StageDef = {
   ),
 }
 
+/**
+ * Quartz Keep (6-f, GEN2-WORLDS.md): a fortress of ricochet halls in the
+ * Crystal Underworks. Every hall is shut by a crystal door that only a prism
+ * opens, and only a Bottled Storm gust turned off the hall's crystal faces
+ * reaches the prism: one face straight up, two faces up and over past a
+ * decoy, or up and back west to a prism over her head. The cutting room is
+ * the mid checkpoint, and the pipe on its floor drops into the geode vault,
+ * where the Gear waits behind a crystal door whose prism hangs three bounces
+ * away: east into the first face, up the vault wall, over to the third face
+ * and up to the prism, too high for any jump shot to cut the corner. Past
+ * the cutting room more halls run on to the goal hall. (The Echo Warden, the
+ * Crystal Growth Wildwater and the echo corridor Test follow in later slices
+ * of conductor save-the-plumber t-070.)
+ */
+export const QUARTZ_NODE_ID = '6-f'
+const QUARTZ_FLOOR = 21
+/** A bulkhead between halls is wall from the top down to this row. */
+const QUARTZ_LINTEL = 16
+export const QUARTZ_HALL_WIDTH = 48
+/** Ordinary pits are five tiles wide. */
+const QUARTZ_PIT = 5
+
+type QuartzFace = { col: number; row: number; face: '/' | '\\' }
+type QuartzHallKind = 'one' | 'two' | 'back'
+/**
+ * The ricochet hall layouts, as offsets from a hall's left column: its
+ * faces (the decoy last, if any), its prism, the floor stretch the shot is
+ * fired from, the crystal door and what follows the door.
+ */
+const QUARTZ_HALL_KINDS = {
+  /** One face turns the gust straight up to the prism. */
+  one: {
+    faces: [{ col: 14, row: 20, face: '/' }],
+    prism: { col: 14, row: 13 },
+    shot: { from: 4, to: 9 },
+    door: 20,
+    pit: 25,
+    foe: 33,
+  },
+  /** Two faces carry it up and over; a shot fired too far east sinks. */
+  two: {
+    faces: [
+      { col: 10, row: 20, face: '/' },
+      { col: 10, row: 14, face: '/' },
+      { col: 16, row: 20, face: '\\' },
+    ],
+    prism: { col: 22, row: 14 },
+    shot: { from: 2, to: 7 },
+    door: 26,
+    pit: 30,
+    foe: null,
+  },
+  /** Up one face and back west off a second to a prism over her head. */
+  back: {
+    faces: [
+      { col: 12, row: 20, face: '/' },
+      { col: 12, row: 12, face: '\\' },
+    ],
+    prism: { col: 5, row: 12 },
+    shot: { from: 2, to: 8 },
+    door: 22,
+    pit: 27,
+    foe: 34,
+  },
+} as const satisfies Record<
+  QuartzHallKind,
+  {
+    faces: readonly QuartzFace[]
+    prism: { col: number; row: number }
+    shot: { from: number; to: number }
+    door: number
+    pit: number
+    foe: number | null
+  }
+>
+
+/** The halls before the cutting room, then the halls after it. */
+export const QUARTZ_LOWER_HALLS: readonly QuartzHallKind[] = [
+  'one',
+  'two',
+  'back',
+  'one',
+  'back',
+  'two',
+]
+export const QUARTZ_UPPER_HALLS: readonly QuartzHallKind[] = [
+  'back',
+  'one',
+  'two',
+  'back',
+  'two',
+  'one',
+  'back',
+  'two',
+]
+
+export const QUARTZ = (() => {
+  const entry = { from: 0, wall: 23 }
+  const lowerFrom = entry.wall + 1
+  const hall = (kind: QuartzHallKind, left: number, k: number) => {
+    const t = QUARTZ_HALL_KINDS[kind]
+    return {
+      kind,
+      left,
+      wall: left + QUARTZ_HALL_WIDTH - 1,
+      faces: t.faces.map((f) => ({
+        col: left + f.col,
+        row: f.row,
+        face: f.face,
+      })),
+      prism: { col: left + t.prism.col, row: t.prism.row },
+      shot: {
+        row: QUARTZ_FLOOR,
+        from: left + t.shot.from,
+        to: left + t.shot.to,
+      },
+      vial: { col: left + 1, row: QUARTZ_FLOOR - 1 },
+      door: { col: left + t.door, top: 13, bottom: QUARTZ_FLOOR - 1 },
+      pit: left + t.pit,
+      foe: t.foe === null ? null : left + t.foe,
+      look: k % 2 === 0 ? ('i' as const) : ('r' as const),
+    }
+  }
+  const lower = QUARTZ_LOWER_HALLS.map((kind, k) =>
+    hall(kind, lowerFrom + k * QUARTZ_HALL_WIDTH, k),
+  )
+  const cutFrom = lowerFrom + lower.length * QUARTZ_HALL_WIDTH
+  const cutting = {
+    from: cutFrom,
+    wall: cutFrom + 43,
+    ceiling: 8,
+    checkpoint: cutFrom + 4,
+    door: cutFrom + 12,
+    heart: cutFrom + 30,
+  }
+  const upperFrom = cutting.wall + 1
+  const upper = QUARTZ_UPPER_HALLS.map((kind, k) =>
+    hall(kind, upperFrom + k * QUARTZ_HALL_WIDTH, k + 1),
+  )
+  const finishFrom = upperFrom + upper.length * QUARTZ_HALL_WIDTH
+  const finish = { from: finishFrom, goal: finishFrom + 14 }
+  const width = finishFrom + 28
+  const left = width + 2
+  return {
+    floor: QUARTZ_FLOOR,
+    start: 2,
+    entry,
+    halls: [...lower, ...upper],
+    lower,
+    upper,
+    cutting,
+    finish,
+    width,
+    /** The geode vault under the cutting room: three bounces to the Gear. */
+    vault: {
+      left,
+      width: 34,
+      top: 3,
+      floor: QUARTZ_FLOOR,
+      exit: left + 3,
+      vial: { col: left + 5, row: QUARTZ_FLOOR - 1 },
+      shot: { row: QUARTZ_FLOOR, from: left + 6, to: left + 8 },
+      faces: [
+        { col: left + 12, row: 20, face: '/' as const },
+        { col: left + 12, row: 10, face: '/' as const },
+        { col: left + 20, row: 10, face: '/' as const },
+      ],
+      prism: { col: left + 20, row: 6 },
+      door: { col: left + 25, top: 4, bottom: QUARTZ_FLOOR - 1 },
+      gear: left + 29,
+    },
+  }
+})()
+
+export const QUARTZ_FACES: NonNullable<StageDef['crystalFaces']> = [
+  ...QUARTZ.halls.flatMap((hall) => hall.faces),
+  ...QUARTZ.vault.faces,
+]
+
+/** The halls' prism locks in course order, the geode vault's last. */
+export const QUARTZ_LOCKS: NonNullable<StageDef['prismLocks']> = [
+  ...QUARTZ.halls.map((hall) => ({
+    prisms: [{ ...hall.prism, shot: { ...hall.shot } }],
+    door: { ...hall.door },
+    vial: { ...hall.vial },
+  })),
+  {
+    prisms: [{ ...QUARTZ.vault.prism, shot: { ...QUARTZ.vault.shot } }],
+    door: { ...QUARTZ.vault.door },
+    vial: { ...QUARTZ.vault.vial },
+  },
+]
+
+/** The crystal doors (authored solid) and the crystal knob over each prism. */
+function quartzLockCell(col: number, row: number): string | null {
+  for (const lock of QUARTZ_LOCKS) {
+    const { door } = lock
+    if (col === door.col && row >= door.top && row <= door.bottom) return 'B'
+    for (const prism of lock.prisms)
+      if (col === prism.col && row === prism.row - 1) return 'B'
+  }
+  return null
+}
+
+function quartzVaultCell(col: number, row: number): string {
+  const v = QUARTZ.vault
+  const o = col - v.left
+  if (o < 0 || o >= v.width || row < v.top) return '.'
+  if (o === 0 || o === v.width - 1 || row === v.top || row > v.floor) return 'B'
+  const lock = quartzLockCell(col, row)
+  if (lock) return lock
+  if (row === v.floor) return col === v.exit ? 'E' : '#'
+  if (row === v.floor - 1 && col === v.gear) return '*'
+  if (row === 17 && o >= 15 && o <= 17) return 'o'
+  if (row === v.floor - 1 && (o === 27 || o === 31)) return 'o'
+  return '.'
+}
+
+type QuartzHall = (typeof QUARTZ.halls)[number]
+
+function quartzHallCell(hall: QuartzHall, col: number, row: number): string {
+  if (col === hall.wall && row <= QUARTZ_LINTEL) return 'B'
+  if (col >= hall.pit && col < hall.pit + QUARTZ_PIT)
+    return row === QUARTZ_FLOOR - 4 && (col - hall.pit) % 2 === 1 ? 'o' : '.'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === hall.foe) return hall.look
+  if (row === QUARTZ_FLOOR - 3 && col === hall.door.col + 2) return 'o'
+  return '.'
+}
+
+function quartzFinishCell(col: number, row: number): string {
+  const { finish, width } = QUARTZ
+  if (col === width - 1) return 'B'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === finish.goal) return 'G'
+  const o = col - finish.from
+  if (row === QUARTZ_FLOOR - 2 && o > 3 && o < 14 && o % 2 === 0) return 'o'
+  return '.'
+}
+
+function quartzCuttingCell(col: number, row: number): string {
+  const c = QUARTZ.cutting
+  if (col === c.wall && row <= QUARTZ_LINTEL) return 'B'
+  if (col > c.from && col < c.wall && row <= c.ceiling) return 'B'
+  if (row === QUARTZ_FLOOR && col === c.door) return 'D'
+  if (row >= QUARTZ_FLOOR) return '#'
+  if (row === QUARTZ_FLOOR - 1 && col === c.checkpoint) return 'K'
+  if (row === QUARTZ_FLOOR - 1 && col === c.heart) return '+'
+  const o = col - c.from
+  if (row === QUARTZ_FLOOR - 3 && o >= 18 && o <= 26 && o % 2 === 0) return 'o'
+  return '.'
+}
+
+function quartzCell(col: number, row: number): string {
+  const K = QUARTZ
+  if (col >= K.vault.left) return quartzVaultCell(col, row)
+  if (col >= K.width) return '.'
+  const lock = quartzLockCell(col, row)
+  if (lock) return lock
+  if (col >= K.finish.from) return quartzFinishCell(col, row)
+  if (col >= K.cutting.from && col <= K.cutting.wall)
+    return quartzCuttingCell(col, row)
+  if (col <= K.entry.wall) {
+    if (col === K.entry.wall && row <= QUARTZ_LINTEL) return 'B'
+    if (row >= QUARTZ_FLOOR) return '#'
+    if (row === QUARTZ_FLOOR - 1 && col === K.start) return '@'
+    if (row === QUARTZ_FLOOR - 2 && col >= 10 && col <= 16 && col % 2 === 0)
+      return 'o'
+    return '.'
+  }
+  const hall = K.halls.find((h) => col >= h.left && col <= h.wall)!
+  return quartzHallCell(hall, col, row)
+}
+
+export const QUARTZ_KEEP: StageDef = {
+  code: QUARTZ_NODE_ID,
+  name: 'Quartz Keep',
+  crystalFaces: QUARTZ_FACES,
+  prismLocks: QUARTZ_LOCKS,
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: QUARTZ.vault.left + QUARTZ.vault.width }, (_, col) =>
+      quartzCell(col, row),
+    ).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -12897,12 +13587,14 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === HOLLOW_CIDER_HOUSE.code) return HOLLOW_CIDER_HOUSE
   if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
   if (code === BECALMED_INN.code) return BECALMED_INN
+  if (code === HALL_OF_HUMS.code) return HALL_OF_HUMS
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
+  if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -12938,6 +13630,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
   BECALMED_INN.code,
+  HALL_OF_HUMS.code,
   RUSTBOLT_KEEP.code,
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
@@ -12959,6 +13652,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
   BECALMED_INN.code,
+  HALL_OF_HUMS.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
   BARNACLE_BULWARK.code,
@@ -12973,6 +13667,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
+  QUARTZ_KEEP.code,
 ]
 
 export function stageWorld(code: string): number {

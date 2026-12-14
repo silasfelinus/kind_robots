@@ -76,14 +76,17 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberAirship.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberHallOfHums.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberRoseChapel.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGondolaKeep.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberQuartzKeep.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
@@ -208,6 +211,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRigging.test.ts
       - name: Verify The Becalmed Inn windows, vanes, bell tower, loft Gear, Storm Indoors and window relay
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts
+      - name: Verify Hall of Hums humming doors, quiet floors, whispering gallery Gear, silent-wall secret, Hush Breaks and the three-note Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberHallOfHums.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
       - name: Verify Silica Steps reflection stones, ricochet prism locks, drip cave, blind Gear, Through the Pool and the timed Test
@@ -218,12 +223,16 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts
       - name: Verify Echo Sluice noise gates, sluice control, flooded gallery, hush-gate Gear, Sound Made Solid and the noise-gate Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts
+      - name: Verify Rose Chapel route from the 6-2 secret, saved rails in 6-2, 7-2 and 8-3, cache revisit and chapel-free clears
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberRoseChapel.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Lightning Rod Run storm towers, humming rods, coil room, Charged Wildwater and the four-rod Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts
       - name: Verify Gondola Keep wind rooms, winch gondola, walkway Gear, The Weathercock, Dead Calm and the windmill-blade Test
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGondolaKeep.test.ts
+      - name: Verify Quartz Keep ricochet halls, cutting room, geode vault three-bounce Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberQuartzKeep.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBellows.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb

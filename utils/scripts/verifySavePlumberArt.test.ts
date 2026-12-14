@@ -213,6 +213,7 @@ import {
   plumberStageSlug,
   setPlumberHeroine,
   stagePlate,
+  ROSE_CHAPEL_ART,
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
@@ -274,7 +275,9 @@ import {
   LANTERN_BRIDGE,
   LAMPLIGHT_FLUME,
   LAMPLIGHT_UPPER,
+  ROSE_CHAPEL_CACHE,
   TILE,
+  chapelCourse,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
@@ -1627,6 +1630,23 @@ assert.equal(glowpipeArt('6-1'), null)
   // The glowstone keeps to about a tile so it reads on its shelf.
   assert.ok(GLOWPIPE_STONE_HEIGHT >= 14 && GLOWPIPE_STONE_HEIGHT <= 2 * TILE)
 }
+
+// Rose Chapel (6-c): the reviewed crystal nave is the chapel's and its
+// cache's backdrop, served at the stage path; unloaded, the World 6 plate.
+assert.deepEqual(ROSE_CHAPEL_ART, {
+  plate: '/images/arcade/save-the-plumber/stages/6-c-rose-chapel.webp',
+  job: 79710,
+  image: 283049,
+})
+assert.equal(plumberStageArt(ROSE_CHAPEL_CACHE.code), ROSE_CHAPEL_ART.plate)
+assert.equal(chapelCourse(ROSE_CHAPEL_CACHE.code)?.name, 'Rose Chapel')
+assert.equal(stagePlate(ROSE_CHAPEL_ART.plate), null)
+assert.ok(
+  !Object.values(PLUMBER_DELIVERY_ART).some(
+    (keeper) => keeper.path === ROSE_CHAPEL_ART.plate,
+  ),
+  'the nave is delivered at its stage path, not as a keeper copy',
+)
 
 // Gondola Keep (stage 5-f): five reviewed keepers, opt-in delivery.
 assert.deepEqual(GONDOLA_DELIVERY_CANDIDATES, {

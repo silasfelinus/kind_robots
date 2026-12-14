@@ -64,8 +64,9 @@ export default defineEventHandler(async (event) => {
       prisma.character.findMany({
         where,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: page * 50,
         take: 51,
-        select: { slug: true, name: true },
+        select: { slug: true, name: true, imagePath: true, ArtImage: { select: { imagePath: true, isPublic: true, isMature: true, isActive: true, userId: true } } },
       }),
     ])
     const artPath = (art: typeof bots[number]['ArtImage']) => art?.isActive && !art.isMature && (art.isPublic || auth.isAdmin || art.userId === auth.user.id) ? art.imagePath : null

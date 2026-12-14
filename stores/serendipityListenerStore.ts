@@ -135,6 +135,7 @@ export const useSerendipityListenerStore = defineStore(
       if (session !== generation) return
       if (status !== 'available') {
         state.value = 'off'
+        activity.value = 'idle'
         message.value =
           status === 'downloadable' || status === 'downloading'
             ? 'Install on-device speech first. Nothing is sent to cloud recognition.'
@@ -204,6 +205,7 @@ export const useSerendipityListenerStore = defineStore(
           )
         },
         onEnd: () => {
+          if (session !== generation && !ended) return
           recognizing = false
           if (ended) {
             ended()
@@ -240,9 +242,11 @@ export const useSerendipityListenerStore = defineStore(
     function startRecognizer(): void {
       if (!recognizer || recognizing) return
       try {
-        recognizer.start()
+        activity.value = 'opening'
         recognizing = true
+        recognizer.start()
       } catch {
+        recognizing = false
         fail('Could not open the microphone.')
       }
     }

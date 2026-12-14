@@ -79,6 +79,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSilicaSteps.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLightningRod.test.ts'
@@ -215,6 +216,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberThunderStation.test.ts
       - name: Verify Glowpipe Caverns pulse bridges, lamp room, lower mine, glowstone secret, Blackout Beat and three-pulse Gear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGlowpipe.test.ts
+      - name: Verify Echo Sluice noise gates, sluice control, flooded gallery, hush-gate Gear, Sound Made Solid and the noise-gate Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberEchoSluice.test.ts
       - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Lightning Rod Run storm towers, humming rods, coil room, Charged Wildwater and the four-rod Test

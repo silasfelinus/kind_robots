@@ -946,7 +946,7 @@ onBeforeUnmount(() => {
   credential.value = ''
   agents.clear()
   registry.clear()
-    voiceProfiles.clear()
+  voiceProfiles.clear()
   workDrafts.value = [emptyDraft()]
   voice.stop()
 })

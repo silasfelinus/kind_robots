@@ -99,9 +99,7 @@ await mkdir(destination, { recursive: true })
 const failures: string[] = []
 for (const [key, keeper] of keepers) {
   try {
-    const matches = rows.filter(
-      (row: { key: string }) => row.key === key,
-    )
+    const matches = rows.filter((row: { key: string }) => row.key === key)
     assert.equal(matches.length, 1, 'exactly one delivery receipt')
     const row = matches[0]
     assert.equal(row.artJobId, keeper.job)

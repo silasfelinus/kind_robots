@@ -78,10 +78,7 @@ try {
       scenario,
     )
     if (scenario === 'approved')
-      assert.equal(
-        (result.stdout.match(/installed sha256=/g) ?? []).length,
-        5,
-      )
+      assert.equal((result.stdout.match(/installed sha256=/g) ?? []).length, 5)
   }
 } finally {
   rmSync(root, { recursive: true, force: true })

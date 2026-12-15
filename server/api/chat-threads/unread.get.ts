@@ -1,15 +1,19 @@
 // GET /api/chat-threads/unread — the light check behind the corner chat
 // button's badge: whether chat is on, the viewer's unread total, whether a
 // reply is still on its way, and when the newest text landed. It lands
-// finished replies first, so a badge rises without opening the thread list.
+// finished replies first, so a badge rises without opening the thread list,
+// and now and then sweeps partner memory and first texts in the background.
 import { defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import {
   chatFriendEnabled,
+  loadChatPartner,
   requireChatFriendUser,
   syncThreadReplies,
+  threadPartnerRef,
 } from '@/server/utils/chatFriendService'
+import { sweepChatMemories } from '@/server/utils/chatFriendMemoryService'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -27,6 +31,28 @@ export default defineEventHandler(async (event) => {
       take: 12,
     })
     for (const row of waiting) await syncThreadReplies(row.threadId)
+    const partners = new Map<
+      number,
+      Promise<Awaited<ReturnType<typeof loadChatPartner>>>
+    >()
+    const partnerFor = (thread: {
+      id: number
+      partnerKind: string
+      botId: number | null
+      characterId: number | null
+    }) => {
+      const ref = threadPartnerRef(thread)
+      if (!ref) return Promise.resolve(null)
+      if (!partners.has(thread.id))
+        partners.set(thread.id, loadChatPartner(auth, ref.kind, ref.id))
+      return partners.get(thread.id)!
+    }
+    await sweepChatMemories(
+      auth,
+      enabled,
+      async (thread) => (await partnerFor(thread))?.card.name ?? null,
+      async (thread) => (await partnerFor(thread))?.system ?? null,
+    )
     const [totals, stillWaiting] = await Promise.all([
       prisma.chatThread.aggregate({
         where: { userId: auth.user.id },

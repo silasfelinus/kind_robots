@@ -1,5 +1,6 @@
 // GET /api/chat-threads/:id — one thread with its texts, the partner's
-// expression art and current activity. Opening it marks the replies read.
+// expression art and current activity. Opening it marks the replies read,
+// lands a waiting first text and keeps the partner's memory up to date.
 import {
   createError,
   defineEventHandler,
@@ -20,6 +21,10 @@ import {
   threadActivity,
   threadPartnerRef,
 } from '@/server/utils/chatFriendService'
+import {
+  landFirstText,
+  syncPartnerMemory,
+} from '@/server/utils/chatFriendMemoryService'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -34,8 +39,10 @@ export default defineEventHandler(async (event) => {
     if (!thread || !ref || !partner)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
     await syncThreadReplies(thread.id)
+    await landFirstText(thread)
     const enabled = await chatFriendEnabled()
     if (enabled) await ensureReplyJob(auth, thread, partner.system)
+    if (enabled) await syncPartnerMemory(auth, thread, partner.card.name)
     const now = new Date()
     await prisma.chatMessage.updateMany({
       where: { threadId: thread.id, sender: 'PARTNER', readByUserAt: null },
@@ -63,6 +70,7 @@ export default defineEventHandler(async (event) => {
           id: thread.id,
           isFavorite: thread.isFavorite,
           favoriteOrder: thread.favoriteOrder,
+          muteFirstTexts: thread.muteFirstTexts,
         },
         partner: partner.card,
         expressionArt: await expressionArt(ref.kind, ref.id),

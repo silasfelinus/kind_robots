@@ -419,6 +419,8 @@ export const ModelName = {
   BrainstormLine: 'BrainstormLine',
   ChatThread: 'ChatThread',
   ChatMessage: 'ChatMessage',
+  PartnerMemory: 'PartnerMemory',
+  PartnerBond: 'PartnerBond',
   ComicSeries: 'ComicSeries',
   ComicEntity: 'ComicEntity',
   ComicSlot: 'ComicSlot',
@@ -602,7 +604,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2055,6 +2057,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ChatMessageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ChatMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    PartnerMemory: {
+      payload: Prisma.$PartnerMemoryPayload<ExtArgs>
+      fields: Prisma.PartnerMemoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PartnerMemoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PartnerMemoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        findFirst: {
+          args: Prisma.PartnerMemoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PartnerMemoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        findMany: {
+          args: Prisma.PartnerMemoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>[]
+        }
+        create: {
+          args: Prisma.PartnerMemoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        createMany: {
+          args: Prisma.PartnerMemoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PartnerMemoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        update: {
+          args: Prisma.PartnerMemoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.PartnerMemoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PartnerMemoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PartnerMemoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerMemoryPayload>
+        }
+        aggregate: {
+          args: Prisma.PartnerMemoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePartnerMemory>
+        }
+        groupBy: {
+          args: Prisma.PartnerMemoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerMemoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PartnerMemoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerMemoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    PartnerBond: {
+      payload: Prisma.$PartnerBondPayload<ExtArgs>
+      fields: Prisma.PartnerBondFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PartnerBondFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PartnerBondFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        findFirst: {
+          args: Prisma.PartnerBondFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PartnerBondFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        findMany: {
+          args: Prisma.PartnerBondFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>[]
+        }
+        create: {
+          args: Prisma.PartnerBondCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        createMany: {
+          args: Prisma.PartnerBondCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PartnerBondDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        update: {
+          args: Prisma.PartnerBondUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        deleteMany: {
+          args: Prisma.PartnerBondDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PartnerBondUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PartnerBondUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PartnerBondPayload>
+        }
+        aggregate: {
+          args: Prisma.PartnerBondAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePartnerBond>
+        }
+        groupBy: {
+          args: Prisma.PartnerBondGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerBondGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PartnerBondCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PartnerBondCountAggregateOutputType> | number
         }
       }
     }
@@ -13548,6 +13682,53 @@ export const ChatMessageScalarFieldEnum = {
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
+export const PartnerMemoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  botId: 'botId',
+  characterId: 'characterId',
+  kind: 'kind',
+  content: 'content',
+  importance: 'importance',
+  pinned: 'pinned',
+  recallCount: 'recallCount',
+  lastRecalledAt: 'lastRecalledAt',
+  followedUpAt: 'followedUpAt',
+  sourceThreadId: 'sourceThreadId',
+  isActive: 'isActive'
+} as const
+
+export type PartnerMemoryScalarFieldEnum = (typeof PartnerMemoryScalarFieldEnum)[keyof typeof PartnerMemoryScalarFieldEnum]
+
+
+export const PartnerBondScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  botId: 'botId',
+  characterId: 'characterId',
+  nickname: 'nickname',
+  messageCount: 'messageCount',
+  callCount: 'callCount',
+  lastSeenAt: 'lastSeenAt',
+  affinity: 'affinity',
+  rollingSummary: 'rollingSummary',
+  memoryThroughId: 'memoryThroughId',
+  memoryJobId: 'memoryJobId',
+  memoryJobThrough: 'memoryJobThrough',
+  lastDigestAt: 'lastDigestAt',
+  firstTextJobId: 'firstTextJobId',
+  firstTextAt: 'firstTextAt'
+} as const
+
+export type PartnerBondScalarFieldEnum = (typeof PartnerBondScalarFieldEnum)[keyof typeof PartnerBondScalarFieldEnum]
+
+
 export const ComicSeriesScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -16961,6 +17142,24 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]
 
 
+export const PartnerMemoryOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  kind: 'kind',
+  content: 'content'
+} as const
+
+export type PartnerMemoryOrderByRelevanceFieldEnum = (typeof PartnerMemoryOrderByRelevanceFieldEnum)[keyof typeof PartnerMemoryOrderByRelevanceFieldEnum]
+
+
+export const PartnerBondOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  nickname: 'nickname',
+  rollingSummary: 'rollingSummary'
+} as const
+
+export type PartnerBondOrderByRelevanceFieldEnum = (typeof PartnerBondOrderByRelevanceFieldEnum)[keyof typeof PartnerBondOrderByRelevanceFieldEnum]
+
+
 export const ComicSeriesOrderByRelevanceFieldEnum = {
   slug: 'slug',
   title: 'title',
@@ -19555,6 +19754,8 @@ export type GlobalOmitConfig = {
   brainstormLine?: Prisma.BrainstormLineOmit
   chatThread?: Prisma.ChatThreadOmit
   chatMessage?: Prisma.ChatMessageOmit
+  partnerMemory?: Prisma.PartnerMemoryOmit
+  partnerBond?: Prisma.PartnerBondOmit
   comicSeries?: Prisma.ComicSeriesOmit
   comicEntity?: Prisma.ComicEntityOmit
   comicSlot?: Prisma.ComicSlotOmit

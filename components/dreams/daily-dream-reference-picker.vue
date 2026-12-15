@@ -218,11 +218,12 @@ const galleryItems = computed<GalleryItem[]>(() =>
     description: item.clause,
     source: imageSource(item) ? { imagePath: imageSource(item) } : undefined,
     placeholderIcon: 'kind-icon:image',
-    placeholderLabel: item.imageUrl && !imageSource(item)
-      ? artwork.value[item.imageUrl] === null
-        ? "Couldn't load"
-        : 'Loading art'
-      : undefined,
+    placeholderLabel:
+      item.imageUrl && !imageSource(item)
+        ? artwork.value[item.imageUrl] === null
+          ? "Couldn't load"
+          : 'Loading art'
+        : undefined,
     badges: has({ mode: 'fixed', kind: item.kind, id: item.id })
       ? [{ label: '✓ Added', class: 'badge-primary' }]
       : [],

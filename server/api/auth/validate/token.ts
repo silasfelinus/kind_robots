@@ -3,6 +3,7 @@ import { defineEventHandler, getHeader, readBody } from 'h3'
 import { setKindSessionCookie } from '../../../utils/kindSessionCookie'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
+import { toSessionUser } from '../../../utils/sessionUser'
 import { verifyJwtToken } from '..'
 
 type TokenValidationBody = {
@@ -81,12 +82,8 @@ export default defineEventHandler(async (event) => {
 
     // A restored session must carry the complete role set (as /api/users/me
     // does); without it a FAMILY grant on a USER account read as no access.
-    // Like login, never return the password hash.
-    const { UserRoles, password: _password, ...user } = row
-    const data = {
-      ...user,
-      roles: [...new Set([user.Role, ...UserRoles.map((grant) => grant.role)])],
-    }
+    // Like login, never return the password hash, API key or stored token.
+    const data = toSessionUser(row)
 
     // Restored sessions (token from localStorage, Google sign-in) never went
     // through login.post, so they had no kind-session cookie and their own

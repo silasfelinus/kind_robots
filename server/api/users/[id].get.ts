@@ -29,7 +29,6 @@ export default defineEventHandler(async (event) => {
         ...(isOwner && {
           email: true,
           emailVerified: true,
-          apiKey: true,
           Role: true,
           karma: true,
           mana: true,

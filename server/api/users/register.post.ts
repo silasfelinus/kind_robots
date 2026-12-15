@@ -3,6 +3,7 @@ import { defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import { sendWelcomeMessage } from '../../utils/welcomeMessage'
 import prisma from '../../utils/prisma'
+import { withoutUserSecrets } from '../../utils/sessionUser'
 import { awardKarma } from '../../utils/karma'
 import { createUser } from '.'
 
@@ -76,7 +77,9 @@ export default defineEventHandler(async (event) => {
               reason: 'REFERRAL_SIGNUP',
               refId: String(result.user.id),
             })
-            console.log(`🎁 Referral recorded: referrer=${referrer.id} new_user=${result.user.id}`)
+            console.log(
+              `🎁 Referral recorded: referrer=${referrer.id} new_user=${result.user.id}`,
+            )
           }
         } catch (referralError) {
           console.error(
@@ -86,8 +89,7 @@ export default defineEventHandler(async (event) => {
         }
       }
 
-      const { password: _password, ...safeUser } = result.user
-      void _password
+      const safeUser = withoutUserSecrets(result.user)
 
       return {
         success: true,

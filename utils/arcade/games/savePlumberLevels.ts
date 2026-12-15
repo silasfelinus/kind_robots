@@ -398,6 +398,13 @@ export type WildwaterDef = {
    * the section. Leaving the columns, the Pearl or a death shatters them.
    */
   crystalGrowth?: { from: number; to: number }
+  /**
+   * Neon Rush (GEN2-WORLDS.md 7-1 Neon Tiles): the letter signs over columns
+   * `from` to `to` come alive and slide. While Wildwater lasts each sign is
+   * lit only under a marquee band that runs east at full sprint pace, so she
+   * must cross every sign riding a band: a forced-speed rhythm sprint.
+   */
+  neonRush?: { from: number; to: number }
 }
 
 /**
@@ -7292,6 +7299,19 @@ export const NEON_HIGH_ROAD = {
   gear: { col: NEON_GEAR_BASE + 32, row: NEON_ROOF_ROW - 13 },
 }
 
+/** Wildwater, "Neon Rush": the tap stands on the NIGHT roof before the
+ * first sign, and the Pearl on the MOON roof past the last one, so the rush
+ * crosses all six sliding signs. */
+export const NEON_RUSH = {
+  tap: { col: NEON_ROOF_START + 18, row: NEON_ROOF_ROW },
+  pearl: {
+    col: NEON_SIGNS.at(-1)!.to + 4,
+    row: NEON_ROOF_ROW,
+  },
+  from: NEON_SIGNS[0]!.from,
+  to: NEON_SIGNS.at(-1)!.to,
+}
+
 function neonHighRoadCell(col: number, row: number): string | undefined {
   const h = NEON_HIGH_ROAD
   if (col === h.gear.col && row === h.gear.row) return '*'
@@ -7433,6 +7453,13 @@ export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-1',
     name: 'Neon Tiles',
+    wildwater: {
+      name: 'Neon Rush',
+      tap: NEON_RUSH.tap,
+      pearl: NEON_RUSH.pearl,
+      steps: [],
+      neonRush: { from: NEON_RUSH.from, to: NEON_RUSH.to },
+    },
     switchBlocks: [
       { chapel: '3-c', row: 18, from: 5, to: 8 },
       { chapel: '3-c', row: 16, from: 9, to: 12 },

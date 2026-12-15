@@ -1,8 +1,9 @@
 // Neon Tiles (7-1, Conductor t-074): real input witnesses for the new
 // rooftop materials and blinking letter signs, the noodle-stand midpoint and
 // the attic laundries sub-room. The legacy spine is retained; connected
-// timing and Neon Rush are later slices. The secret Gear sits up a brass
-// high road across a gap only a full-speed long jump clears.
+// timing and the blink-timed Test are later slices. The secret Gear sits up
+// a brass high road across a gap only a full-speed long jump clears. Neon
+// Rush (Wildwater) makes the signs slide as marquee bands at sprint pace.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
@@ -13,6 +14,7 @@ import {
   NEON_ROOF_END,
   NEON_ROOF_ROW,
   NEON_ROOF_START,
+  NEON_RUSH,
   NEON_SIGNS,
   SOLID_BLOCK,
   SOLID_BRIDGE,
@@ -24,7 +26,14 @@ import {
   neonSignLetter,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
-import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  HERO_TALL,
+  NEON_RUSH_LEAD,
+  NEON_RUSH_LIT,
+  NEON_RUSH_SPACING,
+  NEON_RUSH_SPEED,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
 
@@ -391,5 +400,124 @@ for (const lit of [false, true]) {
     console.log(
       `Neon Tiles secret Gear: brass high road climbed by real jumps; full-speed long jump lands the perch, walking jump falls short`,
     )
+  }
+}
+
+// Neon Rush (Wildwater): turn the tap on the NIGHT roof and every letter sign
+// lights only under a marquee band running east at full sprint pace. A
+// sprint from the tap rides one band across all six signs to the Pearl; a
+// walker is left behind by the band and drops through a dark sign.
+{
+  assert.deepEqual(def.wildwater?.neonRush, {
+    from: NEON_SIGNS[0]!.from,
+    to: NEON_SIGNS.at(-1)!.to,
+  })
+  assert.equal(def.wildwater?.name, 'Neon Rush')
+  assert.ok(NEON_RUSH.tap.col < NEON_SIGNS[0]!.from)
+  assert.ok(NEON_RUSH.pearl.col > NEON_SIGNS.at(-1)!.to)
+  assert.ok(NEON_RUSH.pearl.col < NEON_ROOF_END - 5, 'Pearl before the goal')
+  assert.equal(tile(NEON_RUSH.tap.col, floor), SOLID_GROUND)
+  assert.equal(tile(NEON_RUSH.pearl.col, floor), SOLID_GROUND)
+
+  const atTap = () => {
+    const run = fromMap()
+    stand(run, NEON_RUSH.tap.col)
+    frame(run, [], ['x'])
+    assert.ok(run.wildwaterActive && run.neonRushActive, 'Neon Rush is on')
+    return run
+  }
+
+  // The bands slide: a sign cell is lit for one band's passage per spacing.
+  {
+    const run = atTap()
+    const col = NEON_SIGNS[2]!.from
+    const period = Math.round(NEON_RUSH_SPACING / NEON_RUSH_SPEED)
+    let lit = 0
+    for (let i = 0; i < period; i++) {
+      if (run.solidAt(col, floor) === SOLID_BRIDGE) lit++
+      frame(run)
+    }
+    const expected = NEON_RUSH_LIT / NEON_RUSH_SPEED
+    assert.ok(Math.abs(lit - expected) <= 1, `lit ${lit} of ${period} ticks`)
+    // The band moves east: the next letter lights after this one.
+    const a = run.neonRushBehind(col, run.tick)
+    const b = run.neonRushBehind(col + 1, run.tick)
+    assert.ok(
+      (a - b + NEON_RUSH_SPACING) % NEON_RUSH_SPACING === TILE,
+      'the band reaches the next letter later',
+    )
+  }
+
+  // A full sprint from the tap rides the band to the Pearl.
+  {
+    const run = atTap()
+    let ticks = 0
+    for (
+      let i = 0;
+      i < 1200 && modeOf(run) === 'play' && !run.pearls.has(def.code);
+      i++
+    ) {
+      frame(run, ['right', 'b'])
+      ticks++
+    }
+    assert.equal(
+      modeOf(run),
+      'play',
+      `sprinting, still playing at x=${run.hero.x}`,
+    )
+    assert.equal(run.deaths, 0)
+    assert.ok(run.pearls.has(def.code), 'the sprint takes the Pearl')
+    assert.equal(run.wildwaterActive, false, 'the Pearl ends Neon Rush')
+    console.log(
+      `Neon Rush: one sprint from the tap rides the marquee band over all six signs to the Pearl in ${ticks} ticks`,
+    )
+  }
+
+  // The rhythm: she may stop on a roof between signs, let bands go by, and
+  // sprint again on the beat as a band front reaches her, still to the Pearl.
+  {
+    const run = atTap()
+    const rest = NEON_SIGNS[3]!.from - 6
+    for (let i = 0; i < 600 && run.hero.x < rest * TILE; i++)
+      frame(run, ['right', 'b'])
+    for (let i = 0; i < 60; i++) frame(run)
+    assert.equal(modeOf(run), 'play')
+    assert.ok(run.hero.x < NEON_SIGNS[3]!.from * TILE, 'resting on the roof')
+    const col = () => Math.floor(run.hero.x / TILE)
+    let waited = 0
+    for (
+      let i = 0;
+      i < 200 &&
+      Math.abs(run.neonRushBehind(col(), run.tick) - NEON_RUSH_LEAD) > 3;
+      i++
+    ) {
+      frame(run)
+      waited++
+    }
+    for (
+      let i = 0;
+      i < 1200 && modeOf(run) === 'play' && !run.pearls.has(def.code);
+      i++
+    )
+      frame(run, ['right', 'b'])
+    assert.equal(run.deaths, 0)
+    assert.ok(run.pearls.has(def.code), 'rejoined on the beat, the Pearl')
+    console.log(
+      `Neon Rush: rested on the MARKET roof, rejoined a band after ${waited} ticks, took the Pearl`,
+    )
+  }
+
+  // At walking pace the band leaves her behind and a dark sign drops her;
+  // the fall ends Neon Rush, so the tap can be turned again.
+  {
+    const run = atTap()
+    for (let i = 0; i < 900 && modeOf(run) === 'play'; i++)
+      frame(run, ['right'])
+    assert.notEqual(modeOf(run), 'play', 'walking, she falls through a sign')
+    assert.equal(run.pearls.has(def.code), false)
+    for (let i = 0; i < 400 && modeOf(run) !== 'play'; i++) frame(run)
+    assert.equal(modeOf(run), 'play', 'respawned')
+    assert.equal(run.neonRushActive, false, 'a fall ends Neon Rush')
+    console.log('Neon Rush: a walker falls behind the band through a dark sign')
   }
 }

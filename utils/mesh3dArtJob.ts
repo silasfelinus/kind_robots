@@ -34,3 +34,68 @@ export function isMesh3dRequest(value: unknown): value is Mesh3dRequest {
     !Object.hasOwn(body, 'images')
   )
 }
+
+export const MESH_REFERENCE_MAX_BYTES = 32 * 1024 * 1024
+export const MESH_REFERENCE_LEASE_MS = 15 * 60 * 1000
+
+export function meshReferenceLeaseMatches(
+  job: {
+    status: string
+    engine: string
+    projectSlug: string | null
+    claimedBy: string | null
+    claimedAt: Date | null
+    attempts: number
+  },
+  agentId: unknown,
+  attempt: unknown,
+  now: number,
+): boolean {
+  return (
+    job.status === 'RUNNING' &&
+    job.engine === 'COMFY' &&
+    job.projectSlug === 'holodeck' &&
+    typeof agentId === 'string' &&
+    agentId.length > 0 &&
+    agentId.length <= 255 &&
+    job.claimedBy === agentId &&
+    typeof attempt === 'number' &&
+    Number.isSafeInteger(attempt) &&
+    attempt > 0 &&
+    job.attempts === attempt &&
+    job.claimedAt !== null &&
+    job.claimedAt.getTime() <= now &&
+    job.claimedAt.getTime() > now - MESH_REFERENCE_LEASE_MS
+  )
+}
+
+export function meshReferenceVisible(
+  image: {
+    userId: number | null
+    isActive: boolean
+    isPublic: boolean
+    isMature: boolean
+  },
+  requester: { id: number; isActive: boolean; showMature: boolean },
+): boolean {
+  return (
+    requester.isActive &&
+    image.isActive &&
+    (image.isPublic || image.userId === requester.id) &&
+    (!image.isMature || requester.showMature)
+  )
+}
+
+export function meshReferenceMime(bytes: Uint8Array): string | null {
+  if (!bytes.length || bytes.length > MESH_REFERENCE_MAX_BYTES) return null
+  if ([137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => bytes[i] === b))
+    return 'image/png'
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)
+    return 'image/jpeg'
+  if (
+    [82, 73, 70, 70].every((b, i) => bytes[i] === b) &&
+    [87, 69, 66, 80].every((b, i) => bytes[i + 8] === b)
+  )
+    return 'image/webp'
+  return null
+}

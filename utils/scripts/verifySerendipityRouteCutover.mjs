@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
@@ -403,3 +404,22 @@ assert.match(component, /portraitPlayback\.clear\(\)/)
 assert.match(component, /prefers-reduced-motion: reduce/)
 
 assert.match(component, /:key="\(user\.user\?\.id \|\| 0\) \+ ':' \+ companionName"/)
+
+assert.deepEqual(replyVoicePreference(null), { enabled: false, voiceId: '' })
+assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: '' }), { enabled: false, voiceId: '' })
+assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: 'local-voice' }), { enabled: true, voiceId: 'local-voice' })
+assert.notEqual(replyVoiceKey(1, 'standard'), replyVoiceKey(1, 'mature'))
+assert.notEqual(replyVoiceKey(1, 'standard'), replyVoiceKey(2, 'standard'))
+assert.deepEqual(replySpeechPlan('local-voice', ' hello '), { voiceId: 'local-voice', text: 'hello', rate: 1, pitch: 1 })
+assert.throws(() => replySpeechPlan('', 'hello'))
+assert.throws(() => replySpeechPlan('local-voice', 'x'.repeat(2001)))
+const replySpeechStore = fs.readFileSync('stores/serendipityReplySpeechStore.ts', 'utf8')
+assert.match(replySpeechStore, /entry\.localService === true/)
+assert.match(replySpeechStore, /spoken\.has\(jobId\)/)
+assert.match(replySpeechStore, /await listener\.pause\(\)/)
+assert.match(replySpeechStore, /await voice\.playLocalReply\(selected, text, current\)/)
+assert.match(replySpeechStore, /user\.user\?\.id === expected\.account/)
+assert.match(replySpeechStore, /!document\.hidden/)
+assert.match(component, /speakChatReply\(\)/)
+assert.match(component, /data-testid="serendipity-reply-speech"/)
+assert.match(component, /replySpeech\.clear\(\)/)

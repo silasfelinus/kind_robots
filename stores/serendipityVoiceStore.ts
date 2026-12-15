@@ -21,6 +21,7 @@ import {
   parseCharacterReply,
   type CharacterReply,
 } from '@/utils/serendipityCharacterReply'
+import { replySpeechPlan } from '@/utils/serendipityReplySpeech'
 import {
   devicePlaybackPlan,
   parsePlaybackGrant,
@@ -203,7 +204,30 @@ export const useSerendipityVoiceStore = defineStore(
       profile: CharacterVoiceProfile,
       text: string,
     ) {
+      await playDevicePlan(plan)
+    }
+
+    async function playLocalReply(
+      voiceId: string,
+      text: string,
+      current: () => boolean,
+    ) {
+      let plan: ReturnType<typeof replySpeechPlan>
+      try {
+        plan = replySpeechPlan(voiceId, text)
+      } catch {
+        playbackMessage.value = 'Choose a local voice; long replies remain text.'
+        return
+      }
+      await playDevicePlan(plan, current)
+    }
+
+    async function playDevicePlan(
+      plan: ReturnType<typeof devicePlaybackPlan>,
+      current: () => boolean = () => true,
+    ) {
       if (
+        !current() ||
         !isClient() ||
         !connected.value ||
         !polling.value ||
@@ -255,6 +279,7 @@ export const useSerendipityVoiceStore = defineStore(
         const grant = parsePlaybackGrant(raw, performance.now() - started)
         granted = { credential, clientId, leaseId: grant.leaseId }
         if (
+          !current() ||
           turn !== playbackGeneration ||
           session !== generation ||
           boot !== bootId ||
@@ -1264,6 +1289,7 @@ export const useSerendipityVoiceStore = defineStore(
       playbackBusy,
       playbackMessage,
       playDeviceVoice,
+      playLocalReply,
       stopPlayback,
       applyCommand,
     }

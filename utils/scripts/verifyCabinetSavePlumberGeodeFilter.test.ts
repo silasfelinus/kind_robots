@@ -1,13 +1,15 @@
 // t-072: castle 6-4 remains the castle, with the filter-bed checkpoint,
 // prism alcove and the Prism Mole's faster dig/tell cycles and four rays.
 // Localized boss-phase setup, then real update frames. Full course
-// acceptance, Prism Split Wildwater and original-art installation follow.
+// acceptance and original-art installation follow.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   GEODE_FILTER,
   SOLID_BLOCK,
+  SOLID_LEDGE,
   TILE,
+  WILDWATER_COURSE_CODES,
   parseStage,
   enclosedPipeRooms,
 } from '../arcade/games/savePlumberLevels'
@@ -18,7 +20,7 @@ import {
   prismMoleTiming,
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { frame } from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '6-4')
 const def = CAMPAIGN[index]!
@@ -52,7 +54,7 @@ assert.deepEqual(
   [2, 2, 4],
 )
 
-function fromMap() {
+function fromMap(heroine = 3) {
   const run = new PlumberRun({
     rng: () => 0.5,
     sound: { play() {} },
@@ -63,7 +65,7 @@ function fromMap() {
       active: 0,
       slots: [
         {
-          heroine: 3,
+          heroine,
           stage: index,
           node: '6-castle',
           score: 0,
@@ -110,4 +112,44 @@ for (const hp of [3, 2, 1]) {
     phase.offsets.map((x) => (x < 0 ? -1 : 1)),
   )
 }
-console.log('Geode Filter castle prism alcove and Prism Mole phases: ok')
+const prism = GEODE_FILTER.prism
+assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+assert.equal(def.wildwater?.name, 'Prism Split')
+for (const bridge of prism.bridges)
+  for (let col = bridge.from; col <= bridge.to; col++)
+    assert.equal(stage.solid[bridge.row * stage.cols + col], 0)
+
+for (const heroine of [0, 3]) {
+  const run = fromMap(heroine)
+  // Localized start at the tap; the entire bridge chain uses normal input.
+  run.hero.x = (prism.tap.col + 0.5) * TILE
+  run.hero.y = prism.tap.row * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.ok(run.ground)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive)
+  assert.deepEqual(
+    run.prismCopies.map((copy) => copy.x - run.hero.x),
+    [-3 * TILE, 0, 3 * TILE],
+  )
+  for (const [i, bridge] of prism.bridges.entries()) {
+    assert.equal(run.solidAt(bridge.from, bridge.row), SOLID_LEDGE)
+    const next = prism.bridges[i + 1]
+    if (next)
+      assert.equal(run.solidAt(next.from, next.row), 0, 'next bridge is dark')
+    assert.ok(jumpTo(run, bridge.from + 2.5, bridge.row))
+    assert.equal(feetRow(run), bridge.row)
+    if (next)
+      walkTo(run, next.plate.col - next.offset + 0.5)
+    else walkTo(run, prism.pearl.col + 0.5)
+  }
+  assert.ok(run.pearls.has(def.code))
+  assert.equal(run.wildwaterActive, false)
+  assert.equal(run.prismCopies.length, 0)
+  for (const bridge of prism.bridges)
+    assert.equal(run.solidAt(bridge.from, bridge.row), 0)
+  assert.equal(run.deaths, 0)
+}
+console.log('Geode Filter: prism alcove, Prism Mole phases and Prism Split: ok')

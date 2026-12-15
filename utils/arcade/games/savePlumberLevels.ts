@@ -205,6 +205,17 @@ export type WildwaterDef = {
    * columns, or rising up into a skylight past the roof, ends it.
    */
   throughPool?: { from: number; to: number; roof: number }
+  /** Three linked refracted figures light separate ascending bridges. */
+  prismSplit?: {
+    bridges: {
+      offset: number
+      color: string
+      plate: { col: number; row: number }
+      row: number
+      from: number
+      to: number
+    }[]
+  }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -6912,6 +6923,36 @@ export const GEODE_FILTER = {
   insert: 420,
   width: 192,
   checkpoint: 330,
+  prism: {
+    tap: { col: 508, row: 21 },
+    pearl: { col: 541, row: 12 },
+    bridges: [
+      {
+        offset: -3,
+        color: '#ff879d',
+        plate: { col: 505, row: 21 },
+        row: 18,
+        from: 511,
+        to: 523,
+      },
+      {
+        offset: 0,
+        color: '#7af0bc',
+        plate: { col: 519, row: 18 },
+        row: 15,
+        from: 521,
+        to: 533,
+      },
+      {
+        offset: 3,
+        color: '#89baff',
+        plate: { col: 535, row: 15 },
+        row: 12,
+        from: 531,
+        to: 543,
+      },
+    ],
+  },
   alcove: {
     left: 474,
     right: 496,
@@ -7101,6 +7142,13 @@ export const WORLD_SIX: StageDef[] = [
   {
     code: '6-4',
     name: 'The Geode Filter',
+    wildwater: {
+      name: 'Prism Split',
+      tap: GEODE_FILTER.prism.tap,
+      pearl: GEODE_FILTER.prism.pearl,
+      steps: [],
+      prismSplit: { bridges: GEODE_FILTER.prism.bridges },
+    },
     rows: geodeFilterRows([
       '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................',

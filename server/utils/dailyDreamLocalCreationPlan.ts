@@ -58,6 +58,7 @@ export function planLocalCreationJobs(
         key: spec.key,
         kind: spec.kind,
         direction: spec.direction,
+        ...(spec.recipePhrases?.length ? { recipePhrases: spec.recipePhrases } : {}),
         selected: spec.selected,
         comment: spec.comment,
         facets: spec.facets,

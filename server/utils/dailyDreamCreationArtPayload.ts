@@ -30,7 +30,7 @@ export type CreationArtScope = {
   isMature: boolean
 }
 type OutputSpec = DailyDreamCreationPlan['outputs'][number]
-type CreationArtContext = Pick<OutputSpec, 'facets' | 'references'>
+type CreationArtContext = Pick<OutputSpec, 'facets' | 'references' | 'recipePhrases'>
 type CreationEntity = {
   entityType: 'dream' | 'character' | 'reward' | 'scenario'
   entityId: number
@@ -45,6 +45,7 @@ export function creationArtContextDigest(
       scope,
       facets: context.facets,
       references: context.references,
+      ...(context.recipePhrases?.length ? { recipePhrases: context.recipePhrases } : {}),
     }),
   )
 }
@@ -74,6 +75,7 @@ export function buildDailyDreamCreationArt(input: {
       [
         ...spec.references.map((ref) => ref.clause),
         ...spec.facets.map((facet) => facet.clause),
+        ...(spec.recipePhrases ?? []),
       ]
         .map((clause) => clause.replace(/\s+/g, ' ').trim())
         .filter(Boolean),

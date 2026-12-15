@@ -3,6 +3,7 @@ import prisma from './prisma'
 import { userHasRole, userIsAdmin } from './authUser'
 import { viewerShowsMature } from './contentAccess'
 import { loadFacetCatalogEntries } from './facetCatalog'
+import { resolveDailyDreamRecipeContext } from './dailyDreamRecipeContext'
 import {
   resolveDailyDreamReferenceCard,
   type DailyDreamReferenceScope,
@@ -23,6 +24,8 @@ function unavailable(): never {
 }
 
 export async function resolveDailyDreamWorkerContext(request: {
+  id: number
+  status: string
   userId: number
   input: unknown
   isPublic: boolean
@@ -109,9 +112,18 @@ export async function resolveDailyDreamWorkerContext(request: {
       mode: slot.reference.mode,
     })
   }
+  const recipe = input.version === 2
+    ? await resolveDailyDreamRecipeContext({
+        requestId: request.id,
+        status: request.status,
+        input,
+        scope,
+        pinned: parsed.recipeRolls,
+      })
+    : undefined
   return {
     input,
-    storedInput: storeDailyDreamRandomSelections(input, randomIds),
+    storedInput: storeDailyDreamRandomSelections(input, randomIds, recipe?.stored),
     context: {
       // Provider selection alone is not consent to disclose member text externally.
       allowExternalModel: false,
@@ -119,17 +131,25 @@ export async function resolveDailyDreamWorkerContext(request: {
       sharedReferences: references.filter(
         (reference) => reference.scope === 'shared',
       ),
-      outputs: input.outputs.map((output) => ({
-        key: output.key,
-        facets: facets(
-          effectiveDailyDreamFacetIds(input.sharedFacetIds, output.facetIds),
-        ),
-        references: references.filter(
-          (reference) =>
-            reference.scope === 'shared' ||
-            reference.scope === `output:${output.key}`,
-        ),
-      })),
+      outputs: input.outputs.map((output) => {
+        const selected = recipe?.byOutput.get(output.key)?.selected
+        const pitches = recipe?.byOutput.get(output.key)?.pitches
+        const allFacets = [
+          ...facets(effectiveDailyDreamFacetIds(input.sharedFacetIds, output.facetIds)),
+          ...(selected?.facets ?? []),
+        ]
+        return {
+          key: output.key,
+          facets: [...new Map(allFacets.map((facet) => [facet.id, facet])).values()],
+          references: [
+            ...references.filter((reference) =>
+              reference.scope === 'shared' || reference.scope === `output:${output.key}`),
+            ...(selected?.references ?? []),
+          ],
+          ...(pitches ? { recipeIngredients: pitches } : {}),
+          ...(selected?.phrases.length ? { recipePhrases: selected.phrases } : {}),
+        }
+      }),
     },
   }
 }

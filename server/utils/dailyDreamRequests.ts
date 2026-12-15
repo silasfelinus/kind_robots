@@ -4,6 +4,7 @@ import { userHasRole } from './authUser'
 import { viewerShowsMature } from './contentAccess'
 import { loadFacetCatalogEntries } from './facetCatalog'
 import { assertDailyDreamReferences } from './dailyDreamReferences'
+import { dailyDreamRecipeCatalogResolver } from './dailyDreamRecipeCatalog'
 import { normalizeDailyDreamDraft } from '~/utils/dailyDreamRequest'
 
 export async function requireDailyDreamMember(event: H3Event) {
@@ -77,6 +78,24 @@ export async function resolveDailyDreamDraft(
       isMature: draft.isMature && viewerShowsMature(auth.user),
     },
   )
+  if (draft.input.version === 2) {
+    const resolve = dailyDreamRecipeCatalogResolver({
+      user: auth.user,
+      isAdmin: auth.isAdmin,
+      isPublic: draft.isPublic,
+      isMature: draft.isMature && viewerShowsMature(auth.user),
+    })
+    for (const slot of [
+      ...(draft.input.sharedIngredients ?? []),
+      ...draft.input.outputs.flatMap((output) => output.ingredients ?? []),
+    ]) {
+      if (slot.type === 'phrase') continue
+      await resolve(slot, {
+        pinnedId: slot.mode === 'fixed' ? slot.id : undefined,
+        excludedIds: [],
+      })
+    }
+  }
   return draft
 }
 

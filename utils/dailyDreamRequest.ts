@@ -1,3 +1,22 @@
+import { FacetTaxonomy } from '../prisma/generated/prisma/enums'
+import {
+  DAILY_DREAM_REFERENCE_KINDS,
+  dailyDreamKey,
+  type DailyDreamReferenceKind,
+} from './dailyDreamIdentity'
+import {
+  normalizeDailyDreamRecipeSlots,
+  type DailyDreamRecipeSlot,
+} from './dailyDreamRecipe'
+
+export {
+  DAILY_DREAM_REFERENCE_KINDS,
+  dailyDreamKey,
+  type DailyDreamReferenceKind,
+} from './dailyDreamIdentity'
+
+export const DAILY_DREAM_RECIPE_TAXONOMIES = Object.values(FacetTaxonomy)
+
 export const DAILY_DREAM_OUTPUT_KINDS = [
   'Dream Vibe',
   'Location',
@@ -10,20 +29,6 @@ export const DAILY_DREAM_MAX_OUTPUTS = 12
 export const DAILY_DREAM_MAX_FACETS = 50
 export const DAILY_DREAM_MAX_REFERENCES = 12
 export const DAILY_DREAM_MAX_TOTAL_REFERENCES = 48
-export const DAILY_DREAM_REFERENCE_KINDS = [
-  'dream',
-  'vibe',
-  'location',
-  'character',
-  'reward',
-  'scenario',
-  'bot',
-  'project',
-] as const
-
-export type DailyDreamReferenceKind =
-  (typeof DAILY_DREAM_REFERENCE_KINDS)[number]
-
 export type DailyDreamReference =
   | { mode: 'fixed'; kind: DailyDreamReferenceKind; id: number }
   | { mode: 'random'; kind: DailyDreamReferenceKind }
@@ -64,15 +69,17 @@ export type DailyDreamOutputInput = {
   direction: string
   facetIds: number[]
   references?: DailyDreamReference[]
+  ingredients?: DailyDreamRecipeSlot[]
 }
 
 export type DailyDreamRequestInput = {
-  version: 1
+  version: 1 | 2
   provider: 'agent' | 'local'
   pitchCount: number
   sharedDirection: string
   sharedFacetIds: number[]
   sharedReferences?: DailyDreamReference[]
+  sharedIngredients?: DailyDreamRecipeSlot[]
   outputs: DailyDreamOutputInput[]
 }
 
@@ -95,13 +102,6 @@ function direction(value: unknown): string {
     throw new Error('Direction must be text of at most 2000 characters.')
   }
   return value.trim()
-}
-
-export function dailyDreamKey(value: unknown): string {
-  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) {
-    throw new Error('Invalid request or output key.')
-  }
-  return value
 }
 
 function facetIds(value: unknown): number[] {
@@ -163,9 +163,11 @@ export function normalizeDailyDreamInput(
     'sharedDirection',
     'sharedFacetIds',
     'sharedReferences',
+    ...(input.version === 2 ? ['sharedIngredients'] : []),
     'outputs',
   ])
-  if (input.version !== 1) throw new Error('Unsupported input version.')
+  if (input.version !== 1 && input.version !== 2)
+    throw new Error('Unsupported input version.')
   if (input.provider !== 'agent' && input.provider !== 'local') {
     throw new Error('Choose an explicit text provider.')
   }
@@ -188,7 +190,10 @@ export function normalizeDailyDreamInput(
   const used = new Set<string>()
   const outputs = input.outputs.map((raw): DailyDreamOutputInput => {
     const output = record(raw)
-    onlyKeys(output, ['key', 'kind', 'direction', 'facetIds', 'references'])
+    onlyKeys(output, [
+      'key', 'kind', 'direction', 'facetIds', 'references',
+      ...(input.version === 2 ? ['ingredients'] : []),
+    ])
     const key = dailyDreamKey(output.key)
     if (used.has(key)) throw new Error('Duplicate output key.')
     used.add(key)
@@ -200,6 +205,9 @@ export function normalizeDailyDreamInput(
       direction: direction(output.direction),
       facetIds: facetIds(output.facetIds),
       references: normalizeDailyDreamReferences(output.references),
+      ...(input.version === 2 ? {
+        ingredients: normalizeDailyDreamRecipeSlots(output.ingredients, DAILY_DREAM_RECIPE_TAXONOMIES),
+      } : {}),
     }
   })
   const sharedReferences = normalizeDailyDreamReferences(input.sharedReferences)
@@ -209,13 +217,25 @@ export function normalizeDailyDreamInput(
   if (totalReferences > DAILY_DREAM_MAX_TOTAL_REFERENCES) {
     throw new Error('Too many catalog references across outputs.')
   }
+  const sharedIngredients = input.version === 2
+    ? normalizeDailyDreamRecipeSlots(input.sharedIngredients, DAILY_DREAM_RECIPE_TAXONOMIES)
+    : []
+  if (input.version === 2 && (
+    sharedReferences.some((reference) => reference.mode === 'random') ||
+    outputs.some((output) => output.references?.some((reference) => reference.mode === 'random'))
+  )) throw new Error('Use recipe slots for independently randomized references.')
+  if (outputs.some((output) => sharedIngredients.length + (output.ingredients?.length ?? 0) > 24))
+    throw new Error('Too many ingredients for an output.')
+  if (sharedIngredients.length + outputs.reduce((sum, output) => sum + (output.ingredients?.length ?? 0), 0) > 48)
+    throw new Error('Too many ingredients across outputs.')
   return {
-    version: 1,
+    version: input.version,
     provider: input.provider,
     pitchCount,
     sharedDirection: direction(input.sharedDirection),
     sharedFacetIds: facetIds(input.sharedFacetIds),
     sharedReferences,
+    ...(input.version === 2 ? { sharedIngredients } : {}),
     outputs,
   }
 }

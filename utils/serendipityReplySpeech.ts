@@ -18,6 +18,8 @@ export function replySpeechPlan(voiceId: string, text: string) {
   const id = voiceId.trim()
   const line = text.trim()
   if (!id || id.length > 256 || !line || line.length > 2000)
-    throw new Error('Choose a local voice and a reply of up to 2000 characters.')
+    throw new Error(
+      'Choose a local voice and a reply of up to 2000 characters.',
+    )
   return { voiceId: id, text: line, rate: 1, pitch: 1 }
 }

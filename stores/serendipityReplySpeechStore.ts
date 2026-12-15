@@ -28,8 +28,7 @@ export const useSerendipityReplySpeechStore = defineStore(
       return (
         user.isLoggedIn &&
         (user.isAdmin || user.isFamily) &&
-        (mode !== 'mature' ||
-          (user.showMature && !user.isMaturityRestricted))
+        (mode !== 'mature' || (user.showMature && !user.isMaturityRestricted))
       )
     }
 
@@ -71,7 +70,9 @@ export const useSerendipityReplySpeechStore = defineStore(
       scope = { account, mode }
       try {
         preference.value = replyVoicePreference(
-          JSON.parse(window.localStorage.getItem(replyVoiceKey(account, mode)) || 'null'),
+          JSON.parse(
+            window.localStorage.getItem(replyVoiceKey(account, mode)) || 'null',
+          ),
         )
       } catch {
         preference.value = replyVoicePreference(null)
@@ -94,7 +95,10 @@ export const useSerendipityReplySpeechStore = defineStore(
     function selectVoice(id: string) {
       if (!scope || !devices.value.some((entry) => entry.id === id)) return
       cancel()
-      preference.value = replyVoicePreference({ ...preference.value, voiceId: id })
+      preference.value = replyVoicePreference({
+        ...preference.value,
+        voiceId: id,
+      })
       save()
     }
 

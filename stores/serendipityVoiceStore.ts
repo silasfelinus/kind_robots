@@ -223,7 +223,8 @@ export const useSerendipityVoiceStore = defineStore(
       try {
         plan = replySpeechPlan(voiceId, text)
       } catch {
-        playbackMessage.value = 'Choose a local voice; long replies remain text.'
+        playbackMessage.value =
+          'Choose a local voice; long replies remain text.'
         return
       }
       await playDevicePlan(plan, current)

@@ -184,7 +184,6 @@ switches. Missing or corrupt variants retain the current portrait. The browser
 does not enqueue or generate images. The low-priority Krea2 img2img benchmark
 and future scheduler-backed dynamic generation are separate steps.
 
-
 ## Automatic private chat reply speech (t-025)
 
 Each account/browser and companion mode may explicitly select an installed

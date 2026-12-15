@@ -324,7 +324,11 @@
                   Stop reply
                 </button>
                 <span class="kr-text-dim-xs" role="status">
-                  {{ replySpeech.preparing ? 'Preparing speech…' : replySpeech.message }}
+                  {{
+                    replySpeech.preparing
+                      ? 'Preparing speech…'
+                      : replySpeech.message
+                  }}
                 </span>
               </div>
             </div>
@@ -522,7 +526,10 @@
           </div>
         </details>
 
-        <details class="kr-panel-tint-compact" data-testid="serendipity-reply-speech">
+        <details
+          class="kr-panel-tint-compact"
+          data-testid="serendipity-reply-speech"
+        >
           <summary class="cursor-pointer text-xs font-semibold">
             Spoken replies · {{ companionName }}
           </summary>
@@ -532,22 +539,39 @@
               <select
                 class="select select-sm mt-1 w-full"
                 :value="replySpeech.preference.voiceId"
-                @change="replySpeech.selectVoice(($event.target as HTMLSelectElement).value)"
+                @change="
+                  replySpeech.selectVoice(
+                    ($event.target as HTMLSelectElement).value,
+                  )
+                "
               >
                 <option value="" disabled>Choose a local voice</option>
                 <option
-                  v-if="replySpeech.preference.voiceId && !replySpeech.devices.some((entry) => entry.id === replySpeech.preference.voiceId)"
+                  v-if="
+                    replySpeech.preference.voiceId &&
+                    !replySpeech.devices.some(
+                      (entry) => entry.id === replySpeech.preference.voiceId,
+                    )
+                  "
                   :value="replySpeech.preference.voiceId"
                   disabled
                 >
                   Saved voice unavailable
                 </option>
-                <option v-for="entry in replySpeech.devices" :key="entry.id" :value="entry.id">
+                <option
+                  v-for="entry in replySpeech.devices"
+                  :key="entry.id"
+                  :value="entry.id"
+                >
                   {{ entry.name }}
                 </option>
               </select>
             </label>
-            <button class="btn btn-ghost btn-xs" type="button" @click="replySpeech.scan()">
+            <button
+              class="btn btn-ghost btn-xs"
+              type="button"
+              @click="replySpeech.scan()"
+            >
               Refresh voices
             </button>
             <label class="flex w-full items-center gap-2 text-xs">
@@ -555,12 +579,18 @@
                 type="checkbox"
                 class="toggle toggle-sm"
                 :checked="replySpeech.preference.enabled"
-                @change="replySpeech.setEnabled(($event.target as HTMLInputElement).checked)"
+                @change="
+                  replySpeech.setEnabled(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
               />
               Automatically speak completed replies
             </label>
             <p class="kr-text-dim-xs w-full">
-              Local device speech only, saved separately for each companion. Listening pauses before playback; restart the microphone when ready.
+              Local device speech only, saved separately for each companion.
+              Listening pauses before playback; restart the microphone when
+              ready.
             </p>
           </div>
         </details>
@@ -1641,7 +1671,13 @@ if (import.meta.client)
   document.addEventListener('visibilitychange', syncPortraitPlayback)
 
 watch(
-  () => [user.user?.id, allowed.value, user.showMature, user.isMaturityRestricted, chat.mode],
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+    chat.mode,
+  ],
   () => replySpeech.load(chat.mode),
   { immediate: true, flush: 'sync' },
 )

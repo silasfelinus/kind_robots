@@ -38,10 +38,16 @@ assert.match(page, /v-else-if="!userStore\.isAdmin"/)
 assert.match(legacyPage, /<header-page-bar compact>/)
 assert.match(legacyPage, /<command-center-habitats/)
 assert.doesNotMatch(page, /<header-page-bar/)
-assert.match(serendipity, /<command-center-habitats\s+v-else-if="activePanel === 'operations' && user\.isAdmin"/)
+assert.match(
+  serendipity,
+  /<command-center-habitats\s+v-else-if="activePanel === 'operations' && user\.isAdmin"/,
+)
 assert.match(serendipity, /panel\.key !== 'operations' \|\| user\.isAdmin/)
 assert.match(serendipity, /key === 'operations' && !user\.isAdmin/)
-assert.match(serendipity, /if \(activePanel\.value === 'operations'\) activePanel\.value = 'voices'/)
+assert.match(
+  serendipity,
+  /if \(activePanel\.value === 'operations'\) activePanel\.value = 'voices'/,
+)
 assert.match(page, /if \(!mounted\) return/)
 assert.doesNotMatch(page, /100vh|h-screen/)
 assert.match(page, /cc-mosaic kr-scroll min-h-0 flex-1 overflow-y-auto/)

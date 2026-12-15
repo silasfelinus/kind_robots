@@ -944,6 +944,35 @@ export const LONG_DROP_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Neon Tiles keepers (Conductor NEON-TILES ledger, reviewed 2026-12-15): the
+// night-market rooftops as the far backdrop over the 7-1 rooftop extension,
+// the attic laundries interior for the Sub chamber, and keyed props for the
+// noodle-stand awning and the rooftop water tank. The paper-lantern string is
+// still rendering. Letter signs, the blink clock, Neon Rush bands, momentum and
+// collision stay code-owned; opt-in, writes still require admin curation.
+export const NEON_TILES_DELIVERY_CANDIDATES = {
+  neonTilesRooftopsBackdrop: {
+    path: `${ROOT}/props/neon-tiles-rooftops-backdrop.webp`,
+    job: 83865,
+    image: 290115,
+  },
+  neonTilesAtticLaundries: {
+    path: `${ROOT}/props/neon-tiles-attic-laundries-interior.webp`,
+    job: 83866,
+    image: 290116,
+  },
+  neonTilesNoodleAwning: {
+    path: `${ROOT}/props/neon-tiles-noodle-awning.webp`,
+    job: 83867,
+    image: 290117,
+  },
+  neonTilesWaterTank: {
+    path: `${ROOT}/props/neon-tiles-water-tank.webp`,
+    job: 83868,
+    image: 290118,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,
@@ -977,6 +1006,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...THUNDER_DELIVERY_CANDIDATES,
   ...AIRSHIP_DELIVERY_CANDIDATES,
   ...LONG_DROP_DELIVERY_CANDIDATES,
+  ...NEON_TILES_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

@@ -259,7 +259,10 @@ assert.match(launcher, /imageFor\(section\.parent\.image, block\.channel\)/)
 assert.match(launcher, /:data-channel-key="block\.channel\.channelKey"/)
 assert.match(launcher, /v-for="channel in selectedChannels"/)
 assert.match(launcher, /selectedChannels\.value\.map/)
-assert.match(launcher, /previewedChannel\.value \? \[previewedChannel\.value\] : \[\]/)
+assert.match(
+  launcher,
+  /previewedChannel\.value \? \[previewedChannel\.value\] : \[\]/,
+)
 assert.doesNotMatch(launcher, /Now visiting|scheduleScrollSync|channelAtScroll/)
 assert.match(launcher, /resetGalleryScroll\(\)/)
 assert.match(launcher, /minmax\(15rem,1fr\)/)

@@ -130,8 +130,8 @@ const LAYOUT: Record<string, [number, number]> = {
   '5-castle': [370, 70],
   // World 6: Crystal Underworks
   'w6-start': [90, 210],
-  '6-1': [100, 145],
-  '6-b': [270, 140],
+  '6-1': [155, 150],
+  '6-b': [270, 135],
   '6-2': [190, 185],
   '6-c': [420, 140],
   '6-h': [215, 140],

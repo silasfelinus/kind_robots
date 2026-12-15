@@ -372,10 +372,15 @@ assert.match(
   /\{\{ currentPageSubtitle \}\}/,
   'the shared launcher should render authored descriptive subtitles',
 )
+assert.doesNotMatch(
+  channelPickerSource,
+  /Now visiting|aria-label="Current page"/,
+  'the owner removed the duplicate current-page panel from navigation',
+)
 assert.match(
   channelPickerSource,
-  /aria-label="Current page"/,
-  'the current page takes the first section inside the navigation dropdown',
+  /v-for="channel in selectedChannels"/,
+  'navigation must show only the selected channel gallery',
 )
 assert.match(
   workspaceHeaderSource,

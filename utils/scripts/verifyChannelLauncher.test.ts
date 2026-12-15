@@ -1,9 +1,7 @@
 // /utils/scripts/verifyChannelLauncher.test.ts
 //
-// Silas, 2026-11-14: in the desktop nav window the Retired and Storybook
-// folders "should be collapsed", and visitors "should be able to scroll to the
-// different channels from each other". utils/channelLauncher.ts holds the
-// rules; this checks them and that channel-select.vue renders through them.
+// Nested folders stay collapsed by default, and the December 15 launcher
+// direction supersedes continuous cross-channel scrolling with selection.
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import {
@@ -12,11 +10,11 @@ import {
 } from '../navigationArtworkFallback.js'
 
 import {
-  channelAtScroll,
   initiallyExpandedSections,
   isCollapsibleSection,
   launcherSectionId,
   launcherSections,
+  selectedLauncherChannel,
 } from '../channelLauncher.js'
 import type {
   ResolvedChannel,
@@ -107,22 +105,13 @@ assert.deepEqual(
 )
 assert.equal(initiallyExpandedSections(null, null).size, 0)
 
-const offsets = [
-  { channelKey: 'arcade', top: 120 },
-  { channelKey: 'projects', top: 900 },
-  { channelKey: 'admin', top: 1800 },
-]
-assert.equal(channelAtScroll(offsets, 0), 'arcade')
-assert.equal(channelAtScroll(offsets, 851), 'arcade')
-assert.equal(channelAtScroll(offsets, 852), 'projects')
-assert.equal(channelAtScroll(offsets, 1752), 'admin')
-assert.equal(
-  channelAtScroll(offsets, 700, true),
-  'admin',
-  'a short last channel still lights up once the stage hits bottom',
-)
-assert.equal(channelAtScroll([], 400), null)
-assert.equal(channelAtScroll([], 400, true), null)
+const channels = [projects, admin]
+assert.equal(selectedLauncherChannel(channels, 'projects', 'admin'), projects)
+assert.equal(selectedLauncherChannel(channels, 'admin', 'projects'), admin)
+assert.equal(selectedLauncherChannel(channels, '', 'admin'), admin)
+assert.equal(selectedLauncherChannel([projects], 'admin', 'admin'), projects)
+assert.equal(selectedLauncherChannel(channels, '', 'home'), projects)
+assert.equal(selectedLauncherChannel([], 'admin', 'admin'), null)
 
 const missingTabImage = '/images/channels/admin/watchlist.webp'
 const adminChannelImage = '/images/channels/admin/channel.webp'
@@ -262,13 +251,21 @@ const channelRail = launcher.match(
 )?.[0]
 assert.ok(channelRail)
 assert.equal(channelRail.match(/<button\b/g)?.length, 1)
-assert.match(channelRail, /@click="previewChannel\(channel, true\)"/)
+assert.match(channelRail, /@click="previewChannel\(channel\)"/)
 assert.match(launcher, /@click="selectTab\(block\.channel, tab\)"/)
 assert.match(launcher, /v-for="block in channelBlocks"/)
 assert.match(launcher, /imageFor\(tab\.image, block\.channel\)/)
 assert.match(launcher, /imageFor\(section\.parent\.image, block\.channel\)/)
 assert.match(launcher, /:data-channel-key="block\.channel\.channelKey"/)
-assert.match(launcher, /@scroll\.passive="scheduleScrollSync"/)
+assert.match(launcher, /v-for="channel in selectedChannels"/)
+assert.match(launcher, /selectedChannels\.value\.map/)
+assert.match(
+  launcher,
+  /previewedChannel\.value \? \[previewedChannel\.value\] : \[\]/,
+)
+assert.doesNotMatch(launcher, /Now visiting|scheduleScrollSync|channelAtScroll/)
+assert.match(launcher, /resetGalleryScroll\(\)/)
+assert.match(launcher, /minmax\(15rem,1fr\)/)
 assert.match(
   launcher,
   /:aria-expanded="isSectionOpen\(block\.channel, section\)"/,
@@ -278,11 +275,11 @@ assert.match(launcher, /initiallyExpandedSections\(/)
 assert.doesNotMatch(
   launcher,
   /@wheel=/,
-  'channels are crossed by ordinary scrolling, not a wheel hand-off',
+  'the active gallery owns ordinary scrolling without a wheel hand-off',
 )
 assert.equal(existsSync('utils/channelWheelNavigation.ts'), false)
 
 console.log(
   'Channel launcher contract passed: nested folders start collapsed (unless ' +
-    'they hold the current page) and every channel shares one scroll.',
+    'they hold the current page) and only the selected channel is shown.',
 )

@@ -113,7 +113,7 @@ assert.doesNotMatch(
 )
 assert.match(
   picker,
-  /data-testid="channel-category-row"[\s\S]*?v-for="channel in visibleChannels"[\s\S]*?@click="previewChannel\(channel, true\)"/,
+  /data-testid="channel-category-row"[\s\S]*?v-for="channel in visibleChannels"[\s\S]*?@click="previewChannel\(channel\)"/,
   'the Play channel must expose its pinned category navigation button',
 )
 assert.doesNotMatch(

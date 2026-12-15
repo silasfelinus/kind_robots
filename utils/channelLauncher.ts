@@ -1,10 +1,7 @@
 // /utils/channelLauncher.ts
 //
-// The desktop channel launcher (components/navigation/channel-select.vue):
-// every channel's destinations in one continuous scroll, with nested groups
-// such as Retired and Storybook folded into a collapsed folder row
-// (Silas, 2026-11-14: "those should be collapsed. We should also be able to
-// scroll to the different channels from each other").
+// The channel launcher displays one role-filtered channel at a time,
+// retaining nested groups such as Retired and Storybook as folders.
 
 import type {
   ResolvedChannel,
@@ -20,12 +17,18 @@ export type LauncherSection = {
   tabs: ResolvedTab[]
 }
 
-export type LauncherChannelOffset = {
-  channelKey: string
-  top: number
+export function selectedLauncherChannel(
+  channels: ResolvedChannel[],
+  selectedKey: string,
+  activeKey: string,
+): ResolvedChannel | null {
+  return (
+    channels.find((channel) => channel.channelKey === selectedKey) ??
+    channels.find((channel) => channel.channelKey === activeKey) ??
+    channels[0] ??
+    null
+  )
 }
-
-export const LAUNCHER_SCROLL_SPY_OFFSET = 48
 
 export function launcherSections(channel: ResolvedChannel): LauncherSection[] {
   const sections: LauncherSection[] = []
@@ -82,18 +85,4 @@ export function initiallyExpandedSections(
   return section
     ? new Set([launcherSectionId(channel.channelKey, section.key)])
     : new Set()
-}
-
-export function channelAtScroll(
-  offsets: LauncherChannelOffset[],
-  scrollTop: number,
-  atEnd = false,
-  spyOffset = LAUNCHER_SCROLL_SPY_OFFSET,
-): string | null {
-  if (atEnd && offsets.length) return offsets[offsets.length - 1]!.channelKey
-  let current: string | null = offsets[0]?.channelKey ?? null
-  for (const offset of offsets) {
-    if (offset.top - spyOffset <= scrollTop) current = offset.channelKey
-  }
-  return current
 }

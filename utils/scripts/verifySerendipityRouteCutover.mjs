@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -439,3 +440,32 @@ assert.equal(resolveVoiceTheme('to-unknown', voiceThemeNames), null)
 assert.equal(resolveVoiceTheme('to-lemonade', [...voiceThemeNames, 'to-lemonade']), 'to-lemonade')
 assert.match(store, /resolveVoiceTheme\(requested,/)
 assert.match(store, /themeStore\.sharedThemes\.map/)
+
+
+assert.deepEqual(mediaDiscovery('Serendipity: find music Fireflies'), { query: 'Fireflies', kind: 'audio' })
+assert.deepEqual(mediaDiscovery('find images redwood'), { query: 'redwood', kind: 'image' })
+assert.deepEqual(mediaDiscovery('find media album'), { query: 'album' })
+assert.equal(mediaDiscovery('play music Fireflies'), null)
+assert.equal(mediaDiscovery('find music ' + 'x'.repeat(121)), null)
+assert.equal(trustedMediaOrigin('http://example.test'), null)
+assert.equal(trustedMediaOrigin('https://example.test/path'), null)
+assert.equal(trustedMediaOrigin('https://user@example.test'), null)
+assert.equal(trustedMediaOrigin('https://example.test')?.origin, 'https://example.test')
+const mediaLibrary = { id: 'music', label: 'Music', kinds: ['audio'] }
+assert.deepEqual(parseMediaLibraries({ actorId: 3, libraries: [mediaLibrary] }, 3), [mediaLibrary])
+assert.throws(() => parseMediaLibraries({ actorId: 4, libraries: [mediaLibrary] }, 3))
+assert.throws(() => parseMediaLibraries({ actorId: 3, libraries: [mediaLibrary, mediaLibrary] }, 3))
+const mediaItem = { id: 'a'.repeat(64), kind: 'audio', name: 'song.mp3', folder: 'b'.repeat(64), bytes: 100 }
+const mediaPage = { library: mediaLibrary, revision: 'c'.repeat(64), items: [mediaItem], total: 1, nextOffset: null }
+assert.deepEqual(parseMediaPage(mediaPage, mediaLibrary, 0, 'audio').items, [mediaItem])
+assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, 'video'))
+assert.throws(() => parseMediaPage({ ...mediaPage, nextOffset: 4 }, mediaLibrary, 0))
+assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, undefined, 'd'.repeat(64)))
+assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, id: '../private' }] }, mediaLibrary, 0))
+const mediaStore = fs.readFileSync('stores/serendipityMediaStore.ts', 'utf8')
+assert.match(mediaStore, /trustedMediaOrigin\(configuredOrigin\)/)
+assert.match(mediaStore, /parseMediaLibraries\(raw, turn\.expected\.id\)/)
+assert.match(mediaStore, /redirect: 'error'/)
+assert.match(mediaStore, /now\??\.token === expected\.token/)
+assert.match(component, /!viaSpeech && discoverMedia\(text\)/)
+assert.match(component, /SerendipityMediaDiscovery/)

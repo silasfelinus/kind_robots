@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
+import { loadDreamReferenceArt } from '@/utils/dailyDreamReferenceArt'
 import type {
   StudioArtSetCompletionCard,
   StudioCompletionCard,
@@ -305,6 +307,35 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
+    async function referenceArtwork(
+      urls: string[],
+      signal: AbortSignal,
+      receive: (url: string, blob: Blob | null) => void,
+    ): Promise<void> {
+      const userStore = useUserStore()
+      const viewer = userStore.authenticatedUserId
+      const token = userStore.token
+      if (!import.meta.client || !viewer || !token) return
+      await loadDreamReferenceArt(
+        urls,
+        signal,
+        (url) =>
+          fetch(url, {
+            headers: { Authorization: 'Bearer ' + token },
+            cache: 'no-store',
+            signal,
+          }),
+        (url, blob) => {
+          if (
+            !signal.aborted &&
+            viewer === userStore.authenticatedUserId &&
+            token === userStore.token
+          )
+            receive(url, blob)
+        },
+      )
+    }
+
     async function completions(kind: 'catalog' | 'art-set', before: number) {
       const params = new URLSearchParams({
         day: 'all',
@@ -324,6 +355,7 @@ export const useDailyDreamRequestStore = defineStore(
       pitchReactions,
       reactToPitch,
       references,
+      referenceArtwork,
       list,
       swap,
       listShared,

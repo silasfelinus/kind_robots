@@ -1144,6 +1144,15 @@ export const BLACKOUT_BEAT_TICKS = Math.round(
 /** Blackout Beat pulses once every two beats, lit for BLACKOUT_LIT ticks. */
 export const BLACKOUT_PERIOD = 2 * BLACKOUT_BEAT_TICKS
 export const BLACKOUT_LIT = 32
+/** Neon Rush: the marquee bands run east at her full sprint pace... */
+export const NEON_RUSH_SPEED = 4.2
+/** ...one band every two beats of the Wildwater score... */
+export const NEON_RUSH_SPACING = NEON_RUSH_SPEED * 2 * BLACKOUT_BEAT_TICKS
+/** ...each band this many pixels long, its front leading. */
+export const NEON_RUSH_LIT = 48
+/** The first band starts this far ahead of the tap, so a sprint from the tap
+ * rides it once she is up to speed. */
+export const NEON_RUSH_LEAD = 24
 /** How near a glowstone must come to the dead glowpipe to light it. */
 export const DEAD_GLOWPIPE_REACH = 40
 /** Echo Sluice: a loud noise lifts gates and wakes mimics this far away. */
@@ -2075,6 +2084,9 @@ export class PlumberRun implements ArcadeGameInstance {
   private glowstones = false
   /** The tick Blackout Beat's first pulse began. */
   private blackoutStart = 0
+  /** Tick and pixel origin of Neon Rush's first marquee band. */
+  private neonRushStart = 0
+  private neonRushOrigin = 0
   /**
    * Echo Sluice: the noise gates, each with the ticks it stays lifted, and
    * the rings each noise sends out (drawn only).
@@ -4413,8 +4425,35 @@ export class PlumberRun implements ArcadeGameInstance {
     return phase < BLACKOUT_LIT
   }
 
+  /** Neon Rush is running: the 7-1 letter signs slide as marquee bands. */
+  get neonRushActive(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.neonRush
+  }
+
+  /**
+   * How far (px) behind the nearest marquee band front column `col` sits at
+   * tick `t`, in [0, NEON_RUSH_SPACING). The cell is lit below NEON_RUSH_LIT.
+   */
+  neonRushBehind(col: number, t: number): number {
+    const front =
+      this.neonRushOrigin + NEON_RUSH_SPEED * (t - this.neonRushStart)
+    const d = front - (col * TILE + TILE / 2)
+    return ((d % NEON_RUSH_SPACING) + NEON_RUSH_SPACING) % NEON_RUSH_SPACING
+  }
+
+  /** Whether the sign cell in column `col` is under a marquee band at `t`. */
+  neonRushLit(col: number, t: number): boolean {
+    return this.neonRushBehind(col, t) < NEON_RUSH_LIT
+  }
+
+  private inNeonRush(col: number): boolean {
+    const rush = this.wildwater?.neonRush
+    return !!rush && this.neonRushActive && col >= rush.from && col <= rush.to
+  }
+
   /** Whether the crystal bridge in column `col` stands at tick `t`. */
   bridgeLitAt(col: number, t: number): boolean {
+    if (this.inNeonRush(col)) return this.neonRushLit(col, t)
     const beat = this.wildwater?.blackoutBeat
     if (beat && this.blackoutActive && col >= beat.from && col <= beat.to)
       return this.blackoutLit(t)
@@ -4450,6 +4489,12 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Ticks of light left for the bridge in column `col` (Blackout Beat aware). */
   private bridgeLeftAt(col: number): number {
+    if (this.inNeonRush(col)) {
+      const behind = this.neonRushBehind(col, this.tick)
+      return behind < NEON_RUSH_LIT
+        ? Math.ceil((NEON_RUSH_LIT - behind) / NEON_RUSH_SPEED)
+        : 0
+    }
     const beat = this.wildwater?.blackoutBeat
     if (!beat || !this.blackoutActive || col < beat.from || col > beat.to)
       return this.bridgeLeft()
@@ -10084,6 +10129,10 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.eyeOfStorm) this.airPressure = AIR_PRESSURE_CAPACITY
     if (wild.blackoutBeat) this.blackoutStart = this.tick
+    if (wild.neonRush) {
+      this.neonRushStart = this.tick
+      this.neonRushOrigin = this.hero.x + NEON_RUSH_LEAD
+    }
     if (wild.spin) {
       this.turnGreenhouse(1)
       this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
@@ -18518,7 +18567,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const flag of this.checkpoints)
       light(flag.x - cam, flag.y - 16, 30, 0.7)
     if (this.goal) light(this.goal.x - cam, this.goal.y - 20, 46, 0.8)
-    if (this.bridgeLeft() || this.blackoutActive) {
+    if (this.bridgeLeft() || this.blackoutActive || this.neonRushActive) {
       const first = Math.max(0, Math.floor(cam / TILE))
       const last = Math.min(this.stage.cols - 1, first + Math.ceil(W / TILE))
       for (let row = 0; row < this.stage.rows; row++)

@@ -345,6 +345,7 @@ assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
     const track = {} as MediaStreamTrack
     recognizer.start(track)
     const instance = instances[0]
+    assert.ok(instance)
     assert.equal(instance.track, track)
     assert.equal(instance.processLocally, true)
     instance.onaudiostart?.()

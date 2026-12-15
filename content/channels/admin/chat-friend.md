@@ -22,7 +22,10 @@ tutorial:
     reply is queued, Read means the home GPU has picked it up, and the typing
     dots show while it writes. When art is mid-render the partner says they are
     busy and will text back. You can keep texting while you wait, and the next
-    reply answers everything you sent. The star pins a chat as a favorite. The
+    reply answers everything you sent. Six talk-aloud presets (a listener, an
+    improv partner, a debate sparring partner, a rubber duck, a language buddy
+    and a storyteller) open with a first text of their own. Admins can edit
+    a partner's away lines with the pen. The star pins a chat as a favorite. The
     switch in the bar turns chat on or off for everyone; while it is off, chat
     is resting and no new replies are queued. Chat is for admin and family
     accounts.

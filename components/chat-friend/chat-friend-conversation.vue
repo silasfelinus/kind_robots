@@ -41,6 +41,17 @@
         </p>
       </div>
       <button
+        v-if="detail.canEditAwayLines"
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        aria-label="Edit away lines"
+        :aria-pressed="editingAway"
+        data-testid="chat-friend-away-edit"
+        @click="toggleAwayEditor"
+      >
+        <icon name="kind-icon:pen" class="size-4" />
+      </button>
+      <button
         type="button"
         class="btn btn-ghost btn-sm btn-square"
         :aria-label="
@@ -56,6 +67,40 @@
         />
       </button>
     </header>
+
+    <form
+      v-if="editingAway"
+      class="flex flex-col gap-2 rounded-2xl bg-base-300/60 p-2"
+      data-testid="chat-friend-away-form"
+      @submit.prevent="saveAway"
+    >
+      <label class="text-xs font-semibold" for="chat-friend-away-lines">
+        Away lines, one per line. Use {name} for the partner's name. Leave it
+        empty for the shared lines.
+      </label>
+      <textarea
+        id="chat-friend-away-lines"
+        v-model="awayDraft"
+        class="textarea textarea-bordered textarea-sm"
+        rows="4"
+      />
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          @click="editingAway = false"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-xs"
+          :disabled="savingAway"
+        >
+          Save
+        </button>
+      </div>
+    </form>
 
     <div ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
       <p
@@ -160,6 +205,22 @@ const chat = useChatFriendStore()
 const draft = ref('')
 const scroller = ref<HTMLElement | null>(null)
 const detail = computed(() => chat.active)
+const editingAway = ref(false)
+const awayDraft = ref('')
+const savingAway = ref(false)
+
+function toggleAwayEditor() {
+  editingAway.value = !editingAway.value
+  if (editingAway.value)
+    awayDraft.value = (detail.value?.awayLines ?? []).join('\n')
+}
+
+async function saveAway() {
+  savingAway.value = true
+  const ok = await chat.saveAwayLines(awayDraft.value.split('\n'))
+  savingAway.value = false
+  if (ok) editingAway.value = false
+}
 
 const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
@@ -185,6 +246,13 @@ async function submit() {
   const ok = await chat.send(text)
   if (!ok && !draft.value) draft.value = text
 }
+
+watch(
+  () => detail.value?.thread.id,
+  () => {
+    editingAway.value = false
+  },
+)
 
 watch(
   () => chat.activeMessages.length + (detail.value?.activity ?? ''),

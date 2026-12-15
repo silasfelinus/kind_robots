@@ -48,6 +48,27 @@ export default defineEventHandler(async (event) => {
             },
           })
         }))
+    const opener = partner.openers.length
+      ? partner.openers[thread.id % partner.openers.length]
+      : null
+    if (!existing && opener && !thread.muteFirstTexts) {
+      const now = new Date()
+      await prisma.$transaction([
+        prisma.chatMessage.create({
+          data: {
+            threadId: thread.id,
+            sender: 'PARTNER',
+            content: opener,
+            status: 'DONE',
+            readByUserAt: now,
+          },
+        }),
+        prisma.chatThread.update({
+          where: { id: thread.id },
+          data: { lastMessageAt: now },
+        }),
+      ])
+    }
     event.node.res.statusCode = existing ? 200 : 201
     return {
       success: true,

@@ -21,6 +21,8 @@ import {
   CHAT_FRIEND_REPLY_PRIORITY,
   CHAT_FRIEND_REPLY_TOKENS,
   awayLine,
+  parseAwayLines,
+  serializeAwayLines,
   cleanReply,
   historyMessages,
   partnerActivity,
@@ -32,6 +34,11 @@ import {
   type ChatPartnerCard,
   type ChatPartnerKind,
 } from '@/utils/chatFriend'
+import {
+  CHAT_FRIEND_PRESETS,
+  CHAT_FRIEND_PRESET_SLUGS,
+  presetBySlug,
+} from '@/utils/chatFriendPresets'
 
 export const CHAT_FRIEND_CONTROL_ID = 3
 
@@ -56,6 +63,7 @@ const characterSelect = {
   voice: true,
   sampleResponse: true,
   imagePath: true,
+  awayLines: true,
 } as const
 
 const botSelect = {
@@ -72,6 +80,8 @@ const botSelect = {
   tagline: true,
   avatarImage: true,
   imagePath: true,
+  slug: true,
+  awayLines: true,
 } as const
 
 export async function requireChatFriendUser(event: H3Event) {
@@ -168,8 +178,41 @@ function botWhere(auth: ChatAuth) {
   )
 }
 
+let presetsReady: Promise<void> | null = null
+
+/** Creates any missing talk-aloud preset Bot rows. Never overwrites one. */
+export function ensureChatPresets(): Promise<void> {
+  presetsReady ??= (async () => {
+    for (const preset of CHAT_FRIEND_PRESETS) {
+      await prisma.bot.upsert({
+        where: { slug: preset.slug },
+        update: {},
+        create: {
+          slug: preset.slug,
+          BotType: 'CHATBOT',
+          name: preset.name,
+          subtitle: preset.subtitle,
+          description: preset.description,
+          personality: preset.personality,
+          avatarImage: preset.avatarImage,
+          botIntro: preset.botIntro,
+          userIntro: preset.userIntro,
+          prompt: preset.prompt,
+          awayLines: serializeAwayLines(preset.awayLines),
+          modules: 'ChatFriend',
+        },
+      })
+    }
+  })().catch((error) => {
+    presetsReady = null
+    throw error
+  })
+  return presetsReady
+}
+
 export async function listChatPartners(auth: ChatAuth, search: string) {
   const query = search.trim().slice(0, 80)
+  if (!query) await ensureChatPresets()
   const characterVisible = await characterWhere(auth)
   const botVisible = await botWhere(auth)
   const presetWhere = {
@@ -199,7 +242,10 @@ export async function listChatPartners(auth: ChatAuth, search: string) {
     }),
   ])
   return {
-    presets: bots.map(botCard),
+    presets: [
+      ...bots.filter((bot) => CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
+      ...bots.filter((bot) => !CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
+    ].map(botCard),
     characters: characters.map(characterCard),
   }
 }
@@ -219,6 +265,8 @@ export async function loadChatPartner(
     return {
       card: botCard(bot),
       system: buildBotPersonaPrompt(bot),
+      awayLines: parseAwayLines(bot.awayLines),
+      openers: presetBySlug(bot.slug)?.openers ?? [],
     }
   }
   const visible = await characterWhere(auth)
@@ -230,6 +278,8 @@ export async function loadChatPartner(
   return {
     card: characterCard(character),
     system: buildCharacterPersonaPrompt(character),
+    awayLines: parseAwayLines(character.awayLines),
+    openers: [] as string[],
   }
 }
 
@@ -521,7 +571,11 @@ export async function ensureReplyJob(
   }
 }
 
-export async function threadActivity(threadId: number, name: string) {
+export async function threadActivity(
+  threadId: number,
+  name: string,
+  lines: readonly string[] = [],
+) {
   const waiting = await prisma.chatMessage.findMany({
     where: {
       threadId,
@@ -544,7 +598,8 @@ export async function threadActivity(threadId: number, name: string) {
   )
   return {
     activity,
-    awayLine: activity === 'busy' ? awayLine(name, waiting[0]?.id ?? 0) : null,
+    awayLine:
+      activity === 'busy' ? awayLine(name, waiting[0]?.id ?? 0, lines) : null,
   }
 }
 
@@ -568,4 +623,16 @@ export function publicChatMessage(row: {
     status: row.status,
     error: row.error,
   }
+}
+
+/** Admin edit of a partner's away lines; empty clears back to the defaults. */
+export async function setPartnerAwayLines(
+  kind: ChatPartnerKind,
+  id: number,
+  lines: readonly string[],
+) {
+  const awayLines = serializeAwayLines(lines)
+  if (kind === 'BOT')
+    await prisma.bot.update({ where: { id }, data: { awayLines } })
+  else await prisma.character.update({ where: { id }, data: { awayLines } })
 }

@@ -119,9 +119,46 @@ const AWAY_LINES = [
   '{name} says: give me a minute!',
 ]
 
-export function awayLine(name: string, seed: number): string {
-  const index = Math.abs(Math.trunc(seed)) % AWAY_LINES.length
-  return (AWAY_LINES[index] ?? AWAY_LINES[0]!).replace('{name}', name)
+export const CHAT_FRIEND_AWAY_LINE_MAX = 120
+export const CHAT_FRIEND_AWAY_LINES_MAX = 8
+
+/** Cleans a list of away lines: trimmed, one line each, deduped, capped. */
+export function normalizeAwayLines(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null
+  const lines: string[] = []
+  for (const item of value) {
+    if (typeof item !== 'string') return null
+    const line = item.replace(/\s+/g, ' ').trim()
+    if (!line) continue
+    if (line.length > CHAT_FRIEND_AWAY_LINE_MAX) return null
+    if (!lines.includes(line)) lines.push(line)
+  }
+  if (lines.length > CHAT_FRIEND_AWAY_LINES_MAX) return null
+  return lines
+}
+
+/** Reads the serialized awayLines column; bad data falls back to none. */
+export function parseAwayLines(raw: string | null | undefined): string[] {
+  if (!raw) return []
+  try {
+    return normalizeAwayLines(JSON.parse(raw)) ?? []
+  } catch {
+    return []
+  }
+}
+
+export function serializeAwayLines(lines: readonly string[]): string | null {
+  return lines.length ? JSON.stringify(lines) : null
+}
+
+export function awayLine(
+  name: string,
+  seed: number,
+  custom: readonly string[] = [],
+): string {
+  const lines = custom.length ? custom : AWAY_LINES
+  const index = Math.abs(Math.trunc(seed)) % lines.length
+  return (lines[index] ?? AWAY_LINES[0]!).replaceAll('{name}', name)
 }
 
 export function textingInstruction(viewerName: string): string {

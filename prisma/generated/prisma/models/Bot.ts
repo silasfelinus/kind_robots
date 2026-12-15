@@ -77,6 +77,7 @@ export type BotMinAggregateOutputType = {
   narrativeVoice: string | null
   slug: string | null
   chatBorderImage: string | null
+  awayLines: string | null
 }
 
 export type BotMaxAggregateOutputType = {
@@ -116,6 +117,7 @@ export type BotMaxAggregateOutputType = {
   narrativeVoice: string | null
   slug: string | null
   chatBorderImage: string | null
+  awayLines: string | null
 }
 
 export type BotCountAggregateOutputType = {
@@ -155,6 +157,7 @@ export type BotCountAggregateOutputType = {
   narrativeVoice: number
   slug: number
   chatBorderImage: number
+  awayLines: number
   _all: number
 }
 
@@ -210,6 +213,7 @@ export type BotMinAggregateInputType = {
   narrativeVoice?: true
   slug?: true
   chatBorderImage?: true
+  awayLines?: true
 }
 
 export type BotMaxAggregateInputType = {
@@ -249,6 +253,7 @@ export type BotMaxAggregateInputType = {
   narrativeVoice?: true
   slug?: true
   chatBorderImage?: true
+  awayLines?: true
 }
 
 export type BotCountAggregateInputType = {
@@ -288,6 +293,7 @@ export type BotCountAggregateInputType = {
   narrativeVoice?: true
   slug?: true
   chatBorderImage?: true
+  awayLines?: true
   _all?: true
 }
 
@@ -414,6 +420,7 @@ export type BotGroupByOutputType = {
   narrativeVoice: string | null
   slug: string | null
   chatBorderImage: string | null
+  awayLines: string | null
   _count: BotCountAggregateOutputType | null
   _avg: BotAvgAggregateOutputType | null
   _sum: BotSumAggregateOutputType | null
@@ -476,6 +483,7 @@ export type BotWhereInput = {
   narrativeVoice?: Prisma.StringNullableFilter<"Bot"> | string | null
   slug?: Prisma.StringNullableFilter<"Bot"> | string | null
   chatBorderImage?: Prisma.StringNullableFilter<"Bot"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Bot"> | string | null
   ArtImage?: Prisma.XOR<Prisma.ArtImageNullableScalarRelationFilter, Prisma.ArtImageWhereInput> | null
   Server?: Prisma.XOR<Prisma.ServerNullableScalarRelationFilter, Prisma.ServerWhereInput> | null
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -532,6 +540,7 @@ export type BotOrderByWithRelationInput = {
   narrativeVoice?: Prisma.SortOrderInput | Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
   chatBorderImage?: Prisma.SortOrderInput | Prisma.SortOrder
+  awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   ArtImage?: Prisma.ArtImageOrderByWithRelationInput
   Server?: Prisma.ServerOrderByWithRelationInput
   User?: Prisma.UserOrderByWithRelationInput
@@ -592,6 +601,7 @@ export type BotWhereUniqueInput = Prisma.AtLeast<{
   forgeIntro?: Prisma.StringNullableFilter<"Bot"> | string | null
   narrativeVoice?: Prisma.StringNullableFilter<"Bot"> | string | null
   chatBorderImage?: Prisma.StringNullableFilter<"Bot"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Bot"> | string | null
   ArtImage?: Prisma.XOR<Prisma.ArtImageNullableScalarRelationFilter, Prisma.ArtImageWhereInput> | null
   Server?: Prisma.XOR<Prisma.ServerNullableScalarRelationFilter, Prisma.ServerWhereInput> | null
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -648,6 +658,7 @@ export type BotOrderByWithAggregationInput = {
   narrativeVoice?: Prisma.SortOrderInput | Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
   chatBorderImage?: Prisma.SortOrderInput | Prisma.SortOrder
+  awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BotCountOrderByAggregateInput
   _avg?: Prisma.BotAvgOrderByAggregateInput
   _max?: Prisma.BotMaxOrderByAggregateInput
@@ -695,6 +706,7 @@ export type BotScalarWhereWithAggregatesInput = {
   narrativeVoice?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
   slug?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
   chatBorderImage?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
+  awayLines?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
 }
 
 export type BotCreateInput = {
@@ -730,6 +742,7 @@ export type BotCreateInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -786,6 +799,7 @@ export type BotUncheckedCreateInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -835,6 +849,7 @@ export type BotUpdateInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -891,6 +906,7 @@ export type BotUncheckedUpdateInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -944,6 +960,7 @@ export type BotCreateManyInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
 }
 
 export type BotUpdateManyMutationInput = {
@@ -979,6 +996,7 @@ export type BotUpdateManyMutationInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BotUncheckedUpdateManyInput = {
@@ -1018,6 +1036,7 @@ export type BotUncheckedUpdateManyInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BotScalarRelationFilter = {
@@ -1078,6 +1097,7 @@ export type BotCountOrderByAggregateInput = {
   narrativeVoice?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   chatBorderImage?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
 }
 
 export type BotAvgOrderByAggregateInput = {
@@ -1124,6 +1144,7 @@ export type BotMaxOrderByAggregateInput = {
   narrativeVoice?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   chatBorderImage?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
 }
 
 export type BotMinOrderByAggregateInput = {
@@ -1163,6 +1184,7 @@ export type BotMinOrderByAggregateInput = {
   narrativeVoice?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   chatBorderImage?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
 }
 
 export type BotSumOrderByAggregateInput = {
@@ -1578,6 +1600,7 @@ export type BotCreateWithoutFacetLinksInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -1633,6 +1656,7 @@ export type BotUncheckedCreateWithoutFacetLinksInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -1697,6 +1721,7 @@ export type BotUpdateWithoutFacetLinksInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -1752,6 +1777,7 @@ export type BotUncheckedUpdateWithoutFacetLinksInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -1800,6 +1826,7 @@ export type BotCreateWithoutArtImageInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutBotInput
@@ -1854,6 +1881,7 @@ export type BotUncheckedCreateWithoutArtImageInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -1936,6 +1964,7 @@ export type BotScalarWhereInput = {
   narrativeVoice?: Prisma.StringNullableFilter<"Bot"> | string | null
   slug?: Prisma.StringNullableFilter<"Bot"> | string | null
   chatBorderImage?: Prisma.StringNullableFilter<"Bot"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Bot"> | string | null
 }
 
 export type BotCreateWithoutChatsInput = {
@@ -1971,6 +2000,7 @@ export type BotCreateWithoutChatsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -2026,6 +2056,7 @@ export type BotUncheckedCreateWithoutChatsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   NarratedDreams?: Prisma.DreamUncheckedCreateNestedManyWithoutNarratorInput
@@ -2090,6 +2121,7 @@ export type BotUpdateWithoutChatsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -2145,6 +2177,7 @@ export type BotUncheckedUpdateWithoutChatsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   NarratedDreams?: Prisma.DreamUncheckedUpdateManyWithoutNarratorNestedInput
@@ -2193,6 +2226,7 @@ export type BotCreateWithoutNarratedDreamsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -2248,6 +2282,7 @@ export type BotUncheckedCreateWithoutNarratedDreamsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -2301,6 +2336,7 @@ export type BotCreateWithoutDreamsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -2356,6 +2392,7 @@ export type BotUncheckedCreateWithoutDreamsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -2420,6 +2457,7 @@ export type BotUpdateWithoutNarratedDreamsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -2475,6 +2513,7 @@ export type BotUncheckedUpdateWithoutNarratedDreamsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -2539,6 +2578,7 @@ export type BotCreateWithoutManagedProjectsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -2594,6 +2634,7 @@ export type BotUncheckedCreateWithoutManagedProjectsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -2658,6 +2699,7 @@ export type BotUpdateWithoutManagedProjectsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -2713,6 +2755,7 @@ export type BotUncheckedUpdateWithoutManagedProjectsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -2761,6 +2804,7 @@ export type BotCreateWithoutExpressionMediaInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -2816,6 +2860,7 @@ export type BotUncheckedCreateWithoutExpressionMediaInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -2880,6 +2925,7 @@ export type BotUpdateWithoutExpressionMediaInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -2935,6 +2981,7 @@ export type BotUncheckedUpdateWithoutExpressionMediaInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -2983,6 +3030,7 @@ export type BotCreateWithoutExpressionTransitionInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -3038,6 +3086,7 @@ export type BotUncheckedCreateWithoutExpressionTransitionInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -3102,6 +3151,7 @@ export type BotUpdateWithoutExpressionTransitionInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -3157,6 +3207,7 @@ export type BotUncheckedUpdateWithoutExpressionTransitionInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -3205,6 +3256,7 @@ export type BotCreateWithoutNarratorThreadsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -3260,6 +3312,7 @@ export type BotUncheckedCreateWithoutNarratorThreadsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -3324,6 +3377,7 @@ export type BotUpdateWithoutNarratorThreadsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -3379,6 +3433,7 @@ export type BotUncheckedUpdateWithoutNarratorThreadsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -3427,6 +3482,7 @@ export type BotCreateWithoutPromptsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -3482,6 +3538,7 @@ export type BotUncheckedCreateWithoutPromptsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -3546,6 +3603,7 @@ export type BotUpdateWithoutPromptsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -3601,6 +3659,7 @@ export type BotUncheckedUpdateWithoutPromptsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -3649,6 +3708,7 @@ export type BotCreateWithoutReactionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -3704,6 +3764,7 @@ export type BotUncheckedCreateWithoutReactionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -3757,6 +3818,7 @@ export type BotCreateWithoutAuthoredReactionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -3812,6 +3874,7 @@ export type BotUncheckedCreateWithoutAuthoredReactionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -3876,6 +3939,7 @@ export type BotUpdateWithoutReactionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -3931,6 +3995,7 @@ export type BotUncheckedUpdateWithoutReactionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -3990,6 +4055,7 @@ export type BotUpdateWithoutAuthoredReactionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -4045,6 +4111,7 @@ export type BotUncheckedUpdateWithoutAuthoredReactionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -4093,6 +4160,7 @@ export type BotCreateWithoutServerInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutBotInput
@@ -4147,6 +4215,7 @@ export type BotUncheckedCreateWithoutServerInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -4222,6 +4291,7 @@ export type BotCreateWithoutUserInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutBotInput
@@ -4276,6 +4346,7 @@ export type BotUncheckedCreateWithoutUserInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -4351,6 +4422,7 @@ export type BotCreateWithoutChallengeSubmissionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -4406,6 +4478,7 @@ export type BotUncheckedCreateWithoutChallengeSubmissionsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
   NarratedDreams?: Prisma.DreamUncheckedCreateNestedManyWithoutNarratorInput
@@ -4470,6 +4543,7 @@ export type BotUpdateWithoutChallengeSubmissionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -4525,6 +4599,7 @@ export type BotUncheckedUpdateWithoutChallengeSubmissionsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
   NarratedDreams?: Prisma.DreamUncheckedUpdateManyWithoutNarratorNestedInput
@@ -4573,6 +4648,7 @@ export type BotCreateWithoutLifeRunsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -4628,6 +4704,7 @@ export type BotUncheckedCreateWithoutLifeRunsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutBotInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
@@ -4692,6 +4769,7 @@ export type BotUpdateWithoutLifeRunsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -4747,6 +4825,7 @@ export type BotUncheckedUpdateWithoutLifeRunsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -4795,6 +4874,7 @@ export type BotCreateWithoutAgentCredentialsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutBotsInput
   Server?: Prisma.ServerCreateNestedOneWithoutBotsInput
   User?: Prisma.UserCreateNestedOneWithoutBotsInput
@@ -4850,6 +4930,7 @@ export type BotUncheckedCreateWithoutAgentCredentialsInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedCreateNestedManyWithoutBotInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutBotInput
   NarratedDreams?: Prisma.DreamUncheckedCreateNestedManyWithoutNarratorInput
@@ -4914,6 +4995,7 @@ export type BotUpdateWithoutAgentCredentialsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -4969,6 +5051,7 @@ export type BotUncheckedUpdateWithoutAgentCredentialsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
   NarratedDreams?: Prisma.DreamUncheckedUpdateManyWithoutNarratorNestedInput
@@ -5020,6 +5103,7 @@ export type BotCreateManyArtImageInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
 }
 
 export type BotUpdateWithoutArtImageInput = {
@@ -5055,6 +5139,7 @@ export type BotUpdateWithoutArtImageInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutBotNestedInput
@@ -5109,6 +5194,7 @@ export type BotUncheckedUpdateWithoutArtImageInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -5161,6 +5247,7 @@ export type BotUncheckedUpdateManyWithoutArtImageInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BotUpdateWithoutDreamsInput = {
@@ -5196,6 +5283,7 @@ export type BotUpdateWithoutDreamsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
@@ -5251,6 +5339,7 @@ export type BotUncheckedUpdateWithoutDreamsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -5303,6 +5392,7 @@ export type BotUncheckedUpdateManyWithoutDreamsInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BotCreateManyServerInput = {
@@ -5341,6 +5431,7 @@ export type BotCreateManyServerInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
 }
 
 export type BotUpdateWithoutServerInput = {
@@ -5376,6 +5467,7 @@ export type BotUpdateWithoutServerInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   User?: Prisma.UserUpdateOneWithoutBotsNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutBotNestedInput
@@ -5430,6 +5522,7 @@ export type BotUncheckedUpdateWithoutServerInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -5482,6 +5575,7 @@ export type BotUncheckedUpdateManyWithoutServerInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BotCreateManyUserInput = {
@@ -5520,6 +5614,7 @@ export type BotCreateManyUserInput = {
   narrativeVoice?: string | null
   slug?: string | null
   chatBorderImage?: string | null
+  awayLines?: string | null
 }
 
 export type BotUpdateWithoutUserInput = {
@@ -5555,6 +5650,7 @@ export type BotUpdateWithoutUserInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ArtImage?: Prisma.ArtImageUpdateOneWithoutBotsNestedInput
   Server?: Prisma.ServerUpdateOneWithoutBotsNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutBotNestedInput
@@ -5609,6 +5705,7 @@ export type BotUncheckedUpdateWithoutUserInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutBotNestedInput
   ChallengeSubmissions?: Prisma.ChallengeSubmissionUncheckedUpdateManyWithoutBotNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutBotNestedInput
@@ -5661,6 +5758,7 @@ export type BotUncheckedUpdateManyWithoutUserInput = {
   narrativeVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   chatBorderImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -5848,6 +5946,7 @@ export type BotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   narrativeVoice?: boolean
   slug?: boolean
   chatBorderImage?: boolean
+  awayLines?: boolean
   ArtImage?: boolean | Prisma.Bot$ArtImageArgs<ExtArgs>
   Server?: boolean | Prisma.Bot$ServerArgs<ExtArgs>
   User?: boolean | Prisma.Bot$UserArgs<ExtArgs>
@@ -5907,9 +6006,10 @@ export type BotSelectScalar = {
   narrativeVoice?: boolean
   slug?: boolean
   chatBorderImage?: boolean
+  awayLines?: boolean
 }
 
-export type BotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "BotType" | "name" | "subtitle" | "description" | "avatarImage" | "botIntro" | "userIntro" | "prompt" | "trainingPath" | "theme" | "personality" | "modules" | "sampleResponse" | "tagline" | "isPublic" | "underConstruction" | "canDelete" | "userId" | "designer" | "serverId" | "serverName" | "artImageId" | "isMature" | "isActive" | "artPrompt" | "compactArtPrompt" | "imagePath" | "icon" | "allowReviews" | "forgeIntro" | "narrativeVoice" | "slug" | "chatBorderImage", ExtArgs["result"]["bot"]>
+export type BotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "BotType" | "name" | "subtitle" | "description" | "avatarImage" | "botIntro" | "userIntro" | "prompt" | "trainingPath" | "theme" | "personality" | "modules" | "sampleResponse" | "tagline" | "isPublic" | "underConstruction" | "canDelete" | "userId" | "designer" | "serverId" | "serverName" | "artImageId" | "isMature" | "isActive" | "artPrompt" | "compactArtPrompt" | "imagePath" | "icon" | "allowReviews" | "forgeIntro" | "narrativeVoice" | "slug" | "chatBorderImage" | "awayLines", ExtArgs["result"]["bot"]>
 export type BotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ArtImage?: boolean | Prisma.Bot$ArtImageArgs<ExtArgs>
   Server?: boolean | Prisma.Bot$ServerArgs<ExtArgs>
@@ -5989,6 +6089,10 @@ export type $BotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     narrativeVoice: string | null
     slug: string | null
     chatBorderImage: string | null
+    /**
+     * Serialized JSON array of short in-character "busy, will text back" lines for Chat Friend.
+     */
+    awayLines: string | null
   }, ExtArgs["result"]["bot"]>
   composites: {}
 }
@@ -6411,6 +6515,7 @@ export interface BotFieldRefs {
   readonly narrativeVoice: Prisma.FieldRef<"Bot", 'String'>
   readonly slug: Prisma.FieldRef<"Bot", 'String'>
   readonly chatBorderImage: Prisma.FieldRef<"Bot", 'String'>
+  readonly awayLines: Prisma.FieldRef<"Bot", 'String'>
 }
     
 

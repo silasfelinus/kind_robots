@@ -4,8 +4,12 @@ import {
   CHAT_EXPRESSIONS,
   CHAT_FRIEND_JOB_PREFIX,
   CHAT_FRIEND_MAX_TEXT,
+  CHAT_FRIEND_AWAY_LINES_MAX,
   awayLine,
   cleanReply,
+  normalizeAwayLines,
+  parseAwayLines,
+  serializeAwayLines,
   historyMessages,
   parseChatText,
   parsePartnerRef,
@@ -15,6 +19,7 @@ import {
   replyJobKey,
   textingInstruction,
 } from '../chatFriend'
+import { CHAT_FRIEND_PRESETS, presetBySlug } from '../chatFriendPresets'
 
 assert.equal(partnerKey('BOT', 4), 'bot:4')
 assert.equal(partnerKey('CHARACTER', 12), 'character:12')
@@ -59,6 +64,58 @@ assert.equal(partnerActivity(null, true), 'idle')
 for (let seed = -3; seed < 12; seed += 1) {
   const line = awayLine('Zuzu', seed)
   assert.ok(line.includes('Zuzu') && !line.includes('{name}'))
+}
+
+assert.equal(
+  awayLine('Juniper', 1, ['{name} is out', '{name} will be back']),
+  'Juniper will be back',
+)
+assert.deepEqual(normalizeAwayLines(['  a  b ', '', 'a b', 'c']), ['a b', 'c'])
+assert.equal(normalizeAwayLines(['x'.repeat(121)]), null)
+assert.equal(normalizeAwayLines([1]), null)
+assert.equal(normalizeAwayLines('nope'), null)
+assert.equal(
+  normalizeAwayLines(
+    Array.from({ length: CHAT_FRIEND_AWAY_LINES_MAX + 1 }, (_, i) => `l${i}`),
+  ),
+  null,
+)
+assert.deepEqual(parseAwayLines(serializeAwayLines(['one', 'two'])), [
+  'one',
+  'two',
+])
+assert.deepEqual(parseAwayLines('not json'), [])
+assert.deepEqual(parseAwayLines(null), [])
+assert.equal(serializeAwayLines([]), null)
+
+assert.equal(CHAT_FRIEND_PRESETS.length, 6, 'six talk-aloud presets')
+assert.equal(
+  new Set(CHAT_FRIEND_PRESETS.map((preset) => preset.slug)).size,
+  6,
+  'preset slugs are unique',
+)
+for (const preset of CHAT_FRIEND_PRESETS) {
+  assert.equal(presetBySlug(preset.slug), preset)
+  assert.ok(preset.slug.length <= 255)
+  assert.ok(preset.name.length <= 256)
+  assert.ok(preset.botIntro.length <= 3000)
+  for (const field of [
+    preset.subtitle,
+    preset.description,
+    preset.personality,
+    preset.avatarImage,
+    preset.userIntro,
+    preset.prompt,
+  ])
+    assert.ok(field && field.length <= 764, `${preset.slug} fits Bot columns`)
+  assert.deepEqual(
+    normalizeAwayLines(preset.awayLines),
+    preset.awayLines,
+    `${preset.slug} away lines are clean`,
+  )
+  assert.ok(preset.awayLines.every((line) => line.includes('{name}')))
+  assert.ok(preset.openers.length >= 2)
+  assert.ok(preset.openers.every((line) => line.length <= 400))
 }
 
 const instruction = textingInstruction('Silas')
@@ -113,6 +170,7 @@ for (const route of [
   '[id].patch.ts',
   '[id]/messages.post.ts',
   '[id]/retry.post.ts',
+  '[id]/away-lines.patch.ts',
 ]) {
   const source = readFileSync(`${routes}/${route}`, 'utf8')
   assert.match(
@@ -126,6 +184,11 @@ assert.match(
   readFileSync(`${routes}/control.post.ts`, 'utf8'),
   /isAdmin/,
   'only an admin flips the Chat Friend switch',
+)
+assert.match(
+  readFileSync(`${routes}/[id]/away-lines.patch.ts`, 'utf8'),
+  /isAdmin/,
+  'only an admin edits away lines',
 )
 assert.match(
   readFileSync(`${routes}/[id]/messages.post.ts`, 'utf8'),
@@ -153,6 +216,25 @@ const sql = readFileSync(
 assert.doesNotMatch(sql, /\bDROP\b|\bALTER TABLE `(?!Chat)/i)
 assert.match(sql, /CREATE TABLE `ChatThread`/)
 assert.match(sql, /CREATE TABLE `ChatMessage`/)
+
+const awaySql = readdirSync('prisma/migrations').filter((name) =>
+  name.endsWith('_chat_friend_away_lines'),
+)
+assert.equal(awaySql.length, 1)
+const awayMigration = readFileSync(
+  `prisma/migrations/${awaySql[0]}/migration.sql`,
+  'utf8',
+)
+assert.doesNotMatch(awayMigration, /\bDROP\b|NOT NULL/i)
+assert.match(
+  awayMigration,
+  /ALTER TABLE `Bot` ADD COLUMN `awayLines` TEXT NULL/,
+)
+assert.match(
+  awayMigration,
+  /ALTER TABLE `Character` ADD COLUMN `awayLines` TEXT NULL/,
+)
+assert.match(service, /update: \{\}/, 'presets never overwrite an edited bot')
 
 const page = readFileSync('pages/admin/chat-friend.vue', 'utf8')
 assert.match(page, /useChatFriendStore/)

@@ -14387,7 +14387,8 @@ export const BotScalarFieldEnum = {
   forgeIntro: 'forgeIntro',
   narrativeVoice: 'narrativeVoice',
   slug: 'slug',
-  chatBorderImage: 'chatBorderImage'
+  chatBorderImage: 'chatBorderImage',
+  awayLines: 'awayLines'
 } as const
 
 export type BotScalarFieldEnum = (typeof BotScalarFieldEnum)[keyof typeof BotScalarFieldEnum]
@@ -14405,6 +14406,7 @@ export const CharacterScalarFieldEnum = {
   class: 'class',
   species: 'species',
   backstory: 'backstory',
+  awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
   genre: 'genre',
@@ -17506,7 +17508,8 @@ export const BotOrderByRelevanceFieldEnum = {
   forgeIntro: 'forgeIntro',
   narrativeVoice: 'narrativeVoice',
   slug: 'slug',
-  chatBorderImage: 'chatBorderImage'
+  chatBorderImage: 'chatBorderImage',
+  awayLines: 'awayLines'
 } as const
 
 export type BotOrderByRelevanceFieldEnum = (typeof BotOrderByRelevanceFieldEnum)[keyof typeof BotOrderByRelevanceFieldEnum]
@@ -17519,6 +17522,7 @@ export const CharacterOrderByRelevanceFieldEnum = {
   class: 'class',
   species: 'species',
   backstory: 'backstory',
+  awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
   genre: 'genre',

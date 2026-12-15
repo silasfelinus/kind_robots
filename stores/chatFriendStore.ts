@@ -44,6 +44,8 @@ type ThreadDetail = {
   messages: ChatFriendMessage[]
   activity: PartnerActivity
   awayLine: string | null
+  canEditAwayLines: boolean
+  awayLines: string[]
 }
 
 const FAST_POLL_MS = 2500
@@ -375,6 +377,22 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  async function saveAwayLines(lines: string[]): Promise<boolean> {
+    const thread = active.value
+    if (!thread?.canEditAwayLines) return false
+    const response = await performFetch<{ awayLines: string[] }>(
+      `/api/chat-threads/${thread.thread.id}/away-lines`,
+      { method: 'PATCH', body: JSON.stringify({ lines }) },
+    )
+    if (!response.success || !response.data) {
+      error.value = response.message || 'Could not save the away lines.'
+      return false
+    }
+    if (active.value?.thread.id === thread.thread.id)
+      active.value.awayLines = response.data.awayLines
+    return true
+  }
+
   return {
     allowed,
     enabled,
@@ -407,6 +425,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     send,
     retry,
     toggleFavorite,
+    saveAwayLines,
     stopPolling,
   }
 })

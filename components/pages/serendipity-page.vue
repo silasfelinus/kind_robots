@@ -1201,7 +1201,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   useSerendipityVoiceStore,
   type VoiceBusRole,
@@ -1526,10 +1526,8 @@ watch(
   { flush: 'post' },
 )
 
-onMounted(() => {
+if (import.meta.client)
   document.addEventListener('visibilitychange', syncPortraitPlayback)
-  syncPortraitPlayback()
-})
 
 const quickPhrases = [
   'Serendipity: turn butterflies on',

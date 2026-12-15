@@ -46,7 +46,7 @@ assert.match(serendipity, /panel\.key !== 'operations' \|\| user\.isAdmin/)
 assert.match(serendipity, /key === 'operations' && !user\.isAdmin/)
 assert.match(
   serendipity,
-  /if \(activePanel\.value === 'operations'\) activePanel\.value = 'voices'/,
+  /if \(activePanel\.value === 'operations'\) activePanel\.value = 'chat'/,
 )
 assert.match(page, /if \(!mounted\) return/)
 assert.doesNotMatch(page, /100vh|h-screen/)

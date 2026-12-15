@@ -54,7 +54,9 @@ async function describeRoll(
     | { slotKey: string; type: 'facet'; facet: Facet }
     | { slotKey: string; type: 'resource'; reference: Reference }
   )[] = []
-  const ids = new Map(roll.selections.map((choice) => [choice.slotKey, choice.id]))
+  const ids = new Map(
+    roll.selections.map((choice) => [choice.slotKey, choice.id]),
+  )
   for (const entry of slots) {
     const slot = entry.slot
     const slotKey = dailyDreamRecipeSlotIdentity(entry)
@@ -65,7 +67,7 @@ async function describeRoll(
     }
     const pinnedId = ids.get(slotKey)
     if (pinnedId === undefined) unavailable()
-    if (await resolve(slot, { pinnedId, excludedIds: [] }) !== pinnedId)
+    if ((await resolve(slot, { pinnedId, excludedIds: [] })) !== pinnedId)
       unavailable()
     if (slot.type === 'facet') {
       const rows = await loadFacetCatalogEntries({
@@ -75,18 +77,28 @@ async function describeRoll(
         includeMature: scope.isMature,
         includeInactive: false,
       })
-      const row = rows.find((facet) => facet.id === pinnedId &&
-        (!scope.isPublic || facet.isPublic) &&
-        (slot.mode !== 'random' || facet.taxonomy === slot.taxonomy))
+      const row = rows.find(
+        (facet) =>
+          facet.id === pinnedId &&
+          (!scope.isPublic || facet.isPublic) &&
+          (slot.mode !== 'random' || facet.taxonomy === slot.taxonomy),
+      )
       if (!row) unavailable()
       const facet = {
-        id: row.id, title: row.title, taxonomy: row.taxonomy,
-        canonicalValue: row.canonicalValue, clause: artFacetPromptValue(row),
+        id: row.id,
+        title: row.title,
+        taxonomy: row.taxonomy,
+        canonicalValue: row.canonicalValue,
+        clause: artFacetPromptValue(row),
       }
       facets.push(facet)
       ingredients.push({ slotKey, type: 'facet', facet })
     } else {
-      const row = await resolveDailyDreamReferenceCard(slot.kind, scope, pinnedId)
+      const row = await resolveDailyDreamReferenceCard(
+        slot.kind,
+        scope,
+        pinnedId,
+      )
       const reference = {
         ...row,
         mode: slot.mode,
@@ -96,7 +108,14 @@ async function describeRoll(
       ingredients.push({ slotKey, type: 'resource', reference })
     }
   }
-  return { round: roll.round, ordinal: roll.ordinal, ingredients, facets, references, phrases }
+  return {
+    round: roll.round,
+    ordinal: roll.ordinal,
+    ingredients,
+    facets,
+    references,
+    phrases,
+  }
 }
 
 export type DailyDreamRecipePitchIngredients = Pick<
@@ -129,18 +148,26 @@ export async function resolveDailyDreamRecipeContext(args: {
   })
   if (rows.length !== input.outputs.length) unavailable()
   const pitching = args.status === 'QUEUED' || args.status === 'PITCHING'
-  const canRoll = args.status === 'QUEUED' ||
+  const canRoll =
+    args.status === 'QUEUED' ||
     (args.status === 'QUEUED_FOR_CREATION' && input.pitchCount === 0)
   const stored = new Map<string, DailyDreamRecipeRoll[]>()
-  const byOutput = new Map<string, {
-    pitches?: DailyDreamRecipePitchIngredients[]
-    selected?: Awaited<ReturnType<typeof describeRoll>>
-  }>()
+  const byOutput = new Map<
+    string,
+    {
+      pitches?: DailyDreamRecipePitchIngredients[]
+      selected?: Awaited<ReturnType<typeof describeRoll>>
+    }
+  >()
   for (const output of input.outputs) {
     const row = rows.find((candidate) => candidate.outputKey === output.key)
     if (!row) unavailable()
-    const round = input.pitchCount === 0 ? 0 : row.pitchRound + (pitching ? 1 : 0)
-    const slots = dailyDreamRecipeSlotEntries(input.sharedIngredients ?? [], output.ingredients ?? [])
+    const round =
+      input.pitchCount === 0 ? 0 : row.pitchRound + (pitching ? 1 : 0)
+    const slots = dailyDreamRecipeSlotEntries(
+      input.sharedIngredients ?? [],
+      output.ingredients ?? [],
+    )
     let rolls = args.pinned?.[output.key]
     if (rolls?.[0]?.round !== round) {
       // A regenerated round can replace only its immediate predecessor.
@@ -162,22 +189,37 @@ export async function resolveDailyDreamRecipeContext(args: {
     if (pitching) {
       const pitches = []
       for (const roll of rolls) {
-        const { round, ordinal, ingredients } = await describeRoll(roll, slots, scope)
+        const { round, ordinal, ingredients } = await describeRoll(
+          roll,
+          slots,
+          scope,
+        )
         pitches.push({ round, ordinal, ingredients })
       }
       byOutput.set(output.key, { pitches })
     } else {
-      const ordinal = input.pitchCount === 0 ? 0 : row.Pitches.find(
-        (pitch) => pitch.id === row.selectedPitchId && pitch.round === round,
-      )?.ordinal
+      const ordinal =
+        input.pitchCount === 0
+          ? 0
+          : row.Pitches.find(
+              (pitch) =>
+                pitch.id === row.selectedPitchId && pitch.round === round,
+            )?.ordinal
       if (ordinal === undefined) unavailable()
       let chosen: DailyDreamRecipeRoll
       try {
-        chosen = dailyDreamRecipeRollForSelection(rolls, output.key, round, ordinal)
+        chosen = dailyDreamRecipeRollForSelection(
+          rolls,
+          output.key,
+          round,
+          ordinal,
+        )
       } catch {
         unavailable()
       }
-      byOutput.set(output.key, { selected: await describeRoll(chosen, slots, scope) })
+      byOutput.set(output.key, {
+        selected: await describeRoll(chosen, slots, scope),
+      })
     }
   }
   return { stored: Object.fromEntries(stored), byOutput }

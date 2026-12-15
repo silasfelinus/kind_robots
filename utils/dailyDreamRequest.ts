@@ -191,7 +191,11 @@ export function normalizeDailyDreamInput(
   const outputs = input.outputs.map((raw): DailyDreamOutputInput => {
     const output = record(raw)
     onlyKeys(output, [
-      'key', 'kind', 'direction', 'facetIds', 'references',
+      'key',
+      'kind',
+      'direction',
+      'facetIds',
+      'references',
       ...(input.version === 2 ? ['ingredients'] : []),
     ])
     const key = dailyDreamKey(output.key)
@@ -205,9 +209,14 @@ export function normalizeDailyDreamInput(
       direction: direction(output.direction),
       facetIds: facetIds(output.facetIds),
       references: normalizeDailyDreamReferences(output.references),
-      ...(input.version === 2 ? {
-        ingredients: normalizeDailyDreamRecipeSlots(output.ingredients, DAILY_DREAM_RECIPE_TAXONOMIES),
-      } : {}),
+      ...(input.version === 2
+        ? {
+            ingredients: normalizeDailyDreamRecipeSlots(
+              output.ingredients,
+              DAILY_DREAM_RECIPE_TAXONOMIES,
+            ),
+          }
+        : {}),
     }
   })
   const sharedReferences = normalizeDailyDreamReferences(input.sharedReferences)
@@ -217,16 +226,36 @@ export function normalizeDailyDreamInput(
   if (totalReferences > DAILY_DREAM_MAX_TOTAL_REFERENCES) {
     throw new Error('Too many catalog references across outputs.')
   }
-  const sharedIngredients = input.version === 2
-    ? normalizeDailyDreamRecipeSlots(input.sharedIngredients, DAILY_DREAM_RECIPE_TAXONOMIES)
-    : []
-  if (input.version === 2 && (
-    sharedReferences.some((reference) => reference.mode === 'random') ||
-    outputs.some((output) => output.references?.some((reference) => reference.mode === 'random'))
-  )) throw new Error('Use recipe slots for independently randomized references.')
-  if (outputs.some((output) => sharedIngredients.length + (output.ingredients?.length ?? 0) > 24))
+  const sharedIngredients =
+    input.version === 2
+      ? normalizeDailyDreamRecipeSlots(
+          input.sharedIngredients,
+          DAILY_DREAM_RECIPE_TAXONOMIES,
+        )
+      : []
+  if (
+    input.version === 2 &&
+    (sharedReferences.some((reference) => reference.mode === 'random') ||
+      outputs.some((output) =>
+        output.references?.some((reference) => reference.mode === 'random'),
+      ))
+  )
+    throw new Error('Use recipe slots for independently randomized references.')
+  if (
+    outputs.some(
+      (output) =>
+        sharedIngredients.length + (output.ingredients?.length ?? 0) > 24,
+    )
+  )
     throw new Error('Too many ingredients for an output.')
-  if (sharedIngredients.length + outputs.reduce((sum, output) => sum + (output.ingredients?.length ?? 0), 0) > 48)
+  if (
+    sharedIngredients.length +
+      outputs.reduce(
+        (sum, output) => sum + (output.ingredients?.length ?? 0),
+        0,
+      ) >
+    48
+  )
     throw new Error('Too many ingredients across outputs.')
   return {
     version: input.version,

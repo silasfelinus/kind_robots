@@ -25,7 +25,10 @@ export type DailyDreamRecipeSlot =
     }
 
 type CatalogSlot = Exclude<DailyDreamRecipeSlot, { type: 'phrase' }>
-export type ScopedSlot = { scope: 'shared' | 'output'; slot: DailyDreamRecipeSlot }
+export type ScopedSlot = {
+  scope: 'shared' | 'output'
+  slot: DailyDreamRecipeSlot
+}
 
 export function dailyDreamRecipeSlotEntries(
   shared: readonly DailyDreamRecipeSlot[],
@@ -288,8 +291,11 @@ export function validateDailyDreamRecipeRollSet(
   if (!Array.isArray(value) || value.length !== count)
     throw new Error('Incomplete recipe roll set.')
   const round = record(value[0]).round
-  if (typeof round !== 'number' || !Number.isSafeInteger(round) ||
-      (pitchCount === 0 ? round !== 0 : round < 1 || round > 2147483647))
+  if (
+    typeof round !== 'number' ||
+    !Number.isSafeInteger(round) ||
+    (pitchCount === 0 ? round !== 0 : round < 1 || round > 2147483647)
+  )
     throw new Error('Invalid stored recipe round.')
   return value.map((row, index) => {
     const expected = { outputKey, round, ordinal: pitchCount ? index + 1 : 0 }

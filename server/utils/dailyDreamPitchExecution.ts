@@ -19,7 +19,11 @@ type PitchContext = {
   allowExternalModel: boolean
   outputs: readonly {
     key: string
-    recipeIngredients?: readonly { round: number; ordinal: number; ingredients: readonly unknown[] }[]
+    recipeIngredients?: readonly {
+      round: number
+      ordinal: number
+      ingredients: readonly unknown[]
+    }[]
     facets: readonly {
       id: number
       title: string
@@ -108,14 +112,21 @@ export function planDailyDreamPitchExecution(args: {
     )!
     const round = rounds.find((item) => item.outputId === state.id)!.round
     const recipeIngredients = context.recipeIngredients
-    if (input.version === 2 && (!recipeIngredients ||
-      recipeIngredients.length !== input.pitchCount ||
-      recipeIngredients.some((roll, index) => roll.round !== round || roll.ordinal !== index + 1))) {
+    if (
+      input.version === 2 &&
+      (!recipeIngredients ||
+        recipeIngredients.length !== input.pitchCount ||
+        recipeIngredients.some(
+          (roll, index) => roll.round !== round || roll.ordinal !== index + 1,
+        ))
+    ) {
       throw new Error('Missing frozen recipe ingredients.')
     }
-    const system = input.version === 2
-      ? SYSTEM + ' Each pitch must use the exact recipe ingredients for its corresponding ordinal, in array order; do not exchange ingredients between pitches.'
-      : SYSTEM
+    const system =
+      input.version === 2
+        ? SYSTEM +
+          ' Each pitch must use the exact recipe ingredients for its corresponding ordinal, in array order; do not exchange ingredients between pitches.'
+        : SYSTEM
     const prompt = JSON.stringify({
       key: output.key,
       kind: output.kind,

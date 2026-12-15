@@ -1363,7 +1363,9 @@ assert.match(digestSource, /v-if="user\.isAdmin && 'entityId' in card"/)
 const recipePitchInput = normalizeDailyDreamInput({
   ...executionArgs.input,
   version: 2,
-  sharedIngredients: [{ key: 'phrase', type: 'phrase', text: 'vampire hunter' }],
+  sharedIngredients: [
+    { key: 'phrase', type: 'phrase', text: 'vampire hunter' },
+  ],
 })
 const recipeExecution = {
   ...executionArgs,
@@ -1372,11 +1374,22 @@ const recipeExecution = {
     ...executionArgs.context,
     outputs: executionArgs.context.outputs.map((output) => ({
       ...output,
-      recipeIngredients: Array.from({ length: recipePitchInput.pitchCount }, (_, index) => ({
-        round: executionArgs.outputs.find((row) => row.outputKey === output.key)!.pitchRound + 1,
-        ordinal: index + 1,
-        ingredients: [{ slotKey: 'shared:phrase', type: 'phrase', text: 'vampire hunter' }],
-      })),
+      recipeIngredients: Array.from(
+        { length: recipePitchInput.pitchCount },
+        (_, index) => ({
+          round:
+            executionArgs.outputs.find((row) => row.outputKey === output.key)!
+              .pitchRound + 1,
+          ordinal: index + 1,
+          ingredients: [
+            {
+              slotKey: 'shared:phrase',
+              type: 'phrase',
+              text: 'vampire hunter',
+            },
+          ],
+        }),
+      ),
     })),
   },
 }
@@ -1384,15 +1397,20 @@ const recipePlans = planDailyDreamPitchExecution(recipeExecution)
 assert.equal(JSON.parse(recipePlans[0]!.prompt).recipeIngredients[0].ordinal, 1)
 assert.ok(recipePlans[0]!.system.includes('corresponding ordinal'))
 assert.notEqual(recipePlans[0]!.idempotencyKey, plans[0]!.idempotencyKey)
-assert.throws(() => planDailyDreamPitchExecution({
-  ...recipeExecution,
-  context: executionArgs.context,
-}))
+assert.throws(() =>
+  planDailyDreamPitchExecution({
+    ...recipeExecution,
+    context: executionArgs.context,
+  }),
+)
 const recipeCreation = planDailyDreamCreation({
   ...creationArgs,
   context: {
     ...creationArgs.context,
-    outputs: creationArgs.context.outputs.map((output) => ({ ...output, recipePhrases: ['vampire hunter'] })),
+    outputs: creationArgs.context.outputs.map((output) => ({
+      ...output,
+      recipePhrases: ['vampire hunter'],
+    })),
   },
 })
 assert.deepEqual(recipeCreation.outputs[0]?.recipePhrases, ['vampire hunter'])

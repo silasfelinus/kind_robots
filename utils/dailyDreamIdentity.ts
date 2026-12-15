@@ -18,4 +18,3 @@ export function dailyDreamKey(value: unknown): string {
   }
   return value
 }
-

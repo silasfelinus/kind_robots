@@ -113,7 +113,9 @@ export function planDailyDreamCreation(args: {
         : null,
       comment: row.selectionComment,
       direction: spec.direction,
-      ...(context.recipePhrases?.length ? { recipePhrases: context.recipePhrases } : {}),
+      ...(context.recipePhrases?.length
+        ? { recipePhrases: context.recipePhrases }
+        : {}),
       facets: context.facets,
       references: context.references,
       artKey: dailyDreamCreationArtKey(args.requestId, row.id),

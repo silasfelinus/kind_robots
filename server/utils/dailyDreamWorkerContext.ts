@@ -112,18 +112,23 @@ export async function resolveDailyDreamWorkerContext(request: {
       mode: slot.reference.mode,
     })
   }
-  const recipe = input.version === 2
-    ? await resolveDailyDreamRecipeContext({
-        requestId: request.id,
-        status: request.status,
-        input,
-        scope,
-        pinned: parsed.recipeRolls,
-      })
-    : undefined
+  const recipe =
+    input.version === 2
+      ? await resolveDailyDreamRecipeContext({
+          requestId: request.id,
+          status: request.status,
+          input,
+          scope,
+          pinned: parsed.recipeRolls,
+        })
+      : undefined
   return {
     input,
-    storedInput: storeDailyDreamRandomSelections(input, randomIds, recipe?.stored),
+    storedInput: storeDailyDreamRandomSelections(
+      input,
+      randomIds,
+      recipe?.stored,
+    ),
     context: {
       // Provider selection alone is not consent to disclose member text externally.
       allowExternalModel: false,
@@ -135,19 +140,28 @@ export async function resolveDailyDreamWorkerContext(request: {
         const selected = recipe?.byOutput.get(output.key)?.selected
         const pitches = recipe?.byOutput.get(output.key)?.pitches
         const allFacets = [
-          ...facets(effectiveDailyDreamFacetIds(input.sharedFacetIds, output.facetIds)),
+          ...facets(
+            effectiveDailyDreamFacetIds(input.sharedFacetIds, output.facetIds),
+          ),
           ...(selected?.facets ?? []),
         ]
         return {
           key: output.key,
-          facets: [...new Map(allFacets.map((facet) => [facet.id, facet])).values()],
+          facets: [
+            ...new Map(allFacets.map((facet) => [facet.id, facet])).values(),
+          ],
           references: [
-            ...references.filter((reference) =>
-              reference.scope === 'shared' || reference.scope === `output:${output.key}`),
+            ...references.filter(
+              (reference) =>
+                reference.scope === 'shared' ||
+                reference.scope === `output:${output.key}`,
+            ),
             ...(selected?.references ?? []),
           ],
           ...(pitches ? { recipeIngredients: pitches } : {}),
-          ...(selected?.phrases.length ? { recipePhrases: selected.phrases } : {}),
+          ...(selected?.phrases.length
+            ? { recipePhrases: selected.phrases }
+            : {}),
         }
       }),
     },

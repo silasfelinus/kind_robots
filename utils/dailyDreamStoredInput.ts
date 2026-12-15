@@ -40,7 +40,11 @@ export function dailyDreamReferenceSlots(input: DailyDreamRequestInput) {
 
 /** Internal storage parser only. The public draft parser rejects this field. */
 export function readDailyDreamStoredInput(value: unknown) {
-  const { [RANDOM_SELECTIONS_KEY]: raw, [RECIPE_ROLLS_KEY]: rawRolls, ...draft } = record(value)
+  const {
+    [RANDOM_SELECTIONS_KEY]: raw,
+    [RECIPE_ROLLS_KEY]: rawRolls,
+    ...draft
+  } = record(value)
   const input = normalizeDailyDreamInput(draft)
   let recipeRolls: DailyDreamStoredRecipeRolls | undefined
   if (rawRolls !== undefined) {
@@ -48,13 +52,20 @@ export function readDailyDreamStoredInput(value: unknown) {
     const stored = record(rawRolls)
     if (Object.keys(stored).length !== input.outputs.length)
       throw new Error('Incomplete recipe outputs.')
-    recipeRolls = Object.fromEntries(input.outputs.map((output) => [
-      output.key,
-      validateDailyDreamRecipeRollSet(
-        stored[output.key], output.key, input.pitchCount,
-        dailyDreamRecipeSlotEntries(input.sharedIngredients ?? [], output.ingredients ?? []),
-      ),
-    ]))
+    recipeRolls = Object.fromEntries(
+      input.outputs.map((output) => [
+        output.key,
+        validateDailyDreamRecipeRollSet(
+          stored[output.key],
+          output.key,
+          input.pitchCount,
+          dailyDreamRecipeSlotEntries(
+            input.sharedIngredients ?? [],
+            output.ingredients ?? [],
+          ),
+        ),
+      ]),
+    )
   }
   const recipeFields = recipeRolls ? { recipeRolls } : {}
   const keys = dailyDreamReferenceSlots(input)

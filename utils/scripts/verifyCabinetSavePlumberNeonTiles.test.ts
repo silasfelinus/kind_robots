@@ -38,6 +38,12 @@ import {
   PlumberRun,
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import {
+  NEON_TILES_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+  plumberKeeperShareRelative,
+} from '../arcade/games/savePlumberArtDelivery'
 import { measureClearTime } from './reportSavePlumberClearTimes'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
 
@@ -643,4 +649,30 @@ const TEST_FLYING_WAIT = 28
   assert.ok(time.cleared, 'Neon Tiles clears from spawn')
   assert.equal(time.deaths, 0)
   assert.ok(time.seconds >= 60, 'a substantial connected route')
+}
+
+// Reviewed Neon Tiles keepers are opt-in delivery candidates; the
+// still-rendering lantern string (ArtJob 83869) is not listed.
+{
+  const keeperDefaults: readonly string[] = parsePlumberKeeperKeys(undefined)
+  for (const [key, slug, job, image] of [
+    ['neonTilesRooftopsBackdrop', 'rooftops-backdrop', 83865, 290115],
+    ['neonTilesAtticLaundries', 'attic-laundries-interior', 83866, 290116],
+    ['neonTilesNoodleAwning', 'noodle-awning', 83867, 290117],
+    ['neonTilesWaterTank', 'water-tank', 83868, 290118],
+  ] as const) {
+    const relative =
+      'arcade/save-the-plumber/props/neon-tiles-' + slug + '.webp'
+    const keeper = NEON_TILES_DELIVERY_CANDIDATES[key]
+    assert.deepEqual(keeper, { path: '/images/' + relative, job, image })
+    assert.equal(PLUMBER_DELIVERY_ART[key], keeper)
+    assert.equal(plumberKeeperShareRelative(keeper), relative)
+    assert.ok(!keeperDefaults.includes(key))
+    assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  }
+  assert.ok(
+    Object.values(PLUMBER_DELIVERY_ART).every(
+      (k) => (k.job as number) !== 83869,
+    ),
+  )
 }

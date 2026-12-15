@@ -10,8 +10,7 @@ import {
 
 const origin = 'https://kindrobots.org'
 const destination =
-  process.env.PLUMBER_ART_INSTALLED ??
-  process.env.PLUMBER_QUARTZ_KEEP_INSTALLED
+  process.env.PLUMBER_ART_INSTALLED ?? process.env.PLUMBER_QUARTZ_KEEP_INSTALLED
 const token = process.env.KR_API_TOKEN
 assert.ok(destination && token, 'Installed-art audit requires private inputs')
 

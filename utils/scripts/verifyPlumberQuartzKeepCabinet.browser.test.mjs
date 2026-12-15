@@ -16,25 +16,24 @@ const names = longDrop
       'long-drop-mid-ledge',
     ]
   : [
-  'quartz-keep-backdrop',
-  'quartz-keep-cutting-room',
-  'quartz-keep-warden',
-  'quartz-keep-ledge',
-  'quartz-keep-bell',
-]
+      'quartz-keep-backdrop',
+      'quartz-keep-cutting-room',
+      'quartz-keep-warden',
+      'quartz-keep-ledge',
+      'quartz-keep-bell',
+    ]
 const shots = longDrop
   ? names.map((name) => ({ name }))
   : [
-  { name: 'quartz-keep-backdrop' },
-  { name: 'quartz-keep-cutting-room' },
-  { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
-  { name: 'quartz-keep-ledge' },
-  { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
-  { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
-]
+      { name: 'quartz-keep-backdrop' },
+      { name: 'quartz-keep-cutting-room' },
+      { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
+      { name: 'quartz-keep-ledge' },
+      { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
+      { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
+    ]
 const sourceDir =
-  process.env.PLUMBER_ART_ORIGINALS ??
-  process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
+  process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const output =
   process.env.PLUMBER_ART_CAPTURES ??
   process.env.PLUMBER_QUARTZ_KEEP_CAPTURES ??

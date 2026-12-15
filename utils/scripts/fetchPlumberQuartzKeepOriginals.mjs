@@ -8,10 +8,11 @@ import sharp from 'sharp'
 import { fetchPinnedArtFile } from './fetchPinnedArtFile.mjs'
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
-assert.ok(['quartz-keep', 'long-drop', 'long-drop-shaft-review'].includes(batch))
+assert.ok(
+  ['quartz-keep', 'long-drop', 'long-drop-shaft-review'].includes(batch),
+)
 const root =
-  process.env.PLUMBER_ART_ORIGINALS ??
-  process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
+  process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const token = process.env.KR_API_TOKEN
 assert.ok(root && token, 'Original-art audit requires its private inputs')
 const origin = 'https://kindrobots.org'
@@ -26,12 +27,12 @@ const assets =
     : batch === 'long-drop-shaft-review'
       ? [['long-drop-shaft-c2', 83776, 290053]]
       : [
-  ['quartz-keep-backdrop', 83736, 289844],
-  ['quartz-keep-cutting-room', 83737, 289845],
-  ['quartz-keep-warden', 83738, 289846],
-  ['quartz-keep-ledge', 83739, 289847],
-  ['quartz-keep-bell', 83740, 289848],
-]
+          ['quartz-keep-backdrop', 83736, 289844],
+          ['quartz-keep-cutting-room', 83737, 289845],
+          ['quartz-keep-warden', 83738, 289846],
+          ['quartz-keep-ledge', 83739, 289847],
+          ['quartz-keep-bell', 83740, 289848],
+        ]
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {

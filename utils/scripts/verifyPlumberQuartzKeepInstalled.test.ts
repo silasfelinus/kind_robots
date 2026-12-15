@@ -51,41 +51,41 @@ const root = mkdtempSync(path.join(tmpdir(), 'quartz-keep-receipts-'))
 try {
   for (const batch of ['quartz-keep', 'long-drop'])
     for (const [scenario, mode, approval, expected, writes] of [
-    ['missing', 'preflight', '', 0, 0],
-    ['missing', 'audit', '', 1, 0],
-    ['unapproved', 'deliver', '', 1, 0],
-    ['conflict', 'deliver', 'APPROVED_CURATED_ART_DELIVERY', 1, 0],
-    ['approved', 'deliver', 'APPROVED_CURATED_ART_DELIVERY', 0, 1],
-  ] as const) {
-    const result = spawnSync(
-      process.execPath,
-      ['--import', 'tsx', '--input-type=module', '--eval', harness],
-      {
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          KR_API_TOKEN: 'test-only',
-          PLUMBER_ART_BATCH: batch,
-          PLUMBER_ART_INSTALLED: path.join(root, batch, scenario),
-          PLUMBER_ART_MODE: mode,
-          DELIVERY_APPROVAL: approval,
-          QUARTZ_TEST_SCENARIO: scenario,
-          GITHUB_OUTPUT: '',
+      ['missing', 'preflight', '', 0, 0],
+      ['missing', 'audit', '', 1, 0],
+      ['unapproved', 'deliver', '', 1, 0],
+      ['conflict', 'deliver', 'APPROVED_CURATED_ART_DELIVERY', 1, 0],
+      ['approved', 'deliver', 'APPROVED_CURATED_ART_DELIVERY', 0, 1],
+    ] as const) {
+      const result = spawnSync(
+        process.execPath,
+        ['--import', 'tsx', '--input-type=module', '--eval', harness],
+        {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            KR_API_TOKEN: 'test-only',
+            PLUMBER_ART_BATCH: batch,
+            PLUMBER_ART_INSTALLED: path.join(root, batch, scenario),
+            PLUMBER_ART_MODE: mode,
+            DELIVERY_APPROVAL: approval,
+            QUARTZ_TEST_SCENARIO: scenario,
+            GITHUB_OUTPUT: '',
+          },
         },
-      },
-    )
-    assert.equal(result.status, expected, result.stderr || result.stdout)
-    assert.equal(
-      (result.stdout.match(/REQUEST_WRITE=true/g) ?? []).length,
-      writes,
-      scenario,
-    )
-    if (scenario === 'approved')
-      assert.equal(
-        (result.stdout.match(/installed sha256=/g) ?? []).length,
-        batch === 'long-drop' ? 4 : 5,
       )
-  }
+      assert.equal(result.status, expected, result.stderr || result.stdout)
+      assert.equal(
+        (result.stdout.match(/REQUEST_WRITE=true/g) ?? []).length,
+        writes,
+        scenario,
+      )
+      if (scenario === 'approved')
+        assert.equal(
+          (result.stdout.match(/installed sha256=/g) ?? []).length,
+          batch === 'long-drop' ? 4 : 5,
+        )
+    }
 } finally {
   rmSync(root, { recursive: true, force: true })
 }

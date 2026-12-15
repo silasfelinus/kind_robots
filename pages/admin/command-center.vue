@@ -50,6 +50,15 @@
             <icon name="kind-icon:undo" class="size-4" />
             <span class="hidden sm:inline">Reset layout</span>
           </button>
+          <span
+            v-if="store.layoutError"
+            class="badge badge-warning badge-sm"
+            role="status"
+            :title="store.layoutError"
+            data-testid="cc-layout-error"
+          >
+            Layout not synced
+          </span>
           <button
             type="button"
             class="btn btn-ghost btn-xs min-h-9"

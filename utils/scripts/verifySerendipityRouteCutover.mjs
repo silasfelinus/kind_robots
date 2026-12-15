@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
 import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
@@ -378,3 +379,25 @@ assert.match(store, /automatic && !autoConnectEnabled\.value/)
 assert.match(component, /Remember and auto-connect on this browser/)
 assert.match(component, /voice\.restoreRelayConnection\(\)/)
 assert.match(store, /vaultOperation\+\+\s*vaultAbort\?\.abort\(\)/)
+
+assert.deepEqual(portraitPreference(null), { mode: 'static', seconds: 60 })
+assert.deepEqual(portraitPreference({ mode: 'reactive', seconds: 30 }), { mode: 'reactive', seconds: 30 })
+assert.deepEqual(portraitPreference({ mode: 'invalid', seconds: 1 }), { mode: 'static', seconds: 60 })
+assert.notEqual(portraitPreferenceKey(12), portraitPreferenceKey(13))
+const cachedPortraitSlots = ['serendipityAttentiveLow', 'serendipityAttentiveModerate', 'sabrinaAttentiveLow']
+assert.equal(nextPortraitVariant('serendipity', cachedPortraitSlots, null), 'serendipityAttentiveLow')
+assert.equal(nextPortraitVariant('serendipity', cachedPortraitSlots, 'serendipityAttentiveLow'), 'serendipityAttentiveModerate')
+assert.equal(nextPortraitVariant('serendipity', cachedPortraitSlots, 'serendipityAttentiveModerate'), null)
+assert.equal(nextPortraitVariant('sabrina', cachedPortraitSlots, null), 'sabrinaAttentiveLow')
+assert.equal(nextPortraitVariant('sabrina', [], null), null)
+assert.match(stageManifest, /Object\.hasOwn\(APPROVED_PORTRAIT_VARIANTS, variant\)/)
+const portraitPlaybackStore = fs.readFileSync('stores/serendipityPortraitPlaybackStore.ts', 'utf8')
+assert.match(portraitPlaybackStore, /await image\.decode\(\)/)
+assert.match(portraitPlaybackStore, /scope === expected/)
+assert.match(portraitPlaybackStore, /authorized\(expected\.narrator\)/)
+assert.match(portraitPlaybackStore, /URL\.revokeObjectURL/)
+assert.match(portraitPlaybackStore, /document\.hidden/)
+assert.doesNotMatch(portraitPlaybackStore, /\/api\/art\/enqueue|method:\s*'POST'/)
+assert.match(component, /data-testid="serendipity-portrait-playback"/)
+assert.match(component, /portraitPlayback\.clear\(\)/)
+assert.match(component, /prefers-reduced-motion: reduce/)

@@ -169,3 +169,18 @@ normal durable job records. An explicit typed or wake-prefixed chat request
 uses this path; existing action/agent commands and native local relay chat
 remain unchanged. Automatic spoken delivery for this account-bound path and
 model-specific dedicated GPU reservations require further integration.
+
+
+## Living portrait cache (t-032)
+
+Static is the default. Timed (30/60/120 seconds) and conversation-reactive
+playback are optional, per account/browser, and switch only reviewed
+source-image variants. The server named-slot allowlist remains empty until
+fidelity review provides exact ArtJob/ArtImage receipts. The existing private
+Family/Admin and maturity gates apply to every variant. Cache downloads are
+bounded to two named variations per narrator, decoded before display, and
+cleared on narrator/account/maturity/token change or navigation. Hidden views,
+active microphone capture, text generation and playback skip automatic
+switches. Missing or corrupt variants retain the current portrait. The browser
+does not enqueue or generate images. The low-priority Krea2 img2img benchmark
+and future scheduler-backed dynamic generation are separate steps.

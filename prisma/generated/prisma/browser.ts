@@ -201,6 +201,26 @@ export type BrainstormRiff = Prisma.BrainstormRiffModel
  */
 export type BrainstormLine = Prisma.BrainstormLineModel
 /**
+ * Model ChatThread
+ * Chat Friend texting (chat-friend phase 1). One thread per user and partner,
+ * keyed by `partnerKey` ("bot:12" or "character:34") so the pair is unique
+ * without a nullable compound key. partnerKind, origin, sender, kind and
+ * status are short strings validated by utils/chatFriend.ts. botId and
+ * characterId are indexed scalars rather than back-relations on Bot,
+ * Character or User, like TextJob.userId.
+ */
+export type ChatThread = Prisma.ChatThreadModel
+/**
+ * Model ChatMessage
+ * One text in a ChatThread. A USER text carries the TextJob that answers it
+ * (textJobId) and the receipt status read from that job: DELIVERED while it
+ * waits, READ once a worker claims it, DONE when the PARTNER reply has landed
+ * (replyToId points back at the USER text), FAILED when the job did not
+ * finish. clientId is the sender's request id, so a resent text is saved
+ * once.
+ */
+export type ChatMessage = Prisma.ChatMessageModel
+/**
  * Model ComicSeries
  * Comic Studio (conductor project comic-creator/t-013, t-014): an admin-only workspace
  * for one comic series. Renders are vetted lane by lane (a lane is an engine plus an

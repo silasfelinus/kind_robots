@@ -16,6 +16,7 @@ import {
 import { enqueueTextJob } from '../../utils/textJobQueue'
 import { isDailyDreamCreationTextKey } from '../../utils/dailyDreamLocalCreationPlan'
 import { SERENDIPITY_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
+import { CHAT_FRIEND_JOB_PREFIX } from '@/utils/chatFriend'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -30,7 +31,10 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: 'Reserved Dream Studio TextJob key.',
       })
-    if (input.idempotencyKey?.startsWith(SERENDIPITY_CHAT_PREFIX))
+    if (
+      input.idempotencyKey?.startsWith(SERENDIPITY_CHAT_PREFIX) ||
+      input.idempotencyKey?.startsWith(CHAT_FRIEND_JOB_PREFIX)
+    )
       throw createError({
         statusCode: 400,
         message: 'Reserved chat receipt key.',

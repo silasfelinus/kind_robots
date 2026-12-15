@@ -71,6 +71,8 @@ export const ModelName = {
   BrainstormCandidate: 'BrainstormCandidate',
   BrainstormRiff: 'BrainstormRiff',
   BrainstormLine: 'BrainstormLine',
+  ChatThread: 'ChatThread',
+  ChatMessage: 'ChatMessage',
   ComicSeries: 'ComicSeries',
   ComicEntity: 'ComicEntity',
   ComicSlot: 'ComicSlot',
@@ -577,6 +579,47 @@ export const BrainstormLineScalarFieldEnum = {
 } as const
 
 export type BrainstormLineScalarFieldEnum = (typeof BrainstormLineScalarFieldEnum)[keyof typeof BrainstormLineScalarFieldEnum]
+
+
+export const ChatThreadScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  partnerKind: 'partnerKind',
+  botId: 'botId',
+  characterId: 'characterId',
+  origin: 'origin',
+  scene: 'scene',
+  isFavorite: 'isFavorite',
+  favoriteOrder: 'favoriteOrder',
+  unreadCount: 'unreadCount',
+  lastMessageAt: 'lastMessageAt',
+  summary: 'summary',
+  muteFirstTexts: 'muteFirstTexts'
+} as const
+
+export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]
+
+
+export const ChatMessageScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  threadId: 'threadId',
+  sender: 'sender',
+  kind: 'kind',
+  content: 'content',
+  expression: 'expression',
+  status: 'status',
+  textJobId: 'textJobId',
+  replyToId: 'replyToId',
+  readByUserAt: 'readByUserAt',
+  error: 'error',
+  clientId: 'clientId'
+} as const
+
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
 export const ComicSeriesScalarFieldEnum = {
@@ -3963,6 +4006,30 @@ export const BrainstormLineOrderByRelevanceFieldEnum = {
 } as const
 
 export type BrainstormLineOrderByRelevanceFieldEnum = (typeof BrainstormLineOrderByRelevanceFieldEnum)[keyof typeof BrainstormLineOrderByRelevanceFieldEnum]
+
+
+export const ChatThreadOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  partnerKind: 'partnerKind',
+  origin: 'origin',
+  scene: 'scene',
+  summary: 'summary'
+} as const
+
+export type ChatThreadOrderByRelevanceFieldEnum = (typeof ChatThreadOrderByRelevanceFieldEnum)[keyof typeof ChatThreadOrderByRelevanceFieldEnum]
+
+
+export const ChatMessageOrderByRelevanceFieldEnum = {
+  sender: 'sender',
+  kind: 'kind',
+  content: 'content',
+  expression: 'expression',
+  status: 'status',
+  error: 'error',
+  clientId: 'clientId'
+} as const
+
+export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]
 
 
 export const ComicSeriesOrderByRelevanceFieldEnum = {

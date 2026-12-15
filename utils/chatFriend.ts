@@ -1,0 +1,191 @@
+// utils/chatFriend.ts
+//
+// Pure rules for Chat Friend texting (chat-friend phase 1), shared by the
+// Nitro routes, the store and the contract test: partner keys, receipt
+// statuses read from a reply's TextJob, the texting prompt, reply cleanup
+// with its expression tag, and the in-character "busy" lines shown while art
+// holds the GPU.
+
+export const CHAT_FRIEND_JOB_PREFIX = 'chat-friend:'
+export const CHAT_FRIEND_MAX_TEXT = 1200
+export const CHAT_FRIEND_HISTORY = 16
+export const CHAT_FRIEND_HISTORY_CHARS = 6000
+export const CHAT_FRIEND_REPLY_TOKENS = 220
+export const CHAT_FRIEND_REPLY_PRIORITY = 60
+export const CHAT_FRIEND_REPLY_DEADLINE_MS = 30 * 60_000
+
+export const CHAT_PARTNER_KINDS = ['BOT', 'CHARACTER'] as const
+export type ChatPartnerKind = (typeof CHAT_PARTNER_KINDS)[number]
+
+export const CHAT_SENDERS = ['USER', 'PARTNER', 'SYSTEM'] as const
+export type ChatSender = (typeof CHAT_SENDERS)[number]
+
+export const CHAT_MESSAGE_STATUSES = [
+  'DELIVERED',
+  'READ',
+  'DONE',
+  'FAILED',
+] as const
+export type ChatMessageStatus = (typeof CHAT_MESSAGE_STATUSES)[number]
+
+export const CHAT_EXPRESSIONS = [
+  'NEUTRAL',
+  'JOYFUL',
+  'SORROWFUL',
+  'AFRAID',
+  'SURPRISED',
+  'ANXIOUS',
+  'PROUD',
+  'LOVING',
+  'LAUGHING',
+  'THINKING',
+  'SHRUGGING',
+  'WINKING',
+  'FACEPALMING',
+  'CHEERING',
+  'WHISPERING',
+  'SHOUTING',
+] as const
+export type ChatExpression = (typeof CHAT_EXPRESSIONS)[number]
+
+export type PartnerActivity = 'idle' | 'delivered' | 'busy' | 'typing'
+
+export type ChatPartnerCard = {
+  kind: ChatPartnerKind
+  id: number
+  key: string
+  name: string
+  label: string
+  imagePath: string | null
+  isPreset: boolean
+}
+
+export function partnerKey(kind: ChatPartnerKind, id: number): string {
+  return (kind === 'BOT' ? 'bot:' : 'character:') + id
+}
+
+export function parsePartnerRef(
+  value: unknown,
+): { kind: ChatPartnerKind; id: number } | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  const kind = row.partnerKind
+  const id = Number(row.partnerId)
+  if (kind !== 'BOT' && kind !== 'CHARACTER') return null
+  if (!Number.isSafeInteger(id) || id <= 0) return null
+  return { kind, id }
+}
+
+export function parseChatText(
+  value: unknown,
+): { content: string; requestId: string } | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  if (typeof row.content !== 'string' || typeof row.requestId !== 'string')
+    return null
+  const content = row.content.replace(/\r\n?/g, '\n').trim()
+  const requestId = row.requestId.trim().toLowerCase()
+  if (!content || content.length > CHAT_FRIEND_MAX_TEXT) return null
+  if (!/^[a-f0-9-]{8,64}$/.test(requestId)) return null
+  return { content, requestId }
+}
+
+export function replyJobKey(threadId: number, messageId: number): string {
+  return CHAT_FRIEND_JOB_PREFIX + threadId + ':' + messageId
+}
+
+/** A USER text's receipt, from the TextJob that answers it. */
+export function receiptFromJob(jobStatus: string): ChatMessageStatus {
+  if (jobStatus === 'PENDING') return 'DELIVERED'
+  if (jobStatus === 'CLAIMED') return 'READ'
+  if (jobStatus === 'DONE') return 'DONE'
+  return 'FAILED'
+}
+
+export function partnerActivity(
+  waiting: ChatMessageStatus | null,
+  artBusy: boolean,
+): PartnerActivity {
+  if (waiting === 'READ') return 'typing'
+  if (waiting === 'DELIVERED') return artBusy ? 'busy' : 'delivered'
+  return 'idle'
+}
+
+const AWAY_LINES = [
+  '{name} is busy, will text back soon',
+  '{name} is in the middle of something, back in a bit',
+  '{name} saw it pop up, will reply when free',
+  '{name} is tied up right now, hang tight',
+  '{name} says: give me a minute!',
+]
+
+export function awayLine(name: string, seed: number): string {
+  const index = Math.abs(Math.trunc(seed)) % AWAY_LINES.length
+  return (AWAY_LINES[index] ?? AWAY_LINES[0]!).replace('{name}', name)
+}
+
+export function textingInstruction(viewerName: string): string {
+  return [
+    `You are texting with ${viewerName} on their phone. Reply as a text message.`,
+    'Write 1 to 3 short sentences in your own voice. Casual, warm, specific.',
+    'No lists, no headings, no stage directions, no narration in asterisks.',
+    'Ask a question back now and then, the way a friend would.',
+    'Finish with exactly one mood tag on its own at the very end, chosen from: ' +
+      CHAT_EXPRESSIONS.map((tag) => '[' + tag + ']').join(' '),
+  ].join('\n')
+}
+
+export type HistoryLine = { sender: string; content: string }
+
+/** Oldest-first chat turns for the model: double texts are merged into one
+ * user turn, and the window is trimmed from the oldest end to fit. */
+export function historyMessages(
+  lines: readonly HistoryLine[],
+  limit = CHAT_FRIEND_HISTORY,
+  maxChars = CHAT_FRIEND_HISTORY_CHARS,
+): { role: 'user' | 'assistant'; content: string }[] {
+  const turns: { role: 'user' | 'assistant'; content: string }[] = []
+  for (const line of lines.slice(-limit)) {
+    if (line.sender !== 'USER' && line.sender !== 'PARTNER') continue
+    const role = line.sender === 'USER' ? 'user' : 'assistant'
+    const last = turns[turns.length - 1]
+    if (last && last.role === role) last.content += '\n' + line.content
+    else turns.push({ role, content: line.content })
+  }
+  let total = turns.reduce((sum, turn) => sum + turn.content.length, 0)
+  while (turns.length > 1 && total > maxChars) {
+    total -= turns.shift()!.content.length
+  }
+  while (turns.length && turns[0]!.role !== 'user') turns.shift()
+  return turns
+}
+
+/** Strips thinking text and the trailing mood tag from a model reply. */
+export function cleanReply(raw: string): {
+  content: string
+  expression: ChatExpression | null
+} {
+  let text = raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/^[\s\S]*<\/think>/i, '')
+    .trim()
+  let expression: ChatExpression | null = null
+  const tags = [...text.matchAll(/\[([A-Za-z_]{3,16})\]/g)]
+  for (const tag of tags) {
+    const key = tag[1]!.toUpperCase()
+    if ((CHAT_EXPRESSIONS as readonly string[]).includes(key))
+      expression = key as ChatExpression
+  }
+  text = text
+    .replace(/\[([A-Za-z_]{3,16})\]/g, (match, key: string) =>
+      (CHAT_EXPRESSIONS as readonly string[]).includes(key.toUpperCase())
+        ? ''
+        : match,
+    )
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  if (text.length > CHAT_FRIEND_MAX_TEXT * 2)
+    text = text.slice(0, CHAT_FRIEND_MAX_TEXT * 2).trim()
+  return { content: text, expression }
+}

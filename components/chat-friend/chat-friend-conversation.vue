@@ -1,0 +1,197 @@
+<template>
+  <section
+    v-if="detail"
+    class="@container flex h-full min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-200/40 p-2"
+    aria-label="Conversation"
+    data-testid="chat-friend-conversation"
+  >
+    <header class="flex items-center gap-3 rounded-2xl bg-base-300/60 p-2">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square @3xl:hidden"
+        aria-label="Back to chats"
+        @click="chat.closeThread()"
+      >
+        <icon name="kind-icon:back" class="size-4" />
+      </button>
+      <div class="w-16 shrink-0 @lg:w-24">
+        <chat-friend-avatar
+          :src="chat.activeExpression"
+          :name="detail.partner.name"
+          size="lg"
+        />
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-lg font-black">{{ detail.partner.name }}</p>
+        <p class="truncate text-xs text-base-content/60">
+          {{
+            detail.partner.label ||
+            (detail.partner.isPreset ? 'Preset' : 'Character')
+          }}
+        </p>
+        <p
+          class="mt-1 h-4 truncate text-xs"
+          :class="
+            detail.activity === 'busy' ? 'text-warning' : 'text-base-content/70'
+          "
+          aria-live="polite"
+          data-testid="chat-friend-activity"
+        >
+          {{ activityLine }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        :aria-label="
+          detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
+        "
+        :aria-pressed="detail.thread.isFavorite"
+        @click="chat.toggleFavorite(detail.thread.id)"
+      >
+        <icon
+          name="kind-icon:star"
+          class="size-5"
+          :class="detail.thread.isFavorite ? 'text-warning' : 'opacity-50'"
+        />
+      </button>
+    </header>
+
+    <div ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
+      <p
+        v-if="!chat.activeMessages.length"
+        class="p-6 text-center text-sm text-base-content/60"
+      >
+        Send {{ detail.partner.name }} a text to start.
+      </p>
+      <ol class="flex flex-col gap-1.5 py-2">
+        <li
+          v-for="message in chat.activeMessages"
+          :key="message.id"
+          class="flex flex-col"
+          :class="message.sender === 'USER' ? 'items-end' : 'items-start'"
+        >
+          <p
+            class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm"
+            :class="
+              message.sender === 'USER'
+                ? 'rounded-br-md bg-primary text-primary-content'
+                : 'rounded-bl-md bg-base-300'
+            "
+          >
+            {{ message.content }}
+          </p>
+          <span
+            v-if="message.sender === 'USER' && receipt(message)"
+            class="px-2 pt-0.5 text-[11px]"
+            :class="
+              message.status === 'FAILED'
+                ? 'text-error'
+                : 'text-base-content/60'
+            "
+          >
+            {{ receipt(message) }}
+          </span>
+        </li>
+        <li v-if="detail.activity === 'typing'" class="flex items-start">
+          <span class="rounded-2xl rounded-bl-md bg-base-300 px-3 py-2">
+            <span class="loading loading-dots loading-sm" />
+          </span>
+        </li>
+      </ol>
+    </div>
+
+    <p v-if="chat.notice" class="px-2 text-xs text-warning">
+      {{ chat.notice }}
+    </p>
+    <div v-if="chat.canRetry" class="flex justify-end px-1">
+      <button
+        type="button"
+        class="btn btn-outline btn-xs"
+        @click="chat.retry()"
+      >
+        <icon name="kind-icon:refresh" class="size-3" />
+        Ask again
+      </button>
+    </div>
+
+    <form
+      class="flex items-end gap-2"
+      data-testid="chat-friend-composer"
+      @submit.prevent="submit"
+    >
+      <textarea
+        v-model="draft"
+        class="textarea textarea-bordered textarea-sm min-h-10 flex-1 resize-none"
+        rows="1"
+        :maxlength="CHAT_FRIEND_MAX_TEXT"
+        :placeholder="
+          detail.enabled ? 'Text ' + detail.partner.name : 'Chat is resting'
+        "
+        :disabled="!detail.enabled"
+        aria-label="Message"
+        @keydown.enter.exact.prevent="submit"
+      />
+      <button
+        type="submit"
+        class="btn btn-primary btn-sm btn-square"
+        aria-label="Send"
+        :disabled="!detail.enabled || !draft.trim() || chat.sending"
+      >
+        <icon name="kind-icon:send" class="size-4" />
+      </button>
+    </form>
+  </section>
+  <section
+    v-else
+    class="grid h-full min-h-0 place-items-center rounded-2xl border border-dashed border-base-content/20 p-6 text-center text-sm text-base-content/60"
+  >
+    Pick a chat or start a new one.
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { useChatFriendStore } from '@/stores/chatFriendStore'
+import type { ChatFriendMessage } from '@/stores/chatFriendStore'
+import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
+
+const chat = useChatFriendStore()
+const draft = ref('')
+const scroller = ref<HTMLElement | null>(null)
+const detail = computed(() => chat.active)
+
+const activityLine = computed(() => {
+  const name = detail.value?.partner.name ?? ''
+  if (!detail.value?.enabled) return 'Chat is resting'
+  if (detail.value.activity === 'typing') return name + ' is typing…'
+  if (detail.value.activity === 'busy')
+    return detail.value.awayLine || name + ' is busy, will text back soon'
+  return ''
+})
+
+function receipt(message: ChatFriendMessage) {
+  if (message.pending) return 'Sending…'
+  if (message.status === 'FAILED') return message.error || 'Not delivered'
+  if (message.id !== chat.lastUserTextId) return ''
+  if (message.status === 'DELIVERED') return 'Delivered'
+  return 'Read'
+}
+
+async function submit() {
+  const text = draft.value
+  if (!text.trim()) return
+  draft.value = ''
+  const ok = await chat.send(text)
+  if (!ok && !draft.value) draft.value = text
+}
+
+watch(
+  () => chat.activeMessages.length + (detail.value?.activity ?? ''),
+  async () => {
+    await nextTick()
+    const el = scroller.value
+    if (el) el.scrollTop = el.scrollHeight
+  },
+)
+</script>

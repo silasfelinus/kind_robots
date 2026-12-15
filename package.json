@@ -5,6 +5,7 @@
     "test:emperor-legacy": "tsx tests/emperorLegacy.test.ts",
     "test:emperor-audio": "tsx utils/scripts/verifyEmperorAudio.test.ts",
     "test:emperor-ruler": "tsx utils/scripts/verifyEmperorRulerCreator.test.ts",
+    "test:chat-friend": "tsx utils/scripts/verifyChatFriend.test.ts",
     "test:tarot-studio": "tsx utils/scripts/verifyTarotStudio.test.ts",
     "test:tarot-reader": "tsx utils/scripts/verifyTarotReader.test.ts",
     "test:collectibles": "tsx utils/scripts/verifyCollectibles.test.ts",

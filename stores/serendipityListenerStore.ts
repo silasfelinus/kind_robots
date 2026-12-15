@@ -9,7 +9,7 @@ import {
 import {
   BrowserListenerLease,
   LeaseRequestError,
-  wakeTask,
+  WakeFollowup,
 } from '@/utils/serendipityBrowserListener'
 import {
   createLocalRecognizer,
@@ -57,6 +57,9 @@ export const useSerendipityListenerStore = defineStore(
     >('waiting')
     const pauseWhenHidden = ref(true)
     const installing = ref(false)
+    const wakeArmed = ref(false)
+    const wake = new WakeFollowup()
+    let wakeTimer: ReturnType<typeof setTimeout> | null = null
 
     let accountKey: string | null = null
     let lease: BrowserListenerLease | null = null
@@ -137,6 +140,13 @@ export const useSerendipityListenerStore = defineStore(
       }
     }
 
+    function clearWake() {
+      wake.clear()
+      wakeArmed.value = false
+      if (wakeTimer !== null) clearTimeout(wakeTimer)
+      wakeTimer = null
+    }
+
     function fail(text: string): void {
       message.value = text
       void pause()
@@ -145,6 +155,7 @@ export const useSerendipityListenerStore = defineStore(
     async function start(): Promise<void> {
       if (!enabled.value || state.value !== 'off') return
       const session = ++generation
+      clearWake()
       message.value = ''
       lastHeard.value = ''
       interimHeard.value = ''
@@ -316,14 +327,37 @@ export const useSerendipityListenerStore = defineStore(
       recognitionResult.value = 'final'
       restarts = 0
       message.value = 'Words recognized locally.'
-      const task = wakeTask(transcript)
-      if (!task) return
-      if (confidence > 0 && confidence < MIN_CONFIDENCE) {
-        message.value = 'Heard the wake word but not clearly. Please repeat.'
+      if (voice.playbackBusy) {
+        clearWake()
         return
       }
+      if (confidence > 0 && confidence < MIN_CONFIDENCE) {
+        if (wakeArmed.value || /^serendipity\b/i.test(transcript.trim())) {
+          clearWake()
+          message.value = 'Heard the wake word but not clearly. Please repeat.'
+        }
+        return
+      }
+      const result = wake.accept(transcript, performance.now())
+      if (result.kind === 'armed') {
+        if (wakeTimer !== null) clearTimeout(wakeTimer)
+        wakeArmed.value = true
+        message.value =
+          'Wake word heard. Say your command within seven seconds.'
+        wakeTimer = setTimeout(
+          () => {
+            if (session !== generation) return
+            clearWake()
+            message.value = 'Wake window expired. Say Serendipity again.'
+          },
+          Math.max(0, result.until - performance.now()),
+        )
+        return
+      }
+      clearWake()
+      if (result.kind !== 'task') return
       try {
-        await handler?.(task)
+        await handler?.(result.task)
       } catch {
         message.value = 'Command was not delivered.'
       }
@@ -351,6 +385,7 @@ export const useSerendipityListenerStore = defineStore(
     }
 
     async function pause(): Promise<void> {
+      clearWake()
       if (state.value === 'stopping') return
       generation++
       interimHeard.value = ''
@@ -390,6 +425,14 @@ export const useSerendipityListenerStore = defineStore(
       state.value = 'off'
     }
 
+    watch(
+      () => voice.playbackBusy,
+      (busy) => {
+        if (busy) clearWake()
+      },
+      { flush: 'sync' },
+    )
+
     // Fail closed when the relay disconnects or restarts.
     watch(
       () => [voice.connected, voice.polling] as const,
@@ -416,6 +459,7 @@ export const useSerendipityListenerStore = defineStore(
     return {
       enabled,
       pauseWhenHidden,
+      wakeArmed,
       setPauseWhenHidden,
       interimHeard,
       activity,

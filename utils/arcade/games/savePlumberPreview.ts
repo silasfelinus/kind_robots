@@ -21819,16 +21819,17 @@ export class PlumberRun implements ArcadeGameInstance {
         const lit = this.prismBridgeLit(bridge)
         const plateX = bridge.plate.col * TILE
         const plateY = bridge.plate.row * TILE
+        g.save()
         g.fillStyle = bridge.color
         g.fillRect(plateX, plateY - 3, TILE, 3)
-        g.globalAlpha = lit ? 0.85 : 0.25
+        g.globalAlpha *= lit ? 0.85 : 0.25
         g.fillRect(
           bridge.from * TILE,
           bridge.row * TILE,
           (bridge.to - bridge.from + 1) * TILE,
           4,
         )
-        g.globalAlpha = 1
+        g.restore()
       }
       for (const copy of this.prismCopies) {
         g.save()

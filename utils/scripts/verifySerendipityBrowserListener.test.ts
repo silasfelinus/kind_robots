@@ -337,7 +337,6 @@ assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
   }
 }
 
-
 {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
   let stops = 0

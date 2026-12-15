@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import {
   openMicInput,
+  listMicDevices,
+  type MicDevice,
   type MicInput,
   type MicLevel,
 } from '@/utils/serendipityMicMeter'
@@ -52,6 +54,11 @@ export const useSerendipityListenerStore = defineStore(
     )
     const micLevel = ref<MicLevel | null>(null)
     const micName = ref('')
+    const micDevices = ref<MicDevice[]>([])
+    const selectedMicId = ref('')
+    const scanningMics = ref(false)
+    const micScanMessage = ref('')
+    let scanVersion = 0
     const recognitionResult = ref<
       'waiting' | 'interim' | 'final' | 'no-speech' | 'no-match'
     >('waiting')
@@ -86,6 +93,14 @@ export const useSerendipityListenerStore = defineStore(
       enabled.value = !!accountKey && storage()?.getItem(accountKey) === 'on'
       pauseWhenHidden.value =
         !accountKey || storage()?.getItem(accountKey + ':background') !== 'on'
+      scanVersion++
+      micDevices.value = []
+      selectedMicId.value = accountKey
+        ? storage()?.getItem(accountKey + ':device') || ''
+        : ''
+      scanningMics.value = false
+      micScanMessage.value = ''
+      if (enabled.value) void refreshMicDevices()
       speech.value = null
       message.value = ''
       lastHeard.value = ''
@@ -109,10 +124,62 @@ export const useSerendipityListenerStore = defineStore(
     function setEnabled(value: boolean): void {
       if (!accountKey) return
       enabled.value = value
-      if (value) storage()?.setItem(accountKey, 'on')
-      else {
+      if (value) {
+        storage()?.setItem(accountKey, 'on')
+        void refreshMicDevices()
+      } else {
         storage()?.removeItem(accountKey)
+        scanVersion++
+        micDevices.value = []
+        scanningMics.value = false
+        micScanMessage.value = ''
         void pause()
+      }
+    }
+
+    async function refreshMicDevices() {
+      if (!accountKey || !enabled.value || typeof navigator === 'undefined')
+        return
+      const actor = accountKey
+      const version = ++scanVersion
+      const current = () =>
+        actor === accountKey && version === scanVersion && enabled.value
+      scanningMics.value = true
+      micScanMessage.value = ''
+      try {
+        const devices = await listMicDevices()
+        if (!current()) return
+        micDevices.value = devices
+        if (
+          selectedMicId.value &&
+          !devices.some((device) => device.id === selectedMicId.value)
+        )
+          micScanMessage.value =
+            'Saved microphone is not listed. Reconnect it or choose another. No automatic fallback.'
+        else if (!devices.length)
+          micScanMessage.value =
+            'Allow microphone access on Start, then refresh to see device names.'
+      } catch {
+        if (current()) {
+          micDevices.value = []
+          micScanMessage.value = 'Microphone list unavailable in this browser.'
+        }
+      } finally {
+        if (current()) scanningMics.value = false
+      }
+    }
+
+    function selectMicDevice(id: string) {
+      if (!accountKey || !enabled.value || state.value !== 'off') return
+      if (id && !micDevices.value.some((device) => device.id === id)) return
+      selectedMicId.value = id
+      micScanMessage.value = ''
+      try {
+        if (id) storage()?.setItem(accountKey + ':device', id)
+        else storage()?.removeItem(accountKey + ':device')
+      } catch {
+        micScanMessage.value =
+          'Microphone selected for this session; browser could not save it.'
       }
     }
 
@@ -155,6 +222,7 @@ export const useSerendipityListenerStore = defineStore(
     async function start(): Promise<void> {
       if (!enabled.value || state.value !== 'off') return
       const session = ++generation
+      const deviceId = selectedMicId.value
       clearWake()
       message.value = ''
       lastHeard.value = ''
@@ -210,7 +278,9 @@ export const useSerendipityListenerStore = defineStore(
       })
       const current = () =>
         session === generation && lease === granted && granted.valid
-      message.value = 'Opening the default microphone…'
+      message.value = deviceId
+        ? 'Opening the selected microphone…'
+        : 'Opening the system default microphone…'
       try {
         const captured = await openMicInput(
           current,
@@ -218,6 +288,7 @@ export const useSerendipityListenerStore = defineStore(
             if (current()) micLevel.value = level
           },
           () => fail('Microphone input disconnected. Listening paused.'),
+          deviceId,
         )
         if (!current()) {
           captured?.stop()
@@ -229,9 +300,14 @@ export const useSerendipityListenerStore = defineStore(
         }
         input = captured
         micName.value = captured.track.label
+        void refreshMicDevices()
       } catch {
         if (current())
-          fail('Could not open microphone input. Check device and permission.')
+          fail(
+            deviceId
+              ? 'Selected microphone unavailable or permission denied. Reconnect it or choose another; no fallback was used.'
+              : 'Could not open system default microphone. Check device and permission.',
+          )
         return
       }
       const created = createLocalRecognizer(LANG, {
@@ -451,6 +527,11 @@ export const useSerendipityListenerStore = defineStore(
           fail('Microphone lease expired while the tab was hidden.')
       })
 
+    if (typeof navigator !== 'undefined')
+      navigator.mediaDevices?.addEventListener('devicechange', () => {
+        if (enabled.value && accountKey) void refreshMicDevices()
+      })
+
     if (typeof window !== 'undefined')
       window.addEventListener('pagehide', () => {
         if (state.value !== 'off') void pause()
@@ -465,6 +546,12 @@ export const useSerendipityListenerStore = defineStore(
       activity,
       micLevel,
       micName,
+      micDevices,
+      selectedMicId,
+      scanningMics,
+      micScanMessage,
+      refreshMicDevices,
+      selectMicDevice,
       recognitionResult,
       state,
       speech,

@@ -21,13 +21,41 @@ export type MicInput = {
   stop: () => void
 }
 
+export type MicDevice = {
+  id: string
+  label: string
+}
+
+export async function listMicDevices(): Promise<MicDevice[]> {
+  const devices = await navigator.mediaDevices.enumerateDevices()
+  const inputs: MicDevice[] = []
+  const seen = new Set<string>()
+  for (const device of devices) {
+    if (
+      device.kind !== 'audioinput' ||
+      !device.deviceId ||
+      device.deviceId === 'default' ||
+      device.deviceId === 'communications' ||
+      seen.has(device.deviceId)
+    )
+      continue
+    seen.add(device.deviceId)
+    inputs.push({
+      id: device.deviceId,
+      label: device.label || 'Microphone ' + (inputs.length + 1),
+    })
+  }
+  return inputs
+}
+
 export async function openMicInput(
   current: () => boolean,
   onLevel: (level: MicLevel | null) => void,
   onLost: () => void,
+  deviceId = '',
 ): Promise<MicInput | null> {
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: true,
+    audio: deviceId ? { deviceId: { exact: deviceId } } : true,
     video: false,
   })
   const stopTracks = () => stream.getTracks().forEach((track) => track.stop())
@@ -35,6 +63,15 @@ export async function openMicInput(
   if (!current() || !track || track.readyState !== 'live') {
     stopTracks()
     return null
+  }
+  if (deviceId) {
+    try {
+      if (track.getSettings().deviceId !== deviceId)
+        throw new Error('Browser opened a different microphone.')
+    } catch (error) {
+      stopTracks()
+      throw error
+    }
   }
   let context: AudioContext | null = null
   let timer: ReturnType<typeof setInterval> | null = null

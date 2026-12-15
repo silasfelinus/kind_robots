@@ -1,11 +1,7 @@
 import type { LeaseTransport } from './serendipityBrowserListener'
 
 export type ConversationState =
-  | 'requesting'
-  | 'requested'
-  | 'releasing'
-  | 'shared'
-  | 'unconfirmed'
+  'requesting' | 'requested' | 'releasing' | 'shared' | 'unconfirmed'
 
 export type ConversationClock = {
   now: () => number

@@ -14042,7 +14042,7 @@ function longDropCell(col: number, row: number): string {
   if (drop.crystals.some((span) => col === span.from - 8)) return '5'
   if (col === drop.checkpoint.col) return 'K'
   // Fresh bellows before the second half and after the brittle floors.
-  if (col === drop.terraces[4]!.from + 5 || col === drop.finish.from + 5)
+  if (col === drop.terraces[4]!.from + 5 || col === drop.finish.from + 10)
     return '7'
   if (col === terrace.from + 18 && terrace !== drop.terraces[0]) return '+'
   if (col >= terrace.to - 15 && col < terrace.to - 4 && col % 3 === 0)

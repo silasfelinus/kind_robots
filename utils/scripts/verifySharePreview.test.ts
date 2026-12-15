@@ -320,7 +320,7 @@ assert.match(nuxtConfig, /description:\s*'Free handmade browser games/)
 // cold-open every showcase cabinet link.
 const shareCheckWorkflow = read('.github/workflows/arcade-share-live-check.yml')
 assert.match(shareCheckWorkflow, /workflow_dispatch:/)
-assert.doesNotMatch(shareCheckWorkflow, /^  schedule:/m)
+assert.doesNotMatch(shareCheckWorkflow, /^\s*schedule:/m)
 assert.match(shareCheckWorkflow, /strict_unfurl:[\s\S]*?default: true/)
 assert.match(shareCheckWorkflow, /inputs\.strict_unfurl && '--strict-unfurl'/)
 assert.match(shareCheckWorkflow, /checkArcadeColdOpenLive\.mjs/)

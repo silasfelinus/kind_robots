@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { createError } from 'h3'
+import { viewerShowsMature } from './contentAccess'
 import { loadFacetCatalogEntries, FACET_TAXONOMIES } from './facetCatalog'
 import {
   resolveDailyDreamReferenceCard,
@@ -39,9 +40,8 @@ export function dailyDreamRecipeCatalogResolver(
       taxonomies: taxonomy ? [taxonomy] : undefined,
       userId: scope.user.id ?? undefined,
       isAdmin: scope.isAdmin,
-      includeMature: scope.isMature,
+      includeMature: scope.isMature && viewerShowsMature(scope.user),
       randomizableOnly: slot.mode === 'random',
-      take: 2147483647,
     })
     const eligible = entries.filter(
       (entry) =>

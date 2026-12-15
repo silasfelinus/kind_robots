@@ -8,6 +8,7 @@
 // Admin/server credentials only.
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
+import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
 
@@ -42,6 +43,40 @@ export default defineEventHandler(async (event) => {
 
     if (!job) {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
+    }
+
+    if (isMesh3dArtJobPayload(job.payload)) {
+      if (job.status !== 'PENDING')
+        throw createError({
+          statusCode: 409,
+          message:
+            'Only pending mesh jobs can be cancelled without reconciliation.',
+        })
+      const cancelled = await prisma.artJob.updateMany({
+        where: {
+          id,
+          status: 'PENDING',
+          attempts: job.attempts,
+          payload: job.payload,
+        },
+        data: {
+          status: 'CANCELLED',
+          claimedAt: null,
+          claimedBy: null,
+          error: reason,
+        },
+      })
+      if (cancelled.count !== 1)
+        throw createError({
+          statusCode: 409,
+          message: 'Mesh job changed; refresh.',
+        })
+      return {
+        success: true,
+        message: 'Pending mesh job cancelled.',
+        data: { job: await prisma.artJob.findUnique({ where: { id } }) },
+        statusCode: 200,
+      }
     }
 
     if (job.status === 'DONE') {

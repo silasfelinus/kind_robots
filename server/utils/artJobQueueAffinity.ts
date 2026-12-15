@@ -1,5 +1,7 @@
 // /server/utils/artJobQueueAffinity.ts
 
+import { isMesh3dRequest } from '~/utils/mesh3dArtJob'
+
 type JsonRecord = Record<string, unknown>
 
 export type ArtJobAffinityCandidate = {
@@ -189,6 +191,8 @@ export function artJobQueueAffinityKey(
 ): string {
   const normalizedEngine = String(engine || 'UNKNOWN').toUpperCase()
   const payload = asRecord(rawPayload) ?? {}
+  if (normalizedEngine === 'COMFY' && isMesh3dRequest(payload))
+    return `COMFY|mesh-3d:${payload.mesh3d.profile}`
   const resources = new Set<string>()
   const loaderSettings = new Set<string>()
 
@@ -215,7 +219,10 @@ export function artJobQueueModelKey(
 ): string | null {
   const normalizedEngine = String(engine || 'UNKNOWN').toUpperCase()
   const resources = new Set<string>()
-  collectNamedResources(asRecord(rawPayload) ?? {}, resources)
+  const payload = asRecord(rawPayload) ?? {}
+  if (normalizedEngine === 'COMFY' && isMesh3dRequest(payload))
+    return `COMFY|mesh-3d:${payload.mesh3d.profile}`
+  collectNamedResources(payload, resources)
 
   // indexOf/slice rather than split(':', 1)[0]: under the repo's strict
   // settings that index is string | undefined, and a resource value can itself

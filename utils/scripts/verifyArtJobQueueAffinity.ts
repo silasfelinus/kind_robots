@@ -302,4 +302,59 @@ assert.equal(
 )
 assert.equal(nullKeySelection.matchTier, 'none')
 
+const meshPayload = (profile: 'mv-turbo' | 'v2.1', seed: number) => ({
+  media: 'mesh-3d',
+  mesh3d: {
+    schemaVersion: 1,
+    profile,
+    referenceArtImageId: 12,
+    seed,
+  },
+})
+const meshAffinity = artJobQueueAffinityKey('COMFY', meshPayload('mv-turbo', 1))
+const meshModel = artJobQueueModelKey('COMFY', meshPayload('mv-turbo', 1))
+assert.equal(
+  meshAffinity,
+  artJobQueueAffinityKey('COMFY', meshPayload('mv-turbo', 2)),
+)
+assert.notEqual(
+  meshAffinity,
+  artJobQueueAffinityKey('COMFY', meshPayload('v2.1', 1)),
+)
+assert.notEqual(meshModel, modelA)
+const mixed = [
+  {
+    id: 50,
+    engine: 'COMFY',
+    payload: comfyPayload('dream-a.safetensors', 1),
+    priority: 2,
+  },
+  { id: 51, engine: 'COMFY', payload: meshPayload('mv-turbo', 1), priority: 1 },
+  { id: 52, engine: 'COMFY', payload: meshPayload('v2.1', 1), priority: 1 },
+]
+assert.equal(
+  selectSmartQueueCandidate(mixed, meshAffinity, 24, meshModel).candidate?.id,
+  50,
+  'mesh model affinity must not jump higher-priority image work',
+)
+assert.equal(
+  selectSmartQueueCandidate(
+    mixed.map((job) => ({ ...job, priority: 1 })),
+    null,
+    0,
+  ).candidate?.id,
+  50,
+  'mixed strict FIFO preserves order regardless of media',
+)
+assert.equal(
+  selectSmartQueueCandidate(
+    mixed.map((job) => ({ ...job, priority: 1 })),
+    meshAffinity,
+    24,
+    meshModel,
+  ).candidate?.id,
+  51,
+  'same-profile meshes may use normal bounded affinity at equal priority',
+)
+
 console.log('ArtJob smart queue affinity checks passed.')

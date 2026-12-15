@@ -16,6 +16,7 @@
 // count means a job that wedges the relay on every try still reaches the
 // attempt budget and stops instead of looping forever.
 import prisma from './prisma'
+import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 
 export const RELAY_CLAIM_RELEASE_REASON =
   'Released by the queue: the relay polled for new work while this job was still marked RUNNING, so its outcome report never arrived.'
@@ -41,12 +42,20 @@ export async function releaseAbandonedRelayClaims(
 ): Promise<ReleasedRelayClaim[]> {
   const held = await prisma.artJob.findMany({
     where: { status: 'RUNNING', claimedBy },
-    select: { id: true, attempts: true, claimedAt: true, error: true },
+    select: {
+      id: true,
+      attempts: true,
+      claimedAt: true,
+      error: true,
+      payload: true,
+    },
   })
 
   const released: ReleasedRelayClaim[] = []
 
   for (const job of held) {
+    // A lost mesh response may still have an owned Comfy prompt. Do not retry.
+    if (isMesh3dArtJobPayload(job.payload)) continue
     const status = job.attempts >= maxAttempts ? 'FAILED' : 'PENDING'
 
     // Guarded on the claim we read so a completion that lands in between wins.

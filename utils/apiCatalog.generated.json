@@ -1,10 +1,10 @@
 {
   "source": "server/api",
-  "endpointCount": 1023,
+  "endpointCount": 1029,
   "authCounts": {
     "public": 141,
     "optional": 80,
-    "user": 481,
+    "user": 487,
     "worker": 71,
     "admin": 250
   },
@@ -195,7 +195,7 @@
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 12
+      "count": 14
     },
     {
       "key": "chatgpt",
@@ -478,6 +478,12 @@
       "label": "Online Matches",
       "section": "games",
       "count": 3
+    },
+    {
+      "key": "partner-memories",
+      "label": "Partner Memories",
+      "section": "more",
+      "count": 4
     },
     {
       "key": "playbook",
@@ -3632,6 +3638,24 @@
       "file": "server/api/chat-threads/[id]/away-lines.patch.ts"
     },
     {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/bond",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update chat threads bond.",
+      "file": "server/api/chat-threads/[id]/bond.patch.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/chat-threads/:id/memories",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete chat threads memories.",
+      "file": "server/api/chat-threads/[id]/memories.delete.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/chat-threads/:id/messages",
       "group": "chat-threads",
@@ -6735,6 +6759,42 @@
       "auth": "user",
       "summary": "Get online matches friends.",
       "file": "server/api/online-matches/friends.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/partner-memories",
+      "group": "partner-memories",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get partner memories.",
+      "file": "server/api/partner-memories/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/partner-memories",
+      "group": "partner-memories",
+      "section": "more",
+      "auth": "user",
+      "summary": "Create partner memories.",
+      "file": "server/api/partner-memories/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/partner-memories/:id",
+      "group": "partner-memories",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete one partner memory by id.",
+      "file": "server/api/partner-memories/[id].delete.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/partner-memories/:id",
+      "group": "partner-memories",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update one partner memory by id.",
+      "file": "server/api/partner-memories/[id].patch.ts"
     },
     {
       "method": "POST",

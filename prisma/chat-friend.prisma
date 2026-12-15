@@ -55,3 +55,61 @@ model ChatMessage {
   @@index([threadId, id])
   @@index([threadId, sender, status])
 }
+
+/// Chat Friend memory (chat-friend phase 3). One remembered thing about the
+/// viewer, kept per user and partner (partnerKey, like ChatThread) and never
+/// shared between users. kind is FACT, PREFERENCE, EVENT, RELATIONSHIP, JOKE
+/// or OPEN_THREAD (something to follow up on), validated by
+/// utils/chatFriendMemory.ts. content is FULLTEXT indexed for recall.
+/// followedUpAt marks an OPEN_THREAD a partner already texted first about.
+model PartnerMemory {
+  id             Int       @id @default(autoincrement())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  userId         Int
+  partnerKey     String    @db.VarChar(40)
+  botId          Int?
+  characterId    Int?
+  kind           String    @default("FACT") @db.VarChar(16)
+  content        String    @db.VarChar(500)
+  importance     Int       @default(3)
+  pinned         Boolean   @default(false)
+  recallCount    Int       @default(0)
+  lastRecalledAt DateTime?
+  followedUpAt   DateTime?
+  sourceThreadId Int?
+  isActive       Boolean   @default(true)
+
+  @@index([userId, partnerKey, isActive])
+  @@fulltext([content])
+}
+
+/// How a user and one partner stand: counts, closeness (affinity 0 to 100),
+/// the rolling summary of past chats and an optional nickname. memoryJobId is
+/// the background TextJob digesting texts after memoryThroughId (the last
+/// ChatMessage id already read into memory). firstTextJobId is a partner's
+/// pending first text; firstTextAt is when the last one was queued.
+model PartnerBond {
+  id               Int       @id @default(autoincrement())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+  userId           Int
+  partnerKey       String    @db.VarChar(40)
+  botId            Int?
+  characterId      Int?
+  nickname         String?   @db.VarChar(80)
+  messageCount     Int       @default(0)
+  callCount        Int       @default(0)
+  lastSeenAt       DateTime?
+  affinity         Int       @default(0)
+  rollingSummary   String?   @db.Text
+  memoryThroughId  Int       @default(0)
+  memoryJobId      Int?
+  memoryJobThrough Int?
+  lastDigestAt     DateTime?
+  firstTextJobId   Int?
+  firstTextAt      DateTime?
+
+  @@unique([userId, partnerKey])
+  @@index([userId, firstTextAt])
+}

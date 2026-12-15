@@ -1,4 +1,5 @@
-// PATCH /api/chat-threads/:id — pin or unpin a thread as a favorite.
+// PATCH /api/chat-threads/:id — pin or unpin a thread as a favorite
+// ({ isFavorite }), or mute the partner's first texts ({ muteFirstTexts }).
 import {
   createError,
   defineEventHandler,
@@ -23,7 +24,26 @@ export default defineEventHandler(async (event) => {
     )
     if (!thread)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
-    const body = (await readBody(event)) as { isFavorite?: unknown } | null
+    const body = (await readBody(event)) as {
+      isFavorite?: unknown
+      muteFirstTexts?: unknown
+    } | null
+    if (typeof body?.muteFirstTexts === 'boolean') {
+      const muted = await prisma.chatThread.update({
+        where: { id: thread.id },
+        data: { muteFirstTexts: body.muteFirstTexts },
+      })
+      return {
+        success: true,
+        data: {
+          id: muted.id,
+          isFavorite: muted.isFavorite,
+          favoriteOrder: muted.favoriteOrder,
+          muteFirstTexts: muted.muteFirstTexts,
+        },
+        statusCode: 200,
+      }
+    }
     if (typeof body?.isFavorite !== 'boolean')
       throw createError({
         statusCode: 400,
@@ -52,6 +72,7 @@ export default defineEventHandler(async (event) => {
         id: updated.id,
         isFavorite: updated.isFavorite,
         favoriteOrder: updated.favoriteOrder,
+        muteFirstTexts: updated.muteFirstTexts,
       },
       statusCode: 200,
     }

@@ -98,6 +98,9 @@ jobs:
       - name: Chat Friend corner button contract
         run: npm run test:chat-friend-dock
 
+      - name: Chat Friend memory contract
+        run: npm run test:chat-friend-memory
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

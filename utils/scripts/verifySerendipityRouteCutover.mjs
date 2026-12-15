@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
 import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
 import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
 
@@ -195,3 +196,100 @@ assert.match(profileStore, /visitVoiceCatalogPages\(/)
 assert.match(profileStore, /mergeVoiceCatalogChoices\(choices\.value, incoming\)/)
 assert.match(picker, /Loading remaining pages/)
 assert.match(picker, /Retry remaining companions/)
+
+assert.equal(conversationDeadline({ requested: true, remainingMs: 30000 }, 100), 29100)
+for (const raw of [
+  null, { requested: false, remainingMs: 30000 },
+  { requested: true, remainingMs: 1000 }, { requested: true, remainingMs: 30001 },
+]) assert.throws(() => conversationDeadline(raw, 0))
+
+const reservationActions = []
+const reservationStates = []
+let reservationCurrent = true
+let scheduled = null
+let clockNow = 100
+const reservationClock = {
+  now: () => clockNow,
+  schedule: (callback) => { scheduled = callback; return 1 },
+  cancel: () => { scheduled = null },
+}
+const reservationTransport = async (path, payload) => {
+  assert.equal(path, '/api/conversation')
+  assert.equal(payload.clientId, 'fixture-window')
+  reservationActions.push(payload.action)
+  return payload.action === 'release'
+    ? { requested: false, remainingMs: 0 }
+    : { requested: true, remainingMs: 30000 }
+}
+const reservation = new ConversationWindow(
+  reservationTransport,
+  () => reservationCurrent,
+  (state) => reservationStates.push(state),
+  'fixture-window',
+  reservationClock,
+)
+reservation.start()
+await new Promise(setImmediate)
+assert.deepEqual(reservationStates, ['requesting', 'requested'])
+assert.deepEqual(reservationActions, ['acquire'])
+clockNow += 10000
+scheduled()
+await new Promise(setImmediate)
+assert.deepEqual(reservationActions, ['acquire', 'renew'])
+reservationCurrent = false
+scheduled()
+await new Promise(setImmediate)
+assert.deepEqual(reservationActions, ['acquire', 'renew', 'release'])
+assert.equal(reservationStates.at(-1), 'shared')
+assert.equal(scheduled, null)
+reservation.start()
+assert.deepEqual(reservationActions, ['acquire', 'renew', 'release'])
+
+const staleActions = []
+const staleStates = []
+let resolveAcquire
+const stale = new ConversationWindow(
+  async (_path, payload) => {
+    staleActions.push(payload.action)
+    if (payload.action === 'acquire')
+      return new Promise((resolve) => { resolveAcquire = resolve })
+    return { requested: false, remainingMs: 0 }
+  },
+  () => true,
+  (state) => staleStates.push(state),
+  'stale-window',
+  reservationClock,
+)
+stale.start()
+const closing = stale.stop()
+assert.deepEqual(staleActions, ['acquire'])
+resolveAcquire({ requested: true, remainingMs: 30000 })
+await closing
+assert.deepEqual(staleActions, ['acquire', 'release'])
+assert.deepEqual(staleStates, ['requesting', 'releasing', 'shared'])
+
+const expiredActions = []
+const expiredStates = []
+const expired = new ConversationWindow(
+  async (_path, payload) => {
+    expiredActions.push(payload.action)
+    if (payload.action === 'release') throw new Error('offline')
+    return { requested: true, remainingMs: 30000 }
+  },
+  () => true,
+  (state) => expiredStates.push(state),
+  'expired-window',
+  reservationClock,
+)
+expired.start()
+await new Promise(setImmediate)
+clockNow += 30000
+scheduled()
+await new Promise(setImmediate)
+assert.deepEqual(expiredActions, ['acquire', 'release'])
+assert.equal(expiredStates.at(-1), 'unconfirmed')
+
+assert.match(component, /data-testid="serendipity-dedicated-conversation"/)
+assert.match(component, /voice\.toggleConversation\(\)/)
+assert.match(store, /stopConversation\(\)[\s\S]*vaultOperation\+\+/)
+assert.match(store, /path === '\/api\/conversation' && payload\.action === 'release'/)

@@ -47,7 +47,46 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          class="btn btn-xs"
+          :class="voice.conversationState === 'requested' ? 'btn-primary' : 'btn-outline'"
+          type="button"
+          :disabled="
+            !voice.connected ||
+            voice.conversationState === 'requesting' ||
+            voice.conversationState === 'releasing'
+          "
+          :aria-pressed="voice.conversationState === 'requested'"
+          data-testid="serendipity-dedicated-conversation"
+          @click="voice.toggleConversation()"
+        >
+          {{
+            voice.conversationState === 'requested'
+              ? 'Return to shared GPU'
+              : voice.conversationState === 'requesting'
+                ? 'Requesting…'
+                : voice.conversationState === 'releasing'
+                  ? 'Releasing…'
+                  : 'Dedicated conversation'
+          }}
+        </button>
+        <span
+          class="kr-text-dim-xs"
+          role="status"
+        >
+          {{
+            voice.conversationState === 'requested'
+              ? 'Requested · awaiting safe GPU handoff'
+              : voice.conversationState === 'unconfirmed'
+                ? 'Reservation unconfirmed · expires automatically'
+                : voice.conversationState === 'shared'
+                  ? voice.conversationPreferred
+                    ? 'Dedicated preferred · click to activate'
+                    : 'Shared GPU'
+                  : ''
+          }}
+        </span>
         <span
           class="kr-text-eyebrow-bold inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs tracking-wide"
           :class="

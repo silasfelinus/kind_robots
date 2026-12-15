@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import {
+  CHAT_EXPRESSIONS,
+  CHAT_FRIEND_JOB_PREFIX,
+  CHAT_FRIEND_MAX_TEXT,
+  awayLine,
+  cleanReply,
+  historyMessages,
+  parseChatText,
+  parsePartnerRef,
+  partnerActivity,
+  partnerKey,
+  receiptFromJob,
+  replyJobKey,
+  textingInstruction,
+} from '../chatFriend'
+
+assert.equal(partnerKey('BOT', 4), 'bot:4')
+assert.equal(partnerKey('CHARACTER', 12), 'character:12')
+assert.ok(partnerKey('CHARACTER', 2 ** 40).length <= 40)
+
+assert.deepEqual(parsePartnerRef({ partnerKind: 'BOT', partnerId: '7' }), {
+  kind: 'BOT',
+  id: 7,
+})
+assert.equal(parsePartnerRef({ partnerKind: 'USER', partnerId: 1 }), null)
+assert.equal(parsePartnerRef({ partnerKind: 'BOT', partnerId: 0 }), null)
+assert.equal(parsePartnerRef({ partnerKind: 'BOT', partnerId: 1.5 }), null)
+assert.equal(parsePartnerRef([]), null)
+
+const requestId = '0f8c2b6e-9a1d-4c3b-8e7f-123456789abc'
+assert.deepEqual(parseChatText({ content: '  hi\r\nthere ', requestId }), {
+  content: 'hi\nthere',
+  requestId,
+})
+assert.equal(parseChatText({ content: '   ', requestId }), null)
+assert.equal(
+  parseChatText({ content: 'x'.repeat(CHAT_FRIEND_MAX_TEXT + 1), requestId }),
+  null,
+)
+assert.equal(parseChatText({ content: 'hi', requestId: 'not a uuid!' }), null)
+
+const key = replyJobKey(123456, 9876543) + ':' + Date.now()
+assert.ok(key.startsWith(CHAT_FRIEND_JOB_PREFIX))
+assert.ok(key.length <= 80, 'reply idempotency key fits the TextJob limit')
+
+assert.equal(receiptFromJob('PENDING'), 'DELIVERED')
+assert.equal(receiptFromJob('CLAIMED'), 'READ')
+assert.equal(receiptFromJob('DONE'), 'DONE')
+assert.equal(receiptFromJob('FAILED'), 'FAILED')
+assert.equal(receiptFromJob('CANCELLED'), 'FAILED')
+
+assert.equal(partnerActivity('READ', true), 'typing')
+assert.equal(partnerActivity('DELIVERED', true), 'busy')
+assert.equal(partnerActivity('DELIVERED', false), 'delivered')
+assert.equal(partnerActivity(null, true), 'idle')
+
+for (let seed = -3; seed < 12; seed += 1) {
+  const line = awayLine('Zuzu', seed)
+  assert.ok(line.includes('Zuzu') && !line.includes('{name}'))
+}
+
+const instruction = textingInstruction('Silas')
+assert.ok(instruction.includes('Silas'))
+for (const tag of CHAT_EXPRESSIONS) assert.ok(instruction.includes(`[${tag}]`))
+
+assert.deepEqual(
+  historyMessages([
+    { sender: 'PARTNER', content: 'hey!' },
+    { sender: 'USER', content: 'one' },
+    { sender: 'USER', content: 'two' },
+    { sender: 'SYSTEM', content: 'ignored' },
+    { sender: 'PARTNER', content: 'hi' },
+    { sender: 'USER', content: 'three' },
+  ]),
+  [
+    { role: 'user', content: 'one\ntwo' },
+    { role: 'assistant', content: 'hi' },
+    { role: 'user', content: 'three' },
+  ],
+  'double texts merge and the window opens on a user turn',
+)
+const trimmed = historyMessages(
+  [
+    { sender: 'USER', content: 'a'.repeat(50) },
+    { sender: 'PARTNER', content: 'b'.repeat(50) },
+    { sender: 'USER', content: 'c'.repeat(20) },
+  ],
+  16,
+  60,
+)
+assert.deepEqual(trimmed, [{ role: 'user', content: 'c'.repeat(20) }])
+
+assert.deepEqual(cleanReply('<think>plan</think>Sounds fun! [JOYFUL]'), {
+  content: 'Sounds fun!',
+  expression: 'JOYFUL',
+})
+assert.deepEqual(cleanReply('Keep [this] bracket [sorrowful]'), {
+  content: 'Keep [this] bracket',
+  expression: 'SORROWFUL',
+})
+assert.equal(cleanReply('no tag here').expression, null)
+
+const routes = 'server/api/chat-threads'
+for (const route of [
+  'control.get.ts',
+  'control.post.ts',
+  'partners.get.ts',
+  'index.get.ts',
+  'index.post.ts',
+  '[id].get.ts',
+  '[id].patch.ts',
+  '[id]/messages.post.ts',
+  '[id]/retry.post.ts',
+]) {
+  const source = readFileSync(`${routes}/${route}`, 'utf8')
+  assert.match(
+    source,
+    /requireChatFriendUser/,
+    `${route} is limited to admin and family accounts`,
+  )
+  assert.match(source, /no-store/, `${route} is never cached`)
+}
+assert.match(
+  readFileSync(`${routes}/control.post.ts`, 'utf8'),
+  /isAdmin/,
+  'only an admin flips the Chat Friend switch',
+)
+assert.match(
+  readFileSync(`${routes}/[id]/messages.post.ts`, 'utf8'),
+  /chatFriendEnabled/,
+  'texts are refused while chat is resting',
+)
+assert.match(
+  readFileSync('server/api/text-jobs/index.post.ts', 'utf8'),
+  /CHAT_FRIEND_JOB_PREFIX/,
+  'the generic text job route cannot forge chat reply keys',
+)
+
+const service = readFileSync('server/utils/chatFriendService.ts', 'utf8')
+assert.match(service, /visibilityWhere/, 'partner reads respect visibility')
+assert.doesNotMatch(service, /artQueue|pauseArt|QueueControl.*id: 1\b/)
+
+const migrations = readdirSync('prisma/migrations').filter((name) =>
+  name.endsWith('_chat_friend_texting'),
+)
+assert.equal(migrations.length, 1)
+const sql = readFileSync(
+  `prisma/migrations/${migrations[0]}/migration.sql`,
+  'utf8',
+)
+assert.doesNotMatch(sql, /\bDROP\b|\bALTER TABLE `(?!Chat)/i)
+assert.match(sql, /CREATE TABLE `ChatThread`/)
+assert.match(sql, /CREATE TABLE `ChatMessage`/)
+
+const page = readFileSync('pages/admin/chat-friend.vue', 'utf8')
+assert.match(page, /useChatFriendStore/)
+assert.match(page, /<header-page-bar/)
+assert.ok(existsSync('content/channels/admin/chat-friend.md'))
+for (const file of readdirSync('components/chat-friend')) {
+  const source = readFileSync(`components/chat-friend/${file}`, 'utf8')
+  assert.doesNotMatch(
+    source,
+    /\$fetch|performFetch|localStorage/,
+    `${file} leaves API calls to the store`,
+  )
+}
+
+console.log('chat friend: texting contract verified')

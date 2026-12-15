@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1003,
+  "endpointCount": 1020,
   "authCounts": {
     "public": 141,
     "optional": 80,
-    "user": 468,
-    "worker": 69,
-    "admin": 245
+    "user": 479,
+    "worker": 71,
+    "admin": 249
   },
   "sections": [
     {
@@ -141,7 +141,7 @@
       "key": "art",
       "label": "Art",
       "section": "art",
-      "count": 87
+      "count": 90
     },
     {
       "key": "auth",
@@ -189,6 +189,12 @@
       "key": "characters",
       "label": "Characters",
       "section": "stories",
+      "count": 9
+    },
+    {
+      "key": "chat-threads",
+      "label": "Chat Threads",
+      "section": "more",
       "count": 9
     },
     {
@@ -561,7 +567,7 @@
       "key": "serendipity",
       "label": "Serendipity",
       "section": "stories",
-      "count": 8
+      "count": 11
     },
     {
       "key": "server",
@@ -699,7 +705,7 @@
       "key": "users",
       "label": "Users",
       "section": "accounts",
-      "count": 20
+      "count": 22
     },
     {
       "key": "version",
@@ -2457,6 +2463,24 @@
     },
     {
       "method": "POST",
+      "path": "/api/art/queue/:id/mesh-lease",
+      "group": "art",
+      "section": "art",
+      "auth": "worker",
+      "summary": "Mesh lease (art queue).",
+      "file": "server/api/art/queue/[id]/mesh-lease.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/:id/mesh-reference",
+      "group": "art",
+      "section": "art",
+      "auth": "worker",
+      "summary": "Mesh reference (art queue).",
+      "file": "server/api/art/queue/[id]/mesh-reference.post.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/art/queue/:id/priority",
       "group": "art",
       "section": "art",
@@ -2571,6 +2595,15 @@
       "auth": "user",
       "summary": "Lookup (art queue).",
       "file": "server/api/art/queue/lookup.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/mesh-enqueue",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Mesh enqueue (art queue).",
+      "file": "server/api/art/queue/mesh-enqueue.post.ts"
     },
     {
       "method": "GET",
@@ -3552,6 +3585,87 @@
       "auth": "user",
       "summary": "Handle characters generate.",
       "file": "server/api/characters/generate.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads.",
+      "file": "server/api/chat-threads/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Create chat threads.",
+      "file": "server/api/chat-threads/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/:id",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get one chat thread by id.",
+      "file": "server/api/chat-threads/[id].get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update one chat thread by id.",
+      "file": "server/api/chat-threads/[id].patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/:id/messages",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Messages (chat threads).",
+      "file": "server/api/chat-threads/[id]/messages.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/:id/retry",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Retry (chat threads).",
+      "file": "server/api/chat-threads/[id]/retry.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/control",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads control.",
+      "file": "server/api/chat-threads/control.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/control",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Control (chat threads).",
+      "file": "server/api/chat-threads/control.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/partners",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads partners.",
+      "file": "server/api/chat-threads/partners.get.ts"
     },
     {
       "method": "POST",
@@ -7470,6 +7584,24 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/chat",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity chat.",
+      "file": "server/api/serendipity/chat.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/chat",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Chat (serendipity).",
+      "file": "server/api/serendipity/chat.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/commands",
       "group": "serendipity",
       "section": "stories",
@@ -7485,6 +7617,15 @@
       "auth": "user",
       "summary": "Commands (serendipity).",
       "file": "server/api/serendipity/commands.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/companion-art/:slot",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one serendipity companion art by slot.",
+      "file": "server/api/serendipity/companion-art/[slot].get.ts"
     },
     {
       "method": "GET",
@@ -9123,6 +9264,24 @@
       "auth": "user",
       "summary": "Get users me.",
       "file": "server/api/users/me.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me/command-center-layout",
+      "group": "users",
+      "section": "accounts",
+      "auth": "admin",
+      "summary": "Get users me command center layout.",
+      "file": "server/api/users/me/command-center-layout.get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/users/me/command-center-layout",
+      "group": "users",
+      "section": "accounts",
+      "auth": "admin",
+      "summary": "Update users me command center layout.",
+      "file": "server/api/users/me/command-center-layout.patch.ts"
     },
     {
       "method": "PATCH",

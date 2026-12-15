@@ -415,7 +415,7 @@
         aria-label="Voice console panel"
       >
         <button
-          v-for="panel in panels"
+          v-for="panel in visiblePanels"
           :key="panel.key"
           type="button"
           class="btn btn-xs"
@@ -787,6 +787,11 @@
           </p>
         </form>
       </div>
+      <command-center-habitats
+        v-else-if="activePanel === 'operations' && user.isAdmin"
+        class="min-h-0 flex-1"
+        data-testid="serendipity-operations"
+      />
       <div
         v-else-if="activePanel === 'voices'"
         class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
@@ -1053,10 +1058,23 @@ const panels = [
   { key: 'feed', label: 'Messages' },
   { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
+  { key: 'operations', label: 'Operations' },
 ] as const
 const activePanel = ref<(typeof panels)[number]['key']>('voices')
+const visiblePanels = computed(() =>
+  panels.filter((panel) => panel.key !== 'operations' || user.isAdmin),
+)
+
+watch(
+  () => [user.user?.id, user.isAdmin],
+  () => {
+    if (activePanel.value === 'operations') activePanel.value = 'voices'
+  },
+  { flush: 'sync' },
+)
 
 function selectPanel(key: (typeof panels)[number]['key']) {
+  if (key === 'operations' && !user.isAdmin) return
   activePanel.value = key
   if (key === 'queue') void agents.refresh()
   if (key === 'commands') void registry.refresh()

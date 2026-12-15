@@ -15,7 +15,9 @@ import {
 const read = (path: string) =>
   readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 
-const page = read('pages/admin/command-center.vue')
+const legacyPage = read('pages/admin/command-center.vue')
+const page = read('components/command-center/command-center-habitats.vue')
+const serendipity = read('components/pages/serendipity-page.vue')
 const habitat = read('components/command-center/command-center-artqueue.vue')
 const route = read('server/api/art/queue/command-summary.get.ts')
 const tab = read('content/channels/admin/command-center.md')
@@ -33,7 +35,14 @@ assert.match(route, /await requireAdminApiUser\(event\)/)
 assert.match(page, /v-else-if="!userStore\.isAdmin"/)
 
 // One shell header, bounded internal scrolling, no new viewport wrapper.
-assert.match(page, /<header-page-bar compact>/)
+assert.match(legacyPage, /<header-page-bar compact>/)
+assert.match(legacyPage, /<command-center-habitats/)
+assert.doesNotMatch(page, /<header-page-bar/)
+assert.match(serendipity, /<command-center-habitats\s+v-else-if="activePanel === 'operations' && user\.isAdmin"/)
+assert.match(serendipity, /panel\.key !== 'operations' \|\| user\.isAdmin/)
+assert.match(serendipity, /key === 'operations' && !user\.isAdmin/)
+assert.match(serendipity, /if \(activePanel\.value === 'operations'\) activePanel\.value = 'voices'/)
+assert.match(page, /if \(!mounted\) return/)
 assert.doesNotMatch(page, /100vh|h-screen/)
 assert.match(page, /cc-mosaic kr-scroll min-h-0 flex-1 overflow-y-auto/)
 assert.match(habitat, /kr-scroll min-h-0 flex-1/)

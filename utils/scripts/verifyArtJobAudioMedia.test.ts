@@ -25,7 +25,13 @@ import {
   isVideoRestyleArtJobPayload,
 } from '../artJobMedia.js'
 
-import { isMesh3dRequest } from '../mesh3dArtJob'
+import {
+  isMesh3dRequest,
+  MESH_REFERENCE_LEASE_MS,
+  meshReferenceLeaseMatches,
+  meshReferenceMime,
+  meshReferenceVisible,
+} from '../mesh3dArtJob'
 
 const B64 = 'A'.repeat(64)
 
@@ -404,4 +410,59 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
   )
   assert.ok(artJobClaimableBy({ prompt: 'image' }, capable))
   assert.ok(artJobClaimableBy({ media: 'audio' }, capable))
+}
+
+{
+  const now = Date.now()
+  const lease = {
+    status: 'RUNNING',
+    engine: 'COMFY',
+    projectSlug: 'holodeck',
+    claimedBy: 'mesh-relay',
+    claimedAt: new Date(now - 1000),
+    attempts: 2,
+  }
+  assert.ok(meshReferenceLeaseMatches(lease, 'mesh-relay', 2, now))
+  assert.ok(!meshReferenceLeaseMatches(lease, 'other-relay', 2, now))
+  assert.ok(!meshReferenceLeaseMatches(lease, 'mesh-relay', 1, now))
+  assert.ok(
+    !meshReferenceLeaseMatches(
+      { ...lease, claimedAt: new Date(now - MESH_REFERENCE_LEASE_MS) },
+      'mesh-relay',
+      2,
+      now,
+    ),
+  )
+  assert.ok(
+    !meshReferenceLeaseMatches(
+      { ...lease, status: 'PENDING' },
+      'mesh-relay',
+      2,
+      now,
+    ),
+  )
+  const image = {
+    userId: 7,
+    isActive: true,
+    isPublic: false,
+    isMature: false,
+  }
+  const owner = { id: 7, isActive: true, showMature: false }
+  assert.ok(meshReferenceVisible(image, owner))
+  assert.ok(!meshReferenceVisible(image, { ...owner, id: 8 }))
+  assert.ok(!meshReferenceVisible({ ...image, isActive: false }, owner))
+  assert.ok(!meshReferenceVisible({ ...image, isMature: true }, owner))
+  assert.ok(!meshReferenceVisible(image, { ...owner, isActive: false }))
+  assert.ok(
+    meshReferenceVisible({ ...image, isPublic: true }, { ...owner, id: 8 }),
+  )
+  assert.equal(
+    meshReferenceMime(Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])),
+    'image/png',
+  )
+  assert.equal(
+    meshReferenceMime(Uint8Array.from([255, 216, 255])),
+    'image/jpeg',
+  )
+  assert.equal(meshReferenceMime(Uint8Array.from([60, 115, 118, 103])), null)
 }

@@ -488,7 +488,7 @@ export default defineEventHandler(async (event) => {
       if (isMesh3dArtJobPayload(candidate.payload)) {
         // Use the same selected candidate and priority tier; never apply the
         // image workflow/coverage normalizer to a typed mesh request.
-        const claimTime = new Date()
+        const meshClaimTime = new Date()
         const won = await prisma.artJob.updateMany({
           where: {
             id: candidate.id,
@@ -499,12 +499,12 @@ export default defineEventHandler(async (event) => {
           },
           data: {
             status: 'RUNNING',
-            claimedAt: claimTime,
+            claimedAt: meshClaimTime,
             claimedBy,
             attempts: { increment: 1 },
             payload: serializeArtJobPayload({
               ...candidate.payload,
-              processingStartedAt: claimTime.toISOString(),
+              processingStartedAt: meshClaimTime.toISOString(),
             }),
           },
         })

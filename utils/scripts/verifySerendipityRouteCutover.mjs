@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
+import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
@@ -427,3 +428,14 @@ assert.match(component, /replySpeech\.clear\(\)/)
 assert.match(store, /async function playDeviceVoice\([\s\S]*?devicePlaybackPlan\(profile, text\)[\s\S]*?await playDevicePlan\(plan\)/)
 assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current\)/)
 assert.match(store, /!current\(\) \|\|\s*turn !== playbackGeneration/)
+
+const voiceThemeNames = ['cyberpunk', 'lemonade', 'To the Moon', 'Sun Set', 'Sun-Set']
+assert.equal(resolveVoiceTheme('to-cyberpunk', voiceThemeNames), 'cyberpunk')
+assert.equal(resolveVoiceTheme('as lemonade', voiceThemeNames), 'lemonade')
+assert.equal(resolveVoiceTheme('to-the-moon', voiceThemeNames), 'To the Moon')
+assert.equal(resolveVoiceTheme('Sun-Set', voiceThemeNames), 'Sun-Set')
+assert.equal(resolveVoiceTheme('sun-set', voiceThemeNames), null)
+assert.equal(resolveVoiceTheme('to-unknown', voiceThemeNames), null)
+assert.equal(resolveVoiceTheme('to-lemonade', [...voiceThemeNames, 'to-lemonade']), 'to-lemonade')
+assert.match(store, /resolveVoiceTheme\(requested,/)
+assert.match(store, /themeStore\.sharedThemes\.map/)

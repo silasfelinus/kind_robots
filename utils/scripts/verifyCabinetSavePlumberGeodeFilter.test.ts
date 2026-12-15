@@ -13,14 +13,20 @@ import {
   parseStage,
   enclosedPipeRooms,
 } from '../arcade/games/savePlumberLevels'
-import { stageNode } from '../arcade/games/savePlumberOverworld'
+import { nodeReachable, stageNode } from '../arcade/games/savePlumberOverworld'
 import {
   HERO_TALL,
   PlumberRun,
   prismMoleTiming,
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
+import {
+  feetRow,
+  frame,
+  jumpTo,
+  pilotUntil,
+  walkTo,
+} from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '6-4')
 const def = CAMPAIGN[index]!
@@ -71,6 +77,7 @@ function fromMap(heroine = 3) {
           score: 0,
           lives: 3,
           tokens: 0,
+          done: ['6-1', '6-2', '6-h', '6-3', '6-f', '6-4'],
         },
       ],
     }),
@@ -151,4 +158,50 @@ for (const heroine of [0, 3]) {
     assert.equal(run.solidAt(bridge.from, bridge.row), 0)
   assert.equal(run.deaths, 0)
 }
+
+// The connected replay starts at the map and drives ordinary button frames
+// throughout. No localized coordinate writes, injected boss HP or clears.
+for (const heroine of [0, 3]) {
+  const run = fromMap(heroine)
+  const start = run.tick
+  const mode = () => run.mode as string
+  const { alcove, checkpoint } = GEODE_FILTER
+  pilotUntil(run, () => run.ground && run.hero.x >= (alcove.door - 5) * TILE)
+  assert.equal(mode(), 'play', 'the connected approach reaches the alcove')
+  assert.ok(run.checkpoints.some((flag) => flag.reached))
+  assert.ok(run.hero.x > checkpoint * TILE)
+  assert.ok(!run.gears.has(def.code), 'the main path misses the Gear')
+
+  if (heroine === 3) {
+    walkTo(run, alcove.door + 0.5)
+    assert.equal(feetRow(run), 21)
+    frame(run, [], ['down'])
+    assert.equal(feetRow(run), alcove.floor)
+    walkTo(run, alcove.gear + 0.5)
+    assert.ok(run.gears.has(def.code), 'the alcove contains the Gear')
+    walkTo(run, alcove.exit + 0.5)
+    frame(run, [], ['down'])
+    assert.equal(feetRow(run), 21)
+    assert.ok(Math.abs(run.hero.x - (alcove.door + 0.5) * TILE) <= TILE)
+  }
+
+  // Follow the regular route to the castle gate and use the shared
+  // predictive button pilot to fight the actual three-phase Prism Mole.
+  pilotUntil(run, () => mode() !== 'play', 60 * 360)
+  assert.equal(mode(), 'clear', 'Prism Mole beaten by ordinary controls')
+  assert.equal(run.boss?.hp, 0)
+  assert.equal(run.clearedExit, 'normal')
+  const seconds = (run.tick - start) / 60
+  console.log(
+    `Geode Filter connected route: heroine ${heroine}, ${seconds.toFixed(2)} s, ${run.deaths} deaths`,
+  )
+  for (let i = 0; i < 1200 && mode() !== 'map'; i++)
+    frame(run, [], mode() === 'victory' && i % 30 === 0 ? ['a'] : [])
+  assert.equal(mode(), 'map', 'castle victory returns to the map')
+  assert.ok(run.done.has('6-castle'))
+  assert.ok(nodeReachable('w7-start', run.progress))
+  assert.equal(run.gears.has(def.code), heroine === 3)
+  assert.ok(!run.roseRailsPowered, 'no chapel clear required')
+}
+
 console.log('Geode Filter: prism alcove, Prism Mole phases and Prism Split: ok')

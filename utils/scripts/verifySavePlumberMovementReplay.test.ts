@@ -1093,7 +1093,8 @@ function scrollRun() {
 }
 
 // Neon Tiles now has a lower shaft below its original secret chamber.
-// The original pipe, gear shelf and normal campaign route remain intact.
+// The original pipe and normal campaign route remain intact; its Gear now
+// sits on the rooftop high road (verifyCabinetSavePlumberNeonTiles.test.ts).
 {
   const def = CAMPAIGN.find((stage) => stage.code === '7-1')!
   const stage = parseStage(def)

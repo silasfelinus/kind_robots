@@ -147,7 +147,6 @@ export const useUserStore = defineStore('userStore', () => {
         new Date(user.value.memberUntil) > new Date()),
   )
   const avatarImage = computed(() => user.value?.avatarImage ?? 'default')
-  const apiKey = computed(() => user.value?.apiKey ?? null)
   // Restriction applied: a CHILD reads false even with showMature set, and even
   // when they are also an ADMIN. Mirrors the server's effectiveShowMature so the
   // UI does not offer content the API will refuse.
@@ -924,7 +923,6 @@ export const useUserStore = defineStore('userStore', () => {
     isMaturityRestricted,
     isMember,
     avatarImage,
-    apiKey,
     showMature,
     matchRecord,
     clickRecord,

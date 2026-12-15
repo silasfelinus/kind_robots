@@ -6,6 +6,7 @@ import { jwtVerify, SignJWT } from 'jose'
 import { errorHandler } from '../../utils/error'
 import { userExists } from '../users'
 import prisma from '../../utils/prisma'
+import { toSessionUser } from '../../utils/sessionUser'
 import type { User } from '~/prisma/generated/prisma/client'
 
 function getJwtSecret(): string {
@@ -173,18 +174,12 @@ export async function validateUserCredentials(
 
     const token = await createToken(user)
 
-    // Never return the bcrypt password hash to any caller (login response,
-    // client logs/caches). Callers that need to verify a password re-fetch and
-    // compare server-side; nothing legitimately consumes this field.
-    const { password: _password, UserRoles, ...safeUser } = user
-
+    // Never return the bcrypt password hash, the personal API key or the
+    // stored token column to any caller (login response, client logs/caches).
+    // `roles` replaces the relation, so the client never sees the join
+    // table's row shape. Primary first.
     return {
-      // `roles` replaces the relation, so the client never sees the join
-      // table's row shape. Primary first.
-      user: {
-        ...safeUser,
-        roles: [...new Set([user.Role, ...UserRoles.map((e) => e.role)])],
-      },
+      user: toSessionUser(user),
       token,
     }
   } catch (error: unknown) {

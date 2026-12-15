@@ -44,6 +44,9 @@ jobs:
       - name: Wiki guides and admin gate contract
         run: npm run test:wiki
 
+      - name: Session user secrets contract
+        run: npx tsx utils/scripts/verifySessionUserSecrets.test.ts
+
       - name: Daily Dream Studio draft request contract
         run: npx tsx utils/scripts/verifyDailyDreamRequest.test.ts
 

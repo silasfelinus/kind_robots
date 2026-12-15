@@ -67,21 +67,10 @@ fail, and the verifier behind it was dead for weeks without anyone noticing.
 
 ## In CI
 
-`.github/workflows/responsive-layout-audit.yml` audits a **deployed** app rather
-than standing up a server in the job. Two reasons:
-
-1. A gallery with no rows renders an empty state whose geometry says nothing
-   about the gallery. Vercel has already built a deployment backed by the real
-   database, so auditing it measures real content.
-2. cypress.yml already proves the wait-for-deploy shape works here.
-
-It runs hourly against production, and — if Vercel's GitHub integration emits
-the event on this repo — on each successful `deployment_status`, which would
-audit a PR's own preview before the change reaches `main`. **No other workflow
-here uses `deployment_status`, so that half is unverified.** It is additive: the
-schedule covers everything regardless. If the Actions tab shows no
-`deployment_status`-triggered runs after a few PRs, delete that trigger rather
-than leave a line that reads like a gate and isn't.
+Open **Actions → Responsive Layout Audit → Run workflow** after a layout
+change is deployed. The audit defaults to `https://kindrobots.org` so it can
+measure populated galleries. Supply a comma-separated list of routes to
+focus the route sweep, or leave the list empty for the full sweep.
 
 The job refuses to measure a deployment whose database is unhealthy, and fails
 loudly on a `401`/`403` protected preview — both would otherwise "pass"

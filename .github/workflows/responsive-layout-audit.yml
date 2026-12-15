@@ -1,13 +1,7 @@
 name: Responsive Layout Audit
 
-# Measures real rendered geometry against the current production site. Preview
-# deployments are retired; scheduled and manual runs exercise kindrobots.org.
+# Run on demand against kindrobots.org or supply a target and specific routes.
 on:
-  schedule:
-    # Daily, not hourly: the sweep costs ~an hour of runner time against
-    # production and competes with PR checks for runner slots. Dispatch
-    # manually after a layout-heavy deploy if you need a fresh reading sooner.
-    - cron: '41 12 * * *' # 12:41 UTC ≈ 4:41am Pacific
   workflow_dispatch:
     inputs:
       base_url:

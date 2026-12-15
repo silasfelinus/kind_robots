@@ -16,7 +16,11 @@ import {
   type LeaseTransport,
 } from '../serendipityBrowserListener.js'
 import { createLocalRecognizer } from '../serendipityLocalSpeech.js'
-import { measureMicLevel, openMicInput } from '../serendipityMicMeter.js'
+import {
+  listMicDevices,
+  measureMicLevel,
+  openMicInput,
+} from '../serendipityMicMeter.js'
 
 const BOOT = 'boot-1'
 const TTL = 15000
@@ -333,6 +337,69 @@ assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
   }
 }
 
+
+{
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  let stops = 0
+  let captured: MediaStreamConstraints | undefined
+  let actual = 'stereo-mix'
+  const track = {
+    readyState: 'live',
+    getSettings: () => ({ deviceId: actual }),
+    stop: () => stops++,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      mediaDevices: {
+        enumerateDevices: async () => [
+          { kind: 'audioinput', deviceId: 'default', label: 'Default' },
+          { kind: 'audioinput', deviceId: 'c270', label: 'Logitech C270' },
+          { kind: 'audioinput', deviceId: 'c270', label: 'Duplicate' },
+          { kind: 'audioinput', deviceId: 'stereo-mix', label: 'Stereo Mix' },
+          { kind: 'videoinput', deviceId: 'camera', label: 'Camera' },
+        ],
+        getUserMedia: async (constraints: MediaStreamConstraints) => {
+          captured = constraints
+          return {
+            getTracks: () => [track],
+            getAudioTracks: () => [track],
+          }
+        },
+      },
+    },
+  })
+  try {
+    assert.deepEqual(await listMicDevices(), [
+      { id: 'c270', label: 'Logitech C270' },
+      { id: 'stereo-mix', label: 'Stereo Mix' },
+    ])
+    const openSelected = () =>
+      openMicInput(
+        () => true,
+        () => {},
+        () => {},
+        'c270',
+      )
+    await assert.rejects(openSelected(), /different microphone/)
+    assert.deepEqual(captured, {
+      audio: { deviceId: { exact: 'c270' } },
+      video: false,
+    })
+    assert.equal(stops, 1, 'wrong input is stopped before recognition')
+    actual = 'c270'
+    const input = await openSelected()
+    assert.ok(input)
+    input.stop()
+    assert.equal(stops, 2)
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original)
+    else Reflect.deleteProperty(globalThis, 'navigator')
+  }
+}
+
 {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
   type Result = {
@@ -501,3 +568,12 @@ assert.match(
 assert.match(store, /voice\.playbackBusy/)
 assert.match(store, /Wake window expired/)
 assert.match(page, /listener\.wakeArmed/)
+
+assert.match(meter, /deviceId: \{ exact: deviceId \}/)
+assert.match(meter, /track\.getSettings\(\)\.deviceId !== deviceId/)
+assert.match(store, /const deviceId = selectedMicId\.value/)
+assert.match(store, /accountKey \+ ':device'/)
+assert.match(store, /actor === accountKey && version === scanVersion/)
+assert.match(store, /no fallback was used/)
+assert.match(page, /data-testid="serendipity-microphone-select"/)
+assert.match(page, /listener\.selectMicDevice/)

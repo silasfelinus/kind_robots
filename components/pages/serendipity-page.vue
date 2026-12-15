@@ -513,6 +513,63 @@
             class="mb-2 flex flex-wrap items-center gap-2"
             data-testid="serendipity-browser-mic"
           >
+            <div
+              class="flex w-full flex-wrap items-end gap-2"
+              data-testid="serendipity-microphone-select"
+            >
+              <label class="min-w-0 flex-1 text-xs font-semibold">
+                Microphone input
+                <select
+                  class="select select-bordered select-sm mt-1 w-full"
+                  :value="listener.selectedMicId"
+                  :disabled="listener.state !== 'off'"
+                  @change="
+                    listener.selectMicDevice(
+                      ($event.target as HTMLSelectElement).value,
+                    )
+                  "
+                >
+                  <option value="">System default (Windows/browser)</option>
+                  <option
+                    v-if="
+                      listener.selectedMicId &&
+                      !listener.micDevices.some(
+                        (device) => device.id === listener.selectedMicId,
+                      )
+                    "
+                    :value="listener.selectedMicId"
+                  >
+                    Saved microphone (not listed)
+                  </option>
+                  <option
+                    v-for="device in listener.micDevices"
+                    :key="device.id"
+                    :value="device.id"
+                  >
+                    {{ device.label }}
+                  </option>
+                </select>
+              </label>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                :disabled="listener.scanningMics"
+                @click="listener.refreshMicDevices()"
+              >
+                {{ listener.scanningMics ? 'Scanning…' : 'Refresh inputs' }}
+              </button>
+              <p class="kr-text-dim-xs w-full">
+                Pause to change inputs. The default may be Stereo Mix; choose
+                your physical microphone to use that exact device.
+              </p>
+              <p
+                v-if="listener.micScanMessage"
+                class="kr-text-dim-xs w-full"
+                role="status"
+              >
+                {{ listener.micScanMessage }}
+              </p>
+            </div>
             <button
               class="btn btn-sm"
               :class="

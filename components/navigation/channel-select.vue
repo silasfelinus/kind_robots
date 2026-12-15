@@ -134,9 +134,7 @@
                 <span
                   class="flex min-w-0 flex-col items-center leading-tight sm:flex-1 sm:items-start"
                 >
-                  <span
-                    class="kr-text-black-sm whitespace-nowrap lg:text-base"
-                  >
+                  <span class="kr-text-black-sm whitespace-nowrap lg:text-base">
                     {{ channel.label }}
                   </span>
                   <span
@@ -407,7 +405,9 @@
                       loading="lazy"
                       class="absolute inset-0 h-full w-full object-cover"
                       @error="
-                        markBroken(imageFor(section.parent.image, block.channel))
+                        markBroken(
+                          imageFor(section.parent.image, block.channel),
+                        )
                       "
                     />
                     <Icon

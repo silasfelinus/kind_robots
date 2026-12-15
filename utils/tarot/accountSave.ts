@@ -32,6 +32,7 @@ export type TarotSettings = {
   textSize: 'sm' | 'md' | 'lg'
   revealSpeed: 'slow' | 'normal' | 'fast'
   reducedMotion: boolean
+  showReversedCards: boolean
   highContrast: boolean
   /** Painted header art above each reader view (t-018). */
   sceneArt: boolean
@@ -49,6 +50,7 @@ export const DEFAULT_TAROT_SETTINGS: TarotSettings = {
   textSize: 'md',
   revealSpeed: 'normal',
   reducedMotion: false,
+  showReversedCards: true,
   highContrast: false,
   sceneArt: true,
   accountSync: true,
@@ -106,6 +108,7 @@ export function sanitizeSettings(value: unknown): TarotSettings {
       d.revealSpeed,
     ),
     reducedMotion: bool(raw.reducedMotion, d.reducedMotion),
+    showReversedCards: bool(raw.showReversedCards, d.showReversedCards),
     highContrast: bool(raw.highContrast, d.highContrast),
     sceneArt: bool(raw.sceneArt, d.sceneArt),
     accountSync: bool(raw.accountSync, d.accountSync),

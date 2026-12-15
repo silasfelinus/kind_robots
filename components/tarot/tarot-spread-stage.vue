@@ -88,6 +88,7 @@ function revealAll() {
 <template>
   <div
     class="tarot-spread flex min-h-0 flex-wrap items-start justify-center gap-2 overflow-y-auto p-2 sm:gap-3"
+    :class="{ 'is-reduced-motion': store.settings.reducedMotion }"
     :data-count="cards.length"
     @click="revealAll"
   >
@@ -115,7 +116,10 @@ function revealAll() {
               :title="drawn.card.title"
               :card-key="drawn.key"
               :image-url="drawn.imageUrl"
-              :reversed="drawn.orientation === 'reversed'"
+              :reversed="
+                store.settings.showReversedCards &&
+                drawn.orientation === 'reversed'
+              "
             />
           </div>
         </div>
@@ -172,7 +176,6 @@ function revealAll() {
               :title="selected.card.title"
               :card-key="selected.key"
               :image-url="selected.imageUrl"
-              :reversed="selected.orientation === 'reversed'"
             />
           </div>
           <div class="min-w-0 space-y-3">
@@ -269,8 +272,23 @@ function revealAll() {
   transform: rotateY(180deg);
 }
 
+.tarot-spread:not(.is-reduced-motion) :deep(.tarot-card-face) {
+  transition: transform 0.3s ease;
+}
+
+.tarot-slot button:focus-visible :deep(.tarot-card-face.is-reversed) {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-slot button:hover :deep(.tarot-card-face.is-reversed) {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tarot-flip {
+  .tarot-flip,
+  .tarot-spread:not(.is-reduced-motion) :deep(.tarot-card-face) {
     transition: none;
   }
 }

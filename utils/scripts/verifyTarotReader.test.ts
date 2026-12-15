@@ -920,4 +920,26 @@ assert.equal(traditionalMeaning('not-a-card'), null)
   assert.match(spread, /aria-label="Close card details"/)
 }
 
+{
+  assert.equal(sanitizeSettings({}).showReversedCards, true)
+  assert.equal(sanitizeSettings({ showReversedCards: false }).showReversedCards, false)
+  assert.equal(sanitizeSettings({ showReversedCards: 'no' }).showReversedCards, true)
+  const save = emptyTarotSave()
+  save.settings.showReversedCards = false
+  assert.equal(
+    parseTarotAccountSave(JSON.stringify(save)).settings.showReversedCards,
+    false,
+  )
+  const stage = readFileSync(
+    new URL('../../components/tarot/tarot-spread-stage.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(stage, /store.settings.showReversedCards\s*&&/)
+  assert.match(stage, /drawn.orientation === 'reversed'/)
+  assert.match(stage, /· Reversed/)
+  assert.match(stage, /button:hover :deep\(\.tarot-card-face.is-reversed\)/)
+  assert.match(stage, /button:focus-visible :deep\(\.tarot-card-face.is-reversed\)/)
+  assert.doesNotMatch(stage, /:reversed="selected.orientation/)
+}
+
 console.log('verifyTarotReader: ok')

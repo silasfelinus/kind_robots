@@ -37,12 +37,7 @@ export default defineEventHandler(async (event) => {
     const job = await prisma.artJob.findUnique({ where: { id } })
     if (
       !job ||
-      !meshReferenceLeaseMatches(
-        job,
-        body?.agentId,
-        body?.attempt,
-        Date.now(),
-      )
+      !meshReferenceLeaseMatches(job, body?.agentId, body?.attempt, Date.now())
     )
       throw missing()
 
@@ -84,7 +79,10 @@ export default defineEventHandler(async (event) => {
     const source = await readArtImageBytes(referenceId)
     if (!source) throw missing()
     if (source.base64.length > Math.ceil(MESH_REFERENCE_MAX_BYTES / 3) * 4)
-      throw createError({ statusCode: 413, message: 'Mesh reference too large.' })
+      throw createError({
+        statusCode: 413,
+        message: 'Mesh reference too large.',
+      })
     const bytes = Buffer.from(source.base64, 'base64')
     const mime = meshReferenceMime(bytes)
     if (!mime)

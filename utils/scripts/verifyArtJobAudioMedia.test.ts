@@ -453,11 +453,16 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
   assert.ok(!meshReferenceVisible({ ...image, isActive: false }, owner))
   assert.ok(!meshReferenceVisible({ ...image, isMature: true }, owner))
   assert.ok(!meshReferenceVisible(image, { ...owner, isActive: false }))
-  assert.ok(meshReferenceVisible({ ...image, isPublic: true }, { ...owner, id: 8 }))
+  assert.ok(
+    meshReferenceVisible({ ...image, isPublic: true }, { ...owner, id: 8 }),
+  )
   assert.equal(
     meshReferenceMime(Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])),
     'image/png',
   )
-  assert.equal(meshReferenceMime(Uint8Array.from([255, 216, 255])), 'image/jpeg')
+  assert.equal(
+    meshReferenceMime(Uint8Array.from([255, 216, 255])),
+    'image/jpeg',
+  )
   assert.equal(meshReferenceMime(Uint8Array.from([60, 115, 118, 103])), null)
 }

@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto'
 import { createError } from 'h3'
 import { GrantSubject } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import { loadFacetCatalogEntries } from './facetCatalog'
 import {
   viewerShowsMature,
   visibilityWhere,
@@ -121,6 +122,7 @@ export async function assertDailyDreamReferences(
 // Non-public or mature image paths are deliberately not exposed by this list.
 const referenceCardSelect = {
   id: true,
+  FacetLinks: { select: { facetId: true } },
   compactArtPrompt: true,
   imagePath: true,
   isPublic: true,
@@ -197,16 +199,19 @@ export async function listDailyDreamReferenceCards(
   const named = {
     ...args,
     where: { ...where, name: { contains: search } },
-    select: { ...referenceCardSelect, name: true } as const,
+    select: { ...referenceCardSelect, name: true, description: true } as const,
   }
   const titled = {
     ...args,
     where: { ...where, title: { contains: search } },
-    select: { ...referenceCardSelect, title: true } as const,
+    select: { ...referenceCardSelect, title: true, description: true } as const,
   }
   const rows =
     kind === 'character'
-      ? await prisma.character.findMany(named)
+      ? await prisma.character.findMany({
+          ...named,
+          select: { ...referenceCardSelect, name: true, backstory: true },
+        })
       : kind === 'reward'
         ? await prisma.reward.findMany(named)
         : kind === 'bot'
@@ -224,6 +229,28 @@ export async function listDailyDreamReferenceCards(
                   },
                 })
   const page = rows.slice(0, REFERENCE_PAGE_SIZE)
+  const facetIds = [
+    ...new Set(
+      page.flatMap((row) => row.FacetLinks.map((link) => link.facetId)),
+    ),
+  ]
+  const eligibleFacets = facetIds.length
+    ? await loadFacetCatalogEntries({
+        facetIds,
+        userId: scope.user.id ?? undefined,
+        isAdmin: scope.isAdmin,
+        includeMature: scope.isMature && viewerShowsMature(scope.user),
+        take: facetIds.length,
+      })
+    : []
+  const facetsById = new Map(
+    eligibleFacets
+      .filter((facet) => !scope.isPublic || facet.isPublic)
+      .map((facet) => [
+        facet.id,
+        { id: facet.id, title: facet.title, taxonomy: facet.taxonomy },
+      ]),
+  )
   return {
     items: page.map((row) => {
       const label = 'name' in row ? row.name : row.title
@@ -233,6 +260,11 @@ export async function listDailyDreamReferenceCards(
         kind,
         label,
         clause: compactArtReferenceClause(label, row.compactArtPrompt),
+        description: 'backstory' in row ? row.backstory : row.description,
+        facets: row.FacetLinks.flatMap(({ facetId }) => {
+          const facet = facetsById.get(facetId)
+          return facet ? [facet] : []
+        }),
         imageUrl,
       }
     }),

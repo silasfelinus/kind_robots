@@ -70,6 +70,7 @@
                 :allow-mature="mature"
                 :owner-only-private="true"
                 :allow-artwork-request="false"
+                inspect-on-click
                 compact
               />
             </div>
@@ -95,7 +96,7 @@
               :key="output.key"
               type="button"
               class="group relative aspect-3/4 overflow-hidden rounded-2xl border-2 border-white/15 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-primary"
-              :aria-label="'Edit ' + output.kind"
+              :aria-label="'Edit ' + dailyDreamOutputLabel(output.kind)"
               @click="editingKey = output.key"
             >
               <dream-studio-output-card-art
@@ -104,7 +105,7 @@
               />
               <div class="absolute inset-x-0 bottom-0 space-y-1 p-3">
                 <p class="font-serif text-xl font-black leading-none">
-                  {{ output.kind }}
+                  {{ dailyDreamOutputLabel(output.kind) }}
                 </p>
                 <p class="line-clamp-3 text-xs leading-snug opacity-85">
                   {{ output.direction || 'Tap to add a detail' }}
@@ -146,7 +147,7 @@
                 />
                 <span class="absolute inset-0 flex items-center pl-2"
                   ><span class="rounded-full bg-neutral/80 px-2 py-0.5"
-                    >+ {{ kind }}</span
+                    >+ {{ dailyDreamOutputLabel(kind) }}</span
                   ></span
                 >
               </button>
@@ -279,7 +280,7 @@
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-6"
             role="dialog"
             aria-modal="true"
-            :aria-label="'Edit ' + output.kind"
+            :aria-label="'Edit ' + dailyDreamOutputLabel(output.kind)"
             @click.self="editingKey = ''"
             @keydown.esc="editingKey = ''"
           >
@@ -291,7 +292,7 @@
                 <h3
                   class="absolute bottom-3 left-4 font-serif text-3xl font-black text-neutral-content"
                 >
-                  {{ output.kind }}
+                  {{ dailyDreamOutputLabel(output.kind) }}
                 </h3>
               </div>
               <div class="kr-pane-scroll min-h-0 flex-1 space-y-3 p-4">
@@ -300,18 +301,21 @@
                   maxlength="2000"
                   class="textarea textarea-bordered w-full text-base"
                   rows="3"
-                  :aria-label="output.kind + ' detail'"
+                  :aria-label="dailyDreamOutputLabel(output.kind) + ' detail'"
                   :placeholder="
-                    'Describe this ' + output.kind.toLowerCase() + '…'
+                    'Describe this ' +
+                    dailyDreamOutputLabel(output.kind).toLowerCase() +
+                    '…'
                   "
                 />
                 <art-facet-selector
                   v-model="output.facetIds"
-                  :label="output.kind + ' facets'"
+                  :label="dailyDreamOutputLabel(output.kind) + ' facets'"
                   :public-only="visibility === 'public'"
                   :allow-mature="mature"
                   :owner-only-private="true"
                   :allow-artwork-request="false"
+                  inspect-on-click
                   compact
                 />
                 <daily-dream-reference-picker
@@ -412,7 +416,7 @@
                 <img
                   v-if="deliveredArt(draft, output.key)"
                   :src="deliveredArt(draft, output.key)!"
-                  :alt="output.kind"
+                  :alt="dailyDreamOutputLabel(output.kind)"
                   loading="lazy"
                   class="absolute inset-0 size-full object-cover"
                 />
@@ -423,7 +427,9 @@
               <p class="line-clamp-2 text-sm font-bold leading-tight">
                 {{
                   draft.input.sharedDirection ||
-                  draft.input.outputs.map((output) => output.kind).join(' · ')
+                  draft.input.outputs
+                    .map((output) => dailyDreamOutputLabel(output.kind))
+                    .join(' · ')
                 }}
               </p>
               <p class="flex flex-wrap items-center gap-1 text-[11px]">
@@ -650,6 +656,7 @@ import {
   DAILY_DREAM_MAX_OUTPUTS,
   DAILY_DREAM_MAX_TOTAL_REFERENCES,
   DAILY_DREAM_OUTPUT_KINDS,
+  dailyDreamOutputLabel,
   effectiveDailyDreamFacetIds,
   type DailyDreamOutputInput,
   type DailyDreamOutputKind,

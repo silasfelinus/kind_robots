@@ -66,7 +66,7 @@ const glyph = computed(() => {
 <template>
   <div
     class="tarot-card-face relative aspect-[2/3] w-full overflow-hidden rounded-xl"
-    :class="{ 'rotate-180': reversed && side === 'face' }"
+    :class="{ 'is-reversed': reversed && side === 'face' }"
   >
     <template v-if="side === 'back'">
       <img
@@ -109,6 +109,10 @@ const glyph = computed(() => {
   background: #16112e;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
   container-type: inline-size;
+}
+
+.tarot-card-face.is-reversed {
+  transform: rotate(180deg);
 }
 
 .tarot-face-fallback {

@@ -211,6 +211,24 @@ function reset() {
         <input
           type="checkbox"
           class="toggle toggle-sm"
+          :checked="store.settings.showReversedCards"
+          @change="
+            store.updateSettings({
+              showReversedCards: ($event.target as HTMLInputElement).checked,
+            })
+          "
+        />
+        <span>
+          Show reversed cards upside down
+          <span class="block text-xs opacity-75">
+            Hover to view upright. Reversed meanings stay the same.
+          </span>
+        </span>
+      </label>
+      <label class="flex items-center gap-3">
+        <input
+          type="checkbox"
+          class="toggle toggle-sm"
           :checked="store.settings.highContrast"
           @change="
             store.updateSettings({

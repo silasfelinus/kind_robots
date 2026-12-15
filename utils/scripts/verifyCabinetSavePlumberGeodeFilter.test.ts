@@ -1,3 +1,5 @@
+import { geodeFilterArt, geodeFilterAlcoveSlot } from '../arcade/games/savePlumberArt'
+import { GEODE_FILTER_DELIVERY_CANDIDATES, PLUMBER_DELIVERY_ART, parsePlumberKeeperKeys } from '../arcade/games/savePlumberArtDelivery'
 // t-072: castle 6-4 remains the castle, with the filter-bed checkpoint,
 // prism alcove and the Prism Mole's faster dig/tell cycles and four rays.
 // Localized boss-phase setup, then real update frames. Full course
@@ -263,3 +265,17 @@ for (const heroine of [0, 3]) {
 }
 
 console.log('Geode Filter: prism alcove, Prism Mole phases and Prism Split: ok')
+
+assert.equal(geodeFilterArt('6-drop'), null)
+assert.equal(geodeFilterArt('6-4')?.backdrop, GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterBackdrop.path)
+assert.deepEqual(
+  Object.values(GEODE_FILTER_DELIVERY_CANDIDATES).map((keeper) => [keeper.job, keeper.image]),
+  [[83768, 290008], [83769, 290009], [83770, 290010], [83771, 290011], [83772, 290012]],
+)
+for (const [key, keeper] of Object.entries(GEODE_FILTER_DELIVERY_CANDIDATES)) {
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(PLUMBER_DELIVERY_ART[key as keyof typeof GEODE_FILTER_DELIVERY_CANDIDATES], keeper)
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+}
+const alcoveSlot = geodeFilterAlcoveSlot()
+assert.equal(alcoveSlot.y + alcoveSlot.h, GEODE_FILTER.alcove.floor * TILE)

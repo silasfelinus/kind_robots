@@ -50,6 +50,8 @@ import {
   quartzKeepArt,
   quartzCuttingBackdrop,
   longDropArt,
+  geodeFilterArt,
+  geodeFilterAlcoveSlot,
   longDropArtSlots,
   neonTilesArt,
   neonTilesArtSlots,
@@ -283,6 +285,7 @@ import {
   type PipeRoom,
   type Stage,
   type StageDef,
+  GEODE_FILTER,
   NEON_ROOF_START,
   neonSignLetter,
 } from './savePlumberLevels'
@@ -16686,6 +16689,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const max = Math.max(1, this.stage.cols * TILE - W)
     const painted = !this.customLevel && !this.endless && !this.highContrast
     const quartz = painted ? quartzKeepArt(this.stage.code) : null
+    const geode = painted ? geodeFilterArt(this.stage.code) : null
+    const filterBed =
+      Math.abs((this.camera + W / 2) / TILE - GEODE_FILTER.checkpoint) < 30
     const strongman = painted
       ? strongmanBackdrops(this.stage.code, (this.camera + W / 2) / TILE)
       : null
@@ -16701,6 +16707,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.customLevel && !this.endless && !this.highContrast
         ? (strongman?.base ??
             quartz?.halls ??
+            (geode && (filterBed ? geode.bed : geode.backdrop)) ??
             longDropArt(this.stage.code)?.shaft ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
@@ -16719,7 +16726,11 @@ export class PlumberRun implements ArcadeGameInstance {
               : null))
         : null,
       // Exclude the painted walkway: only solid terrain should span a pit.
-      quartz ? { top: 0, bottom: 0.76 } : innBackdropBand(this.stage.code),
+      quartz
+        ? { top: 0, bottom: 0.76 }
+        : geode
+          ? { top: 0, bottom: filterBed ? 0.49 : 0.7 }
+          : innBackdropBand(this.stage.code),
     )
     // The next act's backdrop fades in over the act boundary; Thunder
     // Station's storm sky over the splice into the station extension, and
@@ -17127,6 +17138,23 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(slot.x, slot.y, slot.w, slot.h)
           }
         }
+      }
+    }
+    if (geode) {
+      const alcove = stagePlate(geode.alcove)
+      if (alcove) {
+        const { x, y, w, h } = geodeFilterAlcoveSlot()
+        g.drawImage(
+          alcove,
+          0,
+          alcove.naturalHeight * 0.33,
+          alcove.naturalWidth,
+          alcove.naturalHeight * 0.45,
+          x,
+          y,
+          w,
+          h,
+        )
       }
     }
     const dropArt = painted ? longDropArt(this.stage.code) : null
@@ -21997,6 +22025,17 @@ export class PlumberRun implements ArcadeGameInstance {
         g.save()
         g.fillStyle = bridge.color
         g.fillRect(plateX, plateY - 3, TILE, 3)
+        const art =
+          !this.highContrast && !this.customLevel && !this.endless
+            ? geodeFilterArt(this.stage.code)
+            : null
+        const segment = art && lit ? keyedSprite(art.bridge) : null
+        if (segment) {
+          for (let col = bridge.from; col <= bridge.to; col += 4) {
+            const width = Math.min(4, bridge.to - col + 1) * TILE
+            g.drawImage(segment.canvas, col * TILE, bridge.row * TILE, width, 12)
+          }
+        }
         g.globalAlpha *= lit ? 0.85 : 0.25
         g.fillRect(
           bridge.from * TILE,
@@ -23124,6 +23163,11 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 78
             : 72
     if (boss.kind === 'burrow' && boss.state === 'tell') {
+      const art =
+        !this.highContrast && !this.customLevel && !this.endless
+          ? geodeFilterArt(this.stage.code)
+          : null
+      if (art) drawSprite(g, art.burrow, boss.x, boss.y, 20)
       const glow = 0.4 + 0.4 * Math.sin(this.tick / 3)
       g.fillStyle = `rgba(201, 182, 255, ${glow})`
       g.beginPath()

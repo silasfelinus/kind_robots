@@ -984,7 +984,37 @@ export const NEON_TILES_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Geode Filter originals reviewed from Actions artifact 16928874468.
+export const GEODE_FILTER_DELIVERY_CANDIDATES = {
+  geodeFilterBackdrop: {
+    path: `${ROOT}/props/geode-filter-backdrop.webp`,
+    job: 83768,
+    image: 290008,
+  },
+  geodeFilterBed: {
+    path: `${ROOT}/props/geode-filter-bed.webp`,
+    job: 83769,
+    image: 290009,
+  },
+  geodeFilterAlcove: {
+    path: `${ROOT}/props/geode-filter-prism-alcove.webp`,
+    job: 83770,
+    image: 290010,
+  },
+  geodeFilterBridge: {
+    path: `${ROOT}/props/geode-filter-prism-bridge.webp`,
+    job: 83771,
+    image: 290011,
+  },
+  geodeFilterBurrow: {
+    path: `${ROOT}/props/geode-filter-burrow-marker.webp`,
+    job: 83772,
+    image: 290012,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...GEODE_FILTER_DELIVERY_CANDIDATES,
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,
   ...FOREMAN_DELIVERY_CANDIDATES,

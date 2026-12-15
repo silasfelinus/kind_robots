@@ -8,8 +8,8 @@ const harness = `
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
-import { LONG_DROP_DELIVERY_CANDIDATES, QUARTZ_KEEP_DELIVERY_CANDIDATES } from './utils/arcade/games/savePlumberArtDelivery.ts'
-const keepers = process.env.PLUMBER_ART_BATCH === 'long-drop' ? LONG_DROP_DELIVERY_CANDIDATES : QUARTZ_KEEP_DELIVERY_CANDIDATES
+import { LONG_DROP_DELIVERY_CANDIDATES, GEODE_FILTER_DELIVERY_CANDIDATES, QUARTZ_KEEP_DELIVERY_CANDIDATES } from './utils/arcade/games/savePlumberArtDelivery.ts'
+const keepers = process.env.PLUMBER_ART_BATCH === 'long-drop' ? LONG_DROP_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'geode-filter' ? GEODE_FILTER_DELIVERY_CANDIDATES : QUARTZ_KEEP_DELIVERY_CANDIDATES
 const scenario = process.env.QUARTZ_TEST_SCENARIO
 const bytes = await sharp({
   create: { width: 400, height: 250, channels: 3, background: '#765432' },
@@ -49,7 +49,7 @@ await import('./utils/scripts/verifyPlumberQuartzKeepInstalled.ts')
 
 const root = mkdtempSync(path.join(tmpdir(), 'quartz-keep-receipts-'))
 try {
-  for (const batch of ['quartz-keep', 'long-drop'])
+  for (const batch of ['quartz-keep', 'long-drop', 'geode-filter'])
     for (const [scenario, mode, approval, expected, writes] of [
       ['missing', 'preflight', '', 0, 0],
       ['missing', 'audit', '', 1, 0],

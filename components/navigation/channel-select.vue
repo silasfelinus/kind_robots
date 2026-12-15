@@ -98,7 +98,9 @@
               "
               :aria-label="'Browse ' + channel.label + ' destinations'"
               :aria-current="
-                previewedChannel?.channelKey === channel.channelKey ? 'true' : undefined
+                previewedChannel?.channelKey === channel.channelKey
+                  ? 'true'
+                  : undefined
               "
               @click="previewChannel(channel)"
             >
@@ -177,7 +179,9 @@
                   ? 'btn-primary'
                   : 'btn-ghost border border-base-300/70'
               "
-              :aria-current="tab.tabKey === activeTab?.tabKey ? 'page' : undefined"
+              :aria-current="
+                tab.tabKey === activeTab?.tabKey ? 'page' : undefined
+              "
               @click="selectTab(activeChannel, tab)"
             >
               <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />

@@ -86,4 +86,3 @@ export function initiallyExpandedSections(
     ? new Set([launcherSectionId(channel.channelKey, section.key)])
     : new Set()
 }
-

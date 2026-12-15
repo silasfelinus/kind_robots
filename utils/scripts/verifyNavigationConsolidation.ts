@@ -77,9 +77,13 @@ assert.ok(
   channelSelect.includes(':name="activeTab?.icon || activeChannel.icon"') &&
     channelSelect.includes('{{ currentPageTitle }}') &&
     channelSelect.includes('{{ currentPageSubtitle }}') &&
-    channelSelect.includes('Navigate workspace — ${currentPageTitle}') &&
-    channelSelect.includes('aria-label="Current page"'),
+    channelSelect.includes('Navigate workspace — ${currentPageTitle}'),
   'both launcher triggers must display the authored page title, description and icon rather than a duplicate header caption',
+)
+assert.doesNotMatch(
+  channelSelect,
+  /Now visiting|aria-label="Current page"/,
+  'the duplicated in-flyout current-page panel must not return; the trigger already names the page (owner direction 2026-12-15)',
 )
 assert.ok(
   channelSelect.includes('v-if="unifiedMobile"') &&

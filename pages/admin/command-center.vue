@@ -224,7 +224,7 @@
             <icon name="kind-icon:eye-off" class="size-4" />
           </button>
         </header>
-        <div class="flex shrink-0 justify-end gap-1">
+        <div v-if="!habitat.minimized" class="flex shrink-0 justify-end gap-1">
           <button
             type="button"
             class="btn btn-ghost btn-xs"
@@ -237,7 +237,7 @@
           <button
             type="button"
             class="btn btn-ghost btn-xs"
-            :disabled="store.layout.at(-1)?.key === habitat.key"
+            :disabled="store.layout[store.layout.length - 1]?.key === habitat.key"
             :aria-label="`Move ${habitat.def.title} later`"
             @click="store.moveHabitat(habitat.key, 1)"
           >

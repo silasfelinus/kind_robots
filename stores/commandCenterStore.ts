@@ -75,6 +75,8 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     if (!userStore.isAdmin) return
     const version = ++layoutVersion
     const actor = userStore.userId
+    await saveChain.catch(() => {})
+    if (version !== layoutVersion || userStore.userId !== actor) return
     const res = await performFetch<{ layout: unknown; layouts?: unknown }>(
       '/api/users/me/command-center-layout',
       { method: 'GET' },
@@ -88,12 +90,19 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     }
     layoutError.value = ''
     const raw = res.data?.layouts
+    if (raw === null) {
+      layoutError.value = 'Saved layout cannot be read safely.'
+      return
+    }
     const saved = normalizeDeviceLayouts(
       raw && typeof raw === 'object'
         ? { version: 1, ...raw }
         : res.data?.layout,
     )
-    if (!saved) return
+    if (!saved) {
+      layoutError.value = 'Saved layout cannot be read safely.'
+      return
+    }
     for (const key of ['phone', 'tablet', 'desktop'] as const) {
       if (!editedDevices.has(key)) layouts.value[key] = saved[key]
     }
@@ -107,6 +116,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     if (!userStore.isAdmin || actor === null || userStore.userId !== actor)
       return
     saveChain = saveChain.catch(() => {}).then(async () => {
+      let failure = ''
       for (const [key, value] of changes) {
         if (!userStore.isAdmin || userStore.userId !== actor) return
         const res = await performFetch(
@@ -119,8 +129,10 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
           15_000,
         )
         if (userStore.userId !== actor) return
-        layoutError.value = res.success ? '' : res.message || 'Layout not saved.'
+        if (!res.success) failure = res.message || 'Layout not saved.'
       }
+      if (userStore.userId === actor && userStore.isAdmin)
+        layoutError.value = failure
     })
   }
 
@@ -171,11 +183,11 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
 
   function focus(key: HabitatKey) {
     const item = entry(key)
-    const changed = item.hidden || item.minimized
-    item.hidden = false
-    item.minimized = false
     focusedKey.value = key
-    if (changed) edited()
+    if (item.hidden) {
+      item.hidden = false
+      edited()
+    }
   }
 
   function unfocus() {

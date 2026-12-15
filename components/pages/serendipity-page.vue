@@ -231,15 +231,20 @@
               />
             </Transition>
             <p
-              v-if="companionPortrait && portraitPlayback.preference.mode !== 'static'"
+              v-if="
+                companionPortrait &&
+                portraitPlayback.preference.mode !== 'static'
+              "
               class="absolute bottom-3 left-3 z-10 rounded-lg bg-base-100/90 px-2 py-1 text-xs"
               role="status"
             >
-              {{ portraitPlayback.loading
-                ? 'Loading cached expressions…'
-                : portraitPlayback.available.length
-                  ? portraitPlayback.available.length + ' cached expressions'
-                  : 'Original portrait · no reviewed expressions loaded' }}
+              {{
+                portraitPlayback.loading
+                  ? 'Loading cached expressions…'
+                  : portraitPlayback.available.length
+                    ? portraitPlayback.available.length + ' cached expressions'
+                    : 'Original portrait · no reviewed expressions loaded'
+              }}
             </p>
             <div
               v-if="!companionPortrait"
@@ -496,7 +501,10 @@
           </div>
         </details>
 
-        <details class="kr-panel-tint-compact" data-testid="serendipity-portrait-playback">
+        <details
+          class="kr-panel-tint-compact"
+          data-testid="serendipity-portrait-playback"
+        >
           <summary class="cursor-pointer text-xs font-semibold">
             Living portraits
           </summary>
@@ -506,27 +514,43 @@
               <select
                 class="select select-sm mt-1 w-full"
                 :value="portraitPlayback.preference.mode"
-                @change="portraitPlayback.setMode(($event.target as HTMLSelectElement).value)"
+                @change="
+                  portraitPlayback.setMode(
+                    ($event.target as HTMLSelectElement).value,
+                  )
+                "
               >
                 <option value="static">Static</option>
                 <option value="timed">Timed cached expressions</option>
                 <option value="reactive">Change after a reply</option>
               </select>
             </label>
-            <label v-if="portraitPlayback.preference.mode === 'timed'" class="text-xs">
+            <label
+              v-if="portraitPlayback.preference.mode === 'timed'"
+              class="text-xs"
+            >
               Refresh interval
               <select
                 class="select select-sm mt-1 w-full"
                 :value="portraitPlayback.preference.seconds"
-                @change="portraitPlayback.setSeconds(Number(($event.target as HTMLSelectElement).value))"
+                @change="
+                  portraitPlayback.setSeconds(
+                    Number(($event.target as HTMLSelectElement).value),
+                  )
+                "
               >
-                <option v-for="seconds in PORTRAIT_INTERVALS" :key="seconds" :value="seconds">
+                <option
+                  v-for="seconds in PORTRAIT_INTERVALS"
+                  :key="seconds"
+                  :value="seconds"
+                >
                   {{ seconds }} seconds
                 </option>
               </select>
             </label>
             <p class="kr-text-dim-xs w-full">
-              Uses reviewed cached artwork only. No new GPU jobs are started by these controls.
+              Uses reviewed cached artwork only. No new GPU jobs are started by
+              these controls.
             </p>
           </div>
         </details>

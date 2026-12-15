@@ -91,7 +91,9 @@ export function commissionedStageArt(
   const approved = APPROVED_PORTRAIT_VARIANTS[variant]
   if (!approved) return null
   const mature = PORTRAIT_VARIANT_SLOTS.sabrina.some((key) => key === slot)
-  const standard = PORTRAIT_VARIANT_SLOTS.serendipity.some((key) => key === slot)
+  const standard = PORTRAIT_VARIANT_SLOTS.serendipity.some(
+    (key) => key === slot,
+  )
   if (!mature && !standard) return null
   return { ...approved, mature, dimensions: [832, 1248] }
 }

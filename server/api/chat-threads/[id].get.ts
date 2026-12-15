@@ -41,11 +41,10 @@ export default defineEventHandler(async (event) => {
       where: { threadId: thread.id, sender: 'PARTNER', readByUserAt: null },
       data: { readByUserAt: now },
     })
-    if (thread.unreadCount)
-      await prisma.chatThread.update({
-        where: { id: thread.id },
-        data: { unreadCount: 0 },
-      })
+    await prisma.chatThread.updateMany({
+      where: { id: thread.id, unreadCount: { gt: 0 } },
+      data: { unreadCount: 0 },
+    })
     const messages = await prisma.chatMessage.findMany({
       where: { threadId: thread.id },
       orderBy: { id: 'desc' },

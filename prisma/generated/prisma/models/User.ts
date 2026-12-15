@@ -132,6 +132,7 @@ export type UserMinAggregateOutputType = {
   restrictedReason: string | null
   introDismissedAt: Date | null
   commandCenterLayout: string | null
+  showChatButton: boolean | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -208,6 +209,7 @@ export type UserMaxAggregateOutputType = {
   restrictedReason: string | null
   introDismissedAt: Date | null
   commandCenterLayout: string | null
+  showChatButton: boolean | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -284,6 +286,7 @@ export type UserCountAggregateOutputType = {
   restrictedReason: number
   introDismissedAt: number
   commandCenterLayout: number
+  showChatButton: number
   _all: number
 }
 
@@ -394,6 +397,7 @@ export type UserMinAggregateInputType = {
   restrictedReason?: true
   introDismissedAt?: true
   commandCenterLayout?: true
+  showChatButton?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -470,6 +474,7 @@ export type UserMaxAggregateInputType = {
   restrictedReason?: true
   introDismissedAt?: true
   commandCenterLayout?: true
+  showChatButton?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -546,6 +551,7 @@ export type UserCountAggregateInputType = {
   restrictedReason?: true
   introDismissedAt?: true
   commandCenterLayout?: true
+  showChatButton?: true
   _all?: true
 }
 
@@ -709,6 +715,7 @@ export type UserGroupByOutputType = {
   restrictedReason: string | null
   introDismissedAt: Date | null
   commandCenterLayout: string | null
+  showChatButton: boolean
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
   _sum: UserSumAggregateOutputType | null
@@ -808,6 +815,7 @@ export type UserWhereInput = {
   restrictedReason?: Prisma.StringNullableFilter<"User"> | string | null
   introDismissedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   commandCenterLayout?: Prisma.StringNullableFilter<"User"> | string | null
+  showChatButton?: Prisma.BoolFilter<"User"> | boolean
   Achievements?: Prisma.AchievementRecordListRelationFilter
   AgentCredentials?: Prisma.AgentCredentialListRelationFilter
   AppRepos?: Prisma.AppRepoListRelationFilter
@@ -950,6 +958,7 @@ export type UserOrderByWithRelationInput = {
   restrictedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   introDismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   commandCenterLayout?: Prisma.SortOrderInput | Prisma.SortOrder
+  showChatButton?: Prisma.SortOrder
   Achievements?: Prisma.AchievementRecordOrderByRelationAggregateInput
   AgentCredentials?: Prisma.AgentCredentialOrderByRelationAggregateInput
   AppRepos?: Prisma.AppRepoOrderByRelationAggregateInput
@@ -1096,6 +1105,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   restrictedReason?: Prisma.StringNullableFilter<"User"> | string | null
   introDismissedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   commandCenterLayout?: Prisma.StringNullableFilter<"User"> | string | null
+  showChatButton?: Prisma.BoolFilter<"User"> | boolean
   Achievements?: Prisma.AchievementRecordListRelationFilter
   AgentCredentials?: Prisma.AgentCredentialListRelationFilter
   AppRepos?: Prisma.AppRepoListRelationFilter
@@ -1238,6 +1248,7 @@ export type UserOrderByWithAggregationInput = {
   restrictedReason?: Prisma.SortOrderInput | Prisma.SortOrder
   introDismissedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   commandCenterLayout?: Prisma.SortOrderInput | Prisma.SortOrder
+  showChatButton?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -1322,6 +1333,7 @@ export type UserScalarWhereWithAggregatesInput = {
   restrictedReason?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   introDismissedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   commandCenterLayout?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  showChatButton?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
 }
 
 export type UserCreateInput = {
@@ -1396,6 +1408,7 @@ export type UserCreateInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -1538,6 +1551,7 @@ export type UserUncheckedCreateInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -1677,6 +1691,7 @@ export type UserUpdateInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -1819,6 +1834,7 @@ export type UserUncheckedUpdateInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -1960,6 +1976,7 @@ export type UserCreateManyInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
 }
 
 export type UserUpdateManyMutationInput = {
@@ -2034,6 +2051,7 @@ export type UserUpdateManyMutationInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -2110,6 +2128,7 @@ export type UserUncheckedUpdateManyInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -2212,6 +2231,7 @@ export type UserCountOrderByAggregateInput = {
   restrictedReason?: Prisma.SortOrder
   introDismissedAt?: Prisma.SortOrder
   commandCenterLayout?: Prisma.SortOrder
+  showChatButton?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
@@ -2304,6 +2324,7 @@ export type UserMaxOrderByAggregateInput = {
   restrictedReason?: Prisma.SortOrder
   introDismissedAt?: Prisma.SortOrder
   commandCenterLayout?: Prisma.SortOrder
+  showChatButton?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -2380,6 +2401,7 @@ export type UserMinOrderByAggregateInput = {
   restrictedReason?: Prisma.SortOrder
   introDismissedAt?: Prisma.SortOrder
   commandCenterLayout?: Prisma.SortOrder
+  showChatButton?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
@@ -3480,6 +3502,7 @@ export type UserCreateWithoutArtImagesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -3621,6 +3644,7 @@ export type UserUncheckedCreateWithoutArtImagesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -3764,6 +3788,7 @@ export type UserCreateWithoutArtImageInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -3904,6 +3929,7 @@ export type UserUncheckedCreateWithoutArtImageInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -4064,6 +4090,7 @@ export type UserUpdateWithoutArtImagesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -4205,6 +4232,7 @@ export type UserUncheckedUpdateWithoutArtImagesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -4364,6 +4392,7 @@ export type UserScalarWhereInput = {
   restrictedReason?: Prisma.StringNullableFilter<"User"> | string | null
   introDismissedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   commandCenterLayout?: Prisma.StringNullableFilter<"User"> | string | null
+  showChatButton?: Prisma.BoolFilter<"User"> | boolean
 }
 
 export type UserCreateWithoutArtCollectionsInput = {
@@ -4438,6 +4467,7 @@ export type UserCreateWithoutArtCollectionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -4579,6 +4609,7 @@ export type UserUncheckedCreateWithoutArtCollectionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -4733,6 +4764,7 @@ export type UserUpdateWithoutArtCollectionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -4874,6 +4906,7 @@ export type UserUncheckedUpdateWithoutArtCollectionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -5012,6 +5045,7 @@ export type UserCreateWithoutBotsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -5153,6 +5187,7 @@ export type UserUncheckedCreateWithoutBotsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -5307,6 +5342,7 @@ export type UserUpdateWithoutBotsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -5448,6 +5484,7 @@ export type UserUncheckedUpdateWithoutBotsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -5586,6 +5623,7 @@ export type UserCreateWithoutCharactersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -5727,6 +5765,7 @@ export type UserUncheckedCreateWithoutCharactersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -5881,6 +5920,7 @@ export type UserUpdateWithoutCharactersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -6022,6 +6062,7 @@ export type UserUncheckedUpdateWithoutCharactersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -6160,6 +6201,7 @@ export type UserCreateWithoutChatsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -6301,6 +6343,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -6455,6 +6498,7 @@ export type UserUpdateWithoutChatsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -6596,6 +6640,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -6734,6 +6779,7 @@ export type UserCreateWithoutDreamsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -6875,6 +6921,7 @@ export type UserUncheckedCreateWithoutDreamsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -7029,6 +7076,7 @@ export type UserUpdateWithoutDreamsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -7170,6 +7218,7 @@ export type UserUncheckedUpdateWithoutDreamsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -7308,6 +7357,7 @@ export type UserCreateWithoutProjectsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -7449,6 +7499,7 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -7603,6 +7654,7 @@ export type UserUpdateWithoutProjectsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -7744,6 +7796,7 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -7882,6 +7935,7 @@ export type UserCreateWithoutFacetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -8023,6 +8077,7 @@ export type UserUncheckedCreateWithoutFacetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -8177,6 +8232,7 @@ export type UserUpdateWithoutFacetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -8318,6 +8374,7 @@ export type UserUncheckedUpdateWithoutFacetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -8456,6 +8513,7 @@ export type UserCreateWithoutLogsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -8597,6 +8655,7 @@ export type UserUncheckedCreateWithoutLogsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -8751,6 +8810,7 @@ export type UserUpdateWithoutLogsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -8892,6 +8952,7 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -9030,6 +9091,7 @@ export type UserCreateWithoutManaTransactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -9171,6 +9233,7 @@ export type UserUncheckedCreateWithoutManaTransactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -9325,6 +9388,7 @@ export type UserUpdateWithoutManaTransactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -9466,6 +9530,7 @@ export type UserUncheckedUpdateWithoutManaTransactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -9604,6 +9669,7 @@ export type UserCreateWithoutMissionRemittancesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -9745,6 +9811,7 @@ export type UserUncheckedCreateWithoutMissionRemittancesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -9899,6 +9966,7 @@ export type UserUpdateWithoutMissionRemittancesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -10040,6 +10108,7 @@ export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -10178,6 +10247,7 @@ export type UserCreateWithoutOrdersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -10319,6 +10389,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -10473,6 +10544,7 @@ export type UserUpdateWithoutOrdersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -10614,6 +10686,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -10752,6 +10825,7 @@ export type UserCreateWithoutEntitlementsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -10893,6 +10967,7 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -11047,6 +11122,7 @@ export type UserUpdateWithoutEntitlementsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -11188,6 +11264,7 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -11326,6 +11403,7 @@ export type UserCreateWithoutGrantsGivenInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -11467,6 +11545,7 @@ export type UserUncheckedCreateWithoutGrantsGivenInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -11610,6 +11689,7 @@ export type UserCreateWithoutGrantsReceivedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -11751,6 +11831,7 @@ export type UserUncheckedCreateWithoutGrantsReceivedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -11905,6 +11986,7 @@ export type UserUpdateWithoutGrantsGivenInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -12046,6 +12128,7 @@ export type UserUncheckedUpdateWithoutGrantsGivenInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -12195,6 +12278,7 @@ export type UserUpdateWithoutGrantsReceivedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -12336,6 +12420,7 @@ export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -12474,6 +12559,7 @@ export type UserCreateWithoutPacksOwnedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -12615,6 +12701,7 @@ export type UserUncheckedCreateWithoutPacksOwnedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -12769,6 +12856,7 @@ export type UserUpdateWithoutPacksOwnedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -12910,6 +12998,7 @@ export type UserUncheckedUpdateWithoutPacksOwnedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -13048,6 +13137,7 @@ export type UserCreateWithoutAchievementsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
@@ -13189,6 +13279,7 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
@@ -13343,6 +13434,7 @@ export type UserUpdateWithoutAchievementsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
@@ -13484,6 +13576,7 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
@@ -13622,6 +13715,7 @@ export type UserCreateWithoutPitchSheetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -13763,6 +13857,7 @@ export type UserUncheckedCreateWithoutPitchSheetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -13917,6 +14012,7 @@ export type UserUpdateWithoutPitchSheetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -14058,6 +14154,7 @@ export type UserUncheckedUpdateWithoutPitchSheetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -14196,6 +14293,7 @@ export type UserCreateWithoutClaimedPromptsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -14337,6 +14435,7 @@ export type UserUncheckedCreateWithoutClaimedPromptsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -14480,6 +14579,7 @@ export type UserCreateWithoutPromptsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -14621,6 +14721,7 @@ export type UserUncheckedCreateWithoutPromptsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -14775,6 +14876,7 @@ export type UserUpdateWithoutClaimedPromptsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -14916,6 +15018,7 @@ export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -15065,6 +15168,7 @@ export type UserUpdateWithoutPromptsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -15206,6 +15310,7 @@ export type UserUncheckedUpdateWithoutPromptsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -15344,6 +15449,7 @@ export type UserCreateWithoutPlumberLevelsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -15485,6 +15591,7 @@ export type UserUncheckedCreateWithoutPlumberLevelsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -15639,6 +15746,7 @@ export type UserUpdateWithoutPlumberLevelsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -15780,6 +15888,7 @@ export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -15918,6 +16027,7 @@ export type UserCreateWithoutReactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -16059,6 +16169,7 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -16213,6 +16324,7 @@ export type UserUpdateWithoutReactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -16354,6 +16466,7 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -16492,6 +16605,7 @@ export type UserCreateWithoutResourcesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -16633,6 +16747,7 @@ export type UserUncheckedCreateWithoutResourcesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -16787,6 +16902,7 @@ export type UserUpdateWithoutResourcesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -16928,6 +17044,7 @@ export type UserUncheckedUpdateWithoutResourcesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -17066,6 +17183,7 @@ export type UserCreateWithoutRewardsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -17207,6 +17325,7 @@ export type UserUncheckedCreateWithoutRewardsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -17361,6 +17480,7 @@ export type UserUpdateWithoutRewardsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -17502,6 +17622,7 @@ export type UserUncheckedUpdateWithoutRewardsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -17640,6 +17761,7 @@ export type UserCreateWithoutScenariosInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -17781,6 +17903,7 @@ export type UserUncheckedCreateWithoutScenariosInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -17935,6 +18058,7 @@ export type UserUpdateWithoutScenariosInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -18076,6 +18200,7 @@ export type UserUncheckedUpdateWithoutScenariosInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -18214,6 +18339,7 @@ export type UserCreateWithoutServersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -18355,6 +18481,7 @@ export type UserUncheckedCreateWithoutServersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -18509,6 +18636,7 @@ export type UserUpdateWithoutServersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -18650,6 +18778,7 @@ export type UserUncheckedUpdateWithoutServersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -18788,6 +18917,7 @@ export type UserCreateWithoutSmartIconsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -18929,6 +19059,7 @@ export type UserUncheckedCreateWithoutSmartIconsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -19083,6 +19214,7 @@ export type UserUpdateWithoutSmartIconsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -19224,6 +19356,7 @@ export type UserUncheckedUpdateWithoutSmartIconsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -19362,6 +19495,7 @@ export type UserCreateWithoutThemesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -19503,6 +19637,7 @@ export type UserUncheckedCreateWithoutThemesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -19657,6 +19792,7 @@ export type UserUpdateWithoutThemesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -19798,6 +19934,7 @@ export type UserUncheckedUpdateWithoutThemesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -19936,6 +20073,7 @@ export type UserCreateWithoutStylistClientsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -20077,6 +20215,7 @@ export type UserUncheckedCreateWithoutStylistClientsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -20231,6 +20370,7 @@ export type UserUpdateWithoutStylistClientsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -20372,6 +20512,7 @@ export type UserUncheckedUpdateWithoutStylistClientsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -20510,6 +20651,7 @@ export type UserCreateWithoutStylistAppointmentsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -20651,6 +20793,7 @@ export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -20805,6 +20948,7 @@ export type UserUpdateWithoutStylistAppointmentsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -20946,6 +21090,7 @@ export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -21084,6 +21229,7 @@ export type UserCreateWithoutArtJobsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -21225,6 +21371,7 @@ export type UserUncheckedCreateWithoutArtJobsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -21379,6 +21526,7 @@ export type UserUpdateWithoutArtJobsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -21520,6 +21668,7 @@ export type UserUncheckedUpdateWithoutArtJobsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -21658,6 +21807,7 @@ export type UserCreateWithoutKarmaTransactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -21799,6 +21949,7 @@ export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -21953,6 +22104,7 @@ export type UserUpdateWithoutKarmaTransactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -22094,6 +22246,7 @@ export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -22232,6 +22385,7 @@ export type UserCreateWithoutReferredByInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -22373,6 +22527,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -22516,6 +22671,7 @@ export type UserCreateWithoutReferralsMadeInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -22657,6 +22813,7 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -22811,6 +22968,7 @@ export type UserUpdateWithoutReferredByInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -22952,6 +23110,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -23101,6 +23260,7 @@ export type UserUpdateWithoutReferralsMadeInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -23242,6 +23402,7 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -23380,6 +23541,7 @@ export type UserCreateWithoutRelationsReceivedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -23521,6 +23683,7 @@ export type UserUncheckedCreateWithoutRelationsReceivedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -23664,6 +23827,7 @@ export type UserCreateWithoutRelationsOwnedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -23805,6 +23969,7 @@ export type UserUncheckedCreateWithoutRelationsOwnedInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -23959,6 +24124,7 @@ export type UserUpdateWithoutRelationsReceivedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -24100,6 +24266,7 @@ export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -24249,6 +24416,7 @@ export type UserUpdateWithoutRelationsOwnedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -24390,6 +24558,7 @@ export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -24528,6 +24697,7 @@ export type UserCreateWithoutUserRolesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -24669,6 +24839,7 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -24823,6 +24994,7 @@ export type UserUpdateWithoutUserRolesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -24964,6 +25136,7 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -25102,6 +25275,7 @@ export type UserCreateWithoutChallengesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -25243,6 +25417,7 @@ export type UserUncheckedCreateWithoutChallengesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -25397,6 +25572,7 @@ export type UserUpdateWithoutChallengesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -25538,6 +25714,7 @@ export type UserUncheckedUpdateWithoutChallengesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -25676,6 +25853,7 @@ export type UserCreateWithoutLifeRunsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -25817,6 +25995,7 @@ export type UserUncheckedCreateWithoutLifeRunsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -25971,6 +26150,7 @@ export type UserUpdateWithoutLifeRunsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -26112,6 +26292,7 @@ export type UserUncheckedUpdateWithoutLifeRunsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -26250,6 +26431,7 @@ export type UserCreateWithoutLifeAchievementUnlocksInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -26391,6 +26573,7 @@ export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -26545,6 +26728,7 @@ export type UserUpdateWithoutLifeAchievementUnlocksInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -26686,6 +26870,7 @@ export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -26824,6 +27009,7 @@ export type UserCreateWithoutAquariumsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -26965,6 +27151,7 @@ export type UserUncheckedCreateWithoutAquariumsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -27119,6 +27306,7 @@ export type UserUpdateWithoutAquariumsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -27260,6 +27448,7 @@ export type UserUncheckedUpdateWithoutAquariumsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -27398,6 +27587,7 @@ export type UserCreateWithoutAquariumCodexEntriesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -27539,6 +27729,7 @@ export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -27693,6 +27884,7 @@ export type UserUpdateWithoutAquariumCodexEntriesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -27834,6 +28026,7 @@ export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -27972,6 +28165,7 @@ export type UserCreateWithoutMonstersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -28113,6 +28307,7 @@ export type UserUncheckedCreateWithoutMonstersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -28267,6 +28462,7 @@ export type UserUpdateWithoutMonstersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -28408,6 +28604,7 @@ export type UserUncheckedUpdateWithoutMonstersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -28546,6 +28743,7 @@ export type UserCreateWithoutAuthTokensInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -28687,6 +28885,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -28841,6 +29040,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -28982,6 +29182,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -29120,6 +29321,7 @@ export type UserCreateWithoutAgentCredentialsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
@@ -29261,6 +29463,7 @@ export type UserUncheckedCreateWithoutAgentCredentialsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
@@ -29415,6 +29618,7 @@ export type UserUpdateWithoutAgentCredentialsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
@@ -29556,6 +29760,7 @@ export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
@@ -29694,6 +29899,7 @@ export type UserCreateWithoutConversationsInInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -29835,6 +30041,7 @@ export type UserUncheckedCreateWithoutConversationsInInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -29989,6 +30196,7 @@ export type UserUpdateWithoutConversationsInInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -30130,6 +30338,7 @@ export type UserUncheckedUpdateWithoutConversationsInInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -30268,6 +30477,7 @@ export type UserCreateWithoutSentMessagesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -30409,6 +30619,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -30563,6 +30774,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -30704,6 +30916,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -30842,6 +31055,7 @@ export type UserCreateWithoutActedNotificationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -30983,6 +31197,7 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -31126,6 +31341,7 @@ export type UserCreateWithoutNotificationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -31267,6 +31483,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -31421,6 +31638,7 @@ export type UserUpdateWithoutActedNotificationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -31562,6 +31780,7 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -31711,6 +31930,7 @@ export type UserUpdateWithoutNotificationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -31852,6 +32072,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -31990,6 +32211,7 @@ export type UserCreateWithoutGithubInstallationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -32131,6 +32353,7 @@ export type UserUncheckedCreateWithoutGithubInstallationsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -32285,6 +32508,7 @@ export type UserUpdateWithoutGithubInstallationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -32426,6 +32650,7 @@ export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -32564,6 +32789,7 @@ export type UserCreateWithoutAppReposInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
@@ -32705,6 +32931,7 @@ export type UserUncheckedCreateWithoutAppReposInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
@@ -32859,6 +33086,7 @@ export type UserUpdateWithoutAppReposInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
@@ -33000,6 +33228,7 @@ export type UserUncheckedUpdateWithoutAppReposInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
@@ -33138,6 +33367,7 @@ export type UserCreateWithoutSpaceCouchAlienGuideInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -33279,6 +33509,7 @@ export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -33433,6 +33664,7 @@ export type UserUpdateWithoutSpaceCouchAlienGuideInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -33574,6 +33806,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -33712,6 +33945,7 @@ export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -33853,6 +34087,7 @@ export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -34007,6 +34242,7 @@ export type UserUpdateWithoutSpaceCouchVoyageSaveInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -34148,6 +34384,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -34286,6 +34523,7 @@ export type UserCreateWithoutSlimeCityAccountInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -34427,6 +34665,7 @@ export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -34581,6 +34820,7 @@ export type UserUpdateWithoutSlimeCityAccountInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -34722,6 +34962,7 @@ export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -34860,6 +35101,7 @@ export type UserCreateWithoutZuzuGamebookSaveInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -35001,6 +35243,7 @@ export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -35155,6 +35398,7 @@ export type UserUpdateWithoutZuzuGamebookSaveInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -35296,6 +35540,7 @@ export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -35434,6 +35679,7 @@ export type UserCreateWithoutSlimeCityMatchesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -35575,6 +35821,7 @@ export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -35729,6 +35976,7 @@ export type UserUpdateWithoutSlimeCityMatchesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -35870,6 +36118,7 @@ export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -36008,6 +36257,7 @@ export type UserCreateWithoutArcadeCabinetSavesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -36149,6 +36399,7 @@ export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -36303,6 +36554,7 @@ export type UserUpdateWithoutArcadeCabinetSavesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -36444,6 +36696,7 @@ export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -36582,6 +36835,7 @@ export type UserCreateWithoutAsyncGameMatchMembersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -36723,6 +36977,7 @@ export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -36877,6 +37132,7 @@ export type UserUpdateWithoutAsyncGameMatchMembersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -37018,6 +37274,7 @@ export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -37156,6 +37413,7 @@ export type UserCreateWithoutDailyDreamRequestsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -37297,6 +37555,7 @@ export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -37451,6 +37710,7 @@ export type UserUpdateWithoutDailyDreamRequestsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -37592,6 +37852,7 @@ export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -37730,6 +37991,7 @@ export type UserCreateWithoutSerendipityCommandsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -37871,6 +38133,7 @@ export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -38025,6 +38288,7 @@ export type UserUpdateWithoutSerendipityCommandsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -38166,6 +38430,7 @@ export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -38304,6 +38569,7 @@ export type UserCreateWithoutDailyDreamArtSetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -38445,6 +38711,7 @@ export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -38599,6 +38866,7 @@ export type UserUpdateWithoutDailyDreamArtSetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -38740,6 +39008,7 @@ export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -38878,6 +39147,7 @@ export type UserCreateWithoutDailyDreamFeedbackInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -39019,6 +39289,7 @@ export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -39173,6 +39444,7 @@ export type UserUpdateWithoutDailyDreamFeedbackInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -39314,6 +39586,7 @@ export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -39452,6 +39725,7 @@ export type UserCreateWithoutDailyDreamPitchReactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -39593,6 +39867,7 @@ export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -39747,6 +40022,7 @@ export type UserUpdateWithoutDailyDreamPitchReactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -39888,6 +40164,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -40026,6 +40303,7 @@ export type UserCreateWithoutDailyDreamCommentsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -40167,6 +40445,7 @@ export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -40321,6 +40600,7 @@ export type UserUpdateWithoutDailyDreamCommentsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -40462,6 +40742,7 @@ export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -40600,6 +40881,7 @@ export type UserCreateWithoutCharacterVoiceSettingsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
@@ -40741,6 +41023,7 @@ export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
   Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
   AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
@@ -40895,6 +41178,7 @@ export type UserUpdateWithoutCharacterVoiceSettingsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -41036,6 +41320,7 @@ export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -41175,6 +41460,7 @@ export type UserCreateManyArtImageInput = {
   restrictedReason?: string | null
   introDismissedAt?: Date | string | null
   commandCenterLayout?: string | null
+  showChatButton?: boolean
 }
 
 export type UserUpdateWithoutArtImageInput = {
@@ -41249,6 +41535,7 @@ export type UserUpdateWithoutArtImageInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
@@ -41389,6 +41676,7 @@ export type UserUncheckedUpdateWithoutArtImageInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
   AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
   AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
@@ -41529,6 +41817,7 @@ export type UserUncheckedUpdateManyWithoutArtImageInput = {
   restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -42167,6 +42456,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   restrictedReason?: boolean
   introDismissedAt?: boolean
   commandCenterLayout?: boolean
+  showChatButton?: boolean
   Achievements?: boolean | Prisma.User$AchievementsArgs<ExtArgs>
   AgentCredentials?: boolean | Prisma.User$AgentCredentialsArgs<ExtArgs>
   AppRepos?: boolean | Prisma.User$AppReposArgs<ExtArgs>
@@ -42312,9 +42602,10 @@ export type UserSelectScalar = {
   restrictedReason?: boolean
   introDismissedAt?: boolean
   commandCenterLayout?: boolean
+  showChatButton?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "username" | "email" | "questPoints" | "emailVerified" | "name" | "address1" | "address2" | "avatarImage" | "bio" | "birthday" | "city" | "country" | "discordUrl" | "facebookUrl" | "instagramUrl" | "kindrobotsUrl" | "languages" | "phone" | "state" | "timezone" | "twitterUrl" | "apiKey" | "password" | "karma" | "mana" | "tokens" | "earnedTokens" | "clickRecord" | "matchRecord" | "showMature" | "Role" | "artImageId" | "token" | "designerName" | "googleEmail" | "googleId" | "blockList" | "isPublic" | "smartBar" | "customIcons" | "isMember" | "preferredArtServerId" | "preferredTextServerId" | "memberUntil" | "stripeCustomerId" | "stripeSubscriptionId" | "artModels" | "lastReward" | "textModels" | "vibes" | "hiddenServerIds" | "isActive" | "artPrompt" | "isGuest" | "lastManaRefill" | "manaCap" | "signupBonusGiven" | "referralCode" | "allowFriendRequests" | "brevoContactId" | "isRestricted" | "listInDirectory" | "messagePolicy" | "newsletterConfirmedAt" | "newsletterFrequency" | "restrictedAt" | "restrictedById" | "restrictedReason" | "introDismissedAt" | "commandCenterLayout", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "username" | "email" | "questPoints" | "emailVerified" | "name" | "address1" | "address2" | "avatarImage" | "bio" | "birthday" | "city" | "country" | "discordUrl" | "facebookUrl" | "instagramUrl" | "kindrobotsUrl" | "languages" | "phone" | "state" | "timezone" | "twitterUrl" | "apiKey" | "password" | "karma" | "mana" | "tokens" | "earnedTokens" | "clickRecord" | "matchRecord" | "showMature" | "Role" | "artImageId" | "token" | "designerName" | "googleEmail" | "googleId" | "blockList" | "isPublic" | "smartBar" | "customIcons" | "isMember" | "preferredArtServerId" | "preferredTextServerId" | "memberUntil" | "stripeCustomerId" | "stripeSubscriptionId" | "artModels" | "lastReward" | "textModels" | "vibes" | "hiddenServerIds" | "isActive" | "artPrompt" | "isGuest" | "lastManaRefill" | "manaCap" | "signupBonusGiven" | "referralCode" | "allowFriendRequests" | "brevoContactId" | "isRestricted" | "listInDirectory" | "messagePolicy" | "newsletterConfirmedAt" | "newsletterFrequency" | "restrictedAt" | "restrictedById" | "restrictedReason" | "introDismissedAt" | "commandCenterLayout" | "showChatButton", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Achievements?: boolean | Prisma.User$AchievementsArgs<ExtArgs>
   AgentCredentials?: boolean | Prisma.User$AgentCredentialsArgs<ExtArgs>
@@ -42529,6 +42820,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     restrictedReason: string | null
     introDismissedAt: Date | null
     commandCenterLayout: string | null
+    showChatButton: boolean
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -43037,6 +43329,7 @@ export interface UserFieldRefs {
   readonly restrictedReason: Prisma.FieldRef<"User", 'String'>
   readonly introDismissedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly commandCenterLayout: Prisma.FieldRef<"User", 'String'>
+  readonly showChatButton: Prisma.FieldRef<"User", 'Boolean'>
 }
     
 

@@ -1,10 +1,10 @@
 {
   "source": "server/api",
-  "endpointCount": 1020,
+  "endpointCount": 1022,
   "authCounts": {
     "public": 141,
     "optional": 80,
-    "user": 479,
+    "user": 481,
     "worker": 71,
     "admin": 249
   },
@@ -195,7 +195,7 @@
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 9
+      "count": 11
     },
     {
       "key": "chatgpt",
@@ -3659,6 +3659,15 @@
       "file": "server/api/chat-threads/control.post.ts"
     },
     {
+      "method": "PATCH",
+      "path": "/api/chat-threads/favorites",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update chat threads favorites.",
+      "file": "server/api/chat-threads/favorites.patch.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/chat-threads/partners",
       "group": "chat-threads",
@@ -3666,6 +3675,15 @@
       "auth": "user",
       "summary": "Get chat threads partners.",
       "file": "server/api/chat-threads/partners.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/unread",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads unread.",
+      "file": "server/api/chat-threads/unread.get.ts"
     },
     {
       "method": "POST",

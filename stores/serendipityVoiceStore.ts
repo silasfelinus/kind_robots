@@ -644,7 +644,10 @@ export const useSerendipityVoiceStore = defineStore(
         ...themeStore.sharedThemes.map((entry) => entry.name),
       ])
       if (!theme) {
-        const message = 'Unknown or ambiguous theme "' + requested + '". Choose a registered theme.'
+        const message =
+          'Unknown or ambiguous theme "' +
+          requested +
+          '". Choose a registered theme.'
         lastError.value = message
         pushLocalMessage('system', message)
         return

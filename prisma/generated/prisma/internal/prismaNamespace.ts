@@ -15204,7 +15204,8 @@ export const UserScalarFieldEnum = {
   restrictedAt: 'restrictedAt',
   restrictedById: 'restrictedById',
   restrictedReason: 'restrictedReason',
-  introDismissedAt: 'introDismissedAt'
+  introDismissedAt: 'introDismissedAt',
+  commandCenterLayout: 'commandCenterLayout'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -17819,7 +17820,8 @@ export const UserOrderByRelevanceFieldEnum = {
   artPrompt: 'artPrompt',
   referralCode: 'referralCode',
   brevoContactId: 'brevoContactId',
-  restrictedReason: 'restrictedReason'
+  restrictedReason: 'restrictedReason',
+  commandCenterLayout: 'commandCenterLayout'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]

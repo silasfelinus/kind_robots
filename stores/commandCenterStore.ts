@@ -7,6 +7,7 @@ import {
   HABITATS,
   defaultLayout,
   habitatHealth,
+  normalizeLayout,
   type ArtQueueSummary,
   type HabitatHealth,
   type HabitatKey,
@@ -24,6 +25,8 @@ export type {
   HabitatSize,
 } from '@/utils/commandCenterHabitats'
 
+const LAYOUT_SAVE_DELAY_MS = 800
+
 export const useCommandCenterStore = defineStore('commandCenter', () => {
   const userStore = useUserStore()
   const layout = ref<HabitatLayout[]>(defaultLayout())
@@ -32,8 +35,13 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
   const artQueueError = ref('')
   const artQueueLoading = ref(false)
   const now = ref(Date.now())
+  const layoutError = ref('')
   let pollTimer: ReturnType<typeof setInterval> | null = null
   let requestVersion = 0
+  let layoutVersion = 0
+  let layoutEdited = false
+  let saveTimer: ReturnType<typeof setTimeout> | null = null
+  let saveActor: number | null = null
 
   const habitats = computed(() =>
     layout.value.map((entry) => ({
@@ -56,11 +64,79 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     return habitatHealth(def, artQueue.value, artQueueError.value, now.value)
   }
 
+  async function loadLayout() {
+    if (!userStore.isAdmin) return
+    const version = ++layoutVersion
+    const actor = userStore.userId
+    const res = await performFetch<{ layout: unknown }>(
+      '/api/users/me/command-center-layout',
+      { method: 'GET' },
+      1,
+      15_000,
+    )
+    if (version !== layoutVersion || userStore.userId !== actor) return
+    if (!res.success) {
+      layoutError.value = res.message || 'Saved layout unavailable.'
+      return
+    }
+    layoutError.value = ''
+    if (layoutEdited) return
+    const saved = normalizeLayout(res.data?.layout)
+    if (saved) layout.value = saved
+  }
+
+  async function saveLayout(reset = false) {
+    const actor = saveActor
+    saveActor = null
+    if (!userStore.isAdmin || actor === null || userStore.userId !== actor)
+      return
+    const res = await performFetch(
+      '/api/users/me/command-center-layout',
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ layout: reset ? null : layout.value }),
+      },
+      1,
+      15_000,
+    )
+    if (userStore.userId !== actor) return
+    layoutError.value = res.success ? '' : res.message || 'Layout not saved.'
+  }
+
+  function cancelSave() {
+    if (saveTimer) clearTimeout(saveTimer)
+    saveTimer = null
+  }
+
+  function edited(reset = false) {
+    layoutEdited = true
+    layoutVersion++
+    saveActor = userStore.userId
+    cancelSave()
+    if (!import.meta.client) return
+    if (reset) {
+      void saveLayout(true)
+      return
+    }
+    saveTimer = setTimeout(() => {
+      saveTimer = null
+      void saveLayout()
+    }, LAYOUT_SAVE_DELAY_MS)
+  }
+
+  function flushSave() {
+    if (!saveTimer) return
+    cancelSave()
+    void saveLayout()
+  }
+
   function focus(key: HabitatKey) {
     const item = entry(key)
+    const changed = item.hidden || item.minimized
     item.hidden = false
     item.minimized = false
     focusedKey.value = key
+    if (changed) edited()
   }
 
   function unfocus() {
@@ -71,27 +147,32 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     const item = entry(key)
     item.minimized = false
     item.size = item.size === 'expanded' ? 'compact' : 'expanded'
+    edited()
   }
 
   function toggleMinimized(key: HabitatKey) {
     const item = entry(key)
     item.minimized = !item.minimized
+    edited()
   }
 
   function hide(key: HabitatKey) {
     entry(key).hidden = true
     if (focusedKey.value === key) focusedKey.value = null
+    edited()
   }
 
   function restore(key: HabitatKey) {
     const item = entry(key)
     item.hidden = false
     item.minimized = false
+    edited()
   }
 
   function resetLayout() {
     layout.value = defaultLayout()
     focusedKey.value = null
+    edited(true)
   }
 
   async function refreshArtQueue() {
@@ -121,6 +202,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
 
   function startPolling() {
     if (!import.meta.client || pollTimer) return
+    void loadLayout()
     void refreshArtQueue()
     pollTimer = setInterval(() => {
       now.value = Date.now()
@@ -136,7 +218,12 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
 
   function clear() {
     stopPolling()
+    flushSave()
     requestVersion++
+    layoutVersion++
+    layoutEdited = false
+    layout.value = defaultLayout()
+    layoutError.value = ''
     artQueue.value = null
     artQueueError.value = ''
     artQueueLoading.value = false
@@ -153,6 +240,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     artQueue,
     artQueueError,
     artQueueLoading,
+    layoutError,
     now,
     health,
     focus,
@@ -162,6 +250,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     hide,
     restore,
     resetLayout,
+    loadLayout,
     refreshArtQueue,
     startPolling,
     stopPolling,

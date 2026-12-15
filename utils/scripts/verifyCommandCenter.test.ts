@@ -5,6 +5,7 @@ import {
   HABITATS,
   defaultLayout,
   habitatHealth,
+  normalizeLayout,
   type ArtQueueSummary,
 } from '../commandCenterHabitats'
 
@@ -129,5 +130,45 @@ assert.match(
   /if \(focusedKey\.value === key\) focusedKey\.value = null/,
 )
 assert.match(storeSource, /if \(document\.hidden\) return/)
+
+// Account-persisted layout: normalizer keeps stored order, drops unknown or
+// duplicate keys, appends habitats added since the save, rejects bad shapes.
+const reordered = [
+  { key: 'plex', size: 'expanded', minimized: true, hidden: false },
+  { key: 'artqueue', size: 'compact', minimized: false, hidden: true },
+  { key: 'plex', size: 'compact', minimized: false, hidden: false },
+  { key: 'retired', size: 'compact', minimized: false, hidden: false },
+]
+const normalized = normalizeLayout(reordered)!
+assert.deepEqual(normalized.slice(0, 2), [
+  { key: 'plex', size: 'expanded', minimized: true, hidden: false },
+  { key: 'artqueue', size: 'compact', minimized: false, hidden: true },
+])
+assert.equal(normalized.length, HABITATS.length)
+assert.deepEqual(
+  [...normalized.map((h) => h.key)].sort(),
+  HABITATS.map((h) => h.key).sort(),
+)
+assert.equal(normalizeLayout(null), null)
+assert.equal(normalizeLayout({ key: 'plex' }), null)
+assert.equal(
+  normalizeLayout([{ key: 'plex', size: 'huge', minimized: 0, hidden: 0 }]),
+  null,
+)
+assert.deepEqual(normalizeLayout([]), defaultLayout())
+
+const layoutGet = read('server/api/users/me/command-center-layout.get.ts')
+const layoutPatch = read('server/api/users/me/command-center-layout.patch.ts')
+const schema = read('prisma/schema.prisma')
+for (const source of [layoutGet, layoutPatch]) {
+  assert.match(source, /await requireAdminApiUser\(event\)/)
+  assert.match(source, /where: \{ id: user\.id \}/)
+  assert.match(source, /normalizeLayout\(/)
+}
+assert.match(layoutPatch, /LAYOUT_MAX_CHARS/)
+assert.match(schema, /commandCenterLayout\s+String\?\s+@db\.Text/)
+assert.match(storeSource, /if \(userStore\.userId !== actor\) return/)
+assert.match(storeSource, /if \(layoutEdited\) return/)
+assert.match(storeSource, /flushSave\(\)/)
 
 console.log('Command Center shell, habitat health and ArtQueue summary: ok')

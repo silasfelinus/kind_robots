@@ -1850,7 +1850,8 @@ model User {
   restrictedById         Int?
   restrictedReason       String?                   @db.Text
   introDismissedAt       DateTime?
-  Achievements           AchievementRecord[]
+  commandCenterLayout    String?                   @db.Text
+  Achievements          AchievementRecord[]
   AgentCredentials       AgentCredential[]
   AppRepos               AppRepo[]
   Aquariums              Aquarium[]

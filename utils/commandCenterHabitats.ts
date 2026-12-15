@@ -129,6 +129,29 @@ export function defaultLayout(): HabitatLayout[] {
   }))
 }
 
+export const LAYOUT_MAX_CHARS = 4_000
+
+export function normalizeLayout(raw: unknown): HabitatLayout[] | null {
+  if (!Array.isArray(raw) || raw.length > HABITATS.length * 2) return null
+  const known = new Set<string>(HABITATS.map((habitat) => habitat.key))
+  const seen = new Set<string>()
+  const result: HabitatLayout[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return null
+    const { key, size, minimized, hidden } = item as Record<string, unknown>
+    if (typeof key !== 'string' || !known.has(key) || seen.has(key)) continue
+    if (size !== 'compact' && size !== 'expanded') return null
+    if (typeof minimized !== 'boolean' || typeof hidden !== 'boolean')
+      return null
+    seen.add(key)
+    result.push({ key: key as HabitatKey, size, minimized, hidden })
+  }
+  for (const fallback of defaultLayout()) {
+    if (!seen.has(fallback.key)) result.push(fallback)
+  }
+  return result
+}
+
 export function habitatHealth(
   def: HabitatDef,
   summary: ArtQueueSummary | null,

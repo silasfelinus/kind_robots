@@ -37,14 +37,7 @@ jobs:
       - name: Verify credential-free cabinet fixture
         if: github.event_name == 'pull_request'
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      - name: Fetch replacement shaft for separate visual review (read only)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        env:
-          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
-          PLUMBER_ART_BATCH: long-drop-shaft-review
-          PLUMBER_ART_ORIGINALS: test-results/plumber-long-drop/shaft-review
-        run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
-      - name: Fetch four reviewed originals (read only)
+      - name: Fetch five reviewed originals (read only)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
@@ -56,7 +49,7 @@ jobs:
           PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/long-drop-originals
           PLUMBER_ART_CAPTURES: test-results/plumber-long-drop/originals
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      # Owner's standing approval covers four reviewed non-overwriting keepers.
+      # Owner's standing approval covers five reviewed non-overwriting keepers.
       - name: Install and verify exact reviewed media
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         env:

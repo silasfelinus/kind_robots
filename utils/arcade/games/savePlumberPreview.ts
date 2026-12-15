@@ -16701,6 +16701,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.customLevel && !this.endless && !this.highContrast
         ? (strongman?.base ??
             quartz?.halls ??
+            longDropArt(this.stage.code)?.shaft ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??

@@ -318,6 +318,7 @@ assert.equal(def.wildwater?.name, 'Falling Up')
 // shaft backdrop (ArtImage 289877) is not listed.
 const keeperDefaults: readonly string[] = parsePlumberKeeperKeys(undefined)
 for (const [key, slug, job, image] of [
+  ['longDropShaft', 'shaft', 83776, 290053],
   ['longDropSideCave', 'side-cave', 83742, 289878],
   ['longDropCrystalFloor', 'crystal-floor', 83743, 289879],
   ['longDropWindVent', 'wind-vent', 83744, 289880],
@@ -338,6 +339,7 @@ assert.ok(
 )
 
 assert.deepEqual(longDropArt(def.code), {
+  shaft: LONG_DROP_DELIVERY_CANDIDATES.longDropShaft.path,
   cave: LONG_DROP_DELIVERY_CANDIDATES.longDropSideCave.path,
   floor: LONG_DROP_DELIVERY_CANDIDATES.longDropCrystalFloor.path,
   vent: LONG_DROP_DELIVERY_CANDIDATES.longDropWindVent.path,

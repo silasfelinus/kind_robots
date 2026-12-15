@@ -917,11 +917,17 @@ export const AIRSHIP_DELIVERY_CANDIDATES = {
 // Long Drop keepers (Conductor LONG-DROP ledger, reviewed 2026-12-15): the
 // windward side cave as the Gear cave's backdrop, and keyed props for the
 // brittle crystal floors, the shaft wind vents and the mid-shaft inspection
-// ledge. The shaft backdrop (289877) was rejected for painted false ledges and
-// is re-rendering in LONG-DROP-FIXES-1. Descent camera, wind, crystal breaks,
+// ledge. Replacement shaft 83776/290053 was reviewed from artifact 16879868529:
+// open centre, no false platforms. The rejected 289877 stays excluded.
+// Descent camera, wind, crystal breaks,
 // Falling Up and collision stay code-owned; opt-in, writes still require admin
 // curation.
 export const LONG_DROP_DELIVERY_CANDIDATES = {
+  longDropShaft: {
+    path: `${ROOT}/props/long-drop-shaft.webp`,
+    job: 83776,
+    image: 290053,
+  },
   longDropSideCave: {
     path: `${ROOT}/props/long-drop-side-cave.webp`,
     job: 83742,

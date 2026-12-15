@@ -26,6 +26,8 @@ import {
   GLOW_SPLICE,
   QUARTZ,
   QUARTZ_NODE_ID,
+  LONG_DROP,
+  LONG_DROP_COURSE,
   ECHO_CONTROL,
   ECHO_GALLERY,
   ECHO_INSERT,
@@ -77,6 +79,7 @@ import {
   SILICA_DELIVERY_CANDIDATES,
   GLOWPIPE_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
+  LONG_DROP_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -1204,6 +1207,36 @@ export function quartzCuttingBackdrop() {
     y: (ceiling + 1) * TILE,
     w: (wall - from - 1) * TILE,
     h: (QUARTZ.floor - ceiling - 1) * TILE,
+  }
+}
+
+export const LONG_DROP_ART = {
+  cave: LONG_DROP_DELIVERY_CANDIDATES.longDropSideCave.path,
+  floor: LONG_DROP_DELIVERY_CANDIDATES.longDropCrystalFloor.path,
+  vent: LONG_DROP_DELIVERY_CANDIDATES.longDropWindVent.path,
+  ledge: LONG_DROP_DELIVERY_CANDIDATES.longDropMidLedge.path,
+} as const
+
+export function longDropArt(code: string) {
+  return code === LONG_DROP_COURSE.code ? LONG_DROP_ART : null
+}
+
+export function longDropArtSlots() {
+  const { cave, checkpoint } = LONG_DROP
+  return {
+    cave: {
+      x: cave.from * TILE,
+      y: (cave.row - 9) * TILE,
+      w: (cave.to - cave.from + 1) * TILE,
+      h: 9 * TILE,
+    },
+    vent: { x: (cave.to - 2) * TILE, y: (cave.row - 3) * TILE },
+    ledge: {
+      x: (checkpoint.col - 2) * TILE,
+      y: checkpoint.row * TILE,
+      w: 5 * TILE,
+      h: TILE,
+    },
   }
 }
 

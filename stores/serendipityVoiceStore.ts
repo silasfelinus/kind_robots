@@ -194,11 +194,7 @@ export const useSerendipityVoiceStore = defineStore(
         clearTimeout(lease.timer)
         window.speechSynthesis.cancel()
         void releasePlayback(lease).then((released) => {
-          if (
-            released &&
-            stopped === playbackGeneration &&
-            !playbackBusy.value
-          )
+          if (released && stopped === playbackGeneration && !playbackBusy.value)
             onReleased?.()
         })
       }

@@ -86,7 +86,9 @@ export const useSerendipityReplySpeechStore = defineStore(
           ),
         )
         rearmEnabled.value =
-          window.localStorage.getItem(replyVoiceKey(account, mode) + ':rearm') === 'on'
+          window.localStorage.getItem(
+            replyVoiceKey(account, mode) + ':rearm',
+          ) === 'on'
       } catch {
         preference.value = replyVoicePreference(null)
         rearmEnabled.value = false

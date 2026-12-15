@@ -317,13 +317,19 @@
                 </button>
                 <button
                   v-if="
-                    voice.playbackBusy || replySpeech.preparing || replySpeech.rearming
+                    voice.playbackBusy ||
+                    replySpeech.preparing ||
+                    replySpeech.rearming
                   "
                   type="button"
                   class="btn btn-ghost btn-xs"
                   @click="replySpeech.cancel()"
                 >
-                  {{ replySpeech.rearming ? 'Cancel microphone resume' : 'Stop reply' }}
+                  {{
+                    replySpeech.rearming
+                      ? 'Cancel microphone resume'
+                      : 'Stop reply'
+                  }}
                 </button>
                 <span class="kr-text-dim-xs" role="status">
                   {{

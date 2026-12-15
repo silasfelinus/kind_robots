@@ -150,15 +150,17 @@ export default defineEventHandler(async (event) => {
 
     // A capable relay still uses the normal priority/affinity arbitration.
     // An unresolved mesh owns the slot even if its lease timestamp is stale.
-    const canClaimMesh =
+    const canRecoverMesh =
       engines.includes('COMFY') &&
       meshClaimCapability(
-        process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
+        true,
         singleSlot,
         body?.agentId,
         body?.mesh3dRevision,
         supportsInputImages,
       )
+    const canClaimMesh =
+      canRecoverMesh && process.env.KR_MESH3D_QUEUE_ENABLED === 'true'
     const heldMesh = await prisma.artJob.findFirst({
       where: {
         status: 'RUNNING',
@@ -170,7 +172,7 @@ export default defineEventHandler(async (event) => {
       const payload = parseArtJobPayload(heldMesh.payload)
       const now = new Date()
       if (
-        canClaimMesh &&
+        canRecoverMesh &&
         isMesh3dRequest(payload) &&
         meshLeaseOwnerMatches(heldMesh, claimedBy, heldMesh.attempts, now.getTime())
       ) {

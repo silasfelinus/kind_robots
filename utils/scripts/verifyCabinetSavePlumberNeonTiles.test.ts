@@ -1,7 +1,7 @@
 // Neon Tiles (7-1, Conductor t-074): real input witnesses for the new
 // rooftop materials and blinking letter signs, the noodle-stand midpoint and
-// the attic laundries sub-room. The legacy spine is retained; connected
-// timing is a later slice. The secret Gear sits up
+// the attic laundries sub-room. The legacy spine is retained and the pilot
+// clears the connected course from spawn. The secret Gear sits up
 // a brass high road across a gap only a full-speed long jump clears. Neon
 // Rush (Wildwater) makes the signs slide as marquee bands at sprint pace.
 // The Test is one long blink-timed sign only a full sprint on the blink
@@ -38,6 +38,7 @@ import {
   PlumberRun,
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '7-1')
@@ -629,4 +630,17 @@ const TEST_FLYING_WAIT = 28
       frame(run)
     assert.equal(modeOf(run), crosses ? 'play' : 'dying', `flying wait ${wait}`)
   }
+}
+
+// Connected timing: the predictive pilot plays the whole course from the
+// spawn, Gen-1 spine through the Test, with no placed starts. It settles on
+// the Test bank and sprints the long sign on the blink.
+{
+  const time = measureClearTime(index)
+  console.log(
+    `Neon Tiles connected expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
+  )
+  assert.ok(time.cleared, 'Neon Tiles clears from spawn')
+  assert.equal(time.deaths, 0)
+  assert.ok(time.seconds >= 60, 'a substantial connected route')
 }

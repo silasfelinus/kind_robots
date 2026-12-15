@@ -131,6 +131,22 @@ assert.ok(
     channelTabList.includes("tab.label + ' subtabs'"),
   'the shared tab list must render expandable nested subtabs',
 )
+const categoryRow = channelSelect.match(
+  /<ul\s+class="([^"]+)"\s+data-testid="channel-category-row"[\s\S]*?<\/ul>/,
+)
+assert.ok(
+  categoryRow &&
+    categoryRow[1].split(' ').includes('shrink-0') &&
+    !categoryRow[1].includes('flex-col') &&
+    !categoryRow[1].includes('kr-anchor-scroll') &&
+    categoryRow[0].includes('v-for="channel in visibleChannels"') &&
+    categoryRow[0].includes('min-w-0 flex-1') &&
+    channelSelect.indexOf('data-testid="channel-category-row"') <
+      channelSelect.indexOf('ref="channelFlyout"') &&
+    channelSelect.includes('class="channel-submenu @container min-h-0'),
+  'the role-filtered category row must remain above the bounded scrolling destination pane at all breakpoints',
+)
+
 assert.ok(
   channelSelect.includes(':reset-subtabs-token="mobileSubtabsResetToken"') &&
     channelSelect.includes('mobileSubtabsResetToken.value += 1') &&

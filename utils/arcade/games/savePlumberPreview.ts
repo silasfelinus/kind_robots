@@ -424,6 +424,10 @@ const RUSH_DRAG = 0.025
 const RUSH_STAGGER = 34
 /** Campaign top speed while B is held with a direction. */
 const RUN_FAST = 4.2
+/** The pilot sprints a blinking sign at least this many tiles long. */
+const PILOT_DASH_SPAN = 24
+/** How many tiles ahead of a long sign the pilot settles on its bank. */
+const PILOT_DASH_BANK = 8
 /** Crawling speed while ducked in the campaign. */
 const CRAWL = 1.2
 /** Rope ladders: climb speed, sideways shuffle, and the hop when A lets go. */
@@ -2495,6 +2499,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private pilotHold = 0
   private pilotRight = true
   private pilotSeek: number | null = null
+  private pilotDash = false
   private pilotPressureEscape: -1 | 0 | 1 = 0
 
   constructor(options: ArcadeGameOptions, run: PlumberRunOptions = {}) {
@@ -13920,6 +13925,8 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       this.pilotSeek = null
     }
+    const dash = this.pilotLongBridge(input)
+    if (dash) return dash
     let go = true
     let turn = false
     let jump: { hold: number; right: boolean } | null = null
@@ -14378,6 +14385,51 @@ export class PlumberRun implements ArcadeGameInstance {
       return input
     }
     input.held.b = beam
+    return input
+  }
+
+  /**
+   * A blinking sign longer than a walk crosses in one lit phase (the 7-1
+   * Test): settle on the bank, then sprint flat out as it blinks on. Hopping
+   * it like a short bridge loses the run. Returns the input while it drives.
+   */
+  private pilotLongBridge(input: InputFrame): InputFrame | null {
+    const hero = this.hero
+    const row = Math.floor((hero.y + TALL + 1) / TILE)
+    const cols = this.stage.cols
+    const isBridge = (col: number) =>
+      col >= 0 && col < cols && this.solid[row * cols + col] === SOLID_BRIDGE
+    const col = Math.floor(hero.x / TILE)
+    let from = -1
+    if (isBridge(col)) {
+      from = col
+      while (isBridge(from - 1)) from--
+    } else {
+      for (let k = 1; k <= PILOT_DASH_BANK && from < 0; k++)
+        if (isBridge(col + k)) from = col + k
+    }
+    let to = from
+    while (from >= 0 && isBridge(to + 1)) to++
+    if (from < 0 || to - from + 1 < PILOT_DASH_SPAN) {
+      this.pilotDash = false
+      return null
+    }
+    if (this.inNeonRush(from)) return null
+    const settled = col >= from - 4 && col <= from - 2
+    if (
+      !this.pilotDash &&
+      settled &&
+      Math.abs(hero.vx) < 0.4 &&
+      this.bridgeLeftAt(from) >= BRIDGE_LIT - 8
+    )
+      this.pilotDash = true
+    if (this.pilotDash) {
+      input.held.right = true
+      input.held.b = true
+      return input
+    }
+    if (col >= from - 2 && hero.vx > 0.2) input.held.left = true
+    else if (col < from - 3) input.held.right = true
     return input
   }
 

@@ -51,6 +51,9 @@ import {
   quartzCuttingBackdrop,
   longDropArt,
   longDropArtSlots,
+  neonTilesArt,
+  neonTilesArtSlots,
+  neonRooftopsFade,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -16729,7 +16732,8 @@ export class PlumberRun implements ArcadeGameInstance {
           ? (thunderSkyFade(this.stage.code, fadeCol) ??
             silicaCaveFade(this.stage.code, fadeCol) ??
             glowpipeCavernFade(this.stage.code, fadeCol) ??
-            echoAqueductFade(this.stage.code, fadeCol))
+            echoAqueductFade(this.stage.code, fadeCol) ??
+            neonRooftopsFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -17139,6 +17143,30 @@ export class PlumberRun implements ArcadeGameInstance {
         if (sw > 0 && sh > 0) g.drawImage(cave, sx, sy, sw, sh, x, y, w, h)
       }
       drawSprite(g, dropArt.vent, slot.vent.x, slot.vent.y, 24)
+    }
+    const neonArt = painted ? neonTilesArt(this.stage.code) : null
+    if (neonArt) {
+      // Neon Tiles: the attic laundries behind the Sub chamber, lantern
+      // strings high over the signs, and the awning and water tank behind
+      // their authored one-way ledges. Signs, blink and bands stay code-drawn.
+      const slot = neonTilesArtSlots()
+      const attic = stagePlate(neonArt.attic)
+      if (attic) {
+        const { x, y, w, h } = slot.attic
+        const { sx, sy, sw, sh } = coverCrop(
+          attic.naturalWidth,
+          attic.naturalHeight,
+          w,
+          h,
+        )
+        if (sw > 0 && sh > 0) g.drawImage(attic, sx, sy, sw, sh, x, y, w, h)
+      }
+      const lanterns = keyedSprite(neonArt.lanterns)
+      if (lanterns)
+        for (const { x, y, w, h } of slot.lanterns)
+          g.drawImage(lanterns.canvas, x, y, w, h)
+      drawSprite(g, neonArt.awning, slot.awning.x, slot.awning.y, slot.awning.h)
+      drawSprite(g, neonArt.tank, slot.tank.x, slot.tank.y, slot.tank.h)
     }
     const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
     const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null

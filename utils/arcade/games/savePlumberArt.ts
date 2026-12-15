@@ -28,6 +28,13 @@ import {
   QUARTZ_NODE_ID,
   LONG_DROP,
   LONG_DROP_COURSE,
+  NEON_ATTIC,
+  NEON_HIGH_ROAD,
+  NEON_NOODLE_AWNING,
+  NEON_ROOF_END,
+  NEON_ROOF_ROW,
+  NEON_ROOF_START,
+  NEON_SIGNS,
   ECHO_CONTROL,
   ECHO_GALLERY,
   ECHO_INSERT,
@@ -80,6 +87,7 @@ import {
   GLOWPIPE_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
+  NEON_TILES_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -1237,6 +1245,77 @@ export function longDropArtSlots() {
       w: 5 * TILE,
       h: TILE,
     },
+  }
+}
+
+export const NEON_TILES_CODE = '7-1'
+export const NEON_TILES_ART = {
+  rooftops: NEON_TILES_DELIVERY_CANDIDATES.neonTilesRooftopsBackdrop.path,
+  attic: NEON_TILES_DELIVERY_CANDIDATES.neonTilesAtticLaundries.path,
+  awning: NEON_TILES_DELIVERY_CANDIDATES.neonTilesNoodleAwning.path,
+  tank: NEON_TILES_DELIVERY_CANDIDATES.neonTilesWaterTank.path,
+  lanterns: NEON_TILES_DELIVERY_CANDIDATES.neonTilesLanternString.path,
+} as const
+
+export function neonTilesArt(code: string) {
+  return code === NEON_TILES_CODE ? NEON_TILES_ART : null
+}
+
+/** Columns over which the night-market rooftops fade in and out at each end
+ * of the 7-1 rooftop extension; the Gen-1 spine keeps the World 7 plates. */
+export const NEON_ROOFTOPS_FADE = 12
+/** The rooftops plate's near roofs fill its lower half, so it never fully
+ * covers the World 7 sky behind the play band. */
+export const NEON_ROOFTOPS_ALPHA = 0.8
+
+export function neonRooftopsFade(code: string, col: number) {
+  if (code !== NEON_TILES_CODE) return null
+  const rise = (col - NEON_ROOF_START) / NEON_ROOFTOPS_FADE
+  const fall = (NEON_ROOF_END - col) / NEON_ROOFTOPS_FADE
+  const alpha = Math.max(0, Math.min(NEON_ROOFTOPS_ALPHA, rise, fall))
+  return alpha > 0 ? { over: NEON_TILES_ART.rooftops, alpha } : null
+}
+
+/**
+ * Neon Tiles art in stage pixels. The attic laundries fill the Sub chamber
+ * inside its brass walls; the awning stands on the NOODLE roof under the
+ * one-way awning ledge and the water tank on the MARKET roof under the
+ * pipe ledge, both drawn behind the authored tiles so collision still reads.
+ * Lantern strings hang well above the signs, behind play, and skip the
+ * LANTERN module so nothing decorative sits in the Gear long-jump gap.
+ */
+export function neonTilesArtSlots() {
+  const roof = NEON_ROOF_ROW * TILE
+  const a = NEON_ATTIC
+  const awning = NEON_NOODLE_AWNING
+  const tank = a.tank
+  const gearFrom = NEON_HIGH_ROAD.road.from
+  const gearTo = NEON_HIGH_ROAD.perch.to
+  return {
+    attic: {
+      x: (a.left + 1) * TILE,
+      y: (a.top + 1) * TILE,
+      w: (a.right - a.left - 1) * TILE,
+      h: (a.bottom - a.top - 1) * TILE,
+    },
+    awning: {
+      x: ((awning.from + awning.to + 1) / 2) * TILE,
+      y: roof,
+      h: (NEON_ROOF_ROW - awning.row) * TILE,
+    },
+    tank: {
+      x: ((tank.from + tank.to + 1) / 2) * TILE,
+      y: roof,
+      h: (NEON_ROOF_ROW - tank.row) * TILE,
+    },
+    lanterns: NEON_SIGNS.filter((s) => s.to < gearFrom || s.from > gearTo).map(
+      (s) => ({
+        x: (s.from - 2) * TILE,
+        y: (NEON_ROOF_ROW - 8) * TILE,
+        w: (s.to - s.from + 5) * TILE,
+        h: 2 * TILE,
+      }),
+    ),
   }
 }
 

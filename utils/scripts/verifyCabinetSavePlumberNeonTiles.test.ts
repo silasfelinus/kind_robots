@@ -39,6 +39,13 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import {
+  NEON_ROOFTOPS_ALPHA,
+  NEON_ROOFTOPS_FADE,
+  neonRooftopsFade,
+  neonTilesArt,
+  neonTilesArtSlots,
+} from '../arcade/games/savePlumberArt'
+import {
   NEON_TILES_DELIVERY_CANDIDATES,
   PLUMBER_DELIVERY_ART,
   parsePlumberKeeperKeys,
@@ -651,8 +658,8 @@ const TEST_FLYING_WAIT = 28
   assert.ok(time.seconds >= 60, 'a substantial connected route')
 }
 
-// Reviewed Neon Tiles keepers are opt-in delivery candidates; the
-// still-rendering lantern string (ArtJob 83869) is not listed.
+// Reviewed Neon Tiles keepers are opt-in delivery candidates, all five
+// including the lantern string (ArtJob 83869, reviewed after it rendered).
 {
   const keeperDefaults: readonly string[] = parsePlumberKeeperKeys(undefined)
   for (const [key, slug, job, image] of [
@@ -660,6 +667,7 @@ const TEST_FLYING_WAIT = 28
     ['neonTilesAtticLaundries', 'attic-laundries-interior', 83866, 290116],
     ['neonTilesNoodleAwning', 'noodle-awning', 83867, 290117],
     ['neonTilesWaterTank', 'water-tank', 83868, 290118],
+    ['neonTilesLanternString', 'lantern-string', 83869, 290119],
   ] as const) {
     const relative =
       'arcade/save-the-plumber/props/neon-tiles-' + slug + '.webp'
@@ -670,9 +678,50 @@ const TEST_FLYING_WAIT = 28
     assert.ok(!keeperDefaults.includes(key))
     assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
   }
-  assert.ok(
-    Object.values(PLUMBER_DELIVERY_ART).every(
-      (k) => (k.job as number) !== 83869,
-    ),
-  )
+}
+
+// The keepers are wired into 7-1 only: the rooftops fade in over the
+// extension, the attic fills the Sub chamber inside its walls, the awning
+// and tank stand on the roof under their ledges, and lantern strings hang
+// clear of the roof route and the Gear long-jump gap.
+{
+  const c = NEON_TILES_DELIVERY_CANDIDATES
+  assert.deepEqual(neonTilesArt('7-1'), {
+    rooftops: c.neonTilesRooftopsBackdrop.path,
+    attic: c.neonTilesAtticLaundries.path,
+    awning: c.neonTilesNoodleAwning.path,
+    tank: c.neonTilesWaterTank.path,
+    lanterns: c.neonTilesLanternString.path,
+  })
+  assert.equal(neonTilesArt('7-2'), null)
+  assert.equal(neonRooftopsFade('7-2', NEON_ROOF_START + 40), null)
+  assert.equal(neonRooftopsFade('7-1', NEON_ROOF_START - 1), null)
+  assert.equal(neonRooftopsFade('7-1', NEON_ROOF_END + 1), null)
+  assert.deepEqual(neonRooftopsFade('7-1', NEON_ROOF_START + 100), {
+    over: c.neonTilesRooftopsBackdrop.path,
+    alpha: NEON_ROOFTOPS_ALPHA,
+  })
+  const half = neonRooftopsFade('7-1', NEON_ROOF_START + NEON_ROOFTOPS_FADE / 4)
+  assert.ok(half && half.alpha > 0 && half.alpha < NEON_ROOFTOPS_ALPHA)
+
+  const slots = neonTilesArtSlots()
+  const a = NEON_ATTIC
+  assert.equal(slots.attic.x, (a.left + 1) * TILE)
+  assert.equal(slots.attic.y, (a.top + 1) * TILE)
+  assert.equal(slots.attic.x + slots.attic.w, a.right * TILE)
+  assert.equal(slots.attic.y + slots.attic.h, a.bottom * TILE)
+  const roof = NEON_ROOF_ROW * TILE
+  assert.equal(slots.awning.y, roof)
+  assert.equal(slots.awning.y - slots.awning.h, NEON_NOODLE_AWNING.row * TILE)
+  assert.equal(slots.tank.y, roof)
+  assert.equal(slots.tank.y - slots.tank.h, a.tank.row * TILE)
+  assert.ok(slots.tank.x > a.tank.from * TILE)
+  assert.ok(slots.tank.x < (a.tank.to + 1) * TILE)
+  const gearFrom = NEON_HIGH_ROAD.road.from * TILE
+  const gearTo = (NEON_HIGH_ROAD.perch.to + 1) * TILE
+  assert.equal(slots.lanterns.length, NEON_SIGNS.length - 1)
+  for (const l of slots.lanterns) {
+    assert.ok(l.y + l.h <= (NEON_ROOF_ROW - 5) * TILE, 'well above the roof')
+    assert.ok(l.x + l.w <= gearFrom || l.x >= gearTo, 'clear of the Gear gap')
+  }
 }

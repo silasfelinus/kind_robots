@@ -442,18 +442,22 @@
                 type="checkbox"
                 class="toggle toggle-sm"
                 :checked="voice.autoConnectEnabled"
-                :disabled="voice.credentialVaultBusy && !voice.autoConnectEnabled"
+                :disabled="
+                  voice.credentialVaultBusy && !voice.autoConnectEnabled
+                "
                 @change="
-                  voice.setAutoConnect(($event.target as HTMLInputElement).checked)
+                  voice.setAutoConnect(
+                    ($event.target as HTMLInputElement).checked,
+                  )
                 "
               />
               Remember and auto-connect on this browser
             </label>
             <p class="kr-text-dim-xs w-full">
-              Save the verified local key in your browser password manager on
-              a trusted device. Automatic connection uses its silent sign-in
-              setting. No key is stored in application preferences. Turning
-              this off stops automatic sign-in; remove the saved key in your
+              Save the verified local key in your browser password manager on a
+              trusted device. Automatic connection uses its silent sign-in
+              setting. No key is stored in application preferences. Turning this
+              off stops automatic sign-in; remove the saved key in your
               browser's password settings to forget it completely.
             </p>
             <p

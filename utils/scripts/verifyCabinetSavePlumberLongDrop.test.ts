@@ -291,7 +291,11 @@ for (const [key, slug, job, image] of [
   assert.ok(!keeperDefaults.includes(key))
   assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
 }
-assert.ok(Object.values(PLUMBER_DELIVERY_ART).every((k) => k.image !== 289877))
+assert.ok(
+  Object.values(PLUMBER_DELIVERY_ART).every(
+    (k) => (k.image as number) !== 289877,
+  ),
+)
 
 console.log(
   'Save the Plumber Long Drop descent, windward Gear, Falling Up and mimic Test: ok',

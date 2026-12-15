@@ -6,32 +6,43 @@ import { chromium } from 'playwright'
 import sharp from 'sharp'
 import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 
-const longDrop = process.env.PLUMBER_ART_BATCH === 'long-drop'
-const course = longDrop ? 'The Long Drop' : 'Quartz Keep'
-const names = longDrop
+const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
+const longDrop = batch === 'long-drop'
+const neon = batch === 'neon-tiles'
+const course = neon ? 'Neon Tiles' : longDrop ? 'The Long Drop' : 'Quartz Keep'
+const names = neon
   ? [
-      'long-drop-side-cave',
-      'long-drop-crystal-floor',
-      'long-drop-wind-vent',
-      'long-drop-mid-ledge',
+      'neon-tiles-rooftops-backdrop',
+      'neon-tiles-attic-laundries-interior',
+      'neon-tiles-noodle-awning',
+      'neon-tiles-water-tank',
+      'neon-tiles-lantern-string',
     ]
-  : [
-      'quartz-keep-backdrop',
-      'quartz-keep-cutting-room',
-      'quartz-keep-warden',
-      'quartz-keep-ledge',
-      'quartz-keep-bell',
-    ]
-const shots = longDrop
-  ? names.map((name) => ({ name }))
-  : [
-      { name: 'quartz-keep-backdrop' },
-      { name: 'quartz-keep-cutting-room' },
-      { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
-      { name: 'quartz-keep-ledge' },
-      { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
-      { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
-    ]
+  : longDrop
+    ? [
+        'long-drop-side-cave',
+        'long-drop-crystal-floor',
+        'long-drop-wind-vent',
+        'long-drop-mid-ledge',
+      ]
+    : [
+        'quartz-keep-backdrop',
+        'quartz-keep-cutting-room',
+        'quartz-keep-warden',
+        'quartz-keep-ledge',
+        'quartz-keep-bell',
+      ]
+const shots =
+  longDrop || neon
+    ? names.map((name) => ({ name }))
+    : [
+        { name: 'quartz-keep-backdrop' },
+        { name: 'quartz-keep-cutting-room' },
+        { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
+        { name: 'quartz-keep-ledge' },
+        { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
+        { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
+      ]
 const sourceDir =
   process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const output =
@@ -85,7 +96,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -156,21 +167,44 @@ try {
             .at(-1).game
           game.mode = 'map'
           const drop = name.startsWith('long-drop-')
-          game.mapNodeId = drop ? '6-4' : '6-f'
+          const neon = name.startsWith('neon-tiles-')
+          game.mapNodeId = neon ? '7-1' : drop ? '6-4' : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            drop
-              ? game.stage?.code !== '6-drop'
-              : game.stage?.code !== '6-f' ||
-                game.boss?.name !== 'The Echo Warden'
+            neon
+              ? game.stage?.code !== '7-1'
+              : drop
+                ? game.stage?.code !== '6-drop'
+                : game.stage?.code !== '6-f' ||
+                  game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (neon) {
+            // Stage columns from savePlumberLevels.ts: rooftops from 430 in
+            // 40-column modules on roof row 21; the attic laundries chamber
+            // spans columns 550-570, rows 2-10. The draw wait below fails on
+            // any slot that is not actually painted on screen.
+            const [col, row] = {
+              'neon-tiles-rooftops-backdrop': [530, 21],
+              'neon-tiles-attic-laundries-interior': [560, 10],
+              'neon-tiles-noodle-awning': [477, 21],
+              'neon-tiles-water-tank': [559, 21],
+              'neon-tiles-lantern-string': [455, 21],
+            }[name]
+            game.hero.x = (col + 0.5) * 16
+            game.hero.y = row * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (drop) {
             if (name === 'long-drop-mid-ledge') {
               const flag = game.checkpoints[0]

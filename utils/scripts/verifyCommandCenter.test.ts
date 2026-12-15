@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  ART_QUEUE_STALE_MS,
+  HABITATS,
+  defaultLayout,
+  habitatHealth,
+  type ArtQueueSummary,
+} from '../commandCenterHabitats'
+
+const read = (path: string) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+
+const page = read('pages/admin/command-center.vue')
+const habitat = read('components/command-center/command-center-artqueue.vue')
+const route = read('server/api/art/queue/command-summary.get.ts')
+const tab = read('content/channels/admin/command-center.md')
+const placements = read('utils/projectPlacements.ts')
+
+// Admin-only route, discoverable admin tab and Conductor placement.
+assert.match(tab, /route: \/admin\/command-center/)
+assert.match(tab, /requiredRole: ADMIN/)
+assert.match(tab, /channelKey: admin/)
+assert.match(
+  placements,
+  /'kind-command-center': \{\s+channelKey: 'admin',\s+tabKey: 'command-center',\s+route: '\/admin\/command-center',/,
+)
+assert.match(route, /await requireAdminApiUser\(event\)/)
+assert.match(page, /v-else-if="!userStore\.isAdmin"/)
+
+// One shell header, bounded internal scrolling, no new viewport wrapper.
+assert.match(page, /<header-page-bar compact>/)
+assert.doesNotMatch(page, /100vh|h-screen/)
+assert.match(page, /cc-mosaic kr-scroll min-h-0 flex-1 overflow-y-auto/)
+assert.match(habitat, /kr-scroll min-h-0 flex-1/)
+
+// Components never call APIs or storage directly.
+for (const source of [page, habitat]) {
+  assert.doesNotMatch(source, /\$fetch|performFetch|localStorage|fetch\(/)
+}
+
+// Keyboard/touch: Escape and Back leave focus and restore the entry button.
+assert.match(page, /@keydown\.esc="leaveFocus"/)
+assert.match(page, /enterRefs\.get\(returnFocusKey\)\?\.focus\(\)/)
+assert.match(page, /min-h-11 min-w-11/)
+assert.match(page, /motion-safe:transition-all/)
+
+// Real numbers only: durations are measured from claimedAt/updatedAt and the
+// window uses completion time rather than creation time.
+assert.match(route, /seconds\(job\.claimedAt, job\.updatedAt\)/)
+assert.match(route, /seconds\(job\.claimedAt, now\)/)
+assert.match(route, /status: 'FAILED', updatedAt: \{ gte: since \}/)
+assert.match(route, /error\.slice\(0, ERROR_EXCERPT\)/)
+
+// Habitats without an adapter read as not connected, never as live.
+const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
+assert.equal(artqueue.pending, undefined)
+for (const def of HABITATS.filter((h) => h.key !== 'artqueue')) {
+  assert.ok(def.pending, `${def.key} explains its missing source`)
+  assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
+}
+
+const now = Date.parse('2026-12-15T02:00:00Z')
+const summary = (counts: Partial<ArtQueueSummary['counts']>, at = now) =>
+  ({
+    refreshedAt: new Date(at).toISOString(),
+    windowHours: 24,
+    paused: false,
+    counts: {
+      PENDING: 0,
+      RUNNING: 0,
+      FAILED: 0,
+      DONE: 0,
+      CANCELLED: 0,
+      ...counts,
+    },
+    active: [],
+    oldestPendingSeconds: null,
+    window: {
+      done: 0,
+      failed: 0,
+      sampled: 0,
+      medianRenderSeconds: null,
+      medianWaitSeconds: null,
+    },
+    recentFailures: [],
+  }) satisfies ArtQueueSummary
+
+assert.equal(habitatHealth(artqueue, null, '', now), 'unknown')
+assert.equal(habitatHealth(artqueue, null, 'boom', now), 'error')
+assert.equal(
+  habitatHealth(artqueue, null, 'Skipped x: API unreachable, cooling off', now),
+  'offline',
+)
+assert.equal(habitatHealth(artqueue, summary({}), '', now), 'empty')
+assert.equal(habitatHealth(artqueue, summary({ DONE: 3 }), '', now), 'live')
+assert.equal(
+  habitatHealth(artqueue, summary({ DONE: 3 }), 'later failure', now),
+  'stale',
+)
+assert.equal(
+  habitatHealth(
+    artqueue,
+    summary({ DONE: 3 }, now - ART_QUEUE_STALE_MS - 1),
+    '',
+    now,
+  ),
+  'stale',
+)
+
+// Default layout: ArtQueue leads expanded, every habitat visible and open.
+const layout = defaultLayout()
+assert.deepEqual(
+  layout.map((h) => h.key),
+  HABITATS.map((h) => h.key),
+)
+assert.ok(layout.every((h) => !h.hidden && !h.minimized))
+assert.deepEqual(
+  layout.filter((h) => h.size === 'expanded').map((h) => h.key),
+  ['artqueue'],
+)
+const storeSource = read('stores/commandCenterStore.ts')
+assert.match(
+  storeSource,
+  /function resetLayout\(\) \{\s+layout\.value = defaultLayout\(\)/,
+)
+assert.match(
+  storeSource,
+  /if \(focusedKey\.value === key\) focusedKey\.value = null/,
+)
+assert.match(storeSource, /if \(document\.hidden\) return/)
+
+console.log('Command Center shell, habitat health and ArtQueue summary: ok')

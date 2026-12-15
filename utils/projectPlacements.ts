@@ -42,6 +42,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'holodeck',
     route: '/admin/holodeck',
   },
+  'kind-command-center': {
+    channelKey: 'admin',
+    tabKey: 'command-center',
+    route: '/admin/command-center',
+  },
   hybridizer: {
     channelKey: 'projects',
     tabKey: 'hybridizer',

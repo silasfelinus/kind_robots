@@ -13,13 +13,8 @@ import {
   type LeaseClock,
   type LeaseTransport,
 } from '../serendipityBrowserListener.js'
-import {
-  createLocalRecognizer,
-} from '../serendipityLocalSpeech.js'
-import {
-  measureMicLevel,
-  openMicInput,
-} from '../serendipityMicMeter.js'
+import { createLocalRecognizer } from '../serendipityLocalSpeech.js'
+import { measureMicLevel, openMicInput } from '../serendipityMicMeter.js'
 
 const BOOT = 'boot-1'
 const TTL = 15000
@@ -291,7 +286,14 @@ assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
     },
   })
   try {
-    assert.equal(await openMicInput(() => false, () => {}, () => {}), null)
+    assert.equal(
+      await openMicInput(
+        () => false,
+        () => {},
+        () => {},
+      ),
+      null,
+    )
     assert.equal(stops, 1)
   } finally {
     if (original) Object.defineProperty(globalThis, 'navigator', original)
@@ -363,7 +365,11 @@ assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
         { ...second, isFinal: true },
       ],
     })
-    assert.deepEqual(final, ['world'], 'do not repeat an unchanged final result')
+    assert.deepEqual(
+      final,
+      ['world'],
+      'do not repeat an unchanged final result',
+    )
   } finally {
     if (original) Object.defineProperty(globalThis, 'window', original)
     else Reflect.deleteProperty(globalThis, 'window')

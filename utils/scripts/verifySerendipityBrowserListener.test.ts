@@ -141,7 +141,6 @@ assert.equal(wakeTask('hey serendipity turn on butterflies'), null)
 assert.equal(wakeTask('serendipitous news'), null)
 assert.equal(wakeTask('Serendipity ' + 'x'.repeat(1987)), null)
 
-
 {
   const wake = new WakeFollowup()
   assert.deepEqual(wake.accept('unrelated speech', 1000), { kind: 'ignored' })
@@ -495,7 +494,10 @@ assert.match(
 )
 console.log('Serendipity browser microphone lease contract passed.')
 
-assert.match(store, /async function pause\(\): Promise<void> \{\s+clearWake\(\)/)
+assert.match(
+  store,
+  /async function pause\(\): Promise<void> \{\s+clearWake\(\)/,
+)
 assert.match(store, /voice\.playbackBusy/)
 assert.match(store, /Wake window expired/)
 assert.match(page, /listener\.wakeArmed/)

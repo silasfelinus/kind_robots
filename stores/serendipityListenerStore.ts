@@ -342,12 +342,16 @@ export const useSerendipityListenerStore = defineStore(
       if (result.kind === 'armed') {
         if (wakeTimer !== null) clearTimeout(wakeTimer)
         wakeArmed.value = true
-        message.value = 'Wake word heard. Say your command within seven seconds.'
-        wakeTimer = setTimeout(() => {
-          if (session !== generation) return
-          clearWake()
-          message.value = 'Wake window expired. Say Serendipity again.'
-        }, Math.max(0, result.until - performance.now()))
+        message.value =
+          'Wake word heard. Say your command within seven seconds.'
+        wakeTimer = setTimeout(
+          () => {
+            if (session !== generation) return
+            clearWake()
+            message.value = 'Wake window expired. Say Serendipity again.'
+          },
+          Math.max(0, result.until - performance.now()),
+        )
         return
       }
       clearWake()

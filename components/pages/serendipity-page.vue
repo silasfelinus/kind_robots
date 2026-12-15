@@ -50,7 +50,11 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           class="btn btn-xs"
-          :class="voice.conversationState === 'requested' ? 'btn-primary' : 'btn-outline'"
+          :class="
+            voice.conversationState === 'requested'
+              ? 'btn-primary'
+              : 'btn-outline'
+          "
           type="button"
           :disabled="
             !voice.connected ||
@@ -71,10 +75,7 @@
                   : 'Dedicated conversation'
           }}
         </button>
-        <span
-          class="kr-text-dim-xs"
-          role="status"
-        >
+        <span class="kr-text-dim-xs" role="status">
           {{
             voice.conversationState === 'requested'
               ? 'Requested · awaiting safe GPU handoff'

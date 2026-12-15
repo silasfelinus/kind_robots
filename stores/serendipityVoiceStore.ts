@@ -103,7 +103,11 @@ export const useSerendipityVoiceStore = defineStore(
     const preferenceRevision = ref(0)
     const conversationPreferred = computed(() => {
       const accountId = vaultAccountId()
-      return preferenceRevision.value >= 0 && !!accountId && conversationPreference(accountId)
+      return (
+        preferenceRevision.value >= 0 &&
+        !!accountId &&
+        conversationPreference(accountId)
+      )
     })
     const polling = ref(false)
     const pollInFlight = ref(false)
@@ -504,7 +508,8 @@ export const useSerendipityVoiceStore = defineStore(
           cache: 'no-store',
           referrerPolicy: 'no-referrer',
           signal,
-          keepalive: path === '/api/conversation' && payload.action === 'release',
+          keepalive:
+            path === '/api/conversation' && payload.action === 'release',
         })
         if (!response.ok)
           throw new LeaseRequestError(

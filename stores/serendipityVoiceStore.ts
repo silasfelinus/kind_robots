@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { useAnimationStore } from '@/stores/animationStore'
 import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
+import { resolveVoiceTheme } from '@/utils/serendipityThemeName'
 import { useUserStore } from '@/stores/userStore'
 import {
   matchingRelayCredential,
@@ -633,9 +634,22 @@ export const useSerendipityVoiceStore = defineStore(
         return
       }
 
-      const theme = (command.theme ?? '').trim()
+      const requested = (command.theme ?? '').trim()
+      if (!requested) {
+        pushLocalMessage('system', 'Which theme should I switch to?')
+        return
+      }
+      const theme = resolveVoiceTheme(requested, [
+        ...themeStore.daisyuiThemes,
+        ...themeStore.sharedThemes.map((entry) => entry.name),
+      ])
       if (!theme) {
-        pushLocalMessage('system', 'Theme command had no theme name.')
+        const message =
+          'Unknown or ambiguous theme "' +
+          requested +
+          '". Choose a registered theme.'
+        lastError.value = message
+        pushLocalMessage('system', message)
         return
       }
 

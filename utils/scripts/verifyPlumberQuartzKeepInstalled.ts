@@ -4,6 +4,7 @@ import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import {
+  GEODE_FILTER_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
@@ -17,7 +18,7 @@ assert.ok(destination && token, 'Installed-art audit requires private inputs')
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 assert.ok(
-  ['quartz-keep', 'long-drop', 'neon-tiles'].includes(batch),
+  ['quartz-keep', 'long-drop', 'neon-tiles', 'geode-filter'].includes(batch),
   'Pinned course only',
 )
 const keepers = Object.entries(
@@ -25,7 +26,9 @@ const keepers = Object.entries(
     ? NEON_TILES_DELIVERY_CANDIDATES
     : batch === 'long-drop'
       ? LONG_DROP_DELIVERY_CANDIDATES
-      : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+      : batch === 'geode-filter'
+        ? GEODE_FILTER_DELIVERY_CANDIDATES
+        : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
 assert.equal(keepers.length, 5)
 const mode =

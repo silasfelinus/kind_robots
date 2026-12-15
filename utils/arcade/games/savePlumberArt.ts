@@ -27,6 +27,7 @@ import {
   QUARTZ,
   QUARTZ_NODE_ID,
   LONG_DROP,
+  GEODE_FILTER,
   LONG_DROP_COURSE,
   NEON_ATTIC,
   NEON_HIGH_ROAD,
@@ -87,6 +88,7 @@ import {
   GLOWPIPE_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
+  GEODE_FILTER_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
@@ -1215,6 +1217,28 @@ export function quartzCuttingBackdrop() {
     y: (ceiling + 1) * TILE,
     w: (wall - from - 1) * TILE,
     h: (QUARTZ.floor - ceiling - 1) * TILE,
+  }
+}
+
+export const GEODE_FILTER_ART = {
+  backdrop: GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterBackdrop.path,
+  bed: GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterBed.path,
+  alcove: GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterAlcove.path,
+  bridge: GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterBridge.path,
+  burrow: GEODE_FILTER_DELIVERY_CANDIDATES.geodeFilterBurrow.path,
+} as const
+
+export function geodeFilterArt(code: string) {
+  return code === '6-4' ? GEODE_FILTER_ART : null
+}
+
+export function geodeFilterAlcoveSlot() {
+  const { left, right, top, floor } = GEODE_FILTER.alcove
+  return {
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (right - left - 1) * TILE,
+    h: (floor - top - 1) * TILE,
   }
 }
 

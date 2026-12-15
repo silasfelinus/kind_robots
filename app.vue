@@ -367,8 +367,8 @@ function handlePageReady(): void {
  * settles. A failsafe downstream of the thing it exists to catch is not a
  * failsafe.
  *
- * The delay still clears the graceful path: loading-messages fades by ~5.7s
- * worst case (INTRO_MAX_MS + the 650ms fade), so at 9s this only ever fires
+ * The delay still clears the graceful path: loading-messages fades by ~3.7s
+ * after mount worst case (INTRO_MAX_MS + the 650ms fade), so at 9s this only ever fires
  * when the normal handoff did not.
  */
 if (import.meta.client && !startupStore.skipStartupPresentation) {

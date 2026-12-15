@@ -94,6 +94,19 @@ assert.ok(
   'The intro must fade on an unconditional time cap.',
 )
 
+/*
+ * global-ui/t-028: the intro is a short cameo, not a wait. Direct loads sat
+ * behind it for 7-12s in production when the cap was 5s after mount.
+ */
+{
+  const base = Number(/const INTRO_BASE_MS = (\d+)/.exec(loadingMessages)?.[1])
+  const cap = Number(/const INTRO_MAX_MS = (\d+)/.exec(loadingMessages)?.[1])
+  assert.ok(
+    base > 0 && cap >= base && base <= 1500 && cap <= 3000,
+    `The intro must fade within 1.5s of mount once stores are ready and within 3s regardless (base=${base}, cap=${cap}).`,
+  )
+}
+
 assert.ok(
   !/if \(!props\.storesReady\) return/.test(loadingMessages) &&
     !/if \(!introVisualSettled\.value\) return/.test(loadingMessages),

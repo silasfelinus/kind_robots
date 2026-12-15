@@ -933,8 +933,9 @@ function rollerRun() {
 for (const def of CAMPAIGN.filter((stage) => /^[78]-[1-4]$/.test(stage.code))) {
   const stage = parseStage(def)
   const rooms = enclosedPipeRooms(stage)
-  // 7-3 also seals the Bazaar water tower (t-076) behind its drain grate.
-  const sealedCount = def.code === '7-3' ? 2 : 1
+  // 7-3 also seals the Bazaar water tower (t-076) behind its drain grate,
+  // and 7-1 the Neon Tiles attic laundries (t-074) behind a roof pipe.
+  const sealedCount = def.code === '7-3' || def.code === '7-1' ? 2 : 1
   assert.equal(
     rooms.length,
     sealedCount,
@@ -965,12 +966,21 @@ for (const def of CAMPAIGN.filter((stage) => /^[78]-[1-4]$/.test(stage.code))) {
       down.pressed.down = true
       probe.update(down)
       assert.deepEqual(probe.activePipeRoom, other)
-      // The tower is wider than the view, so the camera stays inside it.
-      assert.ok(probe.camera >= other.left, def.code + ' tower camera left')
-      assert.ok(
-        probe.camera + VIEW_W <= other.right,
-        def.code + ' tower camera right',
-      )
+      if (other.right - other.left > VIEW_W) {
+        // The 7-3 tower is wider than the view, so the camera stays inside it.
+        assert.ok(probe.camera >= other.left, def.code + ' tower camera left')
+        assert.ok(
+          probe.camera + VIEW_W <= other.right,
+          def.code + ' tower camera right',
+        )
+      } else {
+        // A narrower chamber, like the 7-1 attic, is centred in the view.
+        assert.equal(
+          probe.camera,
+          (other.left + other.right - VIEW_W) / 2,
+          def.code + ' chamber camera centred',
+        )
+      }
     }
   }
   const standOn = (door: typeof entrance) => {

@@ -7198,6 +7198,63 @@ export function neonSignLetter(col: number, row: number): string | undefined {
   return sign?.word[col - sign.from]
 }
 
+/** Mid: the noodle-stand roof. A one-way awning over the NOODLE module's
+ * glazed tiles, with the midpoint lantern on the roof just past it. */
+export const NEON_NOODLE_MODULE = 1
+export const NEON_NOODLE_AWNING = {
+  row: NEON_ROOF_ROW - 4,
+  from: NEON_ROOF_START + NEON_NOODLE_MODULE * NEON_ROOF_WIDTH + 2,
+  to: NEON_ROOF_START + NEON_NOODLE_MODULE * NEON_ROOF_WIDTH + 12,
+}
+export const NEON_MIDPOINT_COL =
+  NEON_ROOF_START + NEON_NOODLE_MODULE * NEON_ROOF_WIDTH + 18
+
+/** Sub: the attic laundries. A pipe on a one-way water-tank ledge over the
+ * MARKET module's glazed tiles leads into a sealed brass attic high above
+ * the signs, hung with laundry-line ledges. The ledge sits above head height
+ * so the walking roof route stays clear. The pair sorts after the Gen-1
+ * pipe, so the spine chamber stays door 0. */
+export const NEON_ATTIC_MODULE = 3
+const NEON_ATTIC_BASE = NEON_ROOF_START + NEON_ATTIC_MODULE * NEON_ROOF_WIDTH
+export const NEON_ATTIC = {
+  left: NEON_ATTIC_BASE,
+  right: NEON_ATTIC_BASE + 20,
+  top: 2,
+  bottom: 10,
+  pipeCol: NEON_ATTIC_BASE + 9,
+  exitCol: NEON_ATTIC_BASE + 3,
+  /** The one-way water-tank ledge the entry pipe stands on. */
+  tank: {
+    row: NEON_ROOF_ROW - 3,
+    from: NEON_ATTIC_BASE + 6,
+    to: NEON_ATTIC_BASE + 12,
+  },
+}
+const NEON_ATTIC_LINES = [
+  { row: 7, from: 7, to: 10 },
+  { row: 5, from: 13, to: 16 },
+]
+
+function neonAtticCell(local: number, row: number): string | undefined {
+  const a = NEON_ATTIC
+  const left = a.left - NEON_ATTIC_BASE
+  const right = a.right - NEON_ATTIC_BASE
+  if (local < left || local > right || row < a.top || row > a.bottom)
+    return undefined
+  if (row === a.top || row === a.bottom || local === left || local === right)
+    return 'B'
+  const exit = a.exitCol - NEON_ATTIC_BASE
+  if (local === exit && row >= a.bottom - 2) return 'E'
+  for (const line of NEON_ATTIC_LINES) {
+    if (row === line.row && local >= line.from && local <= line.to) return '='
+    if (row === line.row - 1 && local >= line.from && local <= line.to)
+      return 'o'
+  }
+  if (row === a.bottom - 1 && local >= 7 && local <= 17 && local % 2 === 1)
+    return 'o'
+  return '.'
+}
+
 function neonTilesRows(spine: string[]): string[] {
   return spine.map((line, row) => {
     const roof = Array.from(
@@ -7205,13 +7262,40 @@ function neonTilesRows(spine: string[]): string[] {
       (_, i) => {
         const col = NEON_ROOF_START + i
         const local = i % NEON_ROOF_WIDTH
+        const module = Math.floor(i / NEON_ROOF_WIDTH)
         const gap = NEON_SIGNS.some((s) => col >= s.from && col <= s.to)
         if (row >= NEON_ROOF_ROW) {
           if (gap) return row === NEON_ROOF_ROW ? ':' : '.'
           return row === NEON_ROOF_ROW && local < 16 ? 'f' : '#'
         }
+        if (module === NEON_ATTIC_MODULE) {
+          const attic = neonAtticCell(local, row)
+          if (attic) return attic
+          const tank = NEON_ATTIC.tank
+          if (row === tank.row && col >= tank.from && col <= tank.to) return '='
+          if (
+            col === NEON_ATTIC.pipeCol &&
+            row >= tank.row - 2 &&
+            row < tank.row
+          )
+            return 'D'
+        }
+        if (
+          row === NEON_NOODLE_AWNING.row &&
+          col >= NEON_NOODLE_AWNING.from &&
+          col <= NEON_NOODLE_AWNING.to
+        )
+          return '='
+        if (
+          row === NEON_NOODLE_AWNING.row - 1 &&
+          col >= NEON_NOODLE_AWNING.from + 2 &&
+          col <= NEON_NOODLE_AWNING.to - 2 &&
+          (col - NEON_NOODLE_AWNING.from) % 2 === 0
+        )
+          return 'o'
         if (row !== NEON_ROOF_ROW - 1) return '.'
         if (col === NEON_ROOF_END - 5) return 'G'
+        if (col === NEON_MIDPOINT_COL) return 'K'
         return local >= 4 && local <= 16 && local % 3 === 1 ? 'o' : '.'
       },
     ).join('')

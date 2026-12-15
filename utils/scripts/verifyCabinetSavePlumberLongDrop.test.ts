@@ -62,6 +62,12 @@ for (const span of drop.crystals)
   for (let col = span.from; col <= span.to; col++)
     assert.equal(stage.solid[span.row * stage.cols + col], SOLID_BLOCK)
 
+assert.ok(drop.ribs.length >= 30)
+for (const rib of drop.ribs)
+  for (let col = rib.from; col <= rib.to; col++)
+    for (let row = rib.row - rib.height; row < rib.row; row++)
+      assert.equal(stage.solid[row * stage.cols + col], SOLID_BLOCK)
+
 // The upper route is a one-way deck above three real puddle mimics.
 assert.deepEqual(
   stage.spawns
@@ -126,7 +132,9 @@ for (const powered of [false, true]) {
   const mimicJumps = new Set<number>()
   let upperDeck = false
   let lowerFloor = false
-  while (modeOf(run) === 'play' && ticks < 60 * 240) {
+  let checkpointTicks = 0
+  const ribJumps = new Set<number>()
+  while (modeOf(run) === 'play' && ticks < 60 * 300) {
     const col = run.hero.x / TILE
     const rail = drop.rails.find(([from]) => col >= from - 2.2 && col < from)
     if (col >= drop.test.from - 3) {
@@ -152,6 +160,26 @@ for (const powered of [false, true]) {
       ) {
         frame(run, ['right', 'b', 'a'])
       } else frame(run, ['right', 'b'])
+    } else if (
+      run.ground &&
+      drop.ribs.some(
+        (rib) =>
+          col >= rib.from - 3.5 && col < rib.from && !ribJumps.has(rib.from),
+      )
+    ) {
+      const rib = drop.ribs.find(
+        (rib) =>
+          col >= rib.from - 3.5 && col < rib.from && !ribJumps.has(rib.from),
+      )!
+      ribJumps.add(rib.from)
+      frame(run, ['right', 'a', 'b'], ['a'])
+    } else if (
+      drop.ribs.some(
+        (rib) =>
+          ribJumps.has(rib.from) && col >= rib.from - 3.5 && col < rib.to + 2,
+      )
+    ) {
+      frame(run, ['right', 'a', 'b'])
     } else if (!powered && rail && run.ground && !jumped.has(rail[0])) {
       jumped.add(rail[0])
       frame(run, ['right', 'a', 'b'], ['a'])
@@ -163,6 +191,8 @@ for (const powered of [false, true]) {
     )
       frame(run, ['right', 'a', 'b'])
     else frame(run, ['right'])
+    if (!checkpointTicks && run.checkpoints.some((flag) => flag.reached))
+      checkpointTicks = ticks
     if (run.power === 'bellows') glidePicked = true
     if (run.hero.y + HERO_TALL > 20 * TILE && !run.ground) {
       const screenY = run.hero.y + HERO_TALL / 2 - run.cameraY
@@ -173,6 +203,15 @@ for (const powered of [false, true]) {
   }
   assert.equal(modeOf(run), 'clear', 'connected descent')
   assert.equal(run.deaths, 0)
+  assert.equal(ribJumps.size, drop.ribs.length, 'every inspection rib crossed')
+  assert.ok(
+    ticks >= 60 * 150 && ticks <= 60 * 240,
+    `expert descent fits the 150-240 s band (${ticks / 60}s)`,
+  )
+  assert.ok(
+    checkpointTicks > ticks * 0.35 && checkpointTicks < ticks * 0.6,
+    'inspection checkpoint stays mid-course',
+  )
   assert.ok(glidePicked, 'Bellows Glider on the entry route')
   assert.ok(firstView, 'descent camera leaves space below')
   assert.ok(run.checkpoints.some((flag) => flag.reached))

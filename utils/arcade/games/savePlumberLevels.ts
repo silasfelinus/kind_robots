@@ -14037,8 +14037,14 @@ export const LONG_DROP_NODE_ID = '6-4'
 export const LONG_DROP = (() => {
   // Each terrace has its own elevation and a generous landing bank. The
   // first fall is substantially deeper, allowing a glide against the wind.
-  const heights = [12, 36, 48, 58, 68, 80, 90, 102, 112, 126]
-  const widths = [60, 80, 84, 78, 90, 86, 82, 78, 88, 110]
+  const heights = [
+    12, 36, 48, 58, 68, 80, 90, 102, 112, 126, 136, 146, 158, 168, 180, 190,
+    202, 212, 224, 236,
+  ]
+  const widths = [
+    60, 80, 84, 100, 112, 104, 108, 106, 116, 118, 112, 110, 104, 116, 112, 108,
+    106, 110, 108, 110,
+  ]
   let next = 0
   const terraces = heights.map((row, i) => {
     const from = next
@@ -14047,12 +14053,12 @@ export const LONG_DROP = (() => {
   })
   // Eleven rows above the lower bank: a normal jump cannot reach the Gear.
   const cave = { from: 78, to: 95, row: 25, gear: 86 }
-  const crystals = [2, 5, 7].map((i) => ({
+  const crystals = [2, 5, 7, 12, 16].map((i) => ({
     row: terraces[i - 1]!.row + 7,
     from: terraces[i]!.from,
     to: terraces[i]!.from + 9,
   }))
-  const mid = terraces[4]!
+  const mid = terraces[9]!
   const fallingUp = {
     roof: mid.row - 10,
     from: mid.from + 32,
@@ -14060,7 +14066,18 @@ export const LONG_DROP = (() => {
     tap: { col: mid.from + 37, row: mid.row },
     pearl: { col: mid.from + 60, row: mid.row - 8 },
   }
-  const finish = terraces[9]!
+  const finish = terraces[terraces.length - 1]!
+  // Low inspection ribs interrupt the banks with ordinary jump tests.
+  // Keep the windward cave, Falling Up chamber and Rose rail bank clear.
+  const ribs = terraces.flatMap((terrace, index) => {
+    if (index < 2 || terrace === mid || terrace === finish) return []
+    return [37, 72].map((offset, rib) => ({
+      from: terrace.from + offset,
+      to: terrace.from + offset + 1,
+      row: terrace.row,
+      height: (index + rib) % 2 === 0 ? 2 : 1,
+    }))
+  })
   const test = {
     from: next,
     to: next + 79,
@@ -14077,6 +14094,7 @@ export const LONG_DROP = (() => {
     cave,
     fallingUp,
     crystals,
+    ribs,
     checkpoint: { col: mid.from + 25, row: mid.row },
     finish,
     rails,
@@ -14128,13 +14146,23 @@ function longDropCell(col: number, row: number): string {
   )
     return 'B'
   if (row >= terrace.row) return '#'
+  if (
+    drop.ribs.some(
+      (rib) =>
+        col >= rib.from &&
+        col <= rib.to &&
+        row >= rib.row - rib.height &&
+        row < rib.row,
+    )
+  )
+    return 'B'
   if (row !== terrace.row - 1) return '.'
   if (col === 2) return '@'
   if (col === 8) return '7'
   if (drop.crystals.some((span) => col === span.from - 8)) return '5'
   if (col === drop.checkpoint.col) return 'K'
   // Fresh bellows before the second half and after the brittle floors.
-  if (col === drop.terraces[4]!.from + 5 || col === drop.finish.from + 10)
+  if (col === drop.checkpoint.col - 20 || col === drop.finish.from + 10)
     return '7'
   if (col === terrace.from + 18 && terrace !== drop.terraces[0]) return '+'
   if (col >= terrace.to - 15 && col < terrace.to - 4 && col % 3 === 0)

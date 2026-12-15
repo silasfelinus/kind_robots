@@ -316,12 +316,14 @@
                   Speak reply
                 </button>
                 <button
-                  v-if="voice.playbackBusy || replySpeech.preparing"
+                  v-if="
+                    voice.playbackBusy || replySpeech.preparing || replySpeech.rearming
+                  "
                   type="button"
                   class="btn btn-ghost btn-xs"
                   @click="replySpeech.cancel()"
                 >
-                  Stop reply
+                  {{ replySpeech.rearming ? 'Cancel microphone resume' : 'Stop reply' }}
                 </button>
                 <span class="kr-text-dim-xs" role="status">
                   {{
@@ -587,10 +589,22 @@
               />
               Automatically speak completed replies
             </label>
+            <label class="flex w-full items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                class="toggle toggle-sm"
+                :checked="replySpeech.rearmEnabled"
+                @change="
+                  replySpeech.setRearmEnabled(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+              />
+              Resume listening after a spoken reply
+            </label>
             <p class="kr-text-dim-xs w-full">
-              Local device speech only, saved separately for each companion.
-              Listening pauses before playback; restart the microphone when
-              ready.
+              Local device speech only. Resume applies only if your microphone
+              was already listening and playback finishes successfully.
             </p>
           </div>
         </details>
@@ -1432,6 +1446,8 @@ async function submitChat() {
   }
 }
 const microphoneLabel = computed(() => {
+  if (replySpeech.rearming) return 'Cancel microphone resume'
+  if (replySpeech.preparing || voice.playbackBusy) return 'Stop reply'
   if (listener.wakeArmed) return 'Wake armed · say command or pause'
   if (listener.state === 'listening') return 'Pause microphone'
   if (listener.state === 'checking') return 'Checking speech…'
@@ -1447,6 +1463,10 @@ const microphoneBusy = computed(
 )
 function toggleMicrophone() {
   if (!allowed.value) return
+  if (replySpeech.rearming || replySpeech.preparing || voice.playbackBusy) {
+    replySpeech.cancel()
+    return
+  }
   if (listener.state === 'listening') void listener.pause()
   else if (listener.state === 'off') void listener.start()
 }
@@ -1667,8 +1687,14 @@ watch(
   { flush: 'post' },
 )
 
-if (import.meta.client)
+function cancelHiddenReply() {
+  if (document.hidden) replySpeech.cancel()
+}
+
+if (import.meta.client) {
   document.addEventListener('visibilitychange', syncPortraitPlayback)
+  document.addEventListener('visibilitychange', cancelHiddenReply)
+}
 
 watch(
   () => [
@@ -1829,6 +1855,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 onBeforeUnmount(() => {
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
+  document.removeEventListener('visibilitychange', cancelHiddenReply)
   portraitPlayback.clear()
   stageArt.clear()
   lastQuestion.value = ''

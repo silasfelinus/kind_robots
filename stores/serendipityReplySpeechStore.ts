@@ -19,6 +19,9 @@ export const useSerendipityReplySpeechStore = defineStore(
     const devices = ref<{ id: string; name: string }[]>([])
     const message = ref('')
     const preparing = ref(false)
+    const rearmEnabled = ref(false)
+    const rearming = ref(false)
+    let rearmTimer: ReturnType<typeof setTimeout> | null = null
     let scope: { account: number; mode: SerendipityChatMode } | null = null
     let generation = 0
     let ownsPlayback = false
@@ -32,7 +35,14 @@ export const useSerendipityReplySpeechStore = defineStore(
       )
     }
 
+    function clearRearm() {
+      if (rearmTimer !== null) clearTimeout(rearmTimer)
+      rearmTimer = null
+      rearming.value = false
+    }
+
     function cancel() {
+      clearRearm()
       generation++
       preparing.value = false
       if (ownsPlayback) voice.stopPlayback()
@@ -43,6 +53,7 @@ export const useSerendipityReplySpeechStore = defineStore(
       cancel()
       scope = null
       preference.value = replyVoicePreference(null)
+      rearmEnabled.value = false
       devices.value = []
       message.value = ''
       spoken.clear()
@@ -74,8 +85,11 @@ export const useSerendipityReplySpeechStore = defineStore(
             window.localStorage.getItem(replyVoiceKey(account, mode)) || 'null',
           ),
         )
+        rearmEnabled.value =
+          window.localStorage.getItem(replyVoiceKey(account, mode) + ':rearm') === 'on'
       } catch {
         preference.value = replyVoicePreference(null)
+        rearmEnabled.value = false
       }
       scan()
     }
@@ -111,6 +125,19 @@ export const useSerendipityReplySpeechStore = defineStore(
         message.value = 'Select a local device voice first.'
     }
 
+    function setRearmEnabled(enabled: boolean) {
+      if (!scope || !authorized(scope.mode)) return
+      rearmEnabled.value = enabled
+      if (!enabled) clearRearm()
+      try {
+        const key = replyVoiceKey(scope.account, scope.mode) + ':rearm'
+        if (enabled) window.localStorage.setItem(key, 'on')
+        else window.localStorage.removeItem(key)
+      } catch {
+        message.value = 'Microphone resume preference could not be saved.'
+      }
+    }
+
     async function deliver(
       jobId: number,
       text: string,
@@ -139,6 +166,7 @@ export const useSerendipityReplySpeechStore = defineStore(
         message.value = 'Long reply retained as text.'
         return
       }
+      clearRearm()
       const expected = scope
       const turn = ++generation
       const current = () =>
@@ -159,10 +187,24 @@ export const useSerendipityReplySpeechStore = defineStore(
       preparing.value = true
       message.value = ''
       try {
+        const resume =
+          automatic && rearmEnabled.value && listener.state === 'listening'
+            ? await listener.pauseForReply()
+            : null
         if (listener.state !== 'off') await listener.pause()
         if (!current() || listener.state !== 'off' || voice.playbackBusy) return
         ownsPlayback = true
-        await voice.playLocalReply(selected, text, current)
+        const completed = () => {
+          if (!resume || !current() || !rearmEnabled.value) return
+          rearming.value = true
+          message.value = 'Reply finished; preparing microphone…'
+          rearmTimer = setTimeout(() => {
+            clearRearm()
+            if (!current() || !rearmEnabled.value || voice.playbackBusy) return
+            void resume()
+          }, 500)
+        }
+        await voice.playLocalReply(selected, text, current, completed)
         if (current()) message.value = voice.playbackMessage
       } finally {
         if (turn === generation) preparing.value = false
@@ -183,6 +225,9 @@ export const useSerendipityReplySpeechStore = defineStore(
       devices,
       message,
       preparing,
+      rearmEnabled,
+      rearming,
+      setRearmEnabled,
       scan,
       load,
       selectVoice,

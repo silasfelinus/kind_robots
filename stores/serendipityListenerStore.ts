@@ -460,10 +460,41 @@ export const useSerendipityListenerStore = defineStore(
       }
     }
 
+    async function pauseForReply(): Promise<(() => Promise<void>) | null> {
+      if (state.value !== 'listening' || !enabled.value || !accountKey)
+        return null
+      const account = accountKey
+      const device = selectedMicId.value
+      const boot = voice.currentBootId()
+      if (!boot) return null
+      const paused = pause()
+      const epoch = generation
+      await paused
+      let used = false
+      return async () => {
+        if (used) return
+        used = true
+        if (
+          epoch !== generation ||
+          account !== accountKey ||
+          device !== selectedMicId.value ||
+          boot !== voice.currentBootId() ||
+          !enabled.value ||
+          !voice.connected ||
+          !voice.polling ||
+          voice.playbackBusy ||
+          state.value !== 'off' ||
+          document.hidden
+        )
+          return
+        await start()
+      }
+    }
+
     async function pause(): Promise<void> {
       clearWake()
-      if (state.value === 'stopping') return
       generation++
+      if (state.value === 'stopping') return
       interimHeard.value = ''
       activity.value = 'idle'
       const owner = lease
@@ -565,6 +596,7 @@ export const useSerendipityListenerStore = defineStore(
       installSpeech,
       start,
       sendLeased,
+      pauseForReply,
       pause,
     }
   },

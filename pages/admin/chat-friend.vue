@@ -46,13 +46,12 @@
       <div v-if="!ready" class="grid flex-1 place-items-center">
         <span class="loading loading-spinner loading-lg text-primary" />
       </div>
-      <div
-        v-else-if="!chat.allowed"
-        class="rounded-2xl border border-error/50 p-8 text-center"
-      >
-        <p class="text-lg font-black">
-          Family or administrator access required
-        </p>
+      <div v-else-if="!chat.allowed" class="kr-scroll min-h-0 flex-1">
+        <div class="rounded-2xl border border-error/50 p-8 text-center">
+          <p class="text-lg font-black">
+            Family or administrator access required
+          </p>
+        </div>
       </div>
       <template v-else>
         <p

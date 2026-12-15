@@ -1,6 +1,7 @@
 // /server/api/art/queue/[id]/reenqueue.post.ts
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
+import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
 import {
   parseArtJobPayload,
@@ -85,6 +86,12 @@ export default defineEventHandler(async (event) => {
     if (!source) {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
     }
+
+    if (isMesh3dArtJobPayload(source.payload))
+      throw createError({
+        statusCode: 409,
+        message: 'Mesh jobs require the dedicated mesh retry contract.',
+      })
 
     const original = parseArtJobPayload(source.payload)
     if (

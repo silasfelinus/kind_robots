@@ -11,6 +11,11 @@ import {
 } from '@/utils/serendipityCredentialVault'
 import type { CharacterVoiceProfile } from '@/utils/characterVoiceProfile'
 import {
+  ConversationWindow,
+  conversationPreference,
+  type ConversationState,
+} from '@/utils/serendipityConversationWindow'
+import {
   characterQuestion,
   parseCharacterReply,
   type CharacterReply,
@@ -93,6 +98,17 @@ export const useSerendipityVoiceStore = defineStore(
     const characterWaiting = ref(false)
     let replyTimer: ReturnType<typeof setTimeout> | null = null
     const connected = ref(false)
+    const conversationState = ref<ConversationState>('shared')
+    let conversation: ConversationWindow | null = null
+    const preferenceRevision = ref(0)
+    const conversationPreferred = computed(() => {
+      const accountId = vaultAccountId()
+      return (
+        preferenceRevision.value >= 0 &&
+        !!accountId &&
+        conversationPreference(accountId)
+      )
+    })
     const polling = ref(false)
     const pollInFlight = ref(false)
     const sending = ref(false)
@@ -302,6 +318,52 @@ export const useSerendipityVoiceStore = defineStore(
       return userStore.user?.id ?? null
     }
 
+    function conversationHidden() {
+      if (document.hidden) stopConversation()
+    }
+
+    function stopConversation() {
+      if (conversation) void conversation.stop()
+    }
+
+    function toggleConversation() {
+      const accountId = vaultAccountId()
+      if (!accountId || !isClient()) return
+      if (conversation) {
+        conversationPreference(accountId, false)
+        preferenceRevision.value++
+        stopConversation()
+        return
+      }
+      const transport = leaseTransport()
+      const boot = currentBootId()
+      const session = generation
+      if (!transport || !boot || document.hidden) return
+      conversationPreference(accountId, true)
+      preferenceRevision.value++
+      const window = new ConversationWindow(
+        transport,
+        () =>
+          session === generation &&
+          currentBootId() === boot &&
+          vaultAccountId() === accountId &&
+          !document.hidden,
+        (state) => {
+          if (conversation !== window) return
+          conversationState.value = state
+          if (state === 'shared' || state === 'unconfirmed') {
+            conversation = null
+            document.removeEventListener('visibilitychange', conversationHidden)
+            globalThis.window.removeEventListener('pagehide', stopConversation)
+          }
+        },
+      )
+      conversation = window
+      document.addEventListener('visibilitychange', conversationHidden)
+      globalThis.window.addEventListener('pagehide', stopConversation)
+      window.start()
+    }
+
     async function saveRelayCredential() {
       const accountId = vaultAccountId()
       if (
@@ -430,6 +492,7 @@ export const useSerendipityVoiceStore = defineStore(
       return async (path, payload, signal) => {
         if (
           path !== '/api/listening/release' &&
+          !(path === '/api/conversation' && payload.action === 'release') &&
           (session !== generation || !polling.value || !connected.value)
         )
           throw new LeaseRequestError(0, 'Relay disconnected.')
@@ -445,6 +508,8 @@ export const useSerendipityVoiceStore = defineStore(
           cache: 'no-store',
           referrerPolicy: 'no-referrer',
           signal,
+          keepalive:
+            path === '/api/conversation' && payload.action === 'release',
         })
         if (!response.ok)
           throw new LeaseRequestError(
@@ -743,6 +808,7 @@ export const useSerendipityVoiceStore = defineStore(
 
         // Baseline a new boot without replaying historical toggle commands.
         if (bootId !== commandsData.bootId) {
+          stopConversation()
           stopPlayback()
           cancelCharacterReply()
           const restarted = bootId !== null
@@ -820,12 +886,16 @@ export const useSerendipityVoiceStore = defineStore(
     watch(
       connected,
       (value) => {
-        if (!value) cancelCharacterReply()
+        if (!value) {
+          stopConversation()
+          cancelCharacterReply()
+        }
       },
       { flush: 'sync' },
     )
 
     function stop(): void {
+      stopConversation()
       vaultOperation++
       vaultAbort?.abort()
       vaultAbort = null
@@ -1119,6 +1189,9 @@ export const useSerendipityVoiceStore = defineStore(
     return {
       relayBaseUrl,
       connected,
+      conversationState,
+      conversationPreferred,
+      toggleConversation,
       polling,
       sending,
       lastError,

@@ -115,3 +115,14 @@ setting adds a listen/pause icon beside the account controls, mirroring the
 inline button. Both controls use the same listener and lease; neither starts
 capture automatically. Navigation away still pauses and releases capture;
 the shortcut on other pages opens the console rather than recording there.
+
+## Dedicated conversation window
+
+The authenticated website may explicitly request a renewable conversation
+window through the existing loopback relay. The preference is saved per
+account on the current browser, but activation always requires a new click.
+The scheduler owns the actual GPU handoff: the UI reports a requested window,
+not a claim that the model is warm or the GPU is already reserved. Renewals
+stop on hidden pages, logout, disconnect, runtime restart or explicit release.
+Late acquire responses are released, and an unconfirmed release expires on
+the relay. No new credential storage, GPU control path or cloud fallback.

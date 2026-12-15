@@ -53,6 +53,7 @@ export default defineEventHandler(async (event) => {
     const { activity, awayLine } = await threadActivity(
       thread.id,
       partner.card.name,
+      partner.awayLines,
     )
     return {
       success: true,
@@ -68,6 +69,8 @@ export default defineEventHandler(async (event) => {
         messages: messages.reverse().map(publicChatMessage),
         activity,
         awayLine,
+        canEditAwayLines: auth.isAdmin,
+        awayLines: auth.isAdmin ? partner.awayLines : [],
       },
       statusCode: 200,
     }

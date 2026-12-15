@@ -155,6 +155,8 @@ model Bot {
   narrativeVoice       String?                @db.Text
   slug                 String?                @unique @db.VarChar(255)
   chatBorderImage      String?                @db.VarChar(764)
+  /// Serialized JSON array of short in-character "busy, will text back" lines for Chat Friend.
+  awayLines            String?                @db.Text
   ArtImage             ArtImage?              @relation(fields: [artImageId], references: [id])
   Server               Server?                @relation(fields: [serverId], references: [id])
   User                 User?                  @relation(fields: [userId], references: [id])
@@ -190,6 +192,8 @@ model Character {
   class                String?                @db.VarChar(764)
   species              String?                @db.VarChar(764)
   backstory            String?                @db.Text
+  /// Serialized JSON array of short in-character "busy, will text back" lines for Chat Friend.
+  awayLines            String?                @db.Text
   drive                String?                @db.VarChar(764)
   quirks               String?                @db.Text
   genre                String?                @db.VarChar(256)

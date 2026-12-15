@@ -58,6 +58,7 @@ export type CharacterMinAggregateOutputType = {
   class: string | null
   species: string | null
   backstory: string | null
+  awayLines: string | null
   drive: string | null
   quirks: string | null
   genre: string | null
@@ -104,6 +105,7 @@ export type CharacterMaxAggregateOutputType = {
   class: string | null
   species: string | null
   backstory: string | null
+  awayLines: string | null
   drive: string | null
   quirks: string | null
   genre: string | null
@@ -150,6 +152,7 @@ export type CharacterCountAggregateOutputType = {
   class: number
   species: number
   backstory: number
+  awayLines: number
   drive: number
   quirks: number
   genre: number
@@ -218,6 +221,7 @@ export type CharacterMinAggregateInputType = {
   class?: true
   species?: true
   backstory?: true
+  awayLines?: true
   drive?: true
   quirks?: true
   genre?: true
@@ -264,6 +268,7 @@ export type CharacterMaxAggregateInputType = {
   class?: true
   species?: true
   backstory?: true
+  awayLines?: true
   drive?: true
   quirks?: true
   genre?: true
@@ -310,6 +315,7 @@ export type CharacterCountAggregateInputType = {
   class?: true
   species?: true
   backstory?: true
+  awayLines?: true
   drive?: true
   quirks?: true
   genre?: true
@@ -443,6 +449,7 @@ export type CharacterGroupByOutputType = {
   class: string | null
   species: string | null
   backstory: string | null
+  awayLines: string | null
   drive: string | null
   quirks: string | null
   genre: string | null
@@ -512,6 +519,7 @@ export type CharacterWhereInput = {
   class?: Prisma.StringNullableFilter<"Character"> | string | null
   species?: Prisma.StringNullableFilter<"Character"> | string | null
   backstory?: Prisma.StringNullableFilter<"Character"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -573,6 +581,7 @@ export type CharacterOrderByWithRelationInput = {
   class?: Prisma.SortOrderInput | Prisma.SortOrder
   species?: Prisma.SortOrderInput | Prisma.SortOrder
   backstory?: Prisma.SortOrderInput | Prisma.SortOrder
+  awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   drive?: Prisma.SortOrderInput | Prisma.SortOrder
   quirks?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -639,6 +648,7 @@ export type CharacterWhereUniqueInput = Prisma.AtLeast<{
   class?: Prisma.StringNullableFilter<"Character"> | string | null
   species?: Prisma.StringNullableFilter<"Character"> | string | null
   backstory?: Prisma.StringNullableFilter<"Character"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -699,6 +709,7 @@ export type CharacterOrderByWithAggregationInput = {
   class?: Prisma.SortOrderInput | Prisma.SortOrder
   species?: Prisma.SortOrderInput | Prisma.SortOrder
   backstory?: Prisma.SortOrderInput | Prisma.SortOrder
+  awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   drive?: Prisma.SortOrderInput | Prisma.SortOrder
   quirks?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -753,6 +764,7 @@ export type CharacterScalarWhereWithAggregatesInput = {
   class?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   species?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   backstory?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
+  awayLines?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   drive?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   genre?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
@@ -798,6 +810,7 @@ export type CharacterCreateInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -855,6 +868,7 @@ export type CharacterUncheckedCreateInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -911,6 +925,7 @@ export type CharacterUpdateInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -968,6 +983,7 @@ export type CharacterUncheckedUpdateInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1025,6 +1041,7 @@ export type CharacterCreateManyInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -1070,6 +1087,7 @@ export type CharacterUpdateManyMutationInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1112,6 +1130,7 @@ export type CharacterUncheckedUpdateManyInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1179,6 +1198,7 @@ export type CharacterCountOrderByAggregateInput = {
   class?: Prisma.SortOrder
   species?: Prisma.SortOrder
   backstory?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
   genre?: Prisma.SortOrder
@@ -1235,6 +1255,7 @@ export type CharacterMaxOrderByAggregateInput = {
   class?: Prisma.SortOrder
   species?: Prisma.SortOrder
   backstory?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
   genre?: Prisma.SortOrder
@@ -1281,6 +1302,7 @@ export type CharacterMinOrderByAggregateInput = {
   class?: Prisma.SortOrder
   species?: Prisma.SortOrder
   backstory?: Prisma.SortOrder
+  awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
   genre?: Prisma.SortOrder
@@ -1753,6 +1775,7 @@ export type CharacterCreateWithoutFacetLinksInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -1809,6 +1832,7 @@ export type CharacterUncheckedCreateWithoutFacetLinksInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -1880,6 +1904,7 @@ export type CharacterUpdateWithoutFacetLinksInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1936,6 +1961,7 @@ export type CharacterUncheckedUpdateWithoutFacetLinksInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1991,6 +2017,7 @@ export type CharacterCreateWithoutArtImageInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2047,6 +2074,7 @@ export type CharacterUncheckedCreateWithoutArtImageInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2132,6 +2160,7 @@ export type CharacterScalarWhereInput = {
   class?: Prisma.StringNullableFilter<"Character"> | string | null
   species?: Prisma.StringNullableFilter<"Character"> | string | null
   backstory?: Prisma.StringNullableFilter<"Character"> | string | null
+  awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -2177,6 +2206,7 @@ export type CharacterCreateWithoutChatsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2233,6 +2263,7 @@ export type CharacterUncheckedCreateWithoutChatsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2304,6 +2335,7 @@ export type CharacterUpdateWithoutChatsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2360,6 +2392,7 @@ export type CharacterUncheckedUpdateWithoutChatsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2415,6 +2448,7 @@ export type CharacterCreateWithoutDreamsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2471,6 +2505,7 @@ export type CharacterUncheckedCreateWithoutDreamsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2547,6 +2582,7 @@ export type CharacterCreateWithoutExpressionMediaInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2603,6 +2639,7 @@ export type CharacterUncheckedCreateWithoutExpressionMediaInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2674,6 +2711,7 @@ export type CharacterUpdateWithoutExpressionMediaInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2730,6 +2768,7 @@ export type CharacterUncheckedUpdateWithoutExpressionMediaInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2785,6 +2824,7 @@ export type CharacterCreateWithoutExpressionTransitionInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2841,6 +2881,7 @@ export type CharacterUncheckedCreateWithoutExpressionTransitionInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -2912,6 +2953,7 @@ export type CharacterUpdateWithoutExpressionTransitionInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2968,6 +3010,7 @@ export type CharacterUncheckedUpdateWithoutExpressionTransitionInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3023,6 +3066,7 @@ export type CharacterCreateWithoutUnlockAchievementInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3079,6 +3123,7 @@ export type CharacterUncheckedCreateWithoutUnlockAchievementInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3160,6 +3205,7 @@ export type CharacterCreateWithoutPackInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3216,6 +3262,7 @@ export type CharacterUncheckedCreateWithoutPackInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3297,6 +3344,7 @@ export type CharacterCreateWithoutReactionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3353,6 +3401,7 @@ export type CharacterUncheckedCreateWithoutReactionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3413,6 +3462,7 @@ export type CharacterCreateWithoutAuthoredReactionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3469,6 +3519,7 @@ export type CharacterUncheckedCreateWithoutAuthoredReactionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3540,6 +3591,7 @@ export type CharacterUpdateWithoutReactionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3596,6 +3648,7 @@ export type CharacterUncheckedUpdateWithoutReactionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3662,6 +3715,7 @@ export type CharacterUpdateWithoutAuthoredReactionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3718,6 +3772,7 @@ export type CharacterUncheckedUpdateWithoutAuthoredReactionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3773,6 +3828,7 @@ export type CharacterCreateWithoutRewardsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3829,6 +3885,7 @@ export type CharacterUncheckedCreateWithoutRewardsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3905,6 +3962,7 @@ export type CharacterCreateWithoutScenariosInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -3961,6 +4019,7 @@ export type CharacterUncheckedCreateWithoutScenariosInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4037,6 +4096,7 @@ export type CharacterCreateWithoutUserInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4093,6 +4153,7 @@ export type CharacterUncheckedCreateWithoutUserInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4174,6 +4235,7 @@ export type CharacterCreateWithoutChallengeSubmissionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4230,6 +4292,7 @@ export type CharacterUncheckedCreateWithoutChallengeSubmissionsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4301,6 +4364,7 @@ export type CharacterUpdateWithoutChallengeSubmissionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4357,6 +4421,7 @@ export type CharacterUncheckedUpdateWithoutChallengeSubmissionsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4412,6 +4477,7 @@ export type CharacterCreateWithoutLifeRunsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4468,6 +4534,7 @@ export type CharacterUncheckedCreateWithoutLifeRunsInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4539,6 +4606,7 @@ export type CharacterUpdateWithoutLifeRunsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4595,6 +4663,7 @@ export type CharacterUncheckedUpdateWithoutLifeRunsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4651,6 +4720,7 @@ export type CharacterCreateManyArtImageInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -4695,6 +4765,7 @@ export type CharacterUpdateWithoutArtImageInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4751,6 +4822,7 @@ export type CharacterUncheckedUpdateWithoutArtImageInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4807,6 +4879,7 @@ export type CharacterUncheckedUpdateManyWithoutArtImageInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4851,6 +4924,7 @@ export type CharacterUpdateWithoutDreamsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4907,6 +4981,7 @@ export type CharacterUncheckedUpdateWithoutDreamsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4963,6 +5038,7 @@ export type CharacterUncheckedUpdateManyWithoutDreamsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5009,6 +5085,7 @@ export type CharacterCreateManyUnlockAchievementInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -5053,6 +5130,7 @@ export type CharacterUpdateWithoutUnlockAchievementInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5109,6 +5187,7 @@ export type CharacterUncheckedUpdateWithoutUnlockAchievementInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5165,6 +5244,7 @@ export type CharacterUncheckedUpdateManyWithoutUnlockAchievementInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5210,6 +5290,7 @@ export type CharacterCreateManyPackInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -5254,6 +5335,7 @@ export type CharacterUpdateWithoutPackInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5310,6 +5392,7 @@ export type CharacterUncheckedUpdateWithoutPackInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5366,6 +5449,7 @@ export type CharacterUncheckedUpdateManyWithoutPackInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5410,6 +5494,7 @@ export type CharacterUpdateWithoutRewardsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5466,6 +5551,7 @@ export type CharacterUncheckedUpdateWithoutRewardsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5522,6 +5608,7 @@ export type CharacterUncheckedUpdateManyWithoutRewardsInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5567,6 +5654,7 @@ export type CharacterUpdateWithoutScenariosInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5623,6 +5711,7 @@ export type CharacterUncheckedUpdateWithoutScenariosInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5679,6 +5768,7 @@ export type CharacterUncheckedUpdateManyWithoutScenariosInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5725,6 +5815,7 @@ export type CharacterCreateManyUserInput = {
   class?: string | null
   species?: string | null
   backstory?: string | null
+  awayLines?: string | null
   drive?: string | null
   quirks?: string | null
   genre?: string | null
@@ -5769,6 +5860,7 @@ export type CharacterUpdateWithoutUserInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5825,6 +5917,7 @@ export type CharacterUncheckedUpdateWithoutUserInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5881,6 +5974,7 @@ export type CharacterUncheckedUpdateManyWithoutUserInput = {
   class?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   species?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backstory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6047,6 +6141,7 @@ export type CharacterSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   class?: boolean
   species?: boolean
   backstory?: boolean
+  awayLines?: boolean
   drive?: boolean
   quirks?: boolean
   genre?: boolean
@@ -6111,6 +6206,7 @@ export type CharacterSelectScalar = {
   class?: boolean
   species?: boolean
   backstory?: boolean
+  awayLines?: boolean
   drive?: boolean
   quirks?: boolean
   genre?: boolean
@@ -6145,7 +6241,7 @@ export type CharacterSelectScalar = {
   unlockAchievementId?: boolean
 }
 
-export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "drive" | "quirks" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "compactArtPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
+export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "awayLines" | "drive" | "quirks" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "compactArtPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
 export type CharacterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ChallengeSubmissions?: boolean | Prisma.Character$ChallengeSubmissionsArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Character$ArtImageArgs<ExtArgs>
@@ -6196,6 +6292,10 @@ export type $CharacterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     class: string | null
     species: string | null
     backstory: string | null
+    /**
+     * Serialized JSON array of short in-character "busy, will text back" lines for Chat Friend.
+     */
+    awayLines: string | null
     drive: string | null
     quirks: string | null
     genre: string | null
@@ -6634,6 +6734,7 @@ export interface CharacterFieldRefs {
   readonly class: Prisma.FieldRef<"Character", 'String'>
   readonly species: Prisma.FieldRef<"Character", 'String'>
   readonly backstory: Prisma.FieldRef<"Character", 'String'>
+  readonly awayLines: Prisma.FieldRef<"Character", 'String'>
   readonly drive: Prisma.FieldRef<"Character", 'String'>
   readonly quirks: Prisma.FieldRef<"Character", 'String'>
   readonly genre: Prisma.FieldRef<"Character", 'String'>

@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1022,
+  "endpointCount": 1023,
   "authCounts": {
     "public": 141,
     "optional": 80,
     "user": 481,
     "worker": 71,
-    "admin": 249
+    "admin": 250
   },
   "sections": [
     {
@@ -195,7 +195,7 @@
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 11
+      "count": 12
     },
     {
       "key": "chatgpt",
@@ -3621,6 +3621,15 @@
       "auth": "user",
       "summary": "Update one chat thread by id.",
       "file": "server/api/chat-threads/[id].patch.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/away-lines",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Update chat threads away lines.",
+      "file": "server/api/chat-threads/[id]/away-lines.patch.ts"
     },
     {
       "method": "POST",

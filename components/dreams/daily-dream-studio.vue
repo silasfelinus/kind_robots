@@ -70,7 +70,7 @@
                 :allow-mature="mature"
                 :owner-only-private="true"
                 :allow-artwork-request="false"
-                  inspect-on-click
+                inspect-on-click
                 compact
               />
             </div>
@@ -303,7 +303,9 @@
                   rows="3"
                   :aria-label="dailyDreamOutputLabel(output.kind) + ' detail'"
                   :placeholder="
-                    'Describe this ' + dailyDreamOutputLabel(output.kind).toLowerCase() + '…'
+                    'Describe this ' +
+                    dailyDreamOutputLabel(output.kind).toLowerCase() +
+                    '…'
                   "
                 />
                 <art-facet-selector
@@ -425,7 +427,9 @@
               <p class="line-clamp-2 text-sm font-bold leading-tight">
                 {{
                   draft.input.sharedDirection ||
-                  draft.input.outputs.map((output) => dailyDreamOutputLabel(output.kind)).join(' · ')
+                  draft.input.outputs
+                    .map((output) => dailyDreamOutputLabel(output.kind))
+                    .join(' · ')
                 }}
               </p>
               <p class="flex flex-wrap items-center gap-1 text-[11px]">

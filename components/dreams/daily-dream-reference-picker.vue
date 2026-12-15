@@ -112,7 +112,10 @@
           >
             <Icon name="kind-icon:dice" class="size-8 text-secondary" />
             <span class="font-serif text-lg font-bold"
-              >Surprise me: {{ kind === 'dream' ? 'any Dream' : 'a random ' + kindLabel(kind) }}</span
+              >Surprise me:
+              {{
+                kind === 'dream' ? 'any Dream' : 'a random ' + kindLabel(kind)
+              }}</span
             >
           </button>
           <p v-if="error" role="alert" class="mb-2 text-sm text-error">
@@ -149,22 +152,55 @@
         </div>
         <div v-if="inspected" class="flex min-h-0 flex-1 flex-col gap-3 p-3">
           <div class="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
-            <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-base-200">
-              <img v-if="imageSource(inspected)" :src="imageSource(inspected)" :alt="inspected.label" class="size-full min-h-0 object-contain" />
+            <div
+              class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-base-200"
+            >
+              <img
+                v-if="imageSource(inspected)"
+                :src="imageSource(inspected)"
+                :alt="inspected.label"
+                class="size-full min-h-0 object-contain"
+              />
               <Icon v-else name="kind-icon:image" class="size-12 opacity-40" />
             </div>
             <div class="kr-scroll min-h-0 flex-1 space-y-3 sm:max-w-[45%]">
-              <p class="text-xs font-bold uppercase tracking-widest opacity-60">{{ kindLabel(inspected.kind) }}</p>
-              <h2 class="font-serif text-2xl font-bold">{{ inspected.label }}</h2>
-              <p class="whitespace-pre-line text-sm">{{ inspected.description || inspected.clause }}</p>
+              <p class="text-xs font-bold uppercase tracking-widest opacity-60">
+                {{ kindLabel(inspected.kind) }}
+              </p>
+              <h2 class="font-serif text-2xl font-bold">
+                {{ inspected.label }}
+              </h2>
+              <p class="whitespace-pre-line text-sm">
+                {{ inspected.description || inspected.clause }}
+              </p>
               <div v-if="inspected.facets?.length" class="flex flex-wrap gap-1">
-                <span v-for="facet in inspected.facets" :key="facet.id" class="badge badge-outline h-auto py-1" :title="facet.taxonomy">{{ facet.title }}</span>
+                <span
+                  v-for="facet in inspected.facets"
+                  :key="facet.id"
+                  class="badge badge-outline h-auto py-1"
+                  :title="facet.taxonomy"
+                  >{{ facet.title }}</span
+                >
               </div>
             </div>
           </div>
           <div class="flex shrink-0 justify-between gap-2">
-            <button ref="detailBack" type="button" class="btn btn-ghost btn-sm" @click="backToGallery">Back to gallery</button>
-            <button type="button" class="btn btn-primary btn-sm" :disabled="disabled || (!inspectedAdded && !canAdd)" @click="toggleInspected">{{ inspectedAdded ? 'Remove' : 'Add' }}</button>
+            <button
+              ref="detailBack"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              @click="backToGallery"
+            >
+              Back to gallery
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              :disabled="disabled || (!inspectedAdded && !canAdd)"
+              @click="toggleInspected"
+            >
+              {{ inspectedAdded ? 'Remove' : 'Add' }}
+            </button>
           </div>
         </div>
         <footer
@@ -275,7 +311,12 @@ async function hydrateArtwork(retryFailed = false) {
   artController = controller
   const urls = items.value
     .map((item) => item.imageUrl || '')
-    .filter((url) => isDreamReferenceFile(url) && (artwork.value[url] === undefined || (retryFailed && artwork.value[url] === null)))
+    .filter(
+      (url) =>
+        isDreamReferenceFile(url) &&
+        (artwork.value[url] === undefined ||
+          (retryFailed && artwork.value[url] === null)),
+    )
   await requests.referenceArtwork(urls, controller.signal, (url, blob) => {
     if (controller.signal.aborted) return
     artwork.value[url] = blob ? URL.createObjectURL(blob) : null
@@ -323,7 +364,9 @@ function referenceKey(reference: DailyDreamReference): string {
 }
 function referenceLabel(reference: DailyDreamReference): string {
   if (reference.mode === 'random')
-    return reference.kind === 'dream' ? 'Random Dream (any type)' : 'Random ' + kindLabel(reference.kind)
+    return reference.kind === 'dream'
+      ? 'Random Dream (any type)'
+      : 'Random ' + kindLabel(reference.kind)
   return (
     labels.value[referenceKey(reference)] ||
     kindLabel(reference.kind) + ' #' + reference.id
@@ -341,7 +384,10 @@ function add(reference: DailyDreamReference) {
 async function inspect(entry: GalleryItem) {
   const item = items.value.find((row) => row.id === entry.id)
   if (!item) return
-  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  previousFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
   savedScrollTop = galleryScroll.value?.scrollTop ?? 0
   inspected.value = item
   await nextTick()
@@ -405,11 +451,25 @@ watch(
 function loadMoreOnScroll() {
   const el = galleryScroll.value
   const cursor = nextAfter.value
-  if (!el || !open.value || inspected.value || loading.value || error.value || cursor === null || search.value.trim() !== loadedSearch) return
+  if (
+    !el ||
+    !open.value ||
+    inspected.value ||
+    loading.value ||
+    error.value ||
+    cursor === null ||
+    search.value.trim() !== loadedSearch
+  )
+    return
   if (el.scrollHeight - el.scrollTop - el.clientHeight <= 240) void load(cursor)
 }
 async function load(after = 0) {
-  if (!open.value || props.disabled || (after > 0 && (loading.value || nextAfter.value !== after))) return
+  if (
+    !open.value ||
+    props.disabled ||
+    (after > 0 && (loading.value || nextAfter.value !== after))
+  )
+    return
   if (!after) {
     resetResults()
     loadedSearch = search.value.trim()
@@ -439,7 +499,8 @@ async function load(after = 0) {
       const src = imageSource(item)
       if (src) thumbs.value[key] = src
     }
-    nextAfter.value = page.nextAfter !== null && page.nextAfter > after ? page.nextAfter : null
+    nextAfter.value =
+      page.nextAfter !== null && page.nextAfter > after ? page.nextAfter : null
     await hydrateArtwork()
   } catch (reason) {
     if (epoch === requestEpoch)

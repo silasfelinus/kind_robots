@@ -63,23 +63,69 @@
       />
       <div
         v-if="open"
-        class="absolute z-40 max-h-80 w-full overflow-y-auto kr-panel-compact-2xs shadow-xl"
         ref="facetScroll"
+        class="absolute z-40 max-h-80 w-full overflow-y-auto kr-panel-compact-2xs shadow-xl"
         :class="placement === 'up' ? 'bottom-full mb-1' : 'mt-1'"
         @scroll.passive="loadMoreFacets"
       >
-        <nav class="flex gap-1 overflow-x-auto bg-base-100 p-1" aria-label="Facet categories">
-          <button type="button" class="btn btn-xs shrink-0" :class="selectedTaxonomy === null ? 'btn-primary' : 'btn-ghost'" @click="selectedTaxonomy = null">All</button>
-          <button v-for="category in categories" :key="category" type="button" class="btn btn-xs shrink-0" :class="selectedTaxonomy === category ? 'btn-primary' : 'btn-ghost'" @click="selectedTaxonomy = category">{{ taxonomyLabel(category) }}</button>
+        <nav
+          class="flex gap-1 overflow-x-auto bg-base-100 p-1"
+          aria-label="Facet categories"
+        >
+          <button
+            type="button"
+            class="btn btn-xs shrink-0"
+            :class="selectedTaxonomy === null ? 'btn-primary' : 'btn-ghost'"
+            @click="selectedTaxonomy = null"
+          >
+            All
+          </button>
+          <button
+            v-for="category in categories"
+            :key="category"
+            type="button"
+            class="btn btn-xs shrink-0"
+            :class="selectedTaxonomy === category ? 'btn-primary' : 'btn-ghost'"
+            @click="selectedTaxonomy = category"
+          >
+            {{ taxonomyLabel(category) }}
+          </button>
         </nav>
-        <div v-if="inspectedFacet" class="space-y-2 rounded-xl border border-base-300 bg-base-100 p-3">
+        <div
+          v-if="inspectedFacet"
+          class="space-y-2 rounded-xl border border-base-300 bg-base-100 p-3"
+        >
           <div class="flex items-center justify-between gap-2">
             <strong>{{ inspectedFacet.title }}</strong>
-            <button type="button" class="btn btn-ghost btn-xs" @click="inspectedFacetId = null">Back</button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              @click="inspectedFacetId = null"
+            >
+              Back
+            </button>
           </div>
-          <img v-if="facetArtwork(inspectedFacet)" :src="facetArtwork(inspectedFacet) || ''" :alt="inspectedFacet.title" class="max-h-40 w-full rounded-lg object-contain" />
-          <p class="whitespace-pre-line text-sm">{{ inspectedFacet.description || inspectedFacet.flavorText || inspectedFacet.title }}</p>
-          <button type="button" class="btn btn-primary btn-sm" :disabled="selectedSet.has(inspectedFacet.id)" @click="addFacet(inspectedFacet.id)">Add Facet</button>
+          <img
+            v-if="facetArtwork(inspectedFacet)"
+            :src="facetArtwork(inspectedFacet) || ''"
+            :alt="inspectedFacet.title"
+            class="max-h-40 w-full rounded-lg object-contain"
+          />
+          <p class="whitespace-pre-line text-sm">
+            {{
+              inspectedFacet.description ||
+              inspectedFacet.flavorText ||
+              inspectedFacet.title
+            }}
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="selectedSet.has(inspectedFacet.id)"
+            @click="addFacet(inspectedFacet.id)"
+          >
+            Add Facet
+          </button>
         </div>
         <template v-for="group in groupedResults" :key="group.taxonomy">
           <div
@@ -116,7 +162,9 @@
               type="button"
               class="min-w-0 flex-1 text-left disabled:opacity-40"
               :disabled="selectedSet.has(facet.id)"
-              @click="inspectOnClick ? inspectFacet(facet.id) : addFacet(facet.id)"
+              @click="
+                inspectOnClick ? inspectFacet(facet.id) : addFacet(facet.id)
+              "
             >
               <span class="block truncate text-sm font-semibold">{{
                 facet.title
@@ -154,7 +202,14 @@
             </button>
           </div>
         </template>
-        <button v-if="visibleCount < filteredMatches.length" type="button" class="btn btn-ghost btn-sm w-full" @click="visibleCount += FACET_PAGE_SIZE">More Facets</button>
+        <button
+          v-if="visibleCount < filteredMatches.length"
+          type="button"
+          class="btn btn-ghost btn-sm w-full"
+          @click="visibleCount += FACET_PAGE_SIZE"
+        >
+          More Facets
+        </button>
         <p v-if="!hasResults" class="kr-text-dim-xs-45 px-3 py-3">
           {{
             search.trim()
@@ -303,8 +358,13 @@ const categories = computed(() =>
 
 const filteredMatches = computed(() =>
   matches.value
-    .filter((facet) => !selectedTaxonomy.value || facet.taxonomy === selectedTaxonomy.value)
-    .sort((a, b) => taxonomyLabel(a.taxonomy).localeCompare(taxonomyLabel(b.taxonomy))),
+    .filter(
+      (facet) =>
+        !selectedTaxonomy.value || facet.taxonomy === selectedTaxonomy.value,
+    )
+    .sort((a, b) =>
+      taxonomyLabel(a.taxonomy).localeCompare(taxonomyLabel(b.taxonomy)),
+    ),
 )
 
 const groupedResults = computed(() => {
@@ -321,8 +381,11 @@ const groupedResults = computed(() => {
   }))
 })
 
-const inspectedFacet = computed(() =>
-  filteredMatches.value.find((facet) => facet.id === inspectedFacetId.value) ?? null,
+const inspectedFacet = computed(
+  () =>
+    filteredMatches.value.find(
+      (facet) => facet.id === inspectedFacetId.value,
+    ) ?? null,
 )
 
 function inspectFacet(id: number) {
@@ -332,8 +395,11 @@ function inspectFacet(id: number) {
 
 function loadMoreFacets() {
   const el = facetScroll.value
-  if (el && visibleCount.value < filteredMatches.value.length &&
-      el.scrollHeight - el.scrollTop - el.clientHeight <= 160) {
+  if (
+    el &&
+    visibleCount.value < filteredMatches.value.length &&
+    el.scrollHeight - el.scrollTop - el.clientHeight <= 160
+  ) {
     visibleCount.value += FACET_PAGE_SIZE
   }
 }

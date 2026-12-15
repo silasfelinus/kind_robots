@@ -33,7 +33,9 @@ export function dailyDreamOutputLabel(kind: DailyDreamOutputKind): string {
   return kind === 'Dream Vibe' ? 'Dream' : kind
 }
 
-export function dailyDreamReferenceLabel(kind: DailyDreamReferenceKind): string {
+export function dailyDreamReferenceLabel(
+  kind: DailyDreamReferenceKind,
+): string {
   if (kind === 'vibe') return 'Dream'
   if (kind === 'dream') return 'All Dreams'
   return kind[0]!.toUpperCase() + kind.slice(1)

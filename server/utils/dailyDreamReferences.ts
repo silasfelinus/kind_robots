@@ -230,7 +230,9 @@ export async function listDailyDreamReferenceCards(
                 })
   const page = rows.slice(0, REFERENCE_PAGE_SIZE)
   const facetIds = [
-    ...new Set(page.flatMap((row) => row.FacetLinks.map((link) => link.facetId))),
+    ...new Set(
+      page.flatMap((row) => row.FacetLinks.map((link) => link.facetId)),
+    ),
   ]
   const eligibleFacets = facetIds.length
     ? await loadFacetCatalogEntries({

@@ -166,10 +166,7 @@ for (const heroine of [0, 3]) {
   const start = run.tick
   const mode = () => run.mode as string
   const { alcove, checkpoint } = GEODE_FILTER
-  pilotUntil(
-    run,
-    () => run.ground && run.hero.x >= (alcove.door - 5) * TILE,
-  )
+  pilotUntil(run, () => run.ground && run.hero.x >= (alcove.door - 5) * TILE)
   assert.equal(mode(), 'play', 'the connected approach reaches the alcove')
   assert.ok(run.checkpoints.some((flag) => flag.reached))
   assert.ok(run.hero.x > checkpoint * TILE)

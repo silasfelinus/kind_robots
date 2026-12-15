@@ -31,6 +31,7 @@ export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = [
   'captain-rex',
   'captain-quill',
   'captain-ro',
+  'captain-vale',
   'crew-rue',
   'crew-mox',
   'crew-sora',

@@ -7,6 +7,7 @@ on:
       - 'utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs'
       - 'utils/scripts/fetchPlumberQuartzKeepOriginals.mjs'
       - 'utils/scripts/verifyPlumberQuartzKeepInstalled.ts'
+      - 'utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts'
   push:
     branches: [main]
     paths:
@@ -14,6 +15,7 @@ on:
       - 'utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs'
       - 'utils/scripts/fetchPlumberQuartzKeepOriginals.mjs'
       - 'utils/scripts/verifyPlumberQuartzKeepInstalled.ts'
+      - 'utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts'
   workflow_dispatch:
     inputs:
       mode:
@@ -48,6 +50,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify safe original image redirects
         run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify delivery approval and read-only preflight without credentials
+        run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
       - name: Verify fixture without credentials
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs

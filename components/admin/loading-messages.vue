@@ -62,9 +62,15 @@ const hiddenEmitted = ref(false)
  * Now: fade at INTRO_BASE_MS once the stores are ready, and at INTRO_MAX_MS no
  * matter what. Store readiness can only make the intro end *sooner*; it can
  * never hold it open. Nothing else is allowed to gate the fade.
+ *
+ * global-ui/t-028 (2026-12-15): the 3.5s/5s windows kept every direct load
+ * behind the cover for 7-12s from navigation in production, because the timer
+ * only starts once the app has mounted. The base is now a short cameo (long
+ * enough to read as an intentional logo, not a flash) and the cap lands the
+ * page within ~3s of mount even when a store init is slow.
  */
-const INTRO_BASE_MS = 3500
-const INTRO_MAX_MS = 5000
+const INTRO_BASE_MS = 1200
+const INTRO_MAX_MS = 3000
 const ROTATING_MESSAGE_MS = 1250
 const OVERLAY_FADE_MS = 650
 

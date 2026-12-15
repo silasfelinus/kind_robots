@@ -105,7 +105,7 @@ export default defineEventHandler(async (event) => {
         body?.attempt,
         Date.now(),
       ) ||
-      after.updatedAt.getTime() !== before.updatedAt.getTime()
+      after.updatedAt?.getTime() !== before.updatedAt?.getTime()
     )
       throw missing()
 

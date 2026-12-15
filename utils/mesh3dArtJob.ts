@@ -72,17 +72,17 @@ export function meshReferenceLeaseMatches(
 export function meshReferenceVisible(
   image: {
     userId: number | null
-    isActive: boolean
-    isPublic: boolean
-    isMature: boolean
+    isActive: boolean | null
+    isPublic: boolean | null
+    isMature: boolean | null
   },
-  requester: { id: number; isActive: boolean; showMature: boolean },
+  requester: { id: number; isActive: boolean | null; showMature: boolean },
 ): boolean {
   return (
-    requester.isActive &&
-    image.isActive &&
-    (image.isPublic || image.userId === requester.id) &&
-    (!image.isMature || requester.showMature)
+    requester.isActive === true &&
+    image.isActive === true &&
+    (image.isPublic === true || image.userId === requester.id) &&
+    (image.isMature === false || requester.showMature)
   )
 }
 

@@ -379,7 +379,9 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
   assert.ok(!artJobClaimableBy(mesh, legacy))
   assert.ok(artJobClaimableBy(JSON.stringify(mesh), capable))
   assert.ok(!artJobClaimableBy(mesh, { ...capable, mesh3dRevision: 2 }))
-  assert.ok(!artJobClaimableBy(mesh, { ...capable, supportsInputImages: false }))
+  assert.ok(
+    !artJobClaimableBy(mesh, { ...capable, supportsInputImages: false }),
+  )
   assert.ok(!artJobClaimableBy({ media: 'mesh-3d' }, capable))
   assert.ok(!artJobClaimableBy({ ...mesh, workflow: {} }, capable))
   assert.ok(

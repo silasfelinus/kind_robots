@@ -24,6 +24,12 @@ import {
   nodeReachable,
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
+import {
+  LONG_DROP_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+  plumberKeeperShareRelative,
+} from '../arcade/games/savePlumberArtDelivery'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
@@ -267,6 +273,25 @@ assert.equal(def.wildwater?.name, 'Falling Up')
   assert.ok(run.ground)
   assert.equal(feetRow(run), tap.row)
 }
+
+// Reviewed Long Drop keepers are opt-in delivery candidates; the rejected
+// shaft backdrop (ArtImage 289877) is not listed.
+const keeperDefaults: readonly string[] = parsePlumberKeeperKeys(undefined)
+for (const [key, slug, job, image] of [
+  ['longDropSideCave', 'side-cave', 83742, 289878],
+  ['longDropCrystalFloor', 'crystal-floor', 83743, 289879],
+  ['longDropWindVent', 'wind-vent', 83744, 289880],
+  ['longDropMidLedge', 'mid-ledge', 83745, 289881],
+] as const) {
+  const relative = 'arcade/save-the-plumber/props/long-drop-' + slug + '.webp'
+  const keeper = LONG_DROP_DELIVERY_CANDIDATES[key]
+  assert.deepEqual(keeper, { path: '/images/' + relative, job, image })
+  assert.equal(PLUMBER_DELIVERY_ART[key], keeper)
+  assert.equal(plumberKeeperShareRelative(keeper), relative)
+  assert.ok(!keeperDefaults.includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+}
+assert.ok(Object.values(PLUMBER_DELIVERY_ART).every((k) => k.image !== 289877))
 
 console.log(
   'Save the Plumber Long Drop descent, windward Gear, Falling Up and mimic Test: ok',

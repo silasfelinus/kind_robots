@@ -1,4 +1,9 @@
-import { createError, defineEventHandler, getQuery, setResponseHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  setResponseHeader,
+} from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
@@ -19,7 +24,10 @@ export default defineEventHandler(async (event) => {
     if (jobId === undefined) {
       return {
         success: true,
-        data: { userId: auth.user.id, models: await serendipityChatModels(eligible) },
+        data: {
+          userId: auth.user.id,
+          models: await serendipityChatModels(eligible),
+        },
       }
     }
     const id = Number(jobId)
@@ -32,12 +40,20 @@ export default defineEventHandler(async (event) => {
         idempotencyKey: { startsWith: SERENDIPITY_CHAT_PREFIX },
       },
     })
-    if (!job || (!eligible && job.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX)))
+    if (
+      !job ||
+      (!eligible &&
+        job.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX))
+    )
       throw createError({ statusCode: 404, message: 'Chat receipt not found.' })
     return { success: true, data: { job: publicTextJob(job) } }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
-    return { success: false, message: handled.message || 'Chat unavailable.', statusCode: event.node.res.statusCode }
+    return {
+      success: false,
+      message: handled.message || 'Chat unavailable.',
+      statusCode: event.node.res.statusCode,
+    }
   }
 })

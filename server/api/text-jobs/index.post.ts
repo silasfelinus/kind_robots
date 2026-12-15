@@ -31,7 +31,10 @@ export default defineEventHandler(async (event) => {
         message: 'Reserved Dream Studio TextJob key.',
       })
     if (input.idempotencyKey?.startsWith(SERENDIPITY_CHAT_PREFIX))
-      throw createError({ statusCode: 400, message: 'Reserved chat receipt key.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved chat receipt key.',
+      })
     const { job, created } = await enqueueTextJob(auth.user.id, input)
     const statusCode = created ? 201 : 200
     event.node.res.statusCode = statusCode

@@ -34,7 +34,13 @@ export default defineEventHandler(async (event) => {
           ? {
               OR: [
                 { idempotencyKey: null },
-                { NOT: { idempotencyKey: { startsWith: SERENDIPITY_MATURE_CHAT_PREFIX } } },
+                {
+                  NOT: {
+                    idempotencyKey: {
+                      startsWith: SERENDIPITY_MATURE_CHAT_PREFIX,
+                    },
+                  },
+                },
               ],
             }
           : {}),

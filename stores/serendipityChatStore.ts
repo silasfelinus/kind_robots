@@ -5,7 +5,11 @@ import { performFetch } from '@/stores/utils'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 
 type Models = Partial<Record<SerendipityChatMode, string | null>>
-type ChatRequest = { mode: SerendipityChatMode; message: string; requestId: string }
+type ChatRequest = {
+  mode: SerendipityChatMode
+  message: string
+  requestId: string
+}
 type ChatJob = {
   id: number
   userId: number
@@ -17,7 +21,9 @@ type ChatJob = {
 
 export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const user = useUserStore()
-  const allowed = computed(() => user.isLoggedIn && (user.isAdmin || user.isFamily))
+  const allowed = computed(
+    () => user.isLoggedIn && (user.isAdmin || user.isFamily),
+  )
   const canUseMature = computed(
     () => allowed.value && user.showMature && !user.isMaturityRestricted,
   )
@@ -34,11 +40,14 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
 
   function preference(value?: SerendipityChatMode): SerendipityChatMode {
     const accountId = user.user?.id
-    if (!accountId || !canUseMature.value || !import.meta.client) return 'standard'
+    if (!accountId || !canUseMature.value || !import.meta.client)
+      return 'standard'
     try {
       const key = 'serendipity:chat-mode:' + accountId
       if (value) window.localStorage.setItem(key, value)
-      return window.localStorage.getItem(key) === 'mature' ? 'mature' : 'standard'
+      return window.localStorage.getItem(key) === 'mature'
+        ? 'mature'
+        : 'standard'
     } catch {
       return value ?? 'standard'
     }
@@ -56,9 +65,17 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     error.value = ''
   }
 
-  function current(turn: number, accountId: number, requested?: SerendipityChatMode) {
-    return turn === generation && user.user?.id === accountId && allowed.value &&
+  function current(
+    turn: number,
+    accountId: number,
+    requested?: SerendipityChatMode,
+  ) {
+    return (
+      turn === generation &&
+      user.user?.id === accountId &&
+      allowed.value &&
       (requested !== 'mature' || canUseMature.value)
+    )
   }
 
   async function refresh() {
@@ -74,11 +91,17 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         { cache: 'no-store', redirect: 'error' },
       )
       if (!current(turn, accountId)) return
-      if (!response.success || response.data?.userId !== accountId || !response.data.models)
+      if (
+        !response.success ||
+        response.data?.userId !== accountId ||
+        !response.data.models
+      )
         throw new Error('Chat models unavailable.')
       models.value = {
         standard: response.data.models.standard ?? null,
-        ...(canUseMature.value ? { mature: response.data.models.mature ?? null } : {}),
+        ...(canUseMature.value
+          ? { mature: response.data.models.mature ?? null }
+          : {}),
       }
       if (!canUseMature.value) mode.value = 'standard'
     } catch {
@@ -89,7 +112,13 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   }
 
   function selectMode(next: SerendipityChatMode) {
-    if (busy.value || pending.value || !allowed.value || (next === 'mature' && !canUseMature.value)) return
+    if (
+      busy.value ||
+      pending.value ||
+      !allowed.value ||
+      (next === 'mature' && !canUseMature.value)
+    )
+      return
     mode.value = next
     preference(next)
     reply.value = ''
@@ -97,21 +126,43 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     status.value = ''
   }
 
-  function matches(job: ChatJob | undefined, accountId: number, model: string, id?: number): job is ChatJob {
-    return !!job && Number.isSafeInteger(job.id) && job.id > 0 &&
-      (id === undefined || job.id === id) && job.userId === accountId &&
-      job.provider === 'ollama' && job.model === model
+  function matches(
+    job: ChatJob | undefined,
+    accountId: number,
+    model: string,
+    id?: number,
+  ): job is ChatJob {
+    return (
+      !!job &&
+      Number.isSafeInteger(job.id) &&
+      job.id > 0 &&
+      (id === undefined || job.id === id) &&
+      job.userId === accountId &&
+      job.provider === 'ollama' &&
+      job.model === model
+    )
   }
 
   async function submit(text = '') {
     const accountId = user.user?.id
     const model = activeModel.value
-    if (!accountId || !allowed.value || !model || busy.value || loading.value ||
-      (mode.value === 'mature' && !canUseMature.value)) return false
+    if (
+      !accountId ||
+      !allowed.value ||
+      !model ||
+      busy.value ||
+      loading.value ||
+      (mode.value === 'mature' && !canUseMature.value)
+    )
+      return false
     if (!pending.value) {
       const message = text.trim()
       if (!message || message.length > 2000) return false
-      pending.value = { mode: mode.value, message, requestId: crypto.randomUUID() }
+      pending.value = {
+        mode: mode.value,
+        message,
+        requestId: crypto.randomUUID(),
+      }
     }
     const batch = pending.value
     const turn = ++generation
@@ -120,14 +171,22 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     error.value = ''
     status.value = 'Submitting private chat turn…'
     try {
-      const response = await performFetch<{ job: ChatJob }>('/api/serendipity/chat', {
-        method: 'POST', body: JSON.stringify(batch), cache: 'no-store', redirect: 'error',
-      }, 1)
+      const response = await performFetch<{ job: ChatJob }>(
+        '/api/serendipity/chat',
+        {
+          method: 'POST',
+          body: JSON.stringify(batch),
+          cache: 'no-store',
+          redirect: 'error',
+        },
+        1,
+      )
       if (!current(turn, accountId, batch.mode)) return false
       if (!response.success || !matches(response.data?.job, accountId, model)) {
-        error.value = response.status && response.status >= 400 && response.status < 500
-          ? response.message || 'Chat request rejected.'
-          : 'Submission not confirmed. Retry the same request to recover its receipt.'
+        error.value =
+          response.status && response.status >= 400 && response.status < 500
+            ? response.message || 'Chat request rejected.'
+            : 'Submission not confirmed. Retry the same request to recover its receipt.'
         return false
       }
       let job = response.data.job
@@ -147,9 +206,13 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           error.value = 'Chat job did not complete.'
           return false
         }
-        status.value = job.status === 'CLAIMED' ? 'Generating reply…' : 'Waiting for local text worker…'
+        status.value =
+          job.status === 'CLAIMED'
+            ? 'Generating reply…'
+            : 'Waiting for local text worker…'
         if (Date.now() >= deadline) {
-          error.value = 'Chat receipt accepted, but reply delivery timed out. Do not resend automatically.'
+          error.value =
+            'Chat receipt accepted, but reply delivery timed out. Do not resend automatically.'
           return false
         }
         await new Promise((resolve) => setTimeout(resolve, 1100))
@@ -160,7 +223,11 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         )
         if (!current(turn, accountId, batch.mode)) return false
         if (!next.success) {
-          if (next.status === 401 || next.status === 403 || next.status === 404) {
+          if (
+            next.status === 401 ||
+            next.status === 403 ||
+            next.status === 404
+          ) {
             error.value = 'Chat receipt is no longer accessible.'
             return false
           }
@@ -175,7 +242,9 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       return false
     } catch {
       if (current(turn, accountId, batch.mode))
-        error.value = pending.value ? 'Submission unconfirmed. Retry the same request.' : 'Reply delivery unavailable.'
+        error.value = pending.value
+          ? 'Submission unconfirmed. Retry the same request.'
+          : 'Reply delivery unavailable.'
       return false
     } finally {
       if (current(turn, accountId, batch.mode)) busy.value = false
@@ -192,11 +261,26 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     if (busy.value) return
     pending.value = null
     error.value = ''
-    status.value = 'Unconfirmed request discarded locally; check the queue before repeating.'
+    status.value =
+      'Unconfirmed request discarded locally; check the queue before repeating.'
   }
 
   return {
-    mode, canUseMature, models, activeModel, loading, busy, pending, reply,
-    status, error, refresh, clear, selectMode, submit, stopFollowing, discardPending,
+    mode,
+    canUseMature,
+    models,
+    activeModel,
+    loading,
+    busy,
+    pending,
+    reply,
+    status,
+    error,
+    refresh,
+    clear,
+    selectMode,
+    submit,
+    stopFollowing,
+    discardPending,
   }
 })

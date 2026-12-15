@@ -138,7 +138,8 @@
         </button>
       </div>
       <span class="kr-text-dim-xs" role="status">
-        Chat model: {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
+        Chat model:
+        {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
       </span>
       <button
         v-if="!chat.loading && !chat.activeModel && !chat.busy && !chat.pending"
@@ -440,10 +441,15 @@
           {{ SERENDIPITY_CHAT_PRESETS[chat.mode].label }}
         </p>
         <p class="kr-text-dim-xs">
-          Private conversation via the local text queue. Commands and agent work use their existing routes.
+          Private conversation via the local text queue. Commands and agent work
+          use their existing routes.
         </p>
-        <p v-if="chat.canUseMature && chat.mode === 'mature'" class="kr-text-dim-xs">
-          Lenny Bruce-inspired satire, frank adult discussion and sharper social observation.
+        <p
+          v-if="chat.canUseMature && chat.mode === 'mature'"
+          class="kr-text-dim-xs"
+        >
+          Lenny Bruce-inspired satire, frank adult discussion and sharper social
+          observation.
         </p>
         <form class="mt-2 flex gap-2" @submit.prevent="submitChat">
           <input
@@ -457,20 +463,41 @@
           <button
             class="btn btn-primary btn-sm"
             type="submit"
-            :disabled="chat.loading || chat.busy || !chat.activeModel || (!chat.pending && !chatQuestion.trim())"
+            :disabled="
+              chat.loading ||
+              chat.busy ||
+              !chat.activeModel ||
+              (!chat.pending && !chatQuestion.trim())
+            "
           >
             {{ chat.pending ? 'Retry same request' : 'Chat' }}
           </button>
         </form>
-        <button v-if="chat.busy" class="btn btn-ghost btn-xs mt-1" type="button" @click="chat.stopFollowing()">
+        <button
+          v-if="chat.busy"
+          class="btn btn-ghost btn-xs mt-1"
+          type="button"
+          @click="chat.stopFollowing()"
+        >
           Stop following
         </button>
-        <button v-else-if="chat.pending" class="btn btn-ghost btn-xs mt-1" type="button" @click="chat.discardPending()">
+        <button
+          v-else-if="chat.pending"
+          class="btn btn-ghost btn-xs mt-1"
+          type="button"
+          @click="chat.discardPending()"
+        >
           Discard unconfirmed request
         </button>
-        <p v-if="chat.status" class="kr-text-dim-xs mt-2" role="status">{{ chat.status }}</p>
-        <p v-if="chat.error" class="kr-text-error-xs mt-2" role="alert">{{ chat.error }}</p>
-        <p v-if="chat.reply" class="mt-2 whitespace-pre-wrap break-words">{{ chat.reply }}</p>
+        <p v-if="chat.status" class="kr-text-dim-xs mt-2" role="status">
+          {{ chat.status }}
+        </p>
+        <p v-if="chat.error" class="kr-text-error-xs mt-2" role="alert">
+          {{ chat.error }}
+        </p>
+        <p v-if="chat.reply" class="mt-2 whitespace-pre-wrap break-words">
+          {{ chat.reply }}
+        </p>
       </div>
       <div
         v-else-if="activePanel === 'queue'"
@@ -1080,7 +1107,12 @@ if (import.meta.client && allowed.value) {
 }
 
 watch(
-  () => [user.user?.id, allowed.value, user.showMature, user.isMaturityRestricted],
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+  ],
   () => {
     chatQuestion.value = ''
     if (import.meta.client && allowed.value) void chat.refresh()
@@ -1125,7 +1157,9 @@ function toggleConnection(): void {
 
 async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
-  const chatIntent = text.trim().match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
+  const chatIntent = text
+    .trim()
+    .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
   if (chatIntent?.[1]) {
     selectPanel('chat')
     if (chat.busy || chat.pending) return

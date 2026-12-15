@@ -46,7 +46,8 @@ export async function serendipityChatModels(eligible: boolean) {
   })
   const models = verifiedTextModels(verified).map((model) => ({
     ...model,
-    isMature: verified.find((row) => row.id === model.resourceId)?.isMature === true,
+    isMature:
+      verified.find((row) => row.id === model.resourceId)?.isMature === true,
   }))
   return chatModelChoices(
     models,

@@ -158,9 +158,11 @@
             />
             <span class="truncate font-black">{{ habitat.def.title }}</span>
             <span
-              class="badge badge-sm shrink-0"
-              :class="healthClass(store.health(habitat.key))"
-            >
+              class="size-2.5 shrink-0 rounded-full"
+              :class="healthDot(store.health(habitat.key))"
+              :title="healthLabel(store.health(habitat.key))"
+            />
+            <span class="sr-only">
               {{ healthLabel(store.health(habitat.key)) }}
             </span>
           </button>
@@ -195,7 +197,14 @@
             :aria-expanded="!habitat.minimized"
             @click="store.toggleMinimized(habitat.key)"
           >
-            <icon name="kind-icon:minimize" class="size-4" />
+            <icon
+              :name="
+                habitat.minimized
+                  ? 'kind-icon:chevron-down'
+                  : 'kind-icon:chevron-up'
+              "
+              class="size-4"
+            />
           </button>
           <button
             type="button"
@@ -207,6 +216,13 @@
           </button>
         </header>
         <template v-if="!habitat.minimized">
+          <span
+            class="badge badge-sm shrink-0 self-start"
+            :class="healthClass(store.health(habitat.key))"
+            aria-hidden="true"
+          >
+            {{ healthLabel(store.health(habitat.key)) }}
+          </span>
           <command-center-artqueue
             v-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"
@@ -286,6 +302,13 @@ function healthClass(health: HabitatHealth) {
   if (health === 'stale') return 'badge-warning'
   if (health === 'offline' || health === 'error') return 'badge-error'
   return 'badge-ghost'
+}
+
+function healthDot(health: HabitatHealth) {
+  if (health === 'live') return 'bg-success'
+  if (health === 'stale') return 'bg-warning'
+  if (health === 'offline' || health === 'error') return 'bg-error'
+  return 'bg-base-content/30'
 }
 
 const freshness = computed(() => {

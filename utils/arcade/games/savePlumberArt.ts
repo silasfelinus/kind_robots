@@ -1219,6 +1219,7 @@ export function quartzCuttingBackdrop() {
 }
 
 export const LONG_DROP_ART = {
+  shaft: LONG_DROP_DELIVERY_CANDIDATES.longDropShaft.path,
   cave: LONG_DROP_DELIVERY_CANDIDATES.longDropSideCave.path,
   floor: LONG_DROP_DELIVERY_CANDIDATES.longDropCrystalFloor.path,
   vent: LONG_DROP_DELIVERY_CANDIDATES.longDropWindVent.path,

@@ -10,6 +10,7 @@ const longDrop = process.env.PLUMBER_ART_BATCH === 'long-drop'
 const course = longDrop ? 'The Long Drop' : 'Quartz Keep'
 const names = longDrop
   ? [
+      'long-drop-shaft',
       'long-drop-side-cave',
       'long-drop-crystal-floor',
       'long-drop-wind-vent',
@@ -172,7 +173,10 @@ try {
           game.highContrast = false
           game.foes = []
           if (drop) {
-            if (name === 'long-drop-mid-ledge') {
+            if (name === 'long-drop-shaft') {
+              game.hero.x = 28 * 16
+              game.hero.y = 12 * 16 - 20
+            } else if (name === 'long-drop-mid-ledge') {
               const flag = game.checkpoints[0]
               game.hero.x = flag.x
               game.hero.y = flag.y - 20

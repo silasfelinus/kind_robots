@@ -114,6 +114,43 @@
       </div>
     </header>
 
+    <div
+      class="flex shrink-0 flex-wrap items-center gap-2"
+      data-testid="serendipity-chat-mode"
+    >
+      <div
+        v-if="chat.canUseMature"
+        class="join"
+        role="group"
+        aria-label="Conversation preset"
+      >
+        <button
+          v-for="choice in chatModes"
+          :key="choice.mode"
+          type="button"
+          class="btn btn-xs join-item"
+          :class="chat.mode === choice.mode ? 'btn-primary' : 'btn-outline'"
+          :aria-pressed="chat.mode === choice.mode"
+          :disabled="chat.busy || !!chat.pending || chat.loading"
+          @click="chooseChatMode(choice.mode)"
+        >
+          {{ choice.label }}
+        </button>
+      </div>
+      <span class="kr-text-dim-xs" role="status">
+        Chat model:
+        {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
+      </span>
+      <button
+        v-if="!chat.loading && !chat.activeModel && !chat.busy && !chat.pending"
+        class="btn btn-ghost btn-xs"
+        type="button"
+        @click="chat.refresh()"
+      >
+        Refresh model
+      </button>
+    </div>
+
     <details class="kr-panel-tint-compact shrink-0" :open="!voice.connected">
       <summary class="cursor-pointer text-xs font-semibold">
         Connection settings
@@ -396,7 +433,74 @@
         {{ voice.lastError }}
       </p>
       <div
-        v-if="activePanel === 'queue'"
+        v-if="activePanel === 'chat'"
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+        data-testid="serendipity-private-chat"
+      >
+        <p class="font-semibold">
+          {{ SERENDIPITY_CHAT_PRESETS[chat.mode].label }}
+        </p>
+        <p class="kr-text-dim-xs">
+          Private conversation via the local text queue. Commands and agent work
+          use their existing routes.
+        </p>
+        <p
+          v-if="chat.canUseMature && chat.mode === 'mature'"
+          class="kr-text-dim-xs"
+        >
+          Lenny Bruce-inspired satire, frank adult discussion and sharper social
+          observation.
+        </p>
+        <form class="mt-2 flex gap-2" @submit.prevent="submitChat">
+          <input
+            v-model="chatQuestion"
+            class="kr-input-sm min-w-0 flex-1"
+            aria-label="Chat message"
+            placeholder="Talk to Serendipity…"
+            maxlength="2000"
+            :disabled="chat.busy || !!chat.pending"
+          />
+          <button
+            class="btn btn-primary btn-sm"
+            type="submit"
+            :disabled="
+              chat.loading ||
+              chat.busy ||
+              !chat.activeModel ||
+              (!chat.pending && !chatQuestion.trim())
+            "
+          >
+            {{ chat.pending ? 'Retry same request' : 'Chat' }}
+          </button>
+        </form>
+        <button
+          v-if="chat.busy"
+          class="btn btn-ghost btn-xs mt-1"
+          type="button"
+          @click="chat.stopFollowing()"
+        >
+          Stop following
+        </button>
+        <button
+          v-else-if="chat.pending"
+          class="btn btn-ghost btn-xs mt-1"
+          type="button"
+          @click="chat.discardPending()"
+        >
+          Discard unconfirmed request
+        </button>
+        <p v-if="chat.status" class="kr-text-dim-xs mt-2" role="status">
+          {{ chat.status }}
+        </p>
+        <p v-if="chat.error" class="kr-text-error-xs mt-2" role="alert">
+          {{ chat.error }}
+        </p>
+        <p v-if="chat.reply" class="mt-2 whitespace-pre-wrap break-words">
+          {{ chat.reply }}
+        </p>
+      </div>
+      <div
+        v-else-if="activePanel === 'queue'"
         class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
       >
         <div class="flex items-center justify-between gap-2">
@@ -812,6 +916,11 @@ import type { AgentDraft } from '@/utils/serendipitySubmission'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
+import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
+import {
+  SERENDIPITY_CHAT_PRESETS,
+  type SerendipityChatMode,
+} from '@/utils/serendipityChatPreset'
 import {
   commandActions,
   localCommandText,
@@ -829,6 +938,22 @@ const agents = useSerendipityAgentStore()
 const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
+const chat = useSerendipityChatStore()
+const chatQuestion = ref('')
+const chatModes = [
+  { mode: 'standard', label: SERENDIPITY_CHAT_PRESETS.standard.label },
+  { mode: 'mature', label: SERENDIPITY_CHAT_PRESETS.mature.label },
+] as const
+
+function chooseChatMode(mode: SerendipityChatMode) {
+  chat.selectMode(mode)
+  chatQuestion.value = ''
+  selectPanel('chat')
+}
+
+async function submitChat() {
+  if (await chat.submit(chatQuestion.value)) chatQuestion.value = ''
+}
 const microphoneLabel = computed(() => {
   if (listener.state === 'listening') return 'Pause microphone'
   if (listener.state === 'checking') return 'Checking speech…'
@@ -922,6 +1047,7 @@ const repairingPlacement = ref(false)
 const placementMessage = ref('')
 const panels = [
   { key: 'voices', label: 'Companion' },
+  { key: 'chat', label: 'Chat' },
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
   { key: 'feed', label: 'Messages' },
@@ -980,6 +1106,21 @@ if (import.meta.client && allowed.value) {
   listener.loadSetting(user.user?.id)
 }
 
+watch(
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+  ],
+  () => {
+    chatQuestion.value = ''
+    if (import.meta.client && allowed.value) void chat.refresh()
+    else chat.clear()
+  },
+  { immediate: true, flush: 'sync' },
+)
+
 const quickPhrases = [
   'Serendipity: turn butterflies on',
   'Serendipity: turn butterflies off',
@@ -1016,6 +1157,16 @@ function toggleConnection(): void {
 
 async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
+  const chatIntent = text
+    .trim()
+    .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
+  if (chatIntent?.[1]) {
+    selectPanel('chat')
+    if (chat.busy || chat.pending) return
+    chatQuestion.value = chatIntent[1]
+    await submitChat()
+    return
+  }
   if (/^(?:serendipity\s*[:,]?\s*)?run(?:\s|$)/i.test(text.trim())) {
     const accountId = user.user?.id
     let phrase: string | null = null
@@ -1107,6 +1258,8 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  chat.clear()
+  chatQuestion.value = ''
   listener.onRecognized(null)
   void listener.pause()
   credential.value = ''

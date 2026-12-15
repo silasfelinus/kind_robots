@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
 import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
 import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
@@ -293,3 +294,39 @@ assert.match(component, /data-testid="serendipity-dedicated-conversation"/)
 assert.match(component, /voice\.toggleConversation\(\)/)
 assert.match(store, /stopConversation\(\)[\s\S]*vaultOperation\+\+/)
 assert.match(store, /path === '\/api\/conversation' && payload\.action === 'release'/)
+
+const chatFixtures = [
+  { model: 'standard:4b', provider: 'ollama', isMature: false },
+  { model: 'adult:4b', provider: 'ollama', isMature: true },
+  { model: 'adult-gguf', provider: 'comfy', isMature: true },
+]
+assert.deepEqual(chatModelChoices(chatFixtures, false, 'standard:4b', 'adult:4b'), { standard: 'standard:4b' })
+assert.deepEqual(chatModelChoices(chatFixtures, true, 'standard:4b'), { standard: 'standard:4b', mature: 'adult:4b' })
+assert.deepEqual(chatModelChoices(chatFixtures, true, 'adult:4b', 'standard:4b'), { standard: null, mature: null })
+assert.deepEqual(chatModelChoices([...chatFixtures, { model: 'other:4b', provider: 'ollama', isMature: true }], true, 'standard:4b'), { standard: 'standard:4b', mature: null })
+assert.deepEqual(chatModelChoices([...chatFixtures, { model: 'other:4b', provider: 'ollama', isMature: true }], true, 'standard:4b', 'other:4b'), { standard: 'standard:4b', mature: 'other:4b' })
+assert.equal(chatModelChoices([], true, 'standard:4b').mature, null)
+const chatRequest = { mode: 'mature', message: '  Discuss a complex relationship.  ', requestId: 'b20d5407-8b65-440c-91d6-16231e7f7201' }
+assert.equal(chatPresetRequest(chatRequest).message, 'Discuss a complex relationship.')
+assert.throws(() => chatPresetRequest({ ...chatRequest, model: 'arbitrary' }))
+assert.throws(() => chatPresetRequest({ ...chatRequest, system: 'arbitrary' }))
+assert.throws(() => chatPresetRequest({ ...chatRequest, mode: 'unknown' }))
+assert.throws(() => chatPresetRequest({ ...chatRequest, message: 'x'.repeat(2001) }))
+assert.notEqual(SERENDIPITY_CHAT_PRESETS.standard.system, SERENDIPITY_CHAT_PRESETS.mature.system)
+assert.equal(SERENDIPITY_CHAT_PRESETS.mature.label, 'Mature chat · Lenny Bruce')
+assert.match(SERENDIPITY_CHAT_PRESETS.mature.system, /inspired by Lenny Bruce/)
+assert.doesNotMatch(SERENDIPITY_CHAT_PRESETS.mature.system, /Dorothy Parker/)
+const chatPost = fs.readFileSync('server/api/serendipity/chat.post.ts', 'utf8')
+const chatGet = fs.readFileSync('server/api/serendipity/chat.get.ts', 'utf8')
+const chatStore = fs.readFileSync('stores/serendipityChatStore.ts', 'utf8')
+assert.match(chatPost, /requireVoiceSettingUser\(event\)/)
+assert.match(chatPost, /viewerShowsMature\(auth.user\)/)
+assert.match(chatPost, /input.mode === 'mature' && !eligible/)
+assert.match(chatPost, /SERENDIPITY_CHAT_PRESETS\[input.mode\].system/)
+assert.match(chatPost, /isolationLevel: 'Serializable'/)
+assert.match(chatGet, /userId: auth.user.id/)
+assert.match(chatGet, /!eligible && job.idempotencyKey\?\.startsWith\(SERENDIPITY_MATURE_CHAT_PREFIX\)/)
+assert.match(chatStore, /user.showMature && !user.isMaturityRestricted/)
+assert.match(component, /v-if="chat.canUseMature"/)
+assert.match(component, /data-testid="serendipity-chat-mode"/)
+assert.match(component, /chatIntent/)

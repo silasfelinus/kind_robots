@@ -126,3 +126,41 @@ not a claim that the model is warm or the GPU is already reserved. Renewals
 stop on hidden pages, logout, disconnect, runtime restart or explicit release.
 Late acquire responses are released, and an unconfirmed release expires on
 the relay. No new credential storage, GPU control path or cloud fallback.
+
+## Private chat presets and maturity
+
+The main console shows Standard chat / Mature chat only when the authenticated
+Family/Admin account has the site's effective maturity preference enabled.
+The server checks the current JWT account and viewerShowsMature on each submit
+and receipt read. CHILD always denies the mature mode, including CHILD+ADMIN.
+A per-account browser preference stores only the mode; revoking eligibility or
+changing account clears the visible reply and stops following its receipt.
+
+Private chat uses the existing durable Ollama TextJob lane, not an arbitrary
+browser-selected model or a direct GPU call. Standard selects the exact
+verified active non-mature registered model configured by
+SERENDIPITY_STANDARD_MODEL, then TEXT_JOB_DEFAULT_OLLAMA_MODEL, then qwen3:4b.
+Mature selects the exact registered mature Ollama model configured by
+SERENDIPITY_MATURE_MODEL or the sole verified mature Ollama model if unambiguous.
+An absent, ambiguous, unregistered or misclassified model is unavailable;
+there is no silent cross-tier or cloud fallback. Model metadata is not proof
+that a worker is currently online or that the selected model is resident.
+
+The two server-owned style presets are separate from model identity. The Lenny Bruce-inspired mature preset
+uses irreverent satire, social observation and a candid adult tone for complex
+subjects, non-graphic relationships and sexual health, and darker fiction.
+It does not impersonate the performer or reproduce routines; it is not an unrestricted instruction
+or a safety bypass. The browser cannot supply a system prompt or model.
+
+POST /api/serendipity/chat accepts only mode, message and requestId. It queues
+one bounded interactive job per account at a time, using the same durable
+job model and a serializable transaction to rate-limit and deduplicate. GET
+/api/serendipity/chat returns available model choices or the caller's own
+confirmed job. The generic text-job read/list/cancel routes also gate tagged
+mature chat jobs. The UI follows the original receipt without submitting a
+second job, discards stale results on account or mode changes, and never
+stores messages in browser preferences. The text queue itself retains its
+normal durable job records. An explicit typed or wake-prefixed chat request
+uses this path; existing action/agent commands and native local relay chat
+remain unchanged. Automatic spoken delivery for this account-bound path and
+model-specific dedicated GPU reservations require further integration.

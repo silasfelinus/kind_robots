@@ -14,12 +14,17 @@ credential remains in memory during a connection and is cleared on disconnect,
 account change or navigation; no URL or secret is written to application
 storage or the Kind Robots server. After an authenticated connection the user
 may explicitly save the separate relay credential via the browser's password
-manager (secure-context PasswordCredential API). Reconnect requires a
-user-mediated selection of the matching account-specific relay entry; no
-silent credential retrieval or microphone start. Browser support and password
-sync depend on browser settings; use a trusted profile and delete the entry
-in its password manager to forget it. Unsupported browsers retain manual
-Connect. A fresh connection or runtime boot baselines
+manager (secure-context PasswordCredential API). With the owner's requested explicit "Remember and auto-connect" opt-in, the
+browser stores only an account-specific boolean preference and attempts one
+silent password-manager retrieval on page entry or authenticated account change.
+The credential must match the active account's relay entry. Manual reconnect
+retains user-mediated selection; browser restrictions or multiple saved entries
+can prevent silent sign-in. Disconnect cancels the lookup and clears the
+in-memory credential; disabling the preference stops subsequent automatic
+attempts without deleting other credentials. No automatic microphone start or
+conversation reservation. Browser support and password sync depend on browser
+settings; use a trusted profile and delete the entry in its password manager to
+forget it. Unsupported browsers retain manual Connect. A fresh connection or runtime boot baselines
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
 

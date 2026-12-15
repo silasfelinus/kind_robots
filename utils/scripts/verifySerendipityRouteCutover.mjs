@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
 import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
-import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
+import { matchingRelayCredential, relayCredentialId, relayAutoConnectPreference } from '../serendipityCredentialVault.ts'
 
 const rootPath = 'content/serendipity.md'
 const channelPath = 'content/channels/projects/serendipity.md'
@@ -82,7 +82,7 @@ assert.match(store, /commandsData\.bootId !== messagesData\.bootId/)
 assert.match(store, /localCredential = ''/)
 assert.match(component, /type="password"/)
 assert.match(component, /voice\.start\(credential\.value\)/)
-assert.match(store, /mediation: 'required'/)
+assert.match(store, /mediation: automatic \? \('silent' as const\) : \('required' as const\)/)
 assert.match(store, /navigator\.credentials\.store/)
 assert.match(store, /vaultAbort\?\.abort\(\)/)
 assert.match(store, /accountId !== vaultAccountId\(\)/)
@@ -354,3 +354,27 @@ assert.match(stageRoute, /private, no-store/)
 assert.match(stageStore, /URL\.revokeObjectURL/)
 assert.match(stageStore, /version === generation && user\.user\?\.id === actor && allowed\(\)/)
 assert.match(stageStore, /slot === 'sabrina' && !mature\(\)/)
+
+const autoPreferences = new Map()
+const fakePreferenceStorage = {
+  getItem: (key) => autoPreferences.get(key) ?? null,
+  setItem: (key, value) => autoPreferences.set(key, value),
+  removeItem: (key) => autoPreferences.delete(key),
+}
+assert.equal(relayAutoConnectPreference(12, undefined, fakePreferenceStorage), false)
+assert.equal(relayAutoConnectPreference(12, true, fakePreferenceStorage), true)
+assert.equal(relayAutoConnectPreference(13, undefined, fakePreferenceStorage), false)
+assert.deepEqual([...autoPreferences.entries()], [['serendipity-relay:12:auto-connect', 'on']])
+assert.equal(relayAutoConnectPreference(12, false, fakePreferenceStorage), false)
+assert.equal(autoPreferences.size, 0)
+assert.equal(relayAutoConnectPreference(0, true, fakePreferenceStorage), false)
+assert.equal(relayAutoConnectPreference(12, true, {
+  ...fakePreferenceStorage,
+  setItem: () => { throw new Error('storage blocked') },
+}), false)
+assert.match(store, /autoConnectEnabled\.value =\s*!!accountId && relayAutoConnectPreference\(accountId\)/)
+assert.match(store, /if \(autoConnectEnabled\.value\) void connectSavedCredential\(true\)/)
+assert.match(store, /automatic && !autoConnectEnabled\.value/)
+assert.match(component, /Remember and auto-connect on this browser/)
+assert.match(component, /voice\.restoreRelayConnection\(\)/)
+assert.match(store, /vaultOperation\+\+\s*vaultAbort\?\.abort\(\)/)

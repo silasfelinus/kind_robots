@@ -11,6 +11,7 @@ import {
   LONG_DROP_NODE_ID,
   ROSE_CHAPEL_CODE,
   SOLID_BLOCK,
+  SOLID_LEDGE,
   TILE,
   WILDWATER_COURSE_CODES,
   optionalCourse,
@@ -54,6 +55,17 @@ assert.deepEqual(
 for (const span of drop.crystals)
   for (let col = span.from; col <= span.to; col++)
     assert.equal(stage.solid[span.row * stage.cols + col], SOLID_BLOCK)
+
+// The upper route is a one-way deck above three real puddle mimics.
+assert.deepEqual(
+  stage.spawns
+    .filter((spawn) => spawn.kind === 'puddle-mimic')
+    .map((spawn) => [spawn.col, spawn.row]),
+  drop.test.mimics.map((col) => [col, drop.test.floor - 1]),
+)
+for (let col = drop.test.deck.from; col <= drop.test.deck.to; col++)
+  assert.equal(stage.solid[drop.test.deck.row * stage.cols + col], SOLID_LEDGE)
+assert.ok(drop.test.floor - drop.test.deck.row >= 8)
 
 function fromMap(powered: boolean, heroine: number) {
   const file = readPlumberFile({
@@ -105,10 +117,36 @@ for (const powered of [false, true]) {
   let glidePicked = false
   let firstView = false
   const jumped = new Set<number>()
+  const mimicJumps = new Set<number>()
+  let upperDeck = false
+  let lowerFloor = false
   while (modeOf(run) === 'play' && ticks < 60 * 240) {
     const col = run.hero.x / TILE
     const rail = drop.rails.find(([from]) => col >= from - 2.2 && col < from)
-    if (!powered && rail && run.ground && !jumped.has(rail[0])) {
+    if (col >= drop.test.from - 3) {
+      if (run.ground && col >= drop.test.deck.from) {
+        if (feetRow(run) === drop.test.deck.row) upperDeck = true
+        if (feetRow(run) === drop.test.floor) lowerFloor = true
+      }
+      const mimic = drop.test.mimics.find(
+        (at) => col >= at - 4.5 && col < at + 1 && !mimicJumps.has(at),
+      )
+      if (powered) {
+        frame(
+          run,
+          col < drop.test.deck.to ? ['right', 'b', 'a'] : ['right', 'b'],
+        )
+      } else if (mimic !== undefined && run.ground) {
+        mimicJumps.add(mimic)
+        frame(run, ['right', 'b', 'a'], ['a'])
+      } else if (
+        drop.test.mimics.some(
+          (at) => mimicJumps.has(at) && col >= at - 4.5 && col < at + 3,
+        )
+      ) {
+        frame(run, ['right', 'b', 'a'])
+      } else frame(run, ['right', 'b'])
+    } else if (!powered && rail && run.ground && !jumped.has(rail[0])) {
       jumped.add(rail[0])
       frame(run, ['right', 'a', 'b'], ['a'])
     } else if (
@@ -136,6 +174,9 @@ for (const powered of [false, true]) {
   assert.equal(run.crystalFloorBreaks, drop.crystals.length)
   assert.ok(!run.gears.has(def.code), 'the ordinary drop misses the high Gear')
   assert.equal(jumped.size, powered ? 0 : drop.rails.length)
+  assert.equal(upperDeck, powered, 'only the glide reaches the upper deck')
+  assert.ok(lowerFloor, 'both routes rejoin the lower finish')
+  if (!powered) assert.ok(mimicJumps.size > 0, 'lower route jumps mimics')
   for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
   assert.equal(modeOf(run), 'map')
   assert.ok(run.done.has(LONG_DROP_NODE_ID))
@@ -228,5 +269,5 @@ assert.equal(def.wildwater?.name, 'Falling Up')
 }
 
 console.log(
-  'Save the Plumber Long Drop descent, windward Gear and Falling Up: ok',
+  'Save the Plumber Long Drop descent, windward Gear, Falling Up and mimic Test: ok',
 )

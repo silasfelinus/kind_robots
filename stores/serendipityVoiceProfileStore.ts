@@ -2,6 +2,10 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { catalogPortrait } from '@/utils/serendipityPortrait'
+import {
+  mergeVoiceCatalogChoices,
+  visitVoiceCatalogPages,
+} from '@/utils/serendipityCatalogPages'
 import { performFetch } from '@/stores/utils'
 import {
   characterVoiceKey,
@@ -31,6 +35,8 @@ export const useSerendipityVoiceProfileStore = defineStore(
     const error = ref('')
     const deviceVoices = ref<{ id: string; name: string }[]>([])
     let generation = 0
+    let catalogQuery = ''
+    let nextPage = 0
     function owner() {
       return user.isLoggedIn && (user.isAdmin || user.isFamily)
         ? user.user?.id
@@ -38,6 +44,8 @@ export const useSerendipityVoiceProfileStore = defineStore(
     }
     function clear() {
       generation++
+      catalogQuery = ''
+      nextPage = 0
       profiles.value = []
       choices.value = []
       deviceVoices.value = []
@@ -55,81 +63,92 @@ export const useSerendipityVoiceProfileStore = defineStore(
           name: voice.name + ' (' + voice.lang + ')',
         }))
     }
-    async function refresh(query = '', page = 0) {
+    async function refresh(query = '', resume = false) {
       const accountId = owner()
-      if (!accountId || busy.value) return false
+      if (!accountId || busy.value || (resume && !more.value)) return false
       const session = generation
+      const isCurrent = () => session === generation && owner() === accountId
+      if (!resume) {
+        catalogQuery = query.trim().slice(0, 100)
+        nextPage = 0
+        choices.value = []
+        loaded.value = false
+        more.value = true
+      }
       busy.value = true
-      loaded.value = false
       error.value = ''
       try {
-        const response = await performFetch<{
-          userId: number
-          profiles: unknown[]
-          choices: VoiceCatalogChoice[]
-          more: boolean
-        }>(
-          '/api/serendipity/voice-profiles?q=' +
-            encodeURIComponent(query.trim().slice(0, 100)) +
-            '&page=' +
-            page,
-          { cache: 'no-store', redirect: 'error' },
+        return await visitVoiceCatalogPages(
+          nextPage,
+          isCurrent,
+          async (page) => {
+            const response = await performFetch<{
+              userId: number
+              profiles: unknown[]
+              choices: VoiceCatalogChoice[]
+              more: boolean
+            }>(
+              '/api/serendipity/voice-profiles?q=' +
+                encodeURIComponent(catalogQuery) +
+                '&page=' +
+                page,
+              { cache: 'no-store', redirect: 'error' },
+            )
+            const data = response.data
+            if (
+              !response.success ||
+              data?.userId !== accountId ||
+              !Array.isArray(data.profiles) ||
+              data.profiles.length > MAX_SAVED_VOICE_PROFILES ||
+              !Array.isArray(data.choices) ||
+              typeof data.more !== 'boolean'
+            )
+              throw new Error('Invalid voice catalog receipt')
+            return data
+          },
+          (data, page) => {
+            const saved = data.profiles.map(parseCharacterVoiceProfile)
+            if (
+              new Set(
+                saved.map((profile) => characterVoiceKey(profile.subject)),
+              ).size !== saved.length
+            )
+              throw new Error('Duplicate saved profile')
+            const incoming = data.choices
+              .filter(
+                (choice) =>
+                  ['bot', 'character', 'radio', 'assistant'].includes(
+                    choice.kind,
+                  ) &&
+                  typeof choice.id === 'string' &&
+                  /^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) &&
+                  typeof choice.name === 'string',
+              )
+              .map((choice) => ({
+                ...choice,
+                portrait: catalogPortrait(
+                  typeof choice.portrait === 'string' ? choice.portrait : null,
+                ),
+              }))
+            profiles.value = saved
+            choices.value = mergeVoiceCatalogChoices(choices.value, incoming)
+            nextPage = page + 1
+            more.value = data.more
+            loaded.value = true
+          },
         )
-        if (session !== generation || owner() !== accountId) return false
-        const data = response.data
-        if (
-          !response.success ||
-          data?.userId !== accountId ||
-          !Array.isArray(data.profiles) ||
-          data.profiles.length > MAX_SAVED_VOICE_PROFILES ||
-          !Array.isArray(data.choices) ||
-          typeof data.more !== 'boolean'
-        )
-          throw new Error('Invalid voice catalog receipt')
-        const saved = data.profiles.map(parseCharacterVoiceProfile)
-        if (
-          new Set(saved.map((profile) => characterVoiceKey(profile.subject)))
-            .size !== saved.length
-        )
-          throw new Error('Duplicate saved profile')
-        profiles.value = saved
-        const incoming = data.choices
-          .filter(
-            (choice) =>
-              ['bot', 'character', 'radio', 'assistant'].includes(
-                choice.kind,
-              ) &&
-              typeof choice.id === 'string' &&
-              /^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) &&
-              typeof choice.name === 'string',
-          )
-          .map((choice) => ({
-            ...choice,
-            portrait: catalogPortrait(
-              typeof choice.portrait === 'string' ? choice.portrait : null,
-            ),
-          }))
-        choices.value =
-          page === 0
-            ? incoming
-            : [
-                ...new Map(
-                  [...choices.value, ...incoming].map((item) => [
-                    characterVoiceKey(item),
-                    item,
-                  ]),
-                ).values(),
-              ]
-        more.value = data.more
-        loaded.value = true
-        return true
       } catch {
-        if (session === generation)
-          error.value = 'Could not load your voice profiles.'
-        return false
+        if (!isCurrent()) return false
+        error.value = loaded.value
+          ? 'Catalog incomplete. Retry to load the remaining companions.'
+          : 'Could not load your voice profiles.'
+        return loaded.value
       } finally {
         if (session === generation) busy.value = false
       }
+    }
+    async function loadRemaining() {
+      return refresh(catalogQuery, true)
     }
     async function save(
       profile: CharacterVoiceProfile,
@@ -194,6 +213,7 @@ export const useSerendipityVoiceProfileStore = defineStore(
       deviceVoices,
       clear,
       refresh,
+      loadRemaining,
       save,
       scanDeviceVoices,
     }

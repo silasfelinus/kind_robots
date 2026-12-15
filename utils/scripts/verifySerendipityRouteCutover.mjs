@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
 import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
 
 const rootPath = 'content/serendipity.md'
@@ -161,3 +162,36 @@ assert.match(commandPost, /const userId = auth\.user\.id/)
 assert.match(commandPost, /userId_phrase: key/)
 assert.match(component, /activePanel === 'commands'/)
 assert.match(component, /mappedPhrase\(text\)/)
+
+const catalogPages = []
+let catalogChoices = []
+const fixturePages = [
+  { more: true, choices: [{ kind: 'bot', id: 'raven', name: 'Raven' }, { kind: 'character', id: 'a', name: 'A' }] },
+  { more: true, choices: [{ kind: 'bot', id: 'sable', name: 'Sable' }, { kind: 'bot', id: 'raven', name: 'Raven' }] },
+  { more: false, choices: [{ kind: 'bot', id: 'zuzu', name: 'Zuzu' }] },
+]
+assert.equal(await visitVoiceCatalogPages(0, () => true, async (page) => {
+  catalogPages.push(page)
+  return fixturePages[page]
+}, (data) => { catalogChoices = mergeVoiceCatalogChoices(catalogChoices, data.choices) }), true)
+assert.deepEqual(catalogPages, [0, 1, 2])
+assert.deepEqual(catalogChoices.map((choice) => choice.id), ['raven', 'sable', 'zuzu', 'a'])
+let current = true
+let accepted = 0
+assert.equal(await visitVoiceCatalogPages(0, () => current, async () => {
+  current = false
+  return { more: true }
+}, () => { accepted++ }), false)
+assert.equal(accepted, 0)
+const resumed = []
+assert.equal(await visitVoiceCatalogPages(2, () => true, async (page) => {
+  resumed.push(page)
+  return { more: false }
+}, () => {}), true)
+assert.deepEqual(resumed, [2])
+const profileStore = fs.readFileSync('stores/serendipityVoiceProfileStore.ts', 'utf8')
+const picker = fs.readFileSync('components/serendipity-voice-profiles.vue', 'utf8')
+assert.match(profileStore, /visitVoiceCatalogPages\(/)
+assert.match(profileStore, /mergeVoiceCatalogChoices\(choices\.value, incoming\)/)
+assert.match(picker, /Loading remaining pages/)
+assert.match(picker, /Retry remaining companions/)

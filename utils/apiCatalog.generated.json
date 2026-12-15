@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 972,
+  "endpointCount": 1003,
   "authCounts": {
-    "public": 138,
-    "optional": 79,
-    "user": 451,
-    "worker": 66,
-    "admin": 238
+    "public": 141,
+    "optional": 80,
+    "user": 468,
+    "worker": 69,
+    "admin": 245
   },
   "sections": [
     {
@@ -87,7 +87,7 @@
       "key": "admin",
       "label": "Admin",
       "section": "site",
-      "count": 49
+      "count": 52
     },
     {
       "key": "adverts",
@@ -141,7 +141,7 @@
       "key": "art",
       "label": "Art",
       "section": "art",
-      "count": 86
+      "count": 87
     },
     {
       "key": "auth",
@@ -255,7 +255,7 @@
       "key": "daily-dream-studio",
       "label": "Daily Dream Studio",
       "section": "stories",
-      "count": 14
+      "count": 33
     },
     {
       "key": "deepheart",
@@ -304,6 +304,12 @@
       "label": "Fundraisers",
       "section": "giving",
       "count": 8
+    },
+    {
+      "key": "game-appearances",
+      "label": "Game Appearances",
+      "section": "more",
+      "count": 4
     },
     {
       "key": "game-of-captains",
@@ -555,7 +561,7 @@
       "key": "serendipity",
       "label": "Serendipity",
       "section": "stories",
-      "count": 6
+      "count": 8
     },
     {
       "key": "server",
@@ -718,6 +724,12 @@
       "label": "Villain Tactics",
       "section": "games",
       "count": 1
+    },
+    {
+      "key": "wiki",
+      "label": "Wiki",
+      "section": "more",
+      "count": 2
     },
     {
       "key": "worlds",
@@ -1067,6 +1079,15 @@
       "file": "server/api/admin/art-archive/scan-status.get.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/admin/art-media/offload-batch",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Offload batch (admin art media).",
+      "file": "server/api/admin/art-media/offload-batch.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/admin/art-review",
       "group": "admin",
@@ -1308,6 +1329,24 @@
       "auth": "admin",
       "summary": "Update admin tutorial notes.",
       "file": "server/api/admin/tutorial-notes/index.put.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/wiki",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Get admin wiki.",
+      "file": "server/api/admin/wiki/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/wiki/:slug",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Get one admin wiki by slug.",
+      "file": "server/api/admin/wiki/[slug].get.ts"
     },
     {
       "method": "POST",
@@ -2478,6 +2517,15 @@
       "auth": "worker",
       "summary": "Claim (art queue).",
       "file": "server/api/art/queue/claim.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/queue/command-summary",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art queue command summary.",
+      "file": "server/api/art/queue/command-summary.get.ts"
     },
     {
       "method": "GET",
@@ -4415,6 +4463,15 @@
       "file": "server/api/crystal-street/account-save.put.ts"
     },
     {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/art-sets",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Owner-only bounded receipt directory.",
+      "file": "server/api/daily-dream-studio/art-sets/index.get.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/daily-dream-studio/art-sets",
       "group": "daily-dream-studio",
@@ -4434,6 +4491,105 @@
     },
     {
       "method": "POST",
+      "path": "/api/daily-dream-studio/art-sets/:id/attach",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Attach (daily dream studio art sets).",
+      "file": "server/api/daily-dream-studio/art-sets/[id]/attach.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/art-sets/:id/cancel",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Cancel (daily dream studio art sets).",
+      "file": "server/api/daily-dream-studio/art-sets/[id]/cancel.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/art-sets/:id/images/:ordinal",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one daily dream studio art sets image by ordinal.",
+      "file": "server/api/daily-dream-studio/art-sets/[id]/images/[ordinal].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/art-sets/:id/preview",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio art sets preview.",
+      "file": "server/api/daily-dream-studio/art-sets/[id]/preview.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/art-sets/:id/targets",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "A destination gallery is narrower than a reference gallery: even an administrator must own it, with the exact frozen set visibility.",
+      "file": "server/api/daily-dream-studio/art-sets/[id]/targets.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/art-sets/checkpoints",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio art sets checkpoints.",
+      "file": "server/api/daily-dream-studio/art-sets/checkpoints.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/card-art/:kind",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Family-only, exact commissioned resource-type art.",
+      "file": "server/api/daily-dream-studio/card-art/[kind].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/completions",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio completions.",
+      "file": "server/api/daily-dream-studio/completions.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/completions/:id/image",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio completions image.",
+      "file": "server/api/daily-dream-studio/completions/[id]/image.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/creations/:type/:id/art",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "public",
+      "summary": "Family/admin art for one Dream Studio catalog creation, private included.",
+      "file": "server/api/daily-dream-studio/creations/[type]/[id]/art.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/pitches/:id/reaction",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Reaction (daily dream studio pitches).",
+      "file": "server/api/daily-dream-studio/pitches/[id]/reaction.post.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/daily-dream-studio/queue/:id/advance-local-pitch",
       "group": "daily-dream-studio",
       "section": "stories",
@@ -4443,12 +4599,39 @@
     },
     {
       "method": "POST",
+      "path": "/api/daily-dream-studio/queue/:id/agent-plan",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "worker",
+      "summary": "Agent plan (daily dream studio queue).",
+      "file": "server/api/daily-dream-studio/queue/[id]/agent-plan.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/queue/:id/complete-creation",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "worker",
+      "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
+      "file": "server/api/daily-dream-studio/queue/[id]/complete-creation.post.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/daily-dream-studio/queue/:id/complete-pitch",
       "group": "daily-dream-studio",
       "section": "stories",
       "auth": "worker",
-      "summary": "Complete pitch (daily dream studio queue).",
+      "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
       "file": "server/api/daily-dream-studio/queue/[id]/complete-pitch.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/queue/:id/creation-plan",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "worker",
+      "summary": "Creation plan (daily dream studio queue).",
+      "file": "server/api/daily-dream-studio/queue/[id]/creation-plan.post.ts"
     },
     {
       "method": "POST",
@@ -4465,7 +4648,7 @@
       "group": "daily-dream-studio",
       "section": "stories",
       "auth": "worker",
-      "summary": "Give a lease back without completing the stage: retry with backoff, provider unavailable (not counted as an attempt), or permanent failure.",
+      "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
       "file": "server/api/daily-dream-studio/queue/[id]/release.post.ts"
     },
     {
@@ -4519,8 +4702,26 @@
       "group": "daily-dream-studio",
       "section": "stories",
       "auth": "user",
-      "summary": "Update one daily dream studio request by id.",
+      "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
       "file": "server/api/daily-dream-studio/requests/[id].patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/requests/:id/feedback",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio requests feedback.",
+      "file": "server/api/daily-dream-studio/requests/[id]/feedback.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/requests/:id/feedback",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Feedback (daily dream studio requests).",
+      "file": "server/api/daily-dream-studio/requests/[id]/feedback.post.ts"
     },
     {
       "method": "PATCH",
@@ -4528,8 +4729,26 @@
       "group": "daily-dream-studio",
       "section": "stories",
       "auth": "user",
-      "summary": "Owner-only: choose or change the pitch for one output, with an optional comment.",
+      "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
       "file": "server/api/daily-dream-studio/requests/[id]/outputs/[key].patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/requests/:id/pitch-reactions",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio requests pitch reactions.",
+      "file": "server/api/daily-dream-studio/requests/[id]/pitch-reactions.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/requests/:id/reconcile-delivery",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Reconcile delivery (daily dream studio requests).",
+      "file": "server/api/daily-dream-studio/requests/[id]/reconcile-delivery.post.ts"
     },
     {
       "method": "GET",
@@ -4917,6 +5136,42 @@
       "auth": "public",
       "summary": "Get fundraisers platforms.",
       "file": "server/api/fundraisers/platforms.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/game-appearances",
+      "group": "game-appearances",
+      "section": "more",
+      "auth": "optional",
+      "summary": "Get game appearances.",
+      "file": "server/api/game-appearances/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/game-appearances",
+      "group": "game-appearances",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Create game appearances.",
+      "file": "server/api/game-appearances/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/game-appearances/:id",
+      "group": "game-appearances",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Delete one game appearance by id.",
+      "file": "server/api/game-appearances/[id].delete.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/game-appearances/add-to-game",
+      "group": "game-appearances",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Add to game (game appearances).",
+      "file": "server/api/game-appearances/add-to-game.post.ts"
     },
     {
       "method": "GET",
@@ -7251,6 +7506,24 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/voice-profiles",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity voice profiles.",
+      "file": "server/api/serendipity/voice-profiles.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/voice-profiles",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Voice profiles (serendipity).",
+      "file": "server/api/serendipity/voice-profiles.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/worker/todos",
       "group": "serendipity",
       "section": "stories",
@@ -9417,6 +9690,24 @@
       "auth": "admin",
       "summary": "Admin review (villain tactics).",
       "file": "server/api/villain-tactics/admin-review.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/wiki",
+      "group": "wiki",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get wiki.",
+      "file": "server/api/wiki/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/wiki/:slug",
+      "group": "wiki",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get one wiki by slug.",
+      "file": "server/api/wiki/[slug].get.ts"
     },
     {
       "method": "GET",

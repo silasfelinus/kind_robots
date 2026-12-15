@@ -62,6 +62,9 @@ jobs:
       - name: API docs catalog contract
         run: npx tsx utils/scripts/verifyApiCatalog.test.ts
 
+      - name: Admin Command Center shell and ArtQueue habitat contract
+        run: npx tsx utils/scripts/verifyCommandCenter.test.ts
+
       - name: Compact catalog art prompt contract
         run: npx tsx utils/scripts/verifyCompactArtPrompt.test.ts
 

@@ -1,13 +1,20 @@
 import type { CastSubject, GlanceDirection } from './castCredits'
 
 // The reviewed cast motion clips (conductor
-// projects/game-of-captains/art/CAST-INTROS-ROUND-1.yaml), exported by
+// projects/game-of-captains/art/CAST-INTROS-ROUND-2-CLIPS.yaml for the close-up
+// intros; CAST-INTROS-ROUND-1.yaml for the glances), exported by
 // conductor scripts/export_couch_cast_clips.py to /game-of-captains/clips/
 // as <key>.webm (VP9) and <key>.mp4 (H.264). A key appears here only once its
 // render is reviewed and shipped; until then the screens play the painted
 // freeze-frame fallback. Re-run the export; do not edit by hand.
 
-export const COUCH_CAST_CLIPS: readonly string[] = []
+export const COUCH_CAST_CLIPS: readonly string[] = [
+  'intro/captain-fluke',
+  'intro/captain-quill',
+  'intro/captain-rex',
+  'intro/captain-ro',
+  'intro/captain-solace',
+]
 
 // The reviewed close-up freeze stills (conductor
 // projects/game-of-captains/art/CAST-INTROS-ROUND-2.yaml): chest-up, mid-gag,

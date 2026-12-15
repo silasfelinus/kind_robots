@@ -15,7 +15,16 @@ export const COUCH_CAST_CLIPS: readonly string[] = []
 // with a hook, not the full-body selection painting. Each subject listed here
 // ships as /game-of-captains/clips/still/<subject>.webp; its intro clip starts
 // and ends on the same still, so the freeze matches the fallback.
-export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = []
+export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = [
+  'captain-fluke',
+  'captain-solace',
+  'captain-rex',
+  'captain-quill',
+  'captain-ro',
+  'crew-rue',
+  'crew-mox',
+  'crew-sora',
+]
 
 const ROOT = '/game-of-captains/clips'
 

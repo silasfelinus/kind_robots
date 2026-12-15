@@ -6571,7 +6571,7 @@ const ECHO_AQUEDUCT_LEFT = ECHO_STEPS.left + ECHO_STEPS.width
  */
 export const ECHO_AQUEDUCT = {
   left: ECHO_AQUEDUCT_LEFT,
-  width: 64,
+  width: 70,
   walk: { row: 13, from: ECHO_AQUEDUCT_LEFT + 4, to: ECHO_AQUEDUCT_LEFT + 59 },
   trough: { from: ECHO_AQUEDUCT_LEFT + 6, to: ECHO_AQUEDUCT_LEFT + 57 },
   /** The stair blocks up at the west end and down at the east end. */
@@ -6602,7 +6602,7 @@ const ECHO_CISTERN_LEFT = ECHO_AQUEDUCT.left + ECHO_AQUEDUCT.width
  */
 export const ECHO_CISTERN = {
   left: ECHO_CISTERN_LEFT,
-  width: 64,
+  width: 70,
   basin: { from: ECHO_CISTERN_LEFT + 6, to: ECHO_CISTERN_LEFT + 53, top: 20 },
   pools: [16, 36].map((o) => ({
     from: ECHO_CISTERN_LEFT + o,
@@ -7266,11 +7266,25 @@ export const NEON_SIGNS = NEON_WORDS.map((word, i) => {
   const from = NEON_ROOF_START + i * NEON_ROOF_WIDTH + 22
   return { word, from, to: from + word.length - 1 }
 })
-export const NEON_ROOF_END =
-  NEON_ROOF_START + NEON_WORDS.length * NEON_ROOF_WIDTH
+/** The Test: a blink-timed sign run at full speed. Past the MOON roof one
+ * long sign spans the last gap before the goal. It blinks on the shared
+ * crystal-bridge clock, but it is longer than a walk covers in one lit
+ * phase: only a full sprint that sets out on the blink crosses it. */
+const NEON_TEST_BASE = NEON_ROOF_START + NEON_WORDS.length * NEON_ROOF_WIDTH
+const NEON_TEST_WORD = 'NIGHT MARKET * OPEN TILL THE LANTERNS FADE'
+export const NEON_TEST = {
+  base: NEON_TEST_BASE,
+  width: 70,
+  word: NEON_TEST_WORD,
+  from: NEON_TEST_BASE + 18,
+  to: NEON_TEST_BASE + 18 + NEON_TEST_WORD.length - 1,
+}
+export const NEON_ROOF_END = NEON_TEST.base + NEON_TEST.width
 export function neonSignLetter(col: number, row: number): string | undefined {
   if (row !== NEON_ROOF_ROW) return undefined
-  const sign = NEON_SIGNS.find((s) => col >= s.from && col <= s.to)
+  const sign = [...NEON_SIGNS, NEON_TEST].find(
+    (s) => col >= s.from && col <= s.to,
+  )
   return sign?.word[col - sign.from]
 }
 
@@ -7396,9 +7410,12 @@ function neonTilesRows(spine: string[]): string[] {
       { length: NEON_ROOF_END - NEON_ROOF_START },
       (_, i) => {
         const col = NEON_ROOF_START + i
-        const local = i % NEON_ROOF_WIDTH
-        const module = Math.floor(i / NEON_ROOF_WIDTH)
-        const gap = NEON_SIGNS.some((s) => col >= s.from && col <= s.to)
+        const test = col >= NEON_TEST.base
+        const local = test ? col - NEON_TEST.base : i % NEON_ROOF_WIDTH
+        const module = test ? -1 : Math.floor(i / NEON_ROOF_WIDTH)
+        const gap = [...NEON_SIGNS, NEON_TEST].some(
+          (s) => col >= s.from && col <= s.to,
+        )
         if (row >= NEON_ROOF_ROW) {
           if (gap) return row === NEON_ROOF_ROW ? ':' : '.'
           return row === NEON_ROOF_ROW && local < 16 ? 'f' : '#'

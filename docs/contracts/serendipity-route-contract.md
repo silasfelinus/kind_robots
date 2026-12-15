@@ -199,7 +199,6 @@ Replies exceeding the existing 2000-character playback bound remain visible
 as text. The separate character voice profile and neural rendering work
 remains authoritative for model-backed acting and audio LoRA.
 
-
 ## Shared private media discovery (t-033)
 
 Serendipity's Media pane uses the existing Holodeck HTTPS room-service catalog,

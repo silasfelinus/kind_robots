@@ -1,8 +1,16 @@
 <template>
-  <section class="kr-panel-tint-compact flex min-h-0 flex-1 flex-col gap-3" data-testid="serendipity-media">
+  <section
+    class="kr-panel-tint-compact flex min-h-0 flex-1 flex-col gap-3"
+    data-testid="serendipity-media"
+  >
     <div class="flex shrink-0 items-center justify-between gap-2">
       <h2 class="font-bold">Private media library</h2>
-      <button type="button" class="btn btn-ghost btn-xs" :disabled="media.loading || !media.available" @click="media.loadLibraries()">
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        :disabled="media.loading || !media.available"
+        @click="media.loadLibraries()"
+      >
         Refresh libraries
       </button>
     </div>
@@ -10,17 +18,34 @@
       The shared Holodeck media service has not been configured.
     </p>
     <template v-else>
-      <form class="flex shrink-0 flex-wrap items-end gap-2" @submit.prevent="media.search()">
+      <form
+        class="flex shrink-0 flex-wrap items-end gap-2"
+        @submit.prevent="media.search()"
+      >
         <label class="min-w-32 flex-1 text-xs">
           Library
-          <select v-model="media.libraryId" class="select select-sm mt-1 w-full" :disabled="media.loading">
+          <select
+            v-model="media.libraryId"
+            class="select select-sm mt-1 w-full"
+            :disabled="media.loading"
+          >
             <option value="" disabled>Choose library</option>
-            <option v-for="library in media.libraries" :key="library.id" :value="library.id">{{ library.label }}</option>
+            <option
+              v-for="library in media.libraries"
+              :key="library.id"
+              :value="library.id"
+            >
+              {{ library.label }}
+            </option>
           </select>
         </label>
         <label class="text-xs">
           Media type
-          <select v-model="media.kind" class="select select-sm mt-1 w-full" :disabled="media.loading">
+          <select
+            v-model="media.kind"
+            class="select select-sm mt-1 w-full"
+            :disabled="media.loading"
+          >
             <option value="">All types</option>
             <option value="audio">Music / audio</option>
             <option value="video">Movies / video</option>
@@ -29,35 +54,86 @@
         </label>
         <label class="min-w-32 flex-1 text-xs">
           Filename
-          <input v-model="media.query" class="kr-input-sm mt-1 w-full" maxlength="120" :disabled="media.loading" placeholder="Search media" />
+          <input
+            v-model="media.query"
+            class="kr-input-sm mt-1 w-full"
+            maxlength="120"
+            :disabled="media.loading"
+            placeholder="Search media"
+          />
         </label>
-        <button type="submit" class="btn btn-primary btn-sm" :disabled="media.loading || !media.libraryId || !media.query.trim()">Search</button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          :disabled="media.loading || !media.libraryId || !media.query.trim()"
+        >
+          Search
+        </button>
       </form>
-      <p v-if="media.loading" role="status" class="text-sm">Checking the private catalog…</p>
-      <p v-else-if="media.error" role="alert" class="text-sm text-error">{{ media.error }}</p>
-      <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">No authorized libraries are available.</p>
-      <p v-else-if="media.searched && !media.items.length" class="text-sm">No matching files.</p>
+      <p v-if="media.loading" role="status" class="text-sm">
+        Checking the private catalog…
+      </p>
+      <p v-else-if="media.error" role="alert" class="text-sm text-error">
+        {{ media.error }}
+      </p>
+      <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">
+        No authorized libraries are available.
+      </p>
+      <p v-else-if="media.searched && !media.items.length" class="text-sm">
+        No matching files.
+      </p>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
         <button
           v-for="item in media.items"
           :key="item.id"
           type="button"
           class="flex w-full items-center gap-3 rounded-xl border border-base-300 p-3 text-left"
-          :class="media.selection?.itemId === item.id ? 'border-primary bg-primary/10' : 'bg-base-100'"
+          :class="
+            media.selection?.itemId === item.id
+              ? 'border-primary bg-primary/10'
+              : 'bg-base-100'
+          "
           :aria-pressed="media.selection?.itemId === item.id"
           @click="media.select(item.id)"
         >
-          <span class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase">{{ item.kind }}</span>
+          <span
+            class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase"
+            >{{ item.kind }}</span
+          >
           <span class="min-w-0 flex-1 break-all text-sm">{{ item.name }}</span>
         </button>
       </div>
-      <div v-if="media.total" class="flex shrink-0 flex-wrap items-center gap-2 text-xs">
-        <button class="btn btn-ghost btn-xs" type="button" :disabled="media.loading || !media.offset" @click="media.search(Math.max(0, media.offset - 40))">Previous</button>
-        <span>{{ media.offset + 1 }}–{{ media.offset + media.items.length }} of {{ media.total }}</span>
-        <button class="btn btn-ghost btn-xs" type="button" :disabled="media.loading || media.nextOffset === null" @click="media.search(media.nextOffset ?? 0)">Next</button>
+      <div
+        v-if="media.total"
+        class="flex shrink-0 flex-wrap items-center gap-2 text-xs"
+      >
+        <button
+          class="btn btn-ghost btn-xs"
+          type="button"
+          :disabled="media.loading || !media.offset"
+          @click="media.search(Math.max(0, media.offset - 40))"
+        >
+          Previous
+        </button>
+        <span
+          >{{ media.offset + 1 }}–{{ media.offset + media.items.length }} of
+          {{ media.total }}</span
+        >
+        <button
+          class="btn btn-ghost btn-xs"
+          type="button"
+          :disabled="media.loading || media.nextOffset === null"
+          @click="media.search(media.nextOffset ?? 0)"
+        >
+          Next
+        </button>
       </div>
       <p class="kr-text-dim-xs shrink-0">
-        {{ media.selection ? 'Item selected. Playback integration is not connected yet.' : 'Search the shared catalog. No media plays automatically.' }}
+        {{
+          media.selection
+            ? 'Item selected. Playback integration is not connected yet.'
+            : 'Search the shared catalog. No media plays automatically.'
+        }}
       </p>
     </template>
   </section>

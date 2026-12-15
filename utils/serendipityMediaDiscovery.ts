@@ -61,16 +61,24 @@ export function trustedMediaOrigin(raw: unknown): URL | null {
 }
 
 export function mediaDiscovery(text: string): MediaDiscovery | null {
-  const match = /^(?:serendipity\s*[:,]?\s*)?find\s+(media|music|audio|videos?|images?|artwork)\s+(.+)$/i.exec(
-    text.trim(),
+  const match =
+    /^(?:serendipity\s*[:,]?\s*)?find\s+(media|music|audio|videos?|images?|artwork)\s+(.+)$/i.exec(
+      text.trim(),
+    )
+  if (
+    !match ||
+    !match[2] ||
+    match[2].length > 120 ||
+    /[\x00-\x1f\x7f]/.test(match[2])
   )
-  if (!match || !match[2] || match[2].length > 120 || /[\x00-\x1f\x7f]/.test(match[2]))
     return null
   const query = match[2].trim()
   if (!query) return null
   const subject = match[1]?.toLowerCase()
-  if (subject === 'music' || subject === 'audio') return { query, kind: 'audio' }
-  if (subject === 'video' || subject === 'videos') return { query, kind: 'video' }
+  if (subject === 'music' || subject === 'audio')
+    return { query, kind: 'audio' }
+  if (subject === 'video' || subject === 'videos')
+    return { query, kind: 'video' }
   if (subject === 'image' || subject === 'images' || subject === 'artwork')
     return { query, kind: 'image' }
   return { query }

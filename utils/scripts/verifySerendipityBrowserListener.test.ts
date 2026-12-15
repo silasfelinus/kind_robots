@@ -10,6 +10,8 @@ import {
   parseGrant,
   safeDeadline,
   wakeTask,
+  WakeFollowup,
+  WAKE_FOLLOWUP_MS,
   type LeaseClock,
   type LeaseTransport,
 } from '../serendipityBrowserListener.js'
@@ -138,6 +140,37 @@ assert.equal(wakeTask('Serendipity.'), null)
 assert.equal(wakeTask('hey serendipity turn on butterflies'), null)
 assert.equal(wakeTask('serendipitous news'), null)
 assert.equal(wakeTask('Serendipity ' + 'x'.repeat(1987)), null)
+
+
+{
+  const wake = new WakeFollowup()
+  assert.deepEqual(wake.accept('unrelated speech', 1000), { kind: 'ignored' })
+  assert.deepEqual(wake.accept('Serendipity.', 1100), {
+    kind: 'armed',
+    until: 1100 + WAKE_FOLLOWUP_MS,
+  })
+  assert.deepEqual(wake.accept('switch the theme to cyberpunk.', 4000), {
+    kind: 'task',
+    task: 'switch the theme to cyberpunk',
+  })
+  assert.deepEqual(wake.accept('another sentence', 4001), { kind: 'ignored' })
+  wake.accept('Serendipity', 5000)
+  assert.deepEqual(wake.accept('too late', 5000 + WAKE_FOLLOWUP_MS), {
+    kind: 'ignored',
+  })
+  wake.accept('Serendipity', 13000)
+  wake.clear()
+  assert.deepEqual(wake.accept('after pause', 13001), { kind: 'ignored' })
+  wake.accept('Serendipity', 14000)
+  assert.deepEqual(wake.accept('Serendipity, show agent queue', 14001), {
+    kind: 'task',
+    task: 'show agent queue',
+  })
+  assert.deepEqual(wake.accept('do it again', 14002), { kind: 'ignored' })
+  wake.accept('Serendipity', 15000)
+  assert.deepEqual(wake.accept('x'.repeat(1987), 15001), { kind: 'ignored' })
+  assert.deepEqual(wake.accept('not a command', 15002), { kind: 'ignored' })
+}
 
 // Deadline is conservative and bounded.
 assert.equal(safeDeadline(100, 15000), 14100)
@@ -406,7 +439,7 @@ assert.match(
 assert.match(store, /else if \(lease && !lease\.valid\)/)
 assert.match(
   store,
-  /lastHeard\.value = transcript\.slice\(0, 2000\)[\s\S]*const task = wakeTask\(transcript\)/,
+  /lastHeard\.value = transcript\.slice\(0, 2000\)[\s\S]*const result = wake.accept\(transcript, performance.now\(\)\)/,
 )
 assert.match(speech, /interimResults = true/)
 assert.match(speech, /handlers\.onInterim/)
@@ -461,3 +494,8 @@ assert.match(
   'release still reaches the relay after a disconnect',
 )
 console.log('Serendipity browser microphone lease contract passed.')
+
+assert.match(store, /async function pause\(\): Promise<void> \{\s+clearWake\(\)/)
+assert.match(store, /voice\.playbackBusy/)
+assert.match(store, /Wake window expired/)
+assert.match(page, /listener\.wakeArmed/)

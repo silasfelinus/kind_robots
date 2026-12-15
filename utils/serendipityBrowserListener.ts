@@ -95,6 +95,41 @@ export function wakeTask(transcript: string): string | null {
   return task
 }
 
+export const WAKE_FOLLOWUP_MS = 7000
+
+export type WakeResult =
+  | { kind: 'ignored' }
+  | { kind: 'armed'; until: number }
+  | { kind: 'task'; task: string }
+
+export class WakeFollowup {
+  private until = 0
+
+  clear() {
+    this.until = 0
+  }
+
+  accept(transcript: string, now: number): WakeResult {
+    const text = transcript.trim()
+    if (/^serendipity[\s,.:;!?-]*$/i.test(text)) {
+      this.until = now + WAKE_FOLLOWUP_MS
+      return { kind: 'armed', until: this.until }
+    }
+    const direct = wakeTask(text)
+    if (direct) {
+      this.clear()
+      return { kind: 'task', task: direct }
+    }
+    const armed = this.until > now
+    this.clear()
+    if (!armed) return { kind: 'ignored' }
+    const task = text.replace(/[.!]+$/, '').trim()
+    if (!task || task.length > 1986 || /^serendipity\b/i.test(task))
+      return { kind: 'ignored' }
+    return { kind: 'task', task }
+  }
+}
+
 function timeoutSignal(ms: number, parent?: AbortSignal): AbortSignal {
   const controller = new AbortController()
   const handle = setTimeout(() => controller.abort(), ms)

@@ -960,6 +960,7 @@ async function submitChat() {
   if (await chat.submit(chatQuestion.value)) chatQuestion.value = ''
 }
 const microphoneLabel = computed(() => {
+  if (listener.wakeArmed) return 'Wake armed · say command or pause'
   if (listener.state === 'listening') return 'Pause microphone'
   if (listener.state === 'checking') return 'Checking speech…'
   if (listener.state === 'acquiring') return 'Requesting microphone…'

@@ -10460,8 +10460,11 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Spillway Opens: a rising water sheet lifts her until its crest. */
   private onEscalator(): boolean {
-    const sheets = this.wildwaterActive ? this.wildwater?.escalators : undefined
-    if (!sheets) return false
+    const wild = this.wildwaterActive ? this.wildwater : undefined
+    if (!wild) return false
+    // Lanterns Fly swarms lift her exactly as a spillway sheet does.
+    const sheets = [...(wild.escalators ?? []), ...(wild.lanternsFly ?? [])]
+    if (!sheets.length) return false
     const { x, y } = this.hero
     const feet = y + TALL
     return sheets.some(
@@ -22205,6 +22208,26 @@ export class PlumberRun implements ArcadeGameInstance {
         10,
         '#ffe2a0',
       )
+    }
+    for (const swarm of wild.lanternsFly ?? []) {
+      const sx = swarm.col * TILE
+      const sy = swarm.top * TILE
+      const w = swarm.width * TILE
+      const h = (swarm.bottom + 1 - swarm.top) * TILE
+      g.fillStyle = 'rgba(255, 196, 110, 0.16)'
+      g.fillRect(sx, sy, w, h)
+      const colors = ['#ffcf5a', '#ff6fb5', '#5ee3d6']
+      for (let k = 0; k < h; k += 14) {
+        const rise = (k + this.tick * ESCALATOR_RISE) % h
+        const lx = sx + 5 + ((k / 14) % 3) * ((w - 10) / 2)
+        const ly = sy + h - rise
+        g.fillStyle = colors[(k / 14) % 3]!
+        g.beginPath()
+        g.ellipse(lx, ly, 4, 5, 0, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = '#7a4b1c'
+        g.fillRect(lx - 2, ly - 6, 4, 1)
+      }
     }
     for (const sheet of wild.escalators ?? []) {
       const sx = sheet.col * TILE

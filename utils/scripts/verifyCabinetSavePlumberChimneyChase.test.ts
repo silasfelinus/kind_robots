@@ -6,6 +6,7 @@ import {
   CAMPAIGN,
   CHIMNEY_CHASE,
   CHIMNEY_FLUE,
+  LANTERNS_FLY,
   SOLID_GROUND,
   SOLID_LEDGE,
   TILE,
@@ -15,7 +16,7 @@ import {
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import type { emptyInput } from '../arcade/types'
-import { feetRow, frame, pilotUntil } from './savePlumberCanopiesRoute'
+import { feetRow, frame, pilotUntil, walkTo } from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '7-2')
 const def = CAMPAIGN[index]!
@@ -189,5 +190,73 @@ for (const heroine of [0, 3]) {
   )
   console.log(
     `Chimney flue Gear, heroine ${heroine}: real-input ledge climb, bell reached after a 1 s dawdle; 2 s dawdle caught by the tide`,
+  )
+}
+
+// Wildwater, "Lanterns Fly": the Wild Tap on the first chase roof sends the
+// roof lanterns up in two swarms. Real input turns the tap, rides the first
+// swarm to a perch, walks to the second, rides it level with the flue's
+// capped crown and takes the Pearl there, then the ordinary climb resumes
+// ahead of the soot and reaches the bell without a death.
+{
+  const wild = def.wildwater!
+  assert.equal(wild.name, 'Lanterns Fly')
+  assert.deepEqual(wild.lanternsFly, LANTERNS_FLY.swarms)
+  const tile = (col: number, row: number) => stage.solid[row * stage.cols + col]
+  assert.notEqual(tile(wild.tap.col, wild.tap.row), 0, 'tap stands on a roof')
+  assert.equal(
+    tile(wild.pearl.col, wild.pearl.row),
+    SOLID_GROUND,
+    'the Pearl waits on the flue crown',
+  )
+  for (const step of wild.steps)
+    for (let col = step.from; col <= step.to; col++)
+      assert.equal(tile(col, step.row), 0, 'perches are Wildwater-only')
+  for (const swarm of wild.lanternsFly!) {
+    for (let row = swarm.top; row <= swarm.bottom; row++)
+      for (let col = swarm.col; col < swarm.col + swarm.width; col++)
+        if (!wild.steps.some((s) => s.row === row))
+          assert.equal(tile(col, row), 0, 'the swarm column is open air')
+  }
+}
+for (const heroine of [0, 3]) {
+  const wild = def.wildwater!
+  const [low, high] = wild.lanternsFly!
+  const run = fromMap(heroine)
+  place(run, chase.from + 1)
+  const step = (held: Parameters<typeof frame>[1] = []) => frame(run, held)
+  // Before the tap the swarm column is plain air over the roof.
+  walkTo(run, low!.col + 1)
+  for (let i = 0; i < 20; i++) step()
+  assert.ok(run.ground)
+  assert.equal(feetRow(run), chimneyRoofRow(low!.col))
+  walkTo(run, wild.tap.col + 0.5)
+  const start = run.tick
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, true, `heroine ${heroine}: tap turned`)
+  for (const s of wild.steps)
+    assert.equal(run.solidAt(s.from, s.row), SOLID_LEDGE)
+  walkTo(run, low!.col + 1)
+  for (let i = 0; i < 240 && !(run.ground && feetRow(run) === low!.top); i++)
+    step()
+  assert.equal(feetRow(run), low!.top, `heroine ${heroine}: first swarm crest`)
+  assert.ok(run.ground)
+  walkTo(run, high!.col + 1)
+  for (let i = 0; i < 240 && !(run.ground && feetRow(run) === high!.top); i++)
+    step()
+  assert.equal(feetRow(run), high!.top, `heroine ${heroine}: second crest`)
+  assert.ok(run.sootTideY! > run.hero.y + HERO_TALL + 200, 'far above soot')
+  for (let i = 0; i < 400 && run.wildwaterActive; i++) step(['right'])
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(run.pearls.has('7-2'), `heroine ${heroine}: Pearl taken`)
+  for (const s of wild.steps) assert.equal(run.solidAt(s.from, s.row), 0)
+  assert.equal(run.mode, 'play')
+  const before = run.tick - start
+  pilotUntil(run, () => run.sootBellReached, 3000)
+  assert.equal(run.mode, 'play', `heroine ${heroine}: outran the soot`)
+  assert.ok(run.sootBellReached)
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Chimney Lantern Chase Lanterns Fly, heroine ${heroine}: tap to Pearl via two swarm rides in ${(before / 60).toFixed(2)} s of real input, bell reached, zero deaths`,
   )
 }

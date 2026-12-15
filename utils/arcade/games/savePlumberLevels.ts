@@ -405,6 +405,13 @@ export type WildwaterDef = {
    * must cross every sign riding a band: a forced-speed rhythm sprint.
    */
   neonRush?: { from: number; to: number }
+  /**
+   * Lanterns Fly (GEN2-WORLDS.md 7-2 Chimney Lantern Chase): every paper
+   * lantern on the roofs lifts off while Wildwater lasts. Each swarm is a
+   * column `width` tiles wide at `col` that rises from row `bottom` to its
+   * crest row `top` and carries her upward with it, ahead of the soot.
+   */
+  lanternsFly?: { col: number; width: number; top: number; bottom: number }[]
 }
 
 /**
@@ -7492,6 +7499,28 @@ export const CHIMNEY_FLUE = {
   ],
   gear: { col: FLUE_LEFT + 4, row: 6 },
 }
+/** Wildwater, "Lanterns Fly": the Wild Tap stands on the first chase roof.
+ * Turned, the roof lanterns lift off in two swarms. The first carries her
+ * to a lantern-lit perch high over the first roof, the second to a perch
+ * level with the flue's capped crown, where the Pearl waits. The perches
+ * and swarms are Wildwater-only, so the ordinary climb is unchanged. */
+const LANTERN_LEFT = CHIMNEY_CHASE.from
+export const LANTERNS_FLY = {
+  tap: { col: LANTERN_LEFT + 2, row: chimneyRoofRow(LANTERN_LEFT) },
+  pearl: { col: CHIMNEY_FLUE.left + 3, row: CHIMNEY_FLUE.cap },
+  swarms: [
+    { col: LANTERN_LEFT + 5, width: 2, top: 8, bottom: 20 },
+    { col: LANTERN_LEFT + 18, width: 2, top: CHIMNEY_FLUE.cap, bottom: 7 },
+  ],
+  steps: [
+    { row: 8, from: LANTERN_LEFT + 5, to: LANTERN_LEFT + 19 },
+    {
+      row: CHIMNEY_FLUE.cap,
+      from: LANTERN_LEFT + 18,
+      to: CHIMNEY_FLUE.left - 1,
+    },
+  ],
+}
 function chimneyFlueCell(col: number, row: number): string | undefined {
   const f = CHIMNEY_FLUE
   if (col < f.left || col > f.right) return undefined
@@ -7613,6 +7642,13 @@ export const WORLD_SEVEN: StageDef[] = [
     code: '7-2',
     name: 'Chimney Lantern Chase',
     sootChase: CHIMNEY_CHASE,
+    wildwater: {
+      name: 'Lanterns Fly',
+      tap: LANTERNS_FLY.tap,
+      pearl: LANTERNS_FLY.pearl,
+      steps: LANTERNS_FLY.steps,
+      lanternsFly: LANTERNS_FLY.swarms,
+    },
     switchBlocks: roseRails(14, [
       [356, 358],
       [362, 363],

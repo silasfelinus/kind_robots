@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
 import { ConversationWindow, conversationDeadline } from '../serendipityConversationWindow.ts'
@@ -403,3 +404,15 @@ assert.match(component, /portraitPlayback\.clear\(\)/)
 assert.match(component, /prefers-reduced-motion: reduce/)
 
 assert.match(component, /:key="\(user\.user\?\.id \|\| 0\) \+ ':' \+ companionName"/)
+
+
+const voiceThemeNames = ['cyberpunk', 'lemonade', 'To the Moon', 'Sun Set', 'Sun-Set']
+assert.equal(resolveVoiceTheme('to-cyberpunk', voiceThemeNames), 'cyberpunk')
+assert.equal(resolveVoiceTheme('as lemonade', voiceThemeNames), 'lemonade')
+assert.equal(resolveVoiceTheme('to-the-moon', voiceThemeNames), 'To the Moon')
+assert.equal(resolveVoiceTheme('Sun-Set', voiceThemeNames), 'Sun-Set')
+assert.equal(resolveVoiceTheme('sun-set', voiceThemeNames), null)
+assert.equal(resolveVoiceTheme('to-unknown', voiceThemeNames), null)
+assert.equal(resolveVoiceTheme('to-lemonade', [...voiceThemeNames, 'to-lemonade']), 'to-lemonade')
+assert.match(store, /resolveVoiceTheme\(requested,/)
+assert.match(store, /themeStore\.sharedThemes\.map/)

@@ -875,7 +875,10 @@
                         v-if="crewIntroFor === focusedCrew"
                         :key="crewIntroRun"
                         :name="crewProfile(focusedCrew).name"
-                        :still="crewDossierPortrait"
+                        :still="
+                          castIntroStill(`crew-${focusedCrew}`) ??
+                          crewDossierPortrait
+                        "
                         :credit="CREW_CREDITS[focusedCrew]"
                         :clip="castIntroClip(`crew-${focusedCrew}`)"
                         :reduced-motion="store.preferences.reducedMotion"
@@ -2137,7 +2140,7 @@ import SpaceCouchSoundMixer from '~/components/gameOfCaptains/sound-mixer.vue'
 import SpaceCouchCaptainGallery from '~/components/gameOfCaptains/captain-gallery.vue'
 import SpaceCouchCastIntro from '~/components/gameOfCaptains/couch-cast-intro.vue'
 import { CREW_CREDITS } from '~/utils/gameOfCaptains/castCredits'
-import { castIntroClip } from '~/utils/gameOfCaptains/castClips'
+import { castIntroClip, castIntroStill } from '~/utils/gameOfCaptains/castClips'
 import { useSpaceCouchSoundStore } from '~/stores/spaceCouchSoundStore'
 import {
   couchCuesFor,

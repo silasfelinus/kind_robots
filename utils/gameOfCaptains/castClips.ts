@@ -9,6 +9,14 @@ import type { CastSubject, GlanceDirection } from './castCredits'
 
 export const COUCH_CAST_CLIPS: readonly string[] = []
 
+// The reviewed close-up freeze stills (conductor
+// projects/game-of-captains/art/CAST-INTROS-ROUND-2.yaml): chest-up, mid-gag,
+// eyes on the viewer. Silas 2026-12-15 PT: the credits freeze on a close-up
+// with a hook, not the full-body selection painting. Each subject listed here
+// ships as /game-of-captains/clips/still/<subject>.webp; its intro clip starts
+// and ends on the same still, so the freeze matches the fallback.
+export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = []
+
 const ROOT = '/game-of-captains/clips'
 
 export const castIntroClipKey = (subject: CastSubject) => `intro/${subject}`
@@ -32,6 +40,13 @@ export function castGlanceClip(
   direction: GlanceDirection,
 ): string | null {
   return shipped(castGlanceClipKey(subject, direction))
+}
+
+/** The close-up freeze still for a captain or officer, or null before it ships. */
+export function castIntroStill(subject: CastSubject): string | null {
+  return COUCH_CAST_INTRO_STILLS.includes(subject)
+    ? `${ROOT}/still/${subject}.webp`
+    : null
 }
 
 export function castClipSources(base: string) {

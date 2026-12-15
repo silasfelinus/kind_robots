@@ -31,6 +31,8 @@ import {
   meshReferenceLeaseMatches,
   meshReferenceMime,
   meshReferenceVisible,
+  parseMesh3dSubmission,
+  sameMesh3dSubmission,
 } from '../mesh3dArtJob'
 
 const B64 = 'A'.repeat(64)
@@ -465,4 +467,54 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
     'image/jpeg',
   )
   assert.equal(meshReferenceMime(Uint8Array.from([60, 115, 118, 103])), null)
+}
+
+{
+  const payload = {
+    media: 'mesh-3d',
+    mesh3d: {
+      schemaVersion: 1,
+      profile: 'mv-turbo',
+      referenceArtImageId: 123,
+      seed: 42,
+    },
+  }
+  const body = { requestKey: 'holodeck:prop/chair', payload }
+  const submission = parseMesh3dSubmission(body)
+  assert.ok(submission)
+  assert.equal(submission.priority, 0)
+  assert.deepEqual(submission.payload, payload)
+  assert.ok(
+    sameMesh3dSubmission(
+      { ...payload, meshRequestKey: body.requestKey },
+      submission,
+    ),
+  )
+  assert.ok(
+    !sameMesh3dSubmission(
+      {
+        ...payload,
+        meshRequestKey: body.requestKey,
+        mesh3d: { ...payload.mesh3d, seed: 43 },
+      },
+      submission,
+    ),
+  )
+  assert.equal(parseMesh3dSubmission({ ...body, requestKey: '' }), null)
+  assert.equal(parseMesh3dSubmission({ ...body, priority: 1001 }), null)
+  assert.equal(parseMesh3dSubmission({ ...body, projectSlug: 'other' }), null)
+  assert.equal(
+    parseMesh3dSubmission({ ...body, payload: { ...payload, save: {} } }),
+    null,
+  )
+  assert.equal(
+    parseMesh3dSubmission({
+      ...body,
+      payload: {
+        ...payload,
+        mesh3d: { ...payload.mesh3d, referenceArtImageId: 2_147_483_648 },
+      },
+    }),
+    null,
+  )
 }

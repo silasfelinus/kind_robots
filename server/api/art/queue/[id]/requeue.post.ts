@@ -8,7 +8,10 @@
 // Admin/server credentials only (same trust level as claim/complete).
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
-import { isVideoRestyleArtJobPayload } from '@/utils/artJobMedia'
+import {
+  isMesh3dArtJobPayload,
+  isVideoRestyleArtJobPayload,
+} from '@/utils/artJobMedia'
 import { retryFailedRestyleArtJob } from '@/server/utils/videoRestyleArtJob'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
@@ -47,6 +50,12 @@ export default defineEventHandler(async (event) => {
     if (!job) {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
     }
+
+    if (isMesh3dArtJobPayload(job.payload))
+      throw createError({
+        statusCode: 409,
+        message: 'Mesh jobs require the dedicated mesh retry contract.',
+      })
 
     if (job.status === 'DONE') {
       throw createError({

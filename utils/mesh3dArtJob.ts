@@ -99,3 +99,70 @@ export function meshReferenceMime(bytes: Uint8Array): string | null {
     return 'image/webp'
   return null
 }
+
+export type Mesh3dSubmission = {
+  requestKey: string
+  payload: Mesh3dRequest
+  priority: number
+}
+
+export function parseMesh3dSubmission(value: unknown): Mesh3dSubmission | null {
+  const body = record(value)
+  if (
+    !body ||
+    Object.keys(body).some(
+      (key) => !['requestKey', 'payload', 'priority'].includes(key),
+    ) ||
+    typeof body.requestKey !== 'string' ||
+    body.requestKey.length > 200 ||
+    !/^[A-Za-z0-9][A-Za-z0-9_.:/#@+=-]*$/.test(body.requestKey) ||
+    !isMesh3dRequest(body.payload) ||
+    Object.keys(body.payload).length !== 2 ||
+    body.payload.mesh3d.referenceArtImageId > 2_147_483_647
+  )
+    return null
+
+  const priority = body.priority === undefined ? 0 : body.priority
+  if (
+    typeof priority !== 'number' ||
+    !Number.isInteger(priority) ||
+    priority < -1000 ||
+    priority > 1000
+  )
+    return null
+
+  const { mesh3d } = body.payload
+  return {
+    requestKey: body.requestKey,
+    priority,
+    payload: {
+      media: 'mesh-3d',
+      mesh3d: {
+        schemaVersion: MESH3D_REVISION,
+        profile: mesh3d.profile,
+        referenceArtImageId: mesh3d.referenceArtImageId,
+        seed: mesh3d.seed,
+      },
+    },
+  }
+}
+
+export function sameMesh3dSubmission(
+  payload: unknown,
+  submission: Mesh3dSubmission,
+): boolean {
+  const stored = record(payload)
+  if (
+    !stored ||
+    stored.meshRequestKey !== submission.requestKey ||
+    !isMesh3dRequest(stored)
+  )
+    return false
+  const spec = submission.payload.mesh3d
+  return (
+    stored.mesh3d.schemaVersion === spec.schemaVersion &&
+    stored.mesh3d.profile === spec.profile &&
+    stored.mesh3d.referenceArtImageId === spec.referenceArtImageId &&
+    stored.mesh3d.seed === spec.seed
+  )
+}

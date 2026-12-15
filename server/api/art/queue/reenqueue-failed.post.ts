@@ -6,7 +6,10 @@
 // cannot restart every historical failure in the database.
 import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../../utils/prisma'
-import { isVideoRestyleArtJobPayload } from '@/utils/artJobMedia'
+import {
+  isMesh3dArtJobPayload,
+  isVideoRestyleArtJobPayload,
+} from '@/utils/artJobMedia'
 import { retryFailedRestyleArtJob } from '@/server/utils/videoRestyleArtJob'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
@@ -60,6 +63,8 @@ function failureMessage(error: unknown): string {
 async function requeueFailedJob(
   source: FailedJobSource,
 ): Promise<RequeueResult> {
+  if (isMesh3dArtJobPayload(source.payload))
+    throw new Error('Mesh jobs require the dedicated mesh retry contract.')
   if (isVideoRestyleArtJobPayload(source.payload)) {
     await retryFailedRestyleArtJob(source.id)
     return {

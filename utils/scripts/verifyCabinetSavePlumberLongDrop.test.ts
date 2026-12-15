@@ -3,10 +3,7 @@
 // inputs. This slice covers the connected descent, its midpoint, brittle
 // floors, the windward shelf layout and Rose Chapel shortcuts.
 import assert from 'node:assert/strict'
-import {
-  longDropArt,
-  longDropArtSlots,
-} from '../arcade/games/savePlumberArt'
+import { longDropArt, longDropArtSlots } from '../arcade/games/savePlumberArt'
 import {
   CAMPAIGN,
   GEAR_COURSE_CODES,

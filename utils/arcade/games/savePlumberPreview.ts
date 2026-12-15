@@ -17035,8 +17035,7 @@ export class PlumberRun implements ArcadeGameInstance {
           w,
           h,
         )
-        if (sw > 0 && sh > 0)
-          g.drawImage(cave, sx, sy, sw, sh, x, y, w, h)
+        if (sw > 0 && sh > 0) g.drawImage(cave, sx, sy, sw, sh, x, y, w, h)
       }
       drawSprite(g, dropArt.vent, slot.vent.x, slot.vent.y, 24)
     }

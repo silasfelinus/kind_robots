@@ -30,8 +30,10 @@
         Search
       </button>
     </form>
-    <p v-if="settings.more" class="kr-text-dim-xs">
-      Slide through portraits or load more. Search by name to narrow the list.
+    <p class="kr-text-dim-xs" role="status">
+      {{ settings.choices.length }} companions
+      {{ settings.more ? 'loaded so far' : 'available' }}.
+      {{ settings.busy && settings.more ? 'Loading remaining pages…' : '' }}
     </p>
     <p v-if="settings.error" class="kr-text-error-xs" role="alert">
       {{ settings.error }}
@@ -318,16 +320,15 @@
           }}{{ savedKeys.has(characterVoiceKey(item)) ? ' · saved' : '' }}</span
         >
       </button>
-      <button
-        v-if="settings.more"
-        class="btn btn-outline shrink-0 self-center"
-        type="button"
-        :disabled="settings.busy"
-        @click="loadMore"
-      >
-        More characters
-      </button>
     </div>
+    <button
+      v-if="settings.more && !settings.busy"
+      class="btn btn-outline btn-xs self-start"
+      type="button"
+      @click="loadMore"
+    >
+      Retry remaining companions
+    </button>
     <div
       v-if="savedBot"
       class="flex flex-col gap-2 rounded-xl border border-base-300 p-3"
@@ -413,7 +414,6 @@ const failedPortraits = ref(new Set<string>())
 function portraitFailed(path?: string) {
   if (path) failedPortraits.value.add(path)
 }
-const page = ref(0)
 const selectedChoice = computed(() =>
   settings.choices.find(
     (item) => characterVoiceKey(item) === selectedKey.value,
@@ -432,7 +432,12 @@ function choose(key: string) {
   select()
 }
 async function loadMore() {
-  if (await settings.refresh(query.value, page.value + 1)) page.value++
+  if (await settings.loadRemaining()) {
+    if (!selectedKey.value) {
+      selectedKey.value = DEFAULT_SERENDIPITY_KEY
+      select()
+    }
+  }
 }
 const draft = ref<CharacterVoiceProfile | null>(null)
 const expectedRevision = ref(0)
@@ -489,7 +494,6 @@ async function search() {
   selectedKey.value = ''
   draft.value = null
   message.value = ''
-  page.value = 0
   if (await settings.refresh(query.value)) {
     selectedKey.value = DEFAULT_SERENDIPITY_KEY
     select()

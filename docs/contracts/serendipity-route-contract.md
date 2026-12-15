@@ -9,8 +9,17 @@ Serendipity is the canonical voice-led product identity in Kind Robots.
 - Voice Lab links to `/serendipity`.
 
 The browser bridge targets only http://127.0.0.1:4173, requires explicit
-session-only local authentication and exact runtime origin opt-in. No relay
-URL or credential is persisted. A fresh connection or runtime boot baselines
+explicit local authentication and exact runtime origin opt-in. The raw relay
+credential remains in memory during a connection and is cleared on disconnect,
+account change or navigation; no URL or secret is written to application
+storage or the Kind Robots server. After an authenticated connection the user
+may explicitly save the separate relay credential via the browser's password
+manager (secure-context PasswordCredential API). Reconnect requires a
+user-mediated selection of the matching account-specific relay entry; no
+silent credential retrieval or microphone start. Browser support and password
+sync depend on browser settings; use a trusted profile and delete the entry
+in its password manager to forget it. Unsupported browsers retain manual
+Connect. A fresh connection or runtime boot baselines
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
 
@@ -88,8 +97,15 @@ locally one second before the lease would expire, and releases only after
 recognition ends. Contention reports the other owner and never takes over.
 Renewal failure, relay disconnect or restart, a hidden tab, account change,
 role loss or leaving the page stop listening and discard late recognition.
-Only final results that begin with the exact wake word "Serendipity" are
-used. Account commands (agent queue, delegate drafts, run mappings) stay
+The browser opens one default microphone stream after the lease is granted,
+passes its live audio track to the on-device recognizer, and measures its RMS
+input locally with a Web Audio analyser. The meter displays relative dBFS and
+the device label; it distinguishes input signal from speech recognition
+events. No recording, upload, playback or persistent audio storage occurs.
+Stopping, disconnecting or losing the lease stops the stream and closes the
+meter; a stale permission response also closes its tracks. Raw interim and
+final words appear before wake-word matching. Only final results that begin
+with the exact wake word "Serendipity" are used. Account commands (agent queue, delegate drafts, run mappings) stay
 in the page and keep their review/confirmation steps; local relay effects
 from speech go only through the leased `/api/listening/command` route.
 

@@ -28,9 +28,12 @@ type RecognitionInstance = {
   onstart: (() => void) | null
   onaudiostart: (() => void) | null
   onspeechstart: (() => void) | null
+  onspeechend: (() => void) | null
+  onaudioend: (() => void) | null
+  onnomatch: (() => void) | null
   onerror: ((event: { error: string }) => void) | null
   onend: (() => void) | null
-  start: () => void
+  start: (track?: MediaStreamTrack) => void
   abort: () => void
 }
 
@@ -91,7 +94,10 @@ export type LocalRecognizerHandlers = {
   onEnd: () => void
 }
 
-export type LocalRecognizer = { start: () => void; abort: () => void }
+export type LocalRecognizer = {
+  start: (track: MediaStreamTrack) => void
+  abort: () => void
+}
 
 // Returns null unless the instance accepts on-device-only processing.
 export function createLocalRecognizer(
@@ -110,22 +116,26 @@ export function createLocalRecognizer(
   recognition.onstart = () => handlers.onActivity?.('started')
   recognition.onaudiostart = () => handlers.onActivity?.('audio')
   recognition.onspeechstart = () => handlers.onActivity?.('speech')
+  recognition.onspeechend = () => handlers.onActivity?.('audio')
+  recognition.onaudioend = () => handlers.onActivity?.('started')
+  recognition.onnomatch = () => handlers.onError('no-match')
   recognition.maxAlternatives = 1
   recognition.onresult = (event) => {
     const interim: string[] = []
-    for (let index = event.resultIndex; index < event.results.length; index++) {
+    for (let index = 0; index < event.results.length; index++) {
       const result = event.results[index]
       const best = result?.[0]
-      if (result?.isFinal && best?.transcript)
-        handlers.onFinal(best.transcript, best.confidence)
-      else if (best?.transcript) interim.push(best.transcript)
+      if (result?.isFinal) {
+        if (index >= event.resultIndex && best?.transcript)
+          handlers.onFinal(best.transcript, best.confidence)
+      } else if (best?.transcript) interim.push(best.transcript)
     }
     handlers.onInterim?.(interim.join(' ').slice(0, 2000))
   }
   recognition.onerror = (event) => handlers.onError(event.error)
   recognition.onend = () => handlers.onEnd()
   return {
-    start: () => recognition.start(),
+    start: (track) => recognition.start(track),
     abort: () => recognition.abort(),
   }
 }

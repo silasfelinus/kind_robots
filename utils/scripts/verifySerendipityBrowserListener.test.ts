@@ -13,6 +13,8 @@ import {
   type LeaseClock,
   type LeaseTransport,
 } from '../serendipityBrowserListener.js'
+import { createLocalRecognizer } from '../serendipityLocalSpeech.js'
+import { measureMicLevel, openMicInput } from '../serendipityMicMeter.js'
 
 const BOOT = 'boot-1'
 const TTL = 15000
@@ -256,6 +258,125 @@ assert.throws(() =>
   )
 }
 
+// Actual sampled input is independent of recognition lifecycle events.
+assert.deepEqual(measureMicLevel(new Float32Array(8)), {
+  db: -60,
+  percent: 0,
+  signal: false,
+})
+assert.equal(measureMicLevel(new Float32Array([0.001, -0.001])).signal, false)
+assert.equal(measureMicLevel(new Float32Array([0.1, -0.1])).db, -20)
+assert.equal(measureMicLevel(new Float32Array([0.1, -0.1])).signal, true)
+assert.equal(measureMicLevel(new Float32Array([1, -1])).percent, 100)
+
+{
+  // A permission response arriving after lease loss must not leave capture open.
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  let stops = 0
+  const track = { readyState: 'live', stop: () => stops++ }
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      mediaDevices: {
+        getUserMedia: async () => ({
+          getTracks: () => [track],
+          getAudioTracks: () => [track],
+        }),
+      },
+    },
+  })
+  try {
+    assert.equal(
+      await openMicInput(
+        () => false,
+        () => {},
+        () => {},
+      ),
+      null,
+    )
+    assert.equal(stops, 1)
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original)
+    else Reflect.deleteProperty(globalThis, 'navigator')
+  }
+}
+
+{
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  type Result = {
+    isFinal: boolean
+    0: { transcript: string; confidence: number }
+  }
+  const instances: FakeRecognition[] = []
+  class FakeRecognition {
+    processLocally = false
+    track: MediaStreamTrack | undefined
+    onresult?: (event: { resultIndex: number; results: Result[] }) => void
+    onaudiostart?: () => void
+    onaudioend?: () => void
+    onspeechstart?: () => void
+    onspeechend?: () => void
+    onnomatch?: () => void
+    constructor() {
+      instances.push(this)
+    }
+    start(track: MediaStreamTrack) {
+      this.track = track
+    }
+    abort() {}
+  }
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: { SpeechRecognition: FakeRecognition },
+  })
+  try {
+    const activity: string[] = []
+    const interim: string[] = []
+    const final: string[] = []
+    const errors: string[] = []
+    const recognizer = createLocalRecognizer('en-US', {
+      onActivity: (event) => activity.push(event),
+      onInterim: (text) => interim.push(text),
+      onFinal: (text) => final.push(text),
+      onError: (error) => errors.push(error),
+      onEnd: () => {},
+    })
+    assert.ok(recognizer)
+    const track = {} as MediaStreamTrack
+    recognizer.start(track)
+    const instance = instances[0]
+    assert.ok(instance)
+    assert.equal(instance.track, track)
+    assert.equal(instance.processLocally, true)
+    instance.onaudiostart?.()
+    instance.onspeechstart?.()
+    instance.onspeechend?.()
+    instance.onaudioend?.()
+    assert.deepEqual(activity, ['audio', 'speech', 'audio', 'started'])
+    instance.onnomatch?.()
+    assert.deepEqual(errors, ['no-match'])
+    const first = { isFinal: false, 0: { transcript: 'hello', confidence: 0 } }
+    const second = { isFinal: false, 0: { transcript: 'world', confidence: 0 } }
+    instance.onresult?.({ resultIndex: 1, results: [first, second] })
+    assert.deepEqual(interim, ['hello world'])
+    instance.onresult?.({
+      resultIndex: 1,
+      results: [
+        { ...first, isFinal: true },
+        { ...second, isFinal: true },
+      ],
+    })
+    assert.deepEqual(
+      final,
+      ['world'],
+      'do not repeat an unchanged final result',
+    )
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+}
+
 // Source contract: browser recognition is on-device only, opt-in and leased.
 const speech = readFileSync(
   new URL('../serendipityLocalSpeech.ts', import.meta.url),
@@ -266,7 +387,7 @@ assert.match(speech, /if \(recognition\.processLocally !== true\) return null/)
 assert.doesNotMatch(
   speech,
   /fetch\(|getUserMedia/,
-  'no upload or raw capture path',
+  'recognizer itself never opens a second explicit stream or uploads audio',
 )
 const store = readFileSync(
   new URL('../../stores/serendipityListenerStore.ts', import.meta.url),
@@ -290,6 +411,16 @@ assert.match(
 assert.match(speech, /interimResults = true/)
 assert.match(speech, /handlers\.onInterim/)
 assert.match(store, /onActivity:/)
+assert.match(store, /BrowserListenerLease\.acquire[\s\S]*openMicInput\(/)
+assert.match(store, /recognizer\.start\(input\.track\)/)
+assert.match(store, /capture\?\.stop\(\)/)
+const meter = readFileSync(
+  new URL('../serendipityMicMeter.ts', import.meta.url),
+  'utf8',
+)
+assert.match(meter, /getFloatTimeDomainData/)
+assert.doesNotMatch(meter, /fetch\(|MediaRecorder|WebSocket|\.send\(/)
+
 assert.match(store, /pauseWhenHidden = ref\(true\)/)
 assert.doesNotMatch(store, /sendVoiceText/, 'speech never uses the typed route')
 const page = readFileSync(
@@ -303,6 +434,9 @@ assert.match(
 )
 assert.match(page, /listener\.loadSetting\(/)
 assert.match(page, /data-testid="serendipity-live-transcript"/)
+assert.match(page, /data-testid="serendipity-input-meter"/)
+assert.match(page, /Audio signal detected/)
+assert.match(page, /Quiet \/ no clear signal/)
 assert.match(page, /listener\.setPauseWhenHidden/)
 
 assert.match(page, /<header-page-tools v-if="listener.enabled">/)

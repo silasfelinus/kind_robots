@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { mergeVoiceCatalogChoices, visitVoiceCatalogPages } from '../serendipityCatalogPages.ts'
+import { matchingRelayCredential, relayCredentialId } from '../serendipityCredentialVault.ts'
 
 const rootPath = 'content/serendipity.md'
 const channelPath = 'content/channels/projects/serendipity.md'
@@ -78,6 +80,21 @@ assert.match(store, /commandsData\.bootId !== messagesData\.bootId/)
 assert.match(store, /localCredential = ''/)
 assert.match(component, /type="password"/)
 assert.match(component, /voice\.start\(credential\.value\)/)
+assert.match(store, /mediation: 'required'/)
+assert.match(store, /navigator\.credentials\.store/)
+assert.match(store, /vaultAbort\?\.abort\(\)/)
+assert.match(store, /accountId !== vaultAccountId\(\)/)
+assert.match(component, /Connect with saved key/)
+assert.match(component, /Save key in password manager/)
+const sample = 'x'.repeat(32)
+const entry = { type: 'password', id: relayCredentialId(12), password: sample }
+assert.equal(matchingRelayCredential(entry, 12), sample)
+assert.equal(matchingRelayCredential(entry, 13), null)
+assert.equal(matchingRelayCredential({ ...entry, id: 'account-login' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, type: 'public-key' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, password: 'short' }, 12), null)
+assert.equal(matchingRelayCredential({ ...entry, password: sample + ' ' }, 12), null)
+assert.equal(matchingRelayCredential(null, 12), null)
 assert.doesNotMatch(component, /onMounted\(/)
 
 const placements = fs.readFileSync('utils/projectPlacements.ts', 'utf8')
@@ -145,3 +162,36 @@ assert.match(commandPost, /const userId = auth\.user\.id/)
 assert.match(commandPost, /userId_phrase: key/)
 assert.match(component, /activePanel === 'commands'/)
 assert.match(component, /mappedPhrase\(text\)/)
+
+const catalogPages = []
+let catalogChoices = []
+const fixturePages = [
+  { more: true, choices: [{ kind: 'bot', id: 'raven', name: 'Raven' }, { kind: 'character', id: 'a', name: 'A' }] },
+  { more: true, choices: [{ kind: 'bot', id: 'sable', name: 'Sable' }, { kind: 'bot', id: 'raven', name: 'Raven' }] },
+  { more: false, choices: [{ kind: 'bot', id: 'zuzu', name: 'Zuzu' }] },
+]
+assert.equal(await visitVoiceCatalogPages(0, () => true, async (page) => {
+  catalogPages.push(page)
+  return fixturePages[page]
+}, (data) => { catalogChoices = mergeVoiceCatalogChoices(catalogChoices, data.choices) }), true)
+assert.deepEqual(catalogPages, [0, 1, 2])
+assert.deepEqual(catalogChoices.map((choice) => choice.id), ['raven', 'sable', 'zuzu', 'a'])
+let current = true
+let accepted = 0
+assert.equal(await visitVoiceCatalogPages(0, () => current, async () => {
+  current = false
+  return { more: true }
+}, () => { accepted++ }), false)
+assert.equal(accepted, 0)
+const resumed = []
+assert.equal(await visitVoiceCatalogPages(2, () => true, async (page) => {
+  resumed.push(page)
+  return { more: false }
+}, () => {}), true)
+assert.deepEqual(resumed, [2])
+const profileStore = fs.readFileSync('stores/serendipityVoiceProfileStore.ts', 'utf8')
+const picker = fs.readFileSync('components/serendipity-voice-profiles.vue', 'utf8')
+assert.match(profileStore, /visitVoiceCatalogPages\(/)
+assert.match(profileStore, /mergeVoiceCatalogChoices\(choices\.value, incoming\)/)
+assert.match(picker, /Loading remaining pages/)
+assert.match(picker, /Retry remaining companions/)

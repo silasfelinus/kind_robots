@@ -204,7 +204,6 @@ for (const heroine of [0, 3]) {
   assert.ok(!run.roseRailsPowered, 'no chapel clear required')
 }
 
-
 // Lose a life in the real boss arena, not through a direct die() call.
 // The reached filter-bed checkpoint must survive the restart and the
 // same ordinary controls must be sufficient to finish the castle.

@@ -11,7 +11,10 @@
 // other job that referenced it, which was broken twice over -- see the note at
 // the overwrite transaction below -- and produced a dead duplicate queue card
 // for every retry.
-import { isAudioArtJobPayload } from '~/utils/artJobMedia'
+import {
+  isAudioArtJobPayload,
+  isMesh3dArtJobPayload,
+} from '~/utils/artJobMedia'
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import type { ArtImage, Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '../../../../utils/prisma'
@@ -280,6 +283,13 @@ export default defineEventHandler(async (event) => {
     let completedEntityArt: Record<string, unknown> | null = null
     let completedForumArt: ForumArtCompletion | null = null
     const isAudioJob = isAudioArtJobPayload(job.payload)
+
+    if (body.success && isMesh3dArtJobPayload(job.payload)) {
+      throw createError({
+        statusCode: 422,
+        message: 'Mesh jobs cannot complete through an image upload receipt.',
+      })
+    }
 
     if (body.success) {
       const uploadedArtImageId = Number(body.artImageId)

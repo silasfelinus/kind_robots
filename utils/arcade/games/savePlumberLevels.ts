@@ -7142,15 +7142,16 @@ function chimneyChaseRows(spine: string[]): string[] {
 
 export const BAZAAR_DRAIN = {
   grate: { col: 278, row: 16 },
-  tower: { left: 461, right: 500, floor: 21 },
-  outlet: { col: 467, row: 20 },
+  // The tower is appended directly after the 452-column bazaar spine.
+  tower: { left: 452, right: 491, floor: 21 },
+  outlet: { col: 458, row: 20 },
   decks: [
-    { from: 469, to: 477, row: 18 },
-    { from: 476, to: 484, row: 15 },
-    { from: 483, to: 491, row: 12 },
-    { from: 490, to: 498, row: 9 },
+    { from: 460, to: 468, row: 18 },
+    { from: 467, to: 475, row: 15 },
+    { from: 474, to: 482, row: 12 },
+    { from: 480, to: 488, row: 9 },
   ],
-  valve: { col: 495, row: 8 },
+  valve: { col: 485, row: 8 },
 }
 
 function bazaarDrainRows(spine: string[]): string[] {

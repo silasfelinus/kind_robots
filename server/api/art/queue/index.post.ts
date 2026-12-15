@@ -17,6 +17,7 @@ import { normalizeQueuedArtJobPayload } from '../../../utils/artJobNormalization
 import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSettings'
 import { repairQueuedArtSampler } from '../../../utils/artJobSamplerRepair'
 import { resolveMaturityPrivacy } from '~/utils/maturityPrivacy'
+import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 import {
   artRequestKeyFingerprint,
   normalizeArtRequestKey,
@@ -88,6 +89,13 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message:
           'Missing required field "payload" (object with the generation request, e.g. promptString/width/height for A1111 or a workflow for COMFY).',
+      })
+    }
+
+    if (isMesh3dArtJobPayload(rawPayload)) {
+      throw createError({
+        statusCode: 422,
+        message: 'Mesh jobs require the dedicated 3D asset delivery contract.',
       })
     }
 

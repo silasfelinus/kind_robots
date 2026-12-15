@@ -10,10 +10,12 @@
 // image, and save-generated would store the song as a png.
 
 import { isQwenSpeechPayload, qwenSpeechClaimable } from './qwenSpeechArtJob'
+import { isMesh3dRequest } from './mesh3dArtJob'
 
 export type ArtJobRelayCapabilities = {
   supportsInputImages: boolean
   supportsAudio: boolean
+  mesh3dRevision?: number
   qwenSpeechRevisions?: readonly string[]
   supportsVideoRestyle?: boolean
   supportsVideoRestyleGrabBag?: boolean
@@ -73,11 +75,22 @@ export function isAudioArtJobPayload(payload: unknown): boolean {
   return typeof media === 'string' && media.trim().toLowerCase() === 'audio'
 }
 
+export function isMesh3dArtJobPayload(payload: unknown): boolean {
+  const media = payloadObject(payload)?.media
+  return typeof media === 'string' && media.trim().toLowerCase() === 'mesh-3d'
+}
+
 export function artJobClaimableBy(
   payload: unknown,
   capabilities: ArtJobRelayCapabilities,
 ): boolean {
   const body = payloadObject(payload)
+  if (isMesh3dArtJobPayload(body))
+    return (
+      capabilities.mesh3dRevision === 1 &&
+      capabilities.supportsInputImages === true &&
+      isMesh3dRequest(body)
+    )
   if (isQwenSpeechPayload(body))
     return (
       capabilities.supportsAudio === true &&

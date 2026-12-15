@@ -18,11 +18,14 @@ import { isAudioType, resolveArtImageSource } from '../artImageSource.js'
 import {
   artJobClaimableBy,
   isAudioArtJobPayload,
+  isMesh3dArtJobPayload,
   isFastRestyleArtJobPayload,
   isGrabBagRestyleArtJobPayload,
   isStrengthRestyleArtJobPayload,
   isVideoRestyleArtJobPayload,
 } from '../artJobMedia.js'
+
+import { isMesh3dRequest } from '../mesh3dArtJob'
 
 const B64 = 'A'.repeat(64)
 
@@ -356,4 +359,49 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
       7,
     ),
   )
+}
+
+{
+  const mesh = {
+    media: 'mesh-3d',
+    mesh3d: {
+      schemaVersion: 1,
+      profile: 'mv-turbo',
+      referenceArtImageId: 12,
+      seed: 42,
+    },
+  }
+  const legacy = { supportsInputImages: true, supportsAudio: true }
+  const capable = { ...legacy, mesh3dRevision: 1 }
+  assert.ok(isMesh3dArtJobPayload(JSON.stringify(mesh)))
+  assert.ok(isMesh3dArtJobPayload({ media: ' MESH-3D ' }))
+  assert.ok(isMesh3dRequest(mesh))
+  assert.ok(!artJobClaimableBy(mesh, legacy))
+  assert.ok(artJobClaimableBy(JSON.stringify(mesh), capable))
+  assert.ok(!artJobClaimableBy(mesh, { ...capable, mesh3dRevision: 2 }))
+  assert.ok(
+    !artJobClaimableBy(mesh, { ...capable, supportsInputImages: false }),
+  )
+  assert.ok(!artJobClaimableBy({ media: 'mesh-3d' }, capable))
+  assert.ok(!artJobClaimableBy({ ...mesh, workflow: {} }, capable))
+  assert.ok(
+    !artJobClaimableBy(
+      { ...mesh, mesh3d: { ...mesh.mesh3d, referenceArtImageId: -1 } },
+      capable,
+    ),
+  )
+  assert.ok(
+    !artJobClaimableBy(
+      { ...mesh, mesh3d: { ...mesh.mesh3d, profile: '../custom' } },
+      capable,
+    ),
+  )
+  assert.ok(
+    !artJobClaimableBy(
+      { ...mesh, mesh3d: { ...mesh.mesh3d, outputPath: '../outside.glb' } },
+      capable,
+    ),
+  )
+  assert.ok(artJobClaimableBy({ prompt: 'image' }, capable))
+  assert.ok(artJobClaimableBy({ media: 'audio' }, capable))
 }

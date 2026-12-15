@@ -49,7 +49,12 @@ await import('./utils/scripts/verifyPlumberQuartzKeepInstalled.ts')
 
 const root = mkdtempSync(path.join(tmpdir(), 'quartz-keep-receipts-'))
 try {
-  for (const batch of ['quartz-keep', 'long-drop', 'neon-tiles', 'geode-filter'])
+  for (const batch of [
+    'quartz-keep',
+    'long-drop',
+    'neon-tiles',
+    'geode-filter',
+  ])
     for (const [scenario, mode, approval, expected, writes] of [
       ['missing', 'preflight', '', 0, 0],
       ['missing', 'audit', '', 1, 0],

@@ -1,10 +1,18 @@
 import type { LeaseTransport } from './serendipityBrowserListener'
 
-export type ConversationState = 'requesting' | 'requested' | 'releasing' | 'shared' | 'unconfirmed'
+export type ConversationState =
+  | 'requesting'
+  | 'requested'
+  | 'releasing'
+  | 'shared'
+  | 'unconfirmed'
 
 export type ConversationClock = {
   now: () => number
-  schedule: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>
+  schedule: (
+    callback: () => void,
+    delay: number,
+  ) => ReturnType<typeof setTimeout>
   cancel: (timer: ReturnType<typeof setTimeout>) => void
 }
 
@@ -34,13 +42,25 @@ export class ConversationWindow {
   private closing: Promise<void> | null = null
   private stopped = false
 
+  private readonly transport: LeaseTransport
+  private readonly current: () => boolean
+  private readonly update: (state: ConversationState) => void
+  private readonly clientId: string
+  private readonly clock: ConversationClock
+
   constructor(
-    private readonly transport: LeaseTransport,
-    private readonly current: () => boolean,
-    private readonly update: (state: ConversationState) => void,
-    private readonly clientId = crypto.randomUUID(),
-    private readonly clock = defaultClock,
-  ) {}
+    transport: LeaseTransport,
+    current: () => boolean,
+    update: (state: ConversationState) => void,
+    clientId: string = crypto.randomUUID(),
+    clock: ConversationClock = defaultClock,
+  ) {
+    this.transport = transport
+    this.current = current
+    this.update = update
+    this.clientId = clientId
+    this.clock = clock
+  }
 
   start() {
     if (this.stopped || this.flight || this.timer !== null) return
@@ -69,14 +89,17 @@ export class ConversationWindow {
       if (!this.current() || this.clock.now() >= this.deadline)
         throw new Error('Conversation window expired.')
       this.update('requested')
-      this.timer = this.clock.schedule(() => {
-        this.timer = null
-        if (!this.current() || this.clock.now() >= this.deadline) {
-          void this.stop()
-          return
-        }
-        this.run('renew')
-      }, Math.min(10000, this.deadline - this.clock.now()))
+      this.timer = this.clock.schedule(
+        () => {
+          if (!this.current() || this.clock.now() >= this.deadline) {
+            void this.stop()
+            return
+          }
+          this.timer = null
+          this.run('renew')
+        },
+        Math.min(10000, this.deadline - this.clock.now()),
+      )
     } catch {
       if (!this.stopped) void this.stop(true)
     }

@@ -30,6 +30,7 @@ export type ConsentPatch = {
   showMature?: boolean
   listInDirectory?: boolean
   allowFriendRequests?: boolean
+  showChatButton?: boolean
   messagePolicy?: MessagePolicy
 }
 

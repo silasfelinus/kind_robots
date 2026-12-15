@@ -1851,6 +1851,7 @@ model User {
   restrictedReason       String?                   @db.Text
   introDismissedAt       DateTime?
   commandCenterLayout    String?                   @db.Text
+  showChatButton         Boolean                   @default(true)
   Achievements          AchievementRecord[]
   AgentCredentials       AgentCredential[]
   AppRepos               AppRepo[]

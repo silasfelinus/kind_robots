@@ -95,6 +95,9 @@ jobs:
       - name: Chat Friend texting contract
         run: npm run test:chat-friend
 
+      - name: Chat Friend corner button contract
+        run: npm run test:chat-friend-dock
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

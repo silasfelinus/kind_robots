@@ -46,6 +46,35 @@
         {{ banner.text }}
       </div>
 
+      <div v-if="chatEligible" class="kr-panel-flat p-5">
+        <h2 class="kr-text-black-lg mb-1">Chat Friend</h2>
+        <label class="flex items-center justify-between gap-4 py-3">
+          <span>
+            <span class="block font-semibold">Show the chat button</span>
+            <span class="kr-text-dim-xs-60 block">
+              A small button in the bottom corner of every page with your texts,
+              unread badges and favorite chats. It appears while Chat Friend is
+              switched on.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            class="kr-toggle-primary"
+            :checked="showChatButton"
+            :disabled="account.isSaving"
+            data-testid="account-show-chat-button"
+            @change="onChatButtonToggle"
+          />
+        </label>
+        <p
+          v-if="chatFeedback"
+          class="text-sm"
+          :class="chatOk ? 'text-success' : 'text-error'"
+        >
+          {{ chatFeedback }}
+        </p>
+      </div>
+
       <!-- ── Security ─────────────────────────────────────────────── -->
       <div class="kr-panel-flat p-5">
         <h2 class="kr-text-black-lg mb-1">Security</h2>
@@ -384,6 +413,18 @@ async function onMessagePolicy(evt: Event) {
   const res = await account.updateConsent({ messagePolicy: value })
   consentOk.value = res.success
   consentFeedback.value = res.success ? 'Saved.' : res.message
+}
+
+const chatEligible = computed(() => userStore.isAdmin || userStore.isFamily)
+const showChatButton = computed(() => userStore.user?.showChatButton !== false)
+const chatFeedback = ref('')
+const chatOk = ref(false)
+
+async function onChatButtonToggle(evt: Event) {
+  const checked = (evt.target as HTMLInputElement).checked
+  const res = await account.updateConsent({ showChatButton: checked })
+  chatOk.value = res.success
+  chatFeedback.value = res.success ? 'Saved.' : res.message
 }
 
 // ── Newsletter state ──────────────────────────────────────────────────────────

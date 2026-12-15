@@ -36,6 +36,7 @@ export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = [
   'crew-mox',
   'crew-sora',
   'crew-vela',
+  'crew-tess',
 ]
 
 const ROOT = '/game-of-captains/clips'

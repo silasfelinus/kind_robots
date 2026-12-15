@@ -22,7 +22,8 @@ tutorial:
     your password, choose whether new creations start public (mature ones always start
     private), show mature
     content, list yourself in the member directory, allow friend requests, and
-    pick who can message you. Updates & Promotions sets how often Kind Robots
+    pick who can message you. Admin and family accounts also get a Chat Friend
+    switch there for the corner chat button. Updates & Promotions sets how often Kind Robots
     emails you, and Creator Earnings at the bottom shows what your creations
     have earned. Your karma and mana balances are on the Wallet page, which
     opens from the karma or mana counter.

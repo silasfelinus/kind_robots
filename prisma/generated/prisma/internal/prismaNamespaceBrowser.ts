@@ -2456,7 +2456,8 @@ export const UserScalarFieldEnum = {
   restrictedById: 'restrictedById',
   restrictedReason: 'restrictedReason',
   introDismissedAt: 'introDismissedAt',
-  commandCenterLayout: 'commandCenterLayout'
+  commandCenterLayout: 'commandCenterLayout',
+  showChatButton: 'showChatButton'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]

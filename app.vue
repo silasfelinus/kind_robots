@@ -192,6 +192,8 @@
         </Transition>
       </section>
 
+      <LazyChatFriendDock v-if="chatDockEligible" />
+
       <!--
         THE FLOATING CARD DOCK USED TO LIVE HERE, as a `fixed bottom-3 right-3`
         circle that toggled the hand. Silas, 2026-08-11: "remove the front end
@@ -424,6 +426,14 @@ const sheetWidth = computed(() => {
 })
 
 const footerOpen = computed(() => handOpen.value && !slimeCityStandalone.value)
+
+const chatDockEligible = computed(
+  () =>
+    !slimeCityStandalone.value &&
+    userStore.isLoggedIn &&
+    (userStore.isAdmin || userStore.isFamily) &&
+    userStore.user?.showChatButton !== false,
+)
 
 /**
  * What the hand reports it actually needs. HAND_PANEL_H is only the fallback

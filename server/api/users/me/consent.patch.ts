@@ -2,7 +2,7 @@
 // Authenticated self-service consent/privacy toggles. Whitelisted so these stay
 // out of the generic /api/users/[id] PATCH churn.
 // Body may include: isPublic, showMature, listInDirectory, allowFriendRequests,
-// messagePolicy (EVERYONE|FRIENDS|NONE).
+// showChatButton, messagePolicy (EVERYONE|FRIENDS|NONE).
 import { defineEventHandler, createError, readBody } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
@@ -14,6 +14,7 @@ const BOOL_FIELDS = [
   'showMature',
   'listInDirectory',
   'allowFriendRequests',
+  'showChatButton',
 ] as const
 
 const VALID_POLICIES: MessagePolicy[] = ['EVERYONE', 'FRIENDS', 'NONE']
@@ -70,6 +71,7 @@ export default defineEventHandler(async (event) => {
         showMature: true,
         listInDirectory: true,
         allowFriendRequests: true,
+        showChatButton: true,
         messagePolicy: true,
       },
     })

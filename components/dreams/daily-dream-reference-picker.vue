@@ -53,7 +53,7 @@
       aria-modal="true"
       :aria-label="'Add a resource to ' + (label || 'this dream')"
       @click.self="close"
-      @keydown.esc="close"
+      @keydown.esc.stop="inspected ? backToGallery() : close()"
     >
       <section
         class="flex h-full max-h-[52rem] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-base-100 shadow-2xl"
@@ -98,7 +98,12 @@
             <Icon name="kind-icon:x" class="size-4" />
           </button>
         </header>
-        <div class="kr-scroll min-h-0 flex-1 p-3">
+        <div
+          v-show="!inspected"
+          ref="galleryScroll"
+          class="kr-scroll min-h-0 flex-1 p-3"
+          @scroll.passive="loadMoreOnScroll"
+        >
           <button
             type="button"
             class="mb-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-secondary/60 p-3 text-left hover:bg-secondary/10 disabled:opacity-40"
@@ -107,7 +112,7 @@
           >
             <Icon name="kind-icon:dice" class="size-8 text-secondary" />
             <span class="font-serif text-lg font-bold"
-              >Surprise me: a random {{ kindLabel(kind) }}</span
+              >Surprise me: {{ kind === 'dream' ? 'any Dream' : 'a random ' + kindLabel(kind) }}</span
             >
           </button>
           <p v-if="error" role="alert" class="mb-2 text-sm text-error">
@@ -121,7 +126,7 @@
             :loading="loading"
             :reload-key="artReloadKey"
             empty-label="matching resources"
-            @open="pick"
+            @open="inspect"
           />
           <button
             v-if="items.length"
@@ -139,8 +144,28 @@
             :disabled="loading"
             @click="load(nextAfter)"
           >
-            More
+            {{ loading ? 'Loading more…' : error ? 'Retry next page' : 'More' }}
           </button>
+        </div>
+        <div v-if="inspected" class="flex min-h-0 flex-1 flex-col gap-3 p-3">
+          <div class="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
+            <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-base-200">
+              <img v-if="imageSource(inspected)" :src="imageSource(inspected)" :alt="inspected.label" class="size-full min-h-0 object-contain" />
+              <Icon v-else name="kind-icon:image" class="size-12 opacity-40" />
+            </div>
+            <div class="kr-scroll min-h-0 flex-1 space-y-3 sm:max-w-[45%]">
+              <p class="text-xs font-bold uppercase tracking-widest opacity-60">{{ kindLabel(inspected.kind) }}</p>
+              <h2 class="font-serif text-2xl font-bold">{{ inspected.label }}</h2>
+              <p class="whitespace-pre-line text-sm">{{ inspected.description || inspected.clause }}</p>
+              <div v-if="inspected.facets?.length" class="flex flex-wrap gap-1">
+                <span v-for="facet in inspected.facets" :key="facet.id" class="badge badge-outline h-auto py-1" :title="facet.taxonomy">{{ facet.title }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex shrink-0 justify-between gap-2">
+            <button ref="detailBack" type="button" class="btn btn-ghost btn-sm" @click="backToGallery">Back to gallery</button>
+            <button type="button" class="btn btn-primary btn-sm" :disabled="disabled || (!inspectedAdded && !canAdd)" @click="toggleInspected">{{ inspectedAdded ? 'Remove' : 'Add' }}</button>
+          </div>
         </div>
         <footer
           class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3 text-sm"
@@ -161,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { isDreamReferenceFile } from '@/utils/dailyDreamReferenceArt'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamRequestStore } from '@/stores/dailyDreamRequestStore'
@@ -170,6 +195,7 @@ import {
   DAILY_DREAM_MAX_REFERENCES,
   DAILY_DREAM_REFERENCE_KINDS,
   dailyDreamDefaultReferenceKind,
+  dailyDreamReferenceLabel,
   type DailyDreamOutputKind,
   type DailyDreamReference,
   type DailyDreamReferenceCard,
@@ -197,6 +223,15 @@ const defaultKind = computed(() =>
 const kind = ref<DailyDreamReferenceKind>(defaultKind.value)
 const search = ref('')
 const items = ref<DailyDreamReferenceCard[]>([])
+const inspected = ref<DailyDreamReferenceCard | null>(null)
+const galleryScroll = ref<HTMLElement | null>(null)
+const detailBack = ref<HTMLButtonElement | null>(null)
+let previousFocus: HTMLElement | null = null
+let savedScrollTop = 0
+const inspectedAdded = computed(() => {
+  const item = inspected.value
+  return item ? has({ mode: 'fixed', kind: item.kind, id: item.id }) : false
+})
 const labels = ref<Record<string, string>>({})
 const thumbs = ref<Record<string, string>>({})
 const loading = ref(false)
@@ -234,13 +269,13 @@ function imageSource(item: DailyDreamReferenceCard): string {
   return isDreamReferenceFile(url) ? artwork.value[url] || '' : url
 }
 
-async function hydrateArtwork() {
+async function hydrateArtwork(retryFailed = false) {
   artController?.abort()
   const controller = new AbortController()
   artController = controller
   const urls = items.value
     .map((item) => item.imageUrl || '')
-    .filter((url) => isDreamReferenceFile(url) && !artwork.value[url])
+    .filter((url) => isDreamReferenceFile(url) && (artwork.value[url] === undefined || (retryFailed && artwork.value[url] === null)))
   await requests.referenceArtwork(urls, controller.signal, (url, blob) => {
     if (controller.signal.aborted) return
     artwork.value[url] = blob ? URL.createObjectURL(blob) : null
@@ -259,7 +294,7 @@ async function retryArtwork() {
   artReloadKey.value++
   loading.value = true
   try {
-    await hydrateArtwork()
+    await hydrateArtwork(true)
   } finally {
     if (current === epoch) loading.value = false
   }
@@ -280,18 +315,15 @@ function releaseArtwork() {
 let loadedSearch = ''
 let epoch = 0
 
-function kindLabel(value: DailyDreamReferenceKind): string {
-  return value === 'vibe'
-    ? 'Dream Vibe'
-    : value[0]!.toUpperCase() + value.slice(1)
-}
+const kindLabel = dailyDreamReferenceLabel
 function referenceKey(reference: DailyDreamReference): string {
   return reference.mode === 'fixed'
     ? `fixed:${reference.kind}:${reference.id}`
     : `random:${reference.kind}`
 }
 function referenceLabel(reference: DailyDreamReference): string {
-  if (reference.mode === 'random') return 'Random ' + kindLabel(reference.kind)
+  if (reference.mode === 'random')
+    return reference.kind === 'dream' ? 'Random Dream (any type)' : 'Random ' + kindLabel(reference.kind)
   return (
     labels.value[referenceKey(reference)] ||
     kindLabel(reference.kind) + ' #' + reference.id
@@ -306,8 +338,24 @@ function add(reference: DailyDreamReference) {
   if (canAdd.value && !has(reference))
     emit('update:modelValue', [...props.modelValue, reference])
 }
-function pick(entry: GalleryItem) {
+async function inspect(entry: GalleryItem) {
   const item = items.value.find((row) => row.id === entry.id)
+  if (!item) return
+  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  savedScrollTop = galleryScroll.value?.scrollTop ?? 0
+  inspected.value = item
+  await nextTick()
+  detailBack.value?.focus()
+}
+async function backToGallery() {
+  inspected.value = null
+  await nextTick()
+  if (galleryScroll.value) galleryScroll.value.scrollTop = savedScrollTop
+  previousFocus?.focus({ preventScroll: true })
+  previousFocus = null
+}
+function toggleInspected() {
+  const item = inspected.value
   if (!item) return
   const reference = { mode: 'fixed', kind: item.kind, id: item.id } as const
   const index = props.modelValue.findIndex(
@@ -327,6 +375,9 @@ function remove(index: number) {
     )
 }
 function resetResults() {
+  inspected.value = null
+  previousFocus = null
+  savedScrollTop = 0
   releaseArtwork()
   epoch++
   items.value = []
@@ -351,8 +402,14 @@ watch(
   },
   { flush: 'sync' },
 )
+function loadMoreOnScroll() {
+  const el = galleryScroll.value
+  const cursor = nextAfter.value
+  if (!el || !open.value || inspected.value || loading.value || error.value || cursor === null || search.value.trim() !== loadedSearch) return
+  if (el.scrollHeight - el.scrollTop - el.clientHeight <= 240) void load(cursor)
+}
 async function load(after = 0) {
-  if (!open.value || props.disabled) return
+  if (!open.value || props.disabled || (after > 0 && (loading.value || nextAfter.value !== after))) return
   if (!after) {
     resetResults()
     loadedSearch = search.value.trim()
@@ -369,20 +426,30 @@ async function load(after = 0) {
       isMature: props.isMature,
     })
     if (epoch !== requestEpoch) return
-    items.value = after ? [...items.value, ...page.items] : page.items
+    const seen = new Set(after ? items.value.map((item) => item.id) : [])
+    const unique = page.items.filter((item) => {
+      if (seen.has(item.id)) return false
+      seen.add(item.id)
+      return true
+    })
+    items.value = after ? [...items.value, ...unique] : unique
     for (const item of page.items) {
       const key = referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
       labels.value[key] = item.label
       const src = imageSource(item)
       if (src) thumbs.value[key] = src
     }
-    nextAfter.value = page.nextAfter
+    nextAfter.value = page.nextAfter !== null && page.nextAfter > after ? page.nextAfter : null
     await hydrateArtwork()
   } catch (reason) {
     if (epoch === requestEpoch)
       error.value = reason instanceof Error ? reason.message : 'Search failed.'
   } finally {
-    if (epoch === requestEpoch) loading.value = false
+    if (epoch === requestEpoch) {
+      loading.value = false
+      await nextTick()
+      if (after > 0 && epoch === requestEpoch) loadMoreOnScroll()
+    }
   }
 }
 function setKind(value: DailyDreamReferenceKind) {

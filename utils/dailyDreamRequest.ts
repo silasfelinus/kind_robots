@@ -29,6 +29,16 @@ export type DailyDreamReference =
   | { mode: 'random'; kind: DailyDreamReferenceKind }
 export type DailyDreamOutputKind = (typeof DAILY_DREAM_OUTPUT_KINDS)[number]
 
+export function dailyDreamOutputLabel(kind: DailyDreamOutputKind): string {
+  return kind === 'Dream Vibe' ? 'Dream' : kind
+}
+
+export function dailyDreamReferenceLabel(kind: DailyDreamReferenceKind): string {
+  if (kind === 'vibe') return 'Dream'
+  if (kind === 'dream') return 'All Dreams'
+  return kind[0]!.toUpperCase() + kind.slice(1)
+}
+
 export function dailyDreamDefaultReferenceKind(
   outputKind?: DailyDreamOutputKind,
 ): DailyDreamReferenceKind {
@@ -235,6 +245,8 @@ export type DailyDreamReferenceCard = {
   kind: DailyDreamReferenceKind
   label: string
   clause: string
+  description?: string | null
+  facets?: { id: number; title: string; taxonomy: string }[]
   imageUrl: string | null
 }
 

@@ -38,6 +38,8 @@ import {
 } from '../dailyDreamStoredInput'
 import {
   dailyDreamDefaultReferenceKind,
+  dailyDreamOutputLabel,
+  dailyDreamReferenceLabel,
   effectiveDailyDreamFacetIds,
   normalizeDailyDreamDraft,
   normalizeDailyDreamInput,
@@ -50,6 +52,10 @@ assert.deepEqual(
   ),
   ['vibe', 'location', 'character', 'reward', 'scenario'],
 )
+assert.equal(dailyDreamOutputLabel('Dream Vibe'), 'Dream')
+assert.equal(dailyDreamOutputLabel('Location'), 'Location')
+assert.equal(dailyDreamReferenceLabel('vibe'), 'Dream')
+assert.equal(dailyDreamReferenceLabel('dream'), 'All Dreams')
 assert.equal(dailyDreamDefaultReferenceKind(), 'character')
 
 const input = {
@@ -208,6 +214,16 @@ assert.ok(referencePicker.includes('requests.referenceArtwork('))
 assert.ok(referencePicker.includes('artController?.abort()'))
 assert.ok(referencePicker.includes('URL.revokeObjectURL(url)'))
 assert.ok(referencePicker.includes(':reload-key="artReloadKey"'))
+assert.ok(referencePicker.includes('@open="inspect"'))
+assert.ok(referencePicker.includes('@scroll.passive="loadMoreOnScroll"'))
+assert.ok(referencePicker.includes('previousFocus?.focus({ preventScroll: true })'))
+assert.ok(referencePicker.includes('nextAfter.value !== after'))
+assert.ok(references.includes('loadFacetCatalogEntries('))
+const facetPicker = readFileSync('components/art/art-facet-selector.vue', 'utf8')
+assert.ok(facetPicker.includes('selectedTaxonomy'))
+assert.ok(facetPicker.includes('filteredMatches.value.slice(0, visibleCount.value)'))
+assert.ok(!facetPicker.includes('.slice(0, 14)'))
+assert.ok(!facetPicker.includes('perGroupCap'))
 assert.ok(store.includes("Authorization: 'Bearer ' + token"))
 assert.ok(store.includes('viewer === userStore.authenticatedUserId'))
 assert.ok(store.includes('token === userStore.token'))

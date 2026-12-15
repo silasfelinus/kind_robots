@@ -57,7 +57,9 @@
           v-if="introFor === captain.id"
           :key="introRun"
           :name="captain.name"
-          :still="painting(captain.id)"
+          :still="
+            castIntroStill(`captain-${captain.id}`) ?? painting(captain.id)
+          "
           :credit="CAPTAIN_CREDITS[captain.id]"
           :clip="castIntroClip(`captain-${captain.id}`)"
           :reduced-motion="reducedMotion"
@@ -160,7 +162,7 @@ import {
   CAPTAIN_CREDITS,
   bradyGlances,
 } from '~/utils/gameOfCaptains/castCredits'
-import { castIntroClip } from '~/utils/gameOfCaptains/castClips'
+import { castIntroClip, castIntroStill } from '~/utils/gameOfCaptains/castClips'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
 import SpaceCouchCastIntro from '~/components/gameOfCaptains/couch-cast-intro.vue'
 import SpaceCouchCastGlance from '~/components/gameOfCaptains/couch-cast-glance.vue'

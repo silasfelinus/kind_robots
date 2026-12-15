@@ -96,7 +96,9 @@ for (const world of [WORLD_SEVEN, WORLD_EIGHT])
   for (const def of world)
     assert.equal(
       parseStage(def).doors.length,
-      2,
+      // 7-1 adds the Neon Tiles attic laundries pipe pair (t-074) and 7-3
+      // the Bazaar water tower pair (t-076).
+      def.code === '7-1' || def.code === '7-3' ? 4 : 2,
       `${def.code} hides a secret pipe room up in the clouds`,
     )
 // Built for height: every leg has terrain or platforms at least six tiles

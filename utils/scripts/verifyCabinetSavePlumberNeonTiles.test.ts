@@ -1,9 +1,13 @@
 // Neon Tiles (7-1, Conductor t-074): real input witnesses for the new
-// rooftop materials and blinking letter signs. The legacy spine is retained;
-// connected timing, the attic high road, and Neon Rush are later slices.
+// rooftop materials and blinking letter signs, the noodle-stand midpoint and
+// the attic laundries sub-room. The legacy spine is retained; connected
+// timing, the Gear high road, and Neon Rush are later slices.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  NEON_ATTIC,
+  NEON_MIDPOINT_COL,
+  NEON_NOODLE_AWNING,
   NEON_ROOF_END,
   NEON_ROOF_ROW,
   NEON_ROOF_START,
@@ -11,7 +15,9 @@ import {
   SOLID_BRIDGE,
   SOLID_GROUND,
   SOLID_ICE,
+  SOLID_LEDGE,
   TILE,
+  enclosedPipeRooms,
   neonSignLetter,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
@@ -47,6 +53,44 @@ for (const sign of NEON_SIGNS) {
   }
 }
 assert.equal(tile(NEON_ROOF_START + 3, floor), SOLID_ICE)
+// Mid: the noodle-stand roof awning and its midpoint lantern.
+for (let col = NEON_NOODLE_AWNING.from; col <= NEON_NOODLE_AWNING.to; col++)
+  assert.equal(tile(col, NEON_NOODLE_AWNING.row), SOLID_LEDGE)
+assert.deepEqual(
+  stage.spawns
+    .filter((s) => s.kind === 'checkpoint' && s.col >= NEON_ROOF_START)
+    .map((s) => [s.col, s.row]),
+  [[NEON_MIDPOINT_COL, floor - 1]],
+)
+// Sub: the attic laundries, a sealed chamber reached by a roof pipe pair
+// that sorts after the Gen-1 cloud chamber.
+const atticEntry = stage.doors.findIndex(
+  (d) => d.col === NEON_ATTIC.pipeCol && d.row === NEON_ATTIC.tank.row - 2,
+)
+assert.equal(atticEntry, 2, 'attic pipe is the second pair')
+const atticExit = stage.doors[stage.doors[atticEntry]!.to]!
+assert.deepEqual(
+  [atticExit.col, atticExit.row],
+  [NEON_ATTIC.exitCol, NEON_ATTIC.bottom - 2],
+)
+const atticRoom = enclosedPipeRooms(stage).find(
+  (r) => r.left === NEON_ATTIC.left * TILE,
+)!
+assert.deepEqual(atticRoom, {
+  left: NEON_ATTIC.left * TILE,
+  top: NEON_ATTIC.top * TILE,
+  right: (NEON_ATTIC.right + 1) * TILE,
+  bottom: (NEON_ATTIC.bottom + 1) * TILE,
+})
+const atticTokens = stage.spawns.filter(
+  (s) =>
+    s.kind === 'token' &&
+    s.col > NEON_ATTIC.left &&
+    s.col < NEON_ATTIC.right &&
+    s.row > NEON_ATTIC.top &&
+    s.row < NEON_ATTIC.bottom,
+).length
+assert.ok(atticTokens >= 10, `attic laundries hold ${atticTokens} tokens`)
 
 function fromMap(heroine = 3) {
   const run = new PlumberRun({
@@ -166,5 +210,105 @@ for (const lit of [false, true]) {
   assert.equal(run.deaths, 0)
   console.log(
     `Neon Tiles rooftop strip: ${(ticks / 60).toFixed(2)} s, zero deaths; glazed drift ${glazed.toFixed(1)} px vs ${plain.toFixed(1)} px`,
+  )
+}
+
+// Midpoint: walk the roof from the start, cross NIGHT on a lit phase and
+// pass the noodle-stand lantern. A later fall respawns her at the lantern.
+{
+  const run = fromMap()
+  stand(run, NEON_ROOF_START + 1)
+  const sign = NEON_SIGNS[0]!
+  for (let i = 0; i < 500 && run.hero.x < (sign.from - 4) * TILE; i++)
+    frame(run, ['right'])
+  for (let i = 0; i < 300 && run.bridgeLit(run.tick); i++) frame(run)
+  for (let i = 0; i < 300 && !run.bridgeLit(run.tick); i++) frame(run)
+  for (let i = 0; i < 300 && run.hero.x < (NEON_MIDPOINT_COL + 1) * TILE; i++)
+    frame(run, ['right', 'b'])
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.deaths, 0)
+  const flag = run.checkpoints.find(
+    (f) => Math.abs(f.x - (NEON_MIDPOINT_COL + 0.5) * TILE) < TILE,
+  )
+  assert.ok(flag, 'noodle-stand lantern exists at runtime')
+  assert.ok(flag.reached, 'walking past the noodle-stand lantern reaches it')
+  assert.ok(Math.abs(run.checkpoint.x - flag.x) < TILE)
+  // Wait for a dark phase on the next sign and walk into it.
+  const next = NEON_SIGNS[1]!
+  for (let i = 0; i < 300 && run.hero.x < (next.from - 2) * TILE; i++)
+    frame(run, ['right'])
+  for (let i = 0; i < 300 && !run.bridgeLit(run.tick); i++) frame(run)
+  for (let i = 0; i < 300 && run.bridgeLit(run.tick); i++) frame(run)
+  for (let i = 0; i < 200 && modeOf(run) === 'play'; i++) frame(run, ['right'])
+  assert.equal(modeOf(run), 'dying')
+  for (let i = 0; i < 600 && modeOf(run) !== 'play'; i++) frame(run)
+  assert.equal(modeOf(run), 'play')
+  assert.ok(
+    Math.abs(run.hero.x - flag.x) < 2 * TILE,
+    `respawn at the noodle stand (${run.hero.x} vs ${flag.x})`,
+  )
+}
+
+// Attic laundries: jump onto the water-tank ledge, hop onto the pipe and
+// press down. Collect the laundry-line tokens with real input, then return
+// through the attic pipe to the roof.
+{
+  const run = fromMap()
+  stand(run, NEON_ATTIC.tank.from - 3)
+  const tokens0 = run.tokens
+  // Running jump onto the one-way tank ledge, then onto the pipe top.
+  frame(run, ['right'], ['a'])
+  for (let i = 0; i < 40; i++) frame(run, ['right', 'a'])
+  for (let i = 0; i < 60 && !run.ground; i++) frame(run)
+  assert.equal(feetRow(run), NEON_ATTIC.tank.row, 'on the tank ledge')
+  for (let i = 0; i < 60 && run.hero.x > (NEON_ATTIC.pipeCol - 1.5) * TILE; i++)
+    frame(run, ['left'])
+  for (let i = 0; i < 20; i++) frame(run)
+  frame(run, ['right'], ['a'])
+  for (let i = 0; i < 80; i++) {
+    const dx = (NEON_ATTIC.pipeCol + 0.5) * TILE - run.hero.x
+    frame(run, dx > 3 ? ['right', 'a'] : dx < -3 ? ['left', 'a'] : ['a'])
+    if (run.ground && feetRow(run) === NEON_ATTIC.tank.row - 2) break
+  }
+  assert.equal(feetRow(run), NEON_ATTIC.tank.row - 2, 'on the attic pipe')
+  frame(run, [], ['down'])
+  for (let i = 0; i < 120 && !run.activePipeRoom; i++) frame(run)
+  assert.deepEqual(run.activePipeRoom, atticRoom)
+  // Sweep the floor baskets, then climb the laundry lines.
+  for (let i = 0; i < 200 && run.hero.x < (NEON_ATTIC.right - 2) * TILE; i++)
+    frame(run, ['right'])
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < 200 && run.hero.x > (NEON_ATTIC.left + 9) * TILE; i++)
+      frame(run, ['left'], i % 30 === 0 ? ['a'] : [])
+    for (let i = 0; i < 200 && run.hero.x < (NEON_ATTIC.right - 3) * TILE; i++)
+      frame(run, ['right', 'a'], i % 30 === 0 ? ['a'] : [])
+  }
+  const gained = run.tokens - tokens0
+  assert.ok(gained >= 8, `attic laundries collected ${gained} tokens`)
+  assert.deepEqual(run.activePipeRoom, atticRoom)
+  // Walk back to the exit pipe, climb on and press down to return.
+  for (let i = 0; i < 400; i++) {
+    const dx = (NEON_ATTIC.exitCol + 0.5) * TILE - run.hero.x
+    if (
+      run.ground &&
+      feetRow(run) === NEON_ATTIC.bottom - 2 &&
+      Math.abs(dx) < 4
+    )
+      break
+    const held: ('left' | 'right' | 'a')[] = []
+    if (dx > 3) held.push('right')
+    else if (dx < -3) held.push('left')
+    if (Math.abs(dx) < 3 * TILE) held.push('a')
+    frame(run, held, run.ground && Math.abs(dx) < 3 * TILE ? ['a'] : [])
+  }
+  assert.equal(feetRow(run), NEON_ATTIC.bottom - 2, 'on the attic exit pipe')
+  frame(run, [], ['down'])
+  for (let i = 0; i < 120 && run.activePipeRoom; i++) frame(run)
+  assert.equal(run.activePipeRoom, undefined)
+  assert.ok(Math.abs(run.hero.x - (NEON_ATTIC.pipeCol + 0.5) * TILE) < TILE)
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Neon Tiles attic laundries: ${gained} of ${atticTokens} tokens by real input, returned to the roof pipe`,
   )
 }

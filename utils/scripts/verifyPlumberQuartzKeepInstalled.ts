@@ -3,16 +3,29 @@ import { createHash } from 'node:crypto'
 import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
-import { QUARTZ_KEEP_DELIVERY_CANDIDATES } from '../arcade/games/savePlumberArtDelivery'
+import {
+  LONG_DROP_DELIVERY_CANDIDATES,
+  QUARTZ_KEEP_DELIVERY_CANDIDATES,
+} from '../arcade/games/savePlumberArtDelivery'
 
 const origin = 'https://kindrobots.org'
-const destination = process.env.PLUMBER_QUARTZ_KEEP_INSTALLED
+const destination =
+  process.env.PLUMBER_ART_INSTALLED ?? process.env.PLUMBER_QUARTZ_KEEP_INSTALLED
 const token = process.env.KR_API_TOKEN
 assert.ok(destination && token, 'Installed-art audit requires private inputs')
 
-const keepers = Object.entries(QUARTZ_KEEP_DELIVERY_CANDIDATES)
-assert.equal(keepers.length, 5, 'all five Quartz Keep assets are pinned')
-const mode = process.env.PLUMBER_QUARTZ_KEEP_MODE ?? 'audit'
+const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
+assert.ok(['quartz-keep', 'long-drop'].includes(batch), 'Pinned course only')
+const keepers = Object.entries(
+  batch === 'long-drop'
+    ? LONG_DROP_DELIVERY_CANDIDATES
+    : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+)
+assert.equal(keepers.length, batch === 'long-drop' ? 4 : 5)
+const mode =
+  process.env.PLUMBER_ART_MODE ??
+  process.env.PLUMBER_QUARTZ_KEEP_MODE ??
+  'audit'
 assert.ok(['preflight', 'audit', 'deliver'].includes(mode))
 if (mode === 'deliver') {
   assert.equal(
@@ -73,7 +86,7 @@ const missing = rows.some(
   (row: { status: string }) => row.status === 'would-write',
 )
 if (mode === 'deliver' && missing) {
-  // All five exact originals were checked before any non-overwriting write.
+  // Every exact original was checked before any non-overwriting write.
   const written = await deliveryReceipt(true)
   assert.ok(
     written.every((row: { status: string }) =>

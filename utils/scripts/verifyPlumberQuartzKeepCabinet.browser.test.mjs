@@ -6,23 +6,36 @@ import { chromium } from 'playwright'
 import sharp from 'sharp'
 import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 
-const names = [
-  'quartz-keep-backdrop',
-  'quartz-keep-cutting-room',
-  'quartz-keep-warden',
-  'quartz-keep-ledge',
-  'quartz-keep-bell',
-]
-const shots = [
-  { name: 'quartz-keep-backdrop' },
-  { name: 'quartz-keep-cutting-room' },
-  { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
-  { name: 'quartz-keep-ledge' },
-  { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
-  { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
-]
-const sourceDir = process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
+const longDrop = process.env.PLUMBER_ART_BATCH === 'long-drop'
+const course = longDrop ? 'The Long Drop' : 'Quartz Keep'
+const names = longDrop
+  ? [
+      'long-drop-side-cave',
+      'long-drop-crystal-floor',
+      'long-drop-wind-vent',
+      'long-drop-mid-ledge',
+    ]
+  : [
+      'quartz-keep-backdrop',
+      'quartz-keep-cutting-room',
+      'quartz-keep-warden',
+      'quartz-keep-ledge',
+      'quartz-keep-bell',
+    ]
+const shots = longDrop
+  ? names.map((name) => ({ name }))
+  : [
+      { name: 'quartz-keep-backdrop' },
+      { name: 'quartz-keep-cutting-room' },
+      { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
+      { name: 'quartz-keep-ledge' },
+      { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
+      { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
+    ]
+const sourceDir =
+  process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const output =
+  process.env.PLUMBER_ART_CAPTURES ??
   process.env.PLUMBER_QUARTZ_KEEP_CAPTURES ??
   'test-results/plumber-quartz-keep/synthetic'
 await mkdir(output, { recursive: true })
@@ -72,7 +85,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/quartz-keep-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -142,19 +155,41 @@ try {
             .filter((entry) => !entry.demo)
             .at(-1).game
           game.mode = 'map'
-          game.mapNodeId = '6-f'
+          const drop = name.startsWith('long-drop-')
+          game.mapNodeId = drop ? '6-4' : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            game.stage?.code !== '6-f' ||
-            game.boss?.name !== 'The Echo Warden'
+            drop
+              ? game.stage?.code !== '6-drop'
+              : game.stage?.code !== '6-f' ||
+                game.boss?.name !== 'The Echo Warden'
           )
-            throw new Error('Incorrect Quartz Keep fixture')
+            throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (drop) {
+            if (name === 'long-drop-mid-ledge') {
+              const flag = game.checkpoints[0]
+              game.hero.x = flag.x
+              game.hero.y = flag.y - 20
+            } else if (name === 'long-drop-crystal-floor') {
+              const floor = game.brittleFloors[0]
+              game.hero.x = ((floor.from + floor.to) / 2) * 16
+              game.hero.y = floor.row * 16 - 20
+            } else {
+              game.hero.x = 86 * 16
+              game.hero.y = 25 * 16 - 20
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           const { tap, pearl } = game.wildwater
           const focus = (col) => {
             game.hero.x = (col + 0.5) * 16
@@ -208,7 +243,7 @@ try {
         })
         const sha = createHash('sha256').update(png).digest('hex')
         console.log(
-          `Quartz Keep ${width}x${height} ${label} canvas sha256=${sha}`,
+          `${course} ${width}x${height} ${label} canvas sha256=${sha}`,
         )
       }
       const bounds = await page.locator('#cabinet canvas').boundingBox()
@@ -217,7 +252,7 @@ try {
       assert.ok(bounds.y >= -1 && bounds.y + bounds.height <= height + 1)
       assert.deepEqual(errors, [])
       console.log(
-        `Quartz Keep ${width}x${height}: ${sourceDir ? 'original' : 'synthetic'} five assets drawn`,
+        `${course} ${width}x${height}: ${sourceDir ? 'original' : 'synthetic'} ${names.length} assets drawn`,
       )
     } finally {
       await context.close()

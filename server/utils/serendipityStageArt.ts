@@ -1,4 +1,8 @@
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
+import {
+  PORTRAIT_VARIANT_SLOTS,
+  type PortraitVariantSlot,
+} from '@/utils/serendipityPortraitPlayback'
 
 type CommissionedAsset = {
   mature: boolean
@@ -66,7 +70,30 @@ export const SERENDIPITY_STAGE_ART: Record<
   },
 }
 
-export function commissionedStageArt(slot: string | undefined) {
-  if (!slot || !Object.hasOwn(SERENDIPITY_STAGE_ART, slot)) return null
-  return SERENDIPITY_STAGE_ART[slot as SerendipityStageSlot]
+type ReviewedPortrait = {
+  jobId: number
+  imageId: number
+}
+
+// Populate only after the source-image pilot passes identity review.
+const APPROVED_PORTRAIT_VARIANTS: Partial<
+  Record<PortraitVariantSlot, ReviewedPortrait>
+> = {}
+
+export function commissionedStageArt(
+  slot: string | undefined,
+): CommissionedAsset | null {
+  if (!slot) return null
+  if (Object.hasOwn(SERENDIPITY_STAGE_ART, slot))
+    return SERENDIPITY_STAGE_ART[slot as SerendipityStageSlot]
+  const variant = slot as PortraitVariantSlot
+  if (!Object.hasOwn(APPROVED_PORTRAIT_VARIANTS, variant)) return null
+  const approved = APPROVED_PORTRAIT_VARIANTS[variant]
+  if (!approved) return null
+  const mature = PORTRAIT_VARIANT_SLOTS.sabrina.some((key) => key === slot)
+  const standard = PORTRAIT_VARIANT_SLOTS.serendipity.some(
+    (key) => key === slot,
+  )
+  if (!mature && !standard) return null
+  return { ...approved, mature, dimensions: [832, 1248] }
 }

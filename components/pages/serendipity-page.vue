@@ -186,6 +186,7 @@
         :style="stageArtStyle"
       >
         <section
+          :key="(user.user?.id || 0) + ':' + companionName"
           class="serendipity-stage relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
           :class="{ 'serendipity-cabaret': isSabrina }"
           aria-label="Companion stage"
@@ -220,15 +221,33 @@
           <div
             class="relative flex min-h-0 flex-1 items-center justify-center p-3"
           >
-            <img
-              v-if="companionPortrait"
-              :key="companionPortrait"
-              :src="companionPortrait"
-              :alt="companionName"
-              class="serendipity-portrait max-h-full max-w-full rounded-xl object-contain shadow-2xl"
-            />
+            <Transition name="serendipity-expression">
+              <img
+                v-if="companionPortrait"
+                :key="companionPortrait"
+                :src="companionPortrait"
+                :alt="companionName"
+                class="serendipity-portrait absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+              />
+            </Transition>
+            <p
+              v-if="
+                companionPortrait &&
+                portraitPlayback.preference.mode !== 'static'
+              "
+              class="absolute bottom-3 left-3 z-10 rounded-lg bg-base-100/90 px-2 py-1 text-xs"
+              role="status"
+            >
+              {{
+                portraitPlayback.loading
+                  ? 'Loading cached expressions…'
+                  : portraitPlayback.available.length
+                    ? portraitPlayback.available.length + ' cached expressions'
+                    : 'Original portrait · no reviewed expressions loaded'
+              }}
+            </p>
             <div
-              v-else
+              v-if="!companionPortrait"
               class="grid max-w-48 place-items-center gap-2 rounded-xl bg-base-100/90 p-4 text-center text-xs"
             >
               <Icon name="kind-icon:butterfly" class="size-12 text-primary" />
@@ -482,6 +501,59 @@
           </div>
         </details>
 
+        <details
+          class="kr-panel-tint-compact"
+          data-testid="serendipity-portrait-playback"
+        >
+          <summary class="cursor-pointer text-xs font-semibold">
+            Living portraits
+          </summary>
+          <div class="mt-2 flex flex-wrap items-end gap-2">
+            <label class="min-w-32 flex-1 text-xs">
+              Expression mode
+              <select
+                class="select select-sm mt-1 w-full"
+                :value="portraitPlayback.preference.mode"
+                @change="
+                  portraitPlayback.setMode(
+                    ($event.target as HTMLSelectElement).value,
+                  )
+                "
+              >
+                <option value="static">Static</option>
+                <option value="timed">Timed cached expressions</option>
+                <option value="reactive">Change after a reply</option>
+              </select>
+            </label>
+            <label
+              v-if="portraitPlayback.preference.mode === 'timed'"
+              class="text-xs"
+            >
+              Refresh interval
+              <select
+                class="select select-sm mt-1 w-full"
+                :value="portraitPlayback.preference.seconds"
+                @change="
+                  portraitPlayback.setSeconds(
+                    Number(($event.target as HTMLSelectElement).value),
+                  )
+                "
+              >
+                <option
+                  v-for="seconds in PORTRAIT_INTERVALS"
+                  :key="seconds"
+                  :value="seconds"
+                >
+                  {{ seconds }} seconds
+                </option>
+              </select>
+            </label>
+            <p class="kr-text-dim-xs w-full">
+              Uses reviewed cached artwork only. No new GPU jobs are started by
+              these controls.
+            </p>
+          </div>
+        </details>
         <div class="kr-panel-tint-compact">
           <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
             Type a command or use a microphone
@@ -1169,6 +1241,8 @@ import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfil
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
+import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
+import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
 import {
@@ -1194,17 +1268,21 @@ const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
 const chat = useSerendipityChatStore()
 const stageArt = useSerendipityStageArtStore()
+const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
 const lastQuestion = ref('')
 const isSabrina = computed(() => chat.canUseMature && chat.mode === 'mature')
 const companionName = computed(() =>
   isSabrina.value ? 'Sabrina Casanova' : 'Serendipity',
 )
-const companionPortrait = computed(() =>
-  isSabrina.value
+const companionPortrait = computed(() => {
+  const subject = isSabrina.value ? 'sabrina' : 'serendipity'
+  if (portraitPlayback.narrator === subject && portraitPlayback.portrait)
+    return portraitPlayback.portrait
+  return isSabrina.value
     ? stageArt.images.sabrina || ''
-    : stageArt.images.serendipity || SERENDIPITY_PORTRAIT,
-)
+    : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
+})
 const artBackground = (slot: SerendipityStageSlot) => {
   const src = stageArt.images[slot]
   return src ? 'url("' + src + '")' : 'none'
@@ -1438,6 +1516,43 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 
+function syncPortraitPlayback() {
+  portraitPlayback.syncContext(
+    isSabrina.value ? 'sabrina' : 'serendipity',
+    allowed.value && activePanel.value === 'chat',
+    chat.busy || voice.playbackBusy || listener.state !== 'off',
+  )
+}
+
+watch(
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+    user.token || user.user?.token,
+    isSabrina.value,
+    activePanel.value,
+    chat.busy,
+    voice.playbackBusy,
+    listener.state,
+  ],
+  syncPortraitPlayback,
+  { immediate: true, flush: 'sync' },
+)
+
+watch(
+  () => [chat.busy, chat.reply] as const,
+  ([busy, reply], [wasBusy, previous]) => {
+    if (!busy && reply && (wasBusy || reply !== previous))
+      portraitPlayback.react()
+  },
+  { flush: 'post' },
+)
+
+if (import.meta.client)
+  document.addEventListener('visibilitychange', syncPortraitPlayback)
+
 const quickPhrases = [
   'Serendipity: turn butterflies on',
   'Serendipity: turn butterflies off',
@@ -1575,6 +1690,8 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncPortraitPlayback)
+  portraitPlayback.clear()
   stageArt.clear()
   lastQuestion.value = ''
   chat.clear()
@@ -1611,6 +1728,20 @@ onBeforeUnmount(() => {
 }
 .serendipity-portrait {
   border: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
+}
+.serendipity-expression-enter-active,
+.serendipity-expression-leave-active {
+  transition: opacity 240ms ease;
+}
+.serendipity-expression-enter-from,
+.serendipity-expression-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .serendipity-expression-enter-active,
+  .serendipity-expression-leave-active {
+    transition: none;
+  }
 }
 .serendipity-rail {
   background-image: var(--sr-rail);

@@ -3,6 +3,7 @@
 // inputs. This slice covers the connected descent, its midpoint, brittle
 // floors, the windward shelf layout and Rose Chapel shortcuts.
 import assert from 'node:assert/strict'
+import { longDropArt, longDropArtSlots } from '../arcade/games/savePlumberArt'
 import {
   CAMPAIGN,
   GEAR_COURSE_CODES,
@@ -335,6 +336,23 @@ assert.ok(
     (k) => (k.image as number) !== 289877,
   ),
 )
+
+assert.deepEqual(longDropArt(def.code), {
+  cave: LONG_DROP_DELIVERY_CANDIDATES.longDropSideCave.path,
+  floor: LONG_DROP_DELIVERY_CANDIDATES.longDropCrystalFloor.path,
+  vent: LONG_DROP_DELIVERY_CANDIDATES.longDropWindVent.path,
+  ledge: LONG_DROP_DELIVERY_CANDIDATES.longDropMidLedge.path,
+})
+assert.equal(longDropArt('6-4'), null, 'castle has its own art')
+const slots = longDropArtSlots()
+assert.equal(slots.cave.y + slots.cave.h, drop.cave.row * TILE)
+assert.equal(slots.ledge.y, drop.checkpoint.row * TILE)
+for (
+  let col = slots.ledge.x / TILE;
+  col < (slots.ledge.x + slots.ledge.w) / TILE;
+  col++
+)
+  assert.ok(stage.solid[drop.checkpoint.row * stage.cols + col])
 
 console.log(
   'Save the Plumber Long Drop descent, windward Gear, Falling Up and mimic Test: ok',

@@ -49,6 +49,8 @@ import {
   glowpipeArt,
   quartzKeepArt,
   quartzCuttingBackdrop,
+  longDropArt,
+  longDropArtSlots,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -17021,6 +17023,22 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       }
     }
+    const dropArt = painted ? longDropArt(this.stage.code) : null
+    if (dropArt) {
+      const slot = longDropArtSlots()
+      const cave = stagePlate(dropArt.cave)
+      if (cave) {
+        const { x, y, w, h } = slot.cave
+        const { sx, sy, sw, sh } = coverCrop(
+          cave.naturalWidth,
+          cave.naturalHeight,
+          w,
+          h,
+        )
+        if (sw > 0 && sh > 0) g.drawImage(cave, sx, sy, sw, sh, x, y, w, h)
+      }
+      drawSprite(g, dropArt.vent, slot.vent.x, slot.vent.y, 24)
+    }
     const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
     const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null
     if (floodedPlate) {
@@ -17104,6 +17122,11 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderSortingYard(g)
     this.renderSilicaPools(g)
     this.renderTiles(g)
+    if (dropArt) {
+      const ledge = keyedSprite(dropArt.ledge)
+      const { x, y, w, h } = longDropArtSlots().ledge
+      if (ledge) g.drawImage(ledge.canvas, x, y, w, h)
+    }
     this.renderSilicaCrystals(g)
     this.renderRodRunGirders(g)
     this.renderWindmillCloud(g)
@@ -18748,6 +18771,11 @@ export class PlumberRun implements ArcadeGameInstance {
         : null
     // Lightning Rod Run's painted girders replace the gallery's girder tiles.
     const rodGirders = this.rodRunSprite('girder') !== null
+    const dropArt =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? longDropArt(this.stage.code)
+        : null
+    const dropFloor = dropArt ? keyedSprite(dropArt.floor) : null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -18771,13 +18799,14 @@ export class PlumberRun implements ArcadeGameInstance {
         if (!s) continue
         if (rodGirders && isRodRunGirderCell(col, row)) continue
         if (this.silicaHidden.has(cell)) continue
-        if (
-          s === SOLID_BLOCK &&
-          this.brittleFloors.some(
-            (floor) =>
-              floor.row === row && col >= floor.from && col <= floor.to,
-          )
-        ) {
+        const brittle =
+          s === SOLID_BLOCK
+            ? this.brittleFloors.find(
+                (floor) =>
+                  floor.row === row && col >= floor.from && col <= floor.to,
+              )
+            : undefined
+        if (brittle) {
           g.fillStyle = this.highContrast ? '#ffffff' : '#c4b7ef'
           g.fillRect(x, y, TILE, TILE)
           g.strokeStyle = '#493568'
@@ -18787,6 +18816,22 @@ export class PlumberRun implements ArcadeGameInstance {
           g.lineTo(x + 5, y + 11)
           g.lineTo(x + 12, y + TILE)
           g.stroke()
+          if (dropFloor) {
+            const sw = dropFloor.width / (brittle.to - brittle.from + 1)
+            g.drawImage(
+              dropFloor.canvas,
+              (col - brittle.from) * sw,
+              0,
+              sw,
+              dropFloor.height,
+              x,
+              y,
+              TILE,
+              TILE,
+            )
+            g.fillStyle = '#d8cfff'
+            g.fillRect(x, y, TILE, 2)
+          }
           continue
         }
         if (this.crystalCells.has(cell)) {

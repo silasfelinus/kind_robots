@@ -1,9 +1,11 @@
 // Neon Tiles (7-1, Conductor t-074): real input witnesses for the new
 // rooftop materials and blinking letter signs, the noodle-stand midpoint and
 // the attic laundries sub-room. The legacy spine is retained; connected
-// timing and the blink-timed Test are later slices. The secret Gear sits up
+// timing is a later slice. The secret Gear sits up
 // a brass high road across a gap only a full-speed long jump clears. Neon
 // Rush (Wildwater) makes the signs slide as marquee bands at sprint pace.
+// The Test is one long blink-timed sign only a full sprint on the blink
+// crosses.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
@@ -16,6 +18,7 @@ import {
   NEON_ROOF_START,
   NEON_RUSH,
   NEON_SIGNS,
+  NEON_TEST,
   SOLID_BLOCK,
   SOLID_BRIDGE,
   SOLID_GROUND,
@@ -63,6 +66,20 @@ for (const sign of NEON_SIGNS) {
     for (let row = floor + 1; row < stage.rows; row++)
       assert.equal(tile(col, row), 0)
   }
+}
+// The Test sign: one long letter bridge after the MOON roof, ground on both
+// banks, open air below and the goal on the far roof.
+assert.ok(NEON_TEST.from > NEON_SIGNS.at(-1)!.to)
+assert.equal(NEON_TEST.word.length, NEON_TEST.to - NEON_TEST.from + 1)
+assert.equal(tile(NEON_TEST.from - 1, floor), SOLID_GROUND)
+assert.equal(tile(NEON_TEST.to + 1, floor), SOLID_GROUND)
+assert.equal(tile(NEON_TEST.base + 3, floor), SOLID_ICE, 'glazed run-up')
+assert.ok(NEON_ROOF_END - 5 > NEON_TEST.to + 2, 'goal past the Test')
+for (let col = NEON_TEST.from; col <= NEON_TEST.to; col++) {
+  assert.equal(tile(col, floor), SOLID_BRIDGE)
+  assert.equal(neonSignLetter(col, floor), NEON_TEST.word[col - NEON_TEST.from])
+  for (let row = floor + 1; row < stage.rows; row++)
+    assert.equal(tile(col, row), 0)
 }
 assert.equal(tile(NEON_ROOF_START + 3, floor), SOLID_ICE)
 // Mid: the noodle-stand roof awning and its midpoint lantern.
@@ -180,6 +197,28 @@ for (const lit of [false, true]) {
   }
 }
 
+/**
+ * Waits on the bank for the bridge clock's next dark phase, then `wait`
+ * ticks more, then sprints east until she is past the Test sign or falls.
+ * Returns the ticks spent.
+ */
+function testSprint(run: PlumberRun, wait: number, keys = ['right', 'b']) {
+  let ticks = 0
+  for (let i = 0; i < 300 && !run.bridgeLit(run.tick); i++, ticks++) frame(run)
+  for (let i = 0; i < 300 && run.bridgeLit(run.tick); i++, ticks++) frame(run)
+  for (let i = 0; i < wait; i++, ticks++) frame(run)
+  for (
+    let i = 0;
+    i < 400 && modeOf(run) === 'play' && run.hero.x < (NEON_TEST.to + 2) * TILE;
+    i++, ticks++
+  )
+    frame(run, keys as ('right' | 'b')[])
+  return ticks
+}
+/** From the run-up's west end, a sprint begun this long into the dark phase
+ * reaches the sign as it lights. */
+const TEST_FLYING_WAIT = 28
+
 // Play the whole new rooftop extension. Wait on each near bank until a
 // fresh lit phase, then run across. Every sign remains optional to timing
 // with a sufficiently long jump; this witness deliberately uses the pulse.
@@ -214,6 +253,19 @@ for (const lit of [false, true]) {
     assert.ok(run.hero.x >= (sign.to + 3) * TILE)
     assert.equal(feetRow(run), floor)
   }
+  // The Test: walk over the glazed run-up to the near bank, let her slide
+  // to a stop, then sprint as the sign blinks on.
+  for (let i = 0; i < 400 && run.hero.x < (NEON_TEST.from - 4) * TILE; i++) {
+    frame(run, ['right'])
+    ticks++
+  }
+  for (let i = 0; i < 40; i++) {
+    frame(run)
+    ticks++
+  }
+  assert.ok(run.hero.x < NEON_TEST.from * TILE, 'waiting on the Test bank')
+  ticks += testSprint(run, 90)
+  assert.equal(modeOf(run), 'play')
   for (let i = 0; i < 400 && modeOf(run) === 'play'; i++) {
     frame(run, ['right'])
     ticks++
@@ -519,5 +571,62 @@ for (const lit of [false, true]) {
     assert.equal(modeOf(run), 'play', 'respawned')
     assert.equal(run.neonRushActive, false, 'a fall ends Neon Rush')
     console.log('Neon Rush: a walker falls behind the band through a dark sign')
+  }
+}
+
+// The Test: a blink-timed sign run at full speed. The long sign lights on
+// the shared bridge clock for less time than a walk across it takes.
+{
+  const bankRun = () => {
+    const run = fromMap()
+    stand(run, NEON_TEST.from - 2)
+    return run
+  }
+  // Walking from the instant it lights, she is still on it when it goes dark.
+  {
+    const run = bankRun()
+    testSprint(run, 90, ['right'])
+    for (let i = 0; i < 100 && modeOf(run) === 'play'; i++) frame(run)
+    assert.equal(modeOf(run), 'dying', 'a walker drops through the Test sign')
+  }
+  // A walker who hops along it still comes down on a dark letter.
+  {
+    const run = bankRun()
+    for (let i = 0; i < 300 && run.bridgeLit(run.tick); i++) frame(run)
+    for (let i = 0; i < 300 && !run.bridgeLit(run.tick); i++) frame(run)
+    for (let i = 0; i < 400 && modeOf(run) === 'play'; i++)
+      frame(run, ['right', 'a'], i % 45 === 0 ? ['a'] : [])
+    assert.notEqual(modeOf(run), 'play', 'hops at walking pace fall short')
+  }
+  // A full sprint from the bank on the blink crosses with zero deaths.
+  {
+    const run = bankRun()
+    const ticks = testSprint(run, 90)
+    assert.equal(modeOf(run), 'play')
+    assert.equal(run.deaths, 0)
+    assert.equal(feetRow(run), floor)
+    console.log(
+      `Neon Tiles Test: a sprint on the blink crosses the ${NEON_TEST.word.length}-letter sign (${ticks} ticks incl. wait); a walker falls`,
+    )
+  }
+  // The same sprint started late in the lit phase drops through.
+  {
+    const run = bankRun()
+    testSprint(run, 90 + 40)
+    for (let i = 0; i < 100 && modeOf(run) === 'play'; i++) frame(run)
+    assert.equal(modeOf(run), 'dying', 'a late sprint misses the blink')
+  }
+  // A flying start off the glazed run-up timed to the blink crosses; set out
+  // too early and she reaches the sign while it is still dark.
+  for (const [wait, crosses] of [
+    [TEST_FLYING_WAIT, true],
+    [0, false],
+  ] as const) {
+    const run = fromMap()
+    stand(run, NEON_TEST.base + 1)
+    testSprint(run, wait)
+    for (let i = 0; i < 100 && modeOf(run) === 'play' && !crosses; i++)
+      frame(run)
+    assert.equal(modeOf(run), crosses ? 'play' : 'dying', `flying wait ${wait}`)
   }
 }

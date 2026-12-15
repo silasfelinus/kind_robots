@@ -115,7 +115,11 @@
           Save a verified key using your browser password manager on a trusted
           device. Remove it in your browser's password settings.
         </p>
-        <p v-if="voice.credentialVaultMessage" class="kr-text-dim-xs" role="status">
+        <p
+          v-if="voice.credentialVaultMessage"
+          class="kr-text-dim-xs"
+          role="status"
+        >
           {{ voice.credentialVaultMessage }}
         </p>
         <button

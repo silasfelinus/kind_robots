@@ -297,10 +297,7 @@ export const useSerendipityVoiceStore = defineStore(
     }
 
     function vaultAccountId(): number | null {
-      if (
-        !userStore.isLoggedIn ||
-        (!userStore.isAdmin && !userStore.isFamily)
-      )
+      if (!userStore.isLoggedIn || (!userStore.isAdmin && !userStore.isFamily))
         return null
       return userStore.user?.id ?? null
     }
@@ -337,7 +334,8 @@ export const useSerendipityVoiceStore = defineStore(
             'Password manager request finished. Accept its save prompt if shown.'
       } catch {
         if (operation === vaultOperation)
-          credentialVaultMessage.value = 'Password manager did not save the key.'
+          credentialVaultMessage.value =
+            'Password manager did not save the key.'
       } finally {
         if (operation === vaultOperation) credentialVaultBusy.value = false
       }

@@ -42,6 +42,20 @@ assert.deepEqual(
   stage.spawns.filter((s) => s.kind === 'checkpoint').map((s) => s.col),
   [GEODE_FILTER.checkpoint],
 )
+assert.ok(
+  GEODE_FILTER.checkpoint > stage.cols * 0.4 &&
+    GEODE_FILTER.checkpoint < stage.cols * 0.6,
+  'filter bed stays near the middle of the castle',
+)
+for (const bank of GEODE_FILTER.banks) {
+  for (let col = bank.from; col < bank.from + bank.width; col++)
+    assert.ok(stage.solid[21 * stage.cols + col], 'recoverable bank floor')
+  const ribs = Array.from(
+    { length: bank.width },
+    (_, i) => bank.from + i,
+  ).filter((col) => stage.solid[20 * stage.cols + col] === SOLID_BLOCK)
+  assert.ok(ribs.length >= 80, 'authored inspection obstacles on each bank')
+}
 assert.equal(stage.doors.length, 2)
 assert.equal(enclosedPipeRooms(stage).length, 1)
 assert.equal(
@@ -197,6 +211,11 @@ for (const heroine of [0, 3]) {
   assert.equal(run.boss?.hp, 0)
   assert.equal(run.clearedExit, 'normal')
   const seconds = (run.tick - start) / 60
+  assert.ok(
+    seconds >= 180 && seconds <= 300,
+    `castle expert clear fits 180-300 seconds (${seconds}s)`,
+  )
+  assert.equal(run.deaths, 0)
   console.log(
     `Geode Filter connected route: heroine ${heroine}, ${seconds.toFixed(2)} s, ${run.deaths} deaths`,
   )

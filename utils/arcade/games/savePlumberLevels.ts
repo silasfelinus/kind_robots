@@ -6926,58 +6926,114 @@ export function roseRails(
  * original arena. A sealed overhead prism alcove uses the existing pipes.
  * The new checkpoint is on the filter bed at approximately mid-course.
  */
+const GEODE_FILTER_BANK = 700
+const GEODE_FILTER_ROOM = 70
+const GEODE_FILTER_PRE_SPLICE = 286
+const GEODE_FILTER_PRISM_WIDTH = 192
+
 export const GEODE_FILTER = {
-  insert: 420,
-  width: 192,
-  checkpoint: 330,
+  insert: 420 + GEODE_FILTER_BANK,
+  width: GEODE_FILTER_PRISM_WIDTH + GEODE_FILTER_BANK,
+  checkpoint: 330 + GEODE_FILTER_BANK,
+  banks: [
+    { from: GEODE_FILTER_PRE_SPLICE, width: GEODE_FILTER_BANK },
+    {
+      from: 420 + GEODE_FILTER_BANK + GEODE_FILTER_PRISM_WIDTH,
+      width: GEODE_FILTER_BANK,
+    },
+  ],
   prism: {
-    tap: { col: 508, row: 21 },
-    pearl: { col: 541, row: 12 },
+    tap: { col: 508 + GEODE_FILTER_BANK, row: 21 },
+    pearl: { col: 541 + GEODE_FILTER_BANK, row: 12 },
     bridges: [
       {
         offset: -3,
         color: '#ff879d',
-        plate: { col: 505, row: 21 },
+        plate: { col: 505 + GEODE_FILTER_BANK, row: 21 },
         row: 18,
-        from: 511,
-        to: 523,
+        from: 511 + GEODE_FILTER_BANK,
+        to: 523 + GEODE_FILTER_BANK,
       },
       {
         offset: 0,
         color: '#7af0bc',
-        plate: { col: 519, row: 18 },
+        plate: { col: 519 + GEODE_FILTER_BANK, row: 18 },
         row: 15,
-        from: 521,
-        to: 533,
+        from: 521 + GEODE_FILTER_BANK,
+        to: 533 + GEODE_FILTER_BANK,
       },
       {
         offset: 3,
         color: '#89baff',
-        plate: { col: 535, row: 15 },
+        plate: { col: 535 + GEODE_FILTER_BANK, row: 15 },
         row: 12,
-        from: 531,
-        to: 543,
+        from: 531 + GEODE_FILTER_BANK,
+        to: 543 + GEODE_FILTER_BANK,
       },
     ],
   },
   alcove: {
-    left: 474,
-    right: 496,
+    left: 474 + GEODE_FILTER_BANK,
+    right: 496 + GEODE_FILTER_BANK,
     top: 2,
     floor: 10,
-    door: 470,
-    exit: 477,
-    gear: 492,
+    door: 470 + GEODE_FILTER_BANK,
+    exit: 477 + GEODE_FILTER_BANK,
+    gear: 492 + GEODE_FILTER_BANK,
   },
 }
+// The paired filtration galleries use four alternating obstacle arrangements.
+// Each has a low inspection rib, an elevated stepping route and a second
+// crossing at a different height. Tokens trace optional upper routes;
+// solid ground below them keeps failed jumps recoverable.
+function geodeGalleryCell(i: number, row: number, late: boolean): string {
+  if (row >= 21) return '#'
+  const chamber = Math.floor(i / GEODE_FILTER_ROOM)
+  const col = i % GEODE_FILTER_ROOM
+  const layout = (chamber + (late ? 2 : 0)) % 4
+  const ribs = [
+    [
+      [14, 2],
+      [34, 1],
+      [54, 2],
+    ],
+    [
+      [12, 1],
+      [29, 2],
+      [49, 3],
+    ],
+    [
+      [17, 3],
+      [39, 1],
+      [55, 2],
+    ],
+    [
+      [10, 2],
+      [32, 3],
+      [53, 1],
+    ],
+  ][layout]!
+  if (
+    ribs.some(
+      ([at, height]) => col >= at! && col <= at! + 2 && row >= 21 - height!,
+    )
+  )
+    return 'B'
+  const shelf = 20 + layout * 3
+  if (row === 16 && col >= shelf && col <= shelf + 7) return '='
+  if (row === 15 && col >= shelf + 1 && col <= shelf + 6 && col % 2) return 'o'
+  if (row === 20 && col === 64 && chamber % 3 === 1) return '+'
+  return '.'
+}
+
 function geodeFilterRows(spine: string[]): string[] {
-  const { insert, width, checkpoint, alcove } = GEODE_FILTER
+  const { alcove } = GEODE_FILTER
   return spine.map((line, row) => {
     const old = Array.from(line.replace('K', '.').replace('*', '.'))
-    if (row === 16) old[checkpoint] = 'K'
+    if (row === 16) old[330] = 'K'
     // The original filter-bed roof already has a continuous row-17 bank.
-    const added = Array.from({ length: width }, (_, i) => {
-      const col = insert + i
+    const added = Array.from({ length: GEODE_FILTER_PRISM_WIDTH }, (_, i) => {
+      const col = GEODE_FILTER.insert + i
       if (
         col >= alcove.left &&
         col <= alcove.right &&
@@ -7011,7 +7067,20 @@ function geodeFilterRows(spine: string[]): string[] {
       if (row === 20 && local === 26) return '+'
       return '.'
     }).join('')
-    return old.slice(0, insert).join('') + added + old.slice(insert).join('')
+    const approach = Array.from({ length: GEODE_FILTER_BANK }, (_, i) =>
+      geodeGalleryCell(i, row, false),
+    ).join('')
+    const finale = Array.from({ length: GEODE_FILTER_BANK }, (_, i) =>
+      geodeGalleryCell(i, row, true),
+    ).join('')
+    return (
+      old.slice(0, GEODE_FILTER_PRE_SPLICE).join('') +
+      approach +
+      old.slice(GEODE_FILTER_PRE_SPLICE, 420).join('') +
+      added +
+      finale +
+      old.slice(420).join('')
+    )
   })
 }
 

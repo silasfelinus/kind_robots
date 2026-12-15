@@ -22033,7 +22033,13 @@ export class PlumberRun implements ArcadeGameInstance {
         if (segment) {
           for (let col = bridge.from; col <= bridge.to; col += 4) {
             const width = Math.min(4, bridge.to - col + 1) * TILE
-            g.drawImage(segment.canvas, col * TILE, bridge.row * TILE, width, 12)
+            g.drawImage(
+              segment.canvas,
+              col * TILE,
+              bridge.row * TILE,
+              width,
+              12,
+            )
           }
         }
         g.globalAlpha *= lit ? 0.85 : 0.25

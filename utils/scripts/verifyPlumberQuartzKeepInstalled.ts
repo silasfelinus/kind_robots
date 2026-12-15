@@ -16,7 +16,10 @@ const token = process.env.KR_API_TOKEN
 assert.ok(destination && token, 'Installed-art audit requires private inputs')
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
-assert.ok(['quartz-keep', 'long-drop', 'geode-filter'].includes(batch), 'Pinned course only')
+assert.ok(
+  ['quartz-keep', 'long-drop', 'geode-filter'].includes(batch),
+  'Pinned course only',
+)
 const keepers = Object.entries(
   batch === 'long-drop'
     ? LONG_DROP_DELIVERY_CANDIDATES

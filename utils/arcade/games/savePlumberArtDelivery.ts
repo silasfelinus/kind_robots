@@ -914,6 +914,36 @@ export const AIRSHIP_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Long Drop keepers (Conductor LONG-DROP ledger, reviewed 2026-12-15): the
+// windward side cave as the Gear cave's backdrop, and keyed props for the
+// brittle crystal floors, the shaft wind vents and the mid-shaft inspection
+// ledge. The shaft backdrop (289877) was rejected for painted false ledges and
+// is re-rendering in LONG-DROP-FIXES-1. Descent camera, wind, crystal breaks,
+// Falling Up and collision stay code-owned; opt-in, writes still require admin
+// curation.
+export const LONG_DROP_DELIVERY_CANDIDATES = {
+  longDropSideCave: {
+    path: `${ROOT}/props/long-drop-side-cave.webp`,
+    job: 83742,
+    image: 289878,
+  },
+  longDropCrystalFloor: {
+    path: `${ROOT}/props/long-drop-crystal-floor.webp`,
+    job: 83743,
+    image: 289879,
+  },
+  longDropWindVent: {
+    path: `${ROOT}/props/long-drop-wind-vent.webp`,
+    job: 83744,
+    image: 289880,
+  },
+  longDropMidLedge: {
+    path: `${ROOT}/props/long-drop-mid-ledge.webp`,
+    job: 83745,
+    image: 289881,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,
@@ -946,6 +976,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...ROPEWAY_DELIVERY_CANDIDATES,
   ...THUNDER_DELIVERY_CANDIDATES,
   ...AIRSHIP_DELIVERY_CANDIDATES,
+  ...LONG_DROP_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

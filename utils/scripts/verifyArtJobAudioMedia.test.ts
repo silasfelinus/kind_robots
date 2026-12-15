@@ -29,6 +29,8 @@ import {
   isMesh3dRequest,
   MESH_REFERENCE_LEASE_MS,
   meshReferenceLeaseMatches,
+  meshLeaseOwnerMatches,
+  meshClaimCapability,
   meshReferenceMime,
   meshReferenceVisible,
   parseMesh3dSubmission,
@@ -517,4 +519,25 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
     }),
     null,
   )
+}
+{
+  const now = Date.now()
+  const stale = {
+    status: 'RUNNING',
+    engine: 'COMFY',
+    projectSlug: 'holodeck',
+    claimedBy: 'ferngrotto',
+    claimedAt: new Date(now - 30 * 60 * 1000),
+    attempts: 2,
+  }
+  assert.ok(meshLeaseOwnerMatches(stale, 'ferngrotto', 2, now))
+  assert.ok(!meshReferenceLeaseMatches(stale, 'ferngrotto', 2, now))
+  assert.ok(!meshLeaseOwnerMatches(stale, 'other', 2, now))
+  assert.ok(!meshLeaseOwnerMatches(stale, 'ferngrotto', 3, now))
+  assert.ok(meshClaimCapability(true, true, 'ferngrotto', 1, true))
+  assert.ok(!meshClaimCapability(false, true, 'ferngrotto', 1, true))
+  assert.ok(!meshClaimCapability(true, false, 'ferngrotto', 1, true))
+  assert.ok(!meshClaimCapability(true, true, '', 1, true))
+  assert.ok(!meshClaimCapability(true, true, 'ferngrotto', 2, true))
+  assert.ok(!meshClaimCapability(true, true, 'ferngrotto', 1, false))
 }

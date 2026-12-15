@@ -28,6 +28,7 @@
 // that genuinely renders several jobs at once opts out with singleSlot=false.
 import {
   artJobClaimableBy,
+  isMesh3dArtJobPayload,
   isVideoRestyleArtJobPayload,
 } from '~/utils/artJobMedia'
 import { createError, defineEventHandler, readBody } from 'h3'
@@ -62,6 +63,12 @@ import {
 import { recordRelayClaimAttempt } from '../../../utils/relayAgentRegistry'
 import { isQueuePaused } from '../../../utils/queueControl'
 import { releaseAbandonedRelayClaims } from '../../../utils/artJobRelaySlot'
+import {
+  isMesh3dRequest,
+  MESH3D_FINGERPRINT_PREFIX,
+  meshClaimCapability,
+  meshLeaseOwnerMatches,
+} from '~/utils/mesh3dArtJob'
 
 const STALE_CLAIM_MINUTES = 15
 const MAX_ATTEMPTS = 3
@@ -73,6 +80,7 @@ type ClaimRequestBody = {
   agentId?: string | null
   engines?: string[] | null
   supportsInputImages?: boolean | null
+  mesh3dRevision?: unknown
   supportsAudio?: boolean | null
   qwenSpeechRevisions?: unknown
   supportsVideoRestyle?: boolean | null
@@ -138,6 +146,65 @@ export default defineEventHandler(async (event) => {
 
     if (!engines.length) {
       throw createError({ statusCode: 400, message: 'No valid engines given.' })
+    }
+
+    // A capable relay still uses the normal priority/affinity arbitration.
+    // An unresolved mesh owns the slot even if its lease timestamp is stale.
+    const canClaimMesh =
+      engines.includes('COMFY') &&
+      meshClaimCapability(
+        process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
+        singleSlot,
+        body?.agentId,
+        body?.mesh3dRevision,
+        supportsInputImages,
+      )
+    const heldMesh = await prisma.artJob.findFirst({
+      where: {
+        status: 'RUNNING',
+        attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
+      },
+      orderBy: { id: 'asc' },
+    })
+    if (heldMesh) {
+      const payload = parseArtJobPayload(heldMesh.payload)
+      const now = new Date()
+      if (
+        canClaimMesh &&
+        isMesh3dRequest(payload) &&
+        meshLeaseOwnerMatches(heldMesh, claimedBy, heldMesh.attempts, now.getTime())
+      ) {
+        const renewed = await prisma.artJob.updateMany({
+          where: {
+            id: heldMesh.id,
+            status: 'RUNNING',
+            claimedBy,
+            claimedAt: heldMesh.claimedAt,
+            attempts: heldMesh.attempts,
+            payload: heldMesh.payload,
+          },
+          data: { claimedAt: now },
+        })
+        if (renewed.count === 1) {
+          return {
+            success: true,
+            message: 'Recover the existing mesh attempt before claiming new work.',
+            data: {
+              job: decodeArtJobPayload({ ...heldMesh, claimedAt: now }),
+              meshRecovery: true,
+              released: [],
+              scheduling: { mode: 'MESH_RECOVERY' },
+            },
+            statusCode: 200,
+          }
+        }
+      }
+      return {
+        success: true,
+        message: 'Mesh attempt requires reconciliation before new GPU work.',
+        data: { job: null, meshRecovery: true, released: [] },
+        statusCode: 200,
+      }
     }
 
     // Runs before the paused check and the idle fast path on purpose: a relay
@@ -274,6 +341,10 @@ export default defineEventHandler(async (event) => {
         status: 'RUNNING',
         claimedAt: { lt: staleBefore },
         attempts: { gte: MAX_ATTEMPTS },
+        OR: [
+          { attemptFingerprint: null },
+          { NOT: { attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX } } },
+        ],
       },
       data: {
         status: 'FAILED',
@@ -321,7 +392,14 @@ export default defineEventHandler(async (event) => {
           id: { notIn: skippedIds },
           OR: [
             { status: 'PENDING' },
-            { status: 'RUNNING', claimedAt: { lt: staleBefore } },
+            {
+              status: 'RUNNING',
+              claimedAt: { lt: staleBefore },
+              OR: [
+                { attemptFingerprint: null },
+                { NOT: { attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX } } },
+              ],
+            },
           ],
         },
         orderBy: [{ priority: 'desc' }, { id: 'asc' }],
@@ -347,10 +425,20 @@ export default defineEventHandler(async (event) => {
       const eligible = candidates
         .map((candidate) => ({
           ...candidate,
+          originalPayload: candidate.payload,
           payload: parseArtJobPayload(candidate.payload),
         }))
-        .filter((candidate) =>
-          artJobClaimableBy(candidate.payload, {
+        .filter((candidate) => {
+          if (
+            isMesh3dArtJobPayload(candidate.payload) &&
+            (!canClaimMesh ||
+              candidate.status !== 'PENDING' ||
+              candidate.engine !== 'COMFY' ||
+              candidate.projectSlug !== 'holodeck' ||
+              !candidate.attemptFingerprint?.startsWith(MESH3D_FINGERPRINT_PREFIX))
+          )
+            return false
+          return artJobClaimableBy(candidate.payload, {
             supportsInputImages,
             supportsAudio,
             qwenSpeechRevisions,
@@ -358,8 +446,9 @@ export default defineEventHandler(async (event) => {
             supportsVideoRestyleGrabBag,
             supportsVideoRestyleFast,
             supportsVideoRestyleStrength,
-          }),
-        )
+            mesh3dRevision: canClaimMesh ? 1 : undefined,
+          })
+        })
 
       if (!eligible.length) {
         skippedIds.push(...candidates.map((candidate) => candidate.id))
@@ -375,6 +464,49 @@ export default defineEventHandler(async (event) => {
       const candidate = selection.candidate
 
       if (!candidate) continue
+
+      if (isMesh3dArtJobPayload(candidate.payload)) {
+        // Use the same selected candidate and priority tier; never apply the
+        // image workflow/coverage normalizer to a typed mesh request.
+        const claimTime = new Date()
+        const won = await prisma.artJob.updateMany({
+          where: {
+            id: candidate.id,
+            status: 'PENDING',
+            claimedAt: candidate.claimedAt,
+            attempts: candidate.attempts,
+            payload: candidate.originalPayload,
+          },
+          data: {
+            status: 'RUNNING',
+            claimedAt: claimTime,
+            claimedBy,
+            attempts: { increment: 1 },
+            payload: serializeArtJobPayload({
+              ...candidate.payload,
+              processingStartedAt: claimTime.toISOString(),
+            }),
+          },
+        })
+        if (won.count === 1) {
+          const job = await prisma.artJob.findUnique({
+            where: { id: candidate.id },
+          })
+          return {
+            success: true,
+            message: 'Mesh ArtJob claimed through the shared queue.',
+            data: {
+              job: job ? decodeArtJobPayload(job) : null,
+              meshRecovery: false,
+              released,
+              scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
+            },
+            statusCode: 200,
+          }
+        }
+        skippedIds.push(candidate.id)
+        continue
+      }
 
       const priorProcessingStartedAt = validTimestamp(
         candidate.payload.processingStartedAt,

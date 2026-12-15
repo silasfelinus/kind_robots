@@ -1,4 +1,5 @@
 export const MESH3D_REVISION = 1 as const
+export const MESH3D_FINGERPRINT_PREFIX = 'mesh3d:'
 
 export type Mesh3dRequest = {
   media: 'mesh-3d'
@@ -38,7 +39,7 @@ export function isMesh3dRequest(value: unknown): value is Mesh3dRequest {
 export const MESH_REFERENCE_MAX_BYTES = 32 * 1024 * 1024
 export const MESH_REFERENCE_LEASE_MS = 15 * 60 * 1000
 
-export function meshReferenceLeaseMatches(
+export function meshLeaseOwnerMatches(
   job: {
     status: string
     engine: string
@@ -64,8 +65,38 @@ export function meshReferenceLeaseMatches(
     attempt > 0 &&
     job.attempts === attempt &&
     job.claimedAt !== null &&
-    job.claimedAt.getTime() <= now &&
+    job.claimedAt.getTime() <= now
+  )
+}
+
+export function meshReferenceLeaseMatches(
+  job: Parameters<typeof meshLeaseOwnerMatches>[0],
+  agentId: unknown,
+  attempt: unknown,
+  now: number,
+): boolean {
+  return (
+    meshLeaseOwnerMatches(job, agentId, attempt, now) &&
+    job.claimedAt !== null &&
     job.claimedAt.getTime() > now - MESH_REFERENCE_LEASE_MS
+  )
+}
+
+export function meshClaimCapability(
+  enabled: boolean,
+  singleSlot: boolean,
+  agentId: unknown,
+  revision: unknown,
+  supportsInputImages: boolean,
+): boolean {
+  return (
+    enabled &&
+    singleSlot &&
+    typeof agentId === 'string' &&
+    agentId.trim().length > 0 &&
+    agentId.trim().length <= 255 &&
+    revision === MESH3D_REVISION &&
+    supportsInputImages
   )
 }
 

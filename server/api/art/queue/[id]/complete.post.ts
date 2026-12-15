@@ -284,10 +284,10 @@ export default defineEventHandler(async (event) => {
     let completedForumArt: ForumArtCompletion | null = null
     const isAudioJob = isAudioArtJobPayload(job.payload)
 
-    if (body.success && isMesh3dArtJobPayload(job.payload)) {
+    if (isMesh3dArtJobPayload(job.payload)) {
       throw createError({
         statusCode: 422,
-        message: 'Mesh jobs cannot complete through an image upload receipt.',
+        message: 'Mesh jobs require a dedicated reconciled outcome receipt.',
       })
     }
 

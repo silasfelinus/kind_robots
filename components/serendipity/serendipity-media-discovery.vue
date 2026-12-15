@@ -36,6 +36,7 @@
       <p v-if="media.loading" role="status" class="text-sm">Checking the private catalog…</p>
       <p v-else-if="media.error" role="alert" class="text-sm text-error">{{ media.error }}</p>
       <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">No authorized libraries are available.</p>
+      <p v-else-if="media.searched && !media.items.length" class="text-sm">No matching files.</p>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
         <button
           v-for="item in media.items"

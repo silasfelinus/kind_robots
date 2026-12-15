@@ -469,3 +469,6 @@ assert.match(mediaStore, /redirect: 'error'/)
 assert.match(mediaStore, /now\??\.token === expected\.token/)
 assert.match(component, /!viaSpeech && discoverMedia\(text\)/)
 assert.match(component, /SerendipityMediaDiscovery/)
+
+assert.match(mediaStore, /bytes > 256 \* 1024/)
+assert.match(mediaStore, /page !== undefined && !revision/)

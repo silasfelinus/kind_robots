@@ -26,6 +26,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const selection = ref<MediaSelection | null>(null)
   const loading = ref(false)
   const loaded = ref(false)
+  const searched = ref(false)
   const error = ref('')
   const total = ref(0)
   const offset = ref(0)
@@ -44,6 +45,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   }
 
   function clearResults() {
+    searched.value = false
     items.value = []
     selection.value = null
     offset.value = 0
@@ -93,7 +95,24 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     if (!response.ok) throw new Error('Private media service unavailable or access denied.')
     if (!response.headers.get('content-type')?.toLowerCase().startsWith('application/json'))
       throw new Error('Invalid media response.')
-    return response.json()
+    const reader = response.body?.getReader()
+    if (!reader) throw new Error('Invalid media response.')
+    const decoder = new TextDecoder()
+    let bytes = 0
+    let json = ''
+    try {
+      while (true) {
+        const chunk = await reader.read()
+        if (chunk.done) break
+        bytes += chunk.value.byteLength
+        if (bytes > 256 * 1024) throw new Error('Media response too large.')
+        json += decoder.decode(chunk.value, { stream: true })
+      }
+      return JSON.parse(json + decoder.decode())
+    } finally {
+      await reader.cancel().catch(() => {})
+      reader.releaseLock()
+    }
   }
 
   async function loadLibraries(intent?: MediaDiscovery) {
@@ -124,7 +143,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     }
   }
 
-  async function search(page = 0) {
+  async function search(page?: number) {
+    const target = page ?? 0
     if (!import.meta.client || !origin || !actor() || !loaded.value || loading.value)
       return
     const library = libraries.value.find((entry) => entry.id === libraryId.value)
@@ -136,9 +156,9 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       error.value = 'Choose an authorized library and a search of 1–120 characters.'
       return
     }
-    const revision = page > 0 && applied?.library === library.id &&
+    const revision = page !== undefined && applied?.library === library.id &&
       applied.query === term && applied.kind === filter ? applied.revision : undefined
-    if (page > 0 && !revision) return
+    if (page !== undefined && !revision) return
     const turn = begin()
     if (!turn.expected) return
     loading.value = true
@@ -153,7 +173,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       if (!authorized || (filter && !authorized.kinds.includes(filter)))
         throw new Error('Library access changed.')
       const params = new URLSearchParams({
-        offset: String(page),
+        offset: String(target),
         limit: String(MEDIA_PAGE_SIZE),
         query: term,
       })
@@ -161,10 +181,11 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       if (revision) params.set('revision', revision)
       const data = await request('/media/libraries/' + authorized.id + '/items?' + params, turn.expected.token, turn.abort.signal)
       if (!turn.current()) return
-      const result = parseMediaPage(data, authorized, page, filter, revision)
+      const result = parseMediaPage(data, authorized, target, filter, revision)
       items.value = result.items
       total.value = result.total
-      offset.value = page
+      offset.value = target
+      searched.value = true
       nextOffset.value = result.nextOffset
       applied = { library: authorized.id, query: term, kind: filter, revision: result.revision }
     } catch (err) {
@@ -193,7 +214,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
 
   return {
     available, libraries, libraryId, query, kind, items, selection,
-    loading, loaded, error, total, offset, nextOffset,
+    loading, loaded, searched, error, total, offset, nextOffset,
     loadLibraries, search, select, clear,
   }
 })

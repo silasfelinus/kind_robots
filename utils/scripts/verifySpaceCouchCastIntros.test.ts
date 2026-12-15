@@ -17,6 +17,7 @@ import {
 } from '../gameOfCaptains/castCredits'
 import {
   COUCH_CAST_CLIPS,
+  COUCH_CAST_INTRO_STILLS,
   castGlanceClipKey,
   castIntroClipKey,
 } from '../gameOfCaptains/castClips'
@@ -102,6 +103,19 @@ for (const key of COUCH_CAST_CLIPS) {
     )
 }
 
+for (const subject of COUCH_CAST_INTRO_STILLS) {
+  assert.ok(subjects.includes(subject), `${subject} names a cast member`)
+  assert.ok(
+    existsSync(
+      new URL(
+        `../../public/game-of-captains/clips/still/${subject}.webp`,
+        import.meta.url,
+      ),
+    ),
+    `${subject} close-up still shipped`,
+  )
+}
+
 const gallery = fromRoot('components/gameOfCaptains/captain-gallery.vue')
 assert.ok(gallery.includes('<SpaceCouchCastIntro'), 'captain intro')
 assert.ok(gallery.includes('<SpaceCouchCastGlance'), 'captain glances')
@@ -119,5 +133,5 @@ assert.ok(intro.includes('@ended="freeze"'), 'the clip freezes on its end')
 assert.ok(intro.includes('played by'), 'credits name the actor')
 
 console.log(
-  `Space Couch cast intros: ${subjects.length} billed, ${COUCH_CAST_CLIPS.length} clips shipped, Brady glances verified`,
+  `Space Couch cast intros: ${subjects.length} billed, ${COUCH_CAST_INTRO_STILLS.length} close-up stills and ${COUCH_CAST_CLIPS.length} clips shipped, Brady glances verified`,
 )

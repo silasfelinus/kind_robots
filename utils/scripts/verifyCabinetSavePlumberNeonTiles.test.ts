@@ -1,17 +1,20 @@
 // Neon Tiles (7-1, Conductor t-074): real input witnesses for the new
 // rooftop materials and blinking letter signs, the noodle-stand midpoint and
 // the attic laundries sub-room. The legacy spine is retained; connected
-// timing, the Gear high road, and Neon Rush are later slices.
+// timing and Neon Rush are later slices. The secret Gear sits up a brass
+// high road across a gap only a full-speed long jump clears.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   NEON_ATTIC,
+  NEON_HIGH_ROAD,
   NEON_MIDPOINT_COL,
   NEON_NOODLE_AWNING,
   NEON_ROOF_END,
   NEON_ROOF_ROW,
   NEON_ROOF_START,
   NEON_SIGNS,
+  SOLID_BLOCK,
   SOLID_BRIDGE,
   SOLID_GROUND,
   SOLID_ICE,
@@ -311,4 +314,82 @@ for (const lit of [false, true]) {
   console.log(
     `Neon Tiles attic laundries: ${gained} of ${atticTokens} tokens by real input, returned to the roof pipe`,
   )
+}
+
+// Secret Gear: climb the brass steps to the high road with real jumps, then
+// clear the lantern gap to the Gear's perch. A walking jump off the road's
+// end falls short to the roof; the same jump at full speed lands the perch.
+{
+  const road = NEON_HIGH_ROAD
+  const gearSpawn = stage.spawns.find((s) => s.kind === 'gear')!
+  assert.deepEqual(
+    [gearSpawn.col, gearSpawn.row],
+    [road.gear.col, road.gear.row],
+  )
+  for (const run of [...road.steps, road.road, road.perch])
+    for (let col = run.from; col <= run.to; col++)
+      assert.equal(tile(col, run.row), SOLID_BLOCK)
+  for (let col = road.road.to + 1; col < road.perch.from; col++)
+    for (let row = road.road.row - 2; row < floor; row++)
+      assert.equal(tile(col, row), 0, 'the lantern gap is open air')
+
+  const climb = () => {
+    const run = fromMap()
+    stand(run, road.steps[0]!.from - 3)
+    for (const step of [...road.steps, road.road]) {
+      const target = (step.from + 1.5) * TILE
+      frame(run, [], ['a'])
+      for (let i = 0; i < 90; i++) {
+        const dx = target - run.hero.x
+        frame(run, dx > 3 ? ['right', 'a'] : dx < -3 ? ['left', 'a'] : ['a'])
+        if (run.ground && i > 2) break
+      }
+      assert.equal(
+        feetRow(run),
+        step.row,
+        `on the brass step at row ${step.row}`,
+      )
+      for (let i = 0; i < 20; i++) frame(run)
+    }
+    return run
+  }
+
+  // Walking pace off the far end of the road: short of the perch.
+  {
+    const run = climb()
+    const tokens0 = run.tokens
+    for (let i = 0; i < 120 && run.hero.x < (road.road.to - 1) * TILE; i++)
+      frame(run, ['right'])
+    assert.ok(run.tokens > tokens0, 'the high road carries tokens')
+    frame(run, ['right'], ['a'])
+    for (let i = 0; i < 160 && !(run.ground && i > 2); i++)
+      frame(run, ['right', 'a'])
+    assert.equal(run.gear!.taken, false, 'a walking jump misses the Gear')
+    assert.ok(feetRow(run) >= floor || modeOf(run) !== 'play')
+  }
+
+  // Full speed: run back to the road's start, sprint and jump at the edge.
+  {
+    const run = climb()
+    for (let i = 0; i < 60 && run.hero.x > (road.road.from + 0.6) * TILE; i++)
+      frame(run, ['left'])
+    for (let i = 0; i < 20; i++) frame(run)
+    for (let i = 0; i < 120 && run.hero.x < (road.road.to + 0.2) * TILE; i++)
+      frame(run, ['right', 'b'])
+    frame(run, ['right', 'b'], ['a'])
+    for (let i = 0; i < 160 && !(run.ground && i > 2); i++)
+      frame(run, ['right', 'b', 'a'])
+    assert.equal(modeOf(run), 'play')
+    assert.equal(feetRow(run), road.perch.row, 'landed on the Gear perch')
+    for (let i = 0; i < 30 && !run.gear!.taken; i++) frame(run, ['right'])
+    assert.equal(
+      run.gear!.taken,
+      true,
+      'the full-speed long jump takes the Gear',
+    )
+    assert.equal(run.deaths, 0)
+    console.log(
+      `Neon Tiles secret Gear: brass high road climbed by real jumps; full-speed long jump lands the perch, walking jump falls short`,
+    )
+  }
 }

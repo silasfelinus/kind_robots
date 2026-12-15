@@ -32,6 +32,15 @@ rewrite; run the manual workflow again when the behavior being proven changes.
 
 ## Feature-scoped regressions
 
+Arcade cabinet and viewport jobs select the games touched across the entire
+PR. Changes to shared code, the browser fixture, the selector or an unknown
+engine get full coverage. Keep game prefixes and step guards in sync with
+`utils/scripts/arcadeCiScope.mjs`. Use **Run workflow** for a full manual run.
+
+The live Arcade share check and Responsive Layout Audit run on demand. Space
+Couch checks live card art on relevant main pushes and on demand. These
+browser audits have no daily timer.
+
 Small standalone Storybook, narrative, and Taskmaster verifiers are tied to
 their real inputs with `pull_request.paths` and retain `workflow_dispatch`.
 They do not rerun on a merge to main or on unrelated CI/documentation changes.

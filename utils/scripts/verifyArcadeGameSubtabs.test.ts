@@ -113,13 +113,13 @@ assert.doesNotMatch(
 )
 assert.match(
   picker,
-  /v-if="channel.tabs.length > 1"/,
-  'the Play channel must expose its desktop flyout toggle',
+  /data-testid="channel-category-row"[\s\S]*?v-for="channel in visibleChannels"[\s\S]*?@click="previewChannel\(channel, true\)"/,
+  'the Play channel must expose its pinned category navigation button',
 )
 assert.doesNotMatch(
   picker,
   /channel.channelKey === 'arcade' \|\| channel.tabs.length <= 1/,
-  'hover must allow the Play flyout to open',
+  'the Play channel must allow destination browsing',
 )
 assert.match(
   picker,

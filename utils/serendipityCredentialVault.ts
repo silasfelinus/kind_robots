@@ -33,3 +33,22 @@ export function passwordCredentialConstructor() {
   if (!navigator.credentials || !browser.PasswordCredential) return null
   return browser.PasswordCredential
 }
+
+export function relayAutoConnectPreference(
+  accountId: number,
+  enabled?: boolean,
+  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+): boolean {
+  if (!Number.isSafeInteger(accountId) || accountId <= 0) return false
+  try {
+    const preferences =
+      storage ?? (typeof window !== 'undefined' ? window.localStorage : null)
+    if (!preferences) return false
+    const key = relayCredentialId(accountId) + ':auto-connect'
+    if (enabled === true) preferences.setItem(key, 'on')
+    else if (enabled === false) preferences.removeItem(key)
+    return preferences.getItem(key) === 'on'
+  } catch {
+    return false
+  }
+}

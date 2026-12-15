@@ -67,16 +67,16 @@ jobs:
           PLUMBER_QUARTZ_KEEP_ORIGINALS: ${{ runner.temp }}/quartz-keep-originals
           PLUMBER_QUARTZ_KEEP_CAPTURES: test-results/plumber-quartz-keep/originals
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      # Main pushes report missing media without claiming installed acceptance.
-      # Manual delivery is limited to five pinned, reviewed keepers and requires approval.
+      # Silas approved routine non-overwriting curated installation on 2026-12-15.
+      # Main pushes deliver only these five pinned keepers; manual audit stays read-only.
       - name: Preflight or verify exact installed media
         id: installed
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           PLUMBER_QUARTZ_KEEP_INSTALLED: ${{ runner.temp }}/quartz-keep-installed
-          PLUMBER_QUARTZ_KEEP_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
-          DELIVERY_APPROVAL: ${{ inputs.approval }}
+          PLUMBER_QUARTZ_KEEP_MODE: ${{ github.event_name == 'push' && 'deliver' || inputs.mode || 'audit' }}
+          DELIVERY_APPROVAL: ${{ github.event_name == 'push' && 'APPROVED_CURATED_ART_DELIVERY' || inputs.approval }}
         run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
       - name: Verify installed art at phone, tablet and desktop widths
         if: steps.installed.outputs.installed == 'true'

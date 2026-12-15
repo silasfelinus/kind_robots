@@ -65,135 +65,28 @@
       @focusin="scheduleChannelMenuViewportUpdate"
       @keydown.esc="closeDropdown"
     >
-      <!--
-        PHONE: one flat, grouped list. Nested hover/flyout navigation is useful
-        when there is pointer room, but on a phone it turns a simple destination
-        change into a tiny chevron hunt. This menu lists each channel heading
-        followed by its navigable tabs, using the same ChannelTabList rows as
-        the desktop picker. Its width deliberately leaves four rem of viewport
-        slack because this control starts to the right of the optional Back
-        button; that keeps the menu inside the screen instead of hanging off the
-        left or right edge.
-      -->
       <div
-        v-if="unifiedMobile"
         ref="channelMenu"
-        class="left-0 w-[min(20rem,calc(100vw-4rem))] max-w-[calc(100vw-4rem)] overflow-x-hidden kr-anchor-scroll kr-panel-flat p-2 shadow-2xl"
+        class="kr-launcher kr-panel-flat flex flex-col overflow-hidden shadow-2xl"
+        :class="
+          unifiedMobile
+            ? 'left-0 w-[min(20rem,calc(100vw-4rem))] max-w-[calc(100vw-4rem)]'
+            : ''
+        "
         :style="{
-          maxHeight: `${channelMenuMaxHeight}px`,
-          scrollbarGutter: 'stable',
-        }"
-      >
-        <section
-          class="mb-2 rounded-xl border border-primary/25 bg-primary/10 p-2"
-          aria-label="Current page"
-        >
-          <p
-            class="kr-text-eyebrow text-[0.65rem] tracking-widest text-primary"
-          >
-            Now visiting
-          </p>
-          <p class="kr-text-black-base truncate">{{ currentPageTitle }}</p>
-          <p
-            v-if="currentPageSubtitle"
-            class="line-clamp-2 text-xs text-base-content/65"
-          >
-            {{ currentPageSubtitle }}
-          </p>
-          <nav
-            v-if="siblingTabs.length"
-            class="mt-2 flex flex-wrap gap-1"
-            aria-label="Pages in this section"
-            data-testid="channel-sibling-tabs"
-          >
-            <button
-              v-for="tab in siblingTabs"
-              :key="tab.key"
-              type="button"
-              class="btn btn-xs max-w-full rounded-lg"
-              :class="
-                tab.tabKey === activeTab?.tabKey
-                  ? 'btn-primary'
-                  : 'btn-ghost border border-base-300/70'
-              "
-              :aria-current="
-                tab.tabKey === activeTab?.tabKey ? 'page' : undefined
-              "
-              @click="selectTab(activeChannel, tab)"
-            >
-              <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
-              <span class="truncate">{{ tab.label }}</span>
-            </button>
-          </nav>
-        </section>
-        <section
-          v-for="channel in visibleChannels"
-          :key="channel.channelKey"
-          class="min-w-0 border-b border-base-300/60 py-1 last:border-b-0"
-        >
-          <div class="flex min-w-0 items-center gap-2 px-2 pb-1 pt-2">
-            <Icon
-              :name="channel.icon"
-              class="h-3.5 w-3.5 shrink-0 text-primary/70"
-            />
-            <p
-              class="kr-text-eyebrow min-w-0 truncate text-[0.65rem] tracking-[0.16em] text-base-content/50"
-            >
-              {{ channel.label }}
-            </p>
-          </div>
-          <MaturityToggle
-            v-if="channel.channelKey === 'admin' && showMatureAdminOptIn"
-            variant="resource"
-            label="Mature previews are off"
-            hidden-text="Enable mature content to open private adult previews in Admin."
-            visible-text="Mature previews are visible."
-          />
-
-          <ChannelTabList
-            :channel="channel"
-            :active-channel-key="activeChannel.channelKey"
-            :active-tab-key="
-              channel.channelKey === activeChannel.channelKey
-                ? activeTab?.tabKey || ''
-                : ''
-            "
-            :columns="1"
-            :reset-subtabs-token="mobileSubtabsResetToken"
-            @select="selectTab(channel, $event)"
-          />
-        </section>
-      </div>
-
-      <!--
-        THE LAUNCHER. Silas, 2026-11-02: "If I click nav, I want the most image
-        friendly great shot appropriate for the room ... this is showing me a
-        mobile display when i have an xl display. we should be a lot COOLER."
-
-        From tablet up the menu is one art-led panel sized to the room the
-        viewport actually has: a rail of channels, each wearing its own art, and
-        a stage for the previewed channel -- a spotlight banner of whatever card
-        is under the pointer, then every destination as an image card in as
-        many columns as the width allows.
-      -->
-      <div
-        v-if="!unifiedMobile"
-        ref="channelMenu"
-        class="kr-launcher flex overflow-hidden kr-panel-flat shadow-2xl"
-        :style="{
-          width: `${launcherWidth}px`,
+          width: unifiedMobile ? undefined : `${launcherWidth}px`,
           maxHeight: `${channelMenuMaxHeight}px`,
         }"
       >
         <ul
-          class="flex w-44 shrink-0 flex-col gap-1.5 overflow-x-hidden kr-anchor-scroll border-r border-base-300 bg-base-200/40 p-2 lg:w-56 xl:w-64"
-          :style="{ maxHeight: `${channelMenuMaxHeight}px` }"
+          class="flex shrink-0 gap-1.5 border-b border-base-300 bg-base-200/40 p-2"
+          data-testid="channel-category-row"
           aria-label="Channels"
         >
           <li
             v-for="channel in visibleChannels"
             :key="channel.channelKey"
-            class="channel-menu-item"
+            class="channel-menu-item min-w-0 flex-1"
           >
             <button
               type="button"
@@ -225,10 +118,10 @@
               />
 
               <span
-                class="relative flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
+                class="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-center sm:flex-row sm:gap-2 sm:px-3 sm:text-left"
               >
                 <span
-                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border shadow-sm xl:h-10 xl:w-10"
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border shadow-sm sm:h-9 sm:w-9 xl:h-10 xl:w-10"
                   :class="
                     activeChannel.channelKey === channel.channelKey
                       ? 'border-primary bg-primary text-primary-content'
@@ -239,39 +132,26 @@
                 </span>
 
                 <span
-                  class="flex min-w-0 flex-1 flex-col items-start leading-tight"
+                  class="flex min-w-0 flex-col items-center leading-tight sm:flex-1 sm:items-start"
                 >
-                  <span
-                    class="kr-text-black-sm max-w-full truncate lg:text-base"
-                  >
+                  <span class="kr-text-black-sm whitespace-nowrap lg:text-base">
                     {{ channel.label }}
                   </span>
                   <span
-                    class="max-w-full truncate text-xs font-semibold opacity-70"
+                    class="hidden max-w-full truncate text-xs font-semibold opacity-70 sm:block"
                   >
                     {{ destinationTab(channel)?.label || channel.title }}
                   </span>
                 </span>
-              </span>
-
-              <span
-                v-if="channel.tabs.length > 1"
-                aria-hidden="true"
-                class="relative flex w-9 shrink-0 items-center justify-center text-base-content/70 group-hover:text-primary"
-              >
-                <Icon
-                  name="kind-icon:chevron-right"
-                  class="kr-icon-4 transition-transform group-hover:translate-x-0.5"
-                />
               </span>
             </button>
           </li>
         </ul>
 
         <div
-          v-if="visibleChannels.length"
           ref="channelFlyout"
-          class="channel-submenu @container min-w-0 flex-1 flex-nowrap overflow-x-hidden kr-anchor-scroll p-3 xl:p-4"
+          class="channel-submenu @container min-h-0 min-w-0 flex-1 flex-nowrap overflow-x-hidden kr-anchor-scroll"
+          :class="unifiedMobile ? 'p-2' : 'p-3 xl:p-4'"
           :style="{
             maxHeight: `${channelFlyoutMaxHeight}px`,
             scrollbarGutter: 'stable',
@@ -279,299 +159,385 @@
           aria-label="Destinations in every channel"
           @scroll.passive="scheduleScrollSync"
         >
-          <section
-            class="mb-2 flex min-w-0 items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2"
-            aria-label="Current page"
-          >
-            <Icon
-              :name="activeTab?.icon || activeChannel.icon"
-              class="h-5 w-5 shrink-0 text-primary"
-            />
-            <div class="min-w-0 flex-1">
+          <template v-if="unifiedMobile">
+            <section
+              class="mb-2 rounded-xl border border-primary/25 bg-primary/10 p-2"
+              aria-label="Current page"
+            >
               <p
-                class="kr-text-eyebrow text-[0.6rem] tracking-widest text-primary"
+                class="kr-text-eyebrow text-[0.65rem] tracking-widest text-primary"
               >
                 Now visiting
               </p>
-              <p class="kr-text-black-sm truncate">{{ currentPageTitle }}</p>
+              <p class="kr-text-black-base truncate">{{ currentPageTitle }}</p>
               <p
                 v-if="currentPageSubtitle"
-                class="truncate text-xs text-base-content/70"
+                class="line-clamp-2 text-xs text-base-content/65"
               >
                 {{ currentPageSubtitle }}
               </p>
-            </div>
-            <nav
-              v-if="siblingTabs.length"
-              class="flex shrink-0 flex-wrap justify-end gap-1"
-              aria-label="Pages in this section"
-              data-testid="channel-sibling-tabs"
-            >
-              <button
-                v-for="tab in siblingTabs"
-                :key="tab.key"
-                type="button"
-                class="btn btn-xs rounded-lg"
-                :class="
-                  tab.tabKey === activeTab?.tabKey
-                    ? 'btn-primary'
-                    : 'btn-ghost border border-base-300/70'
-                "
-                :aria-current="
-                  tab.tabKey === activeTab?.tabKey ? 'page' : undefined
-                "
-                @click="selectTab(activeChannel, tab)"
-              >
-                <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
-                {{ tab.label }}
-              </button>
-            </nav>
-          </section>
-          <button
-            type="button"
-            class="group relative mb-3 flex h-28 w-full items-end overflow-hidden rounded-2xl border border-base-300 bg-gradient-to-br from-primary/40 via-secondary/30 to-accent/40 text-left shadow-md lg:h-32 xl:h-40"
-            :aria-label="`Open ${spotlight.label}`"
-            @click="openSpotlight"
-          >
-            <img
-              v-if="imageOk(spotlight.image)"
-              :key="spotlight.image"
-              :src="spotlight.image"
-              alt=""
-              aria-hidden="true"
-              class="kr-launcher-spotlight absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              @error="markBroken(spotlight.image)"
-            />
-            <Icon
-              v-else
-              :name="spotlight.icon"
-              class="absolute right-6 top-1/2 h-20 w-20 -translate-y-1/2 text-base-content/20"
-            />
-            <span
-              class="absolute inset-0 bg-gradient-to-t from-base-100 via-base-100/60 to-transparent"
-              aria-hidden="true"
-            />
-            <span
-              class="relative flex w-full min-w-0 items-end gap-3 p-3 xl:p-4"
-            >
-              <span class="flex min-w-0 flex-1 flex-col leading-tight">
-                <span
-                  class="kr-text-eyebrow truncate text-[0.65rem] tracking-[0.2em] text-primary"
-                >
-                  {{ spotlight.eyebrow }}
-                </span>
-                <span
-                  class="kr-text-black-lg truncate text-xl drop-shadow-sm lg:text-2xl xl:text-3xl"
-                >
-                  {{ spotlight.label }}
-                </span>
-                <span
-                  v-if="spotlight.blurb"
-                  class="line-clamp-1 text-sm font-medium text-base-content/75 lg:line-clamp-2"
-                >
-                  {{ spotlight.blurb }}
-                </span>
-              </span>
-              <span
-                class="btn btn-primary btn-sm hidden shrink-0 rounded-xl shadow-md @lg:inline-flex"
-              >
-                Go
-                <Icon name="kind-icon:arrow-right" class="h-3.5 w-3.5" />
-              </span>
-            </span>
-          </button>
-
-          <section
-            v-for="block in channelBlocks"
-            :key="block.channel.channelKey"
-            :data-channel-key="block.channel.channelKey"
-            class="mb-4 last:mb-0"
-            :aria-label="block.channel.label + ' destinations'"
-          >
-            <header
-              class="sticky -top-3 z-10 -mx-3 mb-2 flex items-center gap-2 border-b border-base-300 bg-base-100/95 px-3 py-2 backdrop-blur xl:-top-4 xl:-mx-4 xl:px-4"
-            >
-              <Icon
-                :name="block.channel.icon"
-                class="h-4 w-4 shrink-0 text-primary"
-              />
-              <span class="kr-text-black-sm truncate lg:text-base">
-                {{ block.channel.label }}
-              </span>
-              <span
-                v-if="block.channel.room"
-                class="truncate text-xs font-semibold text-base-content/55"
-              >
-                {{ block.channel.room }}
-              </span>
-            </header>
-
-            <MaturityToggle
-              v-if="
-                block.channel.channelKey === 'admin' && showMatureAdminOptIn
-              "
-              variant="resource"
-              class="mb-3"
-              label="Mature previews are off"
-              hidden-text="Enable mature content to open private adult previews in Admin."
-              visible-text="Mature previews are visible."
-            />
-
-            <section
-              v-for="section in block.sections"
-              :key="section.key"
-              class="mb-3 last:mb-0"
-              :aria-label="section.label || block.channel.label"
-            >
-              <button
-                v-if="section.parent"
-                type="button"
-                class="group flex w-full min-w-0 items-center gap-3 rounded-2xl border border-base-300 bg-base-200/50 p-2 text-left transition-colors hover:border-primary/50 hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                :aria-expanded="isSectionOpen(block.channel, section)"
-                :aria-controls="sectionDomId(block.channel, section)"
-                @click="toggleSection(block.channel, section)"
-              >
-                <span
-                  class="relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
-                >
-                  <img
-                    v-if="imageFor(section.parent.image, block.channel)"
-                    :src="imageFor(section.parent.image, block.channel)"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    class="absolute inset-0 h-full w-full object-cover"
-                    @error="
-                      markBroken(imageFor(section.parent.image, block.channel))
-                    "
-                  />
-                  <Icon
-                    v-else
-                    :name="section.parent.icon || block.channel.icon"
-                    class="h-6 w-6 text-base-content/40"
-                  />
-                </span>
-                <span class="flex min-w-0 flex-1 flex-col leading-tight">
-                  <span class="kr-text-black-sm truncate">
-                    {{ section.label }}
-                  </span>
-                  <span class="truncate text-xs text-base-content/60">
-                    {{ section.tabs.length }}
-                    {{ section.tabs.length === 1 ? 'page' : 'pages' }}
-                  </span>
-                </span>
-                <span
-                  v-if="section.admin"
-                  class="kr-text-eyebrow-bold kr-badge-warning-xs"
-                >
-                  Admin
-                </span>
-                <Icon
-                  name="kind-icon:chevron-right"
-                  class="h-4 w-4 shrink-0 text-base-content/60 transition-transform"
-                  :class="
-                    isSectionOpen(block.channel, section) ? 'rotate-90' : ''
-                  "
-                />
-              </button>
-              <p
-                v-else-if="section.label"
-                class="kr-text-eyebrow mb-1.5 flex items-center gap-2 px-1 text-[0.65rem] tracking-[0.18em] text-base-content/55"
-              >
-                {{ section.label }}
-                <span
-                  v-if="section.admin"
-                  class="kr-text-eyebrow-bold kr-badge-warning-xs"
-                >
-                  Admin
-                </span>
-              </p>
-
-              <div
-                v-if="isSectionOpen(block.channel, section)"
-                :id="sectionDomId(block.channel, section)"
-                class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5 @5xl:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] @5xl:gap-3"
-                :class="section.parent ? 'mt-2' : ''"
+              <nav
+                v-if="siblingTabs.length"
+                class="mt-2 flex flex-wrap gap-1"
+                aria-label="Pages in this section"
+                data-testid="channel-sibling-tabs"
               >
                 <button
-                  v-for="(tab, index) in section.tabs"
-                  :key="tab.tabKey"
+                  v-for="tab in siblingTabs"
+                  :key="tab.key"
                   type="button"
-                  :title="tab.label"
-                  class="kr-launcher-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-base-100 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  class="btn btn-xs max-w-full rounded-lg"
                   :class="
-                    isActiveTab(block.channel, tab)
-                      ? 'border-secondary ring-2 ring-secondary'
-                      : 'border-base-300'
+                    tab.tabKey === activeTab?.tabKey
+                      ? 'btn-primary'
+                      : 'btn-ghost border border-base-300/70'
                   "
-                  :style="{ animationDelay: `${Math.min(index, 12) * 25}ms` }"
                   :aria-current="
-                    isActiveTab(block.channel, tab) ? 'page' : undefined
+                    tab.tabKey === activeTab?.tabKey ? 'page' : undefined
                   "
-                  @mouseenter="spotlightOn(block.channel, tab)"
-                  @focus="spotlightOn(block.channel, tab)"
-                  @click="selectTab(block.channel, tab)"
+                  @click="selectTab(activeChannel, tab)"
+                >
+                  <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
+                  <span class="truncate">{{ tab.label }}</span>
+                </button>
+              </nav>
+            </section>
+            <section
+              v-for="channel in visibleChannels"
+              :key="channel.channelKey"
+              :data-channel-key="channel.channelKey"
+              class="min-w-0 border-b border-base-300/60 py-1 last:border-b-0"
+            >
+              <div class="flex min-w-0 items-center gap-2 px-2 pb-1 pt-2">
+                <Icon
+                  :name="channel.icon"
+                  class="h-3.5 w-3.5 shrink-0 text-primary/70"
+                />
+                <p
+                  class="kr-text-eyebrow min-w-0 truncate text-[0.65rem] tracking-[0.16em] text-base-content/50"
+                >
+                  {{ channel.label }}
+                </p>
+              </div>
+              <MaturityToggle
+                v-if="channel.channelKey === 'admin' && showMatureAdminOptIn"
+                variant="resource"
+                label="Mature previews are off"
+                hidden-text="Enable mature content to open private adult previews in Admin."
+                visible-text="Mature previews are visible."
+              />
+
+              <ChannelTabList
+                :channel="channel"
+                :active-channel-key="activeChannel.channelKey"
+                :active-tab-key="
+                  channel.channelKey === activeChannel.channelKey
+                    ? activeTab?.tabKey || ''
+                    : ''
+                "
+                :columns="1"
+                :reset-subtabs-token="mobileSubtabsResetToken"
+                @select="selectTab(channel, $event)"
+              />
+            </section>
+          </template>
+          <template v-else>
+            <section
+              class="mb-2 flex min-w-0 items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2"
+              aria-label="Current page"
+            >
+              <Icon
+                :name="activeTab?.icon || activeChannel.icon"
+                class="h-5 w-5 shrink-0 text-primary"
+              />
+              <div class="min-w-0 flex-1">
+                <p
+                  class="kr-text-eyebrow text-[0.6rem] tracking-widest text-primary"
+                >
+                  Now visiting
+                </p>
+                <p class="kr-text-black-sm truncate">{{ currentPageTitle }}</p>
+                <p
+                  v-if="currentPageSubtitle"
+                  class="truncate text-xs text-base-content/70"
+                >
+                  {{ currentPageSubtitle }}
+                </p>
+              </div>
+              <nav
+                v-if="siblingTabs.length"
+                class="flex shrink-0 flex-wrap justify-end gap-1"
+                aria-label="Pages in this section"
+                data-testid="channel-sibling-tabs"
+              >
+                <button
+                  v-for="tab in siblingTabs"
+                  :key="tab.key"
+                  type="button"
+                  class="btn btn-xs rounded-lg"
+                  :class="
+                    tab.tabKey === activeTab?.tabKey
+                      ? 'btn-primary'
+                      : 'btn-ghost border border-base-300/70'
+                  "
+                  :aria-current="
+                    tab.tabKey === activeTab?.tabKey ? 'page' : undefined
+                  "
+                  @click="selectTab(activeChannel, tab)"
+                >
+                  <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
+                  {{ tab.label }}
+                </button>
+              </nav>
+            </section>
+            <button
+              type="button"
+              class="group relative mb-3 flex h-28 w-full items-end overflow-hidden rounded-2xl border border-base-300 bg-gradient-to-br from-primary/40 via-secondary/30 to-accent/40 text-left shadow-md lg:h-32 xl:h-40"
+              :aria-label="`Open ${spotlight.label}`"
+              @click="openSpotlight"
+            >
+              <img
+                v-if="imageOk(spotlight.image)"
+                :key="spotlight.image"
+                :src="spotlight.image"
+                alt=""
+                aria-hidden="true"
+                class="kr-launcher-spotlight absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                @error="markBroken(spotlight.image)"
+              />
+              <Icon
+                v-else
+                :name="spotlight.icon"
+                class="absolute right-6 top-1/2 h-20 w-20 -translate-y-1/2 text-base-content/20"
+              />
+              <span
+                class="absolute inset-0 bg-gradient-to-t from-base-100 via-base-100/60 to-transparent"
+                aria-hidden="true"
+              />
+              <span
+                class="relative flex w-full min-w-0 items-end gap-3 p-3 xl:p-4"
+              >
+                <span class="flex min-w-0 flex-1 flex-col leading-tight">
+                  <span
+                    class="kr-text-eyebrow truncate text-[0.65rem] tracking-[0.2em] text-primary"
+                  >
+                    {{ spotlight.eyebrow }}
+                  </span>
+                  <span
+                    class="kr-text-black-lg truncate text-xl drop-shadow-sm lg:text-2xl xl:text-3xl"
+                  >
+                    {{ spotlight.label }}
+                  </span>
+                  <span
+                    v-if="spotlight.blurb"
+                    class="line-clamp-1 text-sm font-medium text-base-content/75 lg:line-clamp-2"
+                  >
+                    {{ spotlight.blurb }}
+                  </span>
+                </span>
+                <span
+                  class="btn btn-primary btn-sm hidden shrink-0 rounded-xl shadow-md @lg:inline-flex"
+                >
+                  Go
+                  <Icon name="kind-icon:arrow-right" class="h-3.5 w-3.5" />
+                </span>
+              </span>
+            </button>
+
+            <section
+              v-for="block in channelBlocks"
+              :key="block.channel.channelKey"
+              :data-channel-key="block.channel.channelKey"
+              class="mb-4 last:mb-0"
+              :aria-label="block.channel.label + ' destinations'"
+            >
+              <header
+                class="sticky -top-3 z-10 -mx-3 mb-2 flex items-center gap-2 border-b border-base-300 bg-base-100/95 px-3 py-2 backdrop-blur xl:-top-4 xl:-mx-4 xl:px-4"
+              >
+                <Icon
+                  :name="block.channel.icon"
+                  class="h-4 w-4 shrink-0 text-primary"
+                />
+                <span class="kr-text-black-sm truncate lg:text-base">
+                  {{ block.channel.label }}
+                </span>
+                <span
+                  v-if="block.channel.room"
+                  class="truncate text-xs font-semibold text-base-content/55"
+                >
+                  {{ block.channel.room }}
+                </span>
+              </header>
+
+              <MaturityToggle
+                v-if="
+                  block.channel.channelKey === 'admin' && showMatureAdminOptIn
+                "
+                variant="resource"
+                class="mb-3"
+                label="Mature previews are off"
+                hidden-text="Enable mature content to open private adult previews in Admin."
+                visible-text="Mature previews are visible."
+              />
+
+              <section
+                v-for="section in block.sections"
+                :key="section.key"
+                class="mb-3 last:mb-0"
+                :aria-label="section.label || block.channel.label"
+              >
+                <button
+                  v-if="section.parent"
+                  type="button"
+                  class="group flex w-full min-w-0 items-center gap-3 rounded-2xl border border-base-300 bg-base-200/50 p-2 text-left transition-colors hover:border-primary/50 hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  :aria-expanded="isSectionOpen(block.channel, section)"
+                  :aria-controls="sectionDomId(block.channel, section)"
+                  @click="toggleSection(block.channel, section)"
                 >
                   <span
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
+                    class="relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
                   >
-                    <Icon
-                      :name="tab.icon || block.channel.icon"
-                      class="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-base-content/30"
-                    />
                     <img
-                      v-if="imageFor(tab.image, block.channel)"
-                      :src="imageFor(tab.image, block.channel)"
-                      :alt="tab.title || tab.label"
+                      v-if="imageFor(section.parent.image, block.channel)"
+                      :src="imageFor(section.parent.image, block.channel)"
+                      alt=""
+                      aria-hidden="true"
                       loading="lazy"
-                      class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      @error="markBroken(imageFor(tab.image, block.channel))"
+                      class="absolute inset-0 h-full w-full object-cover"
+                      @error="
+                        markBroken(
+                          imageFor(section.parent.image, block.channel),
+                        )
+                      "
                     />
-                    <span
-                      class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-base-content/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden="true"
+                    <Icon
+                      v-else
+                      :name="section.parent.icon || block.channel.icon"
+                      class="h-6 w-6 text-base-content/40"
                     />
+                  </span>
+                  <span class="flex min-w-0 flex-1 flex-col leading-tight">
+                    <span class="kr-text-black-sm truncate">
+                      {{ section.label }}
+                    </span>
+                    <span class="truncate text-xs text-base-content/60">
+                      {{ section.tabs.length }}
+                      {{ section.tabs.length === 1 ? 'page' : 'pages' }}
+                    </span>
+                  </span>
+                  <span
+                    v-if="section.admin"
+                    class="kr-text-eyebrow-bold kr-badge-warning-xs"
+                  >
+                    Admin
+                  </span>
+                  <Icon
+                    name="kind-icon:chevron-right"
+                    class="h-4 w-4 shrink-0 text-base-content/60 transition-transform"
+                    :class="
+                      isSectionOpen(block.channel, section) ? 'rotate-90' : ''
+                    "
+                  />
+                </button>
+                <p
+                  v-else-if="section.label"
+                  class="kr-text-eyebrow mb-1.5 flex items-center gap-2 px-1 text-[0.65rem] tracking-[0.18em] text-base-content/55"
+                >
+                  {{ section.label }}
+                  <span
+                    v-if="section.admin"
+                    class="kr-text-eyebrow-bold kr-badge-warning-xs"
+                  >
+                    Admin
+                  </span>
+                </p>
+
+                <div
+                  v-if="isSectionOpen(block.channel, section)"
+                  :id="sectionDomId(block.channel, section)"
+                  class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5 @5xl:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] @5xl:gap-3"
+                  :class="section.parent ? 'mt-2' : ''"
+                >
+                  <button
+                    v-for="(tab, index) in section.tabs"
+                    :key="tab.tabKey"
+                    type="button"
+                    :title="tab.label"
+                    class="kr-launcher-card group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-base-100 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    :class="
+                      isActiveTab(block.channel, tab)
+                        ? 'border-secondary ring-2 ring-secondary'
+                        : 'border-base-300'
+                    "
+                    :style="{ animationDelay: `${Math.min(index, 12) * 25}ms` }"
+                    :aria-current="
+                      isActiveTab(block.channel, tab) ? 'page' : undefined
+                    "
+                    @mouseenter="spotlightOn(block.channel, tab)"
+                    @focus="spotlightOn(block.channel, tab)"
+                    @click="selectTab(block.channel, tab)"
+                  >
                     <span
-                      class="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-base-100/85 shadow-sm backdrop-blur"
-                      aria-hidden="true"
+                      class="relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
                     >
                       <Icon
                         :name="tab.icon || block.channel.icon"
-                        class="h-4 w-4"
+                        class="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-base-content/30"
                       />
+                      <img
+                        v-if="imageFor(tab.image, block.channel)"
+                        :src="imageFor(tab.image, block.channel)"
+                        :alt="tab.title || tab.label"
+                        loading="lazy"
+                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        @error="markBroken(imageFor(tab.image, block.channel))"
+                      />
+                      <span
+                        class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-base-content/50 to-transparent opacity-0 transition-opacity group-hover:opacity-100"
+                        aria-hidden="true"
+                      />
+                      <span
+                        class="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-base-100/85 shadow-sm backdrop-blur"
+                        aria-hidden="true"
+                      >
+                        <Icon
+                          :name="tab.icon || block.channel.icon"
+                          class="h-4 w-4"
+                        />
+                      </span>
+                      <span
+                        v-if="isActiveTab(block.channel, tab)"
+                        class="kr-text-eyebrow-bold absolute right-2 top-2 rounded-full bg-secondary px-2 py-0.5 text-[0.6rem] text-secondary-content shadow"
+                      >
+                        Here
+                      </span>
+                      <span
+                        v-else-if="isAdminOnlyTab(block.channel, tab)"
+                        class="kr-text-eyebrow-bold kr-badge-warning-xs absolute right-2 top-2"
+                        title="Admin-only page"
+                      >
+                        Admin
+                      </span>
                     </span>
-                    <span
-                      v-if="isActiveTab(block.channel, tab)"
-                      class="kr-text-eyebrow-bold absolute right-2 top-2 rounded-full bg-secondary px-2 py-0.5 text-[0.6rem] text-secondary-content shadow"
-                    >
-                      Here
-                    </span>
-                    <span
-                      v-else-if="isAdminOnlyTab(block.channel, tab)"
-                      class="kr-text-eyebrow-bold kr-badge-warning-xs absolute right-2 top-2"
-                      title="Admin-only page"
-                    >
-                      Admin
-                    </span>
-                  </span>
 
-                  <span class="flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
-                    <span
-                      class="kr-text-black-sm line-clamp-2 leading-tight xl:text-base"
-                    >
-                      {{ tab.label }}
+                    <span class="flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
+                      <span
+                        class="kr-text-black-sm line-clamp-2 leading-tight xl:text-base"
+                      >
+                        {{ tab.label }}
+                      </span>
+                      <span
+                        v-if="tab.summary || tab.description"
+                        class="line-clamp-2 text-[0.72rem] font-medium leading-snug text-base-content/65"
+                      >
+                        {{ tab.summary || tab.description }}
+                      </span>
                     </span>
-                    <span
-                      v-if="tab.summary || tab.description"
-                      class="line-clamp-2 text-[0.72rem] font-medium leading-snug text-base-content/65"
-                    >
-                      {{ tab.summary || tab.description }}
-                    </span>
-                  </span>
-                </button>
-              </div>
+                  </button>
+                </div>
+              </section>
             </section>
-          </section>
+          </template>
         </div>
       </div>
     </div>
@@ -1031,12 +997,16 @@ function updateChannelMenuViewport(): void {
   if (!menu) return
 
   channelMenuMaxHeight.value = availableViewportHeight(menu)
-  channelFlyoutMaxHeight.value = channelMenuMaxHeight.value
+  channelFlyoutMaxHeight.value = channelFlyout.value
+    ? availableViewportHeight(channelFlyout.value)
+    : channelMenuMaxHeight.value
 }
 
 function openChannelMenu(): void {
   if (unifiedMobile) {
     mobileSubtabsResetToken.value += 1
+    previewedChannelKey.value = visibleChannels.value[0]?.channelKey || ''
+    channelFlyout.value?.scrollTo({ top: 0, behavior: 'auto' })
   } else {
     previewedChannelKey.value = activeChannel.value.channelKey
     spotlightTabKey.value = ''

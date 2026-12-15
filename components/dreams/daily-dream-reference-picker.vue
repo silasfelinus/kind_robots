@@ -119,9 +119,19 @@
             mode="cards"
             density="sm"
             :loading="loading"
+            :reload-key="artReloadKey"
             empty-label="matching resources"
             @open="pick"
           />
+          <button
+            v-if="items.length"
+            type="button"
+            class="btn btn-ghost btn-sm mt-3 w-full"
+            :disabled="loading"
+            @click="retryArtwork"
+          >
+            Retry artwork
+          </button>
           <button
             v-if="nextAfter !== null"
             type="button"
@@ -151,7 +161,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { isDreamReferenceFile } from '@/utils/dailyDreamReferenceArt'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamRequestStore } from '@/stores/dailyDreamRequestStore'
 import type { GalleryItem } from '@/components/gallery/kr-gallery.vue'
@@ -191,6 +202,9 @@ const thumbs = ref<Record<string, string>>({})
 const loading = ref(false)
 const error = ref('')
 const nextAfter = ref<number | null>(null)
+const artwork = ref<Record<string, string | null>>({})
+const artReloadKey = ref(0)
+let artController: AbortController | null = null
 const canAdd = computed(
   () =>
     !props.disabled &&
@@ -202,13 +216,67 @@ const galleryItems = computed<GalleryItem[]>(() =>
     id: item.id,
     title: item.label,
     description: item.clause,
-    source: item.imageUrl ? { imagePath: item.imageUrl } : undefined,
+    source: imageSource(item) ? { imagePath: imageSource(item) } : undefined,
     placeholderIcon: 'kind-icon:image',
+    placeholderLabel:
+      item.imageUrl && !imageSource(item)
+        ? artwork.value[item.imageUrl] === null
+          ? "Couldn't load"
+          : 'Loading art'
+        : undefined,
     badges: has({ mode: 'fixed', kind: item.kind, id: item.id })
       ? [{ label: '✓ Added', class: 'badge-primary' }]
       : [],
   })),
 )
+function imageSource(item: DailyDreamReferenceCard): string {
+  const url = item.imageUrl || ''
+  return isDreamReferenceFile(url) ? artwork.value[url] || '' : url
+}
+
+async function hydrateArtwork() {
+  artController?.abort()
+  const controller = new AbortController()
+  artController = controller
+  const urls = items.value
+    .map((item) => item.imageUrl || '')
+    .filter((url) => isDreamReferenceFile(url) && !artwork.value[url])
+  await requests.referenceArtwork(urls, controller.signal, (url, blob) => {
+    if (controller.signal.aborted) return
+    artwork.value[url] = blob ? URL.createObjectURL(blob) : null
+    for (const item of items.value) {
+      if (item.imageUrl !== url) continue
+      const key = referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
+      const src = artwork.value[url]
+      if (src) thumbs.value[key] = src
+    }
+  })
+}
+
+async function retryArtwork() {
+  if (loading.value) return
+  const current = epoch
+  artReloadKey.value++
+  loading.value = true
+  try {
+    await hydrateArtwork()
+  } finally {
+    if (current === epoch) loading.value = false
+  }
+}
+
+function releaseArtwork() {
+  artController?.abort()
+  artController = null
+  for (const url of Object.values(artwork.value)) {
+    if (url) URL.revokeObjectURL(url)
+  }
+  artwork.value = {}
+  thumbs.value = Object.fromEntries(
+    Object.entries(thumbs.value).filter(([, url]) => !url.startsWith('blob:')),
+  )
+}
+
 let loadedSearch = ''
 let epoch = 0
 
@@ -247,7 +315,8 @@ function pick(entry: GalleryItem) {
   )
   if (index >= 0) return remove(index)
   labels.value[referenceKey(reference)] = item.label
-  if (item.imageUrl) thumbs.value[referenceKey(reference)] = item.imageUrl
+  const src = imageSource(item)
+  if (src) thumbs.value[referenceKey(reference)] = src
   add(reference)
 }
 function remove(index: number) {
@@ -258,6 +327,7 @@ function remove(index: number) {
     )
 }
 function resetResults() {
+  releaseArtwork()
   epoch++
   items.value = []
   nextAfter.value = null
@@ -266,7 +336,8 @@ function resetResults() {
 }
 watch(
   () => [
-    userStore.userId,
+    userStore.authenticatedUserId,
+    userStore.token,
     userStore.showMature,
     props.isPublic,
     props.isMature,
@@ -302,9 +373,11 @@ async function load(after = 0) {
     for (const item of page.items) {
       const key = referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
       labels.value[key] = item.label
-      if (item.imageUrl) thumbs.value[key] = item.imageUrl
+      const src = imageSource(item)
+      if (src) thumbs.value[key] = src
     }
     nextAfter.value = page.nextAfter
+    await hydrateArtwork()
   } catch (reason) {
     if (epoch === requestEpoch)
       error.value = reason instanceof Error ? reason.message : 'Search failed.'
@@ -327,4 +400,5 @@ function close() {
   open.value = false
   resetResults()
 }
+onBeforeUnmount(resetResults)
 </script>

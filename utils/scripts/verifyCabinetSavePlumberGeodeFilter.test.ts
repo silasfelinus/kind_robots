@@ -173,15 +173,20 @@ for (const heroine of [0, 3]) {
   assert.ok(!run.gears.has(def.code), 'the main path misses the Gear')
 
   if (heroine === 3) {
-    walkTo(run, alcove.door + 0.5)
-    assert.equal(feetRow(run), 21)
+    // The entry pipe's top is row 19, just past a row-18 ledge, and
+    // the alcove's exit pipe rises two rows above its floor. She stands on
+    // each pipe and presses down.
+    assert.ok(jumpTo(run, alcove.door - 2 + 0.5, 18), 'onto the ledge')
+    assert.ok(jumpTo(run, alcove.door + 0.5, 19), 'onto the entry pipe')
     frame(run, [], ['down'])
-    assert.equal(feetRow(run), alcove.floor)
+    assert.equal(feetRow(run), alcove.floor - 2, 'out on the alcove pipe')
     walkTo(run, alcove.gear + 0.5)
+    assert.equal(feetRow(run), alcove.floor)
     assert.ok(run.gears.has(def.code), 'the alcove contains the Gear')
-    walkTo(run, alcove.exit + 0.5)
+    walkTo(run, alcove.exit + 2.5)
+    assert.ok(jumpTo(run, alcove.exit + 0.5, alcove.floor - 2), 'exit pipe')
     frame(run, [], ['down'])
-    assert.equal(feetRow(run), 21)
+    assert.equal(feetRow(run), 19)
     assert.ok(Math.abs(run.hero.x - (alcove.door + 0.5) * TILE) <= TILE)
   }
 
@@ -202,6 +207,40 @@ for (const heroine of [0, 3]) {
   assert.ok(nodeReachable('w7-start', run.progress))
   assert.equal(run.gears.has(def.code), heroine === 3)
   assert.ok(!run.roseRailsPowered, 'no chapel clear required')
+}
+
+// Lose a life in the real boss arena, not through a direct die() call.
+// The reached filter-bed checkpoint must survive the restart and the
+// same ordinary controls must be sufficient to finish the castle.
+{
+  const run = fromMap()
+  const mode = () => run.mode as string
+  pilotUntil(run, () => run.locked)
+  assert.equal(mode(), 'play')
+  assert.ok(run.locked, 'entered the Prism Mole arena')
+  assert.ok(run.checkpoints[0]?.reached)
+  const flag = run.checkpoints[0]!
+  const lives = run.lives
+  const deaths = run.deaths
+  for (let i = 0; i < 60 * 90 && mode() === 'play'; i++) frame(run)
+  assert.equal(mode(), 'dying', 'unattended boss fight costs a life')
+  for (let i = 0; i < 240 && mode() !== 'play'; i++) frame(run)
+  assert.equal(mode(), 'play')
+  assert.equal(run.lives, lives - 1)
+  assert.equal(run.deaths, deaths + 1)
+  assert.ok(run.checkpoints[0]?.reached)
+  assert.ok(Math.abs(run.hero.x - flag.x) < TILE, 'filter-bed respawn')
+  assert.ok(Math.abs(run.hero.y + HERO_TALL - flag.y) < TILE)
+  assert.equal(run.locked, false, 'arena resets on respawn')
+  assert.equal(run.boss?.hp, 3)
+  pilotUntil(run, () => mode() !== 'play', 60 * 360)
+  assert.equal(mode(), 'clear', 'castle is still beatable after respawn')
+  assert.equal(run.boss?.hp, 0)
+  for (let i = 0; i < 1200 && mode() !== 'map'; i++)
+    frame(run, [], mode() === 'victory' && i % 30 === 0 ? ['a'] : [])
+  assert.equal(mode(), 'map')
+  assert.ok(run.done.has('6-castle'))
+  assert.ok(nodeReachable('w7-start', run.progress))
 }
 
 console.log('Geode Filter: prism alcove, Prism Mole phases and Prism Split: ok')

@@ -7255,6 +7255,52 @@ function neonAtticCell(local: number, row: number): string | undefined {
   return '.'
 }
 
+/** Secret: the Gear is up a brass-block high road over the LANTERN module.
+ * Three brass steps climb from the glazed roof to the road, and the Gear's
+ * brass perch sits across a gap over the LANTERN sign that only a
+ * full-speed long jump clears. A walking jump falls short to the roof. */
+export const NEON_GEAR_MODULE = 4
+const NEON_GEAR_BASE = NEON_ROOF_START + NEON_GEAR_MODULE * NEON_ROOF_WIDTH
+export const NEON_HIGH_ROAD = {
+  steps: [
+    {
+      row: NEON_ROOF_ROW - 3,
+      from: NEON_GEAR_BASE + 3,
+      to: NEON_GEAR_BASE + 5,
+    },
+    {
+      row: NEON_ROOF_ROW - 6,
+      from: NEON_GEAR_BASE + 7,
+      to: NEON_GEAR_BASE + 9,
+    },
+    {
+      row: NEON_ROOF_ROW - 9,
+      from: NEON_GEAR_BASE + 11,
+      to: NEON_GEAR_BASE + 13,
+    },
+  ],
+  road: {
+    row: NEON_ROOF_ROW - 12,
+    from: NEON_GEAR_BASE + 15,
+    to: NEON_GEAR_BASE + 21,
+  },
+  perch: {
+    row: NEON_ROOF_ROW - 12,
+    from: NEON_GEAR_BASE + 31,
+    to: NEON_GEAR_BASE + 33,
+  },
+  gear: { col: NEON_GEAR_BASE + 32, row: NEON_ROOF_ROW - 13 },
+}
+
+function neonHighRoadCell(col: number, row: number): string | undefined {
+  const h = NEON_HIGH_ROAD
+  if (col === h.gear.col && row === h.gear.row) return '*'
+  for (const run of [...h.steps, h.road, h.perch])
+    if (row === run.row && col >= run.from && col <= run.to) return 'B'
+  if (row === h.road.row - 1 && col > h.road.from && col < h.road.to) return 'o'
+  return undefined
+}
+
 function neonTilesRows(spine: string[]): string[] {
   return spine.map((line, row) => {
     const roof = Array.from(
@@ -7267,6 +7313,10 @@ function neonTilesRows(spine: string[]): string[] {
         if (row >= NEON_ROOF_ROW) {
           if (gap) return row === NEON_ROOF_ROW ? ':' : '.'
           return row === NEON_ROOF_ROW && local < 16 ? 'f' : '#'
+        }
+        if (module === NEON_GEAR_MODULE) {
+          const road = neonHighRoadCell(col, row)
+          if (road) return road
         }
         if (module === NEON_ATTIC_MODULE) {
           const attic = neonAtticCell(local, row)
@@ -7299,7 +7349,7 @@ function neonTilesRows(spine: string[]): string[] {
         return local >= 4 && local <= 16 && local % 3 === 1 ? 'o' : '.'
       },
     ).join('')
-    return line.replace('G', '.') + roof
+    return line.replace('G', '.').replace('*', '.') + roof
   })
 }
 

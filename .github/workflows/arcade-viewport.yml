@@ -7,7 +7,10 @@ on:
       - 'components/zuzu-showdown/**'
       - 'utils/zuzuShowdown/**'
       - 'utils/arcade/**'
+      - 'stores/arcadeStore.ts'
       - 'utils/scripts/arcadeCabinetFixture.mjs'
+      - 'utils/scripts/arcadeCiScope.mjs'
+      - 'utils/scripts/arcadeCiScope.test.mjs'
       - 'utils/scripts/verifyArcadeViewport.browser.test.mjs'
       - 'utils/scripts/verifyArcadeColdOpen.browser.test.mjs'
       - 'utils/scripts/checkArcadeColdOpenLive.mjs'
@@ -25,28 +28,40 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
 
+      - name: Select affected viewport and guest-start cases
+        id: scope
+        run: node utils/scripts/arcadeCiScope.mjs
+
       - name: Install dependencies
+        if: steps.scope.outputs.viewport == 'true' || steps.scope.outputs.coldOpen == 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: '0'
 
       - name: Install headless Chromium
+        if: steps.scope.outputs.viewport == 'true' || steps.scope.outputs.coldOpen == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Real Arcade cabinet responsive matrix
+        if: steps.scope.outputs.viewport == 'true'
         run: node utils/scripts/verifyArcadeViewport.browser.test.mjs
         env:
+          ARCADE_TEST_SLUGS: ${{ steps.scope.outputs.slugs }}
           ARCADE_VIEWPORT_SHOTS: test-results/arcade-viewport
 
       - name: Guest cold-open START and touch interaction matrix
+        if: steps.scope.outputs.coldOpen == 'true'
         run: node utils/scripts/verifyArcadeColdOpen.browser.test.mjs
         env:
+          ARCADE_TEST_SLUGS: ${{ steps.scope.outputs.slugs }}
           ARCADE_COLD_OPEN_SHOTS: test-results/arcade-cold-open
 
       - name: Preserve screenshots for visual review

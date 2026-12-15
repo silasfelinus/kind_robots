@@ -13,8 +13,6 @@ on:
       - 'utils/gameOfCaptains/multiplayer/expeditionPaintings.ts'
       - 'server/api/game-of-captains/**'
       - 'server/api/art/images/**'
-  schedule:
-    - cron: '17 17 * * *'
 
 permissions:
   contents: read

@@ -437,11 +437,28 @@
             >
               Save key in password manager
             </button>
-            <p class="kr-text-dim-xs">
-              Optional local Windows runtime. Your account identifies your
-              requests. Save a verified key using your browser password manager
-              on a trusted device. Remove it in your browser's password
-              settings.
+            <label class="flex w-full items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                class="toggle toggle-sm"
+                :checked="voice.autoConnectEnabled"
+                :disabled="
+                  voice.credentialVaultBusy && !voice.autoConnectEnabled
+                "
+                @change="
+                  voice.setAutoConnect(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+              />
+              Remember and auto-connect on this browser
+            </label>
+            <p class="kr-text-dim-xs w-full">
+              Save the verified local key in your browser password manager on a
+              trusted device. Automatic connection uses its silent sign-in
+              setting. No key is stored in application preferences. Turning this
+              off stops automatic sign-in; remove the saved key in your
+              browser's password settings to forget it completely.
             </p>
             <p
               v-if="voice.credentialVaultMessage"
@@ -1359,7 +1376,10 @@ watch(
     credential.value = ''
     utterance.value = ''
     workDrafts.value = [emptyDraft()]
-    if (allowed.value) void agents.refresh()
+    if (allowed.value) {
+      void agents.refresh()
+      voice.restoreRelayConnection()
+    } else voice.restoreRelayConnection()
   },
   { flush: 'sync' },
 )
@@ -1384,6 +1404,7 @@ async function repairPlacement() {
 if (import.meta.client && allowed.value) {
   void agents.refresh()
   listener.loadSetting(user.user?.id)
+  voice.restoreRelayConnection()
 }
 
 watch(

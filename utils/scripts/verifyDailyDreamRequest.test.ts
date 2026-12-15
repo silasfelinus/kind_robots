@@ -204,6 +204,18 @@ assert.ok(studio.includes(':output-kind="output.kind"'))
 assert.ok(referencePicker.includes("mode: 'random'"))
 assert.ok(referencePicker.includes("mode: 'fixed'"))
 assert.ok(referencePicker.includes('epoch !== requestEpoch'))
+assert.ok(referencePicker.includes('requests.referenceArtwork('))
+assert.ok(referencePicker.includes('artController?.abort()'))
+assert.ok(referencePicker.includes('URL.revokeObjectURL(url)'))
+assert.ok(referencePicker.includes(':reload-key="artReloadKey"'))
+assert.ok(store.includes("Authorization: 'Bearer ' + token"))
+assert.ok(store.includes('viewer === userStore.authenticatedUserId'))
+assert.ok(store.includes('token === userStore.token'))
+const referenceArt = readFileSync('utils/dailyDreamReferenceArt.ts', 'utf8')
+assert.ok(referenceArt.includes('const CONCURRENCY = 3'))
+assert.ok(referenceArt.includes('urls.filter(isDreamReferenceFile)'))
+assert.ok(referenceArt.includes('response.status !== 429'))
+assert.ok(referenceArt.includes('if (!signal.aborted) receive(url, blob)'))
 
 // Random selections are server-only and must exactly cover the original slots.
 const randomSlots = dailyDreamReferenceSlots(referenced).filter(

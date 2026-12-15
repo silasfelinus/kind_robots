@@ -7388,6 +7388,35 @@ export function chimneyRoofRow(col: number): number {
     2 * Math.max(0, Math.min(5, Math.floor((col - CHIMNEY_CHASE.from) / 24)))
   )
 }
+/** Sub and secret: a brick flue stands on the second roof, open at the
+ * hearth so the ordinary run passes beneath it. Four zigzag soot ledges
+ * climb inside to the Gear under the capped crown. The climb and the drop
+ * back cost about the slack the rising tide leaves before the bell. */
+const FLUE_LEFT = CHIMNEY_CHASE.from + 24 + 14
+export const CHIMNEY_FLUE = {
+  left: FLUE_LEFT,
+  right: FLUE_LEFT + 5,
+  cap: 3,
+  wallBottom: 14,
+  ledges: [
+    { row: 16, from: FLUE_LEFT + 1, to: FLUE_LEFT + 2 },
+    { row: 13, from: FLUE_LEFT + 3, to: FLUE_LEFT + 4 },
+    { row: 10, from: FLUE_LEFT + 1, to: FLUE_LEFT + 2 },
+    { row: 7, from: FLUE_LEFT + 3, to: FLUE_LEFT + 4 },
+  ],
+  gear: { col: FLUE_LEFT + 4, row: 6 },
+}
+function chimneyFlueCell(col: number, row: number): string | undefined {
+  const f = CHIMNEY_FLUE
+  if (col < f.left || col > f.right) return undefined
+  if (col === f.gear.col && row === f.gear.row) return '*'
+  if (row === f.cap) return '#'
+  if ((col === f.left || col === f.right) && row > f.cap && row <= f.wallBottom)
+    return '#'
+  for (const ledge of f.ledges)
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  return undefined
+}
 function chimneyChaseRows(spine: string[]): string[] {
   const chase = CHIMNEY_CHASE
   return spine.map((line, row) => {
@@ -7395,13 +7424,15 @@ function chimneyChaseRows(spine: string[]): string[] {
       const col = chase.from + i
       const floor = chimneyRoofRow(col)
       if (row >= floor) return '#'
+      const flue = chimneyFlueCell(col, row)
+      if (flue) return flue
       if (row !== floor - 1) return '.'
       if (col === chase.bell) return 'K'
       if (col === chase.to - 4) return 'G'
       if (i % 24 === 7 || i % 24 === 10 || i % 24 === 13) return 'o'
       return '.'
     }).join('')
-    return line.replace('G', '.') + roofs
+    return line.replace('G', '.').replace('*', '.') + roofs
   })
 }
 

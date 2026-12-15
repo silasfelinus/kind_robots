@@ -92,6 +92,9 @@ jobs:
       - name: Kind Radio dial contract
         run: npx tsx utils/scripts/verifyKindRadio.test.ts
 
+      - name: Chat Friend texting contract
+        run: npm run test:chat-friend
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

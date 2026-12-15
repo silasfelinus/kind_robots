@@ -1,0 +1,57 @@
+/// Chat Friend texting (chat-friend phase 1). One thread per user and partner,
+/// keyed by `partnerKey` ("bot:12" or "character:34") so the pair is unique
+/// without a nullable compound key. partnerKind, origin, sender, kind and
+/// status are short strings validated by utils/chatFriend.ts. botId and
+/// characterId are indexed scalars rather than back-relations on Bot,
+/// Character or User, like TextJob.userId.
+model ChatThread {
+  id             Int           @id @default(autoincrement())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now()) @updatedAt
+  userId         Int
+  partnerKey     String        @db.VarChar(40)
+  partnerKind    String        @db.VarChar(16)
+  botId          Int?
+  characterId    Int?
+  origin         String        @default("DIRECT") @db.VarChar(24)
+  scene          String?       @db.Text
+  isFavorite     Boolean       @default(false)
+  favoriteOrder  Int?
+  unreadCount    Int           @default(0)
+  lastMessageAt  DateTime?
+  summary        String?       @db.Text
+  muteFirstTexts Boolean       @default(false)
+  messages       ChatMessage[]
+
+  @@unique([userId, partnerKey])
+  @@index([userId, lastMessageAt])
+  @@index([botId])
+  @@index([characterId])
+}
+
+/// One text in a ChatThread. A USER text carries the TextJob that answers it
+/// (textJobId) and the receipt status read from that job: DELIVERED while it
+/// waits, READ once a worker claims it, DONE when the PARTNER reply has landed
+/// (replyToId points back at the USER text), FAILED when the job did not
+/// finish. clientId is the sender's request id, so a resent text is saved
+/// once.
+model ChatMessage {
+  id           Int        @id @default(autoincrement())
+  createdAt    DateTime   @default(now())
+  threadId     Int
+  sender       String     @db.VarChar(16)
+  kind         String     @default("TEXT") @db.VarChar(16)
+  content      String     @db.Text
+  expression   String?    @db.VarChar(24)
+  status       String     @default("DONE") @db.VarChar(16)
+  textJobId    Int?       @unique
+  replyToId    Int?       @unique
+  readByUserAt DateTime?
+  error        String?    @db.VarChar(300)
+  clientId     String?    @db.VarChar(64)
+  thread       ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, clientId])
+  @@index([threadId, id])
+  @@index([threadId, sender, status])
+}

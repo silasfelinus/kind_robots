@@ -6992,22 +6992,36 @@ function geodeGalleryCell(i: number, row: number, late: boolean): string {
   const col = i % GEODE_FILTER_ROOM
   const layout = (chamber + (late ? 2 : 0)) % 4
   const ribs = [
-    [[14, 2], [34, 1], [54, 2]],
-    [[12, 1], [29, 2], [49, 3]],
-    [[17, 3], [39, 1], [55, 2]],
-    [[10, 2], [32, 3], [53, 1]],
+    [
+      [14, 2],
+      [34, 1],
+      [54, 2],
+    ],
+    [
+      [12, 1],
+      [29, 2],
+      [49, 3],
+    ],
+    [
+      [17, 3],
+      [39, 1],
+      [55, 2],
+    ],
+    [
+      [10, 2],
+      [32, 3],
+      [53, 1],
+    ],
   ][layout]!
   if (
     ribs.some(
-      ([at, height]) =>
-        col >= at! && col <= at! + 2 && row >= 21 - height!,
+      ([at, height]) => col >= at! && col <= at! + 2 && row >= 21 - height!,
     )
   )
     return 'B'
   const shelf = 20 + layout * 3
   if (row === 16 && col >= shelf && col <= shelf + 7) return '='
-  if (row === 15 && col >= shelf + 1 && col <= shelf + 6 && col % 2)
-    return 'o'
+  if (row === 15 && col >= shelf + 1 && col <= shelf + 6 && col % 2) return 'o'
   if (row === 20 && col === 64 && chamber % 3 === 1) return '+'
   return '.'
 }

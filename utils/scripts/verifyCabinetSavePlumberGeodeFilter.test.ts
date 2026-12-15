@@ -50,8 +50,10 @@ assert.ok(
 for (const bank of GEODE_FILTER.banks) {
   for (let col = bank.from; col < bank.from + bank.width; col++)
     assert.ok(stage.solid[21 * stage.cols + col], 'recoverable bank floor')
-  const ribs = Array.from({ length: bank.width }, (_, i) => bank.from + i)
-    .filter((col) => stage.solid[20 * stage.cols + col] === SOLID_BLOCK)
+  const ribs = Array.from(
+    { length: bank.width },
+    (_, i) => bank.from + i,
+  ).filter((col) => stage.solid[20 * stage.cols + col] === SOLID_BLOCK)
   assert.ok(ribs.length >= 80, 'authored inspection obstacles on each bank')
 }
 assert.equal(stage.doors.length, 2)

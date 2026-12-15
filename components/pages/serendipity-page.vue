@@ -186,6 +186,7 @@
         :style="stageArtStyle"
       >
         <section
+          :key="(user.user?.id || 0) + ':' + companionName"
           class="serendipity-stage relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
           :class="{ 'serendipity-cabaret': isSabrina }"
           aria-label="Companion stage"

@@ -401,3 +401,5 @@ assert.doesNotMatch(portraitPlaybackStore, /\/api\/art\/enqueue|method:\s*'POST'
 assert.match(component, /data-testid="serendipity-portrait-playback"/)
 assert.match(component, /portraitPlayback\.clear\(\)/)
 assert.match(component, /prefers-reduced-motion: reduce/)
+
+assert.match(component, /:key="\(user\.user\?\.id \|\| 0\) \+ ':' \+ companionName"/)

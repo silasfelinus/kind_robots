@@ -13939,7 +13939,7 @@ export const QUARTZ_KEEP: StageDef = {
  * code preserves Gen-1 6-4 for the castle. Upper windward shelf, brittle
  * intermediate crystal floors, inspection checkpoint and lower Rose rails.
  * Falling Up reverses the descent beneath a sealed crystal ceiling.
- * The final mimic-puddle Test is authored in a later slice.
+ * The final Test offers an upper glide deck or a lower mimic-puddle run.
  */
 export const LONG_DROP_NODE_ID = '6-4'
 export const LONG_DROP = (() => {
@@ -13969,6 +13969,13 @@ export const LONG_DROP = (() => {
     pearl: { col: mid.from + 60, row: mid.row - 8 },
   }
   const finish = terraces[9]!
+  const test = {
+    from: next,
+    to: next + 79,
+    floor: finish.row + 12,
+    deck: { from: next + 7, to: next + 57, row: finish.row + 4 },
+    mimics: [22, 36, 50].map((offset) => next + offset),
+  }
   const rails = [
     [finish.from + 29, finish.from + 31],
     [finish.from + 53, finish.from + 55],
@@ -13981,14 +13988,26 @@ export const LONG_DROP = (() => {
     checkpoint: { col: mid.from + 25, row: mid.row },
     finish,
     rails,
-    goal: finish.to - 5,
-    rows: finish.row + 3,
-    width: next,
+    test,
+    goal: test.to - 5,
+    rows: test.floor + 3,
+    width: test.to + 1,
   }
 })()
 
 function longDropCell(col: number, row: number): string {
   const drop = LONG_DROP
+  const test = drop.test
+  if (col >= test.from) {
+    if (row >= test.floor) return '#'
+    if (row === test.floor - 1 && test.mimics.includes(col)) return 'i'
+    if (row === test.floor - 1 && col === drop.goal) return 'G'
+    if (row === test.deck.row && col >= test.deck.from && col <= test.deck.to)
+      return '='
+    if (row === test.deck.row - 1 && col >= test.deck.from && col <= test.deck.to)
+      return col % 6 === 0 ? 'o' : '.'
+    return '.'
+  }
   const terrace = drop.terraces.find((t) => col >= t.from && col <= t.to)!
   if (
     drop.rails.some(([from, to]) => col >= from && col <= to) &&
@@ -14018,7 +14037,6 @@ function longDropCell(col: number, row: number): string {
   if (col === 8) return '7'
   if (drop.crystals.some((span) => col === span.from - 8)) return '5'
   if (col === drop.checkpoint.col) return 'K'
-  if (col === drop.goal) return 'G'
   // Fresh bellows before the second half and after the brittle floors.
   if (col === drop.terraces[4]!.from + 5 || col === drop.finish.from + 5)
     return '7'

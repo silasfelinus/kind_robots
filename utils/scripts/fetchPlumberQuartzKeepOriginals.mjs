@@ -7,11 +7,25 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { fetchPinnedArtFile } from './fetchPinnedArtFile.mjs'
 
-const root = process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
+const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
+assert.ok(['quartz-keep', 'long-drop', 'long-drop-shaft-review'].includes(batch))
+const root =
+  process.env.PLUMBER_ART_ORIGINALS ??
+  process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const token = process.env.KR_API_TOKEN
 assert.ok(root && token, 'Original-art audit requires its private inputs')
 const origin = 'https://kindrobots.org'
-const assets = [
+const assets =
+  batch === 'long-drop'
+    ? [
+        ['long-drop-side-cave', 83742, 289878],
+        ['long-drop-crystal-floor', 83743, 289879],
+        ['long-drop-wind-vent', 83744, 289880],
+        ['long-drop-mid-ledge', 83745, 289881],
+      ]
+    : batch === 'long-drop-shaft-review'
+      ? [['long-drop-shaft-c2', 83776, 290053]]
+      : [
   ['quartz-keep-backdrop', 83736, 289844],
   ['quartz-keep-cutting-room', 83737, 289845],
   ['quartz-keep-warden', 83738, 289846],

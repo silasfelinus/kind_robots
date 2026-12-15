@@ -1,0 +1,80 @@
+name: Long Drop installed-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-long-drop-cabinet.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-long-drop-cabinet.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  long-drop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLUMBER_ART_BATCH: long-drop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
+      - name: Verify credential-free cabinet fixture
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      - name: Fetch replacement shaft for separate visual review (read only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_BATCH: long-drop-shaft-review
+          PLUMBER_ART_ORIGINALS: test-results/plumber-long-drop/shaft-review
+        run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
+      - name: Fetch four reviewed originals (read only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/long-drop-originals
+        run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
+      - name: Verify original art at phone tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/long-drop-originals
+          PLUMBER_ART_CAPTURES: test-results/plumber-long-drop/originals
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      # Owner's standing approval covers four reviewed non-overwriting keepers.
+      - name: Install and verify exact reviewed media
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_INSTALLED: ${{ runner.temp }}/long-drop-installed
+          PLUMBER_ART_MODE: deliver
+          DELIVERY_APPROVAL: APPROVED_CURATED_ART_DELIVERY
+        run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
+      - name: Verify installed art at phone tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/long-drop-installed
+          PLUMBER_ART_CAPTURES: test-results/plumber-long-drop/installed
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-long-drop-cabinet
+          path: test-results/plumber-long-drop/
+          if-no-files-found: warn
+          retention-days: 14

@@ -10825,9 +10825,42 @@ export class PlumberRun implements ArcadeGameInstance {
     return true
   }
 
+  get prismCopies() {
+    const split = this.wildwaterActive ? this.wildwater?.prismSplit : undefined
+    return (split?.bridges ?? []).map((bridge) => ({
+      x: this.hero.x + bridge.offset * TILE,
+      color: bridge.color,
+      offset: bridge.offset,
+    }))
+  }
+
+  private prismBridgeLit(bridge: { row: number; from: number }): boolean {
+    return this.wildwaterCells.has(bridge.row * this.stage.cols + bridge.from)
+  }
+
+  private updatePrismSplit(): boolean {
+    const split = this.wildwater?.prismSplit
+    if (!split) return true
+    for (const bridge of split.bridges) {
+      if (this.prismBridgeLit(bridge)) continue
+      const x = this.hero.x + bridge.offset * TILE
+      if (
+        !this.ground ||
+        Math.abs(x - (bridge.plate.col + 0.5) * TILE) > 10 ||
+        Math.abs(this.hero.y + TALL - bridge.plate.row * TILE) > 3
+      )
+        continue
+      for (let col = bridge.from; col <= bridge.to; col++)
+        this.addWildwaterTile(col, bridge.row, SOLID_LEDGE)
+      playPlumberCue(this.sound, 'portal')
+    }
+    return split.bridges.every((bridge) => this.prismBridgeLit(bridge))
+  }
+
   private collectWildPearl() {
     const wild = this.wildwater
     if (!wild || !this.wildwaterActive) return
+    if (!this.updatePrismSplit()) return
     if (wild.clockStops && !this.clockStopLandings) return
     const pair = wild.mirrorPair
     if (pair && this.mirrorPairTicks < pair.hold) {
@@ -21779,6 +21812,49 @@ export class PlumberRun implements ArcadeGameInstance {
         10,
         '#d6f0ff',
       )
+    }
+    const split = wild.prismSplit
+    if (split) {
+      for (const bridge of split.bridges) {
+        const lit = this.prismBridgeLit(bridge)
+        const plateX = bridge.plate.col * TILE
+        const plateY = bridge.plate.row * TILE
+        g.save()
+        g.fillStyle = bridge.color
+        g.fillRect(plateX, plateY - 3, TILE, 3)
+        g.globalAlpha *= lit ? 0.85 : 0.25
+        g.fillRect(
+          bridge.from * TILE,
+          bridge.row * TILE,
+          (bridge.to - bridge.from + 1) * TILE,
+          4,
+        )
+        g.restore()
+      }
+      for (const copy of this.prismCopies) {
+        g.save()
+        if (copy.offset) {
+          g.globalAlpha *= 0.55
+          this.drawHeroSprite(g, copy.x, this.hero.y + TALL + 1, null)
+        }
+        g.strokeStyle = copy.color
+        g.lineWidth = 2
+        g.beginPath()
+        g.arc(copy.x, this.hero.y + TALL / 2, 14, 0, Math.PI * 2)
+        g.stroke()
+        g.restore()
+      }
+      const next = split.bridges.find((bridge) => !this.prismBridgeLit(bridge))
+      if (next)
+        this.text(
+          g,
+          'ALIGN THE MATCHING REFLECTION',
+          (next.plate.col + 0.5) * TILE,
+          next.plate.row * TILE - 30,
+          10,
+          next.color,
+        )
+      if (next) return
     }
     const pair = wild.mirrorPair
     if (pair) {

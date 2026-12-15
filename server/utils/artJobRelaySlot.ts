@@ -42,7 +42,13 @@ export async function releaseAbandonedRelayClaims(
 ): Promise<ReleasedRelayClaim[]> {
   const held = await prisma.artJob.findMany({
     where: { status: 'RUNNING', claimedBy },
-    select: { id: true, attempts: true, claimedAt: true, error: true, payload: true },
+    select: {
+      id: true,
+      attempts: true,
+      claimedAt: true,
+      error: true,
+      payload: true,
+    },
   })
 
   const released: ReleasedRelayClaim[] = []

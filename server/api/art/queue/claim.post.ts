@@ -174,7 +174,12 @@ export default defineEventHandler(async (event) => {
       if (
         canRecoverMesh &&
         isMesh3dRequest(payload) &&
-        meshLeaseOwnerMatches(heldMesh, claimedBy, heldMesh.attempts, now.getTime())
+        meshLeaseOwnerMatches(
+          heldMesh,
+          claimedBy,
+          heldMesh.attempts,
+          now.getTime(),
+        )
       ) {
         const renewed = await prisma.artJob.updateMany({
           where: {
@@ -190,7 +195,8 @@ export default defineEventHandler(async (event) => {
         if (renewed.count === 1) {
           return {
             success: true,
-            message: 'Recover the existing mesh attempt before claiming new work.',
+            message:
+              'Recover the existing mesh attempt before claiming new work.',
             data: {
               job: decodeArtJobPayload({ ...heldMesh, claimedAt: now }),
               meshRecovery: true,
@@ -345,7 +351,11 @@ export default defineEventHandler(async (event) => {
         attempts: { gte: MAX_ATTEMPTS },
         OR: [
           { attemptFingerprint: null },
-          { NOT: { attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX } } },
+          {
+            NOT: {
+              attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
+            },
+          },
         ],
       },
       data: {
@@ -399,7 +409,13 @@ export default defineEventHandler(async (event) => {
               claimedAt: { lt: staleBefore },
               OR: [
                 { attemptFingerprint: null },
-                { NOT: { attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX } } },
+                {
+                  NOT: {
+                    attemptFingerprint: {
+                      startsWith: MESH3D_FINGERPRINT_PREFIX,
+                    },
+                  },
+                },
               ],
             },
           ],
@@ -437,7 +453,9 @@ export default defineEventHandler(async (event) => {
               candidate.status !== 'PENDING' ||
               candidate.engine !== 'COMFY' ||
               candidate.projectSlug !== 'holodeck' ||
-              !candidate.attemptFingerprint?.startsWith(MESH3D_FINGERPRINT_PREFIX))
+              !candidate.attemptFingerprint?.startsWith(
+                MESH3D_FINGERPRINT_PREFIX,
+              ))
           )
             return false
           return artJobClaimableBy(candidate.payload, {

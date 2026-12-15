@@ -49,14 +49,28 @@ export default defineEventHandler(async (event) => {
       if (job.status !== 'PENDING')
         throw createError({
           statusCode: 409,
-          message: 'Only pending mesh jobs can be cancelled without reconciliation.',
+          message:
+            'Only pending mesh jobs can be cancelled without reconciliation.',
         })
       const cancelled = await prisma.artJob.updateMany({
-        where: { id, status: 'PENDING', attempts: job.attempts, payload: job.payload },
-        data: { status: 'CANCELLED', claimedAt: null, claimedBy: null, error: reason },
+        where: {
+          id,
+          status: 'PENDING',
+          attempts: job.attempts,
+          payload: job.payload,
+        },
+        data: {
+          status: 'CANCELLED',
+          claimedAt: null,
+          claimedBy: null,
+          error: reason,
+        },
       })
       if (cancelled.count !== 1)
-        throw createError({ statusCode: 409, message: 'Mesh job changed; refresh.' })
+        throw createError({
+          statusCode: 409,
+          message: 'Mesh job changed; refresh.',
+        })
       return {
         success: true,
         message: 'Pending mesh job cancelled.',

@@ -87,6 +87,7 @@ export const WORDMARKS = [
   w('admin/coat-dance', 'coat', 'Coat Dance'),
   w('admin/coloring', 'crayon', 'Coloring Book'),
   w('admin/comic-studio', 'comic', 'Comic Studio'),
+  w('admin/command-center', 'studioTeal', 'Command Center'),
   w('admin/conductor-app', 'studioBlue', 'Conductor App'),
   w('admin/daily-pitches', 'dream', 'Daily Dream', { sub: 'Projects' }),
   w('admin/dead-air', 'glitch', 'Dead Air'),

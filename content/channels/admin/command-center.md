@@ -4,6 +4,7 @@ channelKey: admin
 tabKey: command-center
 label: Command Center
 title: Command Center
+titleArt: /title-art/admin-command-center.webp
 subtitle: Private operations cockpit
 summary: Watch your services at a glance
 description: One private screen of operational habitats, starting with a live ArtQueue summary.

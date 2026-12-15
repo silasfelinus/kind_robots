@@ -34,6 +34,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const busy = ref(false)
   const pending = ref<ChatRequest | null>(null)
   const reply = ref('')
+  const replyId = ref<number | null>(null)
   const status = ref('')
   const error = ref('')
   let generation = 0
@@ -61,6 +62,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     busy.value = false
     pending.value = null
     reply.value = ''
+    replyId.value = null
     status.value = ''
     error.value = ''
   }
@@ -122,6 +124,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     mode.value = next
     preference(next)
     reply.value = ''
+    replyId.value = null
     error.value = ''
     status.value = ''
   }
@@ -168,6 +171,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     const turn = ++generation
     busy.value = true
     reply.value = ''
+    replyId.value = null
     error.value = ''
     status.value = 'Submitting private chat turn…'
     try {
@@ -199,6 +203,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
             return false
           }
           reply.value = job.result.text
+          replyId.value = job.id
           status.value = 'Reply received.'
           return true
         }
@@ -274,6 +279,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     busy,
     pending,
     reply,
+    replyId,
     status,
     error,
     refresh,

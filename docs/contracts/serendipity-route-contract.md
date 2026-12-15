@@ -183,3 +183,18 @@ active microphone capture, text generation and playback skip automatic
 switches. Missing or corrupt variants retain the current portrait. The browser
 does not enqueue or generate images. The low-priority Krea2 img2img benchmark
 and future scheduler-backed dynamic generation are separate steps.
+
+## Automatic private chat reply speech (t-025)
+
+Each account/browser and companion mode may explicitly select an installed
+local device voice and enable automatic reply speech. The completed TextJob
+receipt is the delivery identity; the current chat session attempts automatic
+playback once, without resubmitting text jobs. Only localService voices are
+eligible. The existing relay playback lease prevents native/browser feedback;
+pause browser capture before requesting it, then require a new explicit
+microphone start. No cloud fallback, no automatic reading of restored old
+replies, no speech on hidden or abandoned views. Account/maturity changes,
+navigation, disconnect and newer turns invalidate pending playback.
+Replies exceeding the existing 2000-character playback bound remain visible
+as text. The separate character voice profile and neural rendering work
+remains authoritative for model-backed acting and audio LoRA.

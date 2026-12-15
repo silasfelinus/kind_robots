@@ -306,6 +306,31 @@
             >
               <p class="text-xs font-bold text-primary">{{ companionName }}</p>
               <p class="whitespace-pre-wrap break-words">{{ chat.reply }}</p>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs"
+                  :disabled="replySpeech.preparing || voice.playbackBusy"
+                  @click="speakChatReply(false)"
+                >
+                  Speak reply
+                </button>
+                <button
+                  v-if="voice.playbackBusy || replySpeech.preparing"
+                  type="button"
+                  class="btn btn-ghost btn-xs"
+                  @click="replySpeech.cancel()"
+                >
+                  Stop reply
+                </button>
+                <span class="kr-text-dim-xs" role="status">
+                  {{
+                    replySpeech.preparing
+                      ? 'Preparing speech…'
+                      : replySpeech.message
+                  }}
+                </span>
+              </div>
             </div>
             <p
               v-if="chat.status"
@@ -501,6 +526,74 @@
           </div>
         </details>
 
+        <details
+          class="kr-panel-tint-compact"
+          data-testid="serendipity-reply-speech"
+        >
+          <summary class="cursor-pointer text-xs font-semibold">
+            Spoken replies · {{ companionName }}
+          </summary>
+          <div class="mt-2 flex flex-wrap items-end gap-2">
+            <label class="min-w-32 flex-1 text-xs">
+              Local output voice
+              <select
+                class="select select-sm mt-1 w-full"
+                :value="replySpeech.preference.voiceId"
+                @change="
+                  replySpeech.selectVoice(
+                    ($event.target as HTMLSelectElement).value,
+                  )
+                "
+              >
+                <option value="" disabled>Choose a local voice</option>
+                <option
+                  v-if="
+                    replySpeech.preference.voiceId &&
+                    !replySpeech.devices.some(
+                      (entry) => entry.id === replySpeech.preference.voiceId,
+                    )
+                  "
+                  :value="replySpeech.preference.voiceId"
+                  disabled
+                >
+                  Saved voice unavailable
+                </option>
+                <option
+                  v-for="entry in replySpeech.devices"
+                  :key="entry.id"
+                  :value="entry.id"
+                >
+                  {{ entry.name }}
+                </option>
+              </select>
+            </label>
+            <button
+              class="btn btn-ghost btn-xs"
+              type="button"
+              @click="replySpeech.scan()"
+            >
+              Refresh voices
+            </button>
+            <label class="flex w-full items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                class="toggle toggle-sm"
+                :checked="replySpeech.preference.enabled"
+                @change="
+                  replySpeech.setEnabled(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+              />
+              Automatically speak completed replies
+            </label>
+            <p class="kr-text-dim-xs w-full">
+              Local device speech only, saved separately for each companion.
+              Listening pauses before playback; restart the microphone when
+              ready.
+            </p>
+          </div>
+        </details>
         <details
           class="kr-panel-tint-compact"
           data-testid="serendipity-portrait-playback"
@@ -1240,6 +1333,7 @@ import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
+import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
@@ -1267,6 +1361,7 @@ const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
 const chat = useSerendipityChatStore()
+const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
@@ -1309,10 +1404,32 @@ function chooseChatMode(mode: SerendipityChatMode) {
   selectPanel('chat')
 }
 
+function speakChatReply(automatic = true) {
+  const id = chat.replyId
+  const account = user.user?.id
+  const mode = chat.mode
+  if (!id || !account || !chat.reply || activePanel.value !== 'chat') return
+  void replySpeech.deliver(
+    id,
+    chat.reply,
+    mode,
+    () =>
+      allowed.value &&
+      user.user?.id === account &&
+      chat.mode === mode &&
+      chat.replyId === id &&
+      activePanel.value === 'chat',
+    automatic,
+  )
+}
+
 async function submitChat() {
   const message = chat.pending?.message || chatQuestion.value.trim()
   if (message) lastQuestion.value = message
-  if (await chat.submit(chatQuestion.value)) chatQuestion.value = ''
+  if (await chat.submit(chatQuestion.value)) {
+    chatQuestion.value = ''
+    speakChatReply()
+  }
 }
 const microphoneLabel = computed(() => {
   if (listener.wakeArmed) return 'Wake armed · say command or pause'
@@ -1553,6 +1670,26 @@ watch(
 if (import.meta.client)
   document.addEventListener('visibilitychange', syncPortraitPlayback)
 
+watch(
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+    chat.mode,
+  ],
+  () => replySpeech.load(chat.mode),
+  { immediate: true, flush: 'sync' },
+)
+watch(
+  () => [activePanel.value, chat.replyId, voice.connected],
+  () => {
+    if (activePanel.value !== 'chat' || !chat.replyId || !voice.connected)
+      replySpeech.cancel()
+  },
+  { flush: 'sync' },
+)
+
 const quickPhrases = [
   'Serendipity: turn butterflies on',
   'Serendipity: turn butterflies off',
@@ -1690,6 +1827,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   portraitPlayback.clear()
   stageArt.clear()

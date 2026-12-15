@@ -279,19 +279,26 @@ export async function resolveDailyDreamReferenceCard(
   kind: DailyDreamReferenceKind,
   scope: DailyDreamReferenceScope,
   pinnedId?: number,
+  excludedIds: readonly number[] = [],
 ) {
-  const where = {
+  const eligibleWhere = {
     ...(await dailyDreamReferenceWhere(kind, scope)),
     ...(pinnedId === undefined ? {} : { id: pinnedId }),
   }
-  const dreamWhere = {
+  let where = {
+    ...eligibleWhere,
+    ...(pinnedId === undefined && excludedIds.length
+      ? { id: { notIn: [...excludedIds] } }
+      : {}),
+  }
+  const makeDreamWhere = () => ({
     ...where,
     ...(kind === 'vibe' ? { dreamType: 'PITCH' as const } : {}),
     ...(kind === 'location' ? { dreamType: 'LOCATION' as const } : {}),
-  }
+  })
   let skip = 0
   if (pinnedId === undefined) {
-    const count =
+    const countEligible = async () =>
       kind === 'character'
         ? await prisma.character.count({ where })
         : kind === 'reward'
@@ -302,7 +309,12 @@ export async function resolveDailyDreamReferenceCard(
               ? await prisma.scenario.count({ where })
               : kind === 'project'
                 ? await prisma.project.count({ where })
-                : await prisma.dream.count({ where: dreamWhere })
+                : await prisma.dream.count({ where: makeDreamWhere() })
+    let count = await countEligible()
+    if (!count && excludedIds.length) {
+      where = eligibleWhere
+      count = await countEligible()
+    }
     if (!count)
       throw createError({
         statusCode: 400,
@@ -330,7 +342,7 @@ export async function resolveDailyDreamReferenceCard(
             ? await prisma.scenario.findMany(titled)
             : kind === 'project'
               ? await prisma.project.findMany(titled)
-              : await prisma.dream.findMany({ ...titled, where: dreamWhere })
+              : await prisma.dream.findMany({ ...titled, where: makeDreamWhere() })
   const row = rows[0]
   if (!row)
     throw createError({

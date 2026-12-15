@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   CHIMNEY_CHASE,
+  CHIMNEY_FLUE,
+  SOLID_GROUND,
+  SOLID_LEDGE,
   TILE,
   chimneyRoofRow,
   parseStage,
@@ -12,7 +15,7 @@ import {
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import type { emptyInput } from '../arcade/types'
-import { frame } from './savePlumberCanopiesRoute'
+import { feetRow, frame, pilotUntil } from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '7-2')
 const def = CAMPAIGN[index]!
@@ -94,6 +97,7 @@ for (const heroine of [0, 3]) {
   }
   assert.equal(run.mode, 'clear', `heroine ${heroine}: roof ascent`)
   assert.equal(run.deaths, 0)
+  assert.equal(run.gear!.taken, false, 'the ordinary climb skips the flue')
   assert.ok(pause && run.sootBellReached)
   assert.ok(
     run.checkpoints.some(
@@ -103,5 +107,87 @@ for (const heroine of [0, 3]) {
   )
   console.log(
     `Chimney Lantern Chase extension, heroine ${heroine}: ${(ticks / 60).toFixed(2)} s, bell reached, zero deaths`,
+  )
+}
+
+// Sub and secret: the flue on the second roof. The hearth is open so the
+// ordinary run passes beneath; four one-way soot ledges zigzag up inside
+// the brick stack to the course's only Gear under a capped crown.
+{
+  const flue = CHIMNEY_FLUE
+  const tile = (col: number, row: number) => stage.solid[row * stage.cols + col]
+  const gears = stage.spawns.filter((s) => s.kind === 'gear')
+  assert.deepEqual(
+    gears.map((s) => [s.col, s.row]),
+    [[flue.gear.col, flue.gear.row]],
+    'the flue holds the single 7-2 Gear',
+  )
+  const roof = chimneyRoofRow(flue.left)
+  assert.equal(chimneyRoofRow(flue.right), roof, 'the flue stands on one roof')
+  for (let col = flue.left; col <= flue.right; col++) {
+    assert.equal(tile(col, flue.cap), SOLID_GROUND, 'capped crown')
+    for (let row = flue.wallBottom + 1; row < roof; row++)
+      if (
+        !flue.ledges.some((l) => l.row === row && col >= l.from && col <= l.to)
+      )
+        assert.equal(tile(col, row), 0, 'open hearth under the stack')
+  }
+  for (let row = flue.cap; row <= flue.wallBottom; row++) {
+    assert.equal(tile(flue.left, row), SOLID_GROUND)
+    assert.equal(tile(flue.right, row), SOLID_GROUND)
+  }
+  for (const ledge of flue.ledges)
+    for (let col = ledge.from; col <= ledge.to; col++)
+      assert.equal(tile(col, ledge.row), SOLID_LEDGE)
+}
+
+// The Gear costs the tide's slack. The pilot climbs to the second roof, then
+// real jumps climb the ledges, take the Gear and walk back off each ledge to
+// the hearth. Dawdling one second at the crown still reaches the bell; dawdling
+// two seconds lets the soot catch her on the way (measured edge: 1.5-1.75 s).
+function flueRun(heroine: number, dawdle: number) {
+  const flue = CHIMNEY_FLUE
+  const run = fromMap(heroine)
+  place(run, chase.from + 2)
+  pilotUntil(run, () => run.ground && run.hero.x >= (flue.left - 2) * TILE)
+  for (let i = 0; i < 60 && run.hero.x < (flue.left + 1.6) * TILE; i++)
+    frame(run, ['right'])
+  for (let i = 0; i < 10; i++) frame(run)
+  for (const ledge of flue.ledges) {
+    const target = (ledge.from + 1) * TILE
+    frame(run, [], ['a'])
+    for (let i = 0; i < 90; i++) {
+      const dx = target - run.hero.x
+      frame(run, dx > 3 ? ['right', 'a'] : dx < -3 ? ['left', 'a'] : ['a'])
+      if (run.ground && i > 2) break
+    }
+    for (let i = 0; i < 4; i++) frame(run)
+    assert.equal(feetRow(run), ledge.row, `heroine ${heroine}: flue ledge`)
+  }
+  for (let i = 0; i < 30 && !run.gear!.taken; i++) frame(run, ['right'])
+  assert.equal(run.gear!.taken, true, `heroine ${heroine}: Gear taken`)
+  for (let i = 0; i < dawdle; i++) frame(run)
+  const roof = chimneyRoofRow(flue.left)
+  for (let i = 0; i < 400 && run.mode === 'play' && feetRow(run) < roof; i++) {
+    const ledge = flue.ledges.find((l) => l.row === feetRow(run))
+    frame(run, [ledge && ledge.from > flue.left + 2 ? 'left' : 'right'])
+  }
+  pilotUntil(run, () => run.sootBellReached, 3000)
+  return run
+}
+for (const heroine of [0, 3]) {
+  const run = flueRun(heroine, 60)
+  assert.equal(run.mode, 'play')
+  assert.ok(run.sootBellReached, `heroine ${heroine}: bell after the Gear`)
+  assert.equal(run.deaths, 0)
+  const late = flueRun(heroine, 120)
+  assert.equal(late.sootBellReached, false)
+  assert.equal(
+    late.mode,
+    'dying',
+    `heroine ${heroine}: the tide takes the dawdler`,
+  )
+  console.log(
+    `Chimney flue Gear, heroine ${heroine}: real-input ledge climb, bell reached after a 1 s dawdle; 2 s dawdle caught by the tide`,
   )
 }

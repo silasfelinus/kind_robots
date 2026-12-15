@@ -131,7 +131,7 @@ export async function resolveDailyDreamRecipeContext(args: {
   const pitching = args.status === 'QUEUED' || args.status === 'PITCHING'
   const canRoll = args.status === 'QUEUED' ||
     (args.status === 'QUEUED_FOR_CREATION' && input.pitchCount === 0)
-  const stored: DailyDreamStoredRecipeRolls = {}
+  const stored = new Map<string, DailyDreamRecipeRoll[]>()
   const byOutput = new Map<string, {
     pitches?: DailyDreamRecipePitchIngredients[]
     selected?: Awaited<ReturnType<typeof describeRoll>>
@@ -158,7 +158,7 @@ export async function resolveDailyDreamRecipeContext(args: {
       })
     }
     if (!rolls) unavailable()
-    stored[output.key] = rolls
+    stored.set(output.key, rolls)
     if (pitching) {
       const pitches = []
       for (const roll of rolls) {
@@ -180,5 +180,5 @@ export async function resolveDailyDreamRecipeContext(args: {
       byOutput.set(output.key, { selected: await describeRoll(chosen, slots, scope) })
     }
   }
-  return { stored, byOutput }
+  return { stored: Object.fromEntries(stored), byOutput }
 }

@@ -14038,12 +14038,12 @@ export const LONG_DROP = (() => {
   // Each terrace has its own elevation and a generous landing bank. The
   // first fall is substantially deeper, allowing a glide against the wind.
   const heights = [
-    12, 36, 48, 58, 68, 80, 90, 102, 112, 126, 136, 146, 158, 168,
-    180, 190, 202, 212, 224, 236,
+    12, 36, 48, 58, 68, 80, 90, 102, 112, 126, 136, 146, 158, 168, 180, 190,
+    202, 212, 224, 236,
   ]
   const widths = [
-    60, 80, 84, 100, 112, 104, 108, 106, 116, 118, 112, 110, 104, 116,
-    112, 108, 106, 110, 108, 110,
+    60, 80, 84, 100, 112, 104, 108, 106, 116, 118, 112, 110, 104, 116, 112, 108,
+    106, 110, 108, 110,
   ]
   let next = 0
   const terraces = heights.map((row, i) => {

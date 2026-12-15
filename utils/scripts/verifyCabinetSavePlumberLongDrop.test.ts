@@ -164,25 +164,19 @@ for (const powered of [false, true]) {
       run.ground &&
       drop.ribs.some(
         (rib) =>
-          col >= rib.from - 3.5 &&
-          col < rib.from &&
-          !ribJumps.has(rib.from),
+          col >= rib.from - 3.5 && col < rib.from && !ribJumps.has(rib.from),
       )
     ) {
       const rib = drop.ribs.find(
         (rib) =>
-          col >= rib.from - 3.5 &&
-          col < rib.from &&
-          !ribJumps.has(rib.from),
+          col >= rib.from - 3.5 && col < rib.from && !ribJumps.has(rib.from),
       )!
       ribJumps.add(rib.from)
       frame(run, ['right', 'a', 'b'], ['a'])
     } else if (
       drop.ribs.some(
         (rib) =>
-          ribJumps.has(rib.from) &&
-          col >= rib.from - 3.5 &&
-          col < rib.to + 2,
+          ribJumps.has(rib.from) && col >= rib.from - 3.5 && col < rib.to + 2,
       )
     ) {
       frame(run, ['right', 'a', 'b'])

@@ -2,6 +2,11 @@ import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import {
+  openMicInput,
+  type MicInput,
+  type MicLevel,
+} from '@/utils/serendipityMicMeter'
+import {
   BrowserListenerLease,
   LeaseRequestError,
   wakeTask,
@@ -45,12 +50,18 @@ export const useSerendipityListenerStore = defineStore(
     const activity = ref<'idle' | 'opening' | 'started' | 'audio' | 'speech'>(
       'idle',
     )
+    const micLevel = ref<MicLevel | null>(null)
+    const micName = ref('')
+    const recognitionResult = ref<
+      'waiting' | 'interim' | 'final' | 'no-speech' | 'no-match'
+    >('waiting')
     const pauseWhenHidden = ref(true)
     const installing = ref(false)
 
     let accountKey: string | null = null
     let lease: BrowserListenerLease | null = null
     let recognizer: LocalRecognizer | null = null
+    let input: MicInput | null = null
     let recognizing = false
     let restarts = 0
     let generation = 0
@@ -138,6 +149,9 @@ export const useSerendipityListenerStore = defineStore(
       lastHeard.value = ''
       interimHeard.value = ''
       activity.value = 'opening'
+      recognitionResult.value = 'waiting'
+      micLevel.value = null
+      micName.value = ''
       state.value = 'checking'
       const status = await checkSpeech()
       if (session !== generation) return
@@ -185,24 +199,52 @@ export const useSerendipityListenerStore = defineStore(
       })
       const current = () =>
         session === generation && lease === granted && granted.valid
+      message.value = 'Opening the default microphone…'
+      try {
+        const captured = await openMicInput(
+          current,
+          (level) => {
+            if (current()) micLevel.value = level
+          },
+          () => fail('Microphone input disconnected. Listening paused.'),
+        )
+        if (!current()) {
+          captured?.stop()
+          return
+        }
+        if (!captured) {
+          fail('No live microphone input available.')
+          return
+        }
+        input = captured
+        micName.value = captured.track.label
+      } catch {
+        if (current())
+          fail('Could not open microphone input. Check device and permission.')
+        return
+      }
       const created = createLocalRecognizer(LANG, {
         onActivity: (value) => {
           if (!current()) return
           activity.value = value
-          if (value === 'audio' || value === 'speech')
-            message.value = 'Listening locally for “Serendipity …”.'
         },
         onInterim: (text) => {
-          if (current()) interimHeard.value = text
+          if (!current()) return
+          interimHeard.value = text
+          if (text) {
+            recognitionResult.value = 'interim'
+            message.value = 'Recognizing locally…'
+          }
         },
         onFinal: (transcript, confidence) =>
           void heard(session, granted, transcript, confidence),
         onError: (error) => {
           if (session !== generation) return
-          if (error === 'no-speech') {
+          if (error === 'no-speech' || error === 'no-match') {
             interimHeard.value = ''
+            recognitionResult.value = error
             message.value =
-              'No speech recognized yet. Check the microphone input and try speaking.'
+              'Local recognizer returned no words. Check input level and try speaking.'
             return
           }
           if (error === 'aborted') return
@@ -237,11 +279,9 @@ export const useSerendipityListenerStore = defineStore(
         },
       })
       if (!created) {
-        await granted.end()
-        lease = null
-        state.value = 'off'
-        message.value =
-          'This browser cannot guarantee on-device recognition. Browser microphone stays off.'
+        fail(
+          'This browser cannot guarantee on-device recognition. Browser microphone stays off.',
+        )
         return
       }
       recognizer = created
@@ -252,11 +292,11 @@ export const useSerendipityListenerStore = defineStore(
     }
 
     function startRecognizer(): void {
-      if (!recognizer || recognizing) return
+      if (!recognizer || !input || recognizing) return
       try {
         activity.value = 'opening'
         recognizing = true
-        recognizer.start()
+        recognizer.start(input.track)
       } catch {
         recognizing = false
         fail('Could not open the microphone.')
@@ -273,6 +313,9 @@ export const useSerendipityListenerStore = defineStore(
       if (session !== generation || lease !== owner || !owner.valid) return
       lastHeard.value = transcript.slice(0, 2000)
       interimHeard.value = ''
+      recognitionResult.value = 'final'
+      restarts = 0
+      message.value = 'Words recognized locally.'
       const task = wakeTask(transcript)
       if (!task) return
       if (confidence > 0 && confidence < MIN_CONFIDENCE) {
@@ -308,13 +351,20 @@ export const useSerendipityListenerStore = defineStore(
     }
 
     async function pause(): Promise<void> {
+      if (state.value === 'stopping') return
       generation++
       interimHeard.value = ''
       activity.value = 'idle'
       const owner = lease
       const active = recognizer
+      const capture = input
       lease = null
       recognizer = null
+      input = null
+      micLevel.value = null
+      micName.value = ''
+      recognitionResult.value = 'waiting'
+      capture?.stop()
       if (!owner && !active) {
         state.value = 'off'
         return
@@ -369,6 +419,9 @@ export const useSerendipityListenerStore = defineStore(
       setPauseWhenHidden,
       interimHeard,
       activity,
+      micLevel,
+      micName,
+      recognitionResult,
       state,
       speech,
       message,

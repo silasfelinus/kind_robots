@@ -1415,7 +1415,9 @@ assert.match(playbackStore, /turn !== replyGeneration/)
 
 assert.match(voiceEditor, /data-testid="serendipity-character-gallery"/)
 assert.match(voiceEditor, /DEFAULT_SERENDIPITY_KEY/)
-assert.match(voiceEditor, /settings\.refresh\(query\.value, page\.value \+ 1\)/)
+assert.match(voiceEditor, /settings\.loadRemaining\(\)/)
+assert.match(voiceEditor, /Loading remaining pages/)
+assert.match(voiceEditor, /Retry remaining companions/)
 
 const assistantProfile: CharacterVoiceProfile = {
   ...deviceProfile,

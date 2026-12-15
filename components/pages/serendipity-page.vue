@@ -212,22 +212,70 @@
         >
           Install on-device speech
         </button>
-        <span
+        <div
           v-if="listener.state === 'listening'"
-          class="inline-flex items-center gap-1 text-xs text-warning"
-          role="status"
+          class="min-w-40 flex-1 space-y-1"
+          data-testid="serendipity-input-meter"
         >
-          <span class="h-2 w-2 animate-pulse rounded-full bg-warning" />
-          {{
-            listener.activity === 'speech'
-              ? 'Speech detected'
-              : listener.activity === 'audio'
-                ? 'Microphone audio active'
-                : listener.activity === 'started'
-                  ? 'Recognizer started'
-                  : 'Opening microphone…'
-          }}
-        </span>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs">
+            <span
+              class="inline-flex items-center gap-1 font-semibold"
+              :class="
+                listener.micLevel?.signal ? 'text-success' : 'text-base-content'
+              "
+            >
+              <span
+                class="h-2 w-2 rounded-full"
+                :class="
+                  listener.micLevel?.signal ? 'bg-success' : 'bg-base-300'
+                "
+              />
+              {{
+                !listener.micLevel
+                  ? 'Input meter unavailable'
+                  : listener.micLevel.signal
+                    ? 'Audio signal detected'
+                    : 'Quiet / no clear signal'
+              }}
+            </span>
+            <span v-if="listener.micLevel" class="kr-text-dim-xs">
+              {{ listener.micLevel.db }} dBFS
+            </span>
+          </div>
+          <progress
+            class="progress progress-success h-2 w-full"
+            :value="listener.micLevel?.percent ?? 0"
+            max="100"
+            aria-label="Live microphone input level"
+          />
+          <p v-if="listener.micName" class="kr-text-dim-xs break-words">
+            Input: {{ listener.micName }}
+          </p>
+          <p class="kr-text-dim-xs">
+            Recognizer:
+            {{
+              listener.activity === 'speech'
+                ? 'speech detected'
+                : listener.activity === 'audio'
+                  ? 'capture open'
+                  : listener.activity === 'started'
+                    ? 'started'
+                    : 'starting'
+            }}
+            ·
+            {{
+              listener.recognitionResult === 'final'
+                ? 'words received'
+                : listener.recognitionResult === 'interim'
+                  ? 'partial words received'
+                  : listener.recognitionResult === 'no-match'
+                    ? 'no matching words'
+                    : listener.recognitionResult === 'no-speech'
+                      ? 'no speech recognized'
+                      : 'waiting for words'
+            }}
+          </p>
+        </div>
         <p
           v-if="listener.message"
           class="kr-text-dim-xs w-full"

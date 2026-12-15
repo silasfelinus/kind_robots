@@ -97,8 +97,15 @@ locally one second before the lease would expire, and releases only after
 recognition ends. Contention reports the other owner and never takes over.
 Renewal failure, relay disconnect or restart, a hidden tab, account change,
 role loss or leaving the page stop listening and discard late recognition.
-Only final results that begin with the exact wake word "Serendipity" are
-used. Account commands (agent queue, delegate drafts, run mappings) stay
+The browser opens one default microphone stream after the lease is granted,
+passes its live audio track to the on-device recognizer, and measures its RMS
+input locally with a Web Audio analyser. The meter displays relative dBFS and
+the device label; it distinguishes input signal from speech recognition
+events. No recording, upload, playback or persistent audio storage occurs.
+Stopping, disconnecting or losing the lease stops the stream and closes the
+meter; a stale permission response also closes its tracks. Raw interim and
+final words appear before wake-word matching. Only final results that begin
+with the exact wake word "Serendipity" are used. Account commands (agent queue, delegate drafts, run mappings) stay
 in the page and keep their review/confirmation steps; local relay effects
 from speech go only through the leased `/api/listening/command` route.
 

@@ -170,6 +170,7 @@ export async function claimDailyDreamWork(input: DailyDreamClaimInput) {
       userId: true,
       queuePosition: true,
       submittedAt: true,
+      status: true,
       attempts: true,
       revision: true,
       input: true,

@@ -866,3 +866,52 @@ assert.deepEqual(
   repeatedResource[0]!.selections.map(({ id }) => id),
   [7, 8],
 )
+
+const recipeRequest = normalizeDailyDreamInput({
+  version: 2,
+  provider: 'local',
+  pitchCount: 5,
+  sharedIngredients: vampireRecipe.slice(0, 2),
+  outputs: [
+    { key: 'vampire', kind: 'Character', ingredients: vampireRecipe.slice(2) },
+  ],
+})
+assert.equal(recipeRequest.version, 2)
+assert.equal(recipeRequest.sharedIngredients?.length, 2)
+assert.equal(recipeRequest.outputs[0]?.ingredients?.length, 3)
+assert.deepEqual(normalizeDailyDreamInput(recipeRequest), recipeRequest)
+assert.throws(() => normalizeDailyDreamInput({ ...recipeRequest, version: 1 }))
+assert.throws(() =>
+  normalizeDailyDreamInput({
+    ...recipeRequest,
+    sharedReferences: [{ mode: 'random', kind: 'location' }],
+  }),
+)
+const storedRecipe = storeDailyDreamRandomSelections(
+  recipeRequest,
+  {},
+  { vampire: recipeRolls },
+)
+assert.deepEqual(readDailyDreamStoredInput(storedRecipe).recipeRolls, {
+  vampire: recipeRolls,
+})
+assert.deepEqual(readDailyDreamStoredInput(storedRecipe).input, recipeRequest)
+assert.throws(() => normalizeDailyDreamInput(storedRecipe))
+assert.throws(() =>
+  storeDailyDreamRandomSelections(
+    recipeRequest,
+    {},
+    { vampire: recipeRolls.slice(1) },
+  ),
+)
+assert.throws(() =>
+  storeDailyDreamRandomSelections(recipeRequest, {}, { vampire: tampered }),
+)
+assert.throws(() =>
+  normalizeDailyDreamInput({
+    ...recipeRequest,
+    sharedIngredients: [
+      { key: 'bogus', type: 'facet', mode: 'random', taxonomy: 'NOT_REAL' },
+    ],
+  }),
+)

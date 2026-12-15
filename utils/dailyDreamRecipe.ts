@@ -2,7 +2,7 @@ import {
   DAILY_DREAM_REFERENCE_KINDS,
   dailyDreamKey,
   type DailyDreamReferenceKind,
-} from './dailyDreamRequest'
+} from './dailyDreamIdentity'
 
 export const DAILY_DREAM_MAX_RECIPE_SLOTS = 24
 
@@ -25,7 +25,20 @@ export type DailyDreamRecipeSlot =
     }
 
 type CatalogSlot = Exclude<DailyDreamRecipeSlot, { type: 'phrase' }>
-type ScopedSlot = { scope: 'shared' | 'output'; slot: DailyDreamRecipeSlot }
+export type ScopedSlot = {
+  scope: 'shared' | 'output'
+  slot: DailyDreamRecipeSlot
+}
+
+export function dailyDreamRecipeSlotEntries(
+  shared: readonly DailyDreamRecipeSlot[],
+  output: readonly DailyDreamRecipeSlot[],
+): ScopedSlot[] {
+  return [
+    ...shared.map((slot) => ({ scope: 'shared' as const, slot })),
+    ...output.map((slot) => ({ scope: 'output' as const, slot })),
+  ]
+}
 
 export type DailyDreamRecipeRoll = {
   outputKey: string
@@ -117,7 +130,7 @@ export function normalizeDailyDreamRecipeSlots(
   })
 }
 
-function identity(entry: ScopedSlot): string {
+export function dailyDreamRecipeSlotIdentity(entry: ScopedSlot): string {
   return entry.scope + ':' + entry.slot.key
 }
 
@@ -152,7 +165,7 @@ function readRoll(
     const entry = required[i]!
     const choice = record(row.selections[i])
     keys(choice, ['slotKey', 'id'])
-    const slotKey = identity(entry)
+    const slotKey = dailyDreamRecipeSlotIdentity(entry)
     if (choice.slotKey !== slotKey) throw new Error('Invalid recipe roll slot.')
     const selected = id(choice.id)
     if (
@@ -192,14 +205,10 @@ export async function resolveDailyDreamRecipeRolls(args: {
   ) {
     throw new Error('Invalid recipe pitch round.')
   }
-  const slots: ScopedSlot[] = [
-    ...normalizeDailyDreamRecipeSlots(args.shared, args.taxonomies).map(
-      (slot) => ({ scope: 'shared' as const, slot }),
-    ),
-    ...normalizeDailyDreamRecipeSlots(args.output, args.taxonomies).map(
-      (slot) => ({ scope: 'output' as const, slot }),
-    ),
-  ]
+  const slots = dailyDreamRecipeSlotEntries(
+    normalizeDailyDreamRecipeSlots(args.shared, args.taxonomies),
+    normalizeDailyDreamRecipeSlots(args.output, args.taxonomies),
+  )
   const count = Math.max(1, args.pitchCount)
   const pinned = args.pinned
   if (
@@ -229,7 +238,7 @@ export async function resolveDailyDreamRecipeRolls(args: {
     for (const entry of slots) {
       const { slot } = entry
       if (slot.type === 'phrase') continue
-      const slotKey = identity(entry)
+      const slotKey = dailyDreamRecipeSlotIdentity(entry)
       const pinnedId =
         saved?.get(slotKey) ?? (slot.mode === 'fixed' ? slot.id : undefined)
       const key = domain(slot)
@@ -269,4 +278,31 @@ export function dailyDreamRecipeRollForSelection(
   if (found.length !== 1)
     throw new Error('Selected recipe roll is unavailable.')
   return found[0]!
+}
+
+/** Validate private stored snapshots without drawing or trusting the client. */
+export function validateDailyDreamRecipeRollSet(
+  value: unknown,
+  outputKey: string,
+  pitchCount: number,
+  slots: readonly ScopedSlot[],
+): DailyDreamRecipeRoll[] {
+  const count = Math.max(1, pitchCount)
+  if (!Array.isArray(value) || value.length !== count)
+    throw new Error('Incomplete recipe roll set.')
+  const round = record(value[0]).round
+  if (
+    typeof round !== 'number' ||
+    !Number.isSafeInteger(round) ||
+    (pitchCount === 0 ? round !== 0 : round < 1 || round > 2147483647)
+  )
+    throw new Error('Invalid stored recipe round.')
+  return value.map((row, index) => {
+    const expected = { outputKey, round, ordinal: pitchCount ? index + 1 : 0 }
+    const selected = readRoll(row, expected, slots)
+    return {
+      ...expected,
+      selections: [...selected].map(([slotKey, id]) => ({ slotKey, id })),
+    }
+  })
 }

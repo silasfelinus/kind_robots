@@ -3,7 +3,16 @@ import {
   type DailyDreamRequestInput,
 } from './dailyDreamRequest'
 
+import {
+  dailyDreamRecipeSlotEntries,
+  validateDailyDreamRecipeRollSet,
+  type DailyDreamRecipeRoll,
+} from './dailyDreamRecipe'
+
 const RANDOM_SELECTIONS_KEY = '_resolvedRandomReferences'
+const RECIPE_ROLLS_KEY = '_resolvedRecipeRolls'
+
+export type DailyDreamStoredRecipeRolls = Record<string, DailyDreamRecipeRoll[]>
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -31,12 +40,38 @@ export function dailyDreamReferenceSlots(input: DailyDreamRequestInput) {
 
 /** Internal storage parser only. The public draft parser rejects this field. */
 export function readDailyDreamStoredInput(value: unknown) {
-  const { [RANDOM_SELECTIONS_KEY]: raw, ...draft } = record(value)
+  const {
+    [RANDOM_SELECTIONS_KEY]: raw,
+    [RECIPE_ROLLS_KEY]: rawRolls,
+    ...draft
+  } = record(value)
   const input = normalizeDailyDreamInput(draft)
+  let recipeRolls: DailyDreamStoredRecipeRolls | undefined
+  if (rawRolls !== undefined) {
+    if (input.version !== 2) throw new Error('Unexpected recipe rolls.')
+    const stored = record(rawRolls)
+    if (Object.keys(stored).length !== input.outputs.length)
+      throw new Error('Incomplete recipe outputs.')
+    recipeRolls = Object.fromEntries(
+      input.outputs.map((output) => [
+        output.key,
+        validateDailyDreamRecipeRollSet(
+          stored[output.key],
+          output.key,
+          input.pitchCount,
+          dailyDreamRecipeSlotEntries(
+            input.sharedIngredients ?? [],
+            output.ingredients ?? [],
+          ),
+        ),
+      ]),
+    )
+  }
+  const recipeFields = recipeRolls ? { recipeRolls } : {}
   const keys = dailyDreamReferenceSlots(input)
     .filter((slot) => slot.reference.mode === 'random')
     .map((slot) => slot.key)
-  if (raw === undefined) return { input, randomIds: null }
+  if (raw === undefined) return { input, randomIds: null, ...recipeFields }
   const selections = record(raw)
   if (Object.keys(selections).some((key) => !keys.includes(key)))
     throw new Error('Unexpected stored reference selection.')
@@ -52,14 +87,19 @@ export function readDailyDreamStoredInput(value: unknown) {
       throw new Error('Invalid stored reference selection.')
     randomIds[key] = id
   }
-  return { input, randomIds }
+  return { input, randomIds, ...recipeFields }
 }
 
 export function storeDailyDreamRandomSelections(
   input: DailyDreamRequestInput,
   randomIds: Record<string, number>,
+  recipeRolls?: DailyDreamStoredRecipeRolls,
 ) {
-  const stored = { ...input, [RANDOM_SELECTIONS_KEY]: randomIds }
+  const stored = {
+    ...input,
+    [RANDOM_SELECTIONS_KEY]: randomIds,
+    ...(recipeRolls ? { [RECIPE_ROLLS_KEY]: recipeRolls } : {}),
+  }
   readDailyDreamStoredInput(stored)
   return stored
 }

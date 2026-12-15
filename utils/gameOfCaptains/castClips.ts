@@ -14,6 +14,7 @@ export const COUCH_CAST_CLIPS: readonly string[] = [
   'intro/captain-rex',
   'intro/captain-ro',
   'intro/captain-solace',
+  'intro/crew-rue',
 ]
 
 // The reviewed close-up freeze stills (conductor

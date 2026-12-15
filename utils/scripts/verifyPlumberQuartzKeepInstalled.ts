@@ -5,6 +5,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import {
   LONG_DROP_DELIVERY_CANDIDATES,
+  NEON_TILES_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
 } from '../arcade/games/savePlumberArtDelivery'
 
@@ -15,11 +16,16 @@ const token = process.env.KR_API_TOKEN
 assert.ok(destination && token, 'Installed-art audit requires private inputs')
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
-assert.ok(['quartz-keep', 'long-drop'].includes(batch), 'Pinned course only')
+assert.ok(
+  ['quartz-keep', 'long-drop', 'neon-tiles'].includes(batch),
+  'Pinned course only',
+)
 const keepers = Object.entries(
-  batch === 'long-drop'
-    ? LONG_DROP_DELIVERY_CANDIDATES
-    : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+  batch === 'neon-tiles'
+    ? NEON_TILES_DELIVERY_CANDIDATES
+    : batch === 'long-drop'
+      ? LONG_DROP_DELIVERY_CANDIDATES
+      : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
 assert.equal(keepers.length, 5)
 const mode =

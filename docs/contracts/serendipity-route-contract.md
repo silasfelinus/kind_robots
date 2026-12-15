@@ -170,7 +170,6 @@ uses this path; existing action/agent commands and native local relay chat
 remain unchanged. Automatic spoken delivery for this account-bound path and
 model-specific dedicated GPU reservations require further integration.
 
-
 ## Living portrait cache (t-032)
 
 Static is the default. Timed (30/60/120 seconds) and conversation-reactive

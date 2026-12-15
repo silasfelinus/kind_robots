@@ -34,9 +34,13 @@ export const useSerendipityPortraitPlaybackStore = defineStore(
     let blocked = false
 
     const available = computed(() =>
-      PORTRAIT_VARIANT_SLOTS[narrator.value].filter((slot) => !!cache.value[slot]),
+      PORTRAIT_VARIANT_SLOTS[narrator.value].filter(
+        (slot) => !!cache.value[slot],
+      ),
     )
-    const portrait = computed(() => active.value ? cache.value[active.value] || '' : '')
+    const portrait = computed(() =>
+      active.value ? cache.value[active.value] || '' : '',
+    )
 
     function authorized(subject: PortraitNarrator) {
       return (
@@ -88,7 +92,10 @@ export const useSerendipityPortraitPlaybackStore = defineStore(
     function readPreference(account: number) {
       try {
         return portraitPreference(
-          JSON.parse(window.localStorage.getItem(portraitPreferenceKey(account)) || 'null'),
+          JSON.parse(
+            window.localStorage.getItem(portraitPreferenceKey(account)) ||
+              'null',
+          ),
         )
       } catch {
         return portraitPreference(null)
@@ -122,13 +129,19 @@ export const useSerendipityPortraitPlaybackStore = defineStore(
           if (cache.value[slot]) continue
           let url = ''
           try {
-            const response = await fetch('/api/serendipity/companion-art/' + slot, {
-              headers: { Authorization: 'Bearer ' + expected.token },
-              cache: 'no-store',
-              redirect: 'error',
-              signal: abort.signal,
-            })
-            if (!response.ok || !response.headers.get('content-type')?.startsWith('image/webp'))
+            const response = await fetch(
+              '/api/serendipity/companion-art/' + slot,
+              {
+                headers: { Authorization: 'Bearer ' + expected.token },
+                cache: 'no-store',
+                redirect: 'error',
+                signal: abort.signal,
+              },
+            )
+            if (
+              !response.ok ||
+              !response.headers.get('content-type')?.startsWith('image/webp')
+            )
               continue
             const blob = await response.blob()
             if (!current(expected, version) || !visible || !blob.size) continue
@@ -165,7 +178,11 @@ export const useSerendipityPortraitPlaybackStore = defineStore(
         !available.value.length
       )
         return
-      active.value = nextPortraitVariant(narrator.value, available.value, active.value)
+      active.value = nextPortraitVariant(
+        narrator.value,
+        available.value,
+        active.value,
+      )
     }
 
     function schedule() {
@@ -199,7 +216,11 @@ export const useSerendipityPortraitPlaybackStore = defineStore(
       else schedule()
     }
 
-    function syncContext(subject: PortraitNarrator, onStage: boolean, busy: boolean) {
+    function syncContext(
+      subject: PortraitNarrator,
+      onStage: boolean,
+      busy: boolean,
+    ) {
       if (!import.meta.client) return
       const account = user.user?.id
       const token = user.token || user.user?.token

@@ -8,6 +8,7 @@ import {
   matchingRelayCredential,
   passwordCredentialConstructor,
   relayCredentialId,
+  relayAutoConnectPreference,
 } from '@/utils/serendipityCredentialVault'
 import type { CharacterVoiceProfile } from '@/utils/characterVoiceProfile'
 import {
@@ -79,6 +80,7 @@ export const useSerendipityVoiceStore = defineStore(
 
     const relayBaseUrl = computed(() => DEFAULT_RELAY_URL)
     let localCredential = ''
+    const autoConnectEnabled = ref(false)
     const credentialVaultBusy = ref(false)
     const credentialVaultMessage = ref('')
     let vaultOperation = 0
@@ -403,9 +405,47 @@ export const useSerendipityVoiceStore = defineStore(
       }
     }
 
-    async function connectSavedCredential() {
+    function restoreRelayConnection() {
       const accountId = vaultAccountId()
-      if (!accountId || polling.value || credentialVaultBusy.value) return
+      autoConnectEnabled.value =
+        !!accountId && relayAutoConnectPreference(accountId)
+      if (autoConnectEnabled.value) void connectSavedCredential(true)
+    }
+
+    async function setAutoConnect(enabled: boolean) {
+      const accountId = vaultAccountId()
+      if (!accountId || !isClient()) return
+      autoConnectEnabled.value = relayAutoConnectPreference(accountId, enabled)
+      if (!enabled) {
+        vaultOperation++
+        vaultAbort?.abort()
+        vaultAbort = null
+        credentialVaultBusy.value = false
+        credentialVaultMessage.value =
+          'Automatic connection disabled. Manage saved keys in browser settings.'
+        return
+      }
+      if (!autoConnectEnabled.value) {
+        credentialVaultMessage.value =
+          'Could not save the automatic connection preference.'
+        return
+      }
+      if (connected.value && polling.value) await saveRelayCredential()
+      else if (!polling.value) await connectSavedCredential(false)
+      else
+        credentialVaultMessage.value =
+          'After the connection is verified, save the key in your password manager.'
+    }
+
+    async function connectSavedCredential(automatic = false) {
+      const accountId = vaultAccountId()
+      if (
+        !accountId ||
+        polling.value ||
+        credentialVaultBusy.value ||
+        (automatic && !autoConnectEnabled.value)
+      )
+        return
       if (!passwordCredentialConstructor()) {
         credentialVaultMessage.value =
           'Browser password-manager access is unavailable. Use manual Connect.'
@@ -420,7 +460,7 @@ export const useSerendipityVoiceStore = defineStore(
       try {
         const options = {
           password: true,
-          mediation: 'required' as const,
+          mediation: automatic ? ('silent' as const) : ('required' as const),
           signal: controller.signal,
         }
         const candidate = await navigator.credentials.get(options)
@@ -428,20 +468,23 @@ export const useSerendipityVoiceStore = defineStore(
           operation !== vaultOperation ||
           session !== generation ||
           accountId !== vaultAccountId() ||
+          (automatic && !autoConnectEnabled.value) ||
           polling.value
         )
           return
         const saved = matchingRelayCredential(candidate, accountId)
         if (!saved) {
-          credentialVaultMessage.value =
-            'Select the Serendipity relay entry for this account, or enter the key.'
+          credentialVaultMessage.value = automatic
+            ? 'Automatic connection unavailable. Connect with saved key once, or check browser auto sign-in settings.'
+            : 'Select the Serendipity relay entry for this account, or enter the key.'
           return
         }
         start(saved)
       } catch {
         if (operation === vaultOperation)
-          credentialVaultMessage.value =
-            'Password manager unavailable or cancelled. Use manual Connect.'
+          credentialVaultMessage.value = automatic
+            ? 'Automatic sign-in blocked by the browser. Connect with saved key or use manual Connect.'
+            : 'Password manager unavailable or cancelled. Use manual Connect.'
       } finally {
         if (operation === vaultOperation) {
           vaultAbort = null
@@ -867,7 +910,7 @@ export const useSerendipityVoiceStore = defineStore(
     }
 
     function start(credential = ''): void {
-      if (!isClient() || polling.value) return
+      if (!isClient() || !vaultAccountId() || polling.value) return
       if (credential.length < 32 || /\s/.test(credential)) {
         lastError.value =
           'Enter the separate local client credential (32+ characters).'
@@ -1200,6 +1243,9 @@ export const useSerendipityVoiceStore = defineStore(
       recentMessages,
       artRequests,
       setRelayBaseUrl,
+      autoConnectEnabled,
+      restoreRelayConnection,
+      setAutoConnect,
       credentialVaultBusy,
       credentialVaultMessage,
       saveRelayCredential,

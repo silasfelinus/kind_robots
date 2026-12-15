@@ -141,8 +141,7 @@ for (const heroine of [0, 3]) {
       assert.equal(run.solidAt(next.from, next.row), 0, 'next bridge is dark')
     assert.ok(jumpTo(run, bridge.from + 2.5, bridge.row))
     assert.equal(feetRow(run), bridge.row)
-    if (next)
-      walkTo(run, next.plate.col - next.offset + 0.5)
+    if (next) walkTo(run, next.plate.col - next.offset + 0.5)
     else walkTo(run, prism.pearl.col + 0.5)
   }
   assert.ok(run.pearls.has(def.code))

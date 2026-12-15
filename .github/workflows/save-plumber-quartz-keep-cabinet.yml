@@ -15,6 +15,15 @@ on:
       - 'utils/scripts/fetchPlumberQuartzKeepOriginals.mjs'
       - 'utils/scripts/verifyPlumberQuartzKeepInstalled.ts'
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [audit, deliver]
+        default: audit
+      approval:
+        description: 'Delivery only: APPROVED_CURATED_ART_DELIVERY'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -54,15 +63,19 @@ jobs:
           PLUMBER_QUARTZ_KEEP_ORIGINALS: ${{ runner.temp }}/quartz-keep-originals
           PLUMBER_QUARTZ_KEEP_CAPTURES: test-results/plumber-quartz-keep/originals
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      # Only request the live receipts once the approved media has been installed.
-      - name: Verify installed media against pinned delivery receipts (read-only)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+      # Main pushes report missing media without claiming installed acceptance.
+      # Manual delivery is limited to five pinned, reviewed keepers and requires approval.
+      - name: Preflight or verify exact installed media
+        id: installed
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           PLUMBER_QUARTZ_KEEP_INSTALLED: ${{ runner.temp }}/quartz-keep-installed
+          PLUMBER_QUARTZ_KEEP_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'preflight' }}
+          DELIVERY_APPROVAL: ${{ inputs.approval }}
         run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
       - name: Verify installed art at phone, tablet and desktop widths
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        if: steps.installed.outputs.installed == 'true'
         env:
           PLUMBER_QUARTZ_KEEP_ORIGINALS: ${{ runner.temp }}/quartz-keep-installed
           PLUMBER_QUARTZ_KEEP_CAPTURES: test-results/plumber-quartz-keep/installed

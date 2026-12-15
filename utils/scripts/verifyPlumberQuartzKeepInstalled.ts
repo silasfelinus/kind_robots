@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { QUARTZ_KEEP_DELIVERY_CANDIDATES } from '../arcade/games/savePlumberArtDelivery'
@@ -12,34 +12,94 @@ assert.ok(destination && token, 'Installed-art audit requires private inputs')
 
 const keepers = Object.entries(QUARTZ_KEEP_DELIVERY_CANDIDATES)
 assert.equal(keepers.length, 5, 'all five Quartz Keep assets are pinned')
-const response = await fetch(
-  origin + '/api/admin/save-the-plumber/art-deliver',
-  {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + token,
-      'Content-Type': 'application/json',
+const mode = process.env.PLUMBER_QUARTZ_KEEP_MODE ?? 'audit'
+assert.ok(['preflight', 'audit', 'deliver'].includes(mode))
+if (mode === 'deliver') {
+  assert.equal(
+    process.env.DELIVERY_APPROVAL,
+    'APPROVED_CURATED_ART_DELIVERY',
+    'Exact curated delivery approval required',
+  )
+}
+
+async function deliveryReceipt(write: boolean) {
+  const response = await fetch(
+    origin + '/api/admin/save-the-plumber/art-deliver',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        keys: keepers.map(([key]) => key),
+        write,
+        ...(write ? { curated: true } : {}),
+      }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(120000),
     },
-    body: JSON.stringify({
-      keys: keepers.map(([key]) => key),
-      write: false,
-    }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(120000),
-  },
+  )
+  assert.equal(response.status, 200, 'Delivery receipt is readable')
+  const receipt = await response.json()
+  assert.equal(receipt.success, true)
+  assert.equal(receipt.dryRun, !write)
+  assert.ok(Array.isArray(receipt.data?.results))
+  assert.equal(receipt.data.results.length, keepers.length)
+  return receipt.data.results
+}
+
+function validateRows(rows: Awaited<ReturnType<typeof deliveryReceipt>>) {
+  for (const [key, keeper] of keepers) {
+    const matches = rows.filter((row: { key: string }) => row.key === key)
+    assert.equal(matches.length, 1, 'exactly one delivery receipt')
+    const row = matches[0]
+    assert.equal(row.artJobId, keeper.job)
+    assert.equal(row.artImageId, keeper.image)
+    assert.equal(row.url, keeper.path)
+    assert.ok(
+      ['would-write', 'already-delivered'].includes(row.status),
+      key + ': ' + row.status,
+    )
+    assert.match(row.sha256, /^[a-f0-9]{64}$/)
+    assert.ok(row.bytes > 0 && row.width >= 400 && row.height >= 250)
+    console.log(`${key} ${keeper.job}/${keeper.image}: ${row.status}`)
+  }
+}
+
+let rows = await deliveryReceipt(false)
+validateRows(rows)
+const missing = rows.some(
+  (row: { status: string }) => row.status === 'would-write',
 )
-assert.equal(response.status, 200, 'Delivery dry-run is readable')
-const receipt = await response.json()
-assert.equal(receipt.success, true)
-assert.equal(receipt.dryRun, true, 'Audit must never write production media')
-assert.ok(Array.isArray(receipt.data?.results))
-assert.equal(receipt.data.results.length, keepers.length)
+if (mode === 'deliver' && missing) {
+  // All five exact originals were checked before any non-overwriting write.
+  const written = await deliveryReceipt(true)
+  assert.ok(
+    written.every((row: { status: string }) =>
+      ['written', 'already-delivered'].includes(row.status),
+    ),
+    'Every approved asset must be written or already installed',
+  )
+  rows = await deliveryReceipt(false)
+  validateRows(rows)
+}
+const installed = rows.every(
+  (row: { status: string }) => row.status === 'already-delivered',
+)
+if (!installed && mode === 'preflight') {
+  console.log('PREFLIGHT ONLY: approved originals are not all installed')
+  if (process.env.GITHUB_OUTPUT)
+    await appendFile(process.env.GITHUB_OUTPUT, 'installed=false\n')
+  process.exit(0)
+}
+assert.ok(installed, 'Every approved keeper must be installed')
 
 await mkdir(destination, { recursive: true })
 const failures: string[] = []
 for (const [key, keeper] of keepers) {
   try {
-    const matches = receipt.data.results.filter(
+    const matches = rows.filter(
       (row: { key: string }) => row.key === key,
     )
     assert.equal(matches.length, 1, 'exactly one delivery receipt')
@@ -79,3 +139,6 @@ assert.deepEqual(
   [],
   'Every approved keeper must be installed and served',
 )
+
+if (process.env.GITHUB_OUTPUT)
+  await appendFile(process.env.GITHUB_OUTPUT, 'installed=true\n')

@@ -1,10 +1,14 @@
 import type { LeaseTransport } from './serendipityBrowserListener'
 
-export type ConversationState = 'requesting' | 'requested' | 'releasing' | 'shared' | 'unconfirmed'
+export type ConversationState =
+  'requesting' | 'requested' | 'releasing' | 'shared' | 'unconfirmed'
 
 export type ConversationClock = {
   now: () => number
-  schedule: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>
+  schedule: (
+    callback: () => void,
+    delay: number,
+  ) => ReturnType<typeof setTimeout>
   cancel: (timer: ReturnType<typeof setTimeout>) => void
 }
 
@@ -69,14 +73,17 @@ export class ConversationWindow {
       if (!this.current() || this.clock.now() >= this.deadline)
         throw new Error('Conversation window expired.')
       this.update('requested')
-      this.timer = this.clock.schedule(() => {
-        this.timer = null
-        if (!this.current() || this.clock.now() >= this.deadline) {
-          void this.stop()
-          return
-        }
-        this.run('renew')
-      }, Math.min(10000, this.deadline - this.clock.now()))
+      this.timer = this.clock.schedule(
+        () => {
+          this.timer = null
+          if (!this.current() || this.clock.now() >= this.deadline) {
+            void this.stop()
+            return
+          }
+          this.run('renew')
+        },
+        Math.min(10000, this.deadline - this.clock.now()),
+      )
     } catch {
       if (!this.stopped) void this.stop(true)
     }

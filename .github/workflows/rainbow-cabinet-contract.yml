@@ -1,17 +1,24 @@
 name: Rainbow Cabinet Browser Contract
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
       - 'components/arcade/arcade-cabinet.vue'
       - 'components/arcade/arcade-pinball-touch.vue'
+      - 'components/arcade/rainbow-opening.vue'
       - 'components/navigation/tutorial-flyer.vue'
       - 'content/channels/admin/index.md'
       - 'content/channels/arcade/rainbow-bullet-hell-space-princess.md'
       - 'stores/helpers/channelContent.ts'
-      - 'utils/arcade/**'
+      - 'stores/arcadeStore.ts'
+      - 'utils/arcade/*'
+      - 'utils/arcade/games/**/rainbow*.ts'
+      - 'utils/arcade/ghostTrail/bake.ts'
       - 'utils/scripts/arcadeCabinetFixture.mjs'
+      - 'utils/scripts/verifyRainbowPearlWarden.test.ts'
+      - 'utils/scripts/verifyRainbowCutinMotion.test.ts'
       - 'utils/scripts/verifyRainbowCabinet.browser.test.mjs'
       - 'utils/scripts/verifyRainbowTouch.browser.test.mjs'
       - 'utils/scripts/verifyRainbowCoopCabinet.browser.test.mjs'
@@ -22,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: rainbow-cabinet-contract-${{ github.ref }}
+  group: rainbow-cabinet-contract-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:

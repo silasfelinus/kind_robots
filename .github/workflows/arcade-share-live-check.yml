@@ -1,20 +1,15 @@
 name: Arcade share live check
 
 # kr-arcade/t-167 and t-171: a shared cabinet link needs its title art served
-# on kindrobots.org and og: tags a crawler can read. Runs daily and on demand
-# after a deploy; the job summary lists every cabinet that needs a fix.
-# Missing title art fails the run. Unfurl problems fail the scheduled run and
-# any dispatch with strict_unfurl (default on): t-171's live check on
-# 2026-11-18 PT found all 34 cabinets unfurling as themselves for
-# facebookexternalhit, Discordbot and Twitterbot.
+# on kindrobots.org and og: tags a crawler can read. Run on demand after a
+# relevant deploy. Missing title art fails the run. Unfurl checks are strict
+# by default.
 #
 # kr-arcade/t-169: the cold-open job opens every showcase cabinet link in a
 # fresh browser at phone and tablet size and fails on a login wall, page
 # error, missing canvas or missing way back to the hall.
 
 on:
-  schedule:
-    - cron: '17 15 * * *'
   workflow_dispatch:
     inputs:
       base_url:
@@ -46,7 +41,7 @@ jobs:
       - name: Check title art and crawler unfurls
         env:
           ARCADE_BASE_URL: ${{ inputs.base_url || 'https://kindrobots.org' }}
-          STRICT: ${{ (github.event_name == 'schedule' || inputs.strict_unfurl) && '--strict-unfurl' || '' }}
+          STRICT: ${{ inputs.strict_unfurl && '--strict-unfurl' || '' }}
         run: npx tsx utils/scripts/checkArcadeShareLive.ts --unfurl $STRICT
 
   cold-open:

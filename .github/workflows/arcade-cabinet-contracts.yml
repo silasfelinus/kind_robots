@@ -1,18 +1,33 @@
 name: Arcade Cabinet Browser Contracts
 
 # Real ArcadeCabinet + real game in headless Chromium, driven by synthetic keyboard,
-# gamepad and touch (conductor kr-arcade t-147, t-148, t-151, t-152, t-153, t-150). One job installs Chromium once
-# and runs every cabinet contract; add new ones as further steps.
+# gamepad and touch. One Chromium install serves the affected games. Shared
+# changes and manual runs exercise every contract.
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
       - 'components/arcade/arcade-cabinet.vue'
+      - 'components/arcade/rainbow-opening.vue'
       - 'stores/arcadeStore.ts'
       - 'utils/arcade/**'
       - 'utils/scripts/arcadeCabinetFixture.mjs'
+      - 'utils/scripts/arcadeCiScope.mjs'
+      - 'utils/scripts/arcadeCiScope.test.mjs'
       - 'utils/scripts/*Cabinet.browser.test.mjs'
+      - 'utils/scripts/verifyArcadeKeyRemap.test.ts'
+      - 'utils/scripts/verifyRainbowPerformance.browser.test.mjs'
+      - 'utils/scripts/verifySuperkateSpectrumHub.browser.test.mjs'
+      - 'utils/scripts/verifySuperkateSpectrumAccounts.browser.test.mjs'
+      - 'utils/scripts/verifyCabinetSeedBurstSeasons.test.ts'
+      - 'utils/scripts/verifySeedBurstFlowerShow.test.ts'
+      - 'utils/scripts/verifySeedBurstFlowerShow.browser.test.mjs'
+      - 'utils/scripts/verifyCabinetHedgehogCrossing.test.ts'
+      - 'utils/scripts/verifyCabinetHedgehogCrossingLanes.test.ts'
+      - 'utils/scripts/verifyCabinetGloomInvadersWeather.test.ts'
+      - 'utils/scripts/verifyCabinetGloomInvadersCourier.test.ts'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
       - 'utils/scripts/verifyRainCatcher.test.ts'
       - 'utils/scripts/verifyCabinetStationSweepGrowUp.test.ts'
@@ -53,7 +68,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: arcade-cabinet-contracts-${{ github.ref }}
+  group: arcade-cabinet-contracts-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -63,184 +78,199 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: Select affected cabinets
+        id: scope
+        run: node utils/scripts/arcadeCiScope.mjs
       - name: Install dependencies
+        if: steps.scope.outputs.cabinet == 'true'
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: '0'
+      - name: Verify arcade test selection
+        if: steps.scope.outputs.shared == 'true'
+        run: node --test utils/scripts/arcadeCiScope.test.mjs
       - name: Install Chromium
+        if: steps.scope.outputs.cabinet == 'true'
         run: npx playwright install --with-deps chromium
       - name: Save the Plumber — original gameplay cue and mixer contract
+        if: steps.scope.outputs.savePlumber == 'true'
         run: npx tsx utils/scripts/verifySavePlumberAudio.test.ts
       - name: Save the Plumber — console page contract, boss taunts, reading options and name entry
+        if: steps.scope.outputs.savePlumber == 'true'
         run: |
           npx tsx utils/scripts/verifySavePlumberFrontPage.test.ts
           npx tsx utils/scripts/verifySavePlumberBossTaunts.test.ts
           npx tsx utils/scripts/verifySavePlumberReading.test.ts
           npx tsx utils/scripts/verifySavePlumberNameEntry.test.ts
       - name: Ribbon Riders — authored fairgrounds, bosses and secret finale
+        if: steps.scope.outputs.ribbonRiders == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetRibbonRidersFairgrounds.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersLate.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersHazards.test.ts
       - name: Pixel Hop - four authored planets, picture boards, bosses and save contracts
+        if: steps.scope.outputs.pixelHop == 'true'
         run: npx tsx utils/scripts/verifyCabinetPixelHopPlanets.test.ts
       - name: Rescue Rally — 1-4 seats by keyboard, gamepad and touch
+        if: steps.scope.outputs.rescueRally == 'true'
         run: node utils/scripts/verifyRescueRallyCabinet.browser.test.mjs
         env:
           RESCUE_RALLY_SHOTS: cabinet-contract-shots/rescue-rally
       - name: Battery Maze — saved-entry modes through the cabinet and arcade store
-        if: always()
+        if: always() && steps.scope.outputs.batteryMaze == 'true'
         run: node utils/scripts/verifyBatteryMazeSavesCabinet.browser.test.mjs
       - name: Bumper Bubbles — pantry cards through cabinet retirement and Continue
-        if: always()
+        if: always() && steps.scope.outputs.bumperBubbles == 'true'
         run: node utils/scripts/verifyBumperBubblesSavesCabinet.browser.test.mjs
       - name: Butterfly Blaster — earned history through cabinet retirement and reload
-        if: always()
+        if: always() && steps.scope.outputs.butterflyBlaster == 'true'
         run: node utils/scripts/verifyButterflyBlasterSavesCabinet.browser.test.mjs
       - name: Cable Crawler — earned spares through cabinet retirement and the Workbench
-        if: always()
+        if: always() && steps.scope.outputs.cableCrawler == 'true'
         run: node utils/scripts/verifyCableCrawlerSavesCabinet.browser.test.mjs
       - name: Ribbon Riders — wraps steered through the cabinet, seam renderer
-        if: always()
+        if: always() && steps.scope.outputs.ribbonRiders == 'true'
         run: node utils/scripts/verifyRibbonRidersWrapCabinet.browser.test.mjs
         env:
           RIBBON_SEAM_SHOTS: cabinet-contract-shots/ribbon-riders
       - name: Rainbow settings — bind a key and fly it, Escape cancels, comms and contrast switch
-        if: always()
+        if: always() && steps.scope.outputs.rainbow == 'true'
         run: node utils/scripts/verifyRainbowSettingsCabinet.browser.test.mjs
       - name: Save the Plumber — keyboard, gamepad and touch in Chromium
-        if: always()
+        if: always() && steps.scope.outputs.savePlumber == 'true'
         run: node utils/scripts/verifySavePlumberCabinet.browser.test.mjs
       - name: Arcade key remap — bindable keys, moves, reserved keys and wiring
-        if: always()
+        if: always() && steps.scope.outputs.shared == 'true'
         run: npx tsx utils/scripts/verifyArcadeKeyRemap.test.ts
       - name: Rainbow performance — four pilots in a boss phase, engine and frame p50/p95 and heap
-        if: always()
+        if: always() && steps.scope.outputs.rainbow == 'true'
         run: node utils/scripts/verifyRainbowPerformance.browser.test.mjs
         env:
           RAINBOW_PERF_REPORT: cabinet-contract-shots/rainbow-performance.json
       - name: Superkate Spectrum — engine, boards, bosses, hub, career and touch plan
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: npx tsx utils/scripts/verifySuperkateSpectrum.test.ts
       - name: Superkate Spectrum — full 30-stage campaign to all three endings, and careless play
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: npx tsx utils/scripts/verifySpectrumCampaign.test.ts
       - name: Soundtrack mixer — recorded/oscillator buses, ducking, cues and game mix levels
-        if: always()
+        if: always() && steps.scope.outputs.shared == 'true'
         run: npx tsx utils/scripts/verifyArcadeSoundtrackMixer.test.ts
       - name: Arcade audio — real cabinet gesture, mute, volume, scenes, gamepad and teardown at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.gloomInvaders == 'true'
         run: node utils/scripts/verifyArcadeAudioCabinet.browser.test.mjs
       - name: Superkate Spectrum — recorded music masters
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: npx tsx utils/scripts/verifySpectrumRecordedMusic.test.ts
       - name: Superkate Spectrum — cloud save races and account switches
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: npx tsx utils/scripts/verifyCabinetSpectrumSaveRace.test.ts
       - name: Superkate Spectrum — hub, touch, keyboard, gamepad and saves at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: node utils/scripts/verifySuperkateSpectrumCabinet.browser.test.mjs
         env:
           SPECTRUM_CABINET_SHOTS: cabinet-contract-shots/superkate-spectrum
       - name: Superkate Spectrum — hub scrapbook, trophies, settings and save state at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: node utils/scripts/verifySuperkateSpectrumHub.browser.test.mjs
         env:
           SPECTRUM_HUB_SHOTS: cabinet-contract-shots/superkate-spectrum-hub
       - name: Superkate Spectrum — two devices, one account (guest adoption, 409 merge, switch, outage)
-        if: always()
+        if: always() && steps.scope.outputs.superkateSpectrum == 'true'
         run: node utils/scripts/verifySuperkateSpectrumAccounts.browser.test.mjs
       - name: Rover Ramble — terrain, train, garage and guardian regressions
-        if: always()
+        if: always() && steps.scope.outputs.roverRamble == 'true'
         run: npx tsx utils/scripts/verifyCabinetRoverRamble.test.ts
       - name: Rover Ramble — continuous Rime and Cinder input replay
-        if: always()
+        if: always() && steps.scope.outputs.roverRamble == 'true'
         run: npx tsx utils/scripts/verifyRoverRambleRally.test.ts
         env:
           ROVER_RALLY_REPLAY: cabinet-contract-shots/rover-ramble/rally-replay.json
       - name: Rover Ramble — continuous Prism and Far Side input replay
-        if: always()
+        if: always() && steps.scope.outputs.roverRamble == 'true'
         run: npx tsx utils/scripts/verifyRoverRambleRally.test.ts
         env:
           ROVER_LATE: '1'
           ROVER_RALLY_REPLAY: cabinet-contract-shots/rover-ramble/late-replay.json
       - name: Rover Ramble — sections, garage and Guardians at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.roverRamble == 'true'
         run: node utils/scripts/verifyRoverRambleCabinet.browser.test.mjs
         env:
           ROVER_RALLY_SHOTS: cabinet-contract-shots/rover-ramble
       - name: Burrow Buddy — actual soil, boss and season-save regressions
-        if: always()
+        if: always() && steps.scope.outputs.burrowBuddy == 'true'
         run: npx tsx utils/scripts/verifyCabinetBurrowBuddySoil.test.ts
       - name: Burrow Buddy — continuous Spring input replay
-        if: always()
+        if: always() && steps.scope.outputs.burrowBuddy == 'true'
         run: npx tsx utils/scripts/verifyBurrowBuddySpring.test.ts
         env:
           BURROW_SPRING_REPLAY: cabinet-contract-shots/burrow-buddy/spring-replay.json
       - name: Burrow Buddy — continuous full-year input acceptance
-        if: always()
+        if: always() && steps.scope.outputs.burrowBuddy == 'true'
         run: npx tsx utils/scripts/verifyBurrowBuddyYear.test.ts
         env:
           BURROW_SPRING_REPLAY: cabinet-contract-shots/burrow-buddy/spring-replay.json
           BURROW_YEAR_REPLAY: cabinet-contract-shots/burrow-buddy/year-replay.json
       - name: Burrow Buddy — twelve gardens and Potting Shed at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.burrowBuddy == 'true'
         run: node utils/scripts/verifyBurrowBuddyCabinet.browser.test.mjs
         env:
           BURROW_BUDDY_SHOTS: cabinet-contract-shots/burrow-buddy
       - name: Repair Rampage — actual town, windows, pilot and region regressions
-        if: always()
+        if: always() && steps.scope.outputs.repairRampage == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetRepairRampage.test.ts
           npx tsx utils/scripts/verifyCabinetRepairRampageWindows.test.ts
           npx tsx utils/scripts/verifyCabinetRepairRampagePilot.test.ts
           npx tsx utils/scripts/verifyCabinetRepairRampageRegions.test.ts
       - name: Repair Rampage — continuous Harbourside input replay
-        if: always()
+        if: always() && steps.scope.outputs.repairRampage == 'true'
         run: npx tsx utils/scripts/verifyRepairRampageHarbour.test.ts
         env:
           REPAIR_HARBOUR_REPLAY: cabinet-contract-shots/repair-rampage/harbourside-replay.json
       - name: Repair Rampage — continuous full tour input replay
-        if: always()
+        if: always() && steps.scope.outputs.repairRampage == 'true'
         run: npx tsx utils/scripts/verifyRepairRampageHarbour.test.ts
         env:
           REPAIR_FULL: '1'
           REPAIR_HARBOUR_REPLAY: cabinet-contract-shots/repair-rampage/full-tour-replay.json
       - name: Repair Rampage — 25 towns and region bosses at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.repairRampage == 'true'
         run: node utils/scripts/verifyRepairRampageCabinet.browser.test.mjs
         env:
           REPAIR_RAMPAGE_SHOTS: cabinet-contract-shots/repair-rampage
       - name: Rain Catcher — first two gardens and Storm Spirits
-        if: always()
+        if: always() && steps.scope.outputs.rainCatcher == 'true'
         run: |
           npx tsx utils/scripts/verifyRainCatcher.test.ts
           node utils/scripts/verifyRainCatcherCabinet.browser.test.mjs
         env:
           RAIN_CATCHER_SHOTS: cabinet-contract-shots/rain-catcher
       - name: Cocoa Counter — orders and continuous tour through Moonbase and Clocktower
-        if: always()
+        if: always() && steps.scope.outputs.cocoaCounter == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetCocoaCounterOrders.test.ts
           npx tsx utils/scripts/verifyCabinetCocoaCounterTour.test.ts
       - name: Cocoa Counter — Moonbase and Clocktower at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.cocoaCounter == 'true'
         run: node utils/scripts/verifyCocoaCounterCabinet.browser.test.mjs
         env:
           COCOA_COUNTER_SHOTS: cabinet-contract-shots/cocoa-counter
       - name: Petal Post — authored street, continuous pilot and six days at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.petalPost == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetPetalPostPrimrose.test.ts
           node utils/scripts/verifyPetalPostCabinet.browser.test.mjs
         env:
           PETAL_POST_SHOTS: cabinet-contract-shots/petal-post
       - name: Seed Burst — season and finale regressions, all 37 Tour stages at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.seedBurst == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetSeedBurstSeasons.test.ts
           npx tsx utils/scripts/verifySeedBurstFlowerShow.test.ts
@@ -250,7 +280,7 @@ jobs:
           SEED_BURST_SHOTS: cabinet-contract-shots/seed-burst
           SEED_BURST_TOUR_REPLAY: cabinet-contract-shots/seed-burst/tour-replay.json
       - name: Hedgehog Crossing — three-screen Big Crossings and Pantry at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.hedgehogCrossing == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetHedgehogCrossing.test.ts
           npx tsx utils/scripts/verifyCabinetHedgehogCrossingLanes.test.ts
@@ -258,7 +288,7 @@ jobs:
         env:
           HEDGEHOG_SHOTS: cabinet-contract-shots/hedgehog-crossing
       - name: Gloom Invaders — seasonal mechanics, continuous pilot and Seed Shed at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.gloomInvaders == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetGloomInvadersWeather.test.ts
           npx tsx utils/scripts/verifyCabinetGloomInvadersCourier.test.ts
@@ -266,7 +296,7 @@ jobs:
         env:
           GLOOM_SHOTS: cabinet-contract-shots/gloom-invaders
       - name: Station Sweep — roster, goo, Queens and device rendering at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.stationSweep == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetStationSweepGrowUp.test.ts
           npx tsx utils/scripts/verifyCabinetStationSweepRooms.test.ts
@@ -274,7 +304,7 @@ jobs:
         env:
           STATION_SWEEP_SHOTS: cabinet-contract-shots/station-sweep
       - name: Quilt Quest — boss captures and campaign at 390/768/1440
-        if: always()
+        if: always() && steps.scope.outputs.quiltQuest == 'true'
         run: |
           npx tsx utils/scripts/verifyCabinetQuiltQuestPressure.test.ts
           node utils/scripts/verifyQuiltQuestCabinet.browser.test.mjs

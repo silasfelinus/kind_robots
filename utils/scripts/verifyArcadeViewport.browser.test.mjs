@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { includeArcadeGame } from './arcadeCiScope.mjs'
 import {
   bundleCabinetFixture,
   openCabinet,
@@ -63,11 +64,17 @@ const cases = [
     zoom: { of, dpr: 2 },
   })),
 ]
+const selectedCases = cases.filter(({ slug }) => includeArcadeGame(slug))
+const showdown = includeArcadeGame('zuzu-showdown')
+assert.ok(
+  showdown || selectedCases.length,
+  'the selected games have viewport cases',
+)
 const dprs = [1, 2, 3]
 const shots = process.env.ARCADE_VIEWPORT_SHOTS
 if (shots) mkdirSync(shots, { recursive: true })
 
-const fixture = await bundleCabinetFixture({ showdown: true })
+const fixture = await bundleCabinetFixture({ showdown })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
@@ -493,8 +500,10 @@ async function verifyShowdown(dpr) {
 }
 
 try {
-  for (const dpr of dprs) await verifyShowdown(dpr)
-  for (const testCase of cases) {
+  if (showdown) {
+    for (const dpr of dprs) await verifyShowdown(dpr)
+  }
+  for (const testCase of selectedCases) {
     for (const dpr of testCase.zoom ? [testCase.zoom.dpr] : dprs) {
       const { page, context, errors } = await openCabinet(browser, fixture, {
         ...testCase,
@@ -863,16 +872,18 @@ console.log(
   'Arcade viewport geometry matrix (nominal art-box estimates (Plumber height, Rainbow max width), not visual approval):',
 )
 console.log(JSON.stringify(summary, null, 2))
-assert.equal(performanceSummary.length, 3)
-assert.equal(adaptiveSummary.length, 1)
-console.log(
-  'Rainbow adaptive HD quality under slow paint (gameplay unchanged):',
-  JSON.stringify(adaptiveSummary),
-)
-console.log(
-  'Rainbow active gameplay performance (headless Chromium; not physical-device certification):',
-)
-console.log(JSON.stringify(performanceSummary, null, 2))
+if (includeArcadeGame(RAINBOW)) {
+  assert.equal(performanceSummary.length, 3)
+  assert.equal(adaptiveSummary.length, 1)
+  console.log(
+    'Rainbow adaptive HD quality under slow paint (gameplay unchanged):',
+    JSON.stringify(adaptiveSummary),
+  )
+  console.log(
+    'Rainbow active gameplay performance (headless Chromium; not physical-device certification):',
+  )
+  console.log(JSON.stringify(performanceSummary, null, 2))
+}
 console.log(
   `Arcade viewport matrix: ${summary.length} real-cabinet cases passed`,
 )

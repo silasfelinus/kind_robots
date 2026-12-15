@@ -1,22 +1,25 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
+import { includeArcadeGame, showcaseSlugs } from './arcadeCiScope.mjs'
 
 // A fresh guest opens each showcase cabinet on a phone and tablet. Unlike an
 // SSR/canvas probe, these tests press the real cabinet START switch and inspect
 // the live touch controls before returning to the unpaused cabinet shell.
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const source = readFileSync(path.join(root, 'utils/arcade/games.ts'), 'utf8')
-const slugs = source
-  .split(/\n {2}\{\n/)
-  .filter((block) => /shelf: 'showcase'/.test(block))
-  .map((block) => block.match(/slug: '([^']+)'/)?.[1])
-  .filter(Boolean)
-assert.ok(slugs.length >= 11, 'the showcase shelf has at least eleven cabinets')
-assert.equal(new Set(slugs).size, slugs.length, 'showcase slugs are unique')
+const showcase = showcaseSlugs()
+assert.ok(
+  showcase.length >= 11,
+  'the showcase shelf has at least eleven cabinets',
+)
+assert.equal(
+  new Set(showcase).size,
+  showcase.length,
+  'showcase slugs are unique',
+)
+const slugs = showcase.filter(includeArcadeGame)
+assert.ok(slugs.length, 'the selected games include a showcase cabinet')
 
 const viewports = [
   { width: 390, height: 844 },

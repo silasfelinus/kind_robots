@@ -316,13 +316,13 @@ const nuxtConfig = read('nuxt.config.ts')
 assert.doesNotMatch(nuxtConfig, /friendly AI playground/)
 assert.match(nuxtConfig, /description:\s*'Free handmade browser games/)
 
-// kr-arcade/t-169 + t-171: the daily live check fails on unfurl problems and
-// cold-opens every showcase cabinet link.
+// kr-arcade/t-169 + t-171: manual checks default to strict unfurls and
+// cold-open every showcase cabinet link.
 const shareCheckWorkflow = read('.github/workflows/arcade-share-live-check.yml')
-assert.match(
-  shareCheckWorkflow,
-  /github\.event_name == 'schedule' \|\| inputs\.strict_unfurl/,
-)
+assert.match(shareCheckWorkflow, /workflow_dispatch:/)
+assert.doesNotMatch(shareCheckWorkflow, /^  schedule:/m)
+assert.match(shareCheckWorkflow, /strict_unfurl:[\s\S]*?default: true/)
+assert.match(shareCheckWorkflow, /inputs\.strict_unfurl && '--strict-unfurl'/)
 assert.match(shareCheckWorkflow, /checkArcadeColdOpenLive\.mjs/)
 
 console.log('share preview contract OK')

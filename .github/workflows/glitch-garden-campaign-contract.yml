@@ -4,8 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'utils/arcade/**'
-      - 'utils/scripts/**'
+      - 'utils/arcade/*'
+      - 'utils/arcade/games/**/glitchGarden*.ts'
+      - 'utils/arcade/ghostTrail/bake.ts'
+      - 'utils/scripts/**/verifyCabinetGlitchGarden*.test.ts'
       - '.github/workflows/glitch-garden-campaign-contract.yml'
       - 'package.json'
       - 'package-lock.json'

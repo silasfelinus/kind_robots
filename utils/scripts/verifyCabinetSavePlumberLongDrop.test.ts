@@ -132,7 +132,10 @@ for (const powered of [false, true]) {
         (at) => col >= at - 4.5 && col < at + 1 && !mimicJumps.has(at),
       )
       if (powered) {
-        frame(run, ['right', 'b', 'a'])
+        frame(
+          run,
+          col < drop.test.deck.to ? ['right', 'b', 'a'] : ['right', 'b'],
+        )
       } else if (mimic !== undefined && run.ground) {
         mimicJumps.add(mimic)
         frame(run, ['right', 'b', 'a'], ['a'])

@@ -947,8 +947,8 @@ export const LONG_DROP_DELIVERY_CANDIDATES = {
 // Neon Tiles keepers (Conductor NEON-TILES ledger, reviewed 2026-12-15): the
 // night-market rooftops as the far backdrop over the 7-1 rooftop extension,
 // the attic laundries interior for the Sub chamber, and keyed props for the
-// noodle-stand awning and the rooftop water tank. The paper-lantern string is
-// still rendering. Letter signs, the blink clock, Neon Rush bands, momentum and
+// noodle-stand awning, the rooftop water tank and the paper-lantern string
+// (reviewed 2026-12-15 after it finished rendering). Letter signs, the blink clock, Neon Rush bands, momentum and
 // collision stay code-owned; opt-in, writes still require admin curation.
 export const NEON_TILES_DELIVERY_CANDIDATES = {
   neonTilesRooftopsBackdrop: {
@@ -970,6 +970,11 @@ export const NEON_TILES_DELIVERY_CANDIDATES = {
     path: `${ROOT}/props/neon-tiles-water-tank.webp`,
     job: 83868,
     image: 290118,
+  },
+  neonTilesLanternString: {
+    path: `${ROOT}/props/neon-tiles-lantern-string.webp`,
+    job: 83869,
+    image: 290119,
   },
 } as const satisfies Record<string, PlumberKeeper>
 

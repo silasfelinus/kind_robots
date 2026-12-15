@@ -14004,7 +14004,11 @@ function longDropCell(col: number, row: number): string {
     if (row === test.floor - 1 && col === drop.goal) return 'G'
     if (row === test.deck.row && col >= test.deck.from && col <= test.deck.to)
       return '='
-    if (row === test.deck.row - 1 && col >= test.deck.from && col <= test.deck.to)
+    if (
+      row === test.deck.row - 1 &&
+      col >= test.deck.from &&
+      col <= test.deck.to
+    )
       return col % 6 === 0 ? 'o' : '.'
     return '.'
   }

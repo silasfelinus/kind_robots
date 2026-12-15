@@ -177,7 +177,9 @@ assert.match(layoutPatch, /updateMany\(/)
 assert.match(storeSource, /device: key, layout: value/)
 assert.match(layoutPatch, /body\.device === undefined \? 'desktop'/)
 assert.doesNotMatch(layoutPatch, /prisma\.user\.update\(/)
-const focusSource = storeSource.split('function focus(')[1]!.split('function unfocus(')[0]!
+const focusSource = storeSource
+  .split('function focus(')[1]!
+  .split('function unfocus(')[0]!
 assert.doesNotMatch(focusSource, /item\.minimized =/)
 assert.match(page, /window\.addEventListener\('resize', syncDevice\)/)
 assert.equal(layoutDevice(390), 'phone')
@@ -185,7 +187,9 @@ assert.equal(layoutDevice(768), 'tablet')
 assert.equal(layoutDevice(1440), 'desktop')
 const profiles = normalizeDeviceLayouts(null)!
 assert.deepEqual(profiles.phone, defaultDeviceLayout('phone'))
-assert.ok(profiles.phone.filter((h) => h.key !== 'artqueue').every((h) => h.minimized))
+assert.ok(
+  profiles.phone.filter((h) => h.key !== 'artqueue').every((h) => h.minimized),
+)
 assert.ok(profiles.desktop.every((h) => !h.minimized))
 const legacyProfiles = normalizeDeviceLayouts(reordered)!
 assert.deepEqual(legacyProfiles.phone, legacyProfiles.desktop)

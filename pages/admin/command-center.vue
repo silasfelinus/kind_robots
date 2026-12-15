@@ -237,7 +237,9 @@
           <button
             type="button"
             class="btn btn-ghost btn-xs"
-            :disabled="store.layout[store.layout.length - 1]?.key === habitat.key"
+            :disabled="
+              store.layout[store.layout.length - 1]?.key === habitat.key
+            "
             :aria-label="`Move ${habitat.def.title} later`"
             @click="store.moveHabitat(habitat.key, 1)"
           >

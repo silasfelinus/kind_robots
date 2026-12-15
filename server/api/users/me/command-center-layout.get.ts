@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
       message: 'Command Center layout loaded.',
       data: {
         layout: row?.commandCenterLayout
-          ? parseDeviceLayouts(row.commandCenterLayout)?.desktop ?? null
+          ? (parseDeviceLayouts(row.commandCenterLayout)?.desktop ?? null)
           : null,
         layouts: parseDeviceLayouts(row?.commandCenterLayout ?? null),
       },

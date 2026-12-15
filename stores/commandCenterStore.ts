@@ -115,25 +115,27 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     saveActor = null
     if (!userStore.isAdmin || actor === null || userStore.userId !== actor)
       return
-    saveChain = saveChain.catch(() => {}).then(async () => {
-      let failure = ''
-      for (const [key, value] of changes) {
-        if (!userStore.isAdmin || userStore.userId !== actor) return
-        const res = await performFetch(
-          '/api/users/me/command-center-layout',
-          {
-            method: 'PATCH',
-            body: JSON.stringify({ device: key, layout: value }),
-          },
-          1,
-          15_000,
-        )
-        if (userStore.userId !== actor) return
-        if (!res.success) failure = res.message || 'Layout not saved.'
-      }
-      if (userStore.userId === actor && userStore.isAdmin)
-        layoutError.value = failure
-    })
+    saveChain = saveChain
+      .catch(() => {})
+      .then(async () => {
+        let failure = ''
+        for (const [key, value] of changes) {
+          if (!userStore.isAdmin || userStore.userId !== actor) return
+          const res = await performFetch(
+            '/api/users/me/command-center-layout',
+            {
+              method: 'PATCH',
+              body: JSON.stringify({ device: key, layout: value }),
+            },
+            1,
+            15_000,
+          )
+          if (userStore.userId !== actor) return
+          if (!res.success) failure = res.message || 'Layout not saved.'
+        }
+        if (userStore.userId === actor && userStore.isAdmin)
+          layoutError.value = failure
+      })
   }
 
   function cancelSave() {

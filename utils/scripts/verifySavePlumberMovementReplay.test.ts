@@ -933,11 +933,46 @@ function rollerRun() {
 for (const def of CAMPAIGN.filter((stage) => /^[78]-[1-4]$/.test(stage.code))) {
   const stage = parseStage(def)
   const rooms = enclosedPipeRooms(stage)
-  assert.equal(rooms.length, 1, def.code + ' has exactly one sealed chamber')
-  const room = rooms[0]!
+  // 7-3 also seals the Bazaar water tower (t-076) behind its drain grate.
+  const sealedCount = def.code === '7-3' ? 2 : 1
+  assert.equal(
+    rooms.length,
+    sealedCount,
+    def.code + ' has exactly ' + sealedCount + ' sealed chamber(s)',
+  )
   const run = new PlumberRun(options, { customLevel: def })
   const entrance = stage.doors[0]!
   const exit = stage.doors[entrance.to]!
+  const inRoom = (r: (typeof rooms)[number], door: typeof exit) =>
+    door.col * TILE >= r.left &&
+    door.col * TILE < r.right &&
+    door.row * TILE >= r.top &&
+    door.row * TILE < r.bottom
+  const room = rooms.find((r) => inRoom(r, exit))!
+  assert.ok(room, def.code + ' first pipe leads into a sealed chamber')
+  if (sealedCount === 2) {
+    // Every sealed chamber gets its own camera, including the tower.
+    for (const other of rooms.filter((r) => r !== room)) {
+      const door = stage.doors.find((d) => inRoom(other, d))!
+      assert.ok(door, def.code + ' extra chamber has a return pipe')
+      const probe = new PlumberRun(options, { customLevel: def })
+      const from = stage.doors[door.to]!
+      probe.hero.x = from.col * TILE + TILE / 2
+      probe.hero.y = from.row * TILE - HERO_TALL
+      probe.hero.vx = probe.hero.vy = 0
+      probe.ground = true
+      const down = emptyInput()
+      down.pressed.down = true
+      probe.update(down)
+      assert.deepEqual(probe.activePipeRoom, other)
+      // The tower is wider than the view, so the camera stays inside it.
+      assert.ok(probe.camera >= other.left, def.code + ' tower camera left')
+      assert.ok(
+        probe.camera + VIEW_W <= other.right,
+        def.code + ' tower camera right',
+      )
+    }
+  }
   const standOn = (door: typeof entrance) => {
     run.hero.x = door.col * TILE + TILE / 2
     run.hero.y = door.row * TILE - HERO_TALL

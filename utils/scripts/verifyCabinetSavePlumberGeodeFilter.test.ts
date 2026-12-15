@@ -173,15 +173,20 @@ for (const heroine of [0, 3]) {
   assert.ok(!run.gears.has(def.code), 'the main path misses the Gear')
 
   if (heroine === 3) {
-    walkTo(run, alcove.door + 0.5)
-    assert.equal(feetRow(run), 21)
+    // The entry pipe's top is row 19, just past a row-18 ledge, and
+    // the alcove's exit pipe rises two rows above its floor. She stands on
+    // each pipe and presses down.
+    assert.ok(jumpTo(run, alcove.door - 2 + 0.5, 18), 'onto the ledge')
+    assert.ok(jumpTo(run, alcove.door + 0.5, 19), 'onto the entry pipe')
     frame(run, [], ['down'])
-    assert.equal(feetRow(run), alcove.floor)
+    assert.equal(feetRow(run), alcove.floor - 2, 'out on the alcove pipe')
     walkTo(run, alcove.gear + 0.5)
+    assert.equal(feetRow(run), alcove.floor)
     assert.ok(run.gears.has(def.code), 'the alcove contains the Gear')
-    walkTo(run, alcove.exit + 0.5)
+    walkTo(run, alcove.exit + 2.5)
+    assert.ok(jumpTo(run, alcove.exit + 0.5, alcove.floor - 2), 'exit pipe')
     frame(run, [], ['down'])
-    assert.equal(feetRow(run), 21)
+    assert.equal(feetRow(run), 19)
     assert.ok(Math.abs(run.hero.x - (alcove.door + 0.5) * TILE) <= TILE)
   }
 

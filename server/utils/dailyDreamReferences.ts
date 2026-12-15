@@ -342,7 +342,10 @@ export async function resolveDailyDreamReferenceCard(
             ? await prisma.scenario.findMany(titled)
             : kind === 'project'
               ? await prisma.project.findMany(titled)
-              : await prisma.dream.findMany({ ...titled, where: makeDreamWhere() })
+              : await prisma.dream.findMany({
+                  ...titled,
+                  where: makeDreamWhere(),
+                })
   const row = rows[0]
   if (!row)
     throw createError({

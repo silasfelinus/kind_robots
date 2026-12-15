@@ -230,14 +230,16 @@ export async function resolveDailyDreamRecipeRolls(args: {
       const { slot } = entry
       if (slot.type === 'phrase') continue
       const slotKey = identity(entry)
-      const pinnedId = saved?.get(slotKey) ??
-        (slot.mode === 'fixed' ? slot.id : undefined)
+      const pinnedId =
+        saved?.get(slotKey) ?? (slot.mode === 'fixed' ? slot.id : undefined)
       const key = domain(slot)
       const ids = used.get(key) ?? new Set<number>()
-      const selected = id(await args.resolve(slot, {
-        pinnedId,
-        excludedIds: pinnedId === undefined ? [...ids] : [],
-      }))
+      const selected = id(
+        await args.resolve(slot, {
+          pinnedId,
+          excludedIds: pinnedId === undefined ? [...ids] : [],
+        }),
+      )
       if (pinnedId !== undefined && selected !== pinnedId) {
         throw new Error('Pinned recipe ingredient is unavailable.')
       }
@@ -264,6 +266,7 @@ export function dailyDreamRecipeRollForSelection(
       roll.round === round &&
       roll.ordinal === ordinal,
   )
-  if (found.length !== 1) throw new Error('Selected recipe roll is unavailable.')
+  if (found.length !== 1)
+    throw new Error('Selected recipe roll is unavailable.')
   return found[0]!
 }

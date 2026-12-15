@@ -745,15 +745,27 @@ const vampireRecipe = [
   { key: 'genre-b', type: 'facet', mode: 'random', taxonomy: 'GENRE' },
   { key: 'anthro', type: 'facet', mode: 'fixed', id: 99 },
 ]
-assert.equal(normalizeDailyDreamRecipeSlots(vampireRecipe, recipeTaxonomies).length, 5)
-assert.throws(() =>
-  normalizeDailyDreamRecipeSlots([vampireRecipe[0], vampireRecipe[0]], recipeTaxonomies),
+assert.equal(
+  normalizeDailyDreamRecipeSlots(vampireRecipe, recipeTaxonomies).length,
+  5,
 )
 assert.throws(() =>
-  normalizeDailyDreamRecipeSlots([{ key: 'x', type: 'facet', mode: 'random', taxonomy: 'FAKE' }], recipeTaxonomies),
+  normalizeDailyDreamRecipeSlots(
+    [vampireRecipe[0], vampireRecipe[0]],
+    recipeTaxonomies,
+  ),
 )
 assert.throws(() =>
-  normalizeDailyDreamRecipeSlots([{ key: 'x', type: 'phrase', text: '  ' }], recipeTaxonomies),
+  normalizeDailyDreamRecipeSlots(
+    [{ key: 'x', type: 'facet', mode: 'random', taxonomy: 'FAKE' }],
+    recipeTaxonomies,
+  ),
+)
+assert.throws(() =>
+  normalizeDailyDreamRecipeSlots(
+    [{ key: 'x', type: 'phrase', text: '  ' }],
+    recipeTaxonomies,
+  ),
 )
 
 let recipeDraw = 0
@@ -761,7 +773,9 @@ const revokedRecipeIds = new Set<number>()
 const resolveRecipe: DailyDreamRecipeResolver = async (slot, options) => {
   const pool = (
     slot.type === 'facet' && slot.mode === 'random'
-      ? slot.taxonomy === 'ANIMAL' ? [1, 2, 3, 4, 5] : [21, 22, 23, 24, 99]
+      ? slot.taxonomy === 'ANIMAL'
+        ? [1, 2, 3, 4, 5]
+        : [21, 22, 23, 24, 99]
       : [99]
   ).filter((id) => !revokedRecipeIds.has(id))
   if (options.pinnedId !== undefined) {
@@ -784,7 +798,10 @@ const recipeArgs = {
 }
 const recipeRolls = await resolveDailyDreamRecipeRolls(recipeArgs)
 assert.equal(recipeDraw, 15)
-assert.deepEqual(recipeRolls.map((roll) => roll.ordinal), [1, 2, 3, 4, 5])
+assert.deepEqual(
+  recipeRolls.map((roll) => roll.ordinal),
+  [1, 2, 3, 4, 5],
+)
 assert.equal(new Set(recipeRolls.map((roll) => roll.selections[0]!.id)).size, 5)
 for (const roll of recipeRolls) {
   assert.equal(roll.selections.length, 4)
@@ -803,12 +820,23 @@ assert.deepEqual(
   recipeRolls[2],
 )
 await assert.rejects(() =>
-  resolveDailyDreamRecipeRolls({ ...recipeArgs, round: 2, pinned: recipeRolls }),
+  resolveDailyDreamRecipeRolls({
+    ...recipeArgs,
+    round: 2,
+    pinned: recipeRolls,
+  }),
 )
-const regenerated = await resolveDailyDreamRecipeRolls({ ...recipeArgs, round: 2 })
+const regenerated = await resolveDailyDreamRecipeRolls({
+  ...recipeArgs,
+  round: 2,
+})
 assert.equal(regenerated[0]!.round, 2)
 assert.equal(recipeDraw, 30)
-const direct = await resolveDailyDreamRecipeRolls({ ...recipeArgs, round: 0, pitchCount: 0 })
+const direct = await resolveDailyDreamRecipeRolls({
+  ...recipeArgs,
+  round: 0,
+  pitchCount: 0,
+})
 assert.equal(direct.length, 1)
 assert.equal(direct[0]!.ordinal, 0)
 revokedRecipeIds.add(recipeRolls[0]!.selections[0]!.id)
@@ -832,6 +860,9 @@ const repeatedResource = await resolveDailyDreamRecipeRolls({
     { key: 'one', type: 'resource', mode: 'random', kind: 'location' },
     { key: 'two', type: 'resource', mode: 'random', kind: 'location' },
   ],
-  resolve: async (_slot, options) => options.excludedIds.includes(7) ? 8 : 7,
+  resolve: async (_slot, options) => (options.excludedIds.includes(7) ? 8 : 7),
 })
-assert.deepEqual(repeatedResource[0]!.selections.map(({ id }) => id), [7, 8])
+assert.deepEqual(
+  repeatedResource[0]!.selections.map(({ id }) => id),
+  [7, 8],
+)

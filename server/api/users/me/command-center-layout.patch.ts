@@ -7,7 +7,10 @@ import { errorHandler } from '../../../utils/error'
 import { requireAdminApiUser } from '../../../utils/authGuard'
 import {
   LAYOUT_MAX_CHARS,
+  defaultDeviceLayout,
+  isLayoutDevice,
   normalizeLayout,
+  parseDeviceLayouts,
 } from '../../../../utils/commandCenterHabitats'
 
 export default defineEventHandler(async (event) => {
@@ -16,6 +19,56 @@ export default defineEventHandler(async (event) => {
     const body = await readBody<Record<string, unknown>>(event)
     if (!body || !('layout' in body)) {
       throw createError({ statusCode: 400, message: 'layout is required.' })
+    }
+
+    if ('device' in body) {
+      if (!isLayoutDevice(body.device)) {
+        throw createError({ statusCode: 400, message: 'Invalid device.' })
+      }
+      const device = body.device
+      const layout =
+        body.layout === null
+          ? defaultDeviceLayout(device)
+          : normalizeLayout(body.layout)
+      if (!layout) {
+        throw createError({ statusCode: 400, message: 'Invalid layout.' })
+      }
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const row = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { commandCenterLayout: true },
+        })
+        if (!row) {
+          throw createError({ statusCode: 404, message: 'User not found.' })
+        }
+        const layouts = parseDeviceLayouts(row.commandCenterLayout)
+        if (!layouts) {
+          throw createError({
+            statusCode: 409,
+            message: 'Saved layout cannot be read safely.',
+          })
+        }
+        layouts[device] = layout
+        const stored = JSON.stringify({ version: 1, ...layouts })
+        if (stored.length > LAYOUT_MAX_CHARS) {
+          throw createError({ statusCode: 413, message: 'Layout too large.' })
+        }
+        const result = await prisma.user.updateMany({
+          where: { id: user.id, commandCenterLayout: row.commandCenterLayout },
+          data: { commandCenterLayout: stored },
+        })
+        if (result.count === 1) {
+          return {
+            success: true,
+            message: 'Device layout saved.',
+            data: { layout, device },
+          }
+        }
+      }
+      throw createError({
+        statusCode: 409,
+        message: 'Layout changed elsewhere. Please try again.',
+      })
     }
 
     let stored: string | null = null

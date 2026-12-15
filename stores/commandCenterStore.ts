@@ -5,13 +5,16 @@ import { useUserStore } from '@/stores/userStore'
 import {
   ART_QUEUE_POLL_MS,
   HABITATS,
-  defaultLayout,
+  defaultDeviceLayout,
   habitatHealth,
-  normalizeLayout,
+  layoutDevice,
+  normalizeDeviceLayouts,
   type ArtQueueSummary,
   type HabitatHealth,
   type HabitatKey,
   type HabitatLayout,
+  type DeviceLayouts,
+  type LayoutDevice,
 } from '@/utils/commandCenterHabitats'
 
 export type {
@@ -29,7 +32,9 @@ const LAYOUT_SAVE_DELAY_MS = 800
 
 export const useCommandCenterStore = defineStore('commandCenter', () => {
   const userStore = useUserStore()
-  const layout = ref<HabitatLayout[]>(defaultLayout())
+  const device = ref<LayoutDevice>('desktop')
+  const layouts = ref<DeviceLayouts>(normalizeDeviceLayouts(null)!)
+  const layout = computed(() => layouts.value[device.value])
   const focusedKey = ref<HabitatKey | null>(null)
   const artQueue = ref<ArtQueueSummary | null>(null)
   const artQueueError = ref('')
@@ -39,9 +44,11 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
   let pollTimer: ReturnType<typeof setInterval> | null = null
   let requestVersion = 0
   let layoutVersion = 0
-  let layoutEdited = false
+  const editedDevices = new Set<LayoutDevice>()
   let saveTimer: ReturnType<typeof setTimeout> | null = null
+  const pending = new Map<LayoutDevice, HabitatLayout[]>()
   let saveActor: number | null = null
+  let saveChain: Promise<void> = Promise.resolve()
 
   const habitats = computed(() =>
     layout.value.map((entry) => ({
@@ -68,7 +75,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     if (!userStore.isAdmin) return
     const version = ++layoutVersion
     const actor = userStore.userId
-    const res = await performFetch<{ layout: unknown }>(
+    const res = await performFetch<{ layout: unknown; layouts?: unknown }>(
       '/api/users/me/command-center-layout',
       { method: 'GET' },
       1,
@@ -80,27 +87,41 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
       return
     }
     layoutError.value = ''
-    if (layoutEdited) return
-    const saved = normalizeLayout(res.data?.layout)
-    if (saved) layout.value = saved
+    const raw = res.data?.layouts
+    const saved = normalizeDeviceLayouts(
+      raw && typeof raw === 'object'
+        ? { version: 1, ...raw }
+        : res.data?.layout,
+    )
+    if (!saved) return
+    for (const key of ['phone', 'tablet', 'desktop'] as const) {
+      if (!editedDevices.has(key)) layouts.value[key] = saved[key]
+    }
   }
 
-  async function saveLayout(reset = false) {
+  function saveLayout() {
     const actor = saveActor
+    const changes = [...pending.entries()]
+    pending.clear()
     saveActor = null
     if (!userStore.isAdmin || actor === null || userStore.userId !== actor)
       return
-    const res = await performFetch(
-      '/api/users/me/command-center-layout',
-      {
-        method: 'PATCH',
-        body: JSON.stringify({ layout: reset ? null : layout.value }),
-      },
-      1,
-      15_000,
-    )
-    if (userStore.userId !== actor) return
-    layoutError.value = res.success ? '' : res.message || 'Layout not saved.'
+    saveChain = saveChain.catch(() => {}).then(async () => {
+      for (const [key, value] of changes) {
+        if (!userStore.isAdmin || userStore.userId !== actor) return
+        const res = await performFetch(
+          '/api/users/me/command-center-layout',
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ device: key, layout: value }),
+          },
+          1,
+          15_000,
+        )
+        if (userStore.userId !== actor) return
+        layoutError.value = res.success ? '' : res.message || 'Layout not saved.'
+      }
+    })
   }
 
   function cancelSave() {
@@ -108,26 +129,44 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     saveTimer = null
   }
 
-  function edited(reset = false) {
-    layoutEdited = true
-    layoutVersion++
+  function edited() {
+    editedDevices.add(device.value)
     saveActor = userStore.userId
+    pending.set(
+      device.value,
+      layout.value.map((item) => ({ ...item })),
+    )
     cancelSave()
     if (!import.meta.client) return
-    if (reset) {
-      void saveLayout(true)
-      return
-    }
     saveTimer = setTimeout(() => {
       saveTimer = null
-      void saveLayout()
+      saveLayout()
     }, LAYOUT_SAVE_DELAY_MS)
   }
 
   function flushSave() {
     if (!saveTimer) return
     cancelSave()
-    void saveLayout()
+    saveLayout()
+  }
+
+  function updateDevice(width: number) {
+    const next = layoutDevice(width)
+    if (device.value === next) return
+    device.value = next
+    if (focusedKey.value && entry(focusedKey.value).hidden) {
+      focusedKey.value = null
+    }
+  }
+
+  function moveHabitat(key: HabitatKey, direction: -1 | 1) {
+    const index = layout.value.findIndex((item) => item.key === key)
+    const next = index + direction
+    if (index < 0 || next < 0 || next >= layout.value.length) return
+    const [item] = layout.value.splice(index, 1)
+    if (!item) return
+    layout.value.splice(next, 0, item)
+    edited()
   }
 
   function focus(key: HabitatKey) {
@@ -170,9 +209,9 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
   }
 
   function resetLayout() {
-    layout.value = defaultLayout()
+    layouts.value[device.value] = defaultDeviceLayout(device.value)
     focusedKey.value = null
-    edited(true)
+    edited()
   }
 
   async function refreshArtQueue() {
@@ -221,8 +260,9 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     flushSave()
     requestVersion++
     layoutVersion++
-    layoutEdited = false
-    layout.value = defaultLayout()
+    editedDevices.clear()
+    pending.clear()
+    layouts.value = normalizeDeviceLayouts(null)!
     layoutError.value = ''
     artQueue.value = null
     artQueueError.value = ''
@@ -232,6 +272,9 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
 
   return {
     layout,
+    device,
+    updateDevice,
+    moveHabitat,
     habitats,
     visible,
     hidden,

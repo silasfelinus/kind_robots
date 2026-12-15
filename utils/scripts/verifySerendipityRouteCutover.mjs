@@ -423,3 +423,7 @@ assert.match(replySpeechStore, /!document\.hidden/)
 assert.match(component, /speakChatReply\(\)/)
 assert.match(component, /data-testid="serendipity-reply-speech"/)
 assert.match(component, /replySpeech\.clear\(\)/)
+
+assert.match(store, /async function playDeviceVoice\([\s\S]*?devicePlaybackPlan\(profile, text\)[\s\S]*?await playDevicePlan\(plan\)/)
+assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current\)/)
+assert.match(store, /!current\(\) \|\|\s*turn !== playbackGeneration/)

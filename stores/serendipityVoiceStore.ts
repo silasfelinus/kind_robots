@@ -204,6 +204,13 @@ export const useSerendipityVoiceStore = defineStore(
       profile: CharacterVoiceProfile,
       text: string,
     ) {
+      let plan: ReturnType<typeof devicePlaybackPlan>
+      try {
+        plan = devicePlaybackPlan(profile, text)
+      } catch {
+        playbackMessage.value = 'Choose a valid local device voice.'
+        return
+      }
       await playDevicePlan(plan)
     }
 
@@ -239,13 +246,6 @@ export const useSerendipityVoiceStore = defineStore(
         return
       }
       if (playbackBusy.value || playbackInFlight) return
-      let plan: ReturnType<typeof devicePlaybackPlan>
-      try {
-        plan = devicePlaybackPlan(profile, text)
-      } catch {
-        playbackMessage.value = 'Choose a valid local device voice.'
-        return
-      }
       const synth = window.speechSynthesis
       const selected = synth
         ?.getVoices()

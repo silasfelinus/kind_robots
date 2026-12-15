@@ -12,6 +12,8 @@ import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireApiUser } from '../../../utils/authGuard'
 import { cancelTextJob } from '../../../utils/textJobQueue'
+import { viewerShowsMature } from '../../../utils/contentAccess'
+import { SERENDIPITY_MATURE_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -23,9 +25,14 @@ export default defineEventHandler(async (event) => {
     }
     const owner = await prisma.textJob.findUnique({
       where: { id },
-      select: { userId: true },
+      select: { userId: true, idempotencyKey: true },
     })
-    if (!owner || (!auth.isAdmin && owner.userId !== auth.user.id)) {
+    if (
+      !owner ||
+      (!auth.isAdmin && owner.userId !== auth.user.id) ||
+      (owner.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX) &&
+        !viewerShowsMature(auth.user))
+    ) {
       throw createError({ statusCode: 404, message: 'TextJob not found.' })
     }
     return {

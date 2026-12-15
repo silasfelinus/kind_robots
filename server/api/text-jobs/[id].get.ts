@@ -10,6 +10,8 @@ import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireApiUser } from '../../utils/authGuard'
 import { publicTextJob } from '../../utils/textJobContract'
+import { viewerShowsMature } from '../../utils/contentAccess'
+import { SERENDIPITY_MATURE_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -20,7 +22,12 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid TextJob id.' })
     }
     const job = await prisma.textJob.findUnique({ where: { id } })
-    if (!job || (!auth.isAdmin && job.userId !== auth.user.id)) {
+    if (
+      !job ||
+      (!auth.isAdmin && job.userId !== auth.user.id) ||
+      (job.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX) &&
+        !viewerShowsMature(auth.user))
+    ) {
       throw createError({ statusCode: 404, message: 'TextJob not found.' })
     }
     return { success: true, data: { job: publicTextJob(job) }, statusCode: 200 }

@@ -4,6 +4,8 @@ import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireAdminApiUser } from '../../utils/authGuard'
+import { viewerShowsMature } from '../../utils/contentAccess'
+import { SERENDIPITY_MATURE_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
 import {
   TEXT_JOB_STATUSES,
   adminTextJobRequest,
@@ -12,7 +14,7 @@ import {
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireAdminApiUser(event)
+    const auth = await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     const query = getQuery(event)
     const status =
@@ -26,7 +28,17 @@ export default defineEventHandler(async (event) => {
         ? Math.min(requested, 100)
         : 50
     const jobs = await prisma.textJob.findMany({
-      where: status ? { status } : {},
+      where: {
+        ...(status ? { status } : {}),
+        ...(!viewerShowsMature(auth.user)
+          ? {
+              OR: [
+                { idempotencyKey: null },
+                { NOT: { idempotencyKey: { startsWith: SERENDIPITY_MATURE_CHAT_PREFIX } } },
+              ],
+            }
+          : {}),
+      },
       orderBy: { id: 'desc' },
       take,
     })

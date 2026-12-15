@@ -15,6 +15,7 @@ import {
 } from '../../utils/textJobContract'
 import { enqueueTextJob } from '../../utils/textJobQueue'
 import { isDailyDreamCreationTextKey } from '../../utils/dailyDreamLocalCreationPlan'
+import { SERENDIPITY_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -29,6 +30,8 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: 'Reserved Dream Studio TextJob key.',
       })
+    if (input.idempotencyKey?.startsWith(SERENDIPITY_CHAT_PREFIX))
+      throw createError({ statusCode: 400, message: 'Reserved chat receipt key.' })
     const { job, created } = await enqueueTextJob(auth.user.id, input)
     const statusCode = created ? 201 : 200
     event.node.res.statusCode = statusCode

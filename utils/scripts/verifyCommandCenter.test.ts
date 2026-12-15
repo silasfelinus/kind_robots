@@ -4,6 +4,9 @@ import {
   ART_QUEUE_STALE_MS,
   HABITATS,
   defaultLayout,
+  defaultDeviceLayout,
+  layoutDevice,
+  normalizeDeviceLayouts,
   habitatHealth,
   normalizeLayout,
   type ArtQueueSummary,
@@ -123,7 +126,7 @@ assert.deepEqual(
 const storeSource = read('stores/commandCenterStore.ts')
 assert.match(
   storeSource,
-  /function resetLayout\(\) \{\s+layout\.value = defaultLayout\(\)/,
+  /function resetLayout\(\) \{\s+layouts\.value\[device\.value\] = defaultDeviceLayout\(device\.value\)/,
 )
 assert.match(
   storeSource,
@@ -163,12 +166,37 @@ const schema = read('prisma/schema.prisma')
 for (const source of [layoutGet, layoutPatch]) {
   assert.match(source, /await requireAdminApiUser\(event\)/)
   assert.match(source, /where: \{ id: user\.id \}/)
-  assert.match(source, /normalizeLayout\(/)
+  assert.match(source, /parseDeviceLayouts\(/)
 }
 assert.match(layoutPatch, /LAYOUT_MAX_CHARS/)
 assert.match(schema, /commandCenterLayout\s+String\?\s+@db\.Text/)
 assert.match(storeSource, /if \(userStore\.userId !== actor\) return/)
-assert.match(storeSource, /if \(layoutEdited\) return/)
+assert.match(storeSource, /if \(!editedDevices\.has\(key\)\)/)
+assert.match(layoutPatch, /commandCenterLayout: row\.commandCenterLayout/)
+assert.match(layoutPatch, /updateMany\(/)
+assert.match(storeSource, /device: key, layout: value/)
+assert.match(layoutPatch, /body\.device === undefined \? 'desktop'/)
+assert.doesNotMatch(layoutPatch, /prisma\.user\.update\(/)
+const focusSource = storeSource
+  .split('function focus(')[1]!
+  .split('function unfocus(')[0]!
+assert.doesNotMatch(focusSource, /item\.minimized =/)
+assert.match(page, /window\.addEventListener\('resize', syncDevice\)/)
+assert.equal(layoutDevice(390), 'phone')
+assert.equal(layoutDevice(768), 'tablet')
+assert.equal(layoutDevice(1440), 'desktop')
+const profiles = normalizeDeviceLayouts(null)!
+assert.deepEqual(profiles.phone, defaultDeviceLayout('phone'))
+assert.ok(
+  profiles.phone.filter((h) => h.key !== 'artqueue').every((h) => h.minimized),
+)
+assert.ok(profiles.desktop.every((h) => !h.minimized))
+const legacyProfiles = normalizeDeviceLayouts(reordered)!
+assert.deepEqual(legacyProfiles.phone, legacyProfiles.desktop)
+legacyProfiles.phone[0]!.hidden = true
+assert.equal(legacyProfiles.desktop[0]!.hidden, false)
+assert.deepEqual(normalizeDeviceLayouts({ version: 1, ...profiles }), profiles)
+assert.equal(normalizeDeviceLayouts({ version: 2, ...profiles }), null)
 assert.match(storeSource, /flushSave\(\)/)
 
 console.log('Command Center shell, habitat health and ArtQueue summary: ok')

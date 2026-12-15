@@ -10,7 +10,7 @@
           Command Center
         </span>
         <span class="badge badge-outline hidden shrink-0 sm:inline-flex">
-          Private
+          Private · {{ store.device }}
         </span>
         <span class="flex-1" />
         <template v-if="ready && userStore.isAdmin">
@@ -48,7 +48,7 @@
             @click="resetLayout"
           >
             <icon name="kind-icon:undo" class="size-4" />
-            <span class="hidden sm:inline">Reset layout</span>
+            <span class="hidden sm:inline">Reset {{ store.device }}</span>
           </button>
           <span
             v-if="store.layoutError"
@@ -224,6 +224,28 @@
             <icon name="kind-icon:eye-off" class="size-4" />
           </button>
         </header>
+        <div v-if="!habitat.minimized" class="flex shrink-0 justify-end gap-1">
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="store.layout[0]?.key === habitat.key"
+            :aria-label="`Move ${habitat.def.title} earlier`"
+            @click="store.moveHabitat(habitat.key, -1)"
+          >
+            Earlier
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="
+              store.layout[store.layout.length - 1]?.key === habitat.key
+            "
+            :aria-label="`Move ${habitat.def.title} later`"
+            @click="store.moveHabitat(habitat.key, 1)"
+          >
+            Later
+          </button>
+        </div>
         <template v-if="!habitat.minimized">
           <span
             class="badge badge-sm shrink-0 self-start"
@@ -368,13 +390,22 @@ watch(
   },
 )
 
+function syncDevice() {
+  store.updateDevice(window.innerWidth)
+}
+
 onMounted(async () => {
+  syncDevice()
+  window.addEventListener('resize', syncDevice)
   await userStore.initialize()
   ready.value = true
   if (userStore.isAdmin) store.startPolling()
 })
 
-onBeforeUnmount(() => store.clear())
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncDevice)
+  store.clear()
+})
 </script>
 
 <style scoped>

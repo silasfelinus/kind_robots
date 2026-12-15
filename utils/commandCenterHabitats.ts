@@ -129,7 +129,60 @@ export function defaultLayout(): HabitatLayout[] {
   }))
 }
 
-export const LAYOUT_MAX_CHARS = 4_000
+export const LAYOUT_MAX_CHARS = 12_000
+
+export const LAYOUT_DEVICES = ['phone', 'tablet', 'desktop'] as const
+export type LayoutDevice = (typeof LAYOUT_DEVICES)[number]
+export type DeviceLayouts = Record<LayoutDevice, HabitatLayout[]>
+
+export function layoutDevice(width: number): LayoutDevice {
+  return width < 768 ? 'phone' : width < 1280 ? 'tablet' : 'desktop'
+}
+
+export function isLayoutDevice(value: unknown): value is LayoutDevice {
+  return LAYOUT_DEVICES.some((device) => device === value)
+}
+
+export function defaultDeviceLayout(device: LayoutDevice): HabitatLayout[] {
+  return defaultLayout().map((item) => ({
+    ...item,
+    minimized: device === 'phone' && item.key !== 'artqueue',
+  }))
+}
+
+export function normalizeDeviceLayouts(raw: unknown): DeviceLayouts | null {
+  const legacy = normalizeLayout(raw)
+  if (legacy) {
+    return {
+      phone: legacy.map((item) => ({ ...item })),
+      tablet: legacy.map((item) => ({ ...item })),
+      desktop: legacy.map((item) => ({ ...item })),
+    }
+  }
+  if (raw === null || raw === undefined) {
+    return {
+      phone: defaultDeviceLayout('phone'),
+      tablet: defaultDeviceLayout('tablet'),
+      desktop: defaultDeviceLayout('desktop'),
+    }
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null
+  const data = raw as Record<string, unknown>
+  if (data.version !== 1) return null
+  const phone = normalizeLayout(data.phone)
+  const tablet = normalizeLayout(data.tablet)
+  const desktop = normalizeLayout(data.desktop)
+  if (!phone || !tablet || !desktop) return null
+  return { phone, tablet, desktop }
+}
+
+export function parseDeviceLayouts(value: string | null): DeviceLayouts | null {
+  try {
+    return normalizeDeviceLayouts(value ? JSON.parse(value) : null)
+  } catch {
+    return null
+  }
+}
 
 export function normalizeLayout(raw: unknown): HabitatLayout[] | null {
   if (!Array.isArray(raw) || raw.length > HABITATS.length * 2) return null

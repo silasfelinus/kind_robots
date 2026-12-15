@@ -5,16 +5,7 @@ import { defineEventHandler } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireAdminApiUser } from '../../../utils/authGuard'
-import { normalizeLayout } from '../../../../utils/commandCenterHabitats'
-
-function parseStored(value: string | null) {
-  if (!value) return null
-  try {
-    return normalizeLayout(JSON.parse(value))
-  } catch {
-    return null
-  }
-}
+import { parseDeviceLayouts } from '../../../../utils/commandCenterHabitats'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -26,7 +17,12 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       message: 'Command Center layout loaded.',
-      data: { layout: parseStored(row?.commandCenterLayout ?? null) },
+      data: {
+        layout: row?.commandCenterLayout
+          ? (parseDeviceLayouts(row.commandCenterLayout)?.desktop ?? null)
+          : null,
+        layouts: parseDeviceLayouts(row?.commandCenterLayout ?? null),
+      },
     }
   } catch (err) {
     const handled = errorHandler(err)

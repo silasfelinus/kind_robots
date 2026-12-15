@@ -29,6 +29,7 @@ const assets =
       ]
     : batch === 'long-drop'
       ? [
+          ['long-drop-shaft', 83776, 290053],
           ['long-drop-side-cave', 83742, 289878],
           ['long-drop-crystal-floor', 83743, 289879],
           ['long-drop-wind-vent', 83744, 289880],

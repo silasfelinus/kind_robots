@@ -27,7 +27,7 @@ const keepers = Object.entries(
       ? LONG_DROP_DELIVERY_CANDIDATES
       : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
-assert.equal(keepers.length, batch === 'long-drop' ? 4 : 5)
+assert.equal(keepers.length, 5)
 const mode =
   process.env.PLUMBER_ART_MODE ??
   process.env.PLUMBER_QUARTZ_KEEP_MODE ??

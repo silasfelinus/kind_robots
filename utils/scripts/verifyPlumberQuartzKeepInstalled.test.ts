@@ -83,7 +83,7 @@ try {
       if (scenario === 'approved')
         assert.equal(
           (result.stdout.match(/installed sha256=/g) ?? []).length,
-          batch === 'long-drop' ? 4 : 5,
+          5,
         )
     }
 } finally {

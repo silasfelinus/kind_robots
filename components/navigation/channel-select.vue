@@ -92,16 +92,15 @@
               type="button"
               class="group relative flex min-h-14 w-full items-stretch overflow-hidden rounded-xl border transition-all lg:min-h-16 xl:min-h-[4.5rem]"
               :class="
-                previewedChannelKey === channel.channelKey
+                previewedChannel?.channelKey === channel.channelKey
                   ? 'border-primary shadow-lg ring-2 ring-primary/40'
                   : 'border-base-300 hover:border-primary/50'
               "
               :aria-label="'Browse ' + channel.label + ' destinations'"
               :aria-current="
-                previewedChannelKey === channel.channelKey ? 'true' : undefined
+                previewedChannel?.channelKey === channel.channelKey ? 'true' : undefined
               "
-              @focus="previewChannel(channel)"
-              @click="previewChannel(channel, true)"
+              @click="previewChannel(channel)"
             >
               <img
                 v-if="imageFor(channel.image, channel)"
@@ -156,54 +155,38 @@
             maxHeight: `${channelFlyoutMaxHeight}px`,
             scrollbarGutter: 'stable',
           }"
-          aria-label="Destinations in every channel"
-          @scroll.passive="scheduleScrollSync"
+          :aria-label="`${previewedChannel?.label || 'Channel'} destinations`"
         >
+          <nav
+            v-if="
+              siblingTabs.length &&
+              (activeChannel.channelKey === 'home' ||
+                activeChannel.channelKey === previewedChannel?.channelKey)
+            "
+            class="mb-2 flex flex-wrap gap-1"
+            aria-label="Related pages"
+            data-testid="channel-sibling-tabs"
+          >
+            <button
+              v-for="tab in siblingTabs"
+              :key="tab.key"
+              type="button"
+              class="btn btn-xs max-w-full rounded-lg"
+              :class="
+                tab.tabKey === activeTab?.tabKey
+                  ? 'btn-primary'
+                  : 'btn-ghost border border-base-300/70'
+              "
+              :aria-current="tab.tabKey === activeTab?.tabKey ? 'page' : undefined"
+              @click="selectTab(activeChannel, tab)"
+            >
+              <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">{{ tab.label }}</span>
+            </button>
+          </nav>
           <template v-if="unifiedMobile">
             <section
-              class="mb-2 rounded-xl border border-primary/25 bg-primary/10 p-2"
-              aria-label="Current page"
-            >
-              <p
-                class="kr-text-eyebrow text-[0.65rem] tracking-widest text-primary"
-              >
-                Now visiting
-              </p>
-              <p class="kr-text-black-base truncate">{{ currentPageTitle }}</p>
-              <p
-                v-if="currentPageSubtitle"
-                class="line-clamp-2 text-xs text-base-content/65"
-              >
-                {{ currentPageSubtitle }}
-              </p>
-              <nav
-                v-if="siblingTabs.length"
-                class="mt-2 flex flex-wrap gap-1"
-                aria-label="Pages in this section"
-                data-testid="channel-sibling-tabs"
-              >
-                <button
-                  v-for="tab in siblingTabs"
-                  :key="tab.key"
-                  type="button"
-                  class="btn btn-xs max-w-full rounded-lg"
-                  :class="
-                    tab.tabKey === activeTab?.tabKey
-                      ? 'btn-primary'
-                      : 'btn-ghost border border-base-300/70'
-                  "
-                  :aria-current="
-                    tab.tabKey === activeTab?.tabKey ? 'page' : undefined
-                  "
-                  @click="selectTab(activeChannel, tab)"
-                >
-                  <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
-                  <span class="truncate">{{ tab.label }}</span>
-                </button>
-              </nav>
-            </section>
-            <section
-              v-for="channel in visibleChannels"
+              v-for="channel in selectedChannels"
               :key="channel.channelKey"
               :data-channel-key="channel.channelKey"
               class="min-w-0 border-b border-base-300/60 py-1 last:border-b-0"
@@ -241,55 +224,7 @@
               />
             </section>
           </template>
-          <template v-else>
-            <section
-              class="mb-2 flex min-w-0 items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2"
-              aria-label="Current page"
-            >
-              <Icon
-                :name="activeTab?.icon || activeChannel.icon"
-                class="h-5 w-5 shrink-0 text-primary"
-              />
-              <div class="min-w-0 flex-1">
-                <p
-                  class="kr-text-eyebrow text-[0.6rem] tracking-widest text-primary"
-                >
-                  Now visiting
-                </p>
-                <p class="kr-text-black-sm truncate">{{ currentPageTitle }}</p>
-                <p
-                  v-if="currentPageSubtitle"
-                  class="truncate text-xs text-base-content/70"
-                >
-                  {{ currentPageSubtitle }}
-                </p>
-              </div>
-              <nav
-                v-if="siblingTabs.length"
-                class="flex shrink-0 flex-wrap justify-end gap-1"
-                aria-label="Pages in this section"
-                data-testid="channel-sibling-tabs"
-              >
-                <button
-                  v-for="tab in siblingTabs"
-                  :key="tab.key"
-                  type="button"
-                  class="btn btn-xs rounded-lg"
-                  :class="
-                    tab.tabKey === activeTab?.tabKey
-                      ? 'btn-primary'
-                      : 'btn-ghost border border-base-300/70'
-                  "
-                  :aria-current="
-                    tab.tabKey === activeTab?.tabKey ? 'page' : undefined
-                  "
-                  @click="selectTab(activeChannel, tab)"
-                >
-                  <Icon :name="tab.icon" class="h-3.5 w-3.5 shrink-0" />
-                  {{ tab.label }}
-                </button>
-              </nav>
-            </section>
+          <template v-else-if="previewedChannel">
             <button
               type="button"
               class="group relative mb-3 flex h-28 w-full items-end overflow-hidden rounded-2xl border border-base-300 bg-gradient-to-br from-primary/40 via-secondary/30 to-accent/40 text-left shadow-md lg:h-32 xl:h-40"
@@ -455,7 +390,7 @@
                 <div
                   v-if="isSectionOpen(block.channel, section)"
                   :id="sectionDomId(block.channel, section)"
-                  class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5 @5xl:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] @5xl:gap-3"
+                  class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2.5 @3xl:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] @5xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] @5xl:gap-3"
                   :class="section.parent ? 'mt-2' : ''"
                 >
                   <button
@@ -558,11 +493,11 @@ import { isAdminOnlyTab } from '@/utils/channelTabGroups'
 import { tabSharesRoute } from '@/utils/tabNavigation'
 import { resolveNavigationArtwork } from '@/utils/navigationArtworkFallback'
 import {
-  channelAtScroll,
   initiallyExpandedSections,
   isCollapsibleSection,
   launcherSectionId,
   launcherSections,
+  selectedLauncherChannel,
   type LauncherSection,
 } from '@/utils/channelLauncher'
 
@@ -619,7 +554,6 @@ const spotlightTabKey = ref('')
 const spotlightChannelKey = ref('')
 const expandedSections = ref<Set<string>>(new Set())
 const brokenImages = ref<Set<string>>(new Set())
-let scrollSyncFrame = 0
 
 await channelContentStore.initialize()
 
@@ -706,13 +640,6 @@ const activeTab = computed<ResolvedTab | null>(() => {
   )
 })
 
-/*
- * Sibling pages that share the current tab's dashboard (for example Support,
- * Giving, Gift Shop and Cart under the home channel's giftshop dashboard).
- * Several of these are navigation: false, and the home channel is dropped
- * from the picker, so this row under "Now visiting" is how a visitor moves
- * between them without an in-page tab card.
- */
 const siblingTabs = computed<ResolvedTab[]>(() => {
   const current = activeTab.value
   if (!current?.dashboardKey || current.parentTabKey) return []
@@ -726,7 +653,11 @@ const siblingTabs = computed<ResolvedTab[]>(() => {
     )
     .sort((a, b) => a.sort - b.sort)
 
-  return siblings.length > 1 ? siblings : []
+  return siblings.length > 1 &&
+    (activeChannel.value.channelKey === 'home' ||
+      siblings.some((tab) => tab.navigation === false))
+    ? siblings
+    : []
 })
 
 const liveHeadline = computed(() => pageStore.headlineFor(route.path))
@@ -760,22 +691,20 @@ const currentPageSubtitle = computed(
       : activeTab.value?.subtitle || activeTab.value?.summary || ''),
 )
 
-const previewedChannel = computed<ResolvedChannel | null>(() => {
-  const channels = visibleChannels.value
-  return (
-    channels.find(
-      (channel) => channel.channelKey === previewedChannelKey.value,
-    ) ??
-    channels.find(
-      (channel) => channel.channelKey === activeChannel.value.channelKey,
-    ) ??
-    channels[0] ??
-    null
-  )
-})
+const previewedChannel = computed(() =>
+  selectedLauncherChannel(
+    visibleChannels.value,
+    previewedChannelKey.value,
+    activeChannel.value.channelKey,
+  ),
+)
+
+const selectedChannels = computed(() =>
+  previewedChannel.value ? [previewedChannel.value] : [],
+)
 
 const channelBlocks = computed<LauncherChannelBlock[]>(() =>
-  visibleChannels.value.map((channel) => ({
+  selectedChannels.value.map((channel) => ({
     channel,
     sections: launcherSections(channel),
   })),
@@ -886,63 +815,19 @@ function toggleSection(
   expandedSections.value = next
 }
 
-function channelBlockElement(channelKey: string): HTMLElement | null {
-  const flyout = channelFlyout.value
-  if (!flyout) return null
-  return (
-    Array.from(flyout.querySelectorAll<HTMLElement>('[data-channel-key]')).find(
-      (element) => element.dataset.channelKey === channelKey,
-    ) ?? null
-  )
-}
-
-function scrollStageTo(channelKey: string, smooth: boolean): void {
+function resetGalleryScroll(): void {
   void nextTick(() => {
-    const flyout = channelFlyout.value
-    const block = channelBlockElement(channelKey)
-    if (!flyout) return
-    if (!block) {
-      scheduleScrollSync()
-      return
-    }
-    const top =
-      block.getBoundingClientRect().top -
-      flyout.getBoundingClientRect().top +
-      flyout.scrollTop
-    flyout.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
-    if (!smooth) scheduleScrollSync()
+    channelFlyout.value?.scrollTo({ top: 0, behavior: 'auto' })
   })
 }
 
-function previewChannel(channel: ResolvedChannel, smooth = false): void {
+function previewChannel(channel: ResolvedChannel): void {
+  if (previewedChannel.value?.channelKey === channel.channelKey) return
   previewedChannelKey.value = channel.channelKey
   spotlightTabKey.value = ''
   spotlightChannelKey.value = ''
-  scrollStageTo(channel.channelKey, smooth)
-}
-
-function syncPreviewFromScroll(): void {
-  scrollSyncFrame = 0
-  const flyout = channelFlyout.value
-  if (!flyout) return
-  const flyoutTop = flyout.getBoundingClientRect().top
-  const offsets = Array.from(
-    flyout.querySelectorAll<HTMLElement>('[data-channel-key]'),
-  ).map((element) => ({
-    channelKey: element.dataset.channelKey ?? '',
-    top: element.getBoundingClientRect().top - flyoutTop + flyout.scrollTop,
-  }))
-  const atEnd =
-    flyout.scrollTop + flyout.clientHeight >= flyout.scrollHeight - 2
-  const current = channelAtScroll(offsets, flyout.scrollTop, atEnd)
-  if (current && current !== previewedChannelKey.value) {
-    previewedChannelKey.value = current
-  }
-}
-
-function scheduleScrollSync(): void {
-  if (typeof window === 'undefined' || scrollSyncFrame) return
-  scrollSyncFrame = window.requestAnimationFrame(syncPreviewFromScroll)
+  mobileSubtabsResetToken.value += 1
+  resetGalleryScroll()
 }
 
 function openSpotlight(): void {
@@ -1003,21 +888,15 @@ function updateChannelMenuViewport(): void {
 }
 
 function openChannelMenu(): void {
-  if (unifiedMobile) {
-    mobileSubtabsResetToken.value += 1
-    previewedChannelKey.value = visibleChannels.value[0]?.channelKey || ''
-    channelFlyout.value?.scrollTo({ top: 0, behavior: 'auto' })
-  } else {
-    previewedChannelKey.value = activeChannel.value.channelKey
-    spotlightTabKey.value = ''
-    spotlightChannelKey.value = ''
-    expandedSections.value = initiallyExpandedSections(
-      activeChannel.value,
-      activeTab.value,
-    )
-    scrollStageTo(activeChannel.value.channelKey, false)
-  }
-
+  mobileSubtabsResetToken.value += 1
+  previewedChannelKey.value = activeChannel.value.channelKey
+  spotlightTabKey.value = ''
+  spotlightChannelKey.value = ''
+  expandedSections.value = initiallyExpandedSections(
+    activeChannel.value,
+    activeTab.value,
+  )
+  resetGalleryScroll()
   scheduleChannelMenuViewportUpdate()
 }
 
@@ -1042,7 +921,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (scrollSyncFrame) window.cancelAnimationFrame(scrollSyncFrame)
   window.removeEventListener('resize', scheduleChannelMenuViewportUpdate)
   window.visualViewport?.removeEventListener(
     'resize',

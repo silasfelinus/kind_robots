@@ -57,7 +57,9 @@ const requestFriend = (from: TestUser, to: TestUser) =>
       failOnStatusCode: false,
     })
     .then((response) => {
-      expect([200, 201], JSON.stringify(response.body)).to.include(response.status)
+      expect([200, 201], JSON.stringify(response.body)).to.include(
+        response.status,
+      )
       expect(response.body.success, JSON.stringify(response.body)).to.eq(true)
       expect(response.body.data, JSON.stringify(response.body)).to.exist
       const relation = response.body.data as UserRelation
@@ -106,7 +108,8 @@ const loadNotifications = (token: string) =>
 const findFriendRequest = (inbox: NotificationInbox, actorId: number) =>
   inbox.items.find(
     (notification) =>
-      notification.type === 'FRIEND_REQUEST' && notification.actorId === actorId,
+      notification.type === 'FRIEND_REQUEST' &&
+      notification.actorId === actorId,
   )
 
 describe('Friend request notification lifecycle', () => {
@@ -129,7 +132,8 @@ describe('Friend request notification lifecycle', () => {
 
       loadNotifications(recipient.token).then((inbox) => {
         const notification = findFriendRequest(inbox, requester.id)
-        expect(notification, 'recipient sees friend request notification').to.exist
+        expect(notification, 'recipient sees friend request notification').to
+          .exist
         expect(notification?.entityId).to.eq(relation.id)
       })
 
@@ -163,9 +167,10 @@ describe('Friend request notification lifecycle', () => {
         })
 
         deleteRelation(relation.id, requester.token).then((deleteResponse) => {
-          expect([200, 202, 204], JSON.stringify(deleteResponse.body)).to.include(
-            deleteResponse.status,
-          )
+          expect(
+            [200, 202, 204],
+            JSON.stringify(deleteResponse.body),
+          ).to.include(deleteResponse.status)
         })
       })
     })
@@ -175,9 +180,10 @@ describe('Friend request notification lifecycle', () => {
     requestFriend(requester, recipient).then((requesterRow) => {
       requestFriend(recipient, requester).then((recipientRow) => {
         expect(recipientRow.status).to.eq('ACCEPTED')
-        expect(recipientRow.userId, 'response row belongs to second requester').to.eq(
-          recipient.id,
-        )
+        expect(
+          recipientRow.userId,
+          'response row belongs to second requester',
+        ).to.eq(recipient.id)
         expect(recipientRow.relatedUserId).to.eq(requester.id)
 
         loadNotifications(recipient.token).then((inbox) => {

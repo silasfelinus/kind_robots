@@ -122,9 +122,9 @@ describe('ArtCollection image ownership', () => {
       expect(response.body.success).to.eq(true)
       expect(response.body.data?.userId).to.eq(owner.id)
       expect(response.body.data?.isPublic).to.eq(false)
-      expect(response.body.data?.ArtImages?.map((image) => image.id)).to.include(
-        ownerImage.id,
-      )
+      expect(
+        response.body.data?.ArtImages?.map((image) => image.id),
+      ).to.include(ownerImage.id)
       collection = response.body.data as ArtCollection
 
       cy.task(
@@ -167,7 +167,9 @@ describe('ArtCollection image ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/unsupported artcollection fields/i)
+      expect(response.body.message || '').to.match(
+        /unsupported artcollection fields/i,
+      )
     })
   })
 
@@ -184,7 +186,9 @@ describe('ArtCollection image ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(403)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/only attach your own artimages/i)
+      expect(response.body.message || '').to.match(
+        /only attach your own artimages/i,
+      )
     })
   })
 
@@ -285,9 +289,9 @@ describe('ArtCollection image ownership', () => {
     }).then((response) => {
       expect(response.status, JSON.stringify(response.body)).to.eq(200)
       expect(response.body.success).to.eq(true)
-      expect(response.body.data?.ArtImages?.map((image) => image.id)).to.include(
-        ownerImage.id,
-      )
+      expect(
+        response.body.data?.ArtImages?.map((image) => image.id),
+      ).to.include(ownerImage.id)
     })
   })
 })

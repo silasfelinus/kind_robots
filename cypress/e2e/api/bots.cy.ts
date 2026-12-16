@@ -198,7 +198,9 @@ describe('Bot Management API Tests', () => {
   })
 
   it('creates a Bot with a lean mutation response', () => {
-    expect(userId, 'shared Cypress user id').to.be.a('number').and.be.greaterThan(0)
+    expect(userId, 'shared Cypress user id')
+      .to.be.a('number')
+      .and.be.greaterThan(0)
 
     cy.request({
       method: 'POST',

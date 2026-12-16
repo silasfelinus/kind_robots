@@ -107,19 +107,23 @@ export const getApiEnv = () =>
   cy
     .env(['API_KEY', 'BETA_ADMIN_TOKEN', 'ADMIN_TOKEN', 'BASE_API_URL'])
     .then((env: CypressApiEnv) => {
-      const apiBase = String(env.BASE_API_URL || defaultApiBase).replace(/\/+$/, '')
+      const apiBase = String(env.BASE_API_URL || defaultApiBase).replace(
+        /\/+$/,
+        '',
+      )
       const adminToken = String(
         env.ADMIN_TOKEN || env.BETA_ADMIN_TOKEN || env.API_KEY || '',
       )
       expect(apiBase, 'api base').to.be.a('string').and.not.be.empty
-      expect(adminToken, 'ADMIN_TOKEN, BETA_ADMIN_TOKEN, or API_KEY')
-        .to.be.a('string')
-        .and.not.be.empty
+      expect(adminToken, 'ADMIN_TOKEN, BETA_ADMIN_TOKEN, or API_KEY').to.be.a(
+        'string',
+      ).and.not.be.empty
       return { apiBase, adminToken }
     })
 
 export const extractToken = (body: ApiResponse): string => {
-  const data = body.data && typeof body.data === 'object' ? dataFromBody(body) : {}
+  const data =
+    body.data && typeof body.data === 'object' ? dataFromBody(body) : {}
   const token = String(data.token || body.token || body.user?.token || '')
   expect(token, 'login token').to.be.a('string').and.have.length.greaterThan(20)
   return token
@@ -187,15 +191,22 @@ export const createFreshLoggedInTestUser = () =>
             failOnStatusCode: false,
           })
           .then((loginResponse) => {
-            expect(loginResponse.status, JSON.stringify(loginResponse.body)).to.eq(
-              200,
-            )
+            expect(
+              loginResponse.status,
+              JSON.stringify(loginResponse.body),
+            ).to.eq(200)
             expect(
               loginResponse.body.success,
               JSON.stringify(loginResponse.body),
             ).to.eq(true)
             const token = extractToken(loginResponse.body)
-            return { id, username, email, password, token } satisfies TestUserAuth
+            return {
+              id,
+              username,
+              email,
+              password,
+              token,
+            } satisfies TestUserAuth
           })
       })
   })
@@ -203,9 +214,7 @@ export const createFreshLoggedInTestUser = () =>
 export const createLoggedInTestUser = (
   options: CreateLoggedInTestUserOptions = {},
 ) =>
-  options.role === 'second'
-    ? createFreshLoggedInTestUser()
-    : getSeedTestUser()
+  options.role === 'second' ? createFreshLoggedInTestUser() : getSeedTestUser()
 
 export const deleteTestUser = (
   apiBase: string,
@@ -214,20 +223,22 @@ export const deleteTestUser = (
 ) => {
   if (!userId) return cy.wrap(null)
 
-  return cy.task<boolean>('cypressSeed:isSeedUser', userId).then((isSeedUser) => {
-    if (isSeedUser) return null
-    return cy
-      .request({
-        method: 'DELETE',
-        url: `${apiBase}/users/${userId}`,
-        headers: adminHeaders(adminToken),
-        failOnStatusCode: false,
-      })
-      .then((response) => {
-        expect(
-          response.status,
-          `delete test user ${userId}: ${JSON.stringify(response.body)}`,
-        ).to.be.oneOf([200, 404])
-      })
-  })
+  return cy
+    .task<boolean>('cypressSeed:isSeedUser', userId)
+    .then((isSeedUser) => {
+      if (isSeedUser) return null
+      return cy
+        .request({
+          method: 'DELETE',
+          url: `${apiBase}/users/${userId}`,
+          headers: adminHeaders(adminToken),
+          failOnStatusCode: false,
+        })
+        .then((response) => {
+          expect(
+            response.status,
+            `delete test user ${userId}: ${JSON.stringify(response.body)}`,
+          ).to.be.oneOf([200, 404])
+        })
+    })
 }

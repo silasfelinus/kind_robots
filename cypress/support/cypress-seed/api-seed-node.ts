@@ -171,7 +171,8 @@ const jsonRequest = async <T = unknown>(
       )
       await wait(delayMs)
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error)
+      const errorMessage =
+        error instanceof Error ? error.message : String(error)
       attempts.push({ attempt, retryable: true, error: errorMessage })
 
       if (attempt === maxAttempts) {
@@ -215,10 +216,9 @@ const extractToken = (body: ApiResponse) => {
 }
 
 const resolveApiBase = (env: Record<string, unknown>) =>
-  String(process.env.BASE_API_URL || env.BASE_API_URL || defaultApiBase).replace(
-    /\/+$/,
-    '',
-  )
+  String(
+    process.env.BASE_API_URL || env.BASE_API_URL || defaultApiBase,
+  ).replace(/\/+$/, '')
 
 // ADMIN_TOKEN was previously omitted here, causing local runs to send the
 // normal API_KEY to the admin-only orphan cleanup route and receive a 403.
@@ -346,7 +346,11 @@ export const sweepStaleCypressUsers = async (env: Record<string, unknown>) => {
   const apiBase = resolveApiBase(env)
   const adminKey = resolveAdminKey(env)
   if (!adminKey) {
-    writeOrphanReport({ ok: false, skipped: true, reason: 'admin token unavailable' })
+    writeOrphanReport({
+      ok: false,
+      skipped: true,
+      reason: 'admin token unavailable',
+    })
     return []
   }
 
@@ -422,7 +426,8 @@ const makeSeedUser = async (
 
   const registrationSucceeded = [200, 201].includes(register.status)
   const registrationAmbiguous =
-    register.status === 409 || register.attempts.some((attempt) => attempt.retryable)
+    register.status === 409 ||
+    register.attempts.some((attempt) => attempt.retryable)
 
   if (!registrationSucceeded && !registrationAmbiguous) {
     throw new Error(
@@ -561,7 +566,9 @@ const preflightDatabaseHealth = async (apiBase: string): Promise<void> => {
 const readSeed = (): CypressApiSeedState | undefined => {
   if (!fs.existsSync(seedFile)) return undefined
   try {
-    const parsed = JSON.parse(fs.readFileSync(seedFile, 'utf8')) as CypressApiSeedState
+    const parsed = JSON.parse(
+      fs.readFileSync(seedFile, 'utf8'),
+    ) as CypressApiSeedState
     return parsed?.user?.id && parsed?.user?.token ? parsed : undefined
   } catch {
     return undefined
@@ -616,7 +623,9 @@ export const ensureCypressApiSeed = async (env: Record<string, unknown>) => {
 
   if (user.id === secondUser.id) {
     await deleteSeedUserById(apiBase, adminKey, user.id)
-    throw new Error('Cypress normal user unexpectedly resolved to the admin identity.')
+    throw new Error(
+      'Cypress normal user unexpectedly resolved to the admin identity.',
+    )
   }
 
   const seed: CypressApiSeedState = {

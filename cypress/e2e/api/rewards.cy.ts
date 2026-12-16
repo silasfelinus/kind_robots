@@ -4,7 +4,6 @@ import { createLoggedInTestUser } from '../../support/api-auth'
 let userId = 0
 
 describe('Reward Management API Tests', () => {
-
   // Auth migration: fresh disposable JWT user
   before(() => {
     createLoggedInTestUser().then((auth) => {
@@ -62,7 +61,7 @@ describe('Reward Management API Tests', () => {
   before(() => {
     cy.env(['REWARDS_API_URL']).then((env) => {
       baseUrl = String(env.REWARDS_API_URL || fallbackBaseUrl)
-})
+    })
   })
 
   after(() => {
@@ -82,13 +81,9 @@ describe('Reward Management API Tests', () => {
   })
   before(() => {
     createLoggedInTestUser().then((auth) => {
-    userToken = auth.token
+      userToken = auth.token
     })
   })
-
-
-
-
 
   it('should not allow creating a reward without an authorization token', () => {
     cy.request({
@@ -105,7 +100,9 @@ describe('Reward Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(401)
       expect(response.body).to.have.property('success', false)
-      expect(response.body.message).to.match(/Invalid or expired token|Invalid or expired authorization token/)
+      expect(response.body.message).to.match(
+        /Invalid or expired token|Invalid or expired authorization token/,
+      )
     })
   })
 
@@ -125,7 +122,9 @@ describe('Reward Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(401)
       expect(response.body).to.have.property('success', false)
-      expect(response.body.message).to.match(/Invalid or expired token|Invalid or expired authorization token/)
+      expect(response.body.message).to.match(
+        /Invalid or expired token|Invalid or expired authorization token/,
+      )
     })
   })
 
@@ -224,7 +223,9 @@ describe('Reward Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(401)
       expect(response.body).to.have.property('success', false)
-      expect(response.body.message).to.match(/Invalid or expired token|Invalid or expired authorization token/)
+      expect(response.body.message).to.match(
+        /Invalid or expired token|Invalid or expired authorization token/,
+      )
     })
   })
 
@@ -245,7 +246,9 @@ describe('Reward Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(401)
       expect(response.body).to.have.property('success', false)
-      expect(response.body.message).to.match(/Invalid or expired token|Invalid or expired authorization token/)
+      expect(response.body.message).to.match(
+        /Invalid or expired token|Invalid or expired authorization token/,
+      )
     })
   })
 
@@ -387,7 +390,9 @@ describe('Reward Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(401)
       expect(response.body).to.have.property('success', false)
-      expect(response.body.message).to.match(/Invalid or expired token|Invalid or expired authorization token/)
+      expect(response.body.message).to.match(
+        /Invalid or expired token|Invalid or expired authorization token/,
+      )
     })
   })
 

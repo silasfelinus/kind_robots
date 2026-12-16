@@ -206,9 +206,8 @@ describe('Theme Management API Tests', () => {
       expect(response.body.success).to.be.true
       expect(response.body).to.not.have.property('themes')
       expect(response.body.data?.themes).to.be.an('array')
-      expect(
-        response.body.data?.themes.some((theme) => theme.id === themeId),
-      ).to.be.true
+      expect(response.body.data?.themes.some((theme) => theme.id === themeId))
+        .to.be.true
     })
   })
 

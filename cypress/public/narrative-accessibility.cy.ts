@@ -97,7 +97,9 @@ function expectAccessibleTranscript(): void {
     .should('have.attr', 'aria-live', 'polite')
     .and('have.attr', 'aria-atomic', 'true')
   cy.get('article[aria-labelledby]').first().should('exist')
-  cy.get('article[aria-labelledby] h3.sr-only').first().should('contain.text', 'Scene 1')
+  cy.get('article[aria-labelledby] h3.sr-only')
+    .first()
+    .should('contain.text', 'Scene 1')
 }
 
 describe('Narrative accessibility and resume acceptance', () => {
@@ -129,9 +131,12 @@ describe('Narrative accessibility and resume acceptance', () => {
       onBeforeLoad: preloadStorybook,
     })
 
-    cy.contains('At midnight, every brass branch turns toward a single silver pear', {
-      timeout: 30_000,
-    }).should('be.visible')
+    cy.contains(
+      'At midnight, every brass branch turns toward a single silver pear',
+      {
+        timeout: 30_000,
+      },
+    ).should('be.visible')
     cy.url().should('include', 'story=story-accessibility-two')
     cy.contains('button', 'Recent stories').click()
     cy.contains('The Clockwork Orchard').should('be.visible')

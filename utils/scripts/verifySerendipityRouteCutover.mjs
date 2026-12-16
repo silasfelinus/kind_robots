@@ -477,6 +477,12 @@ assert.throws(() => parseMediaLibraries({ actorId: 3, libraries: [mediaLibrary, 
 const mediaItem = { id: 'a'.repeat(64), kind: 'audio', name: 'song.mp3', folder: 'b'.repeat(64), bytes: 100 }
 const mediaPage = { library: mediaLibrary, revision: 'c'.repeat(64), items: [mediaItem], total: 1, nextOffset: null }
 assert.deepEqual(parseMediaPage(mediaPage, mediaLibrary, 0, 'audio').items, [mediaItem])
+const taggedMediaItem = { ...mediaItem, metadata: { title: 'Moon Garden', artist: 'Silver Robots', album: 'Night Shift' } }
+assert.deepEqual(parseMediaPage({ ...mediaPage, items: [taggedMediaItem] }, mediaLibrary, 0, 'audio').items, [taggedMediaItem])
+for (const metadata of [{ title: 'x'.repeat(161) }, { album: 'bad' + String.fromCharCode(10) }, { artist: 2 }, { path: '/private/path' }, null]) {
+  assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, metadata }] }, mediaLibrary, 0, 'audio'))
+}
+assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...taggedMediaItem, kind: 'image' }] }, mediaLibrary, 0))
 assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, 'video'))
 assert.throws(() => parseMediaPage({ ...mediaPage, nextOffset: 4 }, mediaLibrary, 0))
 assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, undefined, 'd'.repeat(64)))

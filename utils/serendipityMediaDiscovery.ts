@@ -7,6 +7,7 @@ export type MediaItem = {
   name: string
   folder: string
   bytes: number
+  metadata?: { title?: string; artist?: string; album?: string }
 }
 export type MediaSelection = { libraryId: string; itemId: string }
 export const MEDIA_PAGE_SIZE = 40
@@ -37,6 +38,23 @@ function named(value: unknown, max: number): string {
   )
     throw new Error('Invalid media label')
   return value
+}
+
+function parseMusicMetadata(value: unknown): MediaItem['metadata'] {
+  if (value === undefined) return undefined
+  const row = record(value)
+  if (Object.keys(row).some((key) => !['title', 'artist', 'album'].includes(key)))
+    throw new Error('Invalid music metadata')
+  const metadata: NonNullable<MediaItem['metadata']> = {}
+  for (const field of ['title', 'artist', 'album'] as const) {
+    if (row[field] !== undefined) {
+      const label = named(row[field], 160)
+      if (/[\u0080-\u009f\u202a-\u202e\u2066-\u2069]/.test(label))
+        throw new Error('Invalid music metadata')
+      metadata[field] = label
+    }
+  }
+  return Object.keys(metadata).length ? metadata : undefined
 }
 
 function identifier(value: unknown, pattern: RegExp): string {
@@ -151,12 +169,16 @@ export function parseMediaPage(
       item.bytes > 32 * 1024 ** 3
     )
       throw new Error('Invalid media item')
+    if (itemKind !== 'audio' && item.metadata !== undefined)
+      throw new Error('Invalid metadata kind')
+    const metadata = parseMusicMetadata(item.metadata)
     return {
       id: identifier(item.id, opaque),
       kind: itemKind,
       name: named(item.name, 512),
       folder: identifier(item.folder, opaque),
       bytes: item.bytes,
+      ...(metadata ? { metadata } : {}),
     }
   })
   if (

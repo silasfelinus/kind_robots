@@ -229,3 +229,10 @@ GET route, never another enqueue. New turns and companion switches are blocked
 while an accepted receipt is unresolved; terminal completion or access denial
 clears it. Account/maturity reset or navigation clears the private session;
 there is no durable browser transcript or automatic replay of historical replies.
+
+The shared media receipt may contain optional bounded audio metadata
+(`title`, `artist`, `album`). Serendipity displays those actual tags with
+filename fallback, while search remains server-authoritative. Never expose
+operator root paths or private library inventory in the browser bundle.
+Unrecognized metadata keys, invalid text and non-audio metadata are rejected.
+No playback session or second index is created by search.

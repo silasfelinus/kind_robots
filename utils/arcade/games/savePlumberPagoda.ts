@@ -65,8 +65,8 @@ function pagodaCell(col: number, row: number): string {
   return '.'
 }
 
-// Isolated approach slice. The temporary finish is not registered on the
-// campaign map: the fortress must still end with Sir Steepwell and his Test.
+// Isolated approach fixture for focused route tests. The campaign uses
+// PAGODA_STEEPWELL, including the encounter and the steam Test.
 export const PAGODA_APPROACH: StageDef = {
   code: '7-f',
   name: 'Pagoda Keep',
@@ -84,8 +84,7 @@ export const PAGODA_APPROACH: StageDef = {
   ),
 }
 
-// The encounter fixture extends the tested approach. It remains off the
-// map until campaign registration and connected victory/timing land.
+// The encounter extends the approach into the full campaign fortress.
 export const STEEPWELL_ARENA = {
   gate: 202,
   boss: 224,

@@ -2271,7 +2271,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.calliopeArena?.end ??
       this.weathercockDef?.end ??
       this.echoWardenDef?.end ??
-      null
+      (this.stage?.code === '7-f' ? STEEPWELL_ARENA.end : null)
     )
   }
   private weathercockDef: StageDef['weathercock']
@@ -8360,6 +8360,11 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
+    if (this.locked && this.stage.code === '7-f' && !this.steepwellOpen) {
+      const left = (this.stage.gate ?? 0) * TILE
+      const right = Math.max(left, STEEPWELL_ARENA.end * TILE - W)
+      return Math.max(left, Math.min(right, this.hero.x - W * 0.5))
+    }
     if (
       this.locked &&
       !this.calliopeOpen &&
@@ -13366,7 +13371,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.weathercockDef) return this.updateWeathercock(boss, prevBottom)
     if (this.echoWardenDef) return this.updateEchoWarden(boss)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
-    const right = (this.stage.cols - 2) * TILE
+    const right = ((this.midArenaEnd ?? this.stage.cols) - 2) * TILE
     if (
       this.pressureCastle &&
       this.locked &&

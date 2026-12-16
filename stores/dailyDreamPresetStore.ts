@@ -6,6 +6,7 @@ import type {
   DailyDreamPresetLine,
   DailyDreamPresetLineInput,
 } from '@/utils/dailyDreamPresets'
+import type { DailyDreamQueueOverview } from '@/utils/dailyDreamBatchEstimate'
 import type { DailyDreamSchedule } from '@/stores/dailyDreamRequestStore'
 
 const presets = '/api/daily-dream-studio/presets'
@@ -87,6 +88,15 @@ export const useDailyDreamPresetStore = defineStore(
         throw new Error(result.message || 'Could not submit batch.')
       return result.data
     }
+    async function overview() {
+      const result = await performFetch<DailyDreamQueueOverview>(
+        batches + '/overview',
+        { cache: 'no-store' },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Queue timing unavailable.')
+      return result.data
+    }
     async function listLines(before?: number, batchKey?: string) {
       const params = new URLSearchParams()
       if (before) params.set('before', String(before))
@@ -121,6 +131,6 @@ export const useDailyDreamPresetStore = defineStore(
       }
       return !pending.length && shouldContinue()
     }
-    return { list, save, archive, prepare, enqueue, listLines, submitPrepared }
+    return { list, save, archive, prepare, enqueue, listLines, submitPrepared, overview }
   },
 )

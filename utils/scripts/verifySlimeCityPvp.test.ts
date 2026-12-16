@@ -974,40 +974,25 @@ console.log('Slime City Chromebook duel layout contract PASS')
 }
 console.log('Slime City CPU console and active-games shortcut contract PASS')
 
-// Slime City VS focus modes keep the battlefield clear when closed and
-// center all enlarged previews between the two combat rows.
+// The VS hand is always visible, in a dedicated row, with a mobile lift.
 {
   const read = (file: string) =>
     readFileSync(new URL('../../components/' + file, import.meta.url), 'utf8')
   const duel = read('slime-city-pvp-game.vue')
   const hand = read('slime-city-clash-hand.vue')
-  assert.match(duel, /<SlimeCityClashHand[^>]*\bdock-held\b/)
-  assert.match(duel, /<SlimeCityClashHand[^>]*\bfocus-toggle\b/)
-  assert.match(hand, /const userClosed = ref\(!!props\.focusToggle\)/)
-  assert.match(hand, /if \(props\.focusToggle\) return/)
-  assert.match(hand, /splitOpen \? 'BATTLE' : isOpen \? 'SPLIT' : 'CARDS'/)
-  assert.match(hand, /emit\('splitChange', splitOpen.value\)/)
-  assert.match(duel, /@split-change="handSplit = \$event"/)
-  assert.match(
-    duel,
-    /\.scpvp-arena\.split-hand \{\s*grid-template-rows: minmax\(0, 1fr\) auto minmax\(0, 1fr\) 34%;/,
-  )
-  assert.match(hand, /\.cxh\.split \{\s*--peek: 1;/)
-  assert.match(
-    duel,
-    /\.cxh:not\(\.open\) \.cxh-card:not\(\.big\)\) \{\s*opacity: 0;\s*visibility: hidden;/,
-  )
-  assert.match(duel, /--pvp-preview-width: var\(--selected-W\)/)
-  assert.match(duel, /--x: var\(--preview-offset\);/)
-  assert.match(duel, /--y: calc\(var\(--pvp-preview-width\) \* 0\.75 - 50cqh\)/)
-  assert.match(
-    duel,
-    /\.cxh-card\.cxh-inspect\) \{\s*left: var\(--preview-center\);/,
-  )
-  assert.match(
-    duel,
-    /\.cxh-levels\.docked\) \{\s*left: var\(--preview-center\);/,
-  )
+  assert.match(duel, /<SlimeCityClashHand[^>]*\bpersistent\b/)
+  assert.match(hand, /const isOpen = computed\(\(\) =>\s*props\.persistent \|\|/)
+  assert.match(hand, /<Teleport v-if="!persistent"/)
+  assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
+  assert.match(duel, /class="scpvp-hand-tray"/)
+  assert.match(duel, /\.scpvp-hand-tray \{\s*grid-row: 4;/)
+  assert.match(hand, /\.cxh\.persistent[^}]*--hand-h:/s)
+  assert.match(hand, /height: var\(--hand-h\);/)
+  assert.match(hand, /--rules-open: 1;/)
+  assert.match(duel, /--hand-share: 0\.59;/)
+  assert.match(duel, /--preview-center: 50%;/)
+  assert.match(duel, /--y: -1\.9rem;/)
+  assert.match(duel, /font-size: clamp\(0\.9rem, 2vw, 1\.75rem\);/)
   assert.doesNotMatch(
     duel,
     /SlimeCityTakebackChoice/,

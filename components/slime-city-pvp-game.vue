@@ -322,7 +322,6 @@
         </NuxtLink>
         <div
           class="scpvp-arena"
-          :class="{ 'split-hand': handSplit }"
           role="grid"
           aria-label="Five CLASH alleys"
         >
@@ -489,6 +488,7 @@
               {{ ticker }}
             </p>
           </div>
+          <div class="scpvp-hand-tray" aria-hidden="true" />
           <SlimeCityClashHand
             :game="view"
             :side="pvp.duel.seat"
@@ -497,8 +497,7 @@
             :inspect="inspect"
             open-off-turn
             dock-held
-            focus-toggle
-            @split-change="handSplit = $event"
+            persistent
             @pick="onPick"
             @drop="onDrop"
           />
@@ -589,7 +588,6 @@
         />
 
         <footer class="scpvp-console">
-          <div id="clash-hand-dock" class="scpvp-hand-dock"></div>
           <button
             v-if="pvp.isMyTurn && !finished && takeback"
             type="button"
@@ -800,7 +798,6 @@ const answering = computed(
 )
 const copied = ref(false)
 const showLog = ref(false)
-const handSplit = ref(false)
 const board = computed(() => pvp.duel?.board ?? null)
 const lineup = computed<Side[]>(() =>
   pvp.duel?.seat === 'enemy' ? ['player', 'enemy'] : ['enemy', 'player'],
@@ -1307,7 +1304,7 @@ const ticker = computed(() => {
   if (rejectNote.value) return rejectNote.value
   if (!pvp.isMyTurn)
     return board.value.hand.length
-      ? 'Rival’s turn. Your next hand is ready: switch to CARDS to read it.'
+      ? 'Rival’s turn. Your next hand is ready.'
       : 'Rival’s turn.'
   if (sweeping.value || board.value.phase === 'attack')
     return 'Each fighter strikes across its alley; an open alley hits the boss.'
@@ -2080,18 +2077,26 @@ watch(
   }
 }
 .scpvp-arena {
+  --hand-share: 0.42;
   position: relative;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows:
+    minmax(0, 1fr) auto minmax(0, 1fr)
+    calc(100% * var(--hand-share));
   gap: 0.25rem;
   padding: 0.35rem;
   border: 1px solid #566c7088;
   border-radius: 1rem;
   background: #0a161926;
 }
-.scpvp-arena.split-hand {
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) 34%;
+.scpvp-hand-tray {
+  grid-row: 4;
+  min-height: 0;
+  border-top: 2px solid #b9f15188;
+  border-radius: 0.6rem;
+  background: #071a20dc;
+  box-shadow: inset 0 0.25rem 1rem #0008;
 }
 .scpvp-row {
   display: grid;
@@ -2175,7 +2180,7 @@ watch(
   display: flex;
   justify-content: space-between;
   gap: 0.2rem;
-  font-size: clamp(0.72rem, 1.9vw, 1.2rem);
+  font-size: clamp(0.9rem, 2vw, 1.75rem);
   font-weight: 950;
   line-height: 1;
 }
@@ -2188,9 +2193,9 @@ watch(
   z-index: 2;
 }
 .scpvp-stats b {
-  padding: 0.15rem 0.3rem;
+  padding: 0.15rem 0.2rem;
   border-radius: 0.4rem;
-  background: #0b1719e0;
+  background: #0b1719f2;
   white-space: nowrap;
 }
 .scpvp-stats .is-attack {
@@ -3125,11 +3130,6 @@ watch(
   z-index: 15;
   --pvp-preview-width: var(--selected-W);
 }
-.scpvp-arena :deep(.cxh:not(.open) .cxh-card:not(.big)) {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
 .scpvp-arena :deep(.cxh .cxh-card.big:not(.dragging)) {
   width: var(--pvp-preview-width);
 }
@@ -3155,6 +3155,7 @@ watch(
 @media (min-width: 691px) and (orientation: landscape) {
   .scpvp-arena :deep(.cxh) {
     --rail-width: clamp(10rem, 17vw, 15rem);
+    --selected-max-W: calc(var(--rail-width) - 0.8rem);
     --preview-offset: calc(
       50cqw + var(--rail-width) - 0.2rem - var(--pvp-preview-width) / 2
     );
@@ -3171,5 +3172,50 @@ watch(
   bottom: -0.65rem;
   font-size: 0.65rem;
   color: #e5f8aa;
+}
+
+@media (max-width: 690px), (orientation: portrait) {
+  .scpvp-arena {
+    --hand-share: 0.59;
+  }
+  .scpvp-stats {
+    inset: 0.15rem 0.12rem auto;
+    gap: 0.05rem;
+  }
+  .scpvp-arena :deep(.cxh) {
+    --selected-max-W: min(62cqw, 15rem);
+    --preview-center: 50%;
+    --preview-offset: 0px;
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
+    --y: -1.9rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
+    top: auto;
+    bottom: 2.25rem;
+    transform: translateX(-50%);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked) {
+    bottom: calc(var(--selected-W) * 1.5 + 2.5rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked.with-live-stats) {
+    bottom: calc(var(--selected-W) * 1.5 + 4.25rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-deselect) {
+    top: auto;
+    bottom: 0.25rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle) {
+    top: auto;
+    bottom: calc(var(--selected-W) * 0.75 + 2rem);
+    transform: translateY(50%);
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
+    left: max(0rem, calc(50% - var(--selected-W) / 2 - var(--cycle-width)));
+    right: auto;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.next) {
+    right: max(0rem, calc(50% - var(--selected-W) / 2 - var(--cycle-width)));
+  }
 }
 </style>

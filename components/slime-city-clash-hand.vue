@@ -17,7 +17,7 @@
     class="cxh"
     :class="{
       open: isOpen,
-      split: splitOpen,
+      persistent,
       holding: big !== null || !!inspectCard,
       cycling: big !== null && cards.length > 1,
     }"
@@ -238,24 +238,15 @@
       </p>
     </Transition>
 
-    <Teleport to="#clash-hand-dock" defer>
+    <Teleport v-if="!persistent" to="#clash-hand-dock" defer>
       <button
         type="button"
         class="cxh-toggle"
         :aria-expanded="isOpen"
         :aria-label="
-          focusToggle
-            ? splitOpen
-              ? 'Show battlefield: close your hand'
-              : isOpen
-                ? 'Show cards and battlefield without overlap'
-                : 'Show cards: ' + cards.length + ' in hand'
-            : isOpen
-              ? 'Close your hand'
-              : 'Open your hand: ' + cards.length + ' cards'
-        "
-        :title="
-          focusToggle ? game.decks[me].length + ' cards in deck' : undefined
+          isOpen
+            ? 'Close your hand'
+            : 'Open your hand: ' + cards.length + ' cards'
         "
         data-testid="clash-hand-toggle"
         @click="toggle"
@@ -275,10 +266,7 @@
             "
         /></span>
         <b>{{ cards.length }}</b>
-        <small v-if="focusToggle">{{
-          splitOpen ? 'BATTLE' : isOpen ? 'SPLIT' : 'CARDS'
-        }}</small>
-        <small v-else>{{ game.decks[me].length }} DECK</small>
+        <small>{{ game.decks[me].length }} DECK</small>
       </button>
     </Teleport>
   </div>
@@ -329,11 +317,10 @@ const props = defineProps<{
    * rail beside the board) with the `--held-reach` CSS variable.
    */
   dockHeld?: boolean
-  focusToggle?: boolean
+  persistent?: boolean
 }>()
 const emit = defineEmits<{
   pick: [index: number | null]
-  splitChange: [split: boolean]
   drop: [index: number, side: Side, lane: number]
 }>()
 
@@ -345,31 +332,23 @@ const ready = computed(
     props.game.active === me.value &&
     props.game.phase === 'play',
 )
-const userClosed = ref(!!props.focusToggle)
+const userClosed = ref(false)
 const userPeek = ref(false)
-const splitOpen = ref(false)
 const isOpen = computed(() =>
-  props.focusToggle || ready.value
+  props.persistent ||
+  (ready.value
     ? !userClosed.value
     : (props.openOffTurn ? !userClosed.value : userPeek.value) &&
-      cards.value.length > 0,
+      cards.value.length > 0),
 )
 watch(ready, (now) => {
-  if (props.focusToggle) return
+  if (props.persistent) return
   userClosed.value = false
   if (now) userPeek.value = false
 })
 function toggle(): void {
-  if (props.focusToggle) {
-    if (userClosed.value) userClosed.value = false
-    else if (!splitOpen.value) splitOpen.value = true
-    else {
-      splitOpen.value = false
-      userClosed.value = true
-    }
-    emit('splitChange', splitOpen.value)
-  } else if (ready.value || props.openOffTurn)
-    userClosed.value = !userClosed.value
+  if (props.persistent) return
+  if (ready.value || props.openOffTurn) userClosed.value = !userClosed.value
   else userPeek.value = !userPeek.value
   if (!isOpen.value) emit('pick', null)
 }
@@ -611,10 +590,6 @@ function tap(index: number): void {
   overflow: clip;
   pointer-events: none;
   z-index: 6;
-}
-.cxh.split {
-  --peek: 1;
-  --fan-max-W: calc((34cqh - 0.8rem) / (1.5 * var(--rest)));
 }
 .cxh.cycling {
   --cycle-reserve: calc(var(--cycle-width) + 0.4rem);
@@ -1185,5 +1160,41 @@ function tap(index: number): void {
 .cxh-fixed small {
   font-size: 0.6em;
   color: #d9f7c4;
+}
+
+.cxh.persistent {
+  --rest: 1;
+  --peek: 1;
+  --hand-h: calc(100cqh * var(--hand-share, 0.42) - 0.75rem);
+  --fan-W: min(
+    15rem,
+    calc(
+      (100cqw - 1rem - (var(--fan-count) - 1) * var(--hand-gap)) /
+        var(--fan-count)
+    )
+  );
+}
+.cxh.persistent .cxh-slot {
+  bottom: 0.35rem;
+}
+.cxh.persistent .cxh-slot > .cxh-card:not(.big):not(.dragging) {
+  --rules-open: 1;
+  --y: 0px;
+  --s: 1;
+  height: var(--hand-h);
+  aspect-ratio: auto;
+}
+.cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules) {
+  gap: 0.1rem;
+  padding: 0.2rem 0.25rem;
+  max-height: 60%;
+  overflow: hidden;
+}
+.cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-text) {
+  font-size: clamp(0.55rem, 6.8cqw, 0.95rem);
+  line-height: 1.12;
+}
+.cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules small) {
+  font-size: clamp(0.48rem, 4.4cqw, 0.7rem);
 }
 </style>

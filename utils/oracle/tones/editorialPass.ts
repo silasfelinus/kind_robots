@@ -8,6 +8,7 @@ import { CURRENTS_EDITORIAL_TWO } from './currentsEditorialTwo'
 import { BREEZES_EDITORIAL_ONE } from './breezesEditorialOne'
 import { BREEZES_EDITORIAL_TWO } from './breezesEditorialTwo'
 import { COGS_EDITORIAL_ONE } from './cogsEditorialOne'
+import { COGS_EDITORIAL_TWO } from './cogsEditorialTwo'
 
 type Voice = readonly [string, string, string]
 
@@ -22,6 +23,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     ...BREEZES_EDITORIAL_ONE['kind'],
     ...BREEZES_EDITORIAL_TWO['kind'],
     ...COGS_EDITORIAL_ONE['kind'],
+    ...COGS_EDITORIAL_TWO['kind'],
     'the-newly-woken': [
       'Starting something unfamiliar can be awkward without being dangerous. Choose a beginner-sized version of the thing you want to try, spend twenty minutes on it, and stop before you judge the result.',
       'Notice whether you are postponing a decision because you need information or because you fear looking foolish. Ask one concrete question, then choose a small action you can undo.',
@@ -83,6 +85,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     ...BREEZES_EDITORIAL_ONE['celestine'],
     ...BREEZES_EDITORIAL_TWO['celestine'],
     ...COGS_EDITORIAL_ONE['celestine'],
+    ...COGS_EDITORIAL_TWO['celestine'],
     'the-newly-woken': [
       "Imagine a seedling petitioning the pavement for permission to grow. Ridiculous, isn't it? Pick one idea you have been waiting to qualify for and give it a twenty-minute trial before sunset.",
       'A little bird cannot learn to fly by redesigning its nest forever. Find the smallest safe leap available, or ask a trusted friend to check the landing place with you.',
@@ -144,6 +147,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     ...BREEZES_EDITORIAL_ONE['sprocket'],
     ...BREEZES_EDITORIAL_TWO['sprocket'],
     ...COGS_EDITORIAL_ONE['sprocket'],
+    ...COGS_EDITORIAL_TWO['sprocket'],
     'the-newly-woken': [
       "A chap with a map and a magnificent hat spent Thursday deciding which door to knock at. Don't be that chap. Pick a harmless new endeavor, try it for fifteen minutes, and keep your hat.",
       'The committee of Maybe has erected a fence around your front step. Find out which objection is practical and which wears a fake mustache. Solve the practical one, then take a reversible step.',
@@ -205,6 +209,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     ...BREEZES_EDITORIAL_ONE['nocturne'],
     ...BREEZES_EDITORIAL_TWO['nocturne'],
     ...COGS_EDITORIAL_ONE['nocturne'],
+    ...COGS_EDITORIAL_TWO['nocturne'],
     'the-newly-woken': [
       'The threshold is not a test of your worth. Before stepping through it, decide which consequence you can live with and which you cannot. Try the smallest version of the unfamiliar thing that respects that distinction.',
       'Fear sometimes protects a genuine boundary and sometimes preserves an old habit. Write down the outcome you are avoiding. If it is embarrassment rather than harm, choose one quiet experiment that nobody needs to witness.',
@@ -266,6 +271,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     ...BREEZES_EDITORIAL_ONE['cosmic-rebel'],
     ...BREEZES_EDITORIAL_TWO['cosmic-rebel'],
     ...COGS_EDITORIAL_ONE['cosmic-rebel'],
+    ...COGS_EDITORIAL_TWO['cosmic-rebel'],
     'the-newly-woken': [
       "The imaginary licensing board for new adventures has rejected your application because you are insufficiently experienced at doing the thing you haven't done. Ignore the board. Run a small, reversible experiment and collect actual evidence.",
       'There is a difference between calculated risk and throwing your rent money at a motivational poster. Identify the downside you can tolerate, reject the rest, and try the smallest version that teaches you something.',

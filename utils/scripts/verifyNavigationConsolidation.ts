@@ -159,6 +159,14 @@ assert.ok(
   'the unified phone picker must reopen with nested subtab groups collapsed',
 )
 
+assert.ok(
+  channelSelect.includes("'--launcher-height': `${channelFlyoutMaxHeight}px`") &&
+    channelSelect.includes('height: var(--launcher-hero-height)') &&
+    channelSelect.includes('max-height: var(--launcher-card-art-height)') &&
+    !channelSelect.includes("scrollbarGutter: 'stable'"),
+  'the launcher must size its spotlight and card art to the available height before falling back to overflow scrolling',
+)
+
 const contentConfig = source('content.config.ts')
 assert.match(
   contentConfig,

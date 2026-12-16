@@ -235,20 +235,22 @@ export async function selectDailyDreamPitch(
   }
   let resolvedDigest: string | undefined
   if (changeModel) {
-    if (!DAILY_DREAM_SELECTABLE_REQUEST_STATUSES.includes(
-      current.status as DailyDreamRequestStatus,
-    )) changed()
+    if (
+      !DAILY_DREAM_SELECTABLE_REQUEST_STATUSES.includes(
+        current.status as DailyDreamRequestStatus,
+      )
+    )
+      changed()
     const input = dailyDreamInputWithOutputModel(
       current.input,
       outputKey,
       selection.imageModel ?? null,
     )
     const output = input.outputs.find((output) => output.key === outputKey)!
-    const { digests } = await resolveDailyDreamOutputModels(
-      auth,
-      current,
-      { ...input, outputs: [output] },
-    )
+    const { digests } = await resolveDailyDreamOutputModels(auth, current, {
+      ...input,
+      outputs: [output],
+    })
     resolvedDigest = digests[outputKey]
   }
   await prisma.$transaction(async (tx) => {
@@ -308,7 +310,8 @@ export async function selectDailyDreamPitch(
       },
     })
     if (!updated.count) changed()
-    let modelSnapshot: ReturnType<typeof dailyDreamReviewModelSnapshot> | undefined
+    let modelSnapshot:
+      ReturnType<typeof dailyDreamReviewModelSnapshot> | undefined
     if (changeModel) {
       const row = await tx.dailyDreamRequest.findUnique({
         where: { id },
@@ -325,7 +328,8 @@ export async function selectDailyDreamPitch(
       } catch (error) {
         throw createError({
           statusCode: 400,
-          message: error instanceof Error ? error.message : 'Invalid image model.',
+          message:
+            error instanceof Error ? error.message : 'Invalid image model.',
         })
       }
     }

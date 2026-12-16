@@ -60,6 +60,8 @@ export function dailyDreamImageModelsEqual(
 ): boolean {
   if (!left || !right) return !left && !right
   if (left.engine !== right.engine) return false
-  return left.engine === 'krea2' ||
+  return (
+    left.engine === 'krea2' ||
     (right.engine === 'comfy' && left.checkpointId === right.checkpointId)
+  )
 }

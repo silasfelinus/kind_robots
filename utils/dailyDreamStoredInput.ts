@@ -175,7 +175,9 @@ export function dailyDreamInputWithOutputModel(
       const { imageModel: _previous, ...rest } = output
       return {
         ...rest,
-        ...(choice ? { imageModel: normalizeDailyDreamImageModel(choice) } : {}),
+        ...(choice
+          ? { imageModel: normalizeDailyDreamImageModel(choice) }
+          : {}),
       }
     }),
   })
@@ -190,14 +192,22 @@ export function dailyDreamReviewModelSnapshot(
   resolvedDigest: string | undefined,
 ) {
   const previous = readDailyDreamStoredInput(raw)
-  const input = dailyDreamInputWithOutputModel(previous.input, outputKey, choice)
-  const before = previous.input.outputs.find((output) => output.key === outputKey)!
+  const input = dailyDreamInputWithOutputModel(
+    previous.input,
+    outputKey,
+    choice,
+  )
+  const before = previous.input.outputs.find(
+    (output) => output.key === outputKey,
+  )!
   const after = input.outputs.find((output) => output.key === outputKey)!
   const oldModel = effectiveDailyDreamImageModel(previous.input, before)
   const newModel = effectiveDailyDreamImageModel(input, after)
   const digests = { ...previous.imageModelDigests }
-  if (dailyDreamImageModelsEqual(oldModel, newModel) &&
-      digests[outputKey] !== resolvedDigest)
+  if (
+    dailyDreamImageModelsEqual(oldModel, newModel) &&
+    digests[outputKey] !== resolvedDigest
+  )
     throw new Error('The frozen image model changed or is unavailable.')
   if (newModel) {
     if (!resolvedDigest || !/^[a-f0-9]{64}$/.test(resolvedDigest))

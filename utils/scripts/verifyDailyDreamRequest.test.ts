@@ -1048,45 +1048,85 @@ assert.ok(studio.includes('v-model="output.imageModel"'))
 const modelTarget = modelInput.outputs[0]!.key
 const reviewOverride = { engine: 'comfy' as const, checkpointId: 99 }
 const changedModel = readDailyDreamStoredInput(
-  dailyDreamReviewModelSnapshot(modelStored, modelTarget, reviewOverride, 'b'.repeat(64)),
+  dailyDreamReviewModelSnapshot(
+    modelStored,
+    modelTarget,
+    reviewOverride,
+    'b'.repeat(64),
+  ),
 )
 assert.deepEqual(changedModel.input.outputs[0]?.imageModel, reviewOverride)
 assert.equal(changedModel.imageModelDigests?.[modelTarget], 'b'.repeat(64))
-assert.deepEqual(changedModel.input.outputs.slice(1), modelInput.outputs.slice(1))
+assert.deepEqual(
+  changedModel.input.outputs.slice(1),
+  modelInput.outputs.slice(1),
+)
 for (const output of modelInput.outputs.slice(1))
-  assert.equal(changedModel.imageModelDigests?.[output.key], modelDigests[output.key])
+  assert.equal(
+    changedModel.imageModelDigests?.[output.key],
+    modelDigests[output.key],
+  )
 assert.deepEqual(changedModel.randomIds, {})
 const inheritedModel = readDailyDreamStoredInput(
   dailyDreamReviewModelSnapshot(modelStored, modelTarget, null, 'c'.repeat(64)),
 )
 assert.equal(inheritedModel.input.outputs[0]?.imageModel, undefined)
-assert.deepEqual(inheritedModel.input.sharedImageModel, modelInput.sharedImageModel)
-assert.throws(() => dailyDreamReviewModelSnapshot(
-  modelStored, modelTarget, { engine: 'krea2' }, 'b'.repeat(64),
-))
-assert.throws(() => dailyDreamReviewModelSnapshot(
-  modelStored, modelTarget, reviewOverride, undefined,
-))
+assert.deepEqual(
+  inheritedModel.input.sharedImageModel,
+  modelInput.sharedImageModel,
+)
+assert.throws(() =>
+  dailyDreamReviewModelSnapshot(
+    modelStored,
+    modelTarget,
+    { engine: 'krea2' },
+    'b'.repeat(64),
+  ),
+)
+assert.throws(() =>
+  dailyDreamReviewModelSnapshot(
+    modelStored,
+    modelTarget,
+    reviewOverride,
+    undefined,
+  ),
+)
 assert.throws(() => dailyDreamInputWithOutputModel(modelInput, 'missing', null))
 const pinnedReviewModel = readDailyDreamStoredInput(
-  dailyDreamReviewModelSnapshot(storedRecipe, 'vampire', reviewOverride, 'd'.repeat(64)),
+  dailyDreamReviewModelSnapshot(
+    storedRecipe,
+    'vampire',
+    reviewOverride,
+    'd'.repeat(64),
+  ),
 )
 assert.deepEqual(pinnedReviewModel.recipeRolls, { vampire: recipeRolls })
-assert.deepEqual(pinnedReviewModel.input.sharedIngredients, recipeRequest.sharedIngredients)
+assert.deepEqual(
+  pinnedReviewModel.input.sharedIngredients,
+  recipeRequest.sharedIngredients,
+)
 assert.ok(pitchReview.includes('stagedModels[key(request, output)]'))
 assert.ok(pitchReview.includes('stagedModels.value = {}'))
 
 const implicitReviewInput = normalizeDailyDreamInput({
   ...input,
-  outputs: input.outputs.map((output, i) => i === 0
-    ? { ...output, imageModel: reviewOverride }
-    : output),
+  outputs: input.outputs.map((output, i) =>
+    i === 0 ? { ...output, imageModel: reviewOverride } : output,
+  ),
 })
 const implicitReviewStored = storeDailyDreamRandomSelections(
-  implicitReviewInput, {}, undefined, { [modelTarget]: 'a'.repeat(64) },
+  implicitReviewInput,
+  {},
+  undefined,
+  { [modelTarget]: 'a'.repeat(64) },
 )
 const removedModel = readDailyDreamStoredInput(
-  dailyDreamReviewModelSnapshot(implicitReviewStored, modelTarget, null, undefined),
+  dailyDreamReviewModelSnapshot(
+    implicitReviewStored,
+    modelTarget,
+    null,
+    undefined,
+  ),
 )
 assert.equal(removedModel.input.outputs[0]?.imageModel, undefined)
 assert.equal(removedModel.imageModelDigests, undefined)

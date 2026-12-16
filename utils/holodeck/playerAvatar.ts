@@ -87,3 +87,46 @@ export function parseAvatarUpdate(value: unknown) {
 export function defaultAvatar(): PlayerAvatar {
   return { version: 1, revision: 0, appearance: defaultAppearance() }
 }
+
+export type AvatarStorage = {
+  read(userId: number): Promise<{ revision: number; payload: string } | null>
+  create(userId: number, revision: number, payload: string): Promise<boolean>
+  update(
+    userId: number,
+    baseRevision: number,
+    revision: number,
+    payload: string,
+  ): Promise<boolean>
+}
+
+export class AvatarConflict extends Error {}
+
+export async function loadPlayerAvatar(
+  storage: AvatarStorage,
+  userId: number,
+): Promise<PlayerAvatar> {
+  const row = await storage.read(userId)
+  return row
+    ? parseAvatar({
+        version: 1,
+        revision: row.revision,
+        appearance: JSON.parse(row.payload),
+      })
+    : defaultAvatar()
+}
+
+export async function savePlayerAvatar(
+  storage: AvatarStorage,
+  userId: number,
+  input: ReturnType<typeof parseAvatarUpdate>,
+): Promise<PlayerAvatar> {
+  const { baseRevision, appearance } = input
+  const revision = baseRevision + 1
+  const payload = JSON.stringify(appearance)
+  const saved =
+    baseRevision === 0
+      ? await storage.create(userId, revision, payload)
+      : await storage.update(userId, baseRevision, revision, payload)
+  if (!saved) throw new AvatarConflict('Avatar changed on another device.')
+  return { version: 1, revision, appearance }
+}

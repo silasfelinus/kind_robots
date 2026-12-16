@@ -103,6 +103,14 @@
           </button>
           <button
             type="button"
+            :aria-pressed="lab.largeCombatNumbers"
+            data-testid="slime-settings-large-combat-numbers"
+            @click="lab.setLargeCombatNumbers(!lab.largeCombatNumbers)"
+          >
+            LARGE COMBAT NUMBERS · {{ lab.largeCombatNumbers ? 'ON' : 'OFF' }}
+          </button>
+          <button
+            type="button"
             :aria-pressed="lab.highContrast"
             data-testid="slime-settings-high-contrast"
             @click="lab.setHighContrast(!lab.highContrast)"
@@ -472,6 +480,7 @@ onMounted(() => {
   lab.hydrateReducedMotion()
   lab.hydrateClashSpeed()
   lab.hydrateLargeText()
+  lab.hydrateLargeCombatNumbers()
   lab.hydrateHighContrast()
 })
 

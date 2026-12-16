@@ -109,7 +109,7 @@ const viewArt = computed(() =>
     : TAROT_VIEW_ART[view.value],
 )
 const sceneSrc = computed(() =>
-  store.cosmicSrc(sceneKey.value, viewArt.value.src),
+  store.worldSrc(sceneKey.value, viewArt.value.src),
 )
 
 const moonToday = computed(() => {
@@ -272,12 +272,18 @@ onBeforeUnmount(() => {
   <section
     class="kr-surface tarot-reader relative isolate flex h-full min-h-0 flex-col overflow-hidden"
     :class="surfaceClass"
+    :data-reader-world="store.reader.id"
+    :data-theme="store.world.theme"
     :data-contrast="store.settings.highContrast ? 'high' : undefined"
     data-layout="console-fixed"
     data-testid="tarot-reader"
     aria-label="Kind Tarot reader"
   >
-    <header-page-bar console-theme="kind-tarot" inline-landscape>
+    <header-page-bar
+      :key="store.world.theme"
+      :console-theme="store.world.theme"
+      inline-landscape
+    >
       <div class="tarot-header-nav flex w-full min-w-0 items-center gap-1 px-1">
         <div class="tarot-wide-nav min-w-0 flex-1 items-center gap-1">
           <div
@@ -369,23 +375,19 @@ onBeforeUnmount(() => {
     </header-page-bar>
 
     <div
-      v-if="store.ready && store.settings.sceneArt"
+      v-if="store.ready && store.settings.sceneArt && sceneSrc"
       class="tarot-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       data-testid="tarot-view-art"
     >
       <img
         :key="sceneSrc"
         :src="sceneSrc"
-        :alt="
-          store.cosmicSrc(sceneKey)
-            ? 'Celestial Kind Tarot environment'
-            : viewArt.alt
-        "
+        :alt="store.world.title"
         class="h-full w-full object-cover object-center"
         :width="TAROT_SCENE_WIDTH"
         :height="TAROT_SCENE_HEIGHT"
         decoding="async"
-        @error="store.forgetCosmicArt(sceneKey)"
+        @error="store.forgetWorldArt(sceneKey, $event)"
       />
     </div>
 
@@ -441,15 +443,27 @@ onBeforeUnmount(() => {
             @click="chooseReading(entry.id)"
           >
             <img
+              v-if="
+                store.worldSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
+              :key="
+                store.worldSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
               :src="
-                store.cosmicSrc(
+                store.worldSrc(
                   `spreads-${entry.id}`,
                   TAROT_VIEW_ART.readings.src,
                 )
               "
               alt=""
               class="absolute inset-0 -z-20 h-full w-full object-cover"
-              @error="store.forgetCosmicArt(`spreads-${entry.id}`)"
+              @error="store.forgetWorldArt(`spreads-${entry.id}`, $event)"
             />
             <span
               class="min-w-0 font-serif text-sm font-semibold leading-tight"
@@ -557,13 +571,12 @@ onBeforeUnmount(() => {
         >
           <img
             v-if="
-              store.settings.sceneArt &&
-              store.cosmicSrc('ornaments-reading-mat')
+              store.settings.sceneArt && store.worldSrc('ornaments-reading-mat')
             "
-            :src="store.cosmicSrc('ornaments-reading-mat')"
+            :src="store.worldSrc('ornaments-reading-mat')"
             alt=""
             class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-cover opacity-60"
-            @error="store.forgetCosmicArt('ornaments-reading-mat')"
+            @error="store.forgetWorldArt('ornaments-reading-mat', $event)"
           />
           <p
             class="shrink-0 text-center text-xs font-semibold uppercase tracking-widest text-primary"
@@ -583,8 +596,20 @@ onBeforeUnmount(() => {
           tabindex="0"
         >
           <div
-            class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3"
+            class="relative isolate mb-4 flex items-center gap-3 overflow-hidden border-b border-primary/25 pb-3"
           >
+            <img
+              v-if="
+                store.reader.id !== 'kind' &&
+                store.settings.sceneArt &&
+                !store.settings.highContrast &&
+                store.worldSrc('ornaments-frame')
+              "
+              :src="store.worldSrc('ornaments-frame')"
+              alt=""
+              class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill opacity-25"
+              @error="store.forgetWorldArt('ornaments-frame', $event)"
+            />
             <img
               :src="
                 store.cosmicSrc(
@@ -739,12 +764,15 @@ onBeforeUnmount(() => {
           class="grid h-full place-content-center text-center text-sm opacity-70"
         >
           <img
+            v-if="
+              store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
+            "
             :src="
-              store.cosmicSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
+              store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
             "
             alt=""
             class="mx-auto mb-3 w-full max-w-xs rounded-2xl"
-            @error="store.forgetCosmicArt('scenes-horoscope')"
+            @error="store.forgetWorldArt('scenes-horoscope', $event)"
           />
           <h2 class="text-xl font-serif text-primary">
             A little closer to the stars
@@ -757,11 +785,14 @@ onBeforeUnmount(() => {
             aria-label="Your star map preview"
           >
             <img
-              v-if="store.settings.sceneArt"
-              :src="store.cosmicSrc('scenes-chart', TAROT_VIEW_ART.chart.src)"
+              v-if="
+                store.settings.sceneArt &&
+                store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src)
+              "
+              :src="store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src)"
               alt=""
               class="tarot-star-scene absolute inset-0 -z-20 h-full w-full object-cover"
-              @error="store.forgetCosmicArt('scenes-chart')"
+              @error="store.forgetWorldArt('scenes-chart', $event)"
             />
             <div class="relative mx-auto aspect-square w-full max-w-52">
               <tarot-chart-wheel :chart="store.natalChart" />
@@ -914,12 +945,12 @@ onBeforeUnmount(() => {
           <img
             v-if="
               store.settings.sceneArt &&
-              store.cosmicSrc('ornaments-chart-backdrop')
+              store.worldSrc('ornaments-chart-backdrop')
             "
-            :src="store.cosmicSrc('ornaments-chart-backdrop')"
+            :src="store.worldSrc('ornaments-chart-backdrop')"
             alt=""
             class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-contain opacity-60"
-            @error="store.forgetCosmicArt('ornaments-chart-backdrop')"
+            @error="store.forgetWorldArt('ornaments-chart-backdrop', $event)"
           />
           <tarot-chart-wheel
             :chart="store.natalChart"
@@ -1210,10 +1241,11 @@ onBeforeUnmount(() => {
         </template>
         <div v-else class="space-y-3">
           <img
-            :src="store.cosmicSrc('scenes-deck', TAROT_VIEW_ART.deck.src)"
+            v-if="store.worldSrc('scenes-deck', TAROT_VIEW_ART.deck.src)"
+            :src="store.worldSrc('scenes-deck', TAROT_VIEW_ART.deck.src)"
             alt=""
             class="w-full rounded-xl"
-            @error="store.forgetCosmicArt('scenes-deck')"
+            @error="store.forgetWorldArt('scenes-deck', $event)"
           />
           <h2 class="font-serif text-xl text-primary">The card library</h2>
           <p>
@@ -1383,5 +1415,43 @@ onBeforeUnmount(() => {
 
 .tarot-interpretation .tarot-label {
   letter-spacing: 0.12em;
+}
+
+.tarot-reader[data-reader-world='sprocket'] .tarot-interpretation {
+  font-family: system-ui, sans-serif;
+}
+
+.tarot-reader[data-reader-world='nocturne'] .tarot-interpretation {
+  font-family: 'Palatino Linotype', Georgia, serif;
+  border-radius: 0.2rem;
+}
+
+.tarot-reader[data-reader-world='cosmic-rebel'] .tarot-interpretation {
+  font-family: ui-monospace, monospace;
+  border-radius: 0.25rem;
+}
+
+.tarot-reader[data-reader-world='sprocket'] .tarot-spread-choice,
+.tarot-reader[data-reader-world='cosmic-rebel'] .tarot-spread-choice {
+  border-radius: 0.25rem;
+  border-width: 2px;
+}
+
+@media (min-width: 1024px) {
+  .tarot-reader[data-reader-world='celestine'] .tarot-reading-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+  }
+
+  .tarot-reader[data-reader-world='sprocket'] .tarot-reading-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(300px, 3fr);
+  }
+
+  .tarot-reader[data-reader-world='nocturne'] .tarot-reading-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
+  }
+
+  .tarot-reader[data-reader-world='cosmic-rebel'] .tarot-reading-layout {
+    grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+  }
 }
 </style>

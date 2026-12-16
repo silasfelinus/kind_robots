@@ -7,7 +7,11 @@ const store = useTarotReaderStore()
 const assets = Object.entries(TAROT_COSMIC_JOBS).map(([key, job]) => ({
   key,
   job,
-  group: key.startsWith('big-three-') ? 'big-three' : key.split('-')[0],
+  group: key.startsWith('big-three-')
+    ? 'big-three'
+    : key.startsWith('cosmic-rebel-')
+      ? 'cosmic-rebel'
+      : key.split('-')[0],
   title: key.replaceAll('-', ' '),
 }))
 const groups = [...new Set(assets.map((asset) => asset.group))]

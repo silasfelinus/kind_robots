@@ -33,6 +33,14 @@ const slots = [
   'ornaments-frame',
 ]
 const expectedDecks = ['superkate', 'kind-robots', 'zuzu']
+// Original Kind world retains its established public UI art as a fallback.
+// The four new worlds still require their own guest-visible job images.
+const kindFallback = {
+  hero: '/images/generated/2026/11/artimage-283289-a7b50e0b.webp',
+  horoscope: '/images/generated/2026/11/artimage-283292-96a576d0.webp',
+  deck: '/images/generated/2026/11/artimage-283294-ed5f41e6.webp',
+  collection: '/images/generated/2026/11/artimage-283295-09b9157c.webp',
+}
 const failures = []
 const observations = []
 const record = (check, error) => {
@@ -197,7 +205,10 @@ try {
     }
   }
   const assertHero = async (id) => {
-    const expected = art[(id === 'kind' ? '' : id + '-') + 'scenes-hero']
+    const expected =
+      id === 'kind'
+        ? art['scenes-hero'] || kindFallback.hero
+        : art[id + '-scenes-hero']
     assert.ok(expected, 'Missing hero art for ' + id)
     const image = sanctuary.locator('.sanctuary-hero-art')
     await page.waitForFunction((expected) => {
@@ -250,7 +261,9 @@ try {
         assert.equal(await rooms.count(), 3)
         for (const room of ['horoscope', 'deck', 'collection']) {
           const expected =
-            art[(id === 'kind' ? '' : id + '-') + 'scenes-' + room]
+            id === 'kind'
+              ? art['scenes-' + room] || kindFallback[room]
+              : art[id + '-scenes-' + room]
           assert.ok(expected, 'Missing room art ' + room)
           const roomImage = sanctuary
             .locator('[data-room="' + room + '"] .sanctuary-room-art img')

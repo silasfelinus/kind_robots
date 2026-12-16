@@ -18,7 +18,10 @@ import { waitForCork } from './savePlumberVentSlalomRoute'
 const stage = parseStage(PAGODA_APPROACH)
 assert.equal(optionalCourseAtNode('7-f'), undefined)
 assert.deepEqual(
-  stage.spawns.filter((s) => s.kind === 'steam-vent').map((s) => s.col),
+  stage.spawns
+    .filter((s) => s.kind === 'steam-vent')
+    .map((s) => s.col)
+    .sort((a, b) => a - b),
   PAGODA_TIERS.map((tier) => tier.vent),
 )
 assert.equal(

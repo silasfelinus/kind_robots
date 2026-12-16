@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -457,3 +458,23 @@ assert.match(store, /utterance\.onend = \(\) => finish\('Playback complete\.', t
 assert.match(store, /utterance\.onerror = \(\) => finish\('Local playback failed\.'\)/)
 assert.match(component, /Resume listening after a spoken reply/)
 assert.match(component, /if \(document\.hidden\) replySpeech\.cancel\(\)/)
+
+
+const acceptedChatReceipt = { jobId: 42, accountId: 5, mode: 'mature', model: 'local', message: 'Hello' }
+assert.equal(chatReceiptReadPath(acceptedChatReceipt), '/api/serendipity/chat?jobId=42')
+assert.throws(() => chatReceiptReadPath({ ...acceptedChatReceipt, jobId: -1 }))
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, true), true)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 6, true), false)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, false), false)
+assert.equal(chatReceiptAccessible({ ...acceptedChatReceipt, mode: 'standard' }, 5, false), true)
+assert.equal(chatReceiptGone(404), true)
+assert.equal(chatReceiptGone(403), true)
+assert.equal(chatReceiptGone(401), false)
+assert.equal(chatReceiptGone(503), false)
+assert.match(chatStore, /const receipt = accepted\.value/)
+assert.match(chatStore, /if \(!receipt && !pending\.value\)/)
+assert.match(chatStore, /if \(!active\) \{[\s\S]*?method: 'POST'/)
+assert.match(chatStore, /accepted\.value = active/)
+assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
+assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
+assert.match(component, /Resume reply/)

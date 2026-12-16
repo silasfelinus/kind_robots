@@ -202,3 +202,14 @@ navigation, disconnect and newer turns invalidate pending playback.
 Replies exceeding the existing 2000-character playback bound remain visible
 as text. The separate character voice profile and neural rendering work
 remains authoritative for model-backed acting and audio LoRA.
+
+
+## Accepted chat receipt recovery (t-025)
+
+A confirmed TextJob receipt remains in memory for the requesting account and
+companion mode if following stops, times out, or encounters a transient network
+failure. Resume uses the original job ID and pinned model via the authenticated
+GET route, never another enqueue. New turns and companion switches are blocked
+while an accepted receipt is unresolved; terminal completion or access denial
+clears it. Account/maturity reset or navigation clears the private session;
+there is no durable browser transcript or automatic replay of historical replies.

@@ -25,10 +25,7 @@ import {
   landFirstText,
   syncPartnerMemory,
 } from '@/server/utils/chatFriendMemoryService'
-import {
-  liveCall,
-  protectArtState,
-} from '@/server/utils/chatFriendCallService'
+import { liveCall, protectArtState } from '@/server/utils/chatFriendCallService'
 import { callVoiceFor } from '@/utils/chatFriendCall'
 
 export default defineEventHandler(async (event) => {

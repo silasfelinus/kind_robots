@@ -4,14 +4,8 @@
 // screen stays smooth while a reply is spoken. The model runs on the
 // caller's own device (WebGPU when the browser has it, WebAssembly
 // otherwise) and is cached by the browser after the first call.
-import type {
-  CallVoiceReply,
-  CallVoiceRequest,
-} from './chatCallVoiceTypes'
-import {
-  KOKORO_MODEL_ID,
-  KOKORO_MODULE_URL,
-} from './chatCallVoiceTypes'
+import type { CallVoiceReply, CallVoiceRequest } from './chatCallVoiceTypes'
+import { KOKORO_MODEL_ID, KOKORO_MODULE_URL } from './chatCallVoiceTypes'
 
 type KokoroAudio = { audio: Float32Array; sampling_rate: number }
 type KokoroModel = {

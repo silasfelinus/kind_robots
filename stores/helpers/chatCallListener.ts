@@ -125,7 +125,11 @@ export function createCallListener(handlers: {
         if (activity === 'speech') handlers.onSpeech()
       },
       onError: (error) => {
-        if (error === 'no-speech' || error === 'no-match' || error === 'aborted')
+        if (
+          error === 'no-speech' ||
+          error === 'no-match' ||
+          error === 'aborted'
+        )
           return
         handlers.onProblem(
           error === 'not-allowed'

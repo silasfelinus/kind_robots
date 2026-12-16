@@ -117,9 +117,7 @@ export function speakableText(text: string): string {
 export function splitSentences(text: string): string[] {
   const clean = speakableText(text)
   if (!clean) return []
-  const parts = clean.match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) ?? [
-    clean,
-  ]
+  const parts = clean.match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) ?? [clean]
   const sentences: string[] = []
   for (const part of parts) {
     const line = part.trim()
@@ -181,7 +179,8 @@ export function callVoiceFor(
 
 const END_LINES: Record<ChatCallEndReason, string> = {
   HUNG_UP: '',
-  ART_UNPAUSED: 'Art took the GPU back, so the call ended and texting picks up again.',
+  ART_UNPAUSED:
+    'Art took the GPU back, so the call ended and texting picks up again.',
   ART_PROTECTED: 'Art is protected right now, so the call ended.',
   ART_BUSY: 'Art stayed busy, so the call did not connect.',
   IDLE: 'The line went quiet for a few minutes, so the call ended.',

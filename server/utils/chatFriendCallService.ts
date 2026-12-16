@@ -10,7 +10,7 @@
 // call ends on its own after it goes quiet or the caller's tab stops polling.
 import { createError } from 'h3'
 import prisma from './prisma'
-import { requireVoiceSettingUser } from './characterVoiceSettings'
+import type { requireVoiceSettingUser } from './characterVoiceSettings'
 import { viewerShowsMature } from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
@@ -202,8 +202,7 @@ export async function startCall(auth: ChatAuth, thread: CallThread) {
     })
   const live = await liveCall()
   if (live) {
-    if (live.userId === auth.user.id && live.threadId === thread.id)
-      return live
+    if (live.userId === auth.user.id && live.threadId === thread.id) return live
     if (live.userId === auth.user.id) await endCall(live, 'HUNG_UP')
     else
       throw createError({
@@ -365,10 +364,7 @@ export async function ensureCallReplyJob(
   const answered = ordered.filter(
     (row) => !(row.sender === 'USER' && row.status === 'DELIVERED'),
   )
-  const turns = historyMessages(
-    [...answered, ...unanswered],
-    CHAT_CALL_HISTORY,
-  )
+  const turns = historyMessages([...answered, ...unanswered], CHAT_CALL_HISTORY)
   if (!turns.length || turns[turns.length - 1]!.role !== 'user') return false
   const viewerName = auth.user.username?.trim() || 'a friend'
   const memory = await recallForPrompt(

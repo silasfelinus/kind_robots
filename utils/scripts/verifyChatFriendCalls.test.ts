@@ -150,7 +150,9 @@ assert.match(callService, /PROTECT_ART_CONTROL_ID/)
 
 const textService = read('server/utils/chatFriendService.ts')
 assert.match(textService, /kind: \{ not: CALL_KIND \}/)
-assert.ok(read('server/api/text-jobs/worker.post.ts').includes('callConversationHint'))
+assert.ok(
+  read('server/api/text-jobs/worker.post.ts').includes('callConversationHint'),
+)
 
 for (const route of [
   'server/api/chat-calls/index.post.ts',

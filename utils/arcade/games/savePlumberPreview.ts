@@ -2286,7 +2286,13 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
   /** This stage's Golden Gear, and the stages whose gear has ever been found. */
-  gear: { x: number; y: number; taken: boolean; buoy?: true } | null = null
+  gear: {
+    x: number
+    y: number
+    taken: boolean
+    buoy?: true
+    trapeze?: true
+  } | null = null
   gears = new Set<string>()
   gearFlash = 0
   pearls = new Set<string>()
@@ -4246,6 +4252,7 @@ export class PlumberRun implements ArcadeGameInstance {
             y: bottom - 8,
             taken: this.gears.has(stage.code),
             ...(def.buoyGear ? { buoy: true as const } : {}),
+            ...(def.trapezeGear ? { trapeze: true as const } : {}),
           }
           break
         case 'power-springstep':
@@ -4490,6 +4497,7 @@ export class PlumberRun implements ArcadeGameInstance {
     formTeacups(teacups)
     this.loadHumHall(def)
     this.loadSortingYard(def)
+    this.positionPendulumGear()
     this.positionBalloonGear()
     this.tendVents()
     this.checkpoint = {
@@ -5916,6 +5924,14 @@ export class PlumberRun implements ArcadeGameInstance {
     this.gear.y = deck.y - balloon.gear.rise
   }
 
+  private positionPendulumGear() {
+    if (this.autopilot || !this.gear?.trapeze) return
+    const deck = this.platforms.find((platform) => platform.trapeze)
+    if (!deck) return
+    this.gear.x = deck.x + deck.w / 2
+    this.gear.y = deck.y - 10
+  }
+
   private updatePlatforms() {
     if (this.clockStopped) {
       this.clockStoppedTicks++
@@ -5976,6 +5992,7 @@ export class PlumberRun implements ArcadeGameInstance {
       p.dx = p.x - ox
       p.dy = p.y - oy
     }
+    this.positionPendulumGear()
     this.positionBalloonGear()
     this.positionParadeGolems()
     const beat = this.beatPlatforms?.find(
@@ -22370,6 +22387,19 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'WILD TAP · X', x, y - tall - 6, 10, '#99f5ff')
       return
     }
+    if (this.stage.code === TEAHOUSE_NODE_ID) {
+      g.save()
+      g.fillStyle = '#3b284d'
+      for (const step of wild.steps) {
+        g.fillRect(
+          step.from * TILE,
+          step.row * TILE,
+          (step.to - step.from + 1) * TILE,
+          4,
+        )
+      }
+      g.restore()
+    }
     const eye = wild.eyeOfStorm
     if (eye) {
       // The calm: a still, pale column of sky over the eye.
@@ -23764,6 +23794,19 @@ export class PlumberRun implements ArcadeGameInstance {
     special: 'cheer' | 'dazed' | null,
     zoom = 1,
   ) {
+    if (
+      this.stage.code === TEAHOUSE_NODE_ID &&
+      this.wildwaterActive &&
+      !this.highContrast
+    ) {
+      // Shadow Play: keep the same collision body and motion, but project her
+      // animated figure as a dark silhouette onto the paper screens.
+      g.save()
+      g.filter = 'brightness(0.15) saturate(0)'
+      this.drawHeroFigure(g, x, feet, special, zoom)
+      g.restore()
+      return
+    }
     this.drawHeroFigure(g, x, feet, special, zoom)
     if (!this.mods.bigHead) return
     // Big Head is drawing only: the head is redrawn larger about her neck,

@@ -518,7 +518,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     slug: 'superkate',
     title: 'SuperKate Tarot',
     description:
-      'A one-of-a-kind private gift deck of color, care, courage and transformation.',
+      'A one-of-a-kind gift-inspired deck of color, care, courage and transformation.',
     styleBible:
       'Expressive grown-up fantasy illustration, vivid rainbow hair color and salon artistry, richly textured pigments, confident characters with individual faces and silhouettes, generous warmth and playful symbolism. Each card is its own complete scene. Compose for a vertical tarot card, with important faces and objects away from the trim edge. SuperKate is the inspiration for the deck, not an assumed photographic likeness.',
     defaultEngine: 'krea2',
@@ -533,7 +533,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     world:
       'Warm fantasy illustration of one life told across the deck, vivid rainbow hair color, salon artistry and richly textured pigments',
     figureFor: (card) => superkateFigure(card),
-    isPublic: false,
+    isPublic: true,
   },
   {
     slug: 'kind-robots',
@@ -573,7 +573,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
       'A weird-west samurai frontier town, false-front saloons beside paper-screen tea houses, adobe missions, mesas and dry creek beds under a low gold sun',
     figureFor: (card) => zuzuCardFigure(card),
     lorasFor: (card) => zuzuCardLoras(card),
-    isPublic: false,
+    isPublic: true,
   },
 ]
 

@@ -1,0 +1,265 @@
+// World 7 Laundry Line Leap, t-079. The new 7-4 node plays its own rooftop
+// course without replacing the Gen-1 7-4 spire, which stays at 7-castle.
+// This first slice covers the authored layout: tenement roofs on one walking
+// row, a one-way laundry line over every gap, the water-tower roof midpoint,
+// the drying loft and Rose rails across the gaps. Every replay below plays
+// real button inputs from the map.
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  LAUNDRY,
+  LAUNDRY_LINE_LEAP,
+  LAUNDRY_NODE_ID,
+  ROSE_CHAPEL_CODE,
+  ROSE_RAIL_NODES,
+  SOLID_BLOCK,
+  SOLID_LEDGE,
+  SOLID_PIPE,
+  TILE,
+  enclosedPipeRooms,
+  optionalCourse,
+  optionalCourseAtNode,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
+import {
+  mapNode,
+  nodeBuilt,
+  nodeReachable,
+  stageNode,
+} from '../arcade/games/savePlumberOverworld'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import type { ArcadeButton } from '../arcade/types'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
+
+const def = LAUNDRY_LINE_LEAP
+const L = LAUNDRY
+const modeOf = (run: PlumberRun): string => run.mode
+
+// Wiring: the node plays the new course; the Gen-1 7-4 spire is untouched.
+assert.equal(optionalCourseAtNode(LAUNDRY_NODE_ID), def)
+assert.equal(optionalCourse(def.code), def)
+assert.ok(nodeBuilt(mapNode(LAUNDRY_NODE_ID)))
+assert.equal(stageNode(def.code)?.id, LAUNDRY_NODE_ID)
+assert.equal(stageNode('7-4')?.id, '7-castle')
+assert.equal(
+  CAMPAIGN.find((course) => course.code === '7-4')?.name,
+  'Market Clock Spire',
+)
+assert.ok(ROSE_RAIL_NODES.includes(LAUNDRY_NODE_ID))
+
+// Layout: one walking row, open pits under every gap, a one-way line three
+// rows up spanning each gap with a two-tile overlap on both roofs.
+const stage = parseStage(def)
+const solid = (col: number, row: number) => stage.solid[row * stage.cols + col]!
+assert.equal(stage.cols, L.width)
+assert.equal(stage.start.row + 1, L.row)
+assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
+assert.ok(L.gaps.length >= 10)
+assert.ok(
+  L.gaps.some((gap) => gap.to - gap.from + 1 >= 9),
+  'wide gaps',
+)
+assert.ok(
+  L.gaps.some((gap) => gap.to - gap.from + 1 <= 5),
+  'short hops',
+)
+for (const [i, gap] of L.gaps.entries()) {
+  for (let col = gap.from; col <= gap.to; col++)
+    for (let row = L.row; row < stage.rows; row++)
+      assert.equal(solid(col, row), 0, `gap ${i} col ${col}: open pit`)
+  const line = L.lines[i]!
+  assert.equal(line.row, L.row - 3)
+  for (let col = line.from; col <= line.to; col++)
+    assert.equal(solid(col, line.row), SOLID_LEDGE, `line ${i} col ${col}`)
+  assert.ok(solid(line.from, L.row) && solid(line.to, L.row), 'line overlaps')
+}
+const rails = def.switchBlocks!.filter((b) => b.chapel === ROSE_CHAPEL_CODE)
+assert.deepEqual(
+  rails.map(({ row, from, to }) => ({ row, from, to })),
+  L.gaps.map(({ from, to }) => ({ row: L.row, from, to })),
+  'a Rose rail spans each gap at the walking surface',
+)
+
+// Mid: the water-tower roof carries the checkpoint, halfway along.
+const checkpoints = stage.spawns.filter((s) => s.kind === 'checkpoint')
+assert.deepEqual(
+  checkpoints.map(({ col, row }) => ({ col, row })),
+  [{ col: L.checkpoint, row: L.tower.top - 1 }],
+)
+for (let col = L.tower.from; col <= L.tower.to; col++)
+  assert.equal(solid(col, L.tower.top), SOLID_BLOCK)
+assert.ok(L.checkpoint > L.width * 0.4 && L.checkpoint < L.width * 0.6)
+
+// Sub: the loft pipe stands on a one-way chimney ledge above head height,
+// so the walking route stays clear, and leads into a sealed room.
+const ledge = L.loft.ledge
+assert.ok(L.row - ledge.row >= Math.ceil(HERO_TALL / TILE) + 1)
+assert.equal(solid(L.loft.pipeCol, ledge.row - 1), SOLID_PIPE)
+assert.equal(stage.doors.length, 2)
+const rooms = enclosedPipeRooms(stage)
+assert.equal(rooms.length, 1)
+assert.deepEqual(rooms[0], {
+  left: L.loft.left * TILE,
+  top: L.loft.top * TILE,
+  right: (L.loft.right + 1) * TILE,
+  bottom: (L.loft.bottom + 1) * TILE,
+})
+const loftTokens = stage.spawns.filter(
+  (s) =>
+    s.kind === 'token' &&
+    s.col > L.loft.left &&
+    s.col < L.loft.right &&
+    s.row < L.loft.bottom,
+)
+assert.ok(loftTokens.length >= 12, `${loftTokens.length} loft tokens`)
+
+function fromMap(powered: boolean, heroine: number) {
+  const file = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine,
+        stage: CAMPAIGN.findIndex((course) => course.code === '7-3'),
+        node: LAUNDRY_NODE_ID,
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        done: [
+          '7-1',
+          '7-2',
+          '7-3',
+          '7-h',
+          ...(powered ? [ROSE_CHAPEL_CODE] : []),
+        ],
+      },
+    ],
+  })
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: file,
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.stage.code, def.code)
+  assert.equal(run.roseRailsPowered, powered)
+  return run
+}
+
+// Connected clear from the map with ordinary inputs. Unpowered, she hops
+// onto each laundry line and walks it across the gap; powered, she walks
+// the Rose rails and only jumps for the water tower.
+for (const powered of [false, true]) {
+  const run = fromMap(powered, powered ? 0 : 3)
+  const jumpAt = [
+    ...(powered ? [] : L.gaps.map((gap) => gap.from - 3)),
+    L.tower.step.from - 2,
+    L.tower.from - 2,
+  ].sort((a, b) => a - b)
+  const used = new Set<number>()
+  const onLine = new Set<number>()
+  let ticks = 0
+  let towerTop = false
+  let checkpointTicks = 0
+  while (modeOf(run) === 'play' && ticks < 60 * 200) {
+    const col = run.hero.x / TILE
+    const due = jumpAt.find((at) => col >= at && col < at + 2 && !used.has(at))
+    const held: ArcadeButton[] = ['right']
+    if (due !== undefined && run.ground) {
+      used.add(due)
+      frame(run, [...held, 'a'], ['a'])
+    } else if (jumpAt.some((at) => used.has(at) && col >= at && col < at + 3))
+      frame(run, [...held, 'a'])
+    else frame(run, held)
+    if (run.ground) {
+      const feet = feetRow(run)
+      const gap = L.gaps.findIndex((g) => col >= g.from && col <= g.to + 1)
+      if (gap >= 0 && feet === L.lines[gap]!.row) onLine.add(gap)
+      if (feet === L.tower.top && col >= L.tower.from) towerTop = true
+    }
+    if (!checkpointTicks && run.checkpoints.some((flag) => flag.reached))
+      checkpointTicks = ticks
+    ticks++
+  }
+  assert.equal(modeOf(run), 'clear', `connected clear (${powered})`)
+  assert.equal(run.deaths, 0)
+  assert.ok(towerTop, 'climbed the water-tower roof')
+  assert.ok(checkpointTicks > 0, 'water-tower checkpoint')
+  assert.equal(
+    onLine.size,
+    powered ? 0 : L.gaps.length,
+    'unpowered, every gap is crossed on its laundry line',
+  )
+  for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
+  assert.equal(modeOf(run), 'map')
+  assert.ok(run.done.has(LAUNDRY_NODE_ID))
+  assert.ok(nodeReachable('7-castle', run.progress))
+  console.log(
+    `Laundry Line Leap: ${powered ? 'Rose rails' : 'laundry lines'}, ${(ticks / 60).toFixed(2)} s, ${run.deaths} deaths`,
+  )
+}
+
+// The rails carry her across the widest gap only after Rose Chapel: the
+// same walk at the roof row drops her without it.
+const widest = L.gaps.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a))
+for (const powered of [false, true]) {
+  const run = fromMap(powered, 3)
+  run.hero.x = (widest.from - 1.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.equal(feetRow(run), L.row)
+  for (
+    let i = 0;
+    i < 200 && modeOf(run) === 'play' && run.hero.x < (widest.to + 2.5) * TILE;
+    i++
+  )
+    frame(run, ['right'])
+  if (powered) {
+    assert.equal(modeOf(run), 'play')
+    assert.equal(feetRow(run), L.row)
+  } else {
+    for (let i = 0; i < 100 && modeOf(run) === 'play'; i++) frame(run)
+    assert.equal(modeOf(run), 'dying')
+  }
+}
+
+// The drying loft: down on the chimney-ledge pipe, collect the washing,
+// and back out through the return pipe onto the ledge.
+{
+  const run = fromMap(false, 3)
+  run.hero.x = (L.loft.pipeCol + 0.5) * TILE - 0
+  run.hero.y = (ledge.row - 2) * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  for (let i = 0; i < 12; i++) frame(run)
+  assert.equal(feetRow(run), ledge.row - 2, 'on the loft pipe')
+  frame(run, [], ['down'])
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.ok(run.hero.y < L.loft.bottom * TILE, 'inside the drying loft')
+  assert.equal(feetRow(run), L.loft.bottom - 2, 'on the return pipe')
+  assert.ok(Math.abs(run.hero.x - (L.loft.exitCol + 0.5) * TILE) < TILE)
+  const before = run.tokens
+  for (let i = 0; i < 240; i++) frame(run, ['right'])
+  assert.equal(feetRow(run), L.loft.bottom, 'down on the loft floor')
+  assert.ok(run.tokens >= before + 8, 'collected the washing-line tokens')
+  walkTo(run, L.loft.exitCol + 3)
+  assert.ok(jumpTo(run, L.loft.exitCol + 0.5, L.loft.bottom - 2))
+  frame(run, [], ['down'])
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.ok(run.hero.y > L.loft.bottom * TILE, 'back out on the roof side')
+  assert.equal(feetRow(run), ledge.row - 2, 'standing on the loft pipe')
+}
+
+console.log(
+  'Save the Plumber Laundry Line Leap layout, rails, tower and loft: ok',
+)

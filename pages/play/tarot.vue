@@ -56,6 +56,20 @@ const userStore = useUserStore()
 const collectibles = useCollectibleStore()
 const quests = useQuestStore()
 const questCount = computed(() => quests.claimable(TAROT_QUEST_GAME))
+const dailyState = computed(() => collectibles.set(TAROT_COLLECTION))
+const dailyPlayer = computed(() =>
+  userStore.isLoggedIn ? dailyState.value.player : null,
+)
+const dailyReward = computed(() => dailyPlayer.value?.nextClaim ?? null)
+const dailyRefreshBusy = ref(false)
+let dailyRefreshVersion = 0
+const rewardDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Los_Angeles',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+let lastRewardDay = ''
 const view = ref<ReaderView>('welcome')
 const readingPane = ref<'cards' | 'interpretation'>('cards')
 const chartPane = ref<'placements' | 'aspects' | 'balance'>('placements')
@@ -222,11 +236,47 @@ const surfaceClass = computed(() => ({
 
 watch(view, (next) => {
   if (next === 'chart' && store.natalChart) store.noteChartViewed()
+  if (next === 'welcome') void refreshDailyReward()
 })
 
 watch(deckFocus, (key) => {
   if (key) store.noteCardStudied(key)
 })
+
+async function refreshDailyReward() {
+  const version = ++dailyRefreshVersion
+  lastRewardDay = rewardDay.format(new Date())
+  dailyRefreshBusy.value = true
+  try {
+    await collectibles.loadPlayer(TAROT_COLLECTION)
+  } finally {
+    if (version === dailyRefreshVersion) dailyRefreshBusy.value = false
+  }
+}
+
+async function claimWelcomeReward() {
+  if (!dailyReward.value || dailyPlayer.value?.claimedToday) return
+  const result = await collectibles.claimDaily(TAROT_COLLECTION)
+  if (!result) {
+    await refreshDailyReward()
+    return
+  }
+  store.noteClaimed(result.streak)
+  if (result.newBacks.length) store.noteBacksUnlocked()
+}
+
+function refreshTarotClock() {
+  store.refreshClock()
+  if (rewardDay.format(new Date()) !== lastRewardDay) {
+    quests.load(TAROT_QUEST_GAME)
+    void refreshDailyReward()
+  }
+}
+
+watch(
+  () => userStore.authenticatedUserId,
+  () => void refreshDailyReward(),
+)
 
 function linkCollectibleArt() {
   void collectibles.syncArt(TAROT_COLLECTION)
@@ -258,13 +308,15 @@ onMounted(() => {
   void store.loadDecks()
   void store.loadCosmicArt()
   void collectibles.loadCatalog(TAROT_COLLECTION)
-  void collectibles.loadPlayer(TAROT_COLLECTION)
+  void refreshDailyReward()
+  window.addEventListener('focus', refreshTarotClock)
   if (!store.profiles.length) formOpen.value = true
-  clock = setInterval(() => store.refreshClock(), 5 * 60 * 1000)
+  clock = setInterval(refreshTarotClock, 60 * 1000)
 })
 
 onBeforeUnmount(() => {
   if (clock) clearInterval(clock)
+  window.removeEventListener('focus', refreshTarotClock)
 })
 </script>
 
@@ -416,9 +468,81 @@ onBeforeUnmount(() => {
 
     <section
       v-else-if="view === 'welcome'"
-      class="kr-panes grid-cols-1 p-2 sm:p-3"
+      class="kr-panes grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-2 p-2 sm:p-3"
       aria-label="Welcome to Kind Tarot"
     >
+      <div
+        class="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-base-100 px-2 py-1"
+        aria-label="Daily rewards and quests"
+        data-testid="tarot-welcome-daily"
+      >
+        <div class="flex min-w-0 flex-1 items-center gap-2">
+          <img
+            v-if="TAROT_COLLECTIBLE_ICONS.streak"
+            :src="TAROT_COLLECTIBLE_ICONS.streak.src"
+            alt=""
+            class="size-8 shrink-0 rounded-lg object-contain"
+          />
+          <div class="min-w-0 text-xs" aria-live="polite">
+            <p class="font-bold text-primary">Daily ritual</p>
+            <p v-if="dailyPlayer?.claimedToday">
+              Reward claimed · {{ dailyPlayer.streak }}-day streak
+            </p>
+            <p v-else-if="dailyReward">
+              +{{ dailyReward.reward }} Moonbeams
+              <template v-if="dailyReward.tickets">
+                · {{ dailyReward.tickets }} free pack{{
+                  dailyReward.tickets > 1 ? 's' : ''
+                }}
+              </template>
+            </p>
+            <p v-else-if="!userStore.isLoggedIn">
+              Sign in to collect daily rewards
+            </p>
+            <p v-else-if="dailyRefreshBusy">Checking today's reward…</p>
+            <p v-else>Daily reward unavailable</p>
+          </div>
+        </div>
+        <button
+          v-if="dailyReward && !dailyPlayer?.claimedToday"
+          class="btn btn-primary btn-sm shrink-0"
+          type="button"
+          data-testid="tarot-welcome-claim"
+          :disabled="dailyState.busy || dailyRefreshBusy"
+          @click="claimWelcomeReward"
+        >
+          {{ dailyState.busy ? 'Claiming…' : 'Claim reward' }}
+        </button>
+        <button
+          v-else-if="userStore.isLoggedIn && !dailyPlayer && !dailyRefreshBusy"
+          class="btn btn-outline btn-sm shrink-0"
+          type="button"
+          @click="refreshDailyReward"
+        >
+          Retry
+        </button>
+        <button
+          class="btn btn-sm shrink-0"
+          :class="questCount ? 'btn-primary' : 'btn-outline'"
+          type="button"
+          data-testid="tarot-welcome-quests"
+          @click="view = 'quests'"
+        >
+          <img :src="TAROT_STAR_MARK.src" alt="" class="size-4 rounded-full" />
+          {{
+            questCount
+              ? `${questCount} quest${questCount === 1 ? '' : 's'} ready`
+              : 'Daily quests'
+          }}
+        </button>
+        <p
+          v-if="userStore.isLoggedIn && dailyState.error && !dailyRefreshBusy"
+          class="w-full text-xs text-error"
+          role="status"
+        >
+          {{ dailyState.error }}
+        </p>
+      </div>
       <tarot-sanctuary @visit="view = $event" />
     </section>
 

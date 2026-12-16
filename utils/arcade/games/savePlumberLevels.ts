@@ -667,6 +667,7 @@ export type StageDef = {
   planters?: { col: number; row: number; direction: 1 | -1 }[]
   /** A rideable pendulum platform; chimes mark the two swing endpoints. */
   trapeze?: { col: number; row: number; radius: number; period: number }
+  trapezeGear?: true
   /**
    * Admiral Gust's Thunder Station arena: his second phase turns the
    * station's deck, the square `deck` (Greenhouse Spin's turn), a quarter
@@ -6894,8 +6895,8 @@ export const ROSE_CHAPEL_CODE = '6-c'
 
 /**
  * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
- * declare them with `roseRails`; 7-4 and sky-4 are still to be built and
- * must add theirs, reading the saved clear through `roseRailsPowered`.
+ * declare them with `roseRails`; sky-4 is still to be built and must add
+ * its own, reading the saved clear through `roseRailsPowered`.
  */
 export const ROSE_RAIL_NODES = [
   '6-2',
@@ -7757,6 +7758,8 @@ export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-4',
     name: 'Market Clock Spire',
+    trapeze: { col: 190, row: 3, radius: 4, period: 240 },
+    trapezeGear: true,
     rows: [
       '................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
@@ -7778,7 +7781,7 @@ export const WORLD_SEVEN: StageDef[] = [
       '.................############################################################################..####..####..################################################........................D.......................ooo........BBB........................................................====.......................T...............................................T........................................########..................######...................####..####..############...............................................B',
       '.................############################################################################..####..####..#####################################################...................D.............................BB.................................................................................BBBBBBBBBBBBBBB............BBBBBBBBBBBBB..............BBBBBB......................t...........s..########..................######..T.....########...####..####..############...............................................B',
       '............#################################################################################..####..####..#####################################################...........##############################..BBB....................#######.................####..................................===........................===..........................................#############################################################################...####..####..############...............................................B',
-      '..@.........#################################################################################..####..####..#####################################################...T.......##############################.........................###############.........####............................!................T.........................T...!........................T.....#############################################################################...####..####..################............X...................M..........B',
+      '..@.........#################################################################################..####..####..#####################################################...T.......##############################.........................###############.........####............K...............!................T.........................T...!........................T.....#############################################################################...####..####..################............X...................M..........B',
       '#############################################################################################..####..####..##############################################################################################.........................###############..####...####...####################################################################################################################################################################################...####..####..############################################################',
       '#############################################################################################..####..####..##############################################################################################.........................###############..####...####...####################################################################################################################################################################################...####..####..############################################################',
       '#############################################################################################..####..####..##############################################################################################.........................###############..####...####...####################################################################################################################################################################################...####..####..############################################################',
@@ -9968,6 +9971,10 @@ export const HALL_OF_HUMS: StageDef = {
 export const TEAHOUSE_NODE_ID = '7-h'
 export const TEAHOUSE_SCREEN_OFFSET = 64
 export const TEAHOUSE_WHISTLE_TICKS = 540
+export const TEAHOUSE_PATROLS = [
+  { room: 1, from: 76, to: 91, knight: 83 },
+  { room: 6, from: 36, to: 51, knight: 44 },
+] as const
 export const TEAHOUSE_ROOMS: readonly MazeRoom[] = [
   'Lantern Foyer',
   'Silk Screen Gallery',
@@ -9988,6 +9995,16 @@ export const TEAHOUSE: StageDef = {
   code: TEAHOUSE_NODE_ID,
   name: 'The Paper Lantern Teahouse',
   mazeRooms: TEAHOUSE_ROOMS,
+  wildwater: {
+    name: 'Shadow Play',
+    tap: { col: 5 * 128 + 48, row: HUSH_FLOOR_ROW },
+    pearl: { col: 5 * 128 + 65, row: 12 },
+    steps: [
+      { row: 18, from: 5 * 128 + 49, to: 5 * 128 + 55 },
+      { row: 15, from: 5 * 128 + 55, to: 5 * 128 + 61 },
+      { row: 12, from: 5 * 128 + 61, to: 5 * 128 + 67 },
+    ],
+  },
   gurgleWaits: true,
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: TEAHOUSE_ROOMS.length * 128 }, (_, col) => {
@@ -10001,6 +10018,20 @@ export const TEAHOUSE: StageDef = {
         if (room === 2 && local === TEAHOUSE_SCREEN_OFFSET) return 'K'
         if (room === 4 && local === TEAHOUSE_SCREEN_OFFSET + 8) return '*'
         if (local > 8 && local < 120 && local % 13 === 0) return 'o'
+      }
+      const patrol = TEAHOUSE_PATROLS.find((p) => p.room === room)
+      if (patrol) {
+        if (row === 13 && local >= patrol.from && local <= patrol.to) return 'B'
+        if (row === 12 && local === patrol.knight) return 'T'
+        if (
+          row === 12 &&
+          (local === patrol.from + 1 || local === patrol.to - 1)
+        )
+          return 'o'
+        if (row === 17 && local >= patrol.from - 5 && local <= patrol.from - 1)
+          return '='
+        if (row === 15 && local >= patrol.from - 2 && local <= patrol.from + 2)
+          return '='
       }
       if (room === 3 && row === 17 && local >= 40 && local <= 49) return '='
       if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2)
@@ -14597,6 +14628,153 @@ export const LONG_DROP_COURSE: StageDef = {
   ),
 }
 
+/**
+ * Laundry Line Leap (7-4, GEN2-WORLDS.md): a new rooftop course at a map node
+ * whose id is also the Gen-1 code of the 7-castle spire, so it carries its
+ * own course code. Tenement roofs share one walking row; every gap between
+ * them is strung with a one-way laundry line three rows up. Short gaps are a
+ * plain hop; wide ones need the line. Rose rails span each gap at the roof
+ * row once Rose Chapel is cleared. Mid: the water-tower roof, climbed from a
+ * one-way step. Sub: the drying loft, a sealed room high above the roofs
+ * reached by a pipe on a head-height one-way chimney ledge. The Umbrella
+ * Dragon's shadow chase, forced scroll, the dive-cut Gear line, Washday Wind
+ * and the three-dive Test are still to be built on this layout.
+ */
+export const LAUNDRY_NODE_ID = '7-4'
+export const LAUNDRY = (() => {
+  const row = 20
+  const lineRise = 3
+  // [gap before this roof, roof width]; the first roof has no gap.
+  const plan: readonly (readonly [number, number])[] = [
+    [0, 40],
+    [4, 30],
+    [9, 32],
+    [5, 28],
+    [10, 34],
+    [4, 44],
+    [9, 30],
+    [5, 46],
+    [10, 30],
+    [4, 28],
+    [9, 40],
+  ]
+  let next = 0
+  const roofs = plan.map(([gap, width]) => {
+    const from = next + gap
+    next = from + width
+    return { from, to: next - 1 }
+  })
+  const gaps = roofs
+    .slice(1)
+    .map((roof, i) => ({ from: roofs[i]!.to + 1, to: roof.from - 1 }))
+  const lines = gaps.map((gap) => ({
+    row: row - lineRise,
+    from: gap.from - 2,
+    to: gap.to + 2,
+  }))
+  // Mid: the water tower stands on roof 5 with its one-way step before it.
+  const towerRoof = roofs[5]!
+  const tower = {
+    from: towerRoof.from + 14,
+    to: towerRoof.from + 22,
+    top: row - 6,
+    step: { row: row - 3, from: towerRoof.from + 9, to: towerRoof.from + 13 },
+  }
+  // Sub: the chimney ledge on roof 7 carries the loft pipe.
+  const loftRoof = roofs[7]!
+  const ledge = {
+    row: row - 3,
+    from: loftRoof.from + 12,
+    to: loftRoof.from + 18,
+  }
+  const loft = {
+    left: loftRoof.from + 6,
+    right: loftRoof.from + 32,
+    top: 2,
+    bottom: 10,
+    pipeCol: loftRoof.from + 15,
+    exitCol: loftRoof.from + 9,
+    lines: [
+      { row: 7, from: loftRoof.from + 12, to: loftRoof.from + 17 },
+      { row: 5, from: loftRoof.from + 20, to: loftRoof.from + 25 },
+      { row: 7, from: loftRoof.from + 27, to: loftRoof.from + 30 },
+    ],
+    ledge,
+  }
+  const width = next
+  return {
+    row,
+    roofs,
+    gaps,
+    lines,
+    tower,
+    checkpoint: tower.from + 4,
+    loft,
+    goal: width - 6,
+    width,
+    rows: 24,
+  }
+})()
+
+function laundryLoftCell(col: number, row: number): string | undefined {
+  const a = LAUNDRY.loft
+  if (col < a.left || col > a.right || row < a.top || row > a.bottom)
+    return undefined
+  if (row === a.top || row === a.bottom || col === a.left || col === a.right)
+    return 'B'
+  if (col === a.exitCol && row >= a.bottom - 2) return 'E'
+  for (const line of a.lines) {
+    if (row === line.row && col >= line.from && col <= line.to) return '='
+    if (row === line.row - 1 && col >= line.from && col <= line.to) return 'o'
+  }
+  if (row === a.bottom - 1 && col > a.exitCol + 2 && col < a.right - 1)
+    return col % 2 ? 'o' : '.'
+  return '.'
+}
+
+function laundryCell(col: number, row: number): string {
+  const L = LAUNDRY
+  const loft = laundryLoftCell(col, row)
+  if (loft) return loft
+  const onRoof = L.roofs.some((roof) => col >= roof.from && col <= roof.to)
+  if (row >= L.row) return onRoof ? '#' : '.'
+  const t = L.tower
+  if (col >= t.from && col <= t.to && row >= t.top) return 'B'
+  if (row === t.top - 1 && col === L.checkpoint) return 'K'
+  if (row === t.step.row && col >= t.step.from && col <= t.step.to) return '='
+  const ledge = L.loft.ledge
+  if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  if (col === L.loft.pipeCol && row >= ledge.row - 2 && row < ledge.row)
+    return 'D'
+  for (const line of L.lines) {
+    if (row === line.row && col >= line.from && col <= line.to) return '='
+    // Washing pegged on the line: a token above every other peg.
+    if (row === line.row - 1 && col > line.from && col < line.to && col % 2)
+      return 'o'
+  }
+  if (row === L.row - 1) {
+    if (col === 2) return '@'
+    if (col === L.goal) return 'G'
+    const roof = L.roofs.find((r) => col >= r.from + 6 && col <= r.to - 6)
+    if (roof && (col - roof.from) % 7 === 3) return 'o'
+  }
+  return '.'
+}
+
+export const LAUNDRY_LINE_LEAP: StageDef = {
+  code: '7-laundry',
+  name: 'Laundry Line Leap',
+  switchBlocks: roseRails(
+    LAUNDRY.row,
+    LAUNDRY.gaps.map(({ from, to }) => [from, to] as const),
+  ),
+  rows: Array.from({ length: LAUNDRY.rows }, (_, row) =>
+    Array.from({ length: LAUNDRY.width }, (_, col) =>
+      laundryCell(col, row),
+    ).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -14609,6 +14787,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [AIRSHIP_NODE_ID, AIRSHIP_SORTING_YARD],
   [ROD_RUN_NODE_ID, LIGHTNING_ROD_RUN],
   [LONG_DROP_NODE_ID, LONG_DROP_COURSE],
+  [LAUNDRY_NODE_ID, LAUNDRY_LINE_LEAP],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -14675,6 +14854,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
   LONG_DROP_COURSE.code,
+  TEAHOUSE.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

@@ -5,10 +5,13 @@ import {
   HUSH_FLOOR_ROW,
   TEAHOUSE,
   TEAHOUSE_NODE_ID,
+  TEAHOUSE_PATROLS,
   TEAHOUSE_ROOMS,
   TEAHOUSE_SCREEN_OFFSET,
   TEAHOUSE_WHISTLE_TICKS,
   TILE,
+  WILDWATER_COURSE_CODES,
+  SOLID_LEDGE,
   hushDoorOffset,
   optionalCourseAtNode,
   parseStage,
@@ -20,16 +23,26 @@ import {
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 assert.equal(optionalCourseAtNode(TEAHOUSE_NODE_ID), TEAHOUSE)
 assert.ok(nodeBuilt(mapNode(TEAHOUSE_NODE_ID)))
 assert.equal(stageNode(TEAHOUSE_NODE_ID)?.id, TEAHOUSE_NODE_ID)
 assert.ok(GEAR_COURSE_CODES.includes(TEAHOUSE_NODE_ID))
+assert.ok(WILDWATER_COURSE_CODES.includes(TEAHOUSE_NODE_ID))
 const stage = parseStage(TEAHOUSE)
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 1)
 assert.equal(TEAHOUSE.secretExit, undefined)
+assert.deepEqual(
+  stage.spawns
+    .filter((s) => s.kind === 'tea-kettle-knight')
+    .map(({ col, row }) => ({ col, row })),
+  TEAHOUSE_PATROLS.map(({ room, knight }) => ({
+    col: room * 128 + knight,
+    row: 12,
+  })),
+)
 
 for (const heroine of [0, 3]) {
   const run = new PlumberRun({
@@ -79,9 +92,51 @@ for (const heroine of [0, 3]) {
   assert.equal(roomIndex(), 0)
   for (const [index, room] of TEAHOUSE_ROOMS.entries()) {
     assert.equal(roomIndex(), index)
+    const patrol = TEAHOUSE_PATROLS.find((p) => p.room === index)
+    if (patrol) {
+      walkTo(run, room.col + patrol.knight + 0.5)
+      const knight = run.foes.find(
+        (foe) =>
+          foe.kind === 'tea-kettle-knight' &&
+          Math.floor(foe.homeX / TILE) === room.col + patrol.knight,
+      )!
+      assert.ok(knight)
+      const startX = knight.x
+      let moved = false
+      for (let i = 0; i < 160; i++) {
+        frame(run)
+        if (Math.abs(knight.x - startX) > 2) moved = true
+      }
+      assert.ok(moved, 'the balcony knight patrols during real play')
+      assert.equal(knight.y, 13 * TILE)
+      assert.equal(run.deaths, 0)
+    }
     if (room.name === 'Shadow Cabinet') {
       walkTo(run, room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
       assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
+    }
+    if (room.name === 'Moonlit Veranda') {
+      const wild = TEAHOUSE.wildwater!
+      walkTo(run, wild.tap.col + 0.5)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), 0)
+      frame(run, [], ['x'])
+      assert.ok(run.wildwaterActive)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), SOLID_LEDGE)
+      assert.ok(jumpTo(run, room.col + 52.5, 18))
+      walkTo(run, room.col + 54.5)
+      assert.ok(jumpTo(run, room.col + 58.5, 15))
+      walkTo(run, room.col + 60.5)
+      // The last ledge vanishes as the Pearl is collected, so witness the
+      // reward and safe landing instead of requiring a standing final tile.
+      jumpTo(run, wild.pearl.col + 0.5, 12)
+      for (let i = 0; i < 120 && !run.ground; i++) frame(run)
+      assert.ok(run.pearls.has(TEAHOUSE_NODE_ID))
+      assert.equal(run.wildwaterActive, false)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), 0)
+      assert.equal(feetRow(run), HUSH_FLOOR_ROW)
     }
     slide(index)
     const side = room.drip === 'left' ? 'right' : 'left'
@@ -102,9 +157,10 @@ for (const heroine of [0, 3]) {
   assert.equal(mode(), 'map')
   assert.ok(run.done.has(TEAHOUSE_NODE_ID))
   assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
+  assert.ok(run.pearls.has(TEAHOUSE_NODE_ID))
   assert.ok(!run.secrets.has(TEAHOUSE_NODE_ID))
 }
 
 console.log(
-  'Paper Lantern Teahouse: connected screen route, hidden Gear, expired and retried whistle, two heroines',
+  'Paper Lantern Teahouse: balcony patrols, connected screen route, hidden Gear, expired and retried whistle, two heroines',
 )

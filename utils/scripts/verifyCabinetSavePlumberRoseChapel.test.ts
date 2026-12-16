@@ -115,16 +115,16 @@ function pilot(run: PlumberRun, done: () => boolean, limit = 60 * 400) {
 }
 
 // Wiring: every built Rose-rail course carries rails at its walking surface,
-// across an open pit; the two still to build are listed for their tasks.
+// across an open pit; the one still to build is listed for its task.
 {
   assert.equal(chapel.name, 'Rose Chapel')
   assert.ok(nodeBuilt(mapNode('6-c')))
   const built = ROSE_RAIL_NODES.filter((id) => nodeBuilt(mapNode(id)))
-  assert.deepEqual(built, ['6-2', '6-4', '7-2', '8-3'])
+  assert.deepEqual(built, ['6-2', '6-4', '7-2', '7-4', '8-3'])
   assert.deepEqual(
     ROSE_RAIL_NODES.filter((id) => !nodeBuilt(mapNode(id))),
-    ['7-4', 'sky-4'],
-    'unbuilt: their courses must add Rose rails when they are built',
+    ['sky-4'],
+    'unbuilt: its course must add Rose rails when it is built',
   )
   for (const id of built) {
     const def =

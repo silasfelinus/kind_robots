@@ -76,6 +76,8 @@ type ActionResult<R> = { result: R; state: CollectiblePlayer }
 export const useCollectibleStore = defineStore('collectibles', () => {
   const userStore = useUserStore()
   const sets = reactive<Record<string, SetState>>({})
+  const playerOwners = new Map<string, number | null>()
+  const playerRequests = new Map<string, number>()
 
   function set(slug: string): SetState {
     if (!sets[slug]) {
@@ -107,14 +109,26 @@ export const useCollectibleStore = defineStore('collectibles', () => {
 
   async function loadPlayer(slug: string): Promise<boolean> {
     const state = set(slug)
-    if (!userStore.isLoggedIn) {
+    const accountId = userStore.authenticatedUserId
+    const request = (playerRequests.get(slug) ?? 0) + 1
+    playerRequests.set(slug, request)
+    if (playerOwners.get(slug) !== accountId) {
       state.player = null
-      return false
+      state.error = ''
+      state.notice = ''
+      playerOwners.set(slug, accountId)
     }
+    if (accountId === null) return false
     const response = await performFetch<CollectiblePlayer>(
       `/api/collectibles/${slug}/me`,
       { cache: 'no-store' },
     )
+    if (
+      userStore.authenticatedUserId !== accountId ||
+      playerRequests.get(slug) !== request
+    ) {
+      return false
+    }
     if (!response.success || !response.data) {
       state.error = response.message || 'Could not load your collection.'
       return false
@@ -129,7 +143,9 @@ export const useCollectibleStore = defineStore('collectibles', () => {
     body?: Record<string, unknown>,
   ): Promise<R | null> {
     const state = set(slug)
-    if (!userStore.isLoggedIn || state.busy) return null
+    const accountId = userStore.authenticatedUserId
+    if (accountId === null || state.busy) return null
+    playerRequests.set(slug, (playerRequests.get(slug) ?? 0) + 1)
     state.busy = true
     state.error = ''
     state.notice = ''
@@ -143,9 +159,13 @@ export const useCollectibleStore = defineStore('collectibles', () => {
       if (!response.success || !response.data) {
         throw new Error(response.message || 'That did not work.')
       }
+      if (userStore.authenticatedUserId !== accountId) return null
+      playerRequests.set(slug, (playerRequests.get(slug) ?? 0) + 1)
+      playerOwners.set(slug, accountId)
       state.player = response.data.state
       return response.data.result
     } catch (caught) {
+      if (userStore.authenticatedUserId !== accountId) return null
       state.error =
         caught instanceof Error ? caught.message : 'That did not work.'
       return null

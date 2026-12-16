@@ -104,6 +104,7 @@ export type PlumberSlot = {
   beekeeper?: number
   /** World 5 courses cleared when a Kitemaker's Loft round last paid. */
   kitemaker?: number
+  prospector?: number
   gurgle?: true
 }
 
@@ -513,6 +514,9 @@ export function readPlumberSlot(
       : {}),
     ...(count(r.kitemaker, 99) && r.kitemaker > 0
       ? { kitemaker: r.kitemaker }
+      : {}),
+    ...(count(r.prospector, 99) && r.prospector > 0
+      ? { prospector: r.prospector }
       : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }

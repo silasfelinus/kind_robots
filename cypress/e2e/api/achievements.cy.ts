@@ -287,9 +287,7 @@ describe('Achievement Definition API Tests', () => {
       expect(response.status, JSON.stringify(response.body)).to.eq(200)
       expect(response.body.success).to.eq(true)
       expect(response.body.data?.label).to.eq('Cypress Master Artist!')
-      expect(response.body.data?.message).to.eq(
-        'You created a masterpiece!',
-      )
+      expect(response.body.data?.message).to.eq('You created a masterpiece!')
       expect(response.body.data?.karma).to.eq(20)
       expect(response.body.data?.isRepeatable).to.eq(false)
     })

@@ -548,7 +548,6 @@ export const TAROT_COLLECTIBLE_SET: CollectibleSet = {
     tasks: [
       { key: 'reading', label: 'Read a spread', reward: 20 },
       { key: 'chart', label: 'Visit your chart', reward: 15 },
-      { key: 'chat', label: 'Say hello in the circle', reward: 15 },
     ],
     welcomeTickets: 1,
   },

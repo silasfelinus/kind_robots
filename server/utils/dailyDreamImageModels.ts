@@ -1,11 +1,23 @@
 import { createError } from 'h3'
 import prisma from './prisma'
-import { viewerShowsMature, visibilityWhere } from './contentAccess'
-import type { DailyDreamMemberAuth } from './dailyDreamRequests'
+import {
+  viewerShowsMature,
+  visibilityWhere,
+  type MaturityUser,
+} from './contentAccess'
+import { canonicalJson, sha256 } from './artJobProvenance'
+import { buildDailyDreamImageWorkflow } from './dailyDreamImageWorkflow'
+import {
+  effectiveDailyDreamImageModel,
+  type DailyDreamRequestInput,
+} from '~/utils/dailyDreamRequest'
+import type { DailyDreamImageModelDigests } from '~/utils/dailyDreamStoredInput'
 import {
   dailyDreamNamedCheckpoint,
   normalizeDailyDreamImageModel,
 } from '~/utils/dailyDreamImageModel'
+
+type ModelAuth = { user: MaturityUser; isAdmin: boolean }
 
 function unavailable(): never {
   throw createError({
@@ -20,7 +32,7 @@ type Scope = {
   isMature: boolean
 }
 
-async function checkpointScope(auth: DailyDreamMemberAuth, scope: Scope) {
+async function checkpointScope(auth: ModelAuth, scope: Scope) {
   if (scope.isMature && !viewerShowsMature(auth.user))
     throw createError({
       statusCode: 403,
@@ -54,7 +66,7 @@ const select = {
 } as const
 
 export async function listDailyDreamImageModels(
-  auth: DailyDreamMemberAuth,
+  auth: ModelAuth,
   scope: Scope,
   after: number,
 ) {
@@ -94,7 +106,7 @@ export async function listDailyDreamImageModels(
 /** Resolve only an eligible catalog ID. The private path and renderer
  * profile are server-owned; neither may be supplied by a client. */
 export async function resolveDailyDreamImageModel(
-  auth: DailyDreamMemberAuth,
+  auth: ModelAuth,
   scope: Scope,
   raw: unknown,
 ) {
@@ -113,4 +125,47 @@ export async function resolveDailyDreamImageModel(
   const model = row && dailyDreamNamedCheckpoint(row)
   if (!model) unavailable()
   return { ...choice, ...model }
+}
+
+/** Only explicit choices have snapshots. The legacy default graph remains
+ * unchanged for requests created before model selection existed. */
+export async function resolveDailyDreamOutputModels(
+  auth: ModelAuth,
+  scope: Scope,
+  input: DailyDreamRequestInput,
+) {
+  const models = new Map<
+    string,
+    Awaited<ReturnType<typeof resolveDailyDreamImageModel>>
+  >()
+  const entries: [string, string][] = []
+  for (const output of input.outputs) {
+    const choice = effectiveDailyDreamImageModel(input, output)
+    if (!choice) continue
+    const model = await resolveDailyDreamImageModel(auth, scope, choice)
+    const wide = output.kind === 'Location' || output.kind === 'Scenario'
+    // Capture the actual builder/profile and dimensions using a constant
+    // prompt and seed. The ArtJob later freezes the real graph and seed.
+    const workflow = buildDailyDreamImageWorkflow(
+      model,
+      'Stone tower',
+      42,
+      wide,
+    )
+    models.set(output.key, model)
+    entries.push([output.key, sha256(canonicalJson({ model, workflow }))])
+  }
+  return { models, digests: Object.fromEntries(entries) }
+}
+
+export function assertDailyDreamImageModelDigests(
+  actual: DailyDreamImageModelDigests,
+  expected: DailyDreamImageModelDigests | undefined,
+) {
+  if (canonicalJson(actual) !== canonicalJson(expected ?? {}))
+    throw createError({
+      statusCode: 400,
+      message:
+        'Selected image model changed or is unavailable. Rebuild the request.',
+    })
 }

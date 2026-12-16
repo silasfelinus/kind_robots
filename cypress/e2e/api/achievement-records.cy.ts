@@ -216,9 +216,9 @@ describe('Achievement Record Ownership API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
-      expect(response.body.data?.some((record) => record.id === recordId)).to.eq(
-        true,
-      )
+      expect(
+        response.body.data?.some((record) => record.id === recordId),
+      ).to.eq(true)
       expect(
         response.body.data?.every((record) => record.userId === ownerId),
       ).to.eq(true)
@@ -231,9 +231,9 @@ describe('Achievement Record Ownership API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
-      expect(response.body.data?.some((record) => record.id === recordId)).to.eq(
-        false,
-      )
+      expect(
+        response.body.data?.some((record) => record.id === recordId),
+      ).to.eq(false)
       expect(
         response.body.data?.every((record) => record.userId === otherId),
       ).to.eq(true)
@@ -305,9 +305,9 @@ describe('Achievement Record Ownership API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
-      expect(response.body.data?.some((record) => record.id === recordId)).to.eq(
-        true,
-      )
+      expect(
+        response.body.data?.some((record) => record.id === recordId),
+      ).to.eq(true)
     })
   })
 

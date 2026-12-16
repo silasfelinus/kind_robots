@@ -11,6 +11,7 @@ import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
 import {
   decodeArtJobPayload,
+  parseArtJobPayload,
   serializeArtJobPayload,
 } from '../../../../utils/artJobPayload'
 import {
@@ -18,6 +19,7 @@ import {
   workflowRendersPrompt,
   type ArtJobOverrides,
 } from '../../../../utils/artJobRetry'
+import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
 import { refreshArtJobLoraResources } from '../../../../utils/artJobResourceRefresh'
 import { applyArtJobVisibility } from '../../../../utils/artJobVisibility'
 import {
@@ -69,6 +71,15 @@ export default defineEventHandler(async (event) => {
     if (!source) {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
     }
+    const original = parseArtJobPayload(source.payload)
+    if (
+      isDreamCreationArtKey(original.requestKey) ||
+      original.dreamStudioCreation != null
+    )
+      throw createError({
+        statusCode: 409,
+        message: 'Edit Dream Studio choices from the original request.',
+      })
     if (isMesh3dArtJobPayload(source.payload))
       throw createError({
         statusCode: 409,

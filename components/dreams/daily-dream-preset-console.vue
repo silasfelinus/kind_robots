@@ -211,11 +211,48 @@
             {{ selections.length }} recipes · {{ requestTotal }} requests ·
             {{ pitchTotal }} pitches
           </p>
-          <p v-if="eta" class="text-xs opacity-70">
-            Latest queue day: {{ eta }}
+          <template v-if="selections.length && !frozen.length">
+            <div v-if="estimates.length" class="text-xs opacity-80">
+              <p v-for="estimate in estimates" :key="estimate.stage">
+                {{ estimate.stage === 'pitch' ? 'Pitch' : 'Direct creation' }}
+                starts through
+                {{
+                  estimate.etaDay ??
+                  (estimate.states.includes('PROVIDER_UNAVAILABLE')
+                    ? 'provider unavailable'
+                    : estimate.days + ' days')
+                }}
+                <span v-if="estimate.states.includes('WAITING_FOR_GPU')">
+                  · GPU busy</span
+                >
+                <span v-if="estimate.states.includes('WAITING_FOR_WORKER')">
+                  · awaiting worker</span
+                >
+              </p>
+              <p>Capacity estimate, not delivery. Pitch review adds time.</p>
+            </div>
+            <p v-else class="text-xs opacity-70">
+              {{
+                overviewLoading
+                  ? 'Checking queue capacity…'
+                  : overviewError ||
+                    'Select valid request counts for an estimate.'
+              }}
+            </p>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              :disabled="overviewLoading || busy"
+              @click="refreshOverview"
+            >
+              Refresh estimate
+            </button>
+          </template>
+          <p v-else-if="eta" class="text-xs opacity-70">
+            Latest submitted queue day: {{ eta }}
           </p>
           <p v-else class="text-xs opacity-70">
-            Queue timing appears after submission.
+            Choose recipes to see estimated start dates.
           </p>
         </div>
         <button
@@ -267,6 +304,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
+import {
+  estimateDailyDreamBatch,
+  type DailyDreamQueueOverview,
+} from '@/utils/dailyDreamBatchEstimate'
 import { useUserStore } from '@/stores/userStore'
 import type {
   DailyDreamPresetCard,
@@ -308,6 +349,9 @@ const paused = ref(false)
 const message = ref('')
 const failed = ref(false)
 const eta = ref('')
+const overview = ref<DailyDreamQueueOverview | null>(null)
+const overviewLoading = ref(false)
+const overviewError = ref('')
 type Selection = {
   card: DailyDreamPresetCard
   quantity: number
@@ -343,6 +387,34 @@ const pitchTotal = computed(() =>
     0,
   ),
 )
+
+const estimates = computed(() =>
+  overview.value && validSelection.value
+    ? estimateDailyDreamBatch(
+        overview.value,
+        selections.value.map((item) => ({
+          provider: item.card.input!.provider,
+          quantity: item.quantity,
+          pitchCount: item.pitchCount,
+        })),
+      )
+    : [],
+)
+
+async function refreshOverview() {
+  if (!current() || overviewLoading.value) return
+  overviewLoading.value = true
+  overviewError.value = ''
+  overview.value = null
+  try {
+    const result = await store.overview()
+    if (current()) overview.value = result
+  } catch {
+    if (current()) overviewError.value = 'Queue timing unavailable.'
+  } finally {
+    if (current()) overviewLoading.value = false
+  }
+}
 
 function identity(card: DailyDreamPresetCard) {
   return card.sourceKind + ':' + card.presetKey
@@ -480,6 +552,7 @@ async function submit() {
       chosen.value = {}
       frozen.value = []
       message.value = 'Batch submitted to the dream queue.'
+      void refreshOverview()
     }
   } catch (error) {
     fail(error)
@@ -504,7 +577,10 @@ async function resume(line: DailyDreamPresetLine) {
 watch(
   () => props.active,
   (active) => {
-    if (active) void loadCards(true)
+    if (active) {
+      void loadCards(true)
+      void refreshOverview()
+    }
   },
   { immediate: true },
 )

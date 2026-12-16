@@ -141,12 +141,12 @@ describe('Log ownership API', () => {
     }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
-      expect(response.body.data?.logs.some((log) => log.id === ownerLog.id)).to.eq(
-        true,
-      )
-      expect(response.body.data?.logs.some((log) => log.id === secondLog.id)).to.eq(
-        false,
-      )
+      expect(
+        response.body.data?.logs.some((log) => log.id === ownerLog.id),
+      ).to.eq(true)
+      expect(
+        response.body.data?.logs.some((log) => log.id === secondLog.id),
+      ).to.eq(false)
       expect(
         response.body.data?.logs.every((log) => log.userId === owner.id),
       ).to.eq(true)

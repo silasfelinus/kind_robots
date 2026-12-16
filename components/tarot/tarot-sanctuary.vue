@@ -2,33 +2,16 @@
 import { TAROT_HERO, TAROT_VIEW_ART } from '~/utils/tarot/interfaceArt'
 import { useTarotReaderStore } from '~/stores/tarotReaderStore'
 
-type Room =
-  | 'readings'
-  | 'horoscope'
-  | 'chart'
-  | 'deck'
-  | 'collection'
-  | 'journal'
-  | 'circle'
+type Room = 'readings' | 'horoscope' | 'deck' | 'collection'
 
 const emit = defineEmits<{ visit: [room: Room] }>()
 const store = useTarotReaderStore()
 
 const rooms: { id: Room; title: string; invitation: string }[] = [
   {
-    id: 'readings',
-    title: 'The reading room',
-    invitation: 'A little perspective for today',
-  },
-  {
     id: 'horoscope',
     title: 'The observatory',
-    invitation: 'Reflect on the changing sky',
-  },
-  {
-    id: 'chart',
-    title: 'Your star map',
-    invitation: 'Explore the sky at your birth',
+    invitation: 'Horoscope and your birth chart',
   },
   {
     id: 'deck',
@@ -39,16 +22,6 @@ const rooms: { id: Room; title: string; invitation: string }[] = [
     id: 'collection',
     title: 'Moonbeam treasures',
     invitation: 'Collect art and beautiful card backs',
-  },
-  {
-    id: 'journal',
-    title: 'The quiet journal',
-    invitation: 'Return to the words you kept',
-  },
-  {
-    id: 'circle',
-    title: 'The celestial circle',
-    invitation: 'Make room for one another',
   },
 ]
 
@@ -91,13 +64,33 @@ function enterReading() {
           >
             {{ store.world.description }}
           </p>
+          <label class="flex min-w-0 items-center gap-2 text-xs font-semibold">
+            <span class="shrink-0">Deck</span>
+            <select
+              class="select select-bordered select-sm min-w-0 flex-1"
+              aria-label="Choose your tarot deck"
+              data-testid="tarot-welcome-deck"
+              :value="store.activeDeckSlug"
+              @change="
+                store.selectDeck(($event.target as HTMLSelectElement).value)
+              "
+            >
+              <option
+                v-for="deck in store.decks"
+                :key="deck.slug"
+                :value="deck.slug"
+              >
+                {{ deck.title }}
+              </option>
+            </select>
+          </label>
           <button
             class="sanctuary-enter btn btn-primary mt-2 min-h-10 px-5 font-serif"
             type="button"
             data-testid="tarot-enter-reading"
             @click="enterReading"
           >
-            Meet today's cards
+            Enter the reading room
           </button>
           <p class="sanctuary-note text-xs text-base-content/85">
             Reflection, not prediction. The next step is yours.
@@ -332,7 +325,7 @@ function enterReading() {
     grid-template-rows: minmax(0, 1fr);
   }
   .sanctuary-room-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -422,19 +415,18 @@ function enterReading() {
   }
 
   .sanctuary[data-reader-world='celestine'] .sanctuary-room-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .sanctuary[data-reader-world='celestine'] [data-room='readings'] {
-    grid-column: span 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sanctuary[data-reader-world='sprocket'] .sanctuary-main {
     grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
   }
 
-  .sanctuary[data-reader-world='sprocket'] [data-room='readings'],
-  .sanctuary[data-reader-world='sprocket'] [data-room='journal'] {
+  .sanctuary[data-reader-world='sprocket'] .sanctuary-room-grid {
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .sanctuary[data-reader-world='sprocket'] [data-room='horoscope'] {
     grid-column: span 2;
   }
 
@@ -443,19 +435,22 @@ function enterReading() {
   }
 
   .sanctuary[data-reader-world='nocturne'] .sanctuary-room-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .sanctuary[data-reader-world='nocturne'] [data-room='readings'] {
-    grid-column: span 2;
+  .sanctuary[data-reader-world='nocturne'] .sanctuary-room-grid {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 
   .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-main {
     grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
   }
 
-  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='readings'],
-  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='deck'] {
+  .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='horoscope'] {
     grid-column: span 2;
   }
 

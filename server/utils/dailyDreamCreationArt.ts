@@ -8,6 +8,7 @@ import { dailyDreamCreationArtKey } from './dailyDreamCreationPlan'
 import {
   buildDailyDreamCreationArt,
   creationArtContextDigest,
+  creationArtWorkflowMatches,
   DREAM_CREATION_PROJECT,
   isDreamCreationArtKey,
 } from './dailyDreamCreationArtPayload'
@@ -132,6 +133,7 @@ export async function revalidateDailyDreamCreationArt(
   if (
     !spec ||
     creationArtContextDigest(scope, spec) !== tag.contextDigest ||
+    !creationArtWorkflowMatches(payload, spec.imageModel) ||
     save.isPublic !== scope.isPublic ||
     save.isMature !== scope.isMature ||
     !Array.isArray(save.artCollectionIds) ||

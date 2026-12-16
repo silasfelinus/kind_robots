@@ -94,6 +94,15 @@
                 fixed-only
               />
             </div>
+            <daily-dream-image-model-picker
+              :key="viewerKey + ':shared-model'"
+              v-model="sharedImageModel"
+              label="Recipe image model"
+              default-label="Default · Krea 2"
+              :is-public="visibility === 'public'"
+              :is-mature="mature"
+              :disabled="busy"
+            />
             <daily-dream-recipe-editor
               v-model="sharedIngredients"
               label="Shared recipe"
@@ -320,7 +329,7 @@
           @keydown.esc="presetSaveOpen = false"
         >
           <form
-            class="w-full max-w-md space-y-3 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl"
+            class="kr-scroll max-h-full w-full max-w-md space-y-3 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl"
             @submit.prevent="savePreset"
           >
             <h2 class="font-serif text-xl font-black">Save recipe preset</h2>
@@ -342,6 +351,10 @@
                 rows="3"
               />
             </label>
+            <daily-dream-preset-cover-picker
+              v-model="presetCoverKey"
+              :disabled="busy"
+            />
             <p v-if="requestError" role="alert" class="text-sm text-error">
               {{ requestMessage }}
             </p>
@@ -419,6 +432,15 @@
                   label="Resources"
                   fixed-only
                   @update:model-value="output.references = $event"
+                />
+                <daily-dream-image-model-picker
+                  :key="viewerKey + ':' + output.key + ':model'"
+                  v-model="output.imageModel"
+                  label="Image model for this piece"
+                  default-label="Inherit recipe model"
+                  :is-public="visibility === 'public'"
+                  :is-mature="mature"
+                  :disabled="busy"
                 />
                 <daily-dream-recipe-editor
                   :model-value="output.ingredients ?? []"
@@ -749,6 +771,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
+import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
 import type { DailyDreamPresetCard } from '@/utils/dailyDreamPresets'
 import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
@@ -785,6 +808,7 @@ const presets = useDailyDreamPresetStore()
 const presetEditing = ref<DailyDreamPresetCard | null>(null)
 const presetName = ref('')
 const presetDescription = ref('')
+const presetCoverKey = ref<string | null>(null)
 const presetSaveOpen = ref(false)
 let presetSaveKey = ''
 const userStore = useUserStore()
@@ -847,6 +871,7 @@ const sharedDirection = ref('')
 const sharedFacetIds = ref<number[]>([])
 const sharedReferences = ref<DailyDreamReference[]>([])
 const sharedIngredients = ref<DailyDreamRecipeSlot[]>([])
+const sharedImageModel = ref<DailyDreamImageModelChoice>()
 const recipeVersion = ref<1 | 2>(1)
 const provider = ref<'agent' | 'local'>('agent')
 const pitchCount = ref(3)
@@ -992,6 +1017,7 @@ function resetDraft() {
   presetSaveOpen.value = false
   presetName.value = ''
   presetDescription.value = ''
+  presetCoverKey.value = null
   presetSaveKey = ''
   editing.value = null
   editingKey.value = ''
@@ -1003,6 +1029,7 @@ function resetDraft() {
   sharedFacetIds.value = []
   sharedReferences.value = []
   sharedIngredients.value = []
+  sharedImageModel.value = undefined
   recipeVersion.value = 1
   provider.value = 'agent'
   pitchCount.value = 3
@@ -1038,6 +1065,7 @@ function openDraft(draft: DailyDreamDraft) {
   sharedIngredients.value = (draft.input.sharedIngredients ?? []).map(
     (slot) => ({ ...slot }),
   )
+  sharedImageModel.value = draft.input.sharedImageModel
   recipeVersion.value = draft.input.version
   provider.value =
     draft.status === 'DRAFT'
@@ -1066,6 +1094,7 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   sharedIngredients.value = (input.sharedIngredients ?? []).map((slot) => ({
     ...slot,
   }))
+  sharedImageModel.value = input.sharedImageModel
   recipeVersion.value = input.version
   provider.value = input.provider
   pitchCount.value = input.pitchCount
@@ -1074,6 +1103,7 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   presetEditing.value = card
   presetName.value = duplicate ? card.name + ' copy' : card.name
   presetDescription.value = card.description
+  presetCoverKey.value = card.coverKey
   presetSaveKey =
     card.sourceKind === 'custom' && !duplicate
       ? card.presetKey
@@ -1103,6 +1133,9 @@ async function savePreset() {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
+      ...(sharedImageModel.value
+        ? { sharedImageModel: sharedImageModel.value }
+        : {}),
       outputs: outputs.value,
     })
     await presets.save(
@@ -1111,7 +1144,7 @@ async function savePreset() {
         input,
         name: presetName.value,
         description: presetDescription.value,
-        coverKey: original?.coverKey ?? null,
+        coverKey: presetCoverKey.value,
         isPublic: visibility.value === 'public',
         isMature: mature.value,
       },
@@ -1150,6 +1183,9 @@ async function saveDraft(submit = false) {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
+      ...(sharedImageModel.value
+        ? { sharedImageModel: sharedImageModel.value }
+        : {}),
       outputs: outputs.value,
     })
     if (input.version === 2) {

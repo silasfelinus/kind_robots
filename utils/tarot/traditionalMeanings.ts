@@ -344,3 +344,11 @@ export function traditionalMeaning(oracleId: string) {
     reversed: meaning[1],
   }
 }
+
+export function kindTarotOriginalTitle(
+  deckSlug: string,
+  oracleId: string,
+): string {
+  if (deckSlug !== 'kind-robots') return ''
+  return traditionalMeaning(oracleId)?.title ?? ''
+}

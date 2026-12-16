@@ -69,7 +69,8 @@ describe('Browser server health report ownership', () => {
         body: {
           title: `Browser health report ${stamp}`,
           label: 'Health report test',
-          description: 'Disposable public server for browser health ownership tests',
+          description:
+            'Disposable public server for browser health ownership tests',
           category: 'test',
           serverType: 'CUSTOM',
           accessMode: 'BROWSER',
@@ -199,7 +200,9 @@ describe('Browser server health report ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/unsupported health report fields/i)
+      expect(response.body.message || '').to.match(
+        /unsupported health report fields/i,
+      )
     })
   })
 

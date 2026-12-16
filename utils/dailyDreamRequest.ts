@@ -1,3 +1,7 @@
+import {
+  normalizeDailyDreamImageModel,
+  type DailyDreamImageModelChoice,
+} from './dailyDreamImageModel'
 import { FacetTaxonomy } from '../prisma/generated/prisma/enums'
 import {
   DAILY_DREAM_REFERENCE_KINDS,
@@ -70,6 +74,7 @@ export type DailyDreamOutputInput = {
   facetIds: number[]
   references?: DailyDreamReference[]
   ingredients?: DailyDreamRecipeSlot[]
+  imageModel?: DailyDreamImageModelChoice
 }
 
 export type DailyDreamRequestInput = {
@@ -80,6 +85,7 @@ export type DailyDreamRequestInput = {
   sharedFacetIds: number[]
   sharedReferences?: DailyDreamReference[]
   sharedIngredients?: DailyDreamRecipeSlot[]
+  sharedImageModel?: DailyDreamImageModelChoice
   outputs: DailyDreamOutputInput[]
 }
 
@@ -163,6 +169,7 @@ export function normalizeDailyDreamInput(
     'sharedDirection',
     'sharedFacetIds',
     'sharedReferences',
+    'sharedImageModel',
     ...(input.version === 2 ? ['sharedIngredients'] : []),
     'outputs',
   ])
@@ -196,6 +203,7 @@ export function normalizeDailyDreamInput(
       'direction',
       'facetIds',
       'references',
+      'imageModel',
       ...(input.version === 2 ? ['ingredients'] : []),
     ])
     const key = dailyDreamKey(output.key)
@@ -209,6 +217,9 @@ export function normalizeDailyDreamInput(
       direction: direction(output.direction),
       facetIds: facetIds(output.facetIds),
       references: normalizeDailyDreamReferences(output.references),
+      ...(output.imageModel !== undefined
+        ? { imageModel: normalizeDailyDreamImageModel(output.imageModel) }
+        : {}),
       ...(input.version === 2
         ? {
             ingredients: normalizeDailyDreamRecipeSlots(
@@ -264,6 +275,13 @@ export function normalizeDailyDreamInput(
     sharedDirection: direction(input.sharedDirection),
     sharedFacetIds: facetIds(input.sharedFacetIds),
     sharedReferences,
+    ...(input.sharedImageModel !== undefined
+      ? {
+          sharedImageModel: normalizeDailyDreamImageModel(
+            input.sharedImageModel,
+          ),
+        }
+      : {}),
     ...(input.version === 2 ? { sharedIngredients } : {}),
     outputs,
   }
@@ -304,4 +322,13 @@ export type DailyDreamReferenceCard = {
 export type DailyDreamReferencePage = {
   items: DailyDreamReferenceCard[]
   nextAfter: number | null
+}
+
+/** An explicit output choice wins over the recipe default. Untouched
+ * legacy requests retain the existing implicit Krea path. */
+export function effectiveDailyDreamImageModel(
+  input: DailyDreamRequestInput,
+  output: DailyDreamOutputInput,
+): DailyDreamImageModelChoice | undefined {
+  return output.imageModel ?? input.sharedImageModel
 }

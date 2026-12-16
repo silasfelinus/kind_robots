@@ -131,8 +131,12 @@ describe('Todo API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.be.true
-      expect(response.body.data).to.be.an('array').and.have.length.greaterThan(0)
-      const found = response.body.data.find((t: { id: number }) => t.id === todoId)
+      expect(response.body.data)
+        .to.be.an('array')
+        .and.have.length.greaterThan(0)
+      const found = response.body.data.find(
+        (t: { id: number }) => t.id === todoId,
+      )
       expect(found).to.exist
     })
   })
@@ -224,7 +228,9 @@ describe('Todo API Tests', () => {
       headers: bearerHeaders(userJwt),
     }).then((response) => {
       expect(response.status).to.eq(200)
-      const found = response.body.data.find((t: { id: number }) => t.id === todoId)
+      const found = response.body.data.find(
+        (t: { id: number }) => t.id === todoId,
+      )
       expect(found).to.be.undefined
     })
   })
@@ -236,7 +242,9 @@ describe('Todo API Tests', () => {
       headers: bearerHeaders(userJwt),
     }).then((response) => {
       expect(response.status).to.eq(200)
-      const found = response.body.data.find((t: { id: number }) => t.id === todoId)
+      const found = response.body.data.find(
+        (t: { id: number }) => t.id === todoId,
+      )
       expect(found).to.exist
     })
   })

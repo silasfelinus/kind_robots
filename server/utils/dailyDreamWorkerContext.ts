@@ -2,6 +2,10 @@ import { createError } from 'h3'
 import prisma from './prisma'
 import { userHasRole, userIsAdmin } from './authUser'
 import { viewerShowsMature } from './contentAccess'
+import {
+  assertDailyDreamImageModelDigests,
+  resolveDailyDreamOutputModels,
+} from './dailyDreamImageModels'
 import { loadFacetCatalogEntries } from './facetCatalog'
 import { resolveDailyDreamRecipeContext } from './dailyDreamRecipeContext'
 import {
@@ -59,6 +63,15 @@ export async function resolveDailyDreamWorkerContext(request: {
     isPublic: request.isPublic,
     isMature: request.isMature && viewerShowsMature(owner),
   }
+  const imageModels = await resolveDailyDreamOutputModels(
+    { user: owner, isAdmin },
+    scope,
+    input,
+  )
+  assertDailyDreamImageModelDigests(
+    imageModels.digests,
+    parsed.imageModelDigests,
+  )
   const ids = [
     ...new Set([
       ...input.sharedFacetIds,
@@ -128,6 +141,7 @@ export async function resolveDailyDreamWorkerContext(request: {
       input,
       randomIds,
       recipe?.stored,
+      parsed.imageModelDigests,
     ),
     context: {
       // Provider selection alone is not consent to disclose member text externally.
@@ -147,6 +161,9 @@ export async function resolveDailyDreamWorkerContext(request: {
         ]
         return {
           key: output.key,
+          ...(imageModels.models.has(output.key)
+            ? { imageModel: imageModels.models.get(output.key)! }
+            : {}),
           facets: [
             ...new Map(allFacets.map((facet) => [facet.id, facet])).values(),
           ],

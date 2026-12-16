@@ -32,7 +32,7 @@ export type CreationArtScope = {
 type OutputSpec = DailyDreamCreationPlan['outputs'][number]
 type CreationArtContext = Pick<
   OutputSpec,
-  'facets' | 'references' | 'recipePhrases'
+  'facets' | 'references' | 'recipePhrases' | 'imageModel'
 >
 type CreationEntity = {
   entityType: 'dream' | 'character' | 'reward' | 'scenario'
@@ -48,6 +48,7 @@ export function creationArtContextDigest(
       scope,
       facets: context.facets,
       references: context.references,
+      ...(context.imageModel ? { imageModel: context.imageModel } : {}),
       ...(context.recipePhrases?.length
         ? { recipePhrases: context.recipePhrases }
         : {}),
@@ -55,8 +56,43 @@ export function creationArtContextDigest(
   )
 }
 
-/** The same local Krea 2 builder as ordinary art enqueue. No synchronous
- * provider call, cloud fallback, paid operation, or caller-supplied graph. */
+/** Verify the actual queued graph, not just the context of an explicit
+ * selection. Older implicit Krea jobs do not have a frozen workflow tag. */
+export function creationArtWorkflowMatches(
+  payload: Record<string, unknown>,
+  model: CreationArtContext['imageModel'],
+): boolean {
+  if (!model) return true
+  const tag = asRecord(payload.dreamStudioCreation)
+  const resources = asRecord(payload.resources)
+  const provenance = asRecord(payload.provenance)
+  const workflow = asRecord(payload.workflow)
+  const digest = tag.workflowDigest
+  if (
+    payload.engine !== model.engine ||
+    typeof digest !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(digest) ||
+    !Object.keys(workflow).length ||
+    sha256(canonicalJson(workflow)) !== digest ||
+    provenance.workflowHash !== digest ||
+    typeof payload.promptString !== 'string' ||
+    provenance.promptHash !== sha256(payload.promptString)
+  )
+    return false
+  return model.engine === 'krea2'
+    ? resources.checkpointResourceId == null && resources.checkpointName == null
+    : resources.checkpointResourceId === model.checkpointId &&
+        resources.checkpointName === model.checkpoint
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+/** Use the existing local image workflow builders. No synchronous provider
+ * call, cloud fallback, paid operation, or caller-supplied graph. */
 export function buildDailyDreamCreationArt(input: {
   scope: CreationArtScope
   requestId: number
@@ -86,8 +122,12 @@ export function buildDailyDreamCreationArt(input: {
         .filter(Boolean),
     ),
   ]
+  const model = spec.imageModel ?? { engine: 'krea2' as const }
   const allowance = compactArtReferenceAllowance(
-    compactArtReferenceBudget('krea2'),
+    compactArtReferenceBudget(
+      model.engine,
+      model.engine === 'comfy' ? model.family : null,
+    ),
     contextClauses.length,
   )
   const base = text.artPrompt.replace(/\s+/g, ' ').trim()
@@ -99,15 +139,18 @@ export function buildDailyDreamCreationArt(input: {
   const promptString = [base, ...new Set(clauses)].join(', ')
   const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
   const wide = spec.kind === 'Location' || spec.kind === 'Scenario'
-  const workflow = buildDailyDreamImageWorkflow(
-    { engine: 'krea2' },
-    promptString,
-    seed,
-    wide,
-  )
+  const workflow = buildDailyDreamImageWorkflow(model, promptString, seed, wide)
   const raw = {
-    engine: 'krea2',
+    engine: model.engine,
     workflow,
+    ...(model.engine === 'comfy'
+      ? {
+          resources: {
+            checkpointResourceId: model.checkpointId,
+            checkpointName: model.checkpoint,
+          },
+        }
+      : {}),
     promptString,
     requestKey,
     save: {
@@ -123,6 +166,9 @@ export function buildDailyDreamCreationArt(input: {
       outputKey: spec.key,
       ...entity,
       contextDigest: creationArtContextDigest(scope, spec),
+      ...(spec.imageModel
+        ? { workflowDigest: sha256(canonicalJson(workflow)) }
+        : {}),
     },
   }
   assertQueuedArtPromptContract('COMFY', raw)

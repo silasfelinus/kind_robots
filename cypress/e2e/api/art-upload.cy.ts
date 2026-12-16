@@ -29,7 +29,9 @@ const ONE_PIXEL_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2ZQAAAABJRU5ErkJggg=='
 
 function pngBlob(): Blob {
-  const bytes = Uint8Array.from(atob(ONE_PIXEL_PNG), (char) => char.charCodeAt(0))
+  const bytes = Uint8Array.from(atob(ONE_PIXEL_PNG), (char) =>
+    char.charCodeAt(0),
+  )
   return new Blob([bytes], { type: 'image/png' })
 }
 
@@ -97,7 +99,9 @@ describe('Art upload ownership API', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/unsupported upload fields.*userId/i)
+      expect(response.body.message || '').to.match(
+        /unsupported upload fields.*userId/i,
+      )
     })
   })
 

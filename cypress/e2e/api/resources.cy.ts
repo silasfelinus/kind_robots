@@ -173,7 +173,9 @@ describe('Resource Management API Tests', () => {
       expect(response.body.success).to.eq(true)
       expect(response.body.data?.name).to.eq(uniqueResourceName)
       expect(response.body.data?.resourceType).to.eq('URL')
-      expectLeanMutation(response.body.data as unknown as Record<string, unknown>)
+      expectLeanMutation(
+        response.body.data as unknown as Record<string, unknown>,
+      )
 
       resourceId = response.body.data?.id
       expect(resourceId).to.be.a('number')
@@ -316,7 +318,9 @@ describe('Resource Management API Tests', () => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
       expect(response.body.data?.name).to.eq(updatedResourceName)
-      expectLeanMutation(response.body.data as unknown as Record<string, unknown>)
+      expectLeanMutation(
+        response.body.data as unknown as Record<string, unknown>,
+      )
     })
   })
 
@@ -343,7 +347,9 @@ describe('Resource Management API Tests', () => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
       expect(response.body.data).to.be.an('array')
-      expect(response.body.data?.some((row) => row.id === resourceId)).to.eq(true)
+      expect(response.body.data?.some((row) => row.id === resourceId)).to.eq(
+        true,
+      )
     })
   })
 

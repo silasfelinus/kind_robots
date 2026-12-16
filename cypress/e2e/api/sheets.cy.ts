@@ -211,9 +211,9 @@ describe('Sheets API CRUD + Auth Tests', () => {
       expect(res.status).to.eq(200)
       expect(res.body.success).to.eq(true)
       expect(res.body.data).to.be.an('array')
-      expect(res.body.data?.some((item: any) => item.id === pitchSheetId)).to.eq(
-        true,
-      )
+      expect(
+        res.body.data?.some((item: any) => item.id === pitchSheetId),
+      ).to.eq(true)
     })
   })
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   BAZAAR_DRAIN,
   BAZAAR_ROADS,
+  BAZAAR_FINALES,
   BAZAAR_VENDOR_ROW,
   BAZAAR_ROAD_FLOOR,
   BAZAAR_ROAD_RETURN,
@@ -21,7 +22,7 @@ const stage = parseStage(def)
 const { grate, tower, outlet, decks, valve } = BAZAAR_DRAIN
 const modeOf = (run: PlumberRun): string => run.mode
 
-assert.equal(stage.cols, BAZAAR_ROADS.at(-1)!.right + 1)
+assert.equal(stage.cols, BAZAAR_FINALES.at(-1)!.right + 1)
 assert.equal(
   stage.spawns.find((s) => s.kind === 'gear')!.col,
   BAZAAR_ROADS[1].left + 12,
@@ -162,6 +163,34 @@ for (const road of BAZAAR_ROADS) {
     assert.ok(run.gears.has('7-3'))
   }
   walkTo(run, road.right - 2.5)
+  frame(run, [], ['down'])
+  const finale = BAZAAR_FINALES.find((room) => room.id === road.id)!
+  assert.equal(Math.floor(run.hero.x / TILE), finale.left + 3)
+  for (let i = 0; i < 8; i++) frame(run)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.right - 3)
+  for (let i = 0; i < 8; i++) frame(run)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), finale.left + 3)
+  for (let i = 0; i < 8; i++) frame(run)
+  if (road.id === 'low') {
+    walkTo(run, finale.left + 7.5)
+    assert.ok(jumpTo(run, finale.left + 10.5, 19))
+    assert.ok(jumpTo(run, finale.left + 15.5, 21))
+    walkTo(run, finale.left + 17.5)
+    assert.ok(jumpTo(run, finale.left + 20.5, 19))
+    assert.ok(jumpTo(run, finale.left + 25.5, 21))
+  } else {
+    assert.ok(jumpTo(run, finale.left + 9.5, 18))
+    walkTo(run, finale.left + 11.5)
+    assert.ok(jumpTo(run, finale.left + 16.5, 15))
+    if (road.id === 'high') {
+      walkTo(run, finale.left + 17.5)
+      assert.ok(jumpTo(run, finale.left + 22.5, 12))
+    }
+  }
+  walkTo(run, finale.right - 2.5)
+  assert.equal(feetRow(run), finale.exitRow)
   frame(run, [], ['down'])
   assert.equal(Math.floor(run.hero.x / TILE), BAZAAR_ROAD_RETURN.col)
   if (road.id === 'middle') assert.ok(run.gears.has('7-3'))

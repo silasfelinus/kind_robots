@@ -217,7 +217,9 @@ describe('Prompt Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message).to.include('Unsupported Prompt update fields')
+      expect(response.body.message).to.include(
+        'Unsupported Prompt update fields',
+      )
     })
   })
 
@@ -318,9 +320,9 @@ describe('Prompt Management API Tests', () => {
       expect(response.status).to.eq(200)
       expect(response.body.success).to.eq(true)
       expect(response.body.data).to.be.an('array')
-      expect(response.body.data?.some((prompt) => prompt.id === promptId)).to.eq(
-        true,
-      )
+      expect(
+        response.body.data?.some((prompt) => prompt.id === promptId),
+      ).to.eq(true)
     })
   })
 

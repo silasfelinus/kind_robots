@@ -9,7 +9,6 @@ import {
 } from '../../support/api-auth'
 
 describe('Chat API Tests', () => {
-
   let baseUrl = ''
   const badJwt = 'definitely-not-valid'
   const botId = 1
@@ -213,15 +212,13 @@ describe('Chat API Tests', () => {
   })
 
   it('Get Chats by Bot ID', () => {
-    makeRequest('GET', `${baseUrl}/bot/${botId}`, userJwt).then(
-      (response) => {
-        expect(response.status).to.eq(200)
-        expect(response.body).to.have.property('success', true)
-        expect(response.body.data)
-          .to.be.an('array')
-          .and.have.length.greaterThan(0)
-      },
-    )
+    makeRequest('GET', `${baseUrl}/bot/${botId}`, userJwt).then((response) => {
+      expect(response.status).to.eq(200)
+      expect(response.body).to.have.property('success', true)
+      expect(response.body.data)
+        .to.be.an('array')
+        .and.have.length.greaterThan(0)
+    })
   })
 
   it('Update Chat with Valid Authentication', () => {
@@ -263,12 +260,10 @@ describe('Chat API Tests', () => {
   it('should not allow deleting a chat with an invalid authorization token', () => {
     expect(chatId).to.not.eq(null)
 
-    makeRequest('DELETE', `${baseUrl}/${chatId}`, badJwt).then(
-      (response) => {
-        expect(response.status).to.eq(401)
-        expect(response.body).to.have.property('success', false)
-      },
-    )
+    makeRequest('DELETE', `${baseUrl}/${chatId}`, badJwt).then((response) => {
+      expect(response.status).to.eq(401)
+      expect(response.body).to.have.property('success', false)
+    })
   })
 
   it('returns real status codes for invalid and missing Chat IDs', () => {
@@ -283,18 +278,16 @@ describe('Chat API Tests', () => {
   it('Delete Chat with Valid Authentication', () => {
     expect(chatId).to.not.eq(null)
 
-    makeRequest('DELETE', `${baseUrl}/${chatId}`, userJwt).then(
-      (response) => {
-        expect(response.status).to.eq(200)
-        expect(response.body).to.have.property('success', true)
-        expect(response.body.message).to.include(
-          `Chat with ID ${chatId} successfully deleted`,
-        )
-        expect(response.body.data).to.eq(null)
-        expect(response.body.statusCode).to.eq(200)
+    makeRequest('DELETE', `${baseUrl}/${chatId}`, userJwt).then((response) => {
+      expect(response.status).to.eq(200)
+      expect(response.body).to.have.property('success', true)
+      expect(response.body.message).to.include(
+        `Chat with ID ${chatId} successfully deleted`,
+      )
+      expect(response.body.data).to.eq(null)
+      expect(response.body.statusCode).to.eq(200)
 
-        chatId = null
-      },
-    )
+      chatId = null
+    })
   })
 })

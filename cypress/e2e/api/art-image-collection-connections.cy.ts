@@ -28,7 +28,9 @@ const ONE_PIXEL_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2ZQAAAABJRU5ErkJggg=='
 
 function pngBlob(): Blob {
-  const bytes = Uint8Array.from(atob(ONE_PIXEL_PNG), (char) => char.charCodeAt(0))
+  const bytes = Uint8Array.from(atob(ONE_PIXEL_PNG), (char) =>
+    char.charCodeAt(0),
+  )
   return new Blob([bytes], { type: 'image/png' })
 }
 
@@ -174,7 +176,9 @@ describe('ArtImage collection connection ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/collection membership only/i)
+      expect(response.body.message || '').to.match(
+        /collection membership only/i,
+      )
     })
   })
 
@@ -247,7 +251,9 @@ describe('ArtImage collection connection ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/connected and disconnected/i)
+      expect(response.body.message || '').to.match(
+        /connected and disconnected/i,
+      )
     })
   })
 })

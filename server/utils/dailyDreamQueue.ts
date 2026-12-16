@@ -449,3 +449,47 @@ export async function dailyDreamScheduleFor(
   }
   return schedule
 }
+
+/** Read-only capacity and provider overview for the pre-submit estimate.
+ * No other owners' identities, request contents or queue rows are returned. */
+export async function dailyDreamQueueOverview() {
+  const now = new Date()
+  const todayKey = pacificDayKey(now)
+  const workers = await prisma.dailyDreamWorker.groupBy({
+    by: ['provider'],
+    _max: { lastSeenAt: true },
+  })
+  const lastSeen = new Map(
+    workers.map((row) => [row.provider, row._max.lastSeenAt ?? null]),
+  )
+  const gpuBusy = await localGpuBusy()
+  const stageInfo = async (stage: DailyDreamStage) => ({
+    capacity: DAILY_DREAM_DAILY_CAPACITY[stage],
+    usedToday: await stageUsedToday(stage, todayKey),
+    queued: await prisma.dailyDreamRequest.count({
+      where: { status: DAILY_DREAM_STAGE_STATUS[stage].queued },
+    }),
+  })
+  const [pitch, create] = await Promise.all([
+    stageInfo('pitch'),
+    stageInfo('create'),
+  ])
+  return {
+    todayKey,
+    stages: { pitch, create },
+    providers: {
+      agent: dailyDreamProviderState({
+        provider: 'agent',
+        now,
+        gpuBusy,
+        lastWorkerSeenAt: lastSeen.get('agent') ?? null,
+      }),
+      local: dailyDreamProviderState({
+        provider: 'local',
+        now,
+        gpuBusy,
+        lastWorkerSeenAt: lastSeen.get('local') ?? null,
+      }),
+    },
+  }
+}

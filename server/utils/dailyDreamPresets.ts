@@ -7,12 +7,20 @@ import {
   resolveDailyDreamDraft,
   type DailyDreamMemberAuth,
 } from './dailyDreamRequests'
+import {
+  assertDailyDreamImageModelDigests,
+  resolveDailyDreamOutputModels,
+} from './dailyDreamImageModels'
+import {
+  validateDailyDreamImageModelDigests,
+  type DailyDreamImageModelDigests,
+} from '~/utils/dailyDreamStoredInput'
+import { canonicalJson } from './artJobProvenance'
 import { submitDailyDreamRequest } from './dailyDreamRequestState'
 import { dailyDreamScheduleFor } from './dailyDreamQueue'
 import { normalizeFacetLookupKey } from '~/utils/facetAliases'
 import {
   dailyDreamKey,
-  normalizeDailyDreamDraft,
   normalizeDailyDreamInput,
 } from '~/utils/dailyDreamRequest'
 import {
@@ -316,13 +324,22 @@ export async function prepareDailyDreamPresetLine(
     },
     auth,
   )
+  const { digests } = await resolveDailyDreamOutputModels(
+    auth,
+    snapshot,
+    snapshot.input,
+  )
+  const frozenSnapshot = {
+    ...snapshot,
+    ...(Object.keys(digests).length ? { _imageModelDigests: digests } : {}),
+  }
   const line = await prisma.dailyDreamPresetBatchLine.upsert({
     where,
     create: {
       userId: auth.user.id,
       ...input,
       name: preset.name,
-      snapshot,
+      snapshot: frozenSnapshot,
       isPublic: snapshot.isPublic,
       isMature: snapshot.isMature,
     },
@@ -330,7 +347,7 @@ export async function prepareDailyDreamPresetLine(
   })
   if (
     !same(lineInput(line), input) ||
-    !same(normalizeDailyDreamDraft(line.snapshot), snapshot)
+    canonicalJson(line.snapshot) !== canonicalJson(frozenSnapshot)
   )
     changed()
   return lineProgress(line)
@@ -374,7 +391,22 @@ export async function enqueueDailyDreamPresetLine(
   const progress = await lineProgress(line)
   const ordinals = dailyDreamPresetOrdinals(line.quantity, progress.submitted)
   if (!ordinals.length) return { line: progress, requests: [] }
-  const snapshot = await resolveDailyDreamDraft(line.snapshot, auth)
+  const { _imageModelDigests: rawDigests, ...rawSnapshot } = record(
+    line.snapshot,
+  )
+  const snapshot = await resolveDailyDreamDraft(rawSnapshot, auth)
+  const expectedModels: DailyDreamImageModelDigests =
+    rawDigests === undefined
+      ? {}
+      : parse(() =>
+          validateDailyDreamImageModelDigests(snapshot.input, rawDigests),
+        )
+  const { digests } = await resolveDailyDreamOutputModels(
+    auth,
+    snapshot,
+    snapshot.input,
+  )
+  assertDailyDreamImageModelDigests(digests, expectedModels)
   if (
     snapshot.isPublic !== line.isPublic ||
     snapshot.isMature !== line.isMature ||
@@ -412,7 +444,12 @@ export async function enqueueDailyDreamPresetLine(
       )
         changed()
       try {
-        await submitDailyDreamRequest(row.id, row.revision, auth)
+        await submitDailyDreamRequest(
+          row.id,
+          row.revision,
+          auth,
+          expectedModels,
+        )
       } catch (error) {
         const concurrent = await prisma.dailyDreamRequest.findUnique({ where })
         if (

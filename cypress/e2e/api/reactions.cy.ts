@@ -258,7 +258,9 @@ describe('Reaction Management API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(403)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message).to.include('permission to react to this Theme')
+      expect(response.body.message).to.include(
+        'permission to react to this Theme',
+      )
     })
   })
 

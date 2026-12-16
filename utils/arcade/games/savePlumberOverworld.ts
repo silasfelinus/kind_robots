@@ -33,6 +33,7 @@ import {
   TINKERS_COTTAGE_NODE_ID,
 } from './savePlumberLevels'
 import { MAP_CLIP_WORLDS } from './savePlumberMapClips'
+import { PROSPECTORS_CABIN_NODE } from './savePlumberChimes'
 import { UPSTREAM_SKY_DELIVERY_ART } from './savePlumberArtDelivery'
 
 import {
@@ -282,6 +283,7 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     node?.id === TINKERS_COTTAGE_NODE_ID ||
     node?.id === BEEKEEPERS_COTTAGE_NODE_ID ||
     node?.id === KITEMAKERS_LOFT_NODE_ID ||
+    node?.id === PROSPECTORS_CABIN_NODE ||
     node?.id === '2-s' ||
     node?.id === '4-s'
   )

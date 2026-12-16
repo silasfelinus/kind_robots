@@ -81,9 +81,18 @@
                 :is-mature="mature"
                 :disabled="busy"
                 :remaining="remainingReferences"
-                label="Ingredients"
+                label="Resources"
+                fixed-only
               />
             </div>
+            <daily-dream-recipe-editor
+              v-model="sharedIngredients"
+              label="Shared recipe"
+              :is-public="visibility === 'public'"
+              :is-mature="mature"
+              :disabled="busy"
+              :remaining="remainingIngredients()"
+            />
           </div>
         </div>
 
@@ -111,7 +120,11 @@
                   {{ output.direction || 'Tap to add a detail' }}
                 </p>
                 <p
-                  v-if="output.facetIds.length || output.references?.length"
+                  v-if="
+                    output.facetIds.length ||
+                    output.references?.length ||
+                    output.ingredients?.length
+                  "
                   class="text-[11px] font-bold text-primary"
                 >
                   {{
@@ -121,7 +134,12 @@
                   }}
                   {{
                     output.references?.length
-                      ? output.references.length + ' ingredients'
+                      ? output.references.length + ' resources'
+                      : ''
+                  }}
+                  {{
+                    output.ingredients?.length
+                      ? output.ingredients.length + ' recipe slots'
                       : ''
                   }}
                 </p>
@@ -325,8 +343,19 @@
                   :is-mature="mature"
                   :disabled="busy"
                   :remaining="remainingReferences"
-                  label="Ingredients"
+                  label="Resources"
+                  fixed-only
                   @update:model-value="output.references = $event"
+                />
+                <daily-dream-recipe-editor
+                  :model-value="output.ingredients ?? []"
+                  :output-kind="output.kind"
+                  label="Recipe ingredients"
+                  :is-public="visibility === 'public'"
+                  :is-mature="mature"
+                  :disabled="busy"
+                  :remaining="remainingIngredients(output)"
+                  @update:model-value="output.ingredients = $event"
                 />
                 <p class="text-xs opacity-70">
                   {{ effectiveFacetSummary(output) }}
@@ -663,6 +692,11 @@ import {
   type DailyDreamReference,
 } from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
+import { composeDailyDreamRecipeInput } from '@/utils/dailyDreamRecipeComposer'
+import {
+  DAILY_DREAM_MAX_RECIPE_SLOTS,
+  type DailyDreamRecipeSlot,
+} from '@/utils/dailyDreamRecipe'
 import { dailyDreamQueueControls } from '@/utils/dailyDreamQueueUi'
 import {
   dailyDreamCanEditQueued,
@@ -730,6 +764,8 @@ const outputs = ref<DailyDreamOutputInput[]>([
 const sharedDirection = ref('')
 const sharedFacetIds = ref<number[]>([])
 const sharedReferences = ref<DailyDreamReference[]>([])
+const sharedIngredients = ref<DailyDreamRecipeSlot[]>([])
+const recipeVersion = ref<1 | 2>(1)
 const provider = ref<'agent' | 'local'>('agent')
 const pitchCount = ref(3)
 const visibility = ref('private')
@@ -807,6 +843,29 @@ const remainingReferences = computed(() =>
   ),
 )
 
+function remainingIngredients(output?: DailyDreamOutputInput): number {
+  const count = (
+    slots: DailyDreamRecipeSlot[] = [],
+    references: DailyDreamReference[] = [],
+  ) =>
+    slots.length +
+    references.filter((reference) => reference.mode === 'random').length
+  const shared = count(sharedIngredients.value, sharedReferences.value)
+  const counts = outputs.value.map((item) =>
+    count(item.ingredients, item.references),
+  )
+  const local = output
+    ? count(output.ingredients, output.references)
+    : Math.max(0, ...counts)
+  return Math.max(
+    0,
+    Math.min(
+      DAILY_DREAM_MAX_RECIPE_SLOTS - shared - local,
+      48 - shared - counts.reduce((sum, value) => sum + value, 0),
+    ),
+  )
+}
+
 function effectiveFacetSummary(output: DailyDreamOutputInput): string {
   const ids = effectiveDailyDreamFacetIds(sharedFacetIds.value, output.facetIds)
   if (!ids.length) return 'No Facets selected.'
@@ -856,6 +915,8 @@ function resetDraft() {
   sharedDirection.value = ''
   sharedFacetIds.value = []
   sharedReferences.value = []
+  sharedIngredients.value = []
+  recipeVersion.value = 1
   provider.value = 'agent'
   pitchCount.value = 3
   visibility.value = 'private'
@@ -882,10 +943,15 @@ function openDraft(draft: DailyDreamDraft) {
     ...output,
     facetIds: [...output.facetIds],
     references: [...(output.references ?? [])],
+    ingredients: (output.ingredients ?? []).map((slot) => ({ ...slot })),
   }))
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
+  sharedIngredients.value = (draft.input.sharedIngredients ?? []).map(
+    (slot) => ({ ...slot }),
+  )
+  recipeVersion.value = draft.input.version
   provider.value =
     draft.status === 'DRAFT'
       ? draft.input.provider
@@ -909,18 +975,26 @@ async function saveDraft(submit = false) {
   requestMessage.value = ''
   try {
     requestKey ||= crypto.randomUUID()
+    const input = composeDailyDreamRecipeInput({
+      version: recipeVersion.value,
+      provider: provider.value,
+      pitchCount: pitchCount.value,
+      sharedDirection: sharedDirection.value,
+      sharedFacetIds: sharedFacetIds.value,
+      sharedReferences: sharedReferences.value,
+      sharedIngredients: sharedIngredients.value,
+      outputs: outputs.value,
+    })
+    if (input.version === 2) {
+      recipeVersion.value = 2
+      sharedReferences.value = input.sharedReferences ?? []
+      sharedIngredients.value = input.sharedIngredients ?? []
+      outputs.value = input.outputs
+    }
     const result = await requests.save(
       requestKey,
       {
-        input: {
-          version: 1,
-          provider: provider.value,
-          pitchCount: pitchCount.value,
-          sharedDirection: sharedDirection.value,
-          sharedFacetIds: sharedFacetIds.value,
-          sharedReferences: sharedReferences.value,
-          outputs: outputs.value,
-        },
+        input,
         isPublic: visibility.value === 'public',
         isMature: mature.value,
       },

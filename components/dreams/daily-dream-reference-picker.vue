@@ -105,6 +105,7 @@
           @scroll.passive="loadMoreOnScroll"
         >
           <button
+            v-if="!fixedOnly"
             type="button"
             class="mb-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-secondary/60 p-3 text-left hover:bg-secondary/10 disabled:opacity-40"
             :disabled="!canAdd || has({ mode: 'random', kind })"
@@ -246,6 +247,7 @@ const props = defineProps<{
   isMature: boolean
   remaining: number
   disabled: boolean
+  fixedOnly?: boolean
 }>()
 const emit = defineEmits<{
   'update:modelValue': [value: DailyDreamReference[]]
@@ -378,6 +380,7 @@ function has(reference: DailyDreamReference): boolean {
   )
 }
 function add(reference: DailyDreamReference) {
+  if (props.fixedOnly && reference.mode === 'random') return
   if (canAdd.value && !has(reference))
     emit('update:modelValue', [...props.modelValue, reference])
 }

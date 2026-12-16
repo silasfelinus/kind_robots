@@ -35,6 +35,24 @@
         >
           {{ pitch.body }}
         </p>
+        <div
+          v-if="recipePitch"
+          class="mt-1 flex flex-wrap gap-1"
+          aria-label="Resolved recipe ingredients"
+        >
+          <span v-if="!ingredients" class="text-xs opacity-60"
+            >Loading ingredients…</span
+          >
+          <span v-else-if="ingredients.unavailable" class="text-xs text-warning"
+            >Ingredients unavailable</span
+          >
+          <span
+            v-for="(label, index) in ingredients?.labels ?? []"
+            :key="index"
+            class="badge badge-outline h-auto max-w-full whitespace-normal py-1"
+            >{{ label }}</span
+          >
+        </div>
       </div>
     </component>
     <div class="flex items-center gap-1 border-t border-base-300 px-2 py-1.5">
@@ -82,6 +100,7 @@ import {
   type DreamPitchReactionSummary,
 } from '@/utils/dailyDreamPitchReactions'
 import type { DailyDreamOutputKind } from '@/utils/dailyDreamRequest'
+import type { DailyDreamPitchIngredientLabels } from '@/utils/dailyDreamRecipeComposer'
 
 const props = defineProps<{
   pitch: { id: number; title: string; body: string }
@@ -90,6 +109,8 @@ const props = defineProps<{
   choosable: boolean
   busy?: boolean
   summary?: DreamPitchReactionSummary | null
+  recipePitch?: boolean
+  ingredients?: DailyDreamPitchIngredientLabels
 }>()
 const emit = defineEmits<{
   choose: []

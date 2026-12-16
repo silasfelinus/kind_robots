@@ -42,9 +42,15 @@ export function readRelayCheckpointInventory(
     row.sampledAtMs <= 0 ||
     !Array.isArray(row.digests) ||
     row.digests.length > RELAY_CHECKPOINT_MAX_ITEMS ||
-    row.digests.some((digest) => typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))
-  ) return null
-  return { sampledAtMs: row.sampledAtMs, digests: [...new Set(row.digests as string[])] }
+    row.digests.some(
+      (digest) => typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest),
+    )
+  )
+    return null
+  return {
+    sampledAtMs: row.sampledAtMs,
+    digests: [...new Set(row.digests as string[])],
+  }
 }
 
 export type RelayCheckpointEvidence =
@@ -63,9 +69,12 @@ export function relayCheckpointEvidence(
 ): RelayCheckpointEvidence {
   const live = agents.filter((agent) => {
     const age = now - agent.lastSeenAt.getTime()
-    return age >= 0 && age <= AUDIO_RELAY_MAX_AGE_MS &&
+    return (
+      age >= 0 &&
+      age <= AUDIO_RELAY_MAX_AGE_MS &&
       agent.engines.includes('COMFY') &&
       (!needsInputImages || agent.supportsInputImages)
+    )
   })
   if (!live.length) return 'NO_COMPATIBLE_RELAY'
   const digest = relayCheckpointNameDigest(checkpoint)
@@ -161,7 +170,9 @@ export function recordRelayClaimAttempt(
     supportsAudio: input.supportsAudio === true,
     engines: input.engines,
     agentVersion: input.agentVersion?.trim() || null,
-    checkpointInventory: readRelayCheckpointInventory(input.checkpointInventory),
+    checkpointInventory: readRelayCheckpointInventory(
+      input.checkpointInventory,
+    ),
   })
 }
 

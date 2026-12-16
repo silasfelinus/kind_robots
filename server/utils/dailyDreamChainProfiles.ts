@@ -17,7 +17,10 @@ type ProfileDependencies = {
   resolveImage: (choice: unknown) => Promise<DailyDreamResolvedImageModel>
   textDefaults: TextJobDefaults
   meshAdmissionEnabled: boolean
-  checkpointEvidence?: (checkpoint: string, needsInputImages: boolean) => RelayCheckpointEvidence
+  checkpointEvidence?: (
+    checkpoint: string,
+    needsInputImages: boolean,
+  ) => RelayCheckpointEvidence
 }
 
 export type DailyDreamChainProfileReceipt = {

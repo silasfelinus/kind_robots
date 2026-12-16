@@ -5,7 +5,10 @@ import { resolveDailyDreamImageModel } from '~/server/utils/dailyDreamImageModel
 import { resolveDailyDreamChainProfiles } from '~/server/utils/dailyDreamChainProfiles'
 import { textJobDefaultsFromEnv } from '~/server/utils/textJobContract'
 import { errorHandler } from '~/server/utils/error'
-import { listRelayAgents, relayCheckpointEvidence } from '~/server/utils/relayAgentRegistry'
+import {
+  listRelayAgents,
+  relayCheckpointEvidence,
+} from '~/server/utils/relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
 
 /** Read-only preflight. No source ownership assertion, provider invocation,
@@ -46,7 +49,11 @@ export default defineEventHandler(async (event) => {
           textDefaults: textJobDefaultsFromEnv(process.env),
           meshAdmissionEnabled: process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
           checkpointEvidence: (checkpoint, needsInputImages) =>
-            relayCheckpointEvidence(listRelayAgents(), checkpoint, needsInputImages),
+            relayCheckpointEvidence(
+              listRelayAgents(),
+              checkpoint,
+              needsInputImages,
+            ),
         },
       )
     } catch (error) {

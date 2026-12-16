@@ -1490,7 +1490,11 @@ assert.equal(
   'pony/test.safetensors',
 )
 assert.notEqual(chosenPayload.dreamStudioCreation.contextDigest, digest)
-const chosenModel = { engine: 'comfy' as const, checkpointId: 17, ...namedModel }
+const chosenModel = {
+  engine: 'comfy' as const,
+  checkpointId: 17,
+  ...namedModel,
+}
 assert.ok(creationArtWorkflowMatches(chosenPayload, chosenModel))
 const changedSeed = structuredClone(chosenPayload)
 changedSeed.workflow['5'].inputs.seed += 1
@@ -1508,10 +1512,12 @@ const missingWorkflowDigest = structuredClone(chosenPayload)
 delete missingWorkflowDigest.dreamStudioCreation.workflowDigest
 assert.ok(!creationArtWorkflowMatches(missingWorkflowDigest, chosenModel))
 assert.ok(creationArtWorkflowMatches(artPayload, undefined))
-const explicitKrea = JSON.parse(buildDailyDreamCreationArt({
-  ...artInput,
-  spec: { ...artInput.spec, imageModel: { engine: 'krea2' } },
-}).payload)
+const explicitKrea = JSON.parse(
+  buildDailyDreamCreationArt({
+    ...artInput,
+    spec: { ...artInput.spec, imageModel: { engine: 'krea2' } },
+  }).payload,
+)
 assert.ok(creationArtWorkflowMatches(explicitKrea, { engine: 'krea2' }))
 for (const route of ['edit', 'requeue', 'reenqueue']) {
   const source = readFileSync(
@@ -1521,7 +1527,11 @@ for (const route of ['edit', 'requeue', 'reenqueue']) {
   assert.ok(source.includes('isDreamCreationArtKey(original.requestKey)'))
   assert.ok(source.includes('original.dreamStudioCreation != null'))
 }
-assert.ok(creationAdapter.includes('creationArtWorkflowMatches(payload, spec.imageModel)'))
+assert.ok(
+  creationAdapter.includes(
+    'creationArtWorkflowMatches(payload, spec.imageModel)',
+  ),
+)
 
 const explicitInput = {
   ...normalizeDailyDreamInput(creationArgs.input),

@@ -148,10 +148,15 @@ export function isHighlightPoster(
     'zuzu-ghost-trail',
     'zuzu-showdown',
     'zuzu-last-bell',
+    'k8-wildlife',
+    'superkate-wildlife',
   ]
   return (
     !excluded.includes(poster.slug) &&
-    !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`)
+    !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`) &&
+    !/\b(?:k8|superkate)(?:['’]s)?[\s_-]+wildlife\b/i.test(
+      `${poster.slug} ${poster.name} ${poster.path}`,
+    )
   )
 }
 

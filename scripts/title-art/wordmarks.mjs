@@ -100,7 +100,6 @@ export const WORDMARKS = [
   w('admin/guest-ratings', 'studioAmber', 'Guest Notes'),
   w('admin/holodeck', 'studioTeal', 'Holodeck'),
   w('admin/hybridizer', 'lab', 'Hybridizer'),
-  w('admin/k8-wildlife', 'wild', 'K8 Wildlife'),
   w('admin/lora-studio', 'studioViolet', 'LoRA Studio'),
   w('admin/lora-triage', 'studioViolet', 'LoRA Triage'),
   w('admin/memory-dungeon-encounters', 'memory', 'Memory Dungeon', {

@@ -43,7 +43,9 @@ function named(value: unknown, max: number): string {
 function parseMusicMetadata(value: unknown): MediaItem['metadata'] {
   if (value === undefined) return undefined
   const row = record(value)
-  if (Object.keys(row).some((key) => !['title', 'artist', 'album'].includes(key)))
+  if (
+    Object.keys(row).some((key) => !['title', 'artist', 'album'].includes(key))
+  )
     throw new Error('Invalid music metadata')
   const metadata: NonNullable<MediaItem['metadata']> = {}
   for (const field of ['title', 'artist', 'album'] as const) {

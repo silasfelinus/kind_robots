@@ -102,6 +102,11 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     showThreshold.value = false
   }
 
+  function returnToThreshold() {
+    if (!userStore.isAdmin) return
+    showThreshold.value = true
+  }
+
   function clear() {
     requestVersion++
     for (const url of ownedUrls) URL.revokeObjectURL(url)
@@ -168,6 +173,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     loading,
     error,
     selectLocation,
+    returnToThreshold,
     refresh,
     clear,
   }

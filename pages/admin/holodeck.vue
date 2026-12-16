@@ -46,6 +46,7 @@
                 : store.selected?.title || 'Location reference'
             "
             class="absolute inset-0 size-full object-cover"
+            @load="recordPreviewLoad"
             @error="failedArt = previewArt"
           />
           <div
@@ -85,6 +86,23 @@
         <div
           class="flex flex-wrap items-center gap-2 border-t border-base-content/10 bg-base-100 p-3"
         >
+          <button
+            v-if="!store.showThreshold"
+            type="button"
+            class="btn btn-outline btn-xs"
+            @click="store.returnToThreshold()"
+          >
+            Threshold
+          </button>
+          <span
+            v-else
+            class="text-xs opacity-70"
+            data-testid="holodeck-threshold-art-receipt"
+            role="status"
+          >
+            Threshold art:
+            {{ previewArt && loadedArt === previewArt ? 'Loaded' : 'Unverified' }}
+          </span>
           <span class="badge badge-warning badge-outline">Not connected</span>
           <span class="text-xs opacity-70"
             >Ferngrotto room service pending</span
@@ -98,10 +116,12 @@
         <div class="flex shrink-0 items-center gap-2">
           <img
             v-if="store.identityArt.picker"
+            :key="store.identityArt.picker"
             :src="store.identityArt.picker"
             alt=""
             class="size-10 rounded-lg object-cover"
-            @error="hideBrokenImage"
+            @load="recordPickerLoad"
+            @error="recordPickerError"
           />
           <label
             class="text-xs font-bold tracking-wide uppercase"
@@ -110,6 +130,19 @@
             Locations · {{ store.filtered.length }}
           </label>
         </div>
+        <p
+          class="text-xs opacity-70"
+          data-testid="holodeck-picker-art-receipt"
+          role="status"
+        >
+          Picker art:
+          {{
+            store.identityArt.picker &&
+            loadedPickerArt === store.identityArt.picker
+              ? 'Loaded'
+              : 'Unverified'
+          }}
+        </p>
         <input
           id="holodeck-search"
           v-model="store.search"
@@ -197,10 +230,42 @@ const userStore = useUserStore()
 const store = useHolodeckStore()
 const ready = ref(false)
 const failedArt = ref('')
+const loadedArt = ref('')
+const loadedPickerArt = ref('')
 
 function hideBrokenImage(event: Event) {
   if (event.target instanceof HTMLImageElement) {
     event.target.style.visibility = 'hidden'
+  }
+}
+
+function recordPreviewLoad(event: Event) {
+  if (
+    event.target instanceof HTMLImageElement &&
+    event.target.getAttribute('src') === previewArt.value &&
+    event.target.naturalWidth > 0
+  ) {
+    loadedArt.value = previewArt.value
+  }
+}
+
+function recordPickerLoad(event: Event) {
+  if (
+    event.target instanceof HTMLImageElement &&
+    event.target.getAttribute('src') === store.identityArt.picker &&
+    event.target.naturalWidth > 0
+  ) {
+    loadedPickerArt.value = store.identityArt.picker
+  }
+}
+
+function recordPickerError(event: Event) {
+  if (
+    event.target instanceof HTMLImageElement &&
+    event.target.getAttribute('src') === store.identityArt.picker
+  ) {
+    loadedPickerArt.value = ''
+    hideBrokenImage(event)
   }
 }
 
@@ -212,6 +277,7 @@ watch(
   () => [store.selectedId, store.showThreshold],
   () => {
     failedArt.value = ''
+    loadedArt.value = ''
   },
 )
 
@@ -225,8 +291,18 @@ const previewArt = computed(() => {
 })
 
 watch(
+  () => store.identityArt.picker,
+  () => {
+    loadedPickerArt.value = ''
+  },
+  { flush: 'sync' },
+)
+
+watch(
   () => [userStore.isAdmin, userStore.userId],
   () => {
+    loadedArt.value = ''
+    loadedPickerArt.value = ''
     store.clear()
     if (ready.value && userStore.isAdmin) void store.refresh()
   },

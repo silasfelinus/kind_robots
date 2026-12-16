@@ -10,8 +10,10 @@ const today = ORACLE_SPREADS.one.positions[0]!
 const passages = new Set<string>()
 for (const reader of ORACLE_READER_LIST) {
   assert.deepEqual(validateOracle(ORACLE_CARDS, reader.content), [])
-  assert.equal(Object.keys(EDITORIAL_CARDS[reader.id]).length, 32)
-  for (const card of ORACLE_CARDS.filter((card) => card.arcana === 'major')) {
+  assert.equal(Object.keys(EDITORIAL_CARDS[reader.id]).length, 38)
+  for (const card of ORACLE_CARDS.filter(
+    (card) => card.arcana === 'major' || card.suit === 'sparks',
+  )) {
     assert.ok(EDITORIAL_CARDS[reader.id][card.id], `${reader.id}/${card.id}`)
   }
   for (const [id, [upright, reversed, prompt]] of Object.entries(
@@ -32,5 +34,5 @@ for (const reader of ORACLE_READER_LIST) {
     assert.equal(reader.content.cardText?.[id]?.prompt, prompt)
   }
 }
-assert.equal(passages.size, 320)
+assert.equal(passages.size, 380)
 console.log('verifyOracleEditorial: ok')

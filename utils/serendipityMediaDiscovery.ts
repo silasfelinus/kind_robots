@@ -1,0 +1,170 @@
+export type MediaKind = 'audio' | 'video' | 'image'
+export type MediaDiscovery = { query: string; kind?: MediaKind }
+export type MediaLibrary = { id: string; label: string; kinds: MediaKind[] }
+export type MediaItem = {
+  id: string
+  kind: MediaKind
+  name: string
+  folder: string
+  bytes: number
+}
+export type MediaSelection = { libraryId: string; itemId: string }
+export const MEDIA_PAGE_SIZE = 40
+const libraryId = /^[a-z][a-z0-9-]{0,63}$/
+const opaque = /^[0-9a-f]{64}$/
+const kindNames = ['audio', 'video', 'image']
+
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    throw new Error('Invalid media receipt')
+  return value as Record<string, unknown>
+}
+
+export function hasMediaControlCharacters(value: string): boolean {
+  for (const character of value) {
+    const code = character.charCodeAt(0)
+    if (code < 32 || code === 127) return true
+  }
+  return false
+}
+
+function named(value: unknown, max: number): string {
+  if (
+    typeof value !== 'string' ||
+    !value.trim() ||
+    value.length > max ||
+    hasMediaControlCharacters(value)
+  )
+    throw new Error('Invalid media label')
+  return value
+}
+
+function identifier(value: unknown, pattern: RegExp): string {
+  if (typeof value !== 'string' || !pattern.test(value))
+    throw new Error('Invalid media identifier')
+  return value
+}
+
+function mediaKind(value: unknown): MediaKind {
+  if (typeof value !== 'string' || !kindNames.includes(value))
+    throw new Error('Invalid media kind')
+  return value as MediaKind
+}
+
+export function trustedMediaOrigin(raw: unknown): URL | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      url.pathname === '/' &&
+      !url.search &&
+      !url.hash
+      ? url
+      : null
+  } catch {
+    return null
+  }
+}
+
+export function mediaDiscovery(text: string): MediaDiscovery | null {
+  const match =
+    /^(?:serendipity\s*[:,]?\s*)?find\s+(media|music|audio|videos?|images?|artwork)\s+(.+)$/i.exec(
+      text.trim(),
+    )
+  if (
+    !match ||
+    !match[2] ||
+    match[2].length > 120 ||
+    hasMediaControlCharacters(match[2])
+  )
+    return null
+  const query = match[2].trim()
+  if (!query) return null
+  const subject = match[1]?.toLowerCase()
+  if (subject === 'music' || subject === 'audio')
+    return { query, kind: 'audio' }
+  if (subject === 'video' || subject === 'videos')
+    return { query, kind: 'video' }
+  if (subject === 'image' || subject === 'images' || subject === 'artwork')
+    return { query, kind: 'image' }
+  return { query }
+}
+
+function parseLibrary(value: unknown): MediaLibrary {
+  const row = record(value)
+  if (!Array.isArray(row.kinds) || !row.kinds.length || row.kinds.length > 3)
+    throw new Error('Invalid media library kinds')
+  return {
+    id: identifier(row.id, libraryId),
+    label: named(row.label, 80),
+    kinds: [...new Set(row.kinds.map(mediaKind))],
+  }
+}
+
+export function parseMediaLibraries(value: unknown, account: number) {
+  const row = record(value)
+  if (
+    row.actorId !== account ||
+    !Array.isArray(row.libraries) ||
+    row.libraries.length > 32
+  )
+    throw new Error('Media catalog account or library mismatch')
+  const libraries = row.libraries.map(parseLibrary)
+  if (new Set(libraries.map((library) => library.id)).size !== libraries.length)
+    throw new Error('Duplicate media library')
+  return libraries
+}
+
+export function parseMediaPage(
+  value: unknown,
+  library: MediaLibrary,
+  offset: number,
+  kind?: MediaKind,
+  expectedRevision?: string,
+) {
+  const row = record(value)
+  const received = parseLibrary(row.library)
+  const revision = identifier(row.revision, opaque)
+  if (
+    received.id !== library.id ||
+    received.kinds.some((entry) => !library.kinds.includes(entry)) ||
+    (expectedRevision && revision !== expectedRevision) ||
+    !Array.isArray(row.items) ||
+    row.items.length > MEDIA_PAGE_SIZE ||
+    typeof row.total !== 'number' ||
+    !Number.isSafeInteger(row.total) ||
+    row.total < 0 ||
+    row.total > 250_000
+  )
+    throw new Error('Invalid media page')
+  const items = row.items.map((value): MediaItem => {
+    const item = record(value)
+    const itemKind = mediaKind(item.kind)
+    if (
+      !library.kinds.includes(itemKind) ||
+      (kind && itemKind !== kind) ||
+      typeof item.bytes !== 'number' ||
+      !Number.isSafeInteger(item.bytes) ||
+      item.bytes < 1 ||
+      item.bytes > 32 * 1024 ** 3
+    )
+      throw new Error('Invalid media item')
+    return {
+      id: identifier(item.id, opaque),
+      kind: itemKind,
+      name: named(item.name, 512),
+      folder: identifier(item.folder, opaque),
+      bytes: item.bytes,
+    }
+  })
+  if (
+    new Set(items.map((item) => item.id)).size !== items.length ||
+    items.length !== Math.min(MEDIA_PAGE_SIZE, Math.max(0, row.total - offset))
+  )
+    throw new Error('Invalid media page count')
+  const next = offset + items.length < row.total ? offset + items.length : null
+  if (row.nextOffset !== next) throw new Error('Invalid media continuation')
+  return { items, revision, total: row.total, nextOffset: next }
+}

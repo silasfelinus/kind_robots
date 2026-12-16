@@ -33,6 +33,7 @@ import {
   TINKERS_COTTAGE_NODE_ID,
 } from './savePlumberLevels'
 import { MAP_CLIP_WORLDS } from './savePlumberMapClips'
+import { PROSPECTORS_CABIN_NODE } from './savePlumberChimes'
 import { UPSTREAM_SKY_DELIVERY_ART } from './savePlumberArtDelivery'
 
 import {
@@ -151,7 +152,7 @@ const LAYOUT: Record<string, [number, number]> = {
   '7-castle': [355, 65],
   // World 8: Stardrain Citadel
   'w8-start': [80, 215],
-  '8-1': [110, 135],
+  '8-1': [135, 155],
   '8-2': [165, 190],
   '8-h': [230, 128],
   '8-f': [180, 98],
@@ -219,6 +220,9 @@ function buildWorld(raw: RawWorld): WorldMap {
       ...(p.warp && DIRS.includes(p.warp as MapDirection)
         ? { warp: p.warp as MapDirection }
         : {}),
+      ...(p.warp === 'up' && (p.to === 'sky-2' || p.to === 'sky-4')
+        ? { reverseWarp: 'up' as const }
+        : {}),
     })),
   }
 }
@@ -279,6 +283,7 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     node?.id === TINKERS_COTTAGE_NODE_ID ||
     node?.id === BEEKEEPERS_COTTAGE_NODE_ID ||
     node?.id === KITEMAKERS_LOFT_NODE_ID ||
+    node?.id === PROSPECTORS_CABIN_NODE ||
     node?.id === '2-s' ||
     node?.id === '4-s'
   )

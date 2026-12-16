@@ -1218,6 +1218,10 @@
           </p>
         </form>
       </div>
+      <SerendipityMediaDiscovery
+        v-else-if="activePanel === 'media'"
+        :key="user.user?.id"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -1353,6 +1357,8 @@ import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
+import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
+import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
@@ -1381,6 +1387,7 @@ const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
 const chat = useSerendipityChatStore()
+const media = useSerendipityMediaStore()
 const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
@@ -1443,7 +1450,19 @@ function speakChatReply(automatic = true) {
   )
 }
 
+function discoverMedia(text: string) {
+  const intent = mediaDiscovery(text)
+  if (!intent || !allowed.value) return false
+  selectPanel('media')
+  void media.loadLibraries(intent)
+  return true
+}
+
 async function submitChat() {
+  if (!chat.accepted && !chat.pending && discoverMedia(chatQuestion.value)) {
+    chatQuestion.value = ''
+    return
+  }
   const message = chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
   if (message) lastQuestion.value = message
   if (await chat.submit(chatQuestion.value)) {
@@ -1552,6 +1571,7 @@ const placementMessage = ref('')
 const panels = [
   { key: 'chat', label: 'Companion' },
   { key: 'voices', label: 'Voices' },
+  { key: 'media', label: 'Media' },
   { key: 'settings', label: 'Connection & mic' },
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
@@ -1758,6 +1778,7 @@ function toggleConnection(): void {
 
 async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
+  if (!viaSpeech && discoverMedia(text)) return
   const chatIntent = text
     .trim()
     .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
@@ -1859,6 +1880,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  media.clear()
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   document.removeEventListener('visibilitychange', cancelHiddenReply)

@@ -346,6 +346,15 @@ import { PLUMBER_WORLDS, type PlumberWorld } from './savePlumberWorlds'
 import { ENDLESS_PAD, buildEndlessZone } from './savePlumberEndless'
 import type { MusicLoop } from '../sound'
 import {
+  beginChimes,
+  CHIME_FREQUENCIES,
+  CHIME_KEYS,
+  CHIME_ROUNDS,
+  chimePrizes,
+  PROSPECTORS_CABIN_NODE,
+  type ChimeRound,
+} from './savePlumberChimes'
+import {
   PLUMBER_ACTION_CUES,
   PLUMBER_BOSS_MUSIC,
   PLUMBER_JUMP_NOTES,
@@ -615,6 +624,7 @@ type Mode =
   | 'name'
   | 'map'
   | 'shop'
+  | 'chimes'
   | 'story'
   | 'intro'
   | 'play'
@@ -1866,6 +1876,8 @@ export class PlumberRun implements ArcadeGameInstance {
   } | null = null
   /** World 5 courses cleared when a Kitemaker's Loft round last paid out. */
   kitemaker = 0
+  prospector = 0
+  chimeRound: ChimeRound | null = null
   kiteRun = false
   /** The kite round under way in the Kitemaker's Loft. */
   kiteRound: {
@@ -2660,6 +2672,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cottageRetry = slot?.cottageRetry ?? 0
     this.beekeeper = slot?.beekeeper ?? 0
     this.kitemaker = slot?.kitemaker ?? 0
+    this.prospector = slot?.prospector ?? 0
+    this.chimeRound = null
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -2736,6 +2750,7 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
       ...(this.beekeeper ? { beekeeper: this.beekeeper } : {}),
       ...(this.kitemaker ? { kitemaker: this.kitemaker } : {}),
+      ...(this.prospector ? { prospector: this.prospector } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -2827,6 +2842,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.updateMap(keys)
       case 'shop':
         return this.updateShop(keys)
+      case 'chimes':
+        return this.updateChimes(keys)
       case 'select':
         return this.updateSelect(keys)
       case 'name':
@@ -3073,6 +3090,11 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('intro', 150)
       return
     }
+    if (node.id === PROSPECTORS_CABIN_NODE) {
+      this.chimeRound = beginChimes(this.worldSixClears)
+      this.setMode('chimes')
+      return
+    }
     if (node.id === KITEMAKERS_LOFT.code) {
       this.sound.play('level')
       this.loadDef(KITEMAKERS_LOFT)
@@ -3135,6 +3157,104 @@ export class PlumberRun implements ArcadeGameInstance {
     this.shopNotice = offer.label + ' added to the tool roll.'
     this.remember()
     this.sound.play('pickup')
+  }
+
+  get worldSixClears(): number {
+    return this.worldClears(6)
+  }
+
+  get chimeStocked(): boolean {
+    return this.worldSixClears > this.prospector
+  }
+
+  get chimeHost(): boolean {
+    return this.done.has('6-castle')
+  }
+
+  get chimeBeat(): number {
+    return this.chimeHost ? 48 : 36
+  }
+
+  get chimeHostLine(): string {
+    const lines = [
+      'The crystals remember every tune.',
+      'I used to tunnel. Now I tune.',
+      'Even a mole can learn to listen.',
+    ]
+    return lines[this.worldSixClears % lines.length]!
+  }
+
+  private ringChime(round: ChimeRound, note: number) {
+    round.highlight = note
+    round.highlightUntil = this.tick + 20
+    if (this.sound.playNotes)
+      this.sound.playNotes([
+        {
+          freq: CHIME_FREQUENCIES[note]!,
+          dur: 0.28,
+          type: 'sine',
+          vol: 0.14,
+        },
+      ])
+    else this.sound.play('blip')
+  }
+
+  private finishChimes(round: ChimeRound, solved: number) {
+    round.solved = solved
+    round.phase = 'result'
+    round.highlight = null
+    const room = TOOL_ROLL_CAPACITY - this.toolRoll.length
+    if (!this.chimeStocked || room <= 0) {
+      round.result = this.chimeStocked ? 'full' : 'quiet'
+      return
+    }
+    round.items = chimePrizes(solved).slice(0, room)
+    this.toolRoll.push(...round.items)
+    this.prospector = this.worldSixClears
+    round.result = 'paid'
+    this.remember()
+    this.sound.play(round.items.length ? 'extra' : 'warn')
+  }
+
+  private updateChimes(keys: InputFrame) {
+    const round = this.chimeRound
+    if (!round) return this.enterMap()
+    if (
+      keys.pressed.b ||
+      (round.phase === 'result' && (keys.pressed.a || keys.pressed.start))
+    ) {
+      this.chimeRound = null
+      return this.enterMap()
+    }
+    if (round.phase === 'listen') {
+      round.frame++
+      if (round.frame >= round.pattern.length * this.chimeBeat) {
+        round.phase = 'echo'
+        round.highlight = null
+      } else if (round.frame >= 0 && round.frame % this.chimeBeat === 0)
+        this.ringChime(
+          round,
+          round.pattern[Math.floor(round.frame / this.chimeBeat)]!,
+        )
+      return
+    }
+    if (round.phase !== 'echo') return
+    if (keys.pressed.a || keys.pressed.start) {
+      this.chimeRound = beginChimes(this.worldSixClears, round.round)
+      return
+    }
+    const note = CHIME_KEYS.findIndex((button) => keys.pressed[button])
+    if (note < 0) return
+    this.ringChime(round, note)
+    if (note !== round.pattern[round.matched]) {
+      this.finishChimes(round, round.round)
+      return
+    }
+    round.matched++
+    if (round.matched < round.pattern.length) return
+    const solved = round.round + 1
+    if (solved === CHIME_ROUNDS) this.finishChimes(round, solved)
+    else this.chimeRound = beginChimes(this.worldSixClears, solved)
   }
 
   private applySpareHeart() {
@@ -14949,6 +15069,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.renderMap(g)
       case 'shop':
         return this.renderShop(g)
+      case 'chimes':
+        return this.renderChimes(g)
       case 'select':
         return this.renderSelect(g)
       case 'name':
@@ -15257,6 +15379,72 @@ export class PlumberRun implements ArcadeGameInstance {
     return {
       x: from.x + (edge.x - from.x) * t,
       y: from.y + (edge.y - from.y) * t,
+    }
+  }
+
+  private renderChimes(g: CanvasRenderingContext2D) {
+    this.renderMap(g)
+    const round = this.chimeRound
+    if (!round) return
+    g.fillStyle = 'rgba(20, 21, 44, 0.94)'
+    g.beginPath()
+    g.roundRect(16, 9, W - 32, H - 18, 12)
+    g.fill()
+    this.text(g, "PROSPECTOR'S CABIN", W / 2, 33, 20, '#efd5ff')
+    if (this.chimeHost) {
+      const name = 'Prism Mole'
+      drawSprite(g, bossAnimation(name).still, W - 52, 82, 46, {
+        flipX: bossStillFlipX(name, -1),
+      })
+      this.text(g, 'PRISM MOLE', W - 62, 92, 9, '#efd5ff')
+      this.read(g, this.chimeHostLine, W / 2 - 24, 56, 11, '#efd5ff')
+    } else this.text(g, 'The crystal chimes are singing.', W / 2, 56, 12)
+    const stock = this.chimeStocked
+      ? this.toolRoll.length >= TOOL_ROLL_CAPACITY
+        ? 'FULL TOOL ROLL · PRACTICE'
+        : 'PRIZES AVAILABLE'
+      : 'RESTING · PRACTICE'
+    this.text(g, stock, W / 2, 79, 11, '#ffd98a')
+    const colors = ['#d891db', '#7adbec', '#a6e99a', '#f1c580']
+    for (const [i, button] of CHIME_KEYS.entries()) {
+      const x = 93 + i * 98
+      const lit = round.highlight === i && this.tick < round.highlightUntil
+      g.fillStyle = lit ? colors[i]! : '#292f52'
+      g.strokeStyle = colors[i]!
+      g.lineWidth = lit ? 3 : 1
+      g.beginPath()
+      g.roundRect(x - 42, 107, 84, 68, 8)
+      g.fill()
+      g.stroke()
+      this.text(g, String(i + 1), x, 138, 22, lit ? '#17182c' : colors[i]!)
+      this.text(g, button.toUpperCase(), x, 161, 11, lit ? '#17182c' : '#fff')
+    }
+    if (round.phase === 'result') {
+      const label = round.items.length
+        ? round.items.map((item) => item.replace('-', ' ')).join(' + ')
+        : round.result === 'full'
+          ? 'Tool roll full. No stock spent.'
+          : round.result === 'quiet'
+            ? 'Practice complete. Clear a new course to restock.'
+            : 'No prize this time. Clear a course to restock.'
+      this.text(g, `ECHOES SOLVED ${round.solved}/3`, W / 2, 198, 15)
+      this.read(g, label.toUpperCase(), W / 2, 220, 11, '#ffd98a')
+      this.text(g, 'A / B  RETURN TO MAP', W / 2, 246, 11)
+    } else {
+      const prompt =
+        round.phase === 'listen'
+          ? 'LISTEN AND WATCH'
+          : `REPEAT  ${round.matched}/${round.pattern.length}`
+      this.text(g, `ROUND ${round.round + 1}/3 · ${prompt}`, W / 2, 198, 14)
+      this.text(
+        g,
+        'TWO ECHOES: STORM VIAL · THREE: SPARE HEART',
+        W / 2,
+        220,
+        10,
+        '#ffd98a',
+      )
+      this.text(g, 'D-PAD  ECHO    A  HEAR AGAIN    B  LEAVE', W / 2, 246, 11)
     }
   }
 

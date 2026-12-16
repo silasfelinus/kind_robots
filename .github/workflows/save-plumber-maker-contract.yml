@@ -75,6 +75,8 @@ on:
       - 'utils/scripts/savePlumberThunderRoute.ts'
       - 'utils/scripts/savePlumberKitemakerRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKitemaker.test.ts'
+      - 'utils/arcade/games/savePlumberChimes.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberProspector.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldFive.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberPrizeBooth.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpGurgle.test.ts'
@@ -302,5 +304,7 @@ jobs:
 
       - name: Verify the Kitemaker's Loft kite rings, prizes, restock and Admiral Gust host
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKitemaker.test.ts
+      - name: Verify Prospector's Cabin chime rewards and save persistence
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberProspector.test.ts
       - name: Play the connected World 5 adventure, its sky-3 secret and loft, and cross into World 6
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldFive.test.ts

@@ -75,6 +75,8 @@
             :choosable="true"
             :busy="busy"
             :summary="reactions[pitch.id] ?? null"
+            :ingredients="ingredients[pitch.id]"
+            :recipe-pitch="request.input.version === 2"
             @reacted="reactions[pitch.id] = $event"
             @choose="
               emit(
@@ -123,6 +125,7 @@ import {
   type DailyDreamOutputKind,
 } from '@/utils/dailyDreamRequest'
 import type { DreamPitchReactionSummary } from '@/utils/dailyDreamPitchReactions'
+import type { DailyDreamPitchIngredientLabels } from '@/utils/dailyDreamRecipeComposer'
 
 const props = defineProps<{
   requests: DailyDreamDraft[]
@@ -153,6 +156,30 @@ const reviewable = computed(() =>
 const comments = ref<Record<string, string>>({})
 const reactions = ref<Record<number, DreamPitchReactionSummary>>({})
 let reactionEpoch = 0
+let ingredientEpoch = 0
+const ingredients = ref<Record<number, DailyDreamPitchIngredientLabels>>({})
+async function loadIngredients(rows: DailyDreamDraft[]) {
+  const epoch = ++ingredientEpoch
+  ingredients.value = {}
+  for (const request of rows) {
+    if (request.input.version !== 2) continue
+    let next: Record<number, DailyDreamPitchIngredientLabels>
+    try {
+      next = await store.pitchIngredients(request.id)
+    } catch {
+      next = {}
+    }
+    if (epoch !== ingredientEpoch) return
+    for (const output of request.Outputs ?? []) {
+      for (const pitch of dailyDreamCurrentPitches(output)) {
+        ingredients.value[pitch.id] = next[pitch.id] ?? {
+          labels: [],
+          unavailable: true,
+        }
+      }
+    }
+  }
+}
 
 function outputKind(kind: string): DailyDreamOutputKind {
   return (
@@ -197,6 +224,8 @@ watch(
   () => props.viewerKey,
   () => {
     reactionEpoch++
+    ingredientEpoch++
+    ingredients.value = {}
     comments.value = {}
     reactions.value = {}
   },
@@ -214,6 +243,7 @@ watch(
       Object.entries(comments.value).filter(([id]) => live.has(id)),
     )
     void loadReactions(rows)
+    void loadIngredients(rows)
   },
   { flush: 'sync', immediate: true },
 )

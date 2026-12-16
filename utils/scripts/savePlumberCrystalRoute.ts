@@ -12,6 +12,7 @@ import {
   HUSH_FLOOR_ROW,
   LONG_DROP,
   ROSE_CHAPEL_CODE,
+  SOLID_BLOCK,
   TILE,
   chapelCourse,
   hushDoorOffset,
@@ -230,7 +231,6 @@ function playTest(driver: Driver) {
   }
 }
 
-
 export function driveHallOfHums(run: PlumberRun) {
   const driver = driverFor(run)
   foyerToOrgan(driver)
@@ -268,7 +268,6 @@ export function driveHallSecret(run: PlumberRun) {
   assert.equal(run.mode, 'clear', 'the Bypass Valve takes her out')
   assert.equal(run.clearedExit, 'secret')
   assert.equal(run.humNoises, 0)
-
 }
 
 export function driveLongDrop(run: PlumberRun) {
@@ -370,7 +369,6 @@ export function driveLongDrop(run: PlumberRun) {
   assert.equal(upperDeck, powered, 'only the glide reaches the upper deck')
   assert.ok(lowerFloor, 'both routes rejoin the lower finish')
   if (!powered) assert.ok(mimicJumps.size > 0, 'lower route jumps mimics')
-
 }
 
 function pilot(run: PlumberRun, done: () => boolean, limit = 60 * 400) {
@@ -424,7 +422,6 @@ export function driveGlowpipeSecret(run: PlumberRun) {
   walkTo(run, GLOW_SPUR.valve.col + 0.5)
   frame(run, [], ['down'])
   assert.equal(modeOf(run), 'clear')
-
 }
 
 export function driveRoseChapel(run: PlumberRun) {
@@ -459,5 +456,4 @@ export function driveRoseChapel(run: PlumberRun) {
   for (const span of spans)
     for (let col = span.from; col <= span.to; col++)
       assert.equal(run.solidAt(col, span.row), SOLID_BLOCK, 'valve-powered')
-
 }

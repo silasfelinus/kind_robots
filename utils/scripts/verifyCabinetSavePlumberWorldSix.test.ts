@@ -1,7 +1,7 @@
 // Crystal Underworks: one earned saved adventure from the World 6 trailhead.
 import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
-import { CAMPAIGN, TILE } from '../arcade/games/savePlumberLevels'
+import { CAMPAIGN, GEODE_FILTER, TILE } from '../arcade/games/savePlumberLevels'
 import {
   nodeReachable,
   openPaths,
@@ -10,7 +10,10 @@ import {
   worldCompletion,
   worldMap,
 } from '../arcade/games/savePlumberOverworld'
-import { readPlumberFile, validPlumberCloudSave } from '../arcade/games/savePlumberSave'
+import {
+  readPlumberFile,
+  validPlumberCloudSave,
+} from '../arcade/games/savePlumberSave'
 import { PLUMBER_WORLDS } from '../arcade/games/savePlumberWorlds'
 import { CHIME_KEYS } from '../arcade/games/savePlumberChimes'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
@@ -22,8 +25,13 @@ import {
   driveLongDrop,
   driveRoseChapel,
 } from './savePlumberCrystalRoute'
-import { feetRow, frame, jumpTo, pilotUntil, walkTo } from './savePlumberCanopiesRoute'
-import { GEODE_FILTER } from '../arcade/games/savePlumberLevels'
+import {
+  feetRow,
+  frame,
+  jumpTo,
+  pilotUntil,
+  walkTo,
+} from './savePlumberCanopiesRoute'
 
 const options = (resume: unknown) => ({
   rng: () => 0.5,
@@ -140,7 +148,6 @@ function play(run: PlumberRun, node: string) {
   assert.equal(run.clearedExit, 'normal', node + ': normal exit')
   return { node, seconds: (run.tick - start) / 60, deaths: run.deaths - deaths }
 }
-
 
 function driveCastle(run: PlumberRun) {
   const { alcove } = GEODE_FILTER

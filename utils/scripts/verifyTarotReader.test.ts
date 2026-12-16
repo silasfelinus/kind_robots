@@ -735,6 +735,21 @@ assert.equal(
   assert.match(spread, /overflow-y-auto/)
 }
 
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(page, /data-testid="tarot-welcome-daily"/)
+  assert.match(page, /data-testid="tarot-welcome-claim"/)
+  assert.match(page, /data-testid="tarot-welcome-quests"/)
+  assert.match(page, /collectibles.claimDaily\(TAROT_COLLECTION\)/)
+  assert.match(page, /store.noteClaimed\(result.streak\)/)
+  assert.match(page, /store.noteBacksUnlocked\(\)/)
+  assert.match(page, /dailyPlayer\?\.claimedToday/)
+  assert.match(page, /rewardDay.format\(new Date\(\)\) !== lastRewardDay/)
+}
+
 // --- t-018: generated thematic icons replace the glyph and emoji stand-ins ---
 {
   const icons = [

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
 import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
@@ -497,3 +498,23 @@ for (const code of [0, 9, 10, 31, 127]) {
 }
 assert.equal(mediaDiscovery('find music a' + String.fromCharCode(0) + 'b'), null)
 assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, name: 'a' + String.fromCharCode(127) }] }, mediaLibrary, 0))
+
+
+const acceptedChatReceipt = { jobId: 42, accountId: 5, mode: 'mature', model: 'local', message: 'Hello' }
+assert.equal(chatReceiptReadPath(acceptedChatReceipt), '/api/serendipity/chat?jobId=42')
+assert.throws(() => chatReceiptReadPath({ ...acceptedChatReceipt, jobId: -1 }))
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, true), true)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 6, true), false)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, false), false)
+assert.equal(chatReceiptAccessible({ ...acceptedChatReceipt, mode: 'standard' }, 5, false), true)
+assert.equal(chatReceiptGone(404), true)
+assert.equal(chatReceiptGone(403), true)
+assert.equal(chatReceiptGone(401), false)
+assert.equal(chatReceiptGone(503), false)
+assert.match(chatStore, /const receipt = accepted\.value/)
+assert.match(chatStore, /if \(!receipt && !pending\.value\)/)
+assert.match(chatStore, /if \(!active\) \{[\s\S]*?method: 'POST'/)
+assert.match(chatStore, /accepted\.value = active/)
+assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
+assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
+assert.match(component, /Resume reply/)

@@ -3,6 +3,12 @@ import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
+import {
+  chatReceiptAccessible,
+  chatReceiptGone,
+  chatReceiptReadPath,
+  type AcceptedChatReceipt,
+} from '@/utils/serendipityChatReceipt'
 
 type Models = Partial<Record<SerendipityChatMode, string | null>>
 type ChatRequest = {
@@ -33,6 +39,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const loading = ref(false)
   const busy = ref(false)
   const pending = ref<ChatRequest | null>(null)
+  const accepted = ref<AcceptedChatReceipt | null>(null)
   const reply = ref('')
   const replyId = ref<number | null>(null)
   const status = ref('')
@@ -61,6 +68,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     loading.value = false
     busy.value = false
     pending.value = null
+    accepted.value = null
     reply.value = ''
     replyId.value = null
     status.value = ''
@@ -117,6 +125,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     if (
       busy.value ||
       pending.value ||
+      accepted.value ||
       !allowed.value ||
       (next === 'mature' && !canUseMature.value)
     )
@@ -148,56 +157,81 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
 
   async function submit(text = '') {
     const accountId = user.user?.id
-    const model = activeModel.value
+    const receipt = accepted.value
+    const model = receipt?.model ?? activeModel.value
+    const requestedMode = receipt?.mode ?? mode.value
     if (
       !accountId ||
       !allowed.value ||
       !model ||
       busy.value ||
       loading.value ||
-      (mode.value === 'mature' && !canUseMature.value)
+      (requestedMode === 'mature' && !canUseMature.value) ||
+      (receipt &&
+        !chatReceiptAccessible(receipt, accountId, canUseMature.value))
     )
       return false
-    if (!pending.value) {
+    if (!receipt && !pending.value) {
       const message = text.trim()
       if (!message || message.length > 2000) return false
       pending.value = {
-        mode: mode.value,
+        mode: requestedMode,
         message,
         requestId: crypto.randomUUID(),
       }
     }
     const batch = pending.value
     const turn = ++generation
+    const isCurrent = () => current(turn, accountId, requestedMode)
     busy.value = true
     reply.value = ''
     replyId.value = null
     error.value = ''
-    status.value = 'Submitting private chat turn…'
+    status.value = receipt
+      ? 'Recovering accepted reply…'
+      : 'Submitting private chat turn…'
     try {
-      const response = await performFetch<{ job: ChatJob }>(
-        '/api/serendipity/chat',
-        {
-          method: 'POST',
-          body: JSON.stringify(batch),
-          cache: 'no-store',
-          redirect: 'error',
-        },
-        1,
-      )
-      if (!current(turn, accountId, batch.mode)) return false
-      if (!response.success || !matches(response.data?.job, accountId, model)) {
-        error.value =
-          response.status && response.status >= 400 && response.status < 500
-            ? response.message || 'Chat request rejected.'
-            : 'Submission not confirmed. Retry the same request to recover its receipt.'
-        return false
+      let active = receipt
+      let job: ChatJob | undefined
+      if (!active) {
+        if (!batch) return false
+        const response = await performFetch<{ job: ChatJob }>(
+          '/api/serendipity/chat',
+          {
+            method: 'POST',
+            body: JSON.stringify(batch),
+            cache: 'no-store',
+            redirect: 'error',
+          },
+          1,
+        )
+        if (!isCurrent()) return false
+        if (
+          !response.success ||
+          !matches(response.data?.job, accountId, model)
+        ) {
+          error.value =
+            response.status && response.status >= 400 && response.status < 500
+              ? response.message || 'Chat request rejected.'
+              : 'Submission not confirmed. Retry the same request to recover its receipt.'
+          return false
+        }
+        job = response.data.job
+        active = {
+          jobId: job.id,
+          accountId,
+          model,
+          mode: batch.mode,
+          message: batch.message,
+        }
+        accepted.value = active
+        pending.value = null
       }
-      let job = response.data.job
-      pending.value = null
+      const path = chatReceiptReadPath(active)
       const deadline = Date.now() + 135_000
-      while (current(turn, accountId, batch.mode)) {
-        if (job.status === 'DONE') {
+      while (isCurrent()) {
+        if (job?.status === 'DONE') {
+          accepted.value = null
           if (typeof job.result?.text !== 'string' || !job.result.text.trim()) {
             error.value = 'Chat job returned no text.'
             return false
@@ -207,38 +241,44 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           status.value = 'Reply received.'
           return true
         }
-        if (job.status !== 'PENDING' && job.status !== 'CLAIMED') {
+        if (job && job.status !== 'PENDING' && job.status !== 'CLAIMED') {
+          accepted.value = null
           error.value = 'Chat job did not complete.'
           return false
         }
         status.value =
-          job.status === 'CLAIMED'
+          job?.status === 'CLAIMED'
             ? 'Generating reply…'
-            : 'Waiting for local text worker…'
+            : job
+              ? 'Waiting for local text worker…'
+              : 'Recovering accepted reply…'
         if (Date.now() >= deadline) {
           error.value =
-            'Chat receipt accepted, but reply delivery timed out. Do not resend automatically.'
+            'Reply wait expired. Resume the original receipt without resubmitting.'
           return false
         }
-        await new Promise((resolve) => setTimeout(resolve, 1100))
-        if (!current(turn, accountId, batch.mode)) return false
-        const next = await performFetch<{ job: ChatJob }>(
-          '/api/serendipity/chat?jobId=' + job.id,
-          { cache: 'no-store', redirect: 'error' },
-        )
-        if (!current(turn, accountId, batch.mode)) return false
+        if (job) await new Promise((resolve) => setTimeout(resolve, 1100))
+        if (!isCurrent()) return false
+        const next = await performFetch<{ job: ChatJob }>(path, {
+          cache: 'no-store',
+          redirect: 'error',
+        })
+        if (!isCurrent()) return false
         if (!next.success) {
-          if (
-            next.status === 401 ||
-            next.status === 403 ||
-            next.status === 404
-          ) {
+          if (chatReceiptGone(next.status)) {
+            accepted.value = null
             error.value = 'Chat receipt is no longer accessible.'
             return false
           }
+          if (next.status === 401) {
+            error.value =
+              'Session unavailable. The accepted receipt has been retained.'
+            return false
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1100))
           continue
         }
-        if (!matches(next.data?.job, accountId, model, job.id)) {
+        if (!matches(next.data?.job, accountId, active.model, active.jobId)) {
           error.value = 'Chat receipt did not match the submitted job.'
           return false
         }
@@ -246,24 +286,26 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       }
       return false
     } catch {
-      if (current(turn, accountId, batch.mode))
-        error.value = pending.value
-          ? 'Submission unconfirmed. Retry the same request.'
-          : 'Reply delivery unavailable.'
+      if (isCurrent())
+        error.value = accepted.value
+          ? 'Reply delivery unavailable. Resume the accepted receipt.'
+          : 'Submission unconfirmed. Retry the same request.'
       return false
     } finally {
-      if (current(turn, accountId, batch.mode)) busy.value = false
+      if (isCurrent()) busy.value = false
     }
   }
 
   function stopFollowing() {
     generation++
     busy.value = false
-    status.value = 'Stopped following. An accepted local job may still finish.'
+    status.value = accepted.value
+      ? 'Stopped following. Resume the same receipt when ready.'
+      : 'Stopped following. An unconfirmed request can be retried safely.'
   }
 
   function discardPending() {
-    if (busy.value) return
+    if (busy.value || accepted.value) return
     pending.value = null
     error.value = ''
     status.value =
@@ -278,6 +320,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     loading,
     busy,
     pending,
+    accepted,
     reply,
     replyId,
     status,

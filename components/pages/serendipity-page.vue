@@ -135,7 +135,9 @@
           class="btn btn-xs join-item"
           :class="chat.mode === choice.mode ? 'btn-primary' : 'btn-outline'"
           :aria-pressed="chat.mode === choice.mode"
-          :disabled="chat.busy || !!chat.pending || chat.loading"
+          :disabled="
+            chat.busy || !!chat.pending || !!chat.accepted || chat.loading
+          "
           @click="chooseChatMode(choice.mode)"
         >
           {{ choice.label }}
@@ -146,7 +148,13 @@
         {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
       </span>
       <button
-        v-if="!chat.loading && !chat.activeModel && !chat.busy && !chat.pending"
+        v-if="
+          !chat.loading &&
+          !chat.activeModel &&
+          !chat.busy &&
+          !chat.pending &&
+          !chat.accepted
+        "
         class="btn btn-ghost btn-xs"
         type="button"
         @click="chat.refresh()"
@@ -412,7 +420,7 @@
                 aria-label="Chat message"
                 :placeholder="'Talk to ' + companionName + '…'"
                 maxlength="2000"
-                :disabled="chat.busy || !!chat.pending"
+                :disabled="chat.busy || !!chat.pending || !!chat.accepted"
               />
               <button
                 class="btn btn-primary btn-sm"
@@ -420,11 +428,17 @@
                 :disabled="
                   chat.loading ||
                   chat.busy ||
-                  !chat.activeModel ||
-                  (!chat.pending && !chatQuestion.trim())
+                  (!chat.activeModel && !chat.accepted) ||
+                  (!chat.accepted && !chat.pending && !chatQuestion.trim())
                 "
               >
-                {{ chat.pending ? 'Retry same request' : 'Chat' }}
+                {{
+                  chat.accepted
+                    ? 'Resume reply'
+                    : chat.pending
+                      ? 'Retry same request'
+                      : 'Chat'
+                }}
               </button>
             </form>
             <button
@@ -1459,11 +1473,12 @@ function discoverMedia(text: string) {
 }
 
 async function submitChat() {
-  if (!chat.pending && discoverMedia(chatQuestion.value)) {
+  if (!chat.accepted && !chat.pending && discoverMedia(chatQuestion.value)) {
     chatQuestion.value = ''
     return
   }
-  const message = chat.pending?.message || chatQuestion.value.trim()
+  const message =
+    chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
   if (message) lastQuestion.value = message
   if (await chat.submit(chatQuestion.value)) {
     chatQuestion.value = ''
@@ -1784,7 +1799,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
     .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
   if (chatIntent?.[1]) {
     selectPanel('chat')
-    if (chat.busy || chat.pending) return
+    if (chat.busy || chat.pending || chat.accepted) return
     chatQuestion.value = chatIntent[1]
     await submitChat()
     return

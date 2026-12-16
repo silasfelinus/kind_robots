@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { resolveDailyDreamChainSources, type ChainSourceArtifact } from '../../server/utils/dailyDreamChainSources'
+import {
+  resolveDailyDreamChainSources,
+  type ChainSourceArtifact,
+} from '../../server/utils/dailyDreamChainSources'
 import { planDailyDreamRecipeChain } from '../dailyDreamRecipeChain'
 import { dailyDreamNamedCheckpoint } from '../dailyDreamImageModel'
 import {
@@ -386,39 +389,129 @@ await assert.rejects(() =>
 )
 
 const scope = { userId: 7, isPublic: false, isMature: false }
-const sourceRecipe = plan([random, location, approved], [pitch, create, references, model]).recipe
+const sourceRecipe = plan(
+  [random, location, approved],
+  [pitch, create, references, model],
+).recipe
 let randomDraws = 0
 const calls: number[] = []
 const resources = {
-  resource: async (kind: ChainSourceArtifact['kind'], id: number | undefined, excluded: readonly number[]): Promise<ChainSourceArtifact> => {
+  resource: async (
+    kind: ChainSourceArtifact['kind'],
+    id: number | undefined,
+    excluded: readonly number[],
+  ): Promise<ChainSourceArtifact> => {
     const chosen = id ?? [10, 11].find((value) => !excluded.includes(value))!
     if (id === undefined) randomDraws++
     calls.push(chosen)
-    return { type: 'resource', kind, id: chosen, label: 'resource ' + chosen, clause: 'red coat', isPublic: false, isMature: false }
+    return {
+      type: 'resource',
+      kind,
+      id: chosen,
+      label: 'resource ' + chosen,
+      clause: 'red coat',
+      isPublic: false,
+      isMature: false,
+    }
   },
-  approvedPitch: async (kind: ChainSourceArtifact['kind'], id: number): Promise<ChainSourceArtifact> => ({
-    type: 'pitch', kind, id, label: 'pitch', clause: 'selected concept', isPublic: false, isMature: false,
+  approvedPitch: async (
+    kind: ChainSourceArtifact['kind'],
+    id: number,
+  ): Promise<ChainSourceArtifact> => ({
+    type: 'pitch',
+    kind,
+    id,
+    label: 'pitch',
+    clause: 'selected concept',
+    isPublic: false,
+    isMature: false,
     approval: { requestId: 4, outputId: 9, round: 1 },
   }),
 }
-const frozen = await resolveDailyDreamChainSources(sourceRecipe, scope, resources)
-assert.deepEqual(frozen.receipts.map((row) => row.artifacts.map(({ id }) => id)), [[10, 11], [21], [51, 52]])
+const frozen = await resolveDailyDreamChainSources(
+  sourceRecipe,
+  scope,
+  resources,
+)
+assert.deepEqual(
+  frozen.receipts.map((row) => row.artifacts.map(({ id }) => id)),
+  [[10, 11], [21], [51, 52]],
+)
 assert.equal(randomDraws, 2)
-const replayed = await resolveDailyDreamChainSources(sourceRecipe, scope, resources, frozen.receipts)
+const replayed = await resolveDailyDreamChainSources(
+  sourceRecipe,
+  scope,
+  resources,
+  frozen.receipts,
+)
 assert.deepEqual(replayed.receipts, frozen.receipts)
 assert.equal(randomDraws, 2)
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, { ...scope, userId: 8 }, resources, frozen.receipts))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, { ...scope, isPublic: true }, resources))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, scope, {
-  ...resources, resource: async (...args) => ({ ...await resources.resource(...args), isMature: true }),
-}))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, scope, {
-  ...resources, resource: async (...args) => ({ ...await resources.resource(...args), id: 10 }),
-}))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, scope, {
-  ...resources, resource: async (...args) => ({ ...await resources.resource(...args), clause: 'changed' }),
-}, frozen.receipts))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, scope, {
-  ...resources, approvedPitch: async (...args) => ({ ...await resources.approvedPitch(...args), approval: undefined }),
-}, frozen.receipts))
-await assert.rejects(() => resolveDailyDreamChainSources(sourceRecipe, scope, resources, frozen.receipts.slice(1)))
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(
+    sourceRecipe,
+    { ...scope, userId: 8 },
+    resources,
+    frozen.receipts,
+  ),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(
+    sourceRecipe,
+    { ...scope, isPublic: true },
+    resources,
+  ),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(sourceRecipe, scope, {
+    ...resources,
+    resource: async (...args) => ({
+      ...(await resources.resource(...args)),
+      isMature: true,
+    }),
+  }),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(sourceRecipe, scope, {
+    ...resources,
+    resource: async (...args) => ({
+      ...(await resources.resource(...args)),
+      id: 10,
+    }),
+  }),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(
+    sourceRecipe,
+    scope,
+    {
+      ...resources,
+      resource: async (...args) => ({
+        ...(await resources.resource(...args)),
+        clause: 'changed',
+      }),
+    },
+    frozen.receipts,
+  ),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(
+    sourceRecipe,
+    scope,
+    {
+      ...resources,
+      approvedPitch: async (...args) => ({
+        ...(await resources.approvedPitch(...args)),
+        approval: undefined,
+      }),
+    },
+    frozen.receipts,
+  ),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainSources(
+    sourceRecipe,
+    scope,
+    resources,
+    frozen.receipts.slice(1),
+  ),
+)

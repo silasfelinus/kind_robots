@@ -5,7 +5,10 @@ import {
   resolveDailyDreamReferenceCard,
   type DailyDreamReferenceScope,
 } from './dailyDreamReferences'
-import { resolveDailyDreamChainSources, type ChainSourceReceipt } from './dailyDreamChainSources'
+import {
+  resolveDailyDreamChainSources,
+  type ChainSourceReceipt,
+} from './dailyDreamChainSources'
 import { planDailyDreamRecipeChain } from '~/utils/dailyDreamRecipeChain'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
 import type { DailyDreamReferenceKind } from '~/utils/dailyDreamIdentity'
@@ -19,7 +22,10 @@ const PITCH_OUTPUT_KINDS: Partial<Record<DailyDreamReferenceKind, string>> = {
 }
 
 function unavailable(): never {
-  throw createError({ statusCode: 400, message: 'A recipe source is unavailable or has changed.' })
+  throw createError({
+    statusCode: 400,
+    message: 'A recipe source is unavailable or has changed.',
+  })
 }
 
 /** A pitch ID is not approval. Require the owner's current selected pitch
@@ -31,16 +37,23 @@ export async function resolveDailyDreamChainCatalogSources(
   pinned?: readonly ChainSourceReceipt[],
 ) {
   const userId = scope.user.id
-  if (typeof userId !== 'number' || userId < 1 ||
-      (scope.isMature && !viewerShowsMature(scope.user))) unavailable()
-  const { recipe } = planDailyDreamRecipeChain(raw, DAILY_DREAM_RECIPE_TAXONOMIES)
+  if (
+    typeof userId !== 'number' ||
+    userId < 1 ||
+    (scope.isMature && !viewerShowsMature(scope.user))
+  )
+    unavailable()
+  const { recipe } = planDailyDreamRecipeChain(
+    raw,
+    DAILY_DREAM_RECIPE_TAXONOMIES,
+  )
   return resolveDailyDreamChainSources(
     recipe,
     { userId, isPublic: scope.isPublic, isMature: scope.isMature },
     {
       resource: async (kind, id, excludedIds) => ({
         type: 'resource',
-        ...await resolveDailyDreamReferenceCard(kind, scope, id, excludedIds),
+        ...(await resolveDailyDreamReferenceCard(kind, scope, id, excludedIds)),
       }),
       approvedPitch: async (kind, id) => {
         const outputKind = PITCH_OUTPUT_KINDS[kind]
@@ -57,18 +70,28 @@ export async function resolveDailyDreamChainCatalogSources(
             Output: {
               kind: outputKind,
               selectedPitchId: id,
-              status: { in: ['READY', 'MATERIALIZING', 'RENDERING', 'DELIVERED'] },
+              status: {
+                in: ['READY', 'MATERIALIZING', 'RENDERING', 'DELIVERED'],
+              },
             },
           },
           select: {
-            id: true, requestId: true, outputId: true, round: true,
-            title: true, body: true,
+            id: true,
+            requestId: true,
+            outputId: true,
+            round: true,
+            title: true,
+            body: true,
             Request: { select: { isPublic: true, isMature: true } },
             Output: { select: { requestId: true, pitchRound: true } },
           },
         })
-        if (!pitch || pitch.requestId !== pitch.Output.requestId ||
-            pitch.round !== pitch.Output.pitchRound) unavailable()
+        if (
+          !pitch ||
+          pitch.requestId !== pitch.Output.requestId ||
+          pitch.round !== pitch.Output.pitchRound
+        )
+          unavailable()
         return {
           type: 'pitch',
           kind,
@@ -77,7 +100,11 @@ export async function resolveDailyDreamChainCatalogSources(
           clause: pitch.body,
           isPublic: pitch.Request.isPublic,
           isMature: pitch.Request.isMature,
-          approval: { requestId: pitch.requestId, outputId: pitch.outputId, round: pitch.round },
+          approval: {
+            requestId: pitch.requestId,
+            outputId: pitch.outputId,
+            round: pitch.round,
+          },
         }
       },
     },

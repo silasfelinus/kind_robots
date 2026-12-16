@@ -43,8 +43,12 @@ function unavailable(): never {
 }
 
 function positiveId(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) &&
-    value > 0 && value <= 2147483647
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= 2147483647
+  )
 }
 
 function artifactDigest(
@@ -52,7 +56,9 @@ function artifactDigest(
   source: Source,
   artifact: ChainSourceArtifact,
 ) {
-  return sha256(canonicalJson({ version: 1, scope, sourceKey: source.key, artifact }))
+  return sha256(
+    canonicalJson({ version: 1, scope, sourceKey: source.key, artifact }),
+  )
 }
 
 function sourceIds(source: Source): readonly number[] | undefined {
@@ -73,25 +79,28 @@ export async function resolveDailyDreamChainSources(
 ) {
   if (
     !positiveId(scope.userId) ||
-    (pinned !== undefined && (
-      pinned.length !== recipe.sources.length ||
-      pinned.some((row, index) => row.key !== recipe.sources[index]?.key)
-    ))
-  ) unavailable()
+    (pinned !== undefined &&
+      (pinned.length !== recipe.sources.length ||
+        pinned.some((row, index) => row.key !== recipe.sources[index]?.key)))
+  )
+    unavailable()
   const receipts: ChainSourceReceipt[] = []
   const sources = new Map<string, ChainSourceArtifact[]>()
   for (const [index, source] of recipe.sources.entries()) {
     const fixed = sourceIds(source)
     const count = fixed?.length ?? (source.mode === 'random' ? source.count : 0)
     const previous = pinned?.[index]
-    if (previous && (
-      previous.artifacts.length !== count ||
-      previous.artifacts.some((item, ordinal) =>
-        !positiveId(item.id) ||
-        !/^[a-f0-9]{64}$/.test(item.digest) ||
-        (fixed !== undefined && fixed[ordinal] !== item.id)
-      )
-    )) unavailable()
+    if (
+      previous &&
+      (previous.artifacts.length !== count ||
+        previous.artifacts.some(
+          (item, ordinal) =>
+            !positiveId(item.id) ||
+            !/^[a-f0-9]{64}$/.test(item.digest) ||
+            (fixed !== undefined && fixed[ordinal] !== item.id),
+        ))
+    )
+      unavailable()
     const artifacts: ChainSourceArtifact[] = []
     const entries: ChainSourceReceipt['artifacts'] = []
     const seen = new Set<number>()
@@ -115,9 +124,11 @@ export async function resolveDailyDreamChainSources(
             !positiveId(artifact.approval.outputId) ||
             !positiveId(artifact.approval.round)
           : artifact.approval !== undefined)
-      ) unavailable()
+      )
+        unavailable()
       const digest = artifactDigest(scope, source, artifact)
-      if (previous && previous.artifacts[ordinal]?.digest !== digest) unavailable()
+      if (previous && previous.artifacts[ordinal]?.digest !== digest)
+        unavailable()
       seen.add(artifact.id)
       artifacts.push(artifact)
       entries.push({ id: artifact.id, digest })

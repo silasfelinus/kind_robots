@@ -36,7 +36,10 @@ export function dailyDreamNamedCheckpoint(row: CheckpointLike) {
     !/\.(safetensors|ckpt)$/i.test(path) ||
     path.includes('\\') ||
     path.split('/').some((part) => !part || part === '..' || part === '.') ||
-    /[\x00-\x1f\x7f]/.test(path)
+    Array.from(path).some((char) => {
+      const code = char.charCodeAt(0)
+      return code < 32 || code === 127
+    })
   )
     return null
   const family = detectCheckpointFamily({ localPath: path })

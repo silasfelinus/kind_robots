@@ -14,6 +14,15 @@ export const PAGODA_EAVES = {
   gear: 151,
 }
 export const PAGODA_APPROACH_END = 195
+export const PAGODA_BELL_LOFT = {
+  ladder: 181,
+  floor: 7,
+  from: 179,
+  to: 188,
+  roof: 3,
+  heart: 180,
+  tokens: [182, 184, 186],
+}
 
 function pagodaCell(col: number, row: number): string {
   const tier = PAGODA_TIERS[Math.floor(col / PAGODA_TIER_WIDTH)]!
@@ -24,6 +33,15 @@ function pagodaCell(col: number, row: number): string {
     if (col === PAGODA_CHECKPOINT) return 'K'
     if (col === PAGODA_APPROACH_END) return 'G'
     if (col % 8 === 0) return 'o'
+  }
+  const loft = PAGODA_BELL_LOFT
+  if (col === loft.ladder && row >= loft.floor && row < tier.floor) return '|'
+  if (row === loft.floor && col >= loft.from && col <= loft.to) return '='
+  if (row === loft.roof && col >= loft.from - 1 && col <= loft.to + 1)
+    return 'B'
+  if (row === loft.floor - 1) {
+    if (col === loft.heart) return '+'
+    if (loft.tokens.includes(col)) return 'o'
   }
   for (const ledge of [PAGODA_EAVES.lower, PAGODA_EAVES.upper]) {
     if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='

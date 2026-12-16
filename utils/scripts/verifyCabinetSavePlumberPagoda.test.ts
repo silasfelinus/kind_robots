@@ -12,12 +12,7 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
-import {
-  feetRow,
-  frame,
-  jumpTo,
-  walkTo,
-} from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 import { waitForCork } from './savePlumberVentSlalomRoute'
 
 const stage = parseStage(PAGODA_APPROACH)
@@ -57,9 +52,7 @@ for (const [index, tier] of PAGODA_TIERS.entries()) {
     assert.ok(
       jumpTo(run, PAGODA_EAVES.lower.from + 1.5, PAGODA_EAVES.lower.row),
     )
-    assert.ok(
-      jumpTo(run, PAGODA_EAVES.gear + 0.5, PAGODA_EAVES.upper.row),
-    )
+    assert.ok(jumpTo(run, PAGODA_EAVES.gear + 0.5, PAGODA_EAVES.upper.row))
     assert.ok(run.gears.has('7-f'), 'take the Gear from the outside eaves')
     walkTo(run, PAGODA_EAVES.upper.to + 2.5)
     for (let i = 0; i < 40; i++) frame(run)
@@ -67,13 +60,11 @@ for (const [index, tier] of PAGODA_TIERS.entries()) {
   }
 }
 assert.ok(
-  run.checkpoints.find(
-    (cp) => Math.floor(cp.x / TILE) === PAGODA_CHECKPOINT,
-  )?.reached,
+  run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === PAGODA_CHECKPOINT)
+    ?.reached,
   'third-tier checkpoint reached',
 )
-for (let i = 0; i < 600 && run.mode === 'play'; i++)
-  frame(run, ['right'])
+for (let i = 0; i < 600 && run.mode === 'play'; i++) frame(run, ['right'])
 assert.equal(run.mode, 'clear')
 assert.equal(run.deaths, 0)
 assert.ok(run.hero.x >= (PAGODA_APPROACH_END - 1) * TILE)

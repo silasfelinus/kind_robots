@@ -26,8 +26,7 @@ function pagodaCell(col: number, row: number): string {
     if (col % 8 === 0) return 'o'
   }
   for (const ledge of [PAGODA_EAVES.lower, PAGODA_EAVES.upper]) {
-    if (row === ledge.row && col >= ledge.from && col <= ledge.to)
-      return '='
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
   }
   if (row === PAGODA_EAVES.upper.row - 1 && col === PAGODA_EAVES.gear)
     return '*'
@@ -40,9 +39,8 @@ export const PAGODA_APPROACH: StageDef = {
   code: '7-f',
   name: 'Pagoda Keep',
   rows: Array.from({ length: 24 }, (_, row) =>
-    Array.from(
-      { length: PAGODA_TIERS.length * PAGODA_TIER_WIDTH },
-      (_, col) => pagodaCell(col, row),
+    Array.from({ length: PAGODA_TIERS.length * PAGODA_TIER_WIDTH }, (_, col) =>
+      pagodaCell(col, row),
     ).join(''),
   ),
 }

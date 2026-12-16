@@ -105,6 +105,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberLongDrop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGeodeFilter.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberChimneyChase.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberClockSpire.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberNeonTiles.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
@@ -262,6 +263,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberNeonTiles.test.ts
       - name: Verify Chimney Lantern Chase rising soot, bell respite and roof climb
         run: npx tsx utils/scripts/verifyCabinetSavePlumberChimneyChase.test.ts
+      - name: Verify Market Clock Spire pendulum Gear and checkpoint
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberClockSpire.test.ts
       - name: Verify Midnight Plumbing Bazaar drain and water tower secret
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBazaar.test.ts
       - name: Verify Bellows Glider glide, pumps, gauge, mite-rain soak, kite tangle and no-carry

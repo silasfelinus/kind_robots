@@ -1553,3 +1553,39 @@ const modelPlan = planDailyDreamCreation({
 })
 assert.notEqual(modelPlan.planKey, creation.planKey)
 assert.equal(modelPlan.outputs[0]?.imageModel?.engine, 'comfy')
+
+import sharp from 'sharp'
+import { createHash as sheetHash } from 'node:crypto'
+import { buildDailyDreamCharacterSheetPayload } from '../../server/utils/dailyDreamCharacterSheetPayload'
+
+const sheetBytes = await sharp({
+  create: { width: 32, height: 32, channels: 3, background: 'red' },
+}).png().toBuffer()
+const sheetSource = {
+  characterId: 11, artImageId: 22, compactPrompt: 'Red fox, green coat',
+  base64: sheetBytes.toString('base64'), fileType: 'png',
+  sourceImageHash: sheetHash('sha256').update(sheetBytes).digest('hex'),
+}
+const sheetInput = {
+  scope: { userId: 7, isPublic: false, isMature: false },
+  runKey: 'run-one', stepKey: 'sheet', ordinal: 1, source: sheetSource,
+  model: { engine: 'comfy' as const, checkpointId: 41, ...dailyDreamNamedCheckpoint({ localPath: 'pony/reference.safetensors' })! },
+  profileDigest: 'a'.repeat(64),
+}
+const sheetJob = await buildDailyDreamCharacterSheetPayload(sheetInput)
+const sheetPayload = JSON.parse(sheetJob.payload)
+assert.equal(sheetPayload.workflow['1'].inputs.ckpt_name, 'pony/reference.safetensors')
+assert.equal(sheetPayload.workflow['4'].inputs.image, sheetPayload.images[0].name)
+assert.equal(sheetPayload.workflow['6'].inputs.seed, sheetJob.receipt.tag.seed)
+assert.equal(sheetPayload.provenance.requireCompletionProof, true)
+assert.equal(sheetPayload.provenance.workflowHash, sheetJob.receipt.tag.workflowDigest)
+assert.ok(sheetPayload.promptString.includes('front view'))
+assert.deepEqual((await buildDailyDreamCharacterSheetPayload(sheetInput)).receipt, sheetJob.receipt)
+const sheetSide = await buildDailyDreamCharacterSheetPayload({ ...sheetInput, ordinal: 2 })
+assert.notEqual(sheetSide.attemptFingerprint, sheetJob.attemptFingerprint)
+assert.ok(JSON.parse(sheetSide.payload).promptString.includes('side profile'))
+await assert.rejects(() => buildDailyDreamCharacterSheetPayload({ ...sheetInput, ordinal: 21 }))
+await assert.rejects(() => buildDailyDreamCharacterSheetPayload({ ...sheetInput, model: { engine: 'krea2' } }))
+await assert.rejects(() => buildDailyDreamCharacterSheetPayload({ ...sheetInput, source: { ...sheetSource, sourceImageHash: 'b'.repeat(64) } }))
+await assert.rejects(() => buildDailyDreamCharacterSheetPayload({ ...sheetInput, source: { ...sheetSource, fileType: 'jpeg' } }))
+await assert.rejects(() => buildDailyDreamCharacterSheetPayload({ ...sheetInput, source: { ...sheetSource, base64: 'garbage' } }))

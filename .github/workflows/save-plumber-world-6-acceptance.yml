@@ -8,7 +8,9 @@ on:
       - 'utils/scripts/verifyPlumberWorldSixCabinet.browser.test.mjs'
       - 'utils/arcade/games/savePlumberChimes.ts'
       - 'utils/arcade/games/savePlumberArtDelivery.ts'
-      - 'public/save-the-plumber/maps/world-6.*'
+      - 'public/save-the-plumber/maps/world-6.mp4'
+      - 'public/save-the-plumber/maps/world-6.webm'
+      - 'public/save-the-plumber/maps/world-6.webp'
   push:
     branches: [main]
     paths:

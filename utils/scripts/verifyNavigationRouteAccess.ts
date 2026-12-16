@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import './verifyHolodeckSpatialInventory.test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
 import {

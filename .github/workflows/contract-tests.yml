@@ -53,6 +53,9 @@ jobs:
       - name: Dream Studio preset and batch contract
         run: npx tsx utils/scripts/verifyDailyDreamPresets.test.ts
 
+      - name: Dream Studio typed recipe chain contract
+        run: npx tsx utils/scripts/verifyDailyDreamRecipeChain.test.ts
+
       - name: Dream Studio durable Art Sets planning contract
         run: npx tsx utils/scripts/verifyDreamArtSet.test.ts
 

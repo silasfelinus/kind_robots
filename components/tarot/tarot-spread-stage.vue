@@ -2,7 +2,10 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useTarotReaderStore } from '~/stores/tarotReaderStore'
 import type { OracleReading } from '~/utils/oracle/types'
-import { traditionalMeaning } from '~/utils/tarot/traditionalMeanings'
+import {
+  kindTarotOriginalTitle,
+  traditionalMeaning,
+} from '~/utils/tarot/traditionalMeanings'
 
 const props = defineProps<{ reading: OracleReading }>()
 const store = useTarotReaderStore()
@@ -133,6 +136,12 @@ function revealAll() {
           <span v-if="drawn.orientation === 'reversed'" class="opacity-75">
             · Reversed
           </span>
+        </span>
+        <span
+          v-if="store.activeDeckSlug === 'kind-robots'"
+          class="block text-[10px] leading-tight opacity-80"
+        >
+          {{ kindTarotOriginalTitle(store.activeDeckSlug, drawn.card.id) }}
         </span>
       </figcaption>
     </figure>

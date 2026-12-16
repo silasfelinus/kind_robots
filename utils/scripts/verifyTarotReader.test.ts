@@ -3,7 +3,11 @@
 // the natal chart engine against known astronomy, and every composed design
 // prompt passing the enqueue-time art prompt contract.
 import assert from 'node:assert/strict'
-import { traditionalMeaning } from '../tarot/traditionalMeanings'
+import {
+  kindTarotOriginalTitle,
+  traditionalMeaning,
+} from '../tarot/traditionalMeanings'
+import { resolveTarotDeckSlug } from '../tarot/deckPreference'
 import { readFileSync } from 'node:fs'
 import { Body, Observer, SearchAltitude } from 'astronomy-engine'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
@@ -791,19 +795,18 @@ assert.equal(
   )
   assert.match(page, /ref<ReaderView>\('welcome'\)/)
   assert.match(page, /<tarot-sanctuary/)
-  for (const id of [
-    'readings',
-    'horoscope',
-    'chart',
-    'deck',
-    'collection',
-    'journal',
-    'circle',
-  ]) {
+  for (const id of ['horoscope', 'deck', 'collection']) {
     assert.ok(sanctuary.includes(`id: '${id}'`), id)
   }
   assert.match(sanctuary, /TAROT_VIEW_ART\[room.id\].src/)
   assert.match(sanctuary, /store.setReader\(reader.id\)/)
+  assert.match(sanctuary, /data-testid="tarot-welcome-deck"/)
+  assert.match(sanctuary, /store.selectDeck\(/)
+  assert.doesNotMatch(sanctuary, /id: '(readings|chart|journal|circle)'/)
+  assert.doesNotMatch(page, /view === '(journal|circle)'/)
+  assert.match(page, /data-testid="tarot-observatory-tabs"/)
+  assert.match(page, /navigationView === entry.id/)
+  assert.doesNotMatch(page, /Keep in journal/)
   assert.match(sanctuary, /reader.portrait.src/)
   assert.match(sanctuary, /Reflection, not prediction/)
 }
@@ -905,13 +908,15 @@ assert.equal(
     ...emptyTarotSave(),
     quests: {
       evergreen: {
-        counts: { 'reading-kept': 4, unrelated: 99 },
-        claimed: ['ever-journal'],
+        counts: { 'card-studied': 22, 'reading-kept': 4, unrelated: 99 },
+        claimed: ['ever-arcana', 'ever-journal'],
       },
       stars: 2,
     },
   })
-  assert.equal(saved.quests?.evergreen.counts['reading-kept'], 4)
+  assert.equal(saved.quests?.evergreen.counts['card-studied'], 22)
+  assert.equal(saved.quests?.evergreen.counts['reading-kept'], undefined)
+  assert.deepEqual(saved.quests?.evergreen.claimed, ['ever-arcana'])
   assert.equal(saved.quests?.evergreen.counts.unrelated, undefined)
   assert.equal(saved.quests?.stars, 2)
   assert.deepEqual(
@@ -924,12 +929,26 @@ assert.equal(
 for (const card of TAROT_CATALOG) {
   const meaning = traditionalMeaning(card.oracleId)
   assert.equal(meaning?.title, card.title)
+  assert.equal(kindTarotOriginalTitle('kind-robots', card.oracleId), card.title)
+  assert.equal(kindTarotOriginalTitle('superkate', card.oracleId), '')
   assert.ok(meaning?.upright.length)
   assert.ok(meaning?.reversed.length)
 }
 assert.equal(traditionalMeaning('the-newly-woken')?.title, 'The Fool')
 assert.equal(traditionalMeaning('keeper-of-cogs')?.title, 'Queen of Pentacles')
 assert.equal(traditionalMeaning('not-a-card'), null)
+assert.equal(kindTarotOriginalTitle('kind-robots', 'not-a-card'), '')
+{
+  const publicDecks = [{ slug: 'kind-robots' }, { slug: 'zuzu' }]
+  const allDecks = [...publicDecks, { slug: 'superkate' }]
+  assert.equal(resolveTarotDeckSlug(allDecks, null), 'superkate')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'kind-robots'), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'zuzu'), 'zuzu')
+  assert.equal(resolveTarotDeckSlug(publicDecks, null), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(publicDecks, 'superkate'), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'missing'), 'superkate')
+  assert.equal(resolveTarotDeckSlug([], null), 'kind-robots')
+}
 
 {
   const page = readFileSync(

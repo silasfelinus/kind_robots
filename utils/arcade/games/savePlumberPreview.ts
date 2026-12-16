@@ -56,6 +56,7 @@ import {
   neonTilesArt,
   neonTilesArtSlots,
   neonRooftopsFade,
+  chimneyRooftopsFade,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -17186,7 +17187,8 @@ export class PlumberRun implements ArcadeGameInstance {
             silicaCaveFade(this.stage.code, fadeCol) ??
             glowpipeCavernFade(this.stage.code, fadeCol) ??
             echoAqueductFade(this.stage.code, fadeCol) ??
-            neonRooftopsFade(this.stage.code, fadeCol))
+            neonRooftopsFade(this.stage.code, fadeCol) ??
+            chimneyRooftopsFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)

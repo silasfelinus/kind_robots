@@ -12,27 +12,13 @@ import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireAdminApiUser } from '../../../utils/authGuard'
 import { getQueueControl } from '../../../utils/queueControl'
+import { completedTiming, seconds } from '../../../utils/artQueueTiming'
 
 const STALE_CLAIM_MINUTES = 15
 const ACTIVE_LIMIT = 6
 const FAILURE_LIMIT = 5
 const DURATION_SAMPLE = 50
 const ERROR_EXCERPT = 160
-
-function seconds(from?: Date | null, to?: Date | null): number | null {
-  if (!from || !to) return null
-  const value = (to.getTime() - from.getTime()) / 1000
-  return value >= 0 ? Math.round(value * 10) / 10 : null
-}
-
-function median(values: number[]): number | null {
-  if (!values.length) return null
-  const sorted = [...values].sort((a, b) => a - b)
-  const mid = Math.floor(sorted.length / 2)
-  const value =
-    sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
-  return Math.round(value * 10) / 10
-}
 
 export default defineEventHandler(async (event) => {
   try {
@@ -70,7 +56,7 @@ export default defineEventHandler(async (event) => {
       }),
       prisma.artJob.findFirst({
         where: { status: 'PENDING' },
-        orderBy: { id: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         select: { id: true, createdAt: true },
       }),
       prisma.artJob.count({
@@ -109,12 +95,6 @@ export default defineEventHandler(async (event) => {
       acc[group.status] = group._count._all
       return acc
     }, {})
-    const renderSeconds = recentDone
-      .map((job) => seconds(job.claimedAt, job.updatedAt))
-      .filter((value): value is number => value !== null)
-    const waitSeconds = recentDone
-      .map((job) => seconds(job.createdAt, job.claimedAt))
-      .filter((value): value is number => value !== null)
 
     return {
       success: true,
@@ -146,9 +126,7 @@ export default defineEventHandler(async (event) => {
         window: {
           done: doneInWindow,
           failed: failedInWindow,
-          sampled: renderSeconds.length,
-          medianRenderSeconds: median(renderSeconds),
-          medianWaitSeconds: median(waitSeconds),
+          ...completedTiming(recentDone),
         },
         recentFailures: recentFailed.map((job) => ({
           id: job.id,

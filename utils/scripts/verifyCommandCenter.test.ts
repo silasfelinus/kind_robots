@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { completedTiming, seconds } from '../../server/utils/artQueueTiming'
 import {
   ART_QUEUE_STALE_MS,
   HABITATS,
@@ -66,10 +67,52 @@ assert.match(page, /motion-safe:transition-all/)
 
 // Real numbers only: durations are measured from claimedAt/updatedAt and the
 // window uses completion time rather than creation time.
-assert.match(route, /seconds\(job\.claimedAt, job\.updatedAt\)/)
+assert.match(route, /completedTiming\(recentDone\)/)
+assert.match(route, /status: 'DONE',\s*updatedAt: \{ gte: since \}/)
+assert.match(route, /orderBy: \[\{ createdAt: 'asc' \}, \{ id: 'asc' \}\]/)
 assert.match(route, /seconds\(job\.claimedAt, now\)/)
 assert.match(route, /status: 'FAILED', updatedAt: \{ gte: since \}/)
 assert.match(route, /error\.slice\(0, ERROR_EXCERPT\)/)
+
+const created = new Date('2026-12-15T01:00:00Z')
+const claimed = new Date('2026-12-15T01:10:00Z')
+const finished = new Date('2026-12-15T01:10:42Z')
+const later = new Date('2026-12-15T01:11:00Z')
+
+// Pending age, live claim age and completed processing are different clocks.
+assert.equal(seconds(created, finished), 642)
+assert.equal(seconds(claimed, later), 60)
+assert.equal(seconds(null, later), null)
+assert.equal(seconds(claimed, null), null)
+assert.equal(seconds(claimed, created), null)
+assert.equal(seconds(new Date('invalid'), finished), null)
+assert.equal(seconds(claimed, claimed), 0)
+
+const finishedRows = [
+  { createdAt: created, claimedAt: claimed, updatedAt: finished },
+  { createdAt: created, claimedAt: claimed, updatedAt: later },
+  { createdAt: created, claimedAt: null, updatedAt: finished },
+]
+assert.deepEqual(completedTiming(finishedRows), {
+  sampled: 2,
+  medianRenderSeconds: 51,
+  medianWaitSeconds: 600,
+})
+assert.deepEqual(completedTiming([]), {
+  sampled: 0,
+  medianRenderSeconds: null,
+  medianWaitSeconds: null,
+})
+assert.deepEqual(
+  completedTiming([
+    { createdAt: created, claimedAt: claimed, updatedAt: null },
+  ]),
+  {
+    sampled: 0,
+    medianRenderSeconds: null,
+    medianWaitSeconds: 600,
+  },
+)
 
 // Habitats without an adapter read as not connected, never as live.
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!

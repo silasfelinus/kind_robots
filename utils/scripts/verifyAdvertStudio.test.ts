@@ -467,9 +467,27 @@ for (const slug of [
   'zuzu-ghost-trail',
   'zuzu-showdown',
   'rainbow-bullet-hell-space-princess',
+  'k8-wildlife',
+  'superkate-wildlife',
 ]) {
   assert.equal(isHighlightPoster({ slug, name: slug, path: '/' + slug }), false)
 }
+assert.equal(
+  isHighlightPoster({
+    slug: 'old-portfolio',
+    name: 'Superkate’s Wildlife',
+    path: '/old-portfolio',
+  }),
+  false,
+)
+assert.equal(
+  isHighlightPoster({
+    slug: 'superkate-spectrum',
+    name: 'Superkate Spectrum',
+    path: '/superkate-spectrum',
+  }),
+  true,
+)
 assert.match(publicHighlights, /@click="openPoster\(view.poster\)"/)
 assert.match(publicHighlights, /aria-haspopup="dialog"/)
 assert.match(publicHighlights, /data-testid="visitor-poster-launch"/)

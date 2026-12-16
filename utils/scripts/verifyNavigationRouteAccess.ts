@@ -219,13 +219,6 @@ const serviceChannels = resolveChannels([
   {
     contentType: 'tab',
     channelKey: 'projects',
-    tabKey: 'k8-wildlife',
-    label: 'K8 Wildlife',
-    route: '/k8-wildlife',
-  },
-  {
-    contentType: 'tab',
-    channelKey: 'projects',
     tabKey: 'restricted',
     label: 'Restricted',
     route: '/restricted',
@@ -243,10 +236,7 @@ const serviceChannels = resolveChannels([
 const unrelatedViewerChannels = serviceChannels.map((channel) => ({
   ...channel,
   tabs: channel.tabs.filter(
-    (tab) =>
-      !['stylist', 'k8-wildlife', 'restricted', 'gated-direct'].includes(
-        tab.tabKey,
-      ),
+    (tab) => !['stylist', 'restricted', 'gated-direct'].includes(tab.tabKey),
   ),
 }))
 assert.equal(
@@ -255,20 +245,6 @@ assert.equal(
   }).allowed,
   true,
   'An unlisted services tab must still allow a direct link.',
-)
-assert.equal(
-  evaluateNavigationRouteAccess(serviceChannels, unrelatedViewerChannels, {
-    path: '/k8-wildlife',
-  }).allowed,
-  false,
-  'An unrelated viewer cannot open the private wildlife launch route.',
-)
-assert.equal(
-  evaluateNavigationRouteAccess(serviceChannels, serviceChannels, {
-    path: '/k8-wildlife',
-  }).allowed,
-  true,
-  'The K8 / administrator viewer can open the wildlife route.',
 )
 assert.equal(
   evaluateNavigationRouteAccess(serviceChannels, unrelatedViewerChannels, {
@@ -297,16 +273,9 @@ assert.equal(
 )
 assert.equal(isSuperkateServicesViewer({ username: 'other' }, true), true)
 assert.equal(isSuperkateServicesViewer({ username: 'other' }), false)
-assert.match(
-  readFileSync('content/channels/admin/k8-wildlife.md', 'utf8'),
-  /\nroute:\s*\/k8-wildlife\n/,
-  'The retired wildlife tab retains its original route.',
-)
-assert.doesNotMatch(
-  readFileSync('content/channels/admin/k8-wildlife.md', 'utf8'),
-  /allowDirectAccess:\s*true/,
-  'The private wildlife project must not opt into public direct-link bypass.',
-)
+assert.equal(existsSync('content/channels/admin/k8-wildlife.md'), false)
+assert.equal(existsSync('content/channels/projects/k8-wildlife.md'), false)
+assert.equal(existsSync('content/k8-wildlife.md'), false)
 
 const middlewareSource = readFileSync(
   'middleware/navigation-access.global.ts',
@@ -314,8 +283,8 @@ const middlewareSource = readFileSync(
 )
 assert.match(
   middlewareSource,
-  /to\.path === '\/k8-wildlife'\)[\s\S]*?isSuperkateServicesViewer\(userStore\.user, userStore\.isAdmin\)/,
-  'Retiring wildlife must preserve the existing private owner direct link.',
+  /if \(to\.path === '\/k8-wildlife'\) return navigateTo\('\/', \{ replace: true \}\)/,
+  'Old wildlife bookmarks return to Home for every viewer.',
 )
 assert.match(
   middlewareSource,

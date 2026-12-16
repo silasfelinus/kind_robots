@@ -91,6 +91,8 @@ assert.doesNotMatch(nav('arcade/index'), /Hybridizer/)
 assert.match(nav('projects/index'), /Hybridizer/)
 assert.match(nav('projects/tarot'), /\nlabel: Kind Tarot\n/)
 assert.equal(existsSync('content/channels/projects/k8-wildlife.md'), false)
+assert.equal(existsSync('content/channels/admin/k8-wildlife.md'), false)
+assert.equal(existsSync('content/k8-wildlife.md'), false)
 assert.match(
   read('utils/projectPlacements.ts'),
   /hybridizer: \{\s*channelKey: 'projects'/,
@@ -211,7 +213,6 @@ for (const key of [
   'dead-air',
   'emperor-art-review',
   'lora-studio',
-  'k8-wildlife',
   'project-progress',
   'arcade-audio',
   'site-stats',

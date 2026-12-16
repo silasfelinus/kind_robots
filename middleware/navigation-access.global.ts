@@ -48,6 +48,7 @@ function consumeReturnPath(): string {
 }
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (to.path === '/k8-wildlife') return navigateTo('/', { replace: true })
   if (import.meta.server) return
 
   const nuxtApp = useNuxtApp()
@@ -93,7 +94,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     if (!access.matched || access.allowed) return
 
     if (
-      (to.path === '/abode-desk' || to.path === '/k8-wildlife') &&
+      to.path === '/abode-desk' &&
       isSuperkateServicesViewer(userStore.user, userStore.isAdmin)
     ) {
       return

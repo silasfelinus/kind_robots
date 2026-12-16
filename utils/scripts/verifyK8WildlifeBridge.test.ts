@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   K8_ANIMALS,
   K8_PROFILE_FIELDS,
@@ -47,7 +47,7 @@ const bridge = read('server/utils/k8Bridge.ts')
 const getter = read('server/api/k8/fund.get.ts')
 const setter = read('server/api/k8/fund/risk.put.ts')
 const profiles = read('server/api/k8/fund/levels.put.ts')
-const stage = read('components/art/k8-wildlife-launcher.vue')
+const middleware = read('middleware/navigation-access.global.ts')
 assert.match(bridge, /requireHumanApiUser\(event\)/)
 assert.match(bridge, /isSuperkateServicesViewer\(auth\.user, auth\.isAdmin\)/)
 assert.match(bridge, /auth\.isAdmin/)
@@ -59,8 +59,9 @@ assert.match(setter, /requireK8Viewer\(event, true\)/)
 assert.match(setter, /fingerprint/)
 assert.match(profiles, /requireK8Viewer\(event, true\)/)
 assert.match(profiles, /K8_PROFILE_FIELDS/)
-assert.match(stage, /type="range"/)
-assert.match(stage, /v-for="\(item, index\) in K8_ANIMALS"/)
-assert.match(stage, /confirmOpen/)
-assert.match(stage, /k8\.saveProfile/)
-assert.doesNotMatch(stage, /Open my Wildlife portfolio/)
+assert.equal(existsSync('components/art/k8-wildlife-launcher.vue'), false)
+assert.equal(existsSync('content/k8-wildlife.md'), false)
+assert.match(
+  middleware,
+  /to\.path === '\/k8-wildlife'\) return navigateTo\('\/'/,
+)

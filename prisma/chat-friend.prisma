@@ -21,6 +21,7 @@ model ChatThread {
   lastMessageAt  DateTime?
   summary        String?       @db.Text
   muteFirstTexts Boolean       @default(false)
+  callVoice      String?       @db.VarChar(40)
   messages       ChatMessage[]
 
   @@unique([userId, partnerKey])
@@ -112,4 +113,34 @@ model PartnerBond {
 
   @@unique([userId, partnerKey])
   @@index([userId, firstTextAt])
+}
+
+/// Chat Friend voice calls (chat-friend phase 4). One live call at a time,
+/// because calls share the home GPU with art: while a call is RINGING or
+/// CONNECTED the art claim hands out no new work, so the local text model can
+/// answer call turns quickly. RINGING waits for the running art job to finish;
+/// CONNECTED is the live call. heartbeatAt is the caller's last poll, so a
+/// closed tab ends the call. Call turns are ChatMessage rows with kind CALL in
+/// the call's thread, and the call leaves a CALL_SUMMARY message behind.
+/// status, endReason are short strings validated by utils/chatFriendCall.ts.
+model ChatCall {
+  id          Int       @id @default(autoincrement())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+  threadId    Int
+  userId      Int
+  partnerKey  String    @db.VarChar(40)
+  status      String    @default("RINGING") @db.VarChar(16)
+  artWasBusy  Boolean   @default(false)
+  connectedAt DateTime?
+  endedAt     DateTime?
+  heartbeatAt DateTime  @default(now())
+  lastTurnAt  DateTime?
+  turnCount   Int       @default(0)
+  endReason   String?   @db.VarChar(24)
+  endedBy     String?   @db.VarChar(255)
+
+  @@index([status])
+  @@index([threadId, id])
+  @@index([userId, createdAt])
 }

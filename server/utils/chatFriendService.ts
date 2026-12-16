@@ -40,8 +40,11 @@ import {
   CHAT_FRIEND_PRESET_SLUGS,
   presetBySlug,
 } from '@/utils/chatFriendPresets'
+import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 
 export const CHAT_FRIEND_CONTROL_ID = 3
+
+const CALL_KIND = CHAT_CALL_TURN_KIND
 
 type ChatAuth = Awaited<ReturnType<typeof requireVoiceSettingUser>>
 
@@ -384,7 +387,7 @@ export async function syncThreadReplies(threadId: number) {
       status: { in: ['DELIVERED', 'READ'] },
       textJobId: { not: null },
     },
-    select: { id: true, status: true, textJobId: true },
+    select: { id: true, kind: true, status: true, textJobId: true },
   })
   if (!waiting.length) return
   const jobs = await prisma.textJob.findMany({
@@ -411,10 +414,12 @@ export async function syncThreadReplies(threadId: number) {
           data: { status: 'DONE' },
         })
         if (claimed.count !== 1) return
+        const onCall = message.kind === CALL_KIND
         await tx.chatMessage.updateMany({
           where: {
             threadId,
             sender: 'USER',
+            kind: onCall ? CALL_KIND : { not: CALL_KIND },
             status: 'DELIVERED',
             textJobId: null,
             id: { lt: message.id },
@@ -426,7 +431,7 @@ export async function syncThreadReplies(threadId: number) {
           data: {
             threadId,
             sender: 'PARTNER',
-            kind: 'TEXT',
+            kind: onCall ? CALL_KIND : 'TEXT',
             content: reply.content,
             expression: reply.expression,
             status: 'DONE',
@@ -436,7 +441,9 @@ export async function syncThreadReplies(threadId: number) {
         })
         await tx.chatThread.update({
           where: { id: threadId },
-          data: { lastMessageAt: now, unreadCount: { increment: 1 } },
+          data: onCall
+            ? { lastMessageAt: now }
+            : { lastMessageAt: now, unreadCount: { increment: 1 } },
         })
       })
       continue
@@ -485,6 +492,7 @@ export async function ensureReplyJob(
     where: {
       threadId: thread.id,
       sender: 'USER',
+      kind: { not: CALL_KIND },
       status: 'DELIVERED',
       textJobId: null,
     },

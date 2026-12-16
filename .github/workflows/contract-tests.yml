@@ -101,6 +101,9 @@ jobs:
       - name: Chat Friend memory contract
         run: npm run test:chat-friend-memory
 
+      - name: Chat Friend voice calls contract
+        run: npm run test:chat-friend-calls
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

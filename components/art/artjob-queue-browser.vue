@@ -258,6 +258,55 @@
             }}</span>
           </button>
 
+          <button
+            v-if="artJobStore.callHold?.canProtect"
+            type="button"
+            class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+            :class="
+              artJobStore.callHold.protectArt.protected
+                ? 'btn-info'
+                : 'btn-info btn-outline'
+            "
+            :aria-pressed="artJobStore.callHold.protectArt.protected"
+            :disabled="artJobStore.updatingCallHold"
+            :title="
+              artJobStore.callHold.protectArt.protected
+                ? 'Art is protected: voice calls cannot pause it'
+                : 'Keep voice calls from pausing art'
+            "
+            data-testid="artjob-protect-art"
+            @click="
+              artJobStore.setProtectArt(
+                !artJobStore.callHold.protectArt.protected,
+              )
+            "
+          >
+            <icon name="kind-icon:shield" class="size-3" />
+            {{
+              artJobStore.callHold.protectArt.protected
+                ? 'Art protected'
+                : 'Protect art'
+            }}
+          </button>
+
+          <span
+            v-if="artJobStore.callHold?.call"
+            class="badge badge-warning h-6 gap-1 text-[10px]"
+            data-testid="artjob-call-hold"
+          >
+            <icon name="kind-icon:phone" class="size-3" />
+            {{ artJobStore.callHold.call.caller }}'s voice call has art paused
+            <button
+              v-if="artJobStore.callHold.canProtect"
+              type="button"
+              class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
+              :disabled="artJobStore.updatingCallHold"
+              @click="artJobStore.endVoiceCall()"
+            >
+              Unpause art
+            </button>
+          </span>
+
           <maturity-filter-toggle
             :model-value="artJobStore.jobMaturityFilter"
             aria-label="ArtJob maturity filter"

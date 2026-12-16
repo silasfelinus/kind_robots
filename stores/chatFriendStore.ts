@@ -46,6 +46,12 @@ type ThreadDetail = {
   awayLine: string | null
   canEditAwayLines: boolean
   awayLines: string[]
+  calls?: {
+    voice: string
+    protectArt: boolean
+    liveCallId: number | null
+    lineBusy: boolean
+  }
 }
 
 const FAST_POLL_MS = 2500

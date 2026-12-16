@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
+import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
 import type { DailyDreamPitchIngredientLabels } from '@/utils/dailyDreamRecipeComposer'
 import { loadDreamReferenceArt } from '@/utils/dailyDreamReferenceArt'
 import type {
@@ -169,6 +170,7 @@ export const useDailyDreamRequestStore = defineStore(
       output: Pick<DailyDreamOutputRow, 'outputKey' | 'revision'>,
       pitchId: number,
       comment?: string,
+      imageModel?: DailyDreamImageModelChoice | null,
     ): Promise<DailyDreamDraft> {
       const result = await performFetch<DailyDreamDraft>(
         `${endpoint}/${request.id}/outputs/${encodeURIComponent(output.outputKey)}`,
@@ -178,6 +180,7 @@ export const useDailyDreamRequestStore = defineStore(
             revision: output.revision,
             pitchId,
             comment: comment ?? null,
+            ...(imageModel === undefined ? {} : { imageModel }),
           }),
         },
       )

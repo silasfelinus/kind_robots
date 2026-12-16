@@ -1,3 +1,8 @@
+import {
+  normalizeDailyDreamImageModel,
+  type DailyDreamImageModelChoice,
+} from './dailyDreamImageModel'
+
 // Daily Dream Studio request and output lifecycle.
 //
 // A request moves draft -> queued -> pitching -> awaiting selection -> queued
@@ -157,6 +162,7 @@ export type DailyDreamSelectionInput = {
   revision: number
   pitchId: number
   comment: string | null
+  imageModel?: DailyDreamImageModelChoice | null
 }
 
 function positiveInt(value: unknown, label: string): number {
@@ -181,7 +187,7 @@ export function normalizeDailyDreamSelection(
   const body = value as Record<string, unknown>
   if (
     Object.keys(body).some(
-      (key) => !['revision', 'pitchId', 'comment'].includes(key),
+      (key) => !['revision', 'pitchId', 'comment', 'imageModel'].includes(key),
     )
   ) {
     throw new Error('Unexpected selection field.')
@@ -200,5 +206,17 @@ export function normalizeDailyDreamSelection(
     }
     comment = body.comment.trim() || null
   }
-  return { revision, pitchId, comment }
+  return {
+    revision,
+    pitchId,
+    comment,
+    ...(body.imageModel === undefined
+      ? {}
+      : {
+          imageModel:
+            body.imageModel === null
+              ? null
+              : normalizeDailyDreamImageModel(body.imageModel),
+        }),
+  }
 }

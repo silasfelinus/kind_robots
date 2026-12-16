@@ -19,7 +19,10 @@ import {
   type DailyDreamSelectionInput,
 } from '~/utils/dailyDreamLifecycle'
 import { normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
+import { dailyDreamImageModelsEqual } from '~/utils/dailyDreamImageModel'
 import {
+  dailyDreamInputWithOutputModel,
+  dailyDreamReviewModelSnapshot,
   readDailyDreamStoredInput,
   withDailyDreamImageModelDigests,
   type DailyDreamImageModelDigests,
@@ -212,19 +215,50 @@ export async function selectDailyDreamPitch(
   const replay = current.Outputs.find(
     (output) => output.outputKey === outputKey,
   )
+  const previous = current.input.outputs.find(
+    (output) => output.key === outputKey,
+  )
+  if (!previous) {
+    throw createError({ statusCode: 404, message: 'Output not found.' })
+  }
+  const changeModel =
+    selection.imageModel !== undefined &&
+    !dailyDreamImageModelsEqual(previous.imageModel, selection.imageModel)
   if (
     replay?.status === 'READY' &&
     replay.selectedPitchId === selection.pitchId &&
     replay.selectionComment === selection.comment &&
-    replay.revision === selection.revision + 1
+    replay.revision === selection.revision + 1 &&
+    !changeModel
   ) {
     return current
+  }
+  let resolvedDigest: string | undefined
+  if (changeModel) {
+    if (
+      !DAILY_DREAM_SELECTABLE_REQUEST_STATUSES.includes(
+        current.status as DailyDreamRequestStatus,
+      )
+    )
+      changed()
+    const input = dailyDreamInputWithOutputModel(
+      current.input,
+      outputKey,
+      selection.imageModel ?? null,
+    )
+    const output = input.outputs.find((output) => output.key === outputKey)!
+    const { digests } = await resolveDailyDreamOutputModels(auth, current, {
+      ...input,
+      outputs: [output],
+    })
+    resolvedDigest = digests[outputKey]
   }
   await prisma.$transaction(async (tx) => {
     const locked = await tx.dailyDreamRequest.updateMany({
       where: {
         id,
         ...owner,
+        ...(changeModel ? { revision: current.revision } : {}),
         status: { in: [...DAILY_DREAM_SELECTABLE_REQUEST_STATUSES] },
       },
       data: { revision: { increment: 1 } },
@@ -276,6 +310,29 @@ export async function selectDailyDreamPitch(
       },
     })
     if (!updated.count) changed()
+    let modelSnapshot:
+      ReturnType<typeof dailyDreamReviewModelSnapshot> | undefined
+    if (changeModel) {
+      const row = await tx.dailyDreamRequest.findUnique({
+        where: { id },
+        select: { input: true },
+      })
+      if (!row) changed()
+      try {
+        modelSnapshot = dailyDreamReviewModelSnapshot(
+          row.input,
+          outputKey,
+          selection.imageModel ?? null,
+          resolvedDigest,
+        )
+      } catch (error) {
+        throw createError({
+          statusCode: 400,
+          message:
+            error instanceof Error ? error.message : 'Invalid image model.',
+        })
+      }
+    }
     const siblings = await tx.dailyDreamOutput.findMany({
       where: { requestId: id },
       select: { status: true },
@@ -283,6 +340,7 @@ export async function selectDailyDreamPitch(
     await tx.dailyDreamRequest.update({
       where: { id },
       data: {
+        ...(modelSnapshot ? { input: modelSnapshot } : {}),
         status: dailyDreamStatusAfterSelection(
           siblings.map((sibling) => sibling.status),
         ),

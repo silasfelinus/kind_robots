@@ -8,9 +8,7 @@ assert.equal(def.name, 'Market Clock Spire')
 assert.ok(def.trapezeGear)
 assert.equal(parseStage(def).spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.ok(
-  parseStage(def).spawns.some(
-    (s) => s.kind === 'checkpoint' && s.col === 266,
-  ),
+  parseStage(def).spawns.some((s) => s.kind === 'checkpoint' && s.col === 266),
 )
 
 // Start in the existing sealed clock chamber to isolate the moving reward.
@@ -22,9 +20,7 @@ const run = new PlumberRun(
       ...def,
       rows: def.rows.map((line, row) => {
         const clean = line.replace('@', '.')
-        return row === 7
-          ? clean.slice(0, 185) + '@' + clean.slice(186)
-          : clean
+        return row === 7 ? clean.slice(0, 185) + '@' + clean.slice(186) : clean
       }),
     },
   },

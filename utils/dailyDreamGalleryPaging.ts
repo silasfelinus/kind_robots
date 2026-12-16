@@ -12,9 +12,7 @@ export function mergeDailyDreamGalleryPage<T extends { id: number }>(
   return {
     items: [...items.values()],
     nextAfter:
-      nextAfter !== null &&
-      Number.isSafeInteger(nextAfter) &&
-      nextAfter > after
+      nextAfter !== null && Number.isSafeInteger(nextAfter) && nextAfter > after
         ? nextAfter
         : null,
   }
@@ -26,7 +24,8 @@ export function dailyDreamGalleryNearEnd(
 ) {
   return (
     viewport.clientHeight > 0 &&
-    viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= threshold
+    viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <=
+      threshold
   )
 }
 

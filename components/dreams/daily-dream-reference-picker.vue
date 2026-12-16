@@ -37,10 +37,10 @@
       >
     </button>
     <button
+      ref="browserTrigger"
       type="button"
       class="flex items-center gap-1 rounded-full border border-dashed border-primary/60 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-40"
       :disabled="!canAdd"
-      ref="browserTrigger"
       @click="openBrowser"
     >
       <Icon name="kind-icon:plus" class="size-3.5" />

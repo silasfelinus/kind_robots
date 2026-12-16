@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { dailyDreamGalleryCategory, dailyDreamGalleryNearEnd, mergeDailyDreamGalleryPage } from '../dailyDreamGalleryPaging'
+import {
+  dailyDreamGalleryCategory,
+  dailyDreamGalleryNearEnd,
+  mergeDailyDreamGalleryPage,
+} from '../dailyDreamGalleryPaging'
 import {
   dailyDreamRecipeRollForSelection,
   normalizeDailyDreamRecipeSlots,
@@ -229,18 +233,40 @@ assert.ok(
 )
 assert.ok(referencePicker.includes('nextAfter.value !== after'))
 assert.ok(referencePicker.includes('search.value.trim() !== loadedSearch'))
-assert.ok(referencePicker.includes('if (epoch === requestEpoch) loadMoreOnScroll()'))
+assert.ok(
+  referencePicker.includes('if (epoch === requestEpoch) loadMoreOnScroll()'),
+)
 assert.ok(referencePicker.includes('browserTrigger.value?.focus'))
 const mergedGalleryPage = mergeDailyDreamGalleryPage(
-  [{ id: 1 }, { id: 2 }], [{ id: 2 }, { id: 3 }, { id: 3 }], 2, 3,
+  [{ id: 1 }, { id: 2 }],
+  [{ id: 2 }, { id: 3 }, { id: 3 }],
+  2,
+  3,
 )
-assert.deepEqual(mergedGalleryPage, { items: [{ id: 1 }, { id: 2 }, { id: 3 }], nextAfter: 3 })
+assert.deepEqual(mergedGalleryPage, {
+  items: [{ id: 1 }, { id: 2 }, { id: 3 }],
+  nextAfter: 3,
+})
 assert.equal(mergeDailyDreamGalleryPage([], [], 3, 3).nextAfter, null)
 assert.equal(mergeDailyDreamGalleryPage([], [], 3, 2).nextAfter, null)
 assert.equal(mergeDailyDreamGalleryPage([], [], 3, null).nextAfter, null)
-assert.ok(dailyDreamGalleryNearEnd({ scrollHeight: 100, scrollTop: 0, clientHeight: 400 }))
-assert.ok(!dailyDreamGalleryNearEnd({ scrollHeight: 1000, scrollTop: 0, clientHeight: 400 }))
-assert.ok(!dailyDreamGalleryNearEnd({ scrollHeight: 0, scrollTop: 0, clientHeight: 0 }))
+assert.ok(
+  dailyDreamGalleryNearEnd({
+    scrollHeight: 100,
+    scrollTop: 0,
+    clientHeight: 400,
+  }),
+)
+assert.ok(
+  !dailyDreamGalleryNearEnd({
+    scrollHeight: 1000,
+    scrollTop: 0,
+    clientHeight: 400,
+  }),
+)
+assert.ok(
+  !dailyDreamGalleryNearEnd({ scrollHeight: 0, scrollTop: 0, clientHeight: 0 }),
+)
 assert.equal(dailyDreamGalleryCategory('GENRE', ['ANIMAL', 'STYLE']), null)
 assert.equal(dailyDreamGalleryCategory('GENRE', ['GENRE', 'STYLE']), 'GENRE')
 assert.ok(references.includes('loadFacetCatalogEntries('))

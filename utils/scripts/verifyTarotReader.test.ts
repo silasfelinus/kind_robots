@@ -334,7 +334,11 @@ assert.equal(
 )
 assert.equal(
   TAROT_DECK_SEEDS.find((seed) => seed.slug === 'superkate')?.isPublic,
-  false,
+  true,
+)
+assert.equal(
+  TAROT_DECK_SEEDS.find((seed) => seed.slug === 'zuzu')?.isPublic,
+  true,
 )
 
 // --- Account save: one validated shape for browser and account storage ---

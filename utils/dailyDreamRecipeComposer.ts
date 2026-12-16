@@ -20,7 +20,9 @@ export function composeDailyDreamRecipeInput(
     return normalizeDailyDreamInput({
       ...rest,
       version: 1,
-      outputs: input.outputs.map(({ ingredients: _slots, ...output }) => output),
+      outputs: input.outputs.map(
+        ({ ingredients: _slots, ...output }) => output,
+      ),
     })
   }
 
@@ -37,7 +39,12 @@ export function composeDailyDreamRecipeInput(
       let key = 'legacy-' + reference.kind + '-' + sequence
       while (keys.has(key)) key = 'legacy-' + reference.kind + '-' + ++sequence
       keys.add(key)
-      slots.push({ key, type: 'resource', mode: 'random', kind: reference.kind })
+      slots.push({
+        key,
+        type: 'resource',
+        mode: 'random',
+        kind: reference.kind,
+      })
     }
     return { references: fixed, ingredients: slots }
   }

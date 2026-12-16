@@ -120,7 +120,11 @@
                   {{ output.direction || 'Tap to add a detail' }}
                 </p>
                 <p
-                  v-if="output.facetIds.length || output.references?.length || output.ingredients?.length"
+                  v-if="
+                    output.facetIds.length ||
+                    output.references?.length ||
+                    output.ingredients?.length
+                  "
                   class="text-[11px] font-bold text-primary"
                 >
                   {{
@@ -133,7 +137,11 @@
                       ? output.references.length + ' resources'
                       : ''
                   }}
-                  {{ output.ingredients?.length ? output.ingredients.length + ' recipe slots' : '' }}
+                  {{
+                    output.ingredients?.length
+                      ? output.ingredients.length + ' recipe slots'
+                      : ''
+                  }}
                 </p>
               </div>
             </button>
@@ -685,7 +693,10 @@ import {
 } from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 import { composeDailyDreamRecipeInput } from '@/utils/dailyDreamRecipeComposer'
-import { DAILY_DREAM_MAX_RECIPE_SLOTS, type DailyDreamRecipeSlot } from '@/utils/dailyDreamRecipe'
+import {
+  DAILY_DREAM_MAX_RECIPE_SLOTS,
+  type DailyDreamRecipeSlot,
+} from '@/utils/dailyDreamRecipe'
 import { dailyDreamQueueControls } from '@/utils/dailyDreamQueueUi'
 import {
   dailyDreamCanEditQueued,
@@ -833,15 +844,26 @@ const remainingReferences = computed(() =>
 )
 
 function remainingIngredients(output?: DailyDreamOutputInput): number {
-  const count = (slots: DailyDreamRecipeSlot[] = [], references: DailyDreamReference[] = []) =>
-    slots.length + references.filter((reference) => reference.mode === 'random').length
+  const count = (
+    slots: DailyDreamRecipeSlot[] = [],
+    references: DailyDreamReference[] = [],
+  ) =>
+    slots.length +
+    references.filter((reference) => reference.mode === 'random').length
   const shared = count(sharedIngredients.value, sharedReferences.value)
-  const counts = outputs.value.map((item) => count(item.ingredients, item.references))
-  const local = output ? count(output.ingredients, output.references) : Math.max(0, ...counts)
-  return Math.max(0, Math.min(
-    DAILY_DREAM_MAX_RECIPE_SLOTS - shared - local,
-    48 - shared - counts.reduce((sum, value) => sum + value, 0),
-  ))
+  const counts = outputs.value.map((item) =>
+    count(item.ingredients, item.references),
+  )
+  const local = output
+    ? count(output.ingredients, output.references)
+    : Math.max(0, ...counts)
+  return Math.max(
+    0,
+    Math.min(
+      DAILY_DREAM_MAX_RECIPE_SLOTS - shared - local,
+      48 - shared - counts.reduce((sum, value) => sum + value, 0),
+    ),
+  )
 }
 
 function effectiveFacetSummary(output: DailyDreamOutputInput): string {
@@ -926,7 +948,9 @@ function openDraft(draft: DailyDreamDraft) {
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
-  sharedIngredients.value = (draft.input.sharedIngredients ?? []).map((slot) => ({ ...slot }))
+  sharedIngredients.value = (draft.input.sharedIngredients ?? []).map(
+    (slot) => ({ ...slot }),
+  )
   recipeVersion.value = draft.input.version
   provider.value =
     draft.status === 'DRAFT'
@@ -952,15 +976,15 @@ async function saveDraft(submit = false) {
   try {
     requestKey ||= crypto.randomUUID()
     const input = composeDailyDreamRecipeInput({
-          version: recipeVersion.value,
-          provider: provider.value,
-          pitchCount: pitchCount.value,
-          sharedDirection: sharedDirection.value,
-          sharedFacetIds: sharedFacetIds.value,
-          sharedReferences: sharedReferences.value,
-          sharedIngredients: sharedIngredients.value,
-          outputs: outputs.value,
-        })
+      version: recipeVersion.value,
+      provider: provider.value,
+      pitchCount: pitchCount.value,
+      sharedDirection: sharedDirection.value,
+      sharedFacetIds: sharedFacetIds.value,
+      sharedReferences: sharedReferences.value,
+      sharedIngredients: sharedIngredients.value,
+      outputs: outputs.value,
+    })
     if (input.version === 2) {
       recipeVersion.value = 2
       sharedReferences.value = input.sharedReferences ?? []

@@ -19,13 +19,22 @@
       @click.self="open = false"
       @keydown.esc.stop="open = false"
     >
-      <section class="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-2xl">
-        <header class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 p-3">
+      <section
+        class="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-2xl"
+      >
+        <header
+          class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 p-3"
+        >
           <h3 class="font-serif text-xl font-black">{{ label }}</h3>
-          <span class="text-xs opacity-60">Random ingredients roll for each pitch</span>
+          <span class="text-xs opacity-60"
+            >Random ingredients roll for each pitch</span
+          >
         </header>
         <div class="kr-scroll min-h-0 flex-1 space-y-2 p-3">
-          <p v-if="!modelValue.length" class="py-5 text-center text-sm opacity-70">
+          <p
+            v-if="!modelValue.length"
+            class="py-5 text-center text-sm opacity-70"
+          >
             Combine phrases, Facets and resources in any order.
           </p>
           <div
@@ -33,12 +42,27 @@
             :key="slot.key"
             class="flex items-center gap-2 rounded-xl border border-base-300 bg-base-200/50 p-2"
           >
-            <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-300">
-              <Icon :name="slot.type === 'phrase' ? 'kind-icon:edit' : slot.mode === 'random' ? 'kind-icon:dice' : 'kind-icon:lock'" class="size-4" />
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-lg bg-base-300"
+            >
+              <Icon
+                :name="
+                  slot.type === 'phrase'
+                    ? 'kind-icon:edit'
+                    : slot.mode === 'random'
+                      ? 'kind-icon:dice'
+                      : 'kind-icon:lock'
+                "
+                class="size-4"
+              />
             </span>
             <div class="min-w-0 flex-1">
               <template v-if="slot.type === 'phrase'">
-                <label class="text-xs font-bold opacity-70" :for="'phrase-' + slot.key">Phrase</label>
+                <label
+                  class="text-xs font-bold opacity-70"
+                  :for="'phrase-' + slot.key"
+                  >Phrase</label
+                >
                 <input
                   :id="'phrase-' + slot.key"
                   :value="slot.text"
@@ -46,23 +70,51 @@
                   class="input input-sm input-bordered w-full"
                   placeholder="Vampire hunter"
                   :disabled="disabled"
-                  @input="replace(index, { ...slot, text: ($event.target as HTMLInputElement).value })"
+                  @input="
+                    replace(index, {
+                      ...slot,
+                      text: ($event.target as HTMLInputElement).value,
+                    })
+                  "
                 />
               </template>
-              <template v-else-if="slot.type === 'facet' && slot.mode === 'random'">
-                <label class="text-xs font-bold opacity-70" :for="'taxonomy-' + slot.key">Random Facet</label>
+              <template
+                v-else-if="slot.type === 'facet' && slot.mode === 'random'"
+              >
+                <label
+                  class="text-xs font-bold opacity-70"
+                  :for="'taxonomy-' + slot.key"
+                  >Random Facet</label
+                >
                 <select
                   :id="'taxonomy-' + slot.key"
                   :value="slot.taxonomy"
                   class="select select-sm select-bordered w-full"
                   :disabled="disabled"
-                  @change="replace(index, { ...slot, taxonomy: ($event.target as HTMLSelectElement).value })"
+                  @change="
+                    replace(index, {
+                      ...slot,
+                      taxonomy: ($event.target as HTMLSelectElement).value,
+                    })
+                  "
                 >
-                  <option v-for="taxonomy in taxonomies" :key="taxonomy" :value="taxonomy">{{ taxonomyLabel(taxonomy) }}</option>
+                  <option
+                    v-for="taxonomy in taxonomies"
+                    :key="taxonomy"
+                    :value="taxonomy"
+                  >
+                    {{ taxonomyLabel(taxonomy) }}
+                  </option>
                 </select>
               </template>
-              <template v-else-if="slot.type === 'resource' && slot.mode === 'random'">
-                <label class="text-xs font-bold opacity-70" :for="'kind-' + slot.key">Random resource</label>
+              <template
+                v-else-if="slot.type === 'resource' && slot.mode === 'random'"
+              >
+                <label
+                  class="text-xs font-bold opacity-70"
+                  :for="'kind-' + slot.key"
+                  >Random resource</label
+                >
                 <select
                   :id="'kind-' + slot.key"
                   :value="slot.kind"
@@ -70,12 +122,16 @@
                   :disabled="disabled"
                   @change="replaceRandomResource(index, slot.key, $event)"
                 >
-                  <option v-for="kind in kinds" :key="kind" :value="kind">{{ dailyDreamReferenceLabel(kind) }}</option>
+                  <option v-for="kind in kinds" :key="kind" :value="kind">
+                    {{ dailyDreamReferenceLabel(kind) }}
+                  </option>
                 </select>
               </template>
               <template v-else-if="slot.type === 'facet'">
                 <p class="text-xs font-bold opacity-70">Fixed Facet</p>
-                <p class="truncate text-sm font-semibold">{{ facetLabel(slot.id) }}</p>
+                <p class="truncate text-sm font-semibold">
+                  {{ facetLabel(slot.id) }}
+                </p>
               </template>
               <daily-dream-reference-picker
                 v-else
@@ -90,17 +146,73 @@
               />
             </div>
             <div class="flex shrink-0 flex-col">
-              <button type="button" class="btn btn-ghost btn-xs" :disabled="disabled || index === 0" :aria-label="'Move ingredient ' + (index + 1) + ' up'" @click="move(index, -1)">↑</button>
-              <button type="button" class="btn btn-ghost btn-xs" :disabled="disabled || index === modelValue.length - 1" :aria-label="'Move ingredient ' + (index + 1) + ' down'" @click="move(index, 1)">↓</button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                :disabled="disabled || index === 0"
+                :aria-label="'Move ingredient ' + (index + 1) + ' up'"
+                @click="move(index, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                :disabled="disabled || index === modelValue.length - 1"
+                :aria-label="'Move ingredient ' + (index + 1) + ' down'"
+                @click="move(index, 1)"
+              >
+                ↓
+              </button>
             </div>
-            <button type="button" class="btn btn-ghost btn-xs text-error" :disabled="disabled" :aria-label="'Remove ingredient ' + (index + 1)" @click="remove(index)">×</button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs text-error"
+              :disabled="disabled"
+              :aria-label="'Remove ingredient ' + (index + 1)"
+              @click="remove(index)"
+            >
+              ×
+            </button>
           </div>
           <div v-if="canAdd" class="flex flex-wrap gap-1 pt-2">
-            <button type="button" class="btn btn-outline btn-xs" @click="addPhrase">+ Phrase</button>
-            <button type="button" class="btn btn-outline btn-xs" @click="addRandomFacet">+ Random Facet</button>
-            <button type="button" class="btn btn-outline btn-xs" @click="addRandomResource">+ Random resource</button>
-            <button type="button" class="btn btn-ghost btn-xs" @click="fixedPicker = fixedPicker === 'facet' ? null : 'facet'">+ Fixed Facet</button>
-            <button type="button" class="btn btn-ghost btn-xs" @click="fixedPicker = fixedPicker === 'resource' ? null : 'resource'">+ Fixed resource</button>
+            <button
+              type="button"
+              class="btn btn-outline btn-xs"
+              @click="addPhrase"
+            >
+              + Phrase
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-xs"
+              @click="addRandomFacet"
+            >
+              + Random Facet
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-xs"
+              @click="addRandomResource"
+            >
+              + Random resource
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              @click="fixedPicker = fixedPicker === 'facet' ? null : 'facet'"
+            >
+              + Fixed Facet
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              @click="
+                fixedPicker = fixedPicker === 'resource' ? null : 'resource'
+              "
+            >
+              + Fixed resource
+            </button>
           </div>
           <art-facet-selector
             v-if="canAdd && fixedPicker === 'facet'"
@@ -128,10 +240,22 @@
             @update:model-value="addFixedResources"
           />
         </div>
-        <footer class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3">
-          <p v-if="emptyPhrase" class="text-xs text-error" role="alert">Enter text for each phrase before saving.</p>
-          <span v-else class="text-xs opacity-65">{{ modelValue.length }} ingredients</span>
-          <button type="button" class="btn btn-primary btn-sm" @click="open = false">Done</button>
+        <footer
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3"
+        >
+          <p v-if="emptyPhrase" class="text-xs text-error" role="alert">
+            Enter text for each phrase before saving.
+          </p>
+          <span v-else class="text-xs opacity-65"
+            >{{ modelValue.length }} ingredients</span
+          >
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            @click="open = false"
+          >
+            Done
+          </button>
         </footer>
       </section>
     </div>
@@ -175,12 +299,19 @@ const emptyPhrase = computed(() =>
   props.modelValue.some((slot) => slot.type === 'phrase' && !slot.text.trim()),
 )
 const taxonomyLabel = (value: string) =>
-  value.toLowerCase().replaceAll('_', ' ').replace(/^./, (char) => char.toUpperCase())
+  value
+    .toLowerCase()
+    .replaceAll('_', ' ')
+    .replace(/^./, (char) => char.toUpperCase())
 function facetLabel(id: number) {
   const facet = catalog.entries.find((entry) => entry.id === id)
-  if (!facet || !facet.isActive ||
+  if (
+    !facet ||
+    !facet.isActive ||
     (!facet.isPublic && (props.isPublic || facet.userId !== user.userId)) ||
-    (facet.isMature && (!props.isMature || !user.showMature))) return 'Facet #' + id
+    (facet.isMature && (!props.isMature || !user.showMature))
+  )
+    return 'Facet #' + id
   return facet.title
 }
 function append(slot: DailyDreamRecipeSlot) {
@@ -191,40 +322,74 @@ function addPhrase() {
   append({ key: crypto.randomUUID(), type: 'phrase', text: '' })
 }
 function addRandomFacet() {
-  append({ key: crypto.randomUUID(), type: 'facet', mode: 'random', taxonomy: taxonomies[0]! })
+  append({
+    key: crypto.randomUUID(),
+    type: 'facet',
+    mode: 'random',
+    taxonomy: taxonomies[0]!,
+  })
 }
 function addRandomResource() {
-  append({ key: crypto.randomUUID(), type: 'resource', mode: 'random', kind: dailyDreamDefaultReferenceKind(props.outputKind) })
+  append({
+    key: crypto.randomUUID(),
+    type: 'resource',
+    mode: 'random',
+    kind: dailyDreamDefaultReferenceKind(props.outputKind),
+  })
 }
 function addFixedFacets(ids: number[]) {
   if (!canAdd.value || !ids.length) return
-  const additions: DailyDreamRecipeSlot[] = ids.slice(0, props.remaining).map((id) => ({
-    key: crypto.randomUUID(), type: 'facet', mode: 'fixed', id,
-  }))
+  const additions: DailyDreamRecipeSlot[] = ids
+    .slice(0, props.remaining)
+    .map((id) => ({
+      key: crypto.randomUUID(),
+      type: 'facet',
+      mode: 'fixed',
+      id,
+    }))
   emit('update:modelValue', [...props.modelValue, ...additions])
   fixedPicker.value = null
 }
 function addFixedResources(references: DailyDreamReference[]) {
   if (!canAdd.value) return
-  const additions: DailyDreamRecipeSlot[] = references.flatMap((reference) =>
-    reference.mode === 'fixed'
-      ? [{ key: crypto.randomUUID(), type: 'resource' as const, mode: 'fixed' as const, kind: reference.kind, id: reference.id }]
-      : [],
-  ).slice(0, props.remaining)
+  const additions: DailyDreamRecipeSlot[] = references
+    .flatMap((reference) =>
+      reference.mode === 'fixed'
+        ? [
+            {
+              key: crypto.randomUUID(),
+              type: 'resource' as const,
+              mode: 'fixed' as const,
+              kind: reference.kind,
+              id: reference.id,
+            },
+          ]
+        : [],
+    )
+    .slice(0, props.remaining)
   if (!additions.length) return
   emit('update:modelValue', [...props.modelValue, ...additions])
   fixedPicker.value = null
 }
 function replace(index: number, slot: DailyDreamRecipeSlot) {
   if (props.disabled) return
-  emit('update:modelValue', props.modelValue.map((current, i) => i === index ? slot : current))
+  emit(
+    'update:modelValue',
+    props.modelValue.map((current, i) => (i === index ? slot : current)),
+  )
 }
 function replaceRandomResource(index: number, key: string, event: Event) {
-  const kind = kinds.find((value) => value === (event.target as HTMLSelectElement).value)
+  const kind = kinds.find(
+    (value) => value === (event.target as HTMLSelectElement).value,
+  )
   if (kind) replace(index, { key, type: 'resource', mode: 'random', kind })
 }
 function remove(index: number) {
-  if (!props.disabled) emit('update:modelValue', props.modelValue.filter((_, i) => i !== index))
+  if (!props.disabled)
+    emit(
+      'update:modelValue',
+      props.modelValue.filter((_, i) => i !== index),
+    )
 }
 function removeIfEmpty(index: number, references: DailyDreamReference[]) {
   if (!references.length) remove(index)

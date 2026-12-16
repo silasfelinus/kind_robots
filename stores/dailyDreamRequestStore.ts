@@ -261,11 +261,14 @@ export const useDailyDreamRequestStore = defineStore(
         throw new Error(result.message || 'Could not reorder queue.')
     }
 
-    async function pitchIngredients(requestId: number): Promise<Record<number, DailyDreamPitchIngredientLabels>> {
-      const result = await performFetch<Record<number, DailyDreamPitchIngredientLabels>>(
-        `${endpoint}/${requestId}/pitch-ingredients`, { cache: 'no-store' },
-      )
-      if (!result.success || !result.data) throw new Error(result.message || 'Could not load recipe ingredients.')
+    async function pitchIngredients(
+      requestId: number,
+    ): Promise<Record<number, DailyDreamPitchIngredientLabels>> {
+      const result = await performFetch<
+        Record<number, DailyDreamPitchIngredientLabels>
+      >(`${endpoint}/${requestId}/pitch-ingredients`, { cache: 'no-store' })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not load recipe ingredients.')
       return result.data
     }
 

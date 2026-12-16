@@ -35,10 +35,23 @@
         >
           {{ pitch.body }}
         </p>
-        <div v-if="recipePitch" class="mt-1 flex flex-wrap gap-1" aria-label="Resolved recipe ingredients">
-          <span v-if="!ingredients" class="text-xs opacity-60">Loading ingredients…</span>
-          <span v-else-if="ingredients.unavailable" class="text-xs text-warning">Ingredients unavailable</span>
-          <span v-for="(label, index) in ingredients?.labels ?? []" :key="index" class="badge badge-outline h-auto max-w-full whitespace-normal py-1">{{ label }}</span>
+        <div
+          v-if="recipePitch"
+          class="mt-1 flex flex-wrap gap-1"
+          aria-label="Resolved recipe ingredients"
+        >
+          <span v-if="!ingredients" class="text-xs opacity-60"
+            >Loading ingredients…</span
+          >
+          <span v-else-if="ingredients.unavailable" class="text-xs text-warning"
+            >Ingredients unavailable</span
+          >
+          <span
+            v-for="(label, index) in ingredients?.labels ?? []"
+            :key="index"
+            class="badge badge-outline h-auto max-w-full whitespace-normal py-1"
+            >{{ label }}</span
+          >
         </div>
       </div>
     </component>

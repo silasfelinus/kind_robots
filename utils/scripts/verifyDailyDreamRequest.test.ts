@@ -936,12 +936,18 @@ assert.ok(studio.includes('<daily-dream-recipe-editor'))
 assert.ok(studio.includes('composeDailyDreamRecipeInput('))
 assert.ok(studio.includes('draft.input.sharedIngredients'))
 assert.ok(studio.includes('output.ingredients ?? []'))
-const recipeEditor = readFileSync('components/dreams/daily-dream-recipe-editor.vue', 'utf8')
+const recipeEditor = readFileSync(
+  'components/dreams/daily-dream-recipe-editor.vue',
+  'utf8',
+)
 assert.ok(recipeEditor.includes('DAILY_DREAM_RECIPE_TAXONOMIES'))
 assert.ok(recipeEditor.includes('crypto.randomUUID()'))
 assert.ok(recipeEditor.includes('+ Random Facet'))
 assert.ok(recipeEditor.includes('+ Random resource'))
 assert.ok(pitchReview.includes('store.pitchIngredients(request.id)'))
-const recipeLabelsRoute = readFileSync('server/api/daily-dream-studio/requests/[id]/pitch-ingredients.get.ts', 'utf8')
+const recipeLabelsRoute = readFileSync(
+  'server/api/daily-dream-studio/requests/[id]/pitch-ingredients.get.ts',
+  'utf8',
+)
 assert.ok(recipeLabelsRoute.includes('requireDailyDreamMember(event)'))
 assert.ok(recipeLabelsRoute.includes('private, no-store'))

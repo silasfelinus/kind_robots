@@ -74,7 +74,7 @@
             :chosen="output.selectedPitchId === pitch.id"
             :choosable="true"
             :busy="busy"
-             :summary="reactions[pitch.id] ?? null"
+            :summary="reactions[pitch.id] ?? null"
             :ingredients="ingredients[pitch.id]"
             :recipe-pitch="request.input.version === 2"
             @reacted="reactions[pitch.id] = $event"
@@ -172,7 +172,10 @@ async function loadIngredients(rows: DailyDreamDraft[]) {
     if (epoch !== ingredientEpoch) return
     for (const output of request.Outputs ?? []) {
       for (const pitch of dailyDreamCurrentPitches(output)) {
-        ingredients.value[pitch.id] = next[pitch.id] ?? { labels: [], unavailable: true }
+        ingredients.value[pitch.id] = next[pitch.id] ?? {
+          labels: [],
+          unavailable: true,
+        }
       }
     }
   }

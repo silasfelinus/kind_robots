@@ -18,8 +18,14 @@ import {
   type DailyDreamRecipeRoll,
   type ScopedSlot,
 } from '~/utils/dailyDreamRecipe'
-import { readDailyDreamStoredInput, type DailyDreamStoredRecipeRolls } from '~/utils/dailyDreamStoredInput'
-import { dailyDreamDraftWhere, type DailyDreamMemberAuth } from './dailyDreamRequests'
+import {
+  readDailyDreamStoredInput,
+  type DailyDreamStoredRecipeRolls,
+} from '~/utils/dailyDreamStoredInput'
+import {
+  dailyDreamDraftWhere,
+  type DailyDreamMemberAuth,
+} from './dailyDreamRequests'
 import { viewerShowsMature } from './contentAccess'
 import type { DailyDreamPitchIngredientLabels } from '~/utils/dailyDreamRecipeComposer'
 import { artFacetPromptValue } from '~/utils/artFacetPrompt'
@@ -253,7 +259,8 @@ export async function readDailyDreamRecipePitchLabels(
       },
     },
   })
-  if (!row) throw createError({ statusCode: 404, message: 'Request not found.' })
+  if (!row)
+    throw createError({ statusCode: 404, message: 'Request not found.' })
   const { input, recipeRolls } = readDailyDreamStoredInput(row.input)
   if (input.version !== 2 || !recipeRolls) return {}
   const scope: DailyDreamReferenceScope = {
@@ -266,11 +273,17 @@ export async function readDailyDreamRecipePitchLabels(
   for (const output of row.Outputs) {
     const spec = input.outputs.find((entry) => entry.key === output.outputKey)
     if (!spec) continue
-    const slots = dailyDreamRecipeSlotEntries(input.sharedIngredients ?? [], spec.ingredients ?? [])
+    const slots = dailyDreamRecipeSlotEntries(
+      input.sharedIngredients ?? [],
+      spec.ingredients ?? [],
+    )
     const rolls = recipeRolls[output.outputKey] ?? []
     for (const pitch of output.Pitches) {
       if (pitch.round !== output.pitchRound) continue
-      const roll = rolls.find((entry) => entry.round === pitch.round && entry.ordinal === pitch.ordinal)
+      const roll = rolls.find(
+        (entry) =>
+          entry.round === pitch.round && entry.ordinal === pitch.ordinal,
+      )
       if (!roll) {
         result[pitch.id] = { labels: [], unavailable: true }
         continue
@@ -279,8 +292,11 @@ export async function readDailyDreamRecipePitchLabels(
         const resolved = await describeRoll(roll, slots, scope)
         result[pitch.id] = {
           labels: resolved.ingredients.map((ingredient) =>
-            ingredient.type === 'phrase' ? ingredient.text :
-              ingredient.type === 'facet' ? ingredient.facet.title : ingredient.reference.label,
+            ingredient.type === 'phrase'
+              ? ingredient.text
+              : ingredient.type === 'facet'
+                ? ingredient.facet.title
+                : ingredient.reference.label,
           ),
         }
       } catch (error) {

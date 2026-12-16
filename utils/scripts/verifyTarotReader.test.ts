@@ -1124,4 +1124,6 @@ assert.equal(kindTarotOriginalTitle('kind-robots', 'not-a-card'), '')
   assert.match(store, /localDateKey\(next\) !== localDateKey\(now.value\)/)
 }
 
+import './verifyOracleSpreadEditorial.test'
+
 console.log('verifyTarotReader: ok')

@@ -97,11 +97,13 @@ export const composeReading = (
   const opening = pick(content.openings[spreadId], seed, `open:${spreadId}`)
   const passages = cards.map((c) => passageFor(content, c))
   const pairs: string[] = []
+  const transitions: (string | null)[] = []
   const body: string[] = [opening]
   cards.forEach((c, i) => {
     body.push(passages[i] ?? '')
     const next = cards[i + 1]
     const pair = next ? pairTextFor(content, c, next) : null
+    transitions.push(pair)
     if (pair) {
       pairs.push(pair)
       body.push(pair)
@@ -119,6 +121,7 @@ export const composeReading = (
     opening,
     passages,
     pairs,
+    transitions,
     closing,
     text: body.join('\n\n'),
   }

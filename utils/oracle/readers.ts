@@ -12,6 +12,7 @@ import { ORACLE_CONTENT } from './content'
 import { CELESTINE_TONE } from './tones/celestine'
 import { SPROCKET_TONE } from './tones/sprocket'
 import { NOCTURNE_TONE, COSMIC_REBEL_TONE } from './tones/extraReaders'
+import { applySpreadFraming } from './tones/spreadFraming'
 import { TAROT_VIEW_ART } from '../tarot/interfaceArt'
 import {
   ORACLE_READER_IDS,
@@ -96,6 +97,11 @@ export const ORACLE_READERS: Record<OracleReaderId, OracleReader> = {
   sprocket: fromTone('sprocket', SPROCKET_TONE),
   nocturne: fromTone('nocturne', NOCTURNE_TONE),
   'cosmic-rebel': fromTone('cosmic-rebel', COSMIC_REBEL_TONE),
+}
+
+for (const id of ORACLE_READER_IDS) {
+  const reader = ORACLE_READERS[id]
+  reader.content = applySpreadFraming(id, reader.content)
 }
 
 export const ORACLE_READER_LIST: OracleReader[] = ORACLE_READER_IDS.map(

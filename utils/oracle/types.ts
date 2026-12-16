@@ -98,6 +98,8 @@ export type OracleReading = {
   opening: string
   passages: string[]
   pairs: string[]
+  /** Connection after each card, or null when there is no next connection. */
+  transitions: (string | null)[]
   closing: string
   /** Opening, each passage followed by its pair text, then closing. */
   text: string

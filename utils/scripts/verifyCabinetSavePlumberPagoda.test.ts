@@ -7,6 +7,7 @@ import {
   PAGODA_EAVES,
   PAGODA_TIERS,
   PAGODA_STEEPWELL,
+  PAGODA_STEEPING,
   STEEPWELL_ARENA,
 } from '../arcade/games/savePlumberPagoda'
 import {
@@ -15,6 +16,7 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 import { waitForCork } from './savePlumberVentSlalomRoute'
 
@@ -150,3 +152,98 @@ for (const hp of [3, 2]) {
 console.log(
   'Sir Steepwell: whistle, lunge, phase two boiling floor and recover window',
 )
+
+// Wildwater, "Steeping": the Wild Tap past the third tier's kettle turns the
+// bay into a rising pot of tea whose floating cups are boats. Real input taps,
+// boards the near cup, rides the tea up, hops to the far cup and takes the
+// Pearl, far above any ordinary jump from the tier.
+{
+  const wild = PAGODA_APPROACH.wildwater!
+  assert.equal(wild.name, 'Steeping')
+  const tea = wild.steeping!
+  const tier = PAGODA_TIERS[2]!
+  const tile = (col: number, row: number) => stage.solid[row * stage.cols + col]
+  assert.equal(tea.bottom, tier.floor - 1, 'the tea rises from the tier floor')
+  assert.notEqual(tile(wild.tap.col, wild.tap.row), 0, 'tap on the tier')
+  assert.ok(wild.tap.col > tier.vent + 3, 'tap stands clear of the kettle')
+  for (let row = tea.top - 2; row <= tea.bottom; row++)
+    for (let col = tea.from; col <= tea.to; col++)
+      assert.equal(tile(col, row), 0, 'the tea bay is open air')
+  assert.ok(
+    tier.floor - wild.pearl.row >= 10,
+    'the Pearl is far above an ordinary jump from the tier',
+  )
+  const far = PAGODA_STEEPING.cups[1]!
+  assert.ok(wild.pearl.col >= far.col && wild.pearl.col < far.col + far.width)
+}
+for (const heroine of [0, 3]) {
+  const wild = PAGODA_APPROACH.wildwater!
+  const tea = wild.steeping!
+  const [near, far] = PAGODA_STEEPING.cups
+  const run = new PlumberRun(
+    {
+      rng: () => 0.5,
+      sound: { play() {} },
+      demo: false,
+      hiScore: 0,
+      resume: readPlumberFile({
+        v: 3,
+        active: 0,
+        slots: [
+          { heroine, stage: 0, node: '7-3', score: 0, lives: 3, tokens: 0 },
+        ],
+      }),
+    },
+    { customLevel: PAGODA_APPROACH },
+  )
+  // Localized start on the third tier, just past its kettle vent.
+  run.hero.x = (PAGODA_TIERS[2]!.vent + 3.5) * TILE
+  run.hero.y = wild.tap.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.ok(run.ground)
+  assert.equal(run.teaSurface(), null, 'no tea before the tap')
+  walkTo(run, wild.tap.col + 0.5)
+  assert.equal(feetRow(run), wild.tap.row)
+  const start = run.tick
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, true, `heroine ${heroine}: tap turned`)
+  const cupDeck = (cup: { col: number }) => {
+    const ride = (
+      run as unknown as { riding: { kind: string; baseX: number } | null }
+    ).riding
+    return ride?.kind === 'cup' && ride.baseX === cup.col * TILE
+  }
+  // Board the near cup while it still floats low on the tea.
+  const hop = (cup: { col: number; width: number }) => {
+    const x = (cup.col + cup.width / 2) * TILE
+    for (let i = 0; i < 120; i++) {
+      const held: ('a' | 'left' | 'right')[] = ['a']
+      const error = x - run.hero.x - run.hero.vx * 5
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+      frame(run, held, i === 0 ? ['a'] : [])
+      if (i > 2 && run.ground) break
+    }
+    for (let i = 0; i < 6; i++) frame(run)
+    return cupDeck(cup)
+  }
+  assert.ok(hop(near!), `heroine ${heroine}: board the near cup`)
+  for (let i = 0; i < tea.rise && cupDeck(near!); i++) frame(run)
+  assert.ok(cupDeck(near!), 'the cup carries her as the tea rises')
+  assert.equal(run.teaSurface(), tea.top * TILE, 'the keep is full of tea')
+  assert.equal(feetRow(run), tea.top, 'the cup floats her to the brim')
+  assert.ok(!run.pearls.has('7-f'))
+  hop(far!)
+  for (let i = 0; i < 30 && run.wildwaterActive; i++) frame(run)
+  assert.equal(run.wildwaterActive, false, 'the Pearl ends Steeping')
+  assert.ok(run.pearls.has('7-f'), `heroine ${heroine}: Pearl taken`)
+  assert.equal(run.teaSurface(), null, 'the tea drains on the Pearl')
+  for (let i = 0; i < 180 && !run.ground; i++) frame(run)
+  assert.equal(feetRow(run), PAGODA_TIERS[2]!.floor, 'drops back onto the tier')
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Pagoda Keep Steeping, heroine ${heroine}: tap, cup boat up ${tea.bottom - tea.top + 1} rows of tea, Pearl in ${((run.tick - start) / 60).toFixed(2)} s of real input, zero deaths`,
+  )
+}

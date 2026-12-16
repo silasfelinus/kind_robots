@@ -14,10 +14,14 @@ export const COUCH_CAST_CLIPS: readonly string[] = [
   'intro/captain-rex',
   'intro/captain-ro',
   'intro/captain-solace',
+  'intro/captain-vale',
+  'intro/crew-jex',
   'intro/crew-kivo',
   'intro/crew-mox',
   'intro/crew-rue',
   'intro/crew-sora',
+  'intro/crew-tess',
+  'intro/crew-vela',
 ]
 
 // The reviewed close-up freeze stills (conductor
@@ -40,6 +44,9 @@ export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = [
   'crew-tess',
   'crew-jex',
   'crew-kivo',
+  'crew-brin',
+  'crew-omi',
+  'crew-fen',
 ]
 
 const ROOT = '/game-of-captains/clips'

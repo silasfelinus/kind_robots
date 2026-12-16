@@ -16,7 +16,8 @@ import {
   ORACLE_CARD_BY_ID,
   ORACLE_CONTENT,
 } from '../oracle/content'
-import { buildReading, composeReading } from '../oracle/reading'
+import { buildReading, composeReading, passageFor } from '../oracle/reading'
+import { dailyTarotSeed } from '../tarot/dailySeed'
 import {
   TAROT_JOURNAL_MAX,
   journalCards,
@@ -738,6 +739,21 @@ assert.equal(
   assert.match(spread, /overflow-y-auto/)
 }
 
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(page, /data-testid="tarot-welcome-daily"/)
+  assert.match(page, /data-testid="tarot-welcome-claim"/)
+  assert.match(page, /data-testid="tarot-welcome-quests"/)
+  assert.match(page, /collectibles.claimDaily\(TAROT_COLLECTION\)/)
+  assert.match(page, /store.noteClaimed\(result.streak\)/)
+  assert.match(page, /store.noteBacksUnlocked\(\)/)
+  assert.match(page, /dailyPlayer\?\.claimedToday/)
+  assert.match(page, /rewardDay.format\(new Date\(\)\) !== lastRewardDay/)
+}
+
 // --- t-018: generated thematic icons replace the glyph and emoji stand-ins ---
 {
   const icons = [
@@ -1053,6 +1069,53 @@ assert.equal(kindTarotOriginalTitle('kind-robots', 'not-a-card'), '')
     assert.ok(page.includes(`data-reader-world='${reader}'`))
     assert.ok(css.includes(`name: '${TAROT_READER_WORLDS[reader].theme}'`))
   }
+}
+
+{
+  const date = '2026-12-15'
+  const daily = (account: number | null, visitor: string, day = date) =>
+    dailyTarotSeed(day, account, visitor, null, 'daily')
+  assert.equal(daily(null, 'visitor1'), daily(null, 'visitor1'))
+  assert.notEqual(daily(null, 'visitor1'), daily(null, 'visitor2'))
+  assert.notEqual(
+    daily(null, 'visitor1'),
+    daily(null, 'visitor1', '2026-12-16'),
+  )
+  assert.equal(daily(123, 'visitor1'), daily(123, 'visitor2'))
+  assert.notEqual(daily(123, 'visitor1'), daily(124, 'visitor1'))
+  assert.notEqual(daily(123, 'visitor1'), daily(null, 'visitor1'))
+  assert.notEqual(
+    dailyTarotSeed(date, 123, 'visitor1', 'profile-a', 'daily'),
+    dailyTarotSeed(date, 123, 'visitor1', 'profile-b', 'daily'),
+  )
+  assert.notEqual(
+    daily(123, 'visitor1'),
+    dailyTarotSeed(date, 123, 'visitor1', null, 'path'),
+  )
+  const draws = Array.from({ length: 100 }, (_, i) =>
+    buildReading(ORACLE_CARDS, ORACLE_CONTENT, 'one', daily(null, String(i))),
+  )
+  assert.ok(new Set(draws.map((draw) => draw.cards[0]?.card.id)).size > 30)
+  assert.deepEqual(
+    new Set(draws.map((draw) => draw.cards[0]?.orientation)),
+    new Set(['upright', 'reversed']),
+  )
+  const sample = draws[0]!.cards[0]!
+  for (const reader of ORACLE_READER_LIST) {
+    const upright = { ...sample, orientation: 'upright' as const }
+    const reversed = { ...sample, orientation: 'reversed' as const }
+    assert.notEqual(
+      passageFor(reader.content, upright),
+      passageFor(reader.content, reversed),
+    )
+  }
+  const store = readFileSync(
+    new URL('../../stores/tarotReaderStore.ts', import.meta.url),
+    'utf8',
+  )
+  assert.match(store, /writeStorage\(VISITOR_SEED_KEY, visitorSeed.value\)/)
+  assert.match(store, /userStore.authenticatedUserId/)
+  assert.match(store, /localDateKey\(next\) !== localDateKey\(now.value\)/)
 }
 
 console.log('verifyTarotReader: ok')

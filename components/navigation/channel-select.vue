@@ -155,7 +155,7 @@
           :class="unifiedMobile ? 'p-2' : 'p-3 xl:p-4'"
           :style="{
             maxHeight: `${channelFlyoutMaxHeight}px`,
-            scrollbarGutter: 'stable',
+            '--launcher-height': `${channelFlyoutMaxHeight}px`,
           }"
           :aria-label="`${previewedChannel?.label || 'Channel'} destinations`"
         >
@@ -231,7 +231,7 @@
           <template v-else-if="previewedChannel">
             <button
               type="button"
-              class="group relative mb-3 flex h-28 w-full items-end overflow-hidden rounded-2xl border border-base-300 bg-gradient-to-br from-primary/40 via-secondary/30 to-accent/40 text-left shadow-md lg:h-32 xl:h-40"
+              class="kr-launcher-hero group relative mb-3 flex w-full items-end overflow-hidden rounded-2xl border border-base-300 bg-gradient-to-br from-primary/40 via-secondary/30 to-accent/40 text-left shadow-md"
               :aria-label="`Open ${spotlight.label}`"
               @click="openSpotlight"
             >
@@ -417,7 +417,7 @@
                     @click="selectTab(block.channel, tab)"
                   >
                     <span
-                      class="relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
+                      class="kr-launcher-card-art relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-primary/25 via-base-200 to-secondary/25"
                     >
                       <Icon
                         :name="tab.icon || block.channel.icon"
@@ -989,6 +989,26 @@ function closeDropdown(): void {
 .kr-launcher {
   animation: kr-launcher-in 180ms ease-out both;
   transform-origin: top left;
+}
+
+.channel-submenu {
+  --launcher-hero-height: clamp(
+    6.5rem,
+    calc(var(--launcher-height) / 6),
+    10rem
+  );
+  --launcher-card-art-height: max(
+    5rem,
+    calc((var(--launcher-height) - var(--launcher-hero-height) - 13rem) / 2)
+  );
+}
+
+.kr-launcher-hero {
+  height: var(--launcher-hero-height);
+}
+
+.kr-launcher-card-art {
+  max-height: var(--launcher-card-art-height);
 }
 
 .kr-launcher-card {

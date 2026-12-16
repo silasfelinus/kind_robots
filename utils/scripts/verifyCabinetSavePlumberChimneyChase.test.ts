@@ -1,6 +1,6 @@
 // t-075: the inherited 7-2 spine and Rose rails survive. The new roof
 // climb has a real rising hazard, one bell respite and a faster final leg.
-// Localized starting positions only; the climb uses real input frames.
+// Localized beat witnesses and connected map-to-map input replays.
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
@@ -14,6 +14,7 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { nodeReachable } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import type { emptyInput } from '../arcade/types'
 import { feetRow, frame, pilotUntil, walkTo } from './savePlumberCanopiesRoute'
@@ -34,7 +35,7 @@ assert.deepEqual(
 )
 assert.equal(def.switchBlocks?.length, 3, 'Rose shortcuts remain')
 
-function fromMap(heroine: number) {
+function fromMap(heroine: number, done: string[] = []) {
   const run = new PlumberRun({
     rng: () => 0.5,
     sound: { play() {} },
@@ -44,7 +45,15 @@ function fromMap(heroine: number) {
       v: 3,
       active: 0,
       slots: [
-        { heroine, stage: index, node: '7-2', score: 0, lives: 3, tokens: 0 },
+        {
+          heroine,
+          stage: index,
+          node: '7-2',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          done,
+        },
       ],
     }),
   })
@@ -259,4 +268,40 @@ for (const heroine of [0, 3]) {
   console.log(
     `Chimney Lantern Chase Lanterns Fly, heroine ${heroine}: tap to Pearl via two swarm rides in ${(before / 60).toFixed(2)} s of real input, bell reached, zero deaths`,
   )
+}
+
+// Measure the whole inherited course, not the localized 13-second climb.
+// No placement or injected clears: ordinary inputs from the map entry.
+for (const heroine of [3, 0]) {
+  const run = fromMap(heroine, ['6-castle', '7-1'])
+  const pilot = run as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
+  const start = run.tick
+  let chaseAt = -1
+  let bellAt = -1
+  let pause = false
+  let farthest = 0
+  for (let i = 0; i < 60 * 400 && run.mode === 'play'; i++) {
+    run.update(pilot.pilotInput())
+    farthest = Math.max(farthest, run.hero.x)
+    if (chaseAt < 0 && run.sootTideY !== null) chaseAt = run.tick - start
+    if (bellAt < 0 && run.sootBellReached) bellAt = run.tick - start
+    if (run.sootTidePause > 0) pause = true
+  }
+  const seconds = (run.tick - start) / 60
+  console.log(
+    `Chimney Lantern Chase connected heroine ${heroine}: ${seconds.toFixed(2)} s, ${run.deaths} deaths, tide starts at ${(chaseAt / 60).toFixed(2)} s, bell at ${(bellAt / 60).toFixed(2)} s, farthest column ${Math.floor(farthest / TILE)}`,
+  )
+  assert.equal(run.mode, 'clear', 'connected course clears without placement')
+  assert.equal(run.clearedExit, 'normal')
+  assert.equal(run.deaths, 0)
+  assert.ok(chaseAt >= 0 && bellAt > chaseAt && pause)
+  assert.ok(!run.gear?.taken, 'the normal route need not enter the flue')
+  for (let i = 0; i < 1200 && (run.mode as string) !== 'map'; i++) frame(run)
+  assert.equal(run.mode, 'map')
+  assert.ok(run.done.has('7-2'))
+  assert.ok(nodeReachable('7-3', run.progress))
+  const save = readPlumberFile(run.save)
+  assert.ok(save.slots[save.active]?.done?.includes('7-2'))
 }

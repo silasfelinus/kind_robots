@@ -5,6 +5,7 @@ import {
   HUSH_FLOOR_ROW,
   TEAHOUSE,
   TEAHOUSE_NODE_ID,
+  TEAHOUSE_PATROLS,
   TEAHOUSE_ROOMS,
   TEAHOUSE_SCREEN_OFFSET,
   TEAHOUSE_WHISTLE_TICKS,
@@ -30,6 +31,15 @@ const stage = parseStage(TEAHOUSE)
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 1)
 assert.equal(TEAHOUSE.secretExit, undefined)
+assert.deepEqual(
+  stage.spawns
+    .filter((s) => s.kind === 'tea-kettle-knight')
+    .map(({ col, row }) => ({ col, row })),
+  TEAHOUSE_PATROLS.map(({ room, knight }) => ({
+    col: room * 128 + knight,
+    row: 12,
+  })),
+)
 
 for (const heroine of [0, 3]) {
   const run = new PlumberRun({
@@ -79,6 +89,25 @@ for (const heroine of [0, 3]) {
   assert.equal(roomIndex(), 0)
   for (const [index, room] of TEAHOUSE_ROOMS.entries()) {
     assert.equal(roomIndex(), index)
+    const patrol = TEAHOUSE_PATROLS.find((p) => p.room === index)
+    if (patrol) {
+      walkTo(run, room.col + patrol.knight + 0.5)
+      const knight = run.foes.find(
+        (foe) =>
+          foe.kind === 'tea-kettle-knight' &&
+          Math.floor(foe.homeX / TILE) === room.col + patrol.knight,
+      )!
+      assert.ok(knight)
+      const startX = knight.x
+      let moved = false
+      for (let i = 0; i < 160; i++) {
+        frame(run)
+        if (Math.abs(knight.x - startX) > 2) moved = true
+      }
+      assert.ok(moved, 'the balcony knight patrols during real play')
+      assert.equal(knight.y, 13 * TILE)
+      assert.equal(run.deaths, 0)
+    }
     if (room.name === 'Shadow Cabinet') {
       walkTo(run, room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
       assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
@@ -106,5 +135,5 @@ for (const heroine of [0, 3]) {
 }
 
 console.log(
-  'Paper Lantern Teahouse: connected screen route, hidden Gear, expired and retried whistle, two heroines',
+  'Paper Lantern Teahouse: balcony patrols, connected screen route, hidden Gear, expired and retried whistle, two heroines',
 )

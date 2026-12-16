@@ -1,4 +1,5 @@
 import type { OracleContent, OracleReaderId } from '../types'
+import { SPREAD_ENERGY_PAIRS } from './spreadEnergyPairs'
 
 type SpreadFraming = {
   threeOpen: string[]
@@ -351,5 +352,6 @@ export function applySpreadFraming(
       five: framing.fiveClose,
     },
     specialPairs: SPECIAL_PAIRS[reader],
+    energyPairs: SPREAD_ENERGY_PAIRS[reader],
   }
 }

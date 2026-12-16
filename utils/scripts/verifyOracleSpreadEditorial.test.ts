@@ -8,10 +8,16 @@ import { validateOracle } from '../oracle/validate'
 
 const allFraming = new Set<string>()
 const allSpecialPairs = new Set<string>()
+const allEnergyPairs = new Set<string>()
 
 for (const reader of ORACLE_READER_LIST) {
   assert.deepEqual(validateOracle(ORACLE_CARDS, reader.content), [])
   assert.equal(Object.keys(reader.content.specialPairs).length, 20)
+  assert.equal(Object.keys(reader.content.energyPairs).length, 56)
+  for (const text of Object.values(reader.content.energyPairs)) {
+    assert.ok(!allEnergyPairs.has(text))
+    allEnergyPairs.add(text)
+  }
   for (const text of Object.values(reader.content.specialPairs)) {
     assert.ok(!allSpecialPairs.has(text))
     allSpecialPairs.add(text)
@@ -61,6 +67,7 @@ for (const reader of ORACLE_READER_LIST) {
 }
 assert.equal(allFraming.size, 60)
 assert.equal(allSpecialPairs.size, 100)
+assert.equal(allEnergyPairs.size, 280)
 
 const page = readFileSync(new URL('../../pages/play/tarot.vue', import.meta.url), 'utf8')
 assert.match(page, /v-if="reading\.reading\.transitions\[index\]"/)

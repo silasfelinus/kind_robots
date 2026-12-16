@@ -57,19 +57,40 @@ for (const reader of ORACLE_READER_LIST) {
   }
   const positions = ORACLE_SPREADS.three.positions
   const cards = [
-    { card: ORACLE_CARD_BY_ID['the-moon-pool']!, orientation: 'reversed' as const, position: positions[0]! },
-    { card: ORACLE_CARD_BY_ID['the-sunrise-engine']!, orientation: 'upright' as const, position: positions[1]! },
-    { card: ORACLE_CARD_BY_ID['the-gardener']!, orientation: 'reversed' as const, position: positions[2]! },
+    {
+      card: ORACLE_CARD_BY_ID['the-moon-pool']!,
+      orientation: 'reversed' as const,
+      position: positions[0]!,
+    },
+    {
+      card: ORACLE_CARD_BY_ID['the-sunrise-engine']!,
+      orientation: 'upright' as const,
+      position: positions[1]!,
+    },
+    {
+      card: ORACLE_CARD_BY_ID['the-gardener']!,
+      orientation: 'reversed' as const,
+      position: positions[2]!,
+    },
   ]
   const reading = composeReading(cards, reader.content, 'three', 'pair-check')
-  assert.equal(reading.transitions[0], reader.content.specialPairs['the-moon-pool|the-sunrise-engine'])
-  assert.equal(reading.transitions[1], reader.content.specialPairs['the-gardener|the-sunrise-engine'])
+  assert.equal(
+    reading.transitions[0],
+    reader.content.specialPairs['the-moon-pool|the-sunrise-engine'],
+  )
+  assert.equal(
+    reading.transitions[1],
+    reader.content.specialPairs['the-gardener|the-sunrise-engine'],
+  )
 }
 assert.equal(allFraming.size, 60)
 assert.equal(allSpecialPairs.size, 100)
 assert.equal(allEnergyPairs.size, 280)
 
-const page = readFileSync(new URL('../../pages/play/tarot.vue', import.meta.url), 'utf8')
+const page = readFileSync(
+  new URL('../../pages/play/tarot.vue', import.meta.url),
+  'utf8',
+)
 assert.match(page, /v-if="reading\.reading\.transitions\[index\]"/)
 assert.doesNotMatch(page, /v-for="pair in reading\.reading\.pairs"/)
 

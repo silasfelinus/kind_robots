@@ -93,6 +93,8 @@ import {
   readerWorldArtSrc,
 } from '../tarot/readerWorlds'
 
+import './verifyOracleSpreadEditorial.test'
+
 // --- Oracle content: complete, valid and joined to every deck ---
 assert.equal(ORACLE_CARDS.length, 78)
 assert.deepEqual(validateOracle(ORACLE_CARDS, ORACLE_CONTENT), [])
@@ -1123,7 +1125,5 @@ assert.equal(kindTarotOriginalTitle('kind-robots', 'not-a-card'), '')
   assert.match(store, /userStore.authenticatedUserId/)
   assert.match(store, /localDateKey\(next\) !== localDateKey\(now.value\)/)
 }
-
-import './verifyOracleSpreadEditorial.test'
 
 console.log('verifyTarotReader: ok')

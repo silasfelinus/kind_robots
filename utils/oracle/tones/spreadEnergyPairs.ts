@@ -195,8 +195,7 @@ export const SPREAD_ENERGY_PAIRS: Record<
       'Two streams can meet without either having to carry the whole river alone.',
     'flow|flow:contrast':
       'One current may be swift while another circles a quiet pool. Enjoy the different rhythms.',
-    'flow|hold:echo':
-      'A stream and a stone make a lovely sound together.',
+    'flow|hold:echo': 'A stream and a stone make a lovely sound together.',
     'flow|hold:contrast':
       'Let the water move without asking the stone to become water.',
     'flow|open:echo':
@@ -211,16 +210,14 @@ export const SPREAD_ENERGY_PAIRS: Record<
       'Two strong branches can shelter a quiet place between them.',
     'hold|hold:contrast':
       'A pair of closed hands may be protecting treasure or forgetting to let the treasure breathe.',
-    'hold|open:echo':
-      'An old tree and an open sky can be beautiful together.',
+    'hold|open:echo': 'An old tree and an open sky can be beautiful together.',
     'hold|open:contrast':
       'Open a window without needing to pull down the whole house.',
     'hold|shift:echo':
       'A strong root can help a tree bend through a changing wind.',
     'hold|shift:contrast':
       'The old shelter may need a new door as the weather changes.',
-    'open|open:echo':
-      'Two open windows can make the whole room feel new.',
+    'open|open:echo': 'Two open windows can make the whole room feel new.',
     'open|open:contrast':
       'A sky full of possible stars need not become a list of places to visit.',
     'open|shift:echo':

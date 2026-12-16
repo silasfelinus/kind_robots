@@ -320,11 +320,7 @@
         >
           ◀
         </NuxtLink>
-        <div
-          class="scpvp-arena"
-          role="grid"
-          aria-label="Five CLASH alleys"
-        >
+        <div class="scpvp-arena" role="grid" aria-label="Five CLASH alleys">
           <div
             v-for="side in lineup"
             :key="side"

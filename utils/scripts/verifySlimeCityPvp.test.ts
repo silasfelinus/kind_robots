@@ -981,7 +981,10 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   const duel = read('slime-city-pvp-game.vue')
   const hand = read('slime-city-clash-hand.vue')
   assert.match(duel, /<SlimeCityClashHand[^>]*\bpersistent\b/)
-  assert.match(hand, /const isOpen = computed\(\(\) =>\s*props\.persistent \|\|/)
+  assert.match(
+    hand,
+    /const isOpen = computed\(\(\) =>\s*props\.persistent \|\|/,
+  )
   assert.match(hand, /<Teleport v-if="!persistent"/)
   assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
   assert.match(duel, /class="scpvp-hand-tray"/)

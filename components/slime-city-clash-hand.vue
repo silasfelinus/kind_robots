@@ -334,12 +334,13 @@ const ready = computed(
 )
 const userClosed = ref(false)
 const userPeek = ref(false)
-const isOpen = computed(() =>
-  props.persistent ||
-  (ready.value
-    ? !userClosed.value
-    : (props.openOffTurn ? !userClosed.value : userPeek.value) &&
-      cards.value.length > 0),
+const isOpen = computed(
+  () =>
+    props.persistent ||
+    (ready.value
+      ? !userClosed.value
+      : (props.openOffTurn ? !userClosed.value : userPeek.value) &&
+        cards.value.length > 0),
 )
 watch(ready, (now) => {
   if (props.persistent) return

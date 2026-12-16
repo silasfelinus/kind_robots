@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { dailyDreamKey } from '~/utils/dailyDreamIdentity'
-import { buildDailyDreamCharacterReferenceWorkflow, type DailyDreamResolvedImageModel } from './dailyDreamImageWorkflow'
+import {
+  buildDailyDreamCharacterReferenceWorkflow,
+  type DailyDreamResolvedImageModel,
+} from './dailyDreamImageWorkflow'
 import { canonicalJson, enrichArtJobPayload, sha256 } from './artJobProvenance'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import { assertQueuedArtPromptContract } from './artJobQueueSettings'
@@ -50,43 +53,78 @@ export async function buildDailyDreamCharacterSheetPayload(input: {
   const stepKey = dailyDreamKey(input.stepKey)
   if (
     !positiveId(scope.userId) ||
-    typeof scope.isPublic !== 'boolean' || typeof scope.isMature !== 'boolean' ||
-    !positiveId(source.characterId) || !positiveId(source.artImageId) ||
-    !Number.isInteger(ordinal) || ordinal < 1 || ordinal > 20 ||
-    model.engine !== 'comfy' || !digest(profileDigest) || !digest(source.sourceImageHash) ||
+    typeof scope.isPublic !== 'boolean' ||
+    typeof scope.isMature !== 'boolean' ||
+    !positiveId(source.characterId) ||
+    !positiveId(source.artImageId) ||
+    !Number.isInteger(ordinal) ||
+    ordinal < 1 ||
+    ordinal > 20 ||
+    model.engine !== 'comfy' ||
+    !digest(profileDigest) ||
+    !digest(source.sourceImageHash) ||
     typeof source.compactPrompt !== 'string' ||
-    !source.compactPrompt.trim() || source.compactPrompt.length > 1000 ||
+    !source.compactPrompt.trim() ||
+    source.compactPrompt.length > 1000 ||
     typeof source.base64 !== 'string' ||
     source.base64.length > Math.ceil(MAX_SOURCE_BYTES / 3) * 4 ||
     !/^[A-Za-z0-9+/]+={0,2}$/.test(source.base64)
-  ) throw new Error('Invalid frozen character reference.')
+  )
+    throw new Error('Invalid frozen character reference.')
   const bytes = Buffer.from(source.base64, 'base64')
-  if (!bytes.length || bytes.length > MAX_SOURCE_BYTES ||
-      bytes.toString('base64') !== source.base64 ||
-      createHash('sha256').update(bytes).digest('hex') !== source.sourceImageHash)
+  if (
+    !bytes.length ||
+    bytes.length > MAX_SOURCE_BYTES ||
+    bytes.toString('base64') !== source.base64 ||
+    createHash('sha256').update(bytes).digest('hex') !== source.sourceImageHash
+  )
     throw new Error('Character reference bytes changed.')
-  const image = sharp(bytes, { limitInputPixels: MAX_SOURCE_PIXELS, failOn: 'error' })
+  const image = sharp(bytes, {
+    limitInputPixels: MAX_SOURCE_PIXELS,
+    failOn: 'error',
+  })
   const metadata = await image.metadata()
-  const format = source.fileType.toLowerCase() === 'jpg' ? 'jpeg' : source.fileType.toLowerCase()
-  if (!['png', 'jpeg', 'webp'].includes(format) ||
-      metadata.format !== format || (metadata.pages ?? 1) !== 1 ||
-      !metadata.width || !metadata.height ||
-      metadata.width * metadata.height > MAX_SOURCE_PIXELS ||
-      metadata.width > 2048 || metadata.height > 2048)
+  const format =
+    source.fileType.toLowerCase() === 'jpg'
+      ? 'jpeg'
+      : source.fileType.toLowerCase()
+  if (
+    !['png', 'jpeg', 'webp'].includes(format) ||
+    metadata.format !== format ||
+    (metadata.pages ?? 1) !== 1 ||
+    !metadata.width ||
+    !metadata.height ||
+    metadata.width * metadata.height > MAX_SOURCE_PIXELS ||
+    metadata.width > 2048 ||
+    metadata.height > 2048
+  )
     throw new Error('Unsupported character reference image.')
   // Decode the bounded image, not just a plausible header.
   await image.raw().toBuffer()
 
   const view = VIEWS[(ordinal - 1) % VIEWS.length]!
-  const identity = { version: 1, runKey, stepKey, characterId: source.characterId, ordinal }
-  const requestKey = 'ddsheet:' + sha256(canonicalJson({ userId: scope.userId, ...identity }))
+  const identity = {
+    version: 1,
+    runKey,
+    stepKey,
+    characterId: source.characterId,
+    ordinal,
+  }
+  const requestKey =
+    'ddsheet:' + sha256(canonicalJson({ userId: scope.userId, ...identity }))
   const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
   const name = 'ddsheet-' + sha256(requestKey).slice(0, 32) + '.' + format
   const promptString = [
     source.compactPrompt.replace(/\s+/g, ' ').trim(),
-    view, 'consistent character design, matching clothing and colors, plain background',
+    view,
+    'consistent character design, matching clothing and colors, plain background',
   ].join(', ')
-  const workflow = buildDailyDreamCharacterReferenceWorkflow(model, promptString, seed, name)
+  const workflow = buildDailyDreamCharacterReferenceWorkflow(
+    model,
+    promptString,
+    seed,
+    name,
+  )
   const tag = {
     ...identity,
     sourceImageId: source.artImageId,
@@ -96,15 +134,30 @@ export async function buildDailyDreamCharacterSheetPayload(input: {
     seed,
   }
   const raw = {
-    engine: 'comfy', requestKey, promptString, workflow,
-    images: [{ name, imageData: 'data:image/' + format + ';base64,' + source.base64 }],
-    resources: { checkpointResourceId: model.checkpointId, checkpointName: model.checkpoint },
-    save: { isPublic: scope.isPublic, isMature: scope.isMature, designer: 'Dream Studio', artCollectionIds: [] },
+    engine: 'comfy',
+    requestKey,
+    promptString,
+    workflow,
+    images: [
+      { name, imageData: 'data:image/' + format + ';base64,' + source.base64 },
+    ],
+    resources: {
+      checkpointResourceId: model.checkpointId,
+      checkpointName: model.checkpoint,
+    },
+    save: {
+      isPublic: scope.isPublic,
+      isMature: scope.isMature,
+      designer: 'Dream Studio',
+      artCollectionIds: [],
+    },
     dreamStudioDerivative: tag,
   }
   assertQueuedArtPromptContract('COMFY', raw)
   const { payload } = enrichArtJobPayload('COMFY', raw, {
-    projectSlug: 'daily-dream-studio', idempotencyKey: requestKey, requireCompletionProof: true,
+    projectSlug: 'daily-dream-studio',
+    idempotencyKey: requestKey,
+    requireCompletionProof: true,
   })
   return {
     engine: 'COMFY' as const,

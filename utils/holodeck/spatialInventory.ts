@@ -63,6 +63,16 @@ const namedRooms: Readonly<Record<string, string>> = {
   'arcade:tarot': 'kind-tarot',
   'arcade:ruler-hooked': 'ruler-hooked',
   'arcade:crystal-street': 'crystal-street',
+  'arcade:slime-city': 'slime-city',
+  'arcade:slime-city-duels': 'slime-city',
+  'arcade:slime-city-feedback': 'slime-city',
+  'arcade:superfamous': 'superfamous',
+  'arcade:zuzu-shifting-lands': 'zuzu-shifting-lands',
+  'arcade:shifting-desks': 'downward-mobility',
+  'arcade:deepheart': 'deepheart',
+  'arcade:checkmate-chaos': 'checkmate-chaos',
+  'projects:daily-dream-studio': 'dream-studio',
+  'projects:serendipity': 'serendipity',
 }
 
 // Inventory paths are descriptive, never a grant to navigate or share a page.
@@ -92,11 +102,21 @@ function projectPath(value: string | null, origin: string): string | null {
   }
 }
 
+const privateSubstations: Readonly<Record<string, string>> = {
+  '/play/slime-city-pvp': 'arcade:slime-city',
+  '/play/slime-city-feedback': 'arcade:slime-city',
+  '/play/aquarium/browse': 'arcade:aquarium',
+  '/play/aquarium/leaderboard': 'arcade:aquarium',
+  '/play/aquarium/browse/:username/:slug': 'arcade:aquarium',
+  '/checkmate-chaos-invite/:id': 'arcade:checkmate-chaos',
+}
+
 function privateTab(channel: Channel, tab: Tab, path: string) {
   return (
     channel.channelKey === 'admin' ||
     channel.channelKey === 'home' ||
     channel.channelKey === 'projects' ||
+    path === '/play/tarot' ||
     path === '/admin' ||
     path.startsWith('/admin/') ||
     Boolean(tab.requiredPermission) ||
@@ -156,6 +176,13 @@ export function buildSpatialInventory(input: InventoryInput) {
           kind: 'excluded',
           reason: 'Group or tab without a concrete local route',
         }
+      } else if (privateSubstations[path] && paths.has(path)) {
+        row = {
+          ...base,
+          destination: namedRooms[privateSubstations[path]] ?? null,
+          kind: 'private',
+          reason: 'Source-specific private substation; no shared screen access',
+        }
       } else if (!tab.navigation || !paths.has(path)) {
         row = {
           ...base,
@@ -179,6 +206,27 @@ export function buildSpatialInventory(input: InventoryInput) {
       }
       tabs.set(id, row)
       rows.push(row)
+    }
+  }
+
+  function substation(path: string) {
+    const owner = privateSubstations[path]
+    const parent = owner ? tabs.get(owner) : undefined
+    return parent?.destination &&
+      parent.kind !== 'excluded' &&
+      parent.kind !== 'review'
+      ? parent.destination
+      : null
+  }
+
+  // A non-navigation substation must have an active source parent, too.
+  for (const row of rows) {
+    if (row.path && privateSubstations[row.path] && row.destination) {
+      if (!substation(row.path)) {
+        row.destination = null
+        row.kind = 'review'
+        row.reason = 'Private substation has no classified source parent'
+      }
     }
   }
 
@@ -248,25 +296,32 @@ export function buildSpatialInventory(input: InventoryInput) {
   const accounted = new Set(rows.map((row) => row.path))
   for (const path of paths) {
     if (accounted.has(path)) continue
+    const destination = substation(path)
     rows.push({
       key: `page:${path}`,
       label: path,
       path,
-      destination: null,
-      kind: 'review',
+      destination,
+      kind: destination ? 'private' : 'review',
       visibility: 'unverified',
-      reason: 'Source page without an explicit spatial classification',
+      reason: destination
+        ? 'Source-specific private substation; resolve source access'
+        : 'Source page without an explicit spatial classification',
     })
   }
   for (const pattern of new Set(input.patterns)) {
+    const destination = substation(pattern.replace(/\(\)/g, ''))
+    const dispatcher = pattern === '/:slug(.*)*'
     rows.push({
       key: `pattern:${pattern}`,
       label: pattern,
       path: null,
-      destination: null,
-      kind: 'review',
+      destination,
+      kind: dispatcher ? 'excluded' : destination ? 'private' : 'review',
       visibility: 'unverified',
-      reason: 'Dynamic route family; concrete instances require source access',
+      reason: dispatcher
+        ? 'Content dispatcher; concrete content paths are audited separately'
+        : 'Dynamic route family; concrete instances require source access',
     })
   }
 

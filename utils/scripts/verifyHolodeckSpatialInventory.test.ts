@@ -25,11 +25,20 @@ const channels = resolveChannels([
     'arcade/aquarium',
     'arcade/experiments',
     'arcade/game-of-captains',
+    'arcade/slime-city',
+    'arcade/slime-city-duels',
+    'arcade/slime-city-feedback',
+    'arcade/superfamous',
+    'arcade/zuzu-shifting-lands',
+    'arcade/shifting-desks',
+    'arcade/checkmate-chaos',
+    'arcade/deepheart',
     'arcade/ruler-hooked',
     'arcade/crystal-street',
     'projects/index',
     'projects/art',
     'projects/hybridizer',
+    'projects/tarot',
   ].map(readContent),
   {
     contentType: 'channel',
@@ -67,6 +76,17 @@ const paths = [
   '/play/aquarium',
   '/play/memory',
   '/play/game-of-captains',
+  '/play/slime-city',
+  '/play/slime-city-pvp',
+  '/play/slime-city-feedback',
+  '/play/superfamous',
+  '/play/zuzu-shifting-lands',
+  '/play/shifting-desks',
+  '/play/checkmate-chaos',
+  '/play/deepheart',
+  '/play/tarot',
+  '/play/aquarium/browse',
+  '/play/aquarium/leaderboard',
   '/play/ruler-hooked',
   '/play/crystal-street',
   '/art',
@@ -109,7 +129,12 @@ function inventory(isAdmin: boolean, showMature: boolean) {
     channels,
     visibleChannels,
     paths,
-    patterns: ['/projects/:slug', '/:slug(.*)*'],
+    patterns: [
+      '/projects/:slug',
+      '/:slug(.*)*',
+      '/play/aquarium/browse/:username()/:slug()',
+      '/checkmate-chaos-invite/:id()',
+    ],
     aliases: FRONT_DOOR_ALIASES,
     showMature,
     projects: [
@@ -157,5 +182,29 @@ assert.equal(row(guest, 'project:3').kind, 'excluded')
 assert.equal(row(admin, 'project:3').kind, 'private')
 assert.equal(row(admin, 'project:4').kind, 'excluded')
 assert.equal(row(admin, 'project:5').kind, 'review')
+assert.equal(row(admin, 'tab:arcade:slime-city').destination, 'slime-city')
+assert.equal(
+  row(admin, 'tab:arcade:slime-city-duels').destination,
+  'slime-city',
+)
+assert.equal(row(admin, 'tab:arcade:slime-city-duels').kind, 'private')
+assert.equal(
+  row(admin, 'tab:arcade:shifting-desks').destination,
+  'downward-mobility',
+)
+assert.equal(row(admin, 'tab:projects:tarot').kind, 'private')
+assert.equal(
+  row(admin, 'page:/play/aquarium/browse').destination,
+  'cthulhuquarium',
+)
+assert.equal(
+  row(admin, 'pattern:/play/aquarium/browse/:username()/:slug()').kind,
+  'private',
+)
+assert.equal(row(admin, 'pattern:/:slug(.*)*').kind, 'excluded')
+assert.equal(
+  row(admin, 'pattern:/checkmate-chaos-invite/:id()').destination,
+  'checkmate-chaos',
+)
 assert.ok(admin.reviewCount > 0)
 console.log('Holodeck spatial inventory source and access fixtures passed')

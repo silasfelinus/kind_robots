@@ -13,6 +13,21 @@ import {
   type RelayAgentStatus,
 } from '../../server/utils/relayAgentRegistry'
 
+import { readFileSync } from 'node:fs'
+import {
+  canonicalJson,
+  hashArtImageData,
+  sha256,
+  enrichArtJobPayload,
+} from '../../server/utils/artJobProvenance'
+import { artRequestKeyFingerprint } from '../../server/utils/artRequestKey'
+import {
+  isDreamDerivativeArtKey,
+  isDreamDerivativeArtPayload,
+  dreamDerivativeRelayEligible,
+  readFrozenDreamDerivativeClaim,
+} from '../../server/utils/dailyDreamDerivativeClaimContract'
+
 // Empty registry.
 __resetRelayAgentRegistry()
 assert.deepEqual(listRelayAgents(), [])
@@ -251,35 +266,73 @@ assert.equal(
   'NO_COMPATIBLE_RELAY',
 )
 
-
-import { readFileSync } from 'node:fs'
-import { canonicalJson, hashArtImageData, sha256, enrichArtJobPayload } from '../../server/utils/artJobProvenance'
-import { artRequestKeyFingerprint } from '../../server/utils/artRequestKey'
-import { isDreamDerivativeArtKey, isDreamDerivativeArtPayload, dreamDerivativeRelayEligible, readFrozenDreamDerivativeClaim } from '../../server/utils/dailyDreamDerivativeClaimContract'
-
-const derivativeKey = 'ddsheet:' + sha256(canonicalJson({ userId: 7, version: 1, runKey: 'run', stepKey: 'sheet', characterId: 9, ordinal: 1 }))
+const derivativeKey =
+  'ddsheet:' +
+  sha256(
+    canonicalJson({
+      userId: 7,
+      version: 1,
+      runKey: 'run',
+      stepKey: 'sheet',
+      characterId: 9,
+      ordinal: 1,
+    }),
+  )
 const derivativeSeed = Number.parseInt(sha256(derivativeKey).slice(0, 7), 16)
 const derivativeName = 'ddsheet-' + sha256(derivativeKey).slice(0, 32) + '.png'
-const referenceData = 'data:image/png;base64,' + Buffer.from('synthetic reference bytes').toString('base64')
+const referenceData =
+  'data:image/png;base64,' +
+  Buffer.from('synthetic reference bytes').toString('base64')
 const derivativeWorkflow = {
-  '1': { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: checkpoint } },
+  '1': {
+    class_type: 'CheckpointLoaderSimple',
+    inputs: { ckpt_name: checkpoint },
+  },
   '2': { class_type: 'CLIPTextEncode', inputs: { text: 'Red fox' } },
   '4': { class_type: 'LoadImage', inputs: { image: derivativeName } },
   '6': { class_type: 'KSampler', inputs: { seed: derivativeSeed } },
 }
-const derivative = enrichArtJobPayload('COMFY', {
-  engine: 'comfy', requestKey: derivativeKey, promptString: 'Red fox', workflow: derivativeWorkflow,
-  images: [{ name: derivativeName, imageData: referenceData }],
-  resources: { checkpointResourceId: 41, checkpointName: checkpoint },
-  save: { isPublic: false, isMature: false, artCollectionIds: [] },
-  dreamStudioDerivative: {
-    version: 1, runKey: 'run', stepKey: 'sheet', characterId: 9, ordinal: 1,
-    sourceImageId: 22, sourceImageHash: hashArtImageData(referenceData),
-    profileDigest: 'a'.repeat(64), workflowDigest: sha256(canonicalJson(derivativeWorkflow)), seed: derivativeSeed,
+const derivative = enrichArtJobPayload(
+  'COMFY',
+  {
+    engine: 'comfy',
+    requestKey: derivativeKey,
+    promptString: 'Red fox',
+    workflow: derivativeWorkflow,
+    images: [{ name: derivativeName, imageData: referenceData }],
+    resources: { checkpointResourceId: 41, checkpointName: checkpoint },
+    save: { isPublic: false, isMature: false, artCollectionIds: [] },
+    dreamStudioDerivative: {
+      version: 1,
+      runKey: 'run',
+      stepKey: 'sheet',
+      characterId: 9,
+      ordinal: 1,
+      sourceImageId: 22,
+      sourceImageHash: hashArtImageData(referenceData),
+      profileDigest: 'a'.repeat(64),
+      workflowDigest: sha256(canonicalJson(derivativeWorkflow)),
+      seed: derivativeSeed,
+    },
   },
-}, { projectSlug: 'daily-dream-studio', idempotencyKey: derivativeKey, requireCompletionProof: true }).payload
-const derivativeJob = { userId: 7, engine: 'COMFY', projectSlug: 'daily-dream-studio', attemptFingerprint: artRequestKeyFingerprint(derivativeKey) }
-const capability = { supportsInputImages: true, supportsCompletionProof: true, engines: ['COMFY'], checkpointInventory: inventory }
+  {
+    projectSlug: 'daily-dream-studio',
+    idempotencyKey: derivativeKey,
+    requireCompletionProof: true,
+  },
+).payload
+const derivativeJob = {
+  userId: 7,
+  engine: 'COMFY',
+  projectSlug: 'daily-dream-studio',
+  attemptFingerprint: artRequestKeyFingerprint(derivativeKey),
+}
+const capability = {
+  supportsInputImages: true,
+  supportsCompletionProof: true,
+  engines: ['COMFY'],
+  checkpointInventory: inventory,
+}
 assert.ok(isDreamDerivativeArtKey(' DDSHEET:legacy '))
 assert.ok(isDreamDerivativeArtPayload({ dreamStudioDerivative: {} }))
 assert.ok(!isDreamDerivativeArtPayload({ requestKey: 'ddcreate:71:1' }))
@@ -289,20 +342,96 @@ for (const unsupported of [
   { ...capability, supportsCompletionProof: false },
   { ...capability, engines: ['A1111'] },
   { ...capability, checkpointInventory: null },
-  { ...capability, checkpointInventory: { ...inventory, digests: [relayCheckpointNameDigest('other/character.safetensors')] } },
-  { ...capability, checkpointInventory: { ...inventory, sampledAtMs: now.getTime() - RELAY_CHECKPOINT_MAX_AGE_MS - 1 } },
+  {
+    ...capability,
+    checkpointInventory: {
+      ...inventory,
+      digests: [relayCheckpointNameDigest('other/character.safetensors')],
+    },
+  },
+  {
+    ...capability,
+    checkpointInventory: {
+      ...inventory,
+      sampledAtMs: now.getTime() - RELAY_CHECKPOINT_MAX_AGE_MS - 1,
+    },
+  },
 ]) {
-  assert.equal(dreamDerivativeRelayEligible(derivative, unsupported, now.getTime()), false)
-  assert.equal(dreamDerivativeRelayEligible({ requestKey: 'ddcreate:1:1' }, unsupported, now.getTime()), true)
+  assert.equal(
+    dreamDerivativeRelayEligible(derivative, unsupported, now.getTime()),
+    false,
+  )
+  assert.equal(
+    dreamDerivativeRelayEligible(
+      { requestKey: 'ddcreate:1:1' },
+      unsupported,
+      now.getTime(),
+    ),
+    true,
+  )
 }
-assert.equal(readFrozenDreamDerivativeClaim(derivative, derivativeJob)?.checkpointId, 41)
-assert.equal(readFrozenDreamDerivativeClaim(derivative, { ...derivativeJob, userId: 8 }), null)
-assert.equal(readFrozenDreamDerivativeClaim({ ...derivative, workflow: {} }, derivativeJob), null)
-assert.equal(readFrozenDreamDerivativeClaim({ ...derivative, images: [{ name: derivativeName, imageData: 'Zm9v' }] }, derivativeJob), null)
-assert.equal(readFrozenDreamDerivativeClaim({ ...derivative, resources: { checkpointResourceId: 41, checkpointName: 'other/character.safetensors' } }, derivativeJob), null)
-assert.equal(readFrozenDreamDerivativeClaim({ ...derivative, entityArt: {} }, derivativeJob), null)
+assert.equal(
+  readFrozenDreamDerivativeClaim(derivative, derivativeJob)?.checkpointId,
+  41,
+)
+assert.equal(
+  readFrozenDreamDerivativeClaim(derivative, { ...derivativeJob, userId: 8 }),
+  null,
+)
+assert.equal(
+  readFrozenDreamDerivativeClaim(
+    { ...derivative, workflow: {} },
+    derivativeJob,
+  ),
+  null,
+)
+assert.equal(
+  readFrozenDreamDerivativeClaim(
+    { ...derivative, images: [{ name: derivativeName, imageData: 'Zm9v' }] },
+    derivativeJob,
+  ),
+  null,
+)
+assert.equal(
+  readFrozenDreamDerivativeClaim(
+    {
+      ...derivative,
+      resources: {
+        checkpointResourceId: 41,
+        checkpointName: 'other/character.safetensors',
+      },
+    },
+    derivativeJob,
+  ),
+  null,
+)
+assert.equal(
+  readFrozenDreamDerivativeClaim(
+    { ...derivative, entityArt: {} },
+    derivativeJob,
+  ),
+  null,
+)
 for (const route of ['edit', 'requeue', 'reenqueue'])
-  assert.ok(readFileSync('server/api/art/queue/[id]/' + route + '.post.ts', 'utf8').includes('isDreamDerivativeArtPayload(original)'))
-assert.ok(readFileSync('server/api/art/queue/reenqueue-failed.post.ts', 'utf8').includes('isDreamDerivativeArtPayload(original)'))
-assert.ok(readFileSync('server/api/art/queue/index.post.ts', 'utf8').includes('isDreamDerivativeArtPayload(rawPayload)'))
-assert.ok(readFileSync('server/api/art/queue/claim.post.ts', 'utf8').includes('isDreamDerivativeArtPayload(candidate.payload)'))
+  assert.ok(
+    readFileSync(
+      'server/api/art/queue/[id]/' + route + '.post.ts',
+      'utf8',
+    ).includes('isDreamDerivativeArtPayload(original)'),
+  )
+assert.ok(
+  readFileSync(
+    'server/api/art/queue/reenqueue-failed.post.ts',
+    'utf8',
+  ).includes('isDreamDerivativeArtPayload(original)'),
+)
+assert.ok(
+  readFileSync('server/api/art/queue/index.post.ts', 'utf8').includes(
+    'isDreamDerivativeArtPayload(rawPayload)',
+  ),
+)
+assert.ok(
+  readFileSync('server/api/art/queue/claim.post.ts', 'utf8').includes(
+    'isDreamDerivativeArtPayload(candidate.payload)',
+  ),
+)

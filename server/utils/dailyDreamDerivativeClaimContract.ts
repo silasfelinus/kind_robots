@@ -13,22 +13,33 @@ import {
 import { artRequestKeyFingerprint } from './artRequestKey'
 
 export function isDreamDerivativeArtKey(value: unknown): boolean {
-  return typeof value === 'string' && value.trim().toLowerCase().startsWith('ddsheet:')
+  return (
+    typeof value === 'string' &&
+    value.trim().toLowerCase().startsWith('ddsheet:')
+  )
 }
 
 export function isDreamDerivativeArtPayload(value: unknown): boolean {
   const payload = parseArtJobPayload(value)
-  return isDreamDerivativeArtKey(payload.requestKey) || payload.dreamStudioDerivative != null
+  return (
+    isDreamDerivativeArtKey(payload.requestKey) ||
+    payload.dreamStudioDerivative != null
+  )
 }
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : {}
 }
 
 function id(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2147483647
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= 2147483647
+  )
 }
 function key(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(value)
@@ -54,14 +65,17 @@ export function dreamDerivativeRelayEligible(
   const payload = parseArtJobPayload(value)
   const checkpoint = record(payload.resources).checkpointName
   const inventory = readRelayCheckpointInventory(capability.checkpointInventory)
-  return capability.supportsInputImages &&
+  return (
+    capability.supportsInputImages &&
     capability.supportsCompletionProof &&
     capability.engines.includes('COMFY') &&
-    typeof checkpoint === 'string' && checkpoint.length > 0 &&
+    typeof checkpoint === 'string' &&
+    checkpoint.length > 0 &&
     !!inventory &&
     now - inventory.sampledAtMs >= 0 &&
     now - inventory.sampledAtMs <= RELAY_CHECKPOINT_MAX_AGE_MS &&
     inventory.digests.includes(relayCheckpointNameDigest(checkpoint))
+  )
 }
 
 /** Structural validation is necessary but not sufficient for admission.
@@ -69,7 +83,12 @@ export function dreamDerivativeRelayEligible(
  * and revalidate the original owner's source and selected profile. */
 export function readFrozenDreamDerivativeClaim(
   value: unknown,
-  job: { userId: number; engine: string; projectSlug: string | null; attemptFingerprint: string | null },
+  job: {
+    userId: number
+    engine: string
+    projectSlug: string | null
+    attemptFingerprint: string | null
+  },
 ) {
   const payload = parseArtJobPayload(value)
   const tag = record(payload.dreamStudioDerivative)
@@ -79,31 +98,57 @@ export function readFrozenDreamDerivativeClaim(
   const provenance = readArtJobProvenance(payload)
   const requestKey = payload.requestKey
   if (
-    !id(job.userId) || job.engine !== 'COMFY' || job.projectSlug !== 'daily-dream-studio' ||
-    tag.version !== 1 || !key(tag.runKey) || !key(tag.stepKey) ||
-    !id(tag.characterId) || !id(tag.ordinal) || tag.ordinal > 20 ||
-    !id(tag.sourceImageId) || !digest(tag.sourceImageHash) ||
-    !digest(tag.profileDigest) || !digest(tag.workflowDigest) ||
-    typeof tag.seed !== 'number' || !Number.isSafeInteger(tag.seed) ||
-    tag.seed < 0 || tag.seed > 2147483647 ||
+    !id(job.userId) ||
+    job.engine !== 'COMFY' ||
+    job.projectSlug !== 'daily-dream-studio' ||
+    tag.version !== 1 ||
+    !key(tag.runKey) ||
+    !key(tag.stepKey) ||
+    !id(tag.characterId) ||
+    !id(tag.ordinal) ||
+    tag.ordinal > 20 ||
+    !id(tag.sourceImageId) ||
+    !digest(tag.sourceImageHash) ||
+    !digest(tag.profileDigest) ||
+    !digest(tag.workflowDigest) ||
+    typeof tag.seed !== 'number' ||
+    !Number.isSafeInteger(tag.seed) ||
+    tag.seed < 0 ||
+    tag.seed > 2147483647 ||
     typeof requestKey !== 'string' ||
-    requestKey !== 'ddsheet:' + sha256(canonicalJson({
-      userId: job.userId, version: 1, runKey: tag.runKey, stepKey: tag.stepKey,
-      characterId: tag.characterId, ordinal: tag.ordinal,
-    })) ||
+    requestKey !==
+      'ddsheet:' +
+        sha256(
+          canonicalJson({
+            userId: job.userId,
+            version: 1,
+            runKey: tag.runKey,
+            stepKey: tag.stepKey,
+            characterId: tag.characterId,
+            ordinal: tag.ordinal,
+          }),
+        ) ||
     job.attemptFingerprint !== artRequestKeyFingerprint(requestKey) ||
     tag.seed !== Number.parseInt(sha256(requestKey).slice(0, 7), 16) ||
-    payload.engine !== 'comfy' || payload.entityArt != null ||
-    typeof save.isPublic !== 'boolean' || typeof save.isMature !== 'boolean' ||
-    !Array.isArray(save.artCollectionIds) || save.artCollectionIds.length !== 0 ||
-    !id(resources.checkpointResourceId) || typeof resources.checkpointName !== 'string' ||
+    payload.engine !== 'comfy' ||
+    payload.entityArt != null ||
+    typeof save.isPublic !== 'boolean' ||
+    typeof save.isMature !== 'boolean' ||
+    !Array.isArray(save.artCollectionIds) ||
+    save.artCollectionIds.length !== 0 ||
+    !id(resources.checkpointResourceId) ||
+    typeof resources.checkpointName !== 'string' ||
     !Object.keys(workflow).length ||
     sha256(canonicalJson(workflow)) !== tag.workflowDigest ||
     provenance?.workflowHash !== tag.workflowDigest ||
-    provenance.requireCompletionProof !== true || provenance.idempotencyKey !== requestKey ||
-    typeof payload.promptString !== 'string' || provenance.promptHash !== sha256(payload.promptString) ||
-    !Array.isArray(payload.images) || payload.images.length !== 1
-  ) return null
+    provenance.requireCompletionProof !== true ||
+    provenance.idempotencyKey !== requestKey ||
+    typeof payload.promptString !== 'string' ||
+    provenance.promptHash !== sha256(payload.promptString) ||
+    !Array.isArray(payload.images) ||
+    payload.images.length !== 1
+  )
+    return null
 
   const uploaded = record(payload.images[0])
   const loader = record(workflow['1'])
@@ -119,14 +164,27 @@ export function readFrozenDreamDerivativeClaim(
     typeof uploaded.imageData !== 'string' ||
     uploaded.imageData.length > 12 * 1024 * 1024 ||
     hashArtImageData(uploaded.imageData) !== tag.sourceImageHash ||
-    sampler.class_type !== 'KSampler' || record(sampler.inputs).seed !== tag.seed
-  ) return null
+    sampler.class_type !== 'KSampler' ||
+    record(sampler.inputs).seed !== tag.seed
+  )
+    return null
   return {
     requestKey,
-    runKey: tag.runKey, stepKey: tag.stepKey, characterId: tag.characterId,
-    ordinal: tag.ordinal, sourceImageId: tag.sourceImageId, sourceImageHash: tag.sourceImageHash,
-    profileDigest: tag.profileDigest, workflowDigest: tag.workflowDigest, seed: tag.seed,
-    checkpointId: resources.checkpointResourceId, checkpointName: resources.checkpointName,
-    scope: { userId: job.userId, isPublic: save.isPublic, isMature: save.isMature },
+    runKey: tag.runKey,
+    stepKey: tag.stepKey,
+    characterId: tag.characterId,
+    ordinal: tag.ordinal,
+    sourceImageId: tag.sourceImageId,
+    sourceImageHash: tag.sourceImageHash,
+    profileDigest: tag.profileDigest,
+    workflowDigest: tag.workflowDigest,
+    seed: tag.seed,
+    checkpointId: resources.checkpointResourceId,
+    checkpointName: resources.checkpointName,
+    scope: {
+      userId: job.userId,
+      isPublic: save.isPublic,
+      isMature: save.isMature,
+    },
   }
 }

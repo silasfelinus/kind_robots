@@ -134,8 +134,14 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid projectSlug.' })
     }
     const requestKey = normalizeArtRequestKey(body.requestKey)
-    if (isDreamCreationArtKey(requestKey) || isDreamDerivativeArtKey(requestKey))
-      throw createError({ statusCode: 400, message: 'Reserved Dream Studio request key.' })
+    if (
+      isDreamCreationArtKey(requestKey) ||
+      isDreamDerivativeArtKey(requestKey)
+    )
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Dream Studio request key.',
+      })
     let prepared
     try {
       prepared = await prepareTargetedEdit(body)

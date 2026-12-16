@@ -278,7 +278,11 @@ export default defineEventHandler(async (event) => {
         take: 20,
       })
       for (const pilot of pilots) {
-        if (isDreamDerivativeArtPayload(pilot.payload) || !isVideoRestyleArtJobPayload(pilot.payload)) continue
+        if (
+          isDreamDerivativeArtPayload(pilot.payload) ||
+          !isVideoRestyleArtJobPayload(pilot.payload)
+        )
+          continue
         // A relay that predates per-window looks would render a Grab bag in
         // one style, and one without the CausVid LoRA cannot run a Fast
         // draft. Leave either PENDING until a capable relay declares support.

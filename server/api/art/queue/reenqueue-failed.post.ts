@@ -14,7 +14,10 @@ import { retryFailedRestyleArtJob } from '@/server/utils/videoRestyleArtJob'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
 import { normalizeFailedArtJobIds } from '../../../utils/failedArtJobScope'
-import { parseArtJobPayload, serializeArtJobPayload } from '../../../utils/artJobPayload'
+import {
+  parseArtJobPayload,
+  serializeArtJobPayload,
+} from '../../../utils/artJobPayload'
 import { isDreamCreationArtKey } from '../../../utils/dailyDreamCreationArtPayload'
 import { isDreamDerivativeArtPayload } from '../../../utils/dailyDreamDerivativeClaimContract'
 import {
@@ -66,8 +69,14 @@ async function requeueFailedJob(
   source: FailedJobSource,
 ): Promise<RequeueResult> {
   const original = parseArtJobPayload(source.payload)
-  if (isDreamCreationArtKey(original.requestKey) || original.dreamStudioCreation != null || isDreamDerivativeArtPayload(original))
-    throw new Error('Retry Dream Studio artwork from its original run or request.')
+  if (
+    isDreamCreationArtKey(original.requestKey) ||
+    original.dreamStudioCreation != null ||
+    isDreamDerivativeArtPayload(original)
+  )
+    throw new Error(
+      'Retry Dream Studio artwork from its original run or request.',
+    )
   if (isMesh3dArtJobPayload(source.payload))
     throw new Error('Mesh jobs require the dedicated mesh retry contract.')
   if (isVideoRestyleArtJobPayload(source.payload)) {

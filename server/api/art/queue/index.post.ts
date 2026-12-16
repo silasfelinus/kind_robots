@@ -25,7 +25,10 @@ import {
 
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
 import { isDreamCreationArtKey } from '../../../utils/dailyDreamCreationArtPayload'
-import { isDreamDerivativeArtKey, isDreamDerivativeArtPayload } from '../../../utils/dailyDreamDerivativeClaimContract'
+import {
+  isDreamDerivativeArtKey,
+  isDreamDerivativeArtPayload,
+} from '../../../utils/dailyDreamDerivativeClaimContract'
 
 const ENGINES = new Set(['A1111', 'COMFY'])
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]*$/

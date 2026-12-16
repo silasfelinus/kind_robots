@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   LAUNDRY,
+  LAUNDRY_DRAGON,
   LAUNDRY_LINE_LEAP,
   LAUNDRY_NODE_ID,
   ROSE_CHAPEL_CODE,
@@ -193,6 +194,8 @@ for (const powered of [false, true]) {
   assert.equal(run.deaths, 0)
   assert.ok(towerTop, 'climbed the water-tower roof')
   assert.ok(checkpointTicks > 0, 'water-tower checkpoint')
+  assert.ok(run.laundryDives > 0, 'the dragon pursues the connected route')
+  assert.ok(run.laundryDodges > 0, 'at least one telegraphed dive avoided')
   assert.equal(
     onLine.size,
     powered ? 0 : L.gaps.length,
@@ -262,4 +265,28 @@ for (const powered of [false, true]) {
 
 console.log(
   'Save the Plumber Laundry Line Leap layout, rails, tower and loft: ok',
+)
+
+// Isolated rooftop witnesses: the same fixed target can be escaped by
+// ordinary directional input, or will catch a heroine who stands still.
+for (const dodge of [false, true]) {
+  const run = fromMap(false, 3)
+  run.hero.x = (LAUNDRY_DRAGON.from + 1.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  assert.ok(run.laundryDive)
+  assert.ok(run.scrollRail !== null)
+  const target = run.laundryDive!.x
+  // Entry immunity is allowed to elapse before the second dive.
+  for (let i = 0; i < LAUNDRY_DRAGON.tell + LAUNDRY_DRAGON.dive + 2; i++)
+    frame(run, dodge && i < 18 ? ['right'] : [])
+  assert.equal(run.laundryDives, 1)
+  assert.equal(run.laundryDodges, dodge ? 1 : 0)
+  assert.ok(
+    dodge ? Math.abs(run.hero.x - target) >= LAUNDRY_DRAGON.radius : true,
+  )
+}
+console.log(
+  'Laundry dragon: closing canopy, fixed dive target and real-input dodge',
 )

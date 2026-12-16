@@ -297,6 +297,7 @@ import {
   BAZAAR_ROAD_RETURN,
   type BazaarRoad,
   NEON_ROOF_START,
+  LAUNDRY_DRAGON,
   neonSignLetter,
 } from './savePlumberLevels'
 import {
@@ -2087,6 +2088,10 @@ export class PlumberRun implements ArcadeGameInstance {
   private zipRegrab = 0
   private wokenHares: Foe[] = []
   private autoScroll: StageDef['autoScroll']
+  laundryDive: { x: number; ticks: number } | null = null
+  laundryDives = 0
+  laundryDodges = 0
+  private laundryRest = 0
   private reservoir: StageDef['reservoir']
   reservoirTicks = -1
   scrollRail: number | null = null
@@ -3615,6 +3620,10 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.autoScroll = def.autoScroll
+    this.laundryDive = null
+    this.laundryDives = 0
+    this.laundryDodges = 0
+    this.laundryRest = 0
     this.reservoir = def.reservoir
     this.reservoirTicks = -1
     this.seaCurrents =
@@ -7008,6 +7017,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateBaronArena()
     this.updateCheckpoints()
     if (this.updateSootTide()) return
+    this.updateLaundryDragon()
     if (this.fireflies.length) this.leadFireflies()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
     if (
@@ -7104,6 +7114,73 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.scrollRail !== null) this.camera = this.scrollRail
     else this.camera += (target - this.camera) * 0.2
     this.cameraY += (this.cameraTargetY() - this.cameraY) * 0.14
+  }
+
+  /** A closing canopy warns of a dive at a fixed, dodgeable location. */
+  private updateLaundryDragon() {
+    const chase = LAUNDRY_DRAGON
+    const col = this.hero.x / TILE
+    if (
+      this.stage.code !== '7-laundry' ||
+      this.activePipeRoom ||
+      col < chase.from ||
+      col >= chase.to
+    ) {
+      this.laundryDive = null
+      return
+    }
+    if (this.laundryRest > 0) {
+      this.laundryRest--
+      return
+    }
+    if (!this.laundryDive) {
+      this.laundryDive = { x: this.hero.x, ticks: chase.tell + chase.dive }
+      this.sound.play('warn')
+      return
+    }
+    const strike = this.laundryDive
+    strike.ticks--
+    if (strike.ticks === chase.dive) this.sound.play('shoot')
+    if (strike.ticks > 0) return
+    this.laundryDives++
+    if (Math.abs(this.hero.x - strike.x) < chase.radius) {
+      this.hurt(this.hero.x < strike.x ? -1 : 1)
+    } else {
+      this.laundryDodges++
+      this.sound.play('blip')
+    }
+    this.laundryDive = null
+    this.laundryRest = chase.rest
+  }
+
+  private renderLaundryDragon(g: CanvasRenderingContext2D) {
+    const strike = this.laundryDive
+    if (!strike) return
+    const chase = LAUNDRY_DRAGON
+    const diving = strike.ticks <= chase.dive
+    const y =
+      this.cameraY +
+      (diving ? 35 + (1 - strike.ticks / chase.dive) * (H - 60) : 48)
+    g.save()
+    g.fillStyle = diving ? '#eac07a' : '#382847'
+    g.globalAlpha = 0.72
+    g.fillRect(strike.x - chase.radius, this.cameraY, chase.radius * 2, H)
+    g.globalAlpha = 1
+    g.translate(strike.x, y)
+    const spread = diving
+      ? 8
+      : Math.max(8, (35 * (strike.ticks - chase.dive)) / chase.tell)
+    g.fillStyle = '#251d32'
+    g.beginPath()
+    g.moveTo(0, -20)
+    g.quadraticCurveTo(-spread, -16, -spread, 6)
+    g.lineTo(0, -2)
+    g.lineTo(spread, 6)
+    g.quadraticCurveTo(spread, -16, 0, -20)
+    g.fill()
+    g.fillRect(-5, -4, 10, 20)
+    this.text(g, diving ? 'DIVE!' : 'CANOPY CLOSING', 0, -28, 10, '#fff0bb')
+    g.restore()
   }
 
   private updateAutoScroll() {
@@ -17668,6 +17745,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWinterHazards(g)
     this.renderMiteRain(g)
     this.renderSootTide(g)
+    this.renderLaundryDragon(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
     if (this.waterspout) this.renderWaterspout(g, this.waterspout)

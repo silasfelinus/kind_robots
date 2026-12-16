@@ -151,7 +151,7 @@ const LAYOUT: Record<string, [number, number]> = {
   '7-castle': [355, 65],
   // World 8: Stardrain Citadel
   'w8-start': [80, 215],
-  '8-1': [110, 135],
+  '8-1': [135, 155],
   '8-2': [165, 190],
   '8-h': [230, 128],
   '8-f': [180, 98],
@@ -218,6 +218,9 @@ function buildWorld(raw: RawWorld): WorldMap {
         : null,
       ...(p.warp && DIRS.includes(p.warp as MapDirection)
         ? { warp: p.warp as MapDirection }
+        : {}),
+      ...(p.warp === 'up' && (p.to === 'sky-2' || p.to === 'sky-4')
+        ? { reverseWarp: 'up' as const }
         : {}),
     })),
   }

@@ -633,7 +633,7 @@ check(
     ]) {
       assert.ok(exists(`public/bespoke-abode/front/${art}.webp`), art)
     }
-    assert.match(tab, /image: \/bespoke-abode\/front\/splash\.webp/)
+    assert.match(tab, /image: \/images\/channels\/arcade\/bespoke-abode\.webp/)
     assert.match(
       read('components/home/home-visitor-directory.vue'),
       /image: '\/bespoke-abode\/front\/highlight\.webp'/,

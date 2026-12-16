@@ -9,7 +9,7 @@ summary: Every choice costs something.
 description: 'Your complimentary Wellness Weekend at Consolidated Wellness & Defense. Open each file, pick an option that costs something, roll the dice, and survive your 90-Day Review on day one. HR has five more of you on file.'
 icon: kind-icon:folder
 titleArt: /title-art/arcade-shifting-desks.webp
-image: /shifting-desks/front-poster.svg
+image: /images/channels/arcade/shifting-desks.webp
 route: /play/shifting-desks
 sort: 119
 tutorial:

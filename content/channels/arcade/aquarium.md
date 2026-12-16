@@ -9,7 +9,7 @@ description: A darkly funny aquarium. Every fed creature drops coins; tap them, 
 summary: Raise strange creatures in the deep.
 icon: kind-icon:fish
 titleArt: /title-art/arcade-aquarium.webp
-image: /images/channels/admin/aquarium.webp
+image: /images/channels/arcade/aquarium.webp
 route: /play/aquarium
 sort: 120
 tutorial:

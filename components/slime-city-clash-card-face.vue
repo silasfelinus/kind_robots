@@ -84,21 +84,6 @@
           v-if="card.kind === 'creature'"
           :armor="balance.armor"
         />
-        <span
-          v-if="peekPowers && rules && !iconOnly"
-          class="ccf-power-icons ccf-peek-powers"
-          data-testid="clash-card-peek-powers"
-        >
-          <span
-            v-for="(power, i) in overflowPowerIcons"
-            :key="i"
-            class="ccf-power-icon"
-            role="img"
-            :aria-label="power.description"
-            :title="power.description"
-            >{{ power.glyphs }}</span
-          >
-        </span>
       </span>
     </span>
     <span v-else class="ccf-head">
@@ -402,9 +387,6 @@ const powerIcons = computed(() =>
         ' ',
       ) || '✦',
   })),
-)
-const overflowPowerIcons = computed(() =>
-  card.value.kind === 'creature' ? powerIcons.value : powerIcons.value.slice(2),
 )
 const activeTerm = ref<ClashGlossaryEntry | null>(null)
 const lockedTerm = ref(false)
@@ -915,19 +897,6 @@ const kind = computed(() =>
   flex-wrap: wrap;
   align-items: center;
   gap: 1cqw;
-}
-.ccf-hand-overflow .ccf-peek-powers {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.ccf-peek-powers {
-  max-width: 100%;
-  gap: 1cqw;
-}
-.ccf-peek-powers .ccf-power-icon {
-  min-width: 0;
-  padding: 0.6cqw 1.4cqw;
-  font-size: 7cqw;
 }
 .ccf.is-icon-mode .ccf-head {
   gap: 1cqw;

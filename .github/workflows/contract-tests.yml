@@ -104,6 +104,9 @@ jobs:
       - name: Chat Friend voice calls contract
         run: npm run test:chat-friend-calls
 
+      - name: Chat Friend wake word contract
+        run: npm run test:chat-friend-wake
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

@@ -38,6 +38,7 @@
           >
             {{ dock.badge }} new
           </span>
+          <chat-friend-wake-button />
           <button
             v-if="dock.view === 'home'"
             type="button"
@@ -67,6 +68,7 @@
             <icon name="kind-icon:close" class="size-4" />
           </button>
         </header>
+        <chat-friend-wake-status />
         <p
           v-if="chat.error"
           class="rounded-2xl border border-error/50 px-3 py-1 text-xs text-error"
@@ -113,7 +115,19 @@
         </span>
       </span>
       <span class="min-w-0 truncate text-left text-sm font-bold">
-        {{ dock.caption }}
+        {{ wake.action || dock.caption }}
+      </span>
+      <span
+        v-if="wake.listening"
+        class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full"
+        :class="
+          wake.armedVia
+            ? 'animate-pulse bg-secondary text-secondary-content'
+            : 'bg-primary text-primary-content'
+        "
+        data-testid="chat-friend-wake-dot"
+      >
+        <icon name="kind-icon:microphone" class="size-3" />
       </span>
       <span
         v-if="dock.badge"
@@ -132,6 +146,7 @@ import type { CSSProperties } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
 import { useUserStore } from '@/stores/userStore'
 import {
   CHAT_DOCK_FULL_PAGE,
@@ -140,6 +155,7 @@ import {
 
 const dock = useChatFriendDockStore()
 const chat = useChatFriendStore()
+const wake = useChatFriendWakeStore()
 const userStore = useUserStore()
 const route = useRoute()
 
@@ -150,7 +166,8 @@ const anchor: CSSProperties = {
 
 const buttonLabel = computed(() => {
   const base = dock.open ? 'Close messages' : 'Open messages'
-  return dock.badge ? `${base}, ${dock.badge} unread` : base
+  const unread = dock.badge ? `${base}, ${dock.badge} unread` : base
+  return wake.listening ? unread + ', listening for hey Serendipity' : unread
 })
 
 let pressTimer: ReturnType<typeof setTimeout> | null = null
@@ -195,7 +212,7 @@ function onVisibility() {
 
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
-  void dock.start()
+  void dock.start().then(() => wake.init())
 })
 
 onBeforeUnmount(() => {

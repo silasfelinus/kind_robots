@@ -4,7 +4,8 @@
 // GPU to set art aside: the call rings while the running picture finishes,
 // then connects. The caller's words are recognized on their own device, sent
 // as text turns, and the partner's replies are spoken on the device with
-// Kokoro. startCall(threadId) is also the entry point the wake word will use.
+// Kokoro. startCall(threadId) is also the wake word's entry point, and saying
+// "hang up" as a whole turn ends the call.
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
@@ -31,6 +32,7 @@ import {
   type ChatCallVoice,
 } from '@/utils/chatFriendCall'
 import type { LocalSpeechStatus } from '@/utils/serendipityLocalSpeech'
+import { isHangUpPhrase } from '@/utils/chatFriendWake'
 
 export type ChatCallState = {
   id: number
@@ -357,6 +359,10 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     const current = call.value
     const content = text.replace(/\s+/g, ' ').trim()
     if (!current || phase.value !== 'connected' || !content) return false
+    if (isHangUpPhrase(content)) {
+      await hangUp()
+      return true
+    }
     if (content.length > CHAT_CALL_MAX_TURN) {
       problem.value = 'That was a long one. Try saying it in shorter parts.'
       return false

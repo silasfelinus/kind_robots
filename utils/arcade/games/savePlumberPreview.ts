@@ -22757,6 +22757,26 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(lx - 2, ly - 6, 4, 1)
       }
     }
+    const folds = wild.marketFolds
+    if (folds) {
+      // The folded stalls: one striped canvas tower with its awnings as decks.
+      const fx = folds.from * TILE
+      const fw = (folds.to + 1 - folds.from) * TILE
+      const fy = folds.top * TILE
+      const fh = (folds.bottom + 1 - folds.top) * TILE
+      g.fillStyle = 'rgba(58, 30, 74, 0.55)'
+      g.fillRect(fx, fy, fw, fh)
+      const stripes = ['#ff6fb5', '#ffcf5a', '#5ee3d6']
+      for (const step of wild.steps) {
+        const sx = step.from * TILE
+        const sw = (step.to + 1 - step.from) * TILE
+        for (let k = 0; k * 8 < sw; k++) {
+          g.fillStyle = stripes[k % 3]!
+          g.fillRect(sx + k * 8, step.row * TILE, Math.min(8, sw - k * 8), 5)
+        }
+      }
+      this.text(g, 'MARKET FOLDS UP', fx + fw / 2, fy - 26, 10, '#ffe0a2')
+    }
     for (const sheet of wild.escalators ?? []) {
       const sx = sheet.col * TILE
       const sy = sheet.top * TILE

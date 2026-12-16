@@ -7602,7 +7602,9 @@ function chimneyChaseRows(spine: string[]): string[] {
       if (i % 24 === 7 || i % 24 === 10 || i % 24 === 13) return 'o'
       return '.'
     }).join('')
-    return line.replace('G', '.').replace('*', '.') + chimneyDistrictRow(row) + roofs
+    return (
+      line.replace('G', '.').replace('*', '.') + chimneyDistrictRow(row) + roofs
+    )
   })
 }
 

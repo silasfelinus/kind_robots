@@ -307,10 +307,15 @@ assert.equal(completed.secretsFound, completed.secrets)
 assert.ok(alt.roseRailsPowered)
 for (const path of worldMap(6).paths) {
   assert.ok(openPaths(alt.progress).includes(path))
-  for (const [from, to] of [[path.from, path.to], [path.to, path.from]] as const)
+  for (const [from, to] of [
+    [path.from, path.to],
+    [path.to, path.from],
+  ] as const)
     if (from !== startId(7))
       assert.ok(
-        directions.some((dir) => stepFrom(from!, dir, alt.progress)?.to.id === to),
+        directions.some(
+          (dir) => stepFrom(from!, dir, alt.progress)?.to.id === to,
+        ),
         `${from} -> ${to}`,
       )
 }
@@ -328,11 +333,14 @@ alt = reload(alt)
 assert.ok(alt.gears.has('6-4'))
 assert.equal(alt.deaths, 0)
 assert.ok(validPlumberCloudSave(readPlumberFile(alt.save)))
-console.log('World 6 integrated alternate road', JSON.stringify({
-  completion: completed,
-  secrets: [...alt.secrets],
-  rewards: alt.toolRoll,
-  stock: alt.prospector,
-  node: alt.mapNodeId,
-  deaths: alt.deaths,
-}))
+console.log(
+  'World 6 integrated alternate road',
+  JSON.stringify({
+    completion: completed,
+    secrets: [...alt.secrets],
+    rewards: alt.toolRoll,
+    stock: alt.prospector,
+    node: alt.mapNodeId,
+    deaths: alt.deaths,
+  }),
+)

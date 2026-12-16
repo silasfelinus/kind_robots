@@ -23944,9 +23944,10 @@ export class PlumberRun implements ArcadeGameInstance {
     special: 'cheer' | 'dazed' | null,
     zoom = 1,
   ) {
+    // The world map also draws her sprite before any stage is loaded.
     if (
-      this.stage.code === TEAHOUSE_NODE_ID &&
       this.wildwaterActive &&
+      this.stage?.code === TEAHOUSE_NODE_ID &&
       !this.highContrast
     ) {
       // Shadow Play: keep the same collision body and motion, but project her

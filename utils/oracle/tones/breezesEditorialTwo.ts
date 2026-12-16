@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const BREEZES_EDITORIAL_TWO: Record<OracleReaderId, Record<string, Voice>> = {
+export const BREEZES_EDITORIAL_TWO: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'five-of-breezes': [
       'Winning an argument can cost more than losing it. Decide what you actually need from the disagreement, stop defending an irrelevant point, and offer a practical resolution that does not require the other person to feel defeated.',

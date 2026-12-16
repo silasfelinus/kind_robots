@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const COGS_EDITORIAL_ONE: Record<OracleReaderId, Record<string, Voice>> = {
+export const COGS_EDITORIAL_ONE: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'ace-of-cogs': [
       'A tangible opportunity deserves a practical beginning. Choose the skill, tool or small purchase that would genuinely improve your everyday life, establish what you can afford, and try it before committing more resources.',

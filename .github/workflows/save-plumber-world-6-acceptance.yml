@@ -1,0 +1,68 @@
+name: Save the Plumber World 6 art and device acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-world-6-acceptance.yml'
+      - 'utils/scripts/verifyPlumberWorldSixInstalled.ts'
+      - 'utils/scripts/verifyPlumberWorldSixCabinet.browser.test.mjs'
+      - 'utils/arcade/games/savePlumberChimes.ts'
+      - 'utils/arcade/games/savePlumberArtDelivery.ts'
+      - 'public/save-the-plumber/maps/world-6.mp4'
+      - 'public/save-the-plumber/maps/world-6.webm'
+      - 'public/save-the-plumber/maps/world-6.webp'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-world-6-acceptance.yml'
+      - 'utils/scripts/verifyPlumberWorldSixInstalled.ts'
+      - 'utils/scripts/verifyPlumberWorldSixCabinet.browser.test.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Check pinned World 6 delivery plan
+        run: npx tsx utils/scripts/verifyPlumberWorldSixInstalled.ts
+      - name: Verify installed World 6 art receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_RECEIPTS_LIVE: '1'
+        run: npx tsx utils/scripts/verifyPlumberWorldSixInstalled.ts
+      - name: Verify Rose Chapel original (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+        run: npx tsx utils/scripts/verifyPlumberRoseInstalled.ts
+      - name: Verify map fallback, motion and cabin at three device widths
+        env:
+          PLUMBER_RECEIPTS_LIVE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && '1' || '0' }}
+        run: node utils/scripts/verifyPlumberWorldSixCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-world-six-acceptance
+          path: test-results/plumber-world-six/
+          if-no-files-found: error
+          retention-days: 14

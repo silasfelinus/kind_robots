@@ -259,6 +259,9 @@ import {
   INN,
   type InnWindow,
   HALL_OF_HUMS_NODE_ID,
+  TEAHOUSE_NODE_ID,
+  TEAHOUSE_SCREEN_OFFSET,
+  TEAHOUSE_WHISTLE_TICKS,
   HUM,
   HUM_NOTES,
   type HumHall,
@@ -2432,6 +2435,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private ceilingLoopComplete = false
   /** The Hush House room she is in and the flip lines crossed this visit. */
   private hushRoom = -1
+  private teaScreenUntil = 0
   private fermentDoors = false
   private lighthouseLens = false
   private lensTurns = 0
@@ -3585,6 +3589,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.zipRegrab = 0
     this.wokenHares = []
     this.hushRoom = -1
+    this.teaScreenUntil = 0
     this.hushCrossed.clear()
     for (const room of this.mazeRooms ?? []) {
       this.pipeRooms.push({
@@ -6910,6 +6915,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const usedTap =
       keys.pressed.x &&
       (this.turnWildTap() ||
+        this.slideTeaScreen() ||
         this.openInnWindow() ||
         this.lockAssemblyCrate() ||
         this.turnLockValve() ||
@@ -8704,9 +8710,31 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  private get teaScreenOpen(): boolean {
+    return this.teaScreenUntil > this.tick
+  }
+
+  private slideTeaScreen(): boolean {
+    if (this.stage.code !== TEAHOUSE_NODE_ID || !this.ground) return false
+    const room = this.mazeRooms?.[this.hushRoom]
+    if (!room) return false
+    const x = (room.col + TEAHOUSE_SCREEN_OFFSET + 0.5) * TILE
+    if (Math.abs(this.hero.x - x) > TILE) return false
+    this.teaScreenUntil =
+      this.hushRoom === this.mazeRooms!.length - 1
+        ? this.tick + TEAHOUSE_WHISTLE_TICKS
+        : Infinity
+    playPlumberCue(this.sound, 'checkpoint')
+    return true
+  }
+
   /** Which way the drips in a Hush House room rise right now. */
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
+    if (this.stage.code === TEAHOUSE_NODE_ID)
+      return index === this.hushRoom && this.teaScreenOpen
+        ? room.drip === 'left' ? 'right' : 'left'
+        : room.drip
     if (this.fermentDoors) {
       const chipped = this.ciderHaunts?.chipped
       const heading =
@@ -9041,6 +9069,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (index !== this.hushRoom) {
       this.clearLensStair()
       this.hushRoom = index
+      this.teaScreenUntil = 0
       this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
@@ -9104,6 +9133,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('warn')
         return true
       }
+      if (this.stage.code === TEAHOUSE_NODE_ID && !this.teaScreenOpen) {
+        this.sound.play('warn')
+        return true
+      }
       if (this.lighthouseLens && side !== this.hushDripNow(index)) {
         this.sound.play('warn')
         return true
@@ -9129,6 +9162,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vx = this.hero.vy = 0
       this.clearLensStair()
       this.hushRoom = rooms.indexOf(target)
+      this.teaScreenUntil = 0
       this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
@@ -17894,6 +17928,8 @@ export class PlumberRun implements ArcadeGameInstance {
             '#ffe289',
           )
         }
+      } else if (this.stage.code === TEAHOUSE_NODE_ID) {
+        this.renderTeaScreen(g, index, center)
       } else if (this.humHall) {
         this.renderHumCue(g, index, center)
       } else if (this.innWindows.length) {
@@ -17953,6 +17989,32 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.fermentDoors) this.renderCiderHaunts(g)
     if (this.innWindows.length) this.renderInnWindows(g)
     if (this.humHall) this.renderHumHall(g)
+  }
+
+  private renderTeaScreen(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
+    const room = this.mazeRooms![index]!
+    const open = index === this.hushRoom && this.teaScreenOpen
+    const x = (room.col + TEAHOUSE_SCREEN_OFFSET + 0.5) * TILE
+    const floor = HUSH_FLOOR_ROW * TILE
+    const screen = x + (open ? 30 : 0)
+    g.fillStyle = '#593e49'
+    g.fillRect(screen - 24, floor - 102, 48, 100)
+    g.fillStyle = '#f6d59f'
+    g.fillRect(screen - 20, floor - 98, 40, 92)
+    g.fillStyle = '#855a52'
+    for (let y = floor - 78; y < floor - 7; y += 22)
+      g.fillRect(screen - 20, y, 40, 2)
+    g.fillRect(screen - 1, floor - 98, 2, 92)
+    const side = this.hushDripNow(index)
+    this.text(g, side === 'left' ? '←' : '→', screen, floor - 45, 24, '#593e49')
+    this.text(g, 'X · SLIDE SCREEN', x, floor - 112, 10)
+    this.text(g, open ? (side === 'left' ? '← SHADOW DOOR' : 'SHADOW DOOR →') : 'SLIDE TO REVEAL THE SHADOW', center, 11 * TILE, 12, '#f6d59f')
+    if (index === this.mazeRooms!.length - 1)
+      this.text(g, open ? `KETTLE WHISTLE · ${((this.teaScreenUntil - this.tick) / 60).toFixed(1)}s` : 'KETTLE READY', center, 13 * TILE, 10, '#ffc88b')
   }
 
   // --- 6-h Hall of Hums drawing (t-068) ---------------------------------------

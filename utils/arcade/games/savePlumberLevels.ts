@@ -9922,6 +9922,51 @@ export const HALL_OF_HUMS: StageDef = {
   }),
 }
 
+// 7-h is a separate node-bound Hush House, not the Gen-1 Bazaar course.
+export const TEAHOUSE_NODE_ID = '7-h'
+export const TEAHOUSE_SCREEN_OFFSET = 64
+export const TEAHOUSE_WHISTLE_TICKS = 540
+export const TEAHOUSE_ROOMS: readonly MazeRoom[] = [
+  'Lantern Foyer',
+  'Silk Screen Gallery',
+  'Tea Room',
+  'Garden Pavilion',
+  'Shadow Cabinet',
+  'Moonlit Veranda',
+  'Kettle Corridor',
+  'Whistling Screen',
+].map((name, index) => ({
+  name,
+  col: index * 128,
+  width: 128,
+  entry: TEAHOUSE_SCREEN_OFFSET,
+  drip: index % 2 === 0 ? 'left' : 'right',
+}))
+export const TEAHOUSE: StageDef = {
+  code: TEAHOUSE_NODE_ID,
+  name: 'The Paper Lantern Teahouse',
+  mazeRooms: TEAHOUSE_ROOMS,
+  gurgleWaits: true,
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: TEAHOUSE_ROOMS.length * 128 }, (_, col) => {
+      const room = Math.floor(col / 128)
+      const local = col % 128
+      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+      if (row < 8) return '.'
+      if (local === 0 || local === 127) return 'B'
+      if (row === 20) {
+        if (room === 0 && local === TEAHOUSE_SCREEN_OFFSET) return '@'
+        if (room === 2 && local === TEAHOUSE_SCREEN_OFFSET) return 'K'
+        if (room === 4 && local === TEAHOUSE_SCREEN_OFFSET + 8) return '*'
+        if (local > 8 && local < 120 && local % 13 === 0) return 'o'
+      }
+      if (room === 3 && row === 17 && local >= 40 && local <= 49) return '='
+      if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2) return 'o'
+      return '.'
+    }).join(''),
+  ),
+}
+
 const RUSTBOLT_APPROACH_START = 68
 const RUSTBOLT_BAY_WIDTH = 144
 const RUSTBOLT_BAYS = [
@@ -14529,6 +14574,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
   if (code === BECALMED_INN.code) return BECALMED_INN
   if (code === HALL_OF_HUMS.code) return HALL_OF_HUMS
+  if (code === TEAHOUSE.code) return TEAHOUSE
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
@@ -14590,6 +14636,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
 
 export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
+  TEAHOUSE.code,
   DRIP_PARLOUR.code,
   HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,

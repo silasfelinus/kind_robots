@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  GEAR_COURSE_CODES,
+  HUSH_FLOOR_ROW,
+  TEAHOUSE,
+  TEAHOUSE_NODE_ID,
+  TEAHOUSE_ROOMS,
+  TEAHOUSE_SCREEN_OFFSET,
+  TEAHOUSE_WHISTLE_TICKS,
+  TILE,
+  hushDoorOffset,
+  optionalCourseAtNode,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
+import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import { mapNode, nodeBuilt, stageNode } from '../arcade/games/savePlumberOverworld'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
+
+assert.equal(optionalCourseAtNode(TEAHOUSE_NODE_ID), TEAHOUSE)
+assert.ok(nodeBuilt(mapNode(TEAHOUSE_NODE_ID)))
+assert.equal(stageNode(TEAHOUSE_NODE_ID)?.id, TEAHOUSE_NODE_ID)
+assert.ok(GEAR_COURSE_CODES.includes(TEAHOUSE_NODE_ID))
+const stage = parseStage(TEAHOUSE)
+assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
+assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 1)
+assert.equal(TEAHOUSE.secretExit, undefined)
+
+for (const heroine of [0, 3]) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [{
+        heroine,
+        stage: CAMPAIGN.findIndex((s) => s.code === '7-2'),
+        node: TEAHOUSE_NODE_ID,
+        done: ['7-1', '7-2', '7-3'],
+        score: 0, lives: 3, tokens: 0,
+      }],
+    }),
+  })
+  const mode = () => run.mode as string
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && mode() !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && mode() !== 'play'; j++) frame(run)
+  }
+  assert.equal(mode(), 'play')
+  assert.equal(run.stage.code, TEAHOUSE_NODE_ID)
+  const roomIndex = () => Math.floor(run.hero.x / (128 * TILE))
+  const slide = (index: number) => {
+    walkTo(run, TEAHOUSE_ROOMS[index]!.col + TEAHOUSE_SCREEN_OFFSET + 0.5)
+    assert.equal(feetRow(run), HUSH_FLOOR_ROW)
+    frame(run, [], ['x'])
+  }
+  const door = (index: number, side: 'left' | 'right') => {
+    const room = TEAHOUSE_ROOMS[index]!
+    walkTo(run, room.col + hushDoorOffset(room, side) + 0.5)
+    frame(run, [], ['down'])
+    for (let i = 0; i < 8; i++) frame(run)
+  }
+
+  // Before sliding, even the door hinted by the old shadow cannot advance.
+  door(0, TEAHOUSE_ROOMS[0]!.drip)
+  assert.equal(roomIndex(), 0)
+  for (const [index, room] of TEAHOUSE_ROOMS.entries()) {
+    assert.equal(roomIndex(), index)
+    if (room.name === 'Shadow Cabinet') {
+      walkTo(run, room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
+      assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
+    }
+    slide(index)
+    const side = room.drip === 'left' ? 'right' : 'left'
+    assert.equal(run.hushDripNow(index), side)
+    if (index === TEAHOUSE_ROOMS.length - 1) {
+      for (let i = 0; i <= TEAHOUSE_WHISTLE_TICKS; i++) frame(run)
+      assert.equal(run.hushDripNow(index), room.drip)
+      door(index, side)
+      assert.equal(mode(), 'play')
+      assert.equal(roomIndex(), index)
+      slide(index)
+    }
+    door(index, side)
+  }
+  assert.equal(mode(), 'clear')
+  assert.equal(run.deaths, 0)
+  for (let i = 0; i < 1200 && mode() !== 'map'; i++) frame(run)
+  assert.equal(mode(), 'map')
+  assert.ok(run.done.has(TEAHOUSE_NODE_ID))
+  assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
+  assert.ok(!run.secrets.has(TEAHOUSE_NODE_ID))
+}
+
+console.log('Paper Lantern Teahouse: connected screen route, hidden Gear, expired and retried whistle, two heroines')

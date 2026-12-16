@@ -414,7 +414,11 @@ onBeforeUnmount(() => {
 
     <div
       v-if="
-        store.ready && store.settings.sceneArt && sceneSrc && view !== 'welcome'
+        store.ready &&
+        store.settings.sceneArt &&
+        sceneSrc &&
+        view !== 'welcome' &&
+        view !== 'quests'
       "
       class="tarot-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       data-testid="tarot-view-art"
@@ -1215,21 +1219,58 @@ onBeforeUnmount(() => {
 
     <section
       v-else-if="view === 'quests'"
-      class="kr-panes grid-cols-1 p-2 sm:p-3"
+      class="tarot-quest-chamber flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3"
       aria-label="Kind Tarot quests"
+      data-testid="tarot-quest-chamber"
     >
+      <header class="tarot-quest-portal">
+        <div class="tarot-quest-intro min-w-0">
+          <button
+            class="btn btn-outline btn-sm min-h-10 self-start"
+            type="button"
+            data-testid="tarot-quest-return"
+            @click="view = 'welcome'"
+          >
+            <span aria-hidden="true">←</span> Return to sanctuary
+          </button>
+          <div class="min-w-0">
+            <p class="tarot-label text-xs font-bold uppercase tracking-widest">
+              {{ store.world.title }} · Quest chamber
+            </p>
+            <h2 class="tarot-quest-title font-serif text-primary">
+              Small acts, bright stars
+            </h2>
+            <p class="text-xs sm:text-sm">
+              Follow a little curiosity. Earn quest stars along the way.
+              Moonbeams and packs live in your collection.
+            </p>
+          </div>
+        </div>
+        <figure
+          v-if="store.settings.sceneArt"
+          class="tarot-quest-art"
+          aria-hidden="true"
+        >
+          <img
+            :key="store.worldSrc('scenes-hero', TAROT_HERO.src)"
+            :src="store.worldSrc('scenes-hero', TAROT_HERO.src)"
+            alt=""
+            class="h-full min-h-0 w-full object-contain"
+            @error="store.forgetWorldArt('scenes-hero', $event)"
+          />
+        </figure>
+      </header>
       <div
-        class="kr-pane-scroll rounded-2xl border border-primary/30 bg-base-100/90 p-3"
+        class="kr-pane-scroll tarot-quest-scroll min-h-0 flex-1"
         tabindex="0"
+        aria-label="Quest paths and rewards"
       >
-        <h2 class="mb-2 font-serif text-2xl text-primary">
-          Small acts, bright stars
-        </h2>
-        <p class="mb-3 text-sm">
-          Quest stars track your reflections. Moonbeams and packs remain in your
-          collection.
-        </p>
-        <kr-quest-board game="tarot-studio" @claimed="store.noteQuestClaimed" />
+        <kr-quest-board
+          game="tarot-studio"
+          heading="Your constellation"
+          presentation="tarot"
+          @claimed="store.noteQuestClaimed"
+        />
       </div>
     </section>
 
@@ -1394,6 +1435,75 @@ onBeforeUnmount(() => {
 
 .tarot-reader[data-contrast='high'] .tarot-scene {
   opacity: 0.08;
+}
+
+.tarot-quest-chamber {
+  background: var(--color-base-300);
+}
+
+.tarot-quest-portal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 27%);
+  gap: 0.75rem;
+  padding: 0.75rem;
+  flex-shrink: 0;
+  align-items: stretch;
+  border: 1px solid var(--color-primary);
+  border-radius: 1rem;
+  background: var(--color-base-100);
+}
+
+.tarot-quest-portal:not(:has(.tarot-quest-art)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tarot-quest-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.tarot-quest-title {
+  font-size: clamp(1.15rem, 3vw, 2rem);
+  line-height: 1.1;
+  margin-block: 0.15rem 0.35rem;
+}
+
+.tarot-quest-art {
+  min-width: 0;
+  min-height: 0;
+  max-height: 8rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-base-300);
+  border: 1px solid var(--color-primary);
+}
+
+.tarot-quest-scroll {
+  padding: 0.125rem;
+}
+
+.tarot-reader[data-reader-world='sprocket'] .tarot-quest-portal,
+.tarot-reader[data-reader-world='cosmic-rebel'] .tarot-quest-portal {
+  border-radius: 0.35rem;
+  border-width: 2px;
+}
+
+.tarot-reader[data-reader-world='nocturne'] .tarot-quest-portal {
+  border-radius: 0.25rem;
+  border-style: double;
+  border-width: 3px;
+}
+
+@media (max-height: 540px) {
+  .tarot-quest-intro p:last-child {
+    display: none;
+  }
+
+  .tarot-quest-art {
+    max-height: 4rem;
+  }
 }
 
 .tarot-navigation {

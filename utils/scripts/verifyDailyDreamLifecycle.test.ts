@@ -189,3 +189,17 @@ assert.ok(canTransitionDailyDreamOutput('READY', 'PENDING'))
 assert.ok(patch.includes("action !== 'regenerate'"))
 assert.ok(patch.includes("action !== 'defer'"))
 assert.ok(state.includes('selectedPitchId: null'))
+
+assert.deepEqual(normalizeDailyDreamSelection({
+  revision: 2, pitchId: 9, imageModel: { engine: 'comfy', checkpointId: 12 },
+}).imageModel, { engine: 'comfy', checkpointId: 12 })
+assert.equal(normalizeDailyDreamSelection({
+  revision: 2, pitchId: 9, imageModel: null,
+}).imageModel, null)
+assert.throws(() => normalizeDailyDreamSelection({
+  revision: 2, pitchId: 9,
+  imageModel: { engine: 'comfy', checkpointId: 12, path: 'evil' },
+}))
+assert.ok(selectTx.includes('revision: current.revision'))
+assert.ok(selectTx.includes('dailyDreamReviewModelSnapshot('))
+assert.ok(selectTx.includes('input: modelSnapshot'))

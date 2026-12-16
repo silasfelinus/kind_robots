@@ -1,4 +1,9 @@
 import {
+  dailyDreamImageModelsEqual,
+  normalizeDailyDreamImageModel,
+  type DailyDreamImageModelChoice,
+} from './dailyDreamImageModel'
+import {
   effectiveDailyDreamImageModel,
   normalizeDailyDreamInput,
   type DailyDreamRequestInput,
@@ -153,4 +158,66 @@ export function withDailyDreamImageModelDigests(
         }
       : {}),
   }
+}
+
+/** Change only the explicitly selected output, without touching ingredients. */
+export function dailyDreamInputWithOutputModel(
+  input: DailyDreamRequestInput,
+  outputKey: string,
+  choice: DailyDreamImageModelChoice | null,
+): DailyDreamRequestInput {
+  if (!input.outputs.some((output) => output.key === outputKey))
+    throw new Error('Output not found.')
+  return normalizeDailyDreamInput({
+    ...input,
+    outputs: input.outputs.map((output) => {
+      if (output.key !== outputKey) return output
+      const { imageModel: _previous, ...rest } = output
+      return {
+        ...rest,
+        ...(choice ? { imageModel: normalizeDailyDreamImageModel(choice) } : {}),
+      }
+    }),
+  })
+}
+
+/** Preserve all sibling fingerprints and pinned rolls. An unchanged effective
+ * model may not acquire a new fingerprint as a side effect of choosing a pitch. */
+export function dailyDreamReviewModelSnapshot(
+  raw: unknown,
+  outputKey: string,
+  choice: DailyDreamImageModelChoice | null,
+  resolvedDigest: string | undefined,
+) {
+  const previous = readDailyDreamStoredInput(raw)
+  const input = dailyDreamInputWithOutputModel(previous.input, outputKey, choice)
+  const before = previous.input.outputs.find((output) => output.key === outputKey)!
+  const after = input.outputs.find((output) => output.key === outputKey)!
+  const oldModel = effectiveDailyDreamImageModel(previous.input, before)
+  const newModel = effectiveDailyDreamImageModel(input, after)
+  const digests = { ...previous.imageModelDigests }
+  if (dailyDreamImageModelsEqual(oldModel, newModel) &&
+      digests[outputKey] !== resolvedDigest)
+    throw new Error('The frozen image model changed or is unavailable.')
+  if (newModel) {
+    if (!resolvedDigest || !/^[a-f0-9]{64}$/.test(resolvedDigest))
+      throw new Error('Missing resolved image model fingerprint.')
+    digests[outputKey] = resolvedDigest
+  } else {
+    if (resolvedDigest !== undefined)
+      throw new Error('Unexpected image model fingerprint.')
+    delete digests[outputKey]
+  }
+  validateDailyDreamImageModelDigests(input, digests)
+  const stored = {
+    ...withDailyDreamImageModelDigests(input, digests),
+    ...(previous.randomIds !== null
+      ? { [RANDOM_SELECTIONS_KEY]: previous.randomIds }
+      : {}),
+    ...(previous.recipeRolls
+      ? { [RECIPE_ROLLS_KEY]: previous.recipeRolls }
+      : {}),
+  }
+  readDailyDreamStoredInput(stored)
+  return stored
 }

@@ -53,3 +53,13 @@ export function dailyDreamNamedCheckpoint(row: CheckpointLike) {
     return null
   return { checkpoint: path, family, profile: { ...checkpointProfile(path) } }
 }
+
+export function dailyDreamImageModelsEqual(
+  left: DailyDreamImageModelChoice | null | undefined,
+  right: DailyDreamImageModelChoice | null | undefined,
+): boolean {
+  if (!left || !right) return !left && !right
+  if (left.engine !== right.engine) return false
+  return left.engine === 'krea2' ||
+    (right.engine === 'comfy' && left.checkpointId === right.checkpointId)
+}

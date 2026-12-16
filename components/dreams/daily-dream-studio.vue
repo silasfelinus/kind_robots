@@ -1293,11 +1293,12 @@ async function choosePitch(
   output: DailyDreamOutputRow,
   pitchId: number,
   comment: string,
+  imageModel?: DailyDreamImageModelChoice | null,
 ) {
   if (!queueControls(draft).review) return
   await mutateRequest(
     draft,
-    () => requests.selectPitch(draft, output, pitchId, comment),
+    () => requests.selectPitch(draft, output, pitchId, comment, imageModel),
     'Pitch chosen.',
   )
 }

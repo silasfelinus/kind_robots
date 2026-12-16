@@ -53,6 +53,23 @@
           <h4 class="text-sm font-bold uppercase tracking-widest opacity-70">
             {{ output.kind }}
           </h4>
+          <daily-dream-image-model-picker
+            v-if="dailyDreamCurrentPitches(output).length"
+            :key="viewerKey + ':' + key(request, output)"
+            :model-value="modelFor(request, output)"
+            :is-public="request.isPublic"
+            :is-mature="request.isMature"
+            :disabled="busy"
+            label="Image model"
+            :default-label="inheritedModelLabel(request)"
+            @update:model-value="setModel(request, output, $event)"
+          />
+          <span
+            v-if="Object.hasOwn(stagedModels, key(request, output))"
+            class="text-xs text-primary"
+          >
+            Choose a pitch to save the model.
+          </span>
           <input
             :value="commentFor(request, output)"
             maxlength="1000"
@@ -85,6 +102,7 @@
                 output,
                 pitch.id,
                 commentFor(request, output),
+                stagedModels[key(request, output)],
               )
             "
           />
@@ -124,6 +142,7 @@ import {
   DAILY_DREAM_OUTPUT_KINDS,
   type DailyDreamOutputKind,
 } from '@/utils/dailyDreamRequest'
+import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
 import type { DreamPitchReactionSummary } from '@/utils/dailyDreamPitchReactions'
 import type { DailyDreamPitchIngredientLabels } from '@/utils/dailyDreamRecipeComposer'
 
@@ -143,6 +162,7 @@ const emit = defineEmits<{
     output: DailyDreamOutputRow,
     pitchId: number,
     comment: string,
+    imageModel?: DailyDreamImageModelChoice | null,
   ]
   revise: [request: DailyDreamDraft, action: 'regenerate' | 'defer']
 }>()
@@ -154,6 +174,7 @@ const reviewable = computed(() =>
   ),
 )
 const comments = ref<Record<string, string>>({})
+const stagedModels = ref<Record<string, DailyDreamImageModelChoice | null>>({})
 const reactions = ref<Record<number, DreamPitchReactionSummary>>({})
 let reactionEpoch = 0
 let ingredientEpoch = 0
@@ -198,6 +219,26 @@ function key(request: DailyDreamDraft, output: DailyDreamOutputRow) {
 function commentFor(request: DailyDreamDraft, output: DailyDreamOutputRow) {
   return comments.value[key(request, output)] ?? output.selectionComment ?? ''
 }
+function modelFor(request: DailyDreamDraft, output: DailyDreamOutputRow) {
+  const id = key(request, output)
+  if (Object.hasOwn(stagedModels.value, id))
+    return stagedModels.value[id] ?? undefined
+  return request.input.outputs.find((row) => row.key === output.outputKey)
+    ?.imageModel
+}
+function setModel(
+  request: DailyDreamDraft,
+  output: DailyDreamOutputRow,
+  choice: DailyDreamImageModelChoice | undefined,
+) {
+  stagedModels.value[key(request, output)] = choice ?? null
+}
+function inheritedModelLabel(request: DailyDreamDraft) {
+  const shared = request.input.sharedImageModel
+  return shared?.engine === 'comfy'
+    ? 'Inherit checkpoint #' + shared.checkpointId
+    : 'Inherit Krea 2'
+}
 function setComment(
   request: DailyDreamDraft,
   output: DailyDreamOutputRow,
@@ -227,6 +268,7 @@ watch(
     ingredientEpoch++
     ingredients.value = {}
     comments.value = {}
+    stagedModels.value = {}
     reactions.value = {}
   },
   { flush: 'sync' },
@@ -241,6 +283,9 @@ watch(
     )
     comments.value = Object.fromEntries(
       Object.entries(comments.value).filter(([id]) => live.has(id)),
+    )
+    stagedModels.value = Object.fromEntries(
+      Object.entries(stagedModels.value).filter(([id]) => live.has(id)),
     )
     void loadReactions(rows)
     void loadIngredients(rows)

@@ -148,6 +148,45 @@ assert.ok(
   'the Upstream Sky is reached only through secret exits',
 )
 
+// World 6's cabin branch and sky return must not intercept the main road.
+// A fully unlocked map exercises the competing directions on every local edge.
+{
+  const directions = ['up', 'down', 'left', 'right'] as const
+  const worldSix = OVERWORLD.find((map) => map.world === 6)!
+  for (const progress of [normal, all]) {
+    for (const node of worldSix.nodes) {
+      for (const path of openPaths(progress)) {
+        const destination =
+          path.from === node.id
+            ? path.to
+            : path.to === node.id
+              ? path.from
+              : null
+        if (!destination) continue
+        assert.ok(
+          directions.some(
+            (dir) => stepFrom(node.id, dir, progress)?.to.id === destination,
+          ),
+          `World 6: one press walks ${node.id} -> ${destination}`,
+        )
+      }
+    }
+  }
+  assert.ok(
+    !nodeReachable('6-c', {
+      done: ['6-1', '6-2'],
+    }),
+    'the Rose Chapel requires the alternate exit',
+  )
+  assert.ok(
+    nodeReachable('6-c', {
+      done: ['6-1'],
+      secrets: ['6-2'],
+    }),
+    'the Glowpipe secret unlocks the Rose Chapel',
+  )
+}
+
 // --- Walking the first world -----------------------------------------------------
 const fresh = { done: [] as string[] }
 assert.ok(nodeReachable(startId(1), fresh))

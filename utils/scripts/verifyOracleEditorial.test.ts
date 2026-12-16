@@ -14,9 +14,18 @@ import {
 const today = ORACLE_SPREADS.one.positions[0]!
 const passages = new Set<string>()
 const positionalPassages = new Set<string>()
-const positions = [...ORACLE_SPREADS.three.positions, ...ORACLE_SPREADS.five.positions]
-assert.deepEqual(positions.map((position) => position.id), [...NON_DAILY_POSITIONS])
-assert.deepEqual(Object.keys(CARD_LENSES).sort(), ORACLE_CARDS.map((card) => card.id).sort())
+const positions = [
+  ...ORACLE_SPREADS.three.positions,
+  ...ORACLE_SPREADS.five.positions,
+]
+assert.deepEqual(
+  positions.map((position) => position.id),
+  [...NON_DAILY_POSITIONS],
+)
+assert.deepEqual(
+  Object.keys(CARD_LENSES).sort(),
+  ORACLE_CARDS.map((card) => card.id).sort(),
+)
 for (const reader of ORACLE_READER_LIST) {
   assert.deepEqual(validateOracle(ORACLE_CARDS, reader.content), [])
   assert.equal(Object.keys(EDITORIAL_CARDS[reader.id]).length, 78)
@@ -40,10 +49,23 @@ for (const reader of ORACLE_READER_LIST) {
       for (const positionId of NON_DAILY_POSITIONS) {
         const position = positions.find((entry) => entry.id === positionId)!
         const lens = positionContextFor(reader.id, id, orientation, positionId)
-        const positional = passageFor(reader.content, { card, orientation, position })
-        assert.equal(positional, `${lens} ${orientation === 'upright' ? upright : reversed}`)
-        assert.equal(reader.content.positionText[positionId]?.[id]?.[orientation], positional)
-        assert.ok(!positionalPassages.has(positional), `${reader.id}/${positionId}/${id}/${orientation}`)
+        const positional = passageFor(reader.content, {
+          card,
+          orientation,
+          position,
+        })
+        assert.equal(
+          positional,
+          `${lens} ${orientation === 'upright' ? upright : reversed}`,
+        )
+        assert.equal(
+          reader.content.positionText[positionId]?.[id]?.[orientation],
+          positional,
+        )
+        assert.ok(
+          !positionalPassages.has(positional),
+          `${reader.id}/${positionId}/${id}/${orientation}`,
+        )
         positionalPassages.add(positional)
       }
     }
@@ -54,11 +76,31 @@ assert.equal(passages.size, 780)
 assert.equal(positionalPassages.size, 6240)
 for (const reader of ORACLE_READER_LIST) {
   for (const orientation of ['upright', 'reversed'] as const) {
-    const help = positionContextFor(reader.id, 'the-two-bots', orientation, 'help')
-    const hinder = positionContextFor(reader.id, 'the-two-bots', orientation, 'hinder')
+    const help = positionContextFor(
+      reader.id,
+      'the-two-bots',
+      orientation,
+      'help',
+    )
+    const hinder = positionContextFor(
+      reader.id,
+      'the-two-bots',
+      orientation,
+      'hinder',
+    )
     assert.notEqual(help, hinder)
-    assert.ok(help.includes(orientation === 'upright' ? 'honest companionship' : 'speaking your truth'))
-    assert.ok(hinder.includes(orientation === 'upright' ? 'pleasing everyone' : 'hiding your tastes'))
+    assert.ok(
+      help.includes(
+        orientation === 'upright'
+          ? 'honest companionship'
+          : 'speaking your truth',
+      ),
+    )
+    assert.ok(
+      hinder.includes(
+        orientation === 'upright' ? 'pleasing everyone' : 'hiding your tastes',
+      ),
+    )
   }
 }
 console.log('verifyOracleEditorial: ok')

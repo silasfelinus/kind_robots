@@ -32,12 +32,11 @@ export function readBoard() {
         Number(b.classList.contains('filled')),
     )
     .map((el) => el.dataset.testid)
-  const toggle = q('clash-hand-toggle')
   return {
     over: visible(q('clash-restart')) || visible(q('clash-show-report')),
     choice: visible(q('clash-choice-0')),
     fightReady: visible(q('clash-pass')),
-    handOpen: toggle?.getAttribute('aria-expanded') === 'true',
+    handOpen: q('clash-hand')?.classList.contains('open') ?? false,
     hand,
     targets,
   }
@@ -114,10 +113,7 @@ export async function playMatch(page, activate, maxRounds = 40) {
       if (board.over) break
       const card = board.hand.find((c) => c.playable)
       if (!card) break
-      if (!board.handOpen) {
-        await activate(page, 'clash-hand-toggle')
-        await page.waitForTimeout(150)
-      }
+      if (!board.handOpen) break
       await activate(page, card.testid)
       await page.waitForTimeout(150)
       board = await page.evaluate(readBoard)

@@ -378,20 +378,22 @@ const cardFace = readFileSync(
 assert.match(
   view,
   /<SlimeCityClashHand/,
-  'Clash uses the floating upright hand',
+  'Clash uses the shared upright hand',
 )
-assert.doesNotMatch(
-  view,
-  /class="clash-tray"/,
-  'the hand takes no layout space',
-)
+assert.match(view, /class="clash-tray"/, 'the hand owns a dedicated tray')
+assert.match(view, /<SlimeCityClashHand\s+persistent/)
+assert.doesNotMatch(view, /id="clash-hand-dock"/)
+assert.match(view, /\.clash-tray \{\s*flex: 0 0 42%;/)
+assert.match(view, /--stat: clamp\(1\.7rem, 36cqmin, 4\.8rem\);/)
+assert.match(view, /--hand-h: calc\(var\(--clash-hand-row\) - 0\.75rem\);/)
+assert.match(view, /--y: -1\.9rem;/)
 assert.match(
   view,
   /class="clash-hand-zone"/,
   'a fixed zone keeps the board still',
 )
 assert.match(view, /:data-clash-lane="lane"/, 'alleys accept dragged cards')
-assert.match(hand, /data-testid="clash-hand-toggle"/, 'closed hand is an icon')
+assert.match(hand, /<Teleport v-if="!persistent"/)
 assert.match(hand, /:aria-expanded="isOpen"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')

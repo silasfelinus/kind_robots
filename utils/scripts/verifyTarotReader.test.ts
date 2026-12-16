@@ -771,19 +771,18 @@ assert.equal(
   )
   assert.match(page, /ref<ReaderView>\('welcome'\)/)
   assert.match(page, /<tarot-sanctuary/)
-  for (const id of [
-    'readings',
-    'horoscope',
-    'chart',
-    'deck',
-    'collection',
-    'journal',
-    'circle',
-  ]) {
+  for (const id of ['readings', 'horoscope', 'deck', 'collection']) {
     assert.ok(sanctuary.includes(`id: '${id}'`), id)
   }
   assert.match(sanctuary, /TAROT_VIEW_ART\[room.id\].src/)
   assert.match(sanctuary, /store.setReader\(reader.id\)/)
+  assert.match(sanctuary, /data-testid="tarot-welcome-deck"/)
+  assert.match(sanctuary, /store.selectDeck\(/)
+  assert.doesNotMatch(sanctuary, /id: '(chart|journal|circle)'/)
+  assert.doesNotMatch(page, /view === '(journal|circle)'/)
+  assert.match(page, /data-testid="tarot-observatory-tabs"/)
+  assert.match(page, /navigationView === entry.id/)
+  assert.doesNotMatch(page, /Keep in journal/)
   assert.match(sanctuary, /reader.portrait.src/)
   assert.match(sanctuary, /Reflection, not prediction/)
 }

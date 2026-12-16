@@ -13,14 +13,6 @@ export const TAROT_QUESTS: QuestBook = {
       stars: 1,
     },
     {
-      id: 'daily-journal',
-      title: 'A Word to Keep',
-      description: 'Keep a reading in your journal.',
-      metric: 'reading-kept',
-      target: 1,
-      stars: 1,
-    },
-    {
       id: 'daily-shuffle',
       title: 'A New Perspective',
       description: 'Draw a fresh spread.',
@@ -38,14 +30,6 @@ export const TAROT_QUESTS: QuestBook = {
     },
   ],
   weekly: [
-    {
-      id: 'weekly-reflect',
-      title: 'A Constellation of Thoughts',
-      description: 'Keep five readings in your journal.',
-      metric: 'reading-kept',
-      target: 5,
-      stars: 3,
-    },
     {
       id: 'weekly-spreads',
       title: 'Many Paths',
@@ -73,14 +57,6 @@ export const TAROT_QUESTS: QuestBook = {
   ],
   evergreen: [
     {
-      id: 'ever-journal',
-      title: 'First Keepsake',
-      description: 'Keep your first reading.',
-      metric: 'reading-kept',
-      target: 1,
-      stars: 2,
-    },
-    {
       id: 'ever-chart',
       title: 'A Sky of Your Own',
       description: 'Create a birth profile.',
@@ -103,14 +79,6 @@ export const TAROT_QUESTS: QuestBook = {
       metric: 'pack-opened',
       target: 1,
       stars: 2,
-    },
-    {
-      id: 'ever-reflections',
-      title: 'A Book of Small Wonders',
-      description: 'Keep twenty readings.',
-      metric: 'reading-kept',
-      target: 20,
-      stars: 6,
     },
   ],
 }

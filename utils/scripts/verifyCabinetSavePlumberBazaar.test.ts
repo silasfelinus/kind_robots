@@ -22,7 +22,10 @@ const { grate, tower, outlet, decks, valve } = BAZAAR_DRAIN
 const modeOf = (run: PlumberRun): string => run.mode
 
 assert.equal(stage.cols, BAZAAR_ROADS.at(-1)!.right + 1)
-assert.equal(stage.spawns.find((s) => s.kind === 'gear')!.col, BAZAAR_ROADS[1].left + 12)
+assert.equal(
+  stage.spawns.find((s) => s.kind === 'gear')!.col,
+  BAZAAR_ROADS[1].left + 12,
+)
 for (const road of BAZAAR_ROADS) {
   assert.ok(stage.solid[BAZAAR_VENDOR_ROW * stage.cols + road.vendor])
   for (let col = road.left; col <= road.right; col++)
@@ -93,7 +96,6 @@ for (const heroine of [0, 3]) {
 
 console.log('Midnight Plumbing Bazaar: drain and tower secret input witnesses')
 
-
 // Localized starting position at the pennant; purchases, re-entry and the
 // new routes themselves are driven only by actual cabinet input.
 for (const road of BAZAAR_ROADS) {
@@ -105,11 +107,18 @@ for (const road of BAZAAR_ROADS) {
     resume: readPlumberFile({
       v: 3,
       active: 0,
-      slots: [{
-        heroine: 0, stage: index, node: '7-3', score: 0, lives: 3, tokens: 0,
-        ...(road.id === 'high' ? { power: 'springstep' } : {}),
-        ...(road.id === 'middle' ? { gurgle: true } : {}),
-      }],
+      slots: [
+        {
+          heroine: 0,
+          stage: index,
+          node: '7-3',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          ...(road.id === 'high' ? { power: 'springstep' } : {}),
+          ...(road.id === 'middle' ? { gurgle: true } : {}),
+        },
+      ],
     }),
   })
   frame(run, [], ['start'])
@@ -152,4 +161,6 @@ for (const road of BAZAAR_ROADS) {
   assert.equal(run.deaths, 0)
 }
 
-console.log('Midnight Plumbing Bazaar: three paid roads, re-entry and middle Gear')
+console.log(
+  'Midnight Plumbing Bazaar: three paid roads, re-entry and middle Gear',
+)

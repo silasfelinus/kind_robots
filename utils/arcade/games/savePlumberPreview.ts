@@ -8696,7 +8696,8 @@ export class PlumberRun implements ArcadeGameInstance {
           if (
             this.bazaarRoad ||
             (road.id === 'high' && !this.power) ||
-            (road.id === 'middle' && (!this.travelWithGurgle || !this.mounted)) ||
+            (road.id === 'middle' &&
+              (!this.travelWithGurgle || !this.mounted)) ||
             (road.id === 'low' && this.hearts <= 1)
           ) {
             this.sound.play('warn')
@@ -18065,7 +18066,12 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A note on the hall's staff: a coloured head, set higher for a higher pitch. */
   private renderBazaarRoads(g: CanvasRenderingContext2D) {
     for (const road of BAZAAR_ROADS) {
-      const label = (col: number, row: number, words: string, color: string) => {
+      const label = (
+        col: number,
+        row: number,
+        words: string,
+        color: string,
+      ) => {
         const x = (col + 0.5) * TILE
         const y = row * TILE
         g.fillStyle = color

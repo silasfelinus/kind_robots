@@ -7579,13 +7579,22 @@ export const BAZAAR_ROAD_RETURN = { col: 440, row: 21 }
 function bazaarRoadRows(row: number): string {
   return BAZAAR_ROADS.map((road) =>
     Array.from({ length: road.right - road.left + 1 }, (_, offset) => {
-      if (offset === 0 || offset === road.right - road.left || row === 0 || row >= BAZAAR_ROAD_FLOOR)
+      if (
+        offset === 0 ||
+        offset === road.right - road.left ||
+        row === 0 ||
+        row >= BAZAAR_ROAD_FLOOR
+      )
         return 'B'
       if (road.id === 'middle' && row === 20 && offset === 12) return '*'
-      if (row === 18 && offset >= 8 && offset <= 13 && road.id === 'high') return '='
-      if (row === 17 && offset >= 15 && offset <= 21 && road.id === 'high') return '='
-      if (row === 17 && offset >= 8 && offset <= 15 && road.id === 'middle') return '='
-      if (row === 19 && offset >= 7 && offset <= 20 && road.id === 'low') return 'o'
+      if (row === 18 && offset >= 8 && offset <= 13 && road.id === 'high')
+        return '='
+      if (row === 17 && offset >= 15 && offset <= 21 && road.id === 'high')
+        return '='
+      if (row === 17 && offset >= 8 && offset <= 15 && road.id === 'middle')
+        return '='
+      if (row === 19 && offset >= 7 && offset <= 20 && road.id === 'low')
+        return 'o'
       return '.'
     }).join(''),
   ).join('')

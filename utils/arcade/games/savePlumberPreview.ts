@@ -290,6 +290,7 @@ import {
   type StageDef,
   GEODE_FILTER,
   BAZAAR_ROADS,
+  BAZAAR_FINALES,
   BAZAAR_VENDOR_ROW,
   BAZAAR_ROAD_FLOOR,
   BAZAAR_ROAD_RETURN,
@@ -8741,7 +8742,16 @@ export class PlumberRun implements ArcadeGameInstance {
         this.bazaarPortal(road.vendor, BAZAAR_VENDOR_ROW)
         return true
       }
+      const finale = BAZAAR_FINALES.find((room) => room.id === road.id)!
       if (at(road.right - 3, BAZAAR_ROAD_FLOOR)) {
+        this.bazaarPortal(finale.left + 3, BAZAAR_ROAD_FLOOR)
+        return true
+      }
+      if (at(finale.left + 3, BAZAAR_ROAD_FLOOR)) {
+        this.bazaarPortal(road.right - 3, BAZAAR_ROAD_FLOOR)
+        return true
+      }
+      if (at(finale.right - 3, finale.exitRow)) {
         this.bazaarPortal(BAZAAR_ROAD_RETURN.col, BAZAAR_ROAD_RETURN.row)
         return true
       }
@@ -18183,7 +18193,10 @@ export class PlumberRun implements ArcadeGameInstance {
       const color = this.bazaarRoad === road.id ? '#b4ff9d' : '#ffe0a2'
       label(road.vendor, BAZAAR_VENDOR_ROW, road.label, color)
       label(road.left + 3, BAZAAR_ROAD_FLOOR, 'BACK TO VENDOR', color)
-      label(road.right - 3, BAZAAR_ROAD_FLOOR, 'ROAD EXIT', color)
+      const finale = BAZAAR_FINALES.find((room) => room.id === road.id)!
+      label(road.right - 3, BAZAAR_ROAD_FLOOR, finale.label, color)
+      label(finale.left + 3, BAZAAR_ROAD_FLOOR, 'BACK', color)
+      label(finale.right - 3, finale.exitRow, 'ROAD EXIT', color)
     }
   }
 

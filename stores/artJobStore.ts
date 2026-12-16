@@ -17,6 +17,18 @@ export type ArtJobStatus =
 
 export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 
+export type ArtCallHold = {
+  protectArt: { protected: boolean; by: string | null; at: string | null }
+  call: {
+    id: number
+    status: string
+    createdAt: string
+    connectedAt: string | null
+    caller: string
+  } | null
+  canProtect: boolean
+}
+
 export type ArtJobOverrides = {
   promptString?: string | null
   negativePrompt?: string | null
@@ -196,6 +208,8 @@ type ArtJobState = {
   queuePaused: boolean
   queuePausedBy: string | null
   togglingQueuePause: boolean
+  callHold: ArtCallHold | null
+  updatingCallHold: boolean
   error: string | null
   windowHours: number
 }
@@ -240,6 +254,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     queuePaused: false,
     queuePausedBy: null,
     togglingQueuePause: false,
+    callHold: null,
+    updatingCallHold: false,
     error: null,
     windowHours: 24,
   })
@@ -292,6 +308,52 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     if (res.success && res.data) {
       state.queuePaused = res.data.paused
       state.queuePausedBy = res.data.pausedBy ?? null
+    }
+    await fetchCallHold()
+  }
+
+  async function fetchCallHold(): Promise<void> {
+    const res = await performFetch<ArtCallHold>('/api/chat-calls/hold', {
+      method: 'GET',
+      cache: 'no-store',
+    })
+    state.callHold = res.success && res.data ? res.data : null
+  }
+
+  async function setProtectArt(on: boolean): Promise<boolean> {
+    if (state.updatingCallHold) return false
+    state.updatingCallHold = true
+    try {
+      const res = await performFetch<ArtCallHold>(
+        '/api/chat-calls/protect-art',
+        { method: 'POST', body: JSON.stringify({ protected: on }) },
+      )
+      if (res.success && res.data) {
+        state.callHold = res.data
+        return true
+      }
+      state.error = res.message || 'Could not change Protect art.'
+      return false
+    } finally {
+      state.updatingCallHold = false
+    }
+  }
+
+  async function endVoiceCall(): Promise<boolean> {
+    if (state.updatingCallHold) return false
+    state.updatingCallHold = true
+    try {
+      const res = await performFetch<ArtCallHold>('/api/chat-calls/hold', {
+        method: 'DELETE',
+      })
+      if (res.success && res.data) {
+        state.callHold = res.data
+        return true
+      }
+      state.error = res.message || 'Could not end the voice call.'
+      return false
+    } finally {
+      state.updatingCallHold = false
     }
   }
 
@@ -757,6 +819,9 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     reenqueueJob,
     reenqueueFailedJobs,
     fetchQueueControl,
+    fetchCallHold,
+    setProtectArt,
+    endVoiceCall,
     setQueuePaused,
     refreshAll,
     setWindow,

@@ -688,6 +688,162 @@
   --noise: 0;
 }
 
+@plugin "daisyui/theme" {
+  name: 'tarot-dawn';
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #fff9e9;
+  --color-base-200: #f2e0ca;
+  --color-base-300: #e0ebe3;
+  --color-base-content: #263c38;
+
+  --color-primary: #865020;
+  --color-primary-content: #ffffff;
+  --color-secondary: #23675c;
+  --color-secondary-content: #ffffff;
+  --color-accent: #b34b50;
+  --color-accent-content: #ffffff;
+  --color-neutral: #d4c7ac;
+  --color-neutral-content: #263c38;
+
+  --color-info: #b8d5f2;
+  --color-info-content: #17283e;
+  --color-success: #b5dbad;
+  --color-success-content: #1e3520;
+  --color-warning: #f6d18c;
+  --color-warning-content: #3a2817;
+  --color-error: #ffb5b4;
+  --color-error-content: #481c26;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 1.25rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: 'tarot-cabaret';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #342221;
+  --color-base-200: #4b282b;
+  --color-base-300: #1e2b31;
+  --color-base-content: #fff0d0;
+
+  --color-primary: #ffc477;
+  --color-primary-content: #42251b;
+  --color-secondary: #f38f8c;
+  --color-secondary-content: #402020;
+  --color-accent: #87c8c3;
+  --color-accent-content: #172e32;
+  --color-neutral: #63413c;
+  --color-neutral-content: #fff0d0;
+
+  --color-info: #b8d5f2;
+  --color-info-content: #17283e;
+  --color-success: #b5dbad;
+  --color-success-content: #1e3520;
+  --color-warning: #f6d18c;
+  --color-warning-content: #3a2817;
+  --color-error: #ffb5b4;
+  --color-error-content: #481c26;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.35rem;
+  --radius-box: 0.35rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: 'tarot-archive';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #24212c;
+  --color-base-200: #362c3b;
+  --color-base-300: #15141c;
+  --color-base-content: #eee7f2;
+
+  --color-primary: #c5cbd9;
+  --color-primary-content: #252330;
+  --color-secondary: #d8a8bd;
+  --color-secondary-content: #321923;
+  --color-accent: #b9a6d4;
+  --color-accent-content: #251c37;
+  --color-neutral: #423c4c;
+  --color-neutral-content: #eee7f2;
+
+  --color-info: #b8d5f2;
+  --color-info-content: #17283e;
+  --color-success: #b5dbad;
+  --color-success-content: #1e3520;
+  --color-warning: #f6d18c;
+  --color-warning-content: #3a2817;
+  --color-error: #ffb5b4;
+  --color-error-content: #481c26;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.15rem;
+  --radius-box: 0.15rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: 'tarot-pirate';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #24142d;
+  --color-base-200: #361d43;
+  --color-base-300: #130e1c;
+  --color-base-content: #fff0fb;
+
+  --color-primary: #c8ff65;
+  --color-primary-content: #202b12;
+  --color-secondary: #ff91dc;
+  --color-secondary-content: #421334;
+  --color-accent: #78eff2;
+  --color-accent-content: #102c32;
+  --color-neutral: #4c305e;
+  --color-neutral-content: #fff0fb;
+
+  --color-info: #b8d5f2;
+  --color-info-content: #17283e;
+  --color-success: #b5dbad;
+  --color-success-content: #1e3520;
+  --color-warning: #f6d18c;
+  --color-warning-content: #3a2817;
+  --color-error: #ffb5b4;
+  --color-error-content: #481c26;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 /*
  * ── SURFACE TOKENS ────────────────────────────────────────────────────
  *

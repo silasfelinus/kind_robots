@@ -62,6 +62,7 @@ function enterReading() {
 <template>
   <div
     class="sanctuary grid h-full min-h-0 min-w-0 gap-2 overflow-hidden"
+    :data-reader-world="store.reader.id"
     :data-contrast="store.settings.highContrast ? 'high' : undefined"
   >
     <div class="sanctuary-main grid min-h-0 gap-2">
@@ -69,30 +70,26 @@ function enterReading() {
         class="sanctuary-hero relative isolate flex flex-col justify-end overflow-hidden rounded-2xl border border-primary/40 p-3"
       >
         <img
-          :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
-          :alt="
-            store.cosmicSrc('scenes-hero')
-              ? 'A radiant celestial sanctuary'
-              : TAROT_HERO.alt
-          "
+          :key="store.worldSrc('scenes-hero', TAROT_HERO.src)"
+          :src="store.worldSrc('scenes-hero', TAROT_HERO.src)"
+          :alt="store.world.title"
           class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover object-top"
           fetchpriority="high"
-          @error="store.forgetCosmicArt('scenes-hero')"
+          @error="store.forgetWorldArt('scenes-hero', $event)"
         />
         <div class="sanctuary-welcome relative max-w-md space-y-1">
           <p
             class="sanctuary-kicker text-xs font-semibold uppercase tracking-[0.25em] text-primary"
           >
-            A moment for yourself
+            {{ store.world.kicker }}
           </p>
           <h1 class="sanctuary-title font-serif leading-tight text-primary">
-            Kind Tarot
+            {{ store.world.title }}
           </h1>
           <p
             class="sanctuary-description max-w-xs text-sm leading-snug text-base-content"
           >
-            A gentle space to be curious, find perspective and carry a little
-            kindness into your day.
+            {{ store.world.description }}
           </p>
           <button
             class="sanctuary-enter btn btn-primary mt-2 min-h-10 px-5 font-serif"
@@ -112,7 +109,7 @@ function enterReading() {
         class="sanctuary-destinations flex min-h-0 min-w-0 flex-col"
       >
         <h2 class="mb-1 shrink-0 font-serif text-base text-primary">
-          Find your corner of the stars
+          {{ store.world.invitation }}
         </h2>
         <div class="sanctuary-room-grid grid min-h-0 flex-1 gap-2">
           <button
@@ -124,19 +121,18 @@ function enterReading() {
             @click="emit('visit', room.id)"
           >
             <img
-              :src="
-                store.cosmicSrc(
-                  `scenes-${room.id}`,
-                  TAROT_VIEW_ART[room.id].src,
-                )
+              v-if="
+                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
               "
+              :key="store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)"
+              :src="store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)"
               alt=""
               class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover"
               loading="lazy"
-              @error="store.forgetCosmicArt(`scenes-${room.id}`)"
+              @error="store.forgetWorldArt(`scenes-${room.id}`, $event)"
             />
             <img
-              v-if="store.cosmicSrc(`navigation-${room.id}`)"
+              v-if="store.reader.id === 'kind' && store.cosmicSrc(`navigation-${room.id}`)"
               :src="store.cosmicSrc(`navigation-${room.id}`)"
               alt=""
               class="sanctuary-emblem absolute right-1 top-1 size-7 rounded-full border border-primary/50 object-cover shadow-lg"
@@ -160,7 +156,7 @@ function enterReading() {
       aria-label="Choose your tarot reader"
     >
       <img
-        v-if="store.cosmicSrc('ornaments-divider')"
+        v-if="store.reader.id === 'kind' && store.cosmicSrc('ornaments-divider')"
         :src="store.cosmicSrc('ornaments-divider')"
         alt=""
         class="sanctuary-divider mx-auto mb-1 h-3 w-full max-w-72 object-cover object-center"
@@ -169,7 +165,7 @@ function enterReading() {
       <div class="mb-1 flex items-baseline justify-between gap-1">
         <h2 class="font-serif text-sm text-primary">Choose your oracle</h2>
         <p class="sanctuary-reader-hint text-xs opacity-80">
-          {{ store.readers.length }} distinct voices
+          {{ store.readers.length }} distinct worlds
         </p>
       </div>
       <div class="sanctuary-reader-grid grid gap-2">
@@ -348,6 +344,90 @@ function enterReading() {
   .sanctuary-selected,
   .sanctuary-emblem {
     display: none;
+  }
+}
+ 
+.sanctuary[data-reader-world='celestine'] .sanctuary-hero,
+.sanctuary[data-reader-world='celestine'] .sanctuary-room {
+  border-radius: 2rem 2rem 0.75rem 0.75rem;
+}
+
+.sanctuary[data-reader-world='sprocket'] .sanctuary-hero,
+.sanctuary[data-reader-world='sprocket'] .sanctuary-room {
+  border-width: 2px;
+  border-radius: 0.35rem;
+}
+
+.sanctuary[data-reader-world='sprocket'] .sanctuary-title,
+.sanctuary[data-reader-world='sprocket'] .sanctuary-room-title {
+  font-family: system-ui, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.sanctuary[data-reader-world='nocturne'] .sanctuary-hero,
+.sanctuary[data-reader-world='nocturne'] .sanctuary-room {
+  border-radius: 3rem 3rem 0.2rem 0.2rem;
+}
+
+.sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-hero,
+.sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room {
+  border-radius: 0.25rem;
+  border-width: 2px;
+}
+
+.sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-title,
+.sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room-title {
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+}
+
+@container (min-width: 42rem) and (min-height: 27rem) {
+  .sanctuary[data-reader-world='celestine'] .sanctuary-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .sanctuary[data-reader-world='celestine'] .sanctuary-room-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sanctuary[data-reader-world='celestine'] [data-room='readings'] {
+    grid-column: span 2;
+  }
+
+  .sanctuary[data-reader-world='sprocket'] .sanctuary-main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+
+  .sanctuary[data-reader-world='sprocket'] [data-room='readings'],
+  .sanctuary[data-reader-world='sprocket'] [data-room='journal'] {
+    grid-column: span 2;
+  }
+
+  .sanctuary[data-reader-world='nocturne'] .sanctuary-main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .sanctuary[data-reader-world='nocturne'] .sanctuary-room-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sanctuary[data-reader-world='nocturne'] [data-room='readings'] {
+    grid-column: span 2;
+  }
+
+  .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-main {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+  }
+
+  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='readings'],
+  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='deck'] {
+    grid-column: span 2;
+  }
+
+  .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room:nth-child(2n) {
+    border-color: var(--color-secondary);
   }
 }
 </style>

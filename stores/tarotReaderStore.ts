@@ -36,6 +36,11 @@ import {
 import { newSeed } from '~/utils/oracle/rng'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
 import { ORACLE_READER_LIST, readerFor } from '~/utils/oracle/readers'
+import {
+  TAROT_READER_WORLDS,
+  readerWorldArtKey,
+  readerWorldArtSrc,
+} from '~/utils/tarot/readerWorlds'
 import type {
   OracleCard,
   OracleReaderId,
@@ -192,6 +197,26 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     return cosmicArt.value[key] || fallback
   }
 
+  function worldSrc(key: string, kindFallback = '') {
+    return readerWorldArtSrc(
+      cosmicArt.value,
+      reader.value.id,
+      key,
+      kindFallback,
+      cosmicSrc(`readers-${reader.value.id}`, reader.value.portrait.src),
+    )
+  }
+
+  function forgetWorldArt(key: string, event: Event) {
+    const resolved = readerWorldArtKey(reader.value.id, key)
+    if (
+      event.target instanceof HTMLImageElement &&
+      event.target.getAttribute('src') === cosmicArt.value[resolved]
+    ) {
+      forgetCosmicArt(resolved)
+    }
+  }
+
   watch(
     () => [userStore.isAdmin, userStore.token],
     () => {
@@ -263,6 +288,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
 
   /** The chosen tarot reader; every reading is written in its tone (t-019). */
   const reader = computed(() => readerFor(settings.value.reader))
+  const world = computed(() => TAROT_READER_WORLDS[reader.value.id])
 
   const readings = computed<AutoReading[]>(() => {
     if (!ready.value || deckCards.value.length < 5) return []
@@ -831,6 +857,9 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     loadCosmicArt,
     cosmicSrc,
     forgetCosmicArt,
+    world,
+    worldSrc,
+    forgetWorldArt,
     selectDeck,
     selectReading,
     redraw,

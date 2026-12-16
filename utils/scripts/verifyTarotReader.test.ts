@@ -82,6 +82,11 @@ import {
   signAt,
 } from '../astrology/zodiac'
 import { TAROT_COSMIC_JOBS, cosmicMoonArtKey } from '../tarot/cosmicArt'
+import {
+  TAROT_READER_WORLDS,
+  readerWorldArtKey,
+  readerWorldArtSrc,
+} from '../tarot/readerWorlds'
 
 // --- Oracle content: complete, valid and joined to every deck ---
 assert.equal(ORACLE_CARDS.length, 78)
@@ -715,7 +720,7 @@ assert.equal(
   assert.match(page, /tarot-navigation[^"\n]*overflow-x-auto/)
   assert.match(
     page,
-    /<header-page-bar console-theme="kind-tarot" inline-landscape>/,
+    /<header-page-bar\s+:key="store.world.theme"\s+:console-theme="store.world.theme"\s+inline-landscape/,
   )
   assert.match(page, /aria-label="Reading presentation"/)
   assert.match(page, /tarot-scene[^"\n]*absolute inset-0/)
@@ -811,8 +816,8 @@ assert.equal(
   assert.match(page, /moonArtKey/)
   assert.match(manifest, /'scenes-hero': 81205/)
   assert.match(manifest, /'ornaments-chart-backdrop': 81254/)
-  assert.equal(Object.keys(TAROT_COSMIC_JOBS).length, 52)
-  assert.equal(new Set(Object.values(TAROT_COSMIC_JOBS)).size, 52)
+  assert.equal(Object.keys(TAROT_COSMIC_JOBS).length, 92)
+  assert.equal(new Set(Object.values(TAROT_COSMIC_JOBS)).size, 92)
   assert.equal(TAROT_COSMIC_JOBS['readers-nocturne'], 81369)
   assert.equal(TAROT_COSMIC_JOBS['readers-cosmic-rebel'], 81370)
   for (const reader of ORACLE_READER_LIST) {
@@ -949,6 +954,36 @@ assert.equal(traditionalMeaning('not-a-card'), null)
     /button:focus-visible :deep\(\.tarot-card-face.is-reversed\)/,
   )
   assert.doesNotMatch(stage, /:reversed="selected.orientation/)
+}
+
+{
+  assert.deepEqual(Object.keys(TAROT_READER_WORLDS), [...ORACLE_READER_IDS])
+  assert.equal(
+    new Set(Object.values(TAROT_READER_WORLDS).map((world) => world.theme)).size,
+    5,
+  )
+  const slots = ['scenes-hero','scenes-readings','scenes-horoscope','scenes-chart','scenes-deck','scenes-collection','scenes-journal','scenes-circle','ornaments-reading-mat','ornaments-frame']
+  let job = 83925
+  for (const reader of ORACLE_READER_IDS.slice(1)) {
+    for (const slot of slots) {
+      const key = readerWorldArtKey(reader, slot)
+      assert.equal(TAROT_COSMIC_JOBS[key], job++)
+      assert.equal(readerWorldArtSrc({ [key]: '/test.webp' }, reader, slot), '/test.webp')
+    }
+    assert.equal(readerWorldArtSrc({}, reader, 'scenes-hero', '/kind.webp', '/portrait.webp'), '/portrait.webp')
+    assert.equal(readerWorldArtSrc({}, reader, 'scenes-chart', '/kind.webp'), '')
+    assert.equal(readerWorldArtKey(reader, 'spreads-daily'), `${reader}-scenes-readings`)
+  }
+  assert.equal(job, 83965)
+  assert.equal(readerWorldArtSrc({}, 'kind', 'scenes-hero', '/kind.webp'), '/kind.webp')
+  const page = readFileSync(new URL('../../pages/play/tarot.vue', import.meta.url), 'utf8')
+  const sanctuary = readFileSync(new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url), 'utf8')
+  const css = readFileSync(new URL('../../assets/css/tailwind.css', import.meta.url), 'utf8')
+  for (const reader of ORACLE_READER_IDS.slice(1)) {
+    assert.ok(sanctuary.includes(`data-reader-world='${reader}'`))
+    assert.ok(page.includes(`data-reader-world='${reader}'`))
+    assert.ok(css.includes(`name: '${TAROT_READER_WORLDS[reader].theme}'`))
+  }
 }
 
 console.log('verifyTarotReader: ok')

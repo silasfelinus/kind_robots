@@ -68,7 +68,13 @@ const namedRooms: Readonly<Record<string, string>> = {
 // Inventory paths are descriptive, never a grant to navigate or share a page.
 function localPath(value: string): string | null {
   if (!value.startsWith('/') || value.startsWith('//')) return null
-  if (/[\\\x00-\x20\x7f]/.test(value)) return null
+  if (
+    Array.from(value).some((char) => {
+      const code = char.charCodeAt(0)
+      return code <= 32 || code === 92 || code === 127
+    })
+  )
+    return null
   const path = value.split(/[?#]/)[0] ?? ''
   if (path.split('/').some((part) => part === '.' || part === '..')) return null
   return path.replace(/\/+$/, '') || '/'

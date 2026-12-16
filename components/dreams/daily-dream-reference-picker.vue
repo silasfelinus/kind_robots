@@ -43,8 +43,17 @@
       :disabled="!selectionState.canBrowse"
       @click="openBrowser"
     >
-      <Icon :name="canAdd ? 'kind-icon:plus' : 'kind-icon:search'" class="size-3.5" />
-      {{ canAdd ? (props.outputKind ? kindLabel(defaultKind) : 'Resource') : 'Browse resources' }}
+      <Icon
+        :name="canAdd ? 'kind-icon:plus' : 'kind-icon:search'"
+        class="size-3.5"
+      />
+      {{
+        canAdd
+          ? props.outputKind
+            ? kindLabel(defaultKind)
+            : 'Resource'
+          : 'Browse resources'
+      }}
     </button>
 
     <div
@@ -208,7 +217,9 @@
               :disabled="disabled || (!inspectedAdded && !canAdd)"
               @click="toggleInspected"
             >
-              {{ inspectedAdded ? 'Remove' : canAdd ? 'Add' : 'Selection full' }}
+              {{
+                inspectedAdded ? 'Remove' : canAdd ? 'Add' : 'Selection full'
+              }}
             </button>
           </div>
         </div>
@@ -418,8 +429,7 @@ async function backToGallery() {
   inspected.value = null
   await nextTick()
   if (galleryScroll.value) galleryScroll.value.scrollTop = savedScrollTop
-  if (previousFocus?.isConnected)
-    previousFocus?.focus({ preventScroll: true })
+  if (previousFocus?.isConnected) previousFocus?.focus({ preventScroll: true })
   if (!galleryScroll.value?.contains(document.activeElement))
     searchInput.value?.focus({ preventScroll: true })
   previousFocus = null

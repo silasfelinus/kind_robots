@@ -127,7 +127,11 @@
             @click="toggleInspectedFacet(inspectedFacet.id)"
           >
             {{
-              selectedSet.has(inspectedFacet.id) ? 'Remove Facet' : canAddFacet ? 'Add Facet' : 'Selection full'
+              selectedSet.has(inspectedFacet.id)
+                ? 'Remove Facet'
+                : canAddFacet
+                  ? 'Add Facet'
+                  : 'Selection full'
             }}
           </button>
         </div>
@@ -169,7 +173,9 @@
                 :aria-pressed="
                   inspectOnClick ? selectedSet.has(facet.id) : undefined
                 "
-                :disabled="!inspectOnClick && (selectedSet.has(facet.id) || !canAddFacet)"
+                :disabled="
+                  !inspectOnClick && (selectedSet.has(facet.id) || !canAddFacet)
+                "
                 @click="
                   inspectOnClick ? inspectFacet(facet.id) : addFacet(facet.id)
                 "

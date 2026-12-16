@@ -1152,8 +1152,15 @@ assert.ok(referencePicker.includes('!selectionState.value.canBrowse'))
 assert.ok(referencePicker.includes('!selectionState.canBrowse'))
 assert.ok(referencePicker.includes('Selection full'))
 assert.ok(referencePicker.includes('previousFocus?.isConnected'))
-const facetSelection = readFileSync('components/art/art-facet-selector.vue', 'utf8')
+const facetSelection = readFileSync(
+  'components/art/art-facet-selector.vue',
+  'utf8',
+)
 assert.ok(facetSelection.includes('watch(categories,'))
 assert.ok(facetSelection.includes('watch(inspectedFacet,'))
-assert.ok(facetSelection.includes('watch([open, filteredMatches, visibleCount, inspectedFacetId]'))
+assert.ok(
+  facetSelection.includes(
+    'watch([open, filteredMatches, visibleCount, inspectedFacetId]',
+  ),
+)
 assert.ok(facetSelection.includes('if (!canAddFacet.value) return'))

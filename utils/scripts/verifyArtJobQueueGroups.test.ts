@@ -266,10 +266,7 @@ check(
 )
 
 check('group cards reserve responsive columns and bound their previews', () => {
-  const source = readFileSync(
-    'components/art/artjob-queue-groups.vue',
-    'utf8',
-  )
+  const source = readFileSync('components/art/artjob-queue-groups.vue', 'utf8')
   assert.match(source, /@container/)
   assert.match(source, /grid-cols-1/)
   assert.match(source, /@min-\[32rem\]:grid-cols-2/)

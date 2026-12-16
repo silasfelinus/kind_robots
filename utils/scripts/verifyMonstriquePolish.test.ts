@@ -129,7 +129,8 @@ assert.match(pageStore, /function headlineFor\(/)
 const channelSelect = read('components/navigation/channel-select.vue')
 assert.match(
   channelSelect,
-  /const liveHeadline = computed\(\(\) => pageStore\.headlineFor\(route\.path\)\)/,
+  // Gated until mount so the server header and hydration agree (global-ui t-034).
+  /const liveHeadline = computed\(\(\) =>\s*pageStoreLive\.value \? pageStore\.headlineFor\(route\.path\) : null,?\s*\)/,
 )
 assert.match(channelSelect, /liveHeadline\.value\?\.title \?\?/)
 assert.match(channelSelect, /liveHeadline\.value\?\.subtitle \?\?/)

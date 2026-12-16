@@ -537,6 +537,22 @@ const LAUNCHER_MAX_WIDTH = 1760
 const route = useRoute()
 const router = useRouter()
 const pageStore = usePageStore()
+
+/*
+ * Content pages call pageStore.setPage from their own setup, which on the
+ * server runs after this header has already rendered. The serialized store
+ * then reached the client already set, so the header hydrated with a
+ * different title than the server sent ("Home Dashboard" vs "Cart") -- a
+ * hydration mismatch on every content-only page (global-ui t-034). Read the
+ * page store only after mount, so hydration matches the server's markup.
+ */
+const pageStoreLive = ref(false)
+onMounted(() => {
+  pageStoreLive.value = true
+})
+const pageDescribesRoute = computed(
+  () => pageStoreLive.value && pageStore.describesPath(route.path),
+)
 const channelContentStore = useChannelContentStore()
 const userStore = useUserStore()
 const showMatureAdminOptIn = computed(
@@ -610,7 +626,7 @@ const routeLocation = computed(
 const activeChannel = computed<ResolvedChannel>(() => {
   return (
     routeLocation.value?.channel ??
-    pageStore.resolvedChannel ??
+    (pageStoreLive.value ? pageStore.resolvedChannel : null) ??
     visibleChannels.value[0] ??
     fallbackChannel
   )
@@ -624,7 +640,7 @@ const activeTab = computed<ResolvedTab | null>(() => {
   if (requested) return requested
 
   if (
-    pageStore.describesPath(route.path) &&
+    pageDescribesRoute.value &&
     pageStore.resolvedTab &&
     pageStore.resolvedTab.channelKey === channel.channelKey
   ) {
@@ -664,7 +680,9 @@ const siblingTabs = computed<ResolvedTab[]>(() => {
     : []
 })
 
-const liveHeadline = computed(() => pageStore.headlineFor(route.path))
+const liveHeadline = computed(() =>
+  pageStoreLive.value ? pageStore.headlineFor(route.path) : null,
+)
 /** A page's stylized wordmark (frontmatter `titleArt`) stands in for the icon,
  * title and subtitle; a live headline (MONSTRIQUE) still shows as text. */
 const titleArt = computed(() =>
@@ -673,7 +691,7 @@ const titleArt = computed(() =>
 const currentPageTitle = computed(
   () =>
     liveHeadline.value?.title ??
-    (pageStore.describesPath(route.path)
+    (pageDescribesRoute.value
       ? pageStore.title ||
         activeTab.value?.title ||
         activeTab.value?.label ||
@@ -686,7 +704,7 @@ const currentPageTitle = computed(
 const currentPageSubtitle = computed(
   () =>
     liveHeadline.value?.subtitle ??
-    (pageStore.describesPath(route.path)
+    (pageDescribesRoute.value
       ? pageStore.tabMessage ||
         activeTab.value?.subtitle ||
         pageStore.subtitle ||

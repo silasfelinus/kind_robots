@@ -1,4 +1,5 @@
 import type { OracleContent, OracleReaderId } from '../types'
+import { NON_DAILY_POSITIONS, positionContextFor } from './positionEditorial'
 import { MAJOR_EDITORIAL_ONE } from './majorEditorialOne'
 import { MAJOR_EDITORIAL_TWO } from './majorEditorialTwo'
 import { SPARKS_EDITORIAL_ONE } from './sparksEditorialOne'
@@ -387,17 +388,31 @@ export function applyEditorialPass(
 ): OracleContent {
   const cardText = { ...content.cardText }
   const today = { ...content.positionText.today }
+  const positionText: OracleContent['positionText'] = {
+    ...content.positionText,
+    today,
+  }
+  for (const position of NON_DAILY_POSITIONS) {
+    positionText[position] = {}
+  }
   for (const [id, [upright, reversed, prompt]] of Object.entries(
     EDITORIAL_CARDS[reader],
   )) {
     cardText[id] = { ...cardText[id], upright, reversed, prompt }
     if (today[id]) today[id] = { upright, reversed }
+    for (const position of NON_DAILY_POSITIONS) {
+      const passages = positionText[position]!
+      passages[id] = {
+        upright: `${positionContextFor(reader, id, 'upright', position)} ${upright}`,
+        reversed: `${positionContextFor(reader, id, 'reversed', position)} ${reversed}`,
+      }
+    }
   }
   return {
     ...content,
     openings: { ...content.openings, one: DAILY_OPENINGS[reader] },
     closings: { ...content.closings, one: DAILY_CLOSINGS[reader] },
     cardText,
-    positionText: { ...content.positionText, today },
+    positionText,
   }
 }

@@ -6,6 +6,10 @@ import {
   audioRelayReadiness,
   listRelayAgents,
   recordRelayClaimAttempt,
+  readRelayCheckpointInventory,
+  relayCheckpointEvidence,
+  relayCheckpointNameDigest,
+  RELAY_CHECKPOINT_MAX_AGE_MS,
   type RelayAgentStatus,
 } from '../../server/utils/relayAgentRegistry'
 
@@ -130,3 +134,26 @@ assert.equal(
 )
 
 console.log('Relay agent registry verified.')
+
+const sampledAtMs = now.getTime() - 1000
+const checkpoint = 'pony/character.safetensors'
+const digest = relayCheckpointNameDigest(checkpoint)
+assert.equal(digest, relayCheckpointNameDigest('pony\\character.safetensors'))
+assert.notEqual(digest, relayCheckpointNameDigest('other/character.safetensors'))
+const inventory = { sampledAtMs, digests: [digest] }
+assert.deepEqual(readRelayCheckpointInventory(inventory), inventory)
+assert.equal(readRelayCheckpointInventory({ ...inventory, digests: ['bad'] }), null)
+assert.equal(readRelayCheckpointInventory({ ...inventory, digests: Array(4097).fill(digest) }), null)
+assert.equal(readRelayCheckpointInventory({ ...inventory, sampledAtMs: 'yesterday' }), null)
+const matching = relay({ checkpointInventory: inventory })
+const unreported = relay({})
+const missing = relay({ checkpointInventory: { ...inventory, digests: [] } })
+assert.equal(relayCheckpointEvidence([matching], checkpoint, true, now.getTime()), 'NAME_ADVERTISED')
+assert.equal(relayCheckpointEvidence([missing], checkpoint, true, now.getTime()), 'NOT_LISTED')
+assert.equal(relayCheckpointEvidence([missing, unreported], checkpoint, true, now.getTime()), 'INVENTORY_UNVERIFIED')
+assert.equal(relayCheckpointEvidence([matching, unreported], checkpoint, true, now.getTime()), 'NAME_ADVERTISED')
+assert.equal(relayCheckpointEvidence([relay({ supportsInputImages: false, checkpointInventory: inventory })], checkpoint, true, now.getTime()), 'NO_COMPATIBLE_RELAY')
+assert.equal(relayCheckpointEvidence([relay({ supportsInputImages: false, checkpointInventory: inventory })], checkpoint, false, now.getTime()), 'NAME_ADVERTISED')
+assert.equal(relayCheckpointEvidence([relay({ checkpointInventory: { ...inventory, sampledAtMs: now.getTime() - RELAY_CHECKPOINT_MAX_AGE_MS - 1 } })], checkpoint, true, now.getTime()), 'INVENTORY_UNVERIFIED')
+assert.equal(relayCheckpointEvidence([relay({ checkpointInventory: { ...inventory, sampledAtMs: now.getTime() + 1 } })], checkpoint, true, now.getTime()), 'INVENTORY_UNVERIFIED')
+assert.equal(relayCheckpointEvidence([relay({ lastSeenAt: seen(AUDIO_RELAY_MAX_AGE_MS + 1), checkpointInventory: inventory })], checkpoint, true, now.getTime()), 'NO_COMPATIBLE_RELAY')

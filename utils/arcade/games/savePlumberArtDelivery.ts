@@ -984,6 +984,20 @@ export const NEON_TILES_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Chimney Lantern Chase keepers (Conductor CHIMNEY-LANTERN-CHASE ledger,
+// reviewed 2026-12-16): the night-market chimney skyline as the far backdrop
+// over the 7-2 chimney district and soot chase. The flue facade, bell roof,
+// soot crest and rising lantern are still rendering. Soot tide, bell respite,
+// lantern swarms and collision stay code-owned; opt-in, writes still require
+// admin curation.
+export const CHIMNEY_CHASE_DELIVERY_CANDIDATES = {
+  chimneyChaseRooftopBackdrop: {
+    path: `${ROOT}/props/chimney-chase-rooftop-backdrop.webp`,
+    job: 83976,
+    image: 290185,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Geode Filter originals reviewed from Actions artifact 16928874468.
 export const GEODE_FILTER_DELIVERY_CANDIDATES = {
   geodeFilterBackdrop: {
@@ -1048,6 +1062,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...AIRSHIP_DELIVERY_CANDIDATES,
   ...LONG_DROP_DELIVERY_CANDIDATES,
   ...NEON_TILES_DELIVERY_CANDIDATES,
+  ...CHIMNEY_CHASE_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

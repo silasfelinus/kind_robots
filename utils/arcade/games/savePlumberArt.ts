@@ -29,6 +29,8 @@ import {
   LONG_DROP,
   GEODE_FILTER,
   LONG_DROP_COURSE,
+  CHIMNEY_CHASE,
+  CHIMNEY_DISTRICT_START,
   NEON_ATTIC,
   NEON_HIGH_ROAD,
   NEON_NOODLE_AWNING,
@@ -90,6 +92,7 @@ import {
   LONG_DROP_DELIVERY_CANDIDATES,
   GEODE_FILTER_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
+  CHIMNEY_CHASE_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -1299,6 +1302,31 @@ export function neonRooftopsFade(code: string, col: number) {
   const fall = (NEON_ROOF_END - col) / NEON_ROOFTOPS_FADE
   const alpha = Math.max(0, Math.min(NEON_ROOFTOPS_ALPHA, rise, fall))
   return alpha > 0 ? { over: NEON_TILES_ART.rooftops, alpha } : null
+}
+
+export const CHIMNEY_CHASE_CODE = '7-2'
+export const CHIMNEY_CHASE_ART = {
+  rooftops: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRooftopBackdrop.path,
+} as const
+
+export function chimneyChaseArt(code: string) {
+  return code === CHIMNEY_CHASE_CODE ? CHIMNEY_CHASE_ART : null
+}
+
+/** The chimney skyline fades in over the 7-2 chimney district and stays
+ * through the soot chase, then fades out after the final roof; the Gen-1
+ * spine before the district keeps the World 7 plates. */
+export const CHIMNEY_ROOFTOPS_FADE = 12
+/** Its near roofs and stacks fill the lower half, so it never fully covers
+ * the World 7 sky behind the play band or the code-drawn soot tide. */
+export const CHIMNEY_ROOFTOPS_ALPHA = 0.8
+
+export function chimneyRooftopsFade(code: string, col: number) {
+  if (code !== CHIMNEY_CHASE_CODE) return null
+  const rise = (col - CHIMNEY_DISTRICT_START) / CHIMNEY_ROOFTOPS_FADE
+  const fall = (CHIMNEY_CHASE.to + 1 - col) / CHIMNEY_ROOFTOPS_FADE
+  const alpha = Math.max(0, Math.min(CHIMNEY_ROOFTOPS_ALPHA, rise, fall))
+  return alpha > 0 ? { over: CHIMNEY_CHASE_ART.rooftops, alpha } : null
 }
 
 /**

@@ -56,6 +56,7 @@ import {
   neonTilesArt,
   neonTilesArtSlots,
   neonRooftopsFade,
+  chimneyRooftopsFade,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -17186,7 +17187,8 @@ export class PlumberRun implements ArcadeGameInstance {
             silicaCaveFade(this.stage.code, fadeCol) ??
             glowpipeCavernFade(this.stage.code, fadeCol) ??
             echoAqueductFade(this.stage.code, fadeCol) ??
-            neonRooftopsFade(this.stage.code, fadeCol))
+            neonRooftopsFade(this.stage.code, fadeCol) ??
+            chimneyRooftopsFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -23942,9 +23944,10 @@ export class PlumberRun implements ArcadeGameInstance {
     special: 'cheer' | 'dazed' | null,
     zoom = 1,
   ) {
+    // The world map also draws her sprite before any stage is loaded.
     if (
-      this.stage.code === TEAHOUSE_NODE_ID &&
       this.wildwaterActive &&
+      this.stage?.code === TEAHOUSE_NODE_ID &&
       !this.highContrast
     ) {
       // Shadow Play: keep the same collision body and motion, but project her

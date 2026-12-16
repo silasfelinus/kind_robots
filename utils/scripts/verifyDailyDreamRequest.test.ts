@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   dailyDreamGalleryCategory,
   dailyDreamGalleryNearEnd,
+  dailyDreamGallerySelectionState,
   mergeDailyDreamGalleryPage,
 } from '../dailyDreamGalleryPaging'
 import {
@@ -1130,3 +1131,36 @@ const removedModel = readDailyDreamStoredInput(
 )
 assert.equal(removedModel.input.outputs[0]?.imageModel, undefined)
 assert.equal(removedModel.imageModelDigests, undefined)
+
+assert.deepEqual(dailyDreamGallerySelectionState(false, 0, 3, 12), {
+  canBrowse: true,
+  canAdd: false,
+})
+assert.deepEqual(dailyDreamGallerySelectionState(false, 5, 12, 12), {
+  canBrowse: true,
+  canAdd: false,
+})
+assert.deepEqual(dailyDreamGallerySelectionState(false, 5, 11, 12), {
+  canBrowse: true,
+  canAdd: true,
+})
+assert.deepEqual(dailyDreamGallerySelectionState(true, 5, 0, 12), {
+  canBrowse: false,
+  canAdd: false,
+})
+assert.ok(referencePicker.includes('!selectionState.value.canBrowse'))
+assert.ok(referencePicker.includes('!selectionState.canBrowse'))
+assert.ok(referencePicker.includes('Selection full'))
+assert.ok(referencePicker.includes('previousFocus?.isConnected'))
+const facetSelection = readFileSync(
+  'components/art/art-facet-selector.vue',
+  'utf8',
+)
+assert.ok(facetSelection.includes('watch(categories,'))
+assert.ok(facetSelection.includes('watch(inspectedFacet,'))
+assert.ok(
+  facetSelection.includes(
+    'watch([open, filteredMatches, visibleCount, inspectedFacetId]',
+  ),
+)
+assert.ok(facetSelection.includes('if (!canAddFacet.value) return'))

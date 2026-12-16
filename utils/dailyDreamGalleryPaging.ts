@@ -35,3 +35,16 @@ export function dailyDreamGalleryCategory<T extends string>(
 ): T | null {
   return selected && matchingCategories.includes(selected) ? selected : null
 }
+
+/** Inspecting/removing an existing selection does not consume a new slot. */
+export function dailyDreamGallerySelectionState(
+  disabled: boolean,
+  remaining: number,
+  selected: number,
+  maximum: number,
+) {
+  return {
+    canBrowse: !disabled,
+    canAdd: !disabled && remaining > 0 && selected < maximum,
+  }
+}

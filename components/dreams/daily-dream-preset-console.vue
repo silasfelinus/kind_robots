@@ -26,10 +26,7 @@
     </div>
 
     <div class="kr-pane-scroll min-h-0 flex-1 p-3">
-      <div
-        v-if="trayOpen && selections.length"
-        class="mb-3 space-y-1"
-      >
+      <div v-if="trayOpen && selections.length" class="mb-3 space-y-1">
         <div
           v-for="item in selections"
           :key="identity(item.card)"

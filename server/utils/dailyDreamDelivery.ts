@@ -9,6 +9,7 @@ import { artRequestKeyFingerprint } from './artRequestKey'
 import { dailyDreamCreationArtKey } from './dailyDreamCreationPlan'
 import {
   creationArtContextDigest,
+  creationArtWorkflowMatches,
   isDreamCreationArtKey,
 } from './dailyDreamCreationArtPayload'
 import { getEntityArtRecord, applyEntityArtImage } from './entityArt'
@@ -112,6 +113,10 @@ export async function reconcileDailyDreamDelivery(id: number, scope: Scope) {
             output,
             fingerprint,
             creationArtContextDigest(ownerScope, spec),
+          ) &&
+          creationArtWorkflowMatches(
+            parseArtJobPayload(job.payload),
+            spec.imageModel,
           )
         ) {
           if (job.status === 'FAILED' || job.status === 'CANCELLED')
@@ -265,6 +270,10 @@ export async function retryDailyDreamDelivery(
             output,
             fingerprint,
             creationArtContextDigest(scope, spec),
+          ) ||
+          !creationArtWorkflowMatches(
+            parseArtJobPayload(job.payload),
+            spec.imageModel,
           ) ||
           !studioDeliveryEntityType(output.entityType) ||
           !output.entityId

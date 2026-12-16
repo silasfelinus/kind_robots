@@ -5,6 +5,10 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   CHIMNEY_CHASE,
+  CHIMNEY_DISTRICT_START,
+  CHIMNEY_DISTRICT_WIDTH,
+  CHIMNEY_DISTRICT_ROOFS,
+  chimneyDistrictFloor,
   CHIMNEY_FLUE,
   LANTERNS_FLY,
   SOLID_GROUND,
@@ -34,6 +38,18 @@ assert.deepEqual(
   [[chase.to - 4, chimneyRoofRow(chase.to - 4) - 1]],
 )
 assert.equal(def.switchBlocks?.length, 3, 'Rose shortcuts remain')
+assert.equal(
+  chase.from,
+  CHIMNEY_DISTRICT_START + CHIMNEY_DISTRICT_WIDTH * CHIMNEY_DISTRICT_ROOFS.length,
+)
+for (const [bay, floors] of CHIMNEY_DISTRICT_ROOFS.entries()) {
+  for (const [step, floor] of floors.entries()) {
+    const col = CHIMNEY_DISTRICT_START + bay * CHIMNEY_DISTRICT_WIDTH + step * 20 + 2
+    assert.equal(chimneyDistrictFloor(col), floor)
+    assert.equal(stage.solid[floor * stage.cols + col], SOLID_GROUND)
+  }
+}
+assert.ok(CHIMNEY_DISTRICT_ROOFS.length >= 12)
 
 function fromMap(heroine: number, done: string[] = []) {
   const run = new PlumberRun({
@@ -293,6 +309,8 @@ for (const heroine of [3, 0]) {
   console.log(
     `Chimney Lantern Chase connected heroine ${heroine}: ${seconds.toFixed(2)} s, ${run.deaths} deaths, tide starts at ${(chaseAt / 60).toFixed(2)} s, bell at ${(bellAt / 60).toFixed(2)} s, farthest column ${Math.floor(farthest / TILE)}`,
   )
+  assert.ok(seconds >= 140 && seconds <= 300, `expanded expert replay: ${seconds}s`)
+  assert.ok(chaseAt >= 60 * 120, 'the district is played before the chase starts')
   assert.equal(run.mode, 'clear', 'connected course clears without placement')
   assert.equal(run.clearedExit, 'normal')
   assert.equal(run.deaths, 0)

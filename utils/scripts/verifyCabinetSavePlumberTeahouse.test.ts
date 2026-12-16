@@ -118,10 +118,12 @@ for (const heroine of [0, 3]) {
     if (room.name === 'Moonlit Veranda') {
       const wild = TEAHOUSE.wildwater!
       walkTo(run, wild.tap.col + 0.5)
-      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), 0)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), 0)
       frame(run, [], ['x'])
       assert.ok(run.wildwaterActive)
-      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), SOLID_LEDGE)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), SOLID_LEDGE)
       assert.ok(jumpTo(run, room.col + 52.5, 18))
       walkTo(run, room.col + 54.5)
       assert.ok(jumpTo(run, room.col + 58.5, 15))
@@ -132,7 +134,8 @@ for (const heroine of [0, 3]) {
       for (let i = 0; i < 120 && !run.ground; i++) frame(run)
       assert.ok(run.pearls.has(TEAHOUSE_NODE_ID))
       assert.equal(run.wildwaterActive, false)
-      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), 0)
+      for (const step of wild.steps)
+        assert.equal(run.solidAt(step.from, step.row), 0)
       assert.equal(feetRow(run), HUSH_FLOOR_ROW)
     }
     slide(index)

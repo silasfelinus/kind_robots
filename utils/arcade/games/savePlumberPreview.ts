@@ -22374,7 +22374,12 @@ export class PlumberRun implements ArcadeGameInstance {
       g.save()
       g.fillStyle = '#3b284d'
       for (const step of wild.steps) {
-        g.fillRect(step.from * TILE, step.row * TILE, (step.to - step.from + 1) * TILE, 4)
+        g.fillRect(
+          step.from * TILE,
+          step.row * TILE,
+          (step.to - step.from + 1) * TILE,
+          4,
+        )
       }
       g.restore()
     }
@@ -23772,7 +23777,11 @@ export class PlumberRun implements ArcadeGameInstance {
     special: 'cheer' | 'dazed' | null,
     zoom = 1,
   ) {
-    if (this.stage.code === TEAHOUSE_NODE_ID && this.wildwaterActive && !this.highContrast) {
+    if (
+      this.stage.code === TEAHOUSE_NODE_ID &&
+      this.wildwaterActive &&
+      !this.highContrast
+    ) {
       // Shadow Play: keep the same collision body and motion, but project her
       // animated figure as a dark silhouette onto the paper screens.
       g.save()

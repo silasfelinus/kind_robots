@@ -291,6 +291,7 @@ import {
   type Stage,
   type StageDef,
   GEODE_FILTER,
+  BAZAAR_DRAIN,
   BAZAAR_ROADS,
   BAZAAR_FINALES,
   BAZAAR_VENDOR_ROW,
@@ -1954,7 +1955,7 @@ export class PlumberRun implements ArcadeGameInstance {
   tideKick = 0
   tideKickCooldown = 0
   private travelWithGurgle = false
-  private bazaarRoad: BazaarRoad | null = null
+  bazaarRoad: BazaarRoad | null = null
   /** Where a traveling Gurgle sits out a course he will not enter. */
   gurgleWaiting: { x: number; y: number } | null = null
   /** The rain barrel Gurgle hatches from; it stays behind, empty, once hatched. */
@@ -8857,6 +8858,13 @@ export class PlumberRun implements ArcadeGameInstance {
         this.bazaarPortal(BAZAAR_ROAD_RETURN.col, BAZAAR_ROAD_RETURN.row)
         return true
       }
+    }
+    // The fourth route is the refusal: once she has paid any vendor this
+    // visit, the drain grate under the stalls stays shut.
+    const { grate } = BAZAAR_DRAIN
+    if (this.bazaarRoad && at(grate.col, grate.row)) {
+      this.sound.play('warn')
+      return true
     }
     return false
   }
@@ -18363,6 +18371,15 @@ export class PlumberRun implements ArcadeGameInstance {
       label(finale.left + 3, BAZAAR_ROAD_FLOOR, 'BACK', color)
       label(finale.right - 3, finale.exitRow, 'ROAD EXIT', color)
     }
+    const { grate } = BAZAAR_DRAIN
+    const sealed = this.bazaarRoad !== null
+    const x = (grate.col + 0.5) * TILE
+    const y = grate.row * TILE
+    const color = sealed ? '#ff9d9d' : '#9de8ff'
+    g.fillStyle = color
+    g.fillRect(x - 9, y - 4, 18, 4)
+    this.text(g, sealed ? 'GRATE SHUT' : 'REFUSED ALL', x, y - 48, 8, color)
+    this.text(g, sealed ? '×' : '↓', x, y - 30, 12, color)
   }
 
   private renderHumNote(

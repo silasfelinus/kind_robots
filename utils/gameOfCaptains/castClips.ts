@@ -15,9 +15,12 @@ export const COUCH_CAST_CLIPS: readonly string[] = [
   'intro/captain-ro',
   'intro/captain-solace',
   'intro/captain-vale',
+  'intro/crew-brin',
+  'intro/crew-fen',
   'intro/crew-jex',
   'intro/crew-kivo',
   'intro/crew-mox',
+  'intro/crew-omi',
   'intro/crew-rue',
   'intro/crew-sora',
   'intro/crew-tess',
@@ -47,6 +50,8 @@ export const COUCH_CAST_INTRO_STILLS: readonly CastSubject[] = [
   'crew-brin',
   'crew-omi',
   'crew-fen',
+  'crew-taal',
+  'crew-pell',
 ]
 
 const ROOT = '/game-of-captains/clips'

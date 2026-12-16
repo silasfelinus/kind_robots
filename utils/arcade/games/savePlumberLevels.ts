@@ -7586,7 +7586,12 @@ function bazaarRoadRows(row: number): string {
         row >= BAZAAR_ROAD_FLOOR
       )
         return 'B'
-      if (road.id === 'middle' && row === 17 && offset === 12) return '*'
+      // The middle Gear sits two ledge hops up, keeping World 7's height curve.
+      if (road.id === 'middle' && row === 11 && offset === 12) return '*'
+      if (row === 15 && offset >= 16 && offset <= 19 && road.id === 'middle')
+        return '='
+      if (row === 12 && offset >= 10 && offset <= 14 && road.id === 'middle')
+        return '='
       if (row === 18 && offset >= 8 && offset <= 13 && road.id === 'high')
         return '='
       if (row === 17 && offset >= 15 && offset <= 21 && road.id === 'high')

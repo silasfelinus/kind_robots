@@ -156,7 +156,9 @@ for (const road of BAZAAR_ROADS) {
   for (let i = 0; i < 8; i++) frame(run)
   if (road.id === 'middle') {
     assert.ok(jumpTo(run, road.left + 10.5, 18))
-    walkTo(run, road.left + 12.5)
+    walkTo(run, road.left + 14.5)
+    assert.ok(jumpTo(run, road.left + 17.5, 15))
+    assert.ok(jumpTo(run, road.left + 12.5, 12))
     assert.ok(run.gears.has('7-3'))
   }
   walkTo(run, road.right - 2.5)

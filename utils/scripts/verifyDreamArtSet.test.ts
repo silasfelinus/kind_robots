@@ -424,3 +424,51 @@ assert.match(
   artSetConsole,
   /store\.targets\(\s*id,\s*attachType\.value,\s*attachSearch\.value,\s*after,?\s*\)/,
 )
+
+import { dreamDerivativeCompletionMatches } from '../../server/utils/dailyDreamDerivativeReceipt'
+import { canonicalJson, sha256, hashArtImageData, enrichArtJobPayload, attachCompletionTrace } from '../../server/utils/artJobProvenance'
+import { artRequestKeyFingerprint } from '../../server/utils/artRequestKey'
+
+const derivativeScope = { userId: 7, isPublic: false, isMature: false }
+const derivativeIdentity = { version: 1, runKey: 'run-one', stepKey: 'sheet', characterId: 11, ordinal: 1 }
+const derivativeKey = 'ddsheet:' + sha256(canonicalJson({ userId: 7, ...derivativeIdentity }))
+const derivativeWorkflow = { '1': { class_type: 'CLIPTextEncode', inputs: { text: 'Red fox' } } }
+const derivativeTag = {
+  ...derivativeIdentity, sourceImageId: 22, sourceImageHash: 'b'.repeat(64),
+  profileDigest: 'a'.repeat(64), workflowDigest: sha256(canonicalJson(derivativeWorkflow)), seed: 3,
+}
+const derivativeExpected = { requestKey: derivativeKey, tag: derivativeTag, scope: derivativeScope }
+const derivativeBytes = Buffer.from('completed image bytes').toString('base64')
+const derivativeRaw = enrichArtJobPayload('COMFY', {
+  requestKey: derivativeKey, workflow: derivativeWorkflow, promptString: 'Red fox',
+  dreamStudioDerivative: derivativeTag, save: derivativeScope,
+}, { requireCompletionProof: true, idempotencyKey: derivativeKey })
+const derivativePayload = attachCompletionTrace(derivativeRaw.payload, {
+  status: 'VERIFIED', verified: true, imageHash: hashArtImageData(derivativeBytes),
+  promptHash: derivativeRaw.provenance.promptHash,
+  workflowHash: derivativeRaw.provenance.workflowHash,
+  workflowPromptHash: derivativeRaw.provenance.workflowPromptHash,
+})
+const derivativeJob = { id: 8, userId: 7, engine: 'COMFY', status: 'DONE', artImageId: 24,
+  projectSlug: 'daily-dream-studio', attemptFingerprint: artRequestKeyFingerprint(derivativeKey),
+  payload: JSON.stringify(derivativePayload) }
+const derivativeImage = { id: 24, ...derivativeScope, isActive: true, fileType: 'png' }
+assert.equal(dreamDerivativeCompletionMatches(derivativeExpected, derivativeJob, derivativeImage, derivativeBytes), true)
+for (const job of [
+  { ...derivativeJob, status: 'RUNNING' }, { ...derivativeJob, userId: 8 },
+  { ...derivativeJob, artImageId: 25 }, { ...derivativeJob, attemptFingerprint: null },
+  { ...derivativeJob, payload: JSON.stringify(derivativeRaw.payload) },
+  { ...derivativeJob, payload: JSON.stringify({ ...derivativePayload, dreamStudioDerivative: { ...derivativeTag, characterId: 99 } }) },
+  { ...derivativeJob, payload: JSON.stringify({ ...derivativePayload, workflow: {} }) },
+]) assert.equal(dreamDerivativeCompletionMatches(derivativeExpected, job, derivativeImage, derivativeBytes), false)
+for (const image of [
+  { ...derivativeImage, isActive: false }, { ...derivativeImage, isMature: true },
+  { ...derivativeImage, isPublic: true }, { ...derivativeImage, userId: 8 },
+  { ...derivativeImage, fileType: 'mp4' },
+]) assert.equal(dreamDerivativeCompletionMatches(derivativeExpected, derivativeJob, image, derivativeBytes), false)
+assert.equal(dreamDerivativeCompletionMatches(derivativeExpected, derivativeJob, derivativeImage, Buffer.from('other bytes').toString('base64')), false)
+const derivativeDelivery = readFileSync('server/utils/dailyDreamDerivativeDelivery.ts', 'utf8')
+assert.match(derivativeDelivery, /skipDuplicates:\s*true/)
+assert.match(derivativeDelivery, /isolationLevel:\s*'Serializable'/)
+assert.ok(derivativeDelivery.includes('primary?.artImageId !== source.id'))
+assert.ok(!derivativeDelivery.includes('tx.character.update'))

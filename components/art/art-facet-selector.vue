@@ -100,7 +100,8 @@
             <button
               type="button"
               class="btn btn-ghost btn-xs"
-              @click="inspectedFacetId = null"
+              ref="facetBack"
+              @click="backToFacets"
             >
               Back
             </button>
@@ -121,12 +122,12 @@
           <button
             type="button"
             class="btn btn-primary btn-sm"
-            :disabled="selectedSet.has(inspectedFacet.id)"
-            @click="addFacet(inspectedFacet.id)"
+            @click="toggleInspectedFacet(inspectedFacet.id)"
           >
-            Add Facet
+            {{ selectedSet.has(inspectedFacet.id) ? 'Remove Facet' : 'Add Facet' }}
           </button>
         </div>
+        <div v-show="!inspectedFacet">
         <template v-for="group in groupedResults" :key="group.taxonomy">
           <div
             class="kr-text-eyebrow flex items-center gap-2 bg-base-100/95 px-2 py-1 text-[10px] tracking-wide text-base-content/45 backdrop-blur"
@@ -161,7 +162,8 @@
             <button
               type="button"
               class="min-w-0 flex-1 text-left disabled:opacity-40"
-              :disabled="selectedSet.has(facet.id)"
+              :aria-pressed="inspectOnClick ? selectedSet.has(facet.id) : undefined"
+              :disabled="!inspectOnClick && selectedSet.has(facet.id)"
               @click="
                 inspectOnClick ? inspectFacet(facet.id) : addFacet(facet.id)
               "
@@ -210,13 +212,23 @@
         >
           More Facets
         </button>
-        <p v-if="!hasResults" class="kr-text-dim-xs-45 px-3 py-3">
+        <p v-if="catalog.loading" role="status" class="px-3 py-2 text-xs">
+          Loading Facets…
+        </p>
+        <div v-else-if="catalog.error" role="alert" class="px-3 py-2 text-xs text-error">
+          {{ catalog.error }}
+          <button type="button" class="btn btn-ghost btn-xs" @click="loadCatalog">
+            Retry
+          </button>
+        </div>
+        <p v-else-if="!hasResults" class="kr-text-dim-xs-45 px-3 py-3">
           {{
             search.trim()
               ? 'No matching canonical Facet.'
               : 'No Facets available yet.'
           }}
         </p>
+        </div>
       </div>
     </div>
 
@@ -227,7 +239,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import {
   useFacetCatalogStore,
   type FacetCatalogEntry,
@@ -236,6 +248,7 @@ import {
 import { useFacetArtRequestStore } from '@/stores/facetArtRequestStore'
 import { useArtRequestStore } from '@/stores/artRequestStore'
 import { useUserStore } from '@/stores/userStore'
+import { dailyDreamGalleryCategory, dailyDreamGalleryNearEnd } from '@/utils/dailyDreamGalleryPaging'
 import { normalizeFacetLookupKey } from '@/utils/facetAliases'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
@@ -282,6 +295,9 @@ const visibleCount = ref(FACET_PAGE_SIZE)
 const selectedTaxonomy = ref<FacetTaxonomy | null>(null)
 const facetScroll = ref<HTMLElement | null>(null)
 const inspectedFacetId = ref<number | null>(null)
+const facetBack = ref<HTMLButtonElement | null>(null)
+let previousFacetFocus: HTMLElement | null = null
+let savedFacetScroll = 0
 const requestMessage = ref('')
 const requestMessageClass = ref('text-success')
 const selectedSet = computed(() => new Set(props.modelValue))
@@ -388,22 +404,47 @@ const inspectedFacet = computed(
     ) ?? null,
 )
 
-function inspectFacet(id: number) {
-  inspectedFacetId.value = inspectedFacetId.value === id ? null : id
+async function inspectFacet(id: number) {
+  previousFacetFocus = document.activeElement instanceof HTMLElement
+    ? document.activeElement
+    : null
+  savedFacetScroll = facetScroll.value?.scrollTop ?? 0
+  inspectedFacetId.value = id
+  await nextTick()
   if (facetScroll.value) facetScroll.value.scrollTop = 0
+  facetBack.value?.focus({ preventScroll: true })
+}
+
+async function backToFacets() {
+  inspectedFacetId.value = null
+  await nextTick()
+  if (facetScroll.value) facetScroll.value.scrollTop = savedFacetScroll
+  previousFacetFocus?.focus({ preventScroll: true })
+  previousFacetFocus = null
+}
+
+function toggleInspectedFacet(id: number) {
+  const entry = catalog.entries.find((facet) => facet.id === id)
+  if (!entry || !eligibleForDraft(entry)) return
+  if (selectedSet.value.has(id)) removeFacet(id)
+  else emitValue([...props.modelValue, id])
 }
 
 function loadMoreFacets() {
   const el = facetScroll.value
   if (
     el &&
+    !inspectedFacet.value &&
     visibleCount.value < filteredMatches.value.length &&
-    el.scrollHeight - el.scrollTop - el.clientHeight <= 160
+    dailyDreamGalleryNearEnd(el, 160)
   ) {
     visibleCount.value += FACET_PAGE_SIZE
   }
 }
 
+watch(activeSearch, () => {
+  selectedTaxonomy.value = dailyDreamGalleryCategory(selectedTaxonomy.value, categories.value)
+})
 watch([activeSearch, selectedTaxonomy, open], () => {
   visibleCount.value = FACET_PAGE_SIZE
   inspectedFacetId.value = null
@@ -414,10 +455,16 @@ const hasResults = computed(() =>
   groupedResults.value.some((group) => group.facets.length > 0),
 )
 
-onMounted(async () => {
-  if (!catalog.loaded) {
+async function loadCatalog() {
+  if (catalog.loading) return
+  try {
     await catalog.fetchCatalog({ includeMature: true, take: 1000 })
+  } catch {
+    // The store exposes the error and the picker offers a retry.
   }
+}
+onMounted(() => {
+  if (!catalog.loaded) void loadCatalog()
 })
 
 function emitValue(ids: number[]): void {

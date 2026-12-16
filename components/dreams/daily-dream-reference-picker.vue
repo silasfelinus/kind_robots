@@ -40,6 +40,7 @@
       type="button"
       class="flex items-center gap-1 rounded-full border border-dashed border-primary/60 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-40"
       :disabled="!canAdd"
+      ref="browserTrigger"
       @click="openBrowser"
     >
       <Icon name="kind-icon:plus" class="size-3.5" />
@@ -80,14 +81,21 @@
           </nav>
           <form class="flex min-w-48 flex-1 gap-1" @submit.prevent="load()">
             <input
+              ref="searchInput"
               v-model="search"
               type="search"
               maxlength="80"
               aria-label="Search resources"
               placeholder="Search…"
               class="input input-bordered input-sm min-w-0 flex-1"
-              :disabled="loading"
             />
+            <button
+              type="submit"
+              class="btn btn-ghost btn-sm"
+              :disabled="disabled"
+            >
+              Search
+            </button>
           </form>
           <button
             type="button"
@@ -145,7 +153,7 @@
             v-if="nextAfter !== null"
             type="button"
             class="btn btn-ghost btn-sm mt-3 w-full"
-            :disabled="loading"
+            :disabled="loading || search.trim() !== loadedSearch"
             @click="load(nextAfter)"
           >
             {{ loading ? 'Loading more…' : error ? 'Retry next page' : 'More' }}
@@ -224,6 +232,10 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  dailyDreamGalleryNearEnd,
+  mergeDailyDreamGalleryPage,
+} from '@/utils/dailyDreamGalleryPaging'
 import { isDreamReferenceFile } from '@/utils/dailyDreamReferenceArt'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamRequestStore } from '@/stores/dailyDreamRequestStore'
@@ -264,6 +276,8 @@ const items = ref<DailyDreamReferenceCard[]>([])
 const inspected = ref<DailyDreamReferenceCard | null>(null)
 const galleryScroll = ref<HTMLElement | null>(null)
 const detailBack = ref<HTMLButtonElement | null>(null)
+const browserTrigger = ref<HTMLButtonElement | null>(null)
+const searchInput = ref<HTMLInputElement | null>(null)
 let previousFocus: HTMLElement | null = null
 let savedScrollTop = 0
 const inspectedAdded = computed(() => {
@@ -457,6 +471,7 @@ function loadMoreOnScroll() {
   if (
     !el ||
     !open.value ||
+    props.disabled ||
     inspected.value ||
     loading.value ||
     error.value ||
@@ -464,18 +479,22 @@ function loadMoreOnScroll() {
     search.value.trim() !== loadedSearch
   )
     return
-  if (el.scrollHeight - el.scrollTop - el.clientHeight <= 240) void load(cursor)
+  if (dailyDreamGalleryNearEnd(el)) void load(cursor)
 }
 async function load(after = 0) {
   if (
     !open.value ||
     props.disabled ||
-    (after > 0 && (loading.value || nextAfter.value !== after))
+    (after > 0 &&
+      (loading.value ||
+        nextAfter.value !== after ||
+        search.value.trim() !== loadedSearch))
   )
     return
   if (!after) {
     resetResults()
     loadedSearch = search.value.trim()
+    if (galleryScroll.value) galleryScroll.value.scrollTop = 0
   }
   const requestEpoch = ++epoch
   loading.value = true
@@ -489,21 +508,20 @@ async function load(after = 0) {
       isMature: props.isMature,
     })
     if (epoch !== requestEpoch) return
-    const seen = new Set(after ? items.value.map((item) => item.id) : [])
-    const unique = page.items.filter((item) => {
-      if (seen.has(item.id)) return false
-      seen.add(item.id)
-      return true
-    })
-    items.value = after ? [...items.value, ...unique] : unique
+    const merged = mergeDailyDreamGalleryPage(
+      after ? items.value : [],
+      page.items,
+      after,
+      page.nextAfter,
+    )
+    items.value = merged.items
     for (const item of page.items) {
       const key = referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
       labels.value[key] = item.label
       const src = imageSource(item)
       if (src) thumbs.value[key] = src
     }
-    nextAfter.value =
-      page.nextAfter !== null && page.nextAfter > after ? page.nextAfter : null
+    nextAfter.value = merged.nextAfter
     await hydrateArtwork()
   } catch (reason) {
     if (epoch === requestEpoch)
@@ -512,7 +530,7 @@ async function load(after = 0) {
     if (epoch === requestEpoch) {
       loading.value = false
       await nextTick()
-      if (after > 0 && epoch === requestEpoch) loadMoreOnScroll()
+      if (epoch === requestEpoch) loadMoreOnScroll()
     }
   }
 }
@@ -520,16 +538,20 @@ function setKind(value: DailyDreamReferenceKind) {
   kind.value = value
   void load()
 }
-function openBrowser() {
+async function openBrowser() {
   if (!canAdd.value) return
   kind.value = defaultKind.value
   search.value = ''
   open.value = true
   void load()
+  await nextTick()
+  searchInput.value?.focus({ preventScroll: true })
 }
-function close() {
+async function close() {
   open.value = false
   resetResults()
+  await nextTick()
+  browserTrigger.value?.focus({ preventScroll: true })
 }
 onBeforeUnmount(resetResults)
 </script>

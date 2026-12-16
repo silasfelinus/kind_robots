@@ -1006,7 +1006,7 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
     /'--held-offset': held === null \? 0 : held - \(cards\.length - 1\) \/ 2,/,
   )
   assert.match(duel, /--y: -1\.9rem;/)
-  assert.match(duel, /font-size: clamp\(0\.9rem, 2vw, 1\.75rem\);/)
+  assert.match(duel, /font-size: clamp\(1rem, 2\.4vw, 2\.1rem\);/)
   assert.doesNotMatch(
     duel,
     /SlimeCityTakebackChoice/,
@@ -1111,7 +1111,7 @@ for (const file of [
   )
   assert.match(
     duel,
-    /\.scpvp-unit-label \{\s*position: absolute;\s*inset: calc\(0\.8rem/,
+    /\.scpvp-unit-label \{\s*position: absolute;\s*inset: auto 0 0;/,
   )
 }
 
@@ -1332,3 +1332,8 @@ assert.equal(pvpRules({ powerVersion: 2 }).powerVersion, 2)
   assert.deepEqual(clashPowers(legacy, 'player'), ['riot', 'ironjaw'])
   assert.ok(stepPvp(legacy, ally), 'old duel rules remain replayable')
 }
+
+assert.match(armorView, /class="scpvp-level"/)
+assert.match(armorView, /align-items: flex-start;\s*font-size: clamp\(1rem/)
+assert.match(armorView, /grid-column: 1 \/ -1;\s*grid-row: 1 \/ -1;/)
+assert.match(armorView, /lab\.largeCombatNumbers/)

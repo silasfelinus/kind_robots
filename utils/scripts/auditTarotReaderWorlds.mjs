@@ -191,17 +191,14 @@ try {
     const expected = art[(id === 'kind' ? '' : id + '-') + 'scenes-hero']
     assert.ok(expected, 'Missing hero art for ' + id)
     const image = sanctuary.locator('.sanctuary-hero-art')
-    await page.waitForFunction(
-      (expected) => {
-        const img = document.querySelector('.sanctuary-hero-art')
-        return (
-          img?.getAttribute('src') === expected &&
-          img.complete &&
-          img.naturalWidth > 0
-        )
-      },
-      expected,
-    )
+    await page.waitForFunction((expected) => {
+      const img = document.querySelector('.sanctuary-hero-art')
+      return (
+        img?.getAttribute('src') === expected &&
+        img.complete &&
+        img.naturalWidth > 0
+      )
+    }, expected)
     assert.equal(await image.getAttribute('src'), expected)
   }
 
@@ -209,9 +206,11 @@ try {
   await sanctuary.waitFor({ state: 'visible', timeout: 60000 })
   await check('default deck and guest studio access', async () => {
     await page.waitForFunction(() =>
-      [...document.querySelectorAll('[data-testid="tarot-welcome-deck"] option')].some(
-        (option) => option.value === 'superkate',
-      ),
+      [
+        ...document.querySelectorAll(
+          '[data-testid="tarot-welcome-deck"] option',
+        ),
+      ].some((option) => option.value === 'superkate'),
     )
     assert.equal(await deck.inputValue(), 'superkate')
     assert.equal(await page.getByTestId('tarot-studio-link').count(), 0)
@@ -230,15 +229,14 @@ try {
         const rooms = sanctuary.locator('[data-room]')
         assert.equal(await rooms.count(), 3)
         for (const room of ['horoscope', 'deck', 'collection']) {
-          const image = rooms
-            .filter({ has: page.locator('img') })
-          assert.ok(await image.count() > 0)
+          const image = rooms.filter({ has: page.locator('img') })
+          assert.ok((await image.count()) > 0)
           const expected =
             art[(id === 'kind' ? '' : id + '-') + 'scenes-' + room]
           assert.ok(expected, 'Missing room art ' + room)
-          const roomImage = sanctuary.locator(
-            '[data-room="' + room + '"] .sanctuary-room-art img',
-          ).first()
+          const roomImage = sanctuary
+            .locator('[data-room="' + room + '"] .sanctuary-room-art img')
+            .first()
           assert.equal(await roomImage.getAttribute('src'), expected)
         }
         await measure(label + '-welcome', [
@@ -308,18 +306,17 @@ try {
     assert.ok(failed)
     await page.route(base + failed, (route) => route.abort())
     await selectWorld(1)
-    await page.waitForFunction(
-      (failed) => {
-        const img = document.querySelector('.sanctuary-hero-art')
-        return (
-          img?.getAttribute('src') !== failed &&
-          img?.complete &&
-          img.naturalWidth > 0
-        )
-      },
-      failed,
-    )
-    const fallback = await sanctuary.locator('.sanctuary-hero-art').getAttribute('src')
+    await page.waitForFunction((failed) => {
+      const img = document.querySelector('.sanctuary-hero-art')
+      return (
+        img?.getAttribute('src') !== failed &&
+        img?.complete &&
+        img.naturalWidth > 0
+      )
+    }, failed)
+    const fallback = await sanctuary
+      .locator('.sanctuary-hero-art')
+      .getAttribute('src')
     assert.notEqual(fallback, art['scenes-hero'])
     await page.unroute(base + failed)
   })

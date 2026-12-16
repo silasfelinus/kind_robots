@@ -1,0 +1,46 @@
+import type { StageDef } from './savePlumberLevels'
+
+export const PAGODA_TIER_WIDTH = 40
+export const PAGODA_TIERS = [21, 19, 17, 15, 13].map((floor, index) => ({
+  from: index * PAGODA_TIER_WIDTH,
+  floor,
+  vent: index * PAGODA_TIER_WIDTH + 16,
+}))
+
+export const PAGODA_CHECKPOINT = PAGODA_TIERS[2]!.from + 7
+export const PAGODA_EAVES = {
+  lower: { from: 143, to: 148, row: 13 },
+  upper: { from: 148, to: 154, row: 11 },
+  gear: 151,
+}
+export const PAGODA_APPROACH_END = 195
+
+function pagodaCell(col: number, row: number): string {
+  const tier = PAGODA_TIERS[Math.floor(col / PAGODA_TIER_WIDTH)]!
+  if (row >= tier.floor) return '#'
+  if (row === tier.floor - 1) {
+    if (col === 2) return '@'
+    if (col === tier.vent) return '^'
+    if (col === PAGODA_CHECKPOINT) return 'K'
+    if (col === PAGODA_APPROACH_END) return 'G'
+    if (col % 8 === 0) return 'o'
+  }
+  for (const ledge of [PAGODA_EAVES.lower, PAGODA_EAVES.upper]) {
+    if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
+  }
+  if (row === PAGODA_EAVES.upper.row - 1 && col === PAGODA_EAVES.gear)
+    return '*'
+  return '.'
+}
+
+// Isolated approach slice. The temporary finish is not registered on the
+// campaign map: the fortress must still end with Sir Steepwell and his Test.
+export const PAGODA_APPROACH: StageDef = {
+  code: '7-f',
+  name: 'Pagoda Keep',
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: PAGODA_TIERS.length * PAGODA_TIER_WIDTH }, (_, col) =>
+      pagodaCell(col, row),
+    ).join(''),
+  ),
+}

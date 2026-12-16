@@ -4,6 +4,8 @@ on:
     paths:
       - 'utils/arcade/games/savePlumberMaker.ts'
       - 'utils/arcade/games/savePlumberLevels.ts'
+      - 'utils/arcade/games/savePlumberPagoda.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberPagoda.test.ts'
       - 'utils/arcade/games/savePlumberPreview.ts'
       - 'utils/arcade/games/savePlumberWorlds.ts'
       - 'utils/arcade/games/savePlumberMusic.ts'
@@ -236,6 +238,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHallOfHums.test.ts
       - name: Verify Paper Lantern Teahouse shadow screens, tea room, garden, Gear and kettle timer
         run: npx tsx utils/scripts/verifyCabinetSavePlumberTeahouse.test.ts
+      - name: Verify Pagoda Keep steam tiers, checkpoint and eaves Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberPagoda.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
       - name: Verify Silica Steps reflection stones, ricochet prism locks, drip cave, blind Gear, Through the Pool and the timed Test

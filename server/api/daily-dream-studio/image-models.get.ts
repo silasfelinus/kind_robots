@@ -10,12 +10,18 @@ export default defineEventHandler(async (event) => {
     const query = getQuery(event)
     const after = Number(query.after ?? 0)
     if (!Number.isSafeInteger(after) || after < 0 || after > 2147483647)
-      throw createError({ statusCode: 400, message: 'Invalid checkpoint cursor.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid checkpoint cursor.',
+      })
     return {
       success: true,
       data: await listDailyDreamImageModels(
         auth,
-        { isPublic: query.public === 'true', isMature: query.mature === 'true' },
+        {
+          isPublic: query.public === 'true',
+          isMature: query.mature === 'true',
+        },
         after,
       ),
       statusCode: 200,

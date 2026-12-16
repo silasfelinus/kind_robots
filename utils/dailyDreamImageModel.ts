@@ -1,9 +1,11 @@
-import { detectCheckpointFamily, type CheckpointLike } from './artGeneratorPresets'
+import {
+  detectCheckpointFamily,
+  type CheckpointLike,
+} from './artGeneratorPresets'
 import { checkpointFamily, checkpointProfile } from './checkpointProfiles'
 
 export type DailyDreamImageModelChoice =
-  | { engine: 'krea2' }
-  | { engine: 'comfy'; checkpointId: number }
+  { engine: 'krea2' } | { engine: 'comfy'; checkpointId: number }
 
 export function normalizeDailyDreamImageModel(
   raw: unknown,
@@ -42,7 +44,8 @@ export function dailyDreamNamedCheckpoint(row: CheckpointLike) {
   if (profileFamily === 'distilled' && /^(sd15|sd1\.5)\//i.test(path))
     return null
   if (
-    family !== (profileFamily === 'distilled' ? 'sdxl-distilled' : profileFamily)
+    family !==
+    (profileFamily === 'distilled' ? 'sdxl-distilled' : profileFamily)
   )
     return null
   return { checkpoint: path, family, profile: { ...checkpointProfile(path) } }

@@ -10,7 +10,8 @@ import {
 function unavailable(): never {
   throw createError({
     statusCode: 400,
-    message: 'Selected Dream Studio image model is unavailable or incompatible.',
+    message:
+      'Selected Dream Studio image model is unavailable or incompatible.',
   })
 }
 
@@ -21,7 +22,10 @@ type Scope = {
 
 async function checkpointScope(auth: DailyDreamMemberAuth, scope: Scope) {
   if (scope.isMature && !viewerShowsMature(auth.user))
-    throw createError({ statusCode: 403, message: 'Mature checkpoints unavailable.' })
+    throw createError({
+      statusCode: 403,
+      message: 'Mature checkpoints unavailable.',
+    })
   const visibility = await visibilityWhere(
     auth.user,
     { isPublic: true, isMature: true, grantSubject: 'RESOURCE' },
@@ -64,18 +68,24 @@ export async function listDailyDreamImageModels(
   const items = rows.slice(0, 50).flatMap((row) => {
     const model = dailyDreamNamedCheckpoint(row)
     return model
-      ? [{
-          choice: { engine: 'comfy' as const, checkpointId: row.id },
-          label: row.customLabel || row.name,
-          family: model.family,
-        }]
+      ? [
+          {
+            choice: { engine: 'comfy' as const, checkpointId: row.id },
+            label: row.customLabel || row.name,
+            family: model.family,
+          },
+        ]
       : []
   })
   return {
-    builtIn: after ? [] : [{
-      choice: { engine: 'krea2' as const },
-      label: 'Krea 2 Turbo',
-    }],
+    builtIn: after
+      ? []
+      : [
+          {
+            choice: { engine: 'krea2' as const },
+            label: 'Krea 2 Turbo',
+          },
+        ],
     items,
     nextAfter: rows.length > 50 ? rows[49]!.id : null,
   }

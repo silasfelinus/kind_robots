@@ -1,4 +1,7 @@
-import { dailyDreamNamedCheckpoint, normalizeDailyDreamImageModel } from '../dailyDreamImageModel'
+import {
+  dailyDreamNamedCheckpoint,
+  normalizeDailyDreamImageModel,
+} from '../dailyDreamImageModel'
 import { buildDailyDreamImageWorkflow } from '../../server/utils/dailyDreamImageWorkflow'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -1430,14 +1433,16 @@ for (const raw of [
   { engine: 'comfy', checkpointId: 17, checkpoint: 'injected.ckpt' },
   { engine: 'krea2', checkpointId: 17 },
   { engine: 'flux' },
-]) assert.throws(() => normalizeDailyDreamImageModel(raw))
+])
+  assert.throws(() => normalizeDailyDreamImageModel(raw))
 for (const path of [
   'flux/flux-turbo.safetensors',
   'Krea-2-Turbo.gguf',
   'sdxl/../../other.safetensors',
   'sdxl/model.gguf',
   'unknown/model.safetensors',
-]) assert.equal(dailyDreamNamedCheckpoint({ localPath: path }), null)
+])
+  assert.equal(dailyDreamNamedCheckpoint({ localPath: path }), null)
 const namedModel = dailyDreamNamedCheckpoint({
   localPath: 'pony/test.safetensors',
 })!
@@ -1461,7 +1466,10 @@ const smallGraph = buildDailyDreamImageWorkflow(
 )
 assert.equal(smallGraph['4']?.inputs?.width, 768)
 assert.equal(smallGraph['4']?.inputs?.height, 512)
-const catalogSource = readFileSync('server/utils/dailyDreamImageModels.ts', 'utf8')
+const catalogSource = readFileSync(
+  'server/utils/dailyDreamImageModels.ts',
+  'utf8',
+)
 assert.ok(catalogSource.includes('visibilityWhere'))
 assert.ok(catalogSource.includes('viewerShowsMature'))
 assert.ok(catalogSource.includes('id: choice.checkpointId'))

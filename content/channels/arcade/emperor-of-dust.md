@@ -9,7 +9,6 @@ description: A public work-in-progress fortress game for the Zuzu-world prequel,
 summary: Govern the wasteland before Zuzu.
 icon: kind-icon:crown
 titleArt: /title-art/arcade-emperor-of-dust.webp
-image: /emperor-of-dust/link-preview.webp
 route: /play/emperor-of-dust
 sort: 150
 tutorial:

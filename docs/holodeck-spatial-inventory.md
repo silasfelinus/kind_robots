@@ -1,0 +1,27 @@
+# Spatial inventory audit (Holodeck t-044)
+
+The source-side registry is derived from Kind Robots' resolved channel graph,
+current project list, content paths, router records and existing redirect rules.
+It is not a second sitemap or a room access control list.
+
+The private administrator store `useHolodeckInventoryStore().capture()` returns
+a read-only snapshot stamped with the existing version endpoint's build commit.
+It refuses missing build identity, a changed account/maturity state or a changed
+build. It does not persist or broadcast the audit, open URLs, mutate project
+state, or add new endpoints. The returned navigation visibility describes the
+current source viewer, not permission to access a route or share a screen.
+
+Explicitly retired groups, project archive status, and redirect-only routes do
+not create destinations. Unmapped content, route families, missing paths,
+hidden navigation and inconsistent project placements become review rows.
+This is deliberate fail-closed coverage reporting, not a claim that the entire
+site is mapped. Every active page needs a mapping or a documented exclusion
+before t-044 can close; the live private inventory still needs to be captured
+and reviewed. Source page authorization and maturity rules remain authoritative.
+
+Cthulhuquarium uses /play/aquarium; Memory Dungeon uses /play/memory. Both are
+derived from the current source tab/placement identity. Tests exercise the
+actual first-wave tab definitions and synthetic project and role fixtures.
+
+Run `npx tsx utils/scripts/verifyHolodeckSpatialInventory.test.ts`. The same
+test is included in the navigation route access contract.

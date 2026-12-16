@@ -7576,6 +7576,32 @@ export const BAZAAR_VENDOR_ROW = 14
 export const BAZAAR_ROAD_FLOOR = 21
 export const BAZAAR_ROAD_RETURN = { col: 440, row: 21 }
 
+// Each paid road leads to a second, sealed chamber with its own finale.
+export const BAZAAR_FINALES = BAZAAR_ROADS.map((road, index) => ({
+  id: road.id,
+  left: 576 + index * 32,
+  right: 607 + index * 32,
+  exitRow: road.id === 'high' ? 12 : road.id === 'middle' ? 15 : 21,
+  label: road.id === 'high' ? 'ROOF CLIMB' : road.id === 'middle' ? 'STAIR HOPS' : 'STALL HURDLES',
+}))
+
+function bazaarFinaleRows(row: number): string {
+  return BAZAAR_FINALES.map((room) =>
+    Array.from({ length: 32 }, (_, col) => {
+      if (col === 0 || col === 31 || row === 0 || row >= BAZAAR_ROAD_FLOOR) return 'B'
+      if (room.id === 'low') {
+        if ((col === 10 || col === 11 || col === 20 || col === 21) && row >= 19) return 'B'
+        if (row === 18 && (col === 10 || col === 20)) return 'o'
+      } else {
+        if (row === 18 && col >= 7 && col <= 13) return '='
+        if (row === 15 && col >= 13 && col <= (room.id === 'middle' ? 29 : 19)) return '='
+        if (room.id === 'high' && row === 12 && col >= 19 && col <= 29) return '='
+      }
+      return '.'
+    }).join(''),
+  ).join('')
+}
+
 function bazaarRoadRows(row: number): string {
   return BAZAAR_ROADS.map((road) =>
     Array.from({ length: road.right - road.left + 1 }, (_, offset) => {
@@ -7633,7 +7659,7 @@ function bazaarDrainRows(spine: string[]): string[] {
         return '.'
       },
     ).join('')
-    return main.join('') + chamber + bazaarRoadRows(row)
+    return main.join('') + chamber + bazaarRoadRows(row) + bazaarFinaleRows(row)
   })
 }
 

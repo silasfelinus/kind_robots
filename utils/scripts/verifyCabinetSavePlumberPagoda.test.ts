@@ -109,7 +109,13 @@ for (const hp of [3, 2]) {
   }
   assert.equal(state(), 'recover')
   assert.ok(Math.abs(boss.x - before) > TILE, 'whistle precedes a real lunge')
-  assert.equal(fight.steepwellBoiling, false, 'steam stops in the strike window')
+  assert.equal(
+    fight.steepwellBoiling,
+    false,
+    'steam stops in the strike window',
+  )
   assert.equal(boss.timer, 180)
 }
-console.log('Sir Steepwell: whistle, lunge, phase two boiling floor and recover window')
+console.log(
+  'Sir Steepwell: whistle, lunge, phase two boiling floor and recover window',
+)

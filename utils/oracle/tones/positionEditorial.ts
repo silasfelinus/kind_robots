@@ -83,7 +83,11 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
   ],
   'the-fair-scale': [
     ['fair judgment', 'listening to both sides', 'wanting to win'],
-    ['judgment blurred by anger', 'checking what happened', 'mistaking anger for proof'],
+    [
+      'judgment blurred by anger',
+      'checking what happened',
+      'mistaking anger for proof',
+    ],
   ],
   'the-upside-down-bot': [
     [
@@ -135,7 +139,11 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'saving what still matters',
       'rebuilding the same problem',
     ],
-    ['a problem grown familiar', 'getting practical help', 'living around the damage'],
+    [
+      'a problem grown familiar',
+      'getting practical help',
+      'living around the damage',
+    ],
   ],
   'the-night-sky-bot': [
     [
@@ -151,11 +159,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'checking what is real',
       'believing every shadow',
     ],
-    [
-      'a clearer view',
-      'asking someone trustworthy',
-      'treating fears as facts',
-    ],
+    ['a clearer view', 'asking someone trustworthy', 'treating fears as facts'],
   ],
   'the-sunrise-engine': [
     [
@@ -655,7 +659,11 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'protecting what is needed',
       'hoarding without purpose',
     ],
-    ['holding on too tightly', 'finding a new home', 'keeping things from fear'],
+    [
+      'holding on too tightly',
+      'finding a new home',
+      'keeping things from fear',
+    ],
   ],
   'five-of-cogs': [
     [
@@ -846,74 +854,50 @@ const CONNECTION_FRAMES: Record<
   Record<ConnectionPosition, string>
 > = {
   kind: {
-    present:
-      'Could what you learned about {left} help with {right}?',
-    future:
-      'How might {right} change the way you deal with {left}?',
-    help:
-      'Could {right} help you understand {left} a little better?',
-    hinder:
-      'What would make {left} easier despite {right}?',
-    ground:
-      'Is there a connection between {left} and {right}?',
-    next:
-      'With {left} in mind, what would {right} look like?',
+    present: 'Could what you learned about {left} help with {right}?',
+    future: 'How might {right} change the way you deal with {left}?',
+    help: 'Could {right} help you understand {left} a little better?',
+    hinder: 'What would make {left} easier despite {right}?',
+    ground: 'Is there a connection between {left} and {right}?',
+    next: 'With {left} in mind, what would {right} look like?',
   },
   celestine: {
-    present:
-      'What might the experience of {left} teach you about {right}?',
-    future:
-      'Might {right} open a different view of {left}?',
-    help:
-      'Could {right} bring a gentler light to {left}?',
+    present: 'What might the experience of {left} teach you about {right}?',
+    future: 'Might {right} open a different view of {left}?',
+    help: 'Could {right} bring a gentler light to {left}?',
     hinder:
       'Imagine making space for {left} without letting {right} fill the room.',
-    ground:
-      'What might {left} and {right} have to teach each other?',
-    next:
-      'Could {right} grow from what you understand about {left}?',
+    ground: 'What might {left} and {right} have to teach each other?',
+    next: 'Could {right} grow from what you understand about {left}?',
   },
   sprocket: {
     present:
       'An earlier chapter featured {left}. Might that explain the arrival of {right}?',
     future:
       'We have {left} on the stage. Could {right} make for a different next act?',
-    help:
-      'The mystery concerns {left}. A possible accomplice: {right}. Worth a conversation?',
+    help: 'The mystery concerns {left}. A possible accomplice: {right}. Worth a conversation?',
     hinder:
       'For our next trick, can we enjoy {left} without inviting {right} to the party?',
-    ground:
-      'Are {left} and {right} sharing a suspiciously familiar hat?',
-    next:
-      'With {left} in the story, might {right} be a rather interesting next scene?',
+    ground: 'Are {left} and {right} sharing a suspiciously familiar hat?',
+    next: 'With {left} in the story, might {right} be a rather interesting next scene?',
   },
   nocturne: {
-    present:
-      'Consider what {left} has to do with {right}, if anything.',
-    future:
-      'What might change if you made room for {right} alongside {left}?',
-    help:
-      'Could {right} offer a gentler way to face {left}?',
-    hinder:
-      'How might you protect {left} from the pull of {right}?',
-    ground:
-      'Does the experience of {right} help you understand {left}?',
-    next:
-      'Knowing what {left} means to you, consider the possibility of {right}.',
+    present: 'Consider what {left} has to do with {right}, if anything.',
+    future: 'What might change if you made room for {right} alongside {left}?',
+    help: 'Could {right} offer a gentler way to face {left}?',
+    hinder: 'How might you protect {left} from the pull of {right}?',
+    ground: 'Does the experience of {right} help you understand {left}?',
+    next: 'Knowing what {left} means to you, consider the possibility of {right}.',
   },
   'cosmic-rebel': {
     present:
       'Before making grand claims about {right}, ask what {left} taught you.',
-    future:
-      'Could {right} offer a more useful response to {left}?',
-    help:
-      'What evidence would show that {right} actually helps with {left}?',
-    hinder:
-      'A useful question: how much of {left} can coexist with {right}?',
+    future: 'Could {right} offer a more useful response to {left}?',
+    help: 'What evidence would show that {right} actually helps with {left}?',
+    hinder: 'A useful question: how much of {left} can coexist with {right}?',
     ground:
       'Check whether {left} and {right} are connected, rather than assuming they are.',
-    next:
-      'Would {right} give you a better way of dealing with {left}?',
+    next: 'Would {right} give you a better way of dealing with {left}?',
   },
 }
 

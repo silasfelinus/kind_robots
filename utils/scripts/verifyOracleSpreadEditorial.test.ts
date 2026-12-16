@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ORACLE_CARDS, ORACLE_CARD_BY_ID, ORACLE_CONTENT } from '../oracle/content'
+import {
+  ORACLE_CARDS,
+  ORACLE_CARD_BY_ID,
+  ORACLE_CONTENT,
+} from '../oracle/content'
 import { ORACLE_READER_LIST } from '../oracle/readers'
 import { buildReading, composeReading, pairTextFor } from '../oracle/reading'
 import { ORACLE_SPREADS } from '../oracle/spreads'
@@ -69,7 +73,11 @@ for (const reader of ORACLE_READER_LIST) {
     orientation: 'upright' as const,
     position: positions[1]!,
   }
-  const contextual = pairTextFor(reader.content, contextualPast, contextualPresent)
+  const contextual = pairTextFor(
+    reader.content,
+    contextualPast,
+    contextualPresent,
+  )
   assert.ok(contextual?.includes('judgment blurred by anger'))
   assert.ok(contextual?.includes('finding an honest route'))
   assert.notEqual(
@@ -77,7 +85,10 @@ for (const reader of ORACLE_READER_LIST) {
     pairTextFor(ORACLE_CONTENT, contextualPast, contextualPresent),
   )
   const uprightPast = { ...contextualPast, orientation: 'upright' as const }
-  assert.notEqual(contextual, pairTextFor(reader.content, uprightPast, contextualPresent))
+  assert.notEqual(
+    contextual,
+    pairTextFor(reader.content, uprightPast, contextualPresent),
+  )
   const cards = [
     {
       card: ORACLE_CARD_BY_ID['the-moon-pool']!,

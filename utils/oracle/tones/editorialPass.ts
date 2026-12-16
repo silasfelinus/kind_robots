@@ -338,7 +338,7 @@ const DAILY_OPENINGS: Record<OracleReaderId, string[]> = {
     'A small window has opened. Enjoy whatever view it offers.',
   ],
   sprocket: [
-    "One card! The other seventy-seven are outside arguing over the catering. This one has something to say.",
+    'One card! The other seventy-seven are outside arguing over the catering. This one has something to say.',
     'I have a card, a crooked hat, and no license to predict your future. Excellent. On with the advice.',
     "Today's exhibit is a tiny rectangle with a suspiciously large opinion. You are allowed to disagree.",
   ],
@@ -350,7 +350,7 @@ const DAILY_OPENINGS: Record<OracleReaderId, string[]> = {
   'cosmic-rebel': [
     'This is a thought experiment, not a dispatch from celestial management. Take whatever survives contact with your actual life.',
     "One card, zero supernatural credentials. Let's see whether its suggestion holds up under scrutiny.",
-    "Today we have a picture and a question, neither of which has authority over your life.",
+    'Today we have a picture and a question, neither of which has authority over your life.',
   ],
 }
 

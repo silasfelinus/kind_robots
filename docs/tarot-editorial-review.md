@@ -34,13 +34,13 @@ comprehension study.
 
 ## Selected review cards
 
-| Reader | One | Three | Five |
-| --- | --- | --- | --- |
-| Kind | Five of Currents U | Short Circuit R, Three of Cogs U, Six of Breezes U | Two of Currents R, Gentle Giant U, Ten of Sparks U, Four of Cogs R, Ace of Breezes U |
-| Celestine | Ace of Sparks R | Six of Currents U, Moon Pool R, Sunrise Engine U | Seven of Currents U, Three of Sparks U, Seven of Cogs R, Gardener U, Apprentice of Cogs U |
-| Sprocket | Nine of Cogs U | Five of Breezes U, Tinkerer R, Newly Woken U | Two of Cogs U, Six of Sparks R, Five of Sparks U, Tangle R, Keeper of Currents U |
-| Nocturne | Three of Breezes R | Shedding U, Five of Currents R, Night Sky Bot U | Eight of Breezes R, Four of Breezes U, Nine of Breezes U, Lantern Bearer R, Two of Currents U |
-| Cosmic Rebel | Six of Currents U | Fair Scale R, Seven of Breezes U, Elder of Breezes U | Nine of Currents R, Ace of Cogs U, Seven of Sparks R, Wheel R, Whole World U |
+| Reader       | One                | Three                                                | Five                                                                                          |
+| ------------ | ------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Kind         | Five of Currents U | Short Circuit R, Three of Cogs U, Six of Breezes U   | Two of Currents R, Gentle Giant U, Ten of Sparks U, Four of Cogs R, Ace of Breezes U          |
+| Celestine    | Ace of Sparks R    | Six of Currents U, Moon Pool R, Sunrise Engine U     | Seven of Currents U, Three of Sparks U, Seven of Cogs R, Gardener U, Apprentice of Cogs U     |
+| Sprocket     | Nine of Cogs U     | Five of Breezes U, Tinkerer R, Newly Woken U         | Two of Cogs U, Six of Sparks R, Five of Sparks U, Tangle R, Keeper of Currents U              |
+| Nocturne     | Three of Breezes R | Shedding U, Five of Currents R, Night Sky Bot U      | Eight of Breezes R, Four of Breezes U, Nine of Breezes U, Lantern Bearer R, Two of Currents U |
+| Cosmic Rebel | Six of Currents U  | Fair Scale R, Seven of Breezes U, Elder of Breezes U | Nine of Currents R, Ace of Cogs U, Seven of Sparks R, Wheel R, Whole World U                  |
 
 U = upright; R = reversed. The core literary interpretations remain intact.
 A short positional lens is composed with the full card passage, not a new

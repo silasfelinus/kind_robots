@@ -98,6 +98,29 @@ export const useDailyDreamPresetStore = defineStore(
         throw new Error(result.message || 'Could not load batches.')
       return result.data
     }
-    return { list, save, archive, prepare, enqueue, listLines }
+    async function submitPrepared(
+      prepared: DailyDreamPresetLine[],
+      shouldContinue: () => boolean,
+      receive: (result: Enqueued) => void,
+    ): Promise<boolean> {
+      let pending = prepared.filter((line) => line.nextOrdinal !== null)
+      while (pending.length && shouldContinue()) {
+        const next: DailyDreamPresetLine[] = []
+        for (const line of pending) {
+          if (!shouldContinue()) return false
+          const result = await enqueue(line.id)
+          if (!shouldContinue()) return false
+          receive(result)
+          if (result.line.nextOrdinal !== null) {
+            if (result.line.submitted <= line.submitted)
+              throw new Error('Batch made no progress. Resume to retry.')
+            next.push(result.line)
+          }
+        }
+        pending = next
+      }
+      return !pending.length && shouldContinue()
+    }
+    return { list, save, archive, prepare, enqueue, listLines, submitPrepared }
   },
 )

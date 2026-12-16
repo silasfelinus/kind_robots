@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const MAJOR_EDITORIAL_TWO: Record<OracleReaderId, Record<string, Voice>> = {
+export const MAJOR_EDITORIAL_TWO: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'the-upside-down-bot': [
       'A pause can reveal a solution that more effort will not. Put one stalled decision aside for an afternoon, ask how someone with different responsibilities would approach it, and revisit your assumptions tomorrow.',

@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const MAJOR_EDITORIAL_ONE: Record<OracleReaderId, Record<string, Voice>> = {
+export const MAJOR_EDITORIAL_ONE: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'the-quiet-archivist': [
       'Before asking for another opinion, write down what you have already noticed. Separate observations from guesses, then ask someone a question that could reveal whether your first impression was accurate.',

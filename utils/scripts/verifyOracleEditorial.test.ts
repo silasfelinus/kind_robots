@@ -20,7 +20,11 @@ for (const reader of ORACLE_READER_LIST) {
     const card = ORACLE_CARD_BY_ID[id]!
     assert.ok(card)
     for (const orientation of ['upright', 'reversed'] as const) {
-      const text = passageFor(reader.content, { card, orientation, position: today })
+      const text = passageFor(reader.content, {
+        card,
+        orientation,
+        position: today,
+      })
       assert.ok(text.endsWith(orientation === 'upright' ? upright : reversed))
       assert.ok(!passages.has(text))
       passages.add(text)

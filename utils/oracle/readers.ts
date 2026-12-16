@@ -9,6 +9,7 @@
 // in that reader's own position frames.
 
 import { ORACLE_CONTENT } from './content'
+import { applyEditorialPass } from './tones/editorialPass'
 import { CELESTINE_TONE } from './tones/celestine'
 import { SPROCKET_TONE } from './tones/sprocket'
 import { NOCTURNE_TONE, COSMIC_REBEL_TONE } from './tones/extraReaders'
@@ -75,10 +76,10 @@ const fromTone = (
   ...tone,
   id,
   portrait: ORACLE_READER_PORTRAITS[id],
-  content: {
+  content: applyEditorialPass(id, {
     ...tone.content,
     positionText: tone.content.positionText ?? {},
-  },
+  }),
 })
 
 export const ORACLE_READERS: Record<OracleReaderId, OracleReader> = {
@@ -90,7 +91,7 @@ export const ORACLE_READERS: Record<OracleReaderId, OracleReader> = {
     intro:
       'I am the Kind Oracle. I read the cards plainly and kindly, and I always leave you with one small step you can take today.',
     portrait: ORACLE_READER_PORTRAITS.kind,
-    content: ORACLE_CONTENT,
+    content: applyEditorialPass('kind', ORACLE_CONTENT),
   },
   celestine: fromTone('celestine', CELESTINE_TONE),
   sprocket: fromTone('sprocket', SPROCKET_TONE),

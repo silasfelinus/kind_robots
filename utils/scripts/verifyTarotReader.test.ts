@@ -3,6 +3,7 @@
 // the natal chart engine against known astronomy, and every composed design
 // prompt passing the enqueue-time art prompt contract.
 import assert from 'node:assert/strict'
+import './verifyOracleEditorial.test'
 import { traditionalMeaning } from '../tarot/traditionalMeanings'
 import { readFileSync } from 'node:fs'
 import { Body, Observer, SearchAltitude } from 'astronomy-engine'

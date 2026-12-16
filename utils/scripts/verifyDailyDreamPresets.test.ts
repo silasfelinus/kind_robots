@@ -1,3 +1,7 @@
+import {
+  estimateDailyDreamBatch,
+  type DailyDreamQueueOverview,
+} from '../dailyDreamBatchEstimate'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -97,3 +101,40 @@ assert.ok(consoleSource.includes('user.userId === viewer'))
 assert.ok(consoleSource.includes('line.nextOrdinal !== null'))
 assert.ok(studio.includes('<daily-dream-preset-console'))
 assert.ok(studio.includes('await presets.save('))
+
+const overview: DailyDreamQueueOverview = {
+  todayKey: '2026-12-15',
+  stages: {
+    pitch: { capacity: 24, usedToday: 20, queued: 2 },
+    create: { capacity: 12, usedToday: 12, queued: 0 },
+  },
+  providers: { agent: 'READY', local: 'PROVIDER_UNAVAILABLE' },
+}
+const estimated = estimateDailyDreamBatch(overview, [
+  { provider: 'agent', quantity: 3, pitchCount: 5 },
+  { provider: 'local', quantity: 1, pitchCount: 0 },
+])
+assert.equal(estimated[0]?.etaDay, '2026-12-16')
+assert.equal(estimated[1]?.etaDay, null)
+assert.equal(estimated[1]?.days, 1)
+assert.equal(
+  estimateDailyDreamBatch(overview, [
+    { provider: 'agent', quantity: 2147483647, pitchCount: 1 },
+  ])[0]?.etaDay,
+  null,
+)
+assert.equal(
+  estimateDailyDreamBatch(overview, [
+    { provider: 'agent', quantity: 2, pitchCount: 1 },
+  ])[0]?.days,
+  0,
+)
+const queueOverviewRoute = readFileSync(
+  'server/api/daily-dream-studio/preset-batches/overview.get.ts',
+  'utf8',
+)
+assert.ok(queueOverviewRoute.includes('await requireDailyDreamMember(event)'))
+assert.ok(queueOverviewRoute.includes('private, no-store'))
+assert.ok(consoleSource.includes('estimateDailyDreamBatch('))
+assert.ok(studio.includes('v-model="presetCoverKey"'))
+assert.ok(studio.includes('coverKey: presetCoverKey.value'))

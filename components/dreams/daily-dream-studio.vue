@@ -320,7 +320,7 @@
           @keydown.esc="presetSaveOpen = false"
         >
           <form
-            class="w-full max-w-md space-y-3 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl"
+            class="kr-scroll max-h-full w-full max-w-md space-y-3 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl"
             @submit.prevent="savePreset"
           >
             <h2 class="font-serif text-xl font-black">Save recipe preset</h2>
@@ -342,6 +342,10 @@
                 rows="3"
               />
             </label>
+            <daily-dream-preset-cover-picker
+              v-model="presetCoverKey"
+              :disabled="busy"
+            />
             <p v-if="requestError" role="alert" class="text-sm text-error">
               {{ requestMessage }}
             </p>
@@ -785,6 +789,7 @@ const presets = useDailyDreamPresetStore()
 const presetEditing = ref<DailyDreamPresetCard | null>(null)
 const presetName = ref('')
 const presetDescription = ref('')
+const presetCoverKey = ref<string | null>(null)
 const presetSaveOpen = ref(false)
 let presetSaveKey = ''
 const userStore = useUserStore()
@@ -992,6 +997,7 @@ function resetDraft() {
   presetSaveOpen.value = false
   presetName.value = ''
   presetDescription.value = ''
+  presetCoverKey.value = null
   presetSaveKey = ''
   editing.value = null
   editingKey.value = ''
@@ -1074,6 +1080,7 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   presetEditing.value = card
   presetName.value = duplicate ? card.name + ' copy' : card.name
   presetDescription.value = card.description
+  presetCoverKey.value = card.coverKey
   presetSaveKey =
     card.sourceKind === 'custom' && !duplicate
       ? card.presetKey
@@ -1111,7 +1118,7 @@ async function savePreset() {
         input,
         name: presetName.value,
         description: presetDescription.value,
-        coverKey: original?.coverKey ?? null,
+        coverKey: presetCoverKey.value,
         isPublic: visibility.value === 'public',
         isMature: mature.value,
       },

@@ -46,6 +46,7 @@
 
     <div class="relative">
       <input
+        ref="facetSearch"
         v-model="search"
         type="search"
         class="kr-input-sm w-full bg-base-200"
@@ -122,10 +123,11 @@
           <button
             type="button"
             class="btn btn-primary btn-sm"
+            :disabled="!selectedSet.has(inspectedFacet.id) && !canAddFacet"
             @click="toggleInspectedFacet(inspectedFacet.id)"
           >
             {{
-              selectedSet.has(inspectedFacet.id) ? 'Remove Facet' : 'Add Facet'
+              selectedSet.has(inspectedFacet.id) ? 'Remove Facet' : canAddFacet ? 'Add Facet' : 'Selection full'
             }}
           </button>
         </div>
@@ -167,7 +169,7 @@
                 :aria-pressed="
                   inspectOnClick ? selectedSet.has(facet.id) : undefined
                 "
-                :disabled="!inspectOnClick && selectedSet.has(facet.id)"
+                :disabled="!inspectOnClick && (selectedSet.has(facet.id) || !canAddFacet)"
                 @click="
                   inspectOnClick ? inspectFacet(facet.id) : addFacet(facet.id)
                 "
@@ -200,7 +202,7 @@
               <button
                 type="button"
                 class="kr-btn-ghost-circle-xs"
-                :disabled="selectedSet.has(facet.id)"
+                :disabled="selectedSet.has(facet.id) || !canAddFacet"
                 aria-label="Add Facet"
                 @click="addFacet(facet.id)"
               >
@@ -309,6 +311,7 @@ const FACET_PAGE_SIZE = 48
 const visibleCount = ref(FACET_PAGE_SIZE)
 const selectedTaxonomy = ref<FacetTaxonomy | null>(null)
 const facetScroll = ref<HTMLElement | null>(null)
+const facetSearch = ref<HTMLInputElement | null>(null)
 const inspectedFacetId = ref<number | null>(null)
 const facetBack = ref<HTMLButtonElement | null>(null)
 let previousFacetFocus: HTMLElement | null = null
@@ -316,6 +319,7 @@ let savedFacetScroll = 0
 const requestMessage = ref('')
 const requestMessageClass = ref('text-success')
 const selectedSet = computed(() => new Set(props.modelValue))
+const canAddFacet = computed(() => selectedSet.value.size < 50)
 const showMature = computed(() => userStore.showMature && props.allowMature)
 function eligibleForDraft(facet: FacetCatalogEntry): boolean {
   if (!facet.isActive || (facet.isMature && !showMature.value)) return false
@@ -435,7 +439,10 @@ async function backToFacets() {
   inspectedFacetId.value = null
   await nextTick()
   if (facetScroll.value) facetScroll.value.scrollTop = savedFacetScroll
-  previousFacetFocus?.focus({ preventScroll: true })
+  if (previousFacetFocus?.isConnected)
+    previousFacetFocus?.focus({ preventScroll: true })
+  if (!facetScroll.value?.contains(document.activeElement))
+    facetSearch.value?.focus({ preventScroll: true })
   previousFacetFocus = null
 }
 
@@ -443,13 +450,14 @@ function toggleInspectedFacet(id: number) {
   const entry = catalog.entries.find((facet) => facet.id === id)
   if (!entry || !eligibleForDraft(entry)) return
   if (selectedSet.value.has(id)) removeFacet(id)
-  else emitValue([...props.modelValue, id])
+  else if (canAddFacet.value) emitValue([...props.modelValue, id])
 }
 
 function loadMoreFacets() {
   const el = facetScroll.value
   if (
     el &&
+    open.value &&
     !inspectedFacet.value &&
     visibleCount.value < filteredMatches.value.length &&
     dailyDreamGalleryNearEnd(el, 160)
@@ -458,7 +466,7 @@ function loadMoreFacets() {
   }
 }
 
-watch(activeSearch, () => {
+watch(categories, () => {
   selectedTaxonomy.value = dailyDreamGalleryCategory(
     selectedTaxonomy.value,
     categories.value,
@@ -467,7 +475,23 @@ watch(activeSearch, () => {
 watch([activeSearch, selectedTaxonomy, open], () => {
   visibleCount.value = FACET_PAGE_SIZE
   inspectedFacetId.value = null
+  previousFacetFocus = null
+  savedFacetScroll = 0
   if (facetScroll.value) facetScroll.value.scrollTop = 0
+})
+
+// A previously inspected entry may vanish after a catalog or access change.
+watch(inspectedFacet, async (entry) => {
+  if (entry || inspectedFacetId.value === null) return
+  inspectedFacetId.value = null
+  previousFacetFocus = null
+  savedFacetScroll = 0
+  await nextTick()
+  if (open.value) facetSearch.value?.focus({ preventScroll: true })
+})
+watch([open, filteredMatches, visibleCount, inspectedFacetId], async () => {
+  await nextTick()
+  loadMoreFacets()
 })
 
 const hasResults = computed(() =>
@@ -497,6 +521,7 @@ function emitValue(ids: number[]): void {
 }
 
 function addFacet(id: number): void {
+  if (!canAddFacet.value) return
   const entry = catalog.entries.find((facet) => facet.id === id)
   if (!entry || !eligibleForDraft(entry)) return
   emitValue([...props.modelValue, id])

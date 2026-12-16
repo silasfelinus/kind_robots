@@ -40,11 +40,11 @@
       ref="browserTrigger"
       type="button"
       class="flex items-center gap-1 rounded-full border border-dashed border-primary/60 px-2.5 py-1 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-40"
-      :disabled="!canAdd"
+      :disabled="!selectionState.canBrowse"
       @click="openBrowser"
     >
-      <Icon name="kind-icon:plus" class="size-3.5" />
-      {{ props.outputKind ? kindLabel(defaultKind) : 'Resource' }}
+      <Icon :name="canAdd ? 'kind-icon:plus' : 'kind-icon:search'" class="size-3.5" />
+      {{ canAdd ? (props.outputKind ? kindLabel(defaultKind) : 'Resource') : 'Browse resources' }}
     </button>
 
     <div
@@ -208,7 +208,7 @@
               :disabled="disabled || (!inspectedAdded && !canAdd)"
               @click="toggleInspected"
             >
-              {{ inspectedAdded ? 'Remove' : 'Add' }}
+              {{ inspectedAdded ? 'Remove' : canAdd ? 'Add' : 'Selection full' }}
             </button>
           </div>
         </div>
@@ -234,6 +234,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
   dailyDreamGalleryNearEnd,
+  dailyDreamGallerySelectionState,
   mergeDailyDreamGalleryPage,
 } from '@/utils/dailyDreamGalleryPaging'
 import { isDreamReferenceFile } from '@/utils/dailyDreamReferenceArt'
@@ -292,12 +293,15 @@ const nextAfter = ref<number | null>(null)
 const artwork = ref<Record<string, string | null>>({})
 const artReloadKey = ref(0)
 let artController: AbortController | null = null
-const canAdd = computed(
-  () =>
-    !props.disabled &&
-    props.remaining > 0 &&
-    props.modelValue.length < DAILY_DREAM_MAX_REFERENCES,
+const selectionState = computed(() =>
+  dailyDreamGallerySelectionState(
+    props.disabled,
+    props.remaining,
+    props.modelValue.length,
+    DAILY_DREAM_MAX_REFERENCES,
+  ),
 )
+const canAdd = computed(() => selectionState.value.canAdd)
 const galleryItems = computed<GalleryItem[]>(() =>
   items.value.map((item) => ({
     id: item.id,
@@ -414,7 +418,10 @@ async function backToGallery() {
   inspected.value = null
   await nextTick()
   if (galleryScroll.value) galleryScroll.value.scrollTop = savedScrollTop
-  previousFocus?.focus({ preventScroll: true })
+  if (previousFocus?.isConnected)
+    previousFocus?.focus({ preventScroll: true })
+  if (!galleryScroll.value?.contains(document.activeElement))
+    searchInput.value?.focus({ preventScroll: true })
   previousFocus = null
 }
 function toggleInspected() {
@@ -539,7 +546,7 @@ function setKind(value: DailyDreamReferenceKind) {
   void load()
 }
 async function openBrowser() {
-  if (!canAdd.value) return
+  if (!selectionState.value.canBrowse) return
   kind.value = defaultKind.value
   search.value = ''
   open.value = true

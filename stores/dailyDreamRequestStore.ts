@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
+import type { DailyDreamPitchIngredientLabels } from '@/utils/dailyDreamRecipeComposer'
 import { loadDreamReferenceArt } from '@/utils/dailyDreamReferenceArt'
 import type {
   StudioArtSetCompletionCard,
@@ -260,6 +261,14 @@ export const useDailyDreamRequestStore = defineStore(
         throw new Error(result.message || 'Could not reorder queue.')
     }
 
+    async function pitchIngredients(requestId: number): Promise<Record<number, DailyDreamPitchIngredientLabels>> {
+      const result = await performFetch<Record<number, DailyDreamPitchIngredientLabels>>(
+        `${endpoint}/${requestId}/pitch-ingredients`, { cache: 'no-store' },
+      )
+      if (!result.success || !result.data) throw new Error(result.message || 'Could not load recipe ingredients.')
+      return result.data
+    }
+
     async function pitchReactions(
       requestId: number,
     ): Promise<Record<number, DreamPitchReactionSummary>> {
@@ -353,6 +362,7 @@ export const useDailyDreamRequestStore = defineStore(
     return {
       completions,
       pitchReactions,
+      pitchIngredients,
       reactToPitch,
       references,
       referenceArtwork,

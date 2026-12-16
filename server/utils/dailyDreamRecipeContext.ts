@@ -18,7 +18,10 @@ import {
   type DailyDreamRecipeRoll,
   type ScopedSlot,
 } from '~/utils/dailyDreamRecipe'
-import type { DailyDreamStoredRecipeRolls } from '~/utils/dailyDreamStoredInput'
+import { readDailyDreamStoredInput, type DailyDreamStoredRecipeRolls } from '~/utils/dailyDreamStoredInput'
+import { dailyDreamDraftWhere, type DailyDreamMemberAuth } from './dailyDreamRequests'
+import { viewerShowsMature } from './contentAccess'
+import type { DailyDreamPitchIngredientLabels } from '~/utils/dailyDreamRecipeComposer'
 import { artFacetPromptValue } from '~/utils/artFacetPrompt'
 
 function unavailable(): never {
@@ -223,4 +226,69 @@ export async function resolveDailyDreamRecipeContext(args: {
     }
   }
   return { stored: Object.fromEntries(stored), byOutput }
+}
+
+/** Owner-only display projection of frozen current-round rolls. Resolve
+ * current access before returning labels; never expose internal prompts. */
+export async function readDailyDreamRecipePitchLabels(
+  auth: DailyDreamMemberAuth,
+  requestId: number,
+): Promise<Record<number, DailyDreamPitchIngredientLabels>> {
+  const row = await prisma.dailyDreamRequest.findFirst({
+    where: { id: requestId, ...dailyDreamDraftWhere(auth) },
+    select: {
+      input: true,
+      isPublic: true,
+      isMature: true,
+      Outputs: {
+        select: {
+          outputKey: true,
+          pitchRound: true,
+          Pitches: {
+            orderBy: [{ round: 'desc' }, { ordinal: 'asc' }],
+            take: 5,
+            select: { id: true, round: true, ordinal: true },
+          },
+        },
+      },
+    },
+  })
+  if (!row) throw createError({ statusCode: 404, message: 'Request not found.' })
+  const { input, recipeRolls } = readDailyDreamStoredInput(row.input)
+  if (input.version !== 2 || !recipeRolls) return {}
+  const scope: DailyDreamReferenceScope = {
+    user: auth.user,
+    isAdmin: auth.isAdmin,
+    isPublic: row.isPublic,
+    isMature: row.isMature && viewerShowsMature(auth.user),
+  }
+  const result: Record<number, DailyDreamPitchIngredientLabels> = {}
+  for (const output of row.Outputs) {
+    const spec = input.outputs.find((entry) => entry.key === output.outputKey)
+    if (!spec) continue
+    const slots = dailyDreamRecipeSlotEntries(input.sharedIngredients ?? [], spec.ingredients ?? [])
+    const rolls = recipeRolls[output.outputKey] ?? []
+    for (const pitch of output.Pitches) {
+      if (pitch.round !== output.pitchRound) continue
+      const roll = rolls.find((entry) => entry.round === pitch.round && entry.ordinal === pitch.ordinal)
+      if (!roll) {
+        result[pitch.id] = { labels: [], unavailable: true }
+        continue
+      }
+      try {
+        const resolved = await describeRoll(roll, slots, scope)
+        result[pitch.id] = {
+          labels: resolved.ingredients.map((ingredient) =>
+            ingredient.type === 'phrase' ? ingredient.text :
+              ingredient.type === 'facet' ? ingredient.facet.title : ingredient.reference.label,
+          ),
+        }
+      } catch (error) {
+        const code = (error as { statusCode?: number })?.statusCode
+        if (code !== 400 && code !== 403 && code !== 404) throw error
+        result[pitch.id] = { labels: [], unavailable: true }
+      }
+    }
+  }
+  return result
 }

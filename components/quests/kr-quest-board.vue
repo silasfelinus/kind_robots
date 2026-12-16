@@ -47,50 +47,50 @@
         :data-cadence="group.cadence"
         :data-active="activeCadence === group.cadence"
       >
-      <h4>
-        <span>{{ group.label }}</span>
-        <small v-if="group.resets">{{ group.resets }}</small>
-        <small v-else-if="presentation === 'tarot'">No time limit</small>
-      </h4>
-      <ul>
-        <li
-          v-for="row in group.rows"
-          :key="row.quest.id"
-          :class="{ 'is-done': row.complete, 'is-claimed': row.claimed }"
-          :data-testid="'quest-' + row.quest.id"
-        >
-          <div class="kr-quest-text">
-            <strong>{{ row.quest.title }}</strong>
-            <span>{{ row.quest.description }}</span>
-          </div>
-          <div
-            class="kr-quest-bar"
-            role="progressbar"
-            :aria-valuemin="0"
-            :aria-valuemax="row.quest.target"
-            :aria-valuenow="row.progress"
-            :aria-label="row.quest.title + ' progress'"
+        <h4>
+          <span>{{ group.label }}</span>
+          <small v-if="group.resets">{{ group.resets }}</small>
+          <small v-else-if="presentation === 'tarot'">No time limit</small>
+        </h4>
+        <ul>
+          <li
+            v-for="row in group.rows"
+            :key="row.quest.id"
+            :class="{ 'is-done': row.complete, 'is-claimed': row.claimed }"
+            :data-testid="'quest-' + row.quest.id"
           >
-            <i :style="{ width: percent(row) + '%' }" />
-            <b>{{ row.progress }} / {{ row.quest.target }}</b>
-          </div>
-          <button
-            type="button"
-            class="kr-quest-claim"
-            :disabled="!row.complete || row.claimed"
-            :data-testid="'quest-claim-' + row.quest.id"
-            @click="claim(row.quest.id)"
-          >
-            {{
-              row.claimed
-                ? 'Claimed'
-                : row.complete
-                  ? 'Claim ' + starWord(row.quest.stars)
-                  : starWord(row.quest.stars)
-            }}
-          </button>
-        </li>
-      </ul>
+            <div class="kr-quest-text">
+              <strong>{{ row.quest.title }}</strong>
+              <span>{{ row.quest.description }}</span>
+            </div>
+            <div
+              class="kr-quest-bar"
+              role="progressbar"
+              :aria-valuemin="0"
+              :aria-valuemax="row.quest.target"
+              :aria-valuenow="row.progress"
+              :aria-label="row.quest.title + ' progress'"
+            >
+              <i :style="{ width: percent(row) + '%' }" />
+              <b>{{ row.progress }} / {{ row.quest.target }}</b>
+            </div>
+            <button
+              type="button"
+              class="kr-quest-claim"
+              :disabled="!row.complete || row.claimed"
+              :data-testid="'quest-claim-' + row.quest.id"
+              @click="claim(row.quest.id)"
+            >
+              {{
+                row.claimed
+                  ? 'Claimed'
+                  : row.complete
+                    ? 'Claim ' + starWord(row.quest.stars)
+                    : starWord(row.quest.stars)
+              }}
+            </button>
+          </li>
+        </ul>
       </div>
     </div>
     <p v-if="notice" class="kr-quests-notice" role="status">{{ notice }}</p>
@@ -413,8 +413,7 @@ onBeforeUnmount(() => {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 0.6rem;
   padding: 0.65rem;
-  border: 1px solid
-    color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
   border-radius: 0.65rem;
   background: var(--color-base-100);
 }

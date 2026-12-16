@@ -44,3 +44,33 @@ export const PAGODA_APPROACH: StageDef = {
     ).join(''),
   ),
 }
+
+// The encounter fixture extends the tested approach. It remains off the
+// map until the bell loft, Steeping and post-boss steam Test are connected.
+export const STEEPWELL_ARENA = {
+  gate: 202,
+  boss: 224,
+  floor: 13,
+  end: 244,
+  boil: [210, 218, 226, 234],
+}
+export const PAGODA_STEEPWELL: StageDef = {
+  ...PAGODA_APPROACH,
+  rows: PAGODA_APPROACH.rows.map((line, row) => {
+    const arena = STEEPWELL_ARENA
+    const extension = Array.from(
+      { length: arena.end - PAGODA_TIERS.length * PAGODA_TIER_WIDTH },
+      (_, index) => {
+        const col = PAGODA_TIERS.length * PAGODA_TIER_WIDTH + index
+        if (row >= arena.floor) return '#'
+        if (row === arena.floor - 1) {
+          if (col === arena.gate) return 'X'
+          if (col === arena.boss) return 'M'
+        }
+        if (col === arena.end - 1 && row < arena.floor) return 'B'
+        return '.'
+      },
+    ).join('')
+    return line.replace('G', '.') + extension
+  }),
+}

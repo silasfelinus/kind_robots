@@ -283,6 +283,10 @@ for (const dodge of [false, true]) {
     frame(run, dodge && i < 18 ? ['right'] : [])
   assert.equal(run.laundryDives, 1)
   assert.equal(run.laundryDodges, dodge ? 1 : 0)
-  assert.ok(dodge ? Math.abs(run.hero.x - target) >= LAUNDRY_DRAGON.radius : true)
+  assert.ok(
+    dodge ? Math.abs(run.hero.x - target) >= LAUNDRY_DRAGON.radius : true,
+  )
 }
-console.log('Laundry dragon: closing canopy, fixed dive target and real-input dodge')
+console.log(
+  'Laundry dragon: closing canopy, fixed dive target and real-input dodge',
+)

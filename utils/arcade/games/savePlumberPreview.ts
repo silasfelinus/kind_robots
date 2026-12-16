@@ -7120,7 +7120,12 @@ export class PlumberRun implements ArcadeGameInstance {
   private updateLaundryDragon() {
     const chase = LAUNDRY_DRAGON
     const col = this.hero.x / TILE
-    if (this.stage.code !== '7-laundry' || this.activePipeRoom || col < chase.from || col >= chase.to) {
+    if (
+      this.stage.code !== '7-laundry' ||
+      this.activePipeRoom ||
+      col < chase.from ||
+      col >= chase.to
+    ) {
       this.laundryDive = null
       return
     }
@@ -7153,14 +7158,18 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!strike) return
     const chase = LAUNDRY_DRAGON
     const diving = strike.ticks <= chase.dive
-    const y = this.cameraY + (diving ? 35 + (1 - strike.ticks / chase.dive) * (H - 60) : 48)
+    const y =
+      this.cameraY +
+      (diving ? 35 + (1 - strike.ticks / chase.dive) * (H - 60) : 48)
     g.save()
     g.fillStyle = diving ? '#eac07a' : '#382847'
     g.globalAlpha = 0.72
     g.fillRect(strike.x - chase.radius, this.cameraY, chase.radius * 2, H)
     g.globalAlpha = 1
     g.translate(strike.x, y)
-    const spread = diving ? 8 : Math.max(8, 35 * (strike.ticks - chase.dive) / chase.tell)
+    const spread = diving
+      ? 8
+      : Math.max(8, (35 * (strike.ticks - chase.dive)) / chase.tell)
     g.fillStyle = '#251d32'
     g.beginPath()
     g.moveTo(0, -20)

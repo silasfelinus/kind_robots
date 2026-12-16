@@ -9995,6 +9995,16 @@ export const TEAHOUSE: StageDef = {
   code: TEAHOUSE_NODE_ID,
   name: 'The Paper Lantern Teahouse',
   mazeRooms: TEAHOUSE_ROOMS,
+  wildwater: {
+    name: 'Shadow Play',
+    tap: { col: 5 * 128 + 48, row: HUSH_FLOOR_ROW },
+    pearl: { col: 5 * 128 + 65, row: 12 },
+    steps: [
+      { row: 18, from: 5 * 128 + 49, to: 5 * 128 + 55 },
+      { row: 15, from: 5 * 128 + 55, to: 5 * 128 + 61 },
+      { row: 12, from: 5 * 128 + 61, to: 5 * 128 + 67 },
+    ],
+  },
   gurgleWaits: true,
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: TEAHOUSE_ROOMS.length * 128 }, (_, col) => {
@@ -14844,6 +14854,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
   LONG_DROP_COURSE.code,
+  TEAHOUSE.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

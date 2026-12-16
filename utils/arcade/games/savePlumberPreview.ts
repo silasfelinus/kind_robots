@@ -22387,6 +22387,19 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'WILD TAP · X', x, y - tall - 6, 10, '#99f5ff')
       return
     }
+    if (this.stage.code === TEAHOUSE_NODE_ID) {
+      g.save()
+      g.fillStyle = '#3b284d'
+      for (const step of wild.steps) {
+        g.fillRect(
+          step.from * TILE,
+          step.row * TILE,
+          (step.to - step.from + 1) * TILE,
+          4,
+        )
+      }
+      g.restore()
+    }
     const eye = wild.eyeOfStorm
     if (eye) {
       // The calm: a still, pale column of sky over the eye.
@@ -23781,6 +23794,19 @@ export class PlumberRun implements ArcadeGameInstance {
     special: 'cheer' | 'dazed' | null,
     zoom = 1,
   ) {
+    if (
+      this.stage.code === TEAHOUSE_NODE_ID &&
+      this.wildwaterActive &&
+      !this.highContrast
+    ) {
+      // Shadow Play: keep the same collision body and motion, but project her
+      // animated figure as a dark silhouette onto the paper screens.
+      g.save()
+      g.filter = 'brightness(0.15) saturate(0)'
+      this.drawHeroFigure(g, x, feet, special, zoom)
+      g.restore()
+      return
+    }
     this.drawHeroFigure(g, x, feet, special, zoom)
     if (!this.mods.bigHead) return
     // Big Head is drawing only: the head is redrawn larger about her neck,

@@ -43,7 +43,7 @@ function revision(value: unknown): number {
     typeof value !== 'number' ||
     !Number.isSafeInteger(value) ||
     value < 0 ||
-    value >= Number.MAX_SAFE_INTEGER
+    value > 2_147_483_647
   )
     throw new Error('Invalid avatar revision.')
   return value
@@ -73,8 +73,10 @@ export function parseAvatar(value: unknown): PlayerAvatar {
 
 export function parseAvatarUpdate(value: unknown) {
   const row = exact(value, ['baseRevision', 'appearance'])
+  const baseRevision = revision(row.baseRevision)
+  if (baseRevision === 2_147_483_647) throw new Error('Avatar revision exhausted.')
   return {
-    baseRevision: revision(row.baseRevision),
+    baseRevision,
     appearance:
       row.appearance === null
         ? defaultAppearance()

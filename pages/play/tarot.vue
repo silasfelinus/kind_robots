@@ -491,7 +491,9 @@ onBeforeUnmount(() => {
             <p v-else-if="dailyReward">
               +{{ dailyReward.reward }} Moonbeams
               <template v-if="dailyReward.tickets">
-                · {{ dailyReward.tickets }} free pack{{ dailyReward.tickets > 1 ? 's' : '' }}
+                · {{ dailyReward.tickets }} free pack{{
+                  dailyReward.tickets > 1 ? 's' : ''
+                }}
               </template>
             </p>
             <p v-else-if="!userStore.isLoggedIn">
@@ -527,7 +529,11 @@ onBeforeUnmount(() => {
           @click="view = 'quests'"
         >
           <img :src="TAROT_STAR_MARK.src" alt="" class="size-4 rounded-full" />
-          {{ questCount ? `${questCount} quest${questCount === 1 ? '' : 's'} ready` : 'Daily quests' }}
+          {{
+            questCount
+              ? `${questCount} quest${questCount === 1 ? '' : 's'} ready`
+              : 'Daily quests'
+          }}
         </button>
         <p
           v-if="userStore.isLoggedIn && dailyState.error && !dailyRefreshBusy"

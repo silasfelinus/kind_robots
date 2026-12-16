@@ -27,6 +27,7 @@
               @change="toggle"
             />
           </label>
+          <chat-friend-wake-button v-if="chat.allowed && chat.enabled" />
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
@@ -60,6 +61,7 @@
         >
           {{ chat.error }}
         </p>
+        <chat-friend-wake-status />
         <div
           class="grid min-h-0 flex-1 grid-cols-1 gap-2 @3xl:grid-cols-[20rem_1fr]"
         >
@@ -80,11 +82,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
 import { useUserStore } from '@/stores/userStore'
 
 useHead({ title: 'Chat Friend' })
 
 const chat = useChatFriendStore()
+const wake = useChatFriendWakeStore()
 const userStore = useUserStore()
 const ready = ref(false)
 
@@ -95,7 +99,10 @@ async function toggle(event: Event) {
 onMounted(async () => {
   await userStore.initialize()
   ready.value = true
-  if (chat.allowed) await chat.initialize()
+  if (chat.allowed) {
+    await chat.initialize()
+    await wake.init()
+  }
 })
 
 onBeforeUnmount(() => {

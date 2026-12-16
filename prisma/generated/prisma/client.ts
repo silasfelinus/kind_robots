@@ -245,6 +245,25 @@ export type ChatThread = Prisma.ChatThreadModel
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**
+ * Model PartnerMemory
+ * Chat Friend memory (chat-friend phase 3). One remembered thing about the
+ * viewer, kept per user and partner (partnerKey, like ChatThread) and never
+ * shared between users. kind is FACT, PREFERENCE, EVENT, RELATIONSHIP, JOKE
+ * or OPEN_THREAD (something to follow up on), validated by
+ * utils/chatFriendMemory.ts. content is FULLTEXT indexed for recall.
+ * followedUpAt marks an OPEN_THREAD a partner already texted first about.
+ */
+export type PartnerMemory = Prisma.PartnerMemoryModel
+/**
+ * Model PartnerBond
+ * How a user and one partner stand: counts, closeness (affinity 0 to 100),
+ * the rolling summary of past chats and an optional nickname. memoryJobId is
+ * the background TextJob digesting texts after memoryThroughId (the last
+ * ChatMessage id already read into memory). firstTextJobId is a partner's
+ * pending first text; firstTextAt is when the last one was queued.
+ */
+export type PartnerBond = Prisma.PartnerBondModel
+/**
  * Model ComicSeries
  * Comic Studio (conductor project comic-creator/t-013, t-014): an admin-only workspace
  * for one comic series. Renders are vetted lane by lane (a lane is an engine plus an

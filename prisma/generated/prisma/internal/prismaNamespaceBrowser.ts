@@ -73,6 +73,8 @@ export const ModelName = {
   BrainstormLine: 'BrainstormLine',
   ChatThread: 'ChatThread',
   ChatMessage: 'ChatMessage',
+  PartnerMemory: 'PartnerMemory',
+  PartnerBond: 'PartnerBond',
   ComicSeries: 'ComicSeries',
   ComicEntity: 'ComicEntity',
   ComicSlot: 'ComicSlot',
@@ -620,6 +622,53 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const PartnerMemoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  botId: 'botId',
+  characterId: 'characterId',
+  kind: 'kind',
+  content: 'content',
+  importance: 'importance',
+  pinned: 'pinned',
+  recallCount: 'recallCount',
+  lastRecalledAt: 'lastRecalledAt',
+  followedUpAt: 'followedUpAt',
+  sourceThreadId: 'sourceThreadId',
+  isActive: 'isActive'
+} as const
+
+export type PartnerMemoryScalarFieldEnum = (typeof PartnerMemoryScalarFieldEnum)[keyof typeof PartnerMemoryScalarFieldEnum]
+
+
+export const PartnerBondScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  botId: 'botId',
+  characterId: 'characterId',
+  nickname: 'nickname',
+  messageCount: 'messageCount',
+  callCount: 'callCount',
+  lastSeenAt: 'lastSeenAt',
+  affinity: 'affinity',
+  rollingSummary: 'rollingSummary',
+  memoryThroughId: 'memoryThroughId',
+  memoryJobId: 'memoryJobId',
+  memoryJobThrough: 'memoryJobThrough',
+  lastDigestAt: 'lastDigestAt',
+  firstTextJobId: 'firstTextJobId',
+  firstTextAt: 'firstTextAt'
+} as const
+
+export type PartnerBondScalarFieldEnum = (typeof PartnerBondScalarFieldEnum)[keyof typeof PartnerBondScalarFieldEnum]
 
 
 export const ComicSeriesScalarFieldEnum = {
@@ -4033,6 +4082,24 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
 } as const
 
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]
+
+
+export const PartnerMemoryOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  kind: 'kind',
+  content: 'content'
+} as const
+
+export type PartnerMemoryOrderByRelevanceFieldEnum = (typeof PartnerMemoryOrderByRelevanceFieldEnum)[keyof typeof PartnerMemoryOrderByRelevanceFieldEnum]
+
+
+export const PartnerBondOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  nickname: 'nickname',
+  rollingSummary: 'rollingSummary'
+} as const
+
+export type PartnerBondOrderByRelevanceFieldEnum = (typeof PartnerBondOrderByRelevanceFieldEnum)[keyof typeof PartnerBondOrderByRelevanceFieldEnum]
 
 
 export const ComicSeriesOrderByRelevanceFieldEnum = {

@@ -20,12 +20,20 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>
 }
 
+export function hasMediaControlCharacters(value: string): boolean {
+  for (const character of value) {
+    const code = character.charCodeAt(0)
+    if (code < 32 || code === 127) return true
+  }
+  return false
+}
+
 function named(value: unknown, max: number): string {
   if (
     typeof value !== 'string' ||
     !value.trim() ||
     value.length > max ||
-    /[\x00-\x1f\x7f]/.test(value)
+    hasMediaControlCharacters(value)
   )
     throw new Error('Invalid media label')
   return value
@@ -69,7 +77,7 @@ export function mediaDiscovery(text: string): MediaDiscovery | null {
     !match ||
     !match[2] ||
     match[2].length > 120 ||
-    /[\x00-\x1f\x7f]/.test(match[2])
+    hasMediaControlCharacters(match[2])
   )
     return null
   const query = match[2].trim()

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import {
   MEDIA_PAGE_SIZE,
+  hasMediaControlCharacters,
   parseMediaLibraries,
   parseMediaPage,
   trustedMediaOrigin,
@@ -190,7 +191,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       (filter && !library.kinds.includes(filter)) ||
       !term ||
       term.length > 120 ||
-      /[\x00-\x1f\x7f]/.test(term)
+      hasMediaControlCharacters(term)
     ) {
       clearResults()
       error.value =

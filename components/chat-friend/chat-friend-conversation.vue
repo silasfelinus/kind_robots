@@ -66,6 +66,24 @@
           :class="detail.thread.isFavorite ? 'text-warning' : 'opacity-50'"
         />
       </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        :aria-label="
+          showMemory
+            ? 'Back to texts'
+            : 'What ' + detail.partner.name + ' remembers'
+        "
+        :aria-pressed="showMemory"
+        data-testid="chat-friend-memory-toggle"
+        @click="memory.toggle(detail.thread.id)"
+      >
+        <icon
+          name="kind-icon:brain"
+          class="size-5"
+          :class="showMemory ? 'text-secondary' : 'opacity-50'"
+        />
+      </button>
     </header>
 
     <form
@@ -102,7 +120,12 @@
       </div>
     </form>
 
-    <div ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
+    <chat-friend-memory-panel
+      v-if="showMemory"
+      class="flex-1"
+      :partner-name="detail.partner.name"
+    />
+    <div v-else ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
       <p
         v-if="!chat.activeMessages.length"
         class="p-6 text-center text-sm text-base-content/60"
@@ -198,6 +221,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 
@@ -221,6 +245,11 @@ async function saveAway() {
   savingAway.value = false
   if (ok) editingAway.value = false
 }
+
+const memory = useChatFriendMemoryStore()
+const showMemory = computed(
+  () => memory.open && memory.threadId === detail.value?.thread.id,
+)
 
 const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
@@ -248,9 +277,10 @@ async function submit() {
 }
 
 watch(
-  () => detail.value?.thread.id,
-  () => {
+  () => detail.value?.thread.id ?? null,
+  (id) => {
     editingAway.value = false
+    memory.forThread(id)
   },
 )
 

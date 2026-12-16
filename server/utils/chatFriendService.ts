@@ -11,6 +11,7 @@ import prisma from './prisma'
 import { requireVoiceSettingUser } from './characterVoiceSettings'
 import { visibilityWhere, viewerShowsMature } from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
+import { recallForPrompt } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
   buildBotPersonaPrompt,
@@ -462,7 +463,13 @@ export async function syncThreadReplies(threadId: number) {
  * is already on its way. Older unanswered texts ride along in its history. */
 export async function ensureReplyJob(
   auth: ChatAuth,
-  thread: { id: number },
+  thread: {
+    id: number
+    userId: number
+    partnerKey: string
+    botId: number | null
+    characterId: number | null
+  },
   system: string,
 ) {
   const inFlight = await prisma.chatMessage.count({
@@ -514,6 +521,11 @@ export async function ensureReplyJob(
   if (!turns.length || turns[turns.length - 1]!.role !== 'user')
     return { queued: false, issue: null }
   const viewerName = auth.user.username?.trim() || 'a friend'
+  const memory = await recallForPrompt(
+    auth,
+    thread,
+    unanswered.map((row) => row.content),
+  )
   const now = new Date()
   const key = replyJobKey(thread.id, target.id) + ':' + now.getTime()
   const parsed = parseTextJobEnqueue(
@@ -523,7 +535,9 @@ export async function ensureReplyJob(
       messages: [
         {
           role: 'system',
-          content: system + '\n\n' + textingInstruction(viewerName),
+          content: [system, memory, textingInstruction(viewerName)]
+            .filter(Boolean)
+            .join('\n\n'),
         },
         ...turns,
       ],

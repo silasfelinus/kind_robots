@@ -171,19 +171,19 @@ export const useSerendipityVoiceStore = defineStore(
       clientId: string
       leaseId: string
     }) {
-      void playbackRequest(lease.credential, 'release', {
+      return playbackRequest(lease.credential, 'release', {
         clientId: lease.clientId,
         leaseId: lease.leaseId,
-      }).catch(() => {
-        /* The relay lease expires independently. */
       })
+        .then((receipt) => receipt?.released === true)
+        .catch(() => false)
     }
     function hiddenPlayback() {
       if (document.hidden)
         stopPlayback('Playback stopped when the page was hidden.')
     }
-    function stopPlayback(message = '') {
-      playbackGeneration++
+    function stopPlayback(message = '', onReleased?: () => void) {
+      const stopped = ++playbackGeneration
       const lease = playing
       playing = null
       if (isClient()) {
@@ -193,7 +193,10 @@ export const useSerendipityVoiceStore = defineStore(
       if (lease) {
         clearTimeout(lease.timer)
         window.speechSynthesis.cancel()
-        releasePlayback(lease)
+        void releasePlayback(lease).then((released) => {
+          if (released && stopped === playbackGeneration && !playbackBusy.value)
+            onReleased?.()
+        })
       }
       playbackBusy.value = playbackInFlight
       playbackMessage.value = message
@@ -219,6 +222,7 @@ export const useSerendipityVoiceStore = defineStore(
       voiceId: string,
       text: string,
       current: () => boolean,
+      onCompleted?: () => void,
     ) {
       let plan: ReturnType<typeof replySpeechPlan>
       try {
@@ -228,12 +232,13 @@ export const useSerendipityVoiceStore = defineStore(
           'Choose a local voice; long replies remain text.'
         return
       }
-      await playDevicePlan(plan, current)
+      await playDevicePlan(plan, current, onCompleted)
     }
 
     async function playDevicePlan(
       plan: ReturnType<typeof devicePlaybackPlan>,
       current: () => boolean = () => true,
+      onCompleted?: () => void,
     ) {
       if (
         !current() ||
@@ -296,8 +301,9 @@ export const useSerendipityVoiceStore = defineStore(
         utterance.lang = selected.lang
         utterance.rate = plan.rate
         utterance.pitch = plan.pitch
-        const finish = (message: string) => {
-          if (turn === playbackGeneration) stopPlayback(message)
+        const finish = (message: string, completed = false) => {
+          if (turn === playbackGeneration)
+            stopPlayback(message, completed ? onCompleted : undefined)
         }
         playing = {
           ...granted,
@@ -307,7 +313,7 @@ export const useSerendipityVoiceStore = defineStore(
           ),
         }
         granted = null
-        utterance.onend = () => finish('Playback complete.')
+        utterance.onend = () => finish('Playback complete.', true)
         utterance.onerror = () => finish('Local playback failed.')
         synth.speak(utterance)
         if (turn === playbackGeneration)
@@ -318,7 +324,7 @@ export const useSerendipityVoiceStore = defineStore(
             error instanceof Error ? error.message : 'Playback unavailable.',
           )
       } finally {
-        if (granted) releasePlayback(granted)
+        if (granted) void releasePlayback(granted)
         playbackInFlight = false
         playbackBusy.value = playing !== null
         if (!playing) {

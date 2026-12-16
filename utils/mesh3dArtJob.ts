@@ -1,11 +1,17 @@
 export const MESH3D_REVISION = 1 as const
 export const MESH3D_FINGERPRINT_PREFIX = 'mesh3d:'
+export const MESH3D_PROFILES = ['mv-turbo', 'v2.1'] as const
+export type Mesh3dProfile = (typeof MESH3D_PROFILES)[number]
+
+export function isMesh3dProfile(value: unknown): value is Mesh3dProfile {
+  return MESH3D_PROFILES.some((profile) => profile === value)
+}
 
 export type Mesh3dRequest = {
   media: 'mesh-3d'
   mesh3d: {
     schemaVersion: typeof MESH3D_REVISION
-    profile: 'mv-turbo' | 'v2.1'
+    profile: Mesh3dProfile
     referenceArtImageId: number
     seed: number
   }
@@ -24,7 +30,7 @@ export function isMesh3dRequest(value: unknown): value is Mesh3dRequest {
   if (!spec || Object.keys(spec).length !== 4) return false
   return (
     spec.schemaVersion === MESH3D_REVISION &&
-    (spec.profile === 'mv-turbo' || spec.profile === 'v2.1') &&
+    isMesh3dProfile(spec.profile) &&
     typeof spec.referenceArtImageId === 'number' &&
     Number.isSafeInteger(spec.referenceArtImageId) &&
     spec.referenceArtImageId > 0 &&

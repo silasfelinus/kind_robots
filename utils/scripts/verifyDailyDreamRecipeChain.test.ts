@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict'
 import { planDailyDreamRecipeChain } from '../dailyDreamRecipeChain'
+import { dailyDreamNamedCheckpoint } from '../dailyDreamImageModel'
+import {
+  assertDailyDreamChainProfileReceipts,
+  resolveDailyDreamChainProfiles,
+} from '../../server/utils/dailyDreamChainProfiles'
+import { buildDailyDreamCharacterReferenceWorkflow } from '../../server/utils/dailyDreamImageWorkflow'
+import type { DailyDreamResolvedImageModel } from '../../server/utils/dailyDreamImageWorkflow'
 
 const taxonomies = ['GENRE', 'ANIMAL']
 const text = { lane: 'text', provider: 'agent' }
@@ -225,4 +232,154 @@ assert.throws(() =>
 
 console.log(
   'Dream Studio typed recipe source, operation and dependency contracts passed.',
+)
+
+const named = dailyDreamNamedCheckpoint({
+  localPath: 'pony/reference.safetensors',
+})!
+const resolvedModel = { engine: 'comfy' as const, checkpointId: 41, ...named }
+const resolveImage = async (
+  choice: unknown,
+): Promise<DailyDreamResolvedImageModel> => {
+  assert.deepEqual(choice, { engine: 'comfy', checkpointId: 41 })
+  return resolvedModel
+}
+const dependencies = {
+  resolveImage,
+  textDefaults: {
+    provider: 'ollama' as const,
+    models: { ollama: 'qwen-test' },
+  },
+  meshAdmissionEnabled: false,
+}
+const sheetGraph = buildDailyDreamCharacterReferenceWorkflow(
+  resolvedModel,
+  'Same character, side view',
+  17,
+  'reference.png',
+)
+assert.equal(sheetGraph['1']?.inputs?.ckpt_name, named.checkpoint)
+assert.equal(sheetGraph['4']?.inputs?.image, 'reference.png')
+assert.equal(sheetGraph['6']?.inputs?.seed, 17)
+assert.deepEqual(sheetGraph['6']?.inputs?.latent_image, ['5', 0])
+assert.equal(
+  sheetGraph['9']?.inputs?.stop_at_clip_layer,
+  named.profile.clipSkip,
+)
+assert.deepEqual(sheetGraph['2']?.inputs?.clip, ['9', 0])
+assert.throws(() =>
+  buildDailyDreamCharacterReferenceWorkflow(
+    resolvedModel,
+    'Character',
+    17,
+    '../reference.png',
+  ),
+)
+assert.throws(() =>
+  buildDailyDreamCharacterReferenceWorkflow(
+    { engine: 'krea2' },
+    'Character',
+    17,
+    'reference.png',
+  ),
+)
+const sheetProfiles = await resolveDailyDreamChainProfiles(
+  sheetPlan.recipe,
+  taxonomies,
+  dependencies,
+)
+assert.equal(sheetProfiles.profiles[0]?.state, 'CONFIGURED_UNVERIFIED')
+assert.match(sheetProfiles.profiles[0]?.digest ?? '', /^[a-f0-9]{64}$/)
+const repeatedProfiles = await resolveDailyDreamChainProfiles(
+  sheetPlan.recipe,
+  taxonomies,
+  dependencies,
+)
+assert.deepEqual(repeatedProfiles.profiles, sheetProfiles.profiles)
+assertDailyDreamChainProfileReceipts(
+  repeatedProfiles.profiles,
+  sheetProfiles.profiles,
+)
+const changedProfiles = await resolveDailyDreamChainProfiles(
+  sheetPlan.recipe,
+  taxonomies,
+  {
+    ...dependencies,
+    resolveImage: async () => ({
+      ...resolvedModel,
+      checkpoint: 'pony/changed.safetensors',
+    }),
+  },
+)
+assert.throws(() =>
+  assertDailyDreamChainProfileReceipts(
+    changedProfiles.profiles,
+    sheetProfiles.profiles,
+  ),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainProfiles(sheetPlan.recipe, taxonomies, {
+    ...dependencies,
+    resolveImage: async () => ({ engine: 'krea2' }),
+  }),
+)
+const actualMeshPlan = plan(
+  [random, location],
+  [
+    { ...pitch, profile: { lane: 'text', provider: 'local' } },
+    create,
+    references,
+    { ...model, profile: { lane: 'mesh', profileKey: 'mv-turbo' } },
+    scenePlan,
+    world,
+  ],
+)
+const chainProfiles = await resolveDailyDreamChainProfiles(
+  actualMeshPlan.recipe,
+  taxonomies,
+  dependencies,
+)
+assert.equal(chainProfiles.profiles[0]?.state, 'CONFIGURED_UNVERIFIED')
+assert.equal(chainProfiles.profiles[3]?.state, 'DEPENDENCY_PENDING')
+assert.equal(chainProfiles.profiles[5]?.state, 'DEPENDENCY_PENDING')
+const unavailableText = await resolveDailyDreamChainProfiles(
+  actualMeshPlan.recipe,
+  taxonomies,
+  {
+    ...dependencies,
+    textDefaults: { provider: 'comfy', models: { comfy: 'test' } },
+  },
+)
+assert.equal(unavailableText.profiles[0]?.state, 'PROVIDER_UNAVAILABLE')
+assert.equal(unavailableText.profiles[0]?.digest, null)
+assert.throws(() =>
+  assertDailyDreamChainProfileReceipts(
+    unavailableText.profiles,
+    unavailableText.profiles,
+  ),
+)
+const enabledMesh = await resolveDailyDreamChainProfiles(
+  actualMeshPlan.recipe,
+  taxonomies,
+  { ...dependencies, meshAdmissionEnabled: true },
+)
+assert.equal(enabledMesh.profiles[3]?.state, 'DEPENDENCY_PENDING')
+assert.equal(enabledMesh.profiles[3]?.digest, chainProfiles.profiles[3]?.digest)
+await assert.rejects(() =>
+  resolveDailyDreamChainProfiles(modelPlan.recipe, taxonomies, dependencies),
+)
+await assert.rejects(() =>
+  resolveDailyDreamChainProfiles(
+    plan(
+      [random],
+      [
+        {
+          ...pitch,
+          profile: { lane: 'text', provider: 'agent', profileKey: 'unknown' },
+        },
+      ],
+    ).recipe,
+    taxonomies,
+    dependencies,
+  ),
 )

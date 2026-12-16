@@ -6,7 +6,11 @@ import {
   normalizeDailyDreamPreset,
   normalizeDailyDreamPresetLine,
 } from '../dailyDreamPresets'
-import { DREAM_STUDIO_PRESET_COVERS, dreamStudioCardArt, dreamStudioPresetCoverUrl } from '../dreamStudioCardArt'
+import {
+  DREAM_STUDIO_PRESET_COVERS,
+  dreamStudioCardArt,
+  dreamStudioPresetCoverUrl,
+} from '../dreamStudioCardArt'
 
 const starters = dailyDreamStarterPresets(123)
 assert.equal(starters.length, 6)
@@ -23,30 +27,53 @@ assert.equal(dailyDreamStarterPresets()[0]?.input, null)
 assert.ok(dailyDreamStarterPresets()[0]?.unavailableReason)
 assert.equal(DREAM_STUDIO_PRESET_COVERS.length, 9)
 assert.equal(dreamStudioCardArt('fang-and-fur')?.jobId, 83821)
-assert.equal(dreamStudioPresetCoverUrl('walkable-worlds'), '/api/daily-dream-studio/card-art/walkable-worlds')
+assert.equal(
+  dreamStudioPresetCoverUrl('walkable-worlds'),
+  '/api/daily-dream-studio/card-art/walkable-worlds',
+)
 assert.equal(dreamStudioPresetCoverUrl('made-up'), null)
 const draft = {
-  name: vampire.name, description: vampire.description,
-  input: vampire.input, coverKey: vampire.coverKey, isPublic: false, isMature: false,
+  name: vampire.name,
+  description: vampire.description,
+  input: vampire.input,
+  coverKey: vampire.coverKey,
+  isPublic: false,
+  isMature: false,
 }
 assert.deepEqual(normalizeDailyDreamPreset(draft), draft)
 assert.throws(() => normalizeDailyDreamPreset({ ...draft, name: ' ' }))
-assert.throws(() => normalizeDailyDreamPreset({ ...draft, coverKey: 'arbitrary-art-id' }))
+assert.throws(() =>
+  normalizeDailyDreamPreset({ ...draft, coverKey: 'arbitrary-art-id' }),
+)
 const selection = {
-  batchKey: 'daily-batch', lineKey: 'line-1', sourceKind: 'starter', sourceKey: vampire.presetKey,
-  sourceRevision: 1, quantity: 100, pitchCount: 5,
+  batchKey: 'daily-batch',
+  lineKey: 'line-1',
+  sourceKind: 'starter',
+  sourceKey: vampire.presetKey,
+  sourceRevision: 1,
+  quantity: 100,
+  pitchCount: 5,
 }
 assert.deepEqual(normalizeDailyDreamPresetLine(selection), selection)
-assert.throws(() => normalizeDailyDreamPresetLine({ ...selection, quantity: 0 }))
-assert.throws(() => normalizeDailyDreamPresetLine({ ...selection, pitchCount: 6 }))
-assert.deepEqual(dailyDreamPresetOrdinals(100, 0), [1,2,3,4,5,6,7,8,9,10])
-assert.deepEqual(dailyDreamPresetOrdinals(100, 97), [98,99,100])
+assert.throws(() =>
+  normalizeDailyDreamPresetLine({ ...selection, quantity: 0 }),
+)
+assert.throws(() =>
+  normalizeDailyDreamPresetLine({ ...selection, pitchCount: 6 }),
+)
+assert.deepEqual(
+  dailyDreamPresetOrdinals(100, 0),
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+)
+assert.deepEqual(dailyDreamPresetOrdinals(100, 97), [98, 99, 100])
 assert.deepEqual(dailyDreamPresetOrdinals(100, 100), [])
 assert.equal(dailyDreamPresetOrdinals(10000, 9990).length, 10)
 const runtime = readFileSync('server/utils/dailyDreamPresets.ts', 'utf8')
 assert.ok(runtime.includes('dailyDreamDraftWhere(auth)'))
 assert.ok(runtime.includes('userId_batchKey_lineKey'))
 assert.ok(runtime.includes('presetBatchLineId: line.id'))
-assert.ok(runtime.includes('submitDailyDreamRequest(row.id, row.revision, auth)'))
+assert.ok(
+  runtime.includes('submitDailyDreamRequest(row.id, row.revision, auth)'),
+)
 assert.ok(runtime.includes('resolveDailyDreamDraft(line.snapshot, auth)'))
 assert.ok(runtime.includes('dailyDreamScheduleFor('))

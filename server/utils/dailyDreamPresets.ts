@@ -10,7 +10,11 @@ import {
 import { submitDailyDreamRequest } from './dailyDreamRequestState'
 import { dailyDreamScheduleFor } from './dailyDreamQueue'
 import { normalizeFacetLookupKey } from '~/utils/facetAliases'
-import { dailyDreamKey, normalizeDailyDreamDraft, normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
+import {
+  dailyDreamKey,
+  normalizeDailyDreamDraft,
+  normalizeDailyDreamInput,
+} from '~/utils/dailyDreamRequest'
 import {
   dailyDreamStarterPresets,
   normalizeDailyDreamPreset,
@@ -24,23 +28,30 @@ function bad(message: string): never {
   throw createError({ statusCode: 400, message })
 }
 function changed(): never {
-  throw createError({ statusCode: 409, message: 'Preset or batch changed; reload it.' })
+  throw createError({
+    statusCode: 409,
+    message: 'Preset or batch changed; reload it.',
+  })
 }
 function missing(): never {
   throw createError({ statusCode: 404, message: 'Preset or batch not found.' })
 }
 function parse<T>(fn: () => T): T {
-  try { return fn() } catch (error) {
+  try {
+    return fn()
+  } catch (error) {
     bad(error instanceof Error ? error.message : 'Invalid preset.')
   }
 }
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) bad('Invalid preset.')
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    bad('Invalid preset.')
   return value as Record<string, unknown>
 }
 function cursor(value: unknown): number {
   const n = Number(value ?? 0)
-  if (!Number.isSafeInteger(n) || n < 0 || n > 2147483647) bad('Invalid page cursor.')
+  if (!Number.isSafeInteger(n) || n < 0 || n > 2147483647)
+    bad('Invalid page cursor.')
   return n
 }
 function same(a: unknown, b: unknown) {
@@ -59,18 +70,25 @@ async function starters(auth: DailyDreamMemberAuth) {
     includeInactive: false,
     search: 'anthropomorphic',
   })
-  const eligible = entries.filter((entry) =>
-    entry.isPublic || entry.userId === auth.user.id,
+  const eligible = entries.filter(
+    (entry) => entry.isPublic || entry.userId === auth.user.id,
   )
-  const canonical = eligible.filter((entry) =>
-    normalizeFacetLookupKey(entry.canonicalValue) === 'anthropomorphic',
+  const canonical = eligible.filter(
+    (entry) =>
+      normalizeFacetLookupKey(entry.canonicalValue) === 'anthropomorphic',
   )
-  const exact = canonical.length ? canonical : eligible.filter((entry) =>
-    [entry.title, ...entry.aliases].some((label) => normalizeFacetLookupKey(label) === 'anthropomorphic'),
-  )
+  const exact = canonical.length
+    ? canonical
+    : eligible.filter((entry) =>
+        [entry.title, ...entry.aliases].some(
+          (label) => normalizeFacetLookupKey(label) === 'anthropomorphic',
+        ),
+      )
   const publicMatches = exact.filter((entry) => entry.isPublic)
   const matches = publicMatches.length ? publicMatches : exact
-  return dailyDreamStarterPresets(matches.length === 1 ? matches[0]!.id : undefined)
+  return dailyDreamStarterPresets(
+    matches.length === 1 ? matches[0]!.id : undefined,
+  )
 }
 
 function card(row: {
@@ -96,7 +114,10 @@ function card(row: {
   }
 }
 
-export async function listDailyDreamPresets(auth: DailyDreamMemberAuth, before: unknown) {
+export async function listDailyDreamPresets(
+  auth: DailyDreamMemberAuth,
+  before: unknown,
+) {
   const id = cursor(before)
   const rows = await prisma.dailyDreamPreset.findMany({
     where: { ...presetScope(auth), ...(id ? { id: { lt: id } } : {}) },
@@ -111,56 +132,93 @@ export async function listDailyDreamPresets(auth: DailyDreamMemberAuth, before: 
   }
 }
 
-export async function createDailyDreamPreset(auth: DailyDreamMemberAuth, value: unknown) {
+export async function createDailyDreamPreset(
+  auth: DailyDreamMemberAuth,
+  value: unknown,
+) {
   const { presetKey: rawKey, ...raw } = record(value)
   const presetKey = parse(() => dailyDreamKey(rawKey))
   const preset = parse(() => normalizeDailyDreamPreset(raw))
-  const draft = await resolveDailyDreamDraft({
-    input: preset.input, isPublic: preset.isPublic, isMature: preset.isMature,
-  }, auth)
+  const draft = await resolveDailyDreamDraft(
+    {
+      input: preset.input,
+      isPublic: preset.isPublic,
+      isMature: preset.isMature,
+    },
+    auth,
+  )
   const data = {
-    ...draft, name: preset.name, description: preset.description, coverKey: preset.coverKey,
+    ...draft,
+    name: preset.name,
+    description: preset.description,
+    coverKey: preset.coverKey,
   }
   const row = await prisma.dailyDreamPreset.upsert({
     where: { userId_presetKey: { userId: auth.user.id, presetKey } },
     create: { userId: auth.user.id, presetKey, ...data },
     update: {},
   })
-  if (!row.isActive || row.revision !== 1 ||
-      !same(normalizeDailyDreamPreset({
+  if (
+    !row.isActive ||
+    row.revision !== 1 ||
+    !same(
+      normalizeDailyDreamPreset({
         name: row.name,
         description: row.description,
         coverKey: row.coverKey,
         input: row.input,
         isPublic: row.isPublic,
         isMature: row.isMature,
-      }), preset)) changed()
+      }),
+      preset,
+    )
+  )
+    changed()
   return card(row)
 }
 
-export async function updateDailyDreamPreset(auth: DailyDreamMemberAuth, key: unknown, value: unknown) {
+export async function updateDailyDreamPreset(
+  auth: DailyDreamMemberAuth,
+  key: unknown,
+  value: unknown,
+) {
   const presetKey = parse(() => dailyDreamKey(key))
   const { revision, action, ...raw } = record(value)
-  if (typeof revision !== 'number' || !Number.isInteger(revision) || revision < 1 || revision > 2147483647)
+  if (
+    typeof revision !== 'number' ||
+    !Number.isInteger(revision) ||
+    revision < 1 ||
+    revision > 2147483647
+  )
     bad('Invalid preset revision.')
   const where = { ...presetScope(auth), presetKey, revision }
   if (action === 'archive') {
     if (Object.keys(raw).length) bad('Unexpected archive fields.')
     const result = await prisma.dailyDreamPreset.updateMany({
-      where, data: { isActive: false, revision: { increment: 1 } },
+      where,
+      data: { isActive: false, revision: { increment: 1 } },
     })
     if (!result.count) changed()
     return { archived: true }
   }
   if (action !== 'edit') bad('Unknown preset action.')
   const preset = parse(() => normalizeDailyDreamPreset(raw))
-  const draft = await resolveDailyDreamDraft({
-    input: preset.input, isPublic: preset.isPublic, isMature: preset.isMature,
-  }, auth)
+  const draft = await resolveDailyDreamDraft(
+    {
+      input: preset.input,
+      isPublic: preset.isPublic,
+      isMature: preset.isMature,
+    },
+    auth,
+  )
   const updated = await prisma.dailyDreamPreset.updateMany({
-    where, data: {
-      ...draft, name: preset.name, description: preset.description,
-      coverKey: preset.coverKey, revision: { increment: 1 },
+    where,
+    data: {
+      ...draft,
+      name: preset.name,
+      description: preset.description,
+      coverKey: preset.coverKey,
+      revision: { increment: 1 },
     },
   })
   if (!updated.count) changed()
@@ -171,10 +229,15 @@ export async function updateDailyDreamPreset(auth: DailyDreamMemberAuth, key: un
   return card(row)
 }
 
-async function sourceCard(auth: DailyDreamMemberAuth, line: DailyDreamPresetLineInput) {
+async function sourceCard(
+  auth: DailyDreamMemberAuth,
+  line: DailyDreamPresetLineInput,
+) {
   let preset: DailyDreamPresetCard | undefined
   if (line.sourceKind === 'starter') {
-    preset = (await starters(auth)).find((entry) => entry.presetKey === line.sourceKey)
+    preset = (await starters(auth)).find(
+      (entry) => entry.presetKey === line.sourceKey,
+    )
   } else {
     const row = await prisma.dailyDreamPreset.findFirst({
       where: { ...presetScope(auth), presetKey: line.sourceKey },
@@ -187,61 +250,100 @@ async function sourceCard(auth: DailyDreamMemberAuth, line: DailyDreamPresetLine
   return { ...preset, input: preset.input }
 }
 
-type Line = Awaited<ReturnType<typeof prisma.dailyDreamPresetBatchLine.findUniqueOrThrow>>
+type Line = Awaited<
+  ReturnType<typeof prisma.dailyDreamPresetBatchLine.findUniqueOrThrow>
+>
 function lineInput(line: Line): DailyDreamPresetLineInput {
   return normalizeDailyDreamPresetLine({
-    batchKey: line.batchKey, lineKey: line.lineKey,
-    sourceKind: line.sourceKind, sourceKey: line.sourceKey,
-    sourceRevision: line.sourceRevision, quantity: line.quantity, pitchCount: line.pitchCount,
+    batchKey: line.batchKey,
+    lineKey: line.lineKey,
+    sourceKind: line.sourceKind,
+    sourceKey: line.sourceKey,
+    sourceRevision: line.sourceRevision,
+    quantity: line.quantity,
+    pitchCount: line.pitchCount,
   })
 }
 async function lineProgress(line: Line) {
   const submitted = await prisma.dailyDreamRequest.count({
-    where: { userId: line.userId, presetBatchLineId: line.id, submittedAt: { not: null } },
+    where: {
+      userId: line.userId,
+      presetBatchLineId: line.id,
+      submittedAt: { not: null },
+    },
   })
   return {
-    ...lineInput(line), id: line.id, name: line.name,
-    isPublic: line.isPublic, isMature: line.isMature,
-    submitted, nextOrdinal: dailyDreamPresetOrdinals(line.quantity, submitted)[0] ?? null,
+    ...lineInput(line),
+    id: line.id,
+    name: line.name,
+    isPublic: line.isPublic,
+    isMature: line.isMature,
+    submitted,
+    nextOrdinal: dailyDreamPresetOrdinals(line.quantity, submitted)[0] ?? null,
   }
 }
 
 /** One immutable line per selected recipe; callers can prepare any number
  * of lines. Replaying the same line does not look up an edited preset. */
-export async function prepareDailyDreamPresetLine(auth: DailyDreamMemberAuth, value: unknown) {
+export async function prepareDailyDreamPresetLine(
+  auth: DailyDreamMemberAuth,
+  value: unknown,
+) {
   const input = parse(() => normalizeDailyDreamPresetLine(value))
   const key = {
-    userId: auth.user.id, batchKey: input.batchKey, lineKey: input.lineKey,
+    userId: auth.user.id,
+    batchKey: input.batchKey,
+    lineKey: input.lineKey,
   }
   const where = { userId_batchKey_lineKey: key }
   const existing = await prisma.dailyDreamPresetBatchLine.findUnique({ where })
   if (existing) {
     if (!same(lineInput(existing), input)) changed()
-    if (!(await prisma.dailyDreamPresetBatchLine.count({
-      where: { id: existing.id, ...dailyDreamDraftWhere(auth) },
-    }))) missing()
+    if (
+      !(await prisma.dailyDreamPresetBatchLine.count({
+        where: { id: existing.id, ...dailyDreamDraftWhere(auth) },
+      }))
+    )
+      missing()
     return lineProgress(existing)
   }
   const preset = await sourceCard(auth, input)
-  const snapshot = await resolveDailyDreamDraft({
-    input: { ...preset.input, pitchCount: input.pitchCount },
-    isPublic: preset.isPublic, isMature: preset.isMature,
-  }, auth)
+  const snapshot = await resolveDailyDreamDraft(
+    {
+      input: { ...preset.input, pitchCount: input.pitchCount },
+      isPublic: preset.isPublic,
+      isMature: preset.isMature,
+    },
+    auth,
+  )
   const line = await prisma.dailyDreamPresetBatchLine.upsert({
     where,
     create: {
-      userId: auth.user.id, ...input, name: preset.name,
-      snapshot, isPublic: snapshot.isPublic, isMature: snapshot.isMature,
+      userId: auth.user.id,
+      ...input,
+      name: preset.name,
+      snapshot,
+      isPublic: snapshot.isPublic,
+      isMature: snapshot.isMature,
     },
     update: {},
   })
-  if (!same(lineInput(line), input) || !same(normalizeDailyDreamDraft(line.snapshot), snapshot)) changed()
+  if (
+    !same(lineInput(line), input) ||
+    !same(normalizeDailyDreamDraft(line.snapshot), snapshot)
+  )
+    changed()
   return lineProgress(line)
 }
 
-export async function listDailyDreamPresetLines(auth: DailyDreamMemberAuth, before: unknown, batch: unknown) {
+export async function listDailyDreamPresetLines(
+  auth: DailyDreamMemberAuth,
+  before: unknown,
+  batch: unknown,
+) {
   const id = cursor(before)
-  const batchKey = batch === undefined ? undefined : parse(() => dailyDreamKey(batch))
+  const batchKey =
+    batch === undefined ? undefined : parse(() => dailyDreamKey(batch))
   const rows = await prisma.dailyDreamPresetBatchLine.findMany({
     where: {
       ...dailyDreamDraftWhere(auth),
@@ -261,7 +363,10 @@ export async function listDailyDreamPresetLines(auth: DailyDreamMemberAuth, befo
 /** A batch line is a frozen plan, not a worker queue. Submit at most ten
  * ordinary requests per invocation using stable request keys. A crash,
  * lost response or concurrent replay reuses the existing receipt. */
-export async function enqueueDailyDreamPresetLine(auth: DailyDreamMemberAuth, id: number) {
+export async function enqueueDailyDreamPresetLine(
+  auth: DailyDreamMemberAuth,
+  id: number,
+) {
   const line = await prisma.dailyDreamPresetBatchLine.findFirst({
     where: { id, ...dailyDreamDraftWhere(auth) },
   })
@@ -270,45 +375,66 @@ export async function enqueueDailyDreamPresetLine(auth: DailyDreamMemberAuth, id
   const ordinals = dailyDreamPresetOrdinals(line.quantity, progress.submitted)
   if (!ordinals.length) return { line: progress, requests: [] }
   const snapshot = await resolveDailyDreamDraft(line.snapshot, auth)
-  if (snapshot.isPublic !== line.isPublic || snapshot.isMature !== line.isMature ||
-      snapshot.input.pitchCount !== line.pitchCount) changed()
+  if (
+    snapshot.isPublic !== line.isPublic ||
+    snapshot.isMature !== line.isMature ||
+    snapshot.input.pitchCount !== line.pitchCount
+  )
+    changed()
   const receipts: { id: number; ordinal: number; status: string }[] = []
   for (const ordinal of ordinals) {
-    const requestKey = 'ddp-' + createHash('sha256')
-      .update([line.userId, line.batchKey, line.lineKey, ordinal].join(':'))
-      .digest('hex')
+    const requestKey =
+      'ddp-' +
+      createHash('sha256')
+        .update([line.userId, line.batchKey, line.lineKey, ordinal].join(':'))
+        .digest('hex')
     const where = { userId_requestKey: { userId: line.userId, requestKey } }
     let row = await prisma.dailyDreamRequest.upsert({
       where,
       create: {
-        userId: line.userId, requestKey,
-        presetBatchLineId: line.id, presetOrdinal: ordinal,
+        userId: line.userId,
+        requestKey,
+        presetBatchLineId: line.id,
+        presetOrdinal: ordinal,
         ...snapshot,
       },
       update: {},
     })
-    if (row.presetBatchLineId !== line.id || row.presetOrdinal !== ordinal) changed()
+    if (row.presetBatchLineId !== line.id || row.presetOrdinal !== ordinal)
+      changed()
     if (!row.submittedAt) {
-      if (row.status !== 'DRAFT' || row.revision !== 1 ||
-          row.isPublic !== snapshot.isPublic || row.isMature !== snapshot.isMature ||
-          !same(normalizeDailyDreamInput(row.input), snapshot.input)) changed()
+      if (
+        row.status !== 'DRAFT' ||
+        row.revision !== 1 ||
+        row.isPublic !== snapshot.isPublic ||
+        row.isMature !== snapshot.isMature ||
+        !same(normalizeDailyDreamInput(row.input), snapshot.input)
+      )
+        changed()
       try {
         await submitDailyDreamRequest(row.id, row.revision, auth)
       } catch (error) {
         const concurrent = await prisma.dailyDreamRequest.findUnique({ where })
-        if (!concurrent?.submittedAt || concurrent.presetBatchLineId !== line.id ||
-            concurrent.presetOrdinal !== ordinal) throw error
+        if (
+          !concurrent?.submittedAt ||
+          concurrent.presetBatchLineId !== line.id ||
+          concurrent.presetOrdinal !== ordinal
+        )
+          throw error
       }
       row = await prisma.dailyDreamRequest.findUniqueOrThrow({ where })
       if (!row.submittedAt) changed()
     }
     receipts.push({ id: row.id, ordinal, status: row.status })
   }
-  const schedule = await dailyDreamScheduleFor(receipts.map((receipt) => receipt.id))
+  const schedule = await dailyDreamScheduleFor(
+    receipts.map((receipt) => receipt.id),
+  )
   return {
     line: await lineProgress(line),
     requests: receipts.map((receipt) => ({
-      ...receipt, schedule: schedule.get(receipt.id) ?? null,
+      ...receipt,
+      schedule: schedule.get(receipt.id) ?? null,
     })),
   }
 }

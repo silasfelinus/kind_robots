@@ -10,53 +10,94 @@ import type { DailyDreamSchedule } from '@/stores/dailyDreamRequestStore'
 
 const presets = '/api/daily-dream-studio/presets'
 const batches = '/api/daily-dream-studio/preset-batches'
-type Page = { starters: DailyDreamPresetCard[]; items: DailyDreamPresetCard[]; nextBefore: number | null }
+type Page = {
+  starters: DailyDreamPresetCard[]
+  items: DailyDreamPresetCard[]
+  nextBefore: number | null
+}
 type LinePage = { items: DailyDreamPresetLine[]; nextBefore: number | null }
 type Enqueued = {
   line: DailyDreamPresetLine
-  requests: { id: number; ordinal: number; status: string; schedule: DailyDreamSchedule | null }[]
+  requests: {
+    id: number
+    ordinal: number
+    status: string
+    schedule: DailyDreamSchedule | null
+  }[]
 }
 
-export const useDailyDreamPresetStore = defineStore('dailyDreamPresetStore', () => {
-  async function list(before?: number) {
-    const result = await performFetch<Page>(before ? presets + '?before=' + before : presets, { cache: 'no-store' })
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not load presets.')
-    return result.data
-  }
-  async function save(presetKey: string, draft: DailyDreamPresetDraft, revision?: number) {
-    const result = await performFetch<DailyDreamPresetCard>(
-      revision ? presets + '/' + encodeURIComponent(presetKey) : presets,
-      {
-        method: revision ? 'PATCH' : 'POST',
-        body: JSON.stringify(revision ? { ...draft, action: 'edit', revision } : { ...draft, presetKey }),
-      },
-    )
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not save preset.')
-    return result.data
-  }
-  async function archive(presetKey: string, revision: number) {
-    const result = await performFetch<{ archived: boolean }>(presets + '/' + encodeURIComponent(presetKey), {
-      method: 'PATCH', body: JSON.stringify({ action: 'archive', revision }),
-    })
-    if (!result.success || !result.data?.archived) throw new Error(result.message || 'Could not remove preset.')
-  }
-  async function prepare(line: DailyDreamPresetLineInput) {
-    const result = await performFetch<DailyDreamPresetLine>(batches, { method: 'POST', body: JSON.stringify(line) })
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not prepare batch.')
-    return result.data
-  }
-  async function enqueue(lineId: number) {
-    const result = await performFetch<Enqueued>(batches + '/' + lineId + '/enqueue', { method: 'POST' })
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not submit batch.')
-    return result.data
-  }
-  async function listLines(before?: number, batchKey?: string) {
-    const params = new URLSearchParams()
-    if (before) params.set('before', String(before))
-    if (batchKey) params.set('batchKey', batchKey)
-    const result = await performFetch<LinePage>(batches + '?' + params, { cache: 'no-store' })
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not load batches.')
-    return result.data
-  }
-  return { list, save, archive, prepare, enqueue, listLines }
-})
+export const useDailyDreamPresetStore = defineStore(
+  'dailyDreamPresetStore',
+  () => {
+    async function list(before?: number) {
+      const result = await performFetch<Page>(
+        before ? presets + '?before=' + before : presets,
+        { cache: 'no-store' },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not load presets.')
+      return result.data
+    }
+    async function save(
+      presetKey: string,
+      draft: DailyDreamPresetDraft,
+      revision?: number,
+    ) {
+      const result = await performFetch<DailyDreamPresetCard>(
+        revision ? presets + '/' + encodeURIComponent(presetKey) : presets,
+        {
+          method: revision ? 'PATCH' : 'POST',
+          body: JSON.stringify(
+            revision
+              ? { ...draft, action: 'edit', revision }
+              : { ...draft, presetKey },
+          ),
+        },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not save preset.')
+      return result.data
+    }
+    async function archive(presetKey: string, revision: number) {
+      const result = await performFetch<{ archived: boolean }>(
+        presets + '/' + encodeURIComponent(presetKey),
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ action: 'archive', revision }),
+        },
+      )
+      if (!result.success || !result.data?.archived)
+        throw new Error(result.message || 'Could not remove preset.')
+    }
+    async function prepare(line: DailyDreamPresetLineInput) {
+      const result = await performFetch<DailyDreamPresetLine>(batches, {
+        method: 'POST',
+        body: JSON.stringify(line),
+      })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not prepare batch.')
+      return result.data
+    }
+    async function enqueue(lineId: number) {
+      const result = await performFetch<Enqueued>(
+        batches + '/' + lineId + '/enqueue',
+        { method: 'POST' },
+      )
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not submit batch.')
+      return result.data
+    }
+    async function listLines(before?: number, batchKey?: string) {
+      const params = new URLSearchParams()
+      if (before) params.set('before', String(before))
+      if (batchKey) params.set('batchKey', batchKey)
+      const result = await performFetch<LinePage>(batches + '?' + params, {
+        cache: 'no-store',
+      })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Could not load batches.')
+      return result.data
+    }
+    return { list, save, archive, prepare, enqueue, listLines }
+  },
+)

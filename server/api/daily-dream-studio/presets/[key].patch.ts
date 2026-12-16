@@ -9,7 +9,11 @@ export default defineEventHandler(async (event) => {
     const auth = await requireDailyDreamMember(event)
     return {
       success: true,
-      data: await updateDailyDreamPreset(auth, getRouterParam(event, 'key'), await readBody(event)),
+      data: await updateDailyDreamPreset(
+        auth,
+        getRouterParam(event, 'key'),
+        await readBody(event),
+      ),
       statusCode: 200,
     }
   } catch (error: unknown) {

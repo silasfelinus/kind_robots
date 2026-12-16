@@ -28,7 +28,7 @@
   somewhere rather than expanding a row.
 -->
 <template>
-  <Teleport to="body">
+  <Teleport to="#teleports">
     <dialog
       class="modal modal-open"
       aria-modal="true"

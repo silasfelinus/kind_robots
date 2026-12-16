@@ -71,7 +71,11 @@ export default defineNitroPlugin((nitroApp) => {
      * reproduced on both the full startup and the fast refresh, so it is not a
      * sequence-selection bug.
      *
-     * Why that block does not take effect is still unexplained. The served
+     * Cause found 2026-12-16 (global-ui t-034): a server-rendered
+     * <Teleport to="body"> hydrates from body.firstChild, met this <style>,
+     * and Vue deleted it as a hydration mismatch. Shell teleports now target
+     * #teleports (utils/scripts/verifyShellTeleportTargets.test.ts). History:
+     * Why that block did not take effect was long unexplained. The served
      * HTML is correct (verified against production: <body>, then the <style>,
      * then the cover), there is no CSP, and unlayered CSS in <body> outranks
      * the app's layered Tailwind anyway. So rather than keep guessing at the

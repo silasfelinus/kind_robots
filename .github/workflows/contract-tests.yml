@@ -838,6 +838,9 @@ jobs:
       - name: Game header pin hydration contract
         run: npx tsx utils/scripts/verifyGameHeaderPinHydration.test.ts
 
+      - name: Shell teleport target hydration contract
+        run: npx tsx utils/scripts/verifyShellTeleportTargets.test.ts
+
       - name: Arcade game subtabs contract
         run: npm run test:arcade-game-subtabs
 

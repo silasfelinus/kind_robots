@@ -2074,12 +2074,13 @@ watch(
 }
 .scpvp-arena {
   --hand-share: 0.42;
+  --hand-row: calc(100% * var(--hand-share));
   position: relative;
   min-height: 0;
   display: grid;
   grid-template-rows:
     minmax(0, 1fr) auto minmax(0, 1fr)
-    calc(100% * var(--hand-share));
+    var(--hand-row);
   gap: 0.25rem;
   padding: 0.35rem;
   border: 1px solid #566c7088;
@@ -2260,7 +2261,7 @@ watch(
 }
 .scpvp-unit-label {
   position: absolute;
-  inset: calc(0.8rem + clamp(0.72rem, 1.9vw, 1.2rem)) 0 auto;
+  inset: calc(0.8rem + clamp(0.9rem, 2vw, 1.75rem)) 0 auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -3180,8 +3181,12 @@ watch(
   }
   .scpvp-arena :deep(.cxh) {
     --selected-max-W: min(62cqw, 15rem);
-    --preview-center: 50%;
-    --preview-offset: 0px;
+    --preview-center: calc(50% + var(--preview-offset));
+    --preview-offset: clamp(
+      calc(-50cqw + var(--selected-W) / 2 + var(--cycle-reserve, 0.5rem)),
+      calc(var(--held-offset, 0) * (var(--fan-W) + var(--hand-gap))),
+      calc(50cqw - var(--selected-W) / 2 - var(--cycle-reserve, 0.5rem))
+    );
   }
   .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
     --y: -1.9rem;
@@ -3207,11 +3212,29 @@ watch(
     transform: translateY(50%);
   }
   .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
-    left: max(0rem, calc(50% - var(--selected-W) / 2 - var(--cycle-width)));
+    left: max(
+      0rem,
+      calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width))
+    );
     right: auto;
   }
   .scpvp-arena :deep(.cxh .cxh-cycle.next) {
-    right: max(0rem, calc(50% - var(--selected-W) / 2 - var(--cycle-width)));
+    right: max(
+      0rem,
+      calc(
+        100% - var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+      )
+    );
+  }
+}
+@media (max-width: 690px) {
+  .scpvp-arena {
+    --hand-row: clamp(38%, calc(100% - 40vw - 2rem), 75%);
+  }
+  .scpvp-arena :deep(.cxh.persistent) {
+    --hand-h: calc(
+      clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem
+    );
   }
 }
 </style>

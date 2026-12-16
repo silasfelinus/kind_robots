@@ -21,7 +21,10 @@
       holding: big !== null || !!inspectCard,
       cycling: big !== null && cards.length > 1,
     }"
-    :style="{ '--fan-count': Math.max(1, cards.length) }"
+    :style="{
+      '--fan-count': Math.max(1, cards.length),
+      '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
+    }"
     data-testid="clash-hand"
   >
     <TransitionGroup

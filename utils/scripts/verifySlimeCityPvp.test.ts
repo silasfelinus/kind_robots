@@ -983,7 +983,7 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.match(duel, /<SlimeCityClashHand[^>]*\bpersistent\b/)
   assert.match(
     hand,
-    /const isOpen = computed\(\(\) =>\s*props\.persistent \|\|/,
+    /const isOpen = computed\(\s*\(\) =>\s*props\.persistent \|\|/,
   )
   assert.match(hand, /<Teleport v-if="!persistent"/)
   assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
@@ -993,7 +993,18 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.match(hand, /height: var\(--hand-h\);/)
   assert.match(hand, /--rules-open: 1;/)
   assert.match(duel, /--hand-share: 0\.59;/)
-  assert.match(duel, /--preview-center: 50%;/)
+  assert.match(
+    duel,
+    /--preview-center: calc\(50% \+ var\(--preview-offset\)\);/,
+  )
+  assert.match(
+    duel,
+    /--hand-row: clamp\(38%, calc\(100% - 40vw - 2rem\), 75%\);/,
+  )
+  assert.match(
+    hand,
+    /'--held-offset': held === null \? 0 : held - \(cards\.length - 1\) \/ 2,/,
+  )
   assert.match(duel, /--y: -1\.9rem;/)
   assert.match(duel, /font-size: clamp\(0\.9rem, 2vw, 1\.75rem\);/)
   assert.doesNotMatch(

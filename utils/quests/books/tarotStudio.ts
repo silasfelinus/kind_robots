@@ -28,6 +28,14 @@ export const TAROT_QUESTS: QuestBook = {
       target: 1,
       stars: 1,
     },
+    {
+      id: 'daily-study',
+      title: 'A Card to Consider',
+      description: 'Study one tarot card.',
+      metric: 'card-studied',
+      target: 1,
+      stars: 1,
+    },
   ],
   weekly: [
     {
@@ -54,8 +62,24 @@ export const TAROT_QUESTS: QuestBook = {
       target: 3,
       stars: 3,
     },
+    {
+      id: 'weekly-draws',
+      title: 'Shuffle the Week',
+      description: 'Draw five fresh spreads.',
+      metric: 'spread-drawn',
+      target: 5,
+      stars: 3,
+    },
   ],
   evergreen: [
+    {
+      id: 'ever-first-spread',
+      title: 'The First Spread',
+      description: 'Draw your first spread.',
+      metric: 'spread-drawn',
+      target: 1,
+      stars: 2,
+    },
     {
       id: 'ever-chart',
       title: 'A Sky of Your Own',
@@ -79,6 +103,14 @@ export const TAROT_QUESTS: QuestBook = {
       metric: 'pack-opened',
       target: 1,
       stars: 2,
+    },
+    {
+      id: 'ever-wanderer',
+      title: 'Wanderer of the Spreads',
+      description: 'Choose thirty readings.',
+      metric: 'reading-visited',
+      target: 30,
+      stars: 6,
     },
   ],
 }

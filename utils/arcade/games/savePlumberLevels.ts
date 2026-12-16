@@ -14852,9 +14852,21 @@ function laundryCell(col: number, row: number): string {
   return '.'
 }
 
+// The final roofs become a forced-scroll escape after the drying loft.
+export const LAUNDRY_DRAGON = {
+  from: LAUNDRY.roofs[8]!.from + 5,
+  to: LAUNDRY.goal - 2,
+  speed: 2.6,
+  tell: 42,
+  dive: 12,
+  rest: 60,
+  radius: 22,
+}
+
 export const LAUNDRY_LINE_LEAP: StageDef = {
   code: '7-laundry',
   name: 'Laundry Line Leap',
+  autoScroll: LAUNDRY_DRAGON,
   switchBlocks: roseRails(
     LAUNDRY.row,
     LAUNDRY.gaps.map(({ from, to }) => [from, to] as const),

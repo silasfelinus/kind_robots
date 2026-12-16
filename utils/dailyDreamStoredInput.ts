@@ -203,7 +203,7 @@ export function dailyDreamReviewModelSnapshot(
   const after = input.outputs.find((output) => output.key === outputKey)!
   const oldModel = effectiveDailyDreamImageModel(previous.input, before)
   const newModel = effectiveDailyDreamImageModel(input, after)
-  const digests = { ...previous.imageModelDigests }
+  let digests = { ...previous.imageModelDigests }
   if (
     dailyDreamImageModelsEqual(oldModel, newModel) &&
     digests[outputKey] !== resolvedDigest
@@ -216,7 +216,9 @@ export function dailyDreamReviewModelSnapshot(
   } else {
     if (resolvedDigest !== undefined)
       throw new Error('Unexpected image model fingerprint.')
-    delete digests[outputKey]
+    digests = Object.fromEntries(
+      Object.entries(digests).filter(([key]) => key !== outputKey),
+    )
   }
   validateDailyDreamImageModelDigests(input, digests)
   const stored = {

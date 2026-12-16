@@ -6,6 +6,7 @@ import {
   TEAHOUSE,
   TEAHOUSE_NODE_ID,
   TEAHOUSE_PATROLS,
+  TEAHOUSE_ROOM_WIDTH,
   TEAHOUSE_ROOMS,
   TEAHOUSE_SCREEN_OFFSET,
   TEAHOUSE_WHISTLE_TICKS,
@@ -23,6 +24,7 @@ import {
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { emptyInput } from '../arcade/types'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 assert.equal(optionalCourseAtNode(TEAHOUSE_NODE_ID), TEAHOUSE)
@@ -39,10 +41,26 @@ assert.deepEqual(
     .filter((s) => s.kind === 'tea-kettle-knight')
     .map(({ col, row }) => ({ col, row })),
   TEAHOUSE_PATROLS.map(({ room, knight }) => ({
-    col: room * 128 + knight,
+    col: room * TEAHOUSE_ROOM_WIDTH + knight,
     row: 12,
   })),
 )
+// Twelve wide rooms, the Tea Room checkpoint mid-house, and every room
+// furnished with folding screens on both sides of its sliding screen.
+assert.equal(TEAHOUSE_ROOMS.length, 12)
+assert.equal(
+  TEAHOUSE_ROOMS.findIndex((r) => r.name === 'Tea Room'),
+  5,
+)
+for (const room of TEAHOUSE_ROOMS) {
+  assert.equal(room.width, TEAHOUSE_ROOM_WIDTH)
+  const hops = room.hops ?? []
+  assert.ok(hops.filter((h) => h < TEAHOUSE_SCREEN_OFFSET).length >= 3)
+  assert.ok(hops.filter((h) => h > TEAHOUSE_SCREEN_OFFSET).length >= 3)
+  for (const hop of hops)
+    assert.equal(TEAHOUSE.rows[20]![room.col + hop], 'B', room.name + ' screen')
+}
+const timings: number[] = []
 
 for (const heroine of [0, 3]) {
   const run = new PlumberRun({
@@ -74,15 +92,51 @@ for (const heroine of [0, 3]) {
   }
   assert.equal(mode(), 'play')
   assert.equal(run.stage.code, TEAHOUSE_NODE_ID)
-  const roomIndex = () => Math.floor(run.hero.x / (128 * TILE))
+  const start = run.tick
+  let jumps = 0
+  const roomIndex = () => Math.floor(run.hero.x / (TEAHOUSE_ROOM_WIDTH * TILE))
+  /** Real input along the floor, hopping each folding screen in the way. */
+  const cross = (col: number) => {
+    const room = TEAHOUSE_ROOMS[roomIndex()]!
+    const x = col * TILE
+    const obstacles = (room.hops ?? []).map(
+      (hop) => (room.col + hop) * TILE + TILE / 2,
+    )
+    let hold = 0
+    for (let tick = 0; tick < 6000; tick++) {
+      if (Math.abs(run.hero.x - x) < 3 && run.ground) break
+      const input = emptyInput()
+      const error = x - run.hero.x - run.hero.vx * 4
+      if (error > 3) input.held.right = true
+      if (error < -3) input.held.left = true
+      const direction = Math.sign(x - run.hero.x)
+      const approach = obstacles.some((ox) => {
+        const distance = (ox - run.hero.x) * direction
+        return distance >= 0 && distance < 42
+      })
+      if (hold > 0) {
+        input.held.a = true
+        hold--
+      } else if (run.ground && approach) {
+        input.held.a = input.pressed.a = true
+        hold = 24
+        jumps++
+      }
+      run.update(input)
+      assert.equal(mode(), 'play', room.name + ' stays playable')
+    }
+    for (let i = 0; i < 12 && mode() === 'play'; i++) frame(run)
+    assert.ok(Math.abs(run.hero.x - x) < 6, room.name + ' reached ' + col)
+  }
   const slide = (index: number) => {
-    walkTo(run, TEAHOUSE_ROOMS[index]!.col + TEAHOUSE_SCREEN_OFFSET + 0.5)
+    cross(TEAHOUSE_ROOMS[index]!.col + TEAHOUSE_SCREEN_OFFSET + 0.5)
     assert.equal(feetRow(run), HUSH_FLOOR_ROW)
     frame(run, [], ['x'])
   }
   const door = (index: number, side: 'left' | 'right') => {
     const room = TEAHOUSE_ROOMS[index]!
-    walkTo(run, room.col + hushDoorOffset(room, side) + 0.5)
+    cross(room.col + hushDoorOffset(room, side) + 0.5)
+    assert.equal(feetRow(run), HUSH_FLOOR_ROW)
     frame(run, [], ['down'])
     for (let i = 0; i < 8; i++) frame(run)
   }
@@ -94,7 +148,7 @@ for (const heroine of [0, 3]) {
     assert.equal(roomIndex(), index)
     const patrol = TEAHOUSE_PATROLS.find((p) => p.room === index)
     if (patrol) {
-      walkTo(run, room.col + patrol.knight + 0.5)
+      cross(room.col + patrol.knight + 0.5)
       const knight = run.foes.find(
         (foe) =>
           foe.kind === 'tea-kettle-knight' &&
@@ -112,22 +166,22 @@ for (const heroine of [0, 3]) {
       assert.equal(run.deaths, 0)
     }
     if (room.name === 'Shadow Cabinet') {
-      walkTo(run, room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
+      cross(room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
       assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
     }
     if (room.name === 'Moonlit Veranda') {
       const wild = TEAHOUSE.wildwater!
-      walkTo(run, wild.tap.col + 0.5)
+      cross(wild.tap.col + 0.5)
       for (const step of wild.steps)
         assert.equal(run.solidAt(step.from, step.row), 0)
       frame(run, [], ['x'])
       assert.ok(run.wildwaterActive)
       for (const step of wild.steps)
         assert.equal(run.solidAt(step.from, step.row), SOLID_LEDGE)
-      assert.ok(jumpTo(run, room.col + 52.5, 18))
-      walkTo(run, room.col + 54.5)
-      assert.ok(jumpTo(run, room.col + 58.5, 15))
-      walkTo(run, room.col + 60.5)
+      assert.ok(jumpTo(run, room.col + 116.5, 18))
+      walkTo(run, room.col + 118.5)
+      assert.ok(jumpTo(run, room.col + 122.5, 15))
+      walkTo(run, room.col + 124.5)
       // The last ledge vanishes as the Pearl is collected, so witness the
       // reward and safe landing instead of requiring a standing final tile.
       jumpTo(run, wild.pearl.col + 0.5, 12)
@@ -148,11 +202,29 @@ for (const heroine of [0, 3]) {
       assert.equal(mode(), 'play')
       assert.equal(roomIndex(), index)
       slide(index)
+      const slid = run.tick
+      cross(room.col + hushDoorOffset(room, side) + 0.5)
+      const crossing = run.tick - slid
+      assert.ok(crossing < TEAHOUSE_WHISTLE_TICKS, 'beats the kettle')
+      assert.ok(
+        TEAHOUSE_WHISTLE_TICKS - crossing < 300,
+        `the whistle stays tight: ${crossing} of ${TEAHOUSE_WHISTLE_TICKS}`,
+      )
     }
     door(index, side)
   }
   assert.equal(mode(), 'clear')
   assert.equal(run.deaths, 0)
+  const seconds = (run.tick - start) / 60
+  const screens = TEAHOUSE_ROOMS.reduce((n, r) => n + (r.hops?.length ?? 0), 0)
+  console.log(
+    `Paper Lantern Teahouse connected heroine ${heroine}: ${seconds.toFixed(2)} s, ${run.deaths} deaths, ${jumps} folding-screen hops (${screens} screens)`,
+  )
+  // GEN2-WORLDS 7-h is a 4.5 minute course; this deliberate replay also
+  // waits out a balcony patrol twice and one full kettle whistle.
+  assert.ok(seconds >= 210 && seconds <= 300, `connected replay ${seconds}s`)
+  assert.ok(jumps >= screens / 2, 'the route crosses the furnished halves')
+  timings.push(seconds)
   for (let i = 0; i < 1200 && mode() !== 'map'; i++) frame(run)
   assert.equal(mode(), 'map')
   assert.ok(run.done.has(TEAHOUSE_NODE_ID))
@@ -162,5 +234,5 @@ for (const heroine of [0, 3]) {
 }
 
 console.log(
-  'Paper Lantern Teahouse: balcony patrols, connected screen route, hidden Gear, expired and retried whistle, two heroines',
+  `Paper Lantern Teahouse (${timings.map((t) => t.toFixed(1)).join(' s, ')} s): twelve furnished rooms, balcony patrols, connected screen route, hidden Gear, expired and retried whistle, two heroines`,
 )

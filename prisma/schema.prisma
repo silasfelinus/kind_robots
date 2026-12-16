@@ -1916,6 +1916,8 @@ model User {
   SlimeCityMatches       SlimeCityMatch[]
   AsyncGameMatchMembers  AsyncGameMatchMember[]
   DailyDreamRequests     DailyDreamRequest[]
+  DailyDreamPresets      DailyDreamPreset[]
+  DailyDreamPresetBatchLines DailyDreamPresetBatchLine[]
   DailyDreamFeedback DailyDreamFeedback[]
   DailyDreamComments DailyDreamComment[]
   DailyDreamPitchReactions DailyDreamPitchReaction[]
@@ -4083,6 +4085,8 @@ model DailyDreamRequest {
   isMature    Boolean  @default(false)
   input       Json
   submittedAt DateTime?
+  presetBatchLineId Int?
+  presetOrdinal Int?
   /// Routing copied from input.provider at submit; only an explicit owner
   /// reroute changes it. Workers claim by this column, never by JSON.
   provider       String    @default("agent") @db.VarChar(16)
@@ -4098,6 +4102,7 @@ model DailyDreamRequest {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  PresetBatchLine DailyDreamPresetBatchLine? @relation(fields: [presetBatchLineId], references: [id], onDelete: Restrict)
   Outputs     DailyDreamOutput[]
   Pitches     DailyDreamPitch[]
   Claims      DailyDreamClaim[]
@@ -4105,6 +4110,7 @@ model DailyDreamRequest {
   Comments DailyDreamComment[]
 
   @@unique([userId, requestKey])
+  @@unique([presetBatchLineId, presetOrdinal])
   @@index([userId, status, id])
   @@index([status, createdAt])
   @@index([status, provider, nextAttemptAt])

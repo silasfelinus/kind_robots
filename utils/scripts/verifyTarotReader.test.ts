@@ -853,7 +853,7 @@ assert.equal(
   assert.match(sanctuary, /sanctuary-room-art relative min-h-0 flex-1/)
   assert.match(sanctuary, /sanctuary-room-caption shrink-0/)
   assert.doesNotMatch(sanctuary, /sanctuary-hero::before|sanctuary-room::before/)
-  assert.match(page, /store\.settings\.sceneArt && sceneSrc && view !== 'welcome'/)
+  assert.match(page, /store\.settings\.sceneArt\s*&&\s*sceneSrc\s*&&\s*view !== 'welcome'/)
   assert.match(sanctuary, /sanctuary\[data-contrast='high'\]/)
   assert.match(admin, /<tarot-cosmic-review v-if="view === 'cosmic'"/)
   assert.match(review, /Object.entries\(TAROT_COSMIC_JOBS\)/)

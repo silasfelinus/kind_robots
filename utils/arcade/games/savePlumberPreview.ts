@@ -15416,14 +15416,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.roundRect(x - 42, 107, 84, 68, 8)
       g.fill()
       g.stroke()
-      this.text(
-        g,
-        String(i + 1),
-        x,
-        138,
-        22,
-        lit ? '#17182c' : colors[i]!,
-      )
+      this.text(g, String(i + 1), x, 138, 22, lit ? '#17182c' : colors[i]!)
       this.text(g, button.toUpperCase(), x, 161, 11, lit ? '#17182c' : '#fff')
     }
     if (round.phase === 'result') {

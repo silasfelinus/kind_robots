@@ -189,4 +189,6 @@ frame(aborted, 'b')
 assert.equal(aborted.mode, 'map')
 assert.equal(readPlumberFile(aborted.save).slots[0]?.prospector, undefined)
 
-console.log('Prospector cabin: echo input, playback, rewards and reload verified')
+console.log(
+  'Prospector cabin: echo input, playback, rewards and reload verified',
+)

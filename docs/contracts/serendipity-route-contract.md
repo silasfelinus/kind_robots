@@ -191,8 +191,12 @@ local device voice and enable automatic reply speech. The completed TextJob
 receipt is the delivery identity; the current chat session attempts automatic
 playback once, without resubmitting text jobs. Only localService voices are
 eligible. The existing relay playback lease prevents native/browser feedback;
-pause browser capture before requesting it, then require a new explicit
-microphone start. No cloud fallback, no automatic reading of restored old
+pause browser capture before requesting it. An explicit, default-off per-account
+and companion resume preference permits a previously listening microphone to
+reacquire its exclusive lease only after successful speech completion and a
+confirmed playback release, with a 500ms quiet interval. Manual stop, hidden
+view, role/account or narrator change, device change, relay restart, failed
+speech or release, and a superseding turn invalidate the pending resume. No cloud fallback, no automatic reading of restored old
 replies, no speech on hidden or abandoned views. Account/maturity changes,
 navigation, disconnect and newer turns invalidate pending playback.
 Replies exceeding the existing 2000-character playback bound remain visible

@@ -222,18 +222,33 @@ assert.equal(
   row(admin, 'pattern:/checkmate-chaos-invite/:id()').destination,
   'checkmate-chaos',
 )
-assert.equal(row(admin, 'tab:admin:butterfly-gallery').destination, 'art-sorter')
+assert.equal(
+  row(admin, 'tab:admin:butterfly-gallery').destination,
+  'art-sorter',
+)
 assert.equal(row(admin, 'tab:admin:butterfly-gallery').kind, 'private')
-assert.equal(row(guest, 'tab:admin:butterfly-gallery').visibility, 'not-visible')
+assert.equal(
+  row(guest, 'tab:admin:butterfly-gallery').visibility,
+  'not-visible',
+)
 assert.equal(row(admin, 'page:/auth/google').kind, 'excluded')
 assert.equal(row(admin, 'page:/shop/success').kind, 'excluded')
 assert.equal(row(admin, 'page:/shop/cancel').destination, null)
 assert.equal(row(admin, 'page:/login').destination, 'account-alcove')
 assert.equal(row(admin, 'pattern:/projects/:id()/share').kind, 'private')
-assert.equal(row(admin, 'pattern:/resources/:id()/share').destination, 'private-sharing')
+assert.equal(
+  row(admin, 'pattern:/resources/:id()/share').destination,
+  'private-sharing',
+)
 assert.equal(row(admin, 'pattern:/projects/sheet/:slug()').kind, 'private')
 assert.equal(row(admin, 'pattern:/users/:id()').kind, 'private')
-assert.equal(row(admin, 'page:/play/mandarin/browse').destination, 'projects:mandarin')
-assert.equal(row(admin, 'pattern:/play/mandarin/learn/:key()').destination, 'projects:mandarin')
+assert.equal(
+  row(admin, 'page:/play/mandarin/browse').destination,
+  'projects:mandarin',
+)
+assert.equal(
+  row(admin, 'pattern:/play/mandarin/learn/:key()').destination,
+  'projects:mandarin',
+)
 assert.ok(admin.reviewCount > 0)
 console.log('Holodeck spatial inventory source and access fixtures passed')

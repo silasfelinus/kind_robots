@@ -253,7 +253,8 @@ export function buildSpatialInventory(input: InventoryInput) {
       } else if (privateSubstations[path] && paths.has(path)) {
         row = {
           ...base,
-          destination: namedRooms[privateSubstations[path]] ?? privateSubstations[path],
+          destination:
+            namedRooms[privateSubstations[path]] ?? privateSubstations[path],
           kind: 'private',
           reason: 'Source-specific private substation; no shared screen access',
         }
@@ -379,9 +380,11 @@ export function buildSpatialInventory(input: InventoryInput) {
       destination,
       kind: disposition?.kind ?? (destination ? 'private' : 'review'),
       visibility: 'unverified',
-      reason: disposition?.reason ?? (destination
-        ? 'Source-specific private substation; resolve source access'
-        : 'Source page without an explicit spatial classification'),
+      reason:
+        disposition?.reason ??
+        (destination
+          ? 'Source-specific private substation; resolve source access'
+          : 'Source page without an explicit spatial classification'),
     })
   }
   for (const pattern of new Set(input.patterns)) {
@@ -394,11 +397,15 @@ export function buildSpatialInventory(input: InventoryInput) {
       label: pattern,
       path: null,
       destination,
-      kind: disposition?.kind ?? (dispatcher ? 'excluded' : destination ? 'private' : 'review'),
+      kind:
+        disposition?.kind ??
+        (dispatcher ? 'excluded' : destination ? 'private' : 'review'),
       visibility: 'unverified',
-      reason: disposition?.reason ?? (dispatcher
-        ? 'Content dispatcher; concrete content paths are audited separately'
-        : 'Dynamic route family; concrete instances require source access'),
+      reason:
+        disposition?.reason ??
+        (dispatcher
+          ? 'Content dispatcher; concrete content paths are audited separately'
+          : 'Dynamic route family; concrete instances require source access'),
     })
   }
 

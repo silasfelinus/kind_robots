@@ -174,7 +174,14 @@ CAMPAIGN.forEach((def, index) => {
   // dropped crate's soft thud lifts;
   // verifyCabinetSavePlumberEchoSluice.test.ts carries the crate to it.
   const hushGear = def.echoGates?.some((gate) => gate.hush)
-  if (
+  // The Bazaar Gear is behind the middle vendor's companion toll.
+  // The dedicated Bazaar real-input witness pays and collects it.
+  if (def.code === '7-3')
+    assert.ok(
+      !touched[gear.row * cols + gear.col],
+      '7-3 Golden Gear is not reachable without the middle-road purchase',
+    )
+  else if (
     hushGear ||
     def.buoyGear ||
     def.waterspout ||

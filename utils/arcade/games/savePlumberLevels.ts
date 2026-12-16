@@ -7565,11 +7565,53 @@ export const BAZAAR_DRAIN = {
   valve: { col: 485, row: 8 },
 }
 
+// Vendor portals are explicit coordinates, independent of the old pipe pairing.
+export const BAZAAR_ROADS = [
+  { id: 'high', vendor: 159, left: 492, right: 519, label: 'HIGH · POWER' },
+  { id: 'middle', vendor: 165, left: 520, right: 547, label: 'MID · GURGLE' },
+  { id: 'low', vendor: 170, left: 548, right: 575, label: 'LOW · HEART' },
+] as const
+export type BazaarRoad = (typeof BAZAAR_ROADS)[number]['id']
+export const BAZAAR_VENDOR_ROW = 14
+export const BAZAAR_ROAD_FLOOR = 21
+export const BAZAAR_ROAD_RETURN = { col: 440, row: 21 }
+
+function bazaarRoadRows(row: number): string {
+  return BAZAAR_ROADS.map((road) =>
+    Array.from({ length: road.right - road.left + 1 }, (_, offset) => {
+      if (
+        offset === 0 ||
+        offset === road.right - road.left ||
+        row === 0 ||
+        row >= BAZAAR_ROAD_FLOOR
+      )
+        return 'B'
+      // The middle Gear sits two ledge hops up, keeping World 7's height curve.
+      if (road.id === 'middle' && row === 11 && offset === 12) return '*'
+      if (row === 15 && offset >= 16 && offset <= 19 && road.id === 'middle')
+        return '='
+      if (row === 12 && offset >= 10 && offset <= 14 && road.id === 'middle')
+        return '='
+      if (row === 18 && offset >= 8 && offset <= 13 && road.id === 'high')
+        return '='
+      if (row === 17 && offset >= 15 && offset <= 21 && road.id === 'high')
+        return '='
+      if (row === 18 && offset >= 8 && offset <= 15 && road.id === 'middle')
+        return '='
+      if (row === 19 && offset >= 7 && offset <= 20 && road.id === 'low')
+        return 'o'
+      return '.'
+    }).join(''),
+  ).join('')
+}
+
 function bazaarDrainRows(spine: string[]): string[] {
   const { grate, tower, outlet, decks } = BAZAAR_DRAIN
   return spine.map((line, row) => {
     const main = [...line]
     if (row === grate.row) main[grate.col] = 'D'
+    // The sole Gear is now sold access via the middle road, not the old attic.
+    if (row === 5) main[265] = '.'
     const chamber = Array.from(
       { length: tower.right - tower.left + 1 },
       (_, index) => {
@@ -7591,7 +7633,7 @@ function bazaarDrainRows(spine: string[]): string[] {
         return '.'
       },
     ).join('')
-    return main.join('') + chamber
+    return main.join('') + chamber + bazaarRoadRows(row)
   })
 }
 

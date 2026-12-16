@@ -7,21 +7,28 @@
       class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-2"
     >
       <h2 class="mr-auto font-serif text-xl font-black">Dream recipes</h2>
-      <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="showDerivatives = !showDerivatives">{{ showDerivatives ? 'Batch recipes' : 'Derivative recipes' }}</button>
       <button
         type="button"
         class="btn btn-ghost btn-sm"
         :disabled="busy"
+        @click="showDerivatives = !showDerivatives"
+      >
+        {{ showDerivatives ? 'Batch recipes' : 'Derivative recipes' }}
+      </button>
+      <button
         v-if="!showDerivatives"
+        type="button"
+        class="btn btn-ghost btn-sm"
+        :disabled="busy"
         @click="showBatches = !showBatches"
       >
         {{ showBatches ? 'Recipes' : 'Resume batches' }}
       </button>
       <button
+        v-if="!showDerivatives"
         type="button"
         class="btn btn-primary btn-sm"
         :disabled="busy"
-        v-if="!showDerivatives"
         @click="emit('custom')"
       >
         New recipe
@@ -208,7 +215,10 @@
       </template>
     </div>
 
-    <footer v-if="!showDerivatives" class="shrink-0 border-t border-base-300 bg-base-200 p-2">
+    <footer
+      v-if="!showDerivatives"
+      class="shrink-0 border-t border-base-300 bg-base-200 p-2"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold">

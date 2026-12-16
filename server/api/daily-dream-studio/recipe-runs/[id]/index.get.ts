@@ -10,7 +10,11 @@ export default defineEventHandler(async (event) => {
     const id = Number(getRouterParam(event, 'id'))
     if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647)
       throw createError({ statusCode: 400, message: 'Invalid recipe run ID.' })
-    return { success: true, data: await readDailyDreamRecipeRun(auth, id), statusCode: 200 }
+    return {
+      success: true,
+      data: await readDailyDreamRecipeRun(auth, id),
+      statusCode: 200,
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

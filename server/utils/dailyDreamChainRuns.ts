@@ -1,69 +1,129 @@
 import { createError } from 'h3'
 import prisma from './prisma'
 import { viewerShowsMature } from './contentAccess'
-import { dailyDreamDraftWhere, type DailyDreamMemberAuth } from './dailyDreamRequests'
+import {
+  dailyDreamDraftWhere,
+  type DailyDreamMemberAuth,
+} from './dailyDreamRequests'
 import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCatalog'
 import { textJobDefaultsFromEnv } from './textJobContract'
 import { listRelayAgents, relayCheckpointEvidence } from './relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
-import { assertDailyDreamRunReplay, dailyDreamRunRequestDigest, freezeDailyDreamRun, normalizeDailyDreamRunPreparation } from './dailyDreamChainRunContract'
+import {
+  assertDailyDreamRunReplay,
+  dailyDreamRunRequestDigest,
+  freezeDailyDreamRun,
+  normalizeDailyDreamRunPreparation,
+} from './dailyDreamChainRunContract'
 
 function changed(): never {
   throw createError({ statusCode: 409, message: 'Recipe run has changed.' })
 }
 
-export async function prepareDailyDreamRecipeRun(auth: DailyDreamMemberAuth, raw: unknown) {
-  const preparation = normalizeDailyDreamRunPreparation(raw, DAILY_DREAM_RECIPE_TAXONOMIES)
+export async function prepareDailyDreamRecipeRun(
+  auth: DailyDreamMemberAuth,
+  raw: unknown,
+) {
+  const preparation = normalizeDailyDreamRunPreparation(
+    raw,
+    DAILY_DREAM_RECIPE_TAXONOMIES,
+  )
   const { requestKey, plan, isPublic, isMature } = preparation
   if (isMature && !viewerShowsMature(auth.user))
-    throw createError({ statusCode: 403, message: 'Mature recipes unavailable.' })
+    throw createError({
+      statusCode: 403,
+      message: 'Mature recipes unavailable.',
+    })
   const scope = { userId: auth.user.id, isPublic, isMature }
   const key = { userId: scope.userId, requestKey }
-  const requestDigest = dailyDreamRunRequestDigest(scope, requestKey, plan.recipe)
-  const existing = await prisma.dailyDreamRecipeRun.findUnique({ where: { userId_requestKey: key } })
+  const requestDigest = dailyDreamRunRequestDigest(
+    scope,
+    requestKey,
+    plan.recipe,
+  )
+  const existing = await prisma.dailyDreamRecipeRun.findUnique({
+    where: { userId_requestKey: key },
+  })
   if (existing) {
     assertDailyDreamRunReplay(existing, requestKey, requestDigest)
     return existing
   }
 
-  const profileResult = await resolveDailyDreamChainProfiles(plan.recipe, DAILY_DREAM_RECIPE_TAXONOMIES, {
-    resolveImage: (choice) => resolveDailyDreamImageModel(auth, scope, choice),
-    textDefaults: textJobDefaultsFromEnv(process.env),
-    meshAdmissionEnabled: process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
-    checkpointEvidence: (checkpoint, needsInputImages) =>
-      relayCheckpointEvidence(listRelayAgents(), checkpoint, needsInputImages),
-  })
+  const profileResult = await resolveDailyDreamChainProfiles(
+    plan.recipe,
+    DAILY_DREAM_RECIPE_TAXONOMIES,
+    {
+      resolveImage: (choice) =>
+        resolveDailyDreamImageModel(auth, scope, choice),
+      textDefaults: textJobDefaultsFromEnv(process.env),
+      meshAdmissionEnabled: process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
+      checkpointEvidence: (checkpoint, needsInputImages) =>
+        relayCheckpointEvidence(
+          listRelayAgents(),
+          checkpoint,
+          needsInputImages,
+        ),
+    },
+  )
   const sourceResult = await resolveDailyDreamChainCatalogSources(plan.recipe, {
-    user: auth.user, isAdmin: auth.isAdmin, isPublic, isMature,
+    user: auth.user,
+    isAdmin: auth.isAdmin,
+    isPublic,
+    isMature,
   })
-  const frozen = freezeDailyDreamRun(preparation, scope.userId, sourceResult.receipts, profileResult.profiles)
+  const frozen = freezeDailyDreamRun(
+    preparation,
+    scope.userId,
+    sourceResult.receipts,
+    profileResult.profiles,
+  )
   // Insert-or-read: a concurrent identical preparation uses the winning
   // snapshot, never overwrites it with the losing random draw. P2002 also
   // covers Prisma's emulated upsert on MariaDB.
-  const row = await prisma.dailyDreamRecipeRun.upsert({
-    where: { userId_requestKey: key },
-    update: {},
-    create: { ...key, isPublic, isMature, ...frozen },
-  }).catch(async (cause: unknown) => {
-    if (!cause || typeof cause !== 'object' || !('code' in cause) || cause.code !== 'P2002') throw cause
-    const winner = await prisma.dailyDreamRecipeRun.findUnique({ where: { userId_requestKey: key } })
-    if (!winner) throw cause
-    return winner
-  })
+  const row = await prisma.dailyDreamRecipeRun
+    .upsert({
+      where: { userId_requestKey: key },
+      update: {},
+      create: { ...key, isPublic, isMature, ...frozen },
+    })
+    .catch(async (cause: unknown) => {
+      if (
+        !cause ||
+        typeof cause !== 'object' ||
+        !('code' in cause) ||
+        cause.code !== 'P2002'
+      )
+        throw cause
+      const winner = await prisma.dailyDreamRecipeRun.findUnique({
+        where: { userId_requestKey: key },
+      })
+      if (!winner) throw cause
+      return winner
+    })
   assertDailyDreamRunReplay(row, requestKey, requestDigest)
   return row
 }
 
-export async function readDailyDreamRecipeRun(auth: DailyDreamMemberAuth, id: number) {
-  const row = await prisma.dailyDreamRecipeRun.findFirst({ where: { id, ...dailyDreamDraftWhere(auth) } })
-  if (!row) throw createError({ statusCode: 404, message: 'Recipe run not found.' })
+export async function readDailyDreamRecipeRun(
+  auth: DailyDreamMemberAuth,
+  id: number,
+) {
+  const row = await prisma.dailyDreamRecipeRun.findFirst({
+    where: { id, ...dailyDreamDraftWhere(auth) },
+  })
+  if (!row)
+    throw createError({ statusCode: 404, message: 'Recipe run not found.' })
   assertDailyDreamRunReplay(row, row.requestKey, row.requestDigest)
   return row
 }
 
-export async function cancelPreparedDailyDreamRecipeRun(auth: DailyDreamMemberAuth, id: number, revision: number) {
+export async function cancelPreparedDailyDreamRecipeRun(
+  auth: DailyDreamMemberAuth,
+  id: number,
+  revision: number,
+) {
   const row = await readDailyDreamRecipeRun(auth, id)
   if (row.status === 'CANCELLED' && row.revision === revision + 1) return row
   if (row.status !== 'PREPARED' || row.revision !== revision) changed()

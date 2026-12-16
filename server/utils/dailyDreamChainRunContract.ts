@@ -1,38 +1,69 @@
 import { createError } from 'h3'
 import { canonicalJson, sha256 } from './artJobProvenance'
-import { planDailyDreamRecipeChain, type DailyDreamRecipeChain } from '~/utils/dailyDreamRecipeChain'
+import {
+  planDailyDreamRecipeChain,
+  type DailyDreamRecipeChain,
+} from '~/utils/dailyDreamRecipeChain'
 import { dailyDreamKey } from '~/utils/dailyDreamIdentity'
 import type { ChainSourceReceipt } from './dailyDreamChainSources'
 import type { DailyDreamChainProfileReceipt } from './dailyDreamChainProfiles'
 
 type Scope = { userId: number; isPublic: boolean; isMature: boolean }
-type IdentityProfile = Pick<DailyDreamChainProfileReceipt, 'stepKey' | 'capability' | 'digest'>
-const isDigest = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
-const positiveId = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value <= 2147483647
+type IdentityProfile = Pick<
+  DailyDreamChainProfileReceipt,
+  'stepKey' | 'capability' | 'digest'
+>
+const isDigest = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+const positiveId = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isSafeInteger(value) &&
+  value > 0 &&
+  value <= 2147483647
 
 function invalid(): never {
-  throw createError({ statusCode: 400, message: 'Invalid recipe preparation or frozen receipt.' })
+  throw createError({
+    statusCode: 400,
+    message: 'Invalid recipe preparation or frozen receipt.',
+  })
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) invalid()
   return value as Record<string, unknown>
 }
 function exactKeys(row: Record<string, unknown>, keys: readonly string[]) {
-  if (Object.keys(row).length !== keys.length || Object.keys(row).some((key) => !keys.includes(key))) invalid()
+  if (
+    Object.keys(row).length !== keys.length ||
+    Object.keys(row).some((key) => !keys.includes(key))
+  )
+    invalid()
 }
 
-export function normalizeDailyDreamRunPreparation(raw: unknown, taxonomies: readonly string[]) {
+export function normalizeDailyDreamRunPreparation(
+  raw: unknown,
+  taxonomies: readonly string[],
+) {
   const row = record(raw)
   exactKeys(row, ['requestKey', 'recipe', 'isPublic', 'isMature'])
-  if (typeof row.isPublic !== 'boolean' || typeof row.isMature !== 'boolean') invalid()
+  if (typeof row.isPublic !== 'boolean' || typeof row.isMature !== 'boolean')
+    invalid()
   try {
-    return { requestKey: dailyDreamKey(row.requestKey), isPublic: row.isPublic, isMature: row.isMature, plan: planDailyDreamRecipeChain(row.recipe, taxonomies) }
+    return {
+      requestKey: dailyDreamKey(row.requestKey),
+      isPublic: row.isPublic,
+      isMature: row.isMature,
+      plan: planDailyDreamRecipeChain(row.recipe, taxonomies),
+    }
   } catch {
     return invalid()
   }
 }
 
-export function dailyDreamRunRequestDigest(scope: Scope, requestKey: string, recipe: DailyDreamRecipeChain) {
+export function dailyDreamRunRequestDigest(
+  scope: Scope,
+  requestKey: string,
+  recipe: DailyDreamRecipeChain,
+) {
   return sha256(canonicalJson({ version: 1, scope, requestKey, recipe }))
 }
 
@@ -43,66 +74,146 @@ export function freezeDailyDreamRun(
   profiles: readonly DailyDreamChainProfileReceipt[],
 ) {
   const { plan, requestKey, isPublic, isMature } = preparation
-  if (!positiveId(userId) || sources.length !== plan.recipe.sources.length || profiles.length !== plan.steps.length) invalid()
+  if (
+    !positiveId(userId) ||
+    sources.length !== plan.recipe.sources.length ||
+    profiles.length !== plan.steps.length
+  )
+    invalid()
   const frozenSources = plan.recipe.sources.map((source, index) => {
     const receipt = sources[index]
-    const fixed = source.mode === 'fixed' ? [source.id] : source.mode === 'random' ? undefined : source.ids
-    const expectedCount = source.mode === 'random' ? source.count : fixed!.length
-    if (!receipt || receipt.key !== source.key || receipt.artifacts.length !== expectedCount ||
-        new Set(receipt.artifacts.map(({ id }) => id)).size !== expectedCount ||
-        receipt.artifacts.some(({ id, digest }, ordinal) => !positiveId(id) || !isDigest(digest) || (fixed && fixed[ordinal] !== id))) invalid()
-    return { key: source.key, artifacts: receipt.artifacts.map(({ id, digest }) => ({ id, digest })) }
+    const fixed =
+      source.mode === 'fixed'
+        ? [source.id]
+        : source.mode === 'random'
+          ? undefined
+          : source.ids
+    const expectedCount =
+      source.mode === 'random' ? source.count : fixed!.length
+    if (
+      !receipt ||
+      receipt.key !== source.key ||
+      receipt.artifacts.length !== expectedCount ||
+      new Set(receipt.artifacts.map(({ id }) => id)).size !== expectedCount ||
+      receipt.artifacts.some(
+        ({ id, digest }, ordinal) =>
+          !positiveId(id) ||
+          !isDigest(digest) ||
+          (fixed && fixed[ordinal] !== id),
+      )
+    )
+      invalid()
+    return {
+      key: source.key,
+      artifacts: receipt.artifacts.map(({ id, digest }) => ({ id, digest })),
+    }
   })
   const frozenProfiles: IdentityProfile[] = plan.steps.map((step, index) => {
     const row = profiles[index]
-    if (!row || row.stepKey !== step.key || row.capability !== step.capability || !isDigest(row.digest)) invalid()
-    return { stepKey: row.stepKey, capability: row.capability, digest: row.digest }
+    if (
+      !row ||
+      row.stepKey !== step.key ||
+      row.capability !== step.capability ||
+      !isDigest(row.digest)
+    )
+      invalid()
+    return {
+      stepKey: row.stepKey,
+      capability: row.capability,
+      digest: row.digest,
+    }
   })
   const scope = { userId, isPublic, isMature }
-  const requestDigest = dailyDreamRunRequestDigest(scope, requestKey, plan.recipe)
+  const requestDigest = dailyDreamRunRequestDigest(
+    scope,
+    requestKey,
+    plan.recipe,
+  )
   const snapshot = {
-    version: 1, requestKey, scope, recipe: plan.recipe,
-    sources: frozenSources, profiles: frozenProfiles, maxArtifacts: plan.maxArtifacts,
+    version: 1,
+    requestKey,
+    scope,
+    recipe: plan.recipe,
+    sources: frozenSources,
+    profiles: frozenProfiles,
+    maxArtifacts: plan.maxArtifacts,
   }
-  return { requestDigest, snapshot, snapshotDigest: sha256(canonicalJson(snapshot)) }
+  return {
+    requestDigest,
+    snapshot,
+    snapshotDigest: sha256(canonicalJson(snapshot)),
+  }
 }
 
 /** Run creation is a preparation receipt only. Reused keys never reroll,
  * mutate the saved plan, or implicitly restart a cancelled run. */
 export function assertDailyDreamRunReplay(
-  row: { requestKey: string; requestDigest: string; snapshot: unknown; snapshotDigest: string },
+  row: {
+    requestKey: string
+    requestDigest: string
+    snapshot: unknown
+    snapshotDigest: string
+  },
   requestKey: string,
   expectedDigest: string,
 ) {
-  if (row.requestKey !== requestKey || row.requestDigest !== expectedDigest ||
-      sha256(canonicalJson(row.snapshot)) !== row.snapshotDigest)
-    throw createError({ statusCode: 409, message: 'Recipe request key or frozen snapshot has changed.' })
+  if (
+    row.requestKey !== requestKey ||
+    row.requestDigest !== expectedDigest ||
+    sha256(canonicalJson(row.snapshot)) !== row.snapshotDigest
+  )
+    throw createError({
+      statusCode: 409,
+      message: 'Recipe request key or frozen snapshot has changed.',
+    })
 }
 
-
-export type FrozenDailyDreamRun = ReturnType<typeof freezeDailyDreamRun>['snapshot']
+export type FrozenDailyDreamRun = ReturnType<
+  typeof freezeDailyDreamRun
+>['snapshot']
 
 /** Derive the initial independently resumable sheet work from a trusted
  * immutable snapshot. Step-produced subjects are not ready merely because
  * their upper bound exists; they require actual upstream receipts. */
 export function planInitialDailyDreamSheetUnits(snapshot: FrozenDailyDreamRun) {
   return snapshot.recipe.steps.flatMap((step) => {
-    if (step.operation !== 'character-sheet' || step.subject.from !== 'source') return []
-    const subject = snapshot.recipe.sources.find((source) => source.key === step.subject.key)
-    const source = snapshot.sources.find((receipt) => receipt.key === step.subject.key)
-    const profile = snapshot.profiles.find((receipt) => receipt.stepKey === step.key)
-    if (!subject || subject.kind !== 'character' || subject.mode === 'approved-pitches' ||
-      !source || !profile || !isDigest(profile.digest)) invalid()
+    if (step.operation !== 'character-sheet' || step.subject.from !== 'source')
+      return []
+    const subject = snapshot.recipe.sources.find(
+      (source) => source.key === step.subject.key,
+    )
+    const source = snapshot.sources.find(
+      (receipt) => receipt.key === step.subject.key,
+    )
+    const profile = snapshot.profiles.find(
+      (receipt) => receipt.stepKey === step.key,
+    )
+    if (
+      !subject ||
+      subject.kind !== 'character' ||
+      subject.mode === 'approved-pitches' ||
+      !source ||
+      !profile ||
+      !isDigest(profile.digest)
+    )
+      invalid()
     return source.artifacts.flatMap((artifact) => {
       if (!positiveId(artifact.id) || !isDigest(artifact.digest)) invalid()
       return Array.from({ length: step.variants }, (_, index) => {
         const identity = {
-          version: 1, runKey: snapshot.requestKey, stepKey: step.key,
-          characterId: artifact.id, ordinal: index + 1,
+          version: 1,
+          runKey: snapshot.requestKey,
+          stepKey: step.key,
+          characterId: artifact.id,
+          ordinal: index + 1,
         }
         return {
           ...identity,
-          requestKey: 'ddsheet:' + sha256(canonicalJson({ userId: snapshot.scope.userId, ...identity })),
+          requestKey:
+            'ddsheet:' +
+            sha256(
+              canonicalJson({ userId: snapshot.scope.userId, ...identity }),
+            ),
           sourceKey: source.key,
           sourceDigest: artifact.digest,
           profileDigest: profile.digest,

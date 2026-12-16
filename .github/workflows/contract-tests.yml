@@ -74,6 +74,9 @@ jobs:
       - name: Admin Command Center shell and ArtQueue habitat contract
         run: npx tsx utils/scripts/verifyCommandCenter.test.ts
 
+      - name: Serendipity Sonarr and Radarr queue contracts
+        run: npx tsx utils/scripts/verifyArrQueue.test.ts
+
       - name: Holodeck private player avatar contract
         run: npx tsx utils/scripts/verifyHolodeckPlayerAvatar.test.ts
 

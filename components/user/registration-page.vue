@@ -23,7 +23,9 @@
         <!-- Pick a Username Section -->
         <p class="text-4xl font-bold mb-4 text-center">Pick a</p>
         <div class="text-primary font-semibold text-5xl text-center mb-2">
-          <adjective-flipper />
+          <!-- Fixed on the server, rolled on mount: a random server word
+               would never match the client and break hydration. -->
+          <span>{{ adjective }}</span>
         </div>
         <h2 class="text-4xl text-center mb-6">username.</h2>
         <div class="relative mb-6">
@@ -153,6 +155,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
+import { randomAdjective } from '@/stores/utils/randomAdjective'
 
 // Store setup
 const userStore = useUserStore()
@@ -160,6 +163,7 @@ const errorStore = useErrorStore()
 
 // Reactive state
 const username = ref('')
+const adjective = ref('brave')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
@@ -203,6 +207,7 @@ const generateUsernameHandler = async () => {
 
 // Automatically generate a username when the component mounts
 onMounted(async () => {
+  adjective.value = randomAdjective()
   await generateUsernameHandler()
 })
 

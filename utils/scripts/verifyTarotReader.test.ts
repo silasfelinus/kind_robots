@@ -1045,7 +1045,10 @@ assert.equal(traditionalMeaning('not-a-card'), null)
     dailyTarotSeed(day, account, visitor, null, 'daily')
   assert.equal(daily(null, 'visitor1'), daily(null, 'visitor1'))
   assert.notEqual(daily(null, 'visitor1'), daily(null, 'visitor2'))
-  assert.notEqual(daily(null, 'visitor1'), daily(null, 'visitor1', '2026-12-16'))
+  assert.notEqual(
+    daily(null, 'visitor1'),
+    daily(null, 'visitor1', '2026-12-16'),
+  )
   assert.equal(daily(123, 'visitor1'), daily(123, 'visitor2'))
   assert.notEqual(daily(123, 'visitor1'), daily(124, 'visitor1'))
   assert.notEqual(daily(123, 'visitor1'), daily(null, 'visitor1'))

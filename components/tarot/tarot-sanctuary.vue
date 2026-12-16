@@ -9,11 +9,6 @@ const store = useTarotReaderStore()
 
 const rooms: { id: Room; title: string; invitation: string }[] = [
   {
-    id: 'readings',
-    title: 'The reading room',
-    invitation: 'A little perspective for today',
-  },
-  {
     id: 'horoscope',
     title: 'The observatory',
     invitation: 'Horoscope and your birth chart',
@@ -93,7 +88,7 @@ function enterReading() {
             data-testid="tarot-enter-reading"
             @click="enterReading"
           >
-            Meet today's cards
+            Enter the reading room
           </button>
           <p class="sanctuary-note text-xs text-base-content/85">
             Reflection, not prediction. The next step is yours.
@@ -251,7 +246,7 @@ function enterReading() {
 }
 
 .sanctuary-room-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
 }
 
@@ -418,7 +413,7 @@ function enterReading() {
   }
 
   .sanctuary[data-reader-world='celestine'] .sanctuary-room-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sanctuary[data-reader-world='sprocket'] .sanctuary-main {
@@ -429,16 +424,20 @@ function enterReading() {
     grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
   }
 
+  .sanctuary[data-reader-world='sprocket'] [data-room='horoscope'] {
+    grid-column: span 2;
+  }
+
   .sanctuary[data-reader-world='nocturne'] .sanctuary-main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 
   .sanctuary[data-reader-world='nocturne'] .sanctuary-room-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sanctuary[data-reader-world='nocturne'] .sanctuary-room-grid {
-    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 
   .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-main {
@@ -447,6 +446,10 @@ function enterReading() {
 
   .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room-grid {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .sanctuary[data-reader-world='cosmic-rebel'] [data-room='horoscope'] {
+    grid-column: span 2;
   }
 
   .sanctuary[data-reader-world='cosmic-rebel'] .sanctuary-room:nth-child(2n) {

@@ -15,9 +15,9 @@ export const useHolodeckInventoryStore = defineStore(
     const projects = useProjectStore()
     const user = useUserStore()
     const router = useRouter()
-    const snapshot = shallowRef<ReturnType<typeof buildSpatialInventory> | null>(
-      null,
-    )
+    const snapshot = shallowRef<ReturnType<
+      typeof buildSpatialInventory
+    > | null>(null)
     const capturing = ref(false)
     const error = ref('')
     let generation = 0

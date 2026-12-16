@@ -183,16 +183,28 @@ assert.equal(row(admin, 'project:3').kind, 'private')
 assert.equal(row(admin, 'project:4').kind, 'excluded')
 assert.equal(row(admin, 'project:5').kind, 'review')
 assert.equal(row(admin, 'tab:arcade:slime-city').destination, 'slime-city')
-assert.equal(row(admin, 'tab:arcade:slime-city-duels').destination, 'slime-city')
+assert.equal(
+  row(admin, 'tab:arcade:slime-city-duels').destination,
+  'slime-city',
+)
 assert.equal(row(admin, 'tab:arcade:slime-city-duels').kind, 'private')
-assert.equal(row(admin, 'tab:arcade:shifting-desks').destination, 'downward-mobility')
+assert.equal(
+  row(admin, 'tab:arcade:shifting-desks').destination,
+  'downward-mobility',
+)
 assert.equal(row(admin, 'tab:projects:tarot').kind, 'private')
-assert.equal(row(admin, 'page:/play/aquarium/browse').destination, 'cthulhuquarium')
+assert.equal(
+  row(admin, 'page:/play/aquarium/browse').destination,
+  'cthulhuquarium',
+)
 assert.equal(
   row(admin, 'pattern:/play/aquarium/browse/:username()/:slug()').kind,
   'private',
 )
 assert.equal(row(admin, 'pattern:/:slug(.*)*').kind, 'excluded')
-assert.equal(row(admin, 'pattern:/checkmate-chaos-invite/:id()').destination, 'checkmate-chaos')
+assert.equal(
+  row(admin, 'pattern:/checkmate-chaos-invite/:id()').destination,
+  'checkmate-chaos',
+)
 assert.ok(admin.reviewCount > 0)
 console.log('Holodeck spatial inventory source and access fixtures passed')

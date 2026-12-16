@@ -57,7 +57,8 @@
             <span class="text-xs opacity-70">{{ row.visibility }}</span>
           </div>
           <p class="break-all text-xs">
-            {{ row.path || row.key }} → {{ row.destination || 'No destination' }}
+            {{ row.path || row.key }} →
+            {{ row.destination || 'No destination' }}
           </p>
           <p class="text-xs opacity-70">{{ row.reason }}</p>
         </div>

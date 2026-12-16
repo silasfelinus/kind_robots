@@ -127,7 +127,14 @@ export async function createDailyDreamPreset(auth: DailyDreamMemberAuth, value: 
     update: {},
   })
   if (!row.isActive || row.revision !== 1 ||
-      !same(card(row), { ...preset, sourceKind: 'custom', presetKey, revision: 1 })) changed()
+      !same(normalizeDailyDreamPreset({
+        name: row.name,
+        description: row.description,
+        coverKey: row.coverKey,
+        input: row.input,
+        isPublic: row.isPublic,
+        isMature: row.isMature,
+      }), preset)) changed()
   return card(row)
 }
 
@@ -261,6 +268,7 @@ export async function enqueueDailyDreamPresetLine(auth: DailyDreamMemberAuth, id
   if (!line) missing()
   const progress = await lineProgress(line)
   const ordinals = dailyDreamPresetOrdinals(line.quantity, progress.submitted)
+  if (!ordinals.length) return { line: progress, requests: [] }
   const snapshot = await resolveDailyDreamDraft(line.snapshot, auth)
   if (snapshot.isPublic !== line.isPublic || snapshot.isMature !== line.isMature ||
       snapshot.input.pitchCount !== line.pitchCount) changed()

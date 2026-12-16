@@ -756,14 +756,14 @@ onBeforeUnmount(() => {
               }}) · {{ drawn.orientation }}
             </p>
             <p>{{ reading.reading.passages[index] }}</p>
+            <p
+              v-if="reading.reading.transitions[index]"
+              class="mt-3 border-l-2 border-secondary/60 pl-2 text-sm italic"
+              data-testid="tarot-card-transition"
+            >
+              {{ reading.reading.transitions[index] }}
+            </p>
           </div>
-          <p
-            v-for="pair in reading.reading.pairs"
-            :key="pair"
-            class="mb-2 border-l-2 border-secondary/60 pl-2 text-xs opacity-80"
-          >
-            {{ pair }}
-          </p>
           <p class="mt-3 font-bold">{{ reading.reading.closing }}</p>
           <p
             v-if="moonToday"

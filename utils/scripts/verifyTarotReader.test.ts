@@ -94,6 +94,8 @@ import {
   readerWorldArtSrc,
 } from '../tarot/readerWorlds'
 
+import './verifyOracleSpreadEditorial.test'
+
 // --- Oracle content: complete, valid and joined to every deck ---
 assert.equal(ORACLE_CARDS.length, 78)
 assert.deepEqual(validateOracle(ORACLE_CARDS, ORACLE_CONTENT), [])

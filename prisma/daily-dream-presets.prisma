@@ -1,0 +1,41 @@
+model DailyDreamPreset {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  presetKey   String   @db.VarChar(80)
+  revision    Int      @default(1)
+  name        String   @db.VarChar(80)
+  description String   @default("") @db.VarChar(500)
+  coverKey    String?  @db.VarChar(80)
+  input       Json
+  isPublic    Boolean  @default(false)
+  isMature    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, presetKey])
+  @@index([userId, isActive, id])
+}
+
+model DailyDreamPresetBatchLine {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  batchKey       String   @db.VarChar(80)
+  lineKey        String   @db.VarChar(80)
+  sourceKind     String   @db.VarChar(16)
+  sourceKey      String   @db.VarChar(80)
+  sourceRevision Int
+  name           String   @db.VarChar(80)
+  quantity       Int
+  pitchCount     Int
+  snapshot       Json
+  isPublic       Boolean  @default(false)
+  isMature       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  User           User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  Requests       DailyDreamRequest[]
+
+  @@unique([userId, batchKey, lineKey])
+  @@index([userId, id])
+}

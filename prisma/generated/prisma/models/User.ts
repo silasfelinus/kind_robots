@@ -876,6 +876,8 @@ export type UserWhereInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchListRelationFilter
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberListRelationFilter
   DailyDreamRequests?: Prisma.DailyDreamRequestListRelationFilter
+  DailyDreamPresets?: Prisma.DailyDreamPresetListRelationFilter
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineListRelationFilter
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackListRelationFilter
   DailyDreamComments?: Prisma.DailyDreamCommentListRelationFilter
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionListRelationFilter
@@ -1019,6 +1021,8 @@ export type UserOrderByWithRelationInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchOrderByRelationAggregateInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberOrderByRelationAggregateInput
   DailyDreamRequests?: Prisma.DailyDreamRequestOrderByRelationAggregateInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetOrderByRelationAggregateInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineOrderByRelationAggregateInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackOrderByRelationAggregateInput
   DailyDreamComments?: Prisma.DailyDreamCommentOrderByRelationAggregateInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionOrderByRelationAggregateInput
@@ -1166,6 +1170,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   SlimeCityMatches?: Prisma.SlimeCityMatchListRelationFilter
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberListRelationFilter
   DailyDreamRequests?: Prisma.DailyDreamRequestListRelationFilter
+  DailyDreamPresets?: Prisma.DailyDreamPresetListRelationFilter
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineListRelationFilter
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackListRelationFilter
   DailyDreamComments?: Prisma.DailyDreamCommentListRelationFilter
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionListRelationFilter
@@ -1469,6 +1475,8 @@ export type UserCreateInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -1611,6 +1619,8 @@ export type UserUncheckedCreateInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -1752,6 +1762,8 @@ export type UserUpdateInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -1894,6 +1906,8 @@ export type UserUncheckedUpdateInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -2131,6 +2145,11 @@ export type UserUncheckedUpdateManyInput = {
   showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
+}
+
 export type UserNullableScalarRelationFilter = {
   is?: Prisma.UserWhereInput | null
   isNot?: Prisma.UserWhereInput | null
@@ -2144,11 +2163,6 @@ export type UserListRelationFilter = {
 
 export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
 }
 
 export type UserOrderByRelevanceInput = {
@@ -2418,6 +2432,34 @@ export type UserSumOrderByAggregateInput = {
   preferredTextServerId?: Prisma.SortOrder
   manaCap?: Prisma.SortOrder
   restrictedById?: Prisma.SortOrder
+}
+
+export type UserCreateNestedOneWithoutDailyDreamPresetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDailyDreamPresetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDailyDreamPresetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDailyDreamPresetsInput
+  upsert?: Prisma.UserUpsertWithoutDailyDreamPresetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDailyDreamPresetsInput, Prisma.UserUpdateWithoutDailyDreamPresetsInput>, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetsInput>
+}
+
+export type UserCreateNestedOneWithoutDailyDreamPresetBatchLinesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDailyDreamPresetBatchLinesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDailyDreamPresetBatchLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDailyDreamPresetBatchLinesInput
+  upsert?: Prisma.UserUpsertWithoutDailyDreamPresetBatchLinesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUpdateWithoutDailyDreamPresetBatchLinesInput>, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput>
 }
 
 export type UserCreateNestedOneWithoutArtImagesInput = {
@@ -3430,6 +3472,1178 @@ export type UserUpdateOneRequiredWithoutCharacterVoiceSettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCharacterVoiceSettingsInput, Prisma.UserUpdateWithoutCharacterVoiceSettingsInput>, Prisma.UserUncheckedUpdateWithoutCharacterVoiceSettingsInput>
 }
 
+export type UserCreateWithoutDailyDreamPresetsInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDailyDreamPresetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetsInput>
+}
+
+export type UserUpsertWithoutDailyDreamPresetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDailyDreamPresetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDailyDreamPresetsInput, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetsInput>
+}
+
+export type UserUpdateWithoutDailyDreamPresetsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDailyDreamPresetBatchLinesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput>
+}
+
+export type UserUpsertWithoutDailyDreamPresetBatchLinesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDailyDreamPresetBatchLinesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDailyDreamPresetBatchLinesInput, Prisma.UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput>
+}
+
+export type UserUpdateWithoutDailyDreamPresetBatchLinesInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutArtImagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
@@ -3562,6 +4776,8 @@ export type UserCreateWithoutArtImagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -3703,6 +4919,8 @@ export type UserUncheckedCreateWithoutArtImagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -3848,6 +5066,8 @@ export type UserCreateWithoutArtImageInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -3989,6 +5209,8 @@ export type UserUncheckedCreateWithoutArtImageInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -4150,6 +5372,8 @@ export type UserUpdateWithoutArtImagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -4291,6 +5515,8 @@ export type UserUncheckedUpdateWithoutArtImagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -4527,6 +5753,8 @@ export type UserCreateWithoutArtCollectionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -4668,6 +5896,8 @@ export type UserUncheckedCreateWithoutArtCollectionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -4824,6 +6054,8 @@ export type UserUpdateWithoutArtCollectionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -4965,6 +6197,8 @@ export type UserUncheckedUpdateWithoutArtCollectionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -5105,6 +6339,8 @@ export type UserCreateWithoutBotsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -5246,6 +6482,8 @@ export type UserUncheckedCreateWithoutBotsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -5402,6 +6640,8 @@ export type UserUpdateWithoutBotsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -5543,6 +6783,8 @@ export type UserUncheckedUpdateWithoutBotsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -5683,6 +6925,8 @@ export type UserCreateWithoutCharactersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -5824,6 +7068,8 @@ export type UserUncheckedCreateWithoutCharactersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -5980,6 +7226,8 @@ export type UserUpdateWithoutCharactersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -6121,6 +7369,8 @@ export type UserUncheckedUpdateWithoutCharactersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -6261,6 +7511,8 @@ export type UserCreateWithoutChatsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -6402,6 +7654,8 @@ export type UserUncheckedCreateWithoutChatsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -6558,6 +7812,8 @@ export type UserUpdateWithoutChatsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -6699,6 +7955,8 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -6839,6 +8097,8 @@ export type UserCreateWithoutDreamsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -6980,6 +8240,8 @@ export type UserUncheckedCreateWithoutDreamsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -7136,6 +8398,8 @@ export type UserUpdateWithoutDreamsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -7277,6 +8541,8 @@ export type UserUncheckedUpdateWithoutDreamsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -7417,6 +8683,8 @@ export type UserCreateWithoutProjectsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -7558,6 +8826,8 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -7714,6 +8984,8 @@ export type UserUpdateWithoutProjectsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -7855,6 +9127,8 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -7995,6 +9269,8 @@ export type UserCreateWithoutFacetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -8136,6 +9412,8 @@ export type UserUncheckedCreateWithoutFacetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -8292,6 +9570,8 @@ export type UserUpdateWithoutFacetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -8433,6 +9713,8 @@ export type UserUncheckedUpdateWithoutFacetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -8573,6 +9855,8 @@ export type UserCreateWithoutLogsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -8714,6 +9998,8 @@ export type UserUncheckedCreateWithoutLogsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -8870,6 +10156,8 @@ export type UserUpdateWithoutLogsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -9011,6 +10299,8 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -9151,6 +10441,8 @@ export type UserCreateWithoutManaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -9292,6 +10584,8 @@ export type UserUncheckedCreateWithoutManaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -9448,6 +10742,8 @@ export type UserUpdateWithoutManaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -9589,6 +10885,8 @@ export type UserUncheckedUpdateWithoutManaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -9729,6 +11027,8 @@ export type UserCreateWithoutMissionRemittancesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -9870,6 +11170,8 @@ export type UserUncheckedCreateWithoutMissionRemittancesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -10026,6 +11328,8 @@ export type UserUpdateWithoutMissionRemittancesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -10167,6 +11471,8 @@ export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -10307,6 +11613,8 @@ export type UserCreateWithoutOrdersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -10448,6 +11756,8 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -10604,6 +11914,8 @@ export type UserUpdateWithoutOrdersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -10745,6 +12057,8 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -10885,6 +12199,8 @@ export type UserCreateWithoutEntitlementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -11026,6 +12342,8 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -11182,6 +12500,8 @@ export type UserUpdateWithoutEntitlementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -11323,6 +12643,8 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -11463,6 +12785,8 @@ export type UserCreateWithoutGrantsGivenInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -11604,6 +12928,8 @@ export type UserUncheckedCreateWithoutGrantsGivenInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -11749,6 +13075,8 @@ export type UserCreateWithoutGrantsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -11890,6 +13218,8 @@ export type UserUncheckedCreateWithoutGrantsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -12046,6 +13376,8 @@ export type UserUpdateWithoutGrantsGivenInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -12187,6 +13519,8 @@ export type UserUncheckedUpdateWithoutGrantsGivenInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -12338,6 +13672,8 @@ export type UserUpdateWithoutGrantsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -12479,6 +13815,8 @@ export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -12619,6 +13957,8 @@ export type UserCreateWithoutPacksOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -12760,6 +14100,8 @@ export type UserUncheckedCreateWithoutPacksOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -12916,6 +14258,8 @@ export type UserUpdateWithoutPacksOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -13057,6 +14401,8 @@ export type UserUncheckedUpdateWithoutPacksOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -13197,6 +14543,8 @@ export type UserCreateWithoutAchievementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -13338,6 +14686,8 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -13494,6 +14844,8 @@ export type UserUpdateWithoutAchievementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -13635,6 +14987,8 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -13775,6 +15129,8 @@ export type UserCreateWithoutPitchSheetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -13916,6 +15272,8 @@ export type UserUncheckedCreateWithoutPitchSheetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -14072,6 +15430,8 @@ export type UserUpdateWithoutPitchSheetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -14213,6 +15573,8 @@ export type UserUncheckedUpdateWithoutPitchSheetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -14353,6 +15715,8 @@ export type UserCreateWithoutClaimedPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -14494,6 +15858,8 @@ export type UserUncheckedCreateWithoutClaimedPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -14639,6 +16005,8 @@ export type UserCreateWithoutPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -14780,6 +16148,8 @@ export type UserUncheckedCreateWithoutPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -14936,6 +16306,8 @@ export type UserUpdateWithoutClaimedPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -15077,6 +16449,8 @@ export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -15228,6 +16602,8 @@ export type UserUpdateWithoutPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -15369,6 +16745,8 @@ export type UserUncheckedUpdateWithoutPromptsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -15509,6 +16887,8 @@ export type UserCreateWithoutPlumberLevelsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -15650,6 +17030,8 @@ export type UserUncheckedCreateWithoutPlumberLevelsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -15806,6 +17188,8 @@ export type UserUpdateWithoutPlumberLevelsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -15947,6 +17331,8 @@ export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -16087,6 +17473,8 @@ export type UserCreateWithoutReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -16228,6 +17616,8 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -16384,6 +17774,8 @@ export type UserUpdateWithoutReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -16525,6 +17917,8 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -16665,6 +18059,8 @@ export type UserCreateWithoutResourcesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -16806,6 +18202,8 @@ export type UserUncheckedCreateWithoutResourcesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -16962,6 +18360,8 @@ export type UserUpdateWithoutResourcesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -17103,6 +18503,8 @@ export type UserUncheckedUpdateWithoutResourcesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -17243,6 +18645,8 @@ export type UserCreateWithoutRewardsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -17384,6 +18788,8 @@ export type UserUncheckedCreateWithoutRewardsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -17540,6 +18946,8 @@ export type UserUpdateWithoutRewardsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -17681,6 +19089,8 @@ export type UserUncheckedUpdateWithoutRewardsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -17821,6 +19231,8 @@ export type UserCreateWithoutScenariosInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -17962,6 +19374,8 @@ export type UserUncheckedCreateWithoutScenariosInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -18118,6 +19532,8 @@ export type UserUpdateWithoutScenariosInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -18259,6 +19675,8 @@ export type UserUncheckedUpdateWithoutScenariosInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -18399,6 +19817,8 @@ export type UserCreateWithoutServersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -18540,6 +19960,8 @@ export type UserUncheckedCreateWithoutServersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -18696,6 +20118,8 @@ export type UserUpdateWithoutServersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -18837,6 +20261,8 @@ export type UserUncheckedUpdateWithoutServersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -18977,6 +20403,8 @@ export type UserCreateWithoutSmartIconsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -19118,6 +20546,8 @@ export type UserUncheckedCreateWithoutSmartIconsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -19274,6 +20704,8 @@ export type UserUpdateWithoutSmartIconsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -19415,6 +20847,8 @@ export type UserUncheckedUpdateWithoutSmartIconsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -19555,6 +20989,8 @@ export type UserCreateWithoutThemesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -19696,6 +21132,8 @@ export type UserUncheckedCreateWithoutThemesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -19852,6 +21290,8 @@ export type UserUpdateWithoutThemesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -19993,6 +21433,8 @@ export type UserUncheckedUpdateWithoutThemesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -20133,6 +21575,8 @@ export type UserCreateWithoutStylistClientsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -20274,6 +21718,8 @@ export type UserUncheckedCreateWithoutStylistClientsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -20430,6 +21876,8 @@ export type UserUpdateWithoutStylistClientsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -20571,6 +22019,8 @@ export type UserUncheckedUpdateWithoutStylistClientsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -20711,6 +22161,8 @@ export type UserCreateWithoutStylistAppointmentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -20852,6 +22304,8 @@ export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -21008,6 +22462,8 @@ export type UserUpdateWithoutStylistAppointmentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -21149,6 +22605,8 @@ export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -21289,6 +22747,8 @@ export type UserCreateWithoutArtJobsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -21430,6 +22890,8 @@ export type UserUncheckedCreateWithoutArtJobsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -21586,6 +23048,8 @@ export type UserUpdateWithoutArtJobsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -21727,6 +23191,8 @@ export type UserUncheckedUpdateWithoutArtJobsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -21867,6 +23333,8 @@ export type UserCreateWithoutKarmaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -22008,6 +23476,8 @@ export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -22164,6 +23634,8 @@ export type UserUpdateWithoutKarmaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -22305,6 +23777,8 @@ export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -22445,6 +23919,8 @@ export type UserCreateWithoutReferredByInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -22586,6 +24062,8 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -22731,6 +24209,8 @@ export type UserCreateWithoutReferralsMadeInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -22872,6 +24352,8 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -23028,6 +24510,8 @@ export type UserUpdateWithoutReferredByInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -23169,6 +24653,8 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -23320,6 +24806,8 @@ export type UserUpdateWithoutReferralsMadeInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -23461,6 +24949,8 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -23601,6 +25091,8 @@ export type UserCreateWithoutRelationsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -23742,6 +25234,8 @@ export type UserUncheckedCreateWithoutRelationsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -23887,6 +25381,8 @@ export type UserCreateWithoutRelationsOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -24028,6 +25524,8 @@ export type UserUncheckedCreateWithoutRelationsOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -24184,6 +25682,8 @@ export type UserUpdateWithoutRelationsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -24325,6 +25825,8 @@ export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -24476,6 +25978,8 @@ export type UserUpdateWithoutRelationsOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -24617,6 +26121,8 @@ export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -24757,6 +26263,8 @@ export type UserCreateWithoutUserRolesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -24898,6 +26406,8 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -25054,6 +26564,8 @@ export type UserUpdateWithoutUserRolesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -25195,6 +26707,8 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -25335,6 +26849,8 @@ export type UserCreateWithoutChallengesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -25476,6 +26992,8 @@ export type UserUncheckedCreateWithoutChallengesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -25632,6 +27150,8 @@ export type UserUpdateWithoutChallengesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -25773,6 +27293,8 @@ export type UserUncheckedUpdateWithoutChallengesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -25913,6 +27435,8 @@ export type UserCreateWithoutLifeRunsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -26054,6 +27578,8 @@ export type UserUncheckedCreateWithoutLifeRunsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -26210,6 +27736,8 @@ export type UserUpdateWithoutLifeRunsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -26351,6 +27879,8 @@ export type UserUncheckedUpdateWithoutLifeRunsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -26491,6 +28021,8 @@ export type UserCreateWithoutLifeAchievementUnlocksInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -26632,6 +28164,8 @@ export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -26788,6 +28322,8 @@ export type UserUpdateWithoutLifeAchievementUnlocksInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -26929,6 +28465,8 @@ export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -27069,6 +28607,8 @@ export type UserCreateWithoutAquariumsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -27210,6 +28750,8 @@ export type UserUncheckedCreateWithoutAquariumsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -27366,6 +28908,8 @@ export type UserUpdateWithoutAquariumsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -27507,6 +29051,8 @@ export type UserUncheckedUpdateWithoutAquariumsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -27647,6 +29193,8 @@ export type UserCreateWithoutAquariumCodexEntriesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -27788,6 +29336,8 @@ export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -27944,6 +29494,8 @@ export type UserUpdateWithoutAquariumCodexEntriesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -28085,6 +29637,8 @@ export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -28225,6 +29779,8 @@ export type UserCreateWithoutMonstersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -28366,6 +29922,8 @@ export type UserUncheckedCreateWithoutMonstersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -28522,6 +30080,8 @@ export type UserUpdateWithoutMonstersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -28663,6 +30223,8 @@ export type UserUncheckedUpdateWithoutMonstersInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -28803,6 +30365,8 @@ export type UserCreateWithoutAuthTokensInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -28944,6 +30508,8 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -29100,6 +30666,8 @@ export type UserUpdateWithoutAuthTokensInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -29241,6 +30809,8 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -29381,6 +30951,8 @@ export type UserCreateWithoutAgentCredentialsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -29522,6 +31094,8 @@ export type UserUncheckedCreateWithoutAgentCredentialsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -29678,6 +31252,8 @@ export type UserUpdateWithoutAgentCredentialsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -29819,6 +31395,8 @@ export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -29959,6 +31537,8 @@ export type UserCreateWithoutConversationsInInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -30100,6 +31680,8 @@ export type UserUncheckedCreateWithoutConversationsInInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -30256,6 +31838,8 @@ export type UserUpdateWithoutConversationsInInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -30397,6 +31981,8 @@ export type UserUncheckedUpdateWithoutConversationsInInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -30537,6 +32123,8 @@ export type UserCreateWithoutSentMessagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -30678,6 +32266,8 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -30834,6 +32424,8 @@ export type UserUpdateWithoutSentMessagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -30975,6 +32567,8 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -31115,6 +32709,8 @@ export type UserCreateWithoutActedNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -31256,6 +32852,8 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -31401,6 +32999,8 @@ export type UserCreateWithoutNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -31542,6 +33142,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -31698,6 +33300,8 @@ export type UserUpdateWithoutActedNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -31839,6 +33443,8 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -31990,6 +33596,8 @@ export type UserUpdateWithoutNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -32131,6 +33739,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -32271,6 +33881,8 @@ export type UserCreateWithoutGithubInstallationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -32412,6 +34024,8 @@ export type UserUncheckedCreateWithoutGithubInstallationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -32568,6 +34182,8 @@ export type UserUpdateWithoutGithubInstallationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -32709,6 +34325,8 @@ export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -32849,6 +34467,8 @@ export type UserCreateWithoutAppReposInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -32990,6 +34610,8 @@ export type UserUncheckedCreateWithoutAppReposInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -33146,6 +34768,8 @@ export type UserUpdateWithoutAppReposInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -33287,6 +34911,8 @@ export type UserUncheckedUpdateWithoutAppReposInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -33427,6 +35053,8 @@ export type UserCreateWithoutSpaceCouchAlienGuideInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -33568,6 +35196,8 @@ export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -33724,6 +35354,8 @@ export type UserUpdateWithoutSpaceCouchAlienGuideInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -33865,6 +35497,8 @@ export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -34005,6 +35639,8 @@ export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -34146,6 +35782,8 @@ export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -34302,6 +35940,8 @@ export type UserUpdateWithoutSpaceCouchVoyageSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -34443,6 +36083,8 @@ export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -34583,6 +36225,8 @@ export type UserCreateWithoutSlimeCityAccountInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -34724,6 +36368,8 @@ export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -34880,6 +36526,8 @@ export type UserUpdateWithoutSlimeCityAccountInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -35021,6 +36669,8 @@ export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -35161,6 +36811,8 @@ export type UserCreateWithoutZuzuGamebookSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -35302,6 +36954,8 @@ export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -35458,6 +37112,8 @@ export type UserUpdateWithoutZuzuGamebookSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -35599,6 +37255,8 @@ export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -35739,6 +37397,8 @@ export type UserCreateWithoutSlimeCityMatchesInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -35880,6 +37540,8 @@ export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -36036,6 +37698,8 @@ export type UserUpdateWithoutSlimeCityMatchesInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -36177,6 +37841,8 @@ export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -36317,6 +37983,8 @@ export type UserCreateWithoutArcadeCabinetSavesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -36458,6 +38126,8 @@ export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -36614,6 +38284,8 @@ export type UserUpdateWithoutArcadeCabinetSavesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -36755,6 +38427,8 @@ export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -36895,6 +38569,8 @@ export type UserCreateWithoutAsyncGameMatchMembersInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -37036,6 +38712,8 @@ export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -37192,6 +38870,8 @@ export type UserUpdateWithoutAsyncGameMatchMembersInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -37333,6 +39013,8 @@ export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -37473,6 +39155,8 @@ export type UserCreateWithoutDailyDreamRequestsInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -37614,6 +39298,8 @@ export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -37770,6 +39456,8 @@ export type UserUpdateWithoutDailyDreamRequestsInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -37911,6 +39599,8 @@ export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -38052,6 +39742,8 @@ export type UserCreateWithoutSerendipityCommandsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -38193,6 +39885,8 @@ export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -38349,6 +40043,8 @@ export type UserUpdateWithoutSerendipityCommandsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -38490,6 +40186,8 @@ export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -38630,6 +40328,8 @@ export type UserCreateWithoutDailyDreamArtSetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -38771,6 +40471,8 @@ export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -38927,6 +40629,8 @@ export type UserUpdateWithoutDailyDreamArtSetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -39068,6 +40772,8 @@ export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -39208,6 +40914,8 @@ export type UserCreateWithoutDailyDreamFeedbackInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
@@ -39349,6 +41057,8 @@ export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
@@ -39505,6 +41215,8 @@ export type UserUpdateWithoutDailyDreamFeedbackInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
@@ -39646,6 +41358,8 @@ export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
@@ -39786,6 +41500,8 @@ export type UserCreateWithoutDailyDreamPitchReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
@@ -39927,6 +41643,8 @@ export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
@@ -40083,6 +41801,8 @@ export type UserUpdateWithoutDailyDreamPitchReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
@@ -40224,6 +41944,8 @@ export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
@@ -40364,6 +42086,8 @@ export type UserCreateWithoutDailyDreamCommentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
@@ -40505,6 +42229,8 @@ export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
@@ -40661,6 +42387,8 @@ export type UserUpdateWithoutDailyDreamCommentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
@@ -40802,6 +42530,8 @@ export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
@@ -40942,6 +42672,8 @@ export type UserCreateWithoutCharacterVoiceSettingsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
@@ -41083,6 +42815,8 @@ export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
@@ -41239,6 +42973,8 @@ export type UserUpdateWithoutCharacterVoiceSettingsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -41380,6 +43116,8 @@ export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -41595,6 +43333,8 @@ export type UserUpdateWithoutArtImageInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
@@ -41736,6 +43476,8 @@ export type UserUncheckedUpdateWithoutArtImageInput = {
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
@@ -41880,6 +43622,8 @@ export type UserCountOutputType = {
   SlimeCityMatches: number
   AsyncGameMatchMembers: number
   DailyDreamRequests: number
+  DailyDreamPresets: number
+  DailyDreamPresetBatchLines: number
   DailyDreamFeedback: number
   DailyDreamComments: number
   DailyDreamPitchReactions: number
@@ -41943,6 +43687,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   SlimeCityMatches?: boolean | UserCountOutputTypeCountSlimeCityMatchesArgs
   AsyncGameMatchMembers?: boolean | UserCountOutputTypeCountAsyncGameMatchMembersArgs
   DailyDreamRequests?: boolean | UserCountOutputTypeCountDailyDreamRequestsArgs
+  DailyDreamPresets?: boolean | UserCountOutputTypeCountDailyDreamPresetsArgs
+  DailyDreamPresetBatchLines?: boolean | UserCountOutputTypeCountDailyDreamPresetBatchLinesArgs
   DailyDreamFeedback?: boolean | UserCountOutputTypeCountDailyDreamFeedbackArgs
   DailyDreamComments?: boolean | UserCountOutputTypeCountDailyDreamCommentsArgs
   DailyDreamPitchReactions?: boolean | UserCountOutputTypeCountDailyDreamPitchReactionsArgs
@@ -42342,6 +44088,20 @@ export type UserCountOutputTypeCountDailyDreamRequestsArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountDailyDreamPresetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyDreamPresetWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDailyDreamPresetBatchLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyDreamPresetBatchLineWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountDailyDreamFeedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DailyDreamFeedbackWhereInput
 }
@@ -42517,6 +44277,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   SlimeCityMatches?: boolean | Prisma.User$SlimeCityMatchesArgs<ExtArgs>
   AsyncGameMatchMembers?: boolean | Prisma.User$AsyncGameMatchMembersArgs<ExtArgs>
   DailyDreamRequests?: boolean | Prisma.User$DailyDreamRequestsArgs<ExtArgs>
+  DailyDreamPresets?: boolean | Prisma.User$DailyDreamPresetsArgs<ExtArgs>
+  DailyDreamPresetBatchLines?: boolean | Prisma.User$DailyDreamPresetBatchLinesArgs<ExtArgs>
   DailyDreamFeedback?: boolean | Prisma.User$DailyDreamFeedbackArgs<ExtArgs>
   DailyDreamComments?: boolean | Prisma.User$DailyDreamCommentsArgs<ExtArgs>
   DailyDreamPitchReactions?: boolean | Prisma.User$DailyDreamPitchReactionsArgs<ExtArgs>
@@ -42667,6 +44429,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   SlimeCityMatches?: boolean | Prisma.User$SlimeCityMatchesArgs<ExtArgs>
   AsyncGameMatchMembers?: boolean | Prisma.User$AsyncGameMatchMembersArgs<ExtArgs>
   DailyDreamRequests?: boolean | Prisma.User$DailyDreamRequestsArgs<ExtArgs>
+  DailyDreamPresets?: boolean | Prisma.User$DailyDreamPresetsArgs<ExtArgs>
+  DailyDreamPresetBatchLines?: boolean | Prisma.User$DailyDreamPresetBatchLinesArgs<ExtArgs>
   DailyDreamFeedback?: boolean | Prisma.User$DailyDreamFeedbackArgs<ExtArgs>
   DailyDreamComments?: boolean | Prisma.User$DailyDreamCommentsArgs<ExtArgs>
   DailyDreamPitchReactions?: boolean | Prisma.User$DailyDreamPitchReactionsArgs<ExtArgs>
@@ -42739,6 +44503,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     SlimeCityMatches: Prisma.$SlimeCityMatchPayload<ExtArgs>[]
     AsyncGameMatchMembers: Prisma.$AsyncGameMatchMemberPayload<ExtArgs>[]
     DailyDreamRequests: Prisma.$DailyDreamRequestPayload<ExtArgs>[]
+    DailyDreamPresets: Prisma.$DailyDreamPresetPayload<ExtArgs>[]
+    DailyDreamPresetBatchLines: Prisma.$DailyDreamPresetBatchLinePayload<ExtArgs>[]
     DailyDreamFeedback: Prisma.$DailyDreamFeedbackPayload<ExtArgs>[]
     DailyDreamComments: Prisma.$DailyDreamCommentPayload<ExtArgs>[]
     DailyDreamPitchReactions: Prisma.$DailyDreamPitchReactionPayload<ExtArgs>[]
@@ -43221,6 +44987,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   SlimeCityMatches<T extends Prisma.User$SlimeCityMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SlimeCityMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SlimeCityMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   AsyncGameMatchMembers<T extends Prisma.User$AsyncGameMatchMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$AsyncGameMatchMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AsyncGameMatchMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   DailyDreamRequests<T extends Prisma.User$DailyDreamRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  DailyDreamPresets<T extends Prisma.User$DailyDreamPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  DailyDreamPresetBatchLines<T extends Prisma.User$DailyDreamPresetBatchLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamPresetBatchLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamPresetBatchLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   DailyDreamFeedback<T extends Prisma.User$DailyDreamFeedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamFeedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   DailyDreamComments<T extends Prisma.User$DailyDreamCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   DailyDreamPitchReactions<T extends Prisma.User$DailyDreamPitchReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamPitchReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamPitchReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -45085,6 +46853,54 @@ export type User$DailyDreamRequestsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.DailyDreamRequestScalarFieldEnum | Prisma.DailyDreamRequestScalarFieldEnum[]
+}
+
+/**
+ * User.DailyDreamPresets
+ */
+export type User$DailyDreamPresetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyDreamPreset
+   */
+  select?: Prisma.DailyDreamPresetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyDreamPreset
+   */
+  omit?: Prisma.DailyDreamPresetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyDreamPresetInclude<ExtArgs> | null
+  where?: Prisma.DailyDreamPresetWhereInput
+  orderBy?: Prisma.DailyDreamPresetOrderByWithRelationInput | Prisma.DailyDreamPresetOrderByWithRelationInput[]
+  cursor?: Prisma.DailyDreamPresetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyDreamPresetScalarFieldEnum | Prisma.DailyDreamPresetScalarFieldEnum[]
+}
+
+/**
+ * User.DailyDreamPresetBatchLines
+ */
+export type User$DailyDreamPresetBatchLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyDreamPresetBatchLine
+   */
+  select?: Prisma.DailyDreamPresetBatchLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyDreamPresetBatchLine
+   */
+  omit?: Prisma.DailyDreamPresetBatchLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyDreamPresetBatchLineInclude<ExtArgs> | null
+  where?: Prisma.DailyDreamPresetBatchLineWhereInput
+  orderBy?: Prisma.DailyDreamPresetBatchLineOrderByWithRelationInput | Prisma.DailyDreamPresetBatchLineOrderByWithRelationInput[]
+  cursor?: Prisma.DailyDreamPresetBatchLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyDreamPresetBatchLineScalarFieldEnum | Prisma.DailyDreamPresetBatchLineScalarFieldEnum[]
 }
 
 /**

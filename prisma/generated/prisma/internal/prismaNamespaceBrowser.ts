@@ -88,6 +88,8 @@ export const ModelName = {
   CollectibleOwnership: 'CollectibleOwnership',
   CollectiblePull: 'CollectiblePull',
   CollectibleArt: 'CollectibleArt',
+  DailyDreamPreset: 'DailyDreamPreset',
+  DailyDreamPresetBatchLine: 'DailyDreamPresetBatchLine',
   FacetAlias: 'FacetAlias',
   FacetProfile: 'FacetProfile',
   CharacterFacet: 'CharacterFacet',
@@ -899,6 +901,45 @@ export const CollectibleArtScalarFieldEnum = {
 } as const
 
 export type CollectibleArtScalarFieldEnum = (typeof CollectibleArtScalarFieldEnum)[keyof typeof CollectibleArtScalarFieldEnum]
+
+
+export const DailyDreamPresetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  presetKey: 'presetKey',
+  revision: 'revision',
+  name: 'name',
+  description: 'description',
+  coverKey: 'coverKey',
+  input: 'input',
+  isPublic: 'isPublic',
+  isMature: 'isMature',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamPresetScalarFieldEnum = (typeof DailyDreamPresetScalarFieldEnum)[keyof typeof DailyDreamPresetScalarFieldEnum]
+
+
+export const DailyDreamPresetBatchLineScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  batchKey: 'batchKey',
+  lineKey: 'lineKey',
+  sourceKind: 'sourceKind',
+  sourceKey: 'sourceKey',
+  sourceRevision: 'sourceRevision',
+  name: 'name',
+  quantity: 'quantity',
+  pitchCount: 'pitchCount',
+  snapshot: 'snapshot',
+  isPublic: 'isPublic',
+  isMature: 'isMature',
+  createdAt: 'createdAt'
+} as const
+
+export type DailyDreamPresetBatchLineScalarFieldEnum = (typeof DailyDreamPresetBatchLineScalarFieldEnum)[keyof typeof DailyDreamPresetBatchLineScalarFieldEnum]
 
 
 export const FacetAliasScalarFieldEnum = {
@@ -3508,6 +3549,8 @@ export const DailyDreamRequestScalarFieldEnum = {
   isMature: 'isMature',
   input: 'input',
   submittedAt: 'submittedAt',
+  presetBatchLineId: 'presetBatchLineId',
+  presetOrdinal: 'presetOrdinal',
   provider: 'provider',
   queuePosition: 'queuePosition',
   leaseToken: 'leaseToken',
@@ -4268,6 +4311,44 @@ export const CollectibleArtOrderByRelevanceFieldEnum = {
 export type CollectibleArtOrderByRelevanceFieldEnum = (typeof CollectibleArtOrderByRelevanceFieldEnum)[keyof typeof CollectibleArtOrderByRelevanceFieldEnum]
 
 
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const DailyDreamPresetOrderByRelevanceFieldEnum = {
+  presetKey: 'presetKey',
+  name: 'name',
+  description: 'description',
+  coverKey: 'coverKey'
+} as const
+
+export type DailyDreamPresetOrderByRelevanceFieldEnum = (typeof DailyDreamPresetOrderByRelevanceFieldEnum)[keyof typeof DailyDreamPresetOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamPresetBatchLineOrderByRelevanceFieldEnum = {
+  batchKey: 'batchKey',
+  lineKey: 'lineKey',
+  sourceKind: 'sourceKind',
+  sourceKey: 'sourceKey',
+  name: 'name'
+} as const
+
+export type DailyDreamPresetBatchLineOrderByRelevanceFieldEnum = (typeof DailyDreamPresetBatchLineOrderByRelevanceFieldEnum)[keyof typeof DailyDreamPresetBatchLineOrderByRelevanceFieldEnum]
+
+
 export const FacetAliasOrderByRelevanceFieldEnum = {
   alias: 'alias',
   lookupKey: 'lookupKey'
@@ -4591,23 +4672,6 @@ export const RainbowPageRequestOrderByRelevanceFieldEnum = {
 } as const
 
 export type RainbowPageRequestOrderByRelevanceFieldEnum = (typeof RainbowPageRequestOrderByRelevanceFieldEnum)[keyof typeof RainbowPageRequestOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const RainbowPageStyleOrderByRelevanceFieldEnum = {

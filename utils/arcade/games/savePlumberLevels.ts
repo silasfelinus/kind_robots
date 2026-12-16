@@ -412,6 +412,13 @@ export type WildwaterDef = {
    * crest row `top` and carries her upward with it, ahead of the soot.
    */
   lanternsFly?: { col: number; width: number; top: number; bottom: number }[]
+  /**
+   * Market Folds Up (GEN2-WORLDS.md 7-3 Midnight Plumbing Bazaar): the stalls
+   * fold into one tall tower while Wildwater lasts. The tower stands over
+   * columns `from`..`to` from its crown row `top` down to the street row
+   * `bottom`; its folded awnings are the Wildwater-only `steps`.
+   */
+  marketFolds?: { from: number; to: number; top: number; bottom: number }
 }
 
 /**
@@ -7729,6 +7736,23 @@ function bazaarDrainRows(spine: string[]): string[] {
   })
 }
 
+/** Wildwater, "Market Folds Up": the Wild Tap stands on the bazaar street
+ * past the pennant. Turned, the stalls fold into one tall tower whose awnings
+ * zigzag up from the street to a crown where the Pearl waits. The awnings are
+ * Wildwater-only, so the ordinary street and the three paid roads are
+ * unchanged. */
+export const MARKET_FOLDS = {
+  tap: { col: 205, row: 16 },
+  pearl: { col: 214, row: 4 },
+  tower: { from: 207, to: 218, top: 4, bottom: 15 },
+  steps: [
+    { row: 13, from: 207, to: 212 },
+    { row: 10, from: 213, to: 218 },
+    { row: 7, from: 207, to: 212 },
+    { row: 4, from: 211, to: 218 },
+  ],
+}
+
 export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-1',
@@ -7819,6 +7843,13 @@ export const WORLD_SEVEN: StageDef[] = [
     code: '7-3',
     name: 'Midnight Plumbing Bazaar',
     secretExit: BAZAAR_DRAIN.valve,
+    wildwater: {
+      name: 'Market Folds Up',
+      tap: MARKET_FOLDS.tap,
+      pearl: MARKET_FOLDS.pearl,
+      steps: MARKET_FOLDS.steps,
+      marketFolds: MARKET_FOLDS.tower,
+    },
     rows: bazaarDrainRows([
       '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '...............................................................................................................................................................................................................................................................BBBBBBBBBBBBB........................................................................................................................................................................................',

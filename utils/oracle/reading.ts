@@ -5,6 +5,7 @@
 
 import { seededRandom } from './rng'
 import { ORACLE_SPREADS } from './spreads'
+import { positionPairFor } from './tones/positionEditorial'
 import type {
   OracleCard,
   OracleContent,
@@ -62,7 +63,7 @@ export const passageFor = (
   return `${frame.replace('{card}', name)} ${meaning}`
 }
 
-/** Special pair first, then the energy pair keyed by shared/differing orientation. */
+/** Special pair, then actual position/card context, then the legacy energy pair. */
 export const pairTextFor = (
   content: OracleContent,
   a: OracleDrawnCard,
@@ -70,6 +71,10 @@ export const pairTextFor = (
 ): string | null => {
   const special = content.specialPairs[sortedPairKey(a.card.id, b.card.id)]
   if (special) return special
+  const contextual = content.editorialReader
+    ? positionPairFor(content.editorialReader, a, b)
+    : null
+  if (contextual) return contextual
   const kind: OraclePairKind =
     a.orientation === b.orientation ? 'echo' : 'contrast'
   return (

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ORACLE_CARDS, ORACLE_CARD_BY_ID } from '../oracle/content'
+import {
+  ORACLE_CARDS,
+  ORACLE_CARD_BY_ID,
+  ORACLE_CONTENT,
+} from '../oracle/content'
 import { ORACLE_READER_LIST } from '../oracle/readers'
 import { buildReading, composeReading, pairTextFor } from '../oracle/reading'
 import { ORACLE_SPREADS } from '../oracle/spreads'
@@ -39,6 +43,9 @@ for (const reader of ORACLE_READER_LIST) {
       assert.equal(reading.transitions.length, reading.cards.length)
       assert.equal(reading.transitions.at(-1), null)
       assert.deepEqual(reading.transitions.filter(Boolean), reading.pairs)
+      assert.equal(reading.pairs.length, reading.cards.length - 1)
+      assert.equal(new Set(reading.pairs).size, reading.pairs.length)
+      assert.ok(reading.pairs.every((pair) => pair.split(/\s+/).length <= 50))
       const body = [reading.opening]
       for (const [index, card] of reading.cards.entries()) {
         body.push(reading.passages[index]!)
@@ -56,6 +63,32 @@ for (const reader of ORACLE_READER_LIST) {
     }
   }
   const positions = ORACLE_SPREADS.three.positions
+  const contextualPast = {
+    card: ORACLE_CARD_BY_ID['the-fair-scale']!,
+    orientation: 'reversed' as const,
+    position: positions[0]!,
+  }
+  const contextualPresent = {
+    card: ORACLE_CARD_BY_ID['seven-of-breezes']!,
+    orientation: 'upright' as const,
+    position: positions[1]!,
+  }
+  const contextual = pairTextFor(
+    reader.content,
+    contextualPast,
+    contextualPresent,
+  )
+  assert.ok(contextual?.includes('judgment blurred by anger'))
+  assert.ok(contextual?.includes('finding an honest route'))
+  assert.notEqual(
+    contextual,
+    pairTextFor(ORACLE_CONTENT, contextualPast, contextualPresent),
+  )
+  const uprightPast = { ...contextualPast, orientation: 'upright' as const }
+  assert.notEqual(
+    contextual,
+    pairTextFor(reader.content, uprightPast, contextualPresent),
+  )
   const cards = [
     {
       card: ORACLE_CARD_BY_ID['the-moon-pool']!,

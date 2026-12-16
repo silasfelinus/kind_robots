@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
 import {
+  effectiveDailyDreamImageModel,
   normalizeDailyDreamInput,
   type DailyDreamOutputKind,
 } from '../../utils/dailyDreamRequest'
+import type { DailyDreamResolvedImageModel } from './dailyDreamImageWorkflow'
 import { normalizeCompactArtPrompt } from '../../utils/compactArtPrompt'
 
 type Context = {
@@ -16,6 +18,7 @@ type Context = {
   outputs: readonly {
     key: string
     recipePhrases?: readonly string[]
+    imageModel?: DailyDreamResolvedImageModel
     facets: readonly { id: number; clause: string }[]
     references: readonly {
       id: number
@@ -97,6 +100,17 @@ export function planDailyDreamCreation(args: {
       row.entityType !== null
     )
       invalid()
+    const choice = effectiveDailyDreamImageModel(input, spec)
+    const model = context.imageModel
+    if (
+      (choice && !model) ||
+      (!choice && model) ||
+      (choice && model && choice.engine !== model.engine) ||
+      (choice?.engine === 'comfy' &&
+        model?.engine === 'comfy' &&
+        choice.checkpointId !== model.checkpointId)
+    )
+      invalid()
     const selected = row.Pitches.find(
       (p) => p.id === row.selectedPitchId && p.round === row.pitchRound,
     )
@@ -116,6 +130,7 @@ export function planDailyDreamCreation(args: {
       ...(context.recipePhrases?.length
         ? { recipePhrases: context.recipePhrases }
         : {}),
+      ...(context.imageModel ? { imageModel: context.imageModel } : {}),
       facets: context.facets,
       references: context.references,
       artKey: dailyDreamCreationArtKey(args.requestId, row.id),

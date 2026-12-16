@@ -1474,3 +1474,34 @@ assert.ok(catalogSource.includes('visibilityWhere'))
 assert.ok(catalogSource.includes('viewerShowsMature'))
 assert.ok(catalogSource.includes('id: choice.checkpointId'))
 assert.ok(catalogSource.includes('nextAfter'))
+
+const chosenArt = buildDailyDreamCreationArt({
+  ...artInput,
+  spec: {
+    ...artInput.spec,
+    imageModel: { engine: 'comfy', checkpointId: 17, ...namedModel },
+  },
+})
+const chosenPayload = JSON.parse(chosenArt.payload)
+assert.equal(chosenPayload.engine, 'comfy')
+assert.equal(chosenPayload.workflow['1'].inputs.ckpt_name, 'pony/test.safetensors')
+assert.notEqual(chosenPayload.dreamStudioCreation.contextDigest, digest)
+
+const explicitInput = {
+  ...normalizeDailyDreamInput(creationArgs.input),
+  sharedImageModel: { engine: 'comfy' as const, checkpointId: 17 },
+}
+assert.throws(() => planDailyDreamCreation({ ...creationArgs, input: explicitInput }))
+const modelPlan = planDailyDreamCreation({
+  ...creationArgs,
+  input: explicitInput,
+  context: {
+    ...creationArgs.context,
+    outputs: creationArgs.context.outputs.map((output) => ({
+      ...output,
+      imageModel: { engine: 'comfy' as const, checkpointId: 17, ...namedModel },
+    })),
+  },
+})
+assert.notEqual(modelPlan.planKey, creation.planKey)
+assert.equal(modelPlan.outputs[0]?.imageModel?.engine, 'comfy')

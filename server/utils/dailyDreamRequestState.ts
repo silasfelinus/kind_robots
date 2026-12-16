@@ -19,7 +19,15 @@ import {
   type DailyDreamSelectionInput,
 } from '~/utils/dailyDreamLifecycle'
 import { normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
-import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
+import {
+  readDailyDreamStoredInput,
+  withDailyDreamImageModelDigests,
+  type DailyDreamImageModelDigests,
+} from '~/utils/dailyDreamStoredInput'
+import {
+  assertDailyDreamImageModelDigests,
+  resolveDailyDreamOutputModels,
+} from './dailyDreamImageModels'
 
 /** Owner view of a request: its outputs and their pitches, newest round first. */
 export const dailyDreamRequestInclude = {
@@ -65,6 +73,7 @@ export async function submitDailyDreamRequest(
   id: number,
   revision: number,
   auth: DailyDreamMemberAuth,
+  expectedModels?: DailyDreamImageModelDigests,
 ) {
   const existing = await loadOwned(id, auth)
   if (!existing) {
@@ -89,6 +98,9 @@ export async function submitDailyDreamRequest(
     auth,
   )
   const input = normalizeDailyDreamInput(draft.input)
+  const { digests } = await resolveDailyDreamOutputModels(auth, draft, input)
+  if (expectedModels !== undefined)
+    assertDailyDreamImageModelDigests(digests, expectedModels)
   const next = dailyDreamSubmittedStatus(input.pitchCount)
   const where = { id, ...dailyDreamDraftWhere(auth) }
 
@@ -101,6 +113,7 @@ export async function submitDailyDreamRequest(
       where: { ...where, revision, status: 'DRAFT' },
       data: {
         status: next.request,
+        input: withDailyDreamImageModelDigests(input, digests),
         submittedAt: new Date(),
         provider: input.provider,
         queuePosition: (last._max.queuePosition ?? 0) + 1,

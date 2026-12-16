@@ -9,7 +9,11 @@ import {
   dailyDreamOwnerOmit,
   dailyDreamRequestInclude,
 } from './dailyDreamRequestState'
-import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
+import {
+  readDailyDreamStoredInput,
+  withDailyDreamImageModelDigests,
+} from '~/utils/dailyDreamStoredInput'
+import { resolveDailyDreamOutputModels } from './dailyDreamImageModels'
 import {
   dailyDreamCanEditQueued,
   dailyDreamSameQueuedShape,
@@ -53,6 +57,7 @@ export async function editQueuedDailyDream(
       message:
         'Queued edits preserve output types, output count and pitch count. Cancel and compose a new request to change the structure.',
     })
+  const { digests } = await resolveDailyDreamOutputModels(auth, draft, draft.input)
   const result = await prisma.dailyDreamRequest.updateMany({
     where: {
       id,
@@ -65,6 +70,7 @@ export async function editQueuedDailyDream(
     },
     data: {
       ...draft,
+      input: withDailyDreamImageModelDigests(draft.input, digests),
       provider: draft.input.provider,
       providerState: null,
       revision: { increment: 1 },

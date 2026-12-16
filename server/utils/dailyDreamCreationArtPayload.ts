@@ -32,7 +32,7 @@ export type CreationArtScope = {
 type OutputSpec = DailyDreamCreationPlan['outputs'][number]
 type CreationArtContext = Pick<
   OutputSpec,
-  'facets' | 'references' | 'recipePhrases'
+  'facets' | 'references' | 'recipePhrases' | 'imageModel'
 >
 type CreationEntity = {
   entityType: 'dream' | 'character' | 'reward' | 'scenario'
@@ -48,6 +48,7 @@ export function creationArtContextDigest(
       scope,
       facets: context.facets,
       references: context.references,
+      ...(context.imageModel ? { imageModel: context.imageModel } : {}),
       ...(context.recipePhrases?.length
         ? { recipePhrases: context.recipePhrases }
         : {}),
@@ -86,8 +87,9 @@ export function buildDailyDreamCreationArt(input: {
         .filter(Boolean),
     ),
   ]
+  const model = spec.imageModel ?? { engine: 'krea2' as const }
   const allowance = compactArtReferenceAllowance(
-    compactArtReferenceBudget('krea2'),
+    compactArtReferenceBudget(model.engine, model.engine === 'comfy' ? model.family : null),
     contextClauses.length,
   )
   const base = text.artPrompt.replace(/\s+/g, ' ').trim()
@@ -100,14 +102,20 @@ export function buildDailyDreamCreationArt(input: {
   const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
   const wide = spec.kind === 'Location' || spec.kind === 'Scenario'
   const workflow = buildDailyDreamImageWorkflow(
-    { engine: 'krea2' },
+    model,
     promptString,
     seed,
     wide,
   )
   const raw = {
-    engine: 'krea2',
+    engine: model.engine,
     workflow,
+    ...(model.engine === 'comfy' ? {
+      resources: {
+        checkpointResourceId: model.checkpointId,
+        checkpointName: model.checkpoint,
+      },
+    } : {}),
     promptString,
     requestKey,
     save: {

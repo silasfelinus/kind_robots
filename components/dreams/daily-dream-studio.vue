@@ -94,6 +94,15 @@
                 fixed-only
               />
             </div>
+            <daily-dream-image-model-picker
+              :key="viewerKey + ':shared-model'"
+              v-model="sharedImageModel"
+              label="Recipe image model"
+              default-label="Default · Krea 2"
+              :is-public="visibility === 'public'"
+              :is-mature="mature"
+              :disabled="busy"
+            />
             <daily-dream-recipe-editor
               v-model="sharedIngredients"
               label="Shared recipe"
@@ -419,6 +428,15 @@
                   label="Resources"
                   fixed-only
                   @update:model-value="output.references = $event"
+                />
+                <daily-dream-image-model-picker
+                  :key="viewerKey + ':' + output.key + ':model'"
+                  v-model="output.imageModel"
+                  label="Image model for this piece"
+                  default-label="Inherit recipe model"
+                  :is-public="visibility === 'public'"
+                  :is-mature="mature"
+                  :disabled="busy"
                 />
                 <daily-dream-recipe-editor
                   :model-value="output.ingredients ?? []"
@@ -749,6 +767,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
+import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
 import type { DailyDreamPresetCard } from '@/utils/dailyDreamPresets'
 import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
@@ -847,6 +866,7 @@ const sharedDirection = ref('')
 const sharedFacetIds = ref<number[]>([])
 const sharedReferences = ref<DailyDreamReference[]>([])
 const sharedIngredients = ref<DailyDreamRecipeSlot[]>([])
+const sharedImageModel = ref<DailyDreamImageModelChoice>()
 const recipeVersion = ref<1 | 2>(1)
 const provider = ref<'agent' | 'local'>('agent')
 const pitchCount = ref(3)
@@ -1003,6 +1023,7 @@ function resetDraft() {
   sharedFacetIds.value = []
   sharedReferences.value = []
   sharedIngredients.value = []
+  sharedImageModel.value = undefined
   recipeVersion.value = 1
   provider.value = 'agent'
   pitchCount.value = 3
@@ -1038,6 +1059,7 @@ function openDraft(draft: DailyDreamDraft) {
   sharedIngredients.value = (draft.input.sharedIngredients ?? []).map(
     (slot) => ({ ...slot }),
   )
+  sharedImageModel.value = draft.input.sharedImageModel
   recipeVersion.value = draft.input.version
   provider.value =
     draft.status === 'DRAFT'
@@ -1066,6 +1088,7 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   sharedIngredients.value = (input.sharedIngredients ?? []).map((slot) => ({
     ...slot,
   }))
+  sharedImageModel.value = input.sharedImageModel
   recipeVersion.value = input.version
   provider.value = input.provider
   pitchCount.value = input.pitchCount
@@ -1103,6 +1126,7 @@ async function savePreset() {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
+      ...(sharedImageModel.value ? { sharedImageModel: sharedImageModel.value } : {}),
       outputs: outputs.value,
     })
     await presets.save(
@@ -1150,6 +1174,7 @@ async function saveDraft(submit = false) {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
+      ...(sharedImageModel.value ? { sharedImageModel: sharedImageModel.value } : {}),
       outputs: outputs.value,
     })
     if (input.version === 2) {

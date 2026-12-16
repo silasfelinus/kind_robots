@@ -1081,3 +1081,12 @@ assert.equal(
   }).allowed,
   true,
 )
+
+const holodeckPage = readFileSync('pages/admin/holodeck.vue', 'utf8')
+const holodeckStore = readFileSync('stores/holodeckStore.ts', 'utf8')
+assert.ok(holodeckPage.includes('@click="store.returnToThreshold()"'))
+assert.ok(holodeckPage.includes('holodeck-threshold-art-receipt'))
+assert.ok(holodeckPage.includes('holodeck-picker-art-receipt'))
+assert.ok(holodeckStore.includes('function returnToThreshold()'))
+assert.ok(existsSync('public/title-art/admin-holodeck.webp'))
+assert.equal(PROJECT_PLACEMENTS.holodeck?.route, '/admin/holodeck')

@@ -18,7 +18,9 @@ tutorial:
     The Threshold shows original private Holodeck concept art. Choose a
     location from the catalog to preview its existing artwork and
     prepare a room draft. Search by title or description, then select a card.
-    Use Threshold to return to the landing illustration. Drafts are temporary and never create a live room. Ferngrotto connection,
+    Use Threshold to return to the landing illustration without losing the draft.
+    The art receipts report Loaded only after the browser decodes the image.
+    Drafts are temporary and never create a live room. Ferngrotto connection,
     persistent room creation, shared avatars and scene editing will become
     available when the room service is connected. The preview is reference art,
     not a rendered 3D scene. Refresh reloads the authorized location catalog.

@@ -9968,6 +9968,10 @@ export const HALL_OF_HUMS: StageDef = {
 export const TEAHOUSE_NODE_ID = '7-h'
 export const TEAHOUSE_SCREEN_OFFSET = 64
 export const TEAHOUSE_WHISTLE_TICKS = 540
+export const TEAHOUSE_PATROLS = [
+  { room: 1, from: 76, to: 91, knight: 83 },
+  { room: 6, from: 36, to: 51, knight: 44 },
+] as const
 export const TEAHOUSE_ROOMS: readonly MazeRoom[] = [
   'Lantern Foyer',
   'Silk Screen Gallery',
@@ -10001,6 +10005,18 @@ export const TEAHOUSE: StageDef = {
         if (room === 2 && local === TEAHOUSE_SCREEN_OFFSET) return 'K'
         if (room === 4 && local === TEAHOUSE_SCREEN_OFFSET + 8) return '*'
         if (local > 8 && local < 120 && local % 13 === 0) return 'o'
+      }
+      const patrol = TEAHOUSE_PATROLS.find((p) => p.room === room)
+      if (patrol) {
+        if (row === 13 && local >= patrol.from && local <= patrol.to)
+          return 'B'
+        if (row === 12 && local === patrol.knight) return 'T'
+        if (row === 12 && (local === patrol.from + 1 || local === patrol.to - 1))
+          return 'o'
+        if (row === 17 && local >= patrol.from - 5 && local <= patrol.from - 1)
+          return '='
+        if (row === 15 && local >= patrol.from - 2 && local <= patrol.from + 2)
+          return '='
       }
       if (room === 3 && row === 17 && local >= 40 && local <= 49) return '='
       if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2)

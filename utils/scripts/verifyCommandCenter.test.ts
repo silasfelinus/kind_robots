@@ -364,15 +364,29 @@ const activePlex = plexCounts({
   MediaContainer: {
     size: 3,
     Metadata: [
-      { User: { id: 1, title: 'Private user' }, title: 'Private movie', Player: { state: 'playing' }, TranscodeSession: { videoDecision: 'transcode' } },
-      { User: { id: '1' }, Player: { state: 'paused' }, TranscodeSession: { videoDecision: 'copy', audioDecision: 'copy' } },
+      {
+        User: { id: 1, title: 'Private user' },
+        title: 'Private movie',
+        Player: { state: 'playing' },
+        TranscodeSession: { videoDecision: 'transcode' },
+      },
+      {
+        User: { id: '1' },
+        Player: { state: 'paused' },
+        TranscodeSession: { videoDecision: 'copy', audioDecision: 'copy' },
+      },
       { User: { id: 2 }, Player: { state: 'buffering' } },
     ],
   },
 })!
 assert.deepEqual(activePlex, {
-  sessions: 3, uniqueViewers: 2, playing: 1, paused: 1,
-  buffering: 1, unknownState: 0, transcoding: 1,
+  sessions: 3,
+  uniqueViewers: 2,
+  playing: 1,
+  paused: 1,
+  buffering: 1,
+  unknownState: 0,
+  transcoding: 1,
 })
 assert.doesNotMatch(JSON.stringify(activePlex), /Private/)
 const livePlex = plexSnapshot(activePlex, '2026-12-16T00:00:00Z')
@@ -384,8 +398,13 @@ assert.equal(plexFailure('unauthorized', livePlex).counts, null)
 assert.equal(plexFailure('unconfigured', livePlex).counts, null)
 assert.equal(plexCounts({ MediaContainer: { size: 2, Metadata: [] } }), null)
 assert.equal(plexCounts({}), null)
-assert.equal(plexCounts({ MediaContainer: { size: 1, Metadata: [null] } }), null)
-const unknownPlex = plexCounts({ MediaContainer: { size: 1, Metadata: [{ TranscodeSession: {} }] } })!
+assert.equal(
+  plexCounts({ MediaContainer: { size: 1, Metadata: [null] } }),
+  null,
+)
+const unknownPlex = plexCounts({
+  MediaContainer: { size: 1, Metadata: [{ TranscodeSession: {} }] },
+})!
 assert.equal(unknownPlex.uniqueViewers, null)
 assert.equal(unknownPlex.transcoding, null)
 assert.equal(unknownPlex.unknownState, 1)

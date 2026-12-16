@@ -1,4 +1,9 @@
-import { plexCounts, plexFailure, plexSnapshot, type PlexSummary } from '../../utils/plexSummary'
+import {
+  plexCounts,
+  plexFailure,
+  plexSnapshot,
+  type PlexSummary,
+} from '../../utils/plexSummary'
 
 const TTL_MS = 30_000
 const MAX_STALE_MS = 5 * 60_000
@@ -24,8 +29,14 @@ export async function readPlexSummary(
   let url: URL
   try {
     url = new URL(endpoint)
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
-        url.search || url.hash || (url.pathname !== '/' && url.pathname !== ''))
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      (url.pathname !== '/' && url.pathname !== '')
+    )
       return plexFailure('unconfigured', null)
     url.pathname = '/status/sessions'
   } catch {
@@ -36,9 +47,11 @@ export async function readPlexSummary(
   if (pending) return pending
   const version = generation
   const previous = cache?.value ?? null
-  const stale = previous?.refreshedAt &&
+  const stale =
+    previous?.refreshedAt &&
     Date.now() - Date.parse(previous.refreshedAt) <= MAX_STALE_MS
-      ? previous : null
+      ? previous
+      : null
   const request = (async (): Promise<PlexSummary> => {
     try {
       const response = await fetch(url, {

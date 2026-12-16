@@ -114,7 +114,6 @@ assert.deepEqual(
   },
 )
 
-
 // Habitats without an adapter read as not connected, never as live.
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)

@@ -1,10 +1,5 @@
 export type PullReadiness =
-  | 'draft'
-  | 'conflict'
-  | 'pending'
-  | 'failed'
-  | 'ready'
-  | 'unknown'
+  'draft' | 'conflict' | 'pending' | 'failed' | 'ready' | 'unknown'
 
 export type HeadCheck = {
   name: string
@@ -96,8 +91,7 @@ export function githubOperationsRepo(
   value: unknown,
   allowlist: readonly string[],
 ): string | null {
-  if (typeof value !== 'string' || !repositoryPattern.test(value))
-    return null
+  if (typeof value !== 'string' || !repositoryPattern.test(value)) return null
   const repo = value.toLowerCase()
   return allowlist.includes(repo) ? repo : null
 }

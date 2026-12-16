@@ -333,9 +333,7 @@ assert.equal(
 assert.equal(
   pullReadiness({
     ...evidence,
-    checks: [
-      { ...evidence.checks[0]!, status: 'queued', conclusion: null },
-    ],
+    checks: [{ ...evidence.checks[0]!, status: 'queued', conclusion: null }],
   }),
   'pending',
 )

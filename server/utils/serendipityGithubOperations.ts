@@ -1,7 +1,4 @@
-import {
-  pullReadiness,
-  type HeadCheck,
-} from './serendipityGithubReadiness'
+import { pullReadiness, type HeadCheck } from './serendipityGithubReadiness'
 
 type GithubPage = {
   body: unknown
@@ -102,7 +99,14 @@ export async function githubOperationsList(
       headSha: kind === 'pulls' ? (row.head?.sha ?? null) : null,
       status: kind === 'pulls' ? (row.draft ? 'draft' : 'unknown') : null,
     }))
-  return { repo, kind, page, rows, more: result.more, fetchedAt: result.fetchedAt }
+  return {
+    repo,
+    kind,
+    page,
+    rows,
+    more: result.more,
+    fetchedAt: result.fetchedAt,
+  }
 }
 
 type GithubCheckRun = {
@@ -126,8 +130,7 @@ export async function githubOperationsPull(
   const result = await githubGet(`${repo}/pulls/${number}`, token)
   const row = result.body as GithubRow
   const headSha = row.head?.sha ?? ''
-  if (!/^[a-f0-9]{40}$/i.test(headSha))
-    throw new Error('Invalid GitHub head.')
+  if (!/^[a-f0-9]{40}$/i.test(headSha)) throw new Error('Invalid GitHub head.')
   const [runs, status] = await Promise.all([
     githubGet(
       `${repo}/commits/${headSha}/check-runs?per_page=100&filter=latest`,

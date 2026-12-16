@@ -21,11 +21,17 @@ export default defineEventHandler(async (event) => {
     )
     const token = conductorGithubToken()
     if (!allowlist.length || !token)
-      return { success: true, data: { state: 'unconfigured', repositories: [] } }
+      return {
+        success: true,
+        data: { state: 'unconfigured', repositories: [] },
+      }
 
     const query = getQuery(event)
     if (query.repo === undefined)
-      return { success: true, data: { state: 'configured', repositories: allowlist } }
+      return {
+        success: true,
+        data: { state: 'configured', repositories: allowlist },
+      }
 
     const repo = githubOperationsRepo(query.repo, allowlist)
     if (!repo) {

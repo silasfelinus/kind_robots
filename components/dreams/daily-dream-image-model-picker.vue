@@ -14,7 +14,7 @@
       class="absolute left-0 top-full z-30 flex max-h-60 w-64 max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl"
       @keydown.esc.stop="open = false"
     >
-      <div class="kr-pane-scroll min-h-0 flex-1 space-y-1">
+      <div class="kr-scroll min-h-0 flex-1 space-y-1">
         <button
           type="button"
           class="btn btn-ghost btn-sm w-full justify-start"

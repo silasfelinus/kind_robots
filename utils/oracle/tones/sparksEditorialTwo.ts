@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const SPARKS_EDITORIAL_TWO: Record<OracleReaderId, Record<string, Voice>> = {
+export const SPARKS_EDITORIAL_TWO: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'eight-of-sparks': [
       'When several opportunities arrive together, identify the one that genuinely needs a prompt response. Answer it clearly, confirm the next step, and leave the other messages for a planned time.',

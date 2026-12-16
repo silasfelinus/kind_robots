@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const CURRENTS_EDITORIAL_ONE: Record<OracleReaderId, Record<string, Voice>> = {
+export const CURRENTS_EDITORIAL_ONE: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'ace-of-currents': [
       'A feeling deserves attention before it becomes a decision. Name what you are experiencing, consider what it asks of you, and offer one honest expression of appreciation or affection to someone you trust.',

@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const CURRENTS_EDITORIAL_TWO: Record<OracleReaderId, Record<string, Voice>> = {
+export const CURRENTS_EDITORIAL_TWO: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'eight-of-currents': [
       'An arrangement can have been good for you and still be finished. Identify what you have outgrown, make a considerate plan for leaving, and preserve what you learned without promising to stay indefinitely.',

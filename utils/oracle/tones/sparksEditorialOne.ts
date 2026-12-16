@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const SPARKS_EDITORIAL_ONE: Record<OracleReaderId, Record<string, Voice>> = {
+export const SPARKS_EDITORIAL_ONE: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'two-of-sparks': [
       'Two promising plans can compete for the same time and money. Write down what each requires, pick the one you can realistically test this week, and reserve the other for later.',

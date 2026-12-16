@@ -2,7 +2,10 @@ import type { OracleReaderId } from '../types'
 
 type Voice = readonly [string, string, string]
 
-export const BREEZES_EDITORIAL_ONE: Record<OracleReaderId, Record<string, Voice>> = {
+export const BREEZES_EDITORIAL_ONE: Record<
+  OracleReaderId,
+  Record<string, Voice>
+> = {
   kind: {
     'ace-of-breezes': [
       'A clear question can improve a complicated conversation. Write the decision you need to make in one sentence, identify the strongest evidence available, and ask for the missing fact before considering any further opinions.',

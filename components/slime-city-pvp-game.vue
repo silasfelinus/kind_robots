@@ -383,7 +383,8 @@
                     class="scpvp-level"
                     :class="'lv-' + unit(side, lane)!.level"
                     :aria-label="'Level ' + unit(side, lane)!.level"
-                  >{{ '◆'.repeat(unit(side, lane)!.level) }}</i>
+                    >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
+                  >
                   <span class="scpvp-defense">
                     <b
                       class="is-life"
@@ -3275,7 +3276,10 @@ watch(
     --fan-W: min(
       15rem,
       calc(
-        (100cqw - var(--xl-rail) - 1.5rem - (var(--fan-count) - 1) * var(--hand-gap)) /
+        (
+            100cqw - var(--xl-rail) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
           var(--fan-count)
       )
     );
@@ -3303,7 +3307,9 @@ watch(
     bottom: calc(var(--selected-W) * 0.75 + 2rem);
   }
   .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
-    left: calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width));
+    left: calc(
+      var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+    );
     right: auto;
   }
   .scpvp-arena :deep(.cxh .cxh-cycle.next) {

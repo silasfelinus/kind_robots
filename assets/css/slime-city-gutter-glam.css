@@ -228,15 +228,30 @@
   .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh.persistent {
     --shift: calc(var(--vs-w) / 2 + 0.2rem);
     --hand-h: calc(var(--clash-hand-row) - 0.75rem);
-    --fan-W: min(15rem, calc((100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) * var(--hand-gap)) / var(--fan-count)));
+    --fan-W: min(
+      15rem,
+      calc(
+        (
+            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
+          var(--fan-count)
+      )
+    );
     --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
     --preview-center: calc(100% - var(--vs-w) / 2);
     --preview-offset: calc(50cqw + var(--shift) - var(--vs-w) / 2);
   }
-  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-card.big.held-dock:not(.dragging) {
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-card.big.held-dock:not(.dragging) {
     --y: -2rem;
   }
-  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-card.cxh-inspect {
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-card.cxh-inspect {
     top: auto;
     bottom: 2.35rem;
     transform: translateX(-50%);
@@ -244,7 +259,10 @@
   .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-levels.docked {
     bottom: calc(var(--selected-W) * 1.5 + 2.8rem);
   }
-  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-levels.docked.with-live-stats {
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-levels.docked.with-live-stats {
     bottom: calc(var(--selected-W) * 1.5 + 4.6rem);
   }
   .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-deselect {

@@ -91,7 +91,8 @@
                         { max: unit(side, lane)!.level >= 3 },
                       ]"
                       :aria-label="'Level ' + unit(side, lane)!.level"
-                    >{{ '◆'.repeat(unit(side, lane)!.level) }}</i>
+                      >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
+                    >
                     <span class="clash-defense">
                       <b
                         :key="'hp-' + unit(side, lane)!.hp"
@@ -113,7 +114,9 @@
                       />
                     </span>
                   </span>
-                  <span class="clash-fighter-label">{{ cardById(unit(side, lane)!.cardId).name }}</span>
+                  <span class="clash-fighter-label">{{
+                    cardById(unit(side, lane)!.cardId).name
+                  }}</span>
                   <span class="clash-tags">
                     <SlimeCityAbilityIcon
                       v-for="keyword in unit(side, lane)!.keywords"

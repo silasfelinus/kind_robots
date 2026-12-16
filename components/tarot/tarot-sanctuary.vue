@@ -67,17 +67,17 @@ function enterReading() {
   >
     <div class="sanctuary-main grid min-h-0 gap-2">
       <section
-        class="sanctuary-hero relative isolate flex flex-col justify-end overflow-hidden rounded-2xl border border-primary/40 p-3"
+        class="sanctuary-hero relative isolate grid overflow-hidden rounded-2xl border border-primary/40"
       >
         <img
           :key="store.worldSrc('scenes-hero', TAROT_HERO.src)"
           :src="store.worldSrc('scenes-hero', TAROT_HERO.src)"
           :alt="store.world.title"
-          class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover object-top"
+          class="sanctuary-scene sanctuary-hero-art h-full min-h-0 w-full object-contain"
           fetchpriority="high"
           @error="store.forgetWorldArt('scenes-hero', $event)"
         />
-        <div class="sanctuary-welcome relative max-w-md space-y-1">
+        <div class="sanctuary-welcome min-w-0 space-y-1 p-2 sm:p-3">
           <p
             class="sanctuary-kicker text-xs font-semibold uppercase tracking-[0.25em] text-primary"
           >
@@ -115,12 +115,13 @@ function enterReading() {
           <button
             v-for="room in rooms"
             :key="room.id"
-            class="sanctuary-room relative isolate flex min-h-0 min-w-0 flex-col justify-end overflow-hidden rounded-xl border border-primary/30 p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
+            class="sanctuary-room relative isolate flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-primary/30 text-left focus-visible:outline-2 focus-visible:outline-primary"
             type="button"
             :data-room="room.id"
             @click="emit('visit', room.id)"
           >
-            <img
+            <div class="sanctuary-room-art relative min-h-0 flex-1 overflow-hidden">
+              <img
               v-if="
                 store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
               "
@@ -131,7 +132,7 @@ function enterReading() {
                 store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
               "
               alt=""
-              class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover"
+              class="sanctuary-scene absolute inset-0 h-full w-full object-cover object-center"
               loading="lazy"
               @error="store.forgetWorldArt(`scenes-${room.id}`, $event)"
             />
@@ -146,14 +147,17 @@ function enterReading() {
               loading="lazy"
               @error="store.forgetCosmicArt(`navigation-${room.id}`)"
             />
-            <span
-              class="sanctuary-room-title font-serif font-semibold leading-tight text-base-content"
-              >{{ room.title }}</span
-            >
-            <span
-              class="sanctuary-room-note mt-1 text-xs leading-tight text-base-content/90"
-              >{{ room.invitation }}</span
-            >
+            </div>
+            <div class="sanctuary-room-caption shrink-0 px-2 py-1">
+              <span
+                class="sanctuary-room-title block font-serif font-semibold leading-tight text-base-content"
+                >{{ room.title }}</span
+              >
+              <span
+                class="sanctuary-room-note block text-xs leading-tight text-base-content/90"
+                >{{ room.invitation }}</span
+              >
+            </div>
           </button>
         </div>
       </section>
@@ -245,7 +249,7 @@ function enterReading() {
 }
 
 .sanctuary-title {
-  font-size: clamp(1.4rem, 6cqh, 3rem);
+  font-size: clamp(1.15rem, 4.5cqh, 2.5rem);
 }
 
 .sanctuary-room-title,
@@ -258,7 +262,7 @@ function enterReading() {
 }
 
 .sanctuary-portrait {
-  width: clamp(2rem, min(7cqh, 6cqw), 4.5rem);
+  width: clamp(2rem, min(10cqh, 8cqw), 5rem);
   aspect-ratio: 1;
 }
 
@@ -273,31 +277,31 @@ function enterReading() {
     color-mix(in oklab, var(--color-primary) 35%, transparent);
 }
 
-.sanctuary-hero::before,
-.sanctuary-room::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(0deg, var(--color-base-300), transparent 95%);
-  content: '';
+.sanctuary-hero {
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--color-base-100);
 }
 
-.sanctuary-hero::before {
-  background: linear-gradient(
-    0deg,
-    var(--color-base-300),
-    color-mix(in oklab, var(--color-base-300) 88%, transparent) 35%,
-    transparent 85%
-  );
+.sanctuary-hero-art,
+.sanctuary-room-art {
+  background: var(--color-base-300);
 }
 
-.sanctuary-room::before {
-  background: linear-gradient(
-    0deg,
-    var(--color-base-300),
-    color-mix(in oklab, var(--color-base-300) 88%, transparent) 43%,
-    transparent 85%
-  );
+.sanctuary-room-caption {
+  background: var(--color-base-100);
+  border-top: 1px solid
+    color-mix(in oklab, var(--color-primary) 20%, transparent);
+}
+
+.sanctuary-description,
+.sanctuary-note {
+  display: none;
+}
+
+@container (min-width: 42rem) and (min-height: 36rem) {
+  .sanctuary-description {
+    display: block;
+  }
 }
 
 .sanctuary-room:hover,
@@ -308,7 +312,7 @@ function enterReading() {
 }
 
 .sanctuary[data-contrast='high'] .sanctuary-scene {
-  opacity: 0.12;
+  opacity: 1;
 }
 
 @container (min-width: 42rem) {
@@ -321,7 +325,7 @@ function enterReading() {
   }
 }
 
-@container (min-width: 64rem) and (min-height: 30rem) {
+@container (min-width: 80rem) and (min-height: 42rem) {
   .sanctuary-tagline {
     display: block;
   }
@@ -395,6 +399,15 @@ function enterReading() {
   .sanctuary[data-reader-world='celestine'] .sanctuary-main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .sanctuary[data-reader-world='celestine'] .sanctuary-hero {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sanctuary[data-reader-world='celestine'] .sanctuary-welcome {
+    align-self: center;
   }
 
   .sanctuary[data-reader-world='celestine'] .sanctuary-room-grid {

@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
     </header-page-bar>
 
     <div
-      v-if="store.ready && store.settings.sceneArt && sceneSrc"
+      v-if="store.ready && store.settings.sceneArt && sceneSrc && view !== 'welcome'"
       class="tarot-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       data-testid="tarot-view-art"
     >

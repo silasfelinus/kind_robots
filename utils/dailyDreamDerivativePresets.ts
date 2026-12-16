@@ -1,0 +1,128 @@
+import { planDailyDreamRecipeChain } from './dailyDreamRecipeChain'
+import type { DailyDreamImageModelChoice } from './dailyDreamImageModel'
+import type { DailyDreamReference } from './dailyDreamRequest'
+
+export const DAILY_DREAM_DERIVATIVE_PRESETS = [
+  {
+    key: 'character-sheets',
+    name: 'Character sheets',
+    description: 'Turn characters into consistent views and expressions.',
+    kind: 'character',
+    variants: 4,
+  },
+  {
+    key: 'characters-in-3d',
+    name: 'Characters in 3D',
+    description: 'Create reference images and reusable static meshes.',
+    kind: 'character',
+    variants: 1,
+  },
+  {
+    key: 'walkable-worlds',
+    name: 'Walkable worlds',
+    description:
+      'Plan a location, generate assets, then assemble a walkable scene.',
+    kind: 'location',
+    variants: 1,
+  },
+] as const
+export type DerivativePresetKey =
+  (typeof DAILY_DREAM_DERIVATIVE_PRESETS)[number]['key']
+
+export function buildDailyDreamDerivativePlan(
+  input: {
+    preset: DerivativePresetKey
+    mode: 'random' | 'selected'
+    count: number
+    selected: readonly DailyDreamReference[]
+    variants: number
+    imageModel?: DailyDreamImageModelChoice
+    provider: 'agent' | 'local'
+    meshProfile: 'mv-turbo' | 'v2.1'
+  },
+  taxonomies: readonly string[],
+) {
+  const preset = DAILY_DREAM_DERIVATIVE_PRESETS.find(
+    (item) => item.key === input.preset,
+  )
+  if (
+    !preset ||
+    !['random', 'selected'].includes(input.mode) ||
+    !Number.isInteger(input.count) ||
+    input.count < 1 ||
+    input.count > 100 ||
+    !Number.isInteger(input.variants) ||
+    input.variants < 1 ||
+    input.variants > 20 ||
+    !input.imageModel ||
+    !['mv-turbo', 'v2.1'].includes(input.meshProfile)
+  )
+    throw new Error('Choose valid source counts, variants and an image model.')
+  if (preset.key === 'character-sheets' && input.imageModel.engine !== 'comfy')
+    throw new Error(
+      'Character sheets require a named reference-compatible checkpoint.',
+    )
+  const selected = input.selected.map((reference) => {
+    if (reference.mode !== 'fixed' || reference.kind !== preset.kind)
+      throw new Error('Choose matching existing resources.')
+    return reference.id
+  })
+  const source =
+    input.mode === 'random'
+      ? {
+          key: 'subjects',
+          mode: 'random',
+          kind: preset.kind,
+          count: input.count,
+        }
+      : { key: 'subjects', mode: 'selected', kind: preset.kind, ids: selected }
+  const subject = { from: 'source', key: 'subjects' }
+  const image = { lane: 'image', ...input.imageModel }
+  const steps: unknown[] =
+    preset.key === 'character-sheets'
+      ? [
+          {
+            key: 'sheets',
+            operation: 'character-sheet',
+            subject,
+            profile: image,
+            variants: input.variants,
+          },
+        ]
+      : [
+          {
+            key: 'references',
+            operation: 'reference-image',
+            subject,
+            profile: image,
+            variants: input.variants,
+          },
+          {
+            key: 'meshes',
+            operation: 'mesh',
+            subject: { from: 'step', key: 'references' },
+            profile: { lane: 'mesh', profileKey: input.meshProfile },
+          },
+          ...(preset.key === 'walkable-worlds'
+            ? [
+                {
+                  key: 'scene-plan',
+                  operation: 'scene-plan',
+                  subject,
+                  profile: { lane: 'text', provider: input.provider },
+                },
+                {
+                  key: 'worlds',
+                  operation: 'walkable-scene',
+                  subject: { from: 'step', key: 'scene-plan' },
+                  assets: [{ from: 'step', key: 'meshes' }],
+                  profile: { lane: 'scene', profileKey: 'holodeck' },
+                },
+              ]
+            : []),
+        ]
+  return planDailyDreamRecipeChain(
+    { version: 1, sources: [source], steps },
+    taxonomies,
+  )
+}

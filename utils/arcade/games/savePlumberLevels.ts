@@ -419,6 +419,21 @@ export type WildwaterDef = {
    * `bottom`; its folded awnings are the Wildwater-only `steps`.
    */
   marketFolds?: { from: number; to: number; top: number; bottom: number }
+  /**
+   * Steeping (GEN2-WORLDS.md 7-f Pagoda Keep): the keep fills with rising
+   * tea while Wildwater lasts. Tea wells up through columns `from`..`to`
+   * from the floor under row `bottom` to the top of row `top` over `rise`
+   * ticks, and each floating cup, a deck `width` tiles wide from column
+   * `col`, rides its surface as a boat. The tea drains on the Pearl or a death.
+   */
+  steeping?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+    cups: { col: number; width: number }[]
+  }
 }
 
 /**

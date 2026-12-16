@@ -24,6 +24,20 @@ export const PAGODA_BELL_LOFT = {
   tokens: [182, 184, 186],
 }
 
+// Wildwater, "Steeping": a Wild Tap on the third tier past its kettle vent.
+// Turned, the keep fills with rising tea over the open bay before the fourth
+// tier's wall, and the floating cups become boats that carry her up to the
+// Pearl, far above any ordinary jump from the tier.
+export const PAGODA_STEEPING = {
+  tap: { col: 102, row: 17 },
+  pearl: { col: 113, row: 4 },
+  tea: { from: 104, to: 118, top: 5, bottom: 16, rise: 240 },
+  cups: [
+    { col: 105, width: 3 },
+    { col: 112, width: 3 },
+  ],
+}
+
 function pagodaCell(col: number, row: number): string {
   const tier = PAGODA_TIERS[Math.floor(col / PAGODA_TIER_WIDTH)]!
   if (row >= tier.floor) return '#'
@@ -56,6 +70,13 @@ function pagodaCell(col: number, row: number): string {
 export const PAGODA_APPROACH: StageDef = {
   code: '7-f',
   name: 'Pagoda Keep',
+  wildwater: {
+    name: 'Steeping',
+    tap: PAGODA_STEEPING.tap,
+    pearl: PAGODA_STEEPING.pearl,
+    steps: [],
+    steeping: { ...PAGODA_STEEPING.tea, cups: PAGODA_STEEPING.cups },
+  },
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: PAGODA_TIERS.length * PAGODA_TIER_WIDTH }, (_, col) =>
       pagodaCell(col, row),

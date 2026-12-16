@@ -297,6 +297,7 @@ import {
   BAZAAR_ROAD_FLOOR,
   BAZAAR_ROAD_RETURN,
   type BazaarRoad,
+  type WildwaterDef,
   NEON_ROOF_START,
   LAUNDRY_DRAGON,
   neonSignLetter,
@@ -401,6 +402,8 @@ const GRAVITY = 0.43
 const ESCALATOR_RISE = 2.4
 /** Bubbling Over: her feet float this far below the cider's surface. */
 const CIDER_FLOAT = 10
+/** Steeping: a floating cup's rim stands this many pixels above the tea. */
+const TEA_CUP_RIM = 4
 /** How far from her floating line a jump still counts as from the surface. */
 const CIDER_BAND = 6
 const CIDER_BUOY = 0.9
@@ -679,6 +682,7 @@ type Platform = {
     | 'cable'
     | 'crate'
     | 'echo'
+    | 'cup'
   x: number
   y: number
   w: number
@@ -2250,6 +2254,8 @@ export class PlumberRun implements ArcadeGameInstance {
   rebounding = false
   /** Juice Flood: when it began, and whether she clings to a wall in it. */
   private juiceStartedAt = 0
+  /** Steeping: the tick the tea began to rise in Pagoda Keep. */
+  private teaStartedAt = 0
   clinging = false
   /** Old Pulpjaw's arena, if this stage holds it. */
   private pulpjawDef: StageDef['pulpjaw']
@@ -5982,6 +5988,10 @@ export class PlumberRun implements ArcadeGameInstance {
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
+      if (p.kind === 'cup') {
+        const surface = this.teaSurface()
+        if (surface !== null) p.y = surface - TEA_CUP_RIM
+      }
       if (p.kind === 'float' && !this.autopilot)
         p.x = p.baseX + this.paradeRolled
       if (p === this.paradeStilt) p.y = p.baseY - this.stiltBob()
@@ -10611,6 +10621,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.deadCalm) playPlumberCue(this.sound, 'deadCalm')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
+    if (wild.steeping) this.floatTeaCups(wild.steeping)
     if (wild.tilt) {
       for (const { col, row } of wild.tilt.ramps)
         this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
@@ -10686,6 +10697,36 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     playPlumberCue(this.sound, 'portal')
     return true
+  }
+
+  /** Steeping: every floating cup rests on the tea as a boat deck. */
+  private floatTeaCups(tea: NonNullable<WildwaterDef['steeping']>) {
+    this.teaStartedAt = this.tick
+    const y = (tea.bottom + 1) * TILE - TEA_CUP_RIM
+    for (const cup of tea.cups) {
+      const x = cup.col * TILE
+      this.platforms.push({
+        kind: 'cup',
+        x,
+        y,
+        w: cup.width * TILE,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      })
+    }
+    playPlumberCue(this.sound, 'spring')
+  }
+
+  /** Steeping: the tea's current surface in pixels, while it lasts. */
+  teaSurface(): number | null {
+    const tea = this.wildwaterActive ? this.wildwater?.steeping : undefined
+    if (!tea) return null
+    const filled = Math.min(1, (this.tick - this.teaStartedAt) / tea.rise)
+    const floor = (tea.bottom + 1) * TILE
+    return floor - (floor - tea.top * TILE) * filled
   }
 
   /** Ghost Fleet Sails: the wrecks refloat beside the tap as ghost decks. */
@@ -11035,6 +11076,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
+    if (this.platforms.some((p) => p.kind === 'cup')) {
+      // Steeping: the tea drains and the cups settle back onto their shelves.
+      if (this.riding?.kind === 'cup') {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((p) => p.kind !== 'cup')
+    }
     this.settleInnFurniture()
     this.settleHush()
     if (this.wokenHares.length) {
@@ -14969,6 +15018,7 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'pier' ||
       p.kind === 'spout' ||
       p.kind === 'ghost' ||
+      p.kind === 'cup' ||
       p.kind === 'cart' ||
       p.kind === 'float'
     )
@@ -21060,6 +21110,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderGhostShip(g, p)
         continue
       }
+      if (p.kind === 'cup') {
+        this.renderTeaCup(g, p)
+        continue
+      }
       if (p.kind === 'spout') {
         this.drawDriftLog(g, p.x + p.w / 2, p.y + 4)
         continue
@@ -21798,6 +21852,29 @@ export class PlumberRun implements ArcadeGameInstance {
    * sea-glass green under a tattered sail. It fades in while it refloats and
    * fades out as it sinks.
    */
+  /** Steeping: a floating teacup boat, its rim the deck she stands on. */
+  private renderTeaCup(g: CanvasRenderingContext2D, p: Platform) {
+    const bob = Math.sin(this.tick / 11 + p.baseX) * 0.8
+    const y = p.y + bob
+    g.fillStyle = '#f4ead8'
+    g.beginPath()
+    g.moveTo(p.x, y)
+    g.lineTo(p.x + p.w, y)
+    g.lineTo(p.x + p.w - 6, y + 14)
+    g.lineTo(p.x + 6, y + 14)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#3f7d6e'
+    g.fillRect(p.x + 4, y + 5, p.w - 8, 3)
+    g.fillStyle = '#c9a15a'
+    g.fillRect(p.x, y, p.w, 2)
+    g.strokeStyle = '#f4ead8'
+    g.lineWidth = 2
+    g.beginPath()
+    g.arc(p.x + p.w + 1, y + 6, 4, -Math.PI / 2, Math.PI / 2)
+    g.stroke()
+  }
+
   private renderGhostShip(g: CanvasRenderingContext2D, p: Platform) {
     const fleet = this.wildwater?.fleet
     const rise = fleet ? Math.min(1, this.fleetTick / fleet.refloat) : 1
@@ -22700,6 +22777,38 @@ export class PlumberRun implements ArcadeGameInstance {
         y + 18,
         10,
         '#99f5ff',
+      )
+    }
+    const tea = this.teaSurface()
+    if (wild.steeping && tea !== null) {
+      const { from, to, bottom } = wild.steeping
+      const left = from * TILE
+      const right = (to + 1) * TILE
+      const floor = (bottom + 1) * TILE
+      g.fillStyle = 'rgba(150, 92, 40, 0.6)'
+      g.fillRect(left, tea, right - left, floor - tea)
+      g.fillStyle = 'rgba(255, 244, 222, 0.35)'
+      for (let k = 0; k < 6; k++) {
+        const wisp = (k * 41 + this.tick * 0.7) % 28
+        const wx = left + ((k * 67) % (right - left))
+        g.fillRect(wx, tea - wisp, 2, 6)
+      }
+      g.strokeStyle = '#e8c48a'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = left; x <= right; x += 4) {
+        const wave = tea + Math.sin(x / 8 + this.tick / 10) * 1.2
+        if (x === left) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'STEEPING · RIDE A CUP',
+        (left + right) / 2,
+        tea + 18,
+        10,
+        '#ffe0a2',
       )
     }
     const surface = this.ciderSurface()

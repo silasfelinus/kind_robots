@@ -268,6 +268,7 @@ assert.equal(
       QUARTZ_NODE_ID,
       '6-4', // The Long Drop is distinct from the Gen-1 castle.
       '7-h', // The Paper Lantern Teahouse is now playable.
+      '7-4', // Laundry Line Leap is distinct from the Gen-1 7-4 spire.
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

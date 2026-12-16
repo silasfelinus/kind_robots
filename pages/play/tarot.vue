@@ -666,18 +666,16 @@ onBeforeUnmount(() => {
         data-testid="tarot-observatory-tabs"
       >
         <button
-          class="btn join-item btn-sm"
-          :class="view === 'horoscope' ? 'btn-primary' : 'btn-outline'"
-          :aria-pressed="view === 'horoscope'"
+          class="btn join-item btn-sm btn-primary"
+          :aria-pressed="true"
           type="button"
           @click="view = 'horoscope'"
         >
           Today's sky
         </button>
         <button
-          class="btn join-item btn-sm"
-          :class="view === 'chart' ? 'btn-primary' : 'btn-outline'"
-          :aria-pressed="view === 'chart'"
+          class="btn join-item btn-sm btn-outline"
+          :aria-pressed="false"
           type="button"
           @click="view = 'chart'"
         >
@@ -932,18 +930,16 @@ onBeforeUnmount(() => {
         data-testid="tarot-observatory-tabs"
       >
         <button
-          class="btn join-item btn-sm"
-          :class="view === 'horoscope' ? 'btn-primary' : 'btn-outline'"
-          :aria-pressed="view === 'horoscope'"
+          class="btn join-item btn-sm btn-outline"
+          :aria-pressed="false"
           type="button"
           @click="view = 'horoscope'"
         >
           Today's sky
         </button>
         <button
-          class="btn join-item btn-sm"
-          :class="view === 'chart' ? 'btn-primary' : 'btn-outline'"
-          :aria-pressed="view === 'chart'"
+          class="btn join-item btn-sm btn-primary"
+          :aria-pressed="true"
           type="button"
           @click="view = 'chart'"
         >

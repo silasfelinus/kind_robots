@@ -516,7 +516,7 @@ await assert.rejects(() =>
   ),
 )
 
-import { assertDailyDreamRunReplay, freezeDailyDreamRun, normalizeDailyDreamRunPreparation } from '../../server/utils/dailyDreamChainRunContract'
+import { assertDailyDreamRunReplay, freezeDailyDreamRun, normalizeDailyDreamRunPreparation, planInitialDailyDreamSheetUnits } from '../../server/utils/dailyDreamChainRunContract'
 import { readFileSync } from 'node:fs'
 const prepared = normalizeDailyDreamRunPreparation({ requestKey: 'run-one', recipe: sheetPlan.recipe, isPublic: false, isMature: false }, taxonomies)
 const frozenSource = [{ key: 'characters', artifacts: [9,7,12].map((id) => ({ id, digest: 'a'.repeat(64) })) }]
@@ -541,3 +541,12 @@ assert.match(ledgerRuntime, /update: \{\}/)
 assert.match(ledgerRuntime, /status: 'PREPARED', revision/)
 assert.ok(!ledgerRuntime.includes('artJob.create'))
 assert.ok(!ledgerRuntime.includes('textJob.create'))
+
+const sheetUnits = planInitialDailyDreamSheetUnits(preparedRun.snapshot)
+assert.equal(sheetUnits.length, 12)
+assert.equal(new Set(sheetUnits.map((unit) => unit.requestKey)).size, 12)
+assert.deepEqual(sheetUnits.map((unit) => unit.characterId), [9,9,9,9,7,7,7,7,12,12,12,12])
+assert.deepEqual(sheetUnits.slice(0, 4).map((unit) => unit.ordinal), [1,2,3,4])
+assert.ok(sheetUnits.every((unit) => unit.sourceDigest === 'a'.repeat(64) && unit.profileDigest === 'b'.repeat(64)))
+assert.deepEqual(planInitialDailyDreamSheetUnits(preparedRun.snapshot), sheetUnits)
+assert.notEqual(planInitialDailyDreamSheetUnits(freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).snapshot)[0]?.requestKey, sheetUnits[0]?.requestKey)

@@ -78,3 +78,39 @@ export function assertDailyDreamRunReplay(
       sha256(canonicalJson(row.snapshot)) !== row.snapshotDigest)
     throw createError({ statusCode: 409, message: 'Recipe request key or frozen snapshot has changed.' })
 }
+
+
+export type FrozenDailyDreamRun = ReturnType<typeof freezeDailyDreamRun>['snapshot']
+
+/** Derive the initial independently resumable sheet work from a trusted
+ * immutable snapshot. Step-produced subjects are not ready merely because
+ * their upper bound exists; they require actual upstream receipts. */
+export function planInitialDailyDreamSheetUnits(snapshot: FrozenDailyDreamRun) {
+  return snapshot.recipe.steps.flatMap((step) => {
+    if (step.operation !== 'character-sheet' || step.subject.from !== 'source') return []
+    const subject = snapshot.recipe.sources.find((source) => source.key === step.subject.key)
+    const source = snapshot.sources.find((receipt) => receipt.key === step.subject.key)
+    const profile = snapshot.profiles.find((receipt) => receipt.stepKey === step.key)
+    if (!subject || subject.kind !== 'character' || subject.mode === 'approved-pitches' ||
+      !source || !profile || !isDigest(profile.digest)) invalid()
+    return source.artifacts.flatMap((artifact) => {
+      if (!positiveId(artifact.id) || !isDigest(artifact.digest)) invalid()
+      return Array.from({ length: step.variants }, (_, index) => {
+        const identity = {
+          version: 1, runKey: snapshot.requestKey, stepKey: step.key,
+          characterId: artifact.id, ordinal: index + 1,
+        }
+        return {
+          ...identity,
+          requestKey: 'ddsheet:' + sha256(canonicalJson({ userId: snapshot.scope.userId, ...identity })),
+          sourceKey: source.key,
+          sourceDigest: artifact.digest,
+          profileDigest: profile.digest,
+          // A fresh caller must resolve this source/profile and the frozen
+          // portrait/ingredient data before any actual ArtJob admission.
+          capability: profile.capability,
+        }
+      })
+    })
+  })
+}

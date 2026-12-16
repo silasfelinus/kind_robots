@@ -3051,7 +3051,9 @@ function pass(): void {
   transform: translateX(-50%);
 }
 .clash-layout :deep(.cxh .cxh-cycle.prev) {
-  left: calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width));
+  left: calc(
+    var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+  );
   right: auto;
 }
 .clash-layout :deep(.cxh .cxh-cycle.next) {
@@ -3068,9 +3070,15 @@ function pass(): void {
     --dock-lift: 0rem;
     --preview-center: calc(50% - var(--shift, 0rem) + var(--preview-offset));
     --preview-offset: clamp(
-      calc(-50cqw + var(--shift, 0rem) + var(--selected-W) / 2 + var(--cycle-reserve, 0.5rem)),
+      calc(
+        -50cqw + var(--shift, 0rem) + var(--selected-W) / 2 +
+          var(--cycle-reserve, 0.5rem)
+      ),
       calc(var(--held-offset, 0) * (var(--fan-W) + var(--hand-gap))),
-      calc(50cqw + var(--shift, 0rem) - var(--selected-W) / 2 - var(--cycle-reserve, 0.5rem))
+      calc(
+        50cqw + var(--shift, 0rem) - var(--selected-W) / 2 -
+          var(--cycle-reserve, 0.5rem)
+      )
     );
   }
   .clash-layout :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
@@ -3097,11 +3105,20 @@ function pass(): void {
     transform: translateY(50%);
   }
   .clash-layout :deep(.cxh .cxh-cycle.prev) {
-    left: max(0rem, calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)));
+    left: max(
+      0rem,
+      calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width))
+    );
   }
   .clash-layout :deep(.cxh .cxh-cycle.next) {
     left: auto;
-    right: max(0rem, calc(100% - var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)));
+    right: max(
+      0rem,
+      calc(
+        100% - var(--preview-center) - var(--selected-W) / 2 -
+          var(--cycle-width)
+      )
+    );
   }
 }
 @container clash (min-width: 36rem) and (max-aspect-ratio: 1 / 1) {
@@ -3109,7 +3126,10 @@ function pass(): void {
     --fan-W: min(
       15rem,
       calc(
-        (100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) * var(--hand-gap)) /
+        (
+            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
           var(--fan-count)
       )
     );

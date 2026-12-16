@@ -375,11 +375,7 @@ const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
   'utf8',
 )
-assert.match(
-  view,
-  /<SlimeCityClashHand/,
-  'Clash uses the shared upright hand',
-)
+assert.match(view, /<SlimeCityClashHand/, 'Clash uses the shared upright hand')
 assert.match(view, /class="clash-tray"/, 'the hand owns a dedicated tray')
 assert.match(view, /<SlimeCityClashHand[^>]*\bpersistent\b/)
 assert.doesNotMatch(view, /id="clash-hand-dock"/)

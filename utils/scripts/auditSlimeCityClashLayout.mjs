@@ -174,8 +174,11 @@ function measureRestingHand() {
   const boxes = cards.map((card) => card.getBoundingClientRect())
   const outsideTray = boxes.some(
     (box) =>
-      !tray || box.top < tray.top - 2 || box.bottom > tray.bottom + 2 ||
-      box.left < tray.left - 2 || box.right > tray.right + 2,
+      !tray ||
+      box.top < tray.top - 2 ||
+      box.bottom > tray.bottom + 2 ||
+      box.left < tray.left - 2 ||
+      box.right > tray.right + 2,
   )
   const rulesVisible = cards.every((card) => {
     const rules = card.querySelector('.ccf-rules')

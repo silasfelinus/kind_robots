@@ -32,7 +32,7 @@
               A note from the developer
             </span>
           </button>
-          <Teleport to="body">
+          <Teleport to="#teleports">
             <component
               :is="amiButterflyEffect"
               v-if="butterfliesReleased && amiButterflyEffect"

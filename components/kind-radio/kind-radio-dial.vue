@@ -31,7 +31,7 @@
       />
     </button>
 
-    <Teleport to="body">
+    <Teleport to="#teleports">
       <div
         v-if="radio.panelOpen"
         class="fixed inset-0 z-[60]"
@@ -321,7 +321,7 @@
       </section>
     </Teleport>
 
-    <Teleport to="body">
+    <Teleport to="#teleports">
       <aside
         v-if="radio.spotifyActive && radio.spotifyCard"
         class="kind-radio-spotify fixed bottom-3 right-3 z-[59] overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-2xl"

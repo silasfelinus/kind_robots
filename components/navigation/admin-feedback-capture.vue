@@ -10,7 +10,7 @@
     <Icon name="kind-icon:camera" class="kr-icon-5" />
   </button>
 
-  <Teleport to="body">
+  <Teleport to="#teleports">
     <div
       v-if="feedback.open"
       class="fixed inset-0 z-[999] grid place-items-center bg-black/75 p-3"

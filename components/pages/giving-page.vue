@@ -122,6 +122,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useState } from '#app'
 import { useCartStore } from '@/stores/cartStore'
 import { cartItems } from '@/stores/seeds/cartItems'
 import { malariaTrivia } from '@/utils/messages/MalariaTrivia'
@@ -135,15 +136,18 @@ const donationItem = computed(() =>
   cartItems.find((item) => item.type === 'donation'),
 )
 
-const trivia = computed(() => {
-  const pool = malariaTrivia
-  return pool[Math.floor(Math.random() * pool.length)]
-})
+// Roll once on the server and hand the same picks to the client through
+// useState, so hydration sees the server's text (global-ui t-034).
+const triviaIndex = useState('giving-trivia-index', () =>
+  Math.floor(Math.random() * malariaTrivia.length),
+)
+const pleaIndex = useState('giving-plea-index', () =>
+  Math.floor(Math.random() * sponsorPlea.length),
+)
 
-const plea = computed(() => {
-  const pool = sponsorPlea
-  return pool[Math.floor(Math.random() * pool.length)]
-})
+const trivia = computed(() => malariaTrivia[triviaIndex.value])
+
+const plea = computed(() => sponsorPlea[pleaIndex.value])
 
 onMounted(() => {
   void cartStore.initialize()

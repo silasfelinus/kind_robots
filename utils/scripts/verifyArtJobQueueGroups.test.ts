@@ -265,6 +265,19 @@ check(
   },
 )
 
+check('group cards reserve responsive columns and bound their previews', () => {
+  const source = readFileSync('components/art/artjob-queue-groups.vue', 'utf8')
+  assert.match(source, /@container/)
+  assert.match(source, /grid-cols-1/)
+  assert.match(source, /@min-\[32rem\]:grid-cols-2/)
+  assert.match(source, /@min-\[48rem\]:grid-cols-3/)
+  assert.match(source, /@min-\[64rem\]:grid-cols-4/)
+  assert.doesNotMatch(source, /auto-fit/)
+  assert.match(source, /max-h-44/)
+  assert.match(source, /object-contain/)
+  assert.match(source, /overflow-y-auto/)
+})
+
 if (failures.length) {
   console.error(failures.join('\n'))
   process.exit(1)

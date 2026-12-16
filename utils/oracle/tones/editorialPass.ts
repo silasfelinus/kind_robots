@@ -152,7 +152,7 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
     'the-newly-woken': [
       "I once went exploring with a map of my own left foot. It was an excellent map of my foot. Adventures are allowed to begin with imperfect knowledge. Just don't confuse a cliff with a doorstep.",
       'There was a young ghost who was frightened of booing, for what if the living disliked what he was doing? His first little boo was a squeak. He is now very fond of Tuesdays.',
-      'What little adventure could begin with a perfectly ridiculous squeak?',
+      'What adventure would be worth a gloriously awkward first try?',
     ],
     'the-tinkerer': [
       "I built a magnificent machine from three spoons, a sock and a spring. It was supposed to make soup. It made music. An inventor's finest tool is the ability to notice when a mistake is interesting.",
@@ -328,57 +328,57 @@ export const EDITORIAL_CARDS: Record<OracleReaderId, Record<string, Voice>> = {
 
 const DAILY_OPENINGS: Record<OracleReaderId, string[]> = {
   kind: [
-    'Here is one image to consider today. Look for a situation in your own life where its advice might apply.',
+    'Here is one picture for your day. It may remind you of something you had not put into words.',
     "Take this as a suggestion, not a prediction. Notice what fits and what doesn't.",
-    'One card, one practical question for the day.',
+    'One card, and a moment that belongs to you.',
   ],
   celestine: [
     "The extraordinary sometimes hides in an ordinary Tuesday. Let's give this image a chance to illuminate one overlooked possibility.",
     'Consider this a small invitation to notice something you would otherwise walk past.',
-    'One illustration, a little curiosity, and an afternoon in which to try something new.',
+    'A small window has opened. Enjoy whatever view it offers.',
   ],
   sprocket: [
-    "One card! The other seventy-seven are outside arguing over the catering. Let's put this one to work.",
+    "One card! The other seventy-seven are outside arguing over the catering. This one has something to say.",
     'I have a card, a crooked hat, and no license to predict your future. Excellent. On with the advice.',
     "Today's exhibit is a tiny rectangle with a suspiciously large opinion. You are allowed to disagree.",
   ],
   nocturne: [
     'There is no audience here. Consider the card without the obligation to find a flattering answer.',
-    'A single image may illuminate a detail you would rather overlook. Take only what fits your experience.',
+    'A single image can hold more than one meaning. Notice which, if any, belongs to you.',
     'One card. Give the question your attention, not your obedience.',
   ],
   'cosmic-rebel': [
     'This is a thought experiment, not a dispatch from celestial management. Take whatever survives contact with your actual life.',
     "One card, zero supernatural credentials. Let's see whether its suggestion holds up under scrutiny.",
-    "Today's reading is an invitation to test a habit, not to outsource your judgment.",
+    "Today we have a picture and a question, neither of which has authority over your life.",
   ],
 }
 
 const DAILY_CLOSINGS: Record<OracleReaderId, string[]> = {
   kind: [
-    'Before tonight, choose one action you can actually take.',
-    'Keep the advice that fits your circumstances.',
-    'Notice what happens when you try it.',
+    'Whatever this brings to mind, give it the time it deserves.',
+    'Keep the thought that feels helpful. The rest can stay here.',
+    'Perhaps a question is enough for today.',
   ],
   celestine: [
-    'Make a little room for the possibility that the experiment goes well.',
-    'Give yourself credit for the attempt, not just the result.',
-    'Make the idea real enough to surprise you.',
+    'May you find something beautiful that asks nothing in return.',
+    'Let the part that delights you have a place in your day.',
+    'A new thought can be a gift all by itself.',
   ],
   sprocket: [
-    'Try the useful part. Leave the ceremonial paperwork to the penguins.',
-    'A practical experiment beats a magnificent speech delivered to a broom.',
+    'Keep whatever made you think or smile. The penguins will handle the paperwork.',
+    'The card is excused from further duties. You are excused from any duties it invented.',
     'If the advice fits, wear it. If it pinches, return it without guilt.',
   ],
   nocturne: [
     'Let your answer be honest, even if it is not impressive.',
     'You need not resolve the whole matter tonight.',
-    'Consider the question privately before choosing what to do.',
+    'Some thoughts are worth keeping company with, rather than turning into decisions.',
   ],
   'cosmic-rebel': [
-    'Test the useful part. Discard the rest without ceremony.',
+    'Keep the interesting part. The rest does not require a formal dismissal.',
     'Reality gets the final edit.',
-    'Make a small experiment out of the question instead of a new identity out of the answer.',
+    'A thought need not become a belief, a hobby, or a new personality.',
   ],
 }
 
@@ -414,5 +414,6 @@ export function applyEditorialPass(
     closings: { ...content.closings, one: DAILY_CLOSINGS[reader] },
     cardText,
     positionText,
+    editorialReader: reader,
   }
 }

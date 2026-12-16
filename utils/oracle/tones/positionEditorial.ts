@@ -1,4 +1,5 @@
 import type {
+  OracleDrawnCard,
   OracleOrientation,
   OraclePositionId,
   OracleReaderId,
@@ -26,7 +27,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
   ],
   'the-tinkerer': [
     ['making an idea real', 'using available tools', 'chasing perfection'],
-    ['unused creative power', 'making something rough', 'endless preparation'],
+    ['ideas not yet made', 'making something rough', 'endless preparation'],
   ],
   'the-quiet-archivist': [
     ['quiet intuition', 'checking a hunch', 'trusting guesses blindly'],
@@ -82,7 +83,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
   ],
   'the-fair-scale': [
     ['fair judgment', 'listening to both sides', 'wanting to win'],
-    ['clouded judgment', 'checking what happened', 'mistaking anger for proof'],
+    ['judgment blurred by anger', 'checking what happened', 'mistaking anger for proof'],
   ],
   'the-upside-down-bot': [
     [
@@ -134,7 +135,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'saving what still matters',
       'rebuilding the same problem',
     ],
-    ['a familiar fault', 'getting practical help', 'living around the damage'],
+    ['a problem grown familiar', 'getting practical help', 'living around the damage'],
   ],
   'the-night-sky-bot': [
     [
@@ -151,7 +152,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'believing every shadow',
     ],
     [
-      'fading uncertainty',
+      'a clearer view',
       'asking someone trustworthy',
       'treating fears as facts',
     ],
@@ -509,7 +510,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
     ['returning ease', 'welcoming moments of relief', 'reopening an old wound'],
   ],
   'four-of-breezes': [
-    ['needed rest', 'leaving time unfilled', 'postponing rest indefinitely'],
+    ['needed rest', 'a quiet stretch of time', 'postponing rest indefinitely'],
     ['returning energy', 'a gentle return', 'avoiding every next step'],
   ],
   'five-of-breezes': [
@@ -551,7 +552,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'assuming every wall holds',
     ],
     [
-      'a loosened restriction',
+      'a new bit of freedom',
       'testing a safe option',
       'demanding total freedom first',
     ],
@@ -654,7 +655,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
       'protecting what is needed',
       'hoarding without purpose',
     ],
-    ['excessive holding', 'finding a new home', 'keeping things from fear'],
+    ['holding on too tightly', 'finding a new home', 'keeping things from fear'],
   ],
   'five-of-cogs': [
     [
@@ -719,7 +720,7 @@ export const CARD_LENSES: Record<string, OrientedLenses> = {
   'apprentice-of-cogs': [
     ['hands-on learning', 'making a simple example', 'buying tools instead'],
     [
-      'unstarted learning',
+      'a skill not tried',
       'trying an imperfect exercise',
       'waiting for ideal conditions',
     ],
@@ -780,7 +781,7 @@ const POSITION_FRAMES: Record<
     help: 'Look for warmth in {support}.',
     hinder: 'Could {risk} shade your path?',
     ground: 'Beneath the surface, perhaps {theme}.',
-    next: 'Imagine beginning with {support}.',
+    next: 'Could you begin with {support}?',
   },
   sprocket: {
     past: 'Earlier scene: {theme}, perhaps?',
@@ -797,14 +798,14 @@ const POSITION_FRAMES: Record<
     present: 'In this moment, consider {theme}.',
     future: 'What could {support} make possible?',
     heart: 'Does this feeling involve {theme}?',
-    help: 'Seek shelter in {support}.',
+    help: 'Let {support} offer shelter.',
     hinder: 'Could {risk} cast a shadow?',
     ground: 'Look beneath this, toward {theme}.',
     next: 'A quiet beginning: {support}.',
   },
   'cosmic-rebel': {
-    past: 'Earlier evidence: perhaps {theme}.',
-    present: 'Consider the present role of {theme}.',
+    past: 'Looking back: was there {theme}?',
+    present: 'What about {theme} right now?',
     future: 'Could {support} change the outcome?',
     heart: 'Does this turn on {theme}?',
     help: 'Potential ally: {support}.',
@@ -827,4 +828,108 @@ export function positionContextFor(
     .replace('{theme}', theme)
     .replace('{support}', support)
     .replace('{risk}', risk)
+}
+
+const CONNECTION_EDGES = {
+  present: ['past', 0, 1],
+  future: ['present', 2, 0],
+  help: ['heart', 2, 0],
+  hinder: ['help', 1, 2],
+  ground: ['hinder', 2, 0],
+  next: ['ground', 0, 1],
+} as const
+
+type ConnectionPosition = keyof typeof CONNECTION_EDGES
+
+const CONNECTION_FRAMES: Record<
+  OracleReaderId,
+  Record<ConnectionPosition, string>
+> = {
+  kind: {
+    present:
+      'Could what you learned about {left} help with {right}?',
+    future:
+      'How might {right} change the way you deal with {left}?',
+    help:
+      'Could {right} help you understand {left} a little better?',
+    hinder:
+      'What would make {left} easier despite {right}?',
+    ground:
+      'Is there a connection between {left} and {right}?',
+    next:
+      'With {left} in mind, what would {right} look like?',
+  },
+  celestine: {
+    present:
+      'What might the experience of {left} teach you about {right}?',
+    future:
+      'Might {right} open a different view of {left}?',
+    help:
+      'Could {right} bring a gentler light to {left}?',
+    hinder:
+      'Imagine making space for {left} without letting {right} fill the room.',
+    ground:
+      'What might {left} and {right} have to teach each other?',
+    next:
+      'Could {right} grow from what you understand about {left}?',
+  },
+  sprocket: {
+    present:
+      'An earlier chapter featured {left}. Might that explain the arrival of {right}?',
+    future:
+      'We have {left} on the stage. Could {right} make for a different next act?',
+    help:
+      'The mystery concerns {left}. A possible accomplice: {right}. Worth a conversation?',
+    hinder:
+      'For our next trick, can we enjoy {left} without inviting {right} to the party?',
+    ground:
+      'Are {left} and {right} sharing a suspiciously familiar hat?',
+    next:
+      'With {left} in the story, might {right} be a rather interesting next scene?',
+  },
+  nocturne: {
+    present:
+      'Consider what {left} has to do with {right}, if anything.',
+    future:
+      'What might change if you made room for {right} alongside {left}?',
+    help:
+      'Could {right} offer a gentler way to face {left}?',
+    hinder:
+      'How might you protect {left} from the pull of {right}?',
+    ground:
+      'Does the experience of {right} help you understand {left}?',
+    next:
+      'Knowing what {left} means to you, consider the possibility of {right}.',
+  },
+  'cosmic-rebel': {
+    present:
+      'Before making grand claims about {right}, ask what {left} taught you.',
+    future:
+      'Could {right} offer a more useful response to {left}?',
+    help:
+      'What evidence would show that {right} actually helps with {left}?',
+    hinder:
+      'A useful question: how much of {left} can coexist with {right}?',
+    ground:
+      'Check whether {left} and {right} are connected, rather than assuming they are.',
+    next:
+      'Would {right} give you a better way of dealing with {left}?',
+  },
+}
+
+export function positionPairFor(
+  reader: OracleReaderId,
+  a: OracleDrawnCard,
+  b: OracleDrawnCard,
+): string | null {
+  if (!(b.position.id in CONNECTION_EDGES)) return null
+  const next = b.position.id as ConnectionPosition
+  const [previous, leftIndex, rightIndex] = CONNECTION_EDGES[next]
+  if (a.position.id !== previous) return null
+  const left = CARD_LENSES[a.card.id]?.[a.orientation === 'upright' ? 0 : 1]
+  const right = CARD_LENSES[b.card.id]?.[b.orientation === 'upright' ? 0 : 1]
+  if (!left || !right) return null
+  return CONNECTION_FRAMES[reader][next]
+    .replace('{left}', left[leftIndex])
+    .replace('{right}', right[rightIndex])
 }

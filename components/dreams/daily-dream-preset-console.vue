@@ -26,6 +26,32 @@
     </div>
 
     <div class="kr-pane-scroll min-h-0 flex-1 p-3">
+      <div
+        v-if="trayOpen && selections.length"
+        class="mb-3 space-y-1"
+      >
+        <div
+          v-for="item in selections"
+          :key="identity(item.card)"
+          class="flex items-center gap-2 rounded-lg bg-base-100 p-1"
+        >
+          <span class="min-w-0 flex-1 truncate text-xs font-bold">
+            {{ item.card.name }}
+          </span>
+          <span class="text-xs"
+            >{{ item.quantity }} × {{ item.pitchCount || 'Direct' }}</span
+          >
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="busy || !!frozen.length"
+            :aria-label="'Remove ' + item.card.name + ' from selection'"
+            @click="toggle(item.card)"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
       <template v-if="showBatches">
         <div class="space-y-2">
           <article
@@ -182,32 +208,6 @@
     </div>
 
     <footer class="shrink-0 border-t border-base-300 bg-base-200 p-2">
-      <div
-        v-if="trayOpen && selections.length"
-        class="kr-pane-scroll mb-2 max-h-28 space-y-1"
-      >
-        <div
-          v-for="item in selections"
-          :key="identity(item.card)"
-          class="flex items-center gap-2 rounded-lg bg-base-100 p-1"
-        >
-          <span class="min-w-0 flex-1 truncate text-xs font-bold">
-            {{ item.card.name }}
-          </span>
-          <span class="text-xs"
-            >{{ item.quantity }} × {{ item.pitchCount || 'Direct' }}</span
-          >
-          <button
-            type="button"
-            class="btn btn-ghost btn-xs"
-            :disabled="busy || !!frozen.length"
-            :aria-label="'Remove ' + item.card.name + ' from selection'"
-            @click="toggle(item.card)"
-          >
-            Remove
-          </button>
-        </div>
-      </div>
       <div class="flex flex-wrap items-center gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold">
@@ -239,10 +239,9 @@
           Pause
         </button>
         <button
-          v-else
+          v-else-if="selections.length"
           type="button"
           class="btn btn-ghost btn-sm"
-          :disabled="!selections.length"
           @click="clearSelection"
         >
           Clear
@@ -357,10 +356,15 @@ function artSource(card: DailyDreamPresetCard) {
     dreamStudioCardArtUrl(card.input?.outputs[0]?.kind ?? 'Dream Vibe')
   )
 }
+function removeSelection(key: string) {
+  chosen.value = Object.fromEntries(
+    Object.entries(chosen.value).filter(([id]) => id !== key),
+  )
+}
 function toggle(card: DailyDreamPresetCard) {
   if (!card.input || busy.value || frozen.value.length) return
   const key = identity(card)
-  if (chosen.value[key]) delete chosen.value[key]
+  if (chosen.value[key]) removeSelection(key)
   else
     chosen.value[key] = { card, quantity: 1, pitchCount: card.input.pitchCount }
 }
@@ -421,7 +425,7 @@ async function archive(card: DailyDreamPresetCard) {
   try {
     await store.archive(card.presetKey, card.revision)
     if (!current()) return
-    delete chosen.value[identity(card)]
+    removeSelection(identity(card))
     cards.value = cards.value.filter(
       (item) => identity(item) !== identity(card),
     )

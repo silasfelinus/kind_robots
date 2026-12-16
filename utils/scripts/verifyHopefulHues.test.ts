@@ -802,7 +802,7 @@ for (const art of ['splash', 'tutorial', 'highlight', 'link-preview', 'icon']) {
   )
 }
 assert.ok(
-  tab.includes('image: /hopeful-hues/front/splash.webp'),
+  tab.includes('image: /images/channels/arcade/hopeful-hues.webp'),
   'Play link has art',
 )
 assert.ok(

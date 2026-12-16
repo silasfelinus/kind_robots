@@ -11,11 +11,21 @@
         type="button"
         class="btn btn-ghost btn-sm"
         :disabled="busy"
+        @click="showDerivatives = !showDerivatives"
+      >
+        {{ showDerivatives ? 'Batch recipes' : 'Derivative recipes' }}
+      </button>
+      <button
+        v-if="!showDerivatives"
+        type="button"
+        class="btn btn-ghost btn-sm"
+        :disabled="busy"
         @click="showBatches = !showBatches"
       >
         {{ showBatches ? 'Recipes' : 'Resume batches' }}
       </button>
       <button
+        v-if="!showDerivatives"
         type="button"
         class="btn btn-primary btn-sm"
         :disabled="busy"
@@ -25,7 +35,8 @@
       </button>
     </div>
 
-    <div class="kr-scroll min-h-0 flex-1 p-3">
+    <daily-dream-derivative-composer v-if="showDerivatives" />
+    <div v-else class="kr-scroll min-h-0 flex-1 p-3">
       <div v-if="trayOpen && selections.length" class="mb-3 space-y-1">
         <div
           v-for="item in selections"
@@ -204,7 +215,10 @@
       </template>
     </div>
 
-    <footer class="shrink-0 border-t border-base-300 bg-base-200 p-2">
+    <footer
+      v-if="!showDerivatives"
+      class="shrink-0 border-t border-base-300 bg-base-200 p-2"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold">
@@ -341,6 +355,7 @@ const nextBefore = ref<number | null>(null)
 const lines = ref<DailyDreamPresetLine[]>([])
 const lineBefore = ref<number | null>(null)
 const showBatches = ref(false)
+const showDerivatives = ref(false)
 const trayOpen = ref(false)
 const loading = ref(false)
 const linesLoading = ref(false)

@@ -45,6 +45,9 @@ const publicRoutes = [
   '/play/hopeful-hues',
   '/play/bespoke-abode',
   '/play/ruler-hooked',
+  '/play/tarot',
+  '/play/deepheart',
+  '/play/checkmate-chaos',
   '/storybook',
   '/art',
 ]
@@ -148,6 +151,22 @@ assert.equal(
   findSharePreview('/play/ruler-hooked')?.title,
   'The Ruler Is Hooked',
 )
+for (const [route, title, image] of [
+  ['/play/tarot', 'Kind Tarot', '/title-art/projects-tarot.webp'],
+  ['/play/deepheart', 'Deepheart', '/deepheart/title/deepheart-title.webp'],
+  [
+    '/play/checkmate-chaos',
+    'Checkmate Chaos',
+    '/title-art/arcade-checkmate-chaos.webp',
+  ],
+]) {
+  const preview = findSharePreview(route!)
+  assert.equal(preview?.title, title)
+  assert.equal(preview?.image, image)
+  assert.equal(sharePreviewImageUrl(route!), `${SITE_ORIGIN}${image}`)
+  assert.notEqual(preview?.image, DEFAULT_SHARE_IMAGE)
+  assert.ok(!STANDALONE_GAME_PATHS.includes(route!))
+}
 assert.equal(findSharePreview('/'), null)
 
 assert.equal(

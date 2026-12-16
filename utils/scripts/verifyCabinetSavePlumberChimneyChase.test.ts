@@ -19,8 +19,10 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
+  CHIMNEY_BELL_HEIGHT,
   CHIMNEY_ROOFTOPS_ALPHA,
   CHIMNEY_ROOFTOPS_FADE,
+  chimneyBellSlot,
   chimneyChaseArt,
   chimneyRooftopsFade,
   neonRooftopsFade,
@@ -347,7 +349,8 @@ for (const heroine of [3, 0]) {
 
 // The reviewed chimney skyline (ArtJob 83976, ArtImage 290185) is an opt-in
 // delivery candidate, wired as the far backdrop over the 7-2 district and
-// chase only. The flue, bell, soot crest and lantern keepers still render.
+// chase only. The bell roof, soot crest and rising lantern keepers follow;
+// the flue facade was rejected and stays code-drawn.
 {
   const keeper = CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRooftopBackdrop
   const relative =
@@ -368,7 +371,52 @@ for (const heroine of [3, 0]) {
     'chimneyChaseRooftopBackdrop',
   ])
 
-  assert.deepEqual(chimneyChaseArt('7-2'), { rooftops: keeper.path })
+  const props = {
+    chimneyChaseBellRoof: [83978, 290285, 'chimney-chase-bell-roof'],
+    chimneyChaseSootCrest: [83979, 290286, 'chimney-chase-soot-crest'],
+    chimneyChaseRisingLantern: [83980, 290287, 'chimney-chase-rising-lantern'],
+  } as const
+  for (const [key, [job, image, slug]] of Object.entries(props)) {
+    const prop =
+      CHIMNEY_CHASE_DELIVERY_CANDIDATES[
+        key as keyof typeof CHIMNEY_CHASE_DELIVERY_CANDIDATES
+      ]
+    assert.deepEqual(prop, {
+      path: `/images/arcade/save-the-plumber/props/${slug}.webp`,
+      job,
+      image,
+    })
+    assert.equal(
+      PLUMBER_DELIVERY_ART[key as keyof typeof PLUMBER_DELIVERY_ART],
+      prop,
+    )
+    assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  }
+  // The rejected flue facade (83977) is never a delivery candidate.
+  assert.ok(
+    !Object.values(CHIMNEY_CHASE_DELIVERY_CANDIDATES).some(
+      (c) => (c.job as number) === 83977,
+    ),
+  )
+  assert.deepEqual(chimneyChaseArt('7-2'), {
+    rooftops: keeper.path,
+    bell: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseBellRoof.path,
+    soot: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseSootCrest.path,
+    lantern: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRisingLantern.path,
+  })
+  // The belfry stands on the bell roof, centred on the respite flag column.
+  const bell = chimneyBellSlot()
+  assert.equal(bell.x, (CHIMNEY_CHASE.bell + 0.5) * TILE)
+  assert.equal(bell.y, chimneyRoofRow(CHIMNEY_CHASE.bell) * TILE)
+  assert.equal(bell.h, CHIMNEY_BELL_HEIGHT)
+  assert.ok(
+    stage.spawns.some(
+      (s) =>
+        s.kind === 'checkpoint' &&
+        s.col === CHIMNEY_CHASE.bell &&
+        (s.row + 1) * TILE === bell.y,
+    ),
+  )
   assert.equal(chimneyChaseArt('7-1'), null)
   assert.equal(chimneyRooftopsFade('7-1', CHIMNEY_CHASE.from), null)
   assert.equal(neonRooftopsFade('7-2', CHIMNEY_CHASE.from), null)

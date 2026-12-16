@@ -986,15 +986,32 @@ export const NEON_TILES_DELIVERY_CANDIDATES = {
 
 // Chimney Lantern Chase keepers (Conductor CHIMNEY-LANTERN-CHASE ledger,
 // reviewed 2026-12-16): the night-market chimney skyline as the far backdrop
-// over the 7-2 chimney district and soot chase. The flue facade, bell roof,
-// soot crest and rising lantern are still rendering. Soot tide, bell respite,
-// lantern swarms and collision stay code-owned; opt-in, writes still require
-// admin curation.
+// over the 7-2 chimney district and soot chase, plus the bell roof belfry,
+// rolling soot crest and rising lantern (reviewed 2026-12-16 PT). The flue
+// facade (83977) was rejected: its upper half is a solid brick wall, not the
+// open flue the Gear climb needs, so the flue stays code-drawn. Soot tide
+// timing, bell respite, lantern swarm lifts and collision stay code-owned;
+// opt-in, writes still require admin curation.
 export const CHIMNEY_CHASE_DELIVERY_CANDIDATES = {
   chimneyChaseRooftopBackdrop: {
     path: `${ROOT}/props/chimney-chase-rooftop-backdrop.webp`,
     job: 83976,
     image: 290185,
+  },
+  chimneyChaseBellRoof: {
+    path: `${ROOT}/props/chimney-chase-bell-roof.webp`,
+    job: 83978,
+    image: 290285,
+  },
+  chimneyChaseSootCrest: {
+    path: `${ROOT}/props/chimney-chase-soot-crest.webp`,
+    job: 83979,
+    image: 290286,
+  },
+  chimneyChaseRisingLantern: {
+    path: `${ROOT}/props/chimney-chase-rising-lantern.webp`,
+    job: 83980,
+    image: 290287,
   },
 } as const satisfies Record<string, PlumberKeeper>
 

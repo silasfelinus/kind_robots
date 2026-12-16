@@ -1925,6 +1925,7 @@ model User {
   DailyDreamArtSets      DailyDreamArtSet[]
   SerendipityCommands    SerendipityCommand[]
   CharacterVoiceSettings CharacterVoiceSetting[]
+  HolodeckPlayerAvatar   HolodeckPlayerAvatar?
 
   @@index([artImageId], map: "User_artImageId_fkey")
 }
@@ -4277,6 +4278,14 @@ model CharacterVoiceSetting {
   @@id([userId, subjectKey])
 }
 
+model HolodeckPlayerAvatar {
+  userId    Int      @id
+  revision  Int
+  payload   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
 
 /// Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
 /// and ArtJob queues remain the sole worker admission paths.

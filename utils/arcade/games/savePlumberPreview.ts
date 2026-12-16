@@ -286,6 +286,11 @@ import {
   type Stage,
   type StageDef,
   GEODE_FILTER,
+  BAZAAR_ROADS,
+  BAZAAR_VENDOR_ROW,
+  BAZAAR_ROAD_FLOOR,
+  BAZAAR_ROAD_RETURN,
+  type BazaarRoad,
   NEON_ROOF_START,
   neonSignLetter,
 } from './savePlumberLevels'
@@ -1938,6 +1943,7 @@ export class PlumberRun implements ArcadeGameInstance {
   tideKick = 0
   tideKickCooldown = 0
   private travelWithGurgle = false
+  private bazaarRoad: BazaarRoad | null = null
   /** Where a traveling Gurgle sits out a course he will not enter. */
   gurgleWaiting: { x: number; y: number } | null = null
   /** The rain barrel Gurgle hatches from; it stays behind, empty, once hatched. */
@@ -3506,6 +3512,7 @@ export class PlumberRun implements ArcadeGameInstance {
         for (let row = COTTAGE_PIPE_TOP; row < COTTAGE_PIPE_TOP + 2; row++)
           stage.solid[row * stage.cols + col] = SOLID_PIPE
     this.stage = stage
+    this.bazaarRoad = null
     this.descent = def.descent === true
     this.sootChaseDef = def.sootChase
     this.sootTideY = null
@@ -8655,7 +8662,71 @@ export class PlumberRun implements ArcadeGameInstance {
     return false
   }
 
+  private bazaarPortal(col: number, row: number) {
+    this.hero.x = (col + 0.5) * TILE
+    this.hero.y = row * TILE - TALL
+    this.hero.vx = this.hero.vy = 0
+    this.jumpBuffer = 0
+    this.grace = 0
+    this.riding = null
+    this.cameraLead = 0
+    this.camera = this.cameraTarget()
+    this.cameraY = this.cameraTargetY()
+    playPlumberCue(this.sound, 'portal')
+  }
+
+  private bazaarLeaveGurgle() {
+    this.gurgleWaiting = {
+      x: (this.stage.start.col + 1.5) * TILE,
+      y: (this.stage.start.row + 1) * TILE,
+    }
+    this.gurgle = null
+    this.travelWithGurgle = true
+  }
+
+  /** One purchase per visit; returning from a road never charges twice. */
+  private tryBazaarRoad(): boolean {
+    if (this.stage.code !== '7-3' || this.autopilot) return false
+    const at = (col: number, row: number) =>
+      Math.abs(this.hero.x - (col + 0.5) * TILE) <= 10 &&
+      Math.round(this.hero.y + TALL) === row * TILE
+    for (const road of BAZAAR_ROADS) {
+      if (at(road.vendor, BAZAAR_VENDOR_ROW)) {
+        if (this.bazaarRoad !== road.id) {
+          if (
+            this.bazaarRoad ||
+            (road.id === 'high' && !this.power) ||
+            (road.id === 'middle' && (!this.travelWithGurgle || !this.mounted)) ||
+            (road.id === 'low' && this.hearts <= 1)
+          ) {
+            this.sound.play('warn')
+            return true
+          }
+          if (road.id === 'high') {
+            this.power = null
+            this.carrying = false
+          } else if (road.id === 'middle') this.bazaarLeaveGurgle()
+          else this.hearts--
+          this.bazaarRoad = road.id
+        }
+        this.bazaarPortal(road.left + 3, BAZAAR_ROAD_FLOOR)
+        return true
+      }
+      if (this.bazaarRoad !== road.id) continue
+      if (at(road.left + 3, BAZAAR_ROAD_FLOOR)) {
+        this.bazaarPortal(road.vendor, BAZAAR_VENDOR_ROW)
+        return true
+      }
+      if (at(road.right - 3, BAZAAR_ROAD_FLOOR)) {
+        this.bazaarPortal(BAZAAR_ROAD_RETURN.col, BAZAAR_ROAD_RETURN.row)
+        return true
+      }
+    }
+    return false
+  }
+
   private tryDoor() {
+    if (this.tryBazaarRoad()) return
     if (this.tryMirrorExit()) return
     if (this.tryParadeInterior()) return
     if (this.cottageRun) return this.tryCottagePipe()
@@ -13913,6 +13984,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const stageCheckpoint = this.checkpoint
     const paradeCheckpoint = this.paradeCheckpoint
     const paradeInteriorLoot = this.paradeInteriorLoot
+    const bazaarRoad = this.bazaarRoad
     // An unhatched Gurgle waits in its barrel; she does not gain a companion
     // for the first half by dying before the fish market.
     const hatched = this.rainBarrel?.hatched ?? true
@@ -13926,6 +13998,8 @@ export class PlumberRun implements ArcadeGameInstance {
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
       )
     else this.loadStage(this.stageIndex)
+    this.bazaarRoad = bazaarRoad
+    if (bazaarRoad === 'middle') this.bazaarLeaveGurgle()
     this.checkpoints.forEach((f, i) => {
       f.reached = flags[i] ?? false
     })
@@ -17486,6 +17560,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderThings(g)
+    if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
     this.renderWildwater(g)
     this.renderCurrent(g)
@@ -17988,6 +18063,23 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /** A note on the hall's staff: a coloured head, set higher for a higher pitch. */
+  private renderBazaarRoads(g: CanvasRenderingContext2D) {
+    for (const road of BAZAAR_ROADS) {
+      const label = (col: number, row: number, words: string, color: string) => {
+        const x = (col + 0.5) * TILE
+        const y = row * TILE
+        g.fillStyle = color
+        g.fillRect(x - 9, y - 4, 18, 4)
+        this.text(g, words, x, y - 48, 8, color)
+        this.text(g, '↓', x, y - 30, 12, color)
+      }
+      const color = this.bazaarRoad === road.id ? '#b4ff9d' : '#ffe0a2'
+      label(road.vendor, BAZAAR_VENDOR_ROW, road.label, color)
+      label(road.left + 3, BAZAAR_ROAD_FLOOR, 'BACK TO VENDOR', color)
+      label(road.right - 3, BAZAAR_ROAD_FLOOR, 'ROAD EXIT', color)
+    }
+  }
+
   private renderHumNote(
     g: CanvasRenderingContext2D,
     x: number,

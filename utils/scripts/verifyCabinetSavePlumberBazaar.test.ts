@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {
   BAZAAR_DRAIN,
+  BAZAAR_ROADS,
+  BAZAAR_VENDOR_ROW,
+  BAZAAR_ROAD_FLOOR,
+  BAZAAR_ROAD_RETURN,
   CAMPAIGN,
   SOLID_BLOCK,
   SOLID_LEDGE,
@@ -17,7 +21,13 @@ const stage = parseStage(def)
 const { grate, tower, outlet, decks, valve } = BAZAAR_DRAIN
 const modeOf = (run: PlumberRun): string => run.mode
 
-assert.equal(stage.cols, tower.right + 1)
+assert.equal(stage.cols, BAZAAR_ROADS.at(-1)!.right + 1)
+assert.equal(stage.spawns.find((s) => s.kind === 'gear')!.col, BAZAAR_ROADS[1].left + 12)
+for (const road of BAZAAR_ROADS) {
+  assert.ok(stage.solid[BAZAAR_VENDOR_ROW * stage.cols + road.vendor])
+  for (let col = road.left; col <= road.right; col++)
+    assert.equal(stage.solid[BAZAAR_ROAD_FLOOR * stage.cols + col], SOLID_BLOCK)
+}
 assert.deepEqual(def.secretExit, valve)
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
@@ -82,3 +92,64 @@ for (const heroine of [0, 3]) {
 }
 
 console.log('Midnight Plumbing Bazaar: drain and tower secret input witnesses')
+
+
+// Localized starting position at the pennant; purchases, re-entry and the
+// new routes themselves are driven only by actual cabinet input.
+for (const road of BAZAAR_ROADS) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [{
+        heroine: 0, stage: index, node: '7-3', score: 0, lives: 3, tokens: 0,
+        ...(road.id === 'high' ? { power: 'springstep' } : {}),
+        ...(road.id === 'middle' ? { gurgle: true } : {}),
+      }],
+    }),
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  const placeAtVendor = () => {
+    run.hero.x = (road.vendor + 0.5) * TILE
+    run.hero.y = BAZAAR_VENDOR_ROW * TILE - HERO_TALL
+    run.hero.vx = run.hero.vy = 0
+    for (let i = 0; i < 8; i++) frame(run)
+    assert.ok(run.ground)
+  }
+  placeAtVendor()
+  const hearts = run.hearts
+  if (road.id === 'high') assert.equal(run.power, 'springstep')
+  if (road.id === 'middle') assert.equal(run.gurgle?.state, 'mounted')
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.left + 3)
+  if (road.id === 'high') assert.equal(run.power, null)
+  if (road.id === 'middle') {
+    assert.equal(run.gurgle, null)
+    assert.ok(run.gurgleWaiting)
+  }
+  assert.equal(run.hearts, hearts - (road.id === 'low' ? 1 : 0))
+  for (let i = 0; i < 8; i++) frame(run)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.vendor)
+  for (let i = 0; i < 8; i++) frame(run)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.left + 3)
+  assert.equal(run.hearts, hearts - (road.id === 'low' ? 1 : 0))
+  for (let i = 0; i < 8; i++) frame(run)
+  walkTo(run, road.right - 2.5)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), BAZAAR_ROAD_RETURN.col)
+  if (road.id === 'middle') assert.ok(run.gears.has('7-3'))
+  assert.equal(run.deaths, 0)
+}
+
+console.log('Midnight Plumbing Bazaar: three paid roads, re-entry and middle Gear')

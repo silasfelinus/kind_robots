@@ -10008,10 +10008,12 @@ export const TEAHOUSE: StageDef = {
       }
       const patrol = TEAHOUSE_PATROLS.find((p) => p.room === room)
       if (patrol) {
-        if (row === 13 && local >= patrol.from && local <= patrol.to)
-          return 'B'
+        if (row === 13 && local >= patrol.from && local <= patrol.to) return 'B'
         if (row === 12 && local === patrol.knight) return 'T'
-        if (row === 12 && (local === patrol.from + 1 || local === patrol.to - 1))
+        if (
+          row === 12 &&
+          (local === patrol.from + 1 || local === patrol.to - 1)
+        )
           return 'o'
         if (row === 17 && local >= patrol.from - 5 && local <= patrol.from - 1)
           return '='

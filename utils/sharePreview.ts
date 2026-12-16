@@ -152,6 +152,27 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
       'Fish first, govern eventually: cast for fish and steer a seaside kingdom.',
   },
   {
+    route: '/play/tarot',
+    image: '/title-art/projects-tarot.webp',
+    title: 'Kind Tarot',
+    description:
+      'Draw daily tarot readings, explore your horoscope and discover your birth chart with three illustrated decks.',
+  },
+  {
+    route: '/play/deepheart',
+    image: '/deepheart/title/deepheart-title.webp',
+    title: 'Deepheart',
+    description:
+      'Draft a crew, build your deck and fight monsters for treasure three layers down in a dungeon adventure.',
+  },
+  {
+    route: '/play/checkmate-chaos',
+    image: '/title-art/arcade-checkmate-chaos.webp',
+    title: 'Checkmate Chaos',
+    description:
+      'Play chess battles, build decks, solve tactical puzzles and explore branching adventures.',
+  },
+  {
     route: '/storybook',
     image: '/storybook-art/dashboard-highlight.webp',
     title: 'Storybook',
@@ -178,9 +199,6 @@ export const STANDALONE_GAME_PATHS: readonly string[] = [
   '/play/slime-city',
   '/play/monstrique',
   '/play/hybridizer',
-  // 2026-12-04 PT: Deepheart moved from admin preview to public Play.
-  '/play/deepheart',
-  '/play/checkmate-chaos',
 ]
 
 export const SITEMAP_PATHS: readonly string[] = [

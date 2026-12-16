@@ -165,4 +165,11 @@ assert.ok(
   'the admin wiki tab is admin-only',
 )
 
+assert.match(read('content/channels/admin/wiki.md'), /^navigation: false$/m)
+assert.doesNotMatch(
+  read('components/wiki/wiki-browser.vue'),
+  /to: '\/admin\/wiki'/,
+  'the visitor wiki must not advertise the admin wiki',
+)
+
 console.log('Wiki contract passed.')

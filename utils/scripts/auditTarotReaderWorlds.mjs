@@ -136,7 +136,10 @@ try {
       },
       { id, theme },
     )
-    assert.equal(await sanctuary.locator('.sanctuary-title').innerText(), title)
+    assert.equal(
+      (await sanctuary.locator('.sanctuary-title').textContent())?.trim(),
+      title,
+    )
     assert.equal(await guide(index).getAttribute('aria-pressed'), 'true')
   }
   const measure = async (label, selectors) => {
@@ -251,6 +254,11 @@ try {
       await check(label + ' daily reading', async () => {
         await selectWorld(index)
         await root.getByTestId('tarot-enter-reading').click()
+        const cardsButton = root.getByRole('button', {
+          name: 'Your cards',
+          exact: true,
+        })
+        if (await cardsButton.isVisible()) await cardsButton.click()
         const card = root.locator('.tarot-slot button').first()
         await card.waitFor({ state: 'visible' })
         const actual = await card.getAttribute('aria-label')

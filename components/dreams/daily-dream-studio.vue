@@ -34,6 +34,15 @@
       </nav>
     </header-page-bar>
 
+    <daily-dream-preset-console
+      v-if="canCreate"
+      v-show="view === 'presets'"
+      :key="viewerKey"
+      :active="view === 'presets'"
+      @custom="newDraft"
+      @edit="openPreset"
+    />
+
     <div
       v-if="view === 'create' && canCreate"
       class="kr-panes gap-2 @min-[56rem]:grid-cols-[minmax(0,1fr)_19rem]"
@@ -274,6 +283,15 @@
             <button
               v-if="!queuedEdit"
               type="button"
+              class="btn btn-ghost btn-sm text-neutral-content"
+              :disabled="busy || !outputs.length"
+              @click="showPresetSave"
+            >
+              Save preset
+            </button>
+            <button
+              v-if="!queuedEdit"
+              type="button"
               class="btn btn-primary btn-sm"
               :disabled="busy || !outputs.length"
               @click="saveDraft(true)"
@@ -291,6 +309,61 @@
             {{ requestMessage }}
           </p>
         </footer>
+
+        <div
+          v-if="presetSaveOpen"
+          class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save recipe preset"
+          @click.self="presetSaveOpen = false"
+          @keydown.esc="presetSaveOpen = false"
+        >
+          <form
+            class="w-full max-w-md space-y-3 rounded-2xl bg-base-100 p-4 text-base-content shadow-xl"
+            @submit.prevent="savePreset"
+          >
+            <h2 class="font-serif text-xl font-black">Save recipe preset</h2>
+            <label class="block text-sm font-bold">
+              Name
+              <input
+                v-model="presetName"
+                class="input input-bordered w-full"
+                maxlength="80"
+                required
+              />
+            </label>
+            <label class="block text-sm font-bold">
+              Description
+              <textarea
+                v-model="presetDescription"
+                class="textarea textarea-bordered w-full"
+                maxlength="500"
+                rows="3"
+              />
+            </label>
+            <p v-if="requestError" role="alert" class="text-sm text-error">
+              {{ requestMessage }}
+            </p>
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                :disabled="busy"
+                @click="presetSaveOpen = false"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="btn btn-primary btn-sm"
+                :disabled="busy || !presetName.trim()"
+              >
+                Save preset
+              </button>
+            </div>
+          </form>
+        </div>
 
         <template v-for="output in outputs" :key="'edit-' + output.key">
           <div
@@ -648,7 +721,7 @@
     </section>
 
     <section
-      v-else
+      v-else-if="view === 'digest' || !canCreate"
       class="kr-pane-scroll min-h-0 flex-1 space-y-4 rounded-2xl border border-base-300 bg-base-100 p-3"
     >
       <dream-studio-creation-digest v-if="canCreate" :key="viewerKey" />
@@ -675,6 +748,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
+import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
+import type { DailyDreamPresetCard } from '@/utils/dailyDreamPresets'
 import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
   useDailyDreamRequestStore,
@@ -703,22 +778,29 @@ import {
   dailyDreamQueueNeighbor,
 } from '@/utils/dailyDreamQueueEdit'
 
-type View = 'create' | 'pitches' | 'digest' | 'art-sets'
+type View = 'presets' | 'create' | 'pitches' | 'digest' | 'art-sets'
 const archive = useDailyDreamArchiveStore()
 const requests = useDailyDreamRequestStore()
+const presets = useDailyDreamPresetStore()
+const presetEditing = ref<DailyDreamPresetCard | null>(null)
+const presetName = ref('')
+const presetDescription = ref('')
+const presetSaveOpen = ref(false)
+let presetSaveKey = ''
 const userStore = useUserStore()
 const facetCatalog = useFacetCatalogStore()
 const canCreate = computed(
   () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
 )
-const view = ref<View>(canCreate.value ? 'create' : 'digest')
+const view = ref<View>(canCreate.value ? 'presets' : 'digest')
 const views: Array<{
   id: View
   label: string
   icon: string
   family?: boolean
 }> = [
-  { id: 'create', label: 'Create', icon: 'kind-icon:sparkles', family: true },
+  { id: 'presets', label: 'Presets', icon: 'kind-icon:cards', family: true },
+  { id: 'create', label: 'Custom', icon: 'kind-icon:sparkles', family: true },
   { id: 'pitches', label: 'Pitches', icon: 'kind-icon:cards', family: true },
   { id: 'digest', label: 'Digest', icon: 'kind-icon:moon' },
   {
@@ -906,6 +988,11 @@ function removeOutput(key: string): void {
 }
 function resetDraft() {
   requestKey = ''
+  presetEditing.value = null
+  presetSaveOpen.value = false
+  presetName.value = ''
+  presetDescription.value = ''
+  presetSaveKey = ''
   editing.value = null
   editingKey.value = ''
   nextId = 1
@@ -962,6 +1049,86 @@ function openDraft(draft: DailyDreamDraft) {
   queueOpen.value = false
   view.value = 'create'
 }
+function openPreset(card: DailyDreamPresetCard, duplicate = false) {
+  if (!card.input || busy.value || !canCreate.value) return
+  if (card.isMature && !userStore.showMature) return
+  resetDraft()
+  const input = card.input
+  outputs.value = input.outputs.map((output) => ({
+    ...output,
+    facetIds: [...output.facetIds],
+    references: [...(output.references ?? [])],
+    ingredients: (output.ingredients ?? []).map((slot) => ({ ...slot })),
+  }))
+  sharedDirection.value = input.sharedDirection
+  sharedFacetIds.value = [...input.sharedFacetIds]
+  sharedReferences.value = [...(input.sharedReferences ?? [])]
+  sharedIngredients.value = (input.sharedIngredients ?? []).map((slot) => ({
+    ...slot,
+  }))
+  recipeVersion.value = input.version
+  provider.value = input.provider
+  pitchCount.value = input.pitchCount
+  visibility.value = card.isPublic ? 'public' : 'private'
+  mature.value = card.isMature
+  presetEditing.value = card
+  presetName.value = duplicate ? card.name + ' copy' : card.name
+  presetDescription.value = card.description
+  presetSaveKey =
+    card.sourceKind === 'custom' && !duplicate
+      ? card.presetKey
+      : crypto.randomUUID()
+  view.value = 'create'
+}
+
+function showPresetSave() {
+  if (busy.value || queuedEdit.value || !outputs.value.length) return
+  presetSaveKey ||= crypto.randomUUID()
+  presetSaveOpen.value = true
+}
+
+async function savePreset() {
+  if (busy.value || !canCreate.value || !presetName.value.trim()) return
+  const epoch = accountEpoch
+  const original = presetEditing.value
+  busy.value = true
+  requestError.value = false
+  requestMessage.value = ''
+  try {
+    const input = composeDailyDreamRecipeInput({
+      version: recipeVersion.value,
+      provider: provider.value,
+      pitchCount: pitchCount.value,
+      sharedDirection: sharedDirection.value,
+      sharedFacetIds: sharedFacetIds.value,
+      sharedReferences: sharedReferences.value,
+      sharedIngredients: sharedIngredients.value,
+      outputs: outputs.value,
+    })
+    await presets.save(
+      presetSaveKey,
+      {
+        input,
+        name: presetName.value,
+        description: presetDescription.value,
+        coverKey: original?.coverKey ?? null,
+        isPublic: visibility.value === 'public',
+        isMature: mature.value,
+      },
+      original?.sourceKind === 'custom' && original.presetKey === presetSaveKey
+        ? original.revision
+        : undefined,
+    )
+    if (epoch !== accountEpoch) return
+    resetDraft()
+    view.value = 'presets'
+  } catch (error) {
+    if (epoch === accountEpoch) failure(error)
+  } finally {
+    if (epoch === accountEpoch) busy.value = false
+  }
+}
+
 function failure(error: unknown) {
   requestError.value = true
   requestMessage.value =
@@ -1221,7 +1388,7 @@ watch(
 )
 watch(canCreate, (allowed) => {
   if (allowed && view.value === 'digest') {
-    view.value = 'create'
+    view.value = 'presets'
     void loadDrafts()
   }
 })
@@ -1232,7 +1399,7 @@ watch(
     busy.value = false
     drafts.value = []
     nextBefore.value = null
-    view.value = canCreate.value ? 'create' : 'digest'
+    view.value = canCreate.value ? 'presets' : 'digest'
     resetDraft()
   },
   { flush: 'sync' },

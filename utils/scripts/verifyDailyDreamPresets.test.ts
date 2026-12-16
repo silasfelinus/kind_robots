@@ -77,3 +77,23 @@ assert.ok(
 )
 assert.ok(runtime.includes('resolveDailyDreamDraft(line.snapshot, auth)'))
 assert.ok(runtime.includes('dailyDreamScheduleFor('))
+
+const consoleSource = readFileSync(
+  'components/dreams/daily-dream-preset-console.vue',
+  'utf8',
+)
+const studio = readFileSync('components/dreams/daily-dream-studio.vue', 'utf8')
+assert.ok(consoleSource.includes('dreamStudioPresetCoverUrl(card.coverKey)'))
+assert.ok(consoleSource.includes('await store.prepare(line)'))
+const presetStoreSource = readFileSync(
+  'stores/dailyDreamPresetStore.ts',
+  'utf8',
+)
+assert.ok(consoleSource.includes('store.submitPrepared('))
+assert.ok(presetStoreSource.includes('await enqueue(line.id)'))
+assert.ok(consoleSource.includes('sourceRevision: card.revision'))
+assert.ok(presetStoreSource.includes('next.push(result.line)'))
+assert.ok(consoleSource.includes('user.userId === viewer'))
+assert.ok(consoleSource.includes('line.nextOrdinal !== null'))
+assert.ok(studio.includes('<daily-dream-preset-console'))
+assert.ok(studio.includes('await presets.save('))

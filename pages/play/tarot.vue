@@ -751,8 +751,9 @@ onBeforeUnmount(() => {
               class="mb-1 text-xs font-semibold opacity-80"
             >
               {{ drawn.card.title }}
-              ({{ kindTarotOriginalTitle(store.activeDeckSlug, drawn.card.id) }})
-              · {{ drawn.orientation }}
+              ({{
+                kindTarotOriginalTitle(store.activeDeckSlug, drawn.card.id)
+              }}) · {{ drawn.orientation }}
             </p>
             <p>{{ reading.reading.passages[index] }}</p>
           </div>
@@ -1305,7 +1306,12 @@ onBeforeUnmount(() => {
             class="text-sm font-semibold text-primary"
           >
             Traditional tarot:
-            {{ kindTarotOriginalTitle(store.activeDeckSlug, focusedCard.card.oracleId) }}
+            {{
+              kindTarotOriginalTitle(
+                store.activeDeckSlug,
+                focusedCard.card.oracleId,
+              )
+            }}
           </p>
           <template v-if="focusedCard.oracle">
             <h3 class="tarot-label mt-2 text-xs font-black uppercase">

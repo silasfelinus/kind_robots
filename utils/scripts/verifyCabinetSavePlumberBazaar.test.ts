@@ -154,6 +154,11 @@ for (const road of BAZAAR_ROADS) {
   assert.equal(Math.floor(run.hero.x / TILE), road.left + 3)
   assert.equal(run.hearts, hearts - (road.id === 'low' ? 1 : 0))
   for (let i = 0; i < 8; i++) frame(run)
+  if (road.id === 'middle') {
+    assert.ok(jumpTo(run, road.left + 10.5, 18))
+    walkTo(run, road.left + 12.5)
+    assert.ok(run.gears.has('7-3'))
+  }
   walkTo(run, road.right - 2.5)
   frame(run, [], ['down'])
   assert.equal(Math.floor(run.hero.x / TILE), BAZAAR_ROAD_RETURN.col)

@@ -7586,12 +7586,12 @@ function bazaarRoadRows(row: number): string {
         row >= BAZAAR_ROAD_FLOOR
       )
         return 'B'
-      if (road.id === 'middle' && row === 20 && offset === 12) return '*'
+      if (road.id === 'middle' && row === 17 && offset === 12) return '*'
       if (row === 18 && offset >= 8 && offset <= 13 && road.id === 'high')
         return '='
       if (row === 17 && offset >= 15 && offset <= 21 && road.id === 'high')
         return '='
-      if (row === 17 && offset >= 8 && offset <= 15 && road.id === 'middle')
+      if (row === 18 && offset >= 8 && offset <= 15 && road.id === 'middle')
         return '='
       if (row === 19 && offset >= 7 && offset <= 20 && road.id === 'low')
         return 'o'

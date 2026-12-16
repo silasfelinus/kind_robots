@@ -992,7 +992,7 @@ function closeDropdown(): void {
 }
 
 .channel-submenu {
-  --launcher-hero-height: clamp(4.75rem, calc(var(--launcher-height) / 6), 10rem);
+  --launcher-hero-height: clamp(6.5rem, calc(var(--launcher-height) / 6), 10rem);
   --launcher-card-art-height: max(
     5rem,
     calc((var(--launcher-height) - var(--launcher-hero-height) - 13rem) / 2)

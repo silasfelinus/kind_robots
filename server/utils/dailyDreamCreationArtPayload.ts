@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { buildKrea2WorkflowFromRequest } from '../api/comfy/krea2/utils/workflow'
+import { buildDailyDreamImageWorkflow } from './dailyDreamImageWorkflow'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import { canonicalJson, enrichArtJobPayload, sha256 } from './artJobProvenance'
 import { assertQueuedArtPromptContract } from './artJobQueueSettings'
@@ -99,12 +99,12 @@ export function buildDailyDreamCreationArt(input: {
   const promptString = [base, ...new Set(clauses)].join(', ')
   const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
   const wide = spec.kind === 'Location' || spec.kind === 'Scenario'
-  const { workflow } = buildKrea2WorkflowFromRequest({
-    prompt: promptString,
+  const workflow = buildDailyDreamImageWorkflow(
+    { engine: 'krea2' },
+    promptString,
     seed,
-    width: wide ? 1280 : 1024,
-    height: wide ? 720 : 1024,
-  })
+    wide,
+  )
   const raw = {
     engine: 'krea2',
     workflow,

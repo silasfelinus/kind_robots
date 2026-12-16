@@ -111,7 +111,9 @@
             role="status"
           >
             Threshold art:
-            {{ previewArt && loadedArt === previewArt ? 'Loaded' : 'Unverified' }}
+            {{
+              previewArt && loadedArt === previewArt ? 'Loaded' : 'Unverified'
+            }}
           </span>
           <span class="badge badge-warning badge-outline">Not connected</span>
           <span class="text-xs opacity-70"

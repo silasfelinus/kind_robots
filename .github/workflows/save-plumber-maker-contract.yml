@@ -104,6 +104,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberQuartzKeep.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLongDrop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGeodeFilter.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberChimneyChase.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberNeonTiles.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBellows.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'

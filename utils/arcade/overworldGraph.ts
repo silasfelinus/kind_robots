@@ -32,6 +32,8 @@ export type MapPath = {
   requires?: readonly { node: string; exit: StageExit }[]
   /** Leaves this world's map for `to` on another one, heading `dir`. */
   warp?: MapDirection
+  /** Explicit direction at the far endpoint when two warps would overlap. */
+  reverseWarp?: MapDirection
 }
 
 export type WorldMap = {
@@ -144,7 +146,9 @@ export function createOverworldGraph(
   /** The edge a warp leaves this end of the path by. */
   function warpHeading(path: MapPath, from: string): MapDirection | null {
     if (!path.warp) return null
-    return path.from === from ? path.warp : OPPOSITE[path.warp]
+    return path.from === from
+      ? path.warp
+      : (path.reverseWarp ?? OPPOSITE[path.warp])
   }
 
   /**

@@ -2297,6 +2297,8 @@ export class PlumberRun implements ArcadeGameInstance {
   calliopeNotes: { x: number; y: number; returning: boolean }[] = []
   /** The beaten Calliope has opened its east wall onto the Test corridor. */
   calliopeOpen = false
+  /** The beaten Sir Steepwell has opened his east wall onto the steam Test. */
+  steepwellOpen = false
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -3964,6 +3966,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeReturns = 0
     this.calliopeNotes = []
     this.calliopeOpen = false
+    this.steepwellOpen = false
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -8323,7 +8326,8 @@ export class PlumberRun implements ArcadeGameInstance {
       this.locked &&
       !this.calliopeOpen &&
       !this.weathercockOpen &&
-      !this.echoWardenOpen
+      !this.echoWardenOpen &&
+      !this.steepwellOpen
     )
       return this.midArenaEnd !== null
         ? Math.max(0, this.midArenaEnd * TILE - W)
@@ -13487,7 +13491,9 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         return
       case 'defeat':
-        if (boss.timer <= 0) this.stageClear()
+        if (boss.timer > 0) return
+        if (this.stage.code === '7-f') this.openSteepwellWall()
+        else this.stageClear()
         return
     }
     if (this.steepwellBoiling && hero.y + TALL > boss.floor - 12) {
@@ -14079,6 +14085,16 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('extra')
         break
     }
+  }
+
+  /** The beaten Sir Steepwell opens the arena's east wall onto the steam Test. */
+  private openSteepwellWall() {
+    const col = STEEPWELL_ARENA.end - 1
+    for (let row = 0; row < this.stage.rows; row++)
+      if (this.solidAt(col, row) === SOLID_BLOCK) this.setSolid(col, row, 0)
+    this.steepwellOpen = true
+    this.boss = null
+    this.sound.play('extra')
   }
 
   /** The beaten Weathercock opens the loft's east wall onto the Test. */

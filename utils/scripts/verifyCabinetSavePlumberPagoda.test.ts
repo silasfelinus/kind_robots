@@ -7,6 +7,7 @@ import {
   PAGODA_EAVES,
   PAGODA_TIERS,
   PAGODA_STEEPWELL,
+  PAGODA_STEAM_TEST,
   PAGODA_STEEPING,
   STEEPWELL_ARENA,
 } from '../arcade/games/savePlumberPagoda'
@@ -18,7 +19,7 @@ import {
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
-import { waitForCork } from './savePlumberVentSlalomRoute'
+import { ventAtCol, waitForCork } from './savePlumberVentSlalomRoute'
 
 const stage = parseStage(PAGODA_APPROACH)
 assert.equal(optionalCourseAtNode('7-f'), undefined)
@@ -115,7 +116,6 @@ console.log(
 const arenaStage = parseStage(PAGODA_STEEPWELL)
 assert.equal(arenaStage.gate, STEEPWELL_ARENA.gate)
 assert.equal(arenaStage.spawns.filter((s) => s.kind === 'boss').length, 1)
-assert.equal(arenaStage.spawns.filter((s) => s.kind === 'goal').length, 0)
 for (const hp of [3, 2]) {
   const fight = new PlumberRun(
     { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
@@ -246,4 +246,133 @@ for (const heroine of [0, 3]) {
   console.log(
     `Pagoda Keep Steeping, heroine ${heroine}: tap, cup boat up ${tea.bottom - tea.top + 1} rows of tea, Pearl in ${((run.tick - start) / 60).toFixed(2)} s of real input, zero deaths`,
   )
+}
+
+// Test, "steam-timed tiers": real input beats Sir Steepwell from the arena,
+// he opens the east wall, and she climbs four kettle tiers to the goal, each
+// vent passed only in its quiet spell, the top pair in their shared one.
+{
+  const test = PAGODA_STEAM_TEST
+  const vents = arenaStage.spawns
+    .filter((s) => s.kind === 'steam-vent' && s.col >= STEEPWELL_ARENA.end)
+    .map((s) => s.col)
+    .sort((a, b) => a - b)
+  assert.deepEqual(
+    vents,
+    test.tiers.flatMap((tier) => tier.vents),
+  )
+  const goals = arenaStage.spawns.filter((s) => s.kind === 'goal')
+  assert.deepEqual(
+    goals.map((s) => s.col),
+    [test.goal],
+    'the only goal is past the steam Test',
+  )
+  const wall = STEEPWELL_ARENA.end - 1
+  assert.notEqual(
+    arenaStage.solid[(STEEPWELL_ARENA.floor - 1) * arenaStage.cols + wall],
+    0,
+    'the arena wall is shut before the fight',
+  )
+}
+for (const heroine of [0, 3]) {
+  const test = PAGODA_STEAM_TEST
+  const run = new PlumberRun(
+    {
+      rng: () => 0.5,
+      sound: { play() {} },
+      demo: false,
+      hiScore: 0,
+      resume: readPlumberFile({
+        v: 3,
+        active: 0,
+        slots: [
+          { heroine, stage: 0, node: '7-3', score: 0, lives: 3, tokens: 0 },
+        ],
+      }),
+    },
+    { customLevel: PAGODA_STEEPWELL },
+  )
+  // Localized start inside the arena gate, as in the phase checks above.
+  run.hero.x = (STEEPWELL_ARENA.gate + 5.5) * TILE
+  run.hero.y = STEEPWELL_ARENA.floor * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  const boss = run.boss!
+  const state = () => boss.state as string
+  const fightStart = run.tick
+  for (let hp = 3; hp > 0; hp--) {
+    for (let i = 0; i < 400 && state() !== 'tell'; i++) frame(run)
+    assert.equal(state(), 'tell', `heroine ${heroine}: whistle ${hp}`)
+    for (let i = 0; i < 600 && state() !== 'recover'; i++) {
+      const dx = boss.x - run.hero.x
+      const jump = run.ground && Math.abs(dx) < 85
+      frame(run, jump || run.hero.vy < 0 ? ['a'] : [], jump ? ['a'] : [])
+    }
+    assert.equal(state(), 'recover', `heroine ${heroine}: lunge ${hp} spent`)
+    for (let i = 0; i < 40 && !run.ground; i++) frame(run)
+    jumpTo(run, boss.x / TILE, STEEPWELL_ARENA.floor)
+    for (let i = 0; i < 60 && boss.hp === hp; i++) frame(run)
+    assert.equal(boss.hp, hp - 1, `heroine ${heroine}: strike ${hp} lands`)
+  }
+  for (let i = 0; i < 400 && !run.steepwellOpen; i++) frame(run)
+  assert.ok(run.steepwellOpen, 'the beaten Sir Steepwell opens the east wall')
+  assert.equal(run.boss, null)
+  assert.equal(run.mode, 'play', 'his defeat no longer ends the stage')
+  assert.equal(run.deaths, 0)
+  const fight = (run.tick - fightStart) / 60
+  const testStart = run.tick
+  const hearts = run.hearts
+  // Every kettle on a tier must stay quiet for the whole crossing.
+  const waitQuiet = (cols: number[], window: number) => {
+    const live = cols.map((c) => ventAtCol(run, c))
+    for (let i = 0; i < 400; i++) {
+      let quiet = true
+      for (const vent of live)
+        for (let k = 0; k <= window; k++)
+          if (run.ventActiveAt(vent, run.tick + k) === 2) quiet = false
+      if (quiet) return
+      frame(run)
+    }
+    assert.fail(`vents ${cols.join('/')} never fell quiet together`)
+  }
+  for (const [index, tier] of test.tiers.entries()) {
+    if (index > 0) {
+      walkTo(run, tier.from - 1.5)
+      assert.ok(
+        jumpTo(run, tier.from + 1.5, tier.floor),
+        `heroine ${heroine}: up onto steam tier ${index + 1}`,
+      )
+    }
+    const first = tier.vents[0]!
+    const last = tier.vents[tier.vents.length - 1]!
+    walkTo(run, first - 2.5)
+    assert.equal(feetRow(run), tier.floor)
+    waitQuiet(tier.vents, 30 + (last - first) * 10)
+    walkTo(run, last + 2.5)
+    assert.equal(run.hearts, hearts, `heroine ${heroine}: tier ${index + 1}`)
+  }
+  for (let i = 0; i < 600 && run.mode === 'play'; i++) frame(run, ['right'])
+  assert.equal(run.mode, 'clear', `heroine ${heroine}: the keep is cleared`)
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Pagoda Keep steam Test, heroine ${heroine}: Sir Steepwell beaten in ${fight.toFixed(2)} s, wall opens, ${test.tiers.length} kettle tiers to the goal in ${((run.tick - testStart) / 60).toFixed(2)} s of real input, zero deaths`,
+  )
+}
+{
+  // Ignoring the beat costs a heart: walk into the top pair while it steams.
+  const top = PAGODA_STEAM_TEST.tiers[PAGODA_STEAM_TEST.tiers.length - 1]!
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: PAGODA_STEEPWELL },
+  )
+  run.hero.x = (top.from + 1.5) * TILE
+  run.hero.y = top.floor * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  const near = ventAtCol(run, top.vents[0]!)
+  for (let i = 0; i < 400 && run.ventActiveAt(near, run.tick + 30) !== 2; i++)
+    frame(run)
+  const hearts = run.hearts
+  for (let i = 0; i < 120 && run.hearts === hearts; i++) frame(run, ['right'])
+  assert.ok(run.hearts < hearts, 'an unwatched kettle scalds her')
+  console.log('Pagoda Keep steam Test: walking in on the steam costs a heart')
 }

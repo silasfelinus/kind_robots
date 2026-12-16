@@ -85,7 +85,7 @@ export const PAGODA_APPROACH: StageDef = {
 }
 
 // The encounter fixture extends the tested approach. It remains off the
-// map until the bell loft, Steeping and post-boss steam Test are connected.
+// map until campaign registration and connected victory/timing land.
 export const STEEPWELL_ARENA = {
   gate: 202,
   boss: 224,
@@ -93,6 +93,37 @@ export const STEEPWELL_ARENA = {
   end: 244,
   boil: [210, 218, 226, 234],
 }
+
+// Test, "steam-timed tiers": beaten, Sir Steepwell opens the arena's east
+// wall onto four rising tiers, each with its own kettle vent on the tread.
+// The top tier pairs two kettles whose shared quiet spell is the only way
+// across. Vent phases follow their columns, so each tier is a new beat.
+export const PAGODA_STEAM_TEST = {
+  tiers: [
+    { from: 244, to: 253, floor: 13, vents: [249] },
+    { from: 254, to: 263, floor: 12, vents: [259] },
+    { from: 264, to: 273, floor: 11, vents: [269] },
+    { from: 274, to: 291, floor: 10, vents: [278, 282] },
+  ],
+  tokens: [246, 256, 266, 286],
+  goal: 288,
+  end: 292,
+}
+
+function steamTestCell(col: number, row: number): string {
+  const test = PAGODA_STEAM_TEST
+  const top = test.tiers[test.tiers.length - 1]!
+  if (col === test.end - 1) return row < top.floor ? 'B' : '#'
+  const tier = test.tiers.find((t) => col >= t.from && col <= t.to)!
+  if (row >= tier.floor) return '#'
+  if (row === tier.floor - 1) {
+    if (tier.vents.includes(col)) return '^'
+    if (col === test.goal) return 'G'
+    if (test.tokens.includes(col)) return 'o'
+  }
+  return '.'
+}
+
 export const PAGODA_STEEPWELL: StageDef = {
   ...PAGODA_APPROACH,
   rows: PAGODA_APPROACH.rows.map((line, row) => {
@@ -110,6 +141,10 @@ export const PAGODA_STEEPWELL: StageDef = {
         return '.'
       },
     ).join('')
-    return line.replace('G', '.') + extension
+    const test = Array.from(
+      { length: PAGODA_STEAM_TEST.end - arena.end },
+      (_, index) => steamTestCell(arena.end + index, row),
+    ).join('')
+    return line.replace('G', '.') + extension + test
   }),
 }

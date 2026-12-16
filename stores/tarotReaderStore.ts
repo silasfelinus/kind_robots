@@ -48,6 +48,7 @@ import type {
   OracleSpreadId,
 } from '~/utils/oracle/types'
 import { TAROT_CATALOG } from '~/utils/tarotStudio'
+import { resolveTarotDeckSlug } from '~/utils/tarot/deckPreference'
 import {
   computeNatalChart,
   computeTransits,
@@ -153,7 +154,10 @@ function writeStorage(key: string, value: unknown) {
 
 export const useTarotReaderStore = defineStore('tarotReader', () => {
   const decks = ref<TarotReaderDeck[]>([FALLBACK_TAROT_DECK])
-  const activeDeckSlug = ref(FALLBACK_TAROT_DECK.slug)
+  const preferredDeckSlug = ref<string | null>(null)
+  const activeDeckSlug = computed(() =>
+    resolveTarotDeckSlug(decks.value, preferredDeckSlug.value),
+  )
   const profiles = ref<BirthProfile[]>([])
   const activeProfileId = ref<string | null>(null)
   const ready = ref(false)
@@ -348,7 +352,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       activeProfileId: activeProfileId.value,
       settings: settings.value,
       majorsStudied: majorsStudied.value,
-      deck: activeDeckSlug.value,
+      deck: preferredDeckSlug.value,
       journal: journal.value,
       quests: quests.snapshot(TAROT_QUEST_GAME),
     }
@@ -360,7 +364,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     writeStorage(SETTINGS_KEY, settings.value)
     writeStorage(PROGRESS_KEY, { majorsStudied: majorsStudied.value })
     writeStorage(JOURNAL_KEY, journal.value)
-    writeStorage(DECK_KEY, activeDeckSlug.value)
+    writeStorage(DECK_KEY, preferredDeckSlug.value)
     writeStorage(SAVED_AT_KEY, savedAt.value)
   }
 
@@ -371,7 +375,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     majorsStudied.value = save.majorsStudied
     journal.value = save.journal
     if (save.quests) quests.restore(TAROT_QUEST_GAME, save.quests)
-    if (save.deck) activeDeckSlug.value = save.deck
+    preferredDeckSlug.value = save.deck
     savedAt.value = save.savedAt
     writeLocal()
     sound.apply(settings.value)
@@ -500,7 +504,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       ? storedActive
       : (profiles.value[0]?.id ?? null)
     const storedDeck = readStorage<string | null>(DECK_KEY, null)
-    if (storedDeck) activeDeckSlug.value = storedDeck
+    preferredDeckSlug.value = typeof storedDeck === 'string' ? storedDeck : null
     settings.value = sanitizeSettings(readStorage(SETTINGS_KEY, {}))
     journal.value = sanitizeJournal(readStorage<unknown>(JOURNAL_KEY, []))
     const progress = readStorage<{ majorsStudied?: unknown }>(PROGRESS_KEY, {})
@@ -645,10 +649,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
         throw new Error(response.message || 'Could not load decks.')
       }
       const usable = response.data.filter((deck) => deck.cards.length >= 22)
-      if (usable.length) decks.value = usable
-      if (!decks.value.some((deck) => deck.slug === activeDeckSlug.value)) {
-        activeDeckSlug.value = decks.value[0]?.slug ?? FALLBACK_TAROT_DECK.slug
-      }
+      decks.value = usable.length ? usable : [FALLBACK_TAROT_DECK]
       return true
     } catch (caught) {
       error.value =
@@ -661,7 +662,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
 
   function selectDeck(slug: string) {
     if (!decks.value.some((deck) => deck.slug === slug)) return
-    activeDeckSlug.value = slug
+    preferredDeckSlug.value = slug
     touch()
   }
 

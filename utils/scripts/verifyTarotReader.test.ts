@@ -3,7 +3,11 @@
 // the natal chart engine against known astronomy, and every composed design
 // prompt passing the enqueue-time art prompt contract.
 import assert from 'node:assert/strict'
-import { traditionalMeaning } from '../tarot/traditionalMeanings'
+import {
+  kindTarotOriginalTitle,
+  traditionalMeaning,
+} from '../tarot/traditionalMeanings'
+import { resolveTarotDeckSlug } from '../tarot/deckPreference'
 import { readFileSync } from 'node:fs'
 import { Body, Observer, SearchAltitude } from 'astronomy-engine'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
@@ -903,12 +907,26 @@ assert.equal(
 for (const card of TAROT_CATALOG) {
   const meaning = traditionalMeaning(card.oracleId)
   assert.equal(meaning?.title, card.title)
+  assert.equal(kindTarotOriginalTitle('kind-robots', card.oracleId), card.title)
+  assert.equal(kindTarotOriginalTitle('superkate', card.oracleId), '')
   assert.ok(meaning?.upright.length)
   assert.ok(meaning?.reversed.length)
 }
 assert.equal(traditionalMeaning('the-newly-woken')?.title, 'The Fool')
 assert.equal(traditionalMeaning('keeper-of-cogs')?.title, 'Queen of Pentacles')
 assert.equal(traditionalMeaning('not-a-card'), null)
+assert.equal(kindTarotOriginalTitle('kind-robots', 'not-a-card'), '')
+{
+  const publicDecks = [{ slug: 'kind-robots' }, { slug: 'zuzu' }]
+  const allDecks = [...publicDecks, { slug: 'superkate' }]
+  assert.equal(resolveTarotDeckSlug(allDecks, null), 'superkate')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'kind-robots'), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'zuzu'), 'zuzu')
+  assert.equal(resolveTarotDeckSlug(publicDecks, null), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(publicDecks, 'superkate'), 'kind-robots')
+  assert.equal(resolveTarotDeckSlug(allDecks, 'missing'), 'superkate')
+  assert.equal(resolveTarotDeckSlug([], null), 'kind-robots')
+}
 
 {
   const page = readFileSync(

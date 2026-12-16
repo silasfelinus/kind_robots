@@ -11,6 +11,7 @@ import { useQuestStore } from '~/stores/questStore'
 import { useCollectibleStore } from '~/stores/collectibleStore'
 import { useUserStore } from '~/stores/userStore'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
+import { kindTarotOriginalTitle } from '~/utils/tarot/traditionalMeanings'
 import {
   aspectReading,
   balanceReading,
@@ -621,6 +622,14 @@ onBeforeUnmount(() => {
             <h2 class="tarot-label text-xs font-black uppercase tracking-wider">
               {{ drawn.position.label }}
             </h2>
+            <p
+              v-if="store.activeDeckSlug === 'kind-robots'"
+              class="mb-1 text-xs font-semibold opacity-80"
+            >
+              {{ drawn.card.title }}
+              ({{ kindTarotOriginalTitle(store.activeDeckSlug, drawn.card.id) }})
+              · {{ drawn.orientation }}
+            </p>
             <p>{{ reading.reading.passages[index] }}</p>
           </div>
           <p
@@ -1151,6 +1160,12 @@ onBeforeUnmount(() => {
             <span class="mt-1 block truncate text-[10px] font-bold">{{
               card.title
             }}</span>
+            <span
+              v-if="store.activeDeckSlug === 'kind-robots'"
+              class="block text-[10px] leading-tight opacity-80"
+            >
+              {{ kindTarotOriginalTitle(store.activeDeckSlug, card.oracleId) }}
+            </span>
           </button>
         </div>
       </div>
@@ -1161,6 +1176,13 @@ onBeforeUnmount(() => {
       >
         <template v-if="focusedCard">
           <h2 class="text-lg font-black">{{ focusedCard.card.title }}</h2>
+          <p
+            v-if="store.activeDeckSlug === 'kind-robots'"
+            class="text-sm font-semibold text-primary"
+          >
+            Traditional tarot:
+            {{ kindTarotOriginalTitle(store.activeDeckSlug, focusedCard.card.oracleId) }}
+          </p>
           <template v-if="focusedCard.oracle">
             <h3 class="tarot-label mt-2 text-xs font-black uppercase">
               Upright

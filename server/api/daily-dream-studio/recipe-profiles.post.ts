@@ -15,29 +15,44 @@ export default defineEventHandler(async (event) => {
     const auth = await requireDailyDreamMember(event)
     const raw = await readBody(event)
     if (
-      !raw || typeof raw !== 'object' || Array.isArray(raw) ||
-      Object.keys(raw).some((key) => !['recipe', 'isPublic', 'isMature'].includes(key)) ||
+      !raw ||
+      typeof raw !== 'object' ||
+      Array.isArray(raw) ||
+      Object.keys(raw).some(
+        (key) => !['recipe', 'isPublic', 'isMature'].includes(key),
+      ) ||
       typeof raw.isPublic !== 'boolean' ||
       typeof raw.isMature !== 'boolean'
     )
-      throw createError({ statusCode: 400, message: 'Invalid recipe profile preflight.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid recipe profile preflight.',
+      })
     const scope = { isPublic: raw.isPublic, isMature: raw.isMature }
     if (scope.isMature && !viewerShowsMature(auth.user))
-      throw createError({ statusCode: 403, message: 'Mature recipes unavailable.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Mature recipes unavailable.',
+      })
     let result
     try {
       result = await resolveDailyDreamChainProfiles(
         raw.recipe,
         DAILY_DREAM_RECIPE_TAXONOMIES,
         {
-          resolveImage: (choice) => resolveDailyDreamImageModel(auth, scope, choice),
+          resolveImage: (choice) =>
+            resolveDailyDreamImageModel(auth, scope, choice),
           textDefaults: textJobDefaultsFromEnv(process.env),
           meshAdmissionEnabled: process.env.KR_MESH3D_QUEUE_ENABLED === 'true',
         },
       )
     } catch (error) {
-      if (error && typeof error === 'object' && 'statusCode' in error) throw error
-      throw createError({ statusCode: 400, message: 'Invalid recipe or profile.' })
+      if (error && typeof error === 'object' && 'statusCode' in error)
+        throw error
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid recipe or profile.',
+      })
     }
     return { success: true, data: result.profiles, statusCode: 200 }
   } catch (error: unknown) {

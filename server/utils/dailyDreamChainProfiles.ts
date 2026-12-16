@@ -10,10 +10,7 @@ import {
   planDailyDreamRecipeChain,
   type DailyDreamChainStep,
 } from '~/utils/dailyDreamRecipeChain'
-import {
-  MESH3D_REVISION,
-  isMesh3dProfile,
-} from '~/utils/mesh3dArtJob'
+import { MESH3D_REVISION, isMesh3dProfile } from '~/utils/mesh3dArtJob'
 
 type ProfileDependencies = {
   resolveImage: (choice: unknown) => Promise<DailyDreamResolvedImageModel>
@@ -47,9 +44,17 @@ function receipt(
     stepKey: step.key,
     capability,
     state,
-    digest: identity === undefined
-      ? null
-      : sha256(canonicalJson({ version: 1, operation: step.operation, capability, identity })),
+    digest:
+      identity === undefined
+        ? null
+        : sha256(
+            canonicalJson({
+              version: 1,
+              operation: step.operation,
+              capability,
+              identity,
+            }),
+          ),
     reason,
   }
 }
@@ -75,55 +80,93 @@ export async function resolveDailyDreamChainProfiles(
       if (
         model.engine !== profile.engine ||
         (profile.engine === 'comfy' &&
-          (model.engine !== 'comfy' || model.checkpointId !== profile.checkpointId))
+          (model.engine !== 'comfy' ||
+            model.checkpointId !== profile.checkpointId))
       )
         incompatible()
-      const workflow = step.operation === 'character-sheet'
-        ? buildDailyDreamCharacterReferenceWorkflow(
-            model, 'Character reference', 42, 'reference.png',
-          )
-        : buildDailyDreamImageWorkflow(
-            model, 'Stone tower', 42, artifact.kind === 'location' || artifact.kind === 'scenario',
-          )
-      profiles.push(receipt(step, capability, 'CONFIGURED_UNVERIFIED',
-        'Catalog model resolved; renderer inventory and actual delivery are not verified.',
-        { model, workflow },
-      ))
+      const workflow =
+        step.operation === 'character-sheet'
+          ? buildDailyDreamCharacterReferenceWorkflow(
+              model,
+              'Character reference',
+              42,
+              'reference.png',
+            )
+          : buildDailyDreamImageWorkflow(
+              model,
+              'Stone tower',
+              42,
+              artifact.kind === 'location' || artifact.kind === 'scenario',
+            )
+      profiles.push(
+        receipt(
+          step,
+          capability,
+          'CONFIGURED_UNVERIFIED',
+          'Catalog model resolved; renderer inventory and actual delivery are not verified.',
+          { model, workflow },
+        ),
+      )
     } else if (profile.lane === 'text') {
       if (profile.profileKey !== undefined && profile.profileKey !== 'default')
         incompatible()
       if (profile.provider === 'agent') {
-        profiles.push(receipt(step, capability, 'CONFIGURED_UNVERIFIED',
-          'Conductor agent route; no external model disclosure or fallback.',
-          { provider: 'agent', profile: 'default' },
-        ))
+        profiles.push(
+          receipt(
+            step,
+            capability,
+            'CONFIGURED_UNVERIFIED',
+            'Conductor agent route; no external model disclosure or fallback.',
+            { provider: 'agent', profile: 'default' },
+          ),
+        )
       } else {
         const defaults = dependencies.textDefaults
         if (defaults.provider !== 'ollama' || !defaults.models.ollama) {
-          profiles.push(receipt(step, capability, 'PROVIDER_UNAVAILABLE',
-            'The existing Dream Studio local Ollama model is not configured.',
-          ))
+          profiles.push(
+            receipt(
+              step,
+              capability,
+              'PROVIDER_UNAVAILABLE',
+              'The existing Dream Studio local Ollama model is not configured.',
+            ),
+          )
         } else {
-          profiles.push(receipt(step, capability, 'CONFIGURED_UNVERIFIED',
-            'Configured local TextJob model; worker availability is not verified.',
-            { provider: 'ollama', model: defaults.models.ollama },
-          ))
+          profiles.push(
+            receipt(
+              step,
+              capability,
+              'CONFIGURED_UNVERIFIED',
+              'Configured local TextJob model; worker availability is not verified.',
+              { provider: 'ollama', model: defaults.models.ollama },
+            ),
+          )
         }
       }
     } else if (profile.lane === 'mesh') {
       if (!isMesh3dProfile(profile.profileKey)) incompatible()
-      profiles.push(receipt(step, capability, 'DEPENDENCY_PENDING',
-        dependencies.meshAdmissionEnabled
-          ? 'Mesh admission enabled; validated delivery and Family asset integration are still required.'
-          : 'Mesh admission is disabled; Holodeck delivery integration is pending.',
-        { schemaVersion: MESH3D_REVISION, profile: profile.profileKey },
-      ))
+      profiles.push(
+        receipt(
+          step,
+          capability,
+          'DEPENDENCY_PENDING',
+          dependencies.meshAdmissionEnabled
+            ? 'Mesh admission enabled; validated delivery and Family asset integration are still required.'
+            : 'Mesh admission is disabled; Holodeck delivery integration is pending.',
+          { schemaVersion: MESH3D_REVISION, profile: profile.profileKey },
+        ),
+      )
     } else {
       if (profile.profileKey !== 'holodeck') incompatible()
-      profiles.push(receipt(step, capability, 'DEPENDENCY_PENDING',
-        'Holodeck scene execution and validated asset delivery are pending.',
-        { profile: 'holodeck', version: 1 },
-      ))
+      profiles.push(
+        receipt(
+          step,
+          capability,
+          'DEPENDENCY_PENDING',
+          'Holodeck scene execution and validated asset delivery are pending.',
+          { profile: 'holodeck', version: 1 },
+        ),
+      )
     }
   }
   return { plan, profiles }
@@ -136,7 +179,11 @@ export function assertDailyDreamChainProfileReceipts(
   expected: readonly DailyDreamChainProfileReceipt[],
 ) {
   const identity = (rows: readonly DailyDreamChainProfileReceipt[]) =>
-    rows.map(({ stepKey, capability, digest }) => ({ stepKey, capability, digest }))
+    rows.map(({ stepKey, capability, digest }) => ({
+      stepKey,
+      capability,
+      digest,
+    }))
   if (
     actual.some((row) => !row.digest) ||
     canonicalJson(identity(actual)) !== canonicalJson(identity(expected))

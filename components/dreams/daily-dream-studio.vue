@@ -1063,9 +1063,9 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   sharedDirection.value = input.sharedDirection
   sharedFacetIds.value = [...input.sharedFacetIds]
   sharedReferences.value = [...(input.sharedReferences ?? [])]
-  sharedIngredients.value = (input.sharedIngredients ?? []).map(
-    (slot) => ({ ...slot }),
-  )
+  sharedIngredients.value = (input.sharedIngredients ?? []).map((slot) => ({
+    ...slot,
+  }))
   recipeVersion.value = input.version
   provider.value = input.provider
   pitchCount.value = input.pitchCount
@@ -1115,8 +1115,7 @@ async function savePreset() {
         isPublic: visibility.value === 'public',
         isMature: mature.value,
       },
-      original?.sourceKind === 'custom' &&
-        original.presetKey === presetSaveKey
+      original?.sourceKind === 'custom' && original.presetKey === presetSaveKey
         ? original.revision
         : undefined,
     )

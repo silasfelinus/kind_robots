@@ -82,13 +82,13 @@ const consoleSource = readFileSync(
   'components/dreams/daily-dream-preset-console.vue',
   'utf8',
 )
-const studio = readFileSync(
-  'components/dreams/daily-dream-studio.vue',
-  'utf8',
-)
+const studio = readFileSync('components/dreams/daily-dream-studio.vue', 'utf8')
 assert.ok(consoleSource.includes('dreamStudioPresetCoverUrl(card.coverKey)'))
 assert.ok(consoleSource.includes('await store.prepare(line)'))
-const presetStoreSource = readFileSync('stores/dailyDreamPresetStore.ts', 'utf8')
+const presetStoreSource = readFileSync(
+  'stores/dailyDreamPresetStore.ts',
+  'utf8',
+)
 assert.ok(consoleSource.includes('store.submitPrepared('))
 assert.ok(presetStoreSource.includes('await enqueue(line.id)'))
 assert.ok(consoleSource.includes('sourceRevision: card.revision'))

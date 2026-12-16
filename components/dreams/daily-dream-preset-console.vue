@@ -3,7 +3,9 @@
     class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100"
     data-testid="dream-studio-presets"
   >
-    <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-2">
+    <div
+      class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-2"
+    >
       <h2 class="mr-auto font-serif text-xl font-black">Dream recipes</h2>
       <button
         type="button"
@@ -33,7 +35,9 @@
           >
             <div class="min-w-0 flex-1">
               <p class="truncate font-bold">{{ line.name }}</p>
-              <p class="text-sm">{{ line.submitted }} / {{ line.quantity }} submitted</p>
+              <p class="text-sm">
+                {{ line.submitted }} / {{ line.quantity }} submitted
+              </p>
             </div>
             <button
               v-if="line.nextOrdinal !== null"
@@ -60,7 +64,9 @@
         </div>
       </template>
       <template v-else>
-        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-3">
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-3"
+        >
           <article
             v-for="card in cards"
             :key="identity(card)"
@@ -80,7 +86,9 @@
                 class="absolute inset-0 size-full object-cover"
                 loading="lazy"
               />
-              <div class="absolute inset-0 bg-linear-to-t from-neutral via-neutral/30 to-transparent" />
+              <div
+                class="absolute inset-0 bg-linear-to-t from-neutral via-neutral/30 to-transparent"
+              />
               <span
                 v-if="chosen[identity(card)]"
                 class="absolute right-2 top-2 rounded-full bg-primary px-2 py-1 text-xs font-bold text-primary-content"
@@ -88,7 +96,9 @@
                 Selected
               </span>
               <div class="absolute inset-x-0 bottom-0 space-y-1 p-3">
-                <h3 class="font-serif text-xl font-black leading-tight">{{ card.name }}</h3>
+                <h3 class="font-serif text-xl font-black leading-tight">
+                  {{ card.name }}
+                </h3>
                 <p class="line-clamp-3 text-xs">{{ card.description }}</p>
                 <p v-if="card.unavailableReason" class="text-xs text-warning">
                   {{ card.unavailableReason }}
@@ -184,7 +194,9 @@
           <span class="min-w-0 flex-1 truncate text-xs font-bold">
             {{ item.card.name }}
           </span>
-          <span class="text-xs">{{ item.quantity }} × {{ item.pitchCount || 'Direct' }}</span>
+          <span class="text-xs"
+            >{{ item.quantity }} × {{ item.pitchCount || 'Direct' }}</span
+          >
           <button
             type="button"
             class="btn btn-ghost btn-xs"
@@ -202,8 +214,12 @@
             {{ selections.length }} recipes · {{ requestTotal }} requests ·
             {{ pitchTotal }} pitches
           </p>
-          <p v-if="eta" class="text-xs opacity-70">Latest queue day: {{ eta }}</p>
-          <p v-else class="text-xs opacity-70">Queue timing appears after submission.</p>
+          <p v-if="eta" class="text-xs opacity-70">
+            Latest queue day: {{ eta }}
+          </p>
+          <p v-else class="text-xs opacity-70">
+            Queue timing appears after submission.
+          </p>
         </div>
         <button
           v-if="selections.length"
@@ -240,7 +256,12 @@
           {{ frozen.length ? 'Continue batch' : 'Dream this batch' }}
         </button>
       </div>
-      <p v-if="message" role="status" class="mt-1 text-xs" :class="failed ? 'text-error' : ''">
+      <p
+        v-if="message"
+        role="status"
+        class="mt-1 text-xs"
+        :class="failed ? 'text-error' : ''"
+      >
         {{ message }}
       </p>
     </footer>
@@ -256,7 +277,10 @@ import type {
   DailyDreamPresetLine,
   DailyDreamPresetLineInput,
 } from '@/utils/dailyDreamPresets'
-import { dreamStudioCardArtUrl, dreamStudioPresetCoverUrl } from '@/utils/dreamStudioCardArt'
+import {
+  dreamStudioCardArtUrl,
+  dreamStudioPresetCoverUrl,
+} from '@/utils/dreamStudioCardArt'
 
 const props = defineProps<{ active: boolean }>()
 const emit = defineEmits<{
@@ -337,7 +361,8 @@ function toggle(card: DailyDreamPresetCard) {
   if (!card.input || busy.value || frozen.value.length) return
   const key = identity(card)
   if (chosen.value[key]) delete chosen.value[key]
-  else chosen.value[key] = { card, quantity: 1, pitchCount: card.input.pitchCount }
+  else
+    chosen.value[key] = { card, quantity: 1, pitchCount: card.input.pitchCount }
 }
 function fail(error: unknown) {
   if (!current()) return
@@ -348,13 +373,17 @@ async function loadCards(reset: boolean) {
   if (loading.value || !current()) return
   loading.value = true
   try {
-    const page = await store.list(reset ? undefined : (nextBefore.value ?? undefined))
+    const page = await store.list(
+      reset ? undefined : (nextBefore.value ?? undefined),
+    )
     if (!current()) return
     const items = [...page.starters, ...page.items].filter(
       (card) => !card.isMature || maturity,
     )
     const merged = reset ? items : [...cards.value, ...items]
-    cards.value = [...new Map(merged.map((card) => [identity(card), card])).values()]
+    cards.value = [
+      ...new Map(merged.map((card) => [identity(card), card])).values(),
+    ]
     nextBefore.value = page.nextBefore
   } catch (error) {
     fail(error)
@@ -366,7 +395,9 @@ async function loadLines(reset: boolean) {
   if (linesLoading.value || !current()) return
   linesLoading.value = true
   try {
-    const page = await store.listLines(reset ? undefined : (lineBefore.value ?? undefined))
+    const page = await store.listLines(
+      reset ? undefined : (lineBefore.value ?? undefined),
+    )
     if (!current()) return
     const items = page.items.filter((line) => !line.isMature || maturity)
     const merged = reset ? items : [...lines.value, ...items]
@@ -391,7 +422,9 @@ async function archive(card: DailyDreamPresetCard) {
     await store.archive(card.presetKey, card.revision)
     if (!current()) return
     delete chosen.value[identity(card)]
-    cards.value = cards.value.filter((item) => identity(item) !== identity(card))
+    cards.value = cards.value.filter(
+      (item) => identity(item) !== identity(card),
+    )
   } catch (error) {
     fail(error)
   } finally {
@@ -400,7 +433,8 @@ async function archive(card: DailyDreamPresetCard) {
 }
 function progress(line: DailyDreamPresetLine) {
   lines.value = [line, ...lines.value.filter((item) => item.id !== line.id)]
-  message.value = line.name + ': ' + line.submitted + ' / ' + line.quantity + ' submitted.'
+  message.value =
+    line.name + ': ' + line.submitted + ' / ' + line.quantity + ' submitted.'
 }
 async function send(prepared: DailyDreamPresetLine[]) {
   return store.submitPrepared(

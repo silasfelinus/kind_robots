@@ -1,3 +1,8 @@
+import {
+  dailyDreamNamedCheckpoint,
+  normalizeDailyDreamImageModel,
+} from '../dailyDreamImageModel'
+import { buildDailyDreamImageWorkflow } from '../../server/utils/dailyDreamImageWorkflow'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -1415,3 +1420,57 @@ const recipeCreation = planDailyDreamCreation({
 })
 assert.deepEqual(recipeCreation.outputs[0]?.recipePhrases, ['vampire hunter'])
 assert.notEqual(recipeCreation.planKey, creation.planKey)
+
+assert.deepEqual(normalizeDailyDreamImageModel({ engine: 'krea2' }), {
+  engine: 'krea2',
+})
+assert.deepEqual(
+  normalizeDailyDreamImageModel({ engine: 'comfy', checkpointId: 17 }),
+  { engine: 'comfy', checkpointId: 17 },
+)
+for (const raw of [
+  { engine: 'comfy', checkpointId: 0 },
+  { engine: 'comfy', checkpointId: 17, checkpoint: 'injected.ckpt' },
+  { engine: 'krea2', checkpointId: 17 },
+  { engine: 'flux' },
+])
+  assert.throws(() => normalizeDailyDreamImageModel(raw))
+for (const path of [
+  'flux/flux-turbo.safetensors',
+  'Krea-2-Turbo.gguf',
+  'sdxl/../../other.safetensors',
+  'sdxl/model.gguf',
+  'unknown/model.safetensors',
+])
+  assert.equal(dailyDreamNamedCheckpoint({ localPath: path }), null)
+const namedModel = dailyDreamNamedCheckpoint({
+  localPath: 'pony/test.safetensors',
+})!
+assert.equal(namedModel.family, 'pony')
+const namedGraph = buildDailyDreamImageWorkflow(
+  { engine: 'comfy', checkpointId: 17, ...namedModel },
+  'A violet stone tower',
+  42,
+  false,
+)
+assert.equal(namedGraph['1']?.inputs?.ckpt_name, 'pony/test.safetensors')
+assert.equal(namedGraph['5']?.inputs?.seed, 42)
+assert.equal(namedGraph['5']?.inputs?.cfg, namedModel.profile.cfg)
+assert.equal(namedGraph['5']?.inputs?.steps, namedModel.profile.steps)
+const sd15 = dailyDreamNamedCheckpoint({ localPath: 'sd15/test.ckpt' })!
+const smallGraph = buildDailyDreamImageWorkflow(
+  { engine: 'comfy', checkpointId: 18, ...sd15 },
+  'A silver harbor',
+  42,
+  true,
+)
+assert.equal(smallGraph['4']?.inputs?.width, 768)
+assert.equal(smallGraph['4']?.inputs?.height, 512)
+const catalogSource = readFileSync(
+  'server/utils/dailyDreamImageModels.ts',
+  'utf8',
+)
+assert.ok(catalogSource.includes('visibilityWhere'))
+assert.ok(catalogSource.includes('viewerShowsMature'))
+assert.ok(catalogSource.includes('id: choice.checkpointId'))
+assert.ok(catalogSource.includes('nextAfter'))

@@ -124,15 +124,22 @@ function enterReading() {
               v-if="
                 store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
               "
-              :key="store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)"
-              :src="store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)"
+              :key="
+                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
+              "
+              :src="
+                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
+              "
               alt=""
               class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover"
               loading="lazy"
               @error="store.forgetWorldArt(`scenes-${room.id}`, $event)"
             />
             <img
-              v-if="store.reader.id === 'kind' && store.cosmicSrc(`navigation-${room.id}`)"
+              v-if="
+                store.reader.id === 'kind' &&
+                store.cosmicSrc(`navigation-${room.id}`)
+              "
               :src="store.cosmicSrc(`navigation-${room.id}`)"
               alt=""
               class="sanctuary-emblem absolute right-1 top-1 size-7 rounded-full border border-primary/50 object-cover shadow-lg"
@@ -156,7 +163,9 @@ function enterReading() {
       aria-label="Choose your tarot reader"
     >
       <img
-        v-if="store.reader.id === 'kind' && store.cosmicSrc('ornaments-divider')"
+        v-if="
+          store.reader.id === 'kind' && store.cosmicSrc('ornaments-divider')
+        "
         :src="store.cosmicSrc('ornaments-divider')"
         alt=""
         class="sanctuary-divider mx-auto mb-1 h-3 w-full max-w-72 object-cover object-center"
@@ -346,7 +355,7 @@ function enterReading() {
     display: none;
   }
 }
- 
+
 .sanctuary[data-reader-world='celestine'] .sanctuary-hero,
 .sanctuary[data-reader-world='celestine'] .sanctuary-room {
   border-radius: 2rem 2rem 0.75rem 0.75rem;

@@ -443,9 +443,24 @@ onBeforeUnmount(() => {
             @click="chooseReading(entry.id)"
           >
             <img
-              v-if="store.worldSrc(`spreads-${entry.id}`, TAROT_VIEW_ART.readings.src)"
-              :key="store.worldSrc(`spreads-${entry.id}`, TAROT_VIEW_ART.readings.src)"
-              :src="store.worldSrc(`spreads-${entry.id}`, TAROT_VIEW_ART.readings.src)"
+              v-if="
+                store.worldSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
+              :key="
+                store.worldSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
+              :src="
+                store.worldSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
               alt=""
               class="absolute inset-0 -z-20 h-full w-full object-cover"
               @error="store.forgetWorldArt(`spreads-${entry.id}`, $event)"
@@ -556,8 +571,7 @@ onBeforeUnmount(() => {
         >
           <img
             v-if="
-              store.settings.sceneArt &&
-              store.worldSrc('ornaments-reading-mat')
+              store.settings.sceneArt && store.worldSrc('ornaments-reading-mat')
             "
             :src="store.worldSrc('ornaments-reading-mat')"
             alt=""
@@ -585,7 +599,12 @@ onBeforeUnmount(() => {
             class="relative isolate mb-4 flex items-center gap-3 overflow-hidden border-b border-primary/25 pb-3"
           >
             <img
-              v-if="store.reader.id !== 'kind' && store.settings.sceneArt && !store.settings.highContrast && store.worldSrc('ornaments-frame')"
+              v-if="
+                store.reader.id !== 'kind' &&
+                store.settings.sceneArt &&
+                !store.settings.highContrast &&
+                store.worldSrc('ornaments-frame')
+              "
               :src="store.worldSrc('ornaments-frame')"
               alt=""
               class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill opacity-25"
@@ -745,7 +764,9 @@ onBeforeUnmount(() => {
           class="grid h-full place-content-center text-center text-sm opacity-70"
         >
           <img
-            v-if="store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)"
+            v-if="
+              store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
+            "
             :src="
               store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
             "
@@ -764,7 +785,10 @@ onBeforeUnmount(() => {
             aria-label="Your star map preview"
           >
             <img
-              v-if="store.settings.sceneArt && store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src)"
+              v-if="
+                store.settings.sceneArt &&
+                store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src)
+              "
               :src="store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src)"
               alt=""
               class="tarot-star-scene absolute inset-0 -z-20 h-full w-full object-cover"

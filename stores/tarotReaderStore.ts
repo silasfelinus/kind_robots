@@ -34,6 +34,7 @@ import {
   type TarotJournalEntry,
 } from '~/utils/tarot/journal'
 import { newSeed } from '~/utils/oracle/rng'
+import { dailyTarotSeed } from '~/utils/tarot/dailySeed'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
 import { ORACLE_READER_LIST, readerFor } from '~/utils/oracle/readers'
 import {
@@ -88,6 +89,7 @@ export type AutoReading = {
 
 const PROFILES_KEY = 'kr.tarot.profiles'
 const SETTINGS_KEY = 'kr.tarot.settings'
+const VISITOR_SEED_KEY = 'kr.tarot.visitorSeed'
 const PROGRESS_KEY = 'kr.tarot.progress'
 export const TAROT_COLLECTION = 'tarot'
 export const TAROT_QUEST_GAME = 'tarot-studio'
@@ -161,6 +163,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const cosmicArt = ref<Record<string, string>>({})
   let cosmicRequest = 0
   const now = ref<Date>(new Date(0))
+  const visitorSeed = ref('')
   const seeds = ref<Record<AutoReadingId, string>>({
     daily: '',
     path: '',
@@ -283,7 +286,13 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const todayKey = computed(() => (ready.value ? localDateKey(now.value) : ''))
 
   function dailySeed(id: AutoReadingId) {
-    return `${todayKey.value}:${activeProfile.value?.id ?? 'guest'}:${id}`
+    return dailyTarotSeed(
+      todayKey.value,
+      userStore.authenticatedUserId,
+      visitorSeed.value,
+      activeProfile.value?.id ?? null,
+      id,
+    )
   }
 
   /** The chosen tarot reader; every reading is written in its tone (t-019). */
@@ -491,6 +500,12 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   function init() {
     if (ready.value) return
     now.value = new Date()
+    const storedVisitor = readStorage<unknown>(VISITOR_SEED_KEY, '')
+    visitorSeed.value =
+      typeof storedVisitor === 'string' && /^[a-z0-9]{8}$/.test(storedVisitor)
+        ? storedVisitor
+        : newSeed()
+    writeStorage(VISITOR_SEED_KEY, visitorSeed.value)
     const stored = readStorage<unknown[]>(PROFILES_KEY, [])
     profiles.value = Array.isArray(stored) ? stored.filter(isBirthProfile) : []
     const storedActive = readStorage<string | null>(ACTIVE_PROFILE_KEY, null)
@@ -519,6 +534,11 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     ready.value = true
     void pullAccount()
   }
+
+  watch(
+    () => userStore.authenticatedUserId,
+    () => resetToDaily(),
+  )
 
   watch(
     () => userStore.isLoggedIn,
@@ -632,7 +652,9 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   function refreshClock() {
-    now.value = new Date()
+    const next = new Date()
+    if (localDateKey(next) !== localDateKey(now.value)) resetToDaily()
+    now.value = next
   }
 
   async function loadDecks(): Promise<boolean> {

@@ -515,3 +515,29 @@ await assert.rejects(() =>
     frozen.receipts.slice(1),
   ),
 )
+
+import { assertDailyDreamRunReplay, freezeDailyDreamRun, normalizeDailyDreamRunPreparation } from '../../server/utils/dailyDreamChainRunContract'
+import { readFileSync } from 'node:fs'
+const prepared = normalizeDailyDreamRunPreparation({ requestKey: 'run-one', recipe: sheetPlan.recipe, isPublic: false, isMature: false }, taxonomies)
+const frozenSource = [{ key: 'characters', artifacts: [9,7,12].map((id) => ({ id, digest: 'a'.repeat(64) })) }]
+const frozenProfile = [{ stepKey: 'sheets', capability: 'character-reference-image', digest: 'b'.repeat(64), state: 'CONFIGURED_UNVERIFIED' as const, reason: 'test' }]
+const preparedRun = freezeDailyDreamRun(prepared, 7, frozenSource, frozenProfile)
+assert.equal(preparedRun.snapshot.maxArtifacts, 12)
+assert.deepEqual(preparedRun.snapshot.sources, frozenSource)
+assert.deepEqual(preparedRun.snapshot.profiles, [{ stepKey: 'sheets', capability: 'character-reference-image', digest: 'b'.repeat(64) }])
+assert.equal(freezeDailyDreamRun(prepared, 7, frozenSource, [{ ...frozenProfile[0]!, reason: 'changed telemetry', rendererEvidence: 'NAME_ADVERTISED' }]).snapshotDigest, preparedRun.snapshotDigest)
+assert.notEqual(freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).requestDigest, preparedRun.requestDigest)
+assert.throws(() => freezeDailyDreamRun(prepared, 7, [], frozenProfile))
+assert.throws(() => freezeDailyDreamRun(prepared, 7, [{ ...frozenSource[0]!, artifacts: [...frozenSource[0]!.artifacts].reverse() }], frozenProfile))
+assert.throws(() => freezeDailyDreamRun(prepared, 7, frozenSource, [{ ...frozenProfile[0]!, digest: null }]))
+assert.throws(() => normalizeDailyDreamRunPreparation({ requestKey: 'run-one', recipe: sheetPlan.recipe, isPublic: false, isMature: false, snapshot: {} }, taxonomies))
+const ledgerRow = { ...preparedRun, requestKey: 'run-one' }
+assertDailyDreamRunReplay(ledgerRow, 'run-one', preparedRun.requestDigest)
+assert.throws(() => assertDailyDreamRunReplay(ledgerRow, 'run-two', preparedRun.requestDigest))
+assert.throws(() => assertDailyDreamRunReplay({ ...ledgerRow, snapshot: {} }, 'run-one', preparedRun.requestDigest))
+const ledgerRuntime = readFileSync('server/utils/dailyDreamChainRuns.ts', 'utf8')
+assert.match(ledgerRuntime, /userId_requestKey: key/)
+assert.match(ledgerRuntime, /update: \{\}/)
+assert.match(ledgerRuntime, /status: 'PREPARED', revision/)
+assert.ok(!ledgerRuntime.includes('artJob.create'))
+assert.ok(!ledgerRuntime.includes('textJob.create'))

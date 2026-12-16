@@ -447,10 +447,7 @@ assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
 assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
 assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
 assert.match(hand, /:peek-powers="big !== index"/)
-assert.match(
-  cardFace,
-  /v-if="peekPowers && rules && !iconOnly"\s+class="ccf-power-icons ccf-peek-powers"/,
-)
+assert.doesNotMatch(cardFace, /ccf-peek-powers/, 'hand rules replace duplicate power chips')
 assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
 assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)
 assert.match(hand, /\.cxh-card \{[^}]*border-radius: 0;/s)
@@ -3259,3 +3256,6 @@ for (const [id, extra] of [
       screen + ' fires a ticked power when it is due',
     )
 }
+
+assert.match(view, /class="clash-numbers"[\s\S]*?class="clash-stars"[\s\S]*?class="clash-defense"/)
+assert.match(view, /lab\.largeCombatNumbers/)

@@ -9961,7 +9961,8 @@ export const TEAHOUSE: StageDef = {
         if (local > 8 && local < 120 && local % 13 === 0) return 'o'
       }
       if (room === 3 && row === 17 && local >= 40 && local <= 49) return '='
-      if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2) return 'o'
+      if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2)
+        return 'o'
       return '.'
     }).join(''),
   ),

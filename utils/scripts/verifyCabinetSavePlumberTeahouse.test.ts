@@ -14,7 +14,11 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
-import { mapNode, nodeBuilt, stageNode } from '../arcade/games/savePlumberOverworld'
+import {
+  mapNode,
+  nodeBuilt,
+  stageNode,
+} from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
 
@@ -36,13 +40,17 @@ for (const heroine of [0, 3]) {
     resume: readPlumberFile({
       v: 3,
       active: 0,
-      slots: [{
-        heroine,
-        stage: CAMPAIGN.findIndex((s) => s.code === '7-2'),
-        node: TEAHOUSE_NODE_ID,
-        done: ['7-1', '7-2', '7-3'],
-        score: 0, lives: 3, tokens: 0,
-      }],
+      slots: [
+        {
+          heroine,
+          stage: CAMPAIGN.findIndex((s) => s.code === '7-2'),
+          node: TEAHOUSE_NODE_ID,
+          done: ['7-1', '7-2', '7-3'],
+          score: 0,
+          lives: 3,
+          tokens: 0,
+        },
+      ],
     }),
   })
   const mode = () => run.mode as string
@@ -97,4 +105,6 @@ for (const heroine of [0, 3]) {
   assert.ok(!run.secrets.has(TEAHOUSE_NODE_ID))
 }
 
-console.log('Paper Lantern Teahouse: connected screen route, hidden Gear, expired and retried whistle, two heroines')
+console.log(
+  'Paper Lantern Teahouse: connected screen route, hidden Gear, expired and retried whistle, two heroines',
+)

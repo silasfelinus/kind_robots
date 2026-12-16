@@ -8733,7 +8733,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.mazeRooms![index]!
     if (this.stage.code === TEAHOUSE_NODE_ID)
       return index === this.hushRoom && this.teaScreenOpen
-        ? room.drip === 'left' ? 'right' : 'left'
+        ? room.drip === 'left'
+          ? 'right'
+          : 'left'
         : room.drip
     if (this.fermentDoors) {
       const chipped = this.ciderHaunts?.chipped
@@ -18012,9 +18014,29 @@ export class PlumberRun implements ArcadeGameInstance {
     const side = this.hushDripNow(index)
     this.text(g, side === 'left' ? '←' : '→', screen, floor - 45, 24, '#593e49')
     this.text(g, 'X · SLIDE SCREEN', x, floor - 112, 10)
-    this.text(g, open ? (side === 'left' ? '← SHADOW DOOR' : 'SHADOW DOOR →') : 'SLIDE TO REVEAL THE SHADOW', center, 11 * TILE, 12, '#f6d59f')
+    this.text(
+      g,
+      open
+        ? side === 'left'
+          ? '← SHADOW DOOR'
+          : 'SHADOW DOOR →'
+        : 'SLIDE TO REVEAL THE SHADOW',
+      center,
+      11 * TILE,
+      12,
+      '#f6d59f',
+    )
     if (index === this.mazeRooms!.length - 1)
-      this.text(g, open ? `KETTLE WHISTLE · ${((this.teaScreenUntil - this.tick) / 60).toFixed(1)}s` : 'KETTLE READY', center, 13 * TILE, 10, '#ffc88b')
+      this.text(
+        g,
+        open
+          ? `KETTLE WHISTLE · ${((this.teaScreenUntil - this.tick) / 60).toFixed(1)}s`
+          : 'KETTLE READY',
+        center,
+        13 * TILE,
+        10,
+        '#ffc88b',
+      )
   }
 
   // --- 6-h Hall of Hums drawing (t-068) ---------------------------------------

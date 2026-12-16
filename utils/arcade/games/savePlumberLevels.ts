@@ -10105,76 +10105,133 @@ export const HALL_OF_HUMS: StageDef = {
 }
 
 // 7-h is a separate node-bound Hush House, not the Gen-1 Bazaar course.
+// Twelve wide paper-screen rooms (4.5 min course profile): she arrives at the
+// sliding screen in the middle of each room, and lacquered folding screens
+// stand across both halves, so either door is a furnished crossing.
 export const TEAHOUSE_NODE_ID = '7-h'
-export const TEAHOUSE_SCREEN_OFFSET = 64
-export const TEAHOUSE_WHISTLE_TICKS = 540
+export const TEAHOUSE_ROOM_WIDTH = 256
+export const TEAHOUSE_SCREEN_OFFSET = 128
+// The wide Whistling Screen's expert crossing measures about 713 ticks, so
+// the kettle keeps roughly the same ~3 s of slack the compact room had.
+export const TEAHOUSE_WHISTLE_TICKS = 900
 export const TEAHOUSE_PATROLS = [
-  { room: 1, from: 76, to: 91, knight: 83 },
-  { room: 6, from: 36, to: 51, knight: 44 },
+  { room: 1, from: 140, to: 155, knight: 147 },
+  { room: 10, from: 100, to: 115, knight: 108 },
 ] as const
+/** Room-relative folding screens: one-tile lacquer panels on the floor. */
+const TEAHOUSE_HOPS: readonly (readonly number[])[] = [
+  [30, 66, 98, 160, 194, 226],
+  [24, 58, 92, 168, 200, 232],
+  [20, 44, 70, 96, 158, 184, 210, 236],
+  [28, 52, 80, 104, 152, 176, 202, 228],
+  [22, 48, 74, 100, 156, 182, 208, 234],
+  [36, 72, 100, 164, 196, 230],
+  [26, 60, 90, 166, 198, 228],
+  [32, 64, 96, 162, 192, 224],
+  [30, 62, 94, 166, 198, 230],
+  [20, 46, 72, 98, 158, 186, 212, 238],
+  [24, 56, 80, 170, 204, 236],
+  [34, 70, 102, 154, 188, 222],
+]
 export const TEAHOUSE_ROOMS: readonly MazeRoom[] = [
   'Lantern Foyer',
   'Silk Screen Gallery',
+  'Parasol Cloakroom',
+  'Ink Brush Study',
+  'Lacquer Stair Hall',
   'Tea Room',
   'Garden Pavilion',
   'Shadow Cabinet',
   'Moonlit Veranda',
+  'Incense Loft',
   'Kettle Corridor',
   'Whistling Screen',
 ].map((name, index) => ({
   name,
-  col: index * 128,
-  width: 128,
+  col: index * TEAHOUSE_ROOM_WIDTH,
+  width: TEAHOUSE_ROOM_WIDTH,
   entry: TEAHOUSE_SCREEN_OFFSET,
+  hops: TEAHOUSE_HOPS[index],
   drip: index % 2 === 0 ? 'left' : 'right',
 }))
+const teaRoom = (name: string) =>
+  TEAHOUSE_ROOMS.findIndex((room) => room.name === name)
+const TEA_VERANDA = teaRoom('Moonlit Veranda') * TEAHOUSE_ROOM_WIDTH
 export const TEAHOUSE: StageDef = {
   code: TEAHOUSE_NODE_ID,
   name: 'The Paper Lantern Teahouse',
   mazeRooms: TEAHOUSE_ROOMS,
   wildwater: {
     name: 'Shadow Play',
-    tap: { col: 5 * 128 + 48, row: HUSH_FLOOR_ROW },
-    pearl: { col: 5 * 128 + 65, row: 12 },
+    tap: { col: TEA_VERANDA + 112, row: HUSH_FLOOR_ROW },
+    pearl: { col: TEA_VERANDA + 129, row: 12 },
     steps: [
-      { row: 18, from: 5 * 128 + 49, to: 5 * 128 + 55 },
-      { row: 15, from: 5 * 128 + 55, to: 5 * 128 + 61 },
-      { row: 12, from: 5 * 128 + 61, to: 5 * 128 + 67 },
+      { row: 18, from: TEA_VERANDA + 113, to: TEA_VERANDA + 119 },
+      { row: 15, from: TEA_VERANDA + 119, to: TEA_VERANDA + 125 },
+      { row: 12, from: TEA_VERANDA + 125, to: TEA_VERANDA + 131 },
     ],
   },
   gurgleWaits: true,
   rows: Array.from({ length: 24 }, (_, row) =>
-    Array.from({ length: TEAHOUSE_ROOMS.length * 128 }, (_, col) => {
-      const room = Math.floor(col / 128)
-      const local = col % 128
-      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (row < 8) return '.'
-      if (local === 0 || local === 127) return 'B'
-      if (row === 20) {
-        if (room === 0 && local === TEAHOUSE_SCREEN_OFFSET) return '@'
-        if (room === 2 && local === TEAHOUSE_SCREEN_OFFSET) return 'K'
-        if (room === 4 && local === TEAHOUSE_SCREEN_OFFSET + 8) return '*'
-        if (local > 8 && local < 120 && local % 13 === 0) return 'o'
-      }
-      const patrol = TEAHOUSE_PATROLS.find((p) => p.room === room)
-      if (patrol) {
-        if (row === 13 && local >= patrol.from && local <= patrol.to) return 'B'
-        if (row === 12 && local === patrol.knight) return 'T'
-        if (
-          row === 12 &&
-          (local === patrol.from + 1 || local === patrol.to - 1)
-        )
-          return 'o'
-        if (row === 17 && local >= patrol.from - 5 && local <= patrol.from - 1)
-          return '='
-        if (row === 15 && local >= patrol.from - 2 && local <= patrol.from + 2)
-          return '='
-      }
-      if (room === 3 && row === 17 && local >= 40 && local <= 49) return '='
-      if (room === 3 && row === 16 && local >= 41 && local <= 48 && local % 2)
-        return 'o'
-      return '.'
-    }).join(''),
+    Array.from(
+      { length: TEAHOUSE_ROOMS.length * TEAHOUSE_ROOM_WIDTH },
+      (_, col) => {
+        const room = Math.floor(col / TEAHOUSE_ROOM_WIDTH)
+        const local = col % TEAHOUSE_ROOM_WIDTH
+        const name = TEAHOUSE_ROOMS[room]!.name
+        if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+        if (row < 8) return '.'
+        if (local === 0 || local === TEAHOUSE_ROOM_WIDTH - 1) return 'B'
+        const hops = TEAHOUSE_ROOMS[room]!.hops ?? []
+        if (row === 20 && hops.includes(local)) return 'B'
+        if (row === 20) {
+          if (room === 0 && local === TEAHOUSE_SCREEN_OFFSET) return '@'
+          if (name === 'Tea Room' && local === TEAHOUSE_SCREEN_OFFSET)
+            return 'K'
+          if (name === 'Shadow Cabinet' && local === TEAHOUSE_SCREEN_OFFSET + 8)
+            return '*'
+          if (local > 8 && local < 248 && local % 13 === 0) return 'o'
+        }
+        const patrol = TEAHOUSE_PATROLS.find((p) => p.room === room)
+        if (patrol) {
+          if (row === 13 && local >= patrol.from && local <= patrol.to)
+            return 'B'
+          if (row === 12 && local === patrol.knight) return 'T'
+          if (
+            row === 12 &&
+            (local === patrol.from + 1 || local === patrol.to - 1)
+          )
+            return 'o'
+          if (
+            row === 17 &&
+            local >= patrol.from - 5 &&
+            local <= patrol.from - 1
+          )
+            return '='
+          if (
+            row === 15 &&
+            local >= patrol.from - 2 &&
+            local <= patrol.from + 2
+          )
+            return '='
+        }
+        if (name === 'Garden Pavilion') {
+          if (row === 17 && local >= 104 && local <= 113) return '='
+          if (row === 16 && local >= 105 && local <= 112 && local % 2)
+            return 'o'
+        }
+        // Each folding screen has a little lacquer shelf just past it,
+        // with an optional token pair for a cleaner hop.
+        for (const hop of hops) {
+          const shelf = 17 - (room % 3)
+          if (local >= hop + 6 && local <= hop + 10) {
+            if (row === shelf) return '='
+            if (row === shelf - 1 && (local - hop) % 4 === 2) return 'o'
+          }
+        }
+        return '.'
+      },
+    ).join(''),
   ),
 }
 

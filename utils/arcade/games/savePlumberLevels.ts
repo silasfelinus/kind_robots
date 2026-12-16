@@ -7467,12 +7467,66 @@ function neonTilesRows(spine: string[]): string[] {
   })
 }
 
+/** A climb through the chimney district before the rising soot tide.
+ * Preserve the inherited spine and Rose rail coordinates. Roof profiles
+ * vary, with mandatory jumps between elevations and optional token ledges. */
+export const CHIMNEY_DISTRICT_START = 444
+export const CHIMNEY_DISTRICT_WIDTH = 96
+export const CHIMNEY_DISTRICT_ROOFS = [
+  [21, 19, 17, 19, 21],
+  [21, 18, 20, 17, 21],
+  [21, 20, 18, 16, 21],
+  [21, 19, 16, 18, 21],
+  [21, 18, 18, 16, 21],
+  [21, 19, 21, 18, 21],
+  [21, 18, 16, 19, 21],
+  [21, 20, 17, 19, 21],
+  [21, 19, 17, 15, 21],
+  [21, 18, 20, 17, 21],
+  [21, 20, 18, 16, 21],
+  [21, 19, 16, 18, 21],
+] as const
+const CHIMNEY_DISTRICT_LENGTH =
+  CHIMNEY_DISTRICT_ROOFS.length * CHIMNEY_DISTRICT_WIDTH
+const CHIMNEY_CHASE_START = CHIMNEY_DISTRICT_START + CHIMNEY_DISTRICT_LENGTH
+
+export function chimneyDistrictFloor(col: number): number {
+  const local = col - CHIMNEY_DISTRICT_START
+  const bay = Math.floor(local / CHIMNEY_DISTRICT_WIDTH)
+  const step = Math.min(4, Math.floor((local % CHIMNEY_DISTRICT_WIDTH) / 20))
+  return CHIMNEY_DISTRICT_ROOFS[bay]?.[step] ?? 21
+}
+
+function chimneyDistrictRow(row: number): string {
+  return Array.from({ length: CHIMNEY_DISTRICT_LENGTH }, (_, index) => {
+    const col = CHIMNEY_DISTRICT_START + index
+    const bay = Math.floor(index / CHIMNEY_DISTRICT_WIDTH)
+    const local = index % CHIMNEY_DISTRICT_WIDTH
+    const floor = chimneyDistrictFloor(col)
+    if (row >= floor) return '#'
+    if (row === floor - 1) {
+      if ((bay === 3 || bay === 7) && local === 88) return 'K'
+      if (local % 20 === 6 || local % 20 === 9) return 'o'
+    }
+    // Overhead chimney balconies leave the main route unobstructed.
+    if (local >= 25 && local <= 34) {
+      if (row === floor - 4) return '='
+      if (row === floor - 5 && local % 2 === 0) return 'o'
+    }
+    if (bay % 3 === 1 && local >= 65 && local <= 72) {
+      if (row === floor - 4) return 'B'
+      if (row === floor - 5 && local === 69) return 't'
+    }
+    return '.'
+  }).join('')
+}
+
 /** Chimney Lantern Chase: the old spine and optional Rose shortcut lead
- * into an ascending roof run pursued by a rising soot tide. */
+ * through the district into an ascending roof run pursued by a rising soot tide. */
 export const CHIMNEY_CHASE = {
-  from: 444,
-  to: 444 + 6 * 24 - 1,
-  bell: 444 + 3 * 24 + 9,
+  from: CHIMNEY_CHASE_START,
+  to: CHIMNEY_CHASE_START + 6 * 24 - 1,
+  bell: CHIMNEY_CHASE_START + 3 * 24 + 9,
   rise: 0.24,
   finalRise: 0.34,
 }
@@ -7548,7 +7602,9 @@ function chimneyChaseRows(spine: string[]): string[] {
       if (i % 24 === 7 || i % 24 === 10 || i % 24 === 13) return 'o'
       return '.'
     }).join('')
-    return line.replace('G', '.').replace('*', '.') + roofs
+    return (
+      line.replace('G', '.').replace('*', '.') + chimneyDistrictRow(row) + roofs
+    )
   })
 }
 

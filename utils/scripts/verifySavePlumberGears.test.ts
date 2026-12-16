@@ -43,7 +43,8 @@ function touchable(index: number): {
     autopilot: true,
   })
   const seeds = new Map<string, { x: number; feet: number }>()
-  for (let t = 0; t < 60 * 120 && !pilot.cleared.length; t++) {
+  const seedSeconds = CAMPAIGN[index]?.code === '7-2' ? 300 : 120
+  for (let t = 0; t < 60 * seedSeconds && !pilot.cleared.length; t++) {
     pilot.update(emptyInput())
     if (pilot.ground && pilot.mode === 'play' && !pilot.riding) {
       const feet = Math.round(pilot.hero.y + TALL)

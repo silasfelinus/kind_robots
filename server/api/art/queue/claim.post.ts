@@ -34,6 +34,7 @@ import {
 import { createError, defineEventHandler, readBody } from 'h3'
 import { supportedQwenSpeechRevisions } from '~/utils/qwenSpeechArtJob'
 import prisma from '../../../utils/prisma'
+import { artHeldForCall } from '../../../utils/chatFriendCallService'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
 import {
@@ -226,6 +227,21 @@ export default defineEventHandler(async (event) => {
     // Queue paused (admin toggle): hand out no work so the queue is preserved
     // but not drained. Graceful — defaults to not-paused if the control table
     // is not migrated yet, so this can never wedge the pipeline.
+    if (await artHeldForCall()) {
+      return {
+        success: true,
+        message: 'A voice call has art paused.',
+        data: {
+          job: null,
+          released,
+          paused: false,
+          heldFor: 'voice-call',
+          scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
+        },
+        statusCode: 200,
+      }
+    }
+
     if (await isQueuePaused()) {
       return {
         success: true,

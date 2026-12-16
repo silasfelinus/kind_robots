@@ -421,6 +421,7 @@ export const ModelName = {
   ChatMessage: 'ChatMessage',
   PartnerMemory: 'PartnerMemory',
   PartnerBond: 'PartnerBond',
+  ChatCall: 'ChatCall',
   ComicSeries: 'ComicSeries',
   ComicEntity: 'ComicEntity',
   ComicSlot: 'ComicSlot',
@@ -606,7 +607,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2191,6 +2192,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PartnerBondCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PartnerBondCountAggregateOutputType> | number
+        }
+      }
+    }
+    ChatCall: {
+      payload: Prisma.$ChatCallPayload<ExtArgs>
+      fields: Prisma.ChatCallFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ChatCallFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ChatCallFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        findFirst: {
+          args: Prisma.ChatCallFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ChatCallFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        findMany: {
+          args: Prisma.ChatCallFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>[]
+        }
+        create: {
+          args: Prisma.ChatCallCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        createMany: {
+          args: Prisma.ChatCallCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ChatCallDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        update: {
+          args: Prisma.ChatCallUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        deleteMany: {
+          args: Prisma.ChatCallDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ChatCallUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ChatCallUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ChatCallPayload>
+        }
+        aggregate: {
+          args: Prisma.ChatCallAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateChatCall>
+        }
+        groupBy: {
+          args: Prisma.ChatCallGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatCallGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ChatCallCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ChatCallCountAggregateOutputType> | number
         }
       }
     }
@@ -13791,7 +13858,8 @@ export const ChatThreadScalarFieldEnum = {
   unreadCount: 'unreadCount',
   lastMessageAt: 'lastMessageAt',
   summary: 'summary',
-  muteFirstTexts: 'muteFirstTexts'
+  muteFirstTexts: 'muteFirstTexts',
+  callVoice: 'callVoice'
 } as const
 
 export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]
@@ -13861,6 +13929,27 @@ export const PartnerBondScalarFieldEnum = {
 } as const
 
 export type PartnerBondScalarFieldEnum = (typeof PartnerBondScalarFieldEnum)[keyof typeof PartnerBondScalarFieldEnum]
+
+
+export const ChatCallScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  threadId: 'threadId',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  status: 'status',
+  artWasBusy: 'artWasBusy',
+  connectedAt: 'connectedAt',
+  endedAt: 'endedAt',
+  heartbeatAt: 'heartbeatAt',
+  lastTurnAt: 'lastTurnAt',
+  turnCount: 'turnCount',
+  endReason: 'endReason',
+  endedBy: 'endedBy'
+} as const
+
+export type ChatCallScalarFieldEnum = (typeof ChatCallScalarFieldEnum)[keyof typeof ChatCallScalarFieldEnum]
 
 
 export const ComicSeriesScalarFieldEnum = {
@@ -17298,7 +17387,8 @@ export const ChatThreadOrderByRelevanceFieldEnum = {
   partnerKind: 'partnerKind',
   origin: 'origin',
   scene: 'scene',
-  summary: 'summary'
+  summary: 'summary',
+  callVoice: 'callVoice'
 } as const
 
 export type ChatThreadOrderByRelevanceFieldEnum = (typeof ChatThreadOrderByRelevanceFieldEnum)[keyof typeof ChatThreadOrderByRelevanceFieldEnum]
@@ -17333,6 +17423,16 @@ export const PartnerBondOrderByRelevanceFieldEnum = {
 } as const
 
 export type PartnerBondOrderByRelevanceFieldEnum = (typeof PartnerBondOrderByRelevanceFieldEnum)[keyof typeof PartnerBondOrderByRelevanceFieldEnum]
+
+
+export const ChatCallOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  status: 'status',
+  endReason: 'endReason',
+  endedBy: 'endedBy'
+} as const
+
+export type ChatCallOrderByRelevanceFieldEnum = (typeof ChatCallOrderByRelevanceFieldEnum)[keyof typeof ChatCallOrderByRelevanceFieldEnum]
 
 
 export const ComicSeriesOrderByRelevanceFieldEnum = {
@@ -19952,6 +20052,7 @@ export type GlobalOmitConfig = {
   chatMessage?: Prisma.ChatMessageOmit
   partnerMemory?: Prisma.PartnerMemoryOmit
   partnerBond?: Prisma.PartnerBondOmit
+  chatCall?: Prisma.ChatCallOmit
   comicSeries?: Prisma.ComicSeriesOmit
   comicEntity?: Prisma.ComicEntityOmit
   comicSlot?: Prisma.ComicSlotOmit

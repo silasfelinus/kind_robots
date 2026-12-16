@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1029,
+  "endpointCount": 1037,
   "authCounts": {
     "public": 141,
     "optional": 80,
-    "user": 487,
+    "user": 493,
     "worker": 71,
-    "admin": 250
+    "admin": 252
   },
   "sections": [
     {
@@ -192,10 +192,16 @@
       "count": 9
     },
     {
+      "key": "chat-calls",
+      "label": "Chat Calls",
+      "section": "more",
+      "count": 7
+    },
+    {
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 14
+      "count": 15
     },
     {
       "key": "chatgpt",
@@ -3593,6 +3599,69 @@
       "file": "server/api/characters/generate.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/chat-calls",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "user",
+      "summary": "Create chat calls.",
+      "file": "server/api/chat-calls/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-calls/:id",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get one chat call by id.",
+      "file": "server/api/chat-calls/[id].get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-calls/:id/end",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "user",
+      "summary": "End (chat calls).",
+      "file": "server/api/chat-calls/[id]/end.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-calls/:id/turn",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "user",
+      "summary": "Turn (chat calls).",
+      "file": "server/api/chat-calls/[id]/turn.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/chat-calls/hold",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Delete chat calls hold.",
+      "file": "server/api/chat-calls/hold.delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-calls/hold",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat calls hold.",
+      "file": "server/api/chat-calls/hold.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-calls/protect-art",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Protect art (chat calls).",
+      "file": "server/api/chat-calls/protect-art.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/chat-threads",
       "group": "chat-threads",
@@ -3645,6 +3714,15 @@
       "auth": "user",
       "summary": "Update chat threads bond.",
       "file": "server/api/chat-threads/[id]/bond.patch.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/call-voice",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update chat threads call voice.",
+      "file": "server/api/chat-threads/[id]/call-voice.patch.ts"
     },
     {
       "method": "DELETE",

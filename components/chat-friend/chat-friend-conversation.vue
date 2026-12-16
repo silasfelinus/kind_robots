@@ -54,6 +54,21 @@
       <button
         type="button"
         class="btn btn-ghost btn-sm btn-square"
+        :aria-label="'Call ' + detail.partner.name"
+        :title="callBlocked || 'Call ' + detail.partner.name"
+        :disabled="!!callBlocked || call.live || call.phase === 'starting'"
+        data-testid="chat-friend-call-button"
+        @click="startCall"
+      >
+        <icon
+          name="kind-icon:phone"
+          class="size-5"
+          :class="onCall ? 'text-success' : ''"
+        />
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
         :aria-label="
           detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
         "
@@ -120,8 +135,20 @@
       </div>
     </form>
 
+    <p
+      v-if="callBlocked && !onCall && detail.enabled"
+      class="px-2 text-xs text-base-content/60"
+      data-testid="chat-friend-call-blocked"
+    >
+      {{ callBlocked }}
+    </p>
+    <chat-friend-call
+      v-if="onCall"
+      :partner-name="detail.partner.name"
+      :thread-id="detail.thread.id"
+    />
     <chat-friend-memory-panel
-      v-if="showMemory"
+      v-else-if="showMemory"
       class="flex-1"
       :partner-name="detail.partner.name"
     />
@@ -140,12 +167,23 @@
           :class="message.sender === 'USER' ? 'items-end' : 'items-start'"
         >
           <p
+            v-if="message.kind === 'CALL_SUMMARY'"
+            class="flex items-center gap-1 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
+            data-testid="chat-friend-call-summary"
+          >
+            <icon name="kind-icon:phone" class="size-3" />
+            {{ message.content }}
+          </p>
+          <p
+            v-else
             class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm"
-            :class="
+            :class="[
               message.sender === 'USER'
                 ? 'rounded-br-md bg-primary text-primary-content'
-                : 'rounded-bl-md bg-base-300'
-            "
+                : 'rounded-bl-md bg-base-300',
+              message.kind === 'CALL' ? 'italic opacity-80' : '',
+            ]"
+            :title="message.kind === 'CALL' ? 'Said on a call' : undefined"
           >
             {{ message.content }}
           </p>
@@ -169,10 +207,10 @@
       </ol>
     </div>
 
-    <p v-if="chat.notice" class="px-2 text-xs text-warning">
+    <p v-if="chat.notice && !onCall" class="px-2 text-xs text-warning">
       {{ chat.notice }}
     </p>
-    <div v-if="chat.canRetry" class="flex justify-end px-1">
+    <div v-if="chat.canRetry && !onCall" class="flex justify-end px-1">
       <button
         type="button"
         class="btn btn-outline btn-xs"
@@ -184,6 +222,7 @@
     </div>
 
     <form
+      v-if="!onCall"
       class="flex items-end gap-2"
       data-testid="chat-friend-composer"
       @submit.prevent="submit"
@@ -222,6 +261,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
+import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 
@@ -246,6 +286,36 @@ async function saveAway() {
   if (ok) editingAway.value = false
 }
 
+const call = useChatFriendCallStore()
+const onCall = computed(
+  () =>
+    !!detail.value &&
+    (call.phase === 'starting' ||
+      call.call?.threadId === detail.value.thread.id),
+)
+const callBlocked = computed(() => {
+  const calls = detail.value?.calls
+  if (!detail.value?.enabled) return 'Chat is resting, so calls are off.'
+  if (calls?.protectArt)
+    return 'Art is protected right now, so calls are off. Texting works.'
+  if (calls?.lineBusy)
+    return 'Someone else is on a call right now. Texting works.'
+  return ''
+})
+
+function startCall() {
+  if (!detail.value || callBlocked.value) return
+  void call.startCall(detail.value.thread.id)
+}
+
+watch(
+  () => detail.value?.calls?.liveCallId ?? null,
+  (id) => {
+    if (id) void call.resume(id)
+  },
+  { immediate: true },
+)
+
 const memory = useChatFriendMemoryStore()
 const showMemory = computed(
   () => memory.open && memory.threadId === detail.value?.thread.id,
@@ -261,6 +331,7 @@ const activityLine = computed(() => {
 })
 
 function receipt(message: ChatFriendMessage) {
+  if (message.kind === 'CALL') return ''
   if (message.pending) return 'Sending…'
   if (message.status === 'FAILED') return message.error || 'Not delivered'
   if (message.id !== chat.lastUserTextId) return ''
@@ -281,6 +352,7 @@ watch(
   (id) => {
     editingAway.value = false
     memory.forThread(id)
+    if (!call.live && call.call?.threadId !== id) call.dismiss()
   },
 )
 

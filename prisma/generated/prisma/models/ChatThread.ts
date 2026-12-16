@@ -66,6 +66,7 @@ export type ChatThreadMinAggregateOutputType = {
   lastMessageAt: Date | null
   summary: string | null
   muteFirstTexts: boolean | null
+  callVoice: string | null
 }
 
 export type ChatThreadMaxAggregateOutputType = {
@@ -85,6 +86,7 @@ export type ChatThreadMaxAggregateOutputType = {
   lastMessageAt: Date | null
   summary: string | null
   muteFirstTexts: boolean | null
+  callVoice: string | null
 }
 
 export type ChatThreadCountAggregateOutputType = {
@@ -104,6 +106,7 @@ export type ChatThreadCountAggregateOutputType = {
   lastMessageAt: number
   summary: number
   muteFirstTexts: number
+  callVoice: number
   _all: number
 }
 
@@ -143,6 +146,7 @@ export type ChatThreadMinAggregateInputType = {
   lastMessageAt?: true
   summary?: true
   muteFirstTexts?: true
+  callVoice?: true
 }
 
 export type ChatThreadMaxAggregateInputType = {
@@ -162,6 +166,7 @@ export type ChatThreadMaxAggregateInputType = {
   lastMessageAt?: true
   summary?: true
   muteFirstTexts?: true
+  callVoice?: true
 }
 
 export type ChatThreadCountAggregateInputType = {
@@ -181,6 +186,7 @@ export type ChatThreadCountAggregateInputType = {
   lastMessageAt?: true
   summary?: true
   muteFirstTexts?: true
+  callVoice?: true
   _all?: true
 }
 
@@ -287,6 +293,7 @@ export type ChatThreadGroupByOutputType = {
   lastMessageAt: Date | null
   summary: string | null
   muteFirstTexts: boolean
+  callVoice: string | null
   _count: ChatThreadCountAggregateOutputType | null
   _avg: ChatThreadAvgAggregateOutputType | null
   _sum: ChatThreadSumAggregateOutputType | null
@@ -329,6 +336,7 @@ export type ChatThreadWhereInput = {
   lastMessageAt?: Prisma.DateTimeNullableFilter<"ChatThread"> | Date | string | null
   summary?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   muteFirstTexts?: Prisma.BoolFilter<"ChatThread"> | boolean
+  callVoice?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   messages?: Prisma.ChatMessageListRelationFilter
 }
 
@@ -349,6 +357,7 @@ export type ChatThreadOrderByWithRelationInput = {
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   muteFirstTexts?: Prisma.SortOrder
+  callVoice?: Prisma.SortOrderInput | Prisma.SortOrder
   messages?: Prisma.ChatMessageOrderByRelationAggregateInput
   _relevance?: Prisma.ChatThreadOrderByRelevanceInput
 }
@@ -374,6 +383,7 @@ export type ChatThreadWhereUniqueInput = Prisma.AtLeast<{
   lastMessageAt?: Prisma.DateTimeNullableFilter<"ChatThread"> | Date | string | null
   summary?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   muteFirstTexts?: Prisma.BoolFilter<"ChatThread"> | boolean
+  callVoice?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   messages?: Prisma.ChatMessageListRelationFilter
 }, "id" | "userId_partnerKey">
 
@@ -394,6 +404,7 @@ export type ChatThreadOrderByWithAggregationInput = {
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   muteFirstTexts?: Prisma.SortOrder
+  callVoice?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ChatThreadCountOrderByAggregateInput
   _avg?: Prisma.ChatThreadAvgOrderByAggregateInput
   _max?: Prisma.ChatThreadMaxOrderByAggregateInput
@@ -421,6 +432,7 @@ export type ChatThreadScalarWhereWithAggregatesInput = {
   lastMessageAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ChatThread"> | Date | string | null
   summary?: Prisma.StringNullableWithAggregatesFilter<"ChatThread"> | string | null
   muteFirstTexts?: Prisma.BoolWithAggregatesFilter<"ChatThread"> | boolean
+  callVoice?: Prisma.StringNullableWithAggregatesFilter<"ChatThread"> | string | null
 }
 
 export type ChatThreadCreateInput = {
@@ -439,6 +451,7 @@ export type ChatThreadCreateInput = {
   lastMessageAt?: Date | string | null
   summary?: string | null
   muteFirstTexts?: boolean
+  callVoice?: string | null
   messages?: Prisma.ChatMessageCreateNestedManyWithoutThreadInput
 }
 
@@ -459,6 +472,7 @@ export type ChatThreadUncheckedCreateInput = {
   lastMessageAt?: Date | string | null
   summary?: string | null
   muteFirstTexts?: boolean
+  callVoice?: string | null
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutThreadInput
 }
 
@@ -478,6 +492,7 @@ export type ChatThreadUpdateInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messages?: Prisma.ChatMessageUpdateManyWithoutThreadNestedInput
 }
 
@@ -498,6 +513,7 @@ export type ChatThreadUncheckedUpdateInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutThreadNestedInput
 }
 
@@ -518,6 +534,7 @@ export type ChatThreadCreateManyInput = {
   lastMessageAt?: Date | string | null
   summary?: string | null
   muteFirstTexts?: boolean
+  callVoice?: string | null
 }
 
 export type ChatThreadUpdateManyMutationInput = {
@@ -536,6 +553,7 @@ export type ChatThreadUpdateManyMutationInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatThreadUncheckedUpdateManyInput = {
@@ -555,6 +573,7 @@ export type ChatThreadUncheckedUpdateManyInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatThreadOrderByRelevanceInput = {
@@ -585,6 +604,7 @@ export type ChatThreadCountOrderByAggregateInput = {
   lastMessageAt?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   muteFirstTexts?: Prisma.SortOrder
+  callVoice?: Prisma.SortOrder
 }
 
 export type ChatThreadAvgOrderByAggregateInput = {
@@ -613,6 +633,7 @@ export type ChatThreadMaxOrderByAggregateInput = {
   lastMessageAt?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   muteFirstTexts?: Prisma.SortOrder
+  callVoice?: Prisma.SortOrder
 }
 
 export type ChatThreadMinOrderByAggregateInput = {
@@ -632,6 +653,7 @@ export type ChatThreadMinOrderByAggregateInput = {
   lastMessageAt?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   muteFirstTexts?: Prisma.SortOrder
+  callVoice?: Prisma.SortOrder
 }
 
 export type ChatThreadSumOrderByAggregateInput = {
@@ -678,6 +700,7 @@ export type ChatThreadCreateWithoutMessagesInput = {
   lastMessageAt?: Date | string | null
   summary?: string | null
   muteFirstTexts?: boolean
+  callVoice?: string | null
 }
 
 export type ChatThreadUncheckedCreateWithoutMessagesInput = {
@@ -697,6 +720,7 @@ export type ChatThreadUncheckedCreateWithoutMessagesInput = {
   lastMessageAt?: Date | string | null
   summary?: string | null
   muteFirstTexts?: boolean
+  callVoice?: string | null
 }
 
 export type ChatThreadCreateOrConnectWithoutMessagesInput = {
@@ -731,6 +755,7 @@ export type ChatThreadUpdateWithoutMessagesInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatThreadUncheckedUpdateWithoutMessagesInput = {
@@ -750,6 +775,7 @@ export type ChatThreadUncheckedUpdateWithoutMessagesInput = {
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -800,6 +826,7 @@ export type ChatThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   lastMessageAt?: boolean
   summary?: boolean
   muteFirstTexts?: boolean
+  callVoice?: boolean
   messages?: boolean | Prisma.ChatThread$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatThreadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chatThread"]>
@@ -823,9 +850,10 @@ export type ChatThreadSelectScalar = {
   lastMessageAt?: boolean
   summary?: boolean
   muteFirstTexts?: boolean
+  callVoice?: boolean
 }
 
-export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts", ExtArgs["result"]["chatThread"]>
+export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts" | "callVoice", ExtArgs["result"]["chatThread"]>
 export type ChatThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | Prisma.ChatThread$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatThreadCountOutputTypeDefaultArgs<ExtArgs>
@@ -853,6 +881,7 @@ export type $ChatThreadPayload<ExtArgs extends runtime.Types.Extensions.Internal
     lastMessageAt: Date | null
     summary: string | null
     muteFirstTexts: boolean
+    callVoice: string | null
   }, ExtArgs["result"]["chatThread"]>
   composites: {}
 }
@@ -1239,6 +1268,7 @@ export interface ChatThreadFieldRefs {
   readonly lastMessageAt: Prisma.FieldRef<"ChatThread", 'DateTime'>
   readonly summary: Prisma.FieldRef<"ChatThread", 'String'>
   readonly muteFirstTexts: Prisma.FieldRef<"ChatThread", 'Boolean'>
+  readonly callVoice: Prisma.FieldRef<"ChatThread", 'String'>
 }
     
 

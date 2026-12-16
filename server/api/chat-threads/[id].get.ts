@@ -25,6 +25,8 @@ import {
   landFirstText,
   syncPartnerMemory,
 } from '@/server/utils/chatFriendMemoryService'
+import { liveCall, protectArtState } from '@/server/utils/chatFriendCallService'
+import { callVoiceFor } from '@/utils/chatFriendCall'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -57,6 +59,7 @@ export default defineEventHandler(async (event) => {
       orderBy: { id: 'desc' },
       take: 120,
     })
+    const [live, protect] = await Promise.all([liveCall(), protectArtState()])
     const { activity, awayLine } = await threadActivity(
       thread.id,
       partner.card.name,
@@ -79,6 +82,15 @@ export default defineEventHandler(async (event) => {
         awayLine,
         canEditAwayLines: auth.isAdmin,
         awayLines: auth.isAdmin ? partner.awayLines : [],
+        calls: {
+          voice: callVoiceFor(thread.partnerKey, thread.callVoice),
+          protectArt: protect.protected,
+          liveCallId:
+            live && live.userId === auth.user.id && live.threadId === thread.id
+              ? live.id
+              : null,
+          lineBusy: !!live && live.userId !== auth.user.id,
+        },
       },
       statusCode: 200,
     }

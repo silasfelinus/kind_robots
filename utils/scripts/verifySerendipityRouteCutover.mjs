@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
+import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -457,3 +459,62 @@ assert.match(store, /utterance\.onend = \(\) => finish\('Playback complete\.', t
 assert.match(store, /utterance\.onerror = \(\) => finish\('Local playback failed\.'\)/)
 assert.match(component, /Resume listening after a spoken reply/)
 assert.match(component, /if \(document\.hidden\) replySpeech\.cancel\(\)/)
+
+
+assert.deepEqual(mediaDiscovery('Serendipity: find music Fireflies'), { query: 'Fireflies', kind: 'audio' })
+assert.deepEqual(mediaDiscovery('find images redwood'), { query: 'redwood', kind: 'image' })
+assert.deepEqual(mediaDiscovery('find media album'), { query: 'album' })
+assert.equal(mediaDiscovery('play music Fireflies'), null)
+assert.equal(mediaDiscovery('find music ' + 'x'.repeat(121)), null)
+assert.equal(trustedMediaOrigin('http://example.test'), null)
+assert.equal(trustedMediaOrigin('https://example.test/path'), null)
+assert.equal(trustedMediaOrigin('https://user@example.test'), null)
+assert.equal(trustedMediaOrigin('https://example.test')?.origin, 'https://example.test')
+const mediaLibrary = { id: 'music', label: 'Music', kinds: ['audio'] }
+assert.deepEqual(parseMediaLibraries({ actorId: 3, libraries: [mediaLibrary] }, 3), [mediaLibrary])
+assert.throws(() => parseMediaLibraries({ actorId: 4, libraries: [mediaLibrary] }, 3))
+assert.throws(() => parseMediaLibraries({ actorId: 3, libraries: [mediaLibrary, mediaLibrary] }, 3))
+const mediaItem = { id: 'a'.repeat(64), kind: 'audio', name: 'song.mp3', folder: 'b'.repeat(64), bytes: 100 }
+const mediaPage = { library: mediaLibrary, revision: 'c'.repeat(64), items: [mediaItem], total: 1, nextOffset: null }
+assert.deepEqual(parseMediaPage(mediaPage, mediaLibrary, 0, 'audio').items, [mediaItem])
+assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, 'video'))
+assert.throws(() => parseMediaPage({ ...mediaPage, nextOffset: 4 }, mediaLibrary, 0))
+assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, undefined, 'd'.repeat(64)))
+assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, id: '../private' }] }, mediaLibrary, 0))
+const mediaStore = fs.readFileSync('stores/serendipityMediaStore.ts', 'utf8')
+assert.match(mediaStore, /trustedMediaOrigin\(configuredOrigin\)/)
+assert.match(mediaStore, /parseMediaLibraries\(raw, turn\.expected\.id\)/)
+assert.match(mediaStore, /redirect: 'error'/)
+assert.match(mediaStore, /now\??\.token === expected\.token/)
+assert.match(component, /!viaSpeech && discoverMedia\(text\)/)
+assert.match(component, /SerendipityMediaDiscovery/)
+
+assert.match(mediaStore, /bytes > 256 \* 1024/)
+assert.match(mediaStore, /page !== undefined && !revision/)
+
+assert.equal(hasMediaControlCharacters('hello world'), false)
+for (const code of [0, 9, 10, 31, 127]) {
+  assert.equal(hasMediaControlCharacters('a' + String.fromCharCode(code) + 'b'), true)
+}
+assert.equal(mediaDiscovery('find music a' + String.fromCharCode(0) + 'b'), null)
+assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, name: 'a' + String.fromCharCode(127) }] }, mediaLibrary, 0))
+
+
+const acceptedChatReceipt = { jobId: 42, accountId: 5, mode: 'mature', model: 'local', message: 'Hello' }
+assert.equal(chatReceiptReadPath(acceptedChatReceipt), '/api/serendipity/chat?jobId=42')
+assert.throws(() => chatReceiptReadPath({ ...acceptedChatReceipt, jobId: -1 }))
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, true), true)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 6, true), false)
+assert.equal(chatReceiptAccessible(acceptedChatReceipt, 5, false), false)
+assert.equal(chatReceiptAccessible({ ...acceptedChatReceipt, mode: 'standard' }, 5, false), true)
+assert.equal(chatReceiptGone(404), true)
+assert.equal(chatReceiptGone(403), true)
+assert.equal(chatReceiptGone(401), false)
+assert.equal(chatReceiptGone(503), false)
+assert.match(chatStore, /const receipt = accepted\.value/)
+assert.match(chatStore, /if \(!receipt && !pending\.value\)/)
+assert.match(chatStore, /if \(!active\) \{[\s\S]*?method: 'POST'/)
+assert.match(chatStore, /accepted\.value = active/)
+assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
+assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
+assert.match(component, /Resume reply/)

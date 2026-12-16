@@ -202,3 +202,30 @@ navigation, disconnect and newer turns invalidate pending playback.
 Replies exceeding the existing 2000-character playback bound remain visible
 as text. The separate character voice profile and neural rendering work
 remains authoritative for model-backed acting and audio LoRA.
+
+## Shared private media discovery (t-033)
+
+Serendipity's Media pane uses the existing Holodeck HTTPS room-service catalog,
+not a second index or filesystem crawler. The operator may set
+`NUXT_PUBLIC_HOLODECK_MEDIA_ORIGIN` to the exact approved HTTPS origin; the
+default is disabled. Browser requests use the authenticated human KR JWT only
+at this configured origin, no redirects or cookies, and require the existing
+service's trusted Origin and per-library authorization. Each search first
+checks the catalog's actor ID and current library grants; pages are bounded
+and revision-checked, with only opaque selection IDs. No raw paths, media
+URLs, automatic scans, downloads or playback. Explicit typed phrases such as
+"find music Fireflies" open discovery and prefill the filter; a user selects
+a library and searches. Labels are untrusted text, not model instructions.
+Scope changes and panel exit abort and clear private results. Live TLS/CORS,
+host provisioning, speech intent integration, metadata/folder search,
+document/archive formats and playback remain separate work.
+
+## Accepted chat receipt recovery (t-025)
+
+A confirmed TextJob receipt remains in memory for the requesting account and
+companion mode if following stops, times out, or encounters a transient network
+failure. Resume uses the original job ID and pinned model via the authenticated
+GET route, never another enqueue. New turns and companion switches are blocked
+while an accepted receipt is unresolved; terminal completion or access denial
+clears it. Account/maturity reset or navigation clears the private session;
+there is no durable browser transcript or automatic replay of historical replies.

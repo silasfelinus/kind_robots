@@ -187,6 +187,28 @@ assert.ok(
   )
 }
 
+// The upward spouts and downward shortcuts must remain independently usable
+// after both secret exits have been found. No unlock rules are changed.
+for (const [sky, origin, landing] of [
+  ['sky-2', '3-3', startId(6)],
+  ['sky-4', '6-h', startId(8)],
+] as const) {
+  assert.equal(stepFrom(origin, 'up', all)?.to.id, sky)
+  assert.equal(stepFrom(sky, 'up', all)?.to.id, origin)
+  assert.equal(stepFrom(sky, 'down', all)?.to.id, landing)
+  assert.equal(stepFrom(landing, 'up', all)?.to.id, sky)
+  assert.equal(stepFrom(landing, 'right', all)?.to.id, `${landing[1]}-1`)
+  const neighbors = openPaths(all).flatMap((path) =>
+    path.from === sky ? [path.to] : path.to === sky ? [path.from] : [],
+  )
+  const directions = ['up', 'down', 'left', 'right'] as const
+  for (const neighbor of neighbors)
+    assert.ok(
+      directions.some((dir) => stepFrom(sky, dir, all)?.to.id === neighbor),
+      `${sky}: one press walks to ${neighbor}`,
+    )
+}
+
 // --- Walking the first world -----------------------------------------------------
 const fresh = { done: [] as string[] }
 assert.ok(nodeReachable(startId(1), fresh))

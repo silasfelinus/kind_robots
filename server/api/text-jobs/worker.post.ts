@@ -14,6 +14,7 @@ import {
   readBody,
   setResponseHeader,
 } from 'h3'
+import { callConversationHint } from '../../utils/chatFriendCallService'
 import { errorHandler } from '../../utils/error'
 import { requireMachineUser } from '../../utils/authGuard'
 import {
@@ -78,9 +79,11 @@ export default defineEventHandler(async (event) => {
           models: filter.models ?? [],
           gpu: parseTextWorkerGpuReport(body.gpu),
         })
+        const conversation = await callConversationHint()
+        const summary = await summarizeClaimableTextJobs(filter, lane.paused)
         return {
           success: true,
-          data: await summarizeClaimableTextJobs(filter, lane.paused),
+          data: conversation ? { ...summary, conversation } : summary,
           statusCode: 200,
         }
       }

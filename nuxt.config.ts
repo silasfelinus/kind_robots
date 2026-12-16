@@ -332,6 +332,7 @@ const websiteConfig = defineNuxtConfig({
     brevoNewsletterListId: process.env.BREVO_NEWSLETTER_LIST_ID || '',
     public: {
       appBaseUrl: process.env.APP_BASE_URL || 'https://kindrobots.org',
+      holodeckMediaOrigin: '',
       k8PortalUrl:
         process.env.NUXT_PUBLIC_K8_PORTAL_URL ||
         'https://critical-mass.acrocatranch.com',

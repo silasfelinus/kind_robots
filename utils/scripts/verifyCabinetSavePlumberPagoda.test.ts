@@ -5,13 +5,15 @@ import {
   PAGODA_CHECKPOINT,
   PAGODA_EAVES,
   PAGODA_TIERS,
+  PAGODA_STEEPWELL,
+  STEEPWELL_ARENA,
 } from '../arcade/games/savePlumberPagoda'
 import {
   TILE,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
-import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 import { waitForCork } from './savePlumberVentSlalomRoute'
 
@@ -73,4 +75,47 @@ assert.equal(run.deaths, 0)
 assert.ok(run.hero.x >= (PAGODA_APPROACH_END - 1) * TILE)
 console.log(
   `Pagoda approach: five steam tiers, checkpoint, eaves Gear, ${((run.tick - start) / 60).toFixed(1)}s`,
+)
+
+// Localized arena starts isolate both attack phases without injecting
+// state transitions. The approach above is tested as a connected route.
+const arenaStage = parseStage(PAGODA_STEEPWELL)
+assert.equal(arenaStage.gate, STEEPWELL_ARENA.gate)
+assert.equal(arenaStage.spawns.filter((s) => s.kind === 'boss').length, 1)
+assert.equal(arenaStage.spawns.filter((s) => s.kind === 'goal').length, 0)
+for (const hp of [3, 2]) {
+  const fight = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: PAGODA_STEEPWELL },
+  )
+  fight.hero.x = (STEEPWELL_ARENA.gate + 5.5) * TILE
+  fight.hero.y = STEEPWELL_ARENA.floor * TILE - HERO_TALL
+  fight.hero.vx = fight.hero.vy = 0
+  const boss = fight.boss!
+  assert.equal(boss.name, 'Sir Steepwell')
+  boss.hp = hp
+  const state = () => boss.state as string
+  for (let i = 0; i < 180 && state() !== 'tell'; i++) frame(fight)
+  assert.equal(state(), 'tell')
+  assert.equal(fight.steepwellBoiling, false)
+  const before = boss.x
+  for (let i = 0; i < 90 && state() !== 'burst'; i++) frame(fight)
+  assert.equal(state(), 'burst')
+  assert.equal(fight.steepwellBoiling, hp === 2)
+  for (let i = 0; i < 300 && state() !== 'recover'; i++) {
+    const dx = boss.x - fight.hero.x
+    const jump = fight.ground && Math.abs(dx) < 85
+    frame(fight, jump || fight.hero.vy < 0 ? ['a'] : [], jump ? ['a'] : [])
+  }
+  assert.equal(state(), 'recover')
+  assert.ok(Math.abs(boss.x - before) > TILE, 'whistle precedes a real lunge')
+  assert.equal(
+    fight.steepwellBoiling,
+    false,
+    'steam stops in the strike window',
+  )
+  assert.equal(boss.timer, 180)
+}
+console.log(
+  'Sir Steepwell: whistle, lunge, phase two boiling floor and recover window',
 )

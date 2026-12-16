@@ -170,6 +170,7 @@ import {
   bossStillFlipX,
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
+import { STEEPWELL_ARENA } from './savePlumberPagoda'
 import {
   PLUMBER_GRAVITY_SCALE,
   PLUMBER_MODS_OFF,
@@ -4421,65 +4422,78 @@ export class PlumberRun implements ArcadeGameInstance {
           const echoWarden = !!def.echoWarden
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
-            name: echoWarden
-              ? 'The Echo Warden'
-              : calliope
-                ? 'The Calliope'
-                : weathercock
-                  ? 'The Weathercock'
-                  : foreman
-                    ? 'Foreman Flange'
-                    : pulpJaw
-                      ? 'Old Pulpjaw'
-                      : bosun
-                        ? 'Bosun Brine'
-                        : PLUMBER_WORLDS[world - 1]!.boss.name,
-            taunts: echoWarden
-              ? {
-                  enter: 'Three actions! I ring them back. Vary your moves!',
-                  hit: ['My echo cracked!', 'Another discord!'],
-                  defeat: 'The keep is yours.',
-                }
-              : calliope
+            name:
+              stage.code === '7-f'
+                ? 'Sir Steepwell'
+                : echoWarden
+                  ? 'The Echo Warden'
+                  : calliope
+                    ? 'The Calliope'
+                    : weathercock
+                      ? 'The Weathercock'
+                      : foreman
+                        ? 'Foreman Flange'
+                        : pulpJaw
+                          ? 'Old Pulpjaw'
+                          : bosun
+                            ? 'Bosun Brine'
+                            : PLUMBER_WORLDS[world - 1]!.boss.name,
+            taunts:
+              stage.code === '7-f'
                 ? {
-                    enter: 'Watch my pipes! Stomp a key to play my notes back.',
-                    hit: ['A sour note!', 'Mind the tempo!'],
-                    defeat: 'The encore is yours!',
+                    enter:
+                      'Hear the whistle! Jump the lunge, then strike when the steam stops.',
+                    hit: ['The kettle boils over!', 'Mind the boiling floor!'],
+                    defeat: 'Tea is served. The keep is yours.',
                   }
-                : weathercock
+                : echoWarden
                   ? {
-                      enter: 'Hear my tail rattle? Then the wind is mine!',
-                      hit: [
-                        'My pivot! Who bottled that?',
-                        'Cock-a-doodle-gale!',
-                      ],
-                      defeat: 'The wind is yours, little plumber.',
+                      enter:
+                        'Three actions! I ring them back. Vary your moves!',
+                      hit: ['My echo cracked!', 'Another discord!'],
+                      defeat: 'The keep is yours.',
                     }
-                  : foreman
+                  : calliope
                     ? {
                         enter:
-                          'Stun a roller with your wrench, then send it back!',
-                        hit: [
-                          'My axle! You are not on the crew list!',
-                          'Time for the big wheel!',
-                        ],
-                        defeat: 'All right, all right! The dam is yours.',
+                          'Watch my pipes! Stomp a key to play my notes back.',
+                        hit: ['A sour note!', 'Mind the tempo!'],
+                        defeat: 'The encore is yours!',
                       }
-                    : pulpJaw
+                    : weathercock
                       ? {
-                          enter:
-                            'Watch the dripping press! Strike when it lifts.',
-                          hit: ['My finest pulp!', 'No more free samples!'],
-                          defeat: 'The press is yours.',
+                          enter: 'Hear my tail rattle? Then the wind is mine!',
+                          hit: [
+                            'My pivot! Who bottled that?',
+                            'Cock-a-doodle-gale!',
+                          ],
+                          defeat: 'The wind is yours, little plumber.',
                         }
-                      : bosun
+                      : foreman
                         ? {
                             enter:
-                              'Two clacks, then I plug the drain! Throw a crate!',
-                            hit: ['Out of my drain!', 'Salt in the wound!'],
-                            defeat: 'Belay that! The bulwark is yours.',
+                              'Stun a roller with your wrench, then send it back!',
+                            hit: [
+                              'My axle! You are not on the crew list!',
+                              'Time for the big wheel!',
+                            ],
+                            defeat: 'All right, all right! The dam is yours.',
                           }
-                        : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+                        : pulpJaw
+                          ? {
+                              enter:
+                                'Watch the dripping press! Strike when it lifts.',
+                              hit: ['My finest pulp!', 'No more free samples!'],
+                              defeat: 'The press is yours.',
+                            }
+                          : bosun
+                            ? {
+                                enter:
+                                  'Two clacks, then I plug the drain! Throw a crate!',
+                                hit: ['Out of my drain!', 'Salt in the wound!'],
+                                defeat: 'Belay that! The bulwark is yours.',
+                              }
+                            : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,
@@ -13220,7 +13234,11 @@ export class PlumberRun implements ArcadeGameInstance {
             this.duchessChimes = 0
             if (boss.hp === 2) this.seedDuchessFoes(boss)
           }
-          if (boss.kind === 'flange' || this.captainArena)
+          if (
+            boss.kind === 'flange' ||
+            this.captainArena ||
+            this.stage.code === '7-f'
+          )
             this.sound.play('warn')
           if (this.baronArena) this.baronTell(boss)
           if (boss.kind === 'burrow')
@@ -13233,6 +13251,8 @@ export class PlumberRun implements ArcadeGameInstance {
         break
       }
       case 'tell':
+        if (this.stage.code === '7-f' && boss.timer === 30)
+          this.sound.play('blip')
         if (this.bosunArena && (boss.timer === 40 || boss.timer === 20))
           this.sound.play('blip')
         if (boss.kind === 'chime' && boss.timer % 20 === 0 && boss.timer > 0) {
@@ -13270,7 +13290,7 @@ export class PlumberRun implements ArcadeGameInstance {
           boss.x = Math.max(lo, Math.min(hi, boss.x + boss.vx))
           if (boss.x <= lo || boss.x >= hi) {
             boss.state = 'recover'
-            boss.timer = 130
+            boss.timer = this.stage.code === '7-f' ? 180 : 130
             this.sound.play('boom')
           }
         } else if (boss.kind === 'slam') {
@@ -13334,6 +13354,12 @@ export class PlumberRun implements ArcadeGameInstance {
       case 'defeat':
         if (boss.timer <= 0) this.stageClear()
         return
+    }
+    if (this.steepwellBoiling && hero.y + TALL > boss.floor - 12) {
+      const vent = STEEPWELL_ARENA.boil.find(
+        (col) => Math.abs(hero.x - (col + 0.5) * TILE) < 11,
+      )
+      if (vent !== undefined) this.hurt(hero.x < boss.x ? -1 : 1)
     }
     if (this.pressureCastle && boss.hp === 2 && boss.state === 'burst') {
       // Floor jets lift Madame Pressure into the float zone. Pip can ride
@@ -13420,6 +13446,15 @@ export class PlumberRun implements ArcadeGameInstance {
       hero.vy = -6
       hero.vx = hero.x < boss.x ? -3 : 3
     } else if (boss.state !== 'recover') this.hurt(hero.x < boss.x ? -1 : 1)
+  }
+
+  get steepwellBoiling(): boolean {
+    return (
+      this.stage.code === '7-f' &&
+      !!this.boss &&
+      this.boss.hp <= 2 &&
+      this.boss.state === 'burst'
+    )
   }
 
   private bossAttack(boss: Boss) {
@@ -23475,6 +23510,28 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
+    if (this.stage.code === '7-f' && boss.hp > 0) {
+      if (this.steepwellBoiling) {
+        g.fillStyle = 'rgba(255, 172, 88, 0.7)'
+        for (const col of STEEPWELL_ARENA.boil) {
+          g.fillRect(col * TILE - 2, boss.floor - 12, TILE + 4, 12)
+        }
+      }
+      this.text(
+        g,
+        boss.state === 'tell'
+          ? 'WHISTLE · JUMP'
+          : boss.state === 'recover'
+            ? 'STEAM OFF · STRIKE'
+            : this.steepwellBoiling
+              ? 'BOILING FLOOR'
+              : 'SIR STEEPWELL',
+        boss.x,
+        boss.y - 96,
+        10,
+        '#ffe08a',
+      )
+    }
     if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
     if (this.duchessArena && boss.hp > 0) {
       const telling = boss.state === 'tell' || boss.state === 'burst'

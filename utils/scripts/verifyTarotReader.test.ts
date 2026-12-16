@@ -904,13 +904,15 @@ assert.equal(
     ...emptyTarotSave(),
     quests: {
       evergreen: {
-        counts: { 'reading-kept': 4, unrelated: 99 },
-        claimed: ['ever-journal'],
+        counts: { 'card-studied': 22, 'reading-kept': 4, unrelated: 99 },
+        claimed: ['ever-arcana', 'ever-journal'],
       },
       stars: 2,
     },
   })
-  assert.equal(saved.quests?.evergreen.counts['reading-kept'], 4)
+  assert.equal(saved.quests?.evergreen.counts['card-studied'], 22)
+  assert.equal(saved.quests?.evergreen.counts['reading-kept'], undefined)
+  assert.deepEqual(saved.quests?.evergreen.claimed, ['ever-arcana'])
   assert.equal(saved.quests?.evergreen.counts.unrelated, undefined)
   assert.equal(saved.quests?.stars, 2)
   assert.deepEqual(

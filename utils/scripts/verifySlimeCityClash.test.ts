@@ -381,7 +381,7 @@ assert.match(
   'Clash uses the shared upright hand',
 )
 assert.match(view, /class="clash-tray"/, 'the hand owns a dedicated tray')
-assert.match(view, /<SlimeCityClashHand\s+persistent/)
+assert.match(view, /<SlimeCityClashHand[^>]*\bpersistent\b/)
 assert.doesNotMatch(view, /id="clash-hand-dock"/)
 assert.match(view, /\.clash-tray \{\s*flex: 0 0 42%;/)
 assert.match(view, /--stat: clamp\(1\.7rem, 36cqmin, 4\.8rem\);/)

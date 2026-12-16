@@ -3031,7 +3031,7 @@ function pass(): void {
 }
 .clash-layout :deep(.cxh.persistent) {
   overflow: visible;
-  --selected-max-W: min(12rem, calc((100cqh - 7rem) / 1.5));
+  --selected-max-W: min(10.5rem, calc((100cqh - 7rem) / 1.5));
   --preview-offset: calc(50cqw + var(--selected-W) / 2 + 0.6rem);
   --preview-center: calc(100% + var(--selected-W) / 2 + 0.6rem);
 }

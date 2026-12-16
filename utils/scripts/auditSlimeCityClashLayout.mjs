@@ -317,7 +317,7 @@ function measureRail() {
   }
 }
 
-/** Open the hand and pick up the first playable card; false if there is none. */
+/** Pick up the first playable card; false if there is none. */
 async function holdFirstCard(page) {
   const card = page.locator('.cxh-card:not(.dim) .cxh-select').first()
   if (!(await card.count())) return false

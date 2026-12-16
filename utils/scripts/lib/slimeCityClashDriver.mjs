@@ -18,7 +18,7 @@ export function readBoard() {
     .filter((el) => /^clash-hand-\d+$/.test(el.dataset.testid))
     .map((el) => ({
       testid: el.dataset.testid,
-      playable: !el.classList.contains('dim'),
+      playable: !el.closest('.cxh-card')?.classList.contains('dim'),
       pressed: el.getAttribute('aria-pressed') === 'true',
       focusable: el.tabIndex >= 0,
     }))

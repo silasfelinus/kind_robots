@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   PAGODA_APPROACH,
   PAGODA_APPROACH_END,
+  PAGODA_BELL_LOFT,
   PAGODA_CHECKPOINT,
   PAGODA_EAVES,
   PAGODA_TIERS,
@@ -63,6 +64,36 @@ for (const [index, tier] of PAGODA_TIERS.entries()) {
     for (let i = 0; i < 40; i++) frame(run)
     assert.equal(feetRow(run), tier.floor)
   }
+  if (index === 4) {
+    const loft = PAGODA_BELL_LOFT
+    walkTo(run, loft.ladder - 1.5)
+    const tokens = run.tokens
+    for (let i = 0; i < 120 && !run.climbing; i++) frame(run, ['right', 'up'])
+    assert.ok(run.climbing, 'grab the bell loft rope')
+    for (
+      let i = 0;
+      i < 240 && !(run.ground && feetRow(run) === loft.floor);
+      i++
+    )
+      frame(run, ['up'])
+    assert.equal(feetRow(run), loft.floor, 'climb the rope into the bell loft')
+    walkTo(run, loft.heart + 0.5)
+    assert.equal(feetRow(run), loft.floor)
+    assert.ok(
+      run.pickups.some(
+        (p) =>
+          p.kind === 'heart' &&
+          p.taken &&
+          Math.floor(p.x / TILE) === loft.heart,
+      ),
+      'take the loft heart before Sir Steepwell',
+    )
+    walkTo(run, loft.to + 2.5)
+    for (let i = 0; i < 40; i++) frame(run)
+    assert.equal(feetRow(run), tier.floor, 'drop out of the loft onto the tier')
+    assert.ok(run.tokens >= tokens + loft.tokens.length, 'loft tokens')
+    assert.equal(run.deaths, 0)
+  }
 }
 assert.ok(
   run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === PAGODA_CHECKPOINT)
@@ -74,7 +105,7 @@ assert.equal(run.mode, 'clear')
 assert.equal(run.deaths, 0)
 assert.ok(run.hero.x >= (PAGODA_APPROACH_END - 1) * TILE)
 console.log(
-  `Pagoda approach: five steam tiers, checkpoint, eaves Gear, ${((run.tick - start) / 60).toFixed(1)}s`,
+  `Pagoda approach: five steam tiers, checkpoint, eaves Gear, bell loft, ${((run.tick - start) / 60).toFixed(1)}s`,
 )
 
 // Localized arena starts isolate both attack phases without injecting

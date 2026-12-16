@@ -27,7 +27,14 @@ type Source =
     }
 
 export type DailyDreamChainArtifact = {
-  type: 'resource' | 'pitch' | 'reference-image' | 'character-sheet' | 'mesh' | 'scene-plan' | 'scene'
+  type:
+    | 'resource'
+    | 'pitch'
+    | 'reference-image'
+    | 'character-sheet'
+    | 'mesh'
+    | 'scene-plan'
+    | 'scene'
   kind: ResourceKind
 }
 
@@ -105,8 +112,7 @@ export const DAILY_DREAM_CHAIN_OPERATIONS = {
   },
 } as const satisfies Record<string, OperationDescriptor>
 
-export type DailyDreamChainOperation =
-  keyof typeof DAILY_DREAM_CHAIN_OPERATIONS
+export type DailyDreamChainOperation = keyof typeof DAILY_DREAM_CHAIN_OPERATIONS
 
 export type DailyDreamChainStep = {
   key: string
@@ -189,7 +195,12 @@ function normalizeSource(value: unknown): Source {
   const sourceKind = kind(raw.kind)
   if (raw.mode === 'fixed') {
     only(raw, ['key', 'mode', 'kind', 'id'])
-    return { key, mode: raw.mode, kind: sourceKind, id: integer(raw.id, 1, MAX_ID) }
+    return {
+      key,
+      mode: raw.mode,
+      kind: sourceKind,
+      id: integer(raw.id, 1, MAX_ID),
+    }
   }
   if (raw.mode === 'random') {
     only(raw, ['key', 'mode', 'kind', 'count'])
@@ -220,7 +231,10 @@ function normalizePort(value: unknown): Port {
   return { from: raw.from, key: dailyDreamKey(raw.key) }
 }
 
-function normalizeProfile(value: unknown, descriptor: OperationDescriptor): Profile {
+function normalizeProfile(
+  value: unknown,
+  descriptor: OperationDescriptor,
+): Profile {
   const raw = record(value)
   if (raw.lane !== descriptor.lane)
     throw new Error('Recipe operation and profile are incompatible.')
@@ -263,8 +277,15 @@ function normalizeStep(
 ): DailyDreamChainStep {
   const raw = record(value)
   only(raw, [
-    'key', 'operation', 'subject', 'assets', 'profile', 'ingredients',
-    'pitchesPerSource', 'variants', 'review',
+    'key',
+    'operation',
+    'subject',
+    'assets',
+    'profile',
+    'ingredients',
+    'pitchesPerSource',
+    'variants',
+    'review',
   ])
   if (
     typeof raw.operation !== 'string' ||
@@ -272,16 +293,31 @@ function normalizeStep(
   )
     throw new Error('Unknown recipe operation.')
   const operation = raw.operation as DailyDreamChainOperation
-  const descriptor: OperationDescriptor = DAILY_DREAM_CHAIN_OPERATIONS[operation]
+  const descriptor: OperationDescriptor =
+    DAILY_DREAM_CHAIN_OPERATIONS[operation]
   const pitchesPerSource = integer(
-    raw.pitchesPerSource === undefined ? (operation === 'pitch' ? 1 : 0) : raw.pitchesPerSource,
+    raw.pitchesPerSource === undefined
+      ? operation === 'pitch'
+        ? 1
+        : 0
+      : raw.pitchesPerSource,
     operation === 'pitch' ? 1 : 0,
     operation === 'pitch' ? 5 : 0,
   )
-  const variants = integer(raw.variants === undefined ? 1 : raw.variants, 1, operation === 'pitch' ? 1 : MAX_VARIANTS)
-  const assets = list(raw.assets === undefined ? [] : raw.assets, 0, descriptor.supportsAssets ? 12 : 0)
-    .map(normalizePort)
-  if (new Set(assets.map((port) => port.from + ':' + port.key)).size !== assets.length)
+  const variants = integer(
+    raw.variants === undefined ? 1 : raw.variants,
+    1,
+    operation === 'pitch' ? 1 : MAX_VARIANTS,
+  )
+  const assets = list(
+    raw.assets === undefined ? [] : raw.assets,
+    0,
+    descriptor.supportsAssets ? 12 : 0,
+  ).map(normalizePort)
+  if (
+    new Set(assets.map((port) => port.from + ':' + port.key)).size !==
+    assets.length
+  )
     throw new Error('Duplicate recipe dependency.')
   let review: DailyDreamChainStep['review']
   if (raw.review !== undefined) {
@@ -289,7 +325,9 @@ function normalizeStep(
     only(choice, ['maxSelectedPerInput'])
     review = {
       maxSelectedPerInput: integer(
-        choice.maxSelectedPerInput, 1, operation === 'pitch' ? pitchesPerSource : variants,
+        choice.maxSelectedPerInput,
+        1,
+        operation === 'pitch' ? pitchesPerSource : variants,
       ),
     }
   }
@@ -312,12 +350,18 @@ function normalizeStep(
 export function planDailyDreamRecipeChain(
   value: unknown,
   taxonomies: readonly string[],
-): { recipe: DailyDreamRecipeChain; steps: DailyDreamChainPlanStep[]; maxArtifacts: number } {
+): {
+  recipe: DailyDreamRecipeChain
+  steps: DailyDreamChainPlanStep[]
+  maxArtifacts: number
+} {
   const raw = record(value)
   only(raw, ['version', 'sources', 'steps'])
   if (raw.version !== DAILY_DREAM_CHAIN_VERSION)
     throw new Error('Unsupported recipe chain version.')
-  const sources = list(raw.sources, 1, DAILY_DREAM_CHAIN_MAX_STEPS).map(normalizeSource)
+  const sources = list(raw.sources, 1, DAILY_DREAM_CHAIN_MAX_STEPS).map(
+    normalizeSource,
+  )
   const steps = list(raw.steps, 1, DAILY_DREAM_CHAIN_MAX_STEPS).map((step) =>
     normalizeStep(step, taxonomies),
   )
@@ -334,7 +378,12 @@ export function planDailyDreamRecipeChain(
         type: source.mode === 'approved-pitches' ? 'pitch' : 'resource',
         kind: source.kind,
       },
-      maxItems: source.mode === 'fixed' ? 1 : source.mode === 'random' ? source.count : source.ids.length,
+      maxItems:
+        source.mode === 'fixed'
+          ? 1
+          : source.mode === 'random'
+            ? source.count
+            : source.ids.length,
       approvalPath: source.mode === 'approved-pitches',
       reviewRequired: false,
       sourceKeys: [source.key],
@@ -342,14 +391,18 @@ export function planDailyDreamRecipeChain(
   }
   function resolve(port: Port): Available {
     const resolved = available.get(port.from + ':' + port.key)
-    if (!resolved) throw new Error('Recipe dependency must reference a prior source or step.')
+    if (!resolved)
+      throw new Error(
+        'Recipe dependency must reference a prior source or step.',
+      )
     return resolved
   }
   let maxArtifacts = 0
   const planned: DailyDreamChainPlanStep[] = []
   for (const step of steps) {
     reserve(step.key)
-    const descriptor: OperationDescriptor = DAILY_DREAM_CHAIN_OPERATIONS[step.operation]
+    const descriptor: OperationDescriptor =
+      DAILY_DREAM_CHAIN_OPERATIONS[step.operation]
     const subject = resolve(step.subject)
     if (
       subject.artifact.type !== descriptor.input ||
@@ -360,17 +413,27 @@ export function planDailyDreamRecipeChain(
     const assets = step.assets.map(resolve)
     if (assets.some((asset) => asset.artifact.type !== 'mesh'))
       throw new Error('Scene assets must reference mesh outputs.')
-    const unitsPerInput = step.operation === 'pitch' ? step.pitchesPerSource : step.variants
+    const unitsPerInput =
+      step.operation === 'pitch' ? step.pitchesPerSource : step.variants
     const producedMaxItems = integer(
-      subject.maxItems * unitsPerInput, 1, DAILY_DREAM_CHAIN_MAX_ITEMS,
+      subject.maxItems * unitsPerInput,
+      1,
+      DAILY_DREAM_CHAIN_MAX_ITEMS,
     )
-    maxArtifacts = integer(maxArtifacts + producedMaxItems, 1, DAILY_DREAM_CHAIN_MAX_ITEMS)
+    maxArtifacts = integer(
+      maxArtifacts + producedMaxItems,
+      1,
+      DAILY_DREAM_CHAIN_MAX_ITEMS,
+    )
     const result: Available = {
       artifact: { type: descriptor.output, kind: subject.artifact.kind },
-      maxItems: subject.maxItems * (step.review?.maxSelectedPerInput ?? unitsPerInput),
+      maxItems:
+        subject.maxItems * (step.review?.maxSelectedPerInput ?? unitsPerInput),
       approvalPath: descriptor.output === 'pitch' && Boolean(step.review),
       reviewRequired: Boolean(step.review),
-      sourceKeys: [...new Set([subject, ...assets].flatMap((item) => item.sourceKeys))],
+      sourceKeys: [
+        ...new Set([subject, ...assets].flatMap((item) => item.sourceKeys)),
+      ],
     }
     available.set('step:' + step.key, result)
     planned.push({
@@ -383,5 +446,9 @@ export function planDailyDreamRecipeChain(
       ...result,
     })
   }
-  return { recipe: { version: 1, sources, steps }, steps: planned, maxArtifacts }
+  return {
+    recipe: { version: 1, sources, steps },
+    steps: planned,
+    maxArtifacts,
+  }
 }

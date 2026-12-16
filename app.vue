@@ -530,6 +530,9 @@ const shareTitle = computed(
 )
 const shareDescription = computed(
   () =>
+    (sharePreview.value?.route === route.path
+      ? sharePreview.value.description
+      : undefined) ||
     routePageDescription.value ||
     sharePreview.value?.description ||
     routePageSubtitle.value ||

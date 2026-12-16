@@ -3222,7 +3222,8 @@ watch(
     right: max(
       0rem,
       calc(
-        100% - var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+        100% - var(--preview-center) - var(--selected-W) / 2 -
+          var(--cycle-width)
       )
     );
   }
@@ -3232,9 +3233,7 @@ watch(
     --hand-row: clamp(38%, calc(100% - 40vw - 2rem), 75%);
   }
   .scpvp-arena :deep(.cxh.persistent) {
-    --hand-h: calc(
-      clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem
-    );
+    --hand-h: calc(clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem);
   }
 }
 </style>

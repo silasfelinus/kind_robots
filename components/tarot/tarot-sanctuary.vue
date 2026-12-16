@@ -120,33 +120,44 @@ function enterReading() {
             :data-room="room.id"
             @click="emit('visit', room.id)"
           >
-            <div class="sanctuary-room-art relative min-h-0 flex-1 overflow-hidden">
+            <div
+              class="sanctuary-room-art relative min-h-0 flex-1 overflow-hidden"
+            >
               <img
-              v-if="
-                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
-              "
-              :key="
-                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
-              "
-              :src="
-                store.worldSrc(`scenes-${room.id}`, TAROT_VIEW_ART[room.id].src)
-              "
-              alt=""
-              class="sanctuary-scene absolute inset-0 h-full w-full object-cover object-center"
-              loading="lazy"
-              @error="store.forgetWorldArt(`scenes-${room.id}`, $event)"
-            />
-            <img
-              v-if="
-                store.reader.id === 'kind' &&
-                store.cosmicSrc(`navigation-${room.id}`)
-              "
-              :src="store.cosmicSrc(`navigation-${room.id}`)"
-              alt=""
-              class="sanctuary-emblem absolute right-1 top-1 size-7 rounded-full border border-primary/50 object-cover shadow-lg"
-              loading="lazy"
-              @error="store.forgetCosmicArt(`navigation-${room.id}`)"
-            />
+                v-if="
+                  store.worldSrc(
+                    `scenes-${room.id}`,
+                    TAROT_VIEW_ART[room.id].src,
+                  )
+                "
+                :key="
+                  store.worldSrc(
+                    `scenes-${room.id}`,
+                    TAROT_VIEW_ART[room.id].src,
+                  )
+                "
+                :src="
+                  store.worldSrc(
+                    `scenes-${room.id}`,
+                    TAROT_VIEW_ART[room.id].src,
+                  )
+                "
+                alt=""
+                class="sanctuary-scene absolute inset-0 h-full w-full object-cover object-center"
+                loading="lazy"
+                @error="store.forgetWorldArt(`scenes-${room.id}`, $event)"
+              />
+              <img
+                v-if="
+                  store.reader.id === 'kind' &&
+                  store.cosmicSrc(`navigation-${room.id}`)
+                "
+                :src="store.cosmicSrc(`navigation-${room.id}`)"
+                alt=""
+                class="sanctuary-emblem absolute right-1 top-1 size-7 rounded-full border border-primary/50 object-cover shadow-lg"
+                loading="lazy"
+                @error="store.forgetCosmicArt(`navigation-${room.id}`)"
+              />
             </div>
             <div class="sanctuary-room-caption shrink-0 px-2 py-1">
               <span

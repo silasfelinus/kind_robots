@@ -38,10 +38,14 @@ test('rejects arbitrary body references, malformed colors and unexpected fields'
     { ...appearance, gloves: '#12345678' },
     { ...appearance, assetId: 'unknown' },
   ]) {
-    assert.throws(() => parseAvatarUpdate({ baseRevision: 0, appearance: invalid }))
+    assert.throws(() =>
+      parseAvatarUpdate({ baseRevision: 0, appearance: invalid }),
+    )
   }
   assert.throws(() => parseAvatarUpdate({ baseRevision: 0.5, appearance }))
-  assert.throws(() => parseAvatarUpdate({ baseRevision: 0, appearance, userId: 8 }))
+  assert.throws(() =>
+    parseAvatarUpdate({ baseRevision: 0, appearance, userId: 8 }),
+  )
 })
 
 test('account storage isolates users, rejects stale writes and resets without losing revision', async () => {

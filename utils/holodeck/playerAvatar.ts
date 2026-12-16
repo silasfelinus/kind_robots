@@ -74,7 +74,8 @@ export function parseAvatar(value: unknown): PlayerAvatar {
 export function parseAvatarUpdate(value: unknown) {
   const row = exact(value, ['baseRevision', 'appearance'])
   const baseRevision = revision(row.baseRevision)
-  if (baseRevision === 2_147_483_647) throw new Error('Avatar revision exhausted.')
+  if (baseRevision === 2_147_483_647)
+    throw new Error('Avatar revision exhausted.')
   return {
     baseRevision,
     appearance:

@@ -17,21 +17,22 @@ export const TAROT_READER_WORLDS: Record<OracleReaderId, ReaderWorld> = {
     description:
       'A gentle space to be curious, find perspective and carry a little kindness into your day.',
   },
-  'celestine': {
+  celestine: {
     theme: 'tarot-dawn',
     title: 'The Dawn Observatory',
     kicker: 'A brighter horizon',
     invitation: 'Follow the light',
-    description: 'A fresh perspective, a little wonder, and a sky full of possibility.',
+    description:
+      'A fresh perspective, a little wonder, and a sky full of possibility.',
   },
-  'sprocket': {
+  sprocket: {
     theme: 'tarot-cabaret',
     title: 'The Midnight Cabaret',
-    kicker: 'Tonight's headliner',
+    kicker: "Tonight's headliner",
     invitation: 'Pick an act',
     description: 'The cards have spoken. The microphone is still on.',
   },
-  'nocturne': {
+  nocturne: {
     theme: 'tarot-archive',
     title: 'The Moonlit Archive',
     kicker: 'Enter the quiet',

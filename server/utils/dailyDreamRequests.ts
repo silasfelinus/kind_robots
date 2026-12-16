@@ -2,6 +2,7 @@ import { createError, type H3Event } from 'h3'
 import { requireHumanApiUser } from './authGuard'
 import { userHasRole } from './authUser'
 import { viewerShowsMature } from './contentAccess'
+import { resolveDailyDreamOutputModels } from './dailyDreamImageModels'
 import { loadFacetCatalogEntries } from './facetCatalog'
 import { assertDailyDreamReferences } from './dailyDreamReferences'
 import { dailyDreamRecipeCatalogResolver } from './dailyDreamRecipeCatalog'
@@ -96,6 +97,7 @@ export async function resolveDailyDreamDraft(
       })
     }
   }
+  await resolveDailyDreamOutputModels(auth, draft, draft.input)
   return draft
 }
 

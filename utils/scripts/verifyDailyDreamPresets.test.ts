@@ -76,10 +76,11 @@ const runtime = readFileSync('server/utils/dailyDreamPresets.ts', 'utf8')
 assert.ok(runtime.includes('dailyDreamDraftWhere(auth)'))
 assert.ok(runtime.includes('userId_batchKey_lineKey'))
 assert.ok(runtime.includes('presetBatchLineId: line.id'))
-assert.ok(
-  runtime.includes('submitDailyDreamRequest(row.id, row.revision, auth)'),
+assert.match(
+  runtime,
+  /submitDailyDreamRequest\(\s*row\.id,\s*row\.revision,\s*auth,\s*expectedModels,?\s*\)/,
 )
-assert.ok(runtime.includes('resolveDailyDreamDraft(line.snapshot, auth)'))
+assert.ok(runtime.includes('resolveDailyDreamDraft(rawSnapshot, auth)'))
 assert.ok(runtime.includes('dailyDreamScheduleFor('))
 
 const consoleSource = readFileSync(

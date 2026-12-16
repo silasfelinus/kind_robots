@@ -993,3 +993,51 @@ const recipeLabelsRoute = readFileSync(
 )
 assert.ok(recipeLabelsRoute.includes('requireDailyDreamMember(event)'))
 assert.ok(recipeLabelsRoute.includes('private, no-store'))
+
+const modelInput = normalizeDailyDreamInput({
+  ...input,
+  sharedImageModel: { engine: 'comfy', checkpointId: 17 },
+  outputs: input.outputs.map((output) => ({
+    ...output,
+    imageModel: { engine: 'krea2' },
+  })),
+})
+assert.deepEqual(modelInput.sharedImageModel, {
+  engine: 'comfy',
+  checkpointId: 17,
+})
+assert.deepEqual(modelInput.outputs[0]?.imageModel, { engine: 'krea2' })
+assert.throws(() =>
+  normalizeDailyDreamInput({
+    ...modelInput,
+    sharedImageModel: { engine: 'comfy', checkpointId: 17, path: 'evil' },
+  }),
+)
+const modelDigests = Object.fromEntries(
+  modelInput.outputs.map((output) => [output.key, 'a'.repeat(64)]),
+)
+const modelStored = storeDailyDreamRandomSelections(
+  modelInput,
+  {},
+  undefined,
+  modelDigests,
+)
+assert.deepEqual(
+  readDailyDreamStoredInput(modelStored).imageModelDigests,
+  modelDigests,
+)
+assert.throws(() => normalizeDailyDreamInput(modelStored))
+assert.throws(() =>
+  storeDailyDreamRandomSelections(modelInput, {}, undefined, {
+    invalid: 'a'.repeat(64),
+  }),
+)
+
+const imagePicker = readFileSync(
+  'components/dreams/daily-dream-image-model-picker.vue',
+  'utf8',
+)
+assert.ok(imagePicker.includes('/api/daily-dream-studio/image-models?'))
+assert.ok(imagePicker.includes('request !== epoch'))
+assert.ok(studio.includes('v-model="sharedImageModel"'))
+assert.ok(studio.includes('v-model="output.imageModel"'))

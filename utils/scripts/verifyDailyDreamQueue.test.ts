@@ -29,6 +29,7 @@ import {
 import {
   buildDailyDreamCreationArt,
   creationArtContextDigest,
+  creationArtWorkflowMatches,
   isDreamCreationArtKey,
 } from '../../server/utils/dailyDreamCreationArtPayload'
 import {
@@ -1474,3 +1475,81 @@ assert.ok(catalogSource.includes('visibilityWhere'))
 assert.ok(catalogSource.includes('viewerShowsMature'))
 assert.ok(catalogSource.includes('id: choice.checkpointId'))
 assert.ok(catalogSource.includes('nextAfter'))
+
+const chosenArt = buildDailyDreamCreationArt({
+  ...artInput,
+  spec: {
+    ...artInput.spec,
+    imageModel: { engine: 'comfy', checkpointId: 17, ...namedModel },
+  },
+})
+const chosenPayload = JSON.parse(chosenArt.payload)
+assert.equal(chosenPayload.engine, 'comfy')
+assert.equal(
+  chosenPayload.workflow['1'].inputs.ckpt_name,
+  'pony/test.safetensors',
+)
+assert.notEqual(chosenPayload.dreamStudioCreation.contextDigest, digest)
+const chosenModel = {
+  engine: 'comfy' as const,
+  checkpointId: 17,
+  ...namedModel,
+}
+assert.ok(creationArtWorkflowMatches(chosenPayload, chosenModel))
+const changedSeed = structuredClone(chosenPayload)
+changedSeed.workflow['5'].inputs.seed += 1
+assert.ok(!creationArtWorkflowMatches(changedSeed, chosenModel))
+const changedCheckpoint = structuredClone(chosenPayload)
+changedCheckpoint.workflow['1'].inputs.ckpt_name = 'pony/other.safetensors'
+assert.ok(!creationArtWorkflowMatches(changedCheckpoint, chosenModel))
+const changedReceipt = structuredClone(chosenPayload)
+changedReceipt.resources.checkpointResourceId = 18
+assert.ok(!creationArtWorkflowMatches(changedReceipt, chosenModel))
+const changedPrompt = structuredClone(chosenPayload)
+changedPrompt.promptString += ', a second figure'
+assert.ok(!creationArtWorkflowMatches(changedPrompt, chosenModel))
+const missingWorkflowDigest = structuredClone(chosenPayload)
+delete missingWorkflowDigest.dreamStudioCreation.workflowDigest
+assert.ok(!creationArtWorkflowMatches(missingWorkflowDigest, chosenModel))
+assert.ok(creationArtWorkflowMatches(artPayload, undefined))
+const explicitKrea = JSON.parse(
+  buildDailyDreamCreationArt({
+    ...artInput,
+    spec: { ...artInput.spec, imageModel: { engine: 'krea2' } },
+  }).payload,
+)
+assert.ok(creationArtWorkflowMatches(explicitKrea, { engine: 'krea2' }))
+for (const route of ['edit', 'requeue', 'reenqueue']) {
+  const source = readFileSync(
+    'server/api/art/queue/[id]/' + route + '.post.ts',
+    'utf8',
+  )
+  assert.ok(source.includes('isDreamCreationArtKey(original.requestKey)'))
+  assert.ok(source.includes('original.dreamStudioCreation != null'))
+}
+assert.ok(
+  creationAdapter.includes(
+    'creationArtWorkflowMatches(payload, spec.imageModel)',
+  ),
+)
+
+const explicitInput = {
+  ...normalizeDailyDreamInput(creationArgs.input),
+  sharedImageModel: { engine: 'comfy' as const, checkpointId: 17 },
+}
+assert.throws(() =>
+  planDailyDreamCreation({ ...creationArgs, input: explicitInput }),
+)
+const modelPlan = planDailyDreamCreation({
+  ...creationArgs,
+  input: explicitInput,
+  context: {
+    ...creationArgs.context,
+    outputs: creationArgs.context.outputs.map((output) => ({
+      ...output,
+      imageModel: { engine: 'comfy' as const, checkpointId: 17, ...namedModel },
+    })),
+  },
+})
+assert.notEqual(modelPlan.planKey, creation.planKey)
+assert.equal(modelPlan.outputs[0]?.imageModel?.engine, 'comfy')

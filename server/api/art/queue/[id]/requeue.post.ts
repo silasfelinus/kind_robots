@@ -15,7 +15,11 @@ import {
 import { retryFailedRestyleArtJob } from '@/server/utils/videoRestyleArtJob'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
-import { serializeArtJobPayload } from '../../../../utils/artJobPayload'
+import {
+  parseArtJobPayload,
+  serializeArtJobPayload,
+} from '../../../../utils/artJobPayload'
+import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
 import {
   refreshArtJobCheckpointResource,
   refreshArtJobLoraResources,
@@ -51,6 +55,15 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
     }
 
+    const original = parseArtJobPayload(job.payload)
+    if (
+      isDreamCreationArtKey(original.requestKey) ||
+      original.dreamStudioCreation != null
+    )
+      throw createError({
+        statusCode: 409,
+        message: 'Retry Dream Studio creation artwork from its request.',
+      })
     if (isMesh3dArtJobPayload(job.payload))
       throw createError({
         statusCode: 409,

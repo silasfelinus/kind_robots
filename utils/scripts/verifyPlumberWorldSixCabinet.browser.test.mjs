@@ -20,14 +20,19 @@ for (const ext of ['webp', 'webm', 'mp4']) {
   const url = mapBase + '.' + ext
   const bytes = await readFile('public' + url)
   assert.ok(bytes.length > 1000, url)
-  if (ext === 'webp') assert.equal((await sharp(bytes).metadata()).format, 'webp')
+  if (ext === 'webp')
+    assert.equal((await sharp(bytes).metadata()).format, 'webp')
   if (live) {
     const response = await fetch(origin + url, {
       redirect: 'error',
       signal: AbortSignal.timeout(30000),
     })
     assert.equal(response.status, 200, url)
-    assert.equal(sha(Buffer.from(await response.arrayBuffer())), sha(bytes), url)
+    assert.equal(
+      sha(Buffer.from(await response.arrayBuffer())),
+      sha(bytes),
+      url,
+    )
   }
   mapMedia.set(url, bytes)
   console.log(`World 6 map ${ext}: sha256=${sha(bytes)}`)
@@ -53,7 +58,9 @@ if (live) {
     }
   host = await sharp(pixels, {
     raw: { width: 96, height: 96, channels: 3 },
-  }).webp().toBuffer()
+  })
+    .webp()
+    .toBuffer()
 }
 assert.equal((await sharp(host).metadata()).format, 'webp')
 console.log(`Prism Mole ${live ? 'served' : 'synthetic'} sha256=${sha(host)}`)
@@ -90,48 +97,54 @@ try {
           ],
           [
             /\/images\/arcade\/save-the-plumber\/bosses\/prism-mole-idle\.webp$/,
-            (route) =>
-              route.fulfill({ contentType: 'image/webp', body: host }),
+            (route) => route.fulfill({ contentType: 'image/webp', body: host }),
           ],
         ],
       })
       try {
         // Keep provenance through the sprite-keying offscreen canvas.
-        await page.evaluate(({ mapBase, hostPath }) => {
-          const sources = new WeakMap()
-          const trace = { still: false, video: [], host: false, text: [] }
-          window.__worldSixTrace = trace
-          const proto = CanvasRenderingContext2D.prototype
-          const draw = proto.drawImage
-          proto.drawImage = function (source, ...args) {
-            const name =
-              source instanceof HTMLImageElement ||
-              source instanceof HTMLVideoElement
-                ? new URL(source.currentSrc || source.src, location.href).pathname
-                : sources.get(source)
-            if (name) sources.set(this.canvas, name)
-            if (this.canvas.closest('#cabinet')) {
-              if (name === mapBase + '.webp') trace.still = true
-              if (
-                source instanceof HTMLVideoElement &&
-                name?.startsWith(mapBase + '.') &&
-                source.muted &&
-                source.loop
-              ) {
-                if (trace.video.length < 100)
-                  trace.video.push(source.currentTime)
+        await page.evaluate(
+          ({ mapBase, hostPath }) => {
+            const sources = new WeakMap()
+            const trace = { still: false, video: [], host: false, text: [] }
+            window.__worldSixTrace = trace
+            const proto = CanvasRenderingContext2D.prototype
+            const draw = proto.drawImage
+            proto.drawImage = function (source, ...args) {
+              const name =
+                source instanceof HTMLImageElement ||
+                source instanceof HTMLVideoElement
+                  ? new URL(source.currentSrc || source.src, location.href)
+                      .pathname
+                  : sources.get(source)
+              if (name) sources.set(this.canvas, name)
+              if (this.canvas.closest('#cabinet')) {
+                if (name === mapBase + '.webp') trace.still = true
+                if (
+                  source instanceof HTMLVideoElement &&
+                  name?.startsWith(mapBase + '.') &&
+                  source.muted &&
+                  source.loop
+                ) {
+                  if (trace.video.length < 100)
+                    trace.video.push(source.currentTime)
+                }
+                if (name === hostPath) trace.host = true
               }
-              if (name === hostPath) trace.host = true
+              return draw.call(this, source, ...args)
             }
-            return draw.call(this, source, ...args)
-          }
-          const fillText = proto.fillText
-          proto.fillText = function (label, ...args) {
-            if (this.canvas.closest('#cabinet') && !trace.text.includes(label))
-              trace.text.push(label)
-            return fillText.call(this, label, ...args)
-          }
-        }, { mapBase, hostPath })
+            const fillText = proto.fillText
+            proto.fillText = function (label, ...args) {
+              if (
+                this.canvas.closest('#cabinet') &&
+                !trace.text.includes(label)
+              )
+                trace.text.push(label)
+              return fillText.call(this, label, ...args)
+            }
+          },
+          { mapBase, hostPath },
+        )
         await page.keyboard.press('Enter')
         await page.waitForFunction(() =>
           (window.__plumbers ?? []).some((entry) => !entry.demo),
@@ -141,7 +154,14 @@ try {
           // award acceptance for earned clears; that is the Maker contract.
           const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
           game.done = new Set([
-            '6-1', '6-2', '6-c', '6-h', '6-3', '6-f', '6-4', '6-castle',
+            '6-1',
+            '6-2',
+            '6-c',
+            '6-h',
+            '6-3',
+            '6-f',
+            '6-4',
+            '6-castle',
           ])
           game.secrets = new Set(['6-2', '6-h'])
           game.mapNodeId = '6-b'
@@ -165,7 +185,10 @@ try {
         )
         const canvas = page.locator('#cabinet canvas')
         const mapShot = await canvas.screenshot({
-          path: path.join(output, `${width}x${height}-map-${motion ? 'motion' : 'still'}.png`),
+          path: path.join(
+            output,
+            `${width}x${height}-map-${motion ? 'motion' : 'still'}.png`,
+          ),
         })
         console.log(`World 6 ${width}x${height} map sha256=${sha(mapShot)}`)
         if (motion) {
@@ -177,9 +200,12 @@ try {
           })
           await page.waitForFunction(() => {
             const trace = window.__worldSixTrace
-            return trace.host && trace.text.includes('PRISM MOLE') &&
+            return (
+              trace.host &&
+              trace.text.includes('PRISM MOLE') &&
               trace.text.includes("PROSPECTOR'S CABIN") &&
               trace.text.includes('D-PAD  ECHO    A  HEAR AGAIN    B  LEAVE')
+            )
           })
           const cabin = await canvas.screenshot({
             path: path.join(output, `${width}x${height}-cabin.png`),

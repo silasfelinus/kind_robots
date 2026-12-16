@@ -167,7 +167,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       busy.value ||
       loading.value ||
       (requestedMode === 'mature' && !canUseMature.value) ||
-      (receipt && !chatReceiptAccessible(receipt, accountId, canUseMature.value))
+      (receipt &&
+        !chatReceiptAccessible(receipt, accountId, canUseMature.value))
     )
       return false
     if (!receipt && !pending.value) {
@@ -205,7 +206,10 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           1,
         )
         if (!isCurrent()) return false
-        if (!response.success || !matches(response.data?.job, accountId, model)) {
+        if (
+          !response.success ||
+          !matches(response.data?.job, accountId, model)
+        ) {
           error.value =
             response.status && response.status >= 400 && response.status < 500
               ? response.message || 'Chat request rejected.'
@@ -249,15 +253,16 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
               ? 'Waiting for local text worker…'
               : 'Recovering accepted reply…'
         if (Date.now() >= deadline) {
-          error.value = 'Reply wait expired. Resume the original receipt without resubmitting.'
+          error.value =
+            'Reply wait expired. Resume the original receipt without resubmitting.'
           return false
         }
         if (job) await new Promise((resolve) => setTimeout(resolve, 1100))
         if (!isCurrent()) return false
-        const next = await performFetch<{ job: ChatJob }>(
-          path,
-          { cache: 'no-store', redirect: 'error' },
-        )
+        const next = await performFetch<{ job: ChatJob }>(path, {
+          cache: 'no-store',
+          redirect: 'error',
+        })
         if (!isCurrent()) return false
         if (!next.success) {
           if (chatReceiptGone(next.status)) {
@@ -266,7 +271,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
             return false
           }
           if (next.status === 401) {
-            error.value = 'Session unavailable. The accepted receipt has been retained.'
+            error.value =
+              'Session unavailable. The accepted receipt has been retained.'
             return false
           }
           await new Promise((resolve) => setTimeout(resolve, 1100))

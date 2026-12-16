@@ -19,8 +19,10 @@ export function chatReceiptAccessible(
   accountId: number,
   matureAllowed: boolean,
 ) {
-  return receipt.accountId === accountId &&
+  return (
+    receipt.accountId === accountId &&
     (receipt.mode !== 'mature' || matureAllowed)
+  )
 }
 
 export function chatReceiptGone(status: number | undefined) {

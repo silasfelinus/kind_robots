@@ -135,7 +135,9 @@
           class="btn btn-xs join-item"
           :class="chat.mode === choice.mode ? 'btn-primary' : 'btn-outline'"
           :aria-pressed="chat.mode === choice.mode"
-          :disabled="chat.busy || !!chat.pending || !!chat.accepted || chat.loading"
+          :disabled="
+            chat.busy || !!chat.pending || !!chat.accepted || chat.loading
+          "
           @click="chooseChatMode(choice.mode)"
         >
           {{ choice.label }}
@@ -146,7 +148,13 @@
         {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
       </span>
       <button
-        v-if="!chat.loading && !chat.activeModel && !chat.busy && !chat.pending && !chat.accepted"
+        v-if="
+          !chat.loading &&
+          !chat.activeModel &&
+          !chat.busy &&
+          !chat.pending &&
+          !chat.accepted
+        "
         class="btn btn-ghost btn-xs"
         type="button"
         @click="chat.refresh()"
@@ -424,7 +432,13 @@
                   (!chat.accepted && !chat.pending && !chatQuestion.trim())
                 "
               >
-                {{ chat.accepted ? 'Resume reply' : chat.pending ? 'Retry same request' : 'Chat' }}
+                {{
+                  chat.accepted
+                    ? 'Resume reply'
+                    : chat.pending
+                      ? 'Retry same request'
+                      : 'Chat'
+                }}
               </button>
             </form>
             <button
@@ -1463,7 +1477,8 @@ async function submitChat() {
     chatQuestion.value = ''
     return
   }
-  const message = chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
+  const message =
+    chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
   if (message) lastQuestion.value = message
   if (await chat.submit(chatQuestion.value)) {
     chatQuestion.value = ''

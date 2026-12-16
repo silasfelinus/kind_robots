@@ -216,14 +216,28 @@
               <p v-for="estimate in estimates" :key="estimate.stage">
                 {{ estimate.stage === 'pitch' ? 'Pitch' : 'Direct creation' }}
                 starts through
-                {{ estimate.etaDay ?? (estimate.states.includes('PROVIDER_UNAVAILABLE') ? 'provider unavailable' : estimate.days + ' days') }}
-                <span v-if="estimate.states.includes('WAITING_FOR_GPU')"> · GPU busy</span>
-                <span v-if="estimate.states.includes('WAITING_FOR_WORKER')"> · awaiting worker</span>
+                {{
+                  estimate.etaDay ??
+                  (estimate.states.includes('PROVIDER_UNAVAILABLE')
+                    ? 'provider unavailable'
+                    : estimate.days + ' days')
+                }}
+                <span v-if="estimate.states.includes('WAITING_FOR_GPU')">
+                  · GPU busy</span
+                >
+                <span v-if="estimate.states.includes('WAITING_FOR_WORKER')">
+                  · awaiting worker</span
+                >
               </p>
               <p>Capacity estimate, not delivery. Pitch review adds time.</p>
             </div>
             <p v-else class="text-xs opacity-70">
-              {{ overviewLoading ? 'Checking queue capacity…' : overviewError || 'Select valid request counts for an estimate.' }}
+              {{
+                overviewLoading
+                  ? 'Checking queue capacity…'
+                  : overviewError ||
+                    'Select valid request counts for an estimate.'
+              }}
             </p>
             <button
               type="button"
@@ -290,7 +304,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
-import { estimateDailyDreamBatch, type DailyDreamQueueOverview } from '@/utils/dailyDreamBatchEstimate'
+import {
+  estimateDailyDreamBatch,
+  type DailyDreamQueueOverview,
+} from '@/utils/dailyDreamBatchEstimate'
 import { useUserStore } from '@/stores/userStore'
 import type {
   DailyDreamPresetCard,

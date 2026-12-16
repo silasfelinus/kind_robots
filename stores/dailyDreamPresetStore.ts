@@ -131,6 +131,15 @@ export const useDailyDreamPresetStore = defineStore(
       }
       return !pending.length && shouldContinue()
     }
-    return { list, save, archive, prepare, enqueue, listLines, submitPrepared, overview }
+    return {
+      list,
+      save,
+      archive,
+      prepare,
+      enqueue,
+      listLines,
+      submitPrepared,
+      overview,
+    }
   },
 )

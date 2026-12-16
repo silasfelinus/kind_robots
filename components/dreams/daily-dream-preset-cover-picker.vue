@@ -30,7 +30,9 @@
         >
           Previous
         </button>
-        <span class="self-center text-xs">{{ page + 1 }} / {{ pageCount }}</span>
+        <span class="self-center text-xs"
+          >{{ page + 1 }} / {{ pageCount }}</span
+        >
         <button
           type="button"
           class="btn btn-ghost btn-xs"
@@ -87,11 +89,17 @@ const page = ref(0)
 const pageSize = 3
 const pageCount = Math.ceil(DREAM_STUDIO_PRESET_COVERS.length / pageSize)
 const visibleCovers = computed(() =>
-  DREAM_STUDIO_PRESET_COVERS.slice(page.value * pageSize, (page.value + 1) * pageSize),
+  DREAM_STUDIO_PRESET_COVERS.slice(
+    page.value * pageSize,
+    (page.value + 1) * pageSize,
+  ),
 )
 const selectedUrl = computed(() => dreamStudioPresetCoverUrl(props.modelValue))
 function label(key: string) {
-  return key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ')
+  return key
+    .split('-')
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join(' ')
 }
 function choose(key: string | null) {
   if (props.disabled) return

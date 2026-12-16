@@ -479,11 +479,15 @@ export async function dailyDreamQueueOverview() {
     stages: { pitch, create },
     providers: {
       agent: dailyDreamProviderState({
-        provider: 'agent', now, gpuBusy,
+        provider: 'agent',
+        now,
+        gpuBusy,
         lastWorkerSeenAt: lastSeen.get('agent') ?? null,
       }),
       local: dailyDreamProviderState({
-        provider: 'local', now, gpuBusy,
+        provider: 'local',
+        now,
+        gpuBusy,
         lastWorkerSeenAt: lastSeen.get('local') ?? null,
       }),
     },

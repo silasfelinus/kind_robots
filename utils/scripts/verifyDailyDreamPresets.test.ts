@@ -1,4 +1,7 @@
-import { estimateDailyDreamBatch, type DailyDreamQueueOverview } from '../dailyDreamBatchEstimate'
+import {
+  estimateDailyDreamBatch,
+  type DailyDreamQueueOverview,
+} from '../dailyDreamBatchEstimate'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -114,13 +117,22 @@ const estimated = estimateDailyDreamBatch(overview, [
 assert.equal(estimated[0]?.etaDay, '2026-12-16')
 assert.equal(estimated[1]?.etaDay, null)
 assert.equal(estimated[1]?.days, 1)
-assert.equal(estimateDailyDreamBatch(overview, [
-  { provider: 'agent', quantity: 2147483647, pitchCount: 1 },
-])[0]?.etaDay, null)
-assert.equal(estimateDailyDreamBatch(overview, [
-  { provider: 'agent', quantity: 2, pitchCount: 1 },
-])[0]?.days, 0)
-const queueOverviewRoute = readFileSync('server/api/daily-dream-studio/preset-batches/overview.get.ts', 'utf8')
+assert.equal(
+  estimateDailyDreamBatch(overview, [
+    { provider: 'agent', quantity: 2147483647, pitchCount: 1 },
+  ])[0]?.etaDay,
+  null,
+)
+assert.equal(
+  estimateDailyDreamBatch(overview, [
+    { provider: 'agent', quantity: 2, pitchCount: 1 },
+  ])[0]?.days,
+  0,
+)
+const queueOverviewRoute = readFileSync(
+  'server/api/daily-dream-studio/preset-batches/overview.get.ts',
+  'utf8',
+)
 assert.ok(queueOverviewRoute.includes('await requireDailyDreamMember(event)'))
 assert.ok(queueOverviewRoute.includes('private, no-store'))
 assert.ok(consoleSource.includes('estimateDailyDreamBatch('))

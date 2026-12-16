@@ -7,11 +7,14 @@ import {
 
 export type DailyDreamQueueOverview = {
   todayKey: string
-  stages: Record<DailyDreamStage, {
-    capacity: number
-    usedToday: number
-    queued: number
-  }>
+  stages: Record<
+    DailyDreamStage,
+    {
+      capacity: number
+      usedToday: number
+      queued: number
+    }
+  >
   providers: Record<DailyDreamProvider, DailyDreamProviderState>
 }
 
@@ -37,18 +40,21 @@ export function estimateDailyDreamBatch(
     const { queued, usedToday, capacity } = overview.stages[stage]
     const remaining = Math.max(0, capacity - usedToday)
     const days = Math.ceil(Math.max(0, queued + count - remaining) / capacity)
-    const states = [...new Set(eligible.map((line) =>
-      overview.providers[line.provider],
-    ))]
-    return [{
-      stage,
-      count,
-      days,
-      // Do not overflow a calendar date on deliberately enormous batches.
-      etaDay: days <= 36500 && !states.includes('PROVIDER_UNAVAILABLE')
-        ? addPacificDays(overview.todayKey, days)
-        : null,
-      states,
-    }]
+    const states = [
+      ...new Set(eligible.map((line) => overview.providers[line.provider])),
+    ]
+    return [
+      {
+        stage,
+        count,
+        days,
+        // Do not overflow a calendar date on deliberately enormous batches.
+        etaDay:
+          days <= 36500 && !states.includes('PROVIDER_UNAVAILABLE')
+            ? addPacificDays(overview.todayKey, days)
+            : null,
+        states,
+      },
+    ]
   })
 }

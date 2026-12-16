@@ -57,6 +57,10 @@ import {
   neonTilesArtSlots,
   neonRooftopsFade,
   chimneyRooftopsFade,
+  chimneyChaseArt,
+  chimneyBellSlot,
+  CHIMNEY_SOOT_CREST_HEIGHT,
+  CHIMNEY_LANTERN_HEIGHT,
   echoSluiceArt,
   echoAqueductFade,
   echoControlSprite,
@@ -8235,13 +8239,39 @@ export class PlumberRun implements ArcadeGameInstance {
     const bottom = this.cameraY + H
     g.fillStyle = this.highContrast ? '#171717' : 'rgba(42, 25, 55, 0.82)'
     g.fillRect(left, y, right - left, Math.max(0, bottom - y))
-    g.strokeStyle = '#f1ad69'
-    g.lineWidth = 2
-    g.beginPath()
-    g.moveTo(left, y)
-    for (let x = left + 4; x <= right; x += 4)
-      g.lineTo(x, y + Math.sin((x + this.tick) / 13) * 3)
-    g.stroke()
+    // The painted soot crest rolls along the tide line once delivered; the
+    // code wave stays as the fallback and in high contrast. The kill line is
+    // still the code-owned tide height, so the art never moves collision.
+    const crest = this.paintedSootCrest()
+    if (crest) {
+      const ch = CHIMNEY_SOOT_CREST_HEIGHT
+      const cw = (crest.width / crest.height) * ch
+      const drift = (this.tick * 0.4) % cw
+      for (let x = left - drift; x < right; x += cw) {
+        const sx = Math.max(0, ((left - x) / cw) * crest.width)
+        const ex = Math.min(crest.width, ((right - x) / cw) * crest.width)
+        if (ex <= sx) continue
+        g.drawImage(
+          crest.canvas,
+          sx,
+          0,
+          ex - sx,
+          crest.height,
+          x + (sx / crest.width) * cw,
+          y - ch / 2,
+          ((ex - sx) / crest.width) * cw,
+          ch,
+        )
+      }
+    } else {
+      g.strokeStyle = '#f1ad69'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(left, y)
+      for (let x = left + 4; x <= right; x += 4)
+        g.lineTo(x, y + Math.sin((x + this.tick) / 13) * 3)
+      g.stroke()
+    }
     this.text(
       g,
       this.sootTidePause ? 'BELL · REST' : 'SOOT RISING',
@@ -8250,6 +8280,14 @@ export class PlumberRun implements ArcadeGameInstance {
       10,
       '#ffd6a3',
     )
+  }
+
+  /** The delivered 7-2 soot crest, keyed, outside custom, endless and
+   * high-contrast play; null until the art has arrived. */
+  private paintedSootCrest() {
+    if (this.customLevel || this.endless || this.highContrast) return null
+    const art = chimneyChaseArt(this.stage.code)
+    return art ? keyedSprite(art.soot) : null
   }
 
   private updateSoot() {
@@ -17714,6 +17752,13 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, neonArt.awning, slot.awning.x, slot.awning.y, slot.awning.h)
       drawSprite(g, neonArt.tank, slot.tank.x, slot.tank.y, slot.tank.h)
     }
+    const chimneyArt = painted ? chimneyChaseArt(this.stage.code) : null
+    if (chimneyArt) {
+      // Chimney Lantern Chase: the painted belfry stands on the bell roof
+      // behind the respite flag. The bell pause stays code-owned.
+      const slot = chimneyBellSlot()
+      drawSprite(g, chimneyArt.bell, slot.x, slot.y, slot.h)
+    }
     const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
     const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null
     if (floodedPlate) {
@@ -22887,10 +22932,27 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = 'rgba(255, 196, 110, 0.16)'
       g.fillRect(sx, sy, w, h)
       const colors = ['#ffcf5a', '#ff6fb5', '#5ee3d6']
+      // The painted rising lantern replaces the code dots once delivered;
+      // the lift itself stays the code-owned swarm sheet.
+      const art =
+        this.customLevel || this.endless || this.highContrast
+          ? null
+          : chimneyChaseArt(this.stage.code)
       for (let k = 0; k < h; k += 14) {
         const rise = (k + this.tick * ESCALATOR_RISE) % h
         const lx = sx + 5 + ((k / 14) % 3) * ((w - 10) / 2)
         const ly = sy + h - rise
+        if (
+          art &&
+          drawSprite(
+            g,
+            art.lantern,
+            lx,
+            ly + CHIMNEY_LANTERN_HEIGHT / 2,
+            CHIMNEY_LANTERN_HEIGHT,
+          )
+        )
+          continue
         g.fillStyle = colors[(k / 14) % 3]!
         g.beginPath()
         g.ellipse(lx, ly, 4, 5, 0, 0, Math.PI * 2)

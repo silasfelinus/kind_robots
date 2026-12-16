@@ -74,7 +74,6 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
   { id: 'horoscope', label: 'Observatory' },
   { id: 'deck', label: 'Deck' },
   { id: 'collection', label: 'Collection' },
-
 ]
 
 const reading = computed(() => store.activeReading)

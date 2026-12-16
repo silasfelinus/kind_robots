@@ -71,7 +71,9 @@ function enterReading() {
               aria-label="Choose your tarot deck"
               data-testid="tarot-welcome-deck"
               :value="store.activeDeckSlug"
-              @change="store.selectDeck(($event.target as HTMLSelectElement).value)"
+              @change="
+                store.selectDeck(($event.target as HTMLSelectElement).value)
+              "
             >
               <option
                 v-for="deck in store.decks"

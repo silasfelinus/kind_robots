@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { ref, shallowRef, watch } from 'vue'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
@@ -14,6 +15,25 @@ export const useHolodeckInventoryStore = defineStore(
     const projects = useProjectStore()
     const user = useUserStore()
     const router = useRouter()
+    const snapshot = shallowRef<ReturnType<
+      typeof buildSpatialInventory
+    > | null>(null)
+    const capturing = ref(false)
+    const error = ref('')
+    let generation = 0
+
+    function clearAudit() {
+      generation++
+      snapshot.value = null
+      capturing.value = false
+      error.value = ''
+    }
+
+    watch(
+      () => [user.user?.id, user.isAdmin, user.showMature, ...user.roles],
+      clearAudit,
+      { flush: 'sync' },
+    )
 
     function identity() {
       if (!import.meta.client || !user.isAdmin || !user.user?.id) {
@@ -89,6 +109,23 @@ export const useHolodeckInventoryStore = defineStore(
       })
     }
 
-    return { capture }
+    async function captureAudit() {
+      clearAudit()
+      const request = generation
+      capturing.value = true
+      try {
+        const result = await capture()
+        if (request === generation) snapshot.value = result
+      } catch (cause) {
+        if (request === generation) {
+          error.value =
+            cause instanceof Error ? cause.message : 'Inventory capture failed'
+        }
+      } finally {
+        if (request === generation) capturing.value = false
+      }
+    }
+
+    return { capture, captureAudit, clearAudit, snapshot, capturing, error }
   },
 )

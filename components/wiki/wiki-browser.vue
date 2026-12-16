@@ -15,8 +15,7 @@
           <NuxtLink
             v-if="switchLink"
             :to="switchLink.to"
-            class="btn btn-sm"
-            :class="isAdminWiki ? 'btn-ghost' : 'btn-secondary'"
+            class="btn btn-ghost btn-sm"
             data-testid="wiki-switch-link"
           >
             <icon :name="switchLink.icon" class="size-4" />
@@ -282,8 +281,7 @@ const switchLink = computed(() => {
       icon: 'kind-icon:book-open',
     }
   }
-  if (!userStore.isAdmin) return null
-  return { to: '/admin/wiki', label: 'Admin guides', icon: 'kind-icon:lock' }
+  return null
 })
 
 const visibleSections = computed<WikiSection[]>(() => {

@@ -7,6 +7,7 @@ import {
   BAZAAR_ROAD_FLOOR,
   BAZAAR_ROAD_RETURN,
   CAMPAIGN,
+  MARKET_FOLDS,
   SOLID_BLOCK,
   SOLID_LEDGE,
   TILE,
@@ -14,7 +15,13 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
+import {
+  feetRow,
+  frame,
+  jumpTo,
+  pilotUntil,
+  walkTo,
+} from './savePlumberCanopiesRoute'
 
 const index = CAMPAIGN.findIndex((course) => course.code === '7-3')
 const def = CAMPAIGN[index]!
@@ -70,13 +77,23 @@ for (const heroine of [0, 3]) {
   assert.equal(modeOf(run), 'play')
   assert.equal(run.stage.code, '7-3')
 
-  // Localized witness at the drain; the pipe and ascent use player input.
-  run.hero.x = (grate.col + 0.5) * TILE
-  run.hero.y = grate.row * TILE - HERO_TALL
+  // Refuse all three: localized at the last vendor, she buys nothing and
+  // the predictive pilot's own button frames carry her down the street to
+  // the drain grate; the pipe and ascent use player input.
+  const lastVendor = BAZAAR_ROADS.at(-1)!.vendor
+  run.hero.x = (lastVendor + 0.5) * TILE
+  run.hero.y = BAZAAR_VENDOR_ROW * TILE - HERO_TALL
   run.hero.vx = 0
   run.hero.vy = 0
   for (let i = 0; i < 8; i++) frame(run)
   assert.ok(run.ground)
+  const refusedAt = run.tick
+  pilotUntil(run, () => run.ground && run.hero.x / TILE >= grate.col - 8)
+  assert.equal(modeOf(run), 'play', `heroine ${heroine}: reached the grate`)
+  assert.equal(run.deaths, 0)
+  assert.equal(run.bazaarRoad, null, 'no vendor paid')
+  walkTo(run, grate.col - 2)
+  assert.ok(jumpTo(run, grate.col + 0.5, grate.row), 'onto the drain grate')
   frame(run, [], ['down'])
   assert.equal(Math.floor(run.hero.x / TILE), outlet.col)
   for (let i = 0; i < 8; i++) frame(run)
@@ -89,10 +106,14 @@ for (const heroine of [0, 3]) {
   walkTo(run, valve.col + 0.5)
   frame(run, [], ['down'])
   assert.equal(modeOf(run), 'clear')
+  const clearedAt = run.tick
   assert.equal(run.deaths, 0)
   for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
   assert.equal(modeOf(run), 'map')
   assert.ok(run.secrets.has('7-3'))
+  console.log(
+    `Midnight Plumbing Bazaar refusal, heroine ${heroine}: past all three vendors, through the drain to the Bypass Valve in ${((clearedAt - refusedAt) / 60).toFixed(2)} s of real input, zero deaths`,
+  )
 }
 
 console.log('Midnight Plumbing Bazaar: drain and tower secret input witnesses')
@@ -200,3 +221,144 @@ for (const road of BAZAAR_ROADS) {
 console.log(
   'Midnight Plumbing Bazaar: three paid roads, re-entry and middle Gear',
 )
+
+// The refusal is the only key: after paying any vendor, the drain grate stays
+// shut and pressing down there neither enters the pipe nor costs anything.
+for (const road of BAZAAR_ROADS) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 0,
+          stage: index,
+          node: '7-3',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          ...(road.id === 'high' ? { power: 'springstep' } : {}),
+          ...(road.id === 'middle' ? { gurgle: true } : {}),
+        },
+      ],
+    }),
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  const place = (col: number, row: number) => {
+    run.hero.x = (col + 0.5) * TILE
+    run.hero.y = row * TILE - HERO_TALL
+    run.hero.vx = run.hero.vy = 0
+    for (let i = 0; i < 8; i++) frame(run)
+    assert.ok(run.ground)
+  }
+  place(road.vendor, BAZAAR_VENDOR_ROW)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.left + 3, 'paid the vendor')
+  for (let i = 0; i < 8; i++) frame(run)
+  frame(run, [], ['down'])
+  assert.equal(Math.floor(run.hero.x / TILE), road.vendor, 'back on the street')
+  const hearts = run.hearts
+  place(grate.col, grate.row)
+  frame(run, [], ['down'])
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.equal(
+    Math.floor(run.hero.x / TILE),
+    grate.col,
+    `${road.id}: grate shut`,
+  )
+  assert.equal(feetRow(run), grate.row)
+  assert.equal(run.hearts, hearts)
+  assert.equal(modeOf(run), 'play')
+  assert.ok(!run.secrets.has('7-3'))
+}
+
+console.log('Midnight Plumbing Bazaar: paying any vendor seals the drain grate')
+
+// Wildwater, "Market Folds Up": past the pennant the Wild Tap folds the
+// stalls into one tall tower. Its awnings are Wildwater-only, so the street
+// is unchanged until real input turns the tap and climbs to the Pearl.
+{
+  const wild = def.wildwater!
+  assert.equal(wild.name, 'Market Folds Up')
+  assert.deepEqual(wild.marketFolds, MARKET_FOLDS.tower)
+  const tile = (col: number, row: number) => stage.solid[row * stage.cols + col]
+  assert.notEqual(tile(wild.tap.col, wild.tap.row), 0, 'tap on the street')
+  const { from, to, top, bottom } = MARKET_FOLDS.tower
+  for (let row = top; row <= bottom; row++)
+    for (let col = from; col <= to; col++)
+      assert.equal(tile(col, row), 0, 'the tower footprint is open air')
+  assert.notEqual(tile(from, bottom + 1), 0, 'the tower stands on the street')
+  assert.ok(
+    wild.steps.some(
+      (s) =>
+        s.row === wild.pearl.row &&
+        wild.pearl.col >= s.from &&
+        wild.pearl.col <= s.to,
+    ),
+    'the Pearl waits on the crown awning',
+  )
+}
+for (const heroine of [0, 3]) {
+  const wild = def.wildwater!
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        { heroine, stage: index, node: '7-3', score: 0, lives: 3, tokens: 0 },
+      ],
+    }),
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  // Localized start on the last stall roof before the street drops to the tap.
+  run.hero.x = (wild.tap.col - 4.5) * TILE
+  run.hero.y = (wild.tap.row - 2) * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.ok(run.ground)
+  for (const s of wild.steps) assert.equal(run.solidAt(s.from, s.row), 0)
+  walkTo(run, wild.tap.col + 0.5)
+  for (let i = 0; i < 30; i++) frame(run)
+  assert.equal(feetRow(run), wild.tap.row)
+  walkTo(run, wild.tap.col + 0.5)
+  const start = run.tick
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, true, `heroine ${heroine}: tap turned`)
+  for (const s of wild.steps)
+    assert.equal(run.solidAt(s.from, s.row), SOLID_LEDGE)
+  const [first, second, third, crown] = wild.steps
+  assert.ok(jumpTo(run, first!.from + 2.5, first!.row), 'first awning')
+  walkTo(run, first!.to - 0.5)
+  assert.ok(jumpTo(run, second!.from + 2.5, second!.row), 'second awning')
+  walkTo(run, second!.from + 0.5)
+  assert.ok(jumpTo(run, third!.to - 2.5, third!.row), 'third awning')
+  walkTo(run, third!.to - 0.5)
+  assert.ok(jumpTo(run, crown!.from + 2.5, crown!.row), 'crown awning')
+  walkTo(run, wild.pearl.col + 0.5)
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(run.pearls.has('7-3'), `heroine ${heroine}: Pearl taken`)
+  for (const s of wild.steps) assert.equal(run.solidAt(s.from, s.row), 0)
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Midnight Plumbing Bazaar Market Folds Up, heroine ${heroine}: tap to Pearl up four folded awnings in ${((run.tick - start) / 60).toFixed(2)} s of real input, zero deaths`,
+  )
+}

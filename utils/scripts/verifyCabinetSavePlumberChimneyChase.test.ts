@@ -18,6 +18,19 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  CHIMNEY_ROOFTOPS_ALPHA,
+  CHIMNEY_ROOFTOPS_FADE,
+  chimneyChaseArt,
+  chimneyRooftopsFade,
+  neonRooftopsFade,
+} from '../arcade/games/savePlumberArt'
+import {
+  CHIMNEY_CHASE_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+  plumberKeeperShareRelative,
+} from '../arcade/games/savePlumberArtDelivery'
 import { nodeReachable } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import type { emptyInput } from '../arcade/types'
@@ -330,4 +343,51 @@ for (const heroine of [3, 0]) {
   assert.ok(nodeReachable('7-3', run.progress))
   const save = readPlumberFile(run.save)
   assert.ok(save.slots[save.active]?.done?.includes('7-2'))
+}
+
+// The reviewed chimney skyline (ArtJob 83976, ArtImage 290185) is an opt-in
+// delivery candidate, wired as the far backdrop over the 7-2 district and
+// chase only. The flue, bell, soot crest and lantern keepers still render.
+{
+  const keeper = CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRooftopBackdrop
+  const relative =
+    'arcade/save-the-plumber/props/chimney-chase-rooftop-backdrop.webp'
+  assert.deepEqual(keeper, {
+    path: '/images/' + relative,
+    job: 83976,
+    image: 290185,
+  })
+  assert.equal(PLUMBER_DELIVERY_ART.chimneyChaseRooftopBackdrop, keeper)
+  assert.equal(plumberKeeperShareRelative(keeper), relative)
+  assert.ok(
+    !(parsePlumberKeeperKeys(undefined) as string[]).includes(
+      'chimneyChaseRooftopBackdrop',
+    ),
+  )
+  assert.deepEqual(parsePlumberKeeperKeys(['chimneyChaseRooftopBackdrop']), [
+    'chimneyChaseRooftopBackdrop',
+  ])
+
+  assert.deepEqual(chimneyChaseArt('7-2'), { rooftops: keeper.path })
+  assert.equal(chimneyChaseArt('7-1'), null)
+  assert.equal(chimneyRooftopsFade('7-1', CHIMNEY_CHASE.from), null)
+  assert.equal(neonRooftopsFade('7-2', CHIMNEY_CHASE.from), null)
+  assert.equal(chimneyRooftopsFade('7-2', CHIMNEY_DISTRICT_START - 1), null)
+  assert.equal(chimneyRooftopsFade('7-2', CHIMNEY_CHASE.to + 2), null)
+  for (const col of [
+    CHIMNEY_DISTRICT_START + 100,
+    CHIMNEY_CHASE.from,
+    CHIMNEY_CHASE.bell,
+    CHIMNEY_FLUE.left,
+  ]) {
+    assert.deepEqual(chimneyRooftopsFade('7-2', col), {
+      over: keeper.path,
+      alpha: CHIMNEY_ROOFTOPS_ALPHA,
+    })
+  }
+  const half = chimneyRooftopsFade(
+    '7-2',
+    CHIMNEY_DISTRICT_START + CHIMNEY_ROOFTOPS_FADE / 4,
+  )
+  assert.ok(half && half.alpha > 0 && half.alpha < CHIMNEY_ROOFTOPS_ALPHA)
 }

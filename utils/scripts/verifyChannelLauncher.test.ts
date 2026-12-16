@@ -264,6 +264,7 @@ assert.match(
   /previewedChannel\.value \? \[previewedChannel\.value\] : \[\]/,
 )
 assert.doesNotMatch(launcher, /Now visiting|scheduleScrollSync|channelAtScroll/)
+assert.doesNotMatch(launcher, /\{\{ block\.channel\.(?:label|room) \}\}/)
 assert.match(launcher, /resetGalleryScroll\(\)/)
 assert.match(launcher, /minmax\(15rem,1fr\)/)
 assert.match(

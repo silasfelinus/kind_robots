@@ -76,6 +76,8 @@ export type OracleContent = {
   energyPairs: Record<string, string>
   /** Keyed by sortedPairKey(cardIdA, cardIdB). */
   specialPairs: Record<string, string>
+  /** Optional literary reader with card-specific spread connections. */
+  editorialReader?: OracleReaderId
   /**
    * A reader's own wording of each position frame ("{card}" marks the card),
    * used when a card has no bespoke passage; falls back to the spread's frame.

@@ -25,3 +25,15 @@ actual first-wave tab definitions and synthetic project and role fixtures.
 
 Run `npx tsx utils/scripts/verifyHolodeckSpatialInventory.test.ts`. The same
 test is included in the navigation route access contract.
+
+The existing /admin/holodeck console now has an Inventory view. Capture is
+explicit, never persisted, and cleared on identity/role/maturity changes or
+leaving the panel. It shows the commit, row count and review count; filtering
+is local. A captured row is never a launch link or a permission grant.
+
+Named game subroutes (Slime City duels/feedback, aquarium browsing and
+leaderboard, Checkmate Chaos invitations) are private substations only when
+their source parent is classified. The generic content dispatcher is excluded
+because concrete content pages are already audited; unknown dynamic families
+remain review rows. Actual authenticated capture and all remaining review
+rows must still be verified before closing t-044.

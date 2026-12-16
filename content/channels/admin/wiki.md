@@ -12,6 +12,7 @@ titleArt: /title-art/admin-wiki.webp
 route: /admin/wiki
 sort: 12
 requiredRole: ADMIN
+navigation: false
 tutorial:
   title: Admin Wiki
   body: >-

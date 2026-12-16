@@ -14,6 +14,29 @@ export const PAGODA_EAVES = {
   gear: 151,
 }
 export const PAGODA_APPROACH_END = 195
+export const PAGODA_BELL_LOFT = {
+  ladder: 181,
+  floor: 7,
+  from: 179,
+  to: 188,
+  roof: 3,
+  heart: 180,
+  tokens: [182, 184, 186],
+}
+
+// Wildwater, "Steeping": a Wild Tap on the third tier past its kettle vent.
+// Turned, the keep fills with rising tea over the open bay before the fourth
+// tier's wall, and the floating cups become boats that carry her up to the
+// Pearl, far above any ordinary jump from the tier.
+export const PAGODA_STEEPING = {
+  tap: { col: 102, row: 17 },
+  pearl: { col: 113, row: 4 },
+  tea: { from: 104, to: 118, top: 5, bottom: 16, rise: 240 },
+  cups: [
+    { col: 105, width: 3 },
+    { col: 112, width: 3 },
+  ],
+}
 
 function pagodaCell(col: number, row: number): string {
   const tier = PAGODA_TIERS[Math.floor(col / PAGODA_TIER_WIDTH)]!
@@ -24,6 +47,15 @@ function pagodaCell(col: number, row: number): string {
     if (col === PAGODA_CHECKPOINT) return 'K'
     if (col === PAGODA_APPROACH_END) return 'G'
     if (col % 8 === 0) return 'o'
+  }
+  const loft = PAGODA_BELL_LOFT
+  if (col === loft.ladder && row >= loft.floor && row < tier.floor) return '|'
+  if (row === loft.floor && col >= loft.from && col <= loft.to) return '='
+  if (row === loft.roof && col >= loft.from - 1 && col <= loft.to + 1)
+    return 'B'
+  if (row === loft.floor - 1) {
+    if (col === loft.heart) return '+'
+    if (loft.tokens.includes(col)) return 'o'
   }
   for (const ledge of [PAGODA_EAVES.lower, PAGODA_EAVES.upper]) {
     if (row === ledge.row && col >= ledge.from && col <= ledge.to) return '='
@@ -38,6 +70,13 @@ function pagodaCell(col: number, row: number): string {
 export const PAGODA_APPROACH: StageDef = {
   code: '7-f',
   name: 'Pagoda Keep',
+  wildwater: {
+    name: 'Steeping',
+    tap: PAGODA_STEEPING.tap,
+    pearl: PAGODA_STEEPING.pearl,
+    steps: [],
+    steeping: { ...PAGODA_STEEPING.tea, cups: PAGODA_STEEPING.cups },
+  },
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: PAGODA_TIERS.length * PAGODA_TIER_WIDTH }, (_, col) =>
       pagodaCell(col, row),
@@ -46,7 +85,7 @@ export const PAGODA_APPROACH: StageDef = {
 }
 
 // The encounter fixture extends the tested approach. It remains off the
-// map until the bell loft, Steeping and post-boss steam Test are connected.
+// map until campaign registration and connected victory/timing land.
 export const STEEPWELL_ARENA = {
   gate: 202,
   boss: 224,
@@ -54,6 +93,37 @@ export const STEEPWELL_ARENA = {
   end: 244,
   boil: [210, 218, 226, 234],
 }
+
+// Test, "steam-timed tiers": beaten, Sir Steepwell opens the arena's east
+// wall onto four rising tiers, each with its own kettle vent on the tread.
+// The top tier pairs two kettles whose shared quiet spell is the only way
+// across. Vent phases follow their columns, so each tier is a new beat.
+export const PAGODA_STEAM_TEST = {
+  tiers: [
+    { from: 244, to: 253, floor: 13, vents: [249] },
+    { from: 254, to: 263, floor: 12, vents: [259] },
+    { from: 264, to: 273, floor: 11, vents: [269] },
+    { from: 274, to: 291, floor: 10, vents: [278, 282] },
+  ],
+  tokens: [246, 256, 266, 286],
+  goal: 288,
+  end: 292,
+}
+
+function steamTestCell(col: number, row: number): string {
+  const test = PAGODA_STEAM_TEST
+  const top = test.tiers[test.tiers.length - 1]!
+  if (col === test.end - 1) return row < top.floor ? 'B' : '#'
+  const tier = test.tiers.find((t) => col >= t.from && col <= t.to)!
+  if (row >= tier.floor) return '#'
+  if (row === tier.floor - 1) {
+    if (tier.vents.includes(col)) return '^'
+    if (col === test.goal) return 'G'
+    if (test.tokens.includes(col)) return 'o'
+  }
+  return '.'
+}
+
 export const PAGODA_STEEPWELL: StageDef = {
   ...PAGODA_APPROACH,
   rows: PAGODA_APPROACH.rows.map((line, row) => {
@@ -71,6 +141,10 @@ export const PAGODA_STEEPWELL: StageDef = {
         return '.'
       },
     ).join('')
-    return line.replace('G', '.') + extension
+    const test = Array.from(
+      { length: PAGODA_STEAM_TEST.end - arena.end },
+      (_, index) => steamTestCell(arena.end + index, row),
+    ).join('')
+    return line.replace('G', '.') + extension + test
   }),
 }

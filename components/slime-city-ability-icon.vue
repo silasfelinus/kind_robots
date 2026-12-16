@@ -3,7 +3,7 @@
     v-if="entry?.icon"
     class="sc-ability-icon"
     role="img"
-    :aria-label="entry.term"
+    :aria-label="entry.term + ': ' + entry.definition"
     :title="entry.term + ': ' + entry.definition"
     >{{ entry.icon }}</span
   >

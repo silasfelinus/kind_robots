@@ -74,6 +74,9 @@ jobs:
       - name: Admin Command Center shell and ArtQueue habitat contract
         run: npx tsx utils/scripts/verifyCommandCenter.test.ts
 
+      - name: Holodeck private player avatar contract
+        run: npx tsx utils/scripts/verifyHolodeckPlayerAvatar.test.ts
+
       - name: Compact catalog art prompt contract
         run: npx tsx utils/scripts/verifyCompactArtPrompt.test.ts
 

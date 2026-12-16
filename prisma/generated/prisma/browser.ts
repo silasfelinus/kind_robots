@@ -1494,6 +1494,11 @@ export type DailyDreamComment = Prisma.DailyDreamCommentModel
  */
 export type CharacterVoiceSetting = Prisma.CharacterVoiceSettingModel
 /**
+ * Model HolodeckPlayerAvatar
+ * 
+ */
+export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
+/**
  * Model SiteStatDaily
  * 
  */

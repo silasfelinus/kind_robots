@@ -83,6 +83,7 @@ import {
 } from '../../utils/dreamArtSetDispatch'
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
 import { isDreamCreationArtKey } from '../../utils/dailyDreamCreationArtPayload'
+import { isDreamDerivativeArtKey } from '../../utils/dailyDreamDerivativeClaimContract'
 
 const ART_FACET_WORKFLOW_KEY = '__kindRobotsFacetSelection'
 
@@ -470,7 +471,7 @@ export default defineEventHandler(async (event) => {
     }
     // Validated before the mana gate: a malformed key is the caller's bug, not a charge.
     const requestKey = normalizeArtRequestKey(body?.requestKey)
-    if (isDreamCreationArtKey(requestKey))
+    if (isDreamCreationArtKey(requestKey) || isDreamDerivativeArtKey(requestKey))
       throw createError({
         statusCode: 400,
         message: 'Reserved Dream Studio creation key.',

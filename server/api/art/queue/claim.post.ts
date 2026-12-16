@@ -57,6 +57,7 @@ import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSetting
 import { revalidateArtRandomJobReferences } from '../../../utils/artRandomReferenceReplay'
 import { revalidateArtFixedJobFacets } from '../../../utils/artFacetSelection'
 import { revalidateDailyDreamCreationArt } from '../../../utils/dailyDreamCreationArt'
+import { isDreamDerivativeArtPayload } from '../../../utils/dailyDreamDerivativeClaimContract'
 import {
   recordSamplerRepair,
   repairQueuedArtSampler,
@@ -277,7 +278,7 @@ export default defineEventHandler(async (event) => {
         take: 20,
       })
       for (const pilot of pilots) {
-        if (!isVideoRestyleArtJobPayload(pilot.payload)) continue
+        if (isDreamDerivativeArtPayload(pilot.payload) || !isVideoRestyleArtJobPayload(pilot.payload)) continue
         // A relay that predates per-window looks would render a Grab bag in
         // one style, and one without the CausVid LoRA cannot run a Fast
         // draft. Leave either PENDING until a capable relay declares support.
@@ -465,6 +466,10 @@ export default defineEventHandler(async (event) => {
           payload: parseArtJobPayload(candidate.payload),
         }))
         .filter((candidate) => {
+          // Sheet jobs require the dedicated frozen-run admission and claim
+          // verifier. A metadata tag alone must never authorize a render.
+          // t-020 wires that verifier and exact relay capability predicate.
+          if (isDreamDerivativeArtPayload(candidate.payload)) return false
           if (
             isMesh3dArtJobPayload(candidate.payload) &&
             (!canClaimMesh ||

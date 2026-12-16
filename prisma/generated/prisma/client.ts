@@ -341,6 +341,16 @@ export type CollectiblePull = Prisma.CollectiblePullModel
  */
 export type CollectibleArt = Prisma.CollectibleArtModel
 /**
+ * Model DailyDreamPreset
+ * 
+ */
+export type DailyDreamPreset = Prisma.DailyDreamPresetModel
+/**
+ * Model DailyDreamPresetBatchLine
+ * 
+ */
+export type DailyDreamPresetBatchLine = Prisma.DailyDreamPresetBatchLineModel
+/**
  * Model FacetAlias
  * Alternate names that resolve to one canonical Facet.
  * 

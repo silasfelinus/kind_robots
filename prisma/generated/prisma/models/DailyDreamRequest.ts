@@ -30,6 +30,8 @@ export type DailyDreamRequestAvgAggregateOutputType = {
   id: number | null
   userId: number | null
   revision: number | null
+  presetBatchLineId: number | null
+  presetOrdinal: number | null
   queuePosition: number | null
   attempts: number | null
 }
@@ -38,6 +40,8 @@ export type DailyDreamRequestSumAggregateOutputType = {
   id: number | null
   userId: number | null
   revision: number | null
+  presetBatchLineId: number | null
+  presetOrdinal: number | null
   queuePosition: number | null
   attempts: number | null
 }
@@ -51,6 +55,8 @@ export type DailyDreamRequestMinAggregateOutputType = {
   isPublic: boolean | null
   isMature: boolean | null
   submittedAt: Date | null
+  presetBatchLineId: number | null
+  presetOrdinal: number | null
   provider: string | null
   queuePosition: number | null
   leaseToken: string | null
@@ -73,6 +79,8 @@ export type DailyDreamRequestMaxAggregateOutputType = {
   isPublic: boolean | null
   isMature: boolean | null
   submittedAt: Date | null
+  presetBatchLineId: number | null
+  presetOrdinal: number | null
   provider: string | null
   queuePosition: number | null
   leaseToken: string | null
@@ -96,6 +104,8 @@ export type DailyDreamRequestCountAggregateOutputType = {
   isMature: number
   input: number
   submittedAt: number
+  presetBatchLineId: number
+  presetOrdinal: number
   provider: number
   queuePosition: number
   leaseToken: number
@@ -115,6 +125,8 @@ export type DailyDreamRequestAvgAggregateInputType = {
   id?: true
   userId?: true
   revision?: true
+  presetBatchLineId?: true
+  presetOrdinal?: true
   queuePosition?: true
   attempts?: true
 }
@@ -123,6 +135,8 @@ export type DailyDreamRequestSumAggregateInputType = {
   id?: true
   userId?: true
   revision?: true
+  presetBatchLineId?: true
+  presetOrdinal?: true
   queuePosition?: true
   attempts?: true
 }
@@ -136,6 +150,8 @@ export type DailyDreamRequestMinAggregateInputType = {
   isPublic?: true
   isMature?: true
   submittedAt?: true
+  presetBatchLineId?: true
+  presetOrdinal?: true
   provider?: true
   queuePosition?: true
   leaseToken?: true
@@ -158,6 +174,8 @@ export type DailyDreamRequestMaxAggregateInputType = {
   isPublic?: true
   isMature?: true
   submittedAt?: true
+  presetBatchLineId?: true
+  presetOrdinal?: true
   provider?: true
   queuePosition?: true
   leaseToken?: true
@@ -181,6 +199,8 @@ export type DailyDreamRequestCountAggregateInputType = {
   isMature?: true
   input?: true
   submittedAt?: true
+  presetBatchLineId?: true
+  presetOrdinal?: true
   provider?: true
   queuePosition?: true
   leaseToken?: true
@@ -291,6 +311,8 @@ export type DailyDreamRequestGroupByOutputType = {
   isMature: boolean
   input: runtime.JsonValue
   submittedAt: Date | null
+  presetBatchLineId: number | null
+  presetOrdinal: number | null
   provider: string
   queuePosition: number
   leaseToken: string | null
@@ -337,6 +359,8 @@ export type DailyDreamRequestWhereInput = {
   isMature?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
   input?: Prisma.JsonFilter<"DailyDreamRequest">
   submittedAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
+  presetBatchLineId?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
+  presetOrdinal?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
   provider?: Prisma.StringFilter<"DailyDreamRequest"> | string
   queuePosition?: Prisma.IntFilter<"DailyDreamRequest"> | number
   leaseToken?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
@@ -349,6 +373,7 @@ export type DailyDreamRequestWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
   User?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  PresetBatchLine?: Prisma.XOR<Prisma.DailyDreamPresetBatchLineNullableScalarRelationFilter, Prisma.DailyDreamPresetBatchLineWhereInput> | null
   Outputs?: Prisma.DailyDreamOutputListRelationFilter
   Pitches?: Prisma.DailyDreamPitchListRelationFilter
   Claims?: Prisma.DailyDreamClaimListRelationFilter
@@ -366,6 +391,8 @@ export type DailyDreamRequestOrderByWithRelationInput = {
   isMature?: Prisma.SortOrder
   input?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   leaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -378,6 +405,7 @@ export type DailyDreamRequestOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   User?: Prisma.UserOrderByWithRelationInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineOrderByWithRelationInput
   Outputs?: Prisma.DailyDreamOutputOrderByRelationAggregateInput
   Pitches?: Prisma.DailyDreamPitchOrderByRelationAggregateInput
   Claims?: Prisma.DailyDreamClaimOrderByRelationAggregateInput
@@ -389,6 +417,7 @@ export type DailyDreamRequestOrderByWithRelationInput = {
 export type DailyDreamRequestWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   userId_requestKey?: Prisma.DailyDreamRequestUserIdRequestKeyCompoundUniqueInput
+  presetBatchLineId_presetOrdinal?: Prisma.DailyDreamRequestPresetBatchLineIdPresetOrdinalCompoundUniqueInput
   AND?: Prisma.DailyDreamRequestWhereInput | Prisma.DailyDreamRequestWhereInput[]
   OR?: Prisma.DailyDreamRequestWhereInput[]
   NOT?: Prisma.DailyDreamRequestWhereInput | Prisma.DailyDreamRequestWhereInput[]
@@ -400,6 +429,8 @@ export type DailyDreamRequestWhereUniqueInput = Prisma.AtLeast<{
   isMature?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
   input?: Prisma.JsonFilter<"DailyDreamRequest">
   submittedAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
+  presetBatchLineId?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
+  presetOrdinal?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
   provider?: Prisma.StringFilter<"DailyDreamRequest"> | string
   queuePosition?: Prisma.IntFilter<"DailyDreamRequest"> | number
   leaseToken?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
@@ -412,12 +443,13 @@ export type DailyDreamRequestWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
   User?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  PresetBatchLine?: Prisma.XOR<Prisma.DailyDreamPresetBatchLineNullableScalarRelationFilter, Prisma.DailyDreamPresetBatchLineWhereInput> | null
   Outputs?: Prisma.DailyDreamOutputListRelationFilter
   Pitches?: Prisma.DailyDreamPitchListRelationFilter
   Claims?: Prisma.DailyDreamClaimListRelationFilter
   Feedback?: Prisma.DailyDreamFeedbackListRelationFilter
   Comments?: Prisma.DailyDreamCommentListRelationFilter
-}, "id" | "userId_requestKey">
+}, "id" | "userId_requestKey" | "presetBatchLineId_presetOrdinal">
 
 export type DailyDreamRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -429,6 +461,8 @@ export type DailyDreamRequestOrderByWithAggregationInput = {
   isMature?: Prisma.SortOrder
   input?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   leaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -460,6 +494,8 @@ export type DailyDreamRequestScalarWhereWithAggregatesInput = {
   isMature?: Prisma.BoolWithAggregatesFilter<"DailyDreamRequest"> | boolean
   input?: Prisma.JsonWithAggregatesFilter<"DailyDreamRequest">
   submittedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DailyDreamRequest"> | Date | string | null
+  presetBatchLineId?: Prisma.IntNullableWithAggregatesFilter<"DailyDreamRequest"> | number | null
+  presetOrdinal?: Prisma.IntNullableWithAggregatesFilter<"DailyDreamRequest"> | number | null
   provider?: Prisma.StringWithAggregatesFilter<"DailyDreamRequest"> | string
   queuePosition?: Prisma.IntWithAggregatesFilter<"DailyDreamRequest"> | number
   leaseToken?: Prisma.StringNullableWithAggregatesFilter<"DailyDreamRequest"> | string | null
@@ -481,6 +517,7 @@ export type DailyDreamRequestCreateInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -493,6 +530,7 @@ export type DailyDreamRequestCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
@@ -510,6 +548,8 @@ export type DailyDreamRequestUncheckedCreateInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -536,6 +576,7 @@ export type DailyDreamRequestUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -548,6 +589,7 @@ export type DailyDreamRequestUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
@@ -565,6 +607,8 @@ export type DailyDreamRequestUncheckedUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -593,6 +637,8 @@ export type DailyDreamRequestCreateManyInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -614,6 +660,7 @@ export type DailyDreamRequestUpdateManyMutationInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -637,6 +684,8 @@ export type DailyDreamRequestUncheckedUpdateManyInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -671,6 +720,11 @@ export type DailyDreamRequestUserIdRequestKeyCompoundUniqueInput = {
   requestKey: string
 }
 
+export type DailyDreamRequestPresetBatchLineIdPresetOrdinalCompoundUniqueInput = {
+  presetBatchLineId: number
+  presetOrdinal: number
+}
+
 export type DailyDreamRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -681,6 +735,8 @@ export type DailyDreamRequestCountOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   input?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   leaseToken?: Prisma.SortOrder
@@ -698,6 +754,8 @@ export type DailyDreamRequestAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
 }
@@ -711,6 +769,8 @@ export type DailyDreamRequestMaxOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   leaseToken?: Prisma.SortOrder
@@ -733,6 +793,8 @@ export type DailyDreamRequestMinOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   leaseToken?: Prisma.SortOrder
@@ -750,6 +812,8 @@ export type DailyDreamRequestSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   revision?: Prisma.SortOrder
+  presetBatchLineId?: Prisma.SortOrder
+  presetOrdinal?: Prisma.SortOrder
   queuePosition?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
 }
@@ -757,6 +821,48 @@ export type DailyDreamRequestSumOrderByAggregateInput = {
 export type DailyDreamRequestScalarRelationFilter = {
   is?: Prisma.DailyDreamRequestWhereInput
   isNot?: Prisma.DailyDreamRequestWhereInput
+}
+
+export type DailyDreamRequestCreateNestedManyWithoutPresetBatchLineInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput> | Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput[] | Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput[]
+  connectOrCreate?: Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput | Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput[]
+  createMany?: Prisma.DailyDreamRequestCreateManyPresetBatchLineInputEnvelope
+  connect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+}
+
+export type DailyDreamRequestUncheckedCreateNestedManyWithoutPresetBatchLineInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput> | Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput[] | Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput[]
+  connectOrCreate?: Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput | Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput[]
+  createMany?: Prisma.DailyDreamRequestCreateManyPresetBatchLineInputEnvelope
+  connect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+}
+
+export type DailyDreamRequestUpdateManyWithoutPresetBatchLineNestedInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput> | Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput[] | Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput[]
+  connectOrCreate?: Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput | Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput[]
+  upsert?: Prisma.DailyDreamRequestUpsertWithWhereUniqueWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpsertWithWhereUniqueWithoutPresetBatchLineInput[]
+  createMany?: Prisma.DailyDreamRequestCreateManyPresetBatchLineInputEnvelope
+  set?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  disconnect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  delete?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  connect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  update?: Prisma.DailyDreamRequestUpdateWithWhereUniqueWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpdateWithWhereUniqueWithoutPresetBatchLineInput[]
+  updateMany?: Prisma.DailyDreamRequestUpdateManyWithWhereWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpdateManyWithWhereWithoutPresetBatchLineInput[]
+  deleteMany?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
+}
+
+export type DailyDreamRequestUncheckedUpdateManyWithoutPresetBatchLineNestedInput = {
+  create?: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput> | Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput[] | Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput[]
+  connectOrCreate?: Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput | Prisma.DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput[]
+  upsert?: Prisma.DailyDreamRequestUpsertWithWhereUniqueWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpsertWithWhereUniqueWithoutPresetBatchLineInput[]
+  createMany?: Prisma.DailyDreamRequestCreateManyPresetBatchLineInputEnvelope
+  set?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  disconnect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  delete?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  connect?: Prisma.DailyDreamRequestWhereUniqueInput | Prisma.DailyDreamRequestWhereUniqueInput[]
+  update?: Prisma.DailyDreamRequestUpdateWithWhereUniqueWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpdateWithWhereUniqueWithoutPresetBatchLineInput[]
+  updateMany?: Prisma.DailyDreamRequestUpdateManyWithWhereWithoutPresetBatchLineInput | Prisma.DailyDreamRequestUpdateManyWithWhereWithoutPresetBatchLineInput[]
+  deleteMany?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
 }
 
 export type DailyDreamRequestCreateNestedManyWithoutUserInput = {
@@ -871,7 +977,7 @@ export type DailyDreamRequestUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DailyDreamRequestUpdateToOneWithWhereWithoutCommentsInput, Prisma.DailyDreamRequestUpdateWithoutCommentsInput>, Prisma.DailyDreamRequestUncheckedUpdateWithoutCommentsInput>
 }
 
-export type DailyDreamRequestCreateWithoutUserInput = {
+export type DailyDreamRequestCreateWithoutPresetBatchLineInput = {
   requestKey: string
   revision?: number
   status?: string
@@ -879,6 +985,7 @@ export type DailyDreamRequestCreateWithoutUserInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -890,6 +997,118 @@ export type DailyDreamRequestCreateWithoutUserInput = {
   providerState?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
+  Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
+  Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
+  Feedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutRequestInput
+  Comments?: Prisma.DailyDreamCommentCreateNestedManyWithoutRequestInput
+}
+
+export type DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput = {
+  id?: number
+  userId: number
+  requestKey: string
+  revision?: number
+  status?: string
+  isPublic?: boolean
+  isMature?: boolean
+  input: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Date | string | null
+  presetOrdinal?: number | null
+  provider?: string
+  queuePosition?: number
+  leaseToken?: string | null
+  leaseOwner?: string | null
+  leaseExpiresAt?: Date | string | null
+  attempts?: number
+  lastError?: string | null
+  nextAttemptAt?: Date | string | null
+  providerState?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  Outputs?: Prisma.DailyDreamOutputUncheckedCreateNestedManyWithoutRequestInput
+  Pitches?: Prisma.DailyDreamPitchUncheckedCreateNestedManyWithoutRequestInput
+  Claims?: Prisma.DailyDreamClaimUncheckedCreateNestedManyWithoutRequestInput
+  Feedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutRequestInput
+  Comments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutRequestInput
+}
+
+export type DailyDreamRequestCreateOrConnectWithoutPresetBatchLineInput = {
+  where: Prisma.DailyDreamRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput>
+}
+
+export type DailyDreamRequestCreateManyPresetBatchLineInputEnvelope = {
+  data: Prisma.DailyDreamRequestCreateManyPresetBatchLineInput | Prisma.DailyDreamRequestCreateManyPresetBatchLineInput[]
+  skipDuplicates?: boolean
+}
+
+export type DailyDreamRequestUpsertWithWhereUniqueWithoutPresetBatchLineInput = {
+  where: Prisma.DailyDreamRequestWhereUniqueInput
+  update: Prisma.XOR<Prisma.DailyDreamRequestUpdateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedUpdateWithoutPresetBatchLineInput>
+  create: Prisma.XOR<Prisma.DailyDreamRequestCreateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedCreateWithoutPresetBatchLineInput>
+}
+
+export type DailyDreamRequestUpdateWithWhereUniqueWithoutPresetBatchLineInput = {
+  where: Prisma.DailyDreamRequestWhereUniqueInput
+  data: Prisma.XOR<Prisma.DailyDreamRequestUpdateWithoutPresetBatchLineInput, Prisma.DailyDreamRequestUncheckedUpdateWithoutPresetBatchLineInput>
+}
+
+export type DailyDreamRequestUpdateManyWithWhereWithoutPresetBatchLineInput = {
+  where: Prisma.DailyDreamRequestScalarWhereInput
+  data: Prisma.XOR<Prisma.DailyDreamRequestUpdateManyMutationInput, Prisma.DailyDreamRequestUncheckedUpdateManyWithoutPresetBatchLineInput>
+}
+
+export type DailyDreamRequestScalarWhereInput = {
+  AND?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
+  OR?: Prisma.DailyDreamRequestScalarWhereInput[]
+  NOT?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
+  id?: Prisma.IntFilter<"DailyDreamRequest"> | number
+  userId?: Prisma.IntFilter<"DailyDreamRequest"> | number
+  requestKey?: Prisma.StringFilter<"DailyDreamRequest"> | string
+  revision?: Prisma.IntFilter<"DailyDreamRequest"> | number
+  status?: Prisma.StringFilter<"DailyDreamRequest"> | string
+  isPublic?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
+  isMature?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
+  input?: Prisma.JsonFilter<"DailyDreamRequest">
+  submittedAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
+  presetBatchLineId?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
+  presetOrdinal?: Prisma.IntNullableFilter<"DailyDreamRequest"> | number | null
+  provider?: Prisma.StringFilter<"DailyDreamRequest"> | string
+  queuePosition?: Prisma.IntFilter<"DailyDreamRequest"> | number
+  leaseToken?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
+  leaseOwner?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
+  leaseExpiresAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
+  attempts?: Prisma.IntFilter<"DailyDreamRequest"> | number
+  lastError?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
+  nextAttemptAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
+  providerState?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
+}
+
+export type DailyDreamRequestCreateWithoutUserInput = {
+  requestKey: string
+  revision?: number
+  status?: string
+  isPublic?: boolean
+  isMature?: boolean
+  input: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Date | string | null
+  presetOrdinal?: number | null
+  provider?: string
+  queuePosition?: number
+  leaseToken?: string | null
+  leaseOwner?: string | null
+  leaseExpiresAt?: Date | string | null
+  attempts?: number
+  lastError?: string | null
+  nextAttemptAt?: Date | string | null
+  providerState?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
@@ -906,6 +1125,8 @@ export type DailyDreamRequestUncheckedCreateWithoutUserInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -950,32 +1171,6 @@ export type DailyDreamRequestUpdateManyWithWhereWithoutUserInput = {
   data: Prisma.XOR<Prisma.DailyDreamRequestUpdateManyMutationInput, Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserInput>
 }
 
-export type DailyDreamRequestScalarWhereInput = {
-  AND?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
-  OR?: Prisma.DailyDreamRequestScalarWhereInput[]
-  NOT?: Prisma.DailyDreamRequestScalarWhereInput | Prisma.DailyDreamRequestScalarWhereInput[]
-  id?: Prisma.IntFilter<"DailyDreamRequest"> | number
-  userId?: Prisma.IntFilter<"DailyDreamRequest"> | number
-  requestKey?: Prisma.StringFilter<"DailyDreamRequest"> | string
-  revision?: Prisma.IntFilter<"DailyDreamRequest"> | number
-  status?: Prisma.StringFilter<"DailyDreamRequest"> | string
-  isPublic?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
-  isMature?: Prisma.BoolFilter<"DailyDreamRequest"> | boolean
-  input?: Prisma.JsonFilter<"DailyDreamRequest">
-  submittedAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
-  provider?: Prisma.StringFilter<"DailyDreamRequest"> | string
-  queuePosition?: Prisma.IntFilter<"DailyDreamRequest"> | number
-  leaseToken?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
-  leaseOwner?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
-  leaseExpiresAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
-  attempts?: Prisma.IntFilter<"DailyDreamRequest"> | number
-  lastError?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
-  nextAttemptAt?: Prisma.DateTimeNullableFilter<"DailyDreamRequest"> | Date | string | null
-  providerState?: Prisma.StringNullableFilter<"DailyDreamRequest"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"DailyDreamRequest"> | Date | string
-}
-
 export type DailyDreamRequestCreateWithoutClaimsInput = {
   requestKey: string
   revision?: number
@@ -984,6 +1179,7 @@ export type DailyDreamRequestCreateWithoutClaimsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -996,6 +1192,7 @@ export type DailyDreamRequestCreateWithoutClaimsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Feedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutRequestInput
@@ -1012,6 +1209,8 @@ export type DailyDreamRequestUncheckedCreateWithoutClaimsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1053,6 +1252,7 @@ export type DailyDreamRequestUpdateWithoutClaimsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1065,6 +1265,7 @@ export type DailyDreamRequestUpdateWithoutClaimsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Feedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutRequestNestedInput
@@ -1081,6 +1282,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutClaimsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1106,6 +1309,7 @@ export type DailyDreamRequestCreateWithoutOutputsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1118,6 +1322,7 @@ export type DailyDreamRequestCreateWithoutOutputsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
   Feedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutRequestInput
@@ -1134,6 +1339,8 @@ export type DailyDreamRequestUncheckedCreateWithoutOutputsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1175,6 +1382,7 @@ export type DailyDreamRequestUpdateWithoutOutputsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1187,6 +1395,7 @@ export type DailyDreamRequestUpdateWithoutOutputsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
   Feedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutRequestNestedInput
@@ -1203,6 +1412,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutOutputsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1228,6 +1439,7 @@ export type DailyDreamRequestCreateWithoutPitchesInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1240,6 +1452,7 @@ export type DailyDreamRequestCreateWithoutPitchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
   Feedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutRequestInput
@@ -1256,6 +1469,8 @@ export type DailyDreamRequestUncheckedCreateWithoutPitchesInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1297,6 +1512,7 @@ export type DailyDreamRequestUpdateWithoutPitchesInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1309,6 +1525,7 @@ export type DailyDreamRequestUpdateWithoutPitchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
   Feedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutRequestNestedInput
@@ -1325,6 +1542,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutPitchesInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1350,6 +1569,7 @@ export type DailyDreamRequestCreateWithoutFeedbackInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1362,6 +1582,7 @@ export type DailyDreamRequestCreateWithoutFeedbackInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
@@ -1378,6 +1599,8 @@ export type DailyDreamRequestUncheckedCreateWithoutFeedbackInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1419,6 +1642,7 @@ export type DailyDreamRequestUpdateWithoutFeedbackInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1431,6 +1655,7 @@ export type DailyDreamRequestUpdateWithoutFeedbackInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
@@ -1447,6 +1672,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutFeedbackInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1472,6 +1699,7 @@ export type DailyDreamRequestCreateWithoutCommentsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1484,6 +1712,7 @@ export type DailyDreamRequestCreateWithoutCommentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   User: Prisma.UserCreateNestedOneWithoutDailyDreamRequestsInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineCreateNestedOneWithoutRequestsInput
   Outputs?: Prisma.DailyDreamOutputCreateNestedManyWithoutRequestInput
   Pitches?: Prisma.DailyDreamPitchCreateNestedManyWithoutRequestInput
   Claims?: Prisma.DailyDreamClaimCreateNestedManyWithoutRequestInput
@@ -1500,6 +1729,8 @@ export type DailyDreamRequestUncheckedCreateWithoutCommentsInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1541,6 +1772,7 @@ export type DailyDreamRequestUpdateWithoutCommentsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1553,6 +1785,7 @@ export type DailyDreamRequestUpdateWithoutCommentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
@@ -1569,6 +1802,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutCommentsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1586,6 +1821,111 @@ export type DailyDreamRequestUncheckedUpdateWithoutCommentsInput = {
   Feedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutRequestNestedInput
 }
 
+export type DailyDreamRequestCreateManyPresetBatchLineInput = {
+  id?: number
+  userId: number
+  requestKey: string
+  revision?: number
+  status?: string
+  isPublic?: boolean
+  isMature?: boolean
+  input: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Date | string | null
+  presetOrdinal?: number | null
+  provider?: string
+  queuePosition?: number
+  leaseToken?: string | null
+  leaseOwner?: string | null
+  leaseExpiresAt?: Date | string | null
+  attempts?: number
+  lastError?: string | null
+  nextAttemptAt?: Date | string | null
+  providerState?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DailyDreamRequestUpdateWithoutPresetBatchLineInput = {
+  requestKey?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseOwner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  User?: Prisma.UserUpdateOneRequiredWithoutDailyDreamRequestsNestedInput
+  Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
+  Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
+  Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
+  Feedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutRequestNestedInput
+  Comments?: Prisma.DailyDreamCommentUpdateManyWithoutRequestNestedInput
+}
+
+export type DailyDreamRequestUncheckedUpdateWithoutPresetBatchLineInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  requestKey?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseOwner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Outputs?: Prisma.DailyDreamOutputUncheckedUpdateManyWithoutRequestNestedInput
+  Pitches?: Prisma.DailyDreamPitchUncheckedUpdateManyWithoutRequestNestedInput
+  Claims?: Prisma.DailyDreamClaimUncheckedUpdateManyWithoutRequestNestedInput
+  Feedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutRequestNestedInput
+  Comments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutRequestNestedInput
+}
+
+export type DailyDreamRequestUncheckedUpdateManyWithoutPresetBatchLineInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  requestKey?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
+  leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseOwner?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type DailyDreamRequestCreateManyUserInput = {
   id?: number
   requestKey: string
@@ -1595,6 +1935,8 @@ export type DailyDreamRequestCreateManyUserInput = {
   isMature?: boolean
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Date | string | null
+  presetBatchLineId?: number | null
+  presetOrdinal?: number | null
   provider?: string
   queuePosition?: number
   leaseToken?: string | null
@@ -1616,6 +1958,7 @@ export type DailyDreamRequestUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1627,6 +1970,7 @@ export type DailyDreamRequestUpdateWithoutUserInput = {
   providerState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  PresetBatchLine?: Prisma.DailyDreamPresetBatchLineUpdateOneWithoutRequestsNestedInput
   Outputs?: Prisma.DailyDreamOutputUpdateManyWithoutRequestNestedInput
   Pitches?: Prisma.DailyDreamPitchUpdateManyWithoutRequestNestedInput
   Claims?: Prisma.DailyDreamClaimUpdateManyWithoutRequestNestedInput
@@ -1643,6 +1987,8 @@ export type DailyDreamRequestUncheckedUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1670,6 +2016,8 @@ export type DailyDreamRequestUncheckedUpdateManyWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   submittedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  presetBatchLineId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  presetOrdinal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   provider?: Prisma.StringFieldUpdateOperationsInput | string
   queuePosition?: Prisma.IntFieldUpdateOperationsInput | number
   leaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1760,6 +2108,8 @@ export type DailyDreamRequestSelect<ExtArgs extends runtime.Types.Extensions.Int
   isMature?: boolean
   input?: boolean
   submittedAt?: boolean
+  presetBatchLineId?: boolean
+  presetOrdinal?: boolean
   provider?: boolean
   queuePosition?: boolean
   leaseToken?: boolean
@@ -1772,6 +2122,7 @@ export type DailyDreamRequestSelect<ExtArgs extends runtime.Types.Extensions.Int
   createdAt?: boolean
   updatedAt?: boolean
   User?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  PresetBatchLine?: boolean | Prisma.DailyDreamRequest$PresetBatchLineArgs<ExtArgs>
   Outputs?: boolean | Prisma.DailyDreamRequest$OutputsArgs<ExtArgs>
   Pitches?: boolean | Prisma.DailyDreamRequest$PitchesArgs<ExtArgs>
   Claims?: boolean | Prisma.DailyDreamRequest$ClaimsArgs<ExtArgs>
@@ -1792,6 +2143,8 @@ export type DailyDreamRequestSelectScalar = {
   isMature?: boolean
   input?: boolean
   submittedAt?: boolean
+  presetBatchLineId?: boolean
+  presetOrdinal?: boolean
   provider?: boolean
   queuePosition?: boolean
   leaseToken?: boolean
@@ -1805,9 +2158,10 @@ export type DailyDreamRequestSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DailyDreamRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "requestKey" | "revision" | "status" | "isPublic" | "isMature" | "input" | "submittedAt" | "provider" | "queuePosition" | "leaseToken" | "leaseOwner" | "leaseExpiresAt" | "attempts" | "lastError" | "nextAttemptAt" | "providerState" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyDreamRequest"]>
+export type DailyDreamRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "requestKey" | "revision" | "status" | "isPublic" | "isMature" | "input" | "submittedAt" | "presetBatchLineId" | "presetOrdinal" | "provider" | "queuePosition" | "leaseToken" | "leaseOwner" | "leaseExpiresAt" | "attempts" | "lastError" | "nextAttemptAt" | "providerState" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyDreamRequest"]>
 export type DailyDreamRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   User?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  PresetBatchLine?: boolean | Prisma.DailyDreamRequest$PresetBatchLineArgs<ExtArgs>
   Outputs?: boolean | Prisma.DailyDreamRequest$OutputsArgs<ExtArgs>
   Pitches?: boolean | Prisma.DailyDreamRequest$PitchesArgs<ExtArgs>
   Claims?: boolean | Prisma.DailyDreamRequest$ClaimsArgs<ExtArgs>
@@ -1820,6 +2174,7 @@ export type $DailyDreamRequestPayload<ExtArgs extends runtime.Types.Extensions.I
   name: "DailyDreamRequest"
   objects: {
     User: Prisma.$UserPayload<ExtArgs>
+    PresetBatchLine: Prisma.$DailyDreamPresetBatchLinePayload<ExtArgs> | null
     Outputs: Prisma.$DailyDreamOutputPayload<ExtArgs>[]
     Pitches: Prisma.$DailyDreamPitchPayload<ExtArgs>[]
     Claims: Prisma.$DailyDreamClaimPayload<ExtArgs>[]
@@ -1836,6 +2191,8 @@ export type $DailyDreamRequestPayload<ExtArgs extends runtime.Types.Extensions.I
     isMature: boolean
     input: runtime.JsonValue
     submittedAt: Date | null
+    presetBatchLineId: number | null
+    presetOrdinal: number | null
     /**
      * Routing copied from input.provider at submit; only an explicit owner
      * reroute changes it. Workers claim by this column, never by JSON.
@@ -2195,6 +2552,7 @@ readonly fields: DailyDreamRequestFieldRefs;
 export interface Prisma__DailyDreamRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   User<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  PresetBatchLine<T extends Prisma.DailyDreamRequest$PresetBatchLineArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamRequest$PresetBatchLineArgs<ExtArgs>>): Prisma.Prisma__DailyDreamPresetBatchLineClient<runtime.Types.Result.GetResult<Prisma.$DailyDreamPresetBatchLinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Outputs<T extends Prisma.DailyDreamRequest$OutputsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamRequest$OutputsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamOutputPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Pitches<T extends Prisma.DailyDreamRequest$PitchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamRequest$PitchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamPitchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Claims<T extends Prisma.DailyDreamRequest$ClaimsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DailyDreamRequest$ClaimsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamClaimPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2238,6 +2596,8 @@ export interface DailyDreamRequestFieldRefs {
   readonly isMature: Prisma.FieldRef<"DailyDreamRequest", 'Boolean'>
   readonly input: Prisma.FieldRef<"DailyDreamRequest", 'Json'>
   readonly submittedAt: Prisma.FieldRef<"DailyDreamRequest", 'DateTime'>
+  readonly presetBatchLineId: Prisma.FieldRef<"DailyDreamRequest", 'Int'>
+  readonly presetOrdinal: Prisma.FieldRef<"DailyDreamRequest", 'Int'>
   readonly provider: Prisma.FieldRef<"DailyDreamRequest", 'String'>
   readonly queuePosition: Prisma.FieldRef<"DailyDreamRequest", 'Int'>
   readonly leaseToken: Prisma.FieldRef<"DailyDreamRequest", 'String'>
@@ -2594,6 +2954,25 @@ export type DailyDreamRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many DailyDreamRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * DailyDreamRequest.PresetBatchLine
+ */
+export type DailyDreamRequest$PresetBatchLineArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyDreamPresetBatchLine
+   */
+  select?: Prisma.DailyDreamPresetBatchLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyDreamPresetBatchLine
+   */
+  omit?: Prisma.DailyDreamPresetBatchLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyDreamPresetBatchLineInclude<ExtArgs> | null
+  where?: Prisma.DailyDreamPresetBatchLineWhereInput
 }
 
 /**

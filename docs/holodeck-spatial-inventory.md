@@ -37,3 +37,11 @@ their source parent is classified. The generic content dispatcher is excluded
 because concrete content pages are already audited; unknown dynamic families
 remain review rows. Actual authenticated capture and all remaining review
 rows must still be verified before closing t-044.
+
+Account and payment callbacks are explicitly excluded; sign-in, recovery,
+sharing, project detail and profile views are private source-browser utilities.
+Mandarin drill and lesson routes are classified only with their source parent.
+The Art Sorter exception is narrow: the owner expressly requested reuse of
+Butterfly Gallery despite its retired-navigation grouping. It requires the
+exact existing ADMIN tab and path and does not promote any other retired tool.
+Unknown routes are still review rows, not implied launch permissions.

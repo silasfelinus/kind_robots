@@ -109,6 +109,68 @@ const privateSubstations: Readonly<Record<string, string>> = {
   '/play/aquarium/leaderboard': 'arcade:aquarium',
   '/play/aquarium/browse/:username/:slug': 'arcade:aquarium',
   '/checkmate-chaos-invite/:id': 'arcade:checkmate-chaos',
+  '/play/mandarin/browse': 'projects:mandarin',
+  '/play/mandarin/sound-families': 'projects:mandarin',
+  '/play/mandarin/learn/:key': 'projects:mandarin',
+}
+
+type RouteDisposition = {
+  destination: string | null
+  kind: 'private' | 'excluded'
+  reason: string
+}
+
+const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
+  '/login': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Sign-in remains in the source browser',
+  },
+  '/reset-password': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Password recovery remains in the source browser',
+  },
+  '/auth/google': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Authentication callback; never a room or launch target',
+  },
+  '/email-confirmation': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Account confirmation callback; no room interaction',
+  },
+  '/shop/success': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Payment receipt callback; never a shared surface',
+  },
+  '/shop/cancel': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Payment cancellation callback; never a shared surface',
+  },
+  '/projects/:id/share': {
+    destination: 'private-sharing',
+    kind: 'private',
+    reason: 'Source project sharing and its permissions stay private',
+  },
+  '/resources/:id/share': {
+    destination: 'private-sharing',
+    kind: 'private',
+    reason: 'Source resource sharing and its permissions stay private',
+  },
+  '/projects/sheet/:slug': {
+    destination: 'project-library',
+    kind: 'private',
+    reason: 'Project detail; resolve each source project and its visibility',
+  },
+  '/users/:id': {
+    destination: 'nexus-social',
+    kind: 'private',
+    reason: 'Profile details require source access for each user',
+  },
 }
 
 function privateTab(channel: Channel, tab: Tab, path: string) {
@@ -161,8 +223,20 @@ export function buildSpatialInventory(input: InventoryInput) {
         visibility: visible.has(id) ? 'visible' : 'not-visible',
       } as const
       const destination = namedRooms[id] ?? id
+      const explicitlyPrivateSorter =
+        id === 'admin:butterfly-gallery' &&
+        path === '/butterfly-gallery' &&
+        tab.requiredRole === 'ADMIN' &&
+        paths.has(path)
       let row: SpatialInventoryRow
-      if (tab.parentTabKey === 'retired' || tab.tabKey === 'retired') {
+      if (explicitlyPrivateSorter) {
+        row = {
+          ...base,
+          destination: 'art-sorter',
+          kind: 'private',
+          reason: 'Owner-directed private administrator Art Sorter reuse',
+        }
+      } else if (tab.parentTabKey === 'retired' || tab.tabKey === 'retired') {
         row = {
           ...base,
           destination: null,
@@ -179,7 +253,8 @@ export function buildSpatialInventory(input: InventoryInput) {
       } else if (privateSubstations[path] && paths.has(path)) {
         row = {
           ...base,
-          destination: namedRooms[privateSubstations[path]] ?? null,
+          destination:
+            namedRooms[privateSubstations[path]] ?? privateSubstations[path],
           kind: 'private',
           reason: 'Source-specific private substation; no shared screen access',
         }
@@ -296,32 +371,41 @@ export function buildSpatialInventory(input: InventoryInput) {
   const accounted = new Set(rows.map((row) => row.path))
   for (const path of paths) {
     if (accounted.has(path)) continue
-    const destination = substation(path)
+    const disposition = standaloneRoutes[path]
+    const destination = disposition?.destination ?? substation(path)
     rows.push({
       key: `page:${path}`,
       label: path,
       path,
       destination,
-      kind: destination ? 'private' : 'review',
+      kind: disposition?.kind ?? (destination ? 'private' : 'review'),
       visibility: 'unverified',
-      reason: destination
-        ? 'Source-specific private substation; resolve source access'
-        : 'Source page without an explicit spatial classification',
+      reason:
+        disposition?.reason ??
+        (destination
+          ? 'Source-specific private substation; resolve source access'
+          : 'Source page without an explicit spatial classification'),
     })
   }
   for (const pattern of new Set(input.patterns)) {
-    const destination = substation(pattern.replace(/\(\)/g, ''))
+    const normalized = pattern.replace(/\(\)/g, '')
+    const disposition = standaloneRoutes[normalized]
+    const destination = disposition?.destination ?? substation(normalized)
     const dispatcher = pattern === '/:slug(.*)*'
     rows.push({
       key: `pattern:${pattern}`,
       label: pattern,
       path: null,
       destination,
-      kind: dispatcher ? 'excluded' : destination ? 'private' : 'review',
+      kind:
+        disposition?.kind ??
+        (dispatcher ? 'excluded' : destination ? 'private' : 'review'),
       visibility: 'unverified',
-      reason: dispatcher
-        ? 'Content dispatcher; concrete content paths are audited separately'
-        : 'Dynamic route family; concrete instances require source access',
+      reason:
+        disposition?.reason ??
+        (dispatcher
+          ? 'Content dispatcher; concrete content paths are audited separately'
+          : 'Dynamic route family; concrete instances require source access'),
     })
   }
 

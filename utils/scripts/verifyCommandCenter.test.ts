@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { completedTiming, seconds } from '../../server/utils/artQueueTiming'
 import {
+  githubOperationsAllowlist,
+  githubOperationsPage,
+  githubOperationsRepo,
+  pullReadiness,
+  type PullEvidence,
+} from '../../server/utils/serendipityGithubReadiness'
+import {
   ART_QUEUE_STALE_MS,
   HABITATS,
   defaultLayout,
@@ -258,3 +265,86 @@ assert.equal(normalizeDeviceLayouts({ version: 2, ...profiles }), null)
 assert.match(storeSource, /flushSave\(\)/)
 
 console.log('Command Center shell, habitat health and ArtQueue summary: ok')
+
+const githubRoute = read('server/api/serendipity/github.get.ts')
+const githubAdapter = read('server/utils/serendipityGithubOperations.ts')
+assert.match(githubRoute, /await requireAdminApiUser\(event\)/)
+assert.match(githubRoute, /private, no-store/)
+assert.match(githubRoute, /githubOperationsRepo\(query.repo, allowlist\)/)
+assert.match(githubAdapter, /method: 'GET'/)
+assert.match(githubAdapter, /redirect: 'error'/)
+assert.match(githubAdapter, /requiredChecks: null/)
+
+const repos = githubOperationsAllowlist(
+  'Silasfelinus/conductor, silasfelinus/conductor, x/y, https://x/y, x/..',
+)
+assert.deepEqual(repos, ['silasfelinus/conductor', 'x/y'])
+assert.equal(githubOperationsRepo('SILASFELINUS/Conductor', repos), repos[0])
+assert.equal(githubOperationsRepo('x/other', repos), null)
+assert.equal(githubOperationsRepo('x/y/../z', repos), null)
+assert.equal(githubOperationsRepo(['x/y'], repos), null)
+assert.equal(githubOperationsPage(undefined), 1)
+assert.equal(githubOperationsPage('100'), 100)
+assert.equal(githubOperationsPage('101'), null)
+assert.equal(githubOperationsPage('0'), null)
+assert.equal(githubOperationsPage(['1']), null)
+
+const head = 'a'.repeat(40)
+const previousHead = 'b'.repeat(40)
+const evidence: PullEvidence = {
+  draft: false,
+  mergeable: true,
+  mergeableState: 'clean',
+  headSha: head,
+  complete: true,
+  requiredChecks: ['TypeScript'],
+  review: 'satisfied',
+  checks: [
+    {
+      name: 'TypeScript',
+      headSha: head,
+      status: 'completed',
+      conclusion: 'success',
+    },
+  ],
+}
+assert.equal(pullReadiness(evidence), 'ready')
+assert.equal(pullReadiness({ ...evidence, draft: true }), 'draft')
+assert.equal(pullReadiness({ ...evidence, mergeable: false }), 'conflict')
+assert.equal(pullReadiness({ ...evidence, complete: false }), 'unknown')
+assert.equal(pullReadiness({ ...evidence, requiredChecks: null }), 'unknown')
+assert.equal(pullReadiness({ ...evidence, review: 'unknown' }), 'unknown')
+assert.equal(pullReadiness({ ...evidence, review: 'pending' }), 'pending')
+assert.equal(pullReadiness({ ...evidence, checks: [] }), 'unknown')
+assert.equal(
+  pullReadiness({
+    ...evidence,
+    checks: [{ ...evidence.checks[0]!, headSha: previousHead }],
+  }),
+  'unknown',
+)
+assert.equal(
+  pullReadiness({
+    ...evidence,
+    checks: [{ ...evidence.checks[0]!, conclusion: 'failure' }],
+  }),
+  'failed',
+)
+assert.equal(
+  pullReadiness({
+    ...evidence,
+    checks: [
+      { ...evidence.checks[0]!, status: 'queued', conclusion: null },
+    ],
+  }),
+  'pending',
+)
+assert.equal(
+  pullReadiness({
+    ...evidence,
+    checks: [{ ...evidence.checks[0]!, conclusion: 'skipped' }],
+  }),
+  'unknown',
+)
+
+console.log('Serendipity GitHub operations read-only contract: ok')

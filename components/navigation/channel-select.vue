@@ -290,24 +290,6 @@
               class="mb-4 last:mb-0"
               :aria-label="block.channel.label + ' destinations'"
             >
-              <header
-                class="sticky -top-3 z-10 -mx-3 mb-2 flex items-center gap-2 border-b border-base-300 bg-base-100/95 px-3 py-2 backdrop-blur xl:-top-4 xl:-mx-4 xl:px-4"
-              >
-                <Icon
-                  :name="block.channel.icon"
-                  class="h-4 w-4 shrink-0 text-primary"
-                />
-                <span class="kr-text-black-sm truncate lg:text-base">
-                  {{ block.channel.label }}
-                </span>
-                <span
-                  v-if="block.channel.room"
-                  class="truncate text-xs font-semibold text-base-content/55"
-                >
-                  {{ block.channel.room }}
-                </span>
-              </header>
-
               <MaturityToggle
                 v-if="
                   block.channel.channelKey === 'admin' && showMatureAdminOptIn

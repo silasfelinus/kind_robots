@@ -14,7 +14,6 @@ The Admin channel only appears for accounts with the ADMIN role. It covers five 
 - **Projects** (`/conductor`) shows every Conductor project, its roadmap and blocked tasks, and the **Proposed** pitch review.
 - **Users & Moderation** (`/user-admin`) and **Forum Moderation** (`/admin/forum-moderation`) look after people and posts.
 - **Retired** keeps older pages reachable without crowding the menu.
-- **Admin Wiki** is this page.
 
 ## Where new admin tools go
 

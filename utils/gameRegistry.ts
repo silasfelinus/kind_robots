@@ -166,7 +166,7 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     shortTitle: 'Emperor of Dust',
     route: '/play/emperor-of-dust',
     conductorSlug: 'emperor-of-dust',
-    image: '/images/channels/arcade/emperor-of-dust.webp',
+    image: '/emperor-of-dust/tab-card.webp',
     titleArt: '/title-art/arcade-emperor-of-dust.webp',
     icon: 'kind-icon:crown',
     tagline: 'Fortress story',

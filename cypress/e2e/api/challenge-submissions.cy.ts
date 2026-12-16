@@ -293,7 +293,9 @@ describe('ChallengeSubmission publishing boundary', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/art challenges require artImageId/i)
+      expect(response.body.message || '').to.match(
+        /art challenges require artImageId/i,
+      )
     })
   })
 

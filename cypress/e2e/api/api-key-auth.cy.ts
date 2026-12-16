@@ -28,34 +28,31 @@ describe('Stored user API key authentication', () => {
   let userId = 0
 
   before(() => {
-    cy.env([
-      'API_KEY',
-      'BETA_ADMIN_TOKEN',
-      'ADMIN_TOKEN',
-      'BASE_API_URL',
-    ]).then((env: CypressApiKeyEnv) => {
-      apiBase = String(env.BASE_API_URL || defaultApiBase).replace(/\/+$/, '')
-      userApiKey = String(env.API_KEY || '')
-      adminApiKey = String(env.ADMIN_TOKEN || env.BETA_ADMIN_TOKEN || '')
+    cy.env(['API_KEY', 'BETA_ADMIN_TOKEN', 'ADMIN_TOKEN', 'BASE_API_URL']).then(
+      (env: CypressApiKeyEnv) => {
+        apiBase = String(env.BASE_API_URL || defaultApiBase).replace(/\/+$/, '')
+        userApiKey = String(env.API_KEY || '')
+        adminApiKey = String(env.ADMIN_TOKEN || env.BETA_ADMIN_TOKEN || '')
 
-      expect(userApiKey, 'CYPRESS_API_KEY user apiKey').to.not.be.empty
-      expect(
-        adminApiKey,
-        'CYPRESS_BETA_ADMIN_TOKEN or CYPRESS_ADMIN_TOKEN admin apiKey',
-      ).to.not.be.empty
+        expect(userApiKey, 'CYPRESS_API_KEY user apiKey').to.not.be.empty
+        expect(
+          adminApiKey,
+          'CYPRESS_BETA_ADMIN_TOKEN or CYPRESS_ADMIN_TOKEN admin apiKey',
+        ).to.not.be.empty
 
-      return cy
-        .request<CurrentUserResponse>({
-          url: `${apiBase}/users/me`,
-          headers: apiKeyHeaders(userApiKey),
-          failOnStatusCode: false,
-        })
-        .then((response) => {
-          expect(response.status, JSON.stringify(response.body)).to.eq(200)
-          userId = Number(response.body.data?.id || 0)
-          expect(userId, 'test-user id').to.be.greaterThan(0)
-        })
-    })
+        return cy
+          .request<CurrentUserResponse>({
+            url: `${apiBase}/users/me`,
+            headers: apiKeyHeaders(userApiKey),
+            failOnStatusCode: false,
+          })
+          .then((response) => {
+            expect(response.status, JSON.stringify(response.body)).to.eq(200)
+            userId = Number(response.body.data?.id || 0)
+            expect(userId, 'test-user id').to.be.greaterThan(0)
+          })
+      },
+    )
   })
 
   it('accepts a normal user apiKey through x-api-key', () => {

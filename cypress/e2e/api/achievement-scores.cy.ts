@@ -98,7 +98,9 @@ describe('Achievement Score Ownership API Tests', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message).to.include('User identity comes from authentication')
+      expect(response.body.message).to.include(
+        'User identity comes from authentication',
+      )
     })
   })
 

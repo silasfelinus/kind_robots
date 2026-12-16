@@ -101,7 +101,9 @@ describe('Challenge mutation ownership', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/unsupported challenge fields/i)
+      expect(response.body.message || '').to.match(
+        /unsupported challenge fields/i,
+      )
       expect(response.body.message || '').to.match(/userId/i)
       expect(response.body.message || '').to.match(/createdAt/i)
     })

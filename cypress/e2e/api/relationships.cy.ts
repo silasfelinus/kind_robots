@@ -294,7 +294,8 @@ describe('Relationship API Tests', () => {
           name: `Cypress Reward ${time}`,
           description: 'A reward for surviving relationship tests.',
           effect: 'Can detect missing include statements.',
-          flavorText: 'A tiny bell rings whenever a relation include is missing.',
+          flavorText:
+            'A tiny bell rings whenever a relation include is missing.',
           collection: 'cypress',
           rarity: 'COMMON',
           rewardType: 'ITEM',
@@ -311,7 +312,8 @@ describe('Relationship API Tests', () => {
           dreamType: 'LOCATION',
           description: 'A location for relationship tests.',
           pitch: 'cypress relationship test chamber',
-          artPrompt: 'cypress relationship test chamber, glowing relation graph',
+          artPrompt:
+            'cypress relationship test chamber, glowing relation graph',
           userId,
           artImageId: id('artImage'),
           artCollectionId: id('artCollection'),

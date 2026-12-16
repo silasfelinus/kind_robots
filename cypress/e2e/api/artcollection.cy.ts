@@ -179,7 +179,9 @@ describe('ArtCollection API Tests', () => {
         body: { addArtImageIds: [secondArtImageId] },
         failOnStatusCode: false,
       }).then((patchResponse) => {
-        expect(patchResponse.status, JSON.stringify(patchResponse.body)).to.eq(200)
+        expect(patchResponse.status, JSON.stringify(patchResponse.body)).to.eq(
+          200,
+        )
         expect(patchResponse.body.success).to.be.true
 
         existingArtImageIds = artImageIdsFrom(patchResponse.body.data)

@@ -28,11 +28,7 @@ describe('ArtImage create and by-ids contracts', () => {
   let privateImage: ArtImage
   let publicImage: ArtImage
 
-  const createImage = (
-    user: TestUserAuth,
-    label: string,
-    isPublic: boolean,
-  ) =>
+  const createImage = (user: TestUserAuth, label: string, isPublic: boolean) =>
     cy.request<ApiResponse<ArtImage>>({
       method: 'POST',
       url: `${apiBase}/art/image`,
@@ -138,7 +134,9 @@ describe('ArtImage create and by-ids contracts', () => {
     }).then((response) => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
-      expect(response.body.message || '').to.match(/unsupported artimage create fields/i)
+      expect(response.body.message || '').to.match(
+        /unsupported artimage create fields/i,
+      )
     })
   })
 

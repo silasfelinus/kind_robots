@@ -24,9 +24,18 @@ describe.skip('Comfy Direct Test Endpoint', () => {
   let turboCheckpointId = 0
 
   before(() => {
-    cy.env(['API_BASE', 'API_KEY', 'COMFY_TEST_SERVER_ID', 'COMFY_FLUX_CHECKPOINT_ID', 'COMFY_SDXL_CHECKPOINT_ID', 'COMFY_KONTEXT_CHECKPOINT_ID', 'COMFY_TURBO_CHECKPOINT_ID']).then((env) => {
+    cy.env([
+      'API_BASE',
+      'API_KEY',
+      'COMFY_TEST_SERVER_ID',
+      'COMFY_FLUX_CHECKPOINT_ID',
+      'COMFY_SDXL_CHECKPOINT_ID',
+      'COMFY_KONTEXT_CHECKPOINT_ID',
+      'COMFY_TURBO_CHECKPOINT_ID',
+    ]).then((env) => {
       const rawApiBase = String(
-        env.API_BASE || `${Cypress.config('baseUrl') || 'http://localhost:3000'}`,
+        env.API_BASE ||
+          `${Cypress.config('baseUrl') || 'http://localhost:3000'}`,
       )
       const cleanApiBase = rawApiBase.replace(/\/+$/, '')
 

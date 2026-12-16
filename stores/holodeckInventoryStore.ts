@@ -7,71 +7,88 @@ import { buildSpatialInventory } from '@/utils/holodeck/spatialInventory'
 import type { SpatialProject } from '@/utils/holodeck/spatialInventory'
 import { FRONT_DOOR_ALIASES } from '@/utils/routing/frontDoorAliases'
 
-export const useHolodeckInventoryStore = defineStore('holodeckInventory', () => {
-  const navigation = useChannelContentStore()
-  const projects = useProjectStore()
-  const user = useUserStore()
-  const router = useRouter()
+export const useHolodeckInventoryStore = defineStore(
+  'holodeckInventory',
+  () => {
+    const navigation = useChannelContentStore()
+    const projects = useProjectStore()
+    const user = useUserStore()
+    const router = useRouter()
 
-  function identity() {
-    if (!import.meta.client || !user.isAdmin || !user.user?.id) {
-      throw new Error('Private administrator inventory only')
-    }
-    return JSON.stringify([user.user.id, [...user.roles].sort(), user.showMature])
-  }
-
-  async function buildCommit() {
-    const version = await performFetch<{ commit: string | null }>(
-      '/api/version',
-      { cache: 'no-store' },
-    )
-    if (!version.success || !version.data?.commit) {
-      throw new Error('Source build identity unavailable')
-    }
-    return version.data.commit
-  }
-
-  async function capture() {
-    const viewer = identity()
-    const sourceCommit = await buildCommit()
-    await navigation.initialize(true)
-    if (!navigation.initialized || navigation.lastError) {
-      throw new Error('Navigation inventory unavailable')
-    }
-    const content = await queryCollection('content').select('path').all()
-    const records: SpatialProject[] = []
-    const seen = new Set<number>()
-    for (let skip = 0; skip <= 100000; skip += 250) {
-      if (identity() !== viewer) throw new Error('Viewer changed during audit')
-      const page = await projects.fetchProjects(
-        { take: 250, skip, includeInactive: false, includeMature: user.showMature },
-        true,
-      )
-      for (const project of page) {
-        if (seen.has(project.id)) throw new Error('Project list changed during audit')
-        seen.add(project.id)
-        records.push(project)
+    function identity() {
+      if (!import.meta.client || !user.isAdmin || !user.user?.id) {
+        throw new Error('Private administrator inventory only')
       }
-      if (page.length < 250) break
-      if (skip === 100000) throw new Error('Project inventory limit reached')
+      return JSON.stringify([
+        user.user.id,
+        [...user.roles].sort(),
+        user.showMature,
+      ])
     }
-    const after = await buildCommit()
-    if (after !== sourceCommit || identity() !== viewer) {
-      throw new Error('Build or viewer changed during audit')
-    }
-    const routes = router.getRoutes().map((route) => route.path)
-    return buildSpatialInventory({
-      sourceCommit,
-      origin: window.location.origin,
-      channels: navigation.channels,
-      visibleChannels: navigation.visibleChannels,
-      projects: records,
-      showMature: user.showMature,
-      paths: [...content.map((page) => page.path), ...routes.filter((path) => !path.includes(':'))],
-      patterns: routes.filter((path) => path.includes(':')),
-      aliases: FRONT_DOOR_ALIASES,
-    })
-  }
 
-  return { capture }
-})
+    async function buildCommit() {
+      const version = await performFetch<{ commit: string | null }>(
+        '/api/version',
+        { cache: 'no-store' },
+      )
+      if (!version.success || !version.data?.commit) {
+        throw new Error('Source build identity unavailable')
+      }
+      return version.data.commit
+    }
+
+    async function capture() {
+      const viewer = identity()
+      const sourceCommit = await buildCommit()
+      await navigation.initialize(true)
+      if (!navigation.initialized || navigation.lastError) {
+        throw new Error('Navigation inventory unavailable')
+      }
+      const content = await queryCollection('content').select('path').all()
+      const records: SpatialProject[] = []
+      const seen = new Set<number>()
+      for (let skip = 0; skip <= 100000; skip += 250) {
+        if (identity() !== viewer)
+          throw new Error('Viewer changed during audit')
+        const page = await projects.fetchProjects(
+          {
+            take: 250,
+            skip,
+            includeInactive: false,
+            includeMature: user.showMature,
+          },
+          true,
+        )
+        for (const project of page) {
+          if (seen.has(project.id))
+            throw new Error('Project list changed during audit')
+          seen.add(project.id)
+          records.push(project)
+        }
+        if (page.length < 250) break
+        if (skip === 100000) throw new Error('Project inventory limit reached')
+      }
+      const after = await buildCommit()
+      if (after !== sourceCommit || identity() !== viewer) {
+        throw new Error('Build or viewer changed during audit')
+      }
+      const routes = router.getRoutes().map((route) => route.path)
+      return buildSpatialInventory({
+        sourceCommit,
+        origin: window.location.origin,
+        channels: navigation.channels,
+        visibleChannels: navigation.visibleChannels,
+        projects: records,
+        showMature: user.showMature,
+        paths: [
+          ...content.map((page) => page.path),
+          ...routes.filter((path) => !path.includes(':')),
+        ],
+        patterns: routes.filter((path) => path.includes(':')),
+        aliases: FRONT_DOOR_ALIASES,
+      })
+    }
+
+    return { capture }
+  },
+)

@@ -140,7 +140,10 @@ for (const [key, path, room] of [
   assert.equal(row(admin, `tab:${key}`).destination, room)
 }
 assert.equal(row(guest, 'tab:fixture:private').visibility, 'not-visible')
-assert.equal(row(restrictedAdmin, 'tab:fixture:private').visibility, 'not-visible')
+assert.equal(
+  row(restrictedAdmin, 'tab:fixture:private').visibility,
+  'not-visible',
+)
 assert.equal(row(admin, 'tab:fixture:private').kind, 'private')
 assert.equal(row(admin, 'tab:fixture:private').visibility, 'visible')
 assert.equal(row(admin, 'tab:fixture:old').kind, 'excluded')

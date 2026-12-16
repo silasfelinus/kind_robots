@@ -218,7 +218,8 @@ export function buildSpatialInventory(input: InventoryInput) {
         destination: null,
         kind: 'review',
         visibility: 'unverified',
-        reason: 'Unmatched project placement or dynamic frontend; review needed',
+        reason:
+          'Unmatched project placement or dynamic frontend; review needed',
       })
     }
   }

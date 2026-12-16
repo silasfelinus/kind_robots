@@ -10,6 +10,8 @@ import {
   TEAHOUSE_SCREEN_OFFSET,
   TEAHOUSE_WHISTLE_TICKS,
   TILE,
+  WILDWATER_COURSE_CODES,
+  SOLID_LEDGE,
   hushDoorOffset,
   optionalCourseAtNode,
   parseStage,
@@ -21,12 +23,13 @@ import {
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { feetRow, frame, walkTo } from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 assert.equal(optionalCourseAtNode(TEAHOUSE_NODE_ID), TEAHOUSE)
 assert.ok(nodeBuilt(mapNode(TEAHOUSE_NODE_ID)))
 assert.equal(stageNode(TEAHOUSE_NODE_ID)?.id, TEAHOUSE_NODE_ID)
 assert.ok(GEAR_COURSE_CODES.includes(TEAHOUSE_NODE_ID))
+assert.ok(WILDWATER_COURSE_CODES.includes(TEAHOUSE_NODE_ID))
 const stage = parseStage(TEAHOUSE)
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 1)
@@ -112,6 +115,26 @@ for (const heroine of [0, 3]) {
       walkTo(run, room.col + TEAHOUSE_SCREEN_OFFSET + 8.5)
       assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
     }
+    if (room.name === 'Moonlit Veranda') {
+      const wild = TEAHOUSE.wildwater!
+      walkTo(run, wild.tap.col + 0.5)
+      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), 0)
+      frame(run, [], ['x'])
+      assert.ok(run.wildwaterActive)
+      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), SOLID_LEDGE)
+      assert.ok(jumpTo(run, room.col + 52.5, 18))
+      walkTo(run, room.col + 54.5)
+      assert.ok(jumpTo(run, room.col + 58.5, 15))
+      walkTo(run, room.col + 60.5)
+      // The last ledge vanishes as the Pearl is collected, so witness the
+      // reward and safe landing instead of requiring a standing final tile.
+      jumpTo(run, wild.pearl.col + 0.5, 12)
+      for (let i = 0; i < 120 && !run.ground; i++) frame(run)
+      assert.ok(run.pearls.has(TEAHOUSE_NODE_ID))
+      assert.equal(run.wildwaterActive, false)
+      for (const step of wild.steps) assert.equal(run.solidAt(step.from, step.row), 0)
+      assert.equal(feetRow(run), HUSH_FLOOR_ROW)
+    }
     slide(index)
     const side = room.drip === 'left' ? 'right' : 'left'
     assert.equal(run.hushDripNow(index), side)
@@ -131,6 +154,7 @@ for (const heroine of [0, 3]) {
   assert.equal(mode(), 'map')
   assert.ok(run.done.has(TEAHOUSE_NODE_ID))
   assert.ok(run.gears.has(TEAHOUSE_NODE_ID))
+  assert.ok(run.pearls.has(TEAHOUSE_NODE_ID))
   assert.ok(!run.secrets.has(TEAHOUSE_NODE_ID))
 }
 

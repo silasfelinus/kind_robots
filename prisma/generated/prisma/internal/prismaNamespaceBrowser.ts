@@ -75,6 +75,7 @@ export const ModelName = {
   ChatMessage: 'ChatMessage',
   PartnerMemory: 'PartnerMemory',
   PartnerBond: 'PartnerBond',
+  ChatCall: 'ChatCall',
   ComicSeries: 'ComicSeries',
   ComicEntity: 'ComicEntity',
   ComicSlot: 'ComicSlot',
@@ -599,7 +600,8 @@ export const ChatThreadScalarFieldEnum = {
   unreadCount: 'unreadCount',
   lastMessageAt: 'lastMessageAt',
   summary: 'summary',
-  muteFirstTexts: 'muteFirstTexts'
+  muteFirstTexts: 'muteFirstTexts',
+  callVoice: 'callVoice'
 } as const
 
 export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]
@@ -669,6 +671,27 @@ export const PartnerBondScalarFieldEnum = {
 } as const
 
 export type PartnerBondScalarFieldEnum = (typeof PartnerBondScalarFieldEnum)[keyof typeof PartnerBondScalarFieldEnum]
+
+
+export const ChatCallScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  threadId: 'threadId',
+  userId: 'userId',
+  partnerKey: 'partnerKey',
+  status: 'status',
+  artWasBusy: 'artWasBusy',
+  connectedAt: 'connectedAt',
+  endedAt: 'endedAt',
+  heartbeatAt: 'heartbeatAt',
+  lastTurnAt: 'lastTurnAt',
+  turnCount: 'turnCount',
+  endReason: 'endReason',
+  endedBy: 'endedBy'
+} as const
+
+export type ChatCallScalarFieldEnum = (typeof ChatCallScalarFieldEnum)[keyof typeof ChatCallScalarFieldEnum]
 
 
 export const ComicSeriesScalarFieldEnum = {
@@ -4065,7 +4088,8 @@ export const ChatThreadOrderByRelevanceFieldEnum = {
   partnerKind: 'partnerKind',
   origin: 'origin',
   scene: 'scene',
-  summary: 'summary'
+  summary: 'summary',
+  callVoice: 'callVoice'
 } as const
 
 export type ChatThreadOrderByRelevanceFieldEnum = (typeof ChatThreadOrderByRelevanceFieldEnum)[keyof typeof ChatThreadOrderByRelevanceFieldEnum]
@@ -4100,6 +4124,16 @@ export const PartnerBondOrderByRelevanceFieldEnum = {
 } as const
 
 export type PartnerBondOrderByRelevanceFieldEnum = (typeof PartnerBondOrderByRelevanceFieldEnum)[keyof typeof PartnerBondOrderByRelevanceFieldEnum]
+
+
+export const ChatCallOrderByRelevanceFieldEnum = {
+  partnerKey: 'partnerKey',
+  status: 'status',
+  endReason: 'endReason',
+  endedBy: 'endedBy'
+} as const
+
+export type ChatCallOrderByRelevanceFieldEnum = (typeof ChatCallOrderByRelevanceFieldEnum)[keyof typeof ChatCallOrderByRelevanceFieldEnum]
 
 
 export const ComicSeriesOrderByRelevanceFieldEnum = {

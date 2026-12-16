@@ -264,6 +264,18 @@ export type PartnerMemory = Prisma.PartnerMemoryModel
  */
 export type PartnerBond = Prisma.PartnerBondModel
 /**
+ * Model ChatCall
+ * Chat Friend voice calls (chat-friend phase 4). One live call at a time,
+ * because calls share the home GPU with art: while a call is RINGING or
+ * CONNECTED the art claim hands out no new work, so the local text model can
+ * answer call turns quickly. RINGING waits for the running art job to finish;
+ * CONNECTED is the live call. heartbeatAt is the caller's last poll, so a
+ * closed tab ends the call. Call turns are ChatMessage rows with kind CALL in
+ * the call's thread, and the call leaves a CALL_SUMMARY message behind.
+ * status, endReason are short strings validated by utils/chatFriendCall.ts.
+ */
+export type ChatCall = Prisma.ChatCallModel
+/**
  * Model ComicSeries
  * Comic Studio (conductor project comic-creator/t-013, t-014): an admin-only workspace
  * for one comic series. Renders are vetted lane by lane (a lane is an engine plus an

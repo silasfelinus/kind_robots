@@ -31,6 +31,7 @@ import {
   LONG_DROP_COURSE,
   CHIMNEY_CHASE,
   CHIMNEY_DISTRICT_START,
+  chimneyRoofRow,
   NEON_ATTIC,
   NEON_HIGH_ROAD,
   NEON_NOODLE_AWNING,
@@ -1307,7 +1308,26 @@ export function neonRooftopsFade(code: string, col: number) {
 export const CHIMNEY_CHASE_CODE = '7-2'
 export const CHIMNEY_CHASE_ART = {
   rooftops: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRooftopBackdrop.path,
+  bell: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseBellRoof.path,
+  soot: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseSootCrest.path,
+  lantern: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRisingLantern.path,
 } as const
+
+/** The painted belfry stands on the bell roof behind the respite flag. */
+export const CHIMNEY_BELL_HEIGHT = 3 * TILE
+/** The painted soot crest rides the tide line; the code fill stays below. */
+export const CHIMNEY_SOOT_CREST_HEIGHT = 18
+/** Each rising lantern in a Lanterns Fly swarm, this tall. */
+export const CHIMNEY_LANTERN_HEIGHT = 12
+
+/** Where the bell belfry stands: centred on the bell column, on its roof. */
+export function chimneyBellSlot() {
+  return {
+    x: (CHIMNEY_CHASE.bell + 0.5) * TILE,
+    y: chimneyRoofRow(CHIMNEY_CHASE.bell) * TILE,
+    h: CHIMNEY_BELL_HEIGHT,
+  }
+}
 
 export function chimneyChaseArt(code: string) {
   return code === CHIMNEY_CHASE_CODE ? CHIMNEY_CHASE_ART : null

@@ -16,6 +16,11 @@ import {
   dreamStudioPresetCoverUrl,
 } from '../dreamStudioCardArt'
 
+import {
+  buildDailyDreamDerivativePlan,
+  DAILY_DREAM_DERIVATIVE_PRESETS,
+} from '../dailyDreamDerivativePresets'
+
 const starters = dailyDreamStarterPresets(123)
 assert.equal(starters.length, 6)
 const vampire = starters[0]!
@@ -139,3 +144,72 @@ assert.ok(queueOverviewRoute.includes('private, no-store'))
 assert.ok(consoleSource.includes('estimateDailyDreamBatch('))
 assert.ok(studio.includes('v-model="presetCoverKey"'))
 assert.ok(studio.includes('coverKey: presetCoverKey.value'))
+const derivativeInput = {
+  preset: 'character-sheets' as const,
+  mode: 'random' as const,
+  count: 5,
+  selected: [],
+  variants: 4,
+  imageModel: { engine: 'comfy' as const, checkpointId: 41 },
+  provider: 'agent' as const,
+  meshProfile: 'mv-turbo' as const,
+}
+const sheetPlan = buildDailyDreamDerivativePlan(derivativeInput, [])
+assert.equal(sheetPlan.maxArtifacts, 20)
+assert.equal(sheetPlan.steps[0]?.operation, 'character-sheet')
+assert.equal(DAILY_DREAM_DERIVATIVE_PRESETS.length, 3)
+assert.equal(
+  buildDailyDreamDerivativePlan(
+    { ...derivativeInput, preset: 'characters-in-3d', variants: 1 },
+    [],
+  ).maxArtifacts,
+  10,
+)
+const scene = buildDailyDreamDerivativePlan(
+  { ...derivativeInput, preset: 'walkable-worlds', variants: 2 },
+  [],
+)
+assert.equal(scene.maxArtifacts, 30)
+assert.deepEqual(scene.steps[3]?.dependencies, [
+  { from: 'step', key: 'scene-plan' },
+  { from: 'step', key: 'meshes' },
+])
+assert.throws(() =>
+  buildDailyDreamDerivativePlan(
+    { ...derivativeInput, imageModel: { engine: 'krea2' } },
+    [],
+  ),
+)
+assert.throws(() =>
+  buildDailyDreamDerivativePlan(
+    {
+      ...derivativeInput,
+      mode: 'selected',
+      selected: [{ mode: 'fixed', kind: 'location', id: 1 }],
+    },
+    [],
+  ),
+)
+const picked = buildDailyDreamDerivativePlan(
+  {
+    ...derivativeInput,
+    mode: 'selected',
+    selected: [
+      { mode: 'fixed', kind: 'character', id: 2 },
+      { mode: 'fixed', kind: 'character', id: 3 },
+    ],
+  },
+  [],
+)
+assert.equal(picked.maxArtifacts, 8)
+const derivativeComposer = readFileSync(
+  'components/dreams/daily-dream-derivative-composer.vue',
+  'utf8',
+)
+assert.ok(consoleSource.includes('<daily-dream-derivative-composer'))
+assert.ok(
+  derivativeComposer.includes('/api/daily-dream-studio/recipe-profiles'),
+)
+assert.ok(derivativeComposer.includes('No jobs submitted or saved'))
+assert.ok(!derivativeComposer.includes('/enqueue'))
+assert.ok(derivativeComposer.includes('request !== epoch'))

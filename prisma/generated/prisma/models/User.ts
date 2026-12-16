@@ -884,6 +884,7 @@ export type UserWhereInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetListRelationFilter
   SerendipityCommands?: Prisma.SerendipityCommandListRelationFilter
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingListRelationFilter
+  HolodeckPlayerAvatar?: Prisma.XOR<Prisma.HolodeckPlayerAvatarNullableScalarRelationFilter, Prisma.HolodeckPlayerAvatarWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -1029,6 +1030,7 @@ export type UserOrderByWithRelationInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetOrderByRelationAggregateInput
   SerendipityCommands?: Prisma.SerendipityCommandOrderByRelationAggregateInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingOrderByRelationAggregateInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarOrderByWithRelationInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -1178,6 +1180,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   DailyDreamArtSets?: Prisma.DailyDreamArtSetListRelationFilter
   SerendipityCommands?: Prisma.SerendipityCommandListRelationFilter
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingListRelationFilter
+  HolodeckPlayerAvatar?: Prisma.XOR<Prisma.HolodeckPlayerAvatarNullableScalarRelationFilter, Prisma.HolodeckPlayerAvatarWhereInput> | null
 }, "id" | "username" | "email" | "referralCode">
 
 export type UserOrderByWithAggregationInput = {
@@ -1483,6 +1486,7 @@ export type UserCreateInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -1627,6 +1631,7 @@ export type UserUncheckedCreateInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -1770,6 +1775,7 @@ export type UserUpdateInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1914,6 +1920,7 @@ export type UserUncheckedUpdateInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -3472,6 +3479,20 @@ export type UserUpdateOneRequiredWithoutCharacterVoiceSettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCharacterVoiceSettingsInput, Prisma.UserUpdateWithoutCharacterVoiceSettingsInput>, Prisma.UserUncheckedUpdateWithoutCharacterVoiceSettingsInput>
 }
 
+export type UserCreateNestedOneWithoutHolodeckPlayerAvatarInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedCreateWithoutHolodeckPlayerAvatarInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHolodeckPlayerAvatarInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutHolodeckPlayerAvatarNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedCreateWithoutHolodeckPlayerAvatarInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutHolodeckPlayerAvatarInput
+  upsert?: Prisma.UserUpsertWithoutHolodeckPlayerAvatarInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHolodeckPlayerAvatarInput, Prisma.UserUpdateWithoutHolodeckPlayerAvatarInput>, Prisma.UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput>
+}
+
 export type UserCreateWithoutDailyDreamPresetsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
@@ -3612,6 +3633,7 @@ export type UserCreateWithoutDailyDreamPresetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
@@ -3755,6 +3777,7 @@ export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPresetsInput = {
@@ -3913,6 +3936,7 @@ export type UserUpdateWithoutDailyDreamPresetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
@@ -4056,6 +4080,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
@@ -4198,6 +4223,7 @@ export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
@@ -4341,6 +4367,7 @@ export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPresetBatchLinesInput = {
@@ -4499,6 +4526,7 @@ export type UserUpdateWithoutDailyDreamPresetBatchLinesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
@@ -4642,6 +4670,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutArtImagesInput = {
@@ -4784,6 +4813,7 @@ export type UserCreateWithoutArtImagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutArtImagesInput = {
@@ -4927,6 +4957,7 @@ export type UserUncheckedCreateWithoutArtImagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutArtImagesInput = {
@@ -5074,6 +5105,7 @@ export type UserCreateWithoutArtImageInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutArtImageInput = {
@@ -5217,6 +5249,7 @@ export type UserUncheckedCreateWithoutArtImageInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutArtImageInput = {
@@ -5380,6 +5413,7 @@ export type UserUpdateWithoutArtImagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtImagesInput = {
@@ -5523,6 +5557,7 @@ export type UserUncheckedUpdateWithoutArtImagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutArtImageInput = {
@@ -5761,6 +5796,7 @@ export type UserCreateWithoutArtCollectionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutArtCollectionsInput = {
@@ -5904,6 +5940,7 @@ export type UserUncheckedCreateWithoutArtCollectionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutArtCollectionsInput = {
@@ -6062,6 +6099,7 @@ export type UserUpdateWithoutArtCollectionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtCollectionsInput = {
@@ -6205,6 +6243,7 @@ export type UserUncheckedUpdateWithoutArtCollectionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBotsInput = {
@@ -6347,6 +6386,7 @@ export type UserCreateWithoutBotsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBotsInput = {
@@ -6490,6 +6530,7 @@ export type UserUncheckedCreateWithoutBotsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBotsInput = {
@@ -6648,6 +6689,7 @@ export type UserUpdateWithoutBotsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBotsInput = {
@@ -6791,6 +6833,7 @@ export type UserUncheckedUpdateWithoutBotsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCharactersInput = {
@@ -6933,6 +6976,7 @@ export type UserCreateWithoutCharactersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCharactersInput = {
@@ -7076,6 +7120,7 @@ export type UserUncheckedCreateWithoutCharactersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCharactersInput = {
@@ -7234,6 +7279,7 @@ export type UserUpdateWithoutCharactersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCharactersInput = {
@@ -7377,6 +7423,7 @@ export type UserUncheckedUpdateWithoutCharactersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatsInput = {
@@ -7519,6 +7566,7 @@ export type UserCreateWithoutChatsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatsInput = {
@@ -7662,6 +7710,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatsInput = {
@@ -7820,6 +7869,7 @@ export type UserUpdateWithoutChatsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsInput = {
@@ -7963,6 +8013,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDreamsInput = {
@@ -8105,6 +8156,7 @@ export type UserCreateWithoutDreamsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDreamsInput = {
@@ -8248,6 +8300,7 @@ export type UserUncheckedCreateWithoutDreamsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDreamsInput = {
@@ -8406,6 +8459,7 @@ export type UserUpdateWithoutDreamsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDreamsInput = {
@@ -8549,6 +8603,7 @@ export type UserUncheckedUpdateWithoutDreamsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProjectsInput = {
@@ -8691,6 +8746,7 @@ export type UserCreateWithoutProjectsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectsInput = {
@@ -8834,6 +8890,7 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectsInput = {
@@ -8992,6 +9049,7 @@ export type UserUpdateWithoutProjectsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsInput = {
@@ -9135,6 +9193,7 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFacetsInput = {
@@ -9277,6 +9336,7 @@ export type UserCreateWithoutFacetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFacetsInput = {
@@ -9420,6 +9480,7 @@ export type UserUncheckedCreateWithoutFacetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFacetsInput = {
@@ -9578,6 +9639,7 @@ export type UserUpdateWithoutFacetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFacetsInput = {
@@ -9721,6 +9783,7 @@ export type UserUncheckedUpdateWithoutFacetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLogsInput = {
@@ -9863,6 +9926,7 @@ export type UserCreateWithoutLogsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLogsInput = {
@@ -10006,6 +10070,7 @@ export type UserUncheckedCreateWithoutLogsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLogsInput = {
@@ -10164,6 +10229,7 @@ export type UserUpdateWithoutLogsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLogsInput = {
@@ -10307,6 +10373,7 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutManaTransactionsInput = {
@@ -10449,6 +10516,7 @@ export type UserCreateWithoutManaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutManaTransactionsInput = {
@@ -10592,6 +10660,7 @@ export type UserUncheckedCreateWithoutManaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutManaTransactionsInput = {
@@ -10750,6 +10819,7 @@ export type UserUpdateWithoutManaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManaTransactionsInput = {
@@ -10893,6 +10963,7 @@ export type UserUncheckedUpdateWithoutManaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMissionRemittancesInput = {
@@ -11035,6 +11106,7 @@ export type UserCreateWithoutMissionRemittancesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMissionRemittancesInput = {
@@ -11178,6 +11250,7 @@ export type UserUncheckedCreateWithoutMissionRemittancesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMissionRemittancesInput = {
@@ -11336,6 +11409,7 @@ export type UserUpdateWithoutMissionRemittancesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
@@ -11479,6 +11553,7 @@ export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -11621,6 +11696,7 @@ export type UserCreateWithoutOrdersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -11764,6 +11840,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -11922,6 +11999,7 @@ export type UserUpdateWithoutOrdersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -12065,6 +12143,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntitlementsInput = {
@@ -12207,6 +12286,7 @@ export type UserCreateWithoutEntitlementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntitlementsInput = {
@@ -12350,6 +12430,7 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntitlementsInput = {
@@ -12508,6 +12589,7 @@ export type UserUpdateWithoutEntitlementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntitlementsInput = {
@@ -12651,6 +12733,7 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGrantsGivenInput = {
@@ -12793,6 +12876,7 @@ export type UserCreateWithoutGrantsGivenInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGrantsGivenInput = {
@@ -12936,6 +13020,7 @@ export type UserUncheckedCreateWithoutGrantsGivenInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGrantsGivenInput = {
@@ -13083,6 +13168,7 @@ export type UserCreateWithoutGrantsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGrantsReceivedInput = {
@@ -13226,6 +13312,7 @@ export type UserUncheckedCreateWithoutGrantsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGrantsReceivedInput = {
@@ -13384,6 +13471,7 @@ export type UserUpdateWithoutGrantsGivenInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantsGivenInput = {
@@ -13527,6 +13615,7 @@ export type UserUncheckedUpdateWithoutGrantsGivenInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutGrantsReceivedInput = {
@@ -13680,6 +13769,7 @@ export type UserUpdateWithoutGrantsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
@@ -13823,6 +13913,7 @@ export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPacksOwnedInput = {
@@ -13965,6 +14056,7 @@ export type UserCreateWithoutPacksOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPacksOwnedInput = {
@@ -14108,6 +14200,7 @@ export type UserUncheckedCreateWithoutPacksOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPacksOwnedInput = {
@@ -14266,6 +14359,7 @@ export type UserUpdateWithoutPacksOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPacksOwnedInput = {
@@ -14409,6 +14503,7 @@ export type UserUncheckedUpdateWithoutPacksOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAchievementsInput = {
@@ -14551,6 +14646,7 @@ export type UserCreateWithoutAchievementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAchievementsInput = {
@@ -14694,6 +14790,7 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAchievementsInput = {
@@ -14852,6 +14949,7 @@ export type UserUpdateWithoutAchievementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAchievementsInput = {
@@ -14995,6 +15093,7 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPitchSheetsInput = {
@@ -15137,6 +15236,7 @@ export type UserCreateWithoutPitchSheetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPitchSheetsInput = {
@@ -15280,6 +15380,7 @@ export type UserUncheckedCreateWithoutPitchSheetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPitchSheetsInput = {
@@ -15438,6 +15539,7 @@ export type UserUpdateWithoutPitchSheetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPitchSheetsInput = {
@@ -15581,6 +15683,7 @@ export type UserUncheckedUpdateWithoutPitchSheetsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutClaimedPromptsInput = {
@@ -15723,6 +15826,7 @@ export type UserCreateWithoutClaimedPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClaimedPromptsInput = {
@@ -15866,6 +15970,7 @@ export type UserUncheckedCreateWithoutClaimedPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClaimedPromptsInput = {
@@ -16013,6 +16118,7 @@ export type UserCreateWithoutPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPromptsInput = {
@@ -16156,6 +16262,7 @@ export type UserUncheckedCreateWithoutPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPromptsInput = {
@@ -16314,6 +16421,7 @@ export type UserUpdateWithoutClaimedPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
@@ -16457,6 +16565,7 @@ export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutPromptsInput = {
@@ -16610,6 +16719,7 @@ export type UserUpdateWithoutPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPromptsInput = {
@@ -16753,6 +16863,7 @@ export type UserUncheckedUpdateWithoutPromptsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPlumberLevelsInput = {
@@ -16895,6 +17006,7 @@ export type UserCreateWithoutPlumberLevelsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPlumberLevelsInput = {
@@ -17038,6 +17150,7 @@ export type UserUncheckedCreateWithoutPlumberLevelsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPlumberLevelsInput = {
@@ -17196,6 +17309,7 @@ export type UserUpdateWithoutPlumberLevelsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
@@ -17339,6 +17453,7 @@ export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReactionsInput = {
@@ -17481,6 +17596,7 @@ export type UserCreateWithoutReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReactionsInput = {
@@ -17624,6 +17740,7 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReactionsInput = {
@@ -17782,6 +17899,7 @@ export type UserUpdateWithoutReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReactionsInput = {
@@ -17925,6 +18043,7 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutResourcesInput = {
@@ -18067,6 +18186,7 @@ export type UserCreateWithoutResourcesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResourcesInput = {
@@ -18210,6 +18330,7 @@ export type UserUncheckedCreateWithoutResourcesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResourcesInput = {
@@ -18368,6 +18489,7 @@ export type UserUpdateWithoutResourcesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResourcesInput = {
@@ -18511,6 +18633,7 @@ export type UserUncheckedUpdateWithoutResourcesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRewardsInput = {
@@ -18653,6 +18776,7 @@ export type UserCreateWithoutRewardsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRewardsInput = {
@@ -18796,6 +18920,7 @@ export type UserUncheckedCreateWithoutRewardsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRewardsInput = {
@@ -18954,6 +19079,7 @@ export type UserUpdateWithoutRewardsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRewardsInput = {
@@ -19097,6 +19223,7 @@ export type UserUncheckedUpdateWithoutRewardsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutScenariosInput = {
@@ -19239,6 +19366,7 @@ export type UserCreateWithoutScenariosInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutScenariosInput = {
@@ -19382,6 +19510,7 @@ export type UserUncheckedCreateWithoutScenariosInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutScenariosInput = {
@@ -19540,6 +19669,7 @@ export type UserUpdateWithoutScenariosInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutScenariosInput = {
@@ -19683,6 +19813,7 @@ export type UserUncheckedUpdateWithoutScenariosInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutServersInput = {
@@ -19825,6 +19956,7 @@ export type UserCreateWithoutServersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutServersInput = {
@@ -19968,6 +20100,7 @@ export type UserUncheckedCreateWithoutServersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutServersInput = {
@@ -20126,6 +20259,7 @@ export type UserUpdateWithoutServersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutServersInput = {
@@ -20269,6 +20403,7 @@ export type UserUncheckedUpdateWithoutServersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSmartIconsInput = {
@@ -20411,6 +20546,7 @@ export type UserCreateWithoutSmartIconsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSmartIconsInput = {
@@ -20554,6 +20690,7 @@ export type UserUncheckedCreateWithoutSmartIconsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSmartIconsInput = {
@@ -20712,6 +20849,7 @@ export type UserUpdateWithoutSmartIconsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSmartIconsInput = {
@@ -20855,6 +20993,7 @@ export type UserUncheckedUpdateWithoutSmartIconsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThemesInput = {
@@ -20997,6 +21136,7 @@ export type UserCreateWithoutThemesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThemesInput = {
@@ -21140,6 +21280,7 @@ export type UserUncheckedCreateWithoutThemesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThemesInput = {
@@ -21298,6 +21439,7 @@ export type UserUpdateWithoutThemesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThemesInput = {
@@ -21441,6 +21583,7 @@ export type UserUncheckedUpdateWithoutThemesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStylistClientsInput = {
@@ -21583,6 +21726,7 @@ export type UserCreateWithoutStylistClientsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStylistClientsInput = {
@@ -21726,6 +21870,7 @@ export type UserUncheckedCreateWithoutStylistClientsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStylistClientsInput = {
@@ -21884,6 +22029,7 @@ export type UserUpdateWithoutStylistClientsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStylistClientsInput = {
@@ -22027,6 +22173,7 @@ export type UserUncheckedUpdateWithoutStylistClientsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStylistAppointmentsInput = {
@@ -22169,6 +22316,7 @@ export type UserCreateWithoutStylistAppointmentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
@@ -22312,6 +22460,7 @@ export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStylistAppointmentsInput = {
@@ -22470,6 +22619,7 @@ export type UserUpdateWithoutStylistAppointmentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
@@ -22613,6 +22763,7 @@ export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutArtJobsInput = {
@@ -22755,6 +22906,7 @@ export type UserCreateWithoutArtJobsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutArtJobsInput = {
@@ -22898,6 +23050,7 @@ export type UserUncheckedCreateWithoutArtJobsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutArtJobsInput = {
@@ -23056,6 +23209,7 @@ export type UserUpdateWithoutArtJobsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtJobsInput = {
@@ -23199,6 +23353,7 @@ export type UserUncheckedUpdateWithoutArtJobsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutKarmaTransactionsInput = {
@@ -23341,6 +23496,7 @@ export type UserCreateWithoutKarmaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
@@ -23484,6 +23640,7 @@ export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutKarmaTransactionsInput = {
@@ -23642,6 +23799,7 @@ export type UserUpdateWithoutKarmaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
@@ -23785,6 +23943,7 @@ export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReferredByInput = {
@@ -23927,6 +24086,7 @@ export type UserCreateWithoutReferredByInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReferredByInput = {
@@ -24070,6 +24230,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReferredByInput = {
@@ -24217,6 +24378,7 @@ export type UserCreateWithoutReferralsMadeInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReferralsMadeInput = {
@@ -24360,6 +24522,7 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReferralsMadeInput = {
@@ -24518,6 +24681,7 @@ export type UserUpdateWithoutReferredByInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferredByInput = {
@@ -24661,6 +24825,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReferralsMadeInput = {
@@ -24814,6 +24979,7 @@ export type UserUpdateWithoutReferralsMadeInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferralsMadeInput = {
@@ -24957,6 +25123,7 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRelationsReceivedInput = {
@@ -25099,6 +25266,7 @@ export type UserCreateWithoutRelationsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRelationsReceivedInput = {
@@ -25242,6 +25410,7 @@ export type UserUncheckedCreateWithoutRelationsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRelationsReceivedInput = {
@@ -25389,6 +25558,7 @@ export type UserCreateWithoutRelationsOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRelationsOwnedInput = {
@@ -25532,6 +25702,7 @@ export type UserUncheckedCreateWithoutRelationsOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRelationsOwnedInput = {
@@ -25690,6 +25861,7 @@ export type UserUpdateWithoutRelationsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
@@ -25833,6 +26005,7 @@ export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRelationsOwnedInput = {
@@ -25986,6 +26159,7 @@ export type UserUpdateWithoutRelationsOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
@@ -26129,6 +26303,7 @@ export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserRolesInput = {
@@ -26271,6 +26446,7 @@ export type UserCreateWithoutUserRolesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserRolesInput = {
@@ -26414,6 +26590,7 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserRolesInput = {
@@ -26572,6 +26749,7 @@ export type UserUpdateWithoutUserRolesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserRolesInput = {
@@ -26715,6 +26893,7 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChallengesInput = {
@@ -26857,6 +27036,7 @@ export type UserCreateWithoutChallengesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChallengesInput = {
@@ -27000,6 +27180,7 @@ export type UserUncheckedCreateWithoutChallengesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChallengesInput = {
@@ -27158,6 +27339,7 @@ export type UserUpdateWithoutChallengesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChallengesInput = {
@@ -27301,6 +27483,7 @@ export type UserUncheckedUpdateWithoutChallengesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeRunsInput = {
@@ -27443,6 +27626,7 @@ export type UserCreateWithoutLifeRunsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeRunsInput = {
@@ -27586,6 +27770,7 @@ export type UserUncheckedCreateWithoutLifeRunsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeRunsInput = {
@@ -27744,6 +27929,7 @@ export type UserUpdateWithoutLifeRunsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeRunsInput = {
@@ -27887,6 +28073,7 @@ export type UserUncheckedUpdateWithoutLifeRunsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeAchievementUnlocksInput = {
@@ -28029,6 +28216,7 @@ export type UserCreateWithoutLifeAchievementUnlocksInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
@@ -28172,6 +28360,7 @@ export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeAchievementUnlocksInput = {
@@ -28330,6 +28519,7 @@ export type UserUpdateWithoutLifeAchievementUnlocksInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
@@ -28473,6 +28663,7 @@ export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAquariumsInput = {
@@ -28615,6 +28806,7 @@ export type UserCreateWithoutAquariumsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAquariumsInput = {
@@ -28758,6 +28950,7 @@ export type UserUncheckedCreateWithoutAquariumsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAquariumsInput = {
@@ -28916,6 +29109,7 @@ export type UserUpdateWithoutAquariumsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAquariumsInput = {
@@ -29059,6 +29253,7 @@ export type UserUncheckedUpdateWithoutAquariumsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAquariumCodexEntriesInput = {
@@ -29201,6 +29396,7 @@ export type UserCreateWithoutAquariumCodexEntriesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
@@ -29344,6 +29540,7 @@ export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAquariumCodexEntriesInput = {
@@ -29502,6 +29699,7 @@ export type UserUpdateWithoutAquariumCodexEntriesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
@@ -29645,6 +29843,7 @@ export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMonstersInput = {
@@ -29787,6 +29986,7 @@ export type UserCreateWithoutMonstersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMonstersInput = {
@@ -29930,6 +30130,7 @@ export type UserUncheckedCreateWithoutMonstersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMonstersInput = {
@@ -30088,6 +30289,7 @@ export type UserUpdateWithoutMonstersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonstersInput = {
@@ -30231,6 +30433,7 @@ export type UserUncheckedUpdateWithoutMonstersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuthTokensInput = {
@@ -30373,6 +30576,7 @@ export type UserCreateWithoutAuthTokensInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthTokensInput = {
@@ -30516,6 +30720,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthTokensInput = {
@@ -30674,6 +30879,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthTokensInput = {
@@ -30817,6 +31023,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAgentCredentialsInput = {
@@ -30959,6 +31166,7 @@ export type UserCreateWithoutAgentCredentialsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAgentCredentialsInput = {
@@ -31102,6 +31310,7 @@ export type UserUncheckedCreateWithoutAgentCredentialsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAgentCredentialsInput = {
@@ -31260,6 +31469,7 @@ export type UserUpdateWithoutAgentCredentialsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
@@ -31403,6 +31613,7 @@ export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInInput = {
@@ -31545,6 +31756,7 @@ export type UserCreateWithoutConversationsInInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInInput = {
@@ -31688,6 +31900,7 @@ export type UserUncheckedCreateWithoutConversationsInInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInInput = {
@@ -31846,6 +32059,7 @@ export type UserUpdateWithoutConversationsInInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInInput = {
@@ -31989,6 +32203,7 @@ export type UserUncheckedUpdateWithoutConversationsInInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -32131,6 +32346,7 @@ export type UserCreateWithoutSentMessagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -32274,6 +32490,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -32432,6 +32649,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -32575,6 +32793,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutActedNotificationsInput = {
@@ -32717,6 +32936,7 @@ export type UserCreateWithoutActedNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutActedNotificationsInput = {
@@ -32860,6 +33080,7 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutActedNotificationsInput = {
@@ -33007,6 +33228,7 @@ export type UserCreateWithoutNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -33150,6 +33372,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -33308,6 +33531,7 @@ export type UserUpdateWithoutActedNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActedNotificationsInput = {
@@ -33451,6 +33675,7 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutNotificationsInput = {
@@ -33604,6 +33829,7 @@ export type UserUpdateWithoutNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -33747,6 +33973,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGithubInstallationsInput = {
@@ -33889,6 +34116,7 @@ export type UserCreateWithoutGithubInstallationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGithubInstallationsInput = {
@@ -34032,6 +34260,7 @@ export type UserUncheckedCreateWithoutGithubInstallationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGithubInstallationsInput = {
@@ -34190,6 +34419,7 @@ export type UserUpdateWithoutGithubInstallationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
@@ -34333,6 +34563,7 @@ export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAppReposInput = {
@@ -34475,6 +34706,7 @@ export type UserCreateWithoutAppReposInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAppReposInput = {
@@ -34618,6 +34850,7 @@ export type UserUncheckedCreateWithoutAppReposInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAppReposInput = {
@@ -34776,6 +35009,7 @@ export type UserUpdateWithoutAppReposInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAppReposInput = {
@@ -34919,6 +35153,7 @@ export type UserUncheckedUpdateWithoutAppReposInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSpaceCouchAlienGuideInput = {
@@ -35061,6 +35296,7 @@ export type UserCreateWithoutSpaceCouchAlienGuideInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
@@ -35204,6 +35440,7 @@ export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSpaceCouchAlienGuideInput = {
@@ -35362,6 +35599,7 @@ export type UserUpdateWithoutSpaceCouchAlienGuideInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
@@ -35505,6 +35743,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
@@ -35647,6 +35886,7 @@ export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
@@ -35790,6 +36030,7 @@ export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSpaceCouchVoyageSaveInput = {
@@ -35948,6 +36189,7 @@ export type UserUpdateWithoutSpaceCouchVoyageSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
@@ -36091,6 +36333,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSlimeCityAccountInput = {
@@ -36233,6 +36476,7 @@ export type UserCreateWithoutSlimeCityAccountInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
@@ -36376,6 +36620,7 @@ export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSlimeCityAccountInput = {
@@ -36534,6 +36779,7 @@ export type UserUpdateWithoutSlimeCityAccountInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
@@ -36677,6 +36923,7 @@ export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutZuzuGamebookSaveInput = {
@@ -36819,6 +37066,7 @@ export type UserCreateWithoutZuzuGamebookSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
@@ -36962,6 +37210,7 @@ export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutZuzuGamebookSaveInput = {
@@ -37120,6 +37369,7 @@ export type UserUpdateWithoutZuzuGamebookSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
@@ -37263,6 +37513,7 @@ export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSlimeCityMatchesInput = {
@@ -37405,6 +37656,7 @@ export type UserCreateWithoutSlimeCityMatchesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
@@ -37548,6 +37800,7 @@ export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSlimeCityMatchesInput = {
@@ -37706,6 +37959,7 @@ export type UserUpdateWithoutSlimeCityMatchesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
@@ -37849,6 +38103,7 @@ export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutArcadeCabinetSavesInput = {
@@ -37991,6 +38246,7 @@ export type UserCreateWithoutArcadeCabinetSavesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
@@ -38134,6 +38390,7 @@ export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutArcadeCabinetSavesInput = {
@@ -38292,6 +38549,7 @@ export type UserUpdateWithoutArcadeCabinetSavesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
@@ -38435,6 +38693,7 @@ export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAsyncGameMatchMembersInput = {
@@ -38577,6 +38836,7 @@ export type UserCreateWithoutAsyncGameMatchMembersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
@@ -38720,6 +38980,7 @@ export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAsyncGameMatchMembersInput = {
@@ -38878,6 +39139,7 @@ export type UserUpdateWithoutAsyncGameMatchMembersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
@@ -39021,6 +39283,7 @@ export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamRequestsInput = {
@@ -39163,6 +39426,7 @@ export type UserCreateWithoutDailyDreamRequestsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
@@ -39306,6 +39570,7 @@ export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamRequestsInput = {
@@ -39464,6 +39729,7 @@ export type UserUpdateWithoutDailyDreamRequestsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
@@ -39607,6 +39873,7 @@ export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSerendipityCommandsInput = {
@@ -39749,6 +40016,7 @@ export type UserCreateWithoutSerendipityCommandsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
@@ -39892,6 +40160,7 @@ export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSerendipityCommandsInput = {
@@ -40050,6 +40319,7 @@ export type UserUpdateWithoutSerendipityCommandsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
@@ -40193,6 +40463,7 @@ export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamArtSetsInput = {
@@ -40335,6 +40606,7 @@ export type UserCreateWithoutDailyDreamArtSetsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
@@ -40478,6 +40750,7 @@ export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamArtSetsInput = {
@@ -40636,6 +40909,7 @@ export type UserUpdateWithoutDailyDreamArtSetsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
@@ -40779,6 +41053,7 @@ export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamFeedbackInput = {
@@ -40921,6 +41196,7 @@ export type UserCreateWithoutDailyDreamFeedbackInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
@@ -41064,6 +41340,7 @@ export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamFeedbackInput = {
@@ -41222,6 +41499,7 @@ export type UserUpdateWithoutDailyDreamFeedbackInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
@@ -41365,6 +41643,7 @@ export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamPitchReactionsInput = {
@@ -41507,6 +41786,7 @@ export type UserCreateWithoutDailyDreamPitchReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
@@ -41650,6 +41930,7 @@ export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPitchReactionsInput = {
@@ -41808,6 +42089,7 @@ export type UserUpdateWithoutDailyDreamPitchReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
@@ -41951,6 +42233,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyDreamCommentsInput = {
@@ -42093,6 +42376,7 @@ export type UserCreateWithoutDailyDreamCommentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
@@ -42236,6 +42520,7 @@ export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamCommentsInput = {
@@ -42394,6 +42679,7 @@ export type UserUpdateWithoutDailyDreamCommentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
@@ -42537,6 +42823,7 @@ export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCharacterVoiceSettingsInput = {
@@ -42679,6 +42966,7 @@ export type UserCreateWithoutCharacterVoiceSettingsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
@@ -42822,6 +43110,7 @@ export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCharacterVoiceSettingsInput = {
@@ -42980,6 +43269,7 @@ export type UserUpdateWithoutCharacterVoiceSettingsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
@@ -43123,6 +43413,597 @@ export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
   DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutHolodeckPlayerAvatarInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutHolodeckPlayerAvatarInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutHolodeckPlayerAvatarInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedCreateWithoutHolodeckPlayerAvatarInput>
+}
+
+export type UserUpsertWithoutHolodeckPlayerAvatarInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedCreateWithoutHolodeckPlayerAvatarInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutHolodeckPlayerAvatarInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutHolodeckPlayerAvatarInput, Prisma.UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput>
+}
+
+export type UserUpdateWithoutHolodeckPlayerAvatarInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyArtImageInput = {
@@ -43341,6 +44222,7 @@ export type UserUpdateWithoutArtImageInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtImageInput = {
@@ -43484,6 +44366,7 @@ export type UserUncheckedUpdateWithoutArtImageInput = {
   DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutArtImageInput = {
@@ -44285,6 +45168,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   DailyDreamArtSets?: boolean | Prisma.User$DailyDreamArtSetsArgs<ExtArgs>
   SerendipityCommands?: boolean | Prisma.User$SerendipityCommandsArgs<ExtArgs>
   CharacterVoiceSettings?: boolean | Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>
+  HolodeckPlayerAvatar?: boolean | Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -44437,6 +45321,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   DailyDreamArtSets?: boolean | Prisma.User$DailyDreamArtSetsArgs<ExtArgs>
   SerendipityCommands?: boolean | Prisma.User$SerendipityCommandsArgs<ExtArgs>
   CharacterVoiceSettings?: boolean | Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>
+  HolodeckPlayerAvatar?: boolean | Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -44511,6 +45396,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     DailyDreamArtSets: Prisma.$DailyDreamArtSetPayload<ExtArgs>[]
     SerendipityCommands: Prisma.$SerendipityCommandPayload<ExtArgs>[]
     CharacterVoiceSettings: Prisma.$CharacterVoiceSettingPayload<ExtArgs>[]
+    HolodeckPlayerAvatar: Prisma.$HolodeckPlayerAvatarPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -44995,6 +45881,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   DailyDreamArtSets<T extends Prisma.User$DailyDreamArtSetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$DailyDreamArtSetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyDreamArtSetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SerendipityCommands<T extends Prisma.User$SerendipityCommandsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SerendipityCommandsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SerendipityCommandPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   CharacterVoiceSettings<T extends Prisma.User$CharacterVoiceSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CharacterVoiceSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  HolodeckPlayerAvatar<T extends Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>>): Prisma.Prisma__HolodeckPlayerAvatarClient<runtime.Types.Result.GetResult<Prisma.$HolodeckPlayerAvatarPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -47045,6 +47932,25 @@ export type User$CharacterVoiceSettingsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.CharacterVoiceSettingScalarFieldEnum | Prisma.CharacterVoiceSettingScalarFieldEnum[]
+}
+
+/**
+ * User.HolodeckPlayerAvatar
+ */
+export type User$HolodeckPlayerAvatarArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HolodeckPlayerAvatar
+   */
+  select?: Prisma.HolodeckPlayerAvatarSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HolodeckPlayerAvatar
+   */
+  omit?: Prisma.HolodeckPlayerAvatarOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HolodeckPlayerAvatarInclude<ExtArgs> | null
+  where?: Prisma.HolodeckPlayerAvatarWhereInput
 }
 
 /**

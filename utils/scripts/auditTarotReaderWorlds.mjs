@@ -33,6 +33,14 @@ const slots = [
   'ornaments-frame',
 ]
 const expectedDecks = ['superkate', 'kind-robots', 'zuzu']
+// Original Kind world retains its established public UI art as a fallback.
+// The four new worlds still require their own guest-visible job images.
+const kindFallback = {
+  hero: '/images/generated/2026/11/artimage-283289-a7b50e0b.webp',
+  horoscope: '/images/generated/2026/11/artimage-283292-96a576d0.webp',
+  deck: '/images/generated/2026/11/artimage-283294-ed5f41e6.webp',
+  collection: '/images/generated/2026/11/artimage-283295-09b9157c.webp',
+}
 const failures = []
 const observations = []
 const record = (check, error) => {
@@ -119,7 +127,7 @@ try {
       } else {
         await page
           .getByTestId('tarot-view-tabs')
-          .getByRole('button', { name: 'Welcome', exact: true })
+          .getByRole('tab', { name: 'Welcome', exact: true })
           .click()
       }
     }
@@ -176,6 +184,12 @@ try {
     observations.push({ label, ...result })
     await page.screenshot({ path: shots + '/' + label + '.png' })
     assert.ok(result.scrollWidth <= result.width + 2, 'Page scrolls sideways')
+    for (const selector of selectors) {
+      assert.ok(
+        result.rects.some((rect) => rect.selector === selector),
+        'Missing layout target: ' + selector,
+      )
+    }
     for (const r of result.rects) {
       assert.ok(
         r.width >= 20 && r.height >= 20,
@@ -191,7 +205,10 @@ try {
     }
   }
   const assertHero = async (id) => {
-    const expected = art[(id === 'kind' ? '' : id + '-') + 'scenes-hero']
+    const expected =
+      id === 'kind'
+        ? art['scenes-hero'] || kindFallback.hero
+        : art[id + '-scenes-hero']
     assert.ok(expected, 'Missing hero art for ' + id)
     const image = sanctuary.locator('.sanctuary-hero-art')
     await page.waitForFunction((expected) => {
@@ -227,21 +244,7 @@ try {
       const label = width + '-' + id
       await check(label + ' welcome', async () => {
         await selectWorld(index)
-        await assertHero(id)
         assert.equal(await deck.inputValue(), 'zuzu')
-        const rooms = sanctuary.locator('[data-room]')
-        assert.equal(await rooms.count(), 3)
-        for (const room of ['horoscope', 'deck', 'collection']) {
-          const image = rooms.filter({ has: page.locator('img') })
-          assert.ok((await image.count()) > 0)
-          const expected =
-            art[(id === 'kind' ? '' : id + '-') + 'scenes-' + room]
-          assert.ok(expected, 'Missing room art ' + room)
-          const roomImage = sanctuary
-            .locator('[data-room="' + room + '"] .sanctuary-room-art img')
-            .first()
-          assert.equal(await roomImage.getAttribute('src'), expected)
-        }
         await measure(label + '-welcome', [
           '.sanctuary-hero-art',
           '[data-testid="tarot-enter-reading"]',
@@ -250,6 +253,27 @@ try {
           '[data-room]',
           '.sanctuary-room-art',
         ])
+      })
+      await check(label + ' welcome artwork', async () => {
+        await selectWorld(index)
+        await assertHero(id)
+        const rooms = sanctuary.locator('[data-room]')
+        assert.equal(await rooms.count(), 3)
+        for (const room of ['horoscope', 'deck', 'collection']) {
+          const expected =
+            id === 'kind'
+              ? art['scenes-' + room] || kindFallback[room]
+              : art[id + '-scenes-' + room]
+          assert.ok(expected, 'Missing room art ' + room)
+          const roomImage = sanctuary
+            .locator('[data-room="' + room + '"] .sanctuary-room-art img')
+            .first()
+          await roomImage.waitFor({ state: 'visible' })
+          await roomImage.evaluate((img) => img.decode())
+          assert.equal(await roomImage.getAttribute('src'), expected)
+          assert.ok(await roomImage.evaluate((img) => img.naturalWidth > 0))
+        }
+        await page.screenshot({ path: shots + '/' + label + '-art.png' })
       })
       await check(label + ' daily reading', async () => {
         await selectWorld(index)

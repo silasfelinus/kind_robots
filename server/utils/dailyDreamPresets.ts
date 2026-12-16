@@ -324,7 +324,11 @@ export async function prepareDailyDreamPresetLine(
     },
     auth,
   )
-  const { digests } = await resolveDailyDreamOutputModels(auth, snapshot, snapshot.input)
+  const { digests } = await resolveDailyDreamOutputModels(
+    auth,
+    snapshot,
+    snapshot.input,
+  )
   const frozenSnapshot = {
     ...snapshot,
     ...(Object.keys(digests).length ? { _imageModelDigests: digests } : {}),
@@ -387,12 +391,21 @@ export async function enqueueDailyDreamPresetLine(
   const progress = await lineProgress(line)
   const ordinals = dailyDreamPresetOrdinals(line.quantity, progress.submitted)
   if (!ordinals.length) return { line: progress, requests: [] }
-  const { _imageModelDigests: rawDigests, ...rawSnapshot } = record(line.snapshot)
+  const { _imageModelDigests: rawDigests, ...rawSnapshot } = record(
+    line.snapshot,
+  )
   const snapshot = await resolveDailyDreamDraft(rawSnapshot, auth)
-  const expectedModels: DailyDreamImageModelDigests = rawDigests === undefined
-    ? {}
-    : parse(() => validateDailyDreamImageModelDigests(snapshot.input, rawDigests))
-  const { digests } = await resolveDailyDreamOutputModels(auth, snapshot, snapshot.input)
+  const expectedModels: DailyDreamImageModelDigests =
+    rawDigests === undefined
+      ? {}
+      : parse(() =>
+          validateDailyDreamImageModelDigests(snapshot.input, rawDigests),
+        )
+  const { digests } = await resolveDailyDreamOutputModels(
+    auth,
+    snapshot,
+    snapshot.input,
+  )
   assertDailyDreamImageModelDigests(digests, expectedModels)
   if (
     snapshot.isPublic !== line.isPublic ||
@@ -431,7 +444,12 @@ export async function enqueueDailyDreamPresetLine(
       )
         changed()
       try {
-        await submitDailyDreamRequest(row.id, row.revision, auth, expectedModels)
+        await submitDailyDreamRequest(
+          row.id,
+          row.revision,
+          auth,
+          expectedModels,
+        )
       } catch (error) {
         const concurrent = await prisma.dailyDreamRequest.findUnique({ where })
         if (

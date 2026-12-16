@@ -1,6 +1,10 @@
 import { createError } from 'h3'
 import prisma from './prisma'
-import { viewerShowsMature, visibilityWhere, type MaturityUser } from './contentAccess'
+import {
+  viewerShowsMature,
+  visibilityWhere,
+  type MaturityUser,
+} from './contentAccess'
 import { canonicalJson, sha256 } from './artJobProvenance'
 import { buildDailyDreamImageWorkflow } from './dailyDreamImageWorkflow'
 import {
@@ -8,12 +12,12 @@ import {
   type DailyDreamRequestInput,
 } from '~/utils/dailyDreamRequest'
 import type { DailyDreamImageModelDigests } from '~/utils/dailyDreamStoredInput'
-
-type ModelAuth = { user: MaturityUser; isAdmin: boolean }
 import {
   dailyDreamNamedCheckpoint,
   normalizeDailyDreamImageModel,
 } from '~/utils/dailyDreamImageModel'
+
+type ModelAuth = { user: MaturityUser; isAdmin: boolean }
 
 function unavailable(): never {
   throw createError({
@@ -130,7 +134,10 @@ export async function resolveDailyDreamOutputModels(
   scope: Scope,
   input: DailyDreamRequestInput,
 ) {
-  const models = new Map<string, Awaited<ReturnType<typeof resolveDailyDreamImageModel>>>()
+  const models = new Map<
+    string,
+    Awaited<ReturnType<typeof resolveDailyDreamImageModel>>
+  >()
   const entries: [string, string][] = []
   for (const output of input.outputs) {
     const choice = effectiveDailyDreamImageModel(input, output)
@@ -139,7 +146,12 @@ export async function resolveDailyDreamOutputModels(
     const wide = output.kind === 'Location' || output.kind === 'Scenario'
     // Capture the actual builder/profile and dimensions using a constant
     // prompt and seed. The ArtJob later freezes the real graph and seed.
-    const workflow = buildDailyDreamImageWorkflow(model, 'Stone tower', 42, wide)
+    const workflow = buildDailyDreamImageWorkflow(
+      model,
+      'Stone tower',
+      42,
+      wide,
+    )
     models.set(output.key, model)
     entries.push([output.key, sha256(canonicalJson({ model, workflow }))])
   }
@@ -153,6 +165,7 @@ export function assertDailyDreamImageModelDigests(
   if (canonicalJson(actual) !== canonicalJson(expected ?? {}))
     throw createError({
       statusCode: 400,
-      message: 'Selected image model changed or is unavailable. Rebuild the request.',
+      message:
+        'Selected image model changed or is unavailable. Rebuild the request.',
     })
 }

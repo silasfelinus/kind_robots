@@ -72,9 +72,10 @@ export function readDailyDreamStoredInput(value: unknown) {
       ]),
     )
   }
-  const imageModelDigests = rawModels === undefined
-    ? undefined
-    : validateDailyDreamImageModelDigests(input, rawModels)
+  const imageModelDigests =
+    rawModels === undefined
+      ? undefined
+      : validateDailyDreamImageModelDigests(input, rawModels)
   const recipeFields = {
     ...(recipeRolls ? { recipeRolls } : {}),
     ...(imageModelDigests ? { imageModelDigests } : {}),
@@ -126,10 +127,11 @@ export function validateDailyDreamImageModelDigests(
     .map((output) => output.key)
   if (
     Object.keys(entries).length !== keys.length ||
-    keys.some((key) =>
-      !Object.hasOwn(entries, key) ||
-      typeof entries[key] !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(entries[key] as string),
+    keys.some(
+      (key) =>
+        !Object.hasOwn(entries, key) ||
+        typeof entries[key] !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(entries[key] as string),
     )
   )
     throw new Error('Invalid image model snapshot.')
@@ -143,7 +145,12 @@ export function withDailyDreamImageModelDigests(
   return {
     ...input,
     ...(digests && Object.keys(digests).length
-      ? { [MODEL_DIGESTS_KEY]: validateDailyDreamImageModelDigests(input, digests) }
+      ? {
+          [MODEL_DIGESTS_KEY]: validateDailyDreamImageModelDigests(
+            input,
+            digests,
+          ),
+        }
       : {}),
   }
 }

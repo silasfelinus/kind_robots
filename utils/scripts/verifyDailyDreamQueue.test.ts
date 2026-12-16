@@ -1484,14 +1484,19 @@ const chosenArt = buildDailyDreamCreationArt({
 })
 const chosenPayload = JSON.parse(chosenArt.payload)
 assert.equal(chosenPayload.engine, 'comfy')
-assert.equal(chosenPayload.workflow['1'].inputs.ckpt_name, 'pony/test.safetensors')
+assert.equal(
+  chosenPayload.workflow['1'].inputs.ckpt_name,
+  'pony/test.safetensors',
+)
 assert.notEqual(chosenPayload.dreamStudioCreation.contextDigest, digest)
 
 const explicitInput = {
   ...normalizeDailyDreamInput(creationArgs.input),
   sharedImageModel: { engine: 'comfy' as const, checkpointId: 17 },
 }
-assert.throws(() => planDailyDreamCreation({ ...creationArgs, input: explicitInput }))
+assert.throws(() =>
+  planDailyDreamCreation({ ...creationArgs, input: explicitInput }),
+)
 const modelPlan = planDailyDreamCreation({
   ...creationArgs,
   input: explicitInput,

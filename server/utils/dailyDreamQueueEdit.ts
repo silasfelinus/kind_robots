@@ -57,7 +57,11 @@ export async function editQueuedDailyDream(
       message:
         'Queued edits preserve output types, output count and pitch count. Cancel and compose a new request to change the structure.',
     })
-  const { digests } = await resolveDailyDreamOutputModels(auth, draft, draft.input)
+  const { digests } = await resolveDailyDreamOutputModels(
+    auth,
+    draft,
+    draft.input,
+  )
   const result = await prisma.dailyDreamRequest.updateMany({
     where: {
       id,

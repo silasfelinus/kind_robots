@@ -89,7 +89,10 @@ export function buildDailyDreamCreationArt(input: {
   ]
   const model = spec.imageModel ?? { engine: 'krea2' as const }
   const allowance = compactArtReferenceAllowance(
-    compactArtReferenceBudget(model.engine, model.engine === 'comfy' ? model.family : null),
+    compactArtReferenceBudget(
+      model.engine,
+      model.engine === 'comfy' ? model.family : null,
+    ),
     contextClauses.length,
   )
   const base = text.artPrompt.replace(/\s+/g, ' ').trim()
@@ -101,21 +104,18 @@ export function buildDailyDreamCreationArt(input: {
   const promptString = [base, ...new Set(clauses)].join(', ')
   const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
   const wide = spec.kind === 'Location' || spec.kind === 'Scenario'
-  const workflow = buildDailyDreamImageWorkflow(
-    model,
-    promptString,
-    seed,
-    wide,
-  )
+  const workflow = buildDailyDreamImageWorkflow(model, promptString, seed, wide)
   const raw = {
     engine: model.engine,
     workflow,
-    ...(model.engine === 'comfy' ? {
-      resources: {
-        checkpointResourceId: model.checkpointId,
-        checkpointName: model.checkpoint,
-      },
-    } : {}),
+    ...(model.engine === 'comfy'
+      ? {
+          resources: {
+            checkpointResourceId: model.checkpointId,
+            checkpointName: model.checkpoint,
+          },
+        }
+      : {}),
     promptString,
     requestKey,
     save: {

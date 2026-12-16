@@ -32,7 +32,9 @@
           @click="choose(option.choice)"
         >
           {{ option.label }}
-          <span v-if="option.family" class="text-xs opacity-60">{{ option.family }}</span>
+          <span v-if="option.family" class="text-xs opacity-60">{{
+            option.family
+          }}</span>
         </button>
         <button
           v-if="nextAfter !== null"
@@ -100,8 +102,13 @@ function identity(choice?: DailyDreamImageModelChoice) {
 const selectedLabel = computed(() => {
   const choice = props.modelValue
   if (!choice) return props.defaultLabel
-  return options.value.find((option) => identity(option.choice) === identity(choice))?.label ??
-    (choice.engine === 'krea2' ? 'Krea 2 Turbo' : 'Checkpoint #' + choice.checkpointId)
+  return (
+    options.value.find((option) => identity(option.choice) === identity(choice))
+      ?.label ??
+    (choice.engine === 'krea2'
+      ? 'Krea 2 Turbo'
+      : 'Checkpoint #' + choice.checkpointId)
+  )
 })
 function choose(choice?: DailyDreamImageModelChoice) {
   if (props.disabled) return
@@ -121,7 +128,7 @@ async function load(reset: boolean) {
     const params = new URLSearchParams({
       public: String(props.isPublic),
       mature: String(props.isMature),
-      after: String(reset ? 0 : nextAfter.value ?? 0),
+      after: String(reset ? 0 : (nextAfter.value ?? 0)),
     })
     const result = await performFetch<Page>(
       '/api/daily-dream-studio/image-models?' + params,
@@ -134,14 +141,16 @@ async function load(reset: boolean) {
     options.value = [
       ...new Map(
         [...(reset ? [] : options.value), ...page].map((option) => [
-          identity(option.choice), option,
+          identity(option.choice),
+          option,
         ]),
       ).values(),
     ]
     nextAfter.value = result.data.nextAfter
   } catch (cause) {
     if (request === epoch)
-      error.value = cause instanceof Error ? cause.message : 'Image models unavailable.'
+      error.value =
+        cause instanceof Error ? cause.message : 'Image models unavailable.'
   } finally {
     if (request === epoch) loading.value = false
   }
@@ -158,5 +167,7 @@ watch(
   },
   { flush: 'sync' },
 )
-onBeforeUnmount(() => { epoch++ })
+onBeforeUnmount(() => {
+  epoch++
+})
 </script>

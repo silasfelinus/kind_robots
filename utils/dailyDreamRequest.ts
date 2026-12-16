@@ -276,7 +276,11 @@ export function normalizeDailyDreamInput(
     sharedFacetIds: facetIds(input.sharedFacetIds),
     sharedReferences,
     ...(input.sharedImageModel !== undefined
-      ? { sharedImageModel: normalizeDailyDreamImageModel(input.sharedImageModel) }
+      ? {
+          sharedImageModel: normalizeDailyDreamImageModel(
+            input.sharedImageModel,
+          ),
+        }
       : {}),
     ...(input.version === 2 ? { sharedIngredients } : {}),
     outputs,

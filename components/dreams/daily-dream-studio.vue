@@ -1126,7 +1126,9 @@ async function savePreset() {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
-      ...(sharedImageModel.value ? { sharedImageModel: sharedImageModel.value } : {}),
+      ...(sharedImageModel.value
+        ? { sharedImageModel: sharedImageModel.value }
+        : {}),
       outputs: outputs.value,
     })
     await presets.save(
@@ -1174,7 +1176,9 @@ async function saveDraft(submit = false) {
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
       sharedIngredients: sharedIngredients.value,
-      ...(sharedImageModel.value ? { sharedImageModel: sharedImageModel.value } : {}),
+      ...(sharedImageModel.value
+        ? { sharedImageModel: sharedImageModel.value }
+        : {}),
       outputs: outputs.value,
     })
     if (input.version === 2) {

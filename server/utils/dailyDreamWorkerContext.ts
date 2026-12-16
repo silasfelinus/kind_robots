@@ -68,7 +68,10 @@ export async function resolveDailyDreamWorkerContext(request: {
     scope,
     input,
   )
-  assertDailyDreamImageModelDigests(imageModels.digests, parsed.imageModelDigests)
+  assertDailyDreamImageModelDigests(
+    imageModels.digests,
+    parsed.imageModelDigests,
+  )
   const ids = [
     ...new Set([
       ...input.sharedFacetIds,

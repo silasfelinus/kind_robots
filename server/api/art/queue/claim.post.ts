@@ -90,6 +90,7 @@ type ClaimRequestBody = {
   supportsVideoRestyleStrength?: boolean | null
   supportsCompletionProof?: boolean | null
   agentVersion?: string | null
+  checkpointInventory?: unknown
   smartQueue?: boolean | null
   singleSlot?: boolean | null
 }
@@ -143,6 +144,7 @@ export default defineEventHandler(async (event) => {
       supportsAudio,
       engines,
       agentVersion: body?.agentVersion,
+      checkpointInventory: body?.checkpointInventory,
     })
 
     if (!engines.length) {

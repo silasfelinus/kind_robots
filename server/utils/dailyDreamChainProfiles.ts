@@ -6,6 +6,7 @@ import {
   type DailyDreamResolvedImageModel,
 } from './dailyDreamImageWorkflow'
 import type { TextJobDefaults } from './textJobContract'
+import type { RelayCheckpointEvidence } from './relayAgentRegistry'
 import {
   planDailyDreamRecipeChain,
   type DailyDreamChainStep,
@@ -16,6 +17,10 @@ type ProfileDependencies = {
   resolveImage: (choice: unknown) => Promise<DailyDreamResolvedImageModel>
   textDefaults: TextJobDefaults
   meshAdmissionEnabled: boolean
+  checkpointEvidence?: (
+    checkpoint: string,
+    needsInputImages: boolean,
+  ) => RelayCheckpointEvidence
 }
 
 export type DailyDreamChainProfileReceipt = {
@@ -24,6 +29,7 @@ export type DailyDreamChainProfileReceipt = {
   state: 'CONFIGURED_UNVERIFIED' | 'DEPENDENCY_PENDING' | 'PROVIDER_UNAVAILABLE'
   digest: string | null
   reason: string
+  rendererEvidence?: RelayCheckpointEvidence
 }
 
 function incompatible(): never {
@@ -98,15 +104,19 @@ export async function resolveDailyDreamChainProfiles(
               42,
               artifact.kind === 'location' || artifact.kind === 'scenario',
             )
-      profiles.push(
-        receipt(
-          step,
-          capability,
-          'CONFIGURED_UNVERIFIED',
-          'Catalog model resolved; renderer inventory and actual delivery are not verified.',
-          { model, workflow },
-        ),
+      const resolved = receipt(
+        step,
+        capability,
+        'CONFIGURED_UNVERIFIED',
+        'Catalog model resolved; actual rendering and weight identity are not verified.',
+        { model, workflow },
       )
+      if (model.engine === 'comfy' && dependencies.checkpointEvidence)
+        resolved.rendererEvidence = dependencies.checkpointEvidence(
+          model.checkpoint,
+          step.operation === 'character-sheet',
+        )
+      profiles.push(resolved)
     } else if (profile.lane === 'text') {
       if (profile.profileKey !== undefined && profile.profileKey !== 'default')
         incompatible()

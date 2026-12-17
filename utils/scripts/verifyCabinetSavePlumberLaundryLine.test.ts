@@ -56,7 +56,13 @@ const solid = (col: number, row: number) => stage.solid[row * stage.cols + col]!
 assert.equal(stage.cols, L.width)
 assert.equal(stage.start.row + 1, L.row)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
-assert.ok(L.gaps.length >= 10)
+assert.equal(L.gaps.length, 26)
+assert.ok(L.width >= 1000, 'two substantial rooftop districts')
+assert.ok(L.loft.right < LAUNDRY_DRAGON.from, 'chase begins beyond loft')
+assert.ok(
+  L.gaps.filter((gap) => gap.from >= LAUNDRY_DRAGON.from).length >= 10,
+  'extended forced-scroll chase',
+)
 assert.ok(
   L.gaps.some((gap) => gap.to - gap.from + 1 >= 9),
   'wide gaps',
@@ -224,9 +230,10 @@ for (const powered of [false, true]) {
   assert.equal(modeOf(run), 'clear', `connected clear (${powered})`)
   assert.equal(run.laundryTestDodges, 3)
   assert.equal(run.deaths, 0)
+  assert.ok(ticks / 60 >= 90, 'clean route is at least a short expert course')
   assert.ok(towerTop, 'climbed the water-tower roof')
   assert.ok(checkpointTicks > 0, 'water-tower checkpoint')
-  assert.ok(run.laundryDives > 0, 'the dragon pursues the connected route')
+  assert.ok(run.laundryDives >= 6, 'the dragon pursues the extended route')
   assert.ok(run.laundryDodges > 0, 'at least one telegraphed dive avoided')
   assert.equal(
     onLine.size,

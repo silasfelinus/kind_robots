@@ -500,7 +500,8 @@ export const useVideoStore = defineStore('videoStore', () => {
       : `video-generator:${crypto.randomUUID()}`
     if (!persistPendingReceipt(account, requestKey)) {
       state.status = 'error'
-      state.error = 'Cannot save a recoverable receipt in this tab. No render was submitted.'
+      state.error =
+        'Cannot save a recoverable receipt in this tab. No render was submitted.'
       return
     }
     submittingAccounts.add(account)

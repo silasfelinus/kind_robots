@@ -227,8 +227,12 @@ assert.doesNotMatch(workbench, /localStorage|sessionStorage/)
 const receiptEntries = new Map<string, string>()
 const receiptStorage = {
   getItem: (key: string) => receiptEntries.get(key) ?? null,
-  setItem: (key: string, value: string) => { receiptEntries.set(key, value) },
-  removeItem: (key: string) => { receiptEntries.delete(key) },
+  setItem: (key: string, value: string) => {
+    receiptEntries.set(key, value)
+  },
+  removeItem: (key: string) => {
+    receiptEntries.delete(key)
+  },
 }
 const receiptKey = privateVideo.requestKey
 const otherKey = 'video-generator:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
@@ -238,7 +242,10 @@ assert.equal(readPendingVideoReceipt(receiptStorage, 2), '')
 assert.equal(savePendingVideoReceipt(receiptStorage, 1, otherKey), false)
 assert.equal(clearPendingVideoReceipt(receiptStorage, 1, otherKey), false)
 assert.equal(savePendingVideoReceipt(receiptStorage, 2, otherKey), true)
-assert.equal(savePendingVideoReceipt(receiptStorage, 3, 'a private prompt'), false)
+assert.equal(
+  savePendingVideoReceipt(receiptStorage, 3, 'a private prompt'),
+  false,
+)
 assert.deepEqual([...receiptEntries.values()], [receiptKey, otherKey])
 assert.equal(clearPendingVideoReceipt(receiptStorage, 1, receiptKey), true)
 assert.equal(readPendingVideoReceipt(receiptStorage, 1), '')

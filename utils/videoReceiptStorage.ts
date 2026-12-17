@@ -1,6 +1,7 @@
 type ReceiptStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-const validReceipt = /^(?:video-generator|serendipity-video):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+const validReceipt =
+  /^(?:video-generator|serendipity-video):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 function receiptSlot(account: number): string {
   if (!Number.isSafeInteger(account) || account <= 0)

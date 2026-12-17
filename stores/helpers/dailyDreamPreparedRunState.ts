@@ -292,8 +292,10 @@ export function createDailyDreamPreparedRunState(
     resetPlan,
     loadRuns,
     prepare,
-    viewState: (row: DailyDreamPreparedRunSummary) => dailyDreamRunViewState(row, observed.value[row.id]),
-    canRetry: (row: DailyDreamPreparedRunSummary) => dailyDreamRunCanRetry(row, observed.value[row.id]),
+    viewState: (row: DailyDreamPreparedRunSummary) =>
+      dailyDreamRunViewState(row, observed.value[row.id]),
+    canRetry: (row: DailyDreamPreparedRunSummary) =>
+      dailyDreamRunCanRetry(row, observed.value[row.id]),
     advance,
     cancel,
   }

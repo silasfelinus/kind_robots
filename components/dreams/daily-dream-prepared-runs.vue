@@ -78,8 +78,12 @@
           />
           <p>
             {{ row.deliveredViews }} / {{ row.maxArtifacts }} views
-            attached<span v-if="viewState(row)"> · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span>
-            <span v-if="row.remainingRetries !== null"> · {{ row.remainingRetries }} retries left for this view</span>
+            attached<span v-if="viewState(row)">
+              · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span
+            >
+            <span v-if="row.remainingRetries !== null">
+              · {{ row.remainingRetries }} retries left for this view</span
+            >
           </p>
           <button
             v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
@@ -95,9 +99,7 @@
             }}
           </button>
           <button
-            v-if="
-              canRetry(row)
-            "
+            v-if="canRetry(row)"
             type="button"
             class="btn btn-outline btn-warning btn-xs"
             :disabled="busy"
@@ -161,15 +163,8 @@ const props = defineProps<{
   isMature: boolean
 }>()
 const runs = useDailyDreamPreparedRunStore()
-const {
-  rows,
-  nextBefore,
-  available,
-  preparing,
-  busy,
-  error,
-  prepared,
-} = storeToRefs(runs)
+const { rows, nextBefore, available, preparing, busy, error, prepared } =
+  storeToRefs(runs)
 const { loadRuns, cancel, advance, viewState, canRetry } = runs
 function prepare() {
   return runs.prepare({

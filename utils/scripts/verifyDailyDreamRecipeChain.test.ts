@@ -917,13 +917,45 @@ assert.ok(retryRuntime.includes('await requireDailyDreamMember(event)'))
 assert.ok(retryRuntime.includes('await retryDailyDreamSheetRun('))
 
 const observedJob = {
-  ...failedView, id: pilotUnit.jobId, userId: scope.userId,
-  projectSlug: 'daily-dream-studio', engine: 'COMFY',
-  attemptFingerprint: 'request:' + sha256('art-request-key:v1:' + pilotUnit.receipt.requestKey).slice(0, 56),
+  ...failedView,
+  id: pilotUnit.jobId,
+  userId: scope.userId,
+  projectSlug: 'daily-dream-studio',
+  engine: 'COMFY',
+  attemptFingerprint:
+    'request:' +
+    sha256('art-request-key:v1:' + pilotUnit.receipt.requestKey).slice(0, 56),
 }
-assert.deepEqual(projectDailyDreamCurrentView(pilotUnit, observedJob), { state: 'FAILED', retryAllowed: true, cancelAllowed: true })
-assert.deepEqual(projectDailyDreamCurrentView(pilotUnit, { ...observedJob, status: 'DONE', artImageId: 55 }), { state: 'AWAITING_DELIVERY', retryAllowed: false, cancelAllowed: false })
-assert.equal(projectDailyDreamCurrentView(pilotUnit, { ...observedJob, userId: 8 }).state, 'UNAVAILABLE')
-assert.equal(projectDailyDreamCurrentView(pilotUnit, { ...observedJob, attemptFingerprint: 'wrong' }).state, 'UNAVAILABLE')
-assert.equal(projectDailyDreamCurrentView(pilotUnit, undefined).state, 'UNAVAILABLE')
-assert.equal(projectDailyDreamCurrentView(recovered.units[0]!, { ...observedJob, id: 45 }).retryAllowed, false)
+assert.deepEqual(projectDailyDreamCurrentView(pilotUnit, observedJob), {
+  state: 'FAILED',
+  retryAllowed: true,
+  cancelAllowed: true,
+})
+assert.deepEqual(
+  projectDailyDreamCurrentView(pilotUnit, {
+    ...observedJob,
+    status: 'DONE',
+    artImageId: 55,
+  }),
+  { state: 'AWAITING_DELIVERY', retryAllowed: false, cancelAllowed: false },
+)
+assert.equal(
+  projectDailyDreamCurrentView(pilotUnit, { ...observedJob, userId: 8 }).state,
+  'UNAVAILABLE',
+)
+assert.equal(
+  projectDailyDreamCurrentView(pilotUnit, {
+    ...observedJob,
+    attemptFingerprint: 'wrong',
+  }).state,
+  'UNAVAILABLE',
+)
+assert.equal(
+  projectDailyDreamCurrentView(pilotUnit, undefined).state,
+  'UNAVAILABLE',
+)
+assert.equal(
+  projectDailyDreamCurrentView(recovered.units[0]!, { ...observedJob, id: 45 })
+    .retryAllowed,
+  false,
+)

@@ -17527,6 +17527,7 @@ export class PlumberRun implements ArcadeGameInstance {
             lighthouseInteriorArt(this.stage.code) ??
             calliopeBackdropArt(this.stage.code) ??
             clocktopBackdropArt(this.stage.code) ??
+            teahouseArt(this.stage.code)?.halls ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
             (chapelCourse(this.stage.code)

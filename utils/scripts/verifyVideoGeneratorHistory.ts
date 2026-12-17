@@ -205,7 +205,7 @@ const privateRoute = readFileSync(
 )
 assert.match(privateRoute, /await requireVoiceSettingUser\(event\)/)
 assert.match(privateRoute, /!viewerShowsMature\(auth.user\)/)
-assert.match(privateRoute, /event\.\$fetch\('\/api\/video\/generate'/)
+assert.match(privateRoute, /event\.\$fetch<VideoGenerateResponse, string>\(\s*'\/api\/video\/generate'/)
 const companion = readFileSync('components/pages/serendipity-page.vue', 'utf8')
 assert.match(companion, /SerendipityVideoWorkbench/)
 assert.match(companion, /openVideoDraft\(chatQuestion.value\)/)

@@ -9,6 +9,13 @@ import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { errorHandler } from '@/server/utils/error'
 import { privateVideoInput } from '@/utils/serendipityVideo'
 
+type VideoGenerateResponse = {
+  success: boolean
+  message: string
+  statusCode: number
+  data?: { jobId: number; status: string }
+}
+
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
@@ -27,7 +34,7 @@ export default defineEventHandler(async (event) => {
         statusCode: 403,
         message: 'Mature generation unavailable.',
       })
-    return await event.$fetch('/api/video/generate', {
+    return await event.$fetch<VideoGenerateResponse, string>('/api/video/generate', {
       method: 'POST',
       body: input,
     })

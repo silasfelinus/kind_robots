@@ -1,6 +1,6 @@
 <template>
   <section
-    class="kr-scroll grid min-h-0 flex-1 gap-3 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.7fr)]"
+    class="kr-scroll grid min-h-0 flex-1 gap-3 overflow-y-auto grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]"
     aria-label="Private video workbench"
     data-testid="serendipity-video-workbench"
   >

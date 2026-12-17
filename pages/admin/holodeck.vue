@@ -57,7 +57,7 @@
             "
             class="absolute inset-0 size-full object-cover"
             @load="recordPreviewLoad"
-            @error="failedArt = previewArt"
+            @error="recordPreviewError"
           />
           <div
             v-else
@@ -113,6 +113,23 @@
             Threshold art:
             {{
               previewArt && loadedArt === previewArt ? 'Loaded' : 'Unverified'
+            }}
+          </span>
+          <span
+            v-if="store.showThreshold"
+            class="text-xs opacity-70"
+            data-testid="holodeck-project-receipt"
+            role="status"
+          >
+            Project:
+            {{
+              store.projectReceipt === 'verified'
+                ? 'Placement verified'
+                : store.projectReceipt === 'mismatch'
+                  ? 'Placement mismatch'
+                  : store.projectReceipt === 'checking'
+                    ? 'Checking'
+                    : 'Unverified'
             }}
           </span>
           <span class="badge badge-warning badge-outline">Not connected</span>
@@ -259,6 +276,16 @@ function recordPreviewLoad(event: Event) {
     event.target.naturalWidth > 0
   ) {
     loadedArt.value = previewArt.value
+  }
+}
+
+function recordPreviewError(event: Event) {
+  if (
+    event.target instanceof HTMLImageElement &&
+    event.target.getAttribute('src') === previewArt.value
+  ) {
+    loadedArt.value = ''
+    failedArt.value = previewArt.value
   }
 }
 

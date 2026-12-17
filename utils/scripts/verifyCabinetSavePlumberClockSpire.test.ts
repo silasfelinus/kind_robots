@@ -296,16 +296,26 @@ for (const heroine of [0, 3]) {
   }
   assert.equal(clockSpireArt('7-laundry'), null)
   assert.equal(clockSpireArt(def.code), CLOCK_SPIRE_ART)
-  assert.equal(clockSpireBackdropArt(def.code, clock.col, false), CLOCK_SPIRE_ART.face)
+  assert.equal(
+    clockSpireBackdropArt(def.code, clock.col, false),
+    CLOCK_SPIRE_ART.face,
+  )
   assert.equal(clockSpireBackdropArt(def.code, clock.col + 25, false), null)
-  assert.equal(clockSpireBackdropArt(def.code, 2000, true), CLOCK_SPIRE_ART.cage)
+  assert.equal(
+    clockSpireBackdropArt(def.code, 2000, true),
+    CLOCK_SPIRE_ART.cage,
+  )
   assert.equal(clockSpireBackdropArt('7-laundry', clock.col, true), null)
   for (const [index, hand] of clock.hands.entries()) {
     assert.equal(
       clockSpireHandArt(def.code, hand.radius),
       index === 0 ? CLOCK_SPIRE_ART.minute : CLOCK_SPIRE_ART.hour,
     )
-    for (const [dx, dy] of [[48, 0], [0, -48], [-36, 48]] as const) {
+    for (const [dx, dy] of [
+      [48, 0],
+      [0, -48],
+      [-36, 48],
+    ] as const) {
       const slot = clockSpireHandSlot(dx, dy, 3, hand.radius)
       assert.ok(Math.abs(slot.x + slot.w - Math.hypot(dx, dy)) < 1e-8)
       assert.equal(slot.angle, Math.atan2(dy, dx))

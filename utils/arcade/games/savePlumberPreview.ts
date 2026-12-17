@@ -21500,7 +21500,10 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(p.x + p.w / 2, p.y + 4)
         g.stroke()
         const art =
-          p.clockHand && !this.customLevel && !this.endless && !this.highContrast
+          p.clockHand &&
+          !this.customLevel &&
+          !this.endless &&
+          !this.highContrast
             ? clockSpireHandArt(this.stage.code, p.clockHand.radius)
             : null
         const sprite = art ? keyedSprite(art) : null

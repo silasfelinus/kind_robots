@@ -25,6 +25,8 @@ import {
 
 import {
   summarizeDailyDreamPreparedRun,
+  dailyDreamRunCanRetry,
+  dailyDreamRunViewState,
   mergeDailyDreamPreparedRuns,
 } from '../dailyDreamPreparedRuns'
 
@@ -426,3 +428,14 @@ async function testSavedRunAccountIsolation() {
   }
 }
 await testSavedRunAccountIsolation()
+
+const failedSummary = { ...preparedSummary, status: 'ACTIVE', remainingRetries: 2,
+  currentView: { state: 'FAILED' as const, retryAllowed: true, cancelAllowed: true } }
+assert.equal(dailyDreamRunCanRetry(failedSummary), true)
+assert.equal(dailyDreamRunViewState(failedSummary, { revision: failedSummary.revision, state: 'RUNNING' }), 'FAILED')
+assert.equal(dailyDreamRunCanRetry({ ...failedSummary, remainingRetries: 0 }), false)
+assert.equal(dailyDreamRunCanRetry({ ...failedSummary, currentView: { state: 'FAILED', retryAllowed: false, cancelAllowed: false } }), false)
+assert.equal(dailyDreamRunCanRetry({ ...failedSummary, currentView: undefined }, { revision: failedSummary.revision, state: 'FAILED' }), true)
+assert.equal(dailyDreamRunCanRetry({ ...failedSummary, currentView: null }, { revision: failedSummary.revision, state: 'FAILED' }), false)
+assert.ok(savedRunRoute.includes('projectDailyDreamCurrentView'))
+assert.ok(!savedRunRoute.includes('payload: true'))

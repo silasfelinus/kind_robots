@@ -7,6 +7,8 @@ import {
   type FrozenDailyDreamRun,
 } from './dailyDreamChainRunContract'
 import type { DreamDerivativeReceipt } from './dailyDreamDerivativeReceipt'
+import { artRequestKeyFingerprint } from './artRequestKey'
+import { MAX_EXPLICIT_SHEET_RETRIES, type DailyDreamCurrentView } from '~/utils/dailyDreamPreparedRuns'
 
 export type SheetPin = {
   characterId: number
@@ -20,7 +22,6 @@ export type SheetUnit = {
   receipt: DreamDerivativeReceipt
   deliveredArtImageId: number | null
 }
-export const MAX_EXPLICIT_SHEET_RETRIES = 3
 export type SheetExecution = {
   version: 1
   pins: SheetPin[]
@@ -257,4 +258,27 @@ export function replaceFailedSheetUnit(
       },
     ],
   }
+}
+
+/** Bounded telemetry only, never authority to attach or admit work. The
+ * full payload and current source ACL are revalidated by the write endpoints. */
+export function projectDailyDreamCurrentView(unit: SheetUnit, job: {
+  id: number
+  userId: number
+  projectSlug: string | null
+  engine: string
+  attemptFingerprint: string | null
+  status: string
+  claimedAt: unknown
+  claimedBy: unknown
+  artImageId: unknown
+} | undefined): DailyDreamCurrentView {
+  const unavailable: DailyDreamCurrentView = { state: 'UNAVAILABLE', retryAllowed: false, cancelAllowed: false }
+  if (!job || unit.deliveredArtImageId !== null || job.id !== unit.jobId ||
+      job.userId !== unit.receipt.scope.userId || job.projectSlug !== 'daily-dream-studio' ||
+      job.engine !== 'COMFY' || job.attemptFingerprint !== artRequestKeyFingerprint(unit.receipt.requestKey))
+    return unavailable
+  if (job.status === 'DONE') return positive(job.artImageId) ? { ...unavailable, state: 'AWAITING_DELIVERY' } : unavailable
+  if (job.status !== 'PENDING' && job.status !== 'RUNNING' && job.status !== 'FAILED' && job.status !== 'CANCELLED') return unavailable
+  return { state: job.status, retryAllowed: canRetryDailyDreamSheetJob(job, unit), cancelAllowed: canCancelDailyDreamSheetJob(job) }
 }

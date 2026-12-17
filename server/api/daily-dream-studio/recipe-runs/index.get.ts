@@ -7,6 +7,7 @@ import {
 import { assertDailyDreamRunReplay } from '~/server/utils/dailyDreamChainRunContract'
 import { summarizeDailyDreamPreparedRun } from '~/utils/dailyDreamPreparedRuns'
 import { errorHandler } from '~/server/utils/error'
+import { readSheetSnapshot, projectDailyDreamCurrentView, type SheetUnit } from '~/server/utils/dailyDreamSheetExecutionContract'
 
 const PAGE_SIZE = 12
 
@@ -35,10 +36,27 @@ export default defineEventHandler(async (event) => {
       orderBy: { id: 'desc' },
       take: PAGE_SIZE + 1,
     })
+    const outstanding = new Map<number, SheetUnit>()
     const items = rows.slice(0, PAGE_SIZE).map((row) => {
       assertDailyDreamRunReplay(row, row.requestKey, row.requestDigest)
-      return summarizeDailyDreamPreparedRun(row)
+      const summary = summarizeDailyDreamPreparedRun(row)
+      if (summary.sheetExecutable && row.status === 'ACTIVE') {
+        const unit = readSheetSnapshot(row).execution?.units.at(-1)
+        if (unit && unit.deliveredArtImageId === null) outstanding.set(row.id, unit)
+      }
+      return summary
     })
+    // At most one outstanding view per displayed run, one owner-scoped query.
+    // Never fetch or expose base64 inputs, prompts, worker IDs or error logs.
+    const jobs = outstanding.size ? await prisma.artJob.findMany({
+      where: { id: { in: [...outstanding.values()].map(unit => unit.jobId) }, userId: auth.user.id!, projectSlug: 'daily-dream-studio' },
+      select: { id: true, userId: true, projectSlug: true, engine: true, attemptFingerprint: true, status: true, claimedAt: true, claimedBy: true, artImageId: true },
+    }) : []
+    const byId = new Map(jobs.map(job => [job.id, job]))
+    for (const item of items) {
+      const unit = outstanding.get(item.id)
+      item.currentView = unit ? projectDailyDreamCurrentView(unit, byId.get(unit.jobId)) : null
+    }
     return {
       success: true,
       data: {

@@ -69,15 +69,8 @@ jobs:
       - name: Capture autofix patch
         id: patch
         if: always() && steps.check.outcome != 'skipped'
-        env:
-          DATABASE_URL: 'mysql://user:pass@127.0.0.1:3306/kindrobots'
         run: |
           npm run format:changed
-          # Temporary, scoped regeneration for PR 7516; restore before merge.
-          if [ "${{ github.event.pull_request.number }}" = "7516" ] && [ "${{ github.event.pull_request.head.repo.full_name }}" = "$GITHUB_REPOSITORY" ]; then
-            npx --no-install prisma generate
-            git add -N -f -- prisma/generated/
-          fi
           # GITHUB_TOKEN cannot push workflow files; leave those to the printed patch.
           git diff --binary -- . ':(exclude).github/workflows' > "$RUNNER_TEMP/prettier-autofix.patch"
           if [ -s "$RUNNER_TEMP/prettier-autofix.patch" ]; then

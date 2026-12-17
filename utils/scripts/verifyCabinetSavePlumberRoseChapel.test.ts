@@ -421,4 +421,39 @@ for (const code of ['7-2', '8-3']) {
   }
 }
 
+// The Sky Siphon's halfway tower has its own recovery point.
+// Start on the dry approach, then climb with ordinary jump inputs.
+{
+  const def = CAMPAIGN.find((course) => course.code === '8-3')!
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  const flagX = 242.5 * TILE
+  const flag = run.checkpoints.find((checkpoint) => checkpoint.x === flagX)
+  assert.ok(flag, 'halfway tower checkpoint exists')
+  assert.equal(flag.y, 9 * TILE)
+  assert.equal(flag.reached, false)
+  run.hero = {
+    x: 234.5 * TILE,
+    y: 17 * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  run.ground = true
+  assert.ok(jumpTo(run, 236.5, 14), 'first tower ledge')
+  assert.ok(jumpTo(run, 238.5, 11), 'second tower ledge')
+  assert.ok(jumpTo(run, 242.5, 9), 'halfway tower summit')
+  assert.ok(flag.reached, 'checkpoint reached by climbing')
+  assert.equal(run.deaths, 0)
+  ;(run as unknown as { die(): void }).die()
+  for (let i = 0; i < 400 && modeOf(run) !== 'play'; i++) frame(run)
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.deaths, 1)
+  assert.ok(Math.abs(run.hero.x - flagX) <= TILE)
+  assert.equal(feetRow(run), 9)
+  assert.ok(run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached)
+  console.log('Sky Siphon halfway tower: climb and checkpoint respawn')
+}
+
 console.log('Save the Plumber Rose Chapel route acceptance: ok')

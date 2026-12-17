@@ -980,12 +980,9 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
     readFileSync(new URL('../../components/' + file, import.meta.url), 'utf8')
   const duel = read('slime-city-pvp-game.vue')
   const hand = read('slime-city-clash-hand.vue')
-  assert.match(duel, /<SlimeCityClashHand[^>]*\bpersistent\b/)
-  assert.match(
-    hand,
-    /const isOpen = computed\(\s*\(\) =>\s*props\.persistent \|\|/,
-  )
-  assert.match(hand, /<Teleport v-if="!persistent"/)
+  assert.match(duel, /data-clash-hand-tray/)
+  assert.match(hand, /class="cxh open persistent"/)
+  assert.doesNotMatch(hand, /clash-hand-toggle|userClosed|userPeek/)
   assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
   assert.match(duel, /class="scpvp-hand-tray"/)
   assert.match(duel, /\.scpvp-hand-tray \{\s*grid-row: 4;/)
@@ -999,7 +996,7 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   )
   assert.match(
     duel,
-    /--hand-row: clamp\(38%, calc\(100% - 40vw - 2rem\), 75%\);/,
+    /--lane-height: min\(calc\(\(100cqw - 1\.5rem\) \/ 5\), 23cqh\);/,
   )
   assert.match(
     hand,

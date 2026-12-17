@@ -14,7 +14,13 @@ export type OverridePreset = {
 export type OverrideActor = { id: number; isAdmin: boolean }
 export type OverrideState = {
   revision: number
-  active: (OverridePreset & { appliedBy: number; appliedAt: number; expiresAt: number }) | null
+  active:
+    | (OverridePreset & {
+        appliedBy: number
+        appliedAt: number
+        expiresAt: number
+      })
+    | null
 }
 export type PersonalSettings = { muteAudio: boolean; reduceMotion: boolean }
 
@@ -28,13 +34,20 @@ function only(row: Record<string, unknown>, allowed: readonly string[]) {
     throw new Error('Unsupported override field.')
 }
 function boundedText(value: unknown, maximum: number, required = false) {
-  if (typeof value !== 'string' || value.length > maximum ||
-      (required && !value.trim())) throw new Error('Invalid override text.')
+  if (
+    typeof value !== 'string' ||
+    value.length > maximum ||
+    (required && !value.trim())
+  )
+    throw new Error('Invalid override text.')
   return value.trim()
 }
 function clock(now: number) {
-  if (!Number.isSafeInteger(now) || now < 0 ||
-      now > Number.MAX_SAFE_INTEGER - 3_600_000)
+  if (
+    !Number.isSafeInteger(now) ||
+    now < 0 ||
+    now > Number.MAX_SAFE_INTEGER - 3_600_000
+  )
     throw new Error('Invalid override clock.')
 }
 
@@ -44,14 +57,20 @@ export function parseOverridePreset(value: unknown): OverridePreset {
   if (row.audience !== 'active-sessions' && row.audience !== 'site-wide')
     throw new Error('Choose an explicit audience.')
   const duration = row.durationMinutes
-  if (typeof duration !== 'number' || !Number.isInteger(duration) ||
-      duration < 1 || duration > 60) throw new Error('Duration must be 1–60 minutes.')
+  if (
+    typeof duration !== 'number' ||
+    !Number.isInteger(duration) ||
+    duration < 1 ||
+    duration > 60
+  )
+    throw new Error('Duration must be 1–60 minutes.')
   const input = object(row.settings)
   only(input, ['muteAudio', 'reduceMotion'])
   const settings: OverrideSettings = {}
   for (const key of ['muteAudio', 'reduceMotion'] as const) {
     if (Object.hasOwn(input, key)) {
-      if (input[key] !== true) throw new Error('Overrides can only reduce sound or motion.')
+      if (input[key] !== true)
+        throw new Error('Overrides can only reduce sound or motion.')
       settings[key] = true
     }
   }
@@ -82,18 +101,27 @@ export function effectiveOverride(
   const active = included ? activeOverride(state, now) : null
   return {
     muteAudio: personal.muteAudio || active?.settings.muteAudio === true,
-    reduceMotion: personal.reduceMotion || active?.settings.reduceMotion === true,
+    reduceMotion:
+      personal.reduceMotion || active?.settings.reduceMotion === true,
   }
 }
 
 function authorize(actor: OverrideActor, ownerId: number) {
-  if (!Number.isSafeInteger(ownerId) || ownerId < 1 ||
-      actor.id !== ownerId || actor.isAdmin !== true)
+  if (
+    !Number.isSafeInteger(ownerId) ||
+    ownerId < 1 ||
+    actor.id !== ownerId ||
+    actor.isAdmin !== true
+  )
     throw new Error('Owner administrator required.')
 }
 function checkRevision(state: OverrideState, expected: number) {
-  if (!Number.isSafeInteger(state.revision) || state.revision < 0 ||
-      state.revision >= Number.MAX_SAFE_INTEGER || expected !== state.revision)
+  if (
+    !Number.isSafeInteger(state.revision) ||
+    state.revision < 0 ||
+    state.revision >= Number.MAX_SAFE_INTEGER ||
+    expected !== state.revision
+  )
     throw new Error('Override revision changed.')
 }
 
@@ -105,8 +133,14 @@ export function previewOverride(value: unknown, now: number) {
 
 export function simulateOverride(
   state: OverrideState,
-  command: { kind: 'apply'; preset: unknown; confirmed: boolean; expectedRevision: number } |
-           { kind: 'restore'; confirmed: boolean; expectedRevision: number },
+  command:
+    | {
+        kind: 'apply'
+        preset: unknown
+        confirmed: boolean
+        expectedRevision: number
+      }
+    | { kind: 'restore'; confirmed: boolean; expectedRevision: number },
   actor: OverrideActor,
   ownerId: number,
   now: number,
@@ -114,7 +148,8 @@ export function simulateOverride(
   authorize(actor, ownerId)
   clock(now)
   checkRevision(state, command.expectedRevision)
-  if (command.confirmed !== true) throw new Error('Explicit confirmation required.')
+  if (command.confirmed !== true)
+    throw new Error('Explicit confirmation required.')
   if (command.kind !== 'apply' && command.kind !== 'restore')
     throw new Error('Unknown override operation.')
   const previous = activeOverride(state, now)
@@ -122,15 +157,18 @@ export function simulateOverride(
     throw new Error('Restore the active override before replacing it.')
   if (command.kind === 'restore' && !state.active)
     throw new Error('No override to restore.')
-  const preview = command.kind === 'apply' ? previewOverride(command.preset, now) : null
+  const preview =
+    command.kind === 'apply' ? previewOverride(command.preset, now) : null
   const next: OverrideState = {
     revision: state.revision + 1,
-    active: preview ? {
-      ...preview.preset,
-      appliedBy: actor.id,
-      appliedAt: now,
-      expiresAt: preview.expiresAt,
-    } : null,
+    active: preview
+      ? {
+          ...preview.preset,
+          appliedBy: actor.id,
+          appliedAt: now,
+          expiresAt: preview.expiresAt,
+        }
+      : null,
   }
   return {
     state: next,

@@ -452,7 +452,9 @@ for (const code of ['7-2', '8-3']) {
   assert.equal(run.deaths, 1)
   assert.ok(Math.abs(run.hero.x - flagX) <= TILE)
   assert.equal(feetRow(run), 9)
-  assert.ok(run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached)
+  assert.ok(
+    run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached,
+  )
   console.log('Sky Siphon halfway tower: climb and checkpoint respawn')
 }
 

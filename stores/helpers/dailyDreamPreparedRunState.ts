@@ -70,9 +70,7 @@ export function createDailyDreamPreparedRunState(
     resetPlan()
   }
   function message(cause: unknown) {
-    return cause instanceof Error
-      ? cause.message
-      : 'Recipe run request failed.'
+    return cause instanceof Error ? cause.message : 'Recipe run request failed.'
   }
   async function loadRuns(reset: boolean) {
     if (

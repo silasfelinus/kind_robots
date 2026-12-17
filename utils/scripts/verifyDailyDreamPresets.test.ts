@@ -341,7 +341,10 @@ async function testSavedRunAccountIsolation() {
     await settle()
     reply(0, page([preparedSummary]))
     await oldLoad
-    assert.deepEqual(runs.rows.value.map((row) => row.id), [82])
+    assert.deepEqual(
+      runs.rows.value.map((row) => row.id),
+      [82],
+    )
     assert.equal(runs.available.value, true)
 
     const input = {
@@ -373,7 +376,10 @@ async function testSavedRunAccountIsolation() {
     reply(5, preparedFixture)
     await retry
     assert.equal(runs.prepared.value, null)
-    assert.deepEqual(runs.rows.value.map((row) => row.id), [41])
+    assert.deepEqual(
+      runs.rows.value.map((row) => row.id),
+      [41],
+    )
 
     const newPlan = runs.prepare(input)
     const thirdBody = JSON.parse(String(requests[6]!.options?.body))

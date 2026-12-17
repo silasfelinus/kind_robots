@@ -336,7 +336,9 @@ assert.match(studioTab, /^label: Dream Studio$/m)
 assert.match(studioTab, /^title: Dream Studio$/m)
 assert.match(studioTab, /^route: \/daily-dream-studio$/m)
 assert.match(studioTab, /^tabKey: daily-dream-studio$/m)
-assert.match(directory, /title: 'Dream Studio'/)
+// Owner direction 2026-12-17: Dream Studio left the homepage highlights; its
+// route and channel tab above remain the supported entry points.
+assert.doesNotMatch(directory, /title: 'Dream Studio'/)
 assert.ok(!studio.includes('Daily Dream Studio'))
 assert.ok(studio.includes('draft.schedule.etaDay'))
 assert.ok(studio.includes('draft.schedule.providerState.replaceAll'))

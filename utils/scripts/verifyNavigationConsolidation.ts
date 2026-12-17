@@ -658,6 +658,9 @@ assert.ok(
 )
 for (const route of [
   '/play/arcade',
+  '/play/tarot',
+  '/play/checkmate-chaos',
+  '/play/deepheart',
   '/play/shifting-desks',
   '/play/aquarium',
   '/play/memory',
@@ -724,6 +727,7 @@ for (const internal of [
   )
 }
 for (const route of [
+  '/daily-dream-studio',
   '/play/chessweeper',
   '/play/mandarin',
   '/play/ruler-hooked',

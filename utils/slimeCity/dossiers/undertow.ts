@@ -240,7 +240,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A grid with no dead wires. She keeps a running list of every dark streetlight in the Undertow, and each one she relights is a neighbor who gets to walk home in the light.',
     backstory:
       'She spliced overhead tram lines for thirty years, until the trams stopped and the company left the cables to rot in the culverts. Ida went down after them with cutters and a headlamp, fixing whatever she could reach for free. The Undertow hired her once it realized half its wiretaps ran through her patches anyway. She puts up with Needlefinger Nell, though she grumbles that Nell’s claws leave pinholes in perfectly good insulation.',
-    look: 'A lean, small adult catfish woman with long wire-thin whiskers, a wide flat mouth and sharp amber eyes, in a dripping yellow slicker with a headlamp strapped over her hood. Coils of copper line over one shoulder and wire cutters in hand. Focused, lips pressed tight. Yellow, copper and electric blue.',
+    look: 'A lean adult catfish woman in her forties with a broad flat catfish head, slick grey-green fish skin, long wire-thin whiskers, a wide lipless mouth and small sharp amber eyes, in a dripping yellow slicker with a headlamp strapped over her hood. Copper line coiled on one shoulder, wire cutters in hand. Yellow, copper and electric blue.',
     scenes: [
       'Perched on a culvert ledge in canal fog, she snips a frayed dead cable loose and splices a bright fresh copper line into a junction box, sparks hissing into the water below.',
       'Hanging from a rope under a canal bridge, she rewires a tangle of old lines into one humming relay spike glowing electric blue, discarded cable tumbling into the black water.',
@@ -537,7 +537,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'For the city to forget the one night he was famous. Every job finished unseen feels like scrubbing a little more of that old face off the world.',
     backstory:
       'Long ago he hosted a late-night game show on Slime City television, until a live broadcast went so badly wrong that his catchphrase became the city’s favorite insult. He walked into a storm drain the next morning and came out with no face, no name and no forwarding address. The Undertow calls him when a job must happen only once, and only from behind.',
-    look: 'A tall, slim adult man with a smooth blank featureless face under a wide-brimmed black hat, in a long dripping black raincoat with the collar turned up. Gloved hands and a thin silver blade catching magenta neon. Perfectly still posture, fog clinging to his ankles. Black, magenta and wet cobble grey.',
+    look: 'A tall, slim adult man whose head is a smooth, eyeless, mouthless blank oval like a mannequin’s, under a wide-brimmed black hat, in a long dripping black raincoat with the collar turned up. Gloved hands and a thin silver blade catching magenta neon. Perfectly still posture, fog clinging to his ankles. Black, magenta and wet cobble grey.',
     scenes: [
       'He rises silently from an open storm drain behind an unaware rival, his thin blade catching magenta neon, fog curling across the wet cobbles.',
       'He stands over a rival frozen stiff by his first strike, thin blade gleaming, fog swirling up from the drain where he rose, the rival’s hat already tucked politely under his arm.',

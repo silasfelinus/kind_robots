@@ -21,9 +21,12 @@ export function validPrivateVideoReference(value: unknown): value is string {
     typeof value === 'string' &&
     (value === '' ||
       (value.length <= Math.ceil(PRIVATE_VIDEO_MAX_IMAGE_BYTES / 3) * 4 + 32 &&
-        /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) &&
+        /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+          value,
+        ) &&
         ((value.length - value.indexOf(',') - 1) * 3) / 4 -
-          (value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0) <= PRIVATE_VIDEO_MAX_IMAGE_BYTES))
+          (value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0) <=
+          PRIVATE_VIDEO_MAX_IMAGE_BYTES))
   )
 }
 

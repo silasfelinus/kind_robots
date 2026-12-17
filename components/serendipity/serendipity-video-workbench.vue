@@ -100,26 +100,56 @@
         @change="chooseReference"
       />
       <div class="flex flex-col gap-2 rounded-xl border border-base-300 p-2">
-        <button class="btn btn-outline btn-sm" type="button"
+        <button
+          class="btn btn-outline btn-sm"
+          type="button"
           :disabled="video.recentArt.loading || loadingReference"
-          @click="loadRecent">
-          {{ video.recentArt.loading ? 'Loading your art…' : 'Browse my recent art' }}
+          @click="loadRecent"
+        >
+          {{
+            video.recentArt.loading
+              ? 'Loading your art…'
+              : 'Browse my recent art'
+          }}
         </button>
         <label v-if="recentVisible" class="text-xs">
           Your recent still images
-          <select class="select select-sm mt-1 w-full" :value="referenceId ?? ''"
-            :disabled="loadingReference" @change="chooseRecent">
+          <select
+            class="select select-sm mt-1 w-full"
+            :value="referenceId ?? ''"
+            :disabled="loadingReference"
+            @change="chooseRecent"
+          >
             <option value="" disabled>Choose a still image</option>
-            <option v-for="item in recentChoices" :key="item.artImageId" :value="item.artImageId">
-              #{{ item.artImageId }} · {{ item.isMature ? 'Mature' : 'Standard' }} · {{ (item.promptString || 'Untitled').slice(0, 80) }}
+            <option
+              v-for="item in recentChoices"
+              :key="item.artImageId"
+              :value="item.artImageId"
+            >
+              #{{ item.artImageId }} ·
+              {{ item.isMature ? 'Mature' : 'Standard' }} ·
+              {{ (item.promptString || 'Untitled').slice(0, 80) }}
             </option>
           </select>
         </label>
-        <p v-if="recentVisible && !recentChoices.length && !video.recentArt.loading" class="text-xs opacity-70">
+        <p
+          v-if="
+            recentVisible && !recentChoices.length && !video.recentArt.loading
+          "
+          class="text-xs opacity-70"
+        >
           No available recent stills.
         </p>
-        <p v-if="recentVisible && video.recentArt.error" class="text-xs text-error" role="alert">{{ video.recentArt.error }}</p>
-        <p v-if="referenceId" class="text-xs">Reference #{{ referenceId }}{{ referenceMature ? ' · Mature' : '' }}</p>
+        <p
+          v-if="recentVisible && video.recentArt.error"
+          class="text-xs text-error"
+          role="alert"
+        >
+          {{ video.recentArt.error }}
+        </p>
+        <p v-if="referenceId" class="text-xs">
+          Reference #{{ referenceId }}{{ referenceMature ? ' · Mature' : '' }}
+        </p>
       </div>
       <button
         v-if="reference"
@@ -141,7 +171,12 @@
         <option value="wan-startup-webp">Animated WebP</option>
       </select>
       <label v-if="canUseMature" class="flex items-center gap-2 text-sm">
-        <input v-model="mature" type="checkbox" class="toggle toggle-sm" :disabled="referenceMature" />
+        <input
+          v-model="mature"
+          type="checkbox"
+          class="toggle toggle-sm"
+          :disabled="referenceMature"
+        />
         Mature content
       </label>
       <p class="text-xs opacity-70">
@@ -210,10 +245,14 @@ let timer: ReturnType<typeof setInterval> | undefined
 const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
-const canUseMature = computed(() => user.showMature && !user.isMaturityRestricted)
+const canUseMature = computed(
+  () => user.showMature && !user.isMaturityRestricted,
+)
 const recentChoices = computed(() =>
   allowed.value && recentVisible.value
-    ? video.recentArt.items.filter((item) => !item.isMature || canUseMature.value)
+    ? video.recentArt.items.filter(
+        (item) => !item.isMature || canUseMature.value,
+      )
     : [],
 )
 const jobs = computed(() =>
@@ -266,7 +305,11 @@ async function chooseRecent(event: Event) {
   try {
     const frame = await video.loadArtImageFrame(id)
     if (revision !== referenceRevision || !allowed.value) return
-    if (!frame || !frame.dataUrl || !validPrivateVideoReference(frame.dataUrl)) {
+    if (
+      !frame ||
+      !frame.dataUrl ||
+      !validPrivateVideoReference(frame.dataUrl)
+    ) {
       error.value = 'Choose a still under 4 MB, or upload a smaller copy.'
       return
     }
@@ -277,7 +320,8 @@ async function chooseRecent(event: Event) {
     referenceMature.value = restricted
     if (restricted) mature.value = true
   } catch {
-    if (revision === referenceRevision) error.value = 'Could not load reference.'
+    if (revision === referenceRevision)
+      error.value = 'Could not load reference.'
   } finally {
     if (revision === referenceRevision) loadingReference.value = false
   }

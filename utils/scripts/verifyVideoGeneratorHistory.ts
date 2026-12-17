@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import type { ArtJob } from '~/prisma/generated/prisma/client'
-import { privateVideoInput, videoDraftIntent, validPrivateVideoReference } from '../serendipityVideo'
+import {
+  privateVideoInput,
+  videoDraftIntent,
+  validPrivateVideoReference,
+} from '../serendipityVideo'
 import {
   clearPendingVideoReceipt,
   readPendingVideoReceipt,
@@ -262,10 +266,22 @@ console.log(
 )
 
 assert.equal(validPrivateVideoReference('data:image/png;base64,aGVsbG8='), true)
-assert.equal(validPrivateVideoReference('data:image/svg+xml;base64,aGVsbG8='), false)
-assert.equal(validPrivateVideoReference('https://example.test/image.png'), false)
-assert.equal(validPrivateVideoReference('data:image/png;base64,' + 'A'.repeat(5592412)), false)
-assert.match(workbench, /video.fetchRecentArt\(canUseMature.value \? 'all' : 'sfw'\)/)
+assert.equal(
+  validPrivateVideoReference('data:image/svg+xml;base64,aGVsbG8='),
+  false,
+)
+assert.equal(
+  validPrivateVideoReference('https://example.test/image.png'),
+  false,
+)
+assert.equal(
+  validPrivateVideoReference('data:image/png;base64,' + 'A'.repeat(5592412)),
+  false,
+)
+assert.match(
+  workbench,
+  /video.fetchRecentArt\(canUseMature.value \? 'all' : 'sfw'\)/,
+)
 assert.match(workbench, /video.loadArtImageFrame\(id\)/)
 assert.match(workbench, /item.isMature \|\| frame.isMature/)
 assert.match(workbench, /:disabled="referenceMature"/)

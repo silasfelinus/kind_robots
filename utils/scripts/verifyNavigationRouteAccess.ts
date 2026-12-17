@@ -1089,7 +1089,9 @@ assert.ok(holodeckPage.includes('holodeck-threshold-art-receipt'))
 assert.ok(holodeckPage.includes('holodeck-picker-art-receipt'))
 assert.ok(holodeckPage.includes('holodeck-project-receipt'))
 assert.ok(holodeckStore.includes("'/api/projects/holodeck'"))
-assert.ok(holodeckStore.includes('project.liveUrl === placementLiveUrl(expected)'))
+assert.ok(
+  holodeckStore.includes('project.liveUrl === placementLiveUrl(expected)'),
+)
 assert.ok(holodeckStore.includes('loadedActor === actor'))
 assert.ok(holodeckStore.includes('roomName.value = previous.name'))
 assert.ok(holodeckStore.includes('function returnToThreshold()'))

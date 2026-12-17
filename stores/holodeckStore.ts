@@ -4,7 +4,10 @@ import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import type { DreamWithRelations } from '@/stores/dreamStore'
 import { renderableArtPath } from '@/utils/artImageSrc'
-import { getProjectPlacement, placementLiveUrl } from '@/utils/projectPlacements'
+import {
+  getProjectPlacement,
+  placementLiveUrl,
+} from '@/utils/projectPlacements'
 
 const IDENTITY_ART = { threshold: 289466, picker: 289467 } as const
 type IdentitySlot = keyof typeof IDENTITY_ART
@@ -22,9 +25,9 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     picker: '',
   })
   const showThreshold = ref(true)
-  const projectReceipt = ref<'checking' | 'verified' | 'mismatch' | 'unavailable'>(
-    'unavailable',
-  )
+  const projectReceipt = ref<
+    'checking' | 'verified' | 'mismatch' | 'unavailable'
+  >('unavailable')
   let loadedActor: number | null = null
   const ownedUrls = new Set<string>()
   let requestVersion = 0

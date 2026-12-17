@@ -1,0 +1,46 @@
+name: Dream Studio checkpoint evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/dream-studio-checkpoint-acceptance.yml'
+      - 'utils/scripts/auditDreamStudioCheckpoints.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dream-studio-checkpoint-acceptance.yml'
+      - 'utils/scripts/auditDreamStudioCheckpoints.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node utils/scripts/auditDreamStudioCheckpoints.mjs --self-test
+
+  acceptance:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: self-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify deployed catalog and relay evidence (read-only)
+        env:
+          KR_AUDIT_USERNAME: ${{ secrets.KR_AUDIT_USERNAME }}
+          KR_AUDIT_PASSWORD: ${{ secrets.KR_AUDIT_PASSWORD }}
+        run: node utils/scripts/auditDreamStudioCheckpoints.mjs

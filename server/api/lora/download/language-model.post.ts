@@ -168,6 +168,7 @@ async function complete(id: number, token: string, receipt: unknown) {
           userId: request.userId,
           isPublic: false,
           commercialSafe: false,
+          isMature: request.isMature,
         },
       })
     }

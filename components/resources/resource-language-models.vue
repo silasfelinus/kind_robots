@@ -4,6 +4,7 @@ import { performFetch } from '@/stores/utils'
 import {
   LANGUAGE_MODEL_REPOSITORIES,
   REVIEWED_OLLAMA_TAGS,
+  reviewedMatureOllamaTag,
 } from '~/utils/languageModelDiscovery'
 import {
   parseLanguageModelManifest,
@@ -32,6 +33,12 @@ const sizeBytes = ref<number | null>(null)
 const licenseId = ref('')
 const quantization = ref('')
 const confirmed = ref(false)
+const isMature = ref(false)
+const matureRequired = computed(() =>
+  engine.value === 'ollama'
+    ? reviewedMatureOllamaTag(reviewedTag.value)
+    : engine.value === 'manual' && reviewedMatureOllamaTag(tag.value),
+)
 const ollamaManifest = computed(() => {
   try {
     return parseLanguageModelManifest({
@@ -111,6 +118,7 @@ async function queue(manifest: LanguageModelManifest, card?: Card) {
       body: JSON.stringify({
         resourceType: 'LANGUAGE_MODEL',
         languageModelManifest: manifest,
+        isMature: isMature.value || matureRequired.value,
       }),
     })
     if (!response.success || !response.data) {
@@ -161,9 +169,27 @@ const statusLabel: Record<Card['status'], string> = {
           Verified manifests, private Resources, local D: storage.
         </p>
       </div>
-      <NuxtLink to="/resources?tab=downloads" class="btn btn-sm btn-outline">
-        Download queue
-      </NuxtLink>
+      <div class="flex flex-wrap gap-2">
+        <a
+          href="https://ollama.com/library"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-sm btn-outline"
+        >
+          Browse Ollama
+        </a>
+        <a
+          href="https://huggingface.co/models?library=gguf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-sm btn-outline"
+        >
+          Browse Hugging Face
+        </a>
+        <NuxtLink to="/resources?tab=downloads" class="btn btn-sm btn-outline">
+          Download queue
+        </NuxtLink>
+      </div>
     </header>
 
     <div class="flex shrink-0 flex-wrap gap-2">
@@ -199,6 +225,17 @@ const statusLabel: Record<Card['status'], string> = {
       </button>
     </div>
 
+    <label class="flex shrink-0 items-center gap-2 text-sm">
+      <input
+        :checked="isMature || matureRequired"
+        type="checkbox"
+        class="checkbox checkbox-sm"
+        :disabled="busy || loading || matureRequired"
+        @change="isMature = ($event.target as HTMLInputElement).checked"
+      />
+      Mature checkpoint (adult-oriented model)
+    </label>
+
     <p v-if="error" role="alert" class="kr-note kr-note-error p-2">
       {{ error }}
     </p>
@@ -212,21 +249,23 @@ const statusLabel: Record<Card['status'], string> = {
           v-if="engine === 'gguf'"
           class="flex min-w-0 flex-1 flex-col gap-1"
         >
-          <span class="kr-text-dim-xs">Publisher repository</span>
-          <select
-            v-model="repo"
-            class="kr-select-sm"
+          <span class="kr-text-dim-xs">Hugging Face publisher/model</span>
+          <input
+            v-model.trim="repo"
+            list="language-model-repos"
+            class="kr-input-sm"
+            placeholder="publisher/model-GGUF"
             :disabled="busy || loading"
-            @change="changeRepo"
-          >
+            @input="changeRepo"
+            @keydown.enter.prevent="discover"
+          />
+          <datalist id="language-model-repos">
             <option
               v-for="entry in LANGUAGE_MODEL_REPOSITORIES"
               :key="entry.repo"
               :value="entry.repo"
-            >
-              {{ entry.label }}
-            </option>
-          </select>
+            />
+          </datalist>
         </label>
         <label v-else class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="kr-text-dim-xs">Reviewed library tag</span>
@@ -255,8 +294,15 @@ const statusLabel: Record<Card['status'], string> = {
         </button>
       </div>
       <p class="kr-text-dim-xs">
-        Reviewed or publisher-declared quantization and license, exact byte
-        size, and full digest. Engine compatibility is tested separately.
+        <template v-if="engine === 'gguf'">
+          Enter a public Apache-2.0 text-generation GGUF repository. Only files
+          with verified revision, size and digest are offered.
+        </template>
+        <template v-else>
+          Browse the Ollama library for other tags; use Manual manifest for tags
+          not yet reviewed here.
+        </template>
+        Engine compatibility is tested separately.
       </p>
       <div class="kr-scroll min-h-0 flex-1 space-y-2 pr-1">
         <p v-if="!cards.length && !loading" class="kr-panel-muted-sm">

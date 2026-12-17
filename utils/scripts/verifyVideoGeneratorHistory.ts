@@ -286,15 +286,24 @@ assert.match(workbench, /video.loadArtImageFrame\(id\)/)
 assert.match(workbench, /item.isMature \|\| frame.isMature/)
 assert.match(workbench, /:disabled="referenceMature"/)
 
-const cancelRoute = readFileSync('server/api/video/jobs/[id]/cancel.post.ts', 'utf8')
+const cancelRoute = readFileSync(
+  'server/api/video/jobs/[id]/cancel.post.ts',
+  'utf8',
+)
 assert.match(cancelRoute, /await requireVoiceSettingUser\(event\)/)
 assert.match(cancelRoute, /summary.isMature && !viewerShowsMature\(auth.user\)/)
 assert.match(cancelRoute, /job.status !== 'PENDING'/)
 assert.match(cancelRoute, /prisma.artJob.updateMany\(/)
-assert.match(cancelRoute, /userId: auth.user.id,\s*status: 'PENDING',\s*claimedAt: null,\s*claimedBy: null,\s*artImageId: null,\s*attempts: job.attempts,\s*payload: job.payload/)
+assert.match(
+  cancelRoute,
+  /userId: auth.user.id,\s*status: 'PENDING',\s*claimedAt: null,\s*claimedBy: null,\s*artImageId: null,\s*attempts: job.attempts,\s*payload: job.payload/,
+)
 assert.match(cancelRoute, /cancelled.count !== 1/)
 assert.match(cancelRoute, /job.status === 'CANCELLED'/)
-assert.doesNotMatch(cancelRoute, /deleteMany|releaseLease|prisma.artJob.update\(/)
+assert.doesNotMatch(
+  cancelRoute,
+  /deleteMany|releaseLease|prisma.artJob.update\(/,
+)
 assert.match(store, /async function cancelPendingVideo/)
 assert.match(store, /selected.status !== 'PENDING'/)
 assert.match(workbench, /selected\?\.status === 'PENDING'/)

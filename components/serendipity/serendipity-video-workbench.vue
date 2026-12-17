@@ -70,7 +70,10 @@
           Refresh
         </button>
       </div>
-      <div v-if="selected?.status === 'PENDING'" class="flex flex-wrap items-center gap-2">
+      <div
+        v-if="selected?.status === 'PENDING'"
+        class="flex flex-wrap items-center gap-2"
+      >
         <button
           class="btn btn-outline btn-warning btn-sm"
           type="button"
@@ -79,7 +82,9 @@
         >
           Cancel queued render
         </button>
-        <span class="text-xs opacity-70">Available until the worker claims it.</span>
+        <span class="text-xs opacity-70"
+          >Available until the worker claims it.</span
+        >
       </div>
       <p v-else-if="selected?.status === 'RUNNING'" class="text-xs opacity-70">
         Rendering in progress. The worker must finish or acknowledge a stop.

@@ -25,8 +25,18 @@ export default defineEventHandler(async (event) => {
     if (!job || !summary || (summary.isMature && !viewerShowsMature(auth.user)))
       throw createError({ statusCode: 404, message: 'Video job unavailable.' })
     if (job.status === 'CANCELLED')
-      return { success: true, statusCode: 200, message: 'Render cancelled.', data: { id } }
-    if (job.status !== 'PENDING' || job.claimedAt !== null || job.claimedBy !== null || job.artImageId !== null)
+      return {
+        success: true,
+        statusCode: 200,
+        message: 'Render cancelled.',
+        data: { id },
+      }
+    if (
+      job.status !== 'PENDING' ||
+      job.claimedAt !== null ||
+      job.claimedBy !== null ||
+      job.artImageId !== null
+    )
       throw createError({
         statusCode: 409,
         message: 'Only unclaimed queued renders can be cancelled here.',
@@ -53,7 +63,12 @@ export default defineEventHandler(async (event) => {
         statusCode: 409,
         message: 'Render changed. Refresh its status before retrying.',
       })
-    return { success: true, statusCode: 200, message: 'Render cancelled.', data: { id } }
+    return {
+      success: true,
+      statusCode: 200,
+      message: 'Render cancelled.',
+      data: { id },
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

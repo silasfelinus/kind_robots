@@ -375,6 +375,7 @@ const websiteConfig = defineNuxtConfig({
     ...loadFirstFolderAliases(fileURLToPath(new URL('.', import.meta.url))),
     '/tzaddikim': { redirect: { to: '/tzaddik-gallery', statusCode: 302 } },
     '/memory': { redirect: { to: '/play/memory', statusCode: 301 } },
+    '/admin/chat-friend': { redirect: { to: '/serendipity', statusCode: 302 } },
     '/wonderlab': { redirect: { to: '/plan', statusCode: 301 } },
     '/storymaker': { redirect: { to: '/storybook', statusCode: 301 } },
     '/play/davinci': { redirect: { to: '/storybook', statusCode: 301 } },

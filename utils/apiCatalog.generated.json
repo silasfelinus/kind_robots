@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1037,
+  "endpointCount": 1054,
   "authCounts": {
     "public": 141,
     "optional": 80,
-    "user": 493,
-    "worker": 71,
-    "admin": 252
+    "user": 506,
+    "worker": 72,
+    "admin": 255
   },
   "sections": [
     {
@@ -141,7 +141,7 @@
       "key": "art",
       "label": "Art",
       "section": "art",
-      "count": 90
+      "count": 91
     },
     {
       "key": "auth",
@@ -201,7 +201,7 @@
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 15
+      "count": 16
     },
     {
       "key": "chatgpt",
@@ -267,7 +267,7 @@
       "key": "daily-dream-studio",
       "label": "Daily Dream Studio",
       "section": "stories",
-      "count": 33
+      "count": 43
     },
     {
       "key": "deepheart",
@@ -579,7 +579,7 @@
       "key": "serendipity",
       "label": "Serendipity",
       "section": "stories",
-      "count": 11
+      "count": 14
     },
     {
       "key": "server",
@@ -717,7 +717,7 @@
       "key": "users",
       "label": "Users",
       "section": "accounts",
-      "count": 22
+      "count": 24
     },
     {
       "key": "version",
@@ -2475,6 +2475,15 @@
     },
     {
       "method": "POST",
+      "path": "/api/art/queue/:id/mesh-complete",
+      "group": "art",
+      "section": "art",
+      "auth": "worker",
+      "summary": "Mesh complete (art queue).",
+      "file": "server/api/art/queue/[id]/mesh-complete.post.ts"
+    },
+    {
+      "method": "POST",
       "path": "/api/art/queue/:id/mesh-lease",
       "group": "art",
       "section": "art",
@@ -3788,6 +3797,15 @@
       "file": "server/api/chat-threads/partners.get.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/chat-threads/partners",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Partners (chat threads).",
+      "file": "server/api/chat-threads/partners.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/chat-threads/unread",
       "group": "chat-threads",
@@ -4823,6 +4841,15 @@
       "file": "server/api/daily-dream-studio/creations/[type]/[id]/art.get.ts"
     },
     {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/image-models",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio image models.",
+      "file": "server/api/daily-dream-studio/image-models.get.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/daily-dream-studio/pitches/:id/reaction",
       "group": "daily-dream-studio",
@@ -4830,6 +4857,69 @@
       "auth": "user",
       "summary": "Reaction (daily dream studio pitches).",
       "file": "server/api/daily-dream-studio/pitches/[id]/reaction.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/preset-batches",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio preset batches.",
+      "file": "server/api/daily-dream-studio/preset-batches/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/preset-batches",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Create daily dream studio preset batches.",
+      "file": "server/api/daily-dream-studio/preset-batches/index.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/preset-batches/:id/enqueue",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Enqueue (daily dream studio preset batches).",
+      "file": "server/api/daily-dream-studio/preset-batches/[id]/enqueue.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/preset-batches/overview",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio preset batches overview.",
+      "file": "server/api/daily-dream-studio/preset-batches/overview.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/presets",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio presets.",
+      "file": "server/api/daily-dream-studio/presets/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/presets",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Create daily dream studio presets.",
+      "file": "server/api/daily-dream-studio/presets/index.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/daily-dream-studio/presets/:key",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Update one daily dream studio preset by key.",
+      "file": "server/api/daily-dream-studio/presets/[key].patch.ts"
     },
     {
       "method": "POST",
@@ -4913,6 +5003,15 @@
       "file": "server/api/daily-dream-studio/queue/local-pitch-tick.post.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/recipe-profiles",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Read-only preflight.",
+      "file": "server/api/daily-dream-studio/recipe-profiles.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/daily-dream-studio/references",
       "group": "daily-dream-studio",
@@ -4974,6 +5073,15 @@
       "auth": "user",
       "summary": "Keep the Conductor agent to-do in step with whatever this call changed.",
       "file": "server/api/daily-dream-studio/requests/[id]/outputs/[key].patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/requests/:id/pitch-ingredients",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio requests pitch ingredients.",
+      "file": "server/api/daily-dream-studio/requests/[id]/pitch-ingredients.get.ts"
     },
     {
       "method": "GET",
@@ -7749,6 +7857,15 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/arr-queues",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity arr queues.",
+      "file": "server/api/serendipity/arr-queues.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/chat",
       "group": "serendipity",
       "section": "stories",
@@ -7791,6 +7908,24 @@
       "auth": "user",
       "summary": "Get one serendipity companion art by slot.",
       "file": "server/api/serendipity/companion-art/[slot].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/github",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity github.",
+      "file": "server/api/serendipity/github.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/plex",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity plex.",
+      "file": "server/api/serendipity/plex.get.ts"
     },
     {
       "method": "GET",
@@ -9456,6 +9591,24 @@
       "auth": "user",
       "summary": "Update users me consent.",
       "file": "server/api/users/me/consent.patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me/holodeck-avatar",
+      "group": "users",
+      "section": "accounts",
+      "auth": "user",
+      "summary": "Get users me holodeck avatar.",
+      "file": "server/api/users/me/holodeck-avatar.get.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/users/me/holodeck-avatar",
+      "group": "users",
+      "section": "accounts",
+      "auth": "user",
+      "summary": "Update users me holodeck avatar.",
+      "file": "server/api/users/me/holodeck-avatar.put.ts"
     },
     {
       "method": "PATCH",

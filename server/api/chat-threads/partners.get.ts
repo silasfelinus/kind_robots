@@ -1,17 +1,31 @@
-// GET /api/chat-threads/partners?q= — preset bots and Characters to text.
+// GET /api/chat-threads/partners?q=&source=&mode= — partners to text.
+// With no source: preset bots and Characters. source=character, bot or
+// narrator lists that shelf. mode=standard (Serendipity) keeps to all-ages
+// partners; mode=mature (Sabrina) also lists mature ones the viewer may see.
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { errorHandler } from '@/server/utils/error'
 import {
   listChatPartners,
   requireChatFriendUser,
 } from '@/server/utils/chatFriendService'
+import {
+  parseCompanionMode,
+  parsePartnerSource,
+} from '@/utils/chatFriendPartners'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireChatFriendUser(event)
-    const q = getQuery(event).q
-    const data = await listChatPartners(auth, typeof q === 'string' ? q : '')
+    const query = getQuery(event)
+    const data = await listChatPartners(
+      auth,
+      typeof query.q === 'string' ? query.q : '',
+      {
+        source: parsePartnerSource(query.source),
+        mode: query.mode ? parseCompanionMode(query.mode) : undefined,
+      },
+    )
     return { success: true, data, statusCode: 200 }
   } catch (error) {
     const handled = errorHandler(error)

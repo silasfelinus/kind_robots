@@ -24,8 +24,9 @@ assert.equal(dockButtonVisible({ ...on, allowed: false }), false)
 assert.equal(dockButtonVisible({ ...on, enabled: false }), false)
 assert.equal(dockButtonVisible({ ...on, showChatButton: false }), false)
 assert.equal(dockButtonVisible({ ...on, path: CHAT_DOCK_FULL_PAGE }), false)
-assert.equal(isFullChatPage('/admin/chat-friend/?x=1'), true)
-assert.equal(isFullChatPage('/admin/chat-friend-notes'), false)
+assert.equal(isFullChatPage('/serendipity/?chat=3'), true)
+assert.equal(isFullChatPage('/serendipity-notes'), false)
+assert.equal(isFullChatPage('/admin/chat-friend'), false)
 
 const card = (name: string, isPreset = true) => ({
   key: name.toLowerCase(),

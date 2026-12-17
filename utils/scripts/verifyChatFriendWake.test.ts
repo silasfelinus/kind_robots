@@ -194,7 +194,7 @@ assert.match(callStore, /isHangUpPhrase\(content\)/)
 const dock = read('components/chat-friend/chat-friend-dock.vue')
 assert.match(dock, /<chat-friend-wake-button \/>/)
 assert.match(dock, /wake\.init\(\)/)
-const page = read('pages/admin/chat-friend.vue')
+const page = read('components/pages/serendipity-page.vue')
 assert.match(page, /<chat-friend-wake-button/)
 
 for (const file of [

@@ -58,6 +58,7 @@ export type ChatPartnerCard = {
   label: string
   imagePath: string | null
   isPreset: boolean
+  isMature: boolean
 }
 
 export function partnerKey(kind: ChatPartnerKind, id: number): string {

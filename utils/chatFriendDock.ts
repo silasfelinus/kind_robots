@@ -12,7 +12,7 @@ export const CHAT_DOCK_FAST_POLL_MS = 6000
 export const CHAT_DOCK_SLOW_POLL_MS = 20000
 export const CHAT_DOCK_HIDDEN_POLL_MS = 60000
 export const CHAT_DOCK_LONG_PRESS_MS = 550
-export const CHAT_DOCK_FULL_PAGE = '/admin/chat-friend'
+export const CHAT_DOCK_FULL_PAGE = '/serendipity'
 
 export type DockThreadLike = {
   id: number

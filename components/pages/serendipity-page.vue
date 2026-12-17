@@ -161,7 +161,32 @@
       >
         Refresh model
       </button>
+      <template v-if="friend.allowed">
+        <span
+          class="badge badge-sm"
+          :class="friend.enabled ? 'badge-success' : 'badge-ghost'"
+          data-testid="chat-friend-switch-state"
+        >
+          {{ friend.enabled ? 'Texting on' : 'Texting resting' }}
+        </span>
+        <label
+          v-if="friend.canSwitch"
+          class="label cursor-pointer gap-2 py-0 text-xs"
+        >
+          <span>Texting</span>
+          <input
+            type="checkbox"
+            class="toggle toggle-success toggle-xs"
+            :checked="friend.enabled"
+            aria-label="Texting on or off"
+            data-testid="chat-friend-switch"
+            @change="setTexting"
+          />
+        </label>
+        <chat-friend-wake-button v-if="friend.enabled" />
+      </template>
     </div>
+    <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />
 
     <div class="flex min-h-0 flex-1 flex-col gap-2">
       <div
@@ -215,9 +240,22 @@
             class="relative z-10 flex shrink-0 items-center justify-between gap-2 px-4 pt-4"
           >
             <span class="rounded-xl bg-base-100/90 px-3 py-2 font-bold">{{
-              companionName
+              stageName
             }}</span>
             <button
+              v-if="friend.active?.canDrawAvatar"
+              class="btn btn-ghost btn-xs bg-base-100/90"
+              type="button"
+              :disabled="friend.avatarBusy"
+              data-testid="chat-friend-redraw-avatar"
+              @click="friend.redrawActiveAvatar()"
+            >
+              {{
+                friend.avatarBusy ? 'Sending art request…' : 'Draw new avatar'
+              }}
+            </button>
+            <button
+              v-else-if="!friend.active"
               class="btn btn-ghost btn-xs bg-base-100/90"
               type="button"
               :disabled="stageArt.loading"
@@ -231,15 +269,16 @@
           >
             <Transition name="serendipity-expression">
               <img
-                v-if="companionPortrait"
-                :key="companionPortrait"
-                :src="companionPortrait"
-                :alt="companionName"
+                v-if="stagePortrait"
+                :key="stagePortrait"
+                :src="stagePortrait"
+                :alt="stageName"
                 class="serendipity-portrait absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain shadow-2xl"
               />
             </Transition>
             <p
               v-if="
+                !friend.active &&
                 companionPortrait &&
                 portraitPlayback.preference.mode !== 'static'
               "
@@ -254,22 +293,62 @@
                     : 'Original portrait · no reviewed expressions loaded'
               }}
             </p>
+            <p
+              v-if="friend.avatarNotice"
+              class="absolute bottom-3 left-3 z-10 max-w-[80%] rounded-lg bg-base-100/90 px-2 py-1 text-xs"
+              role="status"
+            >
+              {{ friend.avatarNotice }}
+            </p>
             <div
-              v-if="!companionPortrait"
+              v-if="!stagePortrait"
               class="grid max-w-48 place-items-center gap-2 rounded-xl bg-base-100/90 p-4 text-center text-xs"
             >
               <Icon name="kind-icon:butterfly" class="size-12 text-primary" />
               {{
-                stageArt.loading ? 'Loading portrait…' : 'Portrait unavailable'
+                friend.active
+                  ? 'No avatar yet'
+                  : stageArt.loading
+                    ? 'Loading portrait…'
+                    : 'Portrait unavailable'
               }}
             </div>
           </div>
+          <chat-friend-partner-rail
+            v-if="friend.allowed"
+            class="relative z-10"
+            :mode="friendMode"
+            :companion-name="companionName"
+            :companion-portrait="companionPortrait || null"
+            :adding="adding"
+            @companion="showCompanion"
+            @open="openFriendThread"
+            @add="showAdd"
+          />
           <div
             class="serendipity-rail pointer-events-none absolute inset-x-0 bottom-0 h-3"
             aria-hidden="true"
           />
         </section>
+        <div
+          v-if="friend.allowed && (adding || friend.active)"
+          class="serendipity-conversation flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
+          data-testid="serendipity-chat-friend"
+        >
+          <div class="flex min-h-0 flex-1 flex-col bg-base-100/85 p-1">
+            <chat-friend-add-partner
+              v-if="adding"
+              class="min-h-0 flex-1"
+              :mode="friendMode"
+              :companion-name="companionName"
+              @close="adding = false"
+              @opened="adding = false"
+            />
+            <chat-friend-conversation v-else class="min-h-0 flex-1" />
+          </div>
+        </div>
         <section
+          v-else
           class="serendipity-conversation flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
           aria-label="Private conversation"
         >
@@ -1357,6 +1436,14 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
+import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
+import {
+  partnerFitsMode,
+  type ChatCompanionMode,
+} from '@/utils/chatFriendPartners'
 import {
   useSerendipityVoiceStore,
   type VoiceBusRole,
@@ -1419,6 +1506,51 @@ const companionPortrait = computed(() => {
     ? stageArt.images.sabrina || ''
     : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
 })
+const friend = useChatFriendStore()
+const friendDock = useChatFriendDockStore()
+const friendWake = useChatFriendWakeStore()
+const route = useRoute()
+const adding = ref(false)
+const friendMode = computed<ChatCompanionMode>(() =>
+  isSabrina.value ? 'mature' : 'standard',
+)
+const stageName = computed(
+  () => friend.active?.partner.name ?? companionName.value,
+)
+const stagePortrait = computed(() =>
+  friend.active ? friend.activeExpression || '' : companionPortrait.value,
+)
+
+function showCompanion() {
+  adding.value = false
+  friend.closeThread()
+}
+
+function showAdd() {
+  friend.closeThread()
+  adding.value = true
+}
+
+async function openFriendThread(id: number) {
+  adding.value = false
+  await friend.openThread(id)
+}
+
+async function setTexting(event: Event) {
+  await friend.setEnabled((event.target as HTMLInputElement).checked)
+}
+
+async function startFriend() {
+  await friend.initialize()
+  await friendDock.start()
+  await friendWake.init()
+  const wanted = Number(route.query.chat)
+  if (!Number.isSafeInteger(wanted) || wanted <= 0) return
+  const row = friend.threads.find((item) => item.id === wanted)
+  if (row && partnerFitsMode(row.partner, friendMode.value))
+    await openFriendThread(wanted)
+}
+
 const artBackground = (slot: SerendipityStageSlot) => {
   const src = stageArt.images[slot]
   return src ? 'url("' + src + '")' : 'none'
@@ -1560,6 +1692,21 @@ async function saveMapping() {
 const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
+
+watch(
+  () => [user.user?.id, allowed.value],
+  () => {
+    adding.value = false
+    friend.closeThread()
+    if (import.meta.client && allowed.value) void startFriend()
+  },
+  { immediate: true },
+)
+
+watch(friendMode, (mode) => {
+  if (friend.active && !partnerFitsMode(friend.active.partner, mode))
+    friend.closeThread()
+})
 const emptyDraft = (): AgentDraft => ({
   title: '',
   description: '',
@@ -1895,6 +2042,8 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  adding.value = false
+  friend.closeThread()
   media.clear()
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)

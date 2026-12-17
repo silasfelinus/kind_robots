@@ -52,3 +52,12 @@ for. This is a static route approximation, not a live Nuxt/Project snapshot.
 An excluded Project cannot hide an independently reachable page from review.
 Explicit callback dispositions override active navigation tabs; family, member
 and child permission fixtures exercise visibility without implying authorization.
+
+Redirect-only Vue pages now have exact source-verified dispositions, separate
+from the front-door redirect configuration. Removed Admin wiki and hidden
+Monstrique are not revived as rooms. The retired Challenges and Daily Dream
+pitch child routes inherit an exclusion only while their exact source parent
+is retired; a missing or changed parent fails back to review. The private
+Deepheart authoring utilities do not create a second game room. The static
+contract prints remaining source review keys (never live Project/user data)
+so subsequent classification work can be driven by actual CI evidence.

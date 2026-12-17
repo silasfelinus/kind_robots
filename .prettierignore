@@ -5,6 +5,13 @@ prisma/generated/
 config/art-coverage/
 config/comment-backfill-drafts/
 config/comment-calibration-batch-*.json
+config/comment-backfill-plan-ready.json
+config/connection-assignments/
+config/dream-locations/
+config/facet-content/
+config/nexus-comment-drafts/
+config/population-comment-drafts/
+config/wonderlab-voice-polish-batch-*.json
 
 # Ratchet baselines are machine-written with plain JSON.stringify (2-space, one
 # entry per line) rather than Prettier's array-collapsing style. Formatting them

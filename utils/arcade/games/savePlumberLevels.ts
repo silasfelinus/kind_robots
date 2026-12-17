@@ -14934,12 +14934,15 @@ export const LAUNDRY = (() => {
     sails,
     pearl: { col: finalSail.col + 3, row: row - 12 },
   }
-  const width = next
+  const testLine = { from: next + 1, to: next + 24, row: row - 3 }
+  const width = next + 36
+  lastRoof.to = width - 1
   return {
     row,
     roofs,
     gaps,
     lines,
+    testLine,
     tower,
     checkpoint: tower.from + 4,
     loft,
@@ -14987,6 +14990,8 @@ function laundryCell(col: number, row: number): string {
     if (row === line.row - 1 && col > line.from && col < line.to && col % 2)
       return 'o'
   }
+  const test = L.testLine
+  if (row === test.row && col >= test.from && col <= test.to) return '='
   if (row === L.gearLine.row + 1 && col === L.gearLine.gearCol) return '*'
   if (row === L.row - 1) {
     if (col === 2) return '@'
@@ -15000,7 +15005,7 @@ function laundryCell(col: number, row: number): string {
 // The final roofs become a forced-scroll escape after the drying loft.
 export const LAUNDRY_DRAGON = {
   from: LAUNDRY.roofs[8]!.from + 5,
-  to: LAUNDRY.goal - 2,
+  to: LAUNDRY.testLine.from - 6,
   speed: 2.6,
   tell: 42,
   dive: 12,

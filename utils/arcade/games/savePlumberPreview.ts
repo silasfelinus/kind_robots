@@ -2114,6 +2114,8 @@ export class PlumberRun implements ArcadeGameInstance {
   laundryDive: { x: number; ticks: number } | null = null
   laundryDives = 0
   laundryDodges = 0
+  laundryTestDodges = 0
+  private laundryTesting = false
   /** The dragon has cut Laundry Line Leap's Gear line this attempt. */
   laundryLineCut = false
   private laundryRest = 0
@@ -3656,6 +3658,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.laundryDive = null
     this.laundryDives = 0
     this.laundryDodges = 0
+    this.laundryTestDodges = 0
+    this.laundryTesting = false
     this.laundryLineCut = false
     this.laundryRest = 0
     this.reservoir = def.reservoir
@@ -7101,6 +7105,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      (this.stage.code !== LAUNDRY_LINE_LEAP.code ||
+        this.laundryTestDodges >= 3) &&
       !this.mirrorHall &&
       Math.abs(this.goal.x - hero.x) < 16 &&
       hero.y + TALL > this.goal.y - 48 &&
@@ -7164,12 +7170,24 @@ export class PlumberRun implements ArcadeGameInstance {
     const chase = LAUNDRY_DRAGON
     this.dropLaundryGear()
     const col = this.hero.x / TILE
-    if (
-      this.stage.code !== '7-laundry' ||
-      this.activePipeRoom ||
-      col < chase.from ||
-      col >= chase.to
-    ) {
+    if (this.stage.code !== LAUNDRY_LINE_LEAP.code || this.activePipeRoom) {
+      this.laundryDive = null
+      return
+    }
+    const test = LAUNDRY.testLine
+    const onLine =
+      this.ground &&
+      col >= test.from + 0.5 &&
+      col <= test.to + 0.5 &&
+      Math.abs(this.hero.y + TALL - test.row * TILE) < 2
+    const testing = onLine && this.laundryTestDodges < 3
+    if (testing !== this.laundryTesting) {
+      this.laundryDive = null
+      this.laundryRest = 0
+      if (!testing && this.laundryTestDodges < 3) this.laundryTestDodges = 0
+      this.laundryTesting = testing
+    }
+    if (!testing && (col < chase.from || col >= chase.to)) {
       this.laundryDive = null
       return
     }
@@ -7189,9 +7207,11 @@ export class PlumberRun implements ArcadeGameInstance {
     this.laundryDives++
     this.cutLaundryGearLine(strike.x)
     if (Math.abs(this.hero.x - strike.x) < chase.radius) {
+      if (testing) this.laundryTestDodges = 0
       this.hurt(this.hero.x < strike.x ? -1 : 1)
     } else {
       this.laundryDodges++
+      if (testing) this.laundryTestDodges++
       this.sound.play('blip')
     }
     this.laundryDive = null
@@ -7257,6 +7277,22 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderLaundryDragon(g: CanvasRenderingContext2D) {
     this.renderLaundryGearLine(g)
+    if (this.stage.code === LAUNDRY_LINE_LEAP.code) {
+      const line = LAUNDRY.testLine
+      const x = Math.max(line.from * TILE + 64, this.camera + 95)
+      if (x < (line.to + 1) * TILE && this.hero.x > (line.from - 8) * TILE) {
+        this.text(
+          g,
+          this.laundryTestDodges >= 3
+            ? 'LINE CLEAR · EXIT OPEN'
+            : `DODGE ON THE LINE · ${this.laundryTestDodges}/3`,
+          x,
+          line.row * TILE - 48,
+          10,
+          '#fff0bb',
+        )
+      }
+    }
     const strike = this.laundryDive
     if (!strike) return
     const chase = LAUNDRY_DRAGON
@@ -14498,6 +14534,30 @@ export class PlumberRun implements ArcadeGameInstance {
     if (boss && this.locked && boss.state !== 'defeat')
       return this.pilotBoss(input)
     if (this.runnerOn) return this.pilotRunner(input)
+    if (
+      this.stage.code === LAUNDRY_LINE_LEAP.code &&
+      this.laundryTestDodges < 3
+    ) {
+      const line = LAUNDRY.testLine
+      const col = this.hero.x / TILE
+      if (col >= line.from - 3) {
+        const middle = (line.from + line.to + 1) / 2
+        if (this.laundryTesting) {
+          const strike = this.laundryDive
+          if (
+            strike &&
+            Math.abs(this.hero.x - strike.x) < LAUNDRY_DRAGON.radius + 12
+          ) {
+            input.held[strike.x / TILE < middle ? 'right' : 'left'] = true
+          }
+        } else {
+          input.held[col < middle ? 'right' : 'left'] = true
+          input.held.a = true
+          if (this.ground) input.pressed.a = true
+        }
+        return input
+      }
+    }
     const hero = this.hero
     const feet = hero.y + TALL
     if (!this.ground) {

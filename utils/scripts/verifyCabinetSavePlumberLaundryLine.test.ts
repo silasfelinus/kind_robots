@@ -75,6 +75,10 @@ for (const [i, gap] of L.gaps.entries()) {
     assert.equal(solid(col, line.row), SOLID_LEDGE, `line ${i} col ${col}`)
   assert.ok(solid(line.from, L.row) && solid(line.to, L.row), 'line overlaps')
 }
+for (let col = L.testLine.from; col <= L.testLine.to; col++)
+  assert.equal(solid(col, L.testLine.row), SOLID_LEDGE, 'final Test line')
+assert.ok(L.testLine.from > LAUNDRY_DRAGON.to)
+assert.ok(L.testLine.to < L.goal)
 const rails = def.switchBlocks!.filter((b) => b.chapel === ROSE_CHAPEL_CODE)
 assert.deepEqual(
   rails.map(({ row, from, to }) => ({ row, from, to })),
@@ -155,6 +159,22 @@ function fromMap(powered: boolean, heroine: number) {
   return run
 }
 
+function dodgeFinalLine(run: PlumberRun) {
+  const line = L.testLine
+  const hearts = run.hearts
+  for (let count = 0; count < 3; count++) {
+    for (let i = 0; i < 180 && !run.laundryDive; i++) frame(run)
+    assert.ok(run.laundryDive, 'wait for the final canopy tell')
+    const target = run.laundryDive!.x / TILE
+    const middle = (line.from + line.to + 1) / 2
+    walkTo(run, target < middle ? target + 4 : target - 4)
+    for (let i = 0; i < 100 && run.laundryDive; i++) frame(run)
+    assert.equal(run.laundryTestDodges, count + 1, 'one more line dodge')
+    assert.equal(feetRow(run), line.row)
+    assert.equal(run.hearts, hearts)
+  }
+}
+
 // Connected clear from the map with ordinary inputs. Unpowered, she hops
 // onto each laundry line and walks it across the gap; powered, she walks
 // the Rose rails and only jumps for the water tower.
@@ -170,7 +190,11 @@ for (const powered of [false, true]) {
   let ticks = 0
   let towerTop = false
   let checkpointTicks = 0
-  while (modeOf(run) === 'play' && ticks < 60 * 200) {
+  while (
+    modeOf(run) === 'play' &&
+    run.hero.x < (L.testLine.from - 1.5) * TILE &&
+    ticks < 60 * 200
+  ) {
     const col = run.hero.x / TILE
     const due = jumpAt.find((at) => col >= at && col < at + 2 && !used.has(at))
     const held: ArcadeButton[] = ['right']
@@ -190,7 +214,15 @@ for (const powered of [false, true]) {
       checkpointTicks = ticks
     ticks++
   }
+  assert.equal(modeOf(run), 'play', 'reach the final line')
+  const testStart = run.tick
+  walkTo(run, L.testLine.from - 1.5)
+  assert.ok(jumpTo(run, L.testLine.from + 2.5, L.testLine.row))
+  dodgeFinalLine(run)
+  for (let i = 0; i < 600 && modeOf(run) === 'play'; i++) frame(run, ['right'])
+  ticks += run.tick - testStart
   assert.equal(modeOf(run), 'clear', `connected clear (${powered})`)
+  assert.equal(run.laundryTestDodges, 3)
   assert.equal(run.deaths, 0)
   assert.ok(towerTop, 'climbed the water-tower roof')
   assert.ok(checkpointTicks > 0, 'water-tower checkpoint')
@@ -472,3 +504,27 @@ function onRoof(run: PlumberRun, col: number) {
   assert.ok(!run.springs.some((spring) => spring.sail), 'folded on a death')
 }
 console.log('Laundry Wildwater: Washday Wind sails and Pearl')
+
+// Neither reaching the goal below the line nor an ordinary chase dodge
+// substitutes for three successful consecutive dodges on the final line.
+{
+  const run = fromMap(true, 3)
+  onRoof(run, L.goal)
+  for (let i = 0; i < 120; i++) frame(run)
+  assert.equal(modeOf(run), 'play', 'goal remains locked without the Test')
+  assert.equal(run.laundryTestDodges, 0)
+  walkTo(run, L.testLine.to + 2.5)
+  assert.ok(jumpTo(run, L.testLine.to - 2.5, L.testLine.row))
+  for (let i = 0; i < 180 && !run.laundryDive; i++) frame(run)
+  assert.ok(run.laundryDive)
+  const target = run.laundryDive!.x / TILE
+  walkTo(run, target - 4)
+  for (let i = 0; i < 100 && run.laundryDive; i++) frame(run)
+  assert.equal(run.laundryTestDodges, 1)
+  // Stepping off the line forfeits the incomplete Test.
+  walkTo(run, L.testLine.to + 2.5)
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.equal(run.laundryTestDodges, 0)
+  assert.equal(modeOf(run), 'play')
+}
+console.log('Laundry final Test: three line dodges required, no roof bypass')

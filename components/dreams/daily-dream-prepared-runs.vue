@@ -99,7 +99,11 @@
             }}
           </button>
           <button
-            v-if="row.status === 'ACTIVE' && observed[row.id]?.revision === row.revision && observed[row.id]?.state === 'FAILED'"
+            v-if="
+              row.status === 'ACTIVE' &&
+              observed[row.id]?.revision === row.revision &&
+              observed[row.id]?.state === 'FAILED'
+            "
             type="button"
             class="btn btn-outline btn-warning btn-xs"
             :disabled="busy"

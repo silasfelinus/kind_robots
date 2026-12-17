@@ -155,8 +155,10 @@ export function readSheetSnapshot(row: {
     invalidSheetRun()
   const allJobIds = new Set<number>()
   for (const [index, unit] of execution.units.entries()) {
-    const history = unit.supersededJobIds === undefined ? [] : unit.supersededJobIds
-    if (!Array.isArray(history) || history.length > MAX_EXPLICIT_SHEET_RETRIES) invalidSheetRun()
+    const history =
+      unit.supersededJobIds === undefined ? [] : unit.supersededJobIds
+    if (!Array.isArray(history) || history.length > MAX_EXPLICIT_SHEET_RETRIES)
+      invalidSheetRun()
     for (const id of [...history, unit.jobId]) {
       if (!positive(id) || allJobIds.has(id)) invalidSheetRun()
       allJobIds.add(id)
@@ -211,20 +213,48 @@ export function canCancelDailyDreamSheetJob(job: {
 
 /** A manual retry replaces only the last undelivered, terminal failed job.
  * Keep prior job IDs as durable evidence; never reset an attempt counter. */
-export function canRetryDailyDreamSheetJob(job: {
-  status: string
-  claimedAt: unknown
-  claimedBy: unknown
-  artImageId: unknown
-}, unit: SheetUnit): boolean {
-  return job.status === 'FAILED' && canCancelDailyDreamSheetJob(job) &&
+export function canRetryDailyDreamSheetJob(
+  job: {
+    status: string
+    claimedAt: unknown
+    claimedBy: unknown
+    artImageId: unknown
+  },
+  unit: SheetUnit,
+): boolean {
+  return (
+    job.status === 'FAILED' &&
+    canCancelDailyDreamSheetJob(job) &&
     unit.deliveredArtImageId === null &&
     (unit.supersededJobIds?.length ?? 0) < MAX_EXPLICIT_SHEET_RETRIES
+  )
 }
-export function replaceFailedSheetUnit(execution: SheetExecution, oldId: number, newId: number): SheetExecution {
+export function replaceFailedSheetUnit(
+  execution: SheetExecution,
+  oldId: number,
+  newId: number,
+): SheetExecution {
   const unit = execution.units.at(-1)
-  if (!unit || unit.jobId !== oldId || unit.deliveredArtImageId !== null || !positive(newId) ||
-      (unit.supersededJobIds?.length ?? 0) >= MAX_EXPLICIT_SHEET_RETRIES ||
-      execution.units.some(row => row.jobId === newId || row.supersededJobIds?.includes(newId))) invalidSheetRun()
-  return { ...execution, units: [...execution.units.slice(0, -1), { ...unit, jobId: newId, supersededJobIds: [...(unit.supersededJobIds ?? []), oldId] }] }
+  if (
+    !unit ||
+    unit.jobId !== oldId ||
+    unit.deliveredArtImageId !== null ||
+    !positive(newId) ||
+    (unit.supersededJobIds?.length ?? 0) >= MAX_EXPLICIT_SHEET_RETRIES ||
+    execution.units.some(
+      (row) => row.jobId === newId || row.supersededJobIds?.includes(newId),
+    )
+  )
+    invalidSheetRun()
+  return {
+    ...execution,
+    units: [
+      ...execution.units.slice(0, -1),
+      {
+        ...unit,
+        jobId: newId,
+        supersededJobIds: [...(unit.supersededJobIds ?? []), oldId],
+      },
+    ],
+  }
 }

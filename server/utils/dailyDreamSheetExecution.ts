@@ -27,6 +27,8 @@ import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
 import {
   assertSheetPin,
   canCancelDailyDreamSheetJob,
+  canRetryDailyDreamSheetJob,
+  replaceFailedSheetUnit,
   invalidSheetRun,
   readSheetSnapshot,
   type SheetExecution,
@@ -96,6 +98,33 @@ function fence(row: Run) {
     revision: row.revision,
     snapshotDigest: row.snapshotDigest,
   }
+}
+
+function assertSheetRendererAvailable(payload: unknown) {
+  const now = Date.now()
+  if (
+    !listRelayAgents().some(
+      (relay) =>
+        now - relay.lastSeenAt.getTime() >= 0 &&
+        now - relay.lastSeenAt.getTime() <= AUDIO_RELAY_MAX_AGE_MS &&
+        dreamDerivativeRelayEligible(
+          payload,
+          {
+            ...relay,
+            checkpointInventory: relay.checkpointInventory ?? null,
+            supportsCompletionProof: relay.supportsCompletionProof === true,
+            supportsDerivativeAttemptReceipt:
+              relay.supportsDerivativeAttemptReceipt === true,
+          },
+          now,
+        ),
+    )
+  )
+    throw createError({
+      statusCode: 409,
+      message:
+        'Waiting for an exact compatible renderer with completion proof and attempt receipts.',
+    })
 }
 
 /** Explicit member action: queue only one view at a time, or reconcile its
@@ -206,30 +235,7 @@ export async function advanceDailyDreamSheetRun(
     profileDigest: planned.profileDigest,
   })
   if (built.receipt.requestKey !== planned.requestKey) invalidSheetRun()
-  const now = Date.now()
-  if (
-    !listRelayAgents().some(
-      (relay) =>
-        now - relay.lastSeenAt.getTime() >= 0 &&
-        now - relay.lastSeenAt.getTime() <= AUDIO_RELAY_MAX_AGE_MS &&
-        dreamDerivativeRelayEligible(
-          built.payload,
-          {
-            ...relay,
-            checkpointInventory: relay.checkpointInventory ?? null,
-            supportsCompletionProof: relay.supportsCompletionProof === true,
-            supportsDerivativeAttemptReceipt:
-              relay.supportsDerivativeAttemptReceipt === true,
-          },
-          now,
-        ),
-    )
-  )
-    throw createError({
-      statusCode: 409,
-      message:
-        'Waiting for an exact compatible renderer with completion proof and attempt receipts.',
-    })
+  assertSheetRendererAvailable(built.payload)
 
   const frozenExecution = execution
   const { receipt, ...data } = built
@@ -273,6 +279,66 @@ export async function advanceDailyDreamSheetRun(
     jobId,
     run: await readDailyDreamRecipeRun(auth, id),
   }
+}
+
+/** Explicit member recovery: preserve the failed job and frozen view identity.
+ * A new ArtJob ID prevents late completions from touching the replacement. */
+export async function retryDailyDreamSheetRun(auth: DailyDreamMemberAuth, id: number, revision: number) {
+  const row = await readDailyDreamRecipeRun(auth, id)
+  if (row.status !== 'ACTIVE' || row.revision !== revision) changed()
+  const { snapshot, checkpointId, execution } = readSheetSnapshot(row)
+  const unit = execution?.units.at(-1)
+  if (!execution || !unit || unit.deliveredArtImageId !== null) changed()
+  const job = await prisma.artJob.findFirst({
+    where: { id: unit.jobId, userId: row.userId, projectSlug: 'daily-dream-studio' },
+  })
+  if (!job || !canRetryDailyDreamSheetJob(job, unit))
+    throw createError({ statusCode: 409, message: 'Only an unclaimed failed view can be retried (up to three explicit retries).' })
+  // Revalidate original owner, source image bytes, profile, frozen graph and ledger binding.
+  await revalidateDailyDreamSheetClaim(job)
+  const pin = execution.pins.find(item => item.characterId === unit.receipt.tag.characterId)
+  if (!pin) invalidSheetRun()
+  const { source } = await resolveDailyDreamOwnedSheetSource(snapshot.scope, pin.characterId, pin)
+  assertSheetPin(pin, source)
+  const model = await resolveDailyDreamImageModel(auth, snapshot.scope, { engine: 'comfy', checkpointId })
+  const built = await buildDailyDreamCharacterSheetPayload({
+    scope: snapshot.scope, runKey: unit.receipt.tag.runKey, stepKey: unit.receipt.tag.stepKey,
+    ordinal: unit.receipt.tag.ordinal, source, model, profileDigest: unit.receipt.tag.profileDigest,
+  })
+  if (canonicalJson(built.receipt) !== canonicalJson(unit.receipt)) invalidSheetRun()
+  assertSheetRendererAvailable(built.payload)
+  const { receipt, ...data } = built
+  const jobId = await prisma.$transaction(async tx => {
+    const won = await tx.dailyDreamRecipeRun.updateMany({
+      where: { ...fence(row), ...dailyDreamDraftWhere(auth) },
+      data: { revision: { increment: 1 } },
+    })
+    if (won.count !== 1) changed()
+    // Lock and compare the exact failed row without resetting or erasing it.
+    const failed = await tx.artJob.updateMany({
+      where: { id: job.id, userId: row.userId, projectSlug: 'daily-dream-studio',
+        status: 'FAILED', attempts: job.attempts, payload: job.payload,
+        claimedAt: null, claimedBy: null, artImageId: null },
+      data: { status: 'FAILED' },
+    })
+    if (failed.count !== 1) changed()
+    const history = [...(unit.supersededJobIds ?? []), job.id]
+    const matching = await tx.artJob.findMany({
+      where: { userId: row.userId, attemptFingerprint: built.attemptFingerprint },
+      select: { id: true, status: true, projectSlug: true, claimedAt: true, claimedBy: true, artImageId: true },
+      take: history.length + 1,
+    })
+    if (matching.length !== history.length || matching.some(old =>
+      !history.includes(old.id) || old.projectSlug !== 'daily-dream-studio' || old.status !== 'FAILED' || !canCancelDailyDreamSheetJob(old)
+    )) changed()
+    const replacement = await tx.artJob.create({ data, select: { id: true } })
+    await tx.dailyDreamRecipeRun.update({
+      where: { id: row.id },
+      data: nextSnapshot(snapshot, replaceFailedSheetUnit(execution, job.id, replacement.id)),
+    })
+    return replacement.id
+  }, { isolationLevel: 'Serializable', timeout: 15000 })
+  return { state: 'PENDING', jobId, run: await readDailyDreamRecipeRun(auth, id) }
 }
 
 export async function cancelDailyDreamSheetRun(

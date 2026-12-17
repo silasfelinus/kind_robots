@@ -98,6 +98,15 @@
                 : 'Check / advance one view'
             }}
           </button>
+          <button
+            v-if="row.status === 'ACTIVE' && observed[row.id]?.revision === row.revision && observed[row.id]?.state === 'FAILED'"
+            type="button"
+            class="btn btn-outline btn-warning btn-xs"
+            :disabled="busy"
+            @click="advance(row, true)"
+          >
+            Retry failed view
+          </button>
           <p
             v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
             class="opacity-70"

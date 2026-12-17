@@ -25,6 +25,8 @@ import {
   readSheetSnapshot,
   assertSheetPin,
   canCancelDailyDreamSheetJob,
+  canRetryDailyDreamSheetJob,
+  replaceFailedSheetUnit,
 } from '../../server/utils/dailyDreamSheetExecutionContract'
 import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
 import { derivativeCompletionAttemptMatches } from '../../server/utils/dailyDreamDerivativeClaimContract'
@@ -863,3 +865,28 @@ assert.equal((completionRuntime.match(/where: attemptFence/g) ?? []).length, 2)
 assert.ok(
   completionRuntime.includes('if (won.count !== 1) throw staleCompletion()'),
 )
+
+const failedView = { ...cancellable, status: 'FAILED' }
+assert.equal(canRetryDailyDreamSheetJob(failedView, pilotUnit), true)
+for (const status of ['PENDING', 'RUNNING', 'DONE', 'CANCELLED'])
+  assert.equal(canRetryDailyDreamSheetJob({ ...failedView, status }, pilotUnit), false)
+assert.equal(canRetryDailyDreamSheetJob({ ...failedView, artImageId: 55 }, pilotUnit), false)
+assert.equal(canRetryDailyDreamSheetJob(failedView, { ...pilotUnit, deliveredArtImageId: 55 }), false)
+const originalExecution = readSheetSnapshot(activePilot).execution!
+let recovered = replaceFailedSheetUnit(originalExecution, 42, 43)
+assert.deepEqual(recovered.units[0]?.supersededJobIds, [42])
+assert.deepEqual(recovered.units[0]?.receipt, pilotUnit.receipt)
+assert.equal(originalExecution.units[0]?.jobId, 42)
+assert.throws(() => replaceFailedSheetUnit(recovered, 43, 42))
+assert.throws(() => replaceFailedSheetUnit(recovered, 42, 44))
+recovered = replaceFailedSheetUnit(recovered, 43, 44)
+recovered = replaceFailedSheetUnit(recovered, 44, 45)
+assert.equal(canRetryDailyDreamSheetJob(failedView, recovered.units[0]!), false)
+assert.throws(() => replaceFailedSheetUnit(recovered, 45, 46))
+const recoveredSnapshot = { ...pilotSnapshot, sheetExecution: recovered }
+assert.equal(readSheetSnapshot({ ...activePilot, snapshot: recoveredSnapshot, snapshotDigest: sha256(canonicalJson(recoveredSnapshot)) }).execution?.units[0]?.jobId, 45)
+assert.ok(sheetRuntime.includes('await revalidateDailyDreamSheetClaim(job)'))
+assert.ok(sheetRuntime.includes('if (failed.count !== 1) changed()'))
+const retryRuntime = readFileSync('server/api/daily-dream-studio/recipe-runs/[id]/retry.post.ts', 'utf8')
+assert.ok(retryRuntime.includes('await requireDailyDreamMember(event)'))
+assert.ok(retryRuntime.includes('await retryDailyDreamSheetRun('))

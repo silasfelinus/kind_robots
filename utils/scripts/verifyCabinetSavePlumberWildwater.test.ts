@@ -895,8 +895,8 @@ console.log('Save the Plumber Archives Open drawer staircase: OK')
 
 const archiveBooths = [
   [65, 16, 'springstep'],
-  [108, 16, 'storm'],
-  [158, 13, 'lift'],
+  [108, 16, 'bottled-storm'],
+  [158, 13, 'pocket-lift'],
   [208, 13, 'sailwing'],
   [275, 16, 'ballast'],
   [315, 16, 'tidecoat'],

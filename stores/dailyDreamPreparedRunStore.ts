@@ -58,7 +58,9 @@ export const useDailyDreamPreparedRunStore = defineStore(
       resetPlan()
     }
     function message(cause: unknown) {
-      return cause instanceof Error ? cause.message : 'Recipe run request failed.'
+      return cause instanceof Error
+        ? cause.message
+        : 'Recipe run request failed.'
     }
     async function loadRuns(reset: boolean) {
       if (
@@ -100,7 +102,13 @@ export const useDailyDreamPreparedRunStore = defineStore(
       isPublic: boolean
       isMature: boolean
     }) {
-      if (!active || !allowed.value || !available.value || !input.recipe || busy.value)
+      if (
+        !active ||
+        !allowed.value ||
+        !available.value ||
+        !input.recipe ||
+        busy.value
+      )
         return
       const epoch = ownerEpoch
       const currentPlan = planEpoch

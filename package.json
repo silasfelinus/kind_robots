@@ -10,6 +10,7 @@
     "test:chat-friend-memory": "tsx utils/scripts/verifyChatFriendMemory.test.ts",
     "test:chat-friend-calls": "tsx utils/scripts/verifyChatFriendCalls.test.ts",
     "test:chat-friend-wake": "tsx utils/scripts/verifyChatFriendWake.test.ts",
+    "test:chat-friend-encounters": "tsx utils/scripts/verifyChatFriendEncounters.test.ts",
     "test:tarot-studio": "tsx utils/scripts/verifyTarotStudio.test.ts",
     "test:tarot-reader": "tsx utils/scripts/verifyTarotReader.test.ts",
     "test:collectibles": "tsx utils/scripts/verifyCollectibles.test.ts",

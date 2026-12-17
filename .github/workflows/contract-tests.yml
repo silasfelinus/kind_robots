@@ -119,6 +119,9 @@ jobs:
       - name: Chat Friend wake word contract
         run: npm run test:chat-friend-wake
 
+      - name: Chat Friend encounters contract
+        run: npm run test:chat-friend-encounters
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

@@ -52,6 +52,43 @@
         <icon name="kind-icon:pen" class="size-4" />
       </button>
       <button
+        v-if="detail.thread.canDrift"
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        :aria-label="
+          detail.thread.drift
+            ? 'Stop letting someone new walk in'
+            : 'Let someone new walk in when the subject changes'
+        "
+        :title="
+          detail.thread.drift
+            ? 'Drift is on: someone new may walk in when the subject changes'
+            : 'Drift is off'
+        "
+        :aria-pressed="!!detail.thread.drift"
+        data-testid="chat-friend-drift-toggle"
+        @click="chat.setDrift(!detail.thread.drift)"
+      >
+        <icon
+          name="kind-icon:shuffle"
+          class="size-5"
+          :class="detail.thread.drift ? 'text-accent' : 'opacity-50'"
+        />
+      </button>
+      <button
+        v-if="detail.thread.canDrift"
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        aria-label="Someone walks in now"
+        title="Someone walks in now"
+        :disabled="!detail.enabled || !!chat.dealing"
+        data-testid="chat-friend-walk-in"
+        @click="chat.walkIn()"
+      >
+        <icon name="kind-icon:door" class="size-5 opacity-70" />
+      </button>
+      <button
+        v-if="detail.calls?.available !== false"
         type="button"
         class="btn btn-ghost btn-sm btn-square"
         :aria-label="'Call ' + detail.partner.name"
@@ -100,6 +137,50 @@
         />
       </button>
     </header>
+
+    <div
+      v-if="scene"
+      class="flex items-start gap-2 rounded-2xl bg-base-300/40 px-3 py-2 text-xs"
+      data-testid="chat-friend-scene"
+    >
+      <icon name="kind-icon:map-pin" class="mt-0.5 size-4 shrink-0" />
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold">
+          <span v-if="detail.thread.originLabel" class="text-accent"
+            >{{ detail.thread.originLabel }} ·
+          </span>
+          {{ scene.location.title }} · {{ scene.vibe.title }}
+        </p>
+        <p v-if="scene.hook" class="text-base-content/70 italic">
+          {{ scene.hook }}
+        </p>
+        <p v-if="scene.handoff" class="text-base-content/70">
+          Walked in on your chat with {{ scene.handoff.fromName }}.
+        </p>
+      </div>
+      <div v-if="dealt" class="flex shrink-0 gap-1">
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="!detail.enabled || !!chat.dealing"
+          data-testid="chat-friend-encounter-next"
+          @click="chat.nextEncounter(mode)"
+        >
+          <icon name="kind-icon:dice" class="size-3" />
+          {{ chat.dealing ? 'Dealing…' : 'Next' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="detail.thread.isFavorite"
+          data-testid="chat-friend-encounter-keep"
+          @click="chat.keepEncounter()"
+        >
+          <icon name="kind-icon:star" class="size-3" />
+          {{ detail.thread.isFavorite ? 'Kept' : 'Keep' }}
+        </button>
+      </div>
+    </div>
 
     <form
       v-if="editingAway"
@@ -154,7 +235,7 @@
     />
     <div v-else ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
       <p
-        v-if="!chat.activeMessages.length"
+        v-if="!chat.activeMessages.length && !detail.thread.opening"
         class="p-6 text-center text-sm text-base-content/60"
       >
         Send {{ detail.partner.name }} a text to start.
@@ -167,15 +248,36 @@
           :class="message.sender === 'USER' ? 'items-end' : 'items-start'"
         >
           <p
-            v-if="message.kind === 'CALL_SUMMARY'"
+            v-if="isWalkIn(message)"
+            class="flex items-center gap-2 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
+            data-testid="chat-friend-walk-in-note"
+          >
+            <icon name="kind-icon:door" class="size-3" />
+            {{ message.content }}
+            <button
+              v-if="message.linkThreadId"
+              type="button"
+              class="link link-primary"
+              @click="chat.openThread(message.linkThreadId)"
+            >
+              Go to them
+            </button>
+          </p>
+          <p
+            v-else-if="message.kind === 'CALL_SUMMARY'"
             class="flex items-center gap-1 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
             data-testid="chat-friend-call-summary"
           >
             <icon name="kind-icon:phone" class="size-3" />
             {{ message.content }}
           </p>
+          <span
+            v-if="detail.guest && message.sender === 'PARTNER'"
+            class="px-2 text-[11px] font-semibold text-base-content/60"
+            >{{ speakerName(message) }}</span
+          >
           <p
-            v-else
+            v-if="!isNote(message)"
             class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm"
             :class="[
               message.sender === 'USER'
@@ -199,7 +301,10 @@
             {{ receipt(message) }}
           </span>
         </li>
-        <li v-if="detail.activity === 'typing'" class="flex items-start">
+        <li
+          v-if="detail.activity === 'typing' || detail.thread.opening"
+          class="flex items-start"
+        >
           <span class="rounded-2xl rounded-bl-md bg-base-300 px-3 py-2">
             <span class="loading loading-dots loading-sm" />
           </span>
@@ -264,11 +369,37 @@ import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
+import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
+
+const props = withDefaults(defineProps<{ mode?: ChatCompanionMode }>(), {
+  mode: 'standard',
+})
+const mode = computed(() => props.mode)
 
 const chat = useChatFriendStore()
 const draft = ref('')
 const scroller = ref<HTMLElement | null>(null)
 const detail = computed(() => chat.active)
+const scene = computed(() => detail.value?.thread.scene ?? null)
+const dealt = computed(() => {
+  const origin = detail.value?.thread.origin
+  return origin === 'CHANCE_ENCOUNTER' || origin === 'CROSSOVER'
+})
+
+function isWalkIn(message: ChatFriendMessage) {
+  return message.sender === 'SYSTEM' && message.kind === 'DRIFT'
+}
+
+function isNote(message: ChatFriendMessage) {
+  return isWalkIn(message) || message.kind === 'CALL_SUMMARY'
+}
+
+function speakerName(message: ChatFriendMessage) {
+  const guest = detail.value?.guest
+  if (guest && message.speaker === guest.key) return guest.name
+  return detail.value?.host?.name ?? detail.value?.partner.name ?? ''
+}
+
 const editingAway = ref(false)
 const awayDraft = ref('')
 const savingAway = ref(false)
@@ -325,6 +456,7 @@ const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
   if (!detail.value?.enabled) return 'Chat is resting'
   if (detail.value.activity === 'typing') return name + ' is typing…'
+  if (detail.value.thread.opening) return name + ' is about to say something…'
   if (detail.value.activity === 'busy')
     return detail.value.awayLine || name + ' is busy, will text back soon'
   return ''

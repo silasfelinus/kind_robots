@@ -28,6 +28,11 @@ export default defineEventHandler(async (event) => {
     const existing = await prisma.chatThread.findUnique({
       where: { userId_partnerKey: { userId: auth.user.id, partnerKey: key } },
     })
+    if (existing?.passedAt)
+      await prisma.chatThread.update({
+        where: { id: existing.id },
+        data: { passedAt: null },
+      })
     const thread =
       existing ??
       (await prisma.chatThread

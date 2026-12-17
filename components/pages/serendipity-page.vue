@@ -267,6 +267,13 @@
           <div
             class="relative flex min-h-0 flex-1 items-center justify-center p-3"
           >
+            <img
+              v-if="sceneArt"
+              :src="sceneArt"
+              alt=""
+              class="absolute inset-0 size-full rounded-xl object-cover opacity-40"
+              data-testid="chat-friend-scene-art"
+            />
             <Transition name="serendipity-expression">
               <img
                 v-if="stagePortrait"
@@ -324,6 +331,7 @@
             @companion="showCompanion"
             @open="openFriendThread"
             @add="showAdd"
+            @encounter="dealEncounter"
           />
           <div
             class="serendipity-rail pointer-events-none absolute inset-x-0 bottom-0 h-3"
@@ -344,7 +352,11 @@
               @close="adding = false"
               @opened="adding = false"
             />
-            <chat-friend-conversation v-else class="min-h-0 flex-1" />
+            <chat-friend-conversation
+              v-else
+              class="min-h-0 flex-1"
+              :mode="friendMode"
+            />
           </div>
         </div>
         <section
@@ -1444,6 +1456,7 @@ import {
   partnerFitsMode,
   type ChatCompanionMode,
 } from '@/utils/chatFriendPartners'
+import type { EncounterKind } from '@/utils/chatFriendEncounter'
 import {
   useSerendipityVoiceStore,
   type VoiceBusRole,
@@ -1515,7 +1528,13 @@ const friendMode = computed<ChatCompanionMode>(() =>
   isSabrina.value ? 'mature' : 'standard',
 )
 const stageName = computed(
-  () => friend.active?.partner.name ?? companionName.value,
+  () =>
+    friend.activeSpeaker?.name ??
+    friend.active?.partner.name ??
+    companionName.value,
+)
+const sceneArt = computed(
+  () => friend.active?.thread.scene?.location.imagePath || '',
 )
 const stagePortrait = computed(() =>
   friend.active ? friend.activeExpression || '' : companionPortrait.value,
@@ -1534,6 +1553,11 @@ function showAdd() {
 async function openFriendThread(id: number) {
   adding.value = false
   await friend.openThread(id)
+}
+
+async function dealEncounter(kind: EncounterKind) {
+  adding.value = false
+  await friend.startEncounter(kind, friendMode.value)
 }
 
 async function setTexting(event: Event) {

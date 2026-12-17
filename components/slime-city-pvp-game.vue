@@ -340,6 +340,8 @@
               class="scpvp-slot"
               :class="{
                 filled: !!unit(side, lane),
+                'forecast-danger': forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                'forecast-advantage': forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                 target: targetable(side, lane),
                 inspected:
                   !!unit(side, lane) && pinnedUid === unit(side, lane)!.uid,
@@ -350,7 +352,7 @@
                 entered: slotFlash(side, lane) === 'entered',
                 'tap-ready': !!unit(side, lane) && tapReady(unit(side, lane)!),
               }"
-              :aria-label="slotLabel(side, lane)"
+              :aria-label="[slotLabel(side, lane), clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1])].filter(Boolean).join('. ')"
               :disabled="!targetable(side, lane) && !unit(side, lane)"
               :data-clash-side="side"
               :data-clash-lane="lane"
@@ -581,6 +583,12 @@
         />
 
         <footer class="scpvp-console">
+          <SlimeCityFactionPowerButton
+            v-if="view && !finished"
+            :game="view"
+            :side="seat"
+            @open="powerSide = seat"
+          />
           <button
             v-if="pvp.isMyTurn && !finished && takeback"
             type="button"
@@ -768,6 +776,7 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { CLASH_SPEED_PACE } from '~/stores/helpers/slimeCityClashPreference'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
+import { clashForecastLabel, forecastClash } from '~/utils/slimeCity/clashForecast'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 
 const route = useRoute()
@@ -888,6 +897,7 @@ const view = computed(() =>
       )
     : null,
 )
+const forecast = computed(() => view.value ? forecastClash(view.value) : {})
 const seat = computed<Side>(() => pvp.duel?.seat ?? 'player')
 const rivalSeat = computed<Side>(() =>
   seat.value === 'player' ? 'enemy' : 'player',

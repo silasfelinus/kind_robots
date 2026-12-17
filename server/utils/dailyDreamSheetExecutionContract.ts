@@ -16,9 +16,11 @@ export type SheetPin = {
 }
 export type SheetUnit = {
   jobId: number
+  supersededJobIds?: number[]
   receipt: DreamDerivativeReceipt
   deliveredArtImageId: number | null
 }
+export const MAX_EXPLICIT_SHEET_RETRIES = 3
 export type SheetExecution = {
   version: 1
   pins: SheetPin[]
@@ -151,7 +153,16 @@ export function readSheetSnapshot(row: {
       execution.units.length
   )
     invalidSheetRun()
+  const allJobIds = new Set<number>()
   for (const [index, unit] of execution.units.entries()) {
+    const history =
+      unit.supersededJobIds === undefined ? [] : unit.supersededJobIds
+    if (!Array.isArray(history) || history.length > MAX_EXPLICIT_SHEET_RETRIES)
+      invalidSheetRun()
+    for (const id of [...history, unit.jobId]) {
+      if (!positive(id) || allJobIds.has(id)) invalidSheetRun()
+      allJobIds.add(id)
+    }
     const planned = plan.units[index]!
     const tag = unit.receipt.tag
     const pin = execution.pins.find(
@@ -198,4 +209,52 @@ export function canCancelDailyDreamSheetJob(job: {
     job.claimedBy === null &&
     job.artImageId === null
   )
+}
+
+/** A manual retry replaces only the last undelivered, terminal failed job.
+ * Keep prior job IDs as durable evidence; never reset an attempt counter. */
+export function canRetryDailyDreamSheetJob(
+  job: {
+    status: string
+    claimedAt: unknown
+    claimedBy: unknown
+    artImageId: unknown
+  },
+  unit: SheetUnit,
+): boolean {
+  return (
+    job.status === 'FAILED' &&
+    canCancelDailyDreamSheetJob(job) &&
+    unit.deliveredArtImageId === null &&
+    (unit.supersededJobIds?.length ?? 0) < MAX_EXPLICIT_SHEET_RETRIES
+  )
+}
+export function replaceFailedSheetUnit(
+  execution: SheetExecution,
+  oldId: number,
+  newId: number,
+): SheetExecution {
+  const unit = execution.units.at(-1)
+  if (
+    !unit ||
+    unit.jobId !== oldId ||
+    unit.deliveredArtImageId !== null ||
+    !positive(newId) ||
+    (unit.supersededJobIds?.length ?? 0) >= MAX_EXPLICIT_SHEET_RETRIES ||
+    execution.units.some(
+      (row) => row.jobId === newId || row.supersededJobIds?.includes(newId),
+    )
+  )
+    invalidSheetRun()
+  return {
+    ...execution,
+    units: [
+      ...execution.units.slice(0, -1),
+      {
+        ...unit,
+        jobId: newId,
+        supersededJobIds: [...(unit.supersededJobIds ?? []), oldId],
+      },
+    ],
+  }
 }

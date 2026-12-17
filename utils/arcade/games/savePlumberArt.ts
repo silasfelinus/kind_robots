@@ -2,6 +2,8 @@ import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
   COTTONGEAR_LOOP,
+  LAUNDRY_LINE_LEAP,
+  LAUNDRY,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
   DRYDOCK_ROLL,
@@ -86,6 +88,7 @@ import {
 } from './savePlumberHeroine'
 import {
   BLUEBELL_GEN2_ART,
+  LAUNDRY_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
@@ -131,6 +134,35 @@ export const PLUMBER_ART = {
 // Approved GEN2-ROUND-1 keepers live in savePlumberArtDelivery.ts so the
 // admin delivery route can share the pinned paths without loading the game.
 export { BLUEBELL_GEN2_ART }
+
+export const LAUNDRY_ART = {
+  roofs: LAUNDRY_DELIVERY_CANDIDATES.laundryRooftops.path,
+  loft: LAUNDRY_DELIVERY_CANDIDATES.laundryDryingLoft.path,
+  line: LAUNDRY_DELIVERY_CANDIDATES.laundryWashingLine.path,
+  sail: LAUNDRY_DELIVERY_CANDIDATES.laundryFloatingSail.path,
+} as const
+
+export function laundryArt(code: string) {
+  return code === LAUNDRY_LINE_LEAP.code ? LAUNDRY_ART : null
+}
+
+export function laundryBackdropArt(code: string, inLoft: boolean) {
+  const art = laundryArt(code)
+  return art ? (inLoft ? art.loft : art.roofs) : null
+}
+
+/** Decorative strips sit below the original code-owned landing edges. */
+export function laundryLineSlots(inLoft: boolean) {
+  const lines = inLoft
+    ? LAUNDRY.loft.lines
+    : [...LAUNDRY.lines, LAUNDRY.testLine]
+  return lines.map(({ from, to, row }) => ({
+    x: from * TILE,
+    y: row * TILE + 2,
+    w: (to - from + 1) * TILE,
+    h: TILE,
+  }))
+}
 
 export const WINDFALL_ART = {
   storm: PLUMBER_ART.prop('windfall-ridge-storm'),

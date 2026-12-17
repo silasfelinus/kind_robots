@@ -497,7 +497,7 @@ export const MERCENARY_A_DOSSIERS: readonly SlimeCityDossier[] = [
     look: 'A weary, wiry adult woman in her sixties with a long grey ponytail, heavy-lidded eyes and forearms like cables, wearing faded blue coveralls, rubber gloves and a key ring on her belt, pushing a squeaking yellow mop bucket, her mop gripped like a lance. Deeply unimpressed.',
     scenes: [
       'Just past midnight on a marble arena floor she wrings a defeated champion in a dented gold breastplate out of her mop head like a wet rag, green slime spilling around her bucket as the floodlights click off one by one.',
-      'Pushing a gleaming chrome bucket on rocket wheels across a giant stadium, she wrings another dazed champion into the goo and stretches, visibly refreshed, as the jumbo clock behind her ticks toward closing time.',
+      'Pushing a gleaming chrome bucket on rocket wheels across a giant stadium, she wrings another dazed champion into the goo and stretches, visibly refreshed, as a giant blank-faced clock with only two hands ticks toward closing time.',
       'A giant knight of closing time in a bucket helmet and yellow tarp cape, she charges astride a roaring floor polisher, mop lowered like a lance, sweeping a line of rivals off their feet as the moon strikes midnight.',
     ],
   },

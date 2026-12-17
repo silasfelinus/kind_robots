@@ -9,7 +9,7 @@ description: A fishing-and-kingdom game where you cast for fish, answer the deci
 summary: Fish, rule, and reshape the shore.
 icon: kind-icon:water
 titleArt: /title-art/arcade-ruler-hooked.webp
-image: /images/channels/admin/ruler-hooked.webp
+image: /images/channels/arcade/ruler-hooked.webp
 route: /play/ruler-hooked
 sort: 143
 tutorial:

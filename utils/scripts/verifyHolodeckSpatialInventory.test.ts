@@ -189,7 +189,12 @@ function inventory(
       { ...project, id: 3, isMature: true },
       { ...project, id: 4, liveUrl: 'https://example.test/play/aquarium' },
       { ...project, id: 5, liveUrl: '/projects/example' },
-      { ...project, id: 6, status: 'ARCHIVED', liveUrl: '/archived-project-route' },
+      {
+        ...project,
+        id: 6,
+        status: 'ARCHIVED',
+        liveUrl: '/archived-project-route',
+      },
     ],
   })
 }
@@ -340,10 +345,19 @@ const sourceAudit = buildSpatialInventory({
   showMature: false,
 })
 for (const path of new Set(sourcePaths))
-  assert.ok(sourceAudit.rows.some((item) => item.path === path), path)
+  assert.ok(
+    sourceAudit.rows.some((item) => item.path === path),
+    path,
+  )
 for (const pattern of new Set(sourcePatterns))
-  assert.ok(sourceAudit.rows.some((item) => item.key === 'pattern:' + pattern), pattern)
-assert.equal(row(sourceAudit, 'tab:arcade:game-of-captains').destination, 'space-couch')
+  assert.ok(
+    sourceAudit.rows.some((item) => item.key === 'pattern:' + pattern),
+    pattern,
+  )
+assert.equal(
+  row(sourceAudit, 'tab:arcade:game-of-captains').destination,
+  'space-couch',
+)
 console.log(
   'Holodeck static source coverage:',
   new Set(sourcePaths).size,

@@ -72,7 +72,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
     look: 'A tall, gaunt adult man in his sixties with ash-grey skin, sunken patient eyes, a thin white moustache and long ink-dark fingers. A rounded cowl of wet black velvet, a stained ivory apron, tiny brass scales and a golden cleaver on his belt. Serene, unreadable expression.',
     scenes: [
       'He leans over a candlelit stone counter weighing a palmful of loose teeth on tiny brass scales, then bends to whisper into a gurgling floor drain where a pale tentacle curls up to listen.',
-      'Kneeling at a flooded altar, he signs a contract on a slab of glowing pale vellum as the tentacle wraps gently around his wrist like a handshake and the black water around them begins to shine.',
+      'Kneeling at a flooded altar, he presses a bloody thumbprint onto a blank slab of glowing pale vellum as the tentacle wraps gently around his wrist like a handshake and the black water around them begins to shine.',
       'On a vast butcher’s block above the black water, he raises the golden cleaver as high priest while giant tentacles rise behind him in a reverent arch and the strongest rival shrinks under his gaze.',
     ],
   },
@@ -298,7 +298,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'She bursts up through cracked cobblestones in a neon sewer market, coins and teeth spilling from her apron, green underlight and dripping shadows.',
       'Close and large, half out of a hole in the street, she hooks a rival by the ankle and drags them down, wisps of glowing golden years spiraling up into her open apron pocket as she cackles.',
-      'The whole lane caves in around her as she rises from the sewer on a hill of broken cobbles, three hooked rivals shrinking as streams of gold years pour into her and she grins, decades younger.',
+      'The whole lane caves in around her as she rises from the sewer on a hill of broken cobbles under a churning storm sky, three hooked rivals shrinking as streams of gold years pour into her and she grins, decades younger.',
     ],
   },
   {

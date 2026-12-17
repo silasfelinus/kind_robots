@@ -217,6 +217,8 @@ import {
   TILE,
   CAMPAIGN,
   PUMP_READING_ROOM,
+  PUMP_FINAL_BOOTHS,
+  PUMP_FINAL_BOOTH_ROW,
   BULWARK,
   drydockCol,
   BARON_ARENA,
@@ -18128,6 +18130,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderPumpReadingRoom(g)
+    this.renderPumpFinalBooths(g)
     this.renderThings(g)
     if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
@@ -21266,6 +21269,27 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.text(g, 'READING ROOM', x + w / 2, floor - 80, 11, '#fff0bb')
     g.restore()
+  }
+
+  private renderPumpFinalBooths(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== '8-2') return
+    const floor = (PUMP_FINAL_BOOTH_ROW + 1) * TILE
+    for (const [index, booth] of PUMP_FINAL_BOOTHS.entries()) {
+      const x = (booth.col + 0.5) * TILE
+      if (x + TILE < this.camera || x - TILE > this.camera + W) continue
+      const broken = booth.stock === null
+      g.fillStyle = this.highContrast ? '#111' : '#403648'
+      g.fillRect(x - 14, floor - 57, 28, 55)
+      g.strokeStyle = broken ? '#ff9b8d' : '#f4d17c'
+      g.lineWidth = 2
+      g.strokeRect(x - 14, floor - 57, 28, 55)
+      this.text(g, String(index + 1), x, floor - 43, 10)
+      if (broken) {
+        this.text(g, '×', x, floor - 18, 23, '#ff9b8d')
+        this.text(g, 'BROKEN BELLOWS', x, floor - 70, 10, '#ffb7a8')
+        this.text(g, 'CHECK RESERVE', x, floor - 83, 9, '#fff0bb')
+      }
+    }
   }
 
   private renderThings(g: CanvasRenderingContext2D) {

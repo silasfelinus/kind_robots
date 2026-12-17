@@ -4,6 +4,8 @@ import { climbLightsOn } from './savePlumberCanopiesRoute'
 import {
   CAMPAIGN,
   PUMP_READING_ROOM,
+  PUMP_FINAL_BOOTHS,
+  PUMP_FINAL_BOOTH_ROW,
   CANOPY_TREETOP,
   CONSERVATORY_GREENHOUSE,
   COPPER_HOUSE_LENGTH,
@@ -958,4 +960,47 @@ console.log('Save the Plumber Pump Archives seven power booths: OK')
   assert.equal(run.hero.y + HERO_TALL, room.floor * TILE)
   assert.ok(run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached)
   console.log('Pump Archives reading room: safe walk and checkpoint recovery')
+}
+
+// Final six-booth stock sequence: the sixth cabinet is visibly broken,
+// never generates a power pickup, and leaves the banked Bellows available.
+{
+  const run = new PlumberRun(options, { customLevel: archiveDef })
+  const row = PUMP_FINAL_BOOTH_ROW
+  const expected = [
+    'springstep',
+    'bottled-storm',
+    'pocket-lift',
+    'bellows',
+    'tidecoat',
+  ] as const
+  assert.equal(PUMP_FINAL_BOOTHS.length, 6)
+  const broken = PUMP_FINAL_BOOTHS[5]!
+  assert.equal(broken.stock, null)
+  assert.equal(archiveDef.rows[row]![broken.col], '.')
+  assert.ok(!run.pickups.some((item) => Math.floor(item.x / TILE) === broken.col))
+  run.hero = {
+    x: 446.5 * TILE,
+    y: (row + 1) * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (const [index, kind] of expected.entries()) {
+    const booth = PUMP_FINAL_BOOTHS[index]!
+    const pickup = run.pickups.find(
+      (item) => Math.floor(item.x / TILE) === booth.col && item.kind === kind,
+    )
+    assert.ok(pickup, 'stocked final booth')
+    for (let tick = 0; tick < 90 && !pickup.taken; tick++)
+      frame(run, ['right'])
+    assert.ok(pickup.taken)
+    assert.equal(run.power, kind)
+    assert.equal(run.deaths, 0)
+  }
+  assert.equal(run.reserve, 'bellows')
+  walkTo(run, broken.col)
+  assert.equal(run.power, 'tidecoat')
+  assert.equal(run.reserve, 'bellows')
+  assert.equal(run.deaths, 0)
+  console.log('Pump Archives final six booths: five pickups and broken Bellows')
 }

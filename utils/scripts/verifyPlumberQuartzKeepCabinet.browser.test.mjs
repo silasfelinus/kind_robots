@@ -8,6 +8,7 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 const longDrop = batch === 'long-drop'
+const laundry = batch === 'laundry'
 const neon = batch === 'neon-tiles'
 const chimney = batch === 'chimney-chase'
 const course = chimney
@@ -16,7 +17,9 @@ const course = chimney
     ? 'Neon Tiles'
     : longDrop
       ? 'The Long Drop'
-      : 'Quartz Keep'
+      : laundry
+        ? 'Laundry Line Leap'
+        : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -42,7 +45,14 @@ const names = chimney
           'long-drop-wind-vent',
           'long-drop-mid-ledge',
         ]
-      : [
+      : laundry
+        ? [
+            'laundry-line-rooftops',
+            'laundry-drying-loft',
+            'laundry-washing-line',
+            'laundry-floating-sail',
+          ]
+        : [
           'quartz-keep-backdrop',
           'quartz-keep-cutting-room',
           'quartz-keep-warden',
@@ -50,7 +60,7 @@ const names = chimney
           'quartz-keep-bell',
         ]
 const shots =
-  longDrop || neon || chimney
+  longDrop || neon || chimney || laundry
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -113,7 +123,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|laundry)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -187,11 +197,15 @@ try {
           const neon = name.startsWith('neon-tiles-')
           const chimney = name.startsWith('chimney-chase-')
           game.mapNodeId = chimney ? '7-2' : neon ? '7-1' : drop ? '6-4' : '6-f'
+          if (name.startsWith('laundry-')) game.mapNodeId = '7-4'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
+          const laundry = name.startsWith('laundry-')
           if (
-            chimney
+            laundry
+              ? game.stage?.code !== '7-laundry'
+              : chimney
               ? game.stage?.code !== '7-2'
               : neon
                 ? game.stage?.code !== '7-1'
@@ -244,6 +258,32 @@ try {
             }[name]
             game.hero.x = (col + 0.5) * 16
             game.hero.y = row * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (laundry) {
+            if (name === 'laundry-drying-loft') {
+              const room = game.pipeRooms[0]
+              if (!room) throw new Error('Missing drying loft')
+              game.hero.x = (room.left + room.right) / 2
+              game.hero.y = room.bottom - 32
+              if (!game.activePipeRoom) throw new Error('Not inside loft')
+            } else if (name === 'laundry-floating-sail') {
+              const sail = game.wildwater.washdayWind.sails[0]
+              const x = (sail.col + 0.5) * 16
+              const y = sail.row * 16 + 10
+              game.wildwaterActive = true
+              game.springs.push({ x, y, squash: 0, sail: { baseY: y, phase: 0 } })
+              game.hero.x = x
+              game.hero.y = y - 30
+            } else {
+              // First rooftop gap, with a one-way washing line at row 17.
+              game.hero.x = 42 * 16
+              game.hero.y = 20 * 16 - 20
+            }
             game.camera = game.cameraTarget()
             game.cameraY = game.cameraTargetY()
             window.__quartzDraws = {}

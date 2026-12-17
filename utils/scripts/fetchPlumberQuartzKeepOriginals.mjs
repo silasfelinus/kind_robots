@@ -13,6 +13,7 @@ assert.ok(
     'quartz-keep',
     'long-drop',
     'long-drop-shaft-review',
+    'laundry',
     'neon-tiles',
     'chimney-chase',
   ].includes(batch),
@@ -50,7 +51,14 @@ const assets =
           ]
         : batch === 'long-drop-shaft-review'
           ? [['long-drop-shaft-c2', 83776, 290053]]
-          : [
+          : batch === 'laundry'
+            ? [
+                ['laundry-line-rooftops', 84058, 290348],
+                ['laundry-drying-loft', 84059, 290349],
+                ['laundry-washing-line', 84060, 290350],
+                ['laundry-floating-sail', 84061, 290351],
+              ]
+            : [
               ['quartz-keep-backdrop', 83736, 289844],
               ['quartz-keep-cutting-room', 83737, 289845],
               ['quartz-keep-warden', 83738, 289846],

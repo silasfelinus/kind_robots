@@ -1,5 +1,6 @@
 import { createError } from 'h3'
 import prisma from './prisma'
+import { reviewedMatureOllamaTag } from '~/utils/languageModelDiscovery'
 import { parseLanguageModelManifest } from '~/utils/languageModelManifest'
 import {
   languageModelKey,
@@ -31,6 +32,12 @@ export async function enqueueLanguageModel(
       statusCode: 400,
       message: error instanceof Error ? error.message : 'Invalid manifest.',
     })
+  }
+  if (
+    manifest.kind === 'ollama' &&
+    reviewedMatureOllamaTag(manifest.tag)
+  ) {
+    isMature = true
   }
   const key = languageModelKey(manifest)
   const serialized = JSON.stringify(manifest)

@@ -6,6 +6,7 @@ type ReviewedLibraryEntry = {
   manifestPrefix: string
   modelPrefix: string
   licensePrefix: string
+  additionalLicensePrefixes?: readonly string[]
   licenseId: string
   quantization: string
 }
@@ -16,6 +17,15 @@ type ReviewedLibraryEntry = {
 // revision; the immutable full digest is computed from the raw registry
 // response over HTTPS, never extrapolated from the short ID.
 const reviewed: readonly ReviewedLibraryEntry[] = [
+  {
+    tag: 'llama2-uncensored:7b',
+    manifestPrefix: '44040b922233',
+    modelPrefix: '6aa74acf170f',
+    licensePrefix: '8c17c2ebb0ea',
+    additionalLicensePrefixes: ['7c23fb36d801'],
+    licenseId: 'llama2',
+    quantization: 'Q4_0',
+  },
   {
     tag: 'qwen3:1.7b',
     manifestPrefix: '8f68893c685c',
@@ -138,11 +148,17 @@ export function parseReviewedOllamaManifest(
   const licenses = layers.filter(
     (layer) => layer.type === 'application/vnd.ollama.image.license',
   )
+  const licensePrefixes = [
+    entry.licensePrefix,
+    ...(entry.additionalLicensePrefixes ?? []),
+  ]
   if (
     model.length !== 1 ||
     !model[0]?.digest.startsWith(entry.modelPrefix) ||
-    licenses.length !== 1 ||
-    !licenses[0]?.digest.startsWith(entry.licensePrefix)
+    licenses.length !== licensePrefixes.length ||
+    !licensePrefixes.every((prefix) =>
+      licenses.some((license) => license.digest.startsWith(prefix)),
+    )
   ) {
     throw new Error('Model or license changed; review required.')
   }

@@ -4,6 +4,7 @@ import { performFetch } from '@/stores/utils'
 import {
   LANGUAGE_MODEL_REPOSITORIES,
   REVIEWED_OLLAMA_TAGS,
+  reviewedMatureOllamaTag,
 } from '~/utils/languageModelDiscovery'
 import {
   parseLanguageModelManifest,
@@ -33,6 +34,11 @@ const licenseId = ref('')
 const quantization = ref('')
 const confirmed = ref(false)
 const isMature = ref(false)
+const matureRequired = computed(() =>
+  engine.value === 'ollama'
+    ? reviewedMatureOllamaTag(reviewedTag.value)
+    : engine.value === 'manual' && reviewedMatureOllamaTag(tag.value),
+)
 const ollamaManifest = computed(() => {
   try {
     return parseLanguageModelManifest({
@@ -112,7 +118,7 @@ async function queue(manifest: LanguageModelManifest, card?: Card) {
       body: JSON.stringify({
         resourceType: 'LANGUAGE_MODEL',
         languageModelManifest: manifest,
-        isMature: isMature.value,
+        isMature: isMature.value || matureRequired.value,
       }),
     })
     if (!response.success || !response.data) {
@@ -221,10 +227,11 @@ const statusLabel: Record<Card['status'], string> = {
 
     <label class="flex shrink-0 items-center gap-2 text-sm">
       <input
-        v-model="isMature"
+        :checked="isMature || matureRequired"
         type="checkbox"
         class="checkbox checkbox-sm"
-        :disabled="busy || loading"
+        :disabled="busy || loading || matureRequired"
+        @change="isMature = ($event.target as HTMLInputElement).checked"
       />
       Mature checkpoint (adult-oriented model)
     </label>

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   DEFAULT_SHARE_IMAGE,
+  NAV_SHARE_PREVIEWS,
   SHARE_PREVIEWS,
   SITEMAP_PATHS,
   SITE_ORIGIN,
@@ -16,6 +17,7 @@ import {
   sharePreviewImageUrl,
   siteTabTitle,
 } from '../sharePreview'
+import { GAME_LINK_PREVIEWS } from '../gameLinkPreview'
 
 const repoPath = (path: string) =>
   fileURLToPath(new URL(`../../${path}`, import.meta.url))
@@ -60,7 +62,7 @@ assert.equal(
   SHARE_PREVIEWS.length,
 )
 
-for (const preview of [...SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
+for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
   assert.match(preview.image, /^\/[^?#]+\.(webp|png|jpe?g)$/i, preview.image)
   if (!preview.image.startsWith('/images/')) {
     assert.ok(
@@ -75,7 +77,7 @@ for (const preview of [...SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
 // skip or truncate previews that heavy (WhatsApp stops near 300 KB), so each
 // now points at a committed link-preview card, and committed cards stay light.
 const SHARE_IMAGE_BUDGET_BYTES = 250_000
-for (const preview of [...SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
+for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
   if (preview.image.startsWith('/images/')) continue
   const bytes = statSync(repoPath(`public${preview.image}`)).size
   assert.ok(
@@ -102,7 +104,7 @@ for (const heavy of [
   )
 }
 
-for (const preview of SHARE_PREVIEWS) {
+for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS]) {
   assert.ok(preview.title, `${preview.route} needs a share title`)
   assert.ok(preview.description, `${preview.route} needs a share description`)
 }
@@ -167,7 +169,7 @@ for (const [route, title, image] of [
   assert.notEqual(preview?.image, DEFAULT_SHARE_IMAGE)
   assert.ok(!STANDALONE_GAME_PATHS.includes(route!))
 }
-assert.equal(findSharePreview('/'), null)
+assert.equal(findSharePreview('/')?.title, 'Kind Robots')
 
 assert.equal(
   sharePreviewImageUrl('/play/emperor-of-dust'),
@@ -175,12 +177,52 @@ assert.equal(
 )
 assert.equal(
   sharePreviewImageUrl('/about'),
-  `https://kindrobots.org${DEFAULT_SHARE_IMAGE}`,
+  'https://kindrobots.org/title-art/home-about.webp',
 )
 assert.equal(
   sharePreviewImageUrl('/play/comet-city-academy'),
   'https://kindrobots.org/comet-city-academy/front/dashboard-highlight.webp',
 )
+
+// A public tab must have a route-specific share card even if it is hidden
+// from the main menu. Private workspaces and role-gated tabs are not advertised.
+const registeredGameRoutes = new Set(
+  Object.entries(GAME_LINK_PREVIEWS).map(
+    ([slug, preview]) => preview.path ?? `/play/${slug}`,
+  ),
+)
+const privateWorkspaceRoutes = new Set(['/stylist'])
+for (const channel of ['home', 'projects', 'arcade']) {
+  for (const file of readdirSync(repoPath(`content/channels/${channel}`))) {
+    if (!file.endsWith('.md')) continue
+    const frontmatter = read(`content/channels/${channel}/${file}`)
+      .split('---')[1] ?? ''
+    if (!/^contentType:\s*tab\s*$/m.test(frontmatter)) continue
+    if (/^required(?:Role|Permission):\s*\S/m.test(frontmatter)) continue
+    const route = frontmatter.match(/^route:\s*['"]?(\/[^\s'"]*)/m)?.[1]
+    if (!route || privateWorkspaceRoutes.has(route)) continue
+    const preview = findSharePreview(route)
+    assert.ok(
+      preview?.route === route || registeredGameRoutes.has(route),
+      `${channel}/${file}: ${route} needs a route-specific share preview`,
+    )
+    if (route !== '/' && !registeredGameRoutes.has(route)) {
+      assert.notEqual(preview?.image, DEFAULT_SHARE_IMAGE, route)
+    }
+  }
+}
+const allSharePreviews = [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS]
+assert.equal(
+  new Set(allSharePreviews.map((preview) => preview.route)).size,
+  allSharePreviews.length,
+)
+assert.equal(
+  new Set(allSharePreviews.map((preview) => preview.image)).size,
+  allSharePreviews.length,
+  'registered pages should not reuse unrelated artwork',
+)
+assert.equal(sharePreviewImageUrl('/unknown'), `${SITE_ORIGIN}${DEFAULT_SHARE_IMAGE}`)
+assert.equal(findSharePreview('/stylist'), null)
 
 const robots = buildRobotsTxt()
 assert.match(robots, /^User-agent: \*$/m)

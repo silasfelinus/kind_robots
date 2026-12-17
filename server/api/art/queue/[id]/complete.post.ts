@@ -280,10 +280,7 @@ export default defineEventHandler(async (event) => {
         statusCode: 409,
         message: 'Dream Studio render attempt changed; completion refused.',
       })
-    if (
-      derivative &&
-      !derivativeCompletionAttemptMatches(job, body.attempt)
-    )
+    if (derivative && !derivativeCompletionAttemptMatches(job, body.attempt))
       throw staleCompletion()
 
     const parsedJobPayload = parseArtJobPayload(job.payload)
@@ -348,8 +345,7 @@ export default defineEventHandler(async (event) => {
       const entityArtMetadata = readEntityArtMetadata(tracedPayload)
       const workflowSeed = extractWorkflowSeed(job.payload)
 
-      if (derivative && retry)
-        throw staleCompletion()
+      if (derivative && retry) throw staleCompletion()
       if (retry?.mode === 'OVERWRITE') {
         const targetArtImageId = retry.targetArtImageId
 

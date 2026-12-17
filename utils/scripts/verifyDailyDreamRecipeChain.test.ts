@@ -844,4 +844,6 @@ const completionRuntime = readFileSync(
   'utf8',
 )
 assert.equal((completionRuntime.match(/where: attemptFence/g) ?? []).length, 2)
-assert.ok(completionRuntime.includes('if (won.count !== 1) throw staleCompletion()'))
+assert.ok(
+  completionRuntime.includes('if (won.count !== 1) throw staleCompletion()'),
+)

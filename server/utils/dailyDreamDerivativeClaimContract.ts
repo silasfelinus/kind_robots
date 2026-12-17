@@ -193,7 +193,12 @@ export function readFrozenDreamDerivativeClaim(
  * explicit retries are admitted, require a capability-gated receipt.
  * New relays already reject stale numbered success and failure reports. */
 export function derivativeCompletionAttemptMatches(
-  job: { status: string; attempts: number; claimedAt: unknown; claimedBy: unknown },
+  job: {
+    status: string
+    attempts: number
+    claimedAt: unknown
+    claimedBy: unknown
+  },
   reported: unknown,
 ): boolean {
   return (

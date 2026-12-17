@@ -36,6 +36,8 @@ jobs:
       - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
       - name: Verify credential-free cabinet fixture
         if: github.event_name == 'pull_request'
+        env:
+          PLUMBER_ART_CAPTURES: test-results/plumber-chimney-chase/synthetic
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
       - name: Fetch five reviewed originals (read only)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

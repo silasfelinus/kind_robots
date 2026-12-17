@@ -465,7 +465,7 @@ assert.match(hand, /data-testid="clash-hand-prev"\s*@click="cycle\(-1\)"/)
 assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
 assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
 assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
-assert.match(hand, /:peek-powers="big !== index"/)
+assert.match(hand, /:peek-powers="portrait \|\| big !== index"/)
 assert.doesNotMatch(
   cardFace,
   /ccf-peek-powers/,

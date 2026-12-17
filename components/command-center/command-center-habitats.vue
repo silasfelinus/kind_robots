@@ -107,9 +107,9 @@
           </h2>
           <span
             class="badge badge-sm"
-            :class="healthClass(store.health(store.focused.key))"
+            :class="healthClass(health(store.focused.key))"
           >
-            {{ healthLabel(store.health(store.focused.key)) }}
+            {{ healthLabel(health(store.focused.key)) }}
           </span>
           <span class="flex-1" />
           <span
@@ -119,8 +119,9 @@
             {{ freshness }}
           </span>
         </header>
+        <command-center-downloads v-if="store.focused.key === 'media'" detailed />
         <command-center-artqueue
-          v-if="store.focused.key === 'artqueue'"
+          v-else-if="store.focused.key === 'artqueue'"
           detailed
         />
         <habitat-pending v-else :def="store.focused.def" />
@@ -168,11 +169,11 @@
             <span class="truncate font-black">{{ habitat.def.title }}</span>
             <span
               class="size-2.5 shrink-0 rounded-full"
-              :class="healthDot(store.health(habitat.key))"
-              :title="healthLabel(store.health(habitat.key))"
+              :class="healthDot(health(habitat.key))"
+              :title="healthLabel(health(habitat.key))"
             />
             <span class="sr-only">
-              {{ healthLabel(store.health(habitat.key)) }}
+              {{ healthLabel(health(habitat.key)) }}
             </span>
           </button>
           <button
@@ -249,13 +250,14 @@
         <template v-if="!habitat.minimized">
           <span
             class="badge badge-sm shrink-0 self-start"
-            :class="healthClass(store.health(habitat.key))"
+            :class="healthClass(health(habitat.key))"
             aria-hidden="true"
           >
-            {{ healthLabel(store.health(habitat.key)) }}
+            {{ healthLabel(health(habitat.key)) }}
           </span>
+          <command-center-downloads v-if="habitat.key === 'media'" :detailed="habitat.size === 'expanded'" />
           <command-center-artqueue
-            v-if="habitat.key === 'artqueue'"
+            v-else-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"
           />
           <habitat-pending v-else :def="habitat.def" />
@@ -285,6 +287,7 @@ import {
   type PropType,
 } from 'vue'
 import { useUserStore } from '@/stores/userStore'
+import { useCommandCenterDownloadsStore } from '@/stores/commandCenterDownloadsStore'
 import {
   useCommandCenterStore,
   type HabitatDef,
@@ -294,6 +297,10 @@ import {
 
 const userStore = useUserStore()
 const store = useCommandCenterStore()
+const downloads = useCommandCenterDownloadsStore()
+function health(key: HabitatKey): HabitatHealth {
+  return key === 'media' ? downloads.health : store.health(key)
+}
 const ready = ref(false)
 let mounted = true
 const stageEl = ref<HTMLElement | null>(null)
@@ -387,7 +394,11 @@ watch(
   () => [userStore.isAdmin, userStore.userId],
   () => {
     store.clear()
-    if (ready.value && userStore.isAdmin) store.startPolling()
+    downloads.clear()
+    if (ready.value && userStore.isAdmin) {
+      store.startPolling()
+      downloads.start()
+    }
   },
   { flush: 'sync' },
 )
@@ -402,12 +413,16 @@ onMounted(async () => {
   await userStore.initialize()
   if (!mounted) return
   ready.value = true
-  if (userStore.isAdmin) store.startPolling()
+  if (userStore.isAdmin) {
+    store.startPolling()
+    downloads.start()
+  }
 })
 
 onBeforeUnmount(() => {
   mounted = false
   window.removeEventListener('resize', syncDevice)
+  downloads.clear()
   store.clear()
 })
 </script>

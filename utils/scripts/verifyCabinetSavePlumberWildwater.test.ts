@@ -824,3 +824,71 @@ for (const planter of planters)
 assert.ok(turn.out, 'out of the pipe')
 assert.equal(greenhouseRun.deaths, 0)
 console.log('Save the Plumber Greenhouse Spin planters: OK')
+
+const archiveDef = CAMPAIGN.find((course) => course.code === '8-2')!
+const archiveWild = archiveDef.wildwater!
+assert.equal(archiveWild.name, 'Archives Open')
+assert.ok(WILDWATER_COURSE_CODES.includes(archiveDef.code))
+
+function atArchiveTap() {
+  // A localized checkpoint-style entry isolates the drawer climb from the
+  // inherited approach. Every activation and jump uses controller input.
+  const run = new PlumberRun(options, {
+    customLevel: {
+      ...archiveDef,
+      rows: archiveDef.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        const col = archiveWild.tap.col
+        return row === archiveWild.tap.row - 1
+          ? clean.slice(0, col) + '@' + clean.slice(col + 1)
+          : clean
+      }),
+    },
+  })
+  frame(run)
+  for (let i = 0; i < 60 && !run.ground; i++) frame(run)
+  assert.ok(run.ground)
+  for (const step of archiveWild.steps)
+    for (let col = step.from; col <= step.to; col++)
+      assert.equal(run.solidAt(col, step.row), 0, 'drawer starts closed')
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, true)
+  for (const step of archiveWild.steps)
+    for (let col = step.from; col <= step.to; col++)
+      assert.equal(run.solidAt(col, step.row), SOLID_LEDGE)
+  return run
+}
+
+const archives = atArchiveTap()
+for (const [col, row] of [
+  [35, 18],
+  [39, 15],
+  [43, 12],
+] as const)
+  jumpTo(archives, col, row)
+const archiveTarget = archiveWild.pearl.col * TILE + TILE / 2
+for (let i = 0; i < 100 && archives.wildwaterActive; i++) {
+  const held: ArcadeButton[] = ['a']
+  const error = archiveTarget - archives.hero.x - archives.hero.vx * 5
+  if (error > 3) held.push('right')
+  if (error < -3) held.push('left')
+  frame(archives, held, i === 0 ? ['a'] : [])
+}
+assert.ok(archives.pearls.has('8-2'), 'drawer staircase reaches the Pearl')
+assert.equal(archives.wildwaterActive, false)
+assert.equal(archives.deaths, 0)
+for (const step of archiveWild.steps)
+  for (let col = step.from; col <= step.to; col++)
+    assert.equal(archives.solidAt(col, step.row), 0, 'drawer retracts')
+const archiveRetry = atArchiveTap()
+;(archiveRetry as unknown as { die(): void }).die()
+assert.equal(archiveRetry.wildwaterActive, false)
+for (const step of archiveWild.steps)
+  assert.equal(archiveRetry.solidAt(step.from, step.row), 0)
+assert.ok(
+  readPlumberFile({
+    ...saved,
+    slots: [{ ...saved.slots[0], pearls: ['8-2'] }],
+  }).slots[0]?.pearls?.includes('8-2'),
+)
+console.log('Save the Plumber Archives Open drawer staircase: OK')

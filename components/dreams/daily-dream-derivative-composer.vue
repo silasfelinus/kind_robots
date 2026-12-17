@@ -170,12 +170,13 @@
       </div>
       <p v-else class="text-sm opacity-70">{{ validationError }}</p>
       <p v-if="error" role="alert" class="text-sm text-error">{{ error }}</p>
+      <daily-dream-prepared-runs :recipe="plan?.recipe ?? null" :is-public="isPublic" :is-mature="isMature" />
     </div>
     <footer
       class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-2"
     >
       <p class="text-xs opacity-70">
-        Plan only. No jobs submitted or saved; execution integration is pending.
+        Preparing a run saves the plan only. No generation is started.
       </p>
       <button
         type="button"

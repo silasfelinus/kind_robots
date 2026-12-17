@@ -25,6 +25,10 @@ import {
 
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
 import { isDreamCreationArtKey } from '../../../utils/dailyDreamCreationArtPayload'
+import {
+  isDreamDerivativeArtKey,
+  isDreamDerivativeArtPayload,
+} from '../../../utils/dailyDreamDerivativeClaimContract'
 
 const ENGINES = new Set(['A1111', 'COMFY'])
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
@@ -108,7 +112,9 @@ export default defineEventHandler(async (event) => {
     if (
       isDreamCreationArtKey(requestKey) ||
       isDreamCreationArtKey(rawPayload.requestKey) ||
-      rawPayload.dreamStudioCreation != null
+      rawPayload.dreamStudioCreation != null ||
+      isDreamDerivativeArtKey(requestKey) ||
+      isDreamDerivativeArtPayload(rawPayload)
     )
       throw createError({
         statusCode: 400,

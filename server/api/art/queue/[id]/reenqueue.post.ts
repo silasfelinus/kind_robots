@@ -3,6 +3,7 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
 import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import {
   parseArtJobPayload,
   attemptFingerprintFromPayload,
@@ -96,7 +97,8 @@ export default defineEventHandler(async (event) => {
     const original = parseArtJobPayload(source.payload)
     if (
       isDreamCreationArtKey(original.requestKey) ||
-      original.dreamStudioCreation != null
+      original.dreamStudioCreation != null ||
+      isDreamDerivativeArtPayload(original)
     )
       throw createError({
         statusCode: 409,

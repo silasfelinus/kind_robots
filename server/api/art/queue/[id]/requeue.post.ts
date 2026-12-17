@@ -20,6 +20,7 @@ import {
   serializeArtJobPayload,
 } from '../../../../utils/artJobPayload'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import {
   refreshArtJobCheckpointResource,
   refreshArtJobLoraResources,
@@ -58,7 +59,8 @@ export default defineEventHandler(async (event) => {
     const original = parseArtJobPayload(job.payload)
     if (
       isDreamCreationArtKey(original.requestKey) ||
-      original.dreamStudioCreation != null
+      original.dreamStudioCreation != null ||
+      isDreamDerivativeArtPayload(original)
     )
       throw createError({
         statusCode: 409,

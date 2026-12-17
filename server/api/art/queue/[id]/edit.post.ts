@@ -20,6 +20,7 @@ import {
   type ArtJobOverrides,
 } from '../../../../utils/artJobRetry'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import { refreshArtJobLoraResources } from '../../../../utils/artJobResourceRefresh'
 import { applyArtJobVisibility } from '../../../../utils/artJobVisibility'
 import {
@@ -74,7 +75,8 @@ export default defineEventHandler(async (event) => {
     const original = parseArtJobPayload(source.payload)
     if (
       isDreamCreationArtKey(original.requestKey) ||
-      original.dreamStudioCreation != null
+      original.dreamStudioCreation != null ||
+      isDreamDerivativeArtPayload(original)
     )
       throw createError({
         statusCode: 409,

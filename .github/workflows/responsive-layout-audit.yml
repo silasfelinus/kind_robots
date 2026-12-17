@@ -238,6 +238,20 @@ jobs:
           fi
           node utils/scripts/auditDreamStudioPresets.mjs --base "$BASE_URL"
 
+      - name: Audit Dream Studio resource and Facet galleries
+        if: always()
+        env:
+          BASE_URL: ${{ steps.target.outputs.url }}
+          KR_AUDIT_USERNAME: ${{ secrets.KR_AUDIT_USERNAME }}
+          KR_AUDIT_PASSWORD: ${{ secrets.KR_AUDIT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KR_AUDIT_USERNAME" ] || [ -z "$KR_AUDIT_PASSWORD" ] || [ "$BASE_URL" != "https://kindrobots.org" ]; then
+            echo "::notice::Dream Studio gallery audit not run: canonical host and audit account required."
+            exit 0
+          fi
+          node utils/scripts/auditDreamStudioGalleries.mjs --base "$BASE_URL"
+
       - name: Audit gallery chrome budget
         if: always()
         env:

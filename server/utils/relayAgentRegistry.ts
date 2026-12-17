@@ -170,7 +170,9 @@ export function recordRelayClaimAttempt(
     lastSeenAt: new Date(),
     supportsInputImages: input.supportsInputImages,
     supportsAudio: input.supportsAudio === true,
-    ...(input.supportsCompletionProof === undefined ? {} : { supportsCompletionProof: input.supportsCompletionProof === true }),
+    ...(input.supportsCompletionProof === undefined
+      ? {}
+      : { supportsCompletionProof: input.supportsCompletionProof === true }),
     engines: input.engines,
     agentVersion: input.agentVersion?.trim() || null,
     checkpointInventory: readRelayCheckpointInventory(

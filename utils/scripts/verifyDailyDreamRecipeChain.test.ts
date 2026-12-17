@@ -20,6 +20,13 @@ import {
 } from '../../server/utils/dailyDreamChainRunContract'
 import { readFileSync } from 'node:fs'
 
+import {
+  directSheetPlan,
+  readSheetSnapshot,
+  assertSheetPin,
+} from '../../server/utils/dailyDreamSheetExecutionContract'
+import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
+
 const taxonomies = ['GENRE', 'ANIMAL']
 const text = { lane: 'text', provider: 'agent' }
 const image = { lane: 'image', engine: 'comfy', checkpointId: 41 }
@@ -657,45 +664,118 @@ assert.notEqual(
   )[0]?.requestKey,
   sheetUnits[0]?.requestKey,
 )
-
-
-import { directSheetPlan, readSheetSnapshot, assertSheetPin } from '../../server/utils/dailyDreamSheetExecutionContract'
-import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
-const pilotRow = { ...ledgerRow, userId: 7, isPublic: false, isMature: false, status: 'PREPARED' }
+const pilotRow = {
+  ...ledgerRow,
+  userId: 7,
+  isPublic: false,
+  isMature: false,
+  status: 'PREPARED',
+}
 assert.equal(readSheetSnapshot(pilotRow).units.length, 12)
 assert.equal(directSheetPlan(preparedRun.snapshot).checkpointId, 41)
 assert.throws(() => readSheetSnapshot({ ...pilotRow, status: 'ACTIVE' }))
 assert.throws(() => readSheetSnapshot({ ...pilotRow, userId: 8 }))
-assert.throws(() => directSheetPlan({ ...preparedRun.snapshot, recipe: modelPlan.recipe }))
-assert.throws(() => directSheetPlan({
-  ...preparedRun.snapshot, recipe: { ...preparedRun.snapshot.recipe, steps: [{ ...preparedRun.snapshot.recipe.steps[0]!, ingredients: [{ key: 'phrase', type: 'phrase', text: 'red coat' }] }] },
-}))
-const pinSource = { characterId: 9, artImageId: 22, sourceImageHash: 'c'.repeat(64), compactPrompt: 'Red fox' }
-const pin = { characterId: 9, sourceImageId: 22, sourceImageHash: pinSource.sourceImageHash, promptDigest: sha256(pinSource.compactPrompt) }
+assert.throws(() =>
+  directSheetPlan({ ...preparedRun.snapshot, recipe: modelPlan.recipe }),
+)
+assert.throws(() =>
+  directSheetPlan({
+    ...preparedRun.snapshot,
+    recipe: {
+      ...preparedRun.snapshot.recipe,
+      steps: [
+        {
+          ...preparedRun.snapshot.recipe.steps[0]!,
+          ingredients: [{ key: 'phrase', type: 'phrase', text: 'red coat' }],
+        },
+      ],
+    },
+  }),
+)
+const pinSource = {
+  characterId: 9,
+  artImageId: 22,
+  sourceImageHash: 'c'.repeat(64),
+  compactPrompt: 'Red fox',
+}
+const pin = {
+  characterId: 9,
+  sourceImageId: 22,
+  sourceImageHash: pinSource.sourceImageHash,
+  promptDigest: sha256(pinSource.compactPrompt),
+}
 assertSheetPin(pin, pinSource)
 assert.throws(() => assertSheetPin(pin, { ...pinSource, artImageId: 23 }))
-assert.throws(() => assertSheetPin(pin, { ...pinSource, compactPrompt: 'Blue fox' }))
+assert.throws(() =>
+  assertSheetPin(pin, { ...pinSource, compactPrompt: 'Blue fox' }),
+)
 const first = sheetUnits[0]!
 const pilotUnit = {
-  jobId: 42, deliveredArtImageId: null,
-  receipt: { requestKey: first.requestKey, scope, tag: {
-    version: 1, runKey: first.runKey, stepKey: first.stepKey, characterId: first.characterId,
-    ordinal: first.ordinal, sourceImageId: pin.sourceImageId, sourceImageHash: pin.sourceImageHash,
-    profileDigest: first.profileDigest, workflowDigest: 'd'.repeat(64),
-    seed: Number.parseInt(sha256(first.requestKey).slice(0, 7), 16),
-  } },
+  jobId: 42,
+  deliveredArtImageId: null,
+  receipt: {
+    requestKey: first.requestKey,
+    scope,
+    tag: {
+      version: 1,
+      runKey: first.runKey,
+      stepKey: first.stepKey,
+      characterId: first.characterId,
+      ordinal: first.ordinal,
+      sourceImageId: pin.sourceImageId,
+      sourceImageHash: pin.sourceImageHash,
+      profileDigest: first.profileDigest,
+      workflowDigest: 'd'.repeat(64),
+      seed: Number.parseInt(sha256(first.requestKey).slice(0, 7), 16),
+    },
+  },
 }
-const pilotSnapshot = { ...preparedRun.snapshot, sheetExecution: { version: 1, pins: [pin, { ...pin, characterId: 7 }, { ...pin, characterId: 12 }], units: [pilotUnit] } }
-const activePilot = { ...pilotRow, status: 'ACTIVE', snapshot: pilotSnapshot, snapshotDigest: sha256(canonicalJson(pilotSnapshot)) }
+const pilotSnapshot = {
+  ...preparedRun.snapshot,
+  sheetExecution: {
+    version: 1,
+    pins: [pin, { ...pin, characterId: 7 }, { ...pin, characterId: 12 }],
+    units: [pilotUnit],
+  },
+}
+const activePilot = {
+  ...pilotRow,
+  status: 'ACTIVE',
+  snapshot: pilotSnapshot,
+  snapshotDigest: sha256(canonicalJson(pilotSnapshot)),
+}
 assert.equal(readSheetSnapshot(activePilot).execution?.units[0]?.jobId, 42)
 assert.throws(() => readSheetSnapshot({ ...activePilot, status: 'DELIVERED' }))
-const tampered = { ...pilotSnapshot, sheetExecution: { ...pilotSnapshot.sheetExecution, units: [{ ...pilotUnit, receipt: { ...pilotUnit.receipt, requestKey: 'other' } }] } }
-assert.throws(() => readSheetSnapshot({ ...activePilot, snapshot: tampered, snapshotDigest: sha256(canonicalJson(tampered)) }))
-const sheetRuntime = readFileSync('server/utils/dailyDreamSheetExecution.ts', 'utf8')
+const tampered = {
+  ...pilotSnapshot,
+  sheetExecution: {
+    ...pilotSnapshot.sheetExecution,
+    units: [
+      { ...pilotUnit, receipt: { ...pilotUnit.receipt, requestKey: 'other' } },
+    ],
+  },
+}
+assert.throws(() =>
+  readSheetSnapshot({
+    ...activePilot,
+    snapshot: tampered,
+    snapshotDigest: sha256(canonicalJson(tampered)),
+  }),
+)
+const sheetRuntime = readFileSync(
+  'server/utils/dailyDreamSheetExecution.ts',
+  'utf8',
+)
 assert.ok(sheetRuntime.includes('tx.artJob.create'))
 assert.ok(sheetRuntime.includes('snapshotDigest: row.snapshotDigest'))
-assert.ok(sheetRuntime.includes('appendDailyDreamDerivative(auth, pending.receipt, job.id)'))
+assert.ok(
+  sheetRuntime.includes(
+    'appendDailyDreamDerivative(auth, pending.receipt, job.id)',
+  ),
+)
 assert.ok(sheetRuntime.includes('unit.jobId !== job.id'))
 const claimRuntime = readFileSync('server/api/art/queue/claim.post.ts', 'utf8')
-assert.ok(claimRuntime.includes('await revalidateDailyDreamSheetClaim(candidate)'))
+assert.ok(
+  claimRuntime.includes('await revalidateDailyDreamSheetClaim(candidate)'),
+)
 assert.ok(claimRuntime.includes('completionProofRequired: true'))

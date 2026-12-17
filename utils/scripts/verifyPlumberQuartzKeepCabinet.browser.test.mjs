@@ -8,6 +8,7 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 const longDrop = batch === 'long-drop'
+const clock = batch === 'clock-spire'
 const neon = batch === 'neon-tiles'
 const chimney = batch === 'chimney-chase'
 const course = chimney
@@ -16,7 +17,9 @@ const course = chimney
     ? 'Neon Tiles'
     : longDrop
       ? 'The Long Drop'
-      : 'Quartz Keep'
+      : clock
+        ? 'Market Clock Spire'
+        : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -42,7 +45,14 @@ const names = chimney
           'long-drop-wind-vent',
           'long-drop-mid-ledge',
         ]
-      : [
+      : clock
+        ? [
+            'clock-spire-clock-face',
+            'clock-spire-minute-hand',
+            'clock-spire-hour-hand',
+            'clock-spire-bell-cage',
+          ]
+        : [
           'quartz-keep-backdrop',
           'quartz-keep-cutting-room',
           'quartz-keep-warden',
@@ -50,7 +60,7 @@ const names = chimney
           'quartz-keep-bell',
         ]
 const shots =
-  longDrop || neon || chimney
+  longDrop || neon || chimney || clock
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -113,7 +123,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|clock-spire)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -187,11 +197,15 @@ try {
           const neon = name.startsWith('neon-tiles-')
           const chimney = name.startsWith('chimney-chase-')
           game.mapNodeId = chimney ? '7-2' : neon ? '7-1' : drop ? '6-4' : '6-f'
+          const clock = name.startsWith('clock-spire-')
+          if (clock) game.mapNodeId = '7-castle'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            chimney
+            clock
+              ? game.stage?.code !== '7-4'
+              : chimney
               ? game.stage?.code !== '7-2'
               : neon
                 ? game.stage?.code !== '7-1'
@@ -244,6 +258,33 @@ try {
             }[name]
             game.hero.x = (col + 0.5) * 16
             game.hero.y = row * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (clock) {
+            if (name === 'clock-spire-bell-cage') {
+              if (!game.boss) throw new Error('Missing Umbrella Dragon')
+              game.locked = true
+              game.hero.x = game.boss.home
+              game.hero.y = game.boss.floor - 20
+            } else {
+              const mechanism = game.wildwater.clockHands
+              if (!mechanism) throw new Error('Missing clock hands')
+              game.hero.x = (mechanism.col + 0.5) * 16
+              game.hero.y = mechanism.row * 16 - 20
+              if (name !== 'clock-spire-clock-face') {
+                game.wildwaterActive = true
+                game.startClockHands(mechanism)
+                for (const deck of game.platforms.filter((p) => p.clockHand)) {
+                  const pos = game.platformAt(deck, game.tick + 45)
+                  deck.x = pos.x
+                  deck.y = pos.y
+                }
+              }
+            }
             game.camera = game.cameraTarget()
             game.cameraY = game.cameraTargetY()
             window.__quartzDraws = {}

@@ -7639,36 +7639,112 @@ function chimneyChaseRows(spine: string[]): string[] {
   })
 }
 
+/** Lantern Row: the night-market approach she walks before the pennant.
+ * Fourteen 96-column bays of stall roofs at varied heights, each step a
+ * mandatory jump, with awning token ledges, kettle-knight stall guards and
+ * two recovery flags. It is prepended to the inherited 452-column bazaar
+ * spine, so every later 7-3 coordinate is offset by BAZAAR_SPINE. */
+export const BAZAAR_LANE_WIDTH = 96
+export const BAZAAR_LANE_STALLS = [
+  [21, 19, 17, 19, 21],
+  [21, 18, 20, 18, 21],
+  [21, 20, 17, 19, 21],
+  [21, 18, 16, 18, 21],
+  [21, 19, 20, 17, 21],
+  [21, 20, 18, 20, 21],
+  [21, 18, 17, 19, 21],
+  [21, 19, 16, 18, 21],
+  [21, 20, 18, 16, 21],
+  [21, 18, 20, 17, 21],
+  [21, 19, 17, 18, 21],
+  [21, 20, 17, 19, 21],
+  [21, 18, 16, 19, 21],
+  [21, 19, 18, 20, 21],
+] as const
+export const BAZAAR_LANE_FLAGS = [4, 9] as const
+export const BAZAAR_SPINE = BAZAAR_LANE_STALLS.length * BAZAAR_LANE_WIDTH
+
+export function bazaarLaneFloor(col: number): number {
+  if (col < 0 || col >= BAZAAR_SPINE) return 21
+  const bay = Math.floor(col / BAZAAR_LANE_WIDTH)
+  const step = Math.min(4, Math.floor((col % BAZAAR_LANE_WIDTH) / 20))
+  return BAZAAR_LANE_STALLS[bay]?.[step] ?? 21
+}
+
+function bazaarLaneRow(row: number): string {
+  return Array.from({ length: BAZAAR_SPINE }, (_, col) => {
+    const bay = Math.floor(col / BAZAAR_LANE_WIDTH)
+    const local = col % BAZAAR_LANE_WIDTH
+    const floor = bazaarLaneFloor(col)
+    if (row >= floor) return '#'
+    if (row === floor - 1) {
+      if (bay === 0 && local === 2) return '@'
+      if (BAZAAR_LANE_FLAGS.includes(bay as 4 | 9) && local === 88) return 'K'
+      if (local % 20 === 6 || local % 20 === 10) return 'o'
+    }
+    // Striped stall awnings overhead leave the street itself clear.
+    if (local >= 25 && local <= 33) {
+      if (row === floor - 4) return '='
+      if (row === floor - 5 && local % 2 === 1) return 'o'
+    }
+    // Lantern-hung shop signs carry a tea-kettle knight above the street.
+    if (bay % 3 === 2 && local >= 66 && local <= 73) {
+      if (row === floor - 4) return 'B'
+      if (row === floor - 5 && local === 70) return 'T'
+    }
+    return '.'
+  }).join('')
+}
+
+const BZ = BAZAAR_SPINE
 export const BAZAAR_DRAIN = {
-  grate: { col: 278, row: 16 },
+  grate: { col: BZ + 278, row: 16 },
   // The tower is appended directly after the 452-column bazaar spine.
-  tower: { left: 452, right: 491, floor: 21 },
-  outlet: { col: 458, row: 20 },
+  tower: { left: BZ + 452, right: BZ + 491, floor: 21 },
+  outlet: { col: BZ + 458, row: 20 },
   decks: [
-    { from: 460, to: 468, row: 18 },
-    { from: 467, to: 475, row: 15 },
-    { from: 474, to: 482, row: 12 },
-    { from: 480, to: 488, row: 9 },
+    { from: BZ + 460, to: BZ + 468, row: 18 },
+    { from: BZ + 467, to: BZ + 475, row: 15 },
+    { from: BZ + 474, to: BZ + 482, row: 12 },
+    { from: BZ + 480, to: BZ + 488, row: 9 },
   ],
-  valve: { col: 485, row: 8 },
+  valve: { col: BZ + 485, row: 8 },
 }
 
 // Vendor portals are explicit coordinates, independent of the old pipe pairing.
 export const BAZAAR_ROADS = [
-  { id: 'high', vendor: 159, left: 492, right: 519, label: 'HIGH · POWER' },
-  { id: 'middle', vendor: 165, left: 520, right: 547, label: 'MID · GURGLE' },
-  { id: 'low', vendor: 170, left: 548, right: 575, label: 'LOW · HEART' },
+  {
+    id: 'high',
+    vendor: BZ + 159,
+    left: BZ + 492,
+    right: BZ + 519,
+    label: 'HIGH · POWER',
+  },
+  {
+    id: 'middle',
+    vendor: BZ + 165,
+    left: BZ + 520,
+    right: BZ + 547,
+    label: 'MID · GURGLE',
+  },
+  {
+    id: 'low',
+    vendor: BZ + 170,
+    left: BZ + 548,
+    right: BZ + 575,
+    label: 'LOW · HEART',
+  },
 ] as const
 export type BazaarRoad = (typeof BAZAAR_ROADS)[number]['id']
 export const BAZAAR_VENDOR_ROW = 14
 export const BAZAAR_ROAD_FLOOR = 21
-export const BAZAAR_ROAD_RETURN = { col: 440, row: 21 }
+export const BAZAAR_ROAD_RETURN = { col: BZ + 440, row: 21 }
 
 // Each paid road leads to a second, sealed chamber with its own finale.
 export const BAZAAR_FINALES = BAZAAR_ROADS.map((road, index) => ({
   id: road.id,
-  left: 576 + index * 32,
-  right: 607 + index * 32,
+  left: BZ + 576 + index * 32,
+  right: BZ + 607 + index * 32,
   exitRow: road.id === 'high' ? 12 : road.id === 'middle' ? 15 : 21,
   label:
     road.id === 'high'
@@ -7731,8 +7807,8 @@ function bazaarRoadRows(row: number): string {
 function bazaarDrainRows(spine: string[]): string[] {
   const { grate, tower, outlet, decks } = BAZAAR_DRAIN
   return spine.map((line, row) => {
-    const main = [...line]
-    if (row === grate.row) main[grate.col] = 'D'
+    const main = [...line.replace('@', '.')]
+    if (row === grate.row) main[grate.col - BAZAAR_SPINE] = 'D'
     // The sole Gear is now sold access via the middle road, not the old attic.
     if (row === 5) main[265] = '.'
     const chamber = Array.from(
@@ -7756,7 +7832,13 @@ function bazaarDrainRows(spine: string[]): string[] {
         return '.'
       },
     ).join('')
-    return main.join('') + chamber + bazaarRoadRows(row) + bazaarFinaleRows(row)
+    return (
+      bazaarLaneRow(row) +
+      main.join('') +
+      chamber +
+      bazaarRoadRows(row) +
+      bazaarFinaleRows(row)
+    )
   })
 }
 
@@ -7766,14 +7848,14 @@ function bazaarDrainRows(spine: string[]): string[] {
  * Wildwater-only, so the ordinary street and the three paid roads are
  * unchanged. */
 export const MARKET_FOLDS = {
-  tap: { col: 205, row: 16 },
-  pearl: { col: 214, row: 4 },
-  tower: { from: 207, to: 218, top: 4, bottom: 15 },
+  tap: { col: BZ + 205, row: 16 },
+  pearl: { col: BZ + 214, row: 4 },
+  tower: { from: BZ + 207, to: BZ + 218, top: 4, bottom: 15 },
   steps: [
-    { row: 13, from: 207, to: 212 },
-    { row: 10, from: 213, to: 218 },
-    { row: 7, from: 207, to: 212 },
-    { row: 4, from: 211, to: 218 },
+    { row: 13, from: BZ + 207, to: BZ + 212 },
+    { row: 10, from: BZ + 213, to: BZ + 218 },
+    { row: 7, from: BZ + 207, to: BZ + 212 },
+    { row: 4, from: BZ + 211, to: BZ + 218 },
   ],
 }
 

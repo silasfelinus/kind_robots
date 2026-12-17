@@ -114,7 +114,7 @@ const sceneSrc = computed(() =>
 
 // Reuse the selected oracle's delivered illustrations for quest activities.
 // Never substitute a different oracle's room when a selected asset is absent.
-const questArt = computed<Record<string, string>>(() => {
+const questArt = computed((): Record<string, string> => {
   if (!store.settings.sceneArt) return {}
   return {
     'reading-visited': store.worldSrc('scenes-hero', TAROT_HERO.src),

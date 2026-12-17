@@ -1,3 +1,4 @@
+import './verifyGlobalOverride.test'
 import assert from 'node:assert/strict'
 import { plexCounts, plexFailure, plexSnapshot } from '../plexSummary'
 import { readFileSync } from 'node:fs'

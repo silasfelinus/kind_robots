@@ -2544,6 +2544,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private liftPhaseOffset = 0
   /** The boss's latest line, shown under the HUD bar until its timer runs out. */
   bossLine: { words: string; timer: number } | null = null
+  dragonRainX: number | null = null
   /** The power the heroine carries; a hit costs it instead of a heart. */
   power: PlumberPower | null = null
   /**
@@ -4160,6 +4161,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.baronTellTicks = 0
     this.baronLeafCells.clear()
     this.bossLine = null
+    this.dragonRainX = null
     this.locked = false
     let lift = 0
     const teacups: Foe[] = []
@@ -13591,6 +13593,10 @@ export class PlumberRun implements ArcadeGameInstance {
             this.stage.code === '7-f'
           )
             this.sound.play('warn')
+          if (this.stage.code === '7-4' && boss.hp === 2) {
+            this.dragonRainX = Math.max(left + 30, Math.min(right - 30, hero.x))
+            this.sound.play('warn')
+          } else if (this.stage.code === '7-4') this.sound.play('warn')
           if (this.baronArena) this.baronTell(boss)
           if (boss.kind === 'burrow')
             boss.x = Math.max(left, Math.min(right, hero.x))
@@ -13635,9 +13641,22 @@ export class PlumberRun implements ArcadeGameInstance {
             boss.timer = 120
             this.taunt('Drain plugged! Throw a crate from the dry shelf!')
           }
+        } else if (this.stage.code === '7-4' && boss.hp === 2) {
+          if (this.dragonRainX !== null && boss.timer % 20 === 0) {
+            const x = this.dragonRainX
+            if (Math.abs(hero.x - x) < 27) this.hurt(hero.x < x ? -1 : 1)
+            this.sound.play('shoot')
+          }
+          if (boss.timer <= 0) {
+            this.dragonRainX = null
+            boss.y = boss.floor
+            boss.state = 'recover'
+            boss.timer = 180
+          }
         } else if (boss.kind === 'dive') {
-          const lo = left + 24
-          const hi = right - 30
+          const cage = this.stage.code === '7-4' && boss.hp === 1
+          const lo = cage ? Math.max(left + 24, boss.home - 144) : left + 24
+          const hi = cage ? Math.min(right - 30, boss.home + 104) : right - 30
           boss.x = Math.max(lo, Math.min(hi, boss.x + boss.vx))
           if (boss.x <= lo || boss.x >= hi) {
             boss.state = 'recover'
@@ -13877,9 +13896,15 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       this.sound.play('boom')
     } else if (boss.kind === 'dive') {
+      if (this.stage.code === '7-4' && boss.hp === 2) {
+        boss.timer = 80
+        boss.y = boss.floor - 112
+        this.sound.play('shoot')
+        return
+      }
       boss.timer = 999
       boss.dir = this.hero.x < boss.x ? -1 : 1
-      boss.vx = boss.dir * 4.4
+      boss.vx = boss.dir * (this.stage.code === '7-4' && boss.hp === 1 ? 5.4 : 4.4)
       this.sound.play('shoot')
     } else if (boss.kind === 'gale') {
       boss.timer = 90
@@ -14352,6 +14377,10 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
+    if (this.stage.code === '7-4') {
+      this.dragonRainX = null
+      boss.y = boss.floor
+    }
     if (this.duchessArena && boss.hp === 1) this.releaseDuchessWheel(boss)
     this.taunt(
       boss.hp > 1
@@ -15479,6 +15508,15 @@ export class PlumberRun implements ArcadeGameInstance {
       return input
     }
     if (boss.kind === 'dive') {
+      if (this.stage.code === '7-4' && boss.hp === 2 && this.dragonRainX !== null) {
+        const x = this.dragonRainX
+        if (Math.abs(hero.x - x) < 42) {
+          const right = (this.stage.cols - 2) * TILE
+          const escapeRight = x < right - 64
+          input.held[escapeRight ? 'right' : 'left'] = true
+        }
+        return input
+      }
       const coming =
         boss.state === 'burst' && Math.sign(hero.x - boss.x) === boss.dir
       if (coming && Math.abs(dx) < 84 && this.ground) {
@@ -24080,6 +24118,39 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
+    if (this.stage.code === '7-4' && boss.hp > 0 && this.locked) {
+      if (boss.hp === 1) {
+        const left = Math.max(((this.stage.gate ?? 0) + 3) * TILE + 24, boss.home - 144)
+        const right = Math.min((this.stage.cols - 2) * TILE - 30, boss.home + 104)
+        g.strokeStyle = '#a17b49'
+        g.lineWidth = 3
+        for (let x = left; x <= right; x += 24) {
+          g.beginPath()
+          g.moveTo(x, boss.floor - 176)
+          g.lineTo(x, boss.floor)
+          g.stroke()
+        }
+        g.fillStyle = '#d7ad6b'
+        g.fillRect(left, boss.floor - 176, right - left, 5)
+      }
+      if (this.dragonRainX !== null) {
+        const x = this.dragonRainX
+        g.fillStyle = boss.state === 'tell' ? 'rgba(255, 209, 140, 0.2)' : 'rgba(127, 209, 255, 0.35)'
+        g.fillRect(x - 27, boss.floor - 176, 54, 176)
+        if (boss.state === 'burst') {
+          g.strokeStyle = '#b9ebff'
+          g.lineWidth = 2
+          for (let k = 0; k < 7; k++) {
+            const y = boss.floor - 176 + ((this.tick * 7 + k * 27) % 176)
+            g.beginPath()
+            g.moveTo(x - 22 + k * 7, y - 10)
+            g.lineTo(x - 22 + k * 7, y)
+            g.stroke()
+          }
+        }
+      }
+      this.text(g, boss.state === 'recover' ? 'CANOPY OPEN · STRIKE' : boss.hp === 2 ? 'RAIN · CLEAR THE MARKED LANE' : boss.hp === 1 ? 'BELL CAGE · QUICK DIVE' : 'CANOPY CLOSING · JUMP', boss.home, boss.floor - 190, 10, '#ffe08a')
+    }
     if (this.stage.code === '7-f' && boss.hp > 0) {
       if (this.steepwellBoiling) {
         g.fillStyle = 'rgba(255, 172, 88, 0.7)'

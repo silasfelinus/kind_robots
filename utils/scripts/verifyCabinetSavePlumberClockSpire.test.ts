@@ -7,7 +7,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import type { ArcadeButton } from '../arcade/types'
-import { feetRow, frame } from './savePlumberCanopiesRoute'
+import { feetRow, frame, pilotUntil } from './savePlumberCanopiesRoute'
 
 const def = CAMPAIGN.find((stage) => stage.code === '7-4')!
 assert.equal(def.name, 'Market Clock Spire')
@@ -136,4 +136,47 @@ function atClock() {
   assert.equal(run.mode, 'dying')
   assert.equal(run.wildwaterActive, false)
   assert.ok(!run.platforms.some((p) => p.clockHand), 'hands stop on death')
+}
+
+// Start just before the actual castle gate, then use controller frames through
+// the three-phase encounter. No synthetic damage or boss state writes.
+{
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    {
+      customLevel: {
+        ...def,
+        rows: def.rows.map((line, row) => {
+          const clean = line.replace('@', '.')
+          const col = stage.gate! - 2
+          return row === 20
+            ? clean.slice(0, col) + '@' + clean.slice(col + 1)
+            : clean
+        }),
+      },
+    },
+  )
+  for (let i = 0; i < 120 && !run.locked; i++) frame(run, ['right'])
+  assert.ok(run.locked, 'enter the clock spire arena')
+  const boss = run.boss!
+  const start = run.tick
+  pilotUntil(run, () => boss.hp === 2, 3000)
+  assert.equal(boss.hp, 2, 'first canopy dive defeated')
+  pilotUntil(run, () => run.dragonRainX !== null, 1000)
+  assert.notEqual(run.dragonRainX, null, 'second phase marks a rain lane')
+  pilotUntil(run, () => boss.state === 'burst', 200)
+  assert.ok(boss.y < boss.floor - TILE * 5, 'dragon rises above the arena')
+  pilotUntil(run, () => boss.hp === 1, 3000)
+  assert.equal(boss.hp, 1, 'rain phase defeated')
+  assert.equal(run.dragonRainX, null)
+  pilotUntil(run, () => boss.state === 'burst', 1000)
+  assert.equal(Math.abs(boss.vx), 5.4, 'faster bell cage dive')
+  pilotUntil(run, () => boss.hp === 0, 3000)
+  assert.equal(boss.hp, 0, 'all three phases defeated')
+  pilotUntil(run, () => run.mode === 'clear', 400)
+  assert.equal(run.mode, 'clear')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Umbrella Dragon: three-phase arena clear in ${((run.tick - start) / 60).toFixed(2)}s, no deaths`,
+  )
 }

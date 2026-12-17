@@ -3267,7 +3267,7 @@ assert.match(view, /lab\.largeCombatNumbers/)
 
 assert.match(
   view,
-  /v-if="!game\.victor && game\.active === side && game\.phase === 'play'"\s+class="clash-bank"/,
+  /v-if="\s*!game\.victor && game\.active === side && game\.phase === 'play'\s*"\s+class="clash-bank"/,
 )
 assert.match(
   view,

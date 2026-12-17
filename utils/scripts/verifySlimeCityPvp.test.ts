@@ -1346,7 +1346,7 @@ assert.match(armorView, /lab\.largeCombatNumbers/)
   const duel = readFileSync('components/slime-city-pvp-game.vue', 'utf8')
   assert.match(
     duel,
-    /class="scpvp-boss-line"[\s\S]*?v-if="!finished && board\.active === side && board\.phase === 'play'"\s+class="scpvp-pips"/,
+    /class="scpvp-boss-line"[\s\S]*?v-if="\s*!finished && board\.active === side && board\.phase === 'play'\s*"\s+class="scpvp-pips"/,
   )
   assert.match(duel, /\.scpvp-pip \{[^}]*transform: rotate\(45deg\)/s)
   assert.equal((duel.match(/data-testid="slime-pvp-plays"/g) ?? []).length, 1)

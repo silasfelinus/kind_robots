@@ -1,0 +1,90 @@
+name: Laundry Line Leap installed-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-laundry-cabinet.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-laundry-cabinet.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  laundry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLUMBER_ART_BATCH: laundry
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
+      - name: Verify credential-free cabinet fixture
+        if: github.event_name == 'pull_request'
+        env:
+          PLUMBER_ART_CAPTURES: test-results/plumber-laundry/synthetic
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      - name: Fetch four reviewed originals (read only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/laundry-originals
+        run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
+      - name: Verify original art at phone tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/laundry-originals
+          PLUMBER_ART_CAPTURES: test-results/plumber-laundry/originals
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      - name: Wait for deployed keeper registry (read-only preflight)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_MODE: preflight
+        run: |
+          for attempt in $(seq 1 20); do
+            if PLUMBER_ART_INSTALLED="$RUNNER_TEMP/laundry-preflight-$attempt" npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts; then
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
+      # Standing owner approval covers these four reviewed, non-overwriting keepers.
+      - name: Install and verify exact reviewed media
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ART_INSTALLED: ${{ runner.temp }}/laundry-installed
+          PLUMBER_ART_MODE: deliver
+          DELIVERY_APPROVAL: APPROVED_CURATED_ART_DELIVERY
+        run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
+      - name: Verify installed art at phone tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/laundry-installed
+          PLUMBER_ART_CAPTURES: test-results/plumber-laundry/installed
+        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-laundry-cabinet
+          path: test-results/plumber-laundry/
+          if-no-files-found: warn
+          retention-days: 14

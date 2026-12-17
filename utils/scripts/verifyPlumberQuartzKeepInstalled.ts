@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import {
   CHIMNEY_CHASE_DELIVERY_CANDIDATES,
   GEODE_FILTER_DELIVERY_CANDIDATES,
+  LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
   QUARTZ_KEEP_DELIVERY_CANDIDATES,
@@ -27,23 +28,26 @@ assert.ok(
     'geode-filter',
     'chimney-chase',
     'teahouse',
+    'laundry',
   ].includes(batch),
   'Pinned course only',
 )
 const keepers = Object.entries(
-  batch === 'teahouse'
-    ? TEAHOUSE_DELIVERY_CANDIDATES
-    : batch === 'chimney-chase'
-      ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
-      : batch === 'neon-tiles'
-        ? NEON_TILES_DELIVERY_CANDIDATES
-        : batch === 'long-drop'
-          ? LONG_DROP_DELIVERY_CANDIDATES
-          : batch === 'geode-filter'
-            ? GEODE_FILTER_DELIVERY_CANDIDATES
-            : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+  batch === 'laundry'
+    ? LAUNDRY_DELIVERY_CANDIDATES
+    : batch === 'teahouse'
+      ? TEAHOUSE_DELIVERY_CANDIDATES
+      : batch === 'chimney-chase'
+        ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
+        : batch === 'neon-tiles'
+          ? NEON_TILES_DELIVERY_CANDIDATES
+          : batch === 'long-drop'
+            ? LONG_DROP_DELIVERY_CANDIDATES
+            : batch === 'geode-filter'
+              ? GEODE_FILTER_DELIVERY_CANDIDATES
+              : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
-assert.equal(keepers.length, 5)
+assert.equal(keepers.length, batch === 'laundry' ? 4 : 5)
 const mode =
   process.env.PLUMBER_ART_MODE ??
   process.env.PLUMBER_QUARTZ_KEEP_MODE ??

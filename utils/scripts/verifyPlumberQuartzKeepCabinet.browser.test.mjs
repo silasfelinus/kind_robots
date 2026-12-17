@@ -11,15 +11,18 @@ const longDrop = batch === 'long-drop'
 const neon = batch === 'neon-tiles'
 const chimney = batch === 'chimney-chase'
 const tea = batch === 'teahouse'
-const course = tea
-  ? 'Paper Lantern Teahouse'
-  : chimney
-    ? 'Chimney Lantern Chase'
-    : neon
-      ? 'Neon Tiles'
-      : longDrop
-        ? 'The Long Drop'
-        : 'Quartz Keep'
+const laundry = batch === 'laundry'
+const course = laundry
+  ? 'Laundry Line Leap'
+  : tea
+    ? 'Paper Lantern Teahouse'
+    : chimney
+      ? 'Chimney Lantern Chase'
+      : neon
+        ? 'Neon Tiles'
+        : longDrop
+          ? 'The Long Drop'
+          : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -34,35 +37,43 @@ const teaNames = [
   'teahouse-shadow-cabinet',
   'teahouse-whistle-kettle',
 ]
-const names = tea
-  ? teaNames
-  : chimney
-    ? chimneyNames
-    : neon
-      ? [
-          'neon-tiles-rooftops-backdrop',
-          'neon-tiles-attic-laundries-interior',
-          'neon-tiles-noodle-awning',
-          'neon-tiles-water-tank',
-          'neon-tiles-lantern-string',
-        ]
-      : longDrop
+const laundryNames = [
+  'laundry-line-rooftops',
+  'laundry-drying-loft',
+  'laundry-washing-line',
+  'laundry-floating-sail',
+]
+const names = laundry
+  ? laundryNames
+  : tea
+    ? teaNames
+    : chimney
+      ? chimneyNames
+      : neon
         ? [
-            'long-drop-shaft',
-            'long-drop-side-cave',
-            'long-drop-crystal-floor',
-            'long-drop-wind-vent',
-            'long-drop-mid-ledge',
+            'neon-tiles-rooftops-backdrop',
+            'neon-tiles-attic-laundries-interior',
+            'neon-tiles-noodle-awning',
+            'neon-tiles-water-tank',
+            'neon-tiles-lantern-string',
           ]
-        : [
-            'quartz-keep-backdrop',
-            'quartz-keep-cutting-room',
-            'quartz-keep-warden',
-            'quartz-keep-ledge',
-            'quartz-keep-bell',
-          ]
+        : longDrop
+          ? [
+              'long-drop-shaft',
+              'long-drop-side-cave',
+              'long-drop-crystal-floor',
+              'long-drop-wind-vent',
+              'long-drop-mid-ledge',
+            ]
+          : [
+              'quartz-keep-backdrop',
+              'quartz-keep-cutting-room',
+              'quartz-keep-warden',
+              'quartz-keep-ledge',
+              'quartz-keep-bell',
+            ]
 const shots =
-  longDrop || neon || chimney || tea
+  longDrop || neon || chimney || tea || laundry
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -125,7 +136,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -199,35 +210,71 @@ try {
           const neon = name.startsWith('neon-tiles-')
           const chimney = name.startsWith('chimney-chase-')
           const tea = name.startsWith('teahouse-')
-          game.mapNodeId = tea
-            ? '7-h'
-            : chimney
-              ? '7-2'
-              : neon
-                ? '7-1'
-                : drop
-                  ? '6-4'
-                  : '6-f'
+          const laundry = name.startsWith('laundry-')
+          game.mapNodeId = laundry
+            ? '7-4'
+            : tea
+              ? '7-h'
+              : chimney
+                ? '7-2'
+                : neon
+                  ? '7-1'
+                  : drop
+                    ? '6-4'
+                    : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            tea
-              ? game.stage?.code !== '7-h'
-              : chimney
-                ? game.stage?.code !== '7-2'
-                : neon
-                  ? game.stage?.code !== '7-1'
-                  : drop
-                    ? game.stage?.code !== '6-drop'
-                    : game.stage?.code !== '6-f' ||
-                      game.boss?.name !== 'The Echo Warden'
+            laundry
+              ? game.stage?.code !== '7-laundry'
+              : tea
+                ? game.stage?.code !== '7-h'
+                : chimney
+                  ? game.stage?.code !== '7-2'
+                  : neon
+                    ? game.stage?.code !== '7-1'
+                    : drop
+                      ? game.stage?.code !== '6-drop'
+                      : game.stage?.code !== '6-f' ||
+                        game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (laundry) {
+            if (name === 'laundry-drying-loft') {
+              const room = game.pipeRooms[0]
+              if (!room) throw new Error('Missing drying loft')
+              game.hero.x = (room.left + room.right) / 2
+              game.hero.y = room.bottom - 32
+              if (!game.activePipeRoom) throw new Error('Not inside loft')
+            } else if (name === 'laundry-floating-sail') {
+              const sail = game.wildwater.washdayWind.sails[0]
+              const x = (sail.col + 0.5) * 16
+              const y = sail.row * 16 + 10
+              game.wildwaterActive = true
+              game.springs.push({
+                x,
+                y,
+                squash: 0,
+                sail: { baseY: y, phase: 0 },
+              })
+              game.hero.x = x
+              game.hero.y = y - 30
+            } else {
+              // First rooftop gap, with a one-way washing line at row 17.
+              game.hero.x = 42 * 16
+              game.hero.y = 20 * 16 - 20
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (tea) {
             const roomName = {
               'teahouse-paper-halls': 'Lantern Foyer',

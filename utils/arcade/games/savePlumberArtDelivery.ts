@@ -1086,7 +1086,32 @@ export const GEODE_FILTER_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 7 Laundry Line Leap keepers, reviewed in artifact 17157999160.
+export const LAUNDRY_DELIVERY_CANDIDATES = {
+  laundryRooftops: {
+    path: `${ROOT}/props/laundry-line-rooftops.webp`,
+    job: 84058,
+    image: 290348,
+  },
+  laundryDryingLoft: {
+    path: `${ROOT}/props/laundry-drying-loft.webp`,
+    job: 84059,
+    image: 290349,
+  },
+  laundryWashingLine: {
+    path: `${ROOT}/props/laundry-washing-line.webp`,
+    job: 84060,
+    image: 290350,
+  },
+  laundryFloatingSail: {
+    path: `${ROOT}/props/laundry-floating-sail.webp`,
+    job: 84061,
+    image: 290351,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...LAUNDRY_DELIVERY_CANDIDATES,
   ...GEODE_FILTER_DELIVERY_CANDIDATES,
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,

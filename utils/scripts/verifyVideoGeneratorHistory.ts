@@ -13,6 +13,7 @@ import {
 } from '../videoReceiptStorage'
 import {
   summarizeVideoGeneratorJob,
+  privateVideoRetryDraft,
   videoGeneratorMetadata,
 } from '../../server/utils/videoGeneratorJobs'
 
@@ -308,3 +309,36 @@ assert.match(store, /async function cancelPendingVideo/)
 assert.match(store, /selected.status !== 'PENDING'/)
 assert.match(workbench, /selected\?\.status === 'PENDING'/)
 assert.match(workbench, /video.cancelPendingVideo\(selected.id\)/)
+
+const retryJob = {
+  ...job, status: 'FAILED', projectSlug: 'video-generator',
+  payload: JSON.stringify({
+    media: 'video', promptString: 'A full original prompt',
+    requestKey: privateVideo.requestKey,
+    images: [{ name: 'source.png', imageData: 'secret-source-bytes' }],
+    save: { isPublic: false, isMature: true },
+    video: { model: 'wan', videoWanMode: 'ti2v', presetId: 'wan-startup-webm',
+      hasFirstImage: true, hasLastImage: false, hasLora: false,
+      width: 768, height: 768, fps: 16, durationSeconds: 2.5, outputFormat: 'webm', loop: true },
+  }),
+} as ArtJob
+assert.deepEqual(privateVideoRetryDraft(retryJob), {
+  jobId: 42, promptString: 'A full original prompt', presetId: 'wan-startup-webm',
+  isMature: true, requiresReference: true,
+})
+assert.doesNotMatch(JSON.stringify(privateVideoRetryDraft(retryJob)), /secret-source-bytes/)
+assert.equal(privateVideoRetryDraft({ ...retryJob, status: 'RUNNING' }), null)
+assert.equal(privateVideoRetryDraft({ ...retryJob, artImageId: 1 }), null)
+assert.equal(privateVideoRetryDraft({ ...retryJob, projectSlug: 'other' }), null)
+const retryPayload = JSON.parse(retryJob.payload)
+assert.equal(privateVideoRetryDraft({ ...retryJob, payload: JSON.stringify({ ...retryPayload, save: { isPublic: true, isMature: true } }) }), null)
+assert.equal(privateVideoRetryDraft({ ...retryJob, payload: JSON.stringify({ ...retryPayload, video: { ...retryPayload.video, width: 512 } }) }), null)
+assert.equal(privateVideoRetryDraft({ ...retryJob, payload: JSON.stringify({ ...retryPayload, requestKey: 'other' }) }), null)
+const retryRoute = readFileSync('server/api/serendipity/video-retry/[id].get.ts', 'utf8')
+assert.match(retryRoute, /await requireVoiceSettingUser\(event\)/)
+assert.match(retryRoute, /userId: auth.user.id/)
+assert.match(retryRoute, /draft.isMature && !viewerShowsMature\(auth.user\)/)
+assert.doesNotMatch(retryRoute, /\.create\(|\.update\(|enqueue/)
+assert.match(workbench, /retryRequiresReference.value \|\| !!reference.value/)
+assert.match(workbench, /video.loadPrivateRetryDraft\(id\)/)
+assert.match(store, /revision !== accountRevision/)

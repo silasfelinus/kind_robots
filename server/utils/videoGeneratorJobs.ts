@@ -1,5 +1,7 @@
 import type { ArtJob } from '~/prisma/generated/prisma/client'
 import { parseArtJobPayload } from './artJobPayload'
+import { PRIVATE_VIDEO_PRESETS, type PrivateVideoRetryDraft } from '../../utils/serendipityVideo'
+import { getVideoPreset } from '../../utils/videoPresets'
 
 export type VideoGeneratorJobSummary = {
   id: number
@@ -67,5 +69,33 @@ export function summarizeVideoGeneratorJob(
       typeof metadata.video.outputFormat === 'string'
         ? metadata.video.outputFormat
         : null,
+  }
+}
+
+// A draft, not an exact replay: never return stored source bytes or enqueue.
+export function privateVideoRetryDraft(job: ArtJob): PrivateVideoRetryDraft | null {
+  if (!['FAILED', 'CANCELLED'].includes(job.status) ||
+      job.artImageId !== null || job.projectSlug !== 'video-generator') return null
+  const metadata = videoGeneratorMetadata(job)
+  if (metadata?.model !== 'wan') return null
+  const payload = parseArtJobPayload(job.payload)
+  const save = payload.save as { isPublic?: unknown; isMature?: unknown } | undefined
+  if (typeof payload.requestKey !== 'string' ||
+      !/^serendipity-video:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(payload.requestKey) ||
+      save?.isPublic !== false || typeof save.isMature !== 'boolean') return null
+  const video = metadata.video
+  const presetId = PRIVATE_VIDEO_PRESETS.find((id) => id === video.presetId)
+  const preset = getVideoPreset(presetId)
+  const prompt = typeof payload.promptString === 'string' ? payload.promptString.trim() : ''
+  if (!presetId || !preset || !prompt || prompt.length > 2000 ||
+      video.videoWanMode !== 'ti2v' || video.hasLastImage !== false ||
+      video.hasLora !== false || typeof video.hasFirstImage !== 'boolean' ||
+      video.width !== preset.width || video.height !== preset.height ||
+      video.fps !== preset.fps || video.durationSeconds !== preset.durationSeconds ||
+      video.outputFormat !== preset.outputFormat || video.loop !== preset.loop) return null
+  return {
+    jobId: job.id, promptString: prompt, presetId,
+    isMature: save.isMature,
+    requiresReference: video.hasFirstImage,
   }
 }

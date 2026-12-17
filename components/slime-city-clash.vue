@@ -2511,7 +2511,9 @@ function pass(): void {
   .clash-layout {
     --clash-hand-row: clamp(28cqh, calc(100cqh - 40cqw - 12rem), 58cqh);
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto minmax(0, min(40cqw + 1.5rem, 42cqh)) minmax(0, 1fr);
+    grid-template-rows:
+      auto auto auto minmax(0, min(40cqw + 1.5rem, 42cqh))
+      minmax(0, 1fr);
     grid-template-areas:
       'rival rival'
       'mid mid'

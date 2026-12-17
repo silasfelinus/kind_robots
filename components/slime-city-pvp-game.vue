@@ -481,7 +481,11 @@
               {{ ticker }}
             </p>
           </div>
-          <div class="scpvp-hand-tray" data-clash-hand-tray aria-hidden="true" />
+          <div
+            class="scpvp-hand-tray"
+            data-clash-hand-tray
+            aria-hidden="true"
+          />
           <SlimeCityClashHand
             :game="view"
             :side="pvp.duel.seat"
@@ -3227,7 +3231,9 @@ watch(
 @media (max-width: 690px) {
   .scpvp-arena {
     --lane-height: min(calc((100cqw - 1.5rem) / 5), 23cqh);
-    grid-template-rows: minmax(0, var(--lane-height)) auto minmax(0, var(--lane-height)) minmax(0, 1fr);
+    grid-template-rows:
+      minmax(0, var(--lane-height)) auto minmax(0, var(--lane-height))
+      minmax(0, 1fr);
   }
 }
 

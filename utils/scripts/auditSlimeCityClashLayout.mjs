@@ -184,7 +184,8 @@ function measureRestingHand() {
     const rules = card.querySelector('.ccf-rules')
     return rules && Number(getComputedStyle(rules).opacity) > 0.95
   })
-  const fillHeight = !!tray && boxes.every((box) => box.height >= tray.height - 16)
+  const fillHeight =
+    !!tray && boxes.every((box) => box.height >= tray.height - 16)
   const noToggle = !document.querySelector('[data-testid="clash-hand-toggle"]')
   const narrow = window.innerWidth <= 690
   const lane = document.querySelector('.clash-slot')?.getBoundingClientRect()

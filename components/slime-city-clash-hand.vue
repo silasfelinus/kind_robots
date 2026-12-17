@@ -233,8 +233,7 @@
         <span>{{ toast.text }}</span>
       </p>
     </Transition>
-
- </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -287,7 +286,9 @@ const handHover = ref<string | null>(null)
 let trayObserver: ResizeObserver | undefined
 function measureTray(): void {
   const root = handRoot.value
-  const tray = root?.parentElement?.querySelector<HTMLElement>('[data-clash-hand-tray]')
+  const tray = root?.parentElement?.querySelector<HTMLElement>(
+    '[data-clash-hand-tray]',
+  )
   if (!root || !tray) return
   const outer = root.getBoundingClientRect()
   const box = tray.getBoundingClientRect()
@@ -327,9 +328,7 @@ const big = computed(() => props.held)
 /** Silas, 2026-11-07 PT: "The user should be able to select to see the upgraded versions." */
 const previewLevel = ref<number | null>(null)
 const inspectCard = computed(() =>
-  props.inspect &&
-  !props.inspect.hover &&
-  props.held === null
+  props.inspect && !props.inspect.hover && props.held === null
     ? props.inspect
     : null,
 )
@@ -997,7 +996,7 @@ function tap(index: number): void {
   opacity: 0;
 }
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
-    .cxh-card.dragging {
+  .cxh-card.dragging {
     --s: 0.34;
   }
   .cxh-levels button {

@@ -69,13 +69,13 @@ async function geometry(page) {
     return {
       ok: Boolean(
         inside(rootBox) &&
-          inside(footerBox) &&
-          inside(paneBox) &&
-          controls.length &&
-          controls.every(inside) &&
-          doc.scrollWidth <= innerWidth + 2 &&
-          doc.scrollHeight <= innerHeight + 2 &&
-          pane.scrollWidth <= pane.clientWidth + 2,
+        inside(footerBox) &&
+        inside(paneBox) &&
+        controls.length &&
+        controls.every(inside) &&
+        doc.scrollWidth <= innerWidth + 2 &&
+        doc.scrollHeight <= innerHeight + 2 &&
+        pane.scrollWidth <= pane.clientWidth + 2,
       ),
       root: rootBox,
       footer: footerBox,
@@ -135,7 +135,9 @@ try {
         assert.ok(await choice.isEnabled(), title + ' is not selectable')
         await choice.click()
         assert.equal(await choice.getAttribute('aria-pressed'), 'true')
-        assert.ok(await card.getByLabel('Requests', { exact: true }).isVisible())
+        assert.ok(
+          await card.getByLabel('Requests', { exact: true }).isVisible(),
+        )
       }
       await footer.getByText(/^6 recipes · 6 requests ·/).waitFor()
       const last = root.locator('article').filter({
@@ -144,18 +146,24 @@ try {
       await last.getByLabel('Requests', { exact: true }).fill('3')
       await footer.getByText(/^6 recipes · 8 requests ·/).waitFor()
       assert.ok(
-        await footer.getByRole('button', { name: 'Dream this batch' }).isEnabled(),
+        await footer
+          .getByRole('button', { name: 'Dream this batch' })
+          .isEnabled(),
       )
       const collapsed = await geometry(page)
       row.measurements.push({ state: 'six-selected', ...collapsed })
       await page.screenshot({ path: join(shots, name + '-selected.png') })
       assert.ok(collapsed.ok, 'Selected tray or page exceeds viewport')
-      await footer.getByRole('button', { name: 'Selected', exact: true }).click()
+      await footer
+        .getByRole('button', { name: 'Selected', exact: true })
+        .click()
       for (const title of names) {
-        await root.getByRole('button', {
-          name: 'Remove ' + title + ' from selection',
-          exact: true,
-        }).waitFor()
+        await root
+          .getByRole('button', {
+            name: 'Remove ' + title + ' from selection',
+            exact: true,
+          })
+          .waitFor()
       }
       const expanded = await geometry(page)
       row.measurements.push({ state: 'tray-open', ...expanded })
@@ -165,15 +173,23 @@ try {
       await footer.getByRole('button', { name: 'Clear', exact: true }).click()
       await footer.getByText(/^0 recipes · 0 requests ·/).waitFor()
       assert.ok(
-        await footer.getByRole('button', { name: 'Dream this batch' }).isDisabled(),
+        await footer
+          .getByRole('button', { name: 'Dream this batch' })
+          .isDisabled(),
       )
       await root.getByRole('button', { name: 'Derivative recipes' }).click()
       const derivative = root.getByTestId('dream-studio-derivative-composer')
-      for (const title of ['Character sheets', 'Characters in 3D', 'Walkable worlds']) {
-        const image = derivative.getByRole('button', {
-          name: title,
-          exact: true,
-        }).locator('img')
+      for (const title of [
+        'Character sheets',
+        'Characters in 3D',
+        'Walkable worlds',
+      ]) {
+        const image = derivative
+          .getByRole('button', {
+            name: title,
+            exact: true,
+          })
+          .locator('img')
         await image.scrollIntoViewIfNeeded()
         await image.evaluate((img) => img.decode())
         assert.ok(await image.evaluate((img) => img.naturalWidth > 0))
@@ -184,8 +200,10 @@ try {
         has: page.getByRole('heading', { name: names[0], exact: true }),
       })
       await starter.getByRole('button', { name: 'Customize' }).click()
-      await page.getByTestId('dream-studio-compose-actions')
-        .getByRole('button', { name: 'Save preset', exact: true }).click()
+      await page
+        .getByTestId('dream-studio-compose-actions')
+        .getByRole('button', { name: 'Save preset', exact: true })
+        .click()
       const dialog = page.getByRole('dialog', { name: 'Save recipe preset' })
       const picker = dialog.getByRole('group', { name: 'Cover illustration' })
       await picker.getByRole('button', { name: 'Choose cover' }).click()
@@ -198,9 +216,13 @@ try {
           assert.ok(await image.evaluate((img) => img.naturalWidth > 0))
         }
         if (pageIndex < 2)
-          await picker.getByRole('button', { name: 'Next', exact: true }).click()
+          await picker
+            .getByRole('button', { name: 'Next', exact: true })
+            .click()
       }
-      await picker.getByRole('button', { name: 'Walkable Worlds', exact: true }).click()
+      await picker
+        .getByRole('button', { name: 'Walkable Worlds', exact: true })
+        .click()
       await picker.getByText('Walkable Worlds', { exact: true }).waitFor()
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
       await presets.click()

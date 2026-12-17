@@ -3,6 +3,8 @@ import {
   type DailyDreamQueueOverview,
 } from '../dailyDreamBatchEstimate'
 import assert from 'node:assert/strict'
+import { effectScope, reactive } from 'vue'
+import { createDailyDreamPreparedRunState } from '../../stores/helpers/dailyDreamPreparedRunState'
 import { readFileSync } from 'node:fs'
 import {
   dailyDreamStarterPresets,
@@ -20,6 +22,11 @@ import {
   buildDailyDreamDerivativePlan,
   DAILY_DREAM_DERIVATIVE_PRESETS,
 } from '../dailyDreamDerivativePresets'
+
+import {
+  summarizeDailyDreamPreparedRun,
+  mergeDailyDreamPreparedRuns,
+} from '../dailyDreamPreparedRuns'
 
 const starters = dailyDreamStarterPresets(123)
 assert.equal(starters.length, 6)
@@ -210,6 +217,181 @@ assert.ok(consoleSource.includes('<daily-dream-derivative-composer'))
 assert.ok(
   derivativeComposer.includes('/api/daily-dream-studio/recipe-profiles'),
 )
-assert.ok(derivativeComposer.includes('No jobs submitted or saved'))
+assert.ok(derivativeComposer.includes('No generation is started'))
 assert.ok(!derivativeComposer.includes('/enqueue'))
 assert.ok(derivativeComposer.includes('request !== epoch'))
+const preparedFixture = {
+  id: 41,
+  revision: 1,
+  requestKey: 'run-one',
+  status: 'PREPARED',
+  isPublic: false,
+  isMature: false,
+  createdAt: '2026-12-16T12:00:00Z',
+  snapshot: {
+    version: 1,
+    requestKey: 'run-one',
+    recipe: sheetPlan.recipe,
+    maxArtifacts: 20,
+    sources: [
+      {
+        key: 'subjects',
+        artifacts: [1, 2, 3, 4, 5].map((id) => ({
+          id,
+          digest: 'a'.repeat(64),
+        })),
+      },
+    ],
+  },
+}
+const preparedSummary = summarizeDailyDreamPreparedRun(preparedFixture)
+assert.equal(preparedSummary.sourceCount, 5)
+assert.equal(preparedSummary.maxArtifacts, 20)
+assert.deepEqual(preparedSummary.operations, ['character-sheet'])
+assert.ok(!('snapshot' in preparedSummary))
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, requestKey: 'other' }),
+)
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, snapshot: {} }),
+)
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, revision: 0 }),
+)
+const cancelled = summarizeDailyDreamPreparedRun({
+  ...preparedFixture,
+  revision: 2,
+  status: 'CANCELLED',
+})
+assert.deepEqual(mergeDailyDreamPreparedRuns([cancelled], [preparedSummary]), [
+  cancelled,
+])
+assert.deepEqual(
+  mergeDailyDreamPreparedRuns(
+    [preparedSummary],
+    [cancelled, { ...preparedSummary, id: 42 }],
+  ).map((row) => [row.id, row.status]),
+  [
+    [42, 'PREPARED'],
+    [41, 'CANCELLED'],
+  ],
+)
+const savedRunRoute = readFileSync(
+  'server/api/daily-dream-studio/recipe-runs/index.get.ts',
+  'utf8',
+)
+assert.ok(savedRunRoute.includes('await requireDailyDreamMember(event)'))
+assert.ok(savedRunRoute.includes('dailyDreamDraftWhere(auth)'))
+assert.ok(savedRunRoute.includes('assertDailyDreamRunReplay('))
+assert.ok(savedRunRoute.includes('private, no-store'))
+const savedRunControls = readFileSync(
+  'components/dreams/daily-dream-prepared-runs.vue',
+  'utf8',
+)
+assert.ok(derivativeComposer.includes('<daily-dream-prepared-runs'))
+const savedRunStore = readFileSync(
+  'stores/helpers/dailyDreamPreparedRunState.ts',
+  'utf8',
+)
+assert.ok(savedRunControls.includes('useDailyDreamPreparedRunStore()'))
+assert.ok(!savedRunControls.includes('performFetch'))
+assert.ok(savedRunStore.includes('retryKey ??= crypto.randomUUID()'))
+assert.ok(savedRunStore.includes('epoch !== ownerEpoch'))
+assert.ok(savedRunStore.includes('revision: row.revision'))
+assert.ok(savedRunStore.includes('user.isLoggedIn'))
+assert.ok(savedRunStore.includes('if (active) void loadRuns(true)'))
+assert.ok(savedRunStore.includes('active = false'))
+assert.ok(!savedRunStore.includes('/enqueue'))
+
+async function testSavedRunAccountIsolation() {
+  const account = reactive({
+    userId: 7,
+    isLoggedIn: true,
+    showMature: false,
+    isFamily: true,
+    isAdmin: false,
+  })
+  type Reply = { success: boolean; data?: unknown; message?: string }
+  const requests: {
+    url: string
+    options?: RequestInit
+    resolve: (reply: Reply) => void
+  }[] = []
+  const transport = <T>(url: string, options?: RequestInit) =>
+    new Promise<Reply>((resolve) => {
+      requests.push({ url, options, resolve })
+    }) as Promise<{ success: boolean; data?: T; message?: string }>
+  const scope = effectScope()
+  const runs = scope.run(() =>
+    createDailyDreamPreparedRunState(account, transport),
+  )!
+  const reply = (index: number, data: unknown) =>
+    requests[index]!.resolve({ success: true, data })
+  const page = (items: unknown[]) => ({ items, nextBefore: null })
+  const settle = async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  }
+  try {
+    const oldLoad = runs.activate()
+    assert.equal(requests.length, 1)
+    account.userId = 8
+    assert.equal(requests.length, 2)
+    reply(1, page([{ ...preparedSummary, id: 82 }]))
+    await settle()
+    reply(0, page([preparedSummary]))
+    await oldLoad
+    assert.deepEqual(
+      runs.rows.value.map((row) => row.id),
+      [82],
+    )
+    assert.equal(runs.available.value, true)
+
+    const input = {
+      recipe: sheetPlan.recipe,
+      isPublic: false,
+      isMature: false,
+    }
+    const oldPrepare = runs.prepare(input)
+    assert.equal(requests.length, 3)
+    account.isLoggedIn = false
+    assert.equal(runs.rows.value.length, 0)
+    assert.equal(runs.busy.value, false)
+    reply(2, preparedFixture)
+    await oldPrepare
+    assert.equal(runs.rows.value.length, 0)
+    assert.equal(runs.prepared.value, null)
+
+    account.isLoggedIn = true
+    reply(3, page([]))
+    await settle()
+    const failed = runs.prepare(input)
+    const firstBody = JSON.parse(String(requests[4]!.options?.body))
+    requests[4]!.resolve({ success: false, message: 'Transport lost' })
+    await failed
+    const retry = runs.prepare(input)
+    const secondBody = JSON.parse(String(requests[5]!.options?.body))
+    assert.equal(firstBody.requestKey, secondBody.requestKey)
+    runs.resetPlan()
+    reply(5, preparedFixture)
+    await retry
+    assert.equal(runs.prepared.value, null)
+    assert.deepEqual(
+      runs.rows.value.map((row) => row.id),
+      [41],
+    )
+
+    const newPlan = runs.prepare(input)
+    const thirdBody = JSON.parse(String(requests[6]!.options?.body))
+    assert.notEqual(thirdBody.requestKey, firstBody.requestKey)
+    runs.deactivate()
+    reply(6, preparedFixture)
+    await newPlan
+    assert.equal(runs.rows.value.length, 0)
+    assert.equal(runs.prepared.value, null)
+  } finally {
+    runs.deactivate()
+    scope.stop()
+  }
+}
+await testSavedRunAccountIsolation()

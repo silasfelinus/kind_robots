@@ -1,0 +1,125 @@
+<template>
+  <section
+    class="rounded-xl border border-base-300 bg-base-200/60 p-2 space-y-2"
+    data-testid="dream-studio-prepared-runs"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 class="font-bold text-sm">Saved recipe runs</h3>
+        <p class="text-xs opacity-70">
+          Preparation freezes sources and models. It does not start generation.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        :disabled="busy"
+        @click="loadRuns(true)"
+      >
+        Refresh
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        :disabled="!recipe || !available || busy"
+        @click="prepare"
+      >
+        {{
+          preparing
+            ? 'Preparing…'
+            : prepared
+              ? 'Prepare another run'
+              : 'Prepare run'
+        }}
+      </button>
+      <span v-if="prepared" class="text-xs text-success"
+        >Run #{{ prepared }} saved. No jobs submitted.</span
+      >
+    </div>
+    <p v-if="error" class="text-error text-xs" role="alert">{{ error }}</p>
+    <p v-if="!rows.length && available" class="text-xs opacity-70">
+      No saved runs yet.
+    </p>
+    <div
+      v-for="row in rows"
+      :key="row.id"
+      class="rounded-lg bg-base-100 border border-base-300 p-2 space-y-1"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <strong class="text-xs"
+          >#{{ row.id }} ·
+          {{
+            row.operations
+              .map((operation) => operation.replaceAll('-', ' '))
+              .join(' → ')
+          }}</strong
+        >
+        <span
+          class="badge badge-sm"
+          :class="row.status === 'PREPARED' ? 'badge-outline' : 'badge-ghost'"
+          >{{ row.status.replaceAll('_', ' ').toLowerCase() }}</span
+        >
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p class="opacity-70">
+          {{ row.sourceCount }} frozen sources · up to
+          {{ row.maxArtifacts }} artifacts ·
+          {{ row.isPublic ? 'Public' : 'Private'
+          }}{{ row.isMature ? ' · Mature' : '' }}
+        </p>
+        <button
+          v-if="row.status === 'PREPARED'"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="busy"
+          @click="cancel(row)"
+        >
+          Cancel preparation
+        </button>
+      </div>
+      <p class="text-xs opacity-60">
+        {{ new Date(row.createdAt).toLocaleString() }}
+      </p>
+    </div>
+    <button
+      v-if="nextBefore !== null"
+      type="button"
+      class="btn btn-ghost btn-sm w-full"
+      :disabled="busy"
+      @click="loadRuns(false)"
+    >
+      Older runs
+    </button>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { useDailyDreamPreparedRunStore } from '@/stores/dailyDreamPreparedRunStore'
+import type { DailyDreamRecipeChain } from '@/utils/dailyDreamRecipeChain'
+
+const props = defineProps<{
+  recipe: DailyDreamRecipeChain | null
+  isPublic: boolean
+  isMature: boolean
+}>()
+const runs = useDailyDreamPreparedRunStore()
+const { rows, nextBefore, available, preparing, busy, error, prepared } =
+  storeToRefs(runs)
+const { loadRuns, cancel } = runs
+function prepare() {
+  return runs.prepare({
+    recipe: props.recipe,
+    isPublic: props.isPublic,
+    isMature: props.isMature,
+  })
+}
+watch(() => [props.recipe, props.isPublic, props.isMature], runs.resetPlan, {
+  flush: 'sync',
+})
+onMounted(runs.activate)
+onBeforeUnmount(runs.deactivate)
+</script>

@@ -42,8 +42,15 @@ export type KapowarrSummary =
     }
 
 const states = [
-  'queued', 'paused', 'downloading', 'seeding', 'importing', 'failed',
-  'canceled', 'shutting down', 'unknown',
+  'queued',
+  'paused',
+  'downloading',
+  'seeding',
+  'importing',
+  'failed',
+  'canceled',
+  'shutting down',
+  'unknown',
 ] as const
 
 const object = (value: unknown): Record<string, unknown> | null =>
@@ -52,32 +59,54 @@ const object = (value: unknown): Record<string, unknown> | null =>
     : null
 
 const amount = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 &&
-  value <= Number.MAX_SAFE_INTEGER ? value : null
+  typeof value === 'number' &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= Number.MAX_SAFE_INTEGER
+    ? value
+    : null
 
 export function parseKapowarrQueue(raw: unknown): KapowarrItem[] | null {
   const envelope = object(raw)
-  if (!envelope || envelope.error !== null || !Array.isArray(envelope.result) ||
-      envelope.result.length > 1000) return null
+  if (
+    !envelope ||
+    envelope.error !== null ||
+    !Array.isArray(envelope.result) ||
+    envelope.result.length > 1000
+  )
+    return null
   const items: KapowarrItem[] = []
   const seen = new Set<number>()
   for (const value of envelope.result) {
     const row = object(value)
     const id = amount(row?.id)
-    if (!row || id === null || !Number.isSafeInteger(id) || id < 1 || seen.has(id))
+    if (
+      !row ||
+      id === null ||
+      !Number.isSafeInteger(id) ||
+      id < 1 ||
+      seen.has(id)
+    )
       return null
     seen.add(id)
     const status = states.find((state) => state === row.status) ?? 'unknown'
     const sizeBytes = amount(row.size)
     const progress = amount(row.progress)
-    const progressPercent = sizeBytes !== null && sizeBytes > 0 &&
-      progress !== null && progress <= 100 ? progress : null
+    const progressPercent =
+      sizeBytes !== null &&
+      sizeBytes > 0 &&
+      progress !== null &&
+      progress <= 100
+        ? progress
+        : null
     // In the fork, unknown size (-1) changes progress from percent to bytes.
     const downloadedBytes = row.size === -1 ? progress : null
     items.push({
       id,
-      title: typeof row.title === 'string' && row.title.trim()
-        ? row.title.slice(0, 200) : 'Untitled queue item',
+      title:
+        typeof row.title === 'string' && row.title.trim()
+          ? row.title.slice(0, 200)
+          : 'Untitled queue item',
       status,
       sizeBytes,
       progressPercent,
@@ -99,7 +128,15 @@ export function kapowarrFailure(
   state: 'unconfigured' | 'unauthorized' | 'unavailable',
   page: number,
 ): KapowarrSummary {
-  return { state, refreshedAt: null, totalRecords: null, page, more: false, counts: null, items: null }
+  return {
+    state,
+    refreshedAt: null,
+    totalRecords: null,
+    page,
+    more: false,
+    counts: null,
+    items: null,
+  }
 }
 
 export function summarizeKapowarr(
@@ -108,8 +145,15 @@ export function summarizeKapowarr(
   refreshedAt: string,
 ): KapowarrSummary {
   const counts: Record<KapowarrStatus, number> = {
-    queued: 0, paused: 0, downloading: 0, seeding: 0, importing: 0,
-    failed: 0, canceled: 0, 'shutting down': 0, unknown: 0,
+    queued: 0,
+    paused: 0,
+    downloading: 0,
+    seeding: 0,
+    importing: 0,
+    failed: 0,
+    canceled: 0,
+    'shutting down': 0,
+    unknown: 0,
   }
   for (const item of items) counts[item.status]++
   return {

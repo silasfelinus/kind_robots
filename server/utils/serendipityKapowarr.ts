@@ -40,8 +40,13 @@ export async function readKapowarrQueue(
   let url: URL
   try {
     url = new URL(endpoint)
-    if (!['http:', 'https:'].includes(url.protocol) || url.username ||
-        url.password || url.search || url.hash)
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    )
       return kapowarrFailure('unconfigured', page)
     url.pathname = url.pathname.replace(/\/+$/, '') + '/api/activity/queue'
     // Current fork authenticates request.values['api_key'], not a header.

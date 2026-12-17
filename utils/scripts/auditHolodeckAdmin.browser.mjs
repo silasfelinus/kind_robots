@@ -88,7 +88,9 @@ async function verifyViewport(label, width, height) {
     await location.click()
     const name = console.locator('#holodeck-room-name')
     await name.fill('Holodeck acceptance draft')
-    await console.getByRole('button', { name: 'Threshold', exact: true }).click()
+    await console
+      .getByRole('button', { name: 'Threshold', exact: true })
+      .click()
     assert.equal(await name.inputValue(), 'Holodeck acceptance draft')
     await page.getByRole('button', { name: 'Refresh', exact: true }).click()
     await textReceipt(

@@ -30,6 +30,7 @@ import {
   GEODE_FILTER,
   LONG_DROP_COURSE,
   CHIMNEY_CHASE,
+  CHIMNEY_FLUE,
   CHIMNEY_DISTRICT_START,
   chimneyRoofRow,
   NEON_ATTIC,
@@ -1311,6 +1312,7 @@ export const CHIMNEY_CHASE_ART = {
   bell: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseBellRoof.path,
   soot: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseSootCrest.path,
   lantern: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRisingLantern.path,
+  flue: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseFlueFacade.path,
 } as const
 
 /** The painted belfry stands on the bell roof behind the respite flag. */
@@ -1326,6 +1328,19 @@ export function chimneyBellSlot() {
     x: (CHIMNEY_CHASE.bell + 0.5) * TILE,
     y: chimneyRoofRow(CHIMNEY_CHASE.bell) * TILE,
     h: CHIMNEY_BELL_HEIGHT,
+  }
+}
+
+/** The painted flue facade covers the flue's brick walls and capped crown,
+ * from the cap row to the hearth opening. Its centre is keyed open, so the
+ * soot ledges and Gear inside stay visible; collision stays the tiles. */
+export function chimneyFlueSlot() {
+  const f = CHIMNEY_FLUE
+  return {
+    x: f.left * TILE,
+    y: f.cap * TILE,
+    w: (f.right - f.left + 1) * TILE,
+    h: (f.wallBottom - f.cap + 1) * TILE,
   }
 }
 

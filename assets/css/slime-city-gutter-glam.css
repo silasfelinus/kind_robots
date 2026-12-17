@@ -227,17 +227,6 @@
   }
   .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh.persistent {
     --shift: calc(var(--vs-w) / 2 + 0.2rem);
-    --hand-h: calc(var(--clash-hand-row) - 0.75rem);
-    --fan-W: min(
-      15rem,
-      calc(
-        (
-            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
-              var(--hand-gap)
-          ) /
-          var(--fan-count)
-      )
-    );
     --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
     --preview-center: calc(100% - var(--vs-w) / 2);
     --preview-offset: calc(50cqw + var(--shift) - var(--vs-w) / 2);
@@ -273,4 +262,24 @@
     top: auto;
     bottom: calc(var(--selected-W) * 0.75 + 2rem);
   }
+}
+
+/* A colored inset frame remains visible over artwork without hiding stats,
+   targeting outlines, or the bottom nameplate. */
+:is(.clash-slot, .scpvp-slot).forecast-danger::after,
+:is(.clash-slot, .scpvp-slot).forecast-advantage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 3px solid var(--forecast-color);
+  border-radius: inherit;
+  box-shadow: inset 0 0 1.2rem var(--forecast-color);
+  pointer-events: none;
+}
+:is(.clash-slot, .scpvp-slot).forecast-danger {
+  --forecast-color: #ff365c;
+}
+:is(.clash-slot, .scpvp-slot).forecast-advantage {
+  --forecast-color: #83ed67;
 }

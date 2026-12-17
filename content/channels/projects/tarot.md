@@ -9,7 +9,7 @@ description: Three automatic tarot readings every day from the 78-card Kind Orac
 summary: Tarot, horoscope and your birth chart.
 icon: kind-icon:cards
 titleArt: /title-art/projects-tarot.webp
-image: /images/art/resources.webp
+image: /images/channels/projects/tarot.webp
 route: /play/tarot
 sort: 55
 tutorial:

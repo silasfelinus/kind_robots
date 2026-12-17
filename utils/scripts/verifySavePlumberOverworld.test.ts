@@ -269,6 +269,7 @@ assert.equal(
       '6-4', // The Long Drop is distinct from the Gen-1 castle.
       '7-h', // The Paper Lantern Teahouse is now playable.
       '7-4', // Laundry Line Leap is distinct from the Gen-1 7-4 spire.
+      '7-f', // Pagoda Keep is now a playable campaign fortress.
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

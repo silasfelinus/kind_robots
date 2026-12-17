@@ -51,6 +51,10 @@
                 class="clash-slot"
                 :class="{
                   filled: !!unit(side, lane),
+                  'forecast-danger':
+                    forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                  'forecast-advantage':
+                    forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                   target: targetable(side, lane),
                   selected: selectedUnit === unit(side, lane)?.uid,
                   lunge: lunge?.side === side && lunge.lane === lane,
@@ -58,7 +62,14 @@
                   'tap-ready': tapReady(side, lane),
                 }"
                 :disabled="!targetable(side, lane) && !unit(side, lane)"
-                :aria-label="slotLabel(side, lane)"
+                :aria-label="
+                  [
+                    slotLabel(side, lane),
+                    clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1]),
+                  ]
+                    .filter(Boolean)
+                    .join('. ')
+                "
                 :data-testid="'clash-' + side + '-' + lane"
                 :data-clash-side="side"
                 :data-clash-lane="lane"
@@ -206,14 +217,12 @@
             <small>{{ clashCardText(selectedCard, 3, i === 1 ? 1 : 0) }}</small>
           </button>
         </div>
-        <div class="clash-tray" aria-hidden="true" />
+        <div class="clash-tray" data-clash-hand-tray aria-hidden="true" />
         <SlimeCityClashHand
-          persistent
           :game="game"
           :held="heldIndex"
           :choice-pick="evoPick"
           :inspect="inspect"
-          :back-frame="lab.cardBackFrame"
           @pick="onPick"
           @drop="onDrop"
         />
@@ -362,6 +371,12 @@
               class="clash-console-row"
               :class="{ 'is-over': !!game.victor }"
             >
+              <SlimeCityFactionPowerButton
+                v-if="!game.victor"
+                :game="game"
+                side="player"
+                @open="powerSide = 'player'"
+              />
               <button
                 v-if="backTarget"
                 type="button"
@@ -567,6 +582,10 @@ import {
 import { bossQuip, type BossMood } from '~/utils/slimeCity/bossReactions'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import {
+  clashForecastLabel,
+  forecastClash,
+} from '~/utils/slimeCity/clashForecast'
+import {
   clashEvolutionChoice,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
@@ -622,6 +641,7 @@ function dealt(): ClashState {
   )
 }
 const game = shallowRef<ClashState>(dealt())
+const forecast = computed(() => forecastClash(game.value))
 let dealtLaunch = lab.clashLaunch.id
 function teamOf(side: Side) {
   return teamById(game.value.teams[side])
@@ -2513,7 +2533,9 @@ function pass(): void {
   .clash-layout {
     --clash-hand-row: clamp(28cqh, calc(100cqh - 40cqw - 12rem), 58cqh);
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto minmax(0, 1fr) var(--clash-hand-row);
+    grid-template-rows:
+      auto auto auto minmax(0, min(40cqw + 1.5rem, 42cqh))
+      minmax(0, 1fr);
     grid-template-areas:
       'rival rival'
       'mid mid'
@@ -2566,7 +2588,6 @@ function pass(): void {
   */
   .clash-layout :deep(.cxh) {
     --peek: 1;
-    --fan-max-W: calc((var(--clash-hand-row) - 0.3rem) / (1.5 * var(--rest)));
     /*
       The enlarged card, its level tabs and Back fit between the top strips
       (about 7.75rem) and the hand row: cap its width on short screens, then
@@ -2730,7 +2751,7 @@ function pass(): void {
     --vs-w: max(11rem, 22cqw);
     --clash-hand-row: clamp(32cqh, calc(100cqh - 40cqw - 3rem), 58cqh);
     grid-template-columns: minmax(0, 1fr) var(--vs-w);
-    grid-template-rows: minmax(0, 1fr) var(--clash-hand-row);
+    grid-template-rows: minmax(0, min(40cqw + 1.5rem, 52cqh)) minmax(0, 1fr);
     grid-template-areas:
       'stage stage'
       'hand vs';
@@ -2818,16 +2839,6 @@ function pass(): void {
   .clash-layout:not(.is-over) :deep(.cxh) {
     /* The fan centres in the space left of the panel and stays out of it. */
     --shift: calc(var(--vs-w) / 2 + 0.15rem);
-    --fan-max-W: min(
-      calc((var(--clash-hand-row) - 0.3rem) / (1.5 * var(--rest))),
-      calc(
-        (
-            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
-              var(--hand-gap)
-          ) /
-          (var(--rest) * var(--fan-count))
-      )
-    );
     /* No strips above the board now: the big card may use that height. */
     --selected-max-W: calc((100cqh - var(--clash-hand-row) - 6.5rem) / 1.5);
   }
@@ -3067,7 +3078,6 @@ function pass(): void {
     grid-area: hand;
   }
   .clash-layout :deep(.cxh.persistent) {
-    --hand-h: calc(var(--clash-hand-row) - 0.75rem);
     --selected-max-W: min(62cqw, 15rem);
     --dock-lift: 0rem;
     --preview-center: calc(50% - var(--shift, 0rem) + var(--preview-offset));
@@ -3119,20 +3129,6 @@ function pass(): void {
       calc(
         100% - var(--preview-center) - var(--selected-W) / 2 -
           var(--cycle-width)
-      )
-    );
-  }
-}
-@container clash (min-width: 36rem) and (max-aspect-ratio: 1 / 1) {
-  .clash-layout:not(.is-over) :deep(.cxh.persistent) {
-    --fan-W: min(
-      15rem,
-      calc(
-        (
-            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
-              var(--hand-gap)
-          ) /
-          var(--fan-count)
       )
     );
   }

@@ -340,6 +340,10 @@
               class="scpvp-slot"
               :class="{
                 filled: !!unit(side, lane),
+                'forecast-danger':
+                  forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                'forecast-advantage':
+                  forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                 target: targetable(side, lane),
                 inspected:
                   !!unit(side, lane) && pinnedUid === unit(side, lane)!.uid,
@@ -350,7 +354,14 @@
                 entered: slotFlash(side, lane) === 'entered',
                 'tap-ready': !!unit(side, lane) && tapReady(unit(side, lane)!),
               }"
-              :aria-label="slotLabel(side, lane)"
+              :aria-label="
+                [
+                  slotLabel(side, lane),
+                  clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1]),
+                ]
+                  .filter(Boolean)
+                  .join('. ')
+              "
               :disabled="!targetable(side, lane) && !unit(side, lane)"
               :data-clash-side="side"
               :data-clash-lane="lane"
@@ -481,16 +492,17 @@
               {{ ticker }}
             </p>
           </div>
-          <div class="scpvp-hand-tray" aria-hidden="true" />
+          <div
+            class="scpvp-hand-tray"
+            data-clash-hand-tray
+            aria-hidden="true"
+          />
           <SlimeCityClashHand
             :game="view"
             :side="pvp.duel.seat"
             :held="heldIndex"
             :choice-pick="choice"
             :inspect="inspect"
-            open-off-turn
-            dock-held
-            persistent
             @pick="onPick"
             @drop="onDrop"
           />
@@ -581,6 +593,12 @@
         />
 
         <footer class="scpvp-console">
+          <SlimeCityFactionPowerButton
+            v-if="view && !finished"
+            :game="view"
+            :side="seat"
+            @open="powerSide = seat"
+          />
           <button
             v-if="pvp.isMyTurn && !finished && takeback"
             type="button"
@@ -768,6 +786,10 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { CLASH_SPEED_PACE } from '~/stores/helpers/slimeCityClashPreference'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
+import {
+  clashForecastLabel,
+  forecastClash,
+} from '~/utils/slimeCity/clashForecast'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 
 const route = useRoute()
@@ -888,6 +910,7 @@ const view = computed(() =>
       )
     : null,
 )
+const forecast = computed(() => (view.value ? forecastClash(view.value) : {}))
 const seat = computed<Side>(() => pvp.duel?.seat ?? 'player')
 const rivalSeat = computed<Side>(() =>
   seat.value === 'player' ? 'enemy' : 'player',
@@ -1701,6 +1724,7 @@ watch(
   color: #ecf5e9;
 }
 .scpvp-stage {
+  container-type: size;
   flex: 1;
   min-height: 0;
   position: relative;
@@ -3228,10 +3252,10 @@ watch(
 }
 @media (max-width: 690px) {
   .scpvp-arena {
-    --hand-row: clamp(38%, calc(100% - 40vw - 2rem), 75%);
-  }
-  .scpvp-arena :deep(.cxh.persistent) {
-    --hand-h: calc(clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem);
+    --lane-height: min(calc((100cqw - 1.5rem) / 5), 23cqh);
+    grid-template-rows:
+      minmax(0, var(--lane-height)) auto minmax(0, var(--lane-height))
+      minmax(0, 1fr);
   }
 }
 
@@ -3271,18 +3295,6 @@ watch(
     --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
     --preview-center: calc(100% - var(--xl-rail) / 2);
     --preview-offset: calc(50cqw + var(--shift) - var(--xl-rail) / 2);
-  }
-  .scpvp-arena :deep(.cxh.persistent) {
-    --fan-W: min(
-      15rem,
-      calc(
-        (
-            100cqw - var(--xl-rail) - 1.5rem - (var(--fan-count) - 1) *
-              var(--hand-gap)
-          ) /
-          var(--fan-count)
-      )
-    );
   }
   .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
     --y: -2rem;

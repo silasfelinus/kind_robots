@@ -10,6 +10,8 @@ import {
   normalizeArtRequestKey,
 } from '~/server/utils/artRequestKey'
 import { serializeArtJobPayload } from '~/server/utils/artJobPayload'
+import { isDreamDerivativeArtKey } from '~/server/utils/dailyDreamDerivativeClaimContract'
+import { isDreamCreationArtKey } from '~/server/utils/dailyDreamCreationArtPayload'
 import {
   prepareTargetedEdit,
   type TargetedEditRequest,
@@ -132,6 +134,14 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid projectSlug.' })
     }
     const requestKey = normalizeArtRequestKey(body.requestKey)
+    if (
+      isDreamCreationArtKey(requestKey) ||
+      isDreamDerivativeArtKey(requestKey)
+    )
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Dream Studio request key.',
+      })
     let prepared
     try {
       prepared = await prepareTargetedEdit(body)

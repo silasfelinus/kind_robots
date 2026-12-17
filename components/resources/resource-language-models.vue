@@ -288,12 +288,12 @@ const statusLabel: Record<Card['status'], string> = {
       </div>
       <p class="kr-text-dim-xs">
         <template v-if="engine === 'gguf'">
-          Enter a public Apache-2.0 text-generation GGUF repository.
-          Only files with verified revision, size and digest are offered.
+          Enter a public Apache-2.0 text-generation GGUF repository. Only files
+          with verified revision, size and digest are offered.
         </template>
         <template v-else>
-          Browse the Ollama library for other tags; use Manual manifest for
-          tags not yet reviewed here.
+          Browse the Ollama library for other tags; use Manual manifest for tags
+          not yet reviewed here.
         </template>
         Engine compatibility is tested separately.
       </p>

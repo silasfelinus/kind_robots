@@ -238,7 +238,6 @@ function setMatureChat(enabled: boolean) {
   }
 }
 
-
 const formats = [
   { label: 'Text', value: 'text' as const },
   { label: 'JSON', value: 'json' as const },

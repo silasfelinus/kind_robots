@@ -60,7 +60,8 @@ export async function enqueueLanguageModel(
             if (isMature !== undefined && owned.isMature !== isMature) {
               throw createError({
                 statusCode: 409,
-                message: 'This model is registered with a different maturity tag.',
+                message:
+                  'This model is registered with a different maturity tag.',
               })
             }
             if (!matchesLanguageModelResource(owned, manifest)) {

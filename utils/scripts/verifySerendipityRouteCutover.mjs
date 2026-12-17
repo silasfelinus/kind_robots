@@ -1,3 +1,4 @@
+import { buildVisemeTimeline, phonemePose, visemeAtAudioTime } from '../serendipityViseme.ts'
 import { companionMotionPilot, validMotionMetadata } from '../serendipityMotionPilot.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -569,3 +570,25 @@ assert.match(motionRoute, /isPublic: false/)
 assert.match(motionRoute, /artImageId: pilot.imageId/)
 assert.match(motionRoute, /validMotionMetadata\(metadata\)/)
 assert.match(component, /SerendipityMotionPreview v-if="user.isAdmin"/)
+
+assert.equal(phonemePose('M'), 'closed')
+assert.equal(phonemePose('iy1'), 'wide')
+assert.equal(phonemePose('unknown'), 'rest')
+const visemePhonemes = [
+  { phoneme: 'M', startMs: 50, endMs: 100 },
+  { phoneme: 'B', startMs: 100, endMs: 150 },
+  { phoneme: 'IY1', startMs: 200, endMs: 300 },
+]
+const visemeTimeline = buildVisemeTimeline(visemePhonemes, 400)
+assert.deepEqual(visemeTimeline, [
+  { pose: 'rest', startMs: 0, endMs: 50 },
+  { pose: 'closed', startMs: 50, endMs: 150 },
+  { pose: 'rest', startMs: 150, endMs: 200 },
+  { pose: 'wide', startMs: 200, endMs: 300 },
+  { pose: 'rest', startMs: 300, endMs: 400 },
+])
+for (const [ms, playing, pose] of [[49,true,'rest'],[50,true,'closed'],[150,true,'rest'],[200,true,'wide'],[200,false,'rest'],[400,true,'rest'],[NaN,true,'rest'],[-1,true,'rest']]) assert.equal(visemeAtAudioTime(visemeTimeline, ms, playing), pose)
+assert.throws(() => buildVisemeTimeline([...visemePhonemes, { phoneme: 'M', startMs: 250, endMs: 350 }], 400))
+assert.throws(() => buildVisemeTimeline(visemePhonemes, 250))
+assert.throws(() => buildVisemeTimeline([], Infinity))
+assert.deepEqual(buildVisemeTimeline([], 100), [{pose:'rest',startMs:0,endMs:100}])

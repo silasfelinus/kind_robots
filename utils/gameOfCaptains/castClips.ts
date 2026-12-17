@@ -70,6 +70,7 @@ export const COUCH_CAST_CLIPS: readonly string[] = [
   'glance/crew-vela-right',
   'glance/crew-vela-up',
   'intro/captain-fluke',
+  'intro/captain-quill',
   'intro/captain-rex',
   'intro/captain-ro',
   'intro/captain-solace',

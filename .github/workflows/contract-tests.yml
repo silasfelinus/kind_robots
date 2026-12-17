@@ -45,57 +45,76 @@ jobs:
           DATABASE_URL: 'mysql://user:pass@127.0.0.1:3306/kindrobots'
 
       # Security boundary checks: auth, ownership, credentials, secrets and
-      # maturity/privacy. Kept on purpose in the 2026-12-17 cut.
+      # maturity/privacy. Kept on purpose in the 2026-12-17 cut. Each step
+      # runs even if an earlier one fails, so one run reports every failure.
       - name: Session user secrets
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifySessionUserSecrets.test.ts
 
       - name: User PATCH allowlist
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyUserPatchAllowlist.ts
 
       - name: Migration credential boundary
+        if: ${{ !cancelled() }}
         run: node utils/scripts/verifyMigrationCredentialBoundary.mjs
 
       - name: First-party SSO
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyFirstPartySso.test.ts
 
       - name: First-party delegation
+        if: ${{ !cancelled() }}
         run: npx tsx tests/contracts/verifyFirstPartyDelegation.ts
 
       - name: Audit route access checks
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyAuditAccessChecks.ts
 
       - name: Conductor API auth guards
+        if: ${{ !cancelled() }}
         run: npm run test:conductor-api-auth-guards
 
       - name: Reaction route auth
+        if: ${{ !cancelled() }}
         run: npm run test:reaction-route-auth
 
       - name: Mana-gate on-behalf-of authorization
+        if: ${{ !cancelled() }}
         run: npm run test:mana-gate-on-behalf-of-target
 
       - name: Bot mutation ownership
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyBotMutationOwnership.ts
 
       - name: Resource mutation ownership
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyResourceMutationOwnership.ts
 
       - name: Server mutation ownership
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyServerMutationOwnership.ts
 
       - name: Prompt create ownership
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyPromptCreateOwnership.ts
 
       - name: Dream batch ownership
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyDreamBatchOwnership.ts
 
       - name: Ownership nullability
+        if: ${{ !cancelled() }}
         run: npm run test:ownership-nullability
 
       - name: Maturity and privacy generation
+        if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyMaturityPrivacyContract.ts
 
       - name: Optional native dependencies for the login throttle
+        if: ${{ !cancelled() }}
         run: npm install --include=optional --no-audit --no-fund
 
       - name: Login throttle
+        if: ${{ !cancelled() }}
         run: npx tsx tests/contracts/verifyLoginThrottle.ts

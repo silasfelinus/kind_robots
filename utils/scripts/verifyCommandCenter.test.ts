@@ -410,9 +410,14 @@ assert.equal(unknownPlex.transcoding, null)
 assert.equal(unknownPlex.unknownState, 1)
 console.log('Serendipity Plex aggregate privacy and state contract: ok')
 
-const downloadPanel = read('components/command-center/command-center-downloads.vue')
+const downloadPanel = read(
+  'components/command-center/command-center-downloads.vue',
+)
 const downloadStore = read('stores/commandCenterDownloadsStore.ts')
-assert.match(page, /<command-center-downloads\s+v-if="store.focused.key === 'media'"/)
+assert.match(
+  page,
+  /<command-center-downloads\s+v-if="store.focused.key === 'media'"/,
+)
 assert.match(page, /<command-center-downloads\s+v-if="habitat.key === 'media'"/)
 assert.match(downloadStore, /\/api\/serendipity\/arr-queues/)
 assert.match(downloadStore, /\/api\/serendipity\/kapowarr\?page=/)

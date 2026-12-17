@@ -3,7 +3,10 @@ import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import { arrQueueFailure, type ArrQueueSummary } from '@/utils/arrQueueSummary'
-import { kapowarrFailure, type KapowarrSummary } from '@/utils/kapowarrQueueSummary'
+import {
+  kapowarrFailure,
+  type KapowarrSummary,
+} from '@/utils/kapowarrQueueSummary'
 import { downloadsHealth } from '@/utils/commandCenterDownloads'
 
 export const useCommandCenterDownloadsStore = defineStore(
@@ -17,9 +20,9 @@ export const useCommandCenterDownloadsStore = defineStore(
     const kapowarrLoading = ref(false)
     const page = ref(1)
     const now = ref(Date.now())
-    const health = computed(() => downloadsHealth(
-      [sonarr.value, radarr.value, kapowarr.value], now.value,
-    ))
+    const health = computed(() =>
+      downloadsHealth([sonarr.value, radarr.value, kapowarr.value], now.value),
+    )
     let epoch = 0
     let timer: ReturnType<typeof setInterval> | null = null
 
@@ -38,8 +41,11 @@ export const useCommandCenterDownloadsStore = defineStore(
     function active() {
       const account = user.userId
       const revision = epoch
-      return () => user.isAdmin && account !== null &&
-        user.userId === account && revision === epoch
+      return () =>
+        user.isAdmin &&
+        account !== null &&
+        user.userId === account &&
+        revision === epoch
     }
 
     async function refreshArr() {
@@ -51,7 +57,10 @@ export const useCommandCenterDownloadsStore = defineStore(
         radarr.value = arrQueueFailure('radarr', state)
       }
       try {
-        const result = await performFetch<{ sonarr: ArrQueueSummary; radarr: ArrQueueSummary }>(
+        const result = await performFetch<{
+          sonarr: ArrQueueSummary
+          radarr: ArrQueueSummary
+        }>(
           '/api/serendipity/arr-queues',
           { method: 'GET', cache: 'no-store', redirect: 'error' },
           1,
@@ -59,13 +68,21 @@ export const useCommandCenterDownloadsStore = defineStore(
         )
         if (!current()) return
         if (!result.success || !result.data) {
-          fail(result.status === 401 || result.status === 403 ? 'unauthorized' : 'unavailable')
+          fail(
+            result.status === 401 || result.status === 403
+              ? 'unauthorized'
+              : 'unavailable',
+          )
           return
         }
-        sonarr.value = result.data.sonarr?.service === 'sonarr'
-          ? result.data.sonarr : arrQueueFailure('sonarr', 'unavailable')
-        radarr.value = result.data.radarr?.service === 'radarr'
-          ? result.data.radarr : arrQueueFailure('radarr', 'unavailable')
+        sonarr.value =
+          result.data.sonarr?.service === 'sonarr'
+            ? result.data.sonarr
+            : arrQueueFailure('sonarr', 'unavailable')
+        radarr.value =
+          result.data.radarr?.service === 'radarr'
+            ? result.data.radarr
+            : arrQueueFailure('radarr', 'unavailable')
       } catch {
         if (current()) fail('unavailable')
       } finally {
@@ -77,8 +94,14 @@ export const useCommandCenterDownloadsStore = defineStore(
     }
 
     async function refreshKapowarr(next = page.value) {
-      if (!user.isAdmin || kapowarrLoading.value ||
-          !Number.isSafeInteger(next) || next < 1 || next > 20) return
+      if (
+        !user.isAdmin ||
+        kapowarrLoading.value ||
+        !Number.isSafeInteger(next) ||
+        next < 1 ||
+        next > 20
+      )
+        return
       const current = active()
       page.value = next
       kapowarrLoading.value = true
@@ -90,9 +113,15 @@ export const useCommandCenterDownloadsStore = defineStore(
           15_000,
         )
         if (!current()) return
-        kapowarr.value = result.success && result.data?.page === next
-          ? result.data
-          : kapowarrFailure(result.status === 401 || result.status === 403 ? 'unauthorized' : 'unavailable', next)
+        kapowarr.value =
+          result.success && result.data?.page === next
+            ? result.data
+            : kapowarrFailure(
+                result.status === 401 || result.status === 403
+                  ? 'unauthorized'
+                  : 'unavailable',
+                next,
+              )
       } catch {
         if (current()) kapowarr.value = kapowarrFailure('unavailable', next)
       } finally {
@@ -118,7 +147,19 @@ export const useCommandCenterDownloadsStore = defineStore(
     }
 
     watch(() => [user.isAdmin, user.userId], clear, { flush: 'sync' })
-    return { sonarr, radarr, kapowarr, arrLoading, kapowarrLoading, page, now,
-      health, start, clear, refresh, refreshKapowarr }
+    return {
+      sonarr,
+      radarr,
+      kapowarr,
+      arrLoading,
+      kapowarrLoading,
+      page,
+      now,
+      health,
+      start,
+      clear,
+      refresh,
+      refreshKapowarr,
+    }
   },
 )

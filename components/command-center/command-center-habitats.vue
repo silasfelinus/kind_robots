@@ -119,7 +119,10 @@
             {{ freshness }}
           </span>
         </header>
-        <command-center-downloads v-if="store.focused.key === 'media'" detailed />
+        <command-center-downloads
+          v-if="store.focused.key === 'media'"
+          detailed
+        />
         <command-center-artqueue
           v-else-if="store.focused.key === 'artqueue'"
           detailed
@@ -255,7 +258,10 @@
           >
             {{ healthLabel(health(habitat.key)) }}
           </span>
-          <command-center-downloads v-if="habitat.key === 'media'" :detailed="habitat.size === 'expanded'" />
+          <command-center-downloads
+            v-if="habitat.key === 'media'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <command-center-artqueue
             v-else-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"

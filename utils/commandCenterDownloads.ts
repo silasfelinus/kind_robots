@@ -15,8 +15,7 @@ export function downloadHealth(
   if (summary.state === 'unavailable') return 'offline'
   const timestamp = Date.parse(summary.refreshedAt ?? '')
   if (!Number.isFinite(timestamp)) return 'unknown'
-  if (summary.state === 'partial' || now - timestamp > 120_000)
-    return 'stale'
+  if (summary.state === 'partial' || now - timestamp > 120_000) return 'stale'
   return summary.state === 'idle' ? 'empty' : 'live'
 }
 

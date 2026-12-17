@@ -16,6 +16,7 @@
 // pure util that both components and stores can call without a cycle.
 import { resolveMaturityPrivacy } from './maturityPrivacy'
 import type { MaturityPrivacy } from './maturityPrivacy'
+import { isMesh3dRequest } from './mesh3dArtJob'
 
 export type ArtJobFieldsSource = {
   id: number
@@ -123,6 +124,10 @@ export function artJobNegativePrompt(job: ArtJobFieldsSource): string {
 }
 
 export function artJobTitle(job: ArtJobFieldsSource): string {
+  const payload = asRecord(job.payload)
+  if (isMesh3dRequest(payload)) {
+    return `Image to 3D mesh · ArtImage #${payload.mesh3d.referenceArtImageId}`
+  }
   return (
     directPayloadScalar(job, ['title', 'label', 'name']) ||
     job.projectSlug ||
@@ -433,4 +438,55 @@ export function staleOverwriteImageIds(
   }
 
   return stale
+}
+
+export function artJobMeshSummary(
+  job: ArtJobFieldsSource & { status: string; attempts: number },
+) {
+  const payload = asRecord(job.payload)
+  if (!isMesh3dRequest(payload)) return null
+  const spec = payload.mesh3d
+  const delivery = asRecord(payload.meshDelivery)
+  const receipt = asRecord(delivery.receipt)
+  const artifact = asRecord(receipt.artifact)
+  const bytes = artifact.bytes
+  const sha256 = scalar(artifact.sha256)
+  const verified =
+    job.status === 'DONE' &&
+    receipt.schemaVersion === 1 &&
+    receipt.status === 'private-delivery' &&
+    receipt.approval === 'not-catalogued' &&
+    receipt.jobId === job.id &&
+    receipt.attempt === job.attempts &&
+    receipt.referenceArtImageId === spec.referenceArtImageId &&
+    delivery.catalogApproved === false &&
+    /^[a-f0-9]{64}$/.test(scalar(delivery.deliveryReceiptSha256)) &&
+    artifact.filename === 'model.glb' &&
+    typeof bytes === 'number' &&
+    Number.isSafeInteger(bytes) &&
+    bytes >= 20 &&
+    bytes <= 64 * 1024 * 1024 &&
+    /^[a-f0-9]{64}$/.test(sha256)
+  const stage =
+    job.status === 'PENDING'
+      ? 'Waiting for a mesh-capable relay'
+      : job.status === 'RUNNING'
+        ? 'Claimed by relay · stage not yet reported'
+        : job.status === 'DONE'
+          ? verified
+            ? 'Delivery verified · awaiting catalog approval'
+            : 'Completed · delivery receipt unavailable'
+          : job.status === 'FAILED'
+            ? 'Failed'
+            : job.status === 'CANCELLED'
+              ? 'Cancelled'
+              : job.status
+  return {
+    referenceArtImageId: spec.referenceArtImageId,
+    profile: spec.profile,
+    seed: spec.seed,
+    requestKey: scalar(payload.meshRequestKey),
+    stage,
+    delivery: verified ? { bytes, sha256 } : null,
+  }
 }

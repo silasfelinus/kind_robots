@@ -24,6 +24,7 @@ import {
   directSheetPlan,
   readSheetSnapshot,
   assertSheetPin,
+  canCancelDailyDreamSheetJob,
 } from '../../server/utils/dailyDreamSheetExecutionContract'
 import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
 
@@ -778,3 +779,42 @@ assert.ok(
   claimRuntime.includes('await revalidateDailyDreamSheetClaim(candidate)'),
 )
 assert.ok(claimRuntime.includes('completionProofRequired: true'))
+
+const cancellable = {
+  status: 'PENDING',
+  claimedAt: null,
+  claimedBy: null,
+  artImageId: null,
+}
+assert.equal(canCancelDailyDreamSheetJob(cancellable), true)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, status: 'FAILED' }),
+  true,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, status: 'CANCELLED' }),
+  true,
+)
+for (const status of ['RUNNING', 'DONE']) {
+  assert.equal(canCancelDailyDreamSheetJob({ ...cancellable, status }), false)
+}
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, claimedAt: new Date() }),
+  false,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, claimedBy: 'relay' }),
+  false,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, artImageId: 55 }),
+  false,
+)
+assert.ok(sheetRuntime.includes('canCancelDailyDreamSheetJob(job)'))
+assert.ok(sheetRuntime.includes('if (cancelled.count !== 1) changed()'))
+const cancelRuntime = readFileSync(
+  'server/api/daily-dream-studio/recipe-runs/[id]/cancel.post.ts',
+  'utf8',
+)
+assert.ok(cancelRuntime.includes('await requireDailyDreamMember(event)'))
+assert.ok(cancelRuntime.includes('await cancelDailyDreamSheetRun('))

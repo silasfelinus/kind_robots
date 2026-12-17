@@ -7,7 +7,10 @@ import {
   dailyDreamDraftWhere,
   type DailyDreamMemberAuth,
 } from './dailyDreamRequests'
-import { readDailyDreamRecipeRun } from './dailyDreamChainRuns'
+import {
+  cancelPreparedDailyDreamRecipeRun,
+  readDailyDreamRecipeRun,
+} from './dailyDreamChainRuns'
 import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCatalog'
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
@@ -23,6 +26,7 @@ import { AUDIO_RELAY_MAX_AGE_MS, listRelayAgents } from './relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
 import {
   assertSheetPin,
+  canCancelDailyDreamSheetJob,
   invalidSheetRun,
   readSheetSnapshot,
   type SheetExecution,
@@ -267,6 +271,81 @@ export async function advanceDailyDreamSheetRun(
     jobId,
     run: await readDailyDreamRecipeRun(auth, id),
   }
+}
+
+export async function cancelDailyDreamSheetRun(
+  auth: DailyDreamMemberAuth,
+  id: number,
+  revision: number,
+) {
+  const row = await readDailyDreamRecipeRun(auth, id)
+  if (row.status === 'PREPARED' || row.status === 'CANCELLED')
+    return cancelPreparedDailyDreamRecipeRun(auth, id, revision)
+  if (row.status !== 'ACTIVE' || row.revision !== revision) changed()
+
+  const { snapshot, execution } = readSheetSnapshot(row)
+  const outstanding = execution?.units.at(-1)
+  const job =
+    outstanding?.deliveredArtImageId === null
+      ? await prisma.artJob.findFirst({
+          where: {
+            id: outstanding.jobId,
+            userId: snapshot.scope.userId,
+            projectSlug: 'daily-dream-studio',
+          },
+        })
+      : null
+
+  if (outstanding?.deliveredArtImageId === null) {
+    if (!job) invalidSheetRun()
+    const claim = readFrozenDreamDerivativeClaim(job.payload, job)
+    if (
+      !claim ||
+      claim.requestKey !== outstanding.receipt.requestKey ||
+      canonicalJson(claim.scope) !== canonicalJson(outstanding.receipt.scope) ||
+      canonicalJson(parseArtJobPayload(job.payload).dreamStudioDerivative) !==
+        canonicalJson(outstanding.receipt.tag)
+    )
+      invalidSheetRun()
+    if (!canCancelDailyDreamSheetJob(job))
+      throw createError({
+        statusCode: 409,
+        message:
+          'A view is rendering or awaiting delivery. Advance it before cancelling.',
+      })
+  }
+
+  await prisma.$transaction(
+    async (tx) => {
+      const won = await tx.dailyDreamRecipeRun.updateMany({
+        where: { ...fence(row), ...dailyDreamDraftWhere(auth) },
+        data: { status: 'CANCELLED', revision: { increment: 1 } },
+      })
+      if (won.count !== 1) changed()
+      if (job) {
+        const cancelled = await tx.artJob.updateMany({
+          where: {
+            id: job.id,
+            userId: row.userId,
+            projectSlug: 'daily-dream-studio',
+            status: job.status,
+            attempts: job.attempts,
+            payload: job.payload,
+            claimedAt: null,
+            claimedBy: null,
+            artImageId: null,
+          },
+          data: {
+            status: 'CANCELLED',
+            error: job.error || 'Cancelled by Dream Studio member.',
+          },
+        })
+        if (cancelled.count !== 1) changed()
+      }
+    },
+    { isolationLevel: 'Serializable', timeout: 15000 },
+  )
+  return readDailyDreamRecipeRun(auth, id)
 }
 
 /** Called only by the existing ArtJob claim handler. Rebuild the exact

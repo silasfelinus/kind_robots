@@ -151,6 +151,17 @@ assert.match(
 assert.doesNotMatch(source, /!videoStore.isBusy &&/)
 assert.match(store, /SETTINGS_STORAGE_KEY/)
 assert.match(store, /recentArt.requestId/)
+assert.match(store, /pendingReceipts = reactive\(new Map<number, string>\(\)\)/)
+assert.match(store, /video-generator:\$\{crypto\.randomUUID\(\)\}/)
+assert.match(
+  store,
+  /'\/api\/video\/generate',\s*\{ method: 'POST', body: JSON\.stringify\(body\) \},\s*1,/,
+)
+assert.match(store, /'\/api\/art\/queue\/lookup'/)
+assert.match(store, /job\.requestKey === requestKey/)
+assert.match(store, /if \(revision !== accountRevision\) return/)
+assert.match(source, /!videoStore\.pendingSubmissionKey/)
+assert.match(source, /videoStore\.recoverSubmission\(\)/)
 assert.match(queue, /WAN TI2V for prompt-only video/)
 assert.match(recent, /viewerShowsMature\(preference\)/)
 assert.match(recent, /filter === 'mature'/)

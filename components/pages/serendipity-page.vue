@@ -704,6 +704,30 @@
             >
               Refresh voices
             </button>
+            <button
+              v-if="chat.mode === 'standard'"
+              type="button"
+              class="btn btn-outline btn-xs"
+              :disabled="
+                replySpeech.loadingProfile ||
+                replySpeech.preparing ||
+                voice.playbackBusy
+              "
+              @click="replySpeech.applySavedAssistantVoice()"
+            >
+              {{
+                replySpeech.loadingProfile
+                  ? 'Loading profile…'
+                  : 'Use saved Serendipity voice'
+              }}
+            </button>
+            <p v-if="replySpeech.preference.voiceId" class="text-xs w-full">
+              Rate {{ replySpeech.preference.rate }} · Pitch
+              {{ replySpeech.preference.pitch }}
+            </p>
+            <p v-if="replySpeech.message" class="text-xs w-full" role="status">
+              {{ replySpeech.message }}
+            </p>
             <label class="flex w-full items-center gap-2 text-xs">
               <input
                 type="checkbox"

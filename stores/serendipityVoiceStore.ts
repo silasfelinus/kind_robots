@@ -224,10 +224,11 @@ export const useSerendipityVoiceStore = defineStore(
       current: () => boolean,
       onCompleted?: () => void,
       onStarted?: () => void,
+      tuning?: { rate: number; pitch: number },
     ) {
       let plan: ReturnType<typeof replySpeechPlan>
       try {
-        plan = replySpeechPlan(voiceId, text)
+        plan = replySpeechPlan(voiceId, text, tuning)
       } catch {
         playbackMessage.value =
           'Choose a local voice; long replies remain text.'

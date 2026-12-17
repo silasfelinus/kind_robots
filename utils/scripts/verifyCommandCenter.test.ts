@@ -17,6 +17,7 @@ import {
   layoutDevice,
   normalizeDeviceLayouts,
   habitatHealth,
+  plexHabitatHealth,
   normalizeLayout,
   type ArtQueueSummary,
 } from '../commandCenterHabitats'
@@ -125,7 +126,9 @@ assert.deepEqual(
 // Habitats without an adapter read as not connected, never as live.
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
-for (const def of HABITATS.filter((h) => h.key !== 'artqueue')) {
+for (const def of HABITATS.filter(
+  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media',
+)) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
 }
@@ -409,3 +412,57 @@ assert.equal(unknownPlex.uniqueViewers, null)
 assert.equal(unknownPlex.transcoding, null)
 assert.equal(unknownPlex.unknownState, 1)
 console.log('Serendipity Plex aggregate privacy and state contract: ok')
+
+const plexPanel = read('components/command-center/command-center-plex.vue')
+assert.match(
+  page,
+  /<command-center-plex\s+v-else-if="store.focused.key === 'plex'"/,
+)
+assert.match(page, /<command-center-plex\s+v-else-if="habitat.key === 'plex'"/)
+assert.match(storeSource, /\/api\/serendipity\/plex/)
+assert.match(
+  storeSource,
+  /version === plexVersion && userStore.isAdmin && userStore.userId === actor/,
+)
+assert.match(storeSource, /plexVersion\+\+\s+plex.value = null/)
+assert.doesNotMatch(plexPanel, /\$fetch|performFetch|localStorage|fetch\(/)
+assert.equal(plexHabitatHealth(null, now), 'unknown')
+assert.equal(
+  plexHabitatHealth(plexSnapshot(idlePlex, new Date(now).toISOString()), now),
+  'empty',
+)
+assert.equal(
+  plexHabitatHealth(plexSnapshot(activePlex, new Date(now).toISOString()), now),
+  'live',
+)
+assert.equal(
+  plexHabitatHealth(livePlex, Date.parse('2026-12-16T00:03:00Z')),
+  'stale',
+)
+assert.equal(
+  plexHabitatHealth(plexFailure('unavailable', null), now),
+  'offline',
+)
+assert.equal(
+  plexHabitatHealth(plexFailure('unauthorized', livePlex), now),
+  'error',
+)
+assert.equal(
+  plexHabitatHealth(plexFailure('unconfigured', null), now),
+  'unconfigured',
+)
+
+const downloadPanel = read(
+  'components/command-center/command-center-downloads.vue',
+)
+const downloadStore = read('stores/commandCenterDownloadsStore.ts')
+assert.match(
+  page,
+  /<command-center-downloads\s+v-if="store.focused.key === 'media'"/,
+)
+assert.match(page, /<command-center-downloads\s+v-if="habitat.key === 'media'"/)
+assert.match(downloadStore, /\/api\/serendipity\/arr-queues/)
+assert.match(downloadStore, /\/api\/serendipity\/kapowarr\?page=/)
+assert.match(downloadStore, /revision === epoch/)
+assert.match(downloadStore, /sonarr.value = null/)
+assert.doesNotMatch(downloadPanel, /\$fetch|performFetch|localStorage|fetch\(/)

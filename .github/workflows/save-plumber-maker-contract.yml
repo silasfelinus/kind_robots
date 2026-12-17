@@ -41,6 +41,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberOrchardGroves.test.ts'
       - 'utils/scripts/savePlumberApricotRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberTidecoat.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSinkingPiers.test.ts'
@@ -187,6 +188,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberOrchardGroves.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGurgle.test.ts
+      - name: Verify Tidecoat swimming, Reservoir currents and Wildwater drain
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberTidecoat.test.ts
       - name: Verify Floating Wharves buoy-chain Gear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts
       - name: Verify Floating Wharves under-pier tunnel

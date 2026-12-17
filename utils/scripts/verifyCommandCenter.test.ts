@@ -127,7 +127,11 @@ assert.deepEqual(
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
 for (const def of HABITATS.filter(
-  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media' && h.key !== 'kind-robots',
+  (h) =>
+    h.key !== 'artqueue' &&
+    h.key !== 'plex' &&
+    h.key !== 'media' &&
+    h.key !== 'kind-robots',
 )) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
@@ -476,4 +480,7 @@ assert.doesNotMatch(inboxRoute, /deleteMany|updateMany|\.create\(/)
 assert.match(inboxStore, /user.userId === owner && epoch === revision/)
 assert.match(inboxStore, /receipt.data\?\.userId !== user.userId/)
 assert.match(inboxPanel, /does not resolve its underlying issue/)
-assert.match(read('server/api/notifications/[id]/read.post.ts'), /where: \{ id, userId: user.id \}/)
+assert.match(
+  read('server/api/notifications/[id]/read.post.ts'),
+  /where: \{ id, userId: user.id \}/,
+)

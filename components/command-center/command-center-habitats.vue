@@ -131,7 +131,10 @@
           v-else-if="store.focused.key === 'plex'"
           detailed
         />
-        <command-center-inbox v-else-if="store.focused.key === 'kind-robots'" detailed />
+        <command-center-inbox
+          v-else-if="store.focused.key === 'kind-robots'"
+          detailed
+        />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -275,7 +278,10 @@
             v-else-if="habitat.key === 'plex'"
             :detailed="habitat.size === 'expanded'"
           />
-          <command-center-inbox v-else-if="habitat.key === 'kind-robots'" :detailed="habitat.size === 'expanded'" />
+          <command-center-inbox
+            v-else-if="habitat.key === 'kind-robots'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"
@@ -442,7 +448,7 @@ onMounted(async () => {
   if (userStore.isAdmin) {
     store.startPolling()
     downloads.start()
-      void inbox.refresh()
+    void inbox.refresh()
   }
 })
 
@@ -450,7 +456,7 @@ onBeforeUnmount(() => {
   mounted = false
   window.removeEventListener('resize', syncDevice)
   downloads.clear()
-    inbox.clear()
+  inbox.clear()
   store.clear()
 })
 </script>

@@ -12,10 +12,21 @@ export default defineEventHandler(async (event) => {
         where: { userId: user.id, type: { in: ['ADMIN', 'SYSTEM'] } },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: 50,
-        select: { id: true, title: true, body: true, type: true, isRead: true, createdAt: true },
+        select: {
+          id: true,
+          title: true,
+          body: true,
+          type: true,
+          isRead: true,
+          createdAt: true,
+        },
       }),
       prisma.notification.count({
-        where: { userId: user.id, type: { in: ['ADMIN', 'SYSTEM'] }, isRead: false },
+        where: {
+          userId: user.id,
+          type: { in: ['ADMIN', 'SYSTEM'] },
+          isRead: false,
+        },
       }),
     ])
     return { success: true, data: { userId: user.id, items, unreadCount } }

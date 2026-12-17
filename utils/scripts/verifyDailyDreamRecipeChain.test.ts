@@ -768,10 +768,9 @@ const sheetRuntime = readFileSync(
 )
 assert.ok(sheetRuntime.includes('tx.artJob.create'))
 assert.ok(sheetRuntime.includes('snapshotDigest: row.snapshotDigest'))
-assert.ok(
-  sheetRuntime.includes(
-    'appendDailyDreamDerivative(auth, pending.receipt, job.id)',
-  ),
+assert.match(
+  sheetRuntime,
+  /appendDailyDreamDerivative\(\s*auth,\s*pending\.receipt,\s*job\.id,?\s*\)/,
 )
 assert.ok(sheetRuntime.includes('unit.jobId !== job.id'))
 const claimRuntime = readFileSync('server/api/art/queue/claim.post.ts', 'utf8')

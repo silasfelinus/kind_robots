@@ -177,7 +177,7 @@ export async function advanceDailyDreamSheetRun(
     }
   }
   const planned = units[execution.units.length]
-  if (!planned) invalidSheetRun()
+  if (!planned?.profileDigest) invalidSheetRun()
   const pin = execution.pins.find(
     (item) => item.characterId === planned.characterId,
   )
@@ -212,6 +212,7 @@ export async function advanceDailyDreamSheetRun(
           built.payload,
           {
             ...relay,
+            checkpointInventory: relay.checkpointInventory ?? null,
             supportsCompletionProof: relay.supportsCompletionProof === true,
           },
           now,

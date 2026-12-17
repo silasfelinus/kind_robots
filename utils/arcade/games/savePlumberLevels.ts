@@ -8044,6 +8044,23 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-1',
     name: 'Reservoir Assault',
+    wildwater: {
+      name: 'Reservoir Empties',
+      tap: { col: 97, row: 14 },
+      pearl: { col: 110, row: 23 },
+      steps: [
+        { row: 20, from: 113, to: 115 },
+        { row: 17, from: 116, to: 118 },
+      ],
+      drain: {
+        from: 99,
+        to: 119,
+        top: 14,
+        bottom: 22,
+        bed: 23,
+        fish: [],
+      },
+    },
     flooded: [
       { from: 99, to: 105, top: 18, bottom: 22 },
       { from: 106, to: 119, top: 14, bottom: 22 },

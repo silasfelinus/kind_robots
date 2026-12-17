@@ -3026,14 +3026,21 @@ assert.equal(
   undefined,
   'Armor belongs in the stat display, not the ability icon row',
 )
-const glossarySample = 'Tap (skip strike): grant BULLDOZE and faction power.'
+const glossarySample = 'Skip strike: grant BULLDOZE and faction power.'
 const glossaryParts = clashGlossaryParts(glossarySample)
 assert.equal(glossaryParts.map((part) => part.text).join(''), glossarySample)
 assert.deepEqual(
   glossaryParts.flatMap((part) => (part.entry ? [part.entry.term] : [])),
-  ['Tap', 'Tap', 'Bulldoze', 'Faction power'],
+  ['Skip strike', 'Bulldoze', 'Faction power'],
 )
 assert.equal(clashGlossaryParts('attacker')[0]?.entry, undefined)
+assert.ok(editorialCopy.some((face) => face.text.includes('Skip strike:')))
+for (const face of editorialCopy)
+  assert.doesNotMatch(face.text, /Tap \(skip strike\):/)
+assert.equal(
+  clashGlossaryParts('Skip strike:').filter((part) => part.entry?.icon).length,
+  1,
+)
 
 assert.match(
   hand,

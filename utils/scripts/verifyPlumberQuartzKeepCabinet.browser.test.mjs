@@ -24,29 +24,31 @@ const chimneyNames = [
   'chimney-chase-rising-lantern',
   'chimney-chase-flue-facade',
 ]
-const names = chimney ? chimneyNames : neon
-  ? [
-      'neon-tiles-rooftops-backdrop',
-      'neon-tiles-attic-laundries-interior',
-      'neon-tiles-noodle-awning',
-      'neon-tiles-water-tank',
-      'neon-tiles-lantern-string',
-    ]
-  : longDrop
+const names = chimney
+  ? chimneyNames
+  : neon
     ? [
-        'long-drop-shaft',
-        'long-drop-side-cave',
-        'long-drop-crystal-floor',
-        'long-drop-wind-vent',
-        'long-drop-mid-ledge',
+        'neon-tiles-rooftops-backdrop',
+        'neon-tiles-attic-laundries-interior',
+        'neon-tiles-noodle-awning',
+        'neon-tiles-water-tank',
+        'neon-tiles-lantern-string',
       ]
-    : [
-        'quartz-keep-backdrop',
-        'quartz-keep-cutting-room',
-        'quartz-keep-warden',
-        'quartz-keep-ledge',
-        'quartz-keep-bell',
-      ]
+    : longDrop
+      ? [
+          'long-drop-shaft',
+          'long-drop-side-cave',
+          'long-drop-crystal-floor',
+          'long-drop-wind-vent',
+          'long-drop-mid-ledge',
+        ]
+      : [
+          'quartz-keep-backdrop',
+          'quartz-keep-cutting-room',
+          'quartz-keep-warden',
+          'quartz-keep-ledge',
+          'quartz-keep-bell',
+        ]
 const shots =
   longDrop || neon || chimney
     ? names.map((name) => ({ name }))
@@ -193,10 +195,10 @@ try {
               ? game.stage?.code !== '7-2'
               : neon
                 ? game.stage?.code !== '7-1'
-              : drop
-                ? game.stage?.code !== '6-drop'
-                : game.stage?.code !== '6-f' ||
-                  game.boss?.name !== 'The Echo Warden'
+                : drop
+                  ? game.stage?.code !== '6-drop'
+                  : game.stage?.code !== '6-f' ||
+                    game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'

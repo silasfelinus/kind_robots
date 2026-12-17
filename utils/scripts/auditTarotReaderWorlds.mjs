@@ -276,10 +276,13 @@ try {
       )
       await card.scrollIntoViewIfNeeded()
       const box = await card.boundingBox()
-      const scroll = await questChamber.locator('.kr-quests-groups').boundingBox()
+      const scroll = await questChamber
+        .locator('.kr-quests-groups')
+        .boundingBox()
       assert.ok(box && scroll && box.width >= 100 && box.height >= 80)
       assert.ok(
-        box.x >= scroll.x - 2 && box.x + box.width <= scroll.x + scroll.width + 2,
+        box.x >= scroll.x - 2 &&
+          box.x + box.width <= scroll.x + scroll.width + 2,
         'Quest card overflows its scrolling area',
       )
     }
@@ -401,10 +404,14 @@ try {
           await assertQuestPath(id, cadence, count, label)
         }
         // The fixed return must work from the bottom of the lifetime path.
-        const last = questChamber.locator('[data-cadence="evergreen"] li').last()
+        const last = questChamber
+          .locator('[data-cadence="evergreen"] li')
+          .last()
         await last.scrollIntoViewIfNeeded()
         await questReturn.focus()
-        assert.ok(await questReturn.evaluate((el) => el === document.activeElement))
+        assert.ok(
+          await questReturn.evaluate((el) => el === document.activeElement),
+        )
         await questReturn.press('Enter')
         await sanctuary.waitFor({ state: 'visible' })
         assert.equal(await root.getAttribute('data-reader-world'), id)
@@ -468,7 +475,10 @@ try {
     try {
       await openQuests()
       assert.equal(await root.getAttribute('data-contrast'), 'high')
-      assert.equal(await questChamber.locator('.kr-quest-illustration').count(), 0)
+      assert.equal(
+        await questChamber.locator('.kr-quest-illustration').count(),
+        0,
+      )
       await measure('comfort-quests', [
         '[data-testid="tarot-quest-return"]',
         '.kr-quest-paths',

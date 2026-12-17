@@ -577,7 +577,13 @@ export default defineEventHandler(async (event) => {
         }
         try {
           await revalidateDailyDreamSheetClaim(candidate)
-          assertQueuedArtPromptContract(candidate.engine, candidate.payload)
+          // Frozen derivatives are gated exactly as frozen: generic sampler and
+          // frame repair must never rewrite a receipt-bound render graph.
+          const frozenDerivativePayload = candidate.payload
+          assertQueuedArtPromptContract(
+            candidate.engine,
+            frozenDerivativePayload,
+          )
         } catch (error: unknown) {
           const code = (error as { statusCode?: number } | null)?.statusCode
           if (code !== 400 && code !== 403 && code !== 404) throw error

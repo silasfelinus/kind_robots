@@ -185,3 +185,17 @@ export function readSheetSnapshot(row: {
   if ((row.status === 'DELIVERED') !== complete) invalidSheetRun()
   return { snapshot, ...plan, execution }
 }
+
+export function canCancelDailyDreamSheetJob(job: {
+  status: string
+  claimedAt: unknown
+  claimedBy: unknown
+  artImageId: unknown
+}): boolean {
+  return (
+    ['PENDING', 'FAILED', 'CANCELLED'].includes(job.status) &&
+    job.claimedAt === null &&
+    job.claimedBy === null &&
+    job.artImageId === null
+  )
+}

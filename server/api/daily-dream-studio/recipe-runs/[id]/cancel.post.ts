@@ -6,7 +6,7 @@ import {
   setHeader,
 } from 'h3'
 import { requireDailyDreamMember } from '~/server/utils/dailyDreamRequests'
-import { cancelPreparedDailyDreamRecipeRun } from '~/server/utils/dailyDreamChainRuns'
+import { cancelDailyDreamSheetRun } from '~/server/utils/dailyDreamSheetExecution'
 import { errorHandler } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid cancellation.' })
     return {
       success: true,
-      data: await cancelPreparedDailyDreamRecipeRun(auth, id, body.revision),
+      data: await cancelDailyDreamSheetRun(auth, id, body.revision),
       statusCode: 200,
     }
   } catch (error: unknown) {

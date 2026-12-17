@@ -607,13 +607,31 @@ const features: FeaturedExperience[] = [
       'Command a crew of four eccentric spacers through a galaxy of ridiculous encounters.',
   },
   {
-    title: 'Dream Studio',
-    tag: 'Creative workshop · Family creation',
+    title: 'Kind Tarot',
+    tag: 'Tarot and astrology',
     category: 'create',
-    route: '/daily-dream-studio',
-    image: '/images/tutorials/dream/dreams.webp',
+    route: '/play/tarot',
+    image: '/images/channels/projects/tarot.webp',
     description:
-      'Explore illustrated dream worlds and compose new connected creations in the Family workshop.',
+      'Explore daily tarot readings, horoscopes and birth charts with illustrated decks.',
+  },
+  {
+    title: 'Checkmate Chaos',
+    tag: 'Chess and deckbuilding',
+    category: 'play',
+    route: '/play/checkmate-chaos',
+    image: '/images/channels/arcade/checkmate-chaos.webp',
+    description:
+      'Play chess battles, build decks and explore tactical adventures and puzzles.',
+  },
+  {
+    title: 'Deepheart',
+    tag: 'Dungeon deckbuilder',
+    category: 'play',
+    route: '/play/deepheart',
+    image: '/api/deepheart/art/288411',
+    description:
+      'Draft delvers, build your deck and battle monsters for treasure and renown.',
   },
   {
     title: 'Hybridizer',

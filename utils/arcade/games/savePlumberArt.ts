@@ -1402,6 +1402,7 @@ export function chimneyRooftopsFade(code: string, col: number) {
 }
 
 export const TEAHOUSE_ART = {
+  halls: TEAHOUSE_DELIVERY_CANDIDATES.teahousePaperHalls.path,
   screen: TEAHOUSE_DELIVERY_CANDIDATES.teahouseSlidingScreen.path,
   garden: TEAHOUSE_DELIVERY_CANDIDATES.teahouseGardenPavilion.path,
   cabinet: TEAHOUSE_DELIVERY_CANDIDATES.teahouseShadowCabinet.path,
@@ -1452,8 +1453,8 @@ export function teahouseKettleSlot() {
   }
 }
 
-/** The garden pavilion fades in over the Garden Pavilion room only; the
- * other rooms keep the World 7 plates (the halls interior was rejected). */
+/** The garden pavilion fades over the reviewed paper halls base plate
+ * only within the Garden Pavilion room. */
 export const TEAHOUSE_GARDEN_FADE = 12
 /** Its stepping stones fill the lower band, so it never fully covers the
  * World 7 plate behind the folding screens and token shelves. */

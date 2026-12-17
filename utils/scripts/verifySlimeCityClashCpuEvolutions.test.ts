@@ -179,7 +179,7 @@ const fighter = (
   assert.match(clashCardText(cardById(id), 3), /heal all allies 4/i)
   assert.match(
     clashCardText(cardById(id), 2),
-    /Tap \(skip strike\): heal every hurt ally 3/,
+    /Skip strike: heal every hurt ally 3/,
   )
 }
 

@@ -8044,9 +8044,12 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-1',
     name: 'Reservoir Assault',
-    flooded: [{ from: 99, to: 119, top: 14, bottom: 22 }],
+    flooded: [
+      { from: 99, to: 105, top: 18, bottom: 22 },
+      { from: 106, to: 119, top: 14, bottom: 22 },
+    ],
     currents: [
-      { from: 99, to: 105, top: 14, bottom: 22, push: -0.8 },
+      { from: 99, to: 105, top: 18, bottom: 22, push: -0.8 },
       { from: 106, to: 112, top: 14, bottom: 22, push: 1.1 },
       { from: 113, to: 119, top: 14, bottom: 22, push: -1.3 },
     ],

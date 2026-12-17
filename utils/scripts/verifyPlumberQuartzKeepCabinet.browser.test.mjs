@@ -10,13 +10,16 @@ const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 const longDrop = batch === 'long-drop'
 const neon = batch === 'neon-tiles'
 const chimney = batch === 'chimney-chase'
-const course = chimney
-  ? 'Chimney Lantern Chase'
-  : neon
-    ? 'Neon Tiles'
-    : longDrop
-      ? 'The Long Drop'
-      : 'Quartz Keep'
+const tea = batch === 'teahouse'
+const course = tea
+  ? 'Paper Lantern Teahouse'
+  : chimney
+    ? 'Chimney Lantern Chase'
+    : neon
+      ? 'Neon Tiles'
+      : longDrop
+        ? 'The Long Drop'
+        : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -24,33 +27,42 @@ const chimneyNames = [
   'chimney-chase-rising-lantern',
   'chimney-chase-flue-facade',
 ]
-const names = chimney
-  ? chimneyNames
-  : neon
-    ? [
-        'neon-tiles-rooftops-backdrop',
-        'neon-tiles-attic-laundries-interior',
-        'neon-tiles-noodle-awning',
-        'neon-tiles-water-tank',
-        'neon-tiles-lantern-string',
-      ]
-    : longDrop
+const teaNames = [
+  'teahouse-paper-halls',
+  'teahouse-sliding-screen',
+  'teahouse-garden-pavilion',
+  'teahouse-shadow-cabinet',
+  'teahouse-whistle-kettle',
+]
+const names = tea
+  ? teaNames
+  : chimney
+    ? chimneyNames
+    : neon
       ? [
-          'long-drop-shaft',
-          'long-drop-side-cave',
-          'long-drop-crystal-floor',
-          'long-drop-wind-vent',
-          'long-drop-mid-ledge',
+          'neon-tiles-rooftops-backdrop',
+          'neon-tiles-attic-laundries-interior',
+          'neon-tiles-noodle-awning',
+          'neon-tiles-water-tank',
+          'neon-tiles-lantern-string',
         ]
-      : [
-          'quartz-keep-backdrop',
-          'quartz-keep-cutting-room',
-          'quartz-keep-warden',
-          'quartz-keep-ledge',
-          'quartz-keep-bell',
-        ]
+      : longDrop
+        ? [
+            'long-drop-shaft',
+            'long-drop-side-cave',
+            'long-drop-crystal-floor',
+            'long-drop-wind-vent',
+            'long-drop-mid-ledge',
+          ]
+        : [
+            'quartz-keep-backdrop',
+            'quartz-keep-cutting-room',
+            'quartz-keep-warden',
+            'quartz-keep-ledge',
+            'quartz-keep-bell',
+          ]
 const shots =
-  longDrop || neon || chimney
+  longDrop || neon || chimney || tea
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -113,7 +125,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -186,25 +198,66 @@ try {
           const drop = name.startsWith('long-drop-')
           const neon = name.startsWith('neon-tiles-')
           const chimney = name.startsWith('chimney-chase-')
-          game.mapNodeId = chimney ? '7-2' : neon ? '7-1' : drop ? '6-4' : '6-f'
+          const tea = name.startsWith('teahouse-')
+          game.mapNodeId = tea
+            ? '7-h'
+            : chimney
+              ? '7-2'
+              : neon
+                ? '7-1'
+                : drop
+                  ? '6-4'
+                  : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            chimney
-              ? game.stage?.code !== '7-2'
-              : neon
-                ? game.stage?.code !== '7-1'
-                : drop
-                  ? game.stage?.code !== '6-drop'
-                  : game.stage?.code !== '6-f' ||
-                    game.boss?.name !== 'The Echo Warden'
+            tea
+              ? game.stage?.code !== '7-h'
+              : chimney
+                ? game.stage?.code !== '7-2'
+                : neon
+                  ? game.stage?.code !== '7-1'
+                  : drop
+                    ? game.stage?.code !== '6-drop'
+                    : game.stage?.code !== '6-f' ||
+                      game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (tea) {
+            const roomName = {
+              'teahouse-paper-halls': 'Lantern Foyer',
+              'teahouse-sliding-screen': 'Lantern Foyer',
+              'teahouse-garden-pavilion': 'Garden Pavilion',
+              'teahouse-shadow-cabinet': 'Shadow Cabinet',
+              'teahouse-whistle-kettle': 'Whistling Screen',
+            }[name]
+            const index = game.mazeRooms.findIndex(
+              (room) => room.name === roomName,
+            )
+            if (index < 0) throw new Error('Missing Teahouse room')
+            const room = game.mazeRooms[index]
+            const col =
+              room.col +
+              room.entry +
+              (name === 'teahouse-shadow-cabinet'
+                ? 8.5
+                : name === 'teahouse-whistle-kettle'
+                  ? -3.5
+                  : 0.5)
+            game.hushRoom = index
+            game.hero.x = col * 16
+            game.hero.y = 21 * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (chimney) {
             const chase = game.sootChaseDef
             if (!chase) throw new Error('Missing chimney chase definition')

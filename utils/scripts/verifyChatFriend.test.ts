@@ -20,6 +20,18 @@ import {
   textingInstruction,
 } from '../chatFriend'
 import { CHAT_FRIEND_PRESETS, presetBySlug } from '../chatFriendPresets'
+import {
+  FRESH_NAME_MAX,
+  FRESH_PARTNER_MODULE,
+  freshAvatarPrompt,
+  freshPartnerBot,
+  isFreshPartner,
+  normalizeFreshPartner,
+  parseCompanionMode,
+  parsePartnerSource,
+  partnerFitsMode,
+} from '../chatFriendPartners'
+import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 
 assert.equal(partnerKey('BOT', 4), 'bot:4')
 assert.equal(partnerKey('CHARACTER', 12), 'character:12')
@@ -236,10 +248,84 @@ assert.match(
 )
 assert.match(service, /update: \{\}/, 'presets never overwrite an edited bot')
 
-const page = readFileSync('pages/admin/chat-friend.vue', 'utf8')
+assert.equal(parsePartnerSource('narrator'), 'narrator')
+assert.equal(parsePartnerSource('bot'), 'bot')
+assert.equal(parsePartnerSource('user'), null)
+assert.equal(parseCompanionMode('mature'), 'mature')
+assert.equal(parseCompanionMode('anything'), 'standard')
+assert.equal(partnerFitsMode({ isMature: true }, 'standard'), false)
+assert.equal(partnerFitsMode({ isMature: true }, 'mature'), true)
+assert.equal(partnerFitsMode({ isMature: false }, 'standard'), true)
+
+const design = normalizeFreshPartner({
+  name: '  Marisol  ',
+  about: 'A retired lighthouse keeper   who collects sea glass',
+  personality: 'Dry humor',
+  talk: 'Short texts',
+  look: 'Weathered older woman, silver braid, yellow raincoat',
+})
+assert.ok(design)
+assert.equal(design.name, 'Marisol')
+assert.equal(design.about, 'A retired lighthouse keeper who collects sea glass')
+assert.equal(design.mature, false)
+assert.equal(normalizeFreshPartner({ name: 'No about' }), null)
+assert.equal(normalizeFreshPartner({ name: 'x', about: 'y', userId: 1 }), null)
+assert.equal(
+  normalizeFreshPartner({ name: 'x', about: 'y', mature: 'yes' }),
+  null,
+)
+assert.equal(
+  normalizeFreshPartner({ name: 'x'.repeat(FRESH_NAME_MAX + 1), about: 'y' }),
+  null,
+)
+const freshRow = freshPartnerBot(design, { id: 9, username: 'silas' }, false)
+assert.equal(freshRow.BotType, 'CHATBOT')
+assert.equal(freshRow.isPublic, false)
+assert.equal(freshRow.userId, 9)
+assert.equal(freshRow.isMature, false)
+assert.ok(isFreshPartner(freshRow.modules))
+assert.ok(freshRow.modules.includes(FRESH_PARTNER_MODULE))
+assert.equal(isFreshPartner('ChatFriend'), false)
+assert.match(freshRow.botIntro, /Who you are: A retired lighthouse keeper/)
+const avatarPrompt = freshAvatarPrompt(design.look, design.name)
+assert.match(avatarPrompt, /^Weathered older woman/)
+assert.deepEqual(
+  checkArtPromptContract({ prompt: avatarPrompt, engine: 'krea2' }),
+  [],
+)
+assert.match(freshAvatarPrompt('', 'Marisol'), /^Marisol, head and shoulders/)
+
+const freshRoute = readFileSync(
+  'server/api/chat-threads/partners.post.ts',
+  'utf8',
+)
+assert.match(freshRoute, /requireChatFriendUser/)
+assert.match(freshRoute, /normalizeFreshPartner/)
+assert.match(service, /viewerShowsMature\(auth\.user\)/)
+assert.match(service, /FRESH_PARTNER_LIMIT/)
+
+assert.ok(!existsSync('pages/admin/chat-friend.vue'))
+assert.ok(!existsSync('content/channels/admin/chat-friend.md'))
+assert.match(
+  readFileSync('nuxt.config.ts', 'utf8'),
+  /'\/admin\/chat-friend': \{ redirect: \{ to: '\/serendipity'/,
+)
+const page = readFileSync('components/pages/serendipity-page.vue', 'utf8')
 assert.match(page, /useChatFriendStore/)
-assert.match(page, /<header-page-bar/)
-assert.ok(existsSync('content/channels/admin/chat-friend.md'))
+assert.match(page, /<chat-friend-partner-rail/)
+assert.match(page, /<chat-friend-add-partner/)
+assert.match(page, /<chat-friend-conversation/)
+assert.match(page, /partnerFitsMode/)
+const addPane = readFileSync(
+  'components/chat-friend/chat-friend-add-partner.vue',
+  'utf8',
+)
+for (const source of ['character', 'bot', 'narrator', 'fresh'])
+  assert.match(addPane, new RegExp(`key: '${source}'`))
+const friendStore = readFileSync('stores/chatFriendStore.ts', 'utf8')
+assert.match(friendStore, /entityType: 'bot'/)
+assert.match(friendStore, /field: 'avatarImage'/)
+assert.match(friendStore, /\/api\/art\/enqueue/)
 for (const file of readdirSync('components/chat-friend')) {
   const source = readFileSync(`components/chat-friend/${file}`, 'utf8')
   assert.doesNotMatch(

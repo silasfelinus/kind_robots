@@ -24,6 +24,11 @@ tutorial:
     from the header, or use the Windows microphone or typed commands.
     Echo devices are optional output only. Remote browsers cannot connect
     to Ferngrotto's loopback; use the browser on the runtime machine.
+    Under the Companion portrait, the row of faces is your texting partners:
+    tap one to text them, or tap Add to bring in a Character, a bot or a
+    narrator, or to design someone new and send an art request for their
+    avatar. Serendipity shows all-ages partners; Sabrina Casanova also shows
+    mature ones.
   image: /images/tutorials/wonder/voice-lab.webp
 ---
 

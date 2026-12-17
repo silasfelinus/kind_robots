@@ -236,7 +236,7 @@ jobs:
             echo "::notice::Dream Studio authenticated audit only runs against the canonical host."
             exit 0
           fi
-          node utils/scripts/auditDreamStudioPresets.mjs --base "$BASE_URL" --shots audit-shots/dream-studio-presets
+          node utils/scripts/auditDreamStudioPresets.mjs --base "$BASE_URL"
 
       - name: Audit gallery chrome budget
         if: always()

@@ -6,12 +6,15 @@ import {
   hasMediaControlCharacters,
   parseMediaLibraries,
   parseMediaPage,
+  parseMusicGroupPage,
   trustedMediaOrigin,
   type MediaDiscovery,
   type MediaKind,
   type MediaLibrary,
   type MediaSelection,
   type MediaItem,
+  type MusicGroup,
+  type MusicGroupBy,
 } from '@/utils/serendipityMediaDiscovery'
 
 export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
@@ -24,6 +27,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const query = ref('')
   const kind = ref<MediaKind | ''>('')
   const items = ref<MediaItem[]>([])
+  const groupBy = ref<MusicGroupBy | ''>('')
+  const groups = ref<MusicGroup[]>([])
+  const activeGroup = ref<(MusicGroup & { revision: string }) | null>(null)
+  const canGroup = computed(() =>
+    (!kind.value || kind.value === 'audio') &&
+    libraries.value.some((library) =>
+      library.id === libraryId.value && library.kinds.includes('audio'),
+    ),
+  )
   const selection = ref<MediaSelection | null>(null)
   const loading = ref(false)
   const loaded = ref(false)
@@ -36,6 +48,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     library: string
     query: string
     kind?: MediaKind
+    groupBy: MusicGroupBy | ''
+    groupId: string
     revision: string
   } | null = null
   let generation = 0
@@ -56,6 +70,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   function clearResults() {
     searched.value = false
     items.value = []
+    groups.value = []
     selection.value = null
     offset.value = 0
     total.value = 0
@@ -71,6 +86,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     libraryId.value = ''
     query.value = ''
     kind.value = ''
+    groupBy.value = ''
+    activeGroup.value = null
     loaded.value = false
     loading.value = false
     error.value = ''
@@ -146,6 +163,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     loaded.value = false
     libraries.value = []
     libraryId.value = ''
+    groupBy.value = ''
+    activeGroup.value = null
     if (intent) {
       query.value = intent.query
       kind.value = intent.kind || ''
@@ -184,25 +203,31 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     const library = libraries.value.find(
       (entry) => entry.id === libraryId.value,
     )
-    const term = query.value.trim()
-    const filter = kind.value || undefined
+    const by = groupBy.value
+    const group = activeGroup.value
+    const listingGroups = !!by && !group
+    const term = listingGroups ? '' : query.value.trim()
+    const filter = by ? 'audio' : kind.value || undefined
     if (
       !library ||
       (filter && !library.kinds.includes(filter)) ||
-      !term ||
+      (by && !canGroup.value) ||
+      (!by && !term) ||
       term.length > 120 ||
       hasMediaControlCharacters(term)
     ) {
       clearResults()
       error.value =
-        'Choose an authorized library and a search of 1–120 characters.'
+        'Choose an authorized library and search or browse its music groups.'
       return
     }
     const revision =
       page !== undefined &&
       applied?.library === library.id &&
       applied.query === term &&
-      applied.kind === filter
+      applied.kind === filter &&
+      applied.groupBy === by &&
+      applied.groupId === (group?.id ?? '')
         ? applied.revision
         : undefined
     if (page !== undefined && !revision) return
@@ -228,18 +253,37 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       const params = new URLSearchParams({
         offset: String(target),
         limit: String(MEDIA_PAGE_SIZE),
-        query: term,
       })
-      if (filter) params.set('kind', filter)
-      if (revision) params.set('revision', revision)
+      const expectedRevision = revision ?? group?.revision
+      if (expectedRevision) params.set('revision', expectedRevision)
+      if (listingGroups) params.set('by', by)
+      else {
+        if (term) params.set('query', term)
+        if (filter) params.set('kind', filter)
+        if (by && group) {
+          params.set('groupBy', by)
+          params.set('groupId', group.id)
+        }
+      }
+      const endpoint = listingGroups ? '/groups?' : '/items?'
       const data = await request(
-        '/media/libraries/' + authorized.id + '/items?' + params,
+        '/media/libraries/' + authorized.id + endpoint + params,
         turn.expected.token,
         turn.abort.signal,
       )
-      if (!turn.current()) return
-      const result = parseMediaPage(data, authorized, target, filter, revision)
-      items.value = result.items
+      if (
+        !turn.current() ||
+        libraryId.value !== authorized.id ||
+        groupBy.value !== by ||
+        activeGroup.value?.id !== group?.id ||
+        (!listingGroups && query.value.trim() !== term) ||
+        (groupBy.value ? 'audio' : kind.value || undefined) !== filter
+      ) return
+      const result = listingGroups
+        ? parseMusicGroupPage(data, target, expectedRevision)
+        : parseMediaPage(data, authorized, target, filter, expectedRevision)
+      if ('groups' in result) groups.value = result.groups
+      else items.value = result.items
       total.value = result.total
       offset.value = target
       searched.value = true
@@ -248,11 +292,14 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         library: authorized.id,
         query: term,
         kind: filter,
+        groupBy: by,
+        groupId: group?.id ?? '',
         revision: result.revision,
       }
     } catch (err) {
       if (turn.current()) {
         clearResults()
+        activeGroup.value = null
         error.value =
           err instanceof Error &&
           err.message === 'Library changed; search again.'
@@ -262,6 +309,30 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     } finally {
       if (turn.current()) loading.value = false
     }
+  }
+
+  function openGroup(id: string) {
+    if (
+      !actor() ||
+      loading.value ||
+      !applied ||
+      applied.library !== libraryId.value ||
+      applied.groupBy !== groupBy.value ||
+      !groupBy.value ||
+      activeGroup.value
+    ) return
+    const group = groups.value.find((entry) => entry.id === id)
+    if (!group) return
+    activeGroup.value = { ...group, revision: applied.revision }
+    query.value = ''
+    void search()
+  }
+
+  function backToGroups() {
+    if (!groupBy.value || loading.value) return
+    activeGroup.value = null
+    query.value = ''
+    void search()
   }
 
   function select(id: string) {
@@ -289,12 +360,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     { flush: 'sync' },
   )
   watch(
-    [libraryId, query, kind],
+    [libraryId, kind, groupBy],
     () => {
-      if (!loading.value) clearResults()
+      activeGroup.value = null
+      if (groupBy.value && !canGroup.value) groupBy.value = ''
+      clearResults()
     },
     { flush: 'sync' },
   )
+  watch([query, activeGroup], clearResults, { flush: 'sync' })
 
   return {
     available,
@@ -303,6 +377,10 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     query,
     kind,
     items,
+    groupBy,
+    groups,
+    activeGroup,
+    canGroup,
     selection,
     loading,
     loaded,
@@ -313,6 +391,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     nextOffset,
     loadLibraries,
     search,
+    openGroup,
+    backToGroups,
     select,
     clear,
   }

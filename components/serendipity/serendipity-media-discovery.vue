@@ -52,7 +52,19 @@
             <option value="image">Artwork / images</option>
           </select>
         </label>
-        <label class="min-w-32 flex-1 text-xs">
+        <label v-if="media.canGroup" class="text-xs">
+          Browse
+          <select
+            v-model="media.groupBy"
+            class="select select-sm mt-1 w-full"
+            :disabled="media.loading"
+          >
+            <option value="">Search tracks</option>
+            <option value="artist">Artists</option>
+            <option value="album">Albums</option>
+          </select>
+        </label>
+        <label v-if="!media.groupBy || media.activeGroup" class="min-w-32 flex-1 text-xs">
           Track, artist, album or filename
           <input
             v-model="media.query"
@@ -65,11 +77,15 @@
         <button
           type="submit"
           class="btn btn-primary btn-sm"
-          :disabled="media.loading || !media.libraryId || !media.query.trim()"
+          :disabled="media.loading || !media.libraryId || (!media.groupBy && !media.query.trim())"
         >
-          Search
+          {{ media.groupBy && !media.activeGroup ? 'Browse' : 'Search' }}
         </button>
       </form>
+      <div v-if="media.activeGroup" class="flex shrink-0 items-center gap-2">
+        <button type="button" class="btn btn-ghost btn-xs" :disabled="media.loading" @click="media.backToGroups()">Back to {{ media.groupBy === 'artist' ? 'artists' : 'albums' }}</button>
+        <span class="min-w-0 truncate font-semibold">{{ media.activeGroup.name }}</span>
+      </div>
       <p v-if="media.loading" role="status" class="text-sm">
         Checking the private catalog…
       </p>
@@ -79,10 +95,21 @@
       <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">
         No authorized libraries are available.
       </p>
-      <p v-else-if="media.searched && !media.items.length" class="text-sm">
-        No matching files.
+      <p v-else-if="media.searched && !media.items.length && !media.groups.length" class="text-sm">
+        {{ media.groupBy && !media.activeGroup ? 'No tagged music groups.' : 'No matching files.' }}
       </p>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+        <button
+          v-for="group in media.groups"
+          :key="group.id"
+          type="button"
+          class="flex w-full items-center justify-between gap-3 rounded-xl border border-base-300 bg-base-100 p-3 text-left"
+          :disabled="media.loading"
+          @click="media.openGroup(group.id)"
+        >
+          <span class="min-w-0 break-words font-medium">{{ group.name }}</span>
+          <span class="shrink-0 text-xs">{{ group.count }} tracks</span>
+        </button>
         <button
           v-for="item in media.items"
           :key="item.id"
@@ -135,7 +162,7 @@
           Previous
         </button>
         <span
-          >{{ media.offset + 1 }}–{{ media.offset + media.items.length }} of
+          >{{ media.offset + 1 }}–{{ media.offset + media.items.length + media.groups.length }} of
           {{ media.total }}</span
         >
         <button

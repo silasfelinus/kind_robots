@@ -292,6 +292,9 @@ function enterReading() {
 }
 
 .sanctuary-room-caption {
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
   background: var(--color-base-100);
   border-top: 1px solid
     color-mix(in oklab, var(--color-primary) 20%, transparent);
@@ -300,6 +303,18 @@ function enterReading() {
 .sanctuary-description,
 .sanctuary-note {
   display: none;
+}
+
+/* Room labels must fit even in the three-across phone layout. */
+@container (max-width: 42rem) {
+  .sanctuary-room-caption {
+    padding-inline: 0.3rem;
+  }
+
+  .sanctuary-room-title {
+    font-size: clamp(0.72rem, 3.2cqw, 0.9rem);
+    overflow-wrap: anywhere;
+  }
 }
 
 @container (min-width: 42rem) and (min-height: 36rem) {

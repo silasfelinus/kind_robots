@@ -7,6 +7,8 @@ import {
   parseMediaLibraries,
   parseMediaPage,
   parseMusicGroupPage,
+  parseMediaFolderPage,
+  type MediaFolder,
   trustedMediaOrigin,
   type MediaDiscovery,
   type MediaKind,
@@ -27,7 +29,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const query = ref('')
   const kind = ref<MediaKind | ''>('')
   const items = ref<MediaItem[]>([])
-  const groupBy = ref<MusicGroupBy | ''>('')
+  const groupBy = ref<MusicGroupBy | 'folder' | ''>('')
+  const folders = ref<MediaFolder[]>([])
+  const folderTrail = ref<MediaFolder[]>([])
+  const folderRevision = ref('')
+  const folderFiles = ref(false)
+  const folderListing = computed(
+    () => groupBy.value === 'folder' && !folderFiles.value,
+  )
+  const activeFolder = computed(() => folderTrail.value.at(-1))
   const groups = ref<MusicGroup[]>([])
   const activeGroup = ref<(MusicGroup & { revision: string }) | null>(null)
   const canGroup = computed(
@@ -50,8 +60,10 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     library: string
     query: string
     kind?: MediaKind
-    groupBy: MusicGroupBy | ''
+    groupBy: MusicGroupBy | 'folder' | ''
     groupId: string
+    folderId: string
+    folderFiles: boolean
     revision: string
   } | null = null
   let generation = 0
@@ -73,11 +85,18 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     searched.value = false
     items.value = []
     groups.value = []
+    folders.value = []
     selection.value = null
     offset.value = 0
     total.value = 0
     nextOffset.value = null
     applied = null
+  }
+
+  function resetFolder() {
+    folderTrail.value = []
+    folderRevision.value = ''
+    folderFiles.value = false
   }
 
   function clear() {
@@ -90,6 +109,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     kind.value = ''
     groupBy.value = ''
     activeGroup.value = null
+    resetFolder()
     loaded.value = false
     loading.value = false
     error.value = ''
@@ -207,13 +227,18 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     )
     const by = groupBy.value
     const group = activeGroup.value
-    const listingGroups = !!by && !group
-    const term = listingGroups ? '' : query.value.trim()
-    const filter = by ? 'audio' : kind.value || undefined
+    const musicBy = by === 'artist' || by === 'album' ? by : undefined
+    const folder = activeFolder.value
+    const files = folderFiles.value
+    const listingFolders = by === 'folder' && !files
+    const listingGroups = !!musicBy && !group
+    const term = listingGroups || listingFolders ? '' : query.value.trim()
+    const filter = musicBy ? 'audio' : kind.value || undefined
     if (
       !library ||
       (filter && !library.kinds.includes(filter)) ||
-      (by && !canGroup.value) ||
+      (musicBy && !canGroup.value) ||
+      (by === 'folder' && files && !folder) ||
       (!by && !term) ||
       term.length > 120 ||
       hasMediaControlCharacters(term)
@@ -229,7 +254,9 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       applied.query === term &&
       applied.kind === filter &&
       applied.groupBy === by &&
-      applied.groupId === (group?.id ?? '')
+      applied.groupId === (group?.id ?? '') &&
+      applied.folderId === (folder?.id ?? '') &&
+      applied.folderFiles === files
         ? applied.revision
         : undefined
     if (page !== undefined && !revision) return
@@ -256,18 +283,30 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         offset: String(target),
         limit: String(MEDIA_PAGE_SIZE),
       })
-      const expectedRevision = revision ?? group?.revision
+      const expectedRevision =
+        revision ??
+        group?.revision ??
+        (by === 'folder' ? folderRevision.value || undefined : undefined)
       if (expectedRevision) params.set('revision', expectedRevision)
-      if (listingGroups) params.set('by', by)
+      if (listingFolders) params.set('parentId', folder?.id ?? 'root')
+      else if (listingGroups && musicBy) params.set('by', musicBy)
       else {
         if (term) params.set('query', term)
         if (filter) params.set('kind', filter)
-        if (by && group) {
-          params.set('groupBy', by)
+        if (by === 'folder' && folder) {
+          params.set('folderId', folder.id)
+          params.set('recursive', 'false')
+        }
+        if (musicBy && group) {
+          params.set('groupBy', musicBy)
           params.set('groupId', group.id)
         }
       }
-      const endpoint = listingGroups ? '/groups?' : '/items?'
+      const endpoint = listingFolders
+        ? '/folders?'
+        : listingGroups
+          ? '/groups?'
+          : '/items?'
       const data = await request(
         '/media/libraries/' + authorized.id + endpoint + params,
         turn.expected.token,
@@ -278,16 +317,30 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         libraryId.value !== authorized.id ||
         groupBy.value !== by ||
         activeGroup.value?.id !== group?.id ||
-        (!listingGroups && query.value.trim() !== term) ||
-        (groupBy.value ? 'audio' : kind.value || undefined) !== filter
+        activeFolder.value?.id !== folder?.id ||
+        folderFiles.value !== files ||
+        (!listingGroups && !listingFolders && query.value.trim() !== term) ||
+        (groupBy.value === 'artist' || groupBy.value === 'album'
+          ? 'audio'
+          : kind.value || undefined) !== filter
       )
         return
-      const result = listingGroups
-        ? parseMusicGroupPage(data, target, expectedRevision)
-        : parseMediaPage(data, authorized, target, filter, expectedRevision)
-      if ('groups' in result) groups.value = result.groups
+      const result = listingFolders
+        ? parseMediaFolderPage(
+            data,
+            folder?.id ?? null,
+            target,
+            expectedRevision,
+          )
+        : listingGroups
+          ? parseMusicGroupPage(data, target, expectedRevision)
+          : parseMediaPage(data, authorized, target, filter, expectedRevision)
+      if ('folders' in result) {
+        folders.value = result.folders
+        folderRevision.value = result.revision
+      } else if ('groups' in result) groups.value = result.groups
       else items.value = result.items
-      total.value = result.total
+      total.value = 'total' in result ? result.total : 0
       offset.value = target
       searched.value = true
       nextOffset.value = result.nextOffset
@@ -297,12 +350,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         kind: filter,
         groupBy: by,
         groupId: group?.id ?? '',
+        folderId: folder?.id ?? '',
+        folderFiles: files,
         revision: result.revision,
       }
     } catch (err) {
       if (turn.current()) {
         clearResults()
         activeGroup.value = null
+        resetFolder()
         error.value =
           err instanceof Error &&
           err.message === 'Library changed; search again.'
@@ -312,6 +368,42 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     } finally {
       if (turn.current()) loading.value = false
     }
+  }
+
+  function openFolder(id: string) {
+    if (
+      !actor() ||
+      loading.value ||
+      !applied ||
+      applied.library !== libraryId.value ||
+      !folderListing.value
+    )
+      return
+    const folder = folders.value.find((entry) => entry.id === id)
+    if (
+      !folder ||
+      folderTrail.value.some((entry) => entry.id === id) ||
+      folderTrail.value.length >= 64
+    )
+      return
+    folderTrail.value = [...folderTrail.value, folder]
+    query.value = ''
+    void search()
+  }
+
+  function upFolder() {
+    if (loading.value || groupBy.value !== 'folder') return
+    if (folderFiles.value) folderFiles.value = false
+    else folderTrail.value = folderTrail.value.slice(0, -1)
+    query.value = ''
+    void search()
+  }
+
+  function showFolderFiles() {
+    if (loading.value || !folderListing.value || !activeFolder.value) return
+    folderFiles.value = true
+    query.value = ''
+    void search()
   }
 
   function openGroup(id: string) {
@@ -367,12 +459,16 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     [libraryId, kind, groupBy],
     () => {
       activeGroup.value = null
-      if (groupBy.value && !canGroup.value) groupBy.value = ''
+      resetFolder()
+      if (groupBy.value && groupBy.value !== 'folder' && !canGroup.value)
+        groupBy.value = ''
       clearResults()
     },
     { flush: 'sync' },
   )
-  watch([query, activeGroup], clearResults, { flush: 'sync' })
+  watch([query, activeGroup, folderTrail, folderFiles], clearResults, {
+    flush: 'sync',
+  })
 
   return {
     available,
@@ -384,6 +480,13 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     groupBy,
     groups,
     activeGroup,
+    folders,
+    activeFolder,
+    folderListing,
+    folderFiles,
+    openFolder,
+    upFolder,
+    showFolderFiles,
     canGroup,
     selection,
     loading,

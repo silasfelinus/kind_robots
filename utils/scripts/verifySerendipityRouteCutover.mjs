@@ -2,7 +2,7 @@ import { companionMotionPilot, validMotionMetadata } from '../serendipityMotionP
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
-import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
+import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, parseMediaFolderPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -497,10 +497,18 @@ for (const group of [{ ...musicGroup, count: 0 }, { ...musicGroup, id: '../priva
   assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [group] }, 0))
 }
 assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [musicGroup, musicGroup], total: 2 }, 0))
+const rootFolder = { id: 'a'.repeat(64), name: 'Music', parentId: null }
+const folderPage = { revision: mediaPage.revision, folders: [rootFolder], nextOffset: null }
+assert.deepEqual(parseMediaFolderPage(folderPage, null, 0).folders, [rootFolder])
+assert.throws(() => parseMediaFolderPage(folderPage, 'b'.repeat(64), 0))
+assert.throws(() => parseMediaFolderPage({ ...folderPage, nextOffset: 40 }, null, 0))
+assert.throws(() => parseMediaFolderPage({ ...folderPage, folders: [{ ...rootFolder, name: '../private' }] }, null, 0))
+assert.throws(() => parseMediaFolderPage(folderPage, null, 0, 'b'.repeat(64)))
 const mediaStore = fs.readFileSync('stores/serendipityMediaStore.ts', 'utf8')
 assert.match(mediaStore, /parseMusicGroupPage\(data, target, expectedRevision\)/)
 assert.match(mediaStore, /params\.set\('groupId', group\.id\)/)
-assert.match(mediaStore, /revision \?\? group\?\.revision/)
+assert.match(mediaStore, /revision\s*\?\?\s*group\?\.revision/)
+assert.match(mediaStore, /parseMediaFolderPage\(\s*data,\s*folder\?\.id \?\? null,\s*target,\s*expectedRevision,?\s*\)/)
 assert.match(mediaStore, /trustedMediaOrigin\(configuredOrigin\)/)
 assert.match(mediaStore, /parseMediaLibraries\(raw, turn\.expected\.id\)/)
 assert.match(mediaStore, /redirect: 'error'/)

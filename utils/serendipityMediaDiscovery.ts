@@ -9,6 +9,7 @@ export type MediaItem = {
   bytes: number
   metadata?: { title?: string; artist?: string; album?: string }
 }
+export type MediaFolder = { id: string; name: string; parentId: string | null }
 export type MusicGroupBy = 'artist' | 'album'
 export type MusicGroup = { id: string; name: string; count: number }
 export type MediaSelection = { libraryId: string; itemId: string }
@@ -237,4 +238,45 @@ export function parseMusicGroupPage(
   if (row.nextOffset !== nextOffset)
     throw new Error('Invalid music group continuation')
   return { groups, revision, total: row.total, nextOffset }
+}
+
+export function parseMediaFolderPage(
+  value: unknown,
+  parentId: string | null,
+  offset: number,
+  expectedRevision?: string,
+) {
+  const row = record(value)
+  const revision = identifier(row.revision, opaque)
+  if (
+    (expectedRevision && revision !== expectedRevision) ||
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    offset > 250_000 ||
+    !Array.isArray(row.folders) ||
+    row.folders.length > MEDIA_PAGE_SIZE
+  )
+    throw new Error('Invalid folder page')
+  const folders = row.folders.map((value): MediaFolder => {
+    const folder = record(value)
+    const name = named(folder.name, 512)
+    if (
+      folder.parentId !== parentId ||
+      /[/\\\u0080-\u009f\u202a-\u202e\u2066-\u2069]/.test(name) ||
+      name === '.' ||
+      name === '..'
+    )
+      throw new Error('Invalid folder')
+    return { id: identifier(folder.id, opaque), name, parentId }
+  })
+  if (
+    new Set(folders.map((folder) => folder.id)).size !== folders.length ||
+    folders.some((folder) => folder.id === parentId) ||
+    (row.nextOffset !== null &&
+      (folders.length !== MEDIA_PAGE_SIZE ||
+        row.nextOffset !== offset + folders.length ||
+        row.nextOffset > 250_000))
+  )
+    throw new Error('Invalid folder continuation')
+  return { folders, revision, nextOffset: row.nextOffset as number | null }
 }

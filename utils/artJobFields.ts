@@ -444,8 +444,9 @@ export function artJobMeshSummary(
   job: ArtJobFieldsSource & { status: string; attempts: number },
 ) {
   const payload = asRecord(job.payload)
-  if (!isMesh3dRequest(payload)) return null
-  const spec = payload.mesh3d
+  const request = job.payload
+  if (!isMesh3dRequest(request)) return null
+  const spec = request.mesh3d
   const delivery = asRecord(payload.meshDelivery)
   const receipt = asRecord(delivery.receipt)
   const artifact = asRecord(receipt.artifact)

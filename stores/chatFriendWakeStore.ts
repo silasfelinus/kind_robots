@@ -27,12 +27,12 @@ import {
 } from '@/utils/serendipityLocalSpeech'
 import { isHostPartner } from '@/utils/chatFriendDock'
 import type { ChatPartnerCard } from '@/utils/chatFriend'
+import type { EncounterKind } from '@/utils/chatFriendEncounter'
 import {
   CHAT_WAKE_ACTION_SHOW_MS,
   CHAT_WAKE_FOLLOWUP_MS,
   CHAT_WAKE_LANG,
   matchPartnerName,
-  pickChanceEncounter,
   readWake,
   splitRecipient,
   wakeSettingKey,
@@ -406,18 +406,44 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     await call.startCall(threadId)
   }
 
-  async function surprise() {
-    if (!chat.threads.length) await chat.fetchThreads()
-    if (chat.partnerSearch || !chat.characters.length)
-      await chat.fetchPartners('')
-    const known = new Set(chat.threads.map((row) => row.partner.key))
-    const card = pickChanceEncounter(chat.characters, known)
-    if (!card) {
-      say('You have met everyone I can find. Try a name.')
+  async function deal(kind: EncounterKind) {
+    if (dock.visible && !dock.open) dock.open = true
+    const threadId = await chat.startEncounter(kind, 'standard')
+    if (threadId) {
+      await dock.openThread(threadId)
+      say(
+        kind === 'crossover'
+          ? 'Two strangers just met. Say hi.'
+          : 'Say hi to ' + (chat.active?.partner.name ?? 'them') + '.',
+      )
       return
     }
-    await show({ name: card.name, threadId: null, card })
-    say('Say hi to ' + card.name + '.')
+    say(chat.error || 'Nobody new is around right now.')
+  }
+
+  async function surprise() {
+    await deal('chance')
+  }
+
+  async function nextEncounter() {
+    if (!chat.isEncounter) {
+      say('This chat is not a chance encounter.')
+      return
+    }
+    const threadId = await chat.nextEncounter('standard')
+    if (threadId) {
+      await dock.openThread(threadId)
+      say('Say hi to ' + (chat.active?.partner.name ?? 'them') + '.')
+    } else say(chat.error || 'Nobody new is around right now.')
+  }
+
+  async function keepEncounter() {
+    if (!chat.active) {
+      say('Open a chat first.')
+      return
+    }
+    await chat.keepEncounter()
+    say('Kept ' + chat.active.partner.name + '.')
   }
 
   async function run(command: WakeCommand, via: WakeSource) {
@@ -436,6 +462,15 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
         return
       case 'surprise':
         await surprise()
+        return
+      case 'crossover':
+        await deal('crossover')
+        return
+      case 'next':
+        await nextEncounter()
+        return
+      case 'keep':
+        await keepEncounter()
         return
       case 'call': {
         const target = command.name

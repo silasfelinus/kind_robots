@@ -208,6 +208,13 @@ export type BrainstormLine = Prisma.BrainstormLineModel
  * status are short strings validated by utils/chatFriend.ts. botId and
  * characterId are indexed scalars rather than back-relations on Bot,
  * Character or User, like TextJob.userId.
+ * Serendipity encounters (utils/chatFriendEncounter.ts): origin is
+ * CHANCE_ENCOUNTER, CROSSOVER or DRIFT and scene holds the scene JSON. A
+ * crossover's partnerKey is "crossover:A:B" with the host in characterId and
+ * the guest in the scene. passedAt hides an encounter the viewer passed on,
+ * drift lets someone new walk in when the subject changes (driftPending is
+ * the subject a reply flagged), and openerJobId is the TextJob writing the
+ * partner's first text.
  */
 export type ChatThread = Prisma.ChatThreadModel
 /**
@@ -217,7 +224,8 @@ export type ChatThread = Prisma.ChatThreadModel
  * waits, READ once a worker claims it, DONE when the PARTNER reply has landed
  * (replyToId points back at the USER text), FAILED when the job did not
  * finish. clientId is the sender's request id, so a resent text is saved
- * once.
+ * once. speaker names the guest who sent a crossover text (null is the
+ * host), and linkThreadId points a walk-in note at the new thread.
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**

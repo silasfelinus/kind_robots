@@ -1,6 +1,7 @@
 // GET /api/chat-threads/:id — one thread with its texts, the partner's
 // expression art and current activity. Opening it marks the replies read,
-// lands a waiting first text and keeps the partner's memory up to date.
+// lands a waiting first text or encounter opener, lets someone walk in when
+// a drifting chat changed subject, and keeps the partner's memory up to date.
 import {
   createError,
   defineEventHandler,
@@ -11,9 +12,11 @@ import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import {
   chatFriendEnabled,
+  encounterCard,
   ensureReplyJob,
   expressionArt,
   findOwnThread,
+  landOpener,
   loadChatPartner,
   publicChatMessage,
   requireChatFriendUser,
@@ -27,6 +30,8 @@ import {
 } from '@/server/utils/chatFriendMemoryService'
 import { liveCall, protectArtState } from '@/server/utils/chatFriendCallService'
 import { callVoiceFor } from '@/utils/chatFriendCall'
+import { walkIn } from '@/server/utils/chatFriendEncounterService'
+import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -42,9 +47,31 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Chat not found.' })
     await syncThreadReplies(thread.id)
     await landFirstText(thread)
+    const opening = await landOpener(thread)
     const enabled = await chatFriendEnabled()
     if (enabled) await ensureReplyJob(auth, thread, partner.system)
     if (enabled) await syncPartnerMemory(auth, thread, partner.card.name)
+    const shape = await prisma.chatThread.findUniqueOrThrow({
+      where: { id: thread.id },
+      select: {
+        origin: true,
+        scene: true,
+        drift: true,
+        driftPending: true,
+        passedAt: true,
+      },
+    })
+    const walkedIn =
+      enabled && shape.driftPending
+        ? await walkIn(
+            auth,
+            { id: thread.id, ...shape },
+            partner.card,
+            shape.driftPending,
+          )
+        : null
+    const scene = parseScene(shape.scene)
+    const crossover = shape.origin === 'CROSSOVER' && !!scene?.guest
     const now = new Date()
     await prisma.chatMessage.updateMany({
       where: { threadId: thread.id, sender: 'PARTNER', readByUserAt: null },
@@ -74,8 +101,18 @@ export default defineEventHandler(async (event) => {
           isFavorite: thread.isFavorite,
           favoriteOrder: thread.favoriteOrder,
           muteFirstTexts: thread.muteFirstTexts,
+          origin: shape.origin,
+          originLabel: originLabel(shape.origin),
+          scene,
+          drift: shape.drift,
+          canDrift: shape.origin !== 'CROSSOVER',
+          passed: !!shape.passedAt,
+          opening,
         },
-        partner: partner.card,
+        partner: encounterCard(partner.card, { ...thread, ...shape }),
+        host: crossover ? partner.card : null,
+        guest: crossover ? scene!.guest : null,
+        walkedIn,
         expressionArt: await expressionArt(ref.kind, ref.id),
         messages: messages.reverse().map(publicChatMessage),
         activity,
@@ -85,6 +122,7 @@ export default defineEventHandler(async (event) => {
         avatarLook: partner.fresh?.canDraw ? partner.fresh.look : '',
         awayLines: auth.isAdmin ? partner.awayLines : [],
         calls: {
+          available: !crossover,
           voice: callVoiceFor(thread.partnerKey, thread.callVoice),
           protectArt: protect.protected,
           liveCallId:

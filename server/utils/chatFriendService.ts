@@ -24,13 +24,14 @@ import {
   awayLine,
   parseAwayLines,
   serializeAwayLines,
-  cleanReply,
+  CHAT_EXPRESSIONS,
   historyMessages,
   partnerActivity,
   partnerKey,
   receiptFromJob,
   replyJobKey,
   textingInstruction,
+  type ChatExpression,
   type ChatMessageStatus,
   type ChatPartnerCard,
   type ChatPartnerKind,
@@ -41,6 +42,20 @@ import {
   presetBySlug,
 } from '@/utils/chatFriendPresets'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
+import {
+  ENCOUNTER_OPENER_DEADLINE_MS,
+  ENCOUNTER_OPENER_PRIORITY,
+  ENCOUNTER_OPENER_TOKENS,
+  crossoverInstruction,
+  driftInstruction,
+  openerRequest,
+  parseScene,
+  replyParts,
+  sceneInstruction,
+  threadPartnerName,
+  trimPersona,
+  type ChatScene,
+} from '@/utils/chatFriendEncounter'
 import {
   FRESH_PARTNER_LIMIT,
   FRESH_PARTNER_MODULE,
@@ -184,7 +199,7 @@ function botCard(row: {
   }
 }
 
-function characterWhere(auth: ChatAuth) {
+export function characterWhere(auth: ChatAuth) {
   return visibilityWhere(
     auth.user,
     { isPublic: true, isMature: true, packGated: true },
@@ -463,6 +478,10 @@ export async function syncThreadReplies(threadId: number) {
     select: { id: true, kind: true, status: true, textJobId: true },
   })
   if (!waiting.length) return
+  const shape = await prisma.chatThread.findUnique({
+    where: { id: threadId },
+    select: { origin: true, scene: true, drift: true },
+  })
   const jobs = await prisma.textJob.findMany({
     where: { id: { in: waiting.map((row) => row.textJobId!) } },
     select: { id: true, status: true, result: true, error: true },
@@ -473,8 +492,11 @@ export async function syncThreadReplies(threadId: number) {
       ? receiptFromJob(job.status)
       : 'FAILED'
     if (receipt === 'DONE') {
-      const reply = cleanReply(jobText(job?.result ?? null))
-      if (!reply.content) {
+      const { parts, driftTopic } = replyParts(
+        jobText(job?.result ?? null),
+        shape ?? { origin: 'DIRECT', scene: null },
+      )
+      if (!parts.length) {
         await prisma.chatMessage.updateMany({
           where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },
           data: { status: 'FAILED', error: 'The reply came back empty.' },
@@ -500,23 +522,33 @@ export async function syncThreadReplies(threadId: number) {
           data: { status: 'DONE' },
         })
         const now = new Date()
-        await tx.chatMessage.create({
-          data: {
-            threadId,
-            sender: 'PARTNER',
-            kind: onCall ? CALL_KIND : 'TEXT',
-            content: reply.content,
-            expression: reply.expression,
-            status: 'DONE',
-            replyToId: message.id,
-            createdAt: now,
-          },
-        })
+        for (const [index, part] of parts.entries()) {
+          await tx.chatMessage.create({
+            data: {
+              threadId,
+              sender: 'PARTNER',
+              kind: onCall ? CALL_KIND : 'TEXT',
+              content: part.content,
+              expression: part.expression,
+              speaker: part.speaker,
+              status: 'DONE',
+              replyToId: index === 0 ? message.id : null,
+              createdAt: new Date(now.getTime() + index),
+            },
+          })
+        }
+        const drifting =
+          !onCall &&
+          !!driftTopic &&
+          !!shape?.drift &&
+          shape.origin !== 'CROSSOVER'
         await tx.chatThread.update({
           where: { id: threadId },
-          data: onCall
-            ? { lastMessageAt: now }
-            : { lastMessageAt: now, unreadCount: { increment: 1 } },
+          data: {
+            lastMessageAt: now,
+            ...(onCall ? {} : { unreadCount: { increment: parts.length } }),
+            ...(drifting ? { driftPending: driftTopic } : {}),
+          },
         })
       })
       continue
@@ -610,13 +642,26 @@ export async function ensureReplyJob(
     })
     return { queued: false, issue: 'no-model' as const }
   }
+  const viewerName = auth.user.username?.trim() || 'a friend'
+  const prompt = await encounterPrompt(auth, thread.id, system, viewerName)
   const recent = await prisma.chatMessage.findMany({
     where: { threadId: thread.id, sender: { in: ['USER', 'PARTNER'] } },
     orderBy: { id: 'desc' },
     take: 24,
-    select: { id: true, sender: true, content: true, status: true },
+    select: {
+      id: true,
+      sender: true,
+      content: true,
+      status: true,
+      speaker: true,
+    },
   })
-  const ordered = recent.reverse()
+  const ordered = recent.reverse().map((row) => ({
+    ...row,
+    content: prompt.speakerName
+      ? prompt.speakerName(row.sender, row.speaker) + row.content
+      : row.content,
+  }))
   const unanswered = ordered.filter(
     (row) => row.sender === 'USER' && row.status === 'DELIVERED',
   )
@@ -626,7 +671,6 @@ export async function ensureReplyJob(
   const turns = historyMessages([...answered, ...unanswered])
   if (!turns.length || turns[turns.length - 1]!.role !== 'user')
     return { queued: false, issue: null }
-  const viewerName = auth.user.username?.trim() || 'a friend'
   const memory = await recallForPrompt(
     auth,
     thread,
@@ -641,7 +685,7 @@ export async function ensureReplyJob(
       messages: [
         {
           role: 'system',
-          content: [system, memory, textingInstruction(viewerName)]
+          content: [prompt.lead, memory, prompt.tail]
             .filter(Boolean)
             .join('\n\n'),
         },
@@ -732,6 +776,8 @@ export function publicChatMessage(row: {
   expression: string | null
   status: string
   error: string | null
+  speaker?: string | null
+  linkThreadId?: number | null
 }) {
   return {
     id: row.id,
@@ -742,6 +788,8 @@ export function publicChatMessage(row: {
     expression: row.expression,
     status: row.status,
     error: row.error,
+    speaker: row.speaker ?? null,
+    linkThreadId: row.linkThreadId ?? null,
   }
 }
 
@@ -755,4 +803,207 @@ export async function setPartnerAwayLines(
   if (kind === 'BOT')
     await prisma.bot.update({ where: { id }, data: { awayLines } })
   else await prisma.character.update({ where: { id }, data: { awayLines } })
+}
+
+type EncounterPrompt = {
+  lead: string
+  tail: string
+  scene: ChatScene | null
+  speakerName: ((sender: string, speaker: string | null) => string) | null
+}
+
+/**
+ * The system prompt pieces for a thread: the persona, then the scene of a
+ * chance encounter or walk-in and the drift rule, then the texting rules.
+ * A crossover writes for both Characters at once, so its persona holds both
+ * and its history names who said each text.
+ */
+export async function encounterPrompt(
+  auth: ChatAuth,
+  threadId: number,
+  system: string,
+  viewerName: string,
+): Promise<EncounterPrompt> {
+  const row = await prisma.chatThread.findUnique({
+    where: { id: threadId },
+    select: { origin: true, scene: true, drift: true },
+  })
+  const scene = parseScene(row?.scene)
+  if (row?.origin === 'CROSSOVER' && scene?.host && scene.guest) {
+    const host = scene.host
+    const guest = scene.guest
+    const guestPartner = await loadChatPartner(auth, 'CHARACTER', guest.id)
+    return {
+      lead: [
+        `You are writing for two characters, ${host.name} and ${guest.name}.`,
+        `Who ${host.name} is:\n` + trimPersona(system),
+        `Who ${guest.name} is:\n` +
+          trimPersona(guestPartner?.system ?? guest.name),
+        sceneInstruction(scene, viewerName),
+      ].join('\n\n'),
+      tail: crossoverInstruction(
+        host.name,
+        guest.name,
+        viewerName,
+        CHAT_EXPRESSIONS,
+      ),
+      scene,
+      speakerName: (sender, speaker) =>
+        sender === 'PARTNER'
+          ? (speaker === guest.key ? guest.name : host.name) + ': '
+          : '',
+    }
+  }
+  return {
+    lead: [
+      system,
+      scene ? sceneInstruction(scene, viewerName) : '',
+      row?.drift ? driftInstruction() : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+    tail: textingInstruction(viewerName),
+    scene,
+    speakerName: null,
+  }
+}
+
+/** Queues the TextJob that writes a new encounter's first text, so the
+ * partner speaks first. It lands through landOpener. */
+export async function queueOpener(
+  auth: ChatAuth,
+  thread: {
+    id: number
+    userId: number
+    partnerKey: string
+    botId: number | null
+    characterId: number | null
+  },
+  system: string,
+  names: { host: string; guest?: string | null },
+) {
+  const model = await chatFriendModel(auth, thread)
+  if (!model) return false
+  const viewerName = auth.user.username?.trim() || 'a friend'
+  const prompt = await encounterPrompt(auth, thread.id, system, viewerName)
+  if (!prompt.scene) return false
+  const now = new Date()
+  const key = 'chat-opener:' + thread.id + ':' + now.getTime()
+  const parsed = parseTextJobEnqueue(
+    {
+      provider: 'ollama',
+      model,
+      messages: [
+        {
+          role: 'system',
+          content: [prompt.lead, prompt.tail].filter(Boolean).join('\n\n'),
+        },
+        {
+          role: 'user',
+          content: openerRequest(prompt.scene, viewerName, names),
+        },
+      ],
+      format: 'text',
+      maxTokens: ENCOUNTER_OPENER_TOKENS,
+      maxAttempts: 2,
+      priority: ENCOUNTER_OPENER_PRIORITY,
+      deadlineAt: new Date(
+        now.getTime() + ENCOUNTER_OPENER_DEADLINE_MS,
+      ).toISOString(),
+      idempotencyKey: key,
+    },
+    textJobDefaultsFromEnv(process.env),
+    now,
+  )
+  const job = await prisma.textJob.create({
+    data: {
+      userId: auth.user.id,
+      provider: parsed.provider,
+      model: parsed.model,
+      priority: parsed.priority,
+      deadlineAt: parsed.deadlineAt,
+      notBefore: parsed.notBefore,
+      maxAttempts: parsed.maxAttempts,
+      idempotencyKey: key,
+      request: JSON.stringify(parsed.request),
+    },
+  })
+  await prisma.chatThread.update({
+    where: { id: thread.id },
+    data: { openerJobId: job.id },
+  })
+  return true
+}
+
+/** Lands a finished encounter opener once. It is dropped if the viewer
+ * texted first, since their reply then answers them in the scene. */
+export async function landOpener(thread: { id: number }) {
+  const row = await prisma.chatThread.findUnique({
+    where: { id: thread.id },
+    select: { openerJobId: true, origin: true, scene: true },
+  })
+  if (!row?.openerJobId) return false
+  const job = await prisma.textJob.findUnique({
+    where: { id: row.openerJobId },
+    select: { status: true, result: true, createdAt: true },
+  })
+  if (job && (job.status === 'PENDING' || job.status === 'CLAIMED')) return true
+  const { parts } =
+    job?.status === 'DONE'
+      ? replyParts(jobText(job.result), row)
+      : {
+          parts: [] as {
+            content: string
+            expression: ChatExpression | null
+            speaker: string | null
+          }[],
+        }
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.chatThread.updateMany({
+      where: { id: thread.id, openerJobId: row.openerJobId },
+      data: { openerJobId: null },
+    })
+    if (claimed.count !== 1 || !parts.length) return
+    const texted = await tx.chatMessage.count({
+      where: {
+        threadId: thread.id,
+        sender: 'USER',
+        createdAt: { gt: job?.createdAt ?? new Date(0) },
+      },
+    })
+    if (texted) return
+    const now = new Date()
+    for (const [index, part] of parts.entries()) {
+      await tx.chatMessage.create({
+        data: {
+          threadId: thread.id,
+          sender: 'PARTNER',
+          content: part.content,
+          expression: part.expression,
+          speaker: part.speaker,
+          status: 'DONE',
+          createdAt: new Date(now.getTime() + index),
+        },
+      })
+    }
+    await tx.chatThread.update({
+      where: { id: thread.id },
+      data: { lastMessageAt: now, unreadCount: { increment: parts.length } },
+    })
+  })
+  return false
+}
+
+/** A thread's partner card: a crossover is named for both Characters and
+ * keyed by the thread. */
+export function encounterCard(
+  card: ChatPartnerCard,
+  thread: { partnerKey: string; origin: string; scene: string | null },
+): ChatPartnerCard {
+  if (thread.origin !== 'CROSSOVER') return card
+  return {
+    ...card,
+    key: thread.partnerKey,
+    name: threadPartnerName(card.name, thread.origin, parseScene(thread.scene)),
+  }
 }

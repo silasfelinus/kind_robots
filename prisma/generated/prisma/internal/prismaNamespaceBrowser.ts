@@ -605,7 +605,11 @@ export const ChatThreadScalarFieldEnum = {
   lastMessageAt: 'lastMessageAt',
   summary: 'summary',
   muteFirstTexts: 'muteFirstTexts',
-  callVoice: 'callVoice'
+  callVoice: 'callVoice',
+  passedAt: 'passedAt',
+  drift: 'drift',
+  driftPending: 'driftPending',
+  openerJobId: 'openerJobId'
 } as const
 
 export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]
@@ -624,7 +628,9 @@ export const ChatMessageScalarFieldEnum = {
   replyToId: 'replyToId',
   readByUserAt: 'readByUserAt',
   error: 'error',
-  clientId: 'clientId'
+  clientId: 'clientId',
+  speaker: 'speaker',
+  linkThreadId: 'linkThreadId'
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
@@ -4163,7 +4169,8 @@ export const ChatThreadOrderByRelevanceFieldEnum = {
   origin: 'origin',
   scene: 'scene',
   summary: 'summary',
-  callVoice: 'callVoice'
+  callVoice: 'callVoice',
+  driftPending: 'driftPending'
 } as const
 
 export type ChatThreadOrderByRelevanceFieldEnum = (typeof ChatThreadOrderByRelevanceFieldEnum)[keyof typeof ChatThreadOrderByRelevanceFieldEnum]
@@ -4176,7 +4183,8 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
   expression: 'expression',
   status: 'status',
   error: 'error',
-  clientId: 'clientId'
+  clientId: 'clientId',
+  speaker: 'speaker'
 } as const
 
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]

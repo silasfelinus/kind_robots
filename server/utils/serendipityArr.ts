@@ -20,8 +20,13 @@ export async function readArrQueue(
   let url: URL
   try {
     url = new URL(endpoint)
-    if (!['http:', 'https:'].includes(url.protocol) || url.username ||
-        url.password || url.search || url.hash)
+    if (
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash
+    )
       return arrQueueFailure(service, 'unconfigured')
     url.pathname = url.pathname.replace(/\/+$/, '') + '/api/v3/queue'
   } catch {
@@ -45,7 +50,11 @@ export async function readArrQueue(
       const parsed = parseArrQueuePage(await response.json(), page)
       if (!parsed) return arrQueueFailure(service, 'unavailable')
       pages.push(parsed)
-      if (page * parsed.pageSize >= parsed.totalRecords || !parsed.records.length) break
+      if (
+        page * parsed.pageSize >= parsed.totalRecords ||
+        !parsed.records.length
+      )
+        break
     }
     return combineArrPages(service, pages, new Date().toISOString())
   } catch {

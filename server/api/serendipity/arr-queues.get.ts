@@ -8,10 +8,16 @@ export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     const [sonarr, radarr] = await Promise.all([
-      readArrQueue('sonarr', process.env.SERENDIPITY_SONARR_URL?.trim() ?? '',
-        process.env.SERENDIPITY_SONARR_API_KEY?.trim() ?? ''),
-      readArrQueue('radarr', process.env.SERENDIPITY_RADARR_URL?.trim() ?? '',
-        process.env.SERENDIPITY_RADARR_API_KEY?.trim() ?? ''),
+      readArrQueue(
+        'sonarr',
+        process.env.SERENDIPITY_SONARR_URL?.trim() ?? '',
+        process.env.SERENDIPITY_SONARR_API_KEY?.trim() ?? '',
+      ),
+      readArrQueue(
+        'radarr',
+        process.env.SERENDIPITY_RADARR_URL?.trim() ?? '',
+        process.env.SERENDIPITY_RADARR_API_KEY?.trim() ?? '',
+      ),
     ])
     return { success: true, data: { sonarr, radarr } }
   } catch (error: unknown) {

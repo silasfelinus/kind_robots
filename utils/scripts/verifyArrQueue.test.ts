@@ -1,14 +1,28 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { combineArrPages, parseArrQueuePage, type ArrService } from '../arrQueueSummary'
+import {
+  combineArrPages,
+  parseArrQueuePage,
+  type ArrService,
+} from '../arrQueueSummary'
 import { readArrQueue } from '../../server/utils/serendipityArr'
 
 const row = (id: number) => ({
-  id, title: 'Example', size: 100, sizeleft: 25, timeleft: '00:01:15',
-  status: 'downloading', trackedDownloadStatus: 'warning', outputPath: '/private',
+  id,
+  title: 'Example',
+  size: 100,
+  sizeleft: 25,
+  timeleft: '00:01:15',
+  status: 'downloading',
+  trackedDownloadStatus: 'warning',
+  outputPath: '/private',
 })
-const payload = (page: number, totalRecords: number, records: unknown[]) =>
-  ({ page, pageSize: 1, totalRecords, records })
+const payload = (page: number, totalRecords: number, records: unknown[]) => ({
+  page,
+  pageSize: 1,
+  totalRecords,
+  records,
+})
 
 const first = parseArrQueuePage(payload(1, 2, [row(1)]), 1)!
 assert.equal(first.records[0]?.progress, 75)
@@ -24,7 +38,10 @@ const partial = combineArrPages('radarr', [first, repeated], 'now')
 assert.equal(partial.state, 'partial')
 assert.equal(partial.items?.length, 1)
 assert.equal(combineArrPages('sonarr', [first], 'now').state, 'partial')
-const unknown = parseArrQueuePage(payload(1, 1, [{ id: 7, status: 'mystery' }]), 1)!
+const unknown = parseArrQueuePage(
+  payload(1, 1, [{ id: 7, status: 'mystery' }]),
+  1,
+)!
 assert.equal(unknown.records[0]?.status, 'unknown')
 assert.equal(unknown.records[0]?.remainingBytes, null)
 assert.equal(unknown.records[0]?.progress, null)
@@ -42,31 +59,60 @@ async function verifyService(service: ArrService) {
     calls++
     return Response.json(payload(calls, 2, [row(calls)]))
   }
-  const active = await readArrQueue(service, 'http://example.invalid/private-base', 'fixture', mock)
+  const active = await readArrQueue(
+    service,
+    'http://example.invalid/private-base',
+    'fixture',
+    mock,
+  )
   assert.equal(active.state, 'active')
   assert.equal(active.items?.length, 2)
   assert.equal(calls, 2)
-  assert.equal((await readArrQueue(service, '', 'fixture', mock)).state, 'unconfigured')
-  const idle = await readArrQueue(service, 'http://example.invalid', 'fixture',
-    async () => Response.json(payload(1, 0, [])))
+  assert.equal(
+    (await readArrQueue(service, '', 'fixture', mock)).state,
+    'unconfigured',
+  )
+  const idle = await readArrQueue(
+    service,
+    'http://example.invalid',
+    'fixture',
+    async () => Response.json(payload(1, 0, [])),
+  )
   assert.equal(idle.state, 'idle')
   assert.equal(idle.totalRecords, 0)
-  const denied = await readArrQueue(service, 'http://example.invalid', 'fixture',
-    async () => new Response('', { status: 403 }))
+  const denied = await readArrQueue(
+    service,
+    'http://example.invalid',
+    'fixture',
+    async () => new Response('', { status: 403 }),
+  )
   assert.equal(denied.state, 'unauthorized')
   assert.equal(denied.items, null)
-  const timeout = await readArrQueue(service, 'http://example.invalid', 'fixture',
-    async () => { throw new DOMException('timeout', 'TimeoutError') })
+  const timeout = await readArrQueue(
+    service,
+    'http://example.invalid',
+    'fixture',
+    async () => {
+      throw new DOMException('timeout', 'TimeoutError')
+    },
+  )
   assert.equal(timeout.state, 'unavailable')
   assert.equal(timeout.totalRecords, null)
-  const error = await readArrQueue(service, 'http://example.invalid', 'fixture',
-    async () => new Response('', { status: 502 }))
+  const error = await readArrQueue(
+    service,
+    'http://example.invalid',
+    'fixture',
+    async () => new Response('', { status: 502 }),
+  )
   assert.equal(error.state, 'unavailable')
 }
 
 async function main() {
   await Promise.all([verifyService('sonarr'), verifyService('radarr')])
-  const route = readFileSync(new URL('../../server/api/serendipity/arr-queues.get.ts', import.meta.url), 'utf8')
+  const route = readFileSync(
+    new URL('../../server/api/serendipity/arr-queues.get.ts', import.meta.url),
+    'utf8',
+  )
   assert.match(route, /await requireAdminApiUser\(event\)/)
   assert.match(route, /private, no-store/)
   assert.doesNotMatch(route, /getQuery|readBody/)

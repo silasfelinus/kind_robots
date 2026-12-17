@@ -249,7 +249,13 @@ assert.equal(preparedSummary.sourceCount, 5)
 assert.equal(preparedSummary.maxArtifacts, 20)
 assert.equal(preparedSummary.sheetExecutable, true)
 assert.equal(preparedSummary.deliveredViews, 0)
-assert.equal(summarizeDailyDreamPreparedRun({ ...preparedFixture, snapshot: { ...preparedFixture.snapshot, maxArtifacts: 21 } }).sheetExecutable, false)
+assert.equal(
+  summarizeDailyDreamPreparedRun({
+    ...preparedFixture,
+    snapshot: { ...preparedFixture.snapshot, maxArtifacts: 21 },
+  }).sheetExecutable,
+  false,
+)
 assert.deepEqual(preparedSummary.operations, ['character-sheet'])
 assert.ok(!('snapshot' in preparedSummary))
 assert.throws(() =>
@@ -386,7 +392,9 @@ async function testSavedRunAccountIsolation() {
 
     const start = runs.advance(runs.rows.value[0]!)
     assert.ok(requests[6]!.url.endsWith('/41/advance'))
-    assert.deepEqual(JSON.parse(String(requests[6]!.options?.body)), { revision: 1 })
+    assert.deepEqual(JSON.parse(String(requests[6]!.options?.body)), {
+      revision: 1,
+    })
     await runs.advance(runs.rows.value[0]!)
     assert.equal(requests.length, 7)
     const activeFixture = { ...preparedFixture, status: 'ACTIVE', revision: 2 }

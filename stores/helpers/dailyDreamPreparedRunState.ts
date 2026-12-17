@@ -35,9 +35,12 @@ export function createDailyDreamPreparedRunState(
   const preparing = ref(false)
   const cancelling = ref(false)
   const advancing = ref(false)
-  const observed = ref<Record<number, { revision: number; state: DailyDreamAdvanceState }>>({})
+  const observed = ref<
+    Record<number, { revision: number; state: DailyDreamAdvanceState }>
+  >({})
   const busy = computed(
-    () => loading.value || preparing.value || cancelling.value || advancing.value,
+    () =>
+      loading.value || preparing.value || cancelling.value || advancing.value,
   )
   const error = ref('')
   const prepared = ref<number | null>(null)
@@ -166,22 +169,42 @@ export function createDailyDreamPreparedRunState(
     }
   }
   async function advance(row: DailyDreamPreparedRunSummary) {
-    if (!active || !allowed.value || busy.value || !row.sheetExecutable || !['PREPARED', 'ACTIVE'].includes(row.status) || !rows.value.some((current) => current.id === row.id && current.revision === row.revision)) return
+    if (
+      !active ||
+      !allowed.value ||
+      busy.value ||
+      !row.sheetExecutable ||
+      !['PREPARED', 'ACTIVE'].includes(row.status) ||
+      !rows.value.some(
+        (current) => current.id === row.id && current.revision === row.revision,
+      )
+    )
+      return
     const epoch = ownerEpoch
     advancing.value = true
     error.value = ''
     try {
       const result = await performFetch<unknown>(
         '/api/daily-dream-studio/recipe-runs/' + row.id + '/advance',
-        { method: 'POST', cache: 'no-store', body: JSON.stringify({ revision: row.revision }) },
+        {
+          method: 'POST',
+          cache: 'no-store',
+          body: JSON.stringify({ revision: row.revision }),
+        },
         1,
         30000,
       )
       if (epoch !== ownerEpoch) return
-      if (!result.success) throw new Error(result.message || 'Advance failed. Refresh the saved run.')
+      if (!result.success)
+        throw new Error(
+          result.message || 'Advance failed. Refresh the saved run.',
+        )
       const receipt = readDailyDreamAdvanceReceipt(result.data, row)
       rows.value = mergeDailyDreamPreparedRuns(rows.value, [receipt.run])
-      observed.value = { ...observed.value, [row.id]: { revision: receipt.run.revision, state: receipt.state } }
+      observed.value = {
+        ...observed.value,
+        [row.id]: { revision: receipt.run.revision, state: receipt.state },
+      }
     } catch (cause) {
       if (epoch === ownerEpoch) error.value = message(cause)
     } finally {
@@ -189,7 +212,15 @@ export function createDailyDreamPreparedRunState(
     }
   }
   async function cancel(row: DailyDreamPreparedRunSummary) {
-    if (!active || !allowed.value || busy.value || !(row.status === 'PREPARED' || (row.status === 'ACTIVE' && row.sheetExecutable)))
+    if (
+      !active ||
+      !allowed.value ||
+      busy.value ||
+      !(
+        row.status === 'PREPARED' ||
+        (row.status === 'ACTIVE' && row.sheetExecutable)
+      )
+    )
       return
     const epoch = ownerEpoch
     cancelling.value = true

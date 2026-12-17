@@ -985,7 +985,7 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   const duel = read('slime-city-pvp-game.vue')
   const hand = read('slime-city-clash-hand.vue')
   assert.match(duel, /data-clash-hand-tray/)
-  assert.match(hand, /class="cxh open persistent"/)
+  assert.match(hand, /class="cxh open persistent inline-hand"/)
   assert.doesNotMatch(hand, /clash-hand-toggle|userClosed|userPeek/)
   assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
   assert.match(duel, /class="scpvp-hand-tray"/)
@@ -1347,4 +1347,16 @@ assert.match(armorView, /lab\.largeCombatNumbers/)
   )
   assert.match(duel, /\.scpvp-pip \{[^}]*transform: rotate\(45deg\)/s)
   assert.equal((duel.match(/data-testid="slime-pvp-plays"/g) ?? []).length, 1)
+}
+
+// Board icons remain readable and describe their effects without a used badge.
+{
+  const cpu = readFileSync('components/slime-city-clash.vue', 'utf8')
+  const pvp = readFileSync('components/slime-city-pvp-game.vue', 'utf8')
+  const icons = readFileSync('components/slime-city-ability-icon.vue', 'utf8')
+  for (const board of [cpu, pvp]) {
+    assert.doesNotMatch(board, /↷ USED/)
+    assert.match(board, /<SlimeCityAbilityIcon/)
+  }
+  assert.match(icons, /:title="entry.term \+ ': ' \+ entry.definition"/)
 }

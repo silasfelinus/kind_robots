@@ -1,17 +1,17 @@
 <!-- /components/slime-city-clash-hand.vue -->
-<!-- Always-visible hand. The actual tray is measured independently of the
-     arena; hovering previews a card without selecting or moving it. -->
+<!-- Always-visible hand. Hover and selection redistribute the measured tray. -->
 <template>
   <div
     ref="handRoot"
-    class="cxh open persistent"
+    class="cxh open persistent inline-hand"
     :class="{
       holding: big !== null || !!inspectCard,
-      cycling: big !== null && cards.length > 1,
     }"
     :style="{
       ...trayStyle,
       '--fan-count': Math.max(1, cards.length),
+      '--inline-total':
+        Math.max(1, cards.length) + (inlineSelected === null ? 0 : 1.25),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
     }"
     data-testid="clash-hand"
@@ -34,8 +34,7 @@
           class="cxh-card"
           :class="{
             big: big === index,
-            'held-dock': big === index,
-            'dock-right': big === index,
+            highlighted: inlineSelected === index,
             dim: ready && !playable(cardId),
             dragging: drag?.index === index && drag.moved,
           }"
@@ -70,12 +69,12 @@
             @click="tap(index)"
           />
           <SlimeCityClashCardFace
-            :art-toggle="big === index && !drag?.moved"
+            :art-toggle="!portrait && big === index && !drag?.moved"
             :balance-version="game.balanceVersion ?? 1"
             :card-id="cardId"
             :glossary-interactive="big === index && !drag?.moved"
             :pick="held === index ? choicePick : undefined"
-            :peek-powers="big !== index"
+            peek-powers
             :level="
               big === index && previewLevel
                 ? previewLevel
@@ -156,10 +155,11 @@
       class="cxh-levels"
       :class="{
         docked: true,
-        'held-dock': big !== null,
+        'inline-levels': big !== null,
         'with-live-stats': big === null && !!inspectStats,
         'dock-left': big === null && inspectCard?.dock === 'left',
       }"
+      :style="portraitTabsStyle"
       role="tablist"
       aria-label="Preview this card at each level"
       data-testid="clash-level-tabs"
@@ -186,40 +186,6 @@
       </button>
     </div>
 
-    <!--
-      Silas, 2026-12-07 PT: "There should be chevrons on either side of the
-      card to loop through the hand." Wraps at both ends; arrow keys too.
-    -->
-    <template v-if="big !== null && !drag?.moved && cards.length > 1">
-      <button
-        type="button"
-        class="cxh-cycle prev"
-        aria-label="Previous card in hand"
-        data-testid="clash-hand-prev"
-        @click="cycle(-1)"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        class="cxh-cycle next"
-        aria-label="Next card in hand"
-        data-testid="clash-hand-next"
-        @click="cycle(1)"
-      >
-        ›
-      </button>
-    </template>
-    <button
-      v-if="big !== null && !drag?.moved"
-      type="button"
-      class="cxh-deselect"
-      data-testid="clash-hand-back"
-      @click="emit('pick', null)"
-    >
-      ← Back
-    </button>
-
     <Transition name="cxh-toast">
       <p
         v-if="toast"
@@ -239,6 +205,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cardById, type Side } from '~/utils/slimeCity/prototypes'
+import { portraitHandSlot } from '~/utils/slimeCity/handLayout'
 import {
   CLASH_MAX_LEVEL,
   CLASH_NEVER_UPGRADES,
@@ -282,9 +249,11 @@ const ready = computed(
 )
 const handRoot = ref<HTMLElement | null>(null)
 const trayStyle = ref<Record<string, string>>({})
+const portrait = ref(false)
 const handHover = ref<string | null>(null)
 let trayObserver: ResizeObserver | undefined
 function measureTray(): void {
+  portrait.value = window.matchMedia('(orientation: portrait)').matches
   const root = handRoot.value
   const tray = root?.parentElement?.querySelector<HTMLElement>(
     '[data-clash-hand-tray]',
@@ -343,9 +312,6 @@ const peekCard = computed<{
   // hover previews only while nothing is pinned.
   if (props.held !== null || (props.inspect && !props.inspect.hover))
     return null
-  const id = handHover.value
-  if (id && cards.value.includes(id) && !props.game.victor)
-    return { id, level: clashLevel(props.game, me.value, id), dock: 'right' }
   return props.inspect?.hover
     ? { ...props.inspect, dock: props.inspect.dock ?? 'right' }
     : null
@@ -401,9 +367,12 @@ function playable(id: string): boolean {
 function fanStyle(index: number): Record<string, string> {
   const n = cards.value.length
   const offset = index - (n - 1) / 2
+  const slot = portraitHandSlot(n, index, inlineSelected.value)
   return {
     '--i': String(index),
     '--o': offset.toFixed(2),
+    '--inline-x': `calc(${slot.center} * var(--inline-unit) + ${offset} * var(--hand-gap))`,
+    '--inline-width': `calc(${slot.weight} * var(--inline-unit))`,
   }
 }
 
@@ -452,6 +421,25 @@ const drag = ref<{
   dy: number
   moved: boolean
 } | null>(null)
+const inlineSelected = computed(() => {
+  if (drag.value?.moved || props.game.victor) return null
+  if (big.value !== null) return big.value
+  if (portrait.value || inspectCard.value || !handHover.value) return null
+  const index = cards.value.indexOf(handHover.value)
+  return index < 0 ? null : index
+})
+const portraitTabsStyle = computed(() => {
+  if (big.value === null || drag.value?.moved) return undefined
+  return {
+    ...fanStyle(big.value),
+    left: 'calc(var(--tray-center) + var(--inline-x))',
+    right: 'auto',
+    top: 'calc(100% - var(--tray-bottom) - var(--hand-h) + min(6rem, var(--hand-h) * 0.25))',
+    bottom: 'auto',
+    width: 'var(--inline-width)',
+    transform: 'translateX(-50%)',
+  }
+})
 let swallowClick = false
 function grab(event: PointerEvent, index: number): void {
   if (event.button !== 0 || !playable(cards.value[index]!)) return
@@ -1061,11 +1049,73 @@ function tap(index: number): void {
   overflow: hidden;
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-text) {
-  font-size: clamp(0.55rem, 6.8cqw, 0.95rem);
+  font-size: clamp(0.65rem, 8cqw, 1.1rem);
   line-height: 1.12;
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules small) {
-  font-size: clamp(0.48rem, 4.4cqw, 0.7rem);
+  font-size: clamp(0.55rem, 5.2cqw, 0.8rem);
+}
+.cxh.inline-hand {
+  --inline-unit: calc(
+    (var(--tray-width, 0px) - (var(--fan-count) - 1) * var(--hand-gap)) /
+      var(--inline-total)
+  );
+}
+.cxh.inline-hand .cxh-slot > .cxh-card {
+  --x: var(--inline-x);
+  --y: 0px;
+}
+.cxh.inline-hand .cxh-slot > .cxh-card:not(.dragging) {
+  --rules-open: 1;
+  --s: 1;
+  width: var(--inline-width);
+  height: var(--hand-h);
+  aspect-ratio: auto;
+  transition:
+    transform 0.2s ease,
+    width 0.2s ease,
+    filter 0.2s ease;
+  transition-delay: 0ms;
+}
+.cxh.inline-hand .cxh-slot > .cxh-card.highlighted :deep(.ccf-rules) {
+  gap: 0.15rem;
+  padding: 0.25rem 0.35rem;
+  max-height: 82%;
+  overflow: hidden;
+}
+.cxh.inline-hand .cxh-slot > .cxh-card.highlighted :deep(.ccf-text) {
+  font-size: clamp(0.75rem, 8cqw, 1.2rem);
+  line-height: 1.16;
+}
+.cxh.inline-hand .cxh-slot > .cxh-card.highlighted :deep(.ccf-rules small) {
+  font-size: clamp(0.6rem, 5.2cqw, 0.85rem);
+}
+.cxh.inline-hand .cxh-slot > .cxh-card.highlighted {
+  z-index: 5;
+}
+.cxh.inline-hand .cxh-slot > .cxh-card.highlighted :deep(.ccf) {
+  border-color: #fff4ae;
+  box-shadow:
+    inset 0 0 0 2px #fff4ae,
+    0 0 1rem #e5ff7899;
+}
+.cxh.inline-hand .cxh-levels.inline-levels {
+  gap: 0.1rem;
+  padding: 0.15rem;
+  animation: none;
+}
+.cxh.inline-hand .cxh-levels.inline-levels button {
+  min-width: 0;
+  padding: 0.2rem 0.1rem;
+  font-size: 0.65rem;
+}
+.cxh.inline-hand .cxh-levels.inline-levels button small {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cxh.inline-hand .cxh-slot > .cxh-card:not(.dragging) {
+    transition: none;
+  }
 }
 .cxh .cxh-card.cxh-peek {
   pointer-events: none;

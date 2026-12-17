@@ -1,5 +1,6 @@
 // Canonical Slime City CLASH regression suite. Legacy formats are intentionally
 // not used for balance acceptance; all 300 cards have Clash-only profiles.
+import { portraitHandSlot } from '../slimeCity/handLayout'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -371,6 +372,29 @@ assert.match(gamePage, /<SlimeCityClash\s+v-else-if="lab\.view === 'clash'"/)
 assert.doesNotMatch(gamePage, /Clash[^\n]*user\.isAdmin/)
 assert.doesNotMatch(view, /clash-attack-boss/, 'no manual attack picking')
 assert.match(view, /strikeClash/, 'board drives the automatic alley sweep')
+for (let count = 1; count <= 5; count++) {
+  for (const selected of [
+    null,
+    ...Array.from({ length: count }, (_, i) => i),
+  ]) {
+    const slots = Array.from({ length: count }, (_, i) =>
+      portraitHandSlot(count, i, selected),
+    )
+    const total = count + (selected === null ? 0 : 1.25)
+    assert.equal(slots[0]!.center - slots[0]!.weight / 2, -total / 2)
+    assert.equal(slots.at(-1)!.center + slots.at(-1)!.weight / 2, total / 2)
+    for (let i = 1; i < count; i++) {
+      const left = slots[i - 1]!
+      const right = slots[i]!
+      assert.equal(
+        left.center + left.weight / 2,
+        right.center - right.weight / 2,
+      )
+    }
+    for (let i = 0; i < count; i++)
+      assert.equal(slots[i]!.weight, i === selected ? 2.25 : 1)
+  }
+}
 const hand = readFileSync('components/slime-city-clash-hand.vue', 'utf8')
 const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
@@ -391,7 +415,7 @@ assert.match(
 )
 assert.match(view, /:data-clash-lane="lane"/, 'alleys accept dragged cards')
 assert.doesNotMatch(hand, /clash-hand-toggle|userClosed|userPeek/)
-assert.match(hand, /class="cxh open persistent"/)
+assert.match(hand, /class="cxh open persistent inline-hand"/)
 assert.match(hand, /new ResizeObserver\(measureTray\)/)
 assert.match(hand, /@pointerenter="previewHand\(\$event, cardId\)"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
@@ -401,7 +425,7 @@ assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
 assert.match(
   hand,
   /--y: min\(\s*calc\(var\(--fan-W\) \* 0\.3\),\s*calc\(var\(--fan-W\) \* 1\.5 \* var\(--rest\) \* \(1 - var\(--peek\)\)\)\s*\);\s*--s: var\(--rest\);/,
-  'hover lifts a peeking card without widening into neighboring cards, and never drops a whole one',
+  'legacy fan lift is bounded by the visible tray',
 )
 assert.match(
   view,
@@ -438,16 +462,11 @@ assert.match(
   'the compact fight controls sit above the board and hand',
 )
 assert.ok(Math.abs((1.4 * 0.62 * 0.4) / 0.5 - 0.69) < 0.01)
-assert.match(
-  hand,
-  /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/,
-)
-// Silas, 2026-12-07 PT: chevrons either side of the held card loop the hand.
-assert.match(hand, /data-testid="clash-hand-prev"\s*@click="cycle\(-1\)"/)
-assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
-assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
-assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
-assert.match(hand, /:peek-powers="big !== index"/)
+assert.doesNotMatch(hand, /data-testid="clash-hand-(?:back|prev|next)"/)
+assert.match(hand, /highlighted: inlineSelected === index/)
+assert.match(hand, /if \(big\.value !== null\) return big\.value/)
+assert.match(hand, /cards\.value\.indexOf\(handHover\.value\)/)
+assert.match(hand, /\bpeek-powers\b/)
 assert.doesNotMatch(
   cardFace,
   /ccf-peek-powers/,
@@ -587,11 +606,9 @@ assert.match(
   /@container clash \(max-height: 32rem\)[^{]*\{\s*\.clash-portrait \{\s*min-height: 0;/s,
   'on the shortest wide screens the portraits step aside',
 )
-assert.match(
-  hand,
-  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh - var\(--dock-lift, 0rem\)\);/,
-  'selected card is centered vertically on the right, raised by any dock lift',
-)
+assert.doesNotMatch(hand, /'held-dock':/)
+assert.match(hand, /width: var\(--inline-width\);/)
+assert.match(hand, /height: var\(--hand-h\);/)
 assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
 assert.match(
   hand,
@@ -2975,7 +2992,11 @@ const quickSettings = readFileSync(
 )
 assert.doesNotMatch(clashView, /<SlimeCityQuickSettings\b/)
 assert.match(clashView, /v-if="logOpen"\s+class="clash-log"/)
-assert.match(clashView, /data-testid="clash-log-toggle"/)
+assert.doesNotMatch(clashView, /data-testid="clash-log-toggle"/)
+assert.match(quickSettings, /data-testid="slime-settings-battle-log"/)
+assert.match(quickSettings, /lab.battleLogOpen = !lab.battleLogOpen/)
+assert.match(cardFace, /\.ccf\.lv-1 \.ccf-level \{\s*display: none;/)
+assert.match(clashView, /\.clash-stars\.lv-1 \{\s*display: none;/)
 for (const call of [
   'lab.setReducedMotion(',
   'lab.setLargeText(',
@@ -3048,7 +3069,9 @@ assert.match(
   'only an unselected hovered or keyboard-focused card lifts',
 )
 assert.match(hand, /<button\s+type="button"\s+class="cxh-select"/)
-assert.match(hand, /:art-toggle="big === index && !drag\?\.moved"/)
+assert.match(hand, /:art-toggle="!portrait && big === index && !drag\?\.moved"/)
+assert.match(hand, /width: var\(--inline-width\)/)
+assert.match(hand, /props.held === index \? null : index/)
 
 assert.equal(clashSummoningSick({ fresh: true, keywords: [] }), true)
 assert.equal(clashSummoningSick({ fresh: true, keywords: ['ambush'] }), false)

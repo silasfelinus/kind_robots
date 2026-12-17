@@ -9,6 +9,12 @@
       <h3>{{ heading ?? 'Quests' }}</h3>
       <div class="kr-quests-total">
         <p data-testid="quest-stars">
+          <img
+            v-if="presentation === 'tarot' && rewardIcon"
+            :src="rewardIcon"
+            class="kr-quest-star"
+            alt=""
+          />
           <strong>{{ quests.stars(game) }}</strong> stars earned
         </p>
         <p v-if="presentation === 'tarot'" aria-live="polite">
@@ -31,6 +37,7 @@
         :key="group.cadence"
         type="button"
         :aria-pressed="activeCadence === group.cadence"
+        :data-testid="'quest-path-' + group.cadence"
         @click="activeCadence = group.cadence"
       >
         {{ group.label }}
@@ -39,7 +46,12 @@
         </span>
       </button>
     </div>
-    <div class="kr-quests-groups">
+    <div
+      class="kr-quests-groups"
+      :class="{ 'kr-scroll': presentation === 'tarot' }"
+      :tabindex="presentation === 'tarot' ? 0 : undefined"
+      :aria-label="presentation === 'tarot' ? 'Quest cards' : undefined"
+    >
       <div
         v-for="group in groups"
         :key="group.cadence"
@@ -59,6 +71,20 @@
             :class="{ 'is-done': row.complete, 'is-claimed': row.claimed }"
             :data-testid="'quest-' + row.quest.id"
           >
+            <figure
+              v-if="presentation === 'tarot' && artFor(row)"
+              class="kr-quest-illustration"
+              aria-hidden="true"
+            >
+              <img
+                :key="artFor(row)"
+                :src="artFor(row)"
+                alt=""
+                decoding="async"
+                @error="failedArt.add(artFor(row))"
+              />
+              <span v-if="row.claimed" class="kr-quest-stamp">Claimed</span>
+            </figure>
             <div class="kr-quest-text">
               <strong>{{ row.quest.title }}</strong>
               <span>{{ row.quest.description }}</span>
@@ -75,12 +101,19 @@
               <b>{{ row.progress }} / {{ row.quest.target }}</b>
             </div>
             <button
+              v-if="presentation !== 'tarot' || (row.complete && !row.claimed)"
               type="button"
               class="kr-quest-claim"
               :disabled="!row.complete || row.claimed"
               :data-testid="'quest-claim-' + row.quest.id"
               @click="claim(row.quest.id)"
             >
+              <img
+                v-if="presentation === 'tarot' && rewardIcon"
+                :src="rewardIcon"
+                class="kr-quest-star"
+                alt=""
+              />
               {{
                 row.claimed
                   ? 'Claimed'
@@ -89,6 +122,10 @@
                     : starWord(row.quest.stars)
               }}
             </button>
+            <span v-else class="kr-quest-reward">
+              <img v-if="rewardIcon" :src="rewardIcon" class="kr-quest-star" alt="" />
+              {{ row.claimed ? 'Claimed · ' : '' }}{{ starWord(row.quest.stars) }}
+            </span>
           </li>
         </ul>
       </div>
@@ -108,11 +145,18 @@ const props = defineProps<{
   game: string
   heading?: string
   presentation?: 'tarot'
+  questArt?: Readonly<Record<string, string>>
+  rewardIcon?: string
 }>()
 const emit = defineEmits<{ claimed: [stars: number] }>()
 const quests = useQuestStore()
 const notice = ref('')
 const activeCadence = ref<QuestCadence>('daily')
+const failedArt = ref(new Set<string>())
+function artFor(row: QuestProgress) {
+  const src = props.questArt?.[row.quest.metric] ?? ''
+  return failedArt.value.has(src) ? '' : src
+}
 // Ticks once a minute so the countdowns and the day rollover stay current.
 const tick = ref(0)
 let timer: ReturnType<typeof setInterval> | undefined
@@ -298,43 +342,62 @@ onBeforeUnmount(() => {
 }
 .kr-quests--tarot {
   container-type: inline-size;
-  gap: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  gap: 0.5rem;
   border: 0;
-  border-radius: 0;
   padding: 0;
   background: transparent;
 }
 
 .kr-quests--tarot .kr-quests-head {
   align-items: center;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--color-primary);
-  border-radius: 0.75rem;
-  background: var(--color-base-100);
+  flex-shrink: 0;
+  padding: 0.3rem 0.65rem;
+  border-bottom: 1px solid var(--color-primary);
 }
 
 .kr-quests--tarot .kr-quests-head h3 {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.2rem;
-  color: var(--color-primary);
+  font-size: 1.15rem;
+  color: var(--color-base-content);
 }
 
 .kr-quests-total {
   text-align: right;
 }
 
+.kr-quests--tarot .kr-quests-total p {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
 .kr-quests--tarot .kr-quests-total strong {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
 }
 
 .kr-quests--tarot .kr-quests-total p + p {
   font-size: 0.75rem;
 }
 
+.kr-quest-star {
+  width: 1.15rem;
+  height: 1.15rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .kr-quest-paths {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
+  width: min(100%, 36rem);
+  align-self: center;
+  flex-shrink: 0;
 }
 
 .kr-quest-paths button {
@@ -346,7 +409,7 @@ onBeforeUnmount(() => {
   gap: 0.25rem;
   padding: 0.3rem;
   border: 1px solid var(--color-primary);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background: var(--color-base-100);
   color: var(--color-base-content);
   font-weight: 700;
@@ -376,17 +439,11 @@ onBeforeUnmount(() => {
 }
 
 .kr-quests--tarot .kr-quests-groups {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.65rem;
-}
-
-.kr-quests--tarot .kr-quests-group {
-  min-width: 0;
-  padding: 0.55rem;
-  border: 1px solid var(--color-primary);
-  border-radius: 0.9rem;
-  background: var(--color-base-200);
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.25rem;
 }
 
 .kr-quests--tarot .kr-quests-group[data-active='false'] {
@@ -394,38 +451,77 @@ onBeforeUnmount(() => {
 }
 
 .kr-quests--tarot .kr-quests-group h4 {
-  padding: 0.2rem 0.25rem 0.45rem;
+  padding: 0.2rem 0.25rem 0.5rem;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--color-base-content);
 }
 
 .kr-quests--tarot .kr-quests-group h4 small {
   font-family: system-ui, sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .kr-quests--tarot .kr-quests-group ul {
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 17rem));
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.65rem;
 }
 
 .kr-quests--tarot .kr-quests-group li {
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.35rem 0.6rem;
-  padding: 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
-  border-radius: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 0.55rem;
+  padding: 0.55rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.7rem;
   background: var(--color-base-100);
+  text-align: center;
+}
+
+.kr-quest-illustration {
+  position: relative;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.45rem;
+  background: var(--color-base-300);
+  border: 1px solid var(--color-primary);
+}
+
+.kr-quest-illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kr-quest-stamp {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border: 1px solid var(--color-primary);
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  font-weight: 700;
 }
 
 .kr-quests--tarot .kr-quest-text {
-  grid-column: 1 / -1;
-  gap: 0.2rem;
+  flex: 1;
+  gap: 0.3rem;
 }
 
 .kr-quests--tarot .kr-quest-text strong {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1rem;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   line-height: 1.15;
 }
 
@@ -435,43 +531,37 @@ onBeforeUnmount(() => {
 }
 
 .kr-quests--tarot .kr-quest-bar {
-  grid-column: 1;
-  grid-row: 2;
   background: var(--color-base-300);
-  border: 1px solid
-    color-mix(in srgb, var(--color-base-content) 35%, transparent);
-  height: 1.3rem;
+  border: 1px solid var(--color-primary);
+  height: 1.55rem;
 }
 
 .kr-quests--tarot .kr-quest-bar b {
   color: var(--color-base-content);
-  text-shadow:
-    0 1px var(--color-base-100),
-    0 -1px var(--color-base-100);
+  font-size: 0.95rem;
+  line-height: 1.45rem;
 }
 
 .kr-quests--tarot .kr-quest-bar i {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 35%,
-    var(--color-base-100)
-  );
+  background: color-mix(in srgb, var(--color-primary) 30%, var(--color-base-100));
 }
 
-.kr-quests--tarot .kr-quest-claim {
-  grid-column: 2;
-  grid-row: 2;
+.kr-quests--tarot .kr-quest-claim,
+.kr-quest-reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
   min-width: 0;
   min-height: 2.5rem;
-  padding: 0.35rem 0.55rem;
-  border-radius: 0.55rem;
-  font-size: 0.8rem;
-  white-space: nowrap;
+  padding: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .kr-quests--tarot .is-done:not(.is-claimed) {
-  border-color: var(--color-primary);
-  box-shadow: inset 0 0 0 1px var(--color-primary);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 .kr-quests--tarot .is-done:not(.is-claimed) .kr-quest-claim {
@@ -480,23 +570,21 @@ onBeforeUnmount(() => {
 }
 
 .kr-quests--tarot .kr-quests-notice {
+  flex-shrink: 0;
   padding: 0.4rem 0.6rem;
   background: var(--color-base-100);
   border-radius: 0.5rem;
 }
 
-@container (min-width: 48rem) {
-  .kr-quests--tarot .kr-quest-paths {
-    display: none;
+@container (min-width: 22rem) and (max-width: 36rem) {
+  .kr-quests--tarot .kr-quests-group ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .kr-quests--tarot .kr-quests-groups {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .kr-quests--tarot .kr-quests-group[data-active='false'] {
-    display: block;
+@media (max-height: 540px) {
+  .kr-quest-illustration {
+    max-height: 7rem;
   }
 }
 

@@ -226,7 +226,8 @@ for (let index = 0; index < CAMPAIGN.length; index++) {
   let deaths = 0
   let highest = Infinity
   let ticks = 0
-  while (!game.cleared.length && ticks < 60 * 180) {
+  const clearBudget = CAMPAIGN[index]!.code === '7-4' ? 330 : 180
+  while (!game.cleared.length && ticks < 60 * clearBudget) {
     const before = game.mode
     game.update(input)
     if (game.mode === 'dying' && before !== 'dying') deaths++

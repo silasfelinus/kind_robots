@@ -305,7 +305,9 @@ import {
   type BazaarRoad,
   type WildwaterDef,
   NEON_ROOF_START,
+  LAUNDRY,
   LAUNDRY_DRAGON,
+  LAUNDRY_LINE_LEAP,
   neonSignLetter,
 } from './savePlumberLevels'
 import {
@@ -689,6 +691,7 @@ type Platform = {
     | 'crate'
     | 'echo'
     | 'cup'
+    | 'clock-hand'
   x: number
   y: number
   w: number
@@ -703,6 +706,7 @@ type Platform = {
   /** An Airship Sorting Yard deck crate (StageDef.sortingCrates). */
   sorting?: SortingCrate
   trapeze?: { radius: number; period: number }
+  clockHand?: { radius: number; period: number; phase: number; started: number }
   /** Sound Made Solid: a ring-wave's footstep (its centre, base and birth). */
   echo?: { x: number; y: number; born: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
@@ -1259,6 +1263,14 @@ export function orbitingDebrisPosition(debris: OrbitingDebris, tick: number) {
   }
 }
 
+/** A Washday Wind sail's resting top edge, bobbing two pixels each way. */
+export function washdaySailY(
+  sail: { baseY: number; phase: number },
+  tick: number,
+): number {
+  return sail.baseY + Math.round(Math.sin((tick + sail.phase) * 0.06) * 2)
+}
+
 export function solarGustPhase(gust: SolarGust, tick: number) {
   return (tick + gust.offset) % SOLAR_CYCLE
 }
@@ -1271,6 +1283,8 @@ type Spring = {
   fish?: boolean
   harvest?: number
   sugar?: boolean
+  /** A Washday Wind sail: it bobs about `baseY`, offset by `phase` ticks. */
+  sail?: { baseY: number; phase: number }
   canvasWidth?: number
   ballastSensitive?: boolean
 }
@@ -2102,6 +2116,10 @@ export class PlumberRun implements ArcadeGameInstance {
   laundryDive: { x: number; ticks: number } | null = null
   laundryDives = 0
   laundryDodges = 0
+  laundryTestDodges = 0
+  private laundryTesting = false
+  /** The dragon has cut Laundry Line Leap's Gear line this attempt. */
+  laundryLineCut = false
   private laundryRest = 0
   private reservoir: StageDef['reservoir']
   reservoirTicks = -1
@@ -2314,6 +2332,10 @@ export class PlumberRun implements ArcadeGameInstance {
     taken: boolean
     buoy?: true
     trapeze?: true
+    /** Laundry Line Leap: out of reach on its washing line until a dive cuts it. */
+    hanging?: true
+    /** Falling speed once the line is cut; null at rest. */
+    drop?: number | null
   } | null = null
   gears = new Set<string>()
   gearFlash = 0
@@ -2522,6 +2544,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private liftPhaseOffset = 0
   /** The boss's latest line, shown under the HUD bar until its timer runs out. */
   bossLine: { words: string; timer: number } | null = null
+  dragonRainX: number | null = null
   /** The power the heroine carries; a hit costs it instead of a heart. */
   power: PlumberPower | null = null
   /**
@@ -3638,6 +3661,9 @@ export class PlumberRun implements ArcadeGameInstance {
     this.laundryDive = null
     this.laundryDives = 0
     this.laundryDodges = 0
+    this.laundryTestDodges = 0
+    this.laundryTesting = false
+    this.laundryLineCut = false
     this.laundryRest = 0
     this.reservoir = def.reservoir
     this.reservoirTicks = -1
@@ -4135,6 +4161,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.baronTellTicks = 0
     this.baronLeafCells.clear()
     this.bossLine = null
+    this.dragonRainX = null
     this.locked = false
     let lift = 0
     const teacups: Foe[] = []
@@ -4280,6 +4307,10 @@ export class PlumberRun implements ArcadeGameInstance {
             taken: this.gears.has(stage.code),
             ...(def.buoyGear ? { buoy: true as const } : {}),
             ...(def.trapezeGear ? { trapeze: true as const } : {}),
+            ...(stage.code === LAUNDRY_LINE_LEAP.code &&
+            !this.gears.has(stage.code)
+              ? { hanging: true as const }
+              : {}),
           }
           break
         case 'power-springstep':
@@ -7078,6 +7109,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      (this.stage.code !== LAUNDRY_LINE_LEAP.code ||
+        this.laundryTestDodges >= 3) &&
       !this.mirrorHall &&
       Math.abs(this.goal.x - hero.x) < 16 &&
       hero.y + TALL > this.goal.y - 48 &&
@@ -7139,13 +7172,26 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A closing canopy warns of a dive at a fixed, dodgeable location. */
   private updateLaundryDragon() {
     const chase = LAUNDRY_DRAGON
+    this.dropLaundryGear()
     const col = this.hero.x / TILE
-    if (
-      this.stage.code !== '7-laundry' ||
-      this.activePipeRoom ||
-      col < chase.from ||
-      col >= chase.to
-    ) {
+    if (this.stage.code !== LAUNDRY_LINE_LEAP.code || this.activePipeRoom) {
+      this.laundryDive = null
+      return
+    }
+    const test = LAUNDRY.testLine
+    const onLine =
+      this.ground &&
+      col >= test.from + 0.5 &&
+      col <= test.to + 0.5 &&
+      Math.abs(this.hero.y + TALL - test.row * TILE) < 2
+    const testing = onLine && this.laundryTestDodges < 3
+    if (testing !== this.laundryTesting) {
+      this.laundryDive = null
+      this.laundryRest = 0
+      if (!testing && this.laundryTestDodges < 3) this.laundryTestDodges = 0
+      this.laundryTesting = testing
+    }
+    if (!testing && (col < chase.from || col >= chase.to)) {
       this.laundryDive = null
       return
     }
@@ -7163,17 +7209,94 @@ export class PlumberRun implements ArcadeGameInstance {
     if (strike.ticks === chase.dive) this.sound.play('shoot')
     if (strike.ticks > 0) return
     this.laundryDives++
+    this.cutLaundryGearLine(strike.x)
     if (Math.abs(this.hero.x - strike.x) < chase.radius) {
+      if (testing) this.laundryTestDodges = 0
       this.hurt(this.hero.x < strike.x ? -1 : 1)
     } else {
       this.laundryDodges++
+      if (testing) this.laundryTestDodges++
       this.sound.play('blip')
     }
     this.laundryDive = null
     this.laundryRest = chase.rest
   }
 
+  /** A dive struck anywhere under the Gear line cuts it loose. */
+  private cutLaundryGearLine(x: number) {
+    const gear = this.gear
+    const line = LAUNDRY.gearLine
+    if (!gear?.hanging) return
+    if (x < line.from * TILE || x >= (line.to + 1) * TILE) return
+    delete gear.hanging
+    gear.drop = 0
+    this.laundryLineCut = true
+    playPlumberCue(this.sound, 'portal')
+  }
+
+  /** The cut Gear falls to the last roof, where she can catch or collect it. */
+  private dropLaundryGear() {
+    const gear = this.gear
+    if (!gear || gear.drop === undefined || gear.drop === null) return
+    gear.drop = Math.min(gear.drop + GRAVITY, 9)
+    gear.y += gear.drop
+    const rest = LAUNDRY.row * TILE - 8
+    if (gear.y >= rest) {
+      gear.y = rest
+      gear.drop = null
+    }
+  }
+
+  private renderLaundryGearLine(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== LAUNDRY_LINE_LEAP.code) return
+    const line = LAUNDRY.gearLine
+    const y = line.row * TILE + 6
+    const left = line.from * TILE
+    const right = (line.to + 1) * TILE + 6
+    g.save()
+    g.strokeStyle = '#e8dcc4'
+    g.lineWidth = 1.5
+    g.fillStyle = '#6b4a35'
+    g.fillRect(left - 3, y - 4, 4, 10)
+    g.fillRect(right - 1, y - 4, 4, 10)
+    g.beginPath()
+    if (this.laundryLineCut || this.gears.has(this.stage.code)) {
+      // The two cut ends hang from their posts.
+      g.moveTo(left, y)
+      g.lineTo(left + 4, y + 22)
+      g.moveTo(right, y)
+      g.lineTo(right - 4, y + 22)
+    } else {
+      g.moveTo(left, y)
+      g.quadraticCurveTo((left + right) / 2, y + 10, right, y)
+      const gear = this.gear
+      if (gear?.hanging) {
+        g.moveTo(gear.x, y + 1)
+        g.lineTo(gear.x, gear.y - 6)
+      }
+    }
+    g.stroke()
+    g.restore()
+  }
+
   private renderLaundryDragon(g: CanvasRenderingContext2D) {
+    this.renderLaundryGearLine(g)
+    if (this.stage.code === LAUNDRY_LINE_LEAP.code) {
+      const line = LAUNDRY.testLine
+      const x = Math.max(line.from * TILE + 64, this.camera + 95)
+      if (x < (line.to + 1) * TILE && this.hero.x > (line.from - 8) * TILE) {
+        this.text(
+          g,
+          this.laundryTestDodges >= 3
+            ? 'LINE CLEAR · EXIT OPEN'
+            : `DODGE ON THE LINE · ${this.laundryTestDodges}/3`,
+          x,
+          line.row * TILE - 48,
+          10,
+          '#fff0bb',
+        )
+      }
+    }
     const strike = this.laundryDive
     if (!strike) return
     const chase = LAUNDRY_DRAGON
@@ -8383,13 +8506,14 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     for (const spring of this.springs) {
       if (spring.squash) spring.squash--
+      if (spring.sail) spring.y = washdaySailY(spring.sail, this.tick)
       // The Big Top's trampolines flatten under Ballast Boots. Their solid
       // floor still catches her; lighter powers retain the ordinary bounce.
       if (spring.ballastSensitive && this.power === 'ballast') continue
       if (hero.vy < 0 && !this.ground) continue
       const reach = spring.canvasWidth
         ? spring.canvasWidth / 2
-        : spring.sugar
+        : spring.sugar || spring.sail
           ? 19
           : 12
       if (Math.abs(hero.x - spring.x) > reach) continue
@@ -10628,6 +10752,19 @@ export class PlumberRun implements ArcadeGameInstance {
           sugar: true,
         })
     }
+    if (wild.washdayWind) {
+      // The washing on the lines inflates into floating sails.
+      for (const [i, sail] of wild.washdayWind.sails.entries()) {
+        const y = sail.row * TILE + 10
+        this.springs.push({
+          x: (sail.col + 0.5) * TILE,
+          y,
+          squash: 0,
+          sail: { baseY: y, phase: i * 17 },
+        })
+      }
+      playPlumberCue(this.sound, 'tailwind')
+    }
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
@@ -10678,6 +10815,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.steeping) this.floatTeaCups(wild.steeping)
+    if (wild.clockHands) this.startClockHands(wild.clockHands)
     if (wild.tilt) {
       for (const { col, row } of wild.tilt.ramps)
         this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
@@ -10753,6 +10891,28 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     playPlumberCue(this.sound, 'portal')
     return true
+  }
+
+  private startClockHands(clock: NonNullable<WildwaterDef['clockHands']>) {
+    for (const hand of clock.hands) {
+      const deck: Platform = {
+        kind: 'clock-hand',
+        x: 0,
+        y: 0,
+        w: TILE * 3,
+        baseX: (clock.col + 0.5) * TILE,
+        baseY: clock.row * TILE,
+        sign: 1,
+        dx: 0,
+        dy: 0,
+        clockHand: { ...hand, started: this.tick - this.clockStoppedTicks },
+      }
+      const at = this.platformAt(deck, this.tick - this.clockStoppedTicks)
+      deck.x = at.x
+      deck.y = at.y
+      this.platforms.push(deck)
+    }
+    this.sound.play('blip')
   }
 
   /** Steeping: every floating cup rests on the tea as a boat deck. */
@@ -11132,6 +11292,13 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
+    if (this.wildwater?.clockHands) {
+      if (this.riding?.kind === 'clock-hand') {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((p) => p.kind !== 'clock-hand')
+    }
     if (this.platforms.some((p) => p.kind === 'cup')) {
       // Steeping: the tea drains and the cups settle back onto their shelves.
       if (this.riding?.kind === 'cup') {
@@ -11153,6 +11320,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(cart.deck)
       this.springs = this.springs.filter((spring) => !spring.sugar)
     }
+    if (this.wildwater?.washdayWind)
+      this.springs = this.springs.filter((spring) => !spring.sail)
     if (this.wildwater?.tentCollapse)
       this.springs = this.springs.filter((spring) => !spring.canvasWidth)
     if (this.wildwater?.harvestWind)
@@ -11642,6 +11811,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       gear &&
       !gear.taken &&
+      !gear.hanging &&
       this.gearPressOpen &&
       Math.abs(gear.x - hero.x) < 16 &&
       gear.y > hero.y - 12 &&
@@ -13423,6 +13593,10 @@ export class PlumberRun implements ArcadeGameInstance {
             this.stage.code === '7-f'
           )
             this.sound.play('warn')
+          if (this.stage.code === '7-4' && boss.hp === 2) {
+            this.dragonRainX = Math.max(left + 30, Math.min(right - 30, hero.x))
+            this.sound.play('warn')
+          } else if (this.stage.code === '7-4') this.sound.play('warn')
           if (this.baronArena) this.baronTell(boss)
           if (boss.kind === 'burrow')
             boss.x = Math.max(left, Math.min(right, hero.x))
@@ -13467,9 +13641,22 @@ export class PlumberRun implements ArcadeGameInstance {
             boss.timer = 120
             this.taunt('Drain plugged! Throw a crate from the dry shelf!')
           }
+        } else if (this.stage.code === '7-4' && boss.hp === 2) {
+          if (this.dragonRainX !== null && boss.timer % 20 === 0) {
+            const x = this.dragonRainX
+            if (Math.abs(hero.x - x) < 27) this.hurt(hero.x < x ? -1 : 1)
+            this.sound.play('shoot')
+          }
+          if (boss.timer <= 0) {
+            this.dragonRainX = null
+            boss.y = boss.floor
+            boss.state = 'recover'
+            boss.timer = 180
+          }
         } else if (boss.kind === 'dive') {
-          const lo = left + 24
-          const hi = right - 30
+          const cage = this.stage.code === '7-4' && boss.hp === 1
+          const lo = cage ? Math.max(left + 24, boss.home - 144) : left + 24
+          const hi = cage ? Math.min(right - 30, boss.home + 104) : right - 30
           boss.x = Math.max(lo, Math.min(hi, boss.x + boss.vx))
           if (boss.x <= lo || boss.x >= hi) {
             boss.state = 'recover'
@@ -13709,9 +13896,16 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       this.sound.play('boom')
     } else if (boss.kind === 'dive') {
+      if (this.stage.code === '7-4' && boss.hp === 2) {
+        boss.timer = 80
+        boss.y = boss.floor - 112
+        this.sound.play('shoot')
+        return
+      }
       boss.timer = 999
       boss.dir = this.hero.x < boss.x ? -1 : 1
-      boss.vx = boss.dir * 4.4
+      boss.vx =
+        boss.dir * (this.stage.code === '7-4' && boss.hp === 1 ? 5.4 : 4.4)
       this.sound.play('shoot')
     } else if (boss.kind === 'gale') {
       boss.timer = 90
@@ -14184,6 +14378,10 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
+    if (this.stage.code === '7-4') {
+      this.dragonRainX = null
+      boss.y = boss.floor
+    }
     if (this.duchessArena && boss.hp === 1) this.releaseDuchessWheel(boss)
     this.taunt(
       boss.hp > 1
@@ -14398,6 +14596,30 @@ export class PlumberRun implements ArcadeGameInstance {
     if (boss && this.locked && boss.state !== 'defeat')
       return this.pilotBoss(input)
     if (this.runnerOn) return this.pilotRunner(input)
+    if (
+      this.stage.code === LAUNDRY_LINE_LEAP.code &&
+      this.laundryTestDodges < 3
+    ) {
+      const line = LAUNDRY.testLine
+      const col = this.hero.x / TILE
+      if (col >= line.from - 3) {
+        const middle = (line.from + line.to + 1) / 2
+        if (this.laundryTesting) {
+          const strike = this.laundryDive
+          if (
+            strike &&
+            Math.abs(this.hero.x - strike.x) < LAUNDRY_DRAGON.radius + 12
+          ) {
+            input.held[strike.x / TILE < middle ? 'right' : 'left'] = true
+          }
+        } else {
+          input.held[col < middle ? 'right' : 'left'] = true
+          input.held.a = true
+          if (this.ground) input.pressed.a = true
+        }
+        return input
+      }
+    }
     const hero = this.hero
     const feet = hero.y + TALL
     if (!this.ground) {
@@ -14996,6 +15218,14 @@ export class PlumberRun implements ArcadeGameInstance {
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
     if (p.echo) return this.ringWaveAt(p, t)
+    if (p.clockHand) {
+      const { radius, period, phase, started } = p.clockHand
+      const angle = (2 * Math.PI * (t - started)) / period + phase
+      return {
+        x: p.baseX + Math.sin(angle) * radius * TILE - p.w / 2,
+        y: p.baseY + Math.cos(angle) * radius * TILE,
+      }
+    }
     if (p.trapeze) {
       const { radius, period } = p.trapeze
       const angle = 0.4 * Math.sin((2 * Math.PI * t) / period)
@@ -15279,6 +15509,19 @@ export class PlumberRun implements ArcadeGameInstance {
       return input
     }
     if (boss.kind === 'dive') {
+      if (
+        this.stage.code === '7-4' &&
+        boss.hp === 2 &&
+        this.dragonRainX !== null
+      ) {
+        const x = this.dragonRainX
+        if (Math.abs(hero.x - x) < 42) {
+          const right = (this.stage.cols - 2) * TILE
+          const escapeRight = x < right - 64
+          input.held[escapeRight ? 'right' : 'left'] = true
+        }
+        return input
+      }
       const coming =
         boss.state === 'burst' && Math.sign(hero.x - boss.x) === boss.dir
       if (coming && Math.abs(dx) < 84 && this.ground) {
@@ -19916,6 +20159,15 @@ export class PlumberRun implements ArcadeGameInstance {
             continue
           }
           if (this.wildwaterCells.has(row * this.stage.cols + col)) {
+            if (this.stage.code === '8-2') {
+              g.fillStyle = this.highContrast ? '#fff' : '#c6a36d'
+              g.fillRect(x, y, TILE, 9)
+              g.fillStyle = this.highContrast ? '#000' : '#614629'
+              g.fillRect(x + 1, y + 2, TILE - 2, 6)
+              g.fillStyle = this.highContrast ? '#fff' : '#f5dd9e'
+              g.fillRect(x + 5, y + 4, 6, 2)
+              continue
+            }
             g.fillStyle = this.wildwater?.bloomPistons ? '#529c50' : '#8deeff'
             g.fillRect(x, y, TILE, 4)
             g.fillStyle = this.wildwater?.bloomPistons ? '#b6ed85' : '#e6fbff'
@@ -21201,6 +21453,22 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderGhostShip(g, p)
         continue
       }
+      if (p.kind === 'clock-hand') {
+        g.strokeStyle = '#b48b50'
+        g.lineWidth = 5
+        g.beginPath()
+        g.moveTo(p.baseX, p.baseY)
+        g.lineTo(p.x + p.w / 2, p.y + 4)
+        g.stroke()
+        g.fillStyle = '#f6cc83'
+        g.fillRect(p.x, p.y, p.w, 6)
+        g.fillStyle = '#624533'
+        g.fillRect(p.x + 3, p.y + 3, p.w - 6, 3)
+        g.beginPath()
+        g.arc(p.baseX, p.baseY, 6, 0, Math.PI * 2)
+        g.fill()
+        continue
+      }
       if (p.kind === 'cup') {
         this.renderTeaCup(g, p)
         continue
@@ -21365,6 +21633,10 @@ export class PlumberRun implements ArcadeGameInstance {
         // Same 38px bounce footprint as the code-drawn cloud; squash on bounce.
         const h = 22 * squash
         g.drawImage(sugarCloud.canvas, spring.x - 19, spring.y - h, 38, h)
+        continue
+      }
+      if (spring.sail) {
+        this.drawWashdaySail(g, spring.x, spring.y, squash)
         continue
       }
       if (spring.sugar) {
@@ -22667,6 +22939,39 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /**
+   * A Washday Wind sail: a sheet off the laundry line, bellied out by the
+   * wind, pegged at both top corners. `y` is its spring base, 10 px under
+   * the bounce edge; it flattens for a moment when she bounces.
+   */
+  private drawWashdaySail(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    squash: number,
+  ) {
+    const top = y - 10
+    const belly = (7 + Math.sin(this.tick / 9 + x / 30) * 2) * squash
+    const sheets = ['#f4efe2', '#9fd4e8', '#f2c46b', '#e99aa8']
+    g.fillStyle = sheets[Math.floor(x / TILE) % sheets.length]!
+    g.beginPath()
+    g.moveTo(x - 18, top)
+    g.lineTo(x + 18, top)
+    g.quadraticCurveTo(x + 22, top + belly + 4, x + 14, top + belly + 10)
+    g.quadraticCurveTo(x, top + belly + 14, x - 14, top + belly + 10)
+    g.quadraticCurveTo(x - 22, top + belly + 4, x - 18, top)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = 'rgba(40, 52, 70, 0.45)'
+    g.lineWidth = 1
+    g.stroke()
+    g.fillStyle = '#7a5a3a'
+    g.fillRect(x - 19, top - 3, 3, 5)
+    g.fillRect(x + 16, top - 3, 3, 5)
+    g.fillStyle = '#e7e2d4'
+    g.fillRect(x - 18, top - 1, 36, 2)
+  }
+
   private renderWildwater(g: CanvasRenderingContext2D) {
     const wild = this.wildwater
     if (!wild || this.wildwaterSpent) return
@@ -23827,6 +24132,61 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
+    if (this.stage.code === '7-4' && boss.hp > 0 && this.locked) {
+      if (boss.hp === 1) {
+        const left = Math.max(
+          ((this.stage.gate ?? 0) + 3) * TILE + 24,
+          boss.home - 144,
+        )
+        const right = Math.min(
+          (this.stage.cols - 2) * TILE - 30,
+          boss.home + 104,
+        )
+        g.strokeStyle = '#a17b49'
+        g.lineWidth = 3
+        for (let x = left; x <= right; x += 24) {
+          g.beginPath()
+          g.moveTo(x, boss.floor - 176)
+          g.lineTo(x, boss.floor)
+          g.stroke()
+        }
+        g.fillStyle = '#d7ad6b'
+        g.fillRect(left, boss.floor - 176, right - left, 5)
+      }
+      if (this.dragonRainX !== null) {
+        const x = this.dragonRainX
+        g.fillStyle =
+          boss.state === 'tell'
+            ? 'rgba(255, 209, 140, 0.2)'
+            : 'rgba(127, 209, 255, 0.35)'
+        g.fillRect(x - 27, boss.floor - 176, 54, 176)
+        if (boss.state === 'burst') {
+          g.strokeStyle = '#b9ebff'
+          g.lineWidth = 2
+          for (let k = 0; k < 7; k++) {
+            const y = boss.floor - 176 + ((this.tick * 7 + k * 27) % 176)
+            g.beginPath()
+            g.moveTo(x - 22 + k * 7, y - 10)
+            g.lineTo(x - 22 + k * 7, y)
+            g.stroke()
+          }
+        }
+      }
+      this.text(
+        g,
+        boss.state === 'recover'
+          ? 'CANOPY OPEN · STRIKE'
+          : boss.hp === 2
+            ? 'RAIN · CLEAR THE MARKED LANE'
+            : boss.hp === 1
+              ? 'BELL CAGE · QUICK DIVE'
+              : 'CANOPY CLOSING · JUMP',
+        boss.home,
+        boss.floor - 190,
+        10,
+        '#ffe08a',
+      )
+    }
     if (this.stage.code === '7-f' && boss.hp > 0) {
       if (this.steepwellBoiling) {
         g.fillStyle = 'rgba(255, 172, 88, 0.7)'

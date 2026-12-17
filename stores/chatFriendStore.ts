@@ -2,7 +2,12 @@
 //
 // Chat Friend texting (chat-friend phase 1): threads with preset bots and
 // Characters, sending texts, and following each reply's real receipt
-// (Delivered, Read, typing) by polling the open thread.
+// (Delivered, Read, typing) by polling the open thread. On the Serendipity
+// page it also browses Characters, bots and narrators to add, saves fresh
+// partners people design, and queues the art request for a fresh avatar.
+// Serendipity encounters: deal a chance encounter or a crossover, pass on
+// one for the next ("Next"), keep one, and follow a drifting chat when
+// someone new walks in.
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
@@ -12,6 +17,17 @@ import {
   type ChatPartnerCard,
   type PartnerActivity,
 } from '@/utils/chatFriend'
+import {
+  freshAvatarPrompt,
+  type ChatCompanionMode,
+  type ChatPartnerSource,
+  type FreshPartnerInput,
+} from '@/utils/chatFriendPartners'
+import type {
+  ChatScene,
+  EncounterKind,
+  SceneGuest,
+} from '@/utils/chatFriendEncounter'
 
 export type ChatFriendMessage = {
   id: number
@@ -22,6 +38,8 @@ export type ChatFriendMessage = {
   expression: string | null
   status: string
   error: string | null
+  speaker?: string | null
+  linkThreadId?: number | null
   pending?: boolean
 }
 
@@ -34,19 +52,46 @@ export type ChatFriendThreadSummary = {
   lastMessageAt: string | null
   lastMessage: ChatFriendMessage | null
   activity: PartnerActivity
+  origin?: string
+  originLabel?: string
+  sceneLine?: string | null
+}
+
+type PartnerShelves = {
+  presets: ChatPartnerCard[]
+  bots: ChatPartnerCard[]
+  narrators: ChatPartnerCard[]
+  characters: ChatPartnerCard[]
 }
 
 type ThreadDetail = {
   enabled: boolean
-  thread: { id: number; isFavorite: boolean; favoriteOrder: number | null }
+  thread: {
+    id: number
+    isFavorite: boolean
+    favoriteOrder: number | null
+    origin?: string
+    originLabel?: string
+    scene?: ChatScene | null
+    drift?: boolean
+    canDrift?: boolean
+    passed?: boolean
+    opening?: boolean
+  }
   partner: ChatPartnerCard
+  host?: ChatPartnerCard | null
+  guest?: SceneGuest | null
+  walkedIn?: { threadId: number; name: string } | null
   expressionArt: Record<string, string>
   messages: ChatFriendMessage[]
   activity: PartnerActivity
   awayLine: string | null
   canEditAwayLines: boolean
   awayLines: string[]
+  canDrawAvatar?: boolean
+  avatarLook?: string
   calls?: {
+    available?: boolean
     voice: string
     protectArt: boolean
     liveCallId: number | null
@@ -68,6 +113,15 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const presets = ref<ChatPartnerCard[]>([])
   const characters = ref<ChatPartnerCard[]>([])
   const partnerSearch = ref('')
+  const browseSource = ref<ChatPartnerSource>('character')
+  const browseSearch = ref('')
+  const browseResults = ref<ChatPartnerCard[]>([])
+  const browsing = ref(false)
+  const savingFresh = ref(false)
+  const avatarBusy = ref(false)
+  const avatarNotice = ref('')
+  const dealing = ref<EncounterKind | null>(null)
+  let browseGeneration = 0
   const active = ref<ThreadDetail | null>(null)
   const pendingTexts = ref<ChatFriendMessage[]>([])
   const loading = ref(false)
@@ -101,6 +155,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     const last = [...(active.value?.messages ?? [])]
       .reverse()
       .find((row) => row.sender === 'PARTNER' && row.expression)
+    const guest = active.value?.guest
+    if (guest && last?.speaker === guest.key) return guest.imagePath
     const wanted =
       active.value?.activity === 'typing' ? 'THINKING' : last?.expression
     return (
@@ -109,6 +165,23 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       active.value?.partner.imagePath ||
       null
     )
+  })
+  const activeSpeaker = computed(() => {
+    const detail = active.value
+    if (!detail?.guest) return null
+    const last = [...detail.messages]
+      .reverse()
+      .find((row) => row.sender === 'PARTNER')
+    if (last?.speaker === detail.guest.key)
+      return { name: detail.guest.name, imagePath: detail.guest.imagePath }
+    return {
+      name: detail.host?.name ?? detail.partner.name,
+      imagePath: detail.host?.imagePath ?? detail.partner.imagePath,
+    }
+  })
+  const isEncounter = computed(() => {
+    const origin = active.value?.thread.origin
+    return !!origin && origin !== 'DIRECT'
   })
   const lastUserTextId = computed(() => {
     const rows = active.value?.messages ?? []
@@ -189,6 +262,118 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  async function browsePartners(
+    source: ChatPartnerSource,
+    search: string,
+    mode: ChatCompanionMode,
+  ) {
+    if (!allowed.value) return
+    const generation = ++browseGeneration
+    browseSource.value = source
+    browseSearch.value = search
+    browsing.value = true
+    try {
+      const params = new URLSearchParams({ source, mode })
+      if (search.trim()) params.set('q', search.trim())
+      const response = await performFetch<PartnerShelves>(
+        '/api/chat-threads/partners?' + params.toString(),
+        { cache: 'no-store' },
+      )
+      if (generation !== browseGeneration) return
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not load chat partners.'
+        return
+      }
+      const shelf =
+        source === 'bot'
+          ? 'bots'
+          : source === 'narrator'
+            ? 'narrators'
+            : 'characters'
+      browseResults.value = response.data[shelf]
+    } finally {
+      if (generation === browseGeneration) browsing.value = false
+    }
+  }
+
+  async function requestAvatar(
+    botId: number,
+    look: string,
+    name: string,
+    isMature: boolean,
+  ): Promise<boolean> {
+    if (avatarBusy.value || !look.trim()) return false
+    avatarBusy.value = true
+    avatarNotice.value = ''
+    try {
+      const response = await performFetch<{ jobId: number; status: string }>(
+        '/api/art/enqueue',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            promptString: freshAvatarPrompt(look, name),
+            isMature,
+            entityArt: {
+              entityType: 'bot',
+              entityId: botId,
+              field: 'avatarImage',
+              preserveOriginal: false,
+              mode: 'recreate',
+            },
+          }),
+        },
+      )
+      if (!response.success || !response.data?.jobId) {
+        error.value =
+          response.message || 'The avatar art request did not go through.'
+        return false
+      }
+      avatarNotice.value = `Avatar queued as ArtJob ${response.data.jobId}. It shows up here when the picture is done.`
+      return true
+    } finally {
+      avatarBusy.value = false
+    }
+  }
+
+  async function createFreshPartner(
+    input: FreshPartnerInput,
+    drawAvatar: boolean,
+  ): Promise<boolean> {
+    if (savingFresh.value) return false
+    savingFresh.value = true
+    error.value = ''
+    avatarNotice.value = ''
+    try {
+      const response = await performFetch<{ partner: ChatPartnerCard }>(
+        '/api/chat-threads/partners',
+        { method: 'POST', body: JSON.stringify(input) },
+      )
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not save the new partner.'
+        return false
+      }
+      const card = response.data.partner
+      await openPartner(card)
+      if (drawAvatar && input.look)
+        await requestAvatar(card.id, input.look, card.name, card.isMature)
+      return true
+    } finally {
+      savingFresh.value = false
+    }
+  }
+
+  async function redrawActiveAvatar(): Promise<boolean> {
+    const thread = active.value
+    if (!thread?.canDrawAvatar || !thread.avatarLook) return false
+    return requestAvatar(
+      thread.partner.id,
+      thread.avatarLook,
+      thread.partner.name,
+      thread.partner.isMature,
+    )
+  }
+
   async function initialize() {
     if (!allowed.value) return
     loading.value = true
@@ -209,7 +394,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     stopPolling()
     if (!import.meta.client || !active.value) return
     const waiting =
-      active.value.activity !== 'idle' || pendingTexts.value.length > 0
+      active.value.activity !== 'idle' ||
+      pendingTexts.value.length > 0 ||
+      !!active.value.thread.opening
     pollTimer = setTimeout(
       () => {
         void refreshActive()
@@ -230,9 +417,16 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       lastMessageAt: last?.createdAt ?? row?.lastMessageAt ?? null,
       lastMessage: last,
       activity: detail.activity,
+      origin: detail.thread.origin,
+      originLabel: detail.thread.originLabel,
+      sceneLine: detail.thread.scene
+        ? detail.thread.scene.location.title +
+          ' · ' +
+          detail.thread.scene.vibe.title
+        : null,
     }
     if (row) Object.assign(row, summary)
-    else threads.value.unshift(summary)
+    else if (!detail.thread.passed) threads.value.unshift(summary)
   }
 
   async function loadThread(id: number, generation: number) {
@@ -248,6 +442,14 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     active.value = response.data
     enabled.value = response.data.enabled
     mergeSummary(response.data)
+    const walked = response.data.walkedIn
+    if (walked) {
+      void fetchThreads()
+      void openThread(walked.threadId).then(() => {
+        notice.value = walked.name + ' walked in.'
+      })
+      return false
+    }
     return true
   }
 
@@ -292,6 +494,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     stopPolling()
     active.value = null
     pendingTexts.value = []
+    avatarNotice.value = ''
   }
 
   async function send(text: string) {
@@ -383,6 +586,93 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  /** Deals a chance encounter or a crossover and opens it. passThreadId
+   * passes on the encounter it replaces. Returns the new thread id. */
+  async function startEncounter(
+    kind: EncounterKind,
+    mode: ChatCompanionMode,
+    passThreadId: number | null = null,
+  ): Promise<number | null> {
+    if (dealing.value) return null
+    dealing.value = kind
+    error.value = ''
+    notice.value = ''
+    try {
+      const response = await performFetch<{ threadId: number; name: string }>(
+        '/api/chat-threads/encounter',
+        {
+          method: 'POST',
+          body: JSON.stringify({ kind, mode, passThreadId }),
+        },
+      )
+      if (passThreadId && response.success)
+        threads.value = threads.value.filter((row) => row.id !== passThreadId)
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not deal an encounter.'
+        return null
+      }
+      await openThread(response.data.threadId)
+      return response.data.threadId
+    } finally {
+      dealing.value = null
+    }
+  }
+
+  /** Deals the next encounter of the same kind as the open one. */
+  async function nextEncounter(mode: ChatCompanionMode) {
+    const detail = active.value
+    if (!detail || !isEncounter.value) return null
+    const kind: EncounterKind =
+      detail.thread.origin === 'CROSSOVER' ? 'crossover' : 'chance'
+    return startEncounter(kind, mode, detail.thread.id)
+  }
+
+  /** Keeps the open encounter by pinning it to favorites. */
+  async function keepEncounter() {
+    const detail = active.value
+    if (!detail || detail.thread.isFavorite) return
+    await toggleFavorite(detail.thread.id)
+  }
+
+  async function setDrift(next: boolean) {
+    const detail = active.value
+    if (!detail?.thread.canDrift) return
+    const response = await performFetch<{ drift: boolean }>(
+      '/api/chat-threads/' + detail.thread.id,
+      { method: 'PATCH', body: JSON.stringify({ drift: next }) },
+    )
+    if (!response.success || !response.data) {
+      error.value = response.message || 'Could not change drift.'
+      return
+    }
+    if (active.value?.thread.id === detail.thread.id)
+      active.value.thread.drift = response.data.drift
+  }
+
+  /** Someone new walks into the open chat now. */
+  async function walkIn() {
+    const detail = active.value
+    if (!detail?.thread.canDrift || dealing.value) return
+    dealing.value = 'chance'
+    error.value = ''
+    try {
+      const response = await performFetch<{ threadId: number; name: string }>(
+        `/api/chat-threads/${detail.thread.id}/drift`,
+        { method: 'POST' },
+      )
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Nobody could walk in.'
+        return
+      }
+      const walked = response.data
+      void fetchThreads()
+      await openThread(walked.threadId)
+      notice.value = walked.name + ' walked in.'
+    } finally {
+      dealing.value = null
+    }
+  }
+
   async function saveAwayLines(lines: string[]): Promise<boolean> {
     const thread = active.value
     if (!thread?.canEditAwayLines) return false
@@ -408,9 +698,19 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     presets,
     characters,
     partnerSearch,
+    browseSource,
+    browseSearch,
+    browseResults,
+    browsing,
+    savingFresh,
+    avatarBusy,
+    avatarNotice,
+    dealing,
     active,
     activeMessages,
     activeExpression,
+    activeSpeaker,
+    isEncounter,
     lastUserTextId,
     canRetry,
     unreadTotal,
@@ -424,6 +724,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     setEnabled,
     fetchThreads,
     fetchPartners,
+    browsePartners,
+    createFreshPartner,
+    requestAvatar,
+    redrawActiveAvatar,
     openThread,
     openPartner,
     closeThread,
@@ -431,6 +735,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     send,
     retry,
     toggleFavorite,
+    startEncounter,
+    nextEncounter,
+    keepEncounter,
+    setDrift,
+    walkIn,
     saveAwayLines,
     stopPolling,
   }

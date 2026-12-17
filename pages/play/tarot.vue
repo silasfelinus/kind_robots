@@ -112,6 +112,29 @@ const sceneSrc = computed(() =>
   store.worldSrc(sceneKey.value, viewArt.value.src),
 )
 
+// Reuse the selected oracle's delivered illustrations for quest activities.
+// Never substitute a different oracle's room when a selected asset is absent.
+const questArt = computed((): Record<string, string> => {
+  if (!store.settings.sceneArt) return {}
+  return {
+    'reading-visited': store.worldSrc('scenes-hero', TAROT_HERO.src),
+    'spread-drawn': store.worldSrc(
+      'scenes-readings',
+      TAROT_VIEW_ART.readings.src,
+    ),
+    'chart-visited': store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src),
+    'card-studied': store.worldSrc('scenes-deck', TAROT_VIEW_ART.deck.src),
+    'profile-created': store.worldSrc(
+      'scenes-horoscope',
+      TAROT_VIEW_ART.horoscope.src,
+    ),
+    'pack-opened': store.worldSrc(
+      'scenes-collection',
+      TAROT_VIEW_ART.collection.src,
+    ),
+  }
+})
+
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
   const sun = store.transits?.sky.find((point) => point.id === 'sun')
@@ -1224,51 +1247,31 @@ onBeforeUnmount(() => {
       data-testid="tarot-quest-chamber"
     >
       <header class="tarot-quest-portal">
-        <div class="tarot-quest-intro min-w-0">
-          <button
-            class="btn btn-outline btn-sm min-h-10 self-start"
-            type="button"
-            data-testid="tarot-quest-return"
-            @click="view = 'welcome'"
-          >
-            <span aria-hidden="true">←</span> Return to sanctuary
-          </button>
-          <div class="min-w-0">
-            <p class="tarot-label text-xs font-bold uppercase tracking-widest">
-              {{ store.world.title }} · Quest chamber
-            </p>
-            <h2 class="tarot-quest-title font-serif text-primary">
-              Small acts, bright stars
-            </h2>
-            <p class="text-xs sm:text-sm">
-              Follow a little curiosity. Earn quest stars along the way.
-              Moonbeams and packs live in your collection.
-            </p>
-          </div>
-        </div>
-        <figure
-          v-if="store.settings.sceneArt"
-          class="tarot-quest-art"
-          aria-hidden="true"
+        <button
+          class="btn btn-primary btn-sm min-h-10 shrink-0"
+          type="button"
+          data-testid="tarot-quest-return"
+          @click="view = 'welcome'"
         >
-          <img
-            :key="store.worldSrc('scenes-hero', TAROT_HERO.src)"
-            :src="store.worldSrc('scenes-hero', TAROT_HERO.src)"
-            alt=""
-            class="h-full min-h-0 w-full object-contain"
-            @error="store.forgetWorldArt('scenes-hero', $event)"
-          />
-        </figure>
+          <span aria-hidden="true">←</span> Sanctuary
+        </button>
+        <div class="min-w-0">
+          <p class="tarot-label text-xs font-bold uppercase tracking-widest">
+            {{ store.world.title }} · Quest chamber
+          </p>
+          <h2 class="tarot-quest-title font-serif text-primary">
+            Small acts, bright stars
+          </h2>
+        </div>
       </header>
-      <div
-        class="kr-pane-scroll tarot-quest-scroll min-h-0 flex-1"
-        tabindex="0"
-        aria-label="Quest paths and rewards"
-      >
+      <div class="tarot-quest-scroll flex min-h-0 flex-1 flex-col">
         <kr-quest-board
+          :key="store.reader.id"
           game="tarot-studio"
           heading="Your constellation"
           presentation="tarot"
+          :quest-art="questArt"
+          :reward-icon="TAROT_STAR_MARK.src"
           @claimed="store.noteQuestClaimed"
         />
       </div>
@@ -1442,46 +1445,24 @@ onBeforeUnmount(() => {
 }
 
 .tarot-quest-portal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 27%);
-  gap: 0.75rem;
-  padding: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0.45rem 0.65rem;
   flex-shrink: 0;
-  align-items: stretch;
   border: 1px solid var(--color-primary);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   background: var(--color-base-100);
 }
 
-.tarot-quest-portal:not(:has(.tarot-quest-art)) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.tarot-quest-intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
 .tarot-quest-title {
-  font-size: clamp(1.15rem, 3vw, 2rem);
-  line-height: 1.1;
-  margin-block: 0.15rem 0.35rem;
-}
-
-.tarot-quest-art {
-  min-width: 0;
-  min-height: 0;
-  max-height: 8rem;
-  overflow: hidden;
-  border-radius: 0.75rem;
-  background: var(--color-base-300);
-  border: 1px solid var(--color-primary);
+  font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+  line-height: 1.15;
 }
 
 .tarot-quest-scroll {
-  padding: 0.125rem;
+  overflow: hidden;
 }
 
 .tarot-reader[data-reader-world='sprocket'] .tarot-quest-portal,
@@ -1494,16 +1475,6 @@ onBeforeUnmount(() => {
   border-radius: 0.25rem;
   border-style: double;
   border-width: 3px;
-}
-
-@media (max-height: 540px) {
-  .tarot-quest-intro p:last-child {
-    display: none;
-  }
-
-  .tarot-quest-art {
-    max-height: 4rem;
-  }
 }
 
 .tarot-navigation {

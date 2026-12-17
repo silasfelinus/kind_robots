@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
+// t-076: Midnight Plumbing Bazaar. Localized vendor, drain, Wildwater and
+// route-chain witnesses, plus a connected map-to-map ordinary-input replay
+// through the Lantern Row approach.
 import {
   BAZAAR_DRAIN,
+  BAZAAR_LANE_FLAGS,
+  BAZAAR_LANE_STALLS,
+  BAZAAR_LANE_WIDTH,
+  BAZAAR_SPINE,
   BAZAAR_ROADS,
   BAZAAR_FINALES,
   BAZAAR_VENDOR_ROW,
@@ -10,9 +17,13 @@ import {
   MARKET_FOLDS,
   SOLID_BLOCK,
   SOLID_LEDGE,
+  SOLID_GROUND,
   TILE,
+  bazaarLaneFloor,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
+import { nodeReachable } from '../arcade/games/savePlumberOverworld'
+import type { emptyInput } from '../arcade/types'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import {
@@ -54,6 +65,33 @@ for (const deck of decks)
   for (let col = deck.from; col <= deck.to; col++)
     assert.equal(stage.solid[deck.row * stage.cols + col], SOLID_LEDGE)
 assert.equal(valve.row + 1, decks.at(-1)!.row)
+
+// Lantern Row: fourteen stall-roof bays ahead of the inherited spine, each
+// with mandatory elevation jumps, two recovery flags and the spawn on bay 0.
+assert.ok(BAZAAR_LANE_STALLS.length >= 12)
+assert.equal(BAZAAR_SPINE, BAZAAR_LANE_STALLS.length * BAZAAR_LANE_WIDTH)
+assert.ok(stage.start.col < BAZAAR_LANE_WIDTH, 'she starts on Lantern Row')
+for (const [bay, floors] of BAZAAR_LANE_STALLS.entries()) {
+  assert.equal(floors[0], 21)
+  assert.equal(floors.at(-1), 21)
+  for (const [step, floor] of floors.entries()) {
+    const col = bay * BAZAAR_LANE_WIDTH + step * 20 + 2
+    assert.equal(bazaarLaneFloor(col), floor)
+    assert.equal(stage.solid[floor * stage.cols + col], SOLID_GROUND)
+    assert.equal(stage.solid[(floor - 1) * stage.cols + col], 0)
+    if (step > 0) {
+      assert.notEqual(floor, floors[step - 1], 'each step is a jump')
+      assert.ok(floors[step - 1]! - floor <= 3, 'every rise is jumpable')
+    }
+  }
+}
+for (const bay of BAZAAR_LANE_FLAGS)
+  assert.ok(
+    stage.spawns.some(
+      (s) => s.kind === 'checkpoint' && s.col === bay * BAZAAR_LANE_WIDTH + 88,
+    ),
+    `Lantern Row recovery flag in bay ${bay}`,
+  )
 
 for (const heroine of [0, 3]) {
   const run = new PlumberRun({
@@ -114,6 +152,71 @@ for (const heroine of [0, 3]) {
   console.log(
     `Midnight Plumbing Bazaar refusal, heroine ${heroine}: past all three vendors, through the drain to the Bypass Valve in ${((clearedAt - refusedAt) / 60).toFixed(2)} s of real input, zero deaths`,
   )
+}
+
+// Measure the whole course, not the localized vendor and drain beats.
+// No placement or injected clears: ordinary inputs from the map entry.
+for (const heroine of [3, 0]) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine,
+          stage: index,
+          node: '7-3',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          done: ['6-castle', '7-1', '7-2'],
+        },
+      ],
+    }),
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  const pilot = run as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
+  const start = run.tick
+  let spineAt = -1
+  let pennantAt = -1
+  for (let i = 0; i < 60 * 400 && modeOf(run) === 'play'; i++) {
+    run.update(pilot.pilotInput())
+    const col = run.hero.x / TILE
+    if (spineAt < 0 && col >= BAZAAR_SPINE) spineAt = run.tick - start
+    if (pennantAt < 0 && col >= BAZAAR_ROADS[0].vendor)
+      pennantAt = run.tick - start
+  }
+  const seconds = (run.tick - start) / 60
+  console.log(
+    `Midnight Plumbing Bazaar connected heroine ${heroine}: ${seconds.toFixed(2)} s, ${run.deaths} deaths, Lantern Row left at ${(spineAt / 60).toFixed(2)} s, pennant at ${(pennantAt / 60).toFixed(2)} s`,
+  )
+  assert.ok(
+    seconds >= 140 && seconds <= 300,
+    `expanded expert replay: ${seconds}s`,
+  )
+  assert.ok(spineAt >= 60 * 100, 'Lantern Row is played before the spine')
+  assert.ok(pennantAt > spineAt)
+  assert.equal(modeOf(run), 'clear', 'connected course clears unplaced')
+  assert.equal(run.clearedExit, 'normal')
+  assert.equal(run.deaths, 0)
+  assert.equal(run.bazaarRoad, null, 'the ordinary street buys nothing')
+  for (let i = 0; i < 1200 && modeOf(run) !== 'map'; i++) frame(run)
+  assert.equal(modeOf(run), 'map')
+  assert.ok(run.done.has('7-3'))
+  assert.ok(nodeReachable('7-h', run.progress))
+  const save = readPlumberFile(run.save)
+  assert.ok(save.slots[save.active]?.done?.includes('7-3'))
 }
 
 console.log('Midnight Plumbing Bazaar: drain and tower secret input witnesses')

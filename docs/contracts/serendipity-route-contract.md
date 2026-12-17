@@ -236,3 +236,10 @@ filename fallback, while search remains server-authoritative. Never expose
 operator root paths or private library inventory in the browser bundle.
 Unrecognized metadata keys, invalid text and non-audio metadata are rejected.
 No playback session or second index is created by search.
+
+Serendipity's existing Media pane can browse real album and artist groups
+through the authorized Holodeck `/groups` endpoint and open their exact opaque
+IDs through `/items`. The group revision binds the first track request and
+subsequent pages; account/library/filter changes discard stale selections.
+Only validated text labels, counts and opaque IDs appear in the pane.
+Untagged music remains searchable by filename. No playback or second index.

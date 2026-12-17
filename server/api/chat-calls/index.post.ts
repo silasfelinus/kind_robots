@@ -27,6 +27,11 @@ export default defineEventHandler(async (event) => {
     const partner = ref ? await loadChatPartner(auth, ref.kind, ref.id) : null
     if (!thread || !partner)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
+    if (thread.origin === 'CROSSOVER')
+      throw createError({
+        statusCode: 409,
+        message: 'A crossover is texts only, so there is no one to call.',
+      })
     const call = await startCall(auth, thread)
     return {
       success: true,

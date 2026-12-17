@@ -1,8 +1,15 @@
 // /server/api/dreams/index.get.ts
-import { defineEventHandler, getHeader, getQuery } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getHeader,
+  getQuery,
+  setHeader,
+} from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import { validateApiKey } from '@/server/utils/validateKey'
+import { requireAdminApiUser } from '@/server/utils/authGuard'
 import {
   viewerShowsMature,
   viewablePackIds,
@@ -13,6 +20,7 @@ import { parseDreamType } from './index'
 
 type DreamListQuery = {
   take?: string
+  holodeckCatalog?: string
   skip?: string
   includeMature?: string
   includeInactive?: string
@@ -207,6 +215,8 @@ function normalizePositiveInt(value: unknown): number | null {
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery<DreamListQuery>(event)
+    const holodeckCatalog = normalizeBoolean(query.holodeckCatalog)
+    if (holodeckCatalog) setHeader(event, 'Cache-Control', 'private, no-store')
     const authorization = getHeader(event, 'authorization')
 
     let userId: number | null = null
@@ -215,7 +225,19 @@ export default defineEventHandler(async (event) => {
     // off the account now, so the two scalars are no longer enough.
     let viewer: Awaited<ReturnType<typeof validateApiKey>>['user']
 
-    if (authorization?.startsWith('Bearer ')) {
+    if (holodeckCatalog) {
+      const auth = await requireAdminApiUser(event)
+      if (auth.kind !== 'jwt') {
+        throw createError({
+          statusCode: 403,
+          message: 'Signed-in administrator required for Holodeck catalog.',
+        })
+      }
+      // Use the canonical administrator guard, including secondary roles.
+      // The catalog is deliberately limited to active non-mature locations.
+      userId = auth.user.id
+      userRole = 'ADMIN'
+    } else if (authorization?.startsWith('Bearer ')) {
       try {
         const { isValid, user } = await validateApiKey(event)
 
@@ -233,8 +255,8 @@ export default defineEventHandler(async (event) => {
 
     const isAdmin = userRole === 'ADMIN'
     const packIds = userId && !isAdmin ? await viewablePackIds(userId) : []
-    const take = normalizeLimit(query.take)
-    const skip = normalizeSkip(query.skip)
+    const take = holodeckCatalog ? undefined : normalizeLimit(query.take)
+    const skip = holodeckCatalog ? 0 : normalizeSkip(query.skip)
     /*
      * The account decides; the parameter may only NARROW. Silas, 2026-09-18:
      * "if something is mature but public, it should still only be seen by a
@@ -410,9 +432,9 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const where: Prisma.DreamWhereInput = {
-      AND: andFilters,
-    }
+    const where: Prisma.DreamWhereInput = holodeckCatalog
+      ? { dreamType: 'LOCATION', isActive: true, isMature: false }
+      : { AND: andFilters }
 
     const [dreams, count] = await Promise.all([
       prisma.dream.findMany({
@@ -432,7 +454,11 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       message: 'Dreams loaded successfully.',
-      data: await withholdMatureEntities(dreams, !includeMature),
+      data: await withholdMatureEntities(
+        dreams,
+        holodeckCatalog || !includeMature,
+      ),
+      ...(holodeckCatalog ? { meta: { actorId: userId, count } } : {}),
       count,
       statusCode: 200,
     }

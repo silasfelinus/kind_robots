@@ -47,6 +47,9 @@
             {{ model.provider === 'ollama' ? 'Ollama' : 'ComfyUI GGUF' }} ·
             {{ model.quantization }} · {{ checkpointSize(model.sizeBytes) }}
           </span>
+          <span class="text-[11px] font-semibold">
+            {{ model.isMature ? 'Mature' : 'Standard' }}
+          </span>
           <span class="text-[11px] font-semibold" :class="stateClass(model)">
             {{ stateLabel(model) }}
           </span>

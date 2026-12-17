@@ -80,7 +80,7 @@ export default defineEventHandler(async (event) => {
       }
       if (
         Object.keys(body).some(
-          (key) => !['resourceType', 'languageModelManifest'].includes(key),
+          (key) => !['resourceType', 'languageModelManifest', 'isMature'].includes(key),
         )
       ) {
         throw createError({
@@ -88,9 +88,16 @@ export default defineEventHandler(async (event) => {
           message: 'Language model requests accept only a validated manifest.',
         })
       }
+      if (body.isMature !== undefined && typeof body.isMature !== 'boolean') {
+        throw createError({
+          statusCode: 400,
+          message: 'Model maturity must be a boolean.',
+        })
+      }
       const result = await enqueueLanguageModel(
         body.languageModelManifest,
         auth.user.id,
+        body.isMature,
       )
       const statusCode = result.reused ? 200 : 201
       event.node.res.statusCode = statusCode

@@ -5,6 +5,7 @@ import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import {
   chatFriendEnabled,
+  encounterCard,
   ensureReplyJob,
   findOwnThread,
   loadChatPartner,
@@ -15,6 +16,8 @@ import {
   threadActivity,
   threadPartnerRef,
 } from '@/server/utils/chatFriendService'
+import { partnerKey } from '@/utils/chatFriend'
+import { originLabel, parseScene, sceneLine } from '@/utils/chatFriendEncounter'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -40,15 +43,21 @@ export default defineEventHandler(async (event) => {
       if (thread && partner) await ensureReplyJob(auth, thread, partner.system)
     }
     const threads = await prisma.chatThread.findMany({
-      where: { userId: auth.user.id },
+      where: { userId: auth.user.id, passedAt: null },
       orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
       take: 100,
     })
     const cards = await partnerCards(auth, threads)
     const items = []
     for (const thread of threads) {
-      const partner = cards.get(thread.partnerKey)
-      if (!partner) continue
+      const host = cards.get(
+        thread.origin === 'CROSSOVER' && thread.characterId
+          ? partnerKey('CHARACTER', thread.characterId)
+          : thread.partnerKey,
+      )
+      if (!host) continue
+      const partner = encounterCard(host, thread)
+      const scene = parseScene(thread.scene)
       const last = await prisma.chatMessage.findFirst({
         where: { threadId: thread.id },
         orderBy: { id: 'desc' },
@@ -57,6 +66,9 @@ export default defineEventHandler(async (event) => {
       items.push({
         id: thread.id,
         partner,
+        origin: thread.origin,
+        originLabel: originLabel(thread.origin),
+        sceneLine: scene ? sceneLine(scene) : null,
         isFavorite: thread.isFavorite,
         favoriteOrder: thread.favoriteOrder,
         unreadCount: thread.unreadCount,

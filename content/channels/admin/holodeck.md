@@ -20,6 +20,9 @@ tutorial:
     prepare a room draft. Search by title or description, then select a card.
     Use Threshold to return to the landing illustration without losing the draft.
     The art receipts report Loaded only after the browser decodes the image.
+    The Project receipt checks current source placement without changing it.
+    Refresh preserves the selected draft only if the location is still authorized.
+    The location catalog requires a current administrator sign-in and rejects incomplete results.
     Drafts are temporary and never create a live room. Ferngrotto connection,
     persistent room creation, shared avatars and scene editing will become
     available when the room service is connected. The preview is reference art,

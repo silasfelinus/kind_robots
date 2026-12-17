@@ -11,11 +11,9 @@
 import { createError } from 'h3'
 import prisma from './prisma'
 import type { requireVoiceSettingUser } from './characterVoiceSettings'
-import { viewerShowsMature } from './contentAccess'
-import { serendipityChatModels } from './serendipityChatModels'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
-import { chatFriendEnabled } from './chatFriendService'
+import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
 import { historyMessages } from '@/utils/chatFriend'
 import {
   CHAT_CALL_HISTORY,
@@ -339,8 +337,7 @@ export async function ensureCallReplyJob(
     select: { id: true },
   })
   if (!target) return false
-  const models = await serendipityChatModels(viewerShowsMature(auth.user))
-  const model = models.standard
+  const model = await chatFriendModel(auth, thread)
   if (!model) {
     await prisma.chatMessage.updateMany({
       where: { id: target.id, status: 'DELIVERED', textJobId: null },

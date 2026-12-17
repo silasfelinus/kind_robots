@@ -1918,6 +1918,7 @@ model User {
   DailyDreamRequests     DailyDreamRequest[]
   DailyDreamPresets      DailyDreamPreset[]
   DailyDreamPresetBatchLines DailyDreamPresetBatchLine[]
+  DailyDreamRecipeRuns DailyDreamRecipeRun[]
   DailyDreamFeedback DailyDreamFeedback[]
   DailyDreamComments DailyDreamComment[]
   DailyDreamPitchReactions DailyDreamPitchReaction[]
@@ -4284,4 +4285,25 @@ model HolodeckPlayerAvatar {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
+/// and ArtJob queues remain the sole worker admission paths.
+model DailyDreamRecipeRun {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  requestKey    String   @db.VarChar(80)
+  requestDigest String   @db.Char(64)
+  snapshot      Json
+  snapshotDigest String  @db.Char(64)
+  revision      Int      @default(1)
+  status        String   @default("PREPARED") @db.VarChar(32)
+  isPublic      Boolean  @default(false)
+  isMature      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  User          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, requestKey])
+  @@index([userId, id])
 }

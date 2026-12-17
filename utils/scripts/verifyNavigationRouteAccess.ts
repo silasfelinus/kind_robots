@@ -1,3 +1,4 @@
+import { readHolodeckCatalog } from '../holodeck/locationCatalog'
 import assert from 'node:assert/strict'
 import './verifyHolodeckSpatialInventory.test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -1087,6 +1088,58 @@ const holodeckStore = readFileSync('stores/holodeckStore.ts', 'utf8')
 assert.ok(holodeckPage.includes('@click="store.returnToThreshold()"'))
 assert.ok(holodeckPage.includes('holodeck-threshold-art-receipt'))
 assert.ok(holodeckPage.includes('holodeck-picker-art-receipt'))
+assert.ok(holodeckPage.includes('holodeck-project-receipt'))
+assert.ok(holodeckStore.includes("'/api/projects/holodeck'"))
+assert.ok(
+  holodeckStore.includes('project.liveUrl === placementLiveUrl(expected)'),
+)
+assert.ok(holodeckStore.includes('loadedActor === actor'))
+assert.ok(holodeckStore.includes('roomName.value = previous.name'))
 assert.ok(holodeckStore.includes('function returnToThreshold()'))
 assert.ok(existsSync('public/title-art/admin-holodeck.webp'))
 assert.equal(PROJECT_PLACEMENTS.holodeck?.route, '/admin/holodeck')
+
+const catalogLocation = {
+  id: 9,
+  dreamType: 'LOCATION',
+  isActive: true,
+  isMature: false,
+}
+const catalogReceipt = {
+  success: true,
+  data: [catalogLocation],
+  meta: { actorId: 7, count: 1 },
+}
+assert.deepEqual(readHolodeckCatalog(catalogReceipt, 7), [catalogLocation])
+assert.deepEqual(
+  readHolodeckCatalog(
+    { success: true, data: [], meta: { actorId: 7, count: 0 } },
+    7,
+  ),
+  [],
+)
+for (const invalid of [
+  { ...catalogReceipt, success: false },
+  { ...catalogReceipt, meta: undefined },
+  { ...catalogReceipt, meta: { actorId: 8, count: 1 } },
+  { ...catalogReceipt, meta: { actorId: 7, count: 2 } },
+  { ...catalogReceipt, data: [{ ...catalogLocation, isActive: false }] },
+  { ...catalogReceipt, data: [{ ...catalogLocation, isMature: true }] },
+  { ...catalogReceipt, data: [{ ...catalogLocation, dreamType: 'SCENARIO' }] },
+  {
+    ...catalogReceipt,
+    data: [catalogLocation, catalogLocation],
+    meta: { actorId: 7, count: 2 },
+  },
+]) {
+  assert.throws(() => readHolodeckCatalog(invalid, 7))
+}
+assert.ok(holodeckStore.includes("'/api/dreams?holodeckCatalog=true'"))
+const holodeckDreamList = readFileSync('server/api/dreams/index.get.ts', 'utf8')
+assert.ok(holodeckDreamList.includes('await requireAdminApiUser(event)'))
+assert.ok(holodeckDreamList.includes("auth.kind !== 'jwt'"))
+assert.ok(
+  holodeckDreamList.includes(
+    "{ dreamType: 'LOCATION', isActive: true, isMature: false }",
+  ),
+)

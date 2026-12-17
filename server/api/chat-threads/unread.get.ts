@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
     )
     const [totals, stillWaiting] = await Promise.all([
       prisma.chatThread.aggregate({
-        where: { userId: auth.user.id },
+        where: { userId: auth.user.id, passedAt: null },
         _sum: { unreadCount: true },
         _max: { lastMessageAt: true },
       }),

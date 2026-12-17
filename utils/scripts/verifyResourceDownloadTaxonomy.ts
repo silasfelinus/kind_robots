@@ -4,7 +4,7 @@ import { parseReviewedOllamaManifest, reviewedOllamaEntry } from '../../server/u
 import { parseLanguageModelManifest } from '../languageModelManifest'
 import { languageModelLeaseWhere, verifyLanguageModelReceipt } from '../languageModelReceipt'
 import { readFileSync } from 'node:fs'
-import { discoverGgufManifests, languageModelRepository } from '../languageModelDiscovery'
+import { discoverGgufManifests, languageModelRepository, reviewedMatureOllamaTag } from '../languageModelDiscovery'
 import {
   languageModelKey,
   languageModelResourceName,
@@ -390,6 +390,9 @@ assert.ok(retryGuard.includes('languageModelResourceName(existing.languageModelK
 
 const repository = 'Qwen/Qwen3-8B-GGUF'
 assert.equal(languageModelRepository(repository), repository)
+assert.equal(languageModelRepository('another/model-GGUF'), 'another/model-GGUF')
+assert.throws(() => languageModelRepository('publisher/../model'))
+assert.throws(() => languageModelRepository('publisher/model?query=1'))
 assert.throws(() => languageModelRepository('https://untrusted.invalid'))
 const publisher = {
   id: repository,
@@ -466,6 +469,35 @@ assert.deepEqual(
     sizeBytes: 2620, licenseId: 'apache-2.0', quantization: 'Q4_K_M',
   },
 )
+for (const tag of ['qwen3:1.7b', 'qwen2.5:7b', 'mistral:7b', 'dolphin3:8b']) {
+  assert.equal(reviewedOllamaEntry(tag).tag, tag)
+}
+assert.equal(reviewedOllamaEntry('llama2-uncensored:7b').quantization, 'Q4_0')
+assert.equal(reviewedMatureOllamaTag('dolphin3:8b'), true)
+assert.equal(reviewedMatureOllamaTag('llama2-uncensored:7b'), true)
+assert.equal(reviewedMatureOllamaTag('qwen3:4b'), false)
+assert.equal(parseLanguageModelManifest({
+  ...parseReviewedOllamaManifest(reviewedFixture, rawRegistry, null),
+  tag: 'qwen2.5:7b',
+}).kind, 'ollama')
+const multiLicenseRaw = Buffer.from(JSON.stringify({
+  ...registryPayload,
+  layers: [...registryPayload.layers, {
+    digest: 'sha256:' + 'd'.repeat(64),
+    mediaType: 'application/vnd.ollama.image.license',
+    size: 10,
+  }],
+}))
+const multiLicenseFixture = {
+  ...reviewedFixture,
+  manifestPrefix: createHash('sha256').update(multiLicenseRaw).digest('hex').slice(0, 12),
+  additionalLicensePrefixes: ['d'.repeat(12)],
+}
+assert.equal(parseReviewedOllamaManifest(multiLicenseFixture, multiLicenseRaw, null).sizeBytes, 2630)
+assert.throws(() => parseReviewedOllamaManifest({
+  ...multiLicenseFixture,
+  additionalLicensePrefixes: ['e'.repeat(12)],
+}, multiLicenseRaw, null))
 assert.throws(() => reviewedOllamaEntry('https://untrusted.invalid'))
 assert.throws(() => parseReviewedOllamaManifest(reviewedOllamaEntry('qwen3:4b'), rawRegistry, null))
 assert.throws(() => parseReviewedOllamaManifest(reviewedFixture, rawRegistry, 'sha256:' + '0'.repeat(64)))

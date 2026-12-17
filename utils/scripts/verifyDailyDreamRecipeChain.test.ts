@@ -12,6 +12,23 @@ import {
 import { buildDailyDreamCharacterReferenceWorkflow } from '../../server/utils/dailyDreamImageWorkflow'
 import type { DailyDreamResolvedImageModel } from '../../server/utils/dailyDreamImageWorkflow'
 
+import {
+  assertDailyDreamRunReplay,
+  freezeDailyDreamRun,
+  normalizeDailyDreamRunPreparation,
+  planInitialDailyDreamSheetUnits,
+} from '../../server/utils/dailyDreamChainRunContract'
+import { readFileSync } from 'node:fs'
+
+import {
+  directSheetPlan,
+  readSheetSnapshot,
+  assertSheetPin,
+  canCancelDailyDreamSheetJob,
+} from '../../server/utils/dailyDreamSheetExecutionContract'
+import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
+import { derivativeCompletionAttemptMatches } from '../../server/utils/dailyDreamDerivativeClaimContract'
+
 const taxonomies = ['GENRE', 'ANIMAL']
 const text = { lane: 'text', provider: 'agent' }
 const image = { lane: 'image', engine: 'comfy', checkpointId: 41 }
@@ -514,4 +531,335 @@ await assert.rejects(() =>
     resources,
     frozen.receipts.slice(1),
   ),
+)
+const prepared = normalizeDailyDreamRunPreparation(
+  {
+    requestKey: 'run-one',
+    recipe: sheetPlan.recipe,
+    isPublic: false,
+    isMature: false,
+  },
+  taxonomies,
+)
+const frozenSource = [
+  {
+    key: 'characters',
+    artifacts: [9, 7, 12].map((id) => ({ id, digest: 'a'.repeat(64) })),
+  },
+]
+const frozenProfile = [
+  {
+    stepKey: 'sheets',
+    capability: 'character-reference-image',
+    digest: 'b'.repeat(64),
+    state: 'CONFIGURED_UNVERIFIED' as const,
+    reason: 'test',
+  },
+]
+const preparedRun = freezeDailyDreamRun(
+  prepared,
+  7,
+  frozenSource,
+  frozenProfile,
+)
+assert.equal(preparedRun.snapshot.maxArtifacts, 12)
+assert.deepEqual(preparedRun.snapshot.sources, frozenSource)
+assert.deepEqual(preparedRun.snapshot.profiles, [
+  {
+    stepKey: 'sheets',
+    capability: 'character-reference-image',
+    digest: 'b'.repeat(64),
+  },
+])
+assert.equal(
+  freezeDailyDreamRun(prepared, 7, frozenSource, [
+    {
+      ...frozenProfile[0]!,
+      reason: 'changed telemetry',
+      rendererEvidence: 'NAME_ADVERTISED',
+    },
+  ]).snapshotDigest,
+  preparedRun.snapshotDigest,
+)
+assert.notEqual(
+  freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).requestDigest,
+  preparedRun.requestDigest,
+)
+assert.throws(() => freezeDailyDreamRun(prepared, 7, [], frozenProfile))
+assert.throws(() =>
+  freezeDailyDreamRun(
+    prepared,
+    7,
+    [
+      {
+        ...frozenSource[0]!,
+        artifacts: [...frozenSource[0]!.artifacts].reverse(),
+      },
+    ],
+    frozenProfile,
+  ),
+)
+assert.throws(() =>
+  freezeDailyDreamRun(prepared, 7, frozenSource, [
+    { ...frozenProfile[0]!, digest: null },
+  ]),
+)
+assert.throws(() =>
+  normalizeDailyDreamRunPreparation(
+    {
+      requestKey: 'run-one',
+      recipe: sheetPlan.recipe,
+      isPublic: false,
+      isMature: false,
+      snapshot: {},
+    },
+    taxonomies,
+  ),
+)
+const ledgerRow = { ...preparedRun, requestKey: 'run-one' }
+assertDailyDreamRunReplay(ledgerRow, 'run-one', preparedRun.requestDigest)
+assert.throws(() =>
+  assertDailyDreamRunReplay(ledgerRow, 'run-two', preparedRun.requestDigest),
+)
+assert.throws(() =>
+  assertDailyDreamRunReplay(
+    { ...ledgerRow, snapshot: {} },
+    'run-one',
+    preparedRun.requestDigest,
+  ),
+)
+const ledgerRuntime = readFileSync(
+  'server/utils/dailyDreamChainRuns.ts',
+  'utf8',
+)
+assert.match(ledgerRuntime, /userId_requestKey: key/)
+assert.match(ledgerRuntime, /update: \{\}/)
+assert.match(ledgerRuntime, /status: 'PREPARED', revision/)
+assert.ok(!ledgerRuntime.includes('artJob.create'))
+assert.ok(!ledgerRuntime.includes('textJob.create'))
+
+const sheetUnits = planInitialDailyDreamSheetUnits(preparedRun.snapshot)
+assert.equal(sheetUnits.length, 12)
+assert.equal(new Set(sheetUnits.map((unit) => unit.requestKey)).size, 12)
+assert.deepEqual(
+  sheetUnits.map((unit) => unit.characterId),
+  [9, 9, 9, 9, 7, 7, 7, 7, 12, 12, 12, 12],
+)
+assert.deepEqual(
+  sheetUnits.slice(0, 4).map((unit) => unit.ordinal),
+  [1, 2, 3, 4],
+)
+assert.ok(
+  sheetUnits.every(
+    (unit) =>
+      unit.sourceDigest === 'a'.repeat(64) &&
+      unit.profileDigest === 'b'.repeat(64),
+  ),
+)
+assert.deepEqual(
+  planInitialDailyDreamSheetUnits(preparedRun.snapshot),
+  sheetUnits,
+)
+assert.notEqual(
+  planInitialDailyDreamSheetUnits(
+    freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).snapshot,
+  )[0]?.requestKey,
+  sheetUnits[0]?.requestKey,
+)
+const pilotRow = {
+  ...ledgerRow,
+  userId: 7,
+  isPublic: false,
+  isMature: false,
+  status: 'PREPARED',
+}
+assert.equal(readSheetSnapshot(pilotRow).units.length, 12)
+assert.equal(directSheetPlan(preparedRun.snapshot).checkpointId, 41)
+assert.throws(() => readSheetSnapshot({ ...pilotRow, status: 'ACTIVE' }))
+assert.throws(() => readSheetSnapshot({ ...pilotRow, userId: 8 }))
+assert.throws(() =>
+  directSheetPlan({ ...preparedRun.snapshot, recipe: modelPlan.recipe }),
+)
+assert.throws(() =>
+  directSheetPlan({
+    ...preparedRun.snapshot,
+    recipe: {
+      ...preparedRun.snapshot.recipe,
+      steps: [
+        {
+          ...preparedRun.snapshot.recipe.steps[0]!,
+          ingredients: [{ key: 'phrase', type: 'phrase', text: 'red coat' }],
+        },
+      ],
+    },
+  }),
+)
+const pinSource = {
+  characterId: 9,
+  artImageId: 22,
+  sourceImageHash: 'c'.repeat(64),
+  compactPrompt: 'Red fox',
+}
+const pin = {
+  characterId: 9,
+  sourceImageId: 22,
+  sourceImageHash: pinSource.sourceImageHash,
+  promptDigest: sha256(pinSource.compactPrompt),
+}
+assertSheetPin(pin, pinSource)
+assert.throws(() => assertSheetPin(pin, { ...pinSource, artImageId: 23 }))
+assert.throws(() =>
+  assertSheetPin(pin, { ...pinSource, compactPrompt: 'Blue fox' }),
+)
+const first = sheetUnits[0]!
+const pilotUnit = {
+  jobId: 42,
+  deliveredArtImageId: null,
+  receipt: {
+    requestKey: first.requestKey,
+    scope,
+    tag: {
+      version: 1,
+      runKey: first.runKey,
+      stepKey: first.stepKey,
+      characterId: first.characterId,
+      ordinal: first.ordinal,
+      sourceImageId: pin.sourceImageId,
+      sourceImageHash: pin.sourceImageHash,
+      profileDigest: first.profileDigest,
+      workflowDigest: 'd'.repeat(64),
+      seed: Number.parseInt(sha256(first.requestKey).slice(0, 7), 16),
+    },
+  },
+}
+const pilotSnapshot = {
+  ...preparedRun.snapshot,
+  sheetExecution: {
+    version: 1,
+    pins: [pin, { ...pin, characterId: 7 }, { ...pin, characterId: 12 }],
+    units: [pilotUnit],
+  },
+}
+const activePilot = {
+  ...pilotRow,
+  status: 'ACTIVE',
+  snapshot: pilotSnapshot,
+  snapshotDigest: sha256(canonicalJson(pilotSnapshot)),
+}
+assert.equal(readSheetSnapshot(activePilot).execution?.units[0]?.jobId, 42)
+assert.throws(() => readSheetSnapshot({ ...activePilot, status: 'DELIVERED' }))
+const tampered = {
+  ...pilotSnapshot,
+  sheetExecution: {
+    ...pilotSnapshot.sheetExecution,
+    units: [
+      { ...pilotUnit, receipt: { ...pilotUnit.receipt, requestKey: 'other' } },
+    ],
+  },
+}
+assert.throws(() =>
+  readSheetSnapshot({
+    ...activePilot,
+    snapshot: tampered,
+    snapshotDigest: sha256(canonicalJson(tampered)),
+  }),
+)
+const sheetRuntime = readFileSync(
+  'server/utils/dailyDreamSheetExecution.ts',
+  'utf8',
+)
+assert.ok(sheetRuntime.includes('tx.artJob.create'))
+assert.ok(sheetRuntime.includes('snapshotDigest: row.snapshotDigest'))
+assert.match(
+  sheetRuntime,
+  /appendDailyDreamDerivative\(\s*auth,\s*pending\.receipt,\s*job\.id,?\s*\)/,
+)
+assert.ok(sheetRuntime.includes('unit.jobId !== job.id'))
+const claimRuntime = readFileSync('server/api/art/queue/claim.post.ts', 'utf8')
+assert.ok(
+  claimRuntime.includes('await revalidateDailyDreamSheetClaim(candidate)'),
+)
+assert.ok(claimRuntime.includes('completionProofRequired: true'))
+
+const cancellable = {
+  status: 'PENDING',
+  claimedAt: null,
+  claimedBy: null,
+  artImageId: null,
+}
+assert.equal(canCancelDailyDreamSheetJob(cancellable), true)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, status: 'FAILED' }),
+  true,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, status: 'CANCELLED' }),
+  true,
+)
+for (const status of ['RUNNING', 'DONE']) {
+  assert.equal(canCancelDailyDreamSheetJob({ ...cancellable, status }), false)
+}
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, claimedAt: new Date() }),
+  false,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, claimedBy: 'relay' }),
+  false,
+)
+assert.equal(
+  canCancelDailyDreamSheetJob({ ...cancellable, artImageId: 55 }),
+  false,
+)
+assert.ok(sheetRuntime.includes('canCancelDailyDreamSheetJob(job)'))
+assert.ok(sheetRuntime.includes('if (cancelled.count !== 1) changed()'))
+const cancelRuntime = readFileSync(
+  'server/api/daily-dream-studio/recipe-runs/[id]/cancel.post.ts',
+  'utf8',
+)
+assert.ok(cancelRuntime.includes('await requireDailyDreamMember(event)'))
+assert.ok(cancelRuntime.includes('await cancelDailyDreamSheetRun('))
+
+const currentClaim = {
+  status: 'RUNNING',
+  attempts: 2,
+  claimedAt: new Date(),
+  claimedBy: 'relay-a',
+}
+assert.equal(derivativeCompletionAttemptMatches(currentClaim, 2), true)
+assert.equal(derivativeCompletionAttemptMatches(currentClaim, undefined), false)
+const legacyFirstClaim = { ...currentClaim, attempts: 1 }
+assert.equal(
+  derivativeCompletionAttemptMatches(legacyFirstClaim, undefined),
+  true,
+)
+const fencedFirstClaim = {
+  ...legacyFirstClaim,
+  payload: { derivativeAttemptReceiptRequired: true },
+}
+assert.equal(
+  derivativeCompletionAttemptMatches(fencedFirstClaim, undefined),
+  false,
+)
+assert.equal(derivativeCompletionAttemptMatches(fencedFirstClaim, 1), true)
+assert.equal(derivativeCompletionAttemptMatches(fencedFirstClaim, 2), false)
+assert.ok(claimRuntime.includes('derivativeAttemptReceiptRequired: true'))
+for (const wrong of [1, 3, '2', null, 2.5, 0]) {
+  assert.equal(derivativeCompletionAttemptMatches(currentClaim, wrong), false)
+}
+assert.equal(
+  derivativeCompletionAttemptMatches({ ...currentClaim, status: 'FAILED' }, 2),
+  false,
+)
+assert.equal(
+  derivativeCompletionAttemptMatches({ ...currentClaim, claimedAt: null }, 2),
+  false,
+)
+const completionRuntime = readFileSync(
+  'server/api/art/queue/[id]/complete.post.ts',
+  'utf8',
+)
+assert.equal((completionRuntime.match(/where: attemptFence/g) ?? []).length, 2)
+assert.ok(
+  completionRuntime.includes('if (won.count !== 1) throw staleCompletion()'),
 )

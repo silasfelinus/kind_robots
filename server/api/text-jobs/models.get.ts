@@ -26,12 +26,19 @@ export default defineEventHandler(async (event) => {
         description: true,
         isActive: true,
         isPublic: true,
+        isMature: true,
       },
       take: 200,
     })
     return {
       success: true,
-      data: { models: verifiedTextModels(rows) },
+      data: {
+        models: verifiedTextModels(rows).map((model) => ({
+          ...model,
+          isMature:
+            rows.find((row) => row.id === model.resourceId)?.isMature === true,
+        })),
+      },
       statusCode: 200,
     }
   } catch (error) {

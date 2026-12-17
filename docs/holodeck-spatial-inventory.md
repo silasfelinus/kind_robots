@@ -52,3 +52,30 @@ for. This is a static route approximation, not a live Nuxt/Project snapshot.
 An excluded Project cannot hide an independently reachable page from review.
 Explicit callback dispositions override active navigation tabs; family, member
 and child permission fixtures exercise visibility without implying authorization.
+
+Redirect-only Vue pages now have exact source-verified dispositions, separate
+from the front-door redirect configuration. Removed Admin wiki and hidden
+Monstrique are not revived as rooms. The retired Challenges and Daily Dream
+pitch child routes inherit an exclusion only while their exact source parent
+is retired; a missing or changed parent fails back to review. The private
+Deepheart authoring utilities do not create a second game room. The static
+contract prints remaining source review keys (never live Project/user data)
+so subsequent classification work can be driven by actual CI evidence.
+
+The next pass uses the 50 exact review keys reported by contract run 49966483659. The source-inspected direct-only game tabs are private source
+fallbacks, not newly public or retired games; existing cabinet routes group
+under Kind Arcade. Account/payment/messaging and authoring utilities remain
+private source-browser destinations. Legacy content stubs and the source
+sitemap do not create rooms. Explicit tab decisions require matching source
+identity and path, and unknown routes still fail to review. Live authenticated
+Project coverage and actual route resolution are separately required.
+
+Authenticated capture uses the existing Project list endpoint's explicit
+`spatialAudit=true` mode. Unlike the ordinary optionally authenticated public
+list, this mode refuses anonymous/non-admin/non-JWT requests, returns a
+private no-store actor/maturity/page receipt, and orders by stable ID. The
+client pins the current credential in memory, validates every receipt and
+ordered page, rejects identity changes, and avoids modifying the shared
+Project store. This does not establish a transaction-consistent database
+snapshot: concurrent insert/delete remains a limitation. Live capture is
+still required; static zero-review evidence is not live acceptance.

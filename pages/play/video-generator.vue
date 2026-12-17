@@ -651,6 +651,37 @@
               Refresh
             </button>
           </div>
+          <div
+            v-if="videoStore.pendingSubmissionKey"
+            class="space-y-2 rounded-xl border border-warning/40 p-3"
+            role="status"
+          >
+            <p class="text-sm">
+              {{
+                videoStore.submissionMessage ||
+                'A previous submission needs its original receipt.'
+              }}
+            </p>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning"
+              :disabled="
+                videoStore.recoveringSubmission || videoStore.submissionInFlight
+              "
+              @click="videoStore.recoverSubmission()"
+            >
+              Check receipt
+            </button>
+            <button
+              v-if="videoStore.submissionMissing"
+              type="button"
+              class="btn btn-sm btn-ghost"
+              :disabled="videoStore.recoveringSubmission"
+              @click="videoStore.dismissPendingSubmission()"
+            >
+              Dismiss unresolved request
+            </button>
+          </div>
           <p
             v-if="videoStore.history.error"
             class="text-sm text-error"
@@ -1174,6 +1205,7 @@ const downloadFilename = computed(
 const canGenerate = computed(
   () =>
     isLoggedIn.value &&
+    !videoStore.pendingSubmissionKey &&
     (Boolean(firstImage.value) ||
       (engine.value === 'wan' && selectedWanMode.value === 'ti2v')) &&
     !!prompt.value.trim() &&
@@ -1183,6 +1215,7 @@ const canGenerate = computed(
     fps.value > 0,
 )
 const generateLabel = computed(() => {
+  if (videoStore.pendingSubmissionKey) return 'Check receipt in My clips'
   if (runtimeTier.value === 'very-slow') {
     return `Generate ${engine.value.toUpperCase()} clip — very slow`
   }

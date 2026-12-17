@@ -56,7 +56,13 @@ const solid = (col: number, row: number) => stage.solid[row * stage.cols + col]!
 assert.equal(stage.cols, L.width)
 assert.equal(stage.start.row + 1, L.row)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
-assert.ok(L.gaps.length >= 10)
+assert.equal(L.gaps.length, 26)
+assert.ok(L.width >= 1000, 'two substantial rooftop districts')
+assert.ok(L.loft.right < LAUNDRY_DRAGON.from, 'chase begins beyond loft')
+assert.ok(
+  L.gaps.filter((gap) => gap.from >= LAUNDRY_DRAGON.from).length >= 10,
+  'extended forced-scroll chase',
+)
 assert.ok(
   L.gaps.some((gap) => gap.to - gap.from + 1 >= 9),
   'wide gaps',
@@ -75,6 +81,10 @@ for (const [i, gap] of L.gaps.entries()) {
     assert.equal(solid(col, line.row), SOLID_LEDGE, `line ${i} col ${col}`)
   assert.ok(solid(line.from, L.row) && solid(line.to, L.row), 'line overlaps')
 }
+for (let col = L.testLine.from; col <= L.testLine.to; col++)
+  assert.equal(solid(col, L.testLine.row), SOLID_LEDGE, 'final Test line')
+assert.ok(L.testLine.from > LAUNDRY_DRAGON.to)
+assert.ok(L.testLine.to < L.goal)
 const rails = def.switchBlocks!.filter((b) => b.chapel === ROSE_CHAPEL_CODE)
 assert.deepEqual(
   rails.map(({ row, from, to }) => ({ row, from, to })),
@@ -155,6 +165,22 @@ function fromMap(powered: boolean, heroine: number) {
   return run
 }
 
+function dodgeFinalLine(run: PlumberRun) {
+  const line = L.testLine
+  const hearts = run.hearts
+  for (let count = 0; count < 3; count++) {
+    for (let i = 0; i < 180 && !run.laundryDive; i++) frame(run)
+    assert.ok(run.laundryDive, 'wait for the final canopy tell')
+    const target = run.laundryDive!.x / TILE
+    const middle = (line.from + line.to + 1) / 2
+    walkTo(run, target < middle ? target + 4 : target - 4)
+    for (let i = 0; i < 100 && run.laundryDive; i++) frame(run)
+    assert.equal(run.laundryTestDodges, count + 1, 'one more line dodge')
+    assert.equal(feetRow(run), line.row)
+    assert.equal(run.hearts, hearts)
+  }
+}
+
 // Connected clear from the map with ordinary inputs. Unpowered, she hops
 // onto each laundry line and walks it across the gap; powered, she walks
 // the Rose rails and only jumps for the water tower.
@@ -170,7 +196,11 @@ for (const powered of [false, true]) {
   let ticks = 0
   let towerTop = false
   let checkpointTicks = 0
-  while (modeOf(run) === 'play' && ticks < 60 * 200) {
+  while (
+    modeOf(run) === 'play' &&
+    run.hero.x < (L.testLine.from - 1.5) * TILE &&
+    ticks < 60 * 200
+  ) {
     const col = run.hero.x / TILE
     const due = jumpAt.find((at) => col >= at && col < at + 2 && !used.has(at))
     const held: ArcadeButton[] = ['right']
@@ -190,11 +220,20 @@ for (const powered of [false, true]) {
       checkpointTicks = ticks
     ticks++
   }
+  assert.equal(modeOf(run), 'play', 'reach the final line')
+  const testStart = run.tick
+  walkTo(run, L.testLine.from - 1.5)
+  assert.ok(jumpTo(run, L.testLine.from + 2.5, L.testLine.row))
+  dodgeFinalLine(run)
+  for (let i = 0; i < 600 && modeOf(run) === 'play'; i++) frame(run, ['right'])
+  ticks += run.tick - testStart
   assert.equal(modeOf(run), 'clear', `connected clear (${powered})`)
+  assert.equal(run.laundryTestDodges, 3)
   assert.equal(run.deaths, 0)
+  assert.ok(ticks / 60 >= 90, 'clean route is at least a short expert course')
   assert.ok(towerTop, 'climbed the water-tower roof')
   assert.ok(checkpointTicks > 0, 'water-tower checkpoint')
-  assert.ok(run.laundryDives > 0, 'the dragon pursues the connected route')
+  assert.ok(run.laundryDives >= 6, 'the dragon pursues the extended route')
   assert.ok(run.laundryDodges > 0, 'at least one telegraphed dive avoided')
   assert.equal(
     onLine.size,
@@ -206,7 +245,7 @@ for (const powered of [false, true]) {
   assert.ok(run.done.has(LAUNDRY_NODE_ID))
   assert.ok(nodeReachable('7-castle', run.progress))
   console.log(
-    `Laundry Line Leap: ${powered ? 'Rose rails' : 'laundry lines'}, ${(ticks / 60).toFixed(2)} s, ${run.deaths} deaths`,
+    `Laundry Line Leap: ${powered ? 'Rose rails' : 'laundry lines'}, ${(ticks / 60).toFixed(2)} s, ${run.deaths} deaths, Gear line ${run.laundryLineCut ? 'cut' : 'intact'}, Gear ${run.gears.has(def.code) ? 'found' : 'missed'}`,
   )
 }
 
@@ -283,6 +322,8 @@ for (const dodge of [false, true]) {
     frame(run, dodge && i < 18 ? ['right'] : [])
   assert.equal(run.laundryDives, 1)
   assert.equal(run.laundryDodges, dodge ? 1 : 0)
+  assert.ok(run.gear?.hanging, 'a dive away from the Gear line leaves it')
+  assert.equal(run.laundryLineCut, false)
   assert.ok(
     dodge ? Math.abs(run.hero.x - target) >= LAUNDRY_DRAGON.radius : true,
   )
@@ -290,3 +331,207 @@ for (const dodge of [false, true]) {
 console.log(
   'Laundry dragon: closing canopy, fixed dive target and real-input dodge',
 )
+
+// Secret: the Gear hangs from a lone washing line high over the last roof.
+// It is out of reach of an ordinary jump; a dragon dive struck under the
+// line cuts it, and the Gear drops onto the roof ahead of her.
+const gearLine = L.gearLine
+const lastRoof = L.roofs[L.roofs.length - 1]!
+const gearSpawns = stage.spawns.filter((s) => s.kind === 'gear')
+assert.deepEqual(
+  gearSpawns.map(({ col, row }) => ({ col, row })),
+  [{ col: gearLine.gearCol, row: gearLine.row + 1 }],
+)
+assert.ok(gearLine.from >= lastRoof.from && gearLine.to < L.goal)
+assert.ok(
+  gearLine.from >= LAUNDRY_DRAGON.from && gearLine.to < LAUNDRY_DRAGON.to,
+)
+for (let col = gearLine.from; col <= gearLine.to; col++)
+  assert.equal(solid(col, gearLine.row), 0, 'the Gear line is not a ledge')
+// The line is long enough that a heroine held at the scroll edge stays under
+// it for a whole dive cycle.
+const cycle = LAUNDRY_DRAGON.tell + LAUNDRY_DRAGON.dive + LAUNDRY_DRAGON.rest
+assert.ok(((gearLine.to - gearLine.from) * TILE) / LAUNDRY_DRAGON.speed > cycle)
+{
+  // Unreachable: a full jump under the hanging Gear does not take it.
+  const run = fromMap(false, 3)
+  run.hero.x = (gearLine.gearCol + 0.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  frame(run, ['a'], ['a'])
+  let top = run.hero.y
+  for (let i = 0; i < 40; i++) {
+    frame(run, ['a'])
+    top = Math.min(top, run.hero.y)
+  }
+  assert.ok(top < L.row * TILE - HERO_TALL - TILE * 2, 'she jumped')
+  assert.ok(run.gear?.hanging, 'still hanging after the jump')
+  assert.ok(!run.gears.has(def.code), 'the jump cannot reach the Gear')
+}
+{
+  // Real-input lure: she stands under the line's near end as the canopy
+  // closes, runs on with ordinary input, the dive cuts the line behind her
+  // and she collects the falling Gear on the last roof.
+  const run = fromMap(false, 3)
+  run.hero.x = (gearLine.from + 1.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  assert.ok(run.laundryDive, 'the canopy closes over her')
+  const target = run.laundryDive!.x
+  assert.ok(target >= gearLine.from * TILE && target < (gearLine.to + 1) * TILE)
+  let cutAt = -1
+  for (let i = 0; i < 240 && modeOf(run) === 'play'; i++) {
+    frame(run, ['right'])
+    if (cutAt < 0 && run.laundryLineCut) cutAt = i
+    if (run.gears.has(def.code)) break
+  }
+  assert.ok(cutAt >= 0, 'the dive cut the Gear line')
+  assert.equal(run.laundryDodges, 1, 'she outran the dive')
+  assert.equal(run.deaths, 0)
+  assert.ok(run.gears.has(def.code), 'Gear collected after the cut')
+  assert.ok(run.gear?.taken)
+  assert.ok(run.hero.x < L.goal * TILE, 'collected before the goal')
+  console.log(
+    `Laundry Gear: line cut ${cutAt} ticks after the tell, collected at col ${(run.hero.x / TILE).toFixed(1)}`,
+  )
+}
+console.log('Laundry dragon: dive-cut Gear line secret')
+
+// Set her down on the walking row at `col` and let her settle.
+function onRoof(run: PlumberRun, col: number) {
+  run.hero.x = (col + 0.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.equal(feetRow(run), L.row)
+}
+
+// Wildwater, Washday Wind: the Wild Tap on roof 1 inflates the washing into
+// a chain of floating sails. Bouncing sail to sail with ordinary inputs
+// carries her over the next wide gaps to a Pearl no roof jump reaches.
+{
+  const wild = def.wildwater!
+  const W = L.washday
+  assert.equal(wild.name, 'Washday Wind')
+  assert.deepEqual(wild.tap, W.tap)
+  assert.deepEqual(wild.pearl, W.pearl)
+  assert.deepEqual(wild.washdayWind?.sails, W.sails)
+  const tapRoof = L.roofs[1]!
+  assert.ok(W.tap.col > tapRoof.from && W.tap.col < tapRoof.to)
+  assert.equal(W.tap.row, L.row, 'the tap stands on the walking row')
+  assert.ok(W.sails.length >= 5, `${W.sails.length} sails`)
+  assert.ok(
+    W.sails[0]!.col > L.gaps[1]!.from && W.sails[0]!.col < L.gaps[1]!.to,
+  )
+  assert.ok(
+    W.sails.some((s) => s.col >= L.gaps[3]!.from && s.col <= L.gaps[3]!.to),
+    'the chain reaches the third wide gap',
+  )
+  assert.ok(W.pearl.col < LAUNDRY_DRAGON.from, 'well before the dragon')
+
+  const run = fromMap(false, 3)
+  assert.equal(run.springs.filter((s) => s.sail).length, 0, 'no sails yet')
+  onRoof(run, tapRoof.from + 2)
+  walkTo(run, W.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive, 'turn the rooftop Wild Tap')
+  const sails = run.springs.filter((spring) => spring.sail)
+  assert.equal(sails.length, W.sails.length, 'the washing inflates')
+  // A run-up to the roof edge, then one jump onto the first sail.
+  walkTo(run, tapRoof.to - 1)
+  assert.equal(feetRow(run), L.row)
+  let peakFeet = Infinity
+  for (const [index, sail] of sails.entries()) {
+    let bounced = false
+    for (let tick = 0; tick < 160 && run.mode === 'play'; tick++) {
+      const error = sail.x - run.hero.x - run.hero.vx * 5
+      const held: ArcadeButton[] = ['a']
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+      frame(run, held, index === 0 && tick === 0 ? ['a'] : [])
+      peakFeet = Math.min(peakFeet, run.hero.y + HERO_TALL)
+      if (sail.squash === 12 && run.hero.vy < 0) {
+        bounced = true
+        break
+      }
+    }
+    assert.ok(bounced, 'bounced off sail ' + index)
+  }
+  const pearlX = (W.pearl.col + 0.5) * TILE
+  for (let i = 0; i < 120 && run.mode === 'play' && run.wildwaterActive; i++) {
+    const error = pearlX - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+  }
+  assert.ok(run.pearls.has(def.code), 'Washday Wind Pearl collected')
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(!run.springs.some((spring) => spring.sail), 'the sails fold')
+  for (let i = 0; i < 200 && run.mode === 'play' && !run.ground; i++) frame(run)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Washday Wind: ${sails.length} sails bounced, Pearl at col ${W.pearl.col}, she landed on row ${feetRow(run)}`,
+  )
+}
+{
+  // Out of reach without the sails: a full roof jump under the Pearl peaks
+  // below it, so the Wildwater is the only way up.
+  const run = fromMap(false, 3)
+  const W = L.washday
+  const roof = L.roofs.find((r) => W.pearl.col >= r.from && W.pearl.col <= r.to)
+  const standCol = roof ? W.pearl.col + 0.5 : L.gaps[3]!.to + 2.5
+  run.hero.x = standCol * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  frame(run, ['a'], ['a'])
+  let top = run.hero.y
+  for (let i = 0; i < 40; i++) {
+    frame(run, ['a'])
+    top = Math.min(top, run.hero.y)
+  }
+  const pearlY = W.pearl.row * TILE - 10
+  assert.ok(top + HERO_TALL / 2 - pearlY > 18 + TILE, 'jump peaks below it')
+}
+{
+  // A fall ends the Wildwater: the sails fold back onto the lines.
+  const run = fromMap(false, 3)
+  onRoof(run, L.roofs[1]!.from + 2)
+  walkTo(run, L.washday.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(run.springs.some((spring) => spring.sail))
+  run.hero.x = (L.gaps[1]!.from + 4.5) * TILE
+  run.hero.y = (L.row + 1) * TILE
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 200 && run.mode === 'play'; i++) frame(run)
+  assert.notEqual(run.mode, 'play')
+  for (let i = 0; i < 400 && run.mode !== 'play'; i++) frame(run)
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(!run.springs.some((spring) => spring.sail), 'folded on a death')
+}
+console.log('Laundry Wildwater: Washday Wind sails and Pearl')
+
+// Neither reaching the goal below the line nor an ordinary chase dodge
+// substitutes for three successful consecutive dodges on the final line.
+{
+  const run = fromMap(true, 3)
+  onRoof(run, L.goal)
+  for (let i = 0; i < 120; i++) frame(run)
+  assert.equal(modeOf(run), 'play', 'goal remains locked without the Test')
+  assert.equal(run.laundryTestDodges, 0)
+  walkTo(run, L.testLine.to + 2.5)
+  assert.ok(jumpTo(run, L.testLine.to - 2.5, L.testLine.row))
+  for (let i = 0; i < 180 && !run.laundryDive; i++) frame(run)
+  assert.ok(run.laundryDive)
+  const target = run.laundryDive!.x / TILE
+  walkTo(run, target - 4)
+  for (let i = 0; i < 100 && run.laundryDive; i++) frame(run)
+  assert.equal(run.laundryTestDodges, 1)
+  // Stepping off the line forfeits the incomplete Test.
+  walkTo(run, L.testLine.to + 2.5)
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.equal(run.laundryTestDodges, 0)
+  assert.equal(modeOf(run), 'play')
+}
+console.log('Laundry final Test: three line dodges required, no roof bypass')

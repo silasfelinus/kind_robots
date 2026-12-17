@@ -4,6 +4,14 @@ import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import type { DreamWithRelations } from '@/stores/dreamStore'
 import { renderableArtPath } from '@/utils/artImageSrc'
+import {
+  readHolodeckCatalog,
+  type HolodeckCatalogMeta,
+} from '@/utils/holodeck/locationCatalog'
+import {
+  getProjectPlacement,
+  placementLiveUrl,
+} from '@/utils/projectPlacements'
 
 const IDENTITY_ART = { threshold: 289466, picker: 289467 } as const
 type IdentitySlot = keyof typeof IDENTITY_ART
@@ -21,6 +29,10 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     picker: '',
   })
   const showThreshold = ref(true)
+  const projectReceipt = ref<
+    'checking' | 'verified' | 'mismatch' | 'unavailable'
+  >('unavailable')
+  let loadedActor: number | null = null
   const ownedUrls = new Set<string>()
   let requestVersion = 0
 
@@ -30,6 +42,37 @@ export const useHolodeckStore = defineStore('holodeck', () => {
       userStore.isAdmin &&
       userStore.userId === actor
     )
+  }
+
+  async function verifyProjectPresentation(version: number, actor: number) {
+    projectReceipt.value = 'checking'
+    try {
+      const result = await performFetch<{
+        conductorSlug: string | null
+        channelKey: string | null
+        tabKey: string | null
+        liveUrl: string | null
+        isActive: boolean
+      }>('/api/projects/holodeck', { cache: 'no-store' })
+      if (!currentRequest(version, actor)) return
+      if (!result.success || !result.data) {
+        projectReceipt.value = 'unavailable'
+        return
+      }
+      const project = result.data
+      const expected = getProjectPlacement('holodeck')
+      projectReceipt.value =
+        expected &&
+        project.conductorSlug === 'holodeck' &&
+        project.isActive === true &&
+        project.channelKey === expected.channelKey &&
+        project.tabKey === expected.tabKey &&
+        project.liveUrl === placementLiveUrl(expected)
+          ? 'verified'
+          : 'mismatch'
+    } catch {
+      if (currentRequest(version, actor)) projectReceipt.value = 'unavailable'
+    }
   }
 
   async function loadIdentityArt(version: number, actor: number) {
@@ -109,6 +152,8 @@ export const useHolodeckStore = defineStore('holodeck', () => {
 
   function clear() {
     requestVersion++
+    loadedActor = null
+    projectReceipt.value = 'unavailable'
     for (const url of ownedUrls) URL.revokeObjectURL(url)
     ownedUrls.clear()
     identityArt.value = { threshold: '', picker: '' }
@@ -123,15 +168,37 @@ export const useHolodeckStore = defineStore('holodeck', () => {
 
   async function refresh() {
     const actor = userStore.userId
+    // Refresh is not a new draft. Only preserve a same-identity selection,
+    // and only restore it if the fresh authorized catalog still contains it.
+    const previous =
+      actor !== null && loadedActor === actor && userStore.isAdmin
+        ? {
+            id: selectedId.value,
+            name: roomName.value,
+            query: search.value,
+            threshold: showThreshold.value,
+          }
+        : null
     clear()
     if (!userStore.isAdmin || actor === null) return
+    const token = userStore.token || userStore.user?.token
+    if (!token) {
+      error.value = 'Signed-in administrator required.'
+      return
+    }
+    loadedActor = actor
     const version = requestVersion
     loading.value = true
     void loadIdentityArt(version, actor)
+    void verifyProjectPresentation(version, actor)
     try {
-      const result = await performFetch<DreamWithRelations[]>(
-        '/api/dreams?dreamType=LOCATION&includeMature=false',
-      )
+      const result = await performFetch<
+        DreamWithRelations[],
+        HolodeckCatalogMeta
+      >('/api/dreams?holodeckCatalog=true', {
+        cache: 'no-store',
+        headers: { Authorization: `Bearer ${token}` },
+      })
       if (
         version !== requestVersion ||
         !userStore.isAdmin ||
@@ -139,18 +206,21 @@ export const useHolodeckStore = defineStore('holodeck', () => {
       ) {
         return
       }
-      if (!result.success || !Array.isArray(result.data)) {
-        error.value = result.message || 'Location catalog unavailable.'
-        return
-      }
-      locations.value = result.data.filter(
-        (item) =>
-          item.dreamType === 'LOCATION' && item.isActive && !item.isMature,
-      )
-      const first = locations.value[0]
-      if (first) {
-        selectLocation(first.id)
-        showThreshold.value = true
+      locations.value = readHolodeckCatalog(result, actor)
+      const retained = previous
+        ? locations.value.find((item) => item.id === previous.id)
+        : undefined
+      if (retained && previous) {
+        selectedId.value = retained.id
+        roomName.value = previous.name
+        search.value = previous.query
+        showThreshold.value = previous.threshold
+      } else {
+        const first = locations.value[0]
+        if (first) {
+          selectLocation(first.id)
+          showThreshold.value = true
+        }
       }
     } catch {
       if (version === requestVersion) {
@@ -164,6 +234,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
   return {
     locations,
     identityArt,
+    projectReceipt,
     showThreshold,
     selected,
     selectedId,

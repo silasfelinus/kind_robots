@@ -545,6 +545,8 @@ export async function maybeQueueFirstText(
     where: {
       userId,
       muteFirstTexts: false,
+      passedAt: null,
+      origin: { not: 'CROSSOVER' },
       lastMessageAt: { not: null },
     },
     orderBy: [{ isFavorite: 'desc' }, { lastMessageAt: 'desc' }],

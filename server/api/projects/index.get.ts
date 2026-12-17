@@ -1,5 +1,11 @@
 // /server/api/projects/index.get.ts
-import { defineEventHandler, getHeader, getQuery } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getHeader,
+  getQuery,
+  setHeader,
+} from 'h3'
 import type {
   Prisma,
   ProjectPriority,
@@ -8,12 +14,17 @@ import type {
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { validateApiKey } from '~/server/utils/validateKey'
+import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { projectInclude, projectPriorities, projectStatuses } from './index'
 import { userIsAdmin } from '../../utils/authUser'
-import { viewerShowsMature } from '~/server/utils/contentAccess'
+import {
+  viewerShowsMature,
+  type MaturityUser,
+} from '~/server/utils/contentAccess'
 
 type ProjectListQuery = {
   take?: string
+  spatialAudit?: string
   skip?: string
   includeMature?: string
   includeInactive?: string
@@ -37,23 +48,44 @@ function booleanParam(value: unknown): boolean {
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery<ProjectListQuery>(event)
+    const spatialAudit = booleanParam(query.spatialAudit)
+    if (spatialAudit) setHeader(event, 'Cache-Control', 'private, no-store')
     const authorization = getHeader(event, 'authorization')
     let userId: number | null = null
     let isAdmin = false
-    let viewer: Awaited<ReturnType<typeof validateApiKey>>['user']
+    let isJwt = false
+    let viewer: MaturityUser | undefined
 
-    if (authorization?.startsWith('Bearer ')) {
+    if (spatialAudit) {
+      // Use the full server-side user, including persisted maturity consent.
+      // The ordinary lightweight API-key resolver does not load that field.
+      const auth = await requireAdminApiUser(event)
+      userId = auth.user.id
+      isAdmin = auth.isAdmin
+      isJwt = auth.kind === 'jwt'
+      viewer = auth.user
+    } else if (authorization?.startsWith('Bearer ')) {
       try {
         const auth = await validateApiKey(event)
         if (auth.isValid && auth.user) {
           userId = auth.user.id
           isAdmin = userIsAdmin(auth.user)
+          isJwt = auth.kind === 'jwt'
           viewer = auth.user
         }
       } catch {
         userId = null
         isAdmin = false
       }
+    }
+
+    // The ordinary list intentionally permits anonymous fallback. An audit
+    // must never accept that narrower list as a complete administrator capture.
+    if (spatialAudit && (!userId || !isAdmin || !isJwt)) {
+      throw createError({
+        statusCode: userId ? 403 : 401,
+        message: 'A signed-in administrator is required for spatial audit.',
+      })
     }
 
     const and: Prisma.ProjectWhereInput[] = []
@@ -108,12 +140,16 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const take = numberParam(query.take, 100, 250)
+    const skip = numberParam(query.skip, 0, 100000)
     const projects = await prisma.project.findMany({
       where: and.length ? { AND: and } : undefined,
       include: projectInclude,
-      orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }, { title: 'asc' }],
-      take: numberParam(query.take, 100, 250),
-      skip: numberParam(query.skip, 0, 100000),
+      orderBy: spatialAudit
+        ? [{ id: 'asc' }]
+        : [{ priority: 'desc' }, { updatedAt: 'desc' }, { title: 'asc' }],
+      take,
+      skip,
     })
 
     event.node.res.statusCode = 200
@@ -121,6 +157,9 @@ export default defineEventHandler(async (event) => {
       success: true,
       message: 'Projects fetched successfully.',
       data: projects,
+      ...(spatialAudit
+        ? { meta: { actorId: userId, showMature, take, skip } }
+        : {}),
       statusCode: 200,
     }
   } catch (error: unknown) {

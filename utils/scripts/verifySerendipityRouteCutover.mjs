@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
-import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
+import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -420,7 +420,7 @@ const replySpeechStore = fs.readFileSync('stores/serendipityReplySpeechStore.ts'
 assert.match(replySpeechStore, /entry\.localService === true/)
 assert.match(replySpeechStore, /spoken\.has\(jobId\)/)
 assert.match(replySpeechStore, /await listener\.pause\(\)/)
-assert.match(replySpeechStore, /await voice\.playLocalReply\(selected, text, current, completed\)/)
+assert.match(replySpeechStore, /await voice\.playLocalReply\(selected, text, current, completed,/)
 assert.match(replySpeechStore, /user\.user\?\.id === expected\.account/)
 assert.match(replySpeechStore, /!document\.hidden/)
 assert.match(component, /speakChatReply\(\)/)
@@ -428,7 +428,7 @@ assert.match(component, /data-testid="serendipity-reply-speech"/)
 assert.match(component, /replySpeech\.clear\(\)/)
 
 assert.match(store, /async function playDeviceVoice\([\s\S]*?devicePlaybackPlan\(profile, text\)[\s\S]*?await playDevicePlan\(plan\)/)
-assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current, onCompleted\)/)
+assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current, onCompleted, onStarted\)/)
 assert.match(store, /!current\(\) \|\|\s*turn !== playbackGeneration/)
 
 const voiceThemeNames = ['cyberpunk', 'lemonade', 'To the Moon', 'Sun Set', 'Sun-Set']
@@ -487,7 +487,19 @@ assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, 'video'))
 assert.throws(() => parseMediaPage({ ...mediaPage, nextOffset: 4 }, mediaLibrary, 0))
 assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, undefined, 'd'.repeat(64)))
 assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, id: '../private' }] }, mediaLibrary, 0))
+const musicGroup = { id: 'd'.repeat(64), name: 'Night Shift · Silver Robots', count: 2 }
+const groupPage = { revision: mediaPage.revision, groups: [musicGroup], total: 1, nextOffset: null }
+assert.deepEqual(parseMusicGroupPage(groupPage, 0).groups, [musicGroup])
+assert.throws(() => parseMusicGroupPage(groupPage, 0, 'e'.repeat(64)))
+assert.throws(() => parseMusicGroupPage({ ...groupPage, nextOffset: 40 }, 0))
+for (const group of [{ ...musicGroup, count: 0 }, { ...musicGroup, id: '../private' }, { ...musicGroup, name: 'a'.repeat(324) }]) {
+  assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [group] }, 0))
+}
+assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [musicGroup, musicGroup], total: 2 }, 0))
 const mediaStore = fs.readFileSync('stores/serendipityMediaStore.ts', 'utf8')
+assert.match(mediaStore, /parseMusicGroupPage\(data, target, expectedRevision\)/)
+assert.match(mediaStore, /params\.set\('groupId', group\.id\)/)
+assert.match(mediaStore, /revision \?\? group\?\.revision/)
 assert.match(mediaStore, /trustedMediaOrigin\(configuredOrigin\)/)
 assert.match(mediaStore, /parseMediaLibraries\(raw, turn\.expected\.id\)/)
 assert.match(mediaStore, /redirect: 'error'/)
@@ -524,3 +536,10 @@ assert.match(chatStore, /accepted\.value = active/)
 assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
 assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
 assert.match(component, /Resume reply/)
+
+assert.match(chatStore, /startChatTiming\(pending.value.requestId, performance.now\(\)\)/)
+assert.match(chatStore, /observeTiming\(job.id, 'receipt'\)/)
+assert.match(chatStore, /observeTiming\(job.id, 'text'\)/)
+assert.match(store, /utterance.onstart = \(\) => \{/)
+assert.match(replySpeechStore, /if \(current\(\)\) chat.recordSpeechStart\(jobId\)/)
+assert.match(component, /data-testid="serendipity-chat-timing"/)

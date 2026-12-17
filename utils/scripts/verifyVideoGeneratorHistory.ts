@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import type { ArtJob } from '~/prisma/generated/prisma/client'
+import { privateVideoInput, videoDraftIntent } from '../serendipityVideo'
+import {
+  clearPendingVideoReceipt,
+  readPendingVideoReceipt,
+  savePendingVideoReceipt,
+} from '../videoReceiptStorage'
 import {
   summarizeVideoGeneratorJob,
   videoGeneratorMetadata,
@@ -151,6 +157,103 @@ assert.match(
 assert.doesNotMatch(source, /!videoStore.isBusy &&/)
 assert.match(store, /SETTINGS_STORAGE_KEY/)
 assert.match(store, /recentArt.requestId/)
+assert.match(store, /pendingReceipts = reactive\(new Map<number, string>\(\)\)/)
+assert.match(store, /video-generator:\$\{crypto\.randomUUID\(\)\}/)
+assert.match(
+  store,
+  /'\/api\/video\/generate',\s*\{ method: 'POST', body: JSON\.stringify\(body\) \},\s*1,/,
+)
+assert.match(store, /'\/api\/art\/queue\/lookup'/)
+assert.match(store, /job\.requestKey === requestKey/)
+assert.match(store, /if \(revision !== accountRevision\) return/)
+assert.match(source, /!videoStore\.pendingSubmissionKey/)
+assert.match(source, /videoStore\.recoverSubmission\(\)/)
+const privateVideo = {
+  requestKey: 'serendipity-video:12345678-1234-1234-1234-123456789abc',
+  promptString: 'A robot waves',
+  presetId: 'wan-startup-webm',
+  firstImageBase64: '',
+  isMature: false,
+}
+const privatePayload = privateVideoInput(privateVideo)
+assert.equal(privatePayload.isPublic, false)
+assert.equal(privatePayload.engine, 'wan')
+assert.equal(privatePayload.videoWanMode, 'ti2v')
+assert.equal(privatePayload.outputFormat, 'webm')
+assert.equal(privatePayload.projectSlug, 'video-generator')
+assert.equal(
+  privateVideoInput({
+    ...privateVideo,
+    firstImageBase64: 'data:image/png;base64,aGVsbG8=',
+  }).firstImageBase64,
+  'data:image/png;base64,aGVsbG8=',
+)
+for (const patch of [
+  { isPublic: true },
+  { presetId: 'ltx-full-quality' },
+  { requestKey: 'other-key' },
+  { firstImageBase64: 'https://example.test/reference.png' },
+  { isMature: 'true' },
+  { promptString: '' },
+]) {
+  assert.throws(() => privateVideoInput({ ...privateVideo, ...patch }))
+}
+assert.equal(
+  videoDraftIntent('Serendipity: generate a video: Robot waves'),
+  'Robot waves',
+)
+assert.equal(videoDraftIntent('find video Robot waves'), null)
+assert.equal(videoDraftIntent('Can you generate a video?'), null)
+const privateRoute = readFileSync(
+  'server/api/serendipity/video.post.ts',
+  'utf8',
+)
+assert.match(privateRoute, /await requireVoiceSettingUser\(event\)/)
+assert.match(privateRoute, /!viewerShowsMature\(auth.user\)/)
+assert.match(
+  privateRoute,
+  /event\.\$fetch<VideoGenerateResponse, string>\(\s*'\/api\/video\/generate'/,
+)
+const companion = readFileSync('components/pages/serendipity-page.vue', 'utf8')
+assert.match(companion, /SerendipityVideoWorkbench/)
+assert.match(companion, /openVideoDraft\(chatQuestion.value\)/)
+const workbench = readFileSync(
+  'components/serendipity/serendipity-video-workbench.vue',
+  'utf8',
+)
+assert.match(workbench, /@submit.prevent="submit"/)
+assert.match(workbench, /video.generatePrivate\(/)
+assert.doesNotMatch(workbench, /localStorage|sessionStorage/)
+const receiptEntries = new Map<string, string>()
+const receiptStorage = {
+  getItem: (key: string) => receiptEntries.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    receiptEntries.set(key, value)
+  },
+  removeItem: (key: string) => {
+    receiptEntries.delete(key)
+  },
+}
+const receiptKey = privateVideo.requestKey
+const otherKey = 'video-generator:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+assert.equal(savePendingVideoReceipt(receiptStorage, 1, receiptKey), true)
+assert.equal(readPendingVideoReceipt(receiptStorage, 1), receiptKey)
+assert.equal(readPendingVideoReceipt(receiptStorage, 2), '')
+assert.equal(savePendingVideoReceipt(receiptStorage, 1, otherKey), false)
+assert.equal(clearPendingVideoReceipt(receiptStorage, 1, otherKey), false)
+assert.equal(savePendingVideoReceipt(receiptStorage, 2, otherKey), true)
+assert.equal(
+  savePendingVideoReceipt(receiptStorage, 3, 'a private prompt'),
+  false,
+)
+assert.deepEqual([...receiptEntries.values()], [receiptKey, otherKey])
+assert.equal(clearPendingVideoReceipt(receiptStorage, 1, receiptKey), true)
+assert.equal(readPendingVideoReceipt(receiptStorage, 1), '')
+assert.equal(readPendingVideoReceipt(receiptStorage, 2), otherKey)
+assert.throws(() => readPendingVideoReceipt(receiptStorage, -1))
+assert.match(store, /window\.sessionStorage/)
+assert.match(store, /if \(!persistPendingReceipt\(account, requestKey\)\)/)
+assert.match(store, /forgetPendingReceipt\(account, requestKey\)/)
 assert.match(queue, /WAN TI2V for prompt-only video/)
 assert.match(recent, /viewerShowsMature\(preference\)/)
 assert.match(recent, /filter === 'mature'/)

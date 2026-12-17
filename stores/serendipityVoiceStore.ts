@@ -223,6 +223,7 @@ export const useSerendipityVoiceStore = defineStore(
       text: string,
       current: () => boolean,
       onCompleted?: () => void,
+      onStarted?: () => void,
     ) {
       let plan: ReturnType<typeof replySpeechPlan>
       try {
@@ -232,13 +233,14 @@ export const useSerendipityVoiceStore = defineStore(
           'Choose a local voice; long replies remain text.'
         return
       }
-      await playDevicePlan(plan, current, onCompleted)
+      await playDevicePlan(plan, current, onCompleted, onStarted)
     }
 
     async function playDevicePlan(
       plan: ReturnType<typeof devicePlaybackPlan>,
       current: () => boolean = () => true,
       onCompleted?: () => void,
+      onStarted?: () => void,
     ) {
       if (
         !current() ||
@@ -313,6 +315,9 @@ export const useSerendipityVoiceStore = defineStore(
           ),
         }
         granted = null
+        utterance.onstart = () => {
+          if (turn === playbackGeneration && current()) onStarted?.()
+        }
         utterance.onend = () => finish('Playback complete.', true)
         utterance.onerror = () => finish('Local playback failed.')
         synth.speak(utterance)

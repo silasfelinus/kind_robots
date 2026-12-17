@@ -50,10 +50,11 @@
             <icon name="kind-icon:add" class="size-4" />
           </button>
           <nuxt-link
-            v-if="userStore.isAdmin"
-            :to="CHAT_DOCK_FULL_PAGE"
+            :to="fullPageLink"
             class="btn btn-ghost btn-sm btn-square"
-            aria-label="Open the full Chat Friend page"
+            aria-label="Open in Serendipity"
+            title="Open in Serendipity"
+            data-testid="chat-friend-drawer-full-page"
             @click="dock.close()"
           >
             <icon name="kind-icon:expand" class="size-4" />
@@ -147,7 +148,6 @@ import { useRoute } from 'vue-router'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
-import { useUserStore } from '@/stores/userStore'
 import {
   CHAT_DOCK_FULL_PAGE,
   CHAT_DOCK_LONG_PRESS_MS,
@@ -156,8 +156,12 @@ import {
 const dock = useChatFriendDockStore()
 const chat = useChatFriendStore()
 const wake = useChatFriendWakeStore()
-const userStore = useUserStore()
 const route = useRoute()
+
+const fullPageLink = computed(() => ({
+  path: CHAT_DOCK_FULL_PAGE,
+  query: chat.active ? { chat: String(chat.active.thread.id) } : {},
+}))
 
 const anchor: CSSProperties = {
   right: 'calc(var(--sheet-w, 0px) + 0.75rem)',

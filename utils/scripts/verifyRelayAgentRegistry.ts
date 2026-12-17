@@ -330,6 +330,7 @@ const derivativeJob = {
 const capability = {
   supportsInputImages: true,
   supportsCompletionProof: true,
+  supportsDerivativeAttemptReceipt: true,
   engines: ['COMFY'],
   checkpointInventory: inventory,
 }
@@ -340,6 +341,8 @@ assert.ok(dreamDerivativeRelayEligible(derivative, capability, now.getTime()))
 for (const unsupported of [
   { ...capability, supportsInputImages: false },
   { ...capability, supportsCompletionProof: false },
+  { ...capability, supportsDerivativeAttemptReceipt: false },
+  { ...capability, supportsDerivativeAttemptReceipt: undefined },
   { ...capability, engines: ['A1111'] },
   { ...capability, checkpointInventory: null },
   {
@@ -435,3 +438,18 @@ assert.ok(
     'isDreamDerivativeArtPayload(candidate.payload)',
   ),
 )
+
+__resetRelayAgentRegistry()
+recordRelayClaimAttempt({
+  agentId: 'receipt-relay',
+  supportsInputImages: true,
+  supportsDerivativeAttemptReceipt: true,
+  engines: ['COMFY'],
+})
+assert.equal(listRelayAgents()[0]?.supportsDerivativeAttemptReceipt, true)
+recordRelayClaimAttempt({
+  agentId: 'receipt-relay',
+  supportsInputImages: true,
+  engines: ['COMFY'],
+})
+assert.equal(listRelayAgents()[0]?.supportsDerivativeAttemptReceipt, false)

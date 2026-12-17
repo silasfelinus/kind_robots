@@ -8,7 +8,12 @@
 // focused surface.
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
-import { reactive, computed } from 'vue'
+import {
+  clearPendingVideoReceipt,
+  readPendingVideoReceipt,
+  savePendingVideoReceipt,
+} from '@/utils/videoReceiptStorage'
+import { reactive, computed, ref, watch } from 'vue'
 import type { ArtImage } from '~/prisma/generated/prisma/client'
 import { performFetch } from '@/stores/utils'
 import { resolveArtImageSource } from '@/utils/artImageSource'
@@ -18,6 +23,10 @@ import type {
 } from '@/utils/recentArtImages'
 import type { VideoGeneratorJobSummary } from '@/server/utils/videoGeneratorJobs'
 import { artJobRetryNotice } from '@/utils/artJobRetryNotice'
+import {
+  privateVideoInput,
+  type PrivateVideoPreset,
+} from '@/utils/serendipityVideo'
 import type { LoraPick } from '@/utils/loraSelection'
 import type { WanVideoMode } from '@/utils/videoModelResources'
 import type {
@@ -178,6 +187,63 @@ export const useVideoStore = defineStore('videoStore', () => {
     totalCount: 0,
   })
 
+  const activeAccount = computed(() =>
+    userStore.isLoggedIn ? (userStore.user?.id ?? null) : null,
+  )
+  const pendingReceipts = reactive(new Map<number, string>())
+  const submittingAccounts = reactive(new Set<number>())
+  const submissionInFlight = computed(
+    () =>
+      activeAccount.value !== null &&
+      submittingAccounts.has(activeAccount.value),
+  )
+  const pendingSubmissionKey = computed(() =>
+    activeAccount.value === null
+      ? ''
+      : (pendingReceipts.get(activeAccount.value) ?? ''),
+  )
+  const recoveringSubmission = ref(false)
+  const submissionMissing = ref(false)
+  const submissionMessage = ref('')
+  let accountRevision = 0
+
+  function restorePendingReceipt(account: number): void {
+    if (!import.meta.client || pendingReceipts.has(account)) return
+    try {
+      const key = readPendingVideoReceipt(window.sessionStorage, account)
+      if (key) pendingReceipts.set(account, key)
+    } catch {
+      // A submission must still pass the storage preflight below.
+    }
+  }
+
+  function persistPendingReceipt(account: number, key: string): boolean {
+    if (!import.meta.client) return false
+    try {
+      if (!savePendingVideoReceipt(window.sessionStorage, account, key)) {
+        restorePendingReceipt(account)
+        return false
+      }
+      pendingReceipts.set(account, key)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function forgetPendingReceipt(account: number, key: string): boolean {
+    if (pendingReceipts.get(account) !== key || !import.meta.client)
+      return false
+    try {
+      if (!clearPendingVideoReceipt(window.sessionStorage, account, key))
+        return false
+      pendingReceipts.delete(account)
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const selectedJob = computed(
     () => history.jobs.find((job) => job.id === history.selectedJobId) ?? null,
   )
@@ -231,8 +297,40 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.attempts = 0
   }
 
-  async function enqueue(params: GenerateVideoParams): Promise<number> {
+  watch(
+    activeAccount,
+    (account) => {
+      accountRevision += 1
+      reset()
+      history.jobs = []
+      history.selectedJobId = null
+      history.loading = false
+      history.actionId = null
+      history.error = ''
+      history.notice = ''
+      history.page = 1
+      history.pageCount = 1
+      history.totalCount = 0
+      recentArt.requestId += 1
+      recentArt.items = []
+      recentArt.loading = false
+      recentArt.loadingFrameId = null
+      recentArt.error = ''
+      recoveringSubmission.value = false
+      submissionMissing.value = false
+      submissionMessage.value = ''
+      if (account !== null) restorePendingReceipt(account)
+    },
+    { immediate: true, flush: 'sync' },
+  )
+
+  async function enqueue(
+    params: GenerateVideoParams,
+    requestKey: string,
+    privateStudio: boolean,
+  ) {
     const body = {
+      requestKey,
       engine: params.engine,
       presetId: params.presetId ?? undefined,
       promptString: params.promptString,
@@ -267,18 +365,29 @@ export const useVideoStore = defineStore('videoStore', () => {
       projectSlug: params.projectSlug ?? undefined,
     }
 
-    const res = await performFetch<{ jobId: number; status: string }>(
+    if (privateStudio) {
+      return await performFetch<{ jobId: number; status: string }>(
+        '/api/serendipity/video',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            requestKey,
+            promptString: params.promptString,
+            presetId: params.presetId,
+            firstImageBase64: params.firstImageBase64,
+            isMature: params.isMature,
+          }),
+        },
+        1,
+        60_000,
+      )
+    }
+    return await performFetch<{ jobId: number; status: string }>(
       '/api/video/generate',
       { method: 'POST', body: JSON.stringify(body) },
-      2,
+      1,
       60_000,
     )
-
-    if (!res.success || !res.data?.jobId) {
-      throw new Error(res.message || 'Failed to queue the video job.')
-    }
-
-    return res.data.jobId
   }
 
   // `res.success` is false for BOTH "job not started yet" and "the status
@@ -296,9 +405,13 @@ export const useVideoStore = defineStore('videoStore', () => {
   // pollAsyncArtJob.
   const MAX_CONSECUTIVE_POLL_FAILURES = 6 // ~30s of failed status checks
 
-  async function waitForJob(jobId: number): Promise<QueuedJob> {
+  async function waitForJob(
+    jobId: number,
+    revision: number,
+  ): Promise<QueuedJob> {
     let consecutivePollFailures = 0
     while (true) {
+      if (revision !== accountRevision) throw new Error('Account changed.')
       const res = await performFetch<{ job: QueuedJob }>(
         `/api/art/queue/${jobId}`,
         { method: 'GET' },
@@ -306,6 +419,7 @@ export const useVideoStore = defineStore('videoStore', () => {
         20_000,
       )
 
+      if (revision !== accountRevision) throw new Error('Account changed.')
       const job = res.success ? res.data?.job : null
 
       if (
@@ -352,6 +466,7 @@ export const useVideoStore = defineStore('videoStore', () => {
   }
 
   async function loadVideo(artImageId: number): Promise<void> {
+    const revision = accountRevision
     const res = await performFetch<ArtImage>(
       `/api/art/image/${artImageId}?includeImageData=true`,
       { method: 'GET' },
@@ -359,15 +474,39 @@ export const useVideoStore = defineStore('videoStore', () => {
       30_000,
     )
 
+    if (revision !== accountRevision || state.artImageId !== artImageId) {
+      return
+    }
     if (!res.success || !res.data) {
       throw new Error(`Clip ${artImageId} rendered but could not be loaded.`)
     }
+    if (res.data.isMature && !userStore.showMature) return
 
     state.videoSrc = artImageToVideoSrc(res.data)
     state.fileType = (res.data.fileType || '').toLowerCase()
   }
 
-  async function generate(params: GenerateVideoParams): Promise<void> {
+  async function generate(
+    params: GenerateVideoParams,
+    privateStudio = false,
+  ): Promise<void> {
+    const account = activeAccount.value
+    if (account === null) return
+    restorePendingReceipt(account)
+    if (pendingSubmissionKey.value) return
+    const revision = accountRevision
+    const requestKey = privateStudio
+      ? `serendipity-video:${crypto.randomUUID()}`
+      : `video-generator:${crypto.randomUUID()}`
+    if (!persistPendingReceipt(account, requestKey)) {
+      state.status = 'error'
+      state.error =
+        'Cannot save a recoverable receipt in this tab. No render was submitted.'
+      return
+    }
+    submittingAccounts.add(account)
+    submissionMissing.value = false
+    submissionMessage.value = 'Submitting one render request…'
     let submittedJobId: number | null = null
     reset()
     state.status = 'queued'
@@ -375,13 +514,34 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.message = 'Queuing your clip…'
 
     try {
-      const jobId = await enqueue(params)
+      const receipt = await enqueue(params, requestKey, privateStudio).finally(
+        () => {
+          submittingAccounts.delete(account)
+        },
+      )
+      if (revision !== accountRevision) return
+      const jobId = receipt.data?.jobId
+      if (
+        !receipt.success ||
+        typeof jobId !== 'number' ||
+        !Number.isSafeInteger(jobId) ||
+        jobId <= 0
+      ) {
+        submissionMessage.value =
+          'Submission not confirmed. Check the original receipt before generating again.'
+        throw new Error(submissionMessage.value)
+      }
+      submissionMessage.value = forgetPendingReceipt(account, requestKey)
+        ? ''
+        : 'Render accepted. Receipt cleanup failed; check the original receipt before submitting again.'
       submittedJobId = jobId
       state.jobId = jobId
       history.selectedJobId = jobId
       await fetchJobs(1)
+      if (revision !== accountRevision) return
 
-      const job = await waitForJob(jobId)
+      const job = await waitForJob(jobId, revision)
+      if (revision !== accountRevision) return
 
       if (job.status !== 'DONE') {
         throw new Error(
@@ -397,12 +557,14 @@ export const useVideoStore = defineStore('videoStore', () => {
         await loadVideo(job.artImageId)
       }
 
+      if (revision !== accountRevision) return
       if (history.selectedJobId === jobId) {
         state.status = 'done'
         state.message = 'Clip ready.'
       }
       await fetchJobs(1)
     } catch (err) {
+      if (revision !== accountRevision) return
       if (submittedJobId === null || history.selectedJobId === submittedJobId) {
         state.status = 'error'
         state.error = err instanceof Error ? err.message : String(err)
@@ -412,7 +574,99 @@ export const useVideoStore = defineStore('videoStore', () => {
     }
   }
 
+  async function generatePrivate(
+    promptString: string,
+    presetId: PrivateVideoPreset,
+    firstImageBase64: string,
+    isMature: boolean,
+  ): Promise<void> {
+    if (!userStore.isAdmin && !userStore.isFamily) return
+    if (isMature && !userStore.showMature) return
+    const input = privateVideoInput({
+      requestKey: 'serendipity-video:00000000-0000-0000-0000-000000000000',
+      promptString,
+      presetId,
+      firstImageBase64,
+      isMature,
+    })
+    await generate(input, true)
+  }
+
+  async function recoverSubmission(): Promise<void> {
+    const account = activeAccount.value
+    const requestKey = pendingSubmissionKey.value
+    if (
+      account === null ||
+      !requestKey ||
+      recoveringSubmission.value ||
+      submissionInFlight.value
+    )
+      return
+    const revision = accountRevision
+    recoveringSubmission.value = true
+    submissionMissing.value = false
+    try {
+      const res = await performFetch<{
+        jobs: { requestKey: string; jobId: number }[]
+      }>(
+        '/api/art/queue/lookup',
+        { method: 'POST', body: JSON.stringify({ requestKeys: [requestKey] }) },
+        1,
+        20_000,
+      )
+      if (revision !== accountRevision) return
+      if (!res.success || !Array.isArray(res.data?.jobs)) {
+        submissionMessage.value = 'Receipt lookup unavailable. Try again.'
+        return
+      }
+      const receipt = res.data.jobs.find(
+        (job) =>
+          job.requestKey === requestKey &&
+          Number.isSafeInteger(job.jobId) &&
+          job.jobId > 0,
+      )
+      if (!receipt) {
+        submissionMissing.value = true
+        submissionMessage.value =
+          'No receipt found yet. A delayed submission could still appear.'
+        return
+      }
+      submissionMessage.value = forgetPendingReceipt(account, requestKey)
+        ? ''
+        : 'Render found. Receipt cleanup failed; try checking again.'
+      history.selectedJobId = receipt.jobId
+      history.notice = `Recovered render #${receipt.jobId}.`
+      await fetchJobs(1)
+    } catch {
+      if (revision === accountRevision) {
+        submissionMessage.value = 'Receipt lookup unavailable. Try again.'
+      }
+    } finally {
+      if (revision === accountRevision) recoveringSubmission.value = false
+    }
+  }
+
+  function dismissPendingSubmission(): void {
+    const account = activeAccount.value
+    if (
+      account === null ||
+      !submissionMissing.value ||
+      recoveringSubmission.value ||
+      submissionInFlight.value
+    )
+      return
+    if (!forgetPendingReceipt(account, pendingSubmissionKey.value)) {
+      submissionMessage.value = 'Could not clear the saved receipt. Try again.'
+      return
+    }
+    submissionMissing.value = false
+    submissionMessage.value = ''
+    history.notice =
+      'Unresolved request dismissed. Check history for late jobs.'
+  }
+
   async function displaySelectedJob(): Promise<void> {
+    const revision = accountRevision
     const job = selectedJob.value
     if (!job) return
     state.jobId = job.id
@@ -453,7 +707,10 @@ export const useVideoStore = defineStore('videoStore', () => {
         try {
           await loadVideo(job.artImageId)
         } catch (err) {
-          if (history.selectedJobId === job.id) {
+          if (
+            revision === accountRevision &&
+            history.selectedJobId === job.id
+          ) {
             state.error =
               err instanceof Error ? err.message : 'Unable to load saved clip.'
           }
@@ -467,7 +724,9 @@ export const useVideoStore = defineStore('videoStore', () => {
   }
 
   async function fetchJobs(page = history.page): Promise<void> {
-    if (history.loading) return
+    if (history.loading || activeAccount.value === null) return
+    restorePendingReceipt(activeAccount.value)
+    const revision = accountRevision
     history.loading = true
     history.error = ''
     try {
@@ -477,6 +736,7 @@ export const useVideoStore = defineStore('videoStore', () => {
         pageCount: number
         totalCount: number
       }>(`/api/video/jobs?page=${page}`, { method: 'GET' }, 1, 20_000)
+      if (revision !== accountRevision) return
       if (!res.success || !res.data) {
         history.error = res.message || 'Cannot load saved video jobs.'
         return
@@ -499,9 +759,11 @@ export const useVideoStore = defineStore('videoStore', () => {
         reset()
       }
     } catch (err) {
-      history.error = err instanceof Error ? err.message : String(err)
+      if (revision === accountRevision) {
+        history.error = err instanceof Error ? err.message : String(err)
+      }
     } finally {
-      history.loading = false
+      if (revision === accountRevision) history.loading = false
     }
   }
 
@@ -514,7 +776,8 @@ export const useVideoStore = defineStore('videoStore', () => {
   }
 
   async function resubmitJob(id: number): Promise<boolean> {
-    if (history.actionId !== null) return false
+    if (history.actionId !== null || activeAccount.value === null) return false
+    const revision = accountRevision
     history.actionId = id
     history.error = ''
     history.notice = ''
@@ -525,6 +788,7 @@ export const useVideoStore = defineStore('videoStore', () => {
         1,
         60_000,
       )
+      if (revision !== accountRevision) return false
       if (!res.success || !res.data?.jobId) {
         history.error = res.message || 'Could not resubmit the saved render.'
         return false
@@ -534,15 +798,18 @@ export const useVideoStore = defineStore('videoStore', () => {
       await fetchJobs(1)
       return true
     } catch (err) {
-      history.error = err instanceof Error ? err.message : String(err)
+      if (revision === accountRevision) {
+        history.error = err instanceof Error ? err.message : String(err)
+      }
       return false
     } finally {
-      history.actionId = null
+      if (revision === accountRevision) history.actionId = null
     }
   }
 
   async function deleteJob(id: number): Promise<boolean> {
-    if (history.actionId !== null) return false
+    if (history.actionId !== null || activeAccount.value === null) return false
+    const revision = accountRevision
     history.actionId = id
     history.error = ''
     history.notice = ''
@@ -553,6 +820,7 @@ export const useVideoStore = defineStore('videoStore', () => {
         1,
         30_000,
       )
+      if (revision !== accountRevision) return false
       if (!res.success) {
         history.error = res.message || 'Could not remove the saved job.'
         return false
@@ -563,10 +831,12 @@ export const useVideoStore = defineStore('videoStore', () => {
       await fetchJobs()
       return true
     } catch (err) {
-      history.error = err instanceof Error ? err.message : String(err)
+      if (revision === accountRevision) {
+        history.error = err instanceof Error ? err.message : String(err)
+      }
       return false
     } finally {
-      history.actionId = null
+      if (revision === accountRevision) history.actionId = null
     }
   }
 
@@ -606,6 +876,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     isMature: boolean
     isPublic: boolean
   } | null> {
+    const revision = accountRevision
     recentArt.loadingFrameId = artImageId
     recentArt.error = ''
     try {
@@ -615,6 +886,7 @@ export const useVideoStore = defineStore('videoStore', () => {
         2,
         30_000,
       )
+      if (revision !== accountRevision) return null
       if (!res.success || !res.data) {
         throw new Error(
           res.message || `Art image ${artImageId} could not be loaded.`,
@@ -627,16 +899,20 @@ export const useVideoStore = defineStore('videoStore', () => {
       const dataUrl = source.src.startsWith('data:image/')
         ? source.src
         : await blobUrlToDataUrl(source.src)
+      if (revision !== accountRevision) return null
+      if (res.data.isMature && !userStore.showMature) return null
       return {
         dataUrl,
         isMature: res.data.isMature === true,
         isPublic: res.data.isPublic !== false,
       }
     } catch (err) {
-      recentArt.error = err instanceof Error ? err.message : String(err)
+      if (revision === accountRevision) {
+        recentArt.error = err instanceof Error ? err.message : String(err)
+      }
       return null
     } finally {
-      recentArt.loadingFrameId = null
+      if (revision === accountRevision) recentArt.loadingFrameId = null
     }
   }
 
@@ -652,6 +928,14 @@ export const useVideoStore = defineStore('videoStore', () => {
     resultIsImage,
     reset,
     generate,
+    generatePrivate,
+    pendingSubmissionKey,
+    submissionInFlight,
+    recoveringSubmission,
+    submissionMissing,
+    submissionMessage,
+    recoverSubmission,
+    dismissPendingSubmission,
     fetchJobs,
     selectJob,
     resubmitJob,

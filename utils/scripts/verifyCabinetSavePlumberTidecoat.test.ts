@@ -6,8 +6,11 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import {
   SOLID_GROUND,
+  SOLID_LEDGE,
   SOLID_WATER,
   TILE,
+  WORLD_EIGHT,
+  parseStage,
   type StageDef,
 } from '../arcade/games/savePlumberLevels'
 import {
@@ -215,3 +218,116 @@ assert.equal(land.tideKick, 0)
 assert.equal(land.tideKickCooldown, 0)
 
 console.log('Save the Plumber Tidecoat: eight heroines and both pilots passed')
+
+const reservoir = WORLD_EIGHT.find((stage) => stage.code === '8-1')!
+const reservoirStage = parseStage(reservoir)
+assert.equal(reservoir.name, 'Reservoir Assault')
+assert.ok(
+  reservoirStage.spawns.some((spawn) => spawn.kind === 'power-tidecoat'),
+)
+for (const col of [100, 109, 117]) {
+  assert.equal(
+    reservoirStage.solid[19 * reservoirStage.cols + col],
+    SOLID_WATER,
+  )
+  assert.equal(
+    reservoirStage.solid[23 * reservoirStage.cols + col],
+    SOLID_GROUND,
+  )
+}
+
+for (const index of [0, 3]) {
+  const run = new PlumberRun(options, { customLevel: reservoir })
+  run.heroineSeed = seedForRoster(index, () => 0.5)
+  const pickup = run.pickups.find((item) => item.kind === 'tidecoat')!
+  assert.ok(pickup)
+  run.hero = { x: pickup.x, y: pickup.y - 12, vx: 0, vy: 0 }
+  run.update(emptyInput())
+  assert.equal(run.power, 'tidecoat')
+  for (const [col, push] of [
+    [102, -0.8],
+    [109, 1.1],
+    [116, -1.3],
+  ] as const) {
+    run.hero = {
+      x: (col + 0.5) * TILE,
+      y: 19 * TILE,
+      vx: 0,
+      vy: 0,
+    }
+    run.ground = false
+    const x = run.hero.x
+    assert.equal(run.seaCurrentAt(x, run.hero.y + HERO_TALL / 2), push)
+    step(run, 8, [], 'reservoir current')
+    assert.ok((run.hero.x - x) * push > 0, 'current moves the swimmer')
+  }
+
+  run.hero = { x: 100 * TILE + 8, y: 19 * TILE, vx: 0, vy: 0 }
+  run.ground = false
+  for (let tick = 0; tick < 300 && run.hero.x < 118 * TILE; tick++)
+    step(run, 1, ['right', 'down'], 'reservoir crossing')
+  assert.ok(run.hero.x >= 118 * TILE, 'swims across all three currents')
+}
+
+const reservoirWild = reservoir.wildwater!
+assert.equal(reservoirWild.name, 'Reservoir Empties')
+function atReservoirTap(suited: boolean) {
+  const run = new PlumberRun(options, { customLevel: reservoir })
+  if (suited) {
+    const pickup = run.pickups.find((item) => item.kind === 'tidecoat')!
+    run.hero = { x: pickup.x, y: pickup.y - 12, vx: 0, vy: 0 }
+    run.update(emptyInput())
+    assert.equal(run.power, 'tidecoat')
+  }
+  run.hero = {
+    x: (reservoirWild.tap.col + 0.5) * TILE,
+    y: reservoirWild.tap.row * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (let i = 0; i < 8; i++) run.update(emptyInput())
+  assert.ok(run.ground)
+  const wrench = emptyInput()
+  wrench.pressed.x = true
+  wrench.held.x = true
+  run.update(wrench)
+  return run
+}
+const refusedDrain = atReservoirTap(false)
+assert.equal(refusedDrain.wildwaterActive, false)
+assert.equal(refusedDrain.solidAt(109, 19), SOLID_WATER)
+for (const heroine of [0, 3]) {
+  const run = atReservoirTap(true)
+  run.heroineSeed = seedForRoster(heroine, () => 0.5)
+  assert.ok(run.wildwaterActive)
+  for (let i = 0; i < 150 && !run.lowTideDry; i++) run.update(emptyInput())
+  assert.ok(run.lowTideDry, 'the basin drains over time')
+  for (const col of [100, 109, 117])
+    assert.equal(run.solidAt(col, 19), 0, 'dry current channel')
+  for (const ledge of reservoirWild.steps)
+    assert.equal(run.solidAt(ledge.from, ledge.row), SOLID_LEDGE)
+  // Localized dry-bed entry, followed by ordinary walking to the Pearl.
+  run.hero = {
+    x: 101 * TILE + 8,
+    y: 23 * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  run.ground = true
+  for (let i = 0; i < 160 && run.wildwaterActive; i++)
+    step(run, 1, ['right'], 'dry reservoir bed')
+  assert.ok(run.pearls.has('8-1'))
+  assert.equal(run.wildwaterActive, false)
+  assert.equal(run.solidAt(109, 19), SOLID_WATER)
+  assert.equal(run.solidAt(113, 20), SOLID_WATER)
+  assert.equal(run.deaths, 0)
+}
+const reservoirRetry = atReservoirTap(true)
+for (let i = 0; i < 150 && !reservoirRetry.lowTideDry; i++)
+  reservoirRetry.update(emptyInput())
+assert.ok(reservoirRetry.lowTideDry)
+;(reservoirRetry as unknown as { die(): void }).die()
+assert.equal(reservoirRetry.wildwaterActive, false)
+assert.equal(reservoirRetry.solidAt(109, 19), SOLID_WATER)
+assert.equal(reservoirRetry.solidAt(113, 20), SOLID_WATER)
+console.log('Save the Plumber Reservoir Empties: drain, Pearl and refill')

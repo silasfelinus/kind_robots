@@ -24,6 +24,9 @@ export type WakeCommand =
   | { kind: 'text'; words: string }
   | { kind: 'open'; name: string }
   | { kind: 'surprise' }
+  | { kind: 'crossover' }
+  | { kind: 'next' }
+  | { kind: 'keep' }
   | { kind: 'messages' }
   | { kind: 'sleep' }
   | { kind: 'hangUp' }
@@ -198,6 +201,16 @@ export function parseWakeCommand(
     )
   )
     return { kind: 'surprise' }
+  if (
+    /^(crossover|do a crossover|start a crossover|introduce two strangers|surprise me with two)$/.test(
+      phrase,
+    )
+  )
+    return { kind: 'crossover' }
+  if (/^(next|next please|someone else|deal again|pass)$/.test(phrase))
+    return { kind: 'next' }
+  if (/^(keep|keep them|keep this one|keep this chat)$/.test(phrase))
+    return { kind: 'keep' }
   if (
     /^((open|show)( my)? (messages|chats|texts)|messages|my messages)$/.test(
       phrase,

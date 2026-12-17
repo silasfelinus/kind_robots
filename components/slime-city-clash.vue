@@ -3,7 +3,7 @@
   <section
     ref="clashRoot"
     class="clash"
-    :class="{ 'log-open': logOpen }"
+    :class="{ 'log-open': logOpen, 'sc-large-combat': lab.largeCombatNumbers }"
     data-testid="slime-clash"
     aria-label="Slime City Clash"
   >
@@ -84,6 +84,15 @@
                       ><i aria-hidden="true">⚔</i
                       >{{ clashPower(game, unit(side, lane)!) }}</b
                     >
+                    <i
+                      class="clash-stars"
+                      :class="[
+                        'lv-' + unit(side, lane)!.level,
+                        { max: unit(side, lane)!.level >= 3 },
+                      ]"
+                      :aria-label="'Level ' + unit(side, lane)!.level"
+                      >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
+                    >
                     <span class="clash-defense">
                       <b
                         :key="'hp-' + unit(side, lane)!.hp"
@@ -105,17 +114,9 @@
                       />
                     </span>
                   </span>
-                  <span class="clash-fighter-label"
-                    ><i
-                      class="clash-stars"
-                      :class="[
-                        'lv-' + unit(side, lane)!.level,
-                        { max: unit(side, lane)!.level >= 3 },
-                      ]"
-                      :aria-label="'Level ' + unit(side, lane)!.level"
-                      >{{ '★'.repeat(unit(side, lane)!.level) }}</i
-                    >{{ cardById(unit(side, lane)!.cardId).name }}</span
-                  >
+                  <span class="clash-fighter-label">{{
+                    cardById(unit(side, lane)!.cardId).name
+                  }}</span>
                   <span class="clash-tags">
                     <SlimeCityAbilityIcon
                       v-for="keyword in unit(side, lane)!.keywords"
@@ -550,6 +551,7 @@ import {
   type ClashUnit,
 } from '~/utils/slimeCity/clash'
 import { pvpCardRow, visibleClashTrapAt } from '~/utils/slimeCity/pvp'
+import '~/assets/css/slime-city-gutter-glam.css'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'

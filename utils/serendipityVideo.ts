@@ -16,6 +16,17 @@ export function videoDraftIntent(text: string): string | null {
   return prompt && prompt.length <= 2000 ? prompt : null
 }
 
+export function validPrivateVideoReference(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (value === '' ||
+      (value.length <= Math.ceil(PRIVATE_VIDEO_MAX_IMAGE_BYTES / 3) * 4 + 32 &&
+        /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) &&
+        ((value.length - value.indexOf(',') - 1) * 3) / 4 -
+          (value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0) <= PRIVATE_VIDEO_MAX_IMAGE_BYTES))
+  )
+}
+
 export function privateVideoInput(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Invalid video request.')
@@ -52,15 +63,7 @@ export function privateVideoInput(value: unknown) {
   if (typeof input.isMature !== 'boolean')
     throw new Error('Choose the content maturity.')
   const firstImageBase64 = input.firstImageBase64 ?? ''
-  if (
-    typeof firstImageBase64 !== 'string' ||
-    firstImageBase64.length >
-      Math.ceil(PRIVATE_VIDEO_MAX_IMAGE_BYTES / 3) * 4 + 32 ||
-    (firstImageBase64 !== '' &&
-      !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
-        firstImageBase64,
-      ))
-  )
+  if (!validPrivateVideoReference(firstImageBase64))
     throw new Error('Reference must be a PNG, JPEG or WebP under 4 MB.')
   const preset = getVideoPreset(input.presetId)!
   return {

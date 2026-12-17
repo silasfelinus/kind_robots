@@ -99,6 +99,28 @@
         class="file-input file-input-sm w-full"
         @change="chooseReference"
       />
+      <div class="flex flex-col gap-2 rounded-xl border border-base-300 p-2">
+        <button class="btn btn-outline btn-sm" type="button"
+          :disabled="video.recentArt.loading || loadingReference"
+          @click="loadRecent">
+          {{ video.recentArt.loading ? 'Loading your art…' : 'Browse my recent art' }}
+        </button>
+        <label v-if="recentVisible" class="text-xs">
+          Your recent still images
+          <select class="select select-sm mt-1 w-full" :value="referenceId ?? ''"
+            :disabled="loadingReference" @change="chooseRecent">
+            <option value="" disabled>Choose a still image</option>
+            <option v-for="item in recentChoices" :key="item.artImageId" :value="item.artImageId">
+              #{{ item.artImageId }} · {{ item.isMature ? 'Mature' : 'Standard' }} · {{ (item.promptString || 'Untitled').slice(0, 80) }}
+            </option>
+          </select>
+        </label>
+        <p v-if="recentVisible && !recentChoices.length && !video.recentArt.loading" class="text-xs opacity-70">
+          No available recent stills.
+        </p>
+        <p v-if="recentVisible && video.recentArt.error" class="text-xs text-error" role="alert">{{ video.recentArt.error }}</p>
+        <p v-if="referenceId" class="text-xs">Reference #{{ referenceId }}{{ referenceMature ? ' · Mature' : '' }}</p>
+      </div>
       <button
         v-if="reference"
         class="btn btn-ghost btn-xs self-start"
@@ -118,8 +140,8 @@
         <option value="wan-startup-webm">WebM video</option>
         <option value="wan-startup-webp">Animated WebP</option>
       </select>
-      <label v-if="user.showMature" class="flex items-center gap-2 text-sm">
-        <input v-model="mature" type="checkbox" class="toggle toggle-sm" />
+      <label v-if="canUseMature" class="flex items-center gap-2 text-sm">
+        <input v-model="mature" type="checkbox" class="toggle toggle-sm" :disabled="referenceMature" />
         Mature content
       </label>
       <p class="text-xs opacity-70">
@@ -166,6 +188,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useVideoStore } from '@/stores/videoStore'
 import {
   PRIVATE_VIDEO_MAX_IMAGE_BYTES,
+  validPrivateVideoReference,
   type PrivateVideoPreset,
 } from '@/utils/serendipityVideo'
 
@@ -174,6 +197,9 @@ const user = useUserStore()
 const video = useVideoStore()
 const prompt = ref(props.initialPrompt)
 const reference = ref('')
+const referenceId = ref<number | null>(null)
+const referenceMature = ref(false)
+const recentVisible = ref(false)
 const preset = ref<PrivateVideoPreset>('wan-startup-webm')
 const mature = ref(false)
 const loadingReference = ref(false)
@@ -184,9 +210,15 @@ let timer: ReturnType<typeof setInterval> | undefined
 const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
+const canUseMature = computed(() => user.showMature && !user.isMaturityRestricted)
+const recentChoices = computed(() =>
+  allowed.value && recentVisible.value
+    ? video.recentArt.items.filter((item) => !item.isMature || canUseMature.value)
+    : [],
+)
 const jobs = computed(() =>
   allowed.value
-    ? video.history.jobs.filter((job) => !job.isMature || user.showMature)
+    ? video.history.jobs.filter((job) => !job.isMature || canUseMature.value)
     : [],
 )
 const selected = computed(
@@ -205,13 +237,50 @@ const canSubmit = computed(
     !!prompt.value.trim() &&
     !loadingReference.value &&
     !video.pendingSubmissionKey &&
-    (!mature.value || user.showMature),
+    (!mature.value || canUseMature.value) &&
+    (!referenceMature.value || (mature.value && canUseMature.value)),
 )
 
 function clearReference() {
   referenceRevision += 1
   reference.value = ''
+  referenceId.value = null
+  referenceMature.value = false
   loadingReference.value = false
+}
+
+async function loadRecent() {
+  if (!allowed.value) return
+  recentVisible.value = true
+  await video.fetchRecentArt(canUseMature.value ? 'all' : 'sfw')
+}
+
+async function chooseRecent(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value)
+  const item = recentChoices.value.find((entry) => entry.artImageId === id)
+  if (!item || !allowed.value) return
+  clearReference()
+  error.value = ''
+  const revision = referenceRevision
+  loadingReference.value = true
+  try {
+    const frame = await video.loadArtImageFrame(id)
+    if (revision !== referenceRevision || !allowed.value) return
+    if (!frame || !frame.dataUrl || !validPrivateVideoReference(frame.dataUrl)) {
+      error.value = 'Choose a still under 4 MB, or upload a smaller copy.'
+      return
+    }
+    const restricted = item.isMature || frame.isMature
+    if (restricted && !canUseMature.value) return
+    reference.value = frame.dataUrl
+    referenceId.value = id
+    referenceMature.value = restricted
+    if (restricted) mature.value = true
+  } catch {
+    if (revision === referenceRevision) error.value = 'Could not load reference.'
+  } finally {
+    if (revision === referenceRevision) loadingReference.value = false
+  }
 }
 
 async function chooseReference(event: Event) {
@@ -267,10 +336,11 @@ function chooseClip(event: Event) {
 }
 
 watch(
-  () => [user.user?.id, allowed.value, user.showMature],
+  () => [user.user?.id, allowed.value, canUseMature.value],
   () => {
     prompt.value = ''
     mature.value = false
+    recentVisible.value = false
     error.value = ''
     clearReference()
   },
@@ -290,6 +360,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearReference()
+  recentVisible.value = false
   if (timer) clearInterval(timer)
 })
 </script>

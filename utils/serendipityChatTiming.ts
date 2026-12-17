@@ -1,4 +1,5 @@
-export type ChatTimingStage = 'receipt' | 'workerObserved' | 'text' | 'speechStart'
+export type ChatTimingStage =
+  'receipt' | 'workerObserved' | 'text' | 'speechStart'
 
 export type ChatTiming = {
   traceId: string

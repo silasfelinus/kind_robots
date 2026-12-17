@@ -456,7 +456,9 @@
                 <span>Receipt: {{ chat.timing.receipt ?? '—' }} ms</span>
                 <span>Worker: {{ chat.timing.workerObserved ?? '—' }} ms</span>
                 <span>Text: {{ chat.timing.text ?? '—' }} ms</span>
-                <span>Speech start: {{ chat.timing.speechStart ?? '—' }} ms</span>
+                <span
+                  >Speech start: {{ chat.timing.speechStart ?? '—' }} ms</span
+                >
               </div>
             </div>
             <p

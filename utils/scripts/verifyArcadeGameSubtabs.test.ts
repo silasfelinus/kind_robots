@@ -183,7 +183,8 @@ assert.match(
 )
 
 assert.match(page, /class="kr-panes arcade-layout min-h-0 grid-cols-1 gap-2"/)
-assert.match(page, /v-if="!slug" class="kr-panes min-h-0 grid-cols-1"/)
+// The hall owns its own scroll region (.arcade-hall-scroll) inside one pane.
+assert.match(page, /v-if="!slug" class="kr-pane flex h-full min-h-0 flex-col"/)
 assert.doesNotMatch(page, /\bkr-scroll\b/, 'no mixed single/multi scroll owner')
 assert.match(page, /class="kr-pane arcade-playfield min-w-0"/)
 assert.match(

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import type { ArtJob } from '~/prisma/generated/prisma/client'
+import { privateVideoInput, videoDraftIntent } from '../serendipityVideo'
 import {
   summarizeVideoGeneratorJob,
   videoGeneratorMetadata,
@@ -162,6 +163,53 @@ assert.match(store, /job\.requestKey === requestKey/)
 assert.match(store, /if \(revision !== accountRevision\) return/)
 assert.match(source, /!videoStore\.pendingSubmissionKey/)
 assert.match(source, /videoStore\.recoverSubmission\(\)/)
+const privateVideo = {
+  requestKey: 'serendipity-video:12345678-1234-1234-1234-123456789abc',
+  promptString: 'A robot waves',
+  presetId: 'wan-startup-webm',
+  firstImageBase64: '',
+  isMature: false,
+}
+const privatePayload = privateVideoInput(privateVideo)
+assert.equal(privatePayload.isPublic, false)
+assert.equal(privatePayload.engine, 'wan')
+assert.equal(privatePayload.videoWanMode, 'ti2v')
+assert.equal(privatePayload.outputFormat, 'webm')
+assert.equal(privatePayload.projectSlug, 'video-generator')
+assert.equal(
+  privateVideoInput({
+    ...privateVideo,
+    firstImageBase64: 'data:image/png;base64,aGVsbG8=',
+  }).firstImageBase64,
+  'data:image/png;base64,aGVsbG8=',
+)
+for (const patch of [
+  { isPublic: true },
+  { presetId: 'ltx-full-quality' },
+  { requestKey: 'other-key' },
+  { firstImageBase64: 'https://example.test/reference.png' },
+  { isMature: 'true' },
+  { promptString: '' },
+]) {
+  assert.throws(() => privateVideoInput({ ...privateVideo, ...patch }))
+}
+assert.equal(videoDraftIntent('Serendipity: generate a video: Robot waves'), 'Robot waves')
+assert.equal(videoDraftIntent('find video Robot waves'), null)
+assert.equal(videoDraftIntent('Can you generate a video?'), null)
+const privateRoute = readFileSync('server/api/serendipity/video.post.ts', 'utf8')
+assert.match(privateRoute, /await requireVoiceSettingUser\(event\)/)
+assert.match(privateRoute, /!viewerShowsMature\(auth.user\)/)
+assert.match(privateRoute, /event\.\$fetch\('\/api\/video\/generate'/)
+const companion = readFileSync('components/pages/serendipity-page.vue', 'utf8')
+assert.match(companion, /SerendipityVideoWorkbench/)
+assert.match(companion, /openVideoDraft\(chatQuestion.value\)/)
+const workbench = readFileSync(
+  'components/serendipity/serendipity-video-workbench.vue',
+  'utf8',
+)
+assert.match(workbench, /@submit.prevent="submit"/)
+assert.match(workbench, /video.generatePrivate\(/)
+assert.doesNotMatch(workbench, /localStorage|sessionStorage/)
 assert.match(queue, /WAN TI2V for prompt-only video/)
 assert.match(recent, /viewerShowsMature\(preference\)/)
 assert.match(recent, /filter === 'mature'/)

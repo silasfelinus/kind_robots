@@ -519,7 +519,9 @@
                 :disabled="
                   chat.loading ||
                   chat.busy ||
-                  (!chat.activeModel && !chat.accepted) ||
+                  (!chat.activeModel &&
+                    !chat.accepted &&
+                    !videoDraftIntent(chatQuestion)) ||
                   (!chat.accepted && !chat.pending && !chatQuestion.trim())
                 "
               >
@@ -1327,6 +1329,11 @@
         v-else-if="activePanel === 'media'"
         :key="user.user?.id"
       />
+      <SerendipityVideoWorkbench
+        v-else-if="activePanel === 'video' && allowed"
+        :key="user.user?.id"
+        :initial-prompt="videoDraftPrompt"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -1473,6 +1480,7 @@ import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
 import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
+import { videoDraftIntent } from '@/utils/serendipityVideo'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
@@ -1506,6 +1514,7 @@ const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
+const videoDraftPrompt = ref('')
 const lastQuestion = ref('')
 const isSabrina = computed(() => chat.canUseMature && chat.mode === 'mature')
 const companionName = computed(() =>
@@ -1628,7 +1637,19 @@ function discoverMedia(text: string) {
   return true
 }
 
+function openVideoDraft(text: string) {
+  const prompt = videoDraftIntent(text)
+  if (!prompt || !allowed.value) return false
+  videoDraftPrompt.value = prompt
+  selectPanel('video')
+  return true
+}
+
 async function submitChat() {
+  if (!chat.accepted && !chat.pending && openVideoDraft(chatQuestion.value)) {
+    chatQuestion.value = ''
+    return
+  }
   if (!chat.accepted && !chat.pending && discoverMedia(chatQuestion.value)) {
     chatQuestion.value = ''
     return
@@ -1758,6 +1779,7 @@ const panels = [
   { key: 'chat', label: 'Companion' },
   { key: 'voices', label: 'Voices' },
   { key: 'media', label: 'Media' },
+  { key: 'video', label: 'Create video' },
   { key: 'settings', label: 'Connection & mic' },
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
@@ -1782,6 +1804,7 @@ watch(
 function selectPanel(key: (typeof panels)[number]['key']) {
   if (key === 'operations' && !user.isAdmin) return
   activePanel.value = key
+  if (key !== 'video') videoDraftPrompt.value = ''
   if (key === 'queue') void agents.refresh()
   if (key === 'commands') void registry.refresh()
 }
@@ -1843,7 +1866,9 @@ watch(
   ],
   () => {
     chatQuestion.value = ''
+    videoDraftPrompt.value = ''
     lastQuestion.value = ''
+    if (activePanel.value === 'video') activePanel.value = 'chat'
     if (import.meta.client && allowed.value) void chat.refresh()
     else chat.clear()
   },
@@ -1964,6 +1989,7 @@ function toggleConnection(): void {
 
 async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
+  if (!viaSpeech && openVideoDraft(text)) return
   if (!viaSpeech && discoverMedia(text)) return
   const chatIntent = text
     .trim()

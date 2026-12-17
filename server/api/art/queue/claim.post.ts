@@ -57,7 +57,11 @@ import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSetting
 import { revalidateArtRandomJobReferences } from '../../../utils/artRandomReferenceReplay'
 import { revalidateArtFixedJobFacets } from '../../../utils/artFacetSelection'
 import { revalidateDailyDreamCreationArt } from '../../../utils/dailyDreamCreationArt'
-import { isDreamDerivativeArtPayload } from '../../../utils/dailyDreamDerivativeClaimContract'
+import {
+  isDreamDerivativeArtPayload,
+  dreamDerivativeRelayEligible,
+} from '../../../utils/dailyDreamDerivativeClaimContract'
+import { revalidateDailyDreamSheetClaim } from '../../../utils/dailyDreamSheetExecution'
 import {
   recordSamplerRepair,
   repairQueuedArtSampler,
@@ -143,6 +147,7 @@ export default defineEventHandler(async (event) => {
       agentId: claimedBy,
       supportsInputImages,
       supportsAudio,
+      supportsCompletionProof,
       engines,
       agentVersion: body?.agentVersion,
       checkpointInventory: body?.checkpointInventory,
@@ -470,10 +475,15 @@ export default defineEventHandler(async (event) => {
           payload: parseArtJobPayload(candidate.payload),
         }))
         .filter((candidate) => {
-          // Sheet jobs require the dedicated frozen-run admission and claim
-          // verifier. A metadata tag alone must never authorize a render.
-          // t-020 wires that verifier and exact relay capability predicate.
-          if (isDreamDerivativeArtPayload(candidate.payload)) return false
+          if (
+            !dreamDerivativeRelayEligible(candidate.payload, {
+              supportsInputImages,
+              supportsCompletionProof,
+              engines,
+              checkpointInventory: body?.checkpointInventory,
+            })
+          )
+            return false
           if (
             isMesh3dArtJobPayload(candidate.payload) &&
             (!canClaimMesh ||
@@ -546,6 +556,78 @@ export default defineEventHandler(async (event) => {
               job: job ? decodeArtJobPayload(job) : null,
               meshRecovery: false,
               released,
+              scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
+            },
+            statusCode: 200,
+          }
+        }
+        skippedIds.push(candidate.id)
+        continue
+      }
+
+      if (isDreamDerivativeArtPayload(candidate.payload)) {
+        // A frozen derivative graph must not go through generic sampler or
+        // prompt repair. Use the same priority selection and exact CAS claim.
+        const where = {
+          id: candidate.id,
+          status: candidate.status,
+          claimedAt: candidate.claimedAt,
+          attempts: candidate.attempts,
+          payload: candidate.originalPayload,
+        }
+        try {
+          await revalidateDailyDreamSheetClaim(candidate)
+          // Frozen derivatives are gated exactly as frozen: generic sampler and
+          // frame repair must never rewrite a receipt-bound render graph.
+          const frozenDerivativePayload = candidate.payload
+          assertQueuedArtPromptContract(
+            candidate.engine,
+            frozenDerivativePayload,
+          )
+        } catch (error: unknown) {
+          const code = (error as { statusCode?: number } | null)?.statusCode
+          if (code !== 400 && code !== 403 && code !== 404) throw error
+          await prisma.artJob.updateMany({
+            where,
+            data: {
+              status: 'FAILED',
+              claimedAt: null,
+              claimedBy: null,
+              error:
+                'Frozen Dream Studio derivative reference or receipt is unavailable.',
+            },
+          })
+          skippedIds.push(candidate.id)
+          continue
+        }
+        const derivativeClaimTime = new Date()
+        const won = await prisma.artJob.updateMany({
+          where,
+          data: {
+            status: 'RUNNING',
+            claimedAt: derivativeClaimTime,
+            claimedBy,
+            attempts: { increment: 1 },
+            payload: serializeArtJobPayload({
+              ...candidate.payload,
+              processingStartedAt: derivativeClaimTime.toISOString(),
+            }),
+          },
+        })
+        if (won.count === 1) {
+          const job = await prisma.artJob.findUnique({
+            where: { id: candidate.id },
+          })
+          return {
+            success: true,
+            message: 'Frozen Dream Studio view claimed.',
+            data: {
+              job: job ? decodeArtJobPayload(job) : null,
+              released,
+              relayContract: {
+                supportsCompletionProof,
+                completionProofRequired: true,
+              },
               scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
             },
             statusCode: 200,

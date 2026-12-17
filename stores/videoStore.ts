@@ -775,6 +775,49 @@ export const useVideoStore = defineStore('videoStore', () => {
     await displaySelectedJob()
   }
 
+  async function cancelPendingVideo(id: number): Promise<boolean> {
+    const selected = history.jobs.find((job) => job.id === id)
+    if (
+      history.actionId !== null ||
+      activeAccount.value === null ||
+      (!userStore.isAdmin && !userStore.isFamily) ||
+      !selected ||
+      selected.status !== 'PENDING' ||
+      (selected.isMature &&
+        (!userStore.showMature || userStore.isMaturityRestricted))
+    )
+      return false
+    const revision = accountRevision
+    history.actionId = id
+    history.error = ''
+    history.notice = ''
+    try {
+      const result = await performFetch<{ id: number }>(
+        `/api/video/jobs/${id}/cancel`,
+        { method: 'POST' },
+        1,
+        20_000,
+      )
+      if (revision !== accountRevision) return false
+      if (!result.success || result.data?.id !== id) {
+        history.error = 'Cancellation not confirmed. Refresh the render status.'
+        await fetchJobs()
+        return false
+      }
+      history.notice = `Render #${id} cancelled before claim.`
+      await fetchJobs()
+      return true
+    } catch {
+      if (revision === accountRevision) {
+        history.error = 'Cancellation not confirmed. Refresh the render status.'
+        await fetchJobs()
+      }
+      return false
+    } finally {
+      if (revision === accountRevision) history.actionId = null
+    }
+  }
+
   async function resubmitJob(id: number): Promise<boolean> {
     if (history.actionId !== null || activeAccount.value === null) return false
     const revision = accountRevision
@@ -938,6 +981,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     dismissPendingSubmission,
     fetchJobs,
     selectJob,
+    cancelPendingVideo,
     resubmitJob,
     deleteJob,
     fetchRecentArt,

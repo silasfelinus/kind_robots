@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
 import {
   filterChannelsByRole,
@@ -61,6 +61,29 @@ const channels = resolveChannels([
   {
     contentType: 'tab',
     channelKey: 'fixture',
+    tabKey: 'family',
+    label: 'Family',
+    route: '/fixture/family',
+    requiredPermission: 'family',
+  },
+  {
+    contentType: 'tab',
+    channelKey: 'fixture',
+    tabKey: 'adult',
+    label: 'Adult',
+    route: '/fixture/adult',
+    requiredPermission: 'adult',
+  },
+  {
+    contentType: 'tab',
+    channelKey: 'fixture',
+    tabKey: 'callback',
+    label: 'Callback',
+    route: '/auth/google',
+  },
+  {
+    contentType: 'tab',
+    channelKey: 'fixture',
     tabKey: 'old',
     parentTabKey: 'retired',
     label: 'Old',
@@ -104,6 +127,9 @@ const paths = [
   '/play/hybridizer',
   '/fixture',
   '/fixture/private',
+  '/fixture/family',
+  '/fixture/adult',
+  '/archived-project-route',
   '/fixture/old',
   '/new-page',
 ]
@@ -118,17 +144,21 @@ const project = {
   isMature: false,
   status: 'PLAYTEST',
 }
-function inventory(isAdmin: boolean, showMature: boolean) {
-  const role = isAdmin ? 'ADMIN' : 'GUEST'
+function inventory(
+  isAdmin: boolean,
+  showMature: boolean,
+  role = isAdmin ? 'ADMIN' : 'GUEST',
+) {
   const visibleChannels = filterChannelsByPermission(
     filterChannelsByRole(channels, role),
     {
       role,
       isAdmin,
       permissions: navigationPermissions({
-        isLoggedIn: isAdmin,
-        isMember: false,
-        isFamily: false,
+        isLoggedIn: role !== 'GUEST',
+        isMember: role === 'USER',
+        isFamily: role === 'FAMILY',
+        isAdult: role === 'USER' || role === 'FAMILY' || isAdmin,
         isAdmin,
         showMature,
       }),
@@ -159,12 +189,21 @@ function inventory(isAdmin: boolean, showMature: boolean) {
       { ...project, id: 3, isMature: true },
       { ...project, id: 4, liveUrl: 'https://example.test/play/aquarium' },
       { ...project, id: 5, liveUrl: '/projects/example' },
+      {
+        ...project,
+        id: 6,
+        status: 'ARCHIVED',
+        liveUrl: '/archived-project-route',
+      },
     ],
   })
 }
 const guest = inventory(false, false)
 const admin = inventory(true, true)
 const restrictedAdmin = inventory(true, false)
+const family = inventory(false, false, 'FAMILY')
+const child = inventory(false, false, 'CHILD')
+const member = inventory(false, false, 'USER')
 const row = (snapshot: typeof guest, key: string) =>
   snapshot.rows.find((item) => item.key === key)!
 assert.equal(guest.sourceCommit, sourceCommit)
@@ -231,7 +270,14 @@ assert.equal(
   row(guest, 'tab:admin:butterfly-gallery').visibility,
   'not-visible',
 )
-assert.equal(row(admin, 'page:/auth/google').kind, 'excluded')
+assert.equal(row(admin, 'tab:fixture:callback').kind, 'excluded')
+assert.equal(row(admin, 'tab:fixture:callback').destination, null)
+assert.equal(row(admin, 'project:6').kind, 'excluded')
+assert.equal(row(admin, 'page:/archived-project-route').kind, 'review')
+assert.equal(row(family, 'tab:fixture:family').visibility, 'visible')
+assert.equal(row(member, 'tab:fixture:family').visibility, 'not-visible')
+assert.equal(row(child, 'tab:fixture:adult').visibility, 'not-visible')
+assert.equal(row(member, 'tab:fixture:adult').visibility, 'visible')
 assert.equal(row(admin, 'page:/shop/success').kind, 'excluded')
 assert.equal(row(admin, 'page:/shop/cancel').destination, null)
 assert.equal(row(admin, 'page:/login').destination, 'account-alcove')
@@ -251,4 +297,74 @@ assert.equal(
   'projects:mandarin',
 )
 assert.ok(admin.reviewCount > 0)
+// Exercise the actual checked-out source tree, not a hand-maintained subset.
+// This is a static approximation of Nuxt routes, not a deployed capture.
+function sourceFiles(root: string, extension: string): string[] {
+  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+    const path = root + '/' + entry.name
+    return entry.isDirectory()
+      ? sourceFiles(path, extension)
+      : entry.isFile() && entry.name.endsWith(extension)
+        ? [path]
+        : []
+  })
+}
+function sourceRoute(file: string, root: string, extension: string): string {
+  const relative = file.slice(root.length, -extension.length)
+  return relative.replace(/\/index$/, '') || '/'
+}
+const sourceChannels = resolveChannels(
+  sourceFiles('content/channels', '.md').map((path) =>
+    readContent(path.slice('content/channels/'.length, -3)),
+  ),
+)
+const sourcePaths = [
+  ...sourceFiles('content', '.md')
+    .filter((path) => !path.startsWith('content/channels/'))
+    .map((path) => sourceRoute(path, 'content', '.md')),
+  ...sourceFiles('pages', '.vue')
+    .filter((path) => !path.includes('['))
+    .map((path) => sourceRoute(path, 'pages', '.vue')),
+]
+const sourcePatterns = sourceFiles('pages', '.vue')
+  .filter((path) => path.includes('['))
+  .map((path) =>
+    sourceRoute(path, 'pages', '.vue')
+      .replace(/\[\.\.\.(\w+)\]/g, ':$1(.*)*')
+      .replace(/\[(\w+)\]/g, ':$1()'),
+  )
+const sourceAudit = buildSpatialInventory({
+  sourceCommit,
+  origin: 'https://kindrobots.org',
+  channels: sourceChannels,
+  visibleChannels: sourceChannels,
+  projects: [],
+  paths: sourcePaths,
+  patterns: sourcePatterns,
+  aliases: FRONT_DOOR_ALIASES,
+  showMature: false,
+})
+for (const path of new Set(sourcePaths))
+  assert.ok(
+    sourceAudit.rows.some((item) => item.path === path),
+    path,
+  )
+for (const pattern of new Set(sourcePatterns))
+  assert.ok(
+    sourceAudit.rows.some((item) => item.key === 'pattern:' + pattern),
+    pattern,
+  )
+assert.equal(
+  row(sourceAudit, 'tab:arcade:game-of-captains').destination,
+  'space-couch',
+)
+console.log(
+  'Holodeck static source coverage:',
+  new Set(sourcePaths).size,
+  'paths,',
+  new Set(sourcePatterns).size,
+  'patterns,',
+  sourceAudit.reviewCount,
+  'review rows (live inventory still required)',
+)
 console.log('Holodeck spatial inventory source and access fixtures passed')

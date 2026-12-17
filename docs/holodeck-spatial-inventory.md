@@ -45,3 +45,10 @@ The Art Sorter exception is narrow: the owner expressly requested reuse of
 Butterfly Gallery despite its retired-navigation grouping. It requires the
 exact existing ADMIN tab and path and does not promote any other retired tool.
 Unknown routes are still review rows, not implied launch permissions.
+
+The source contract now enumerates the checked-out content and Vue page trees,
+including dynamic route patterns, and checks that every source path is accounted
+for. This is a static route approximation, not a live Nuxt/Project snapshot.
+An excluded Project cannot hide an independently reachable page from review.
+Explicit callback dispositions override active navigation tabs; family, member
+and child permission fixtures exercise visibility without implying authorization.

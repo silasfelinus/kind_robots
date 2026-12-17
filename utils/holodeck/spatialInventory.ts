@@ -228,6 +228,7 @@ export function buildSpatialInventory(input: InventoryInput) {
         path === '/butterfly-gallery' &&
         tab.requiredRole === 'ADMIN' &&
         paths.has(path)
+      const disposition = path ? standaloneRoutes[path] : undefined
       let row: SpatialInventoryRow
       if (explicitlyPrivateSorter) {
         row = {
@@ -250,6 +251,8 @@ export function buildSpatialInventory(input: InventoryInput) {
           kind: 'excluded',
           reason: 'Group or tab without a concrete local route',
         }
+      } else if (disposition && paths.has(path)) {
+        row = { ...base, ...disposition }
       } else if (privateSubstations[path] && paths.has(path)) {
         row = {
           ...base,
@@ -368,7 +371,18 @@ export function buildSpatialInventory(input: InventoryInput) {
     })
   }
 
-  const accounted = new Set(rows.map((row) => row.path))
+  // An archived/denied project does not account for an independently
+  // reachable page. Keep auditing the page unless a source tab or alias
+  // (including an explicitly retired tab) already explains it.
+  const accounted = new Set(
+    rows
+      .filter(
+        (row) =>
+          !row.key.startsWith('project:') ||
+          (row.kind !== 'excluded' && row.kind !== 'review'),
+      )
+      .map((row) => row.path),
+  )
   for (const path of paths) {
     if (accounted.has(path)) continue
     const disposition = standaloneRoutes[path]

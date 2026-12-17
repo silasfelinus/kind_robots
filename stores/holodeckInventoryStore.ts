@@ -5,7 +5,10 @@ import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import { buildSpatialInventory } from '@/utils/holodeck/spatialInventory'
 import type { SpatialProject } from '@/utils/holodeck/spatialInventory'
-import { readProjectAuditPage, type ProjectAuditMeta } from '@/utils/holodeck/projectAudit'
+import {
+  readProjectAuditPage,
+  type ProjectAuditMeta,
+} from '@/utils/holodeck/projectAudit'
 import { FRONT_DOOR_ALIASES } from '@/utils/routing/frontDoorAliases'
 
 export const useHolodeckInventoryStore = defineStore(
@@ -60,7 +63,8 @@ export const useHolodeckInventoryStore = defineStore(
       const viewer = identity()
       const actorId = user.user?.id
       const token = user.token || user.user?.token
-      if (!actorId || !token) throw new Error('Signed-in administrator required')
+      if (!actorId || !token)
+        throw new Error('Signed-in administrator required')
       const showMature = user.showMature
       const sourceCommit = await buildCommit()
       await navigation.initialize(true)

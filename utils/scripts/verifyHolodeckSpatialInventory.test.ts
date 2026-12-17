@@ -547,6 +547,15 @@ for (const invalid of [
 assert.throws(() =>
   readProjectAuditPage(auditPage, { ...expectedAudit, lastId: project.id }),
 )
-const projectListSource = readFileSync('server/api/projects/index.get.ts', 'utf8')
-assert.ok(projectListSource.includes('spatialAudit && (!userId || !isAdmin || !isJwt)'))
-assert.ok(projectListSource.includes('meta: { actorId: userId, showMature, take, skip }'))
+const projectListSource = readFileSync(
+  'server/api/projects/index.get.ts',
+  'utf8',
+)
+assert.ok(
+  projectListSource.includes('spatialAudit && (!userId || !isAdmin || !isJwt)'),
+)
+assert.ok(
+  projectListSource.includes(
+    'meta: { actorId: userId, showMature, take, skip }',
+  ),
+)

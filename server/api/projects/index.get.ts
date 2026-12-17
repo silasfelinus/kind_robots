@@ -1,5 +1,11 @@
 // /server/api/projects/index.get.ts
-import { createError, defineEventHandler, getHeader, getQuery, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getHeader,
+  getQuery,
+  setHeader,
+} from 'h3'
 import type {
   Prisma,
   ProjectPriority,
@@ -11,7 +17,10 @@ import { validateApiKey } from '~/server/utils/validateKey'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { projectInclude, projectPriorities, projectStatuses } from './index'
 import { userIsAdmin } from '../../utils/authUser'
-import { viewerShowsMature, type MaturityUser } from '~/server/utils/contentAccess'
+import {
+  viewerShowsMature,
+  type MaturityUser,
+} from '~/server/utils/contentAccess'
 
 type ProjectListQuery = {
   take?: string

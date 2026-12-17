@@ -21,6 +21,11 @@ import {
   DAILY_DREAM_DERIVATIVE_PRESETS,
 } from '../dailyDreamDerivativePresets'
 
+import {
+  summarizeDailyDreamPreparedRun,
+  mergeDailyDreamPreparedRuns,
+} from '../dailyDreamPreparedRuns'
+
 const starters = dailyDreamStarterPresets(123)
 assert.equal(starters.length, 6)
 const vampire = starters[0]!
@@ -213,14 +218,28 @@ assert.ok(
 assert.ok(derivativeComposer.includes('No generation is started'))
 assert.ok(!derivativeComposer.includes('/enqueue'))
 assert.ok(derivativeComposer.includes('request !== epoch'))
-
-
-import { summarizeDailyDreamPreparedRun, mergeDailyDreamPreparedRuns } from '../dailyDreamPreparedRuns'
 const preparedFixture = {
-  id: 41, revision: 1, requestKey: 'run-one', status: 'PREPARED', isPublic: false, isMature: false, createdAt: '2026-12-16T12:00:00Z',
+  id: 41,
+  revision: 1,
+  requestKey: 'run-one',
+  status: 'PREPARED',
+  isPublic: false,
+  isMature: false,
+  createdAt: '2026-12-16T12:00:00Z',
   snapshot: {
-    version: 1, requestKey: 'run-one', recipe: sheetPlan.recipe, maxArtifacts: 20,
-    sources: [{ key: 'subjects', artifacts: [1,2,3,4,5].map((id) => ({ id, digest: 'a'.repeat(64) })) }],
+    version: 1,
+    requestKey: 'run-one',
+    recipe: sheetPlan.recipe,
+    maxArtifacts: 20,
+    sources: [
+      {
+        key: 'subjects',
+        artifacts: [1, 2, 3, 4, 5].map((id) => ({
+          id,
+          digest: 'a'.repeat(64),
+        })),
+      },
+    ],
   },
 }
 const preparedSummary = summarizeDailyDreamPreparedRun(preparedFixture)
@@ -228,18 +247,45 @@ assert.equal(preparedSummary.sourceCount, 5)
 assert.equal(preparedSummary.maxArtifacts, 20)
 assert.deepEqual(preparedSummary.operations, ['character-sheet'])
 assert.ok(!('snapshot' in preparedSummary))
-assert.throws(() => summarizeDailyDreamPreparedRun({ ...preparedFixture, requestKey: 'other' }))
-assert.throws(() => summarizeDailyDreamPreparedRun({ ...preparedFixture, snapshot: {} }))
-assert.throws(() => summarizeDailyDreamPreparedRun({ ...preparedFixture, revision: 0 }))
-const cancelled = summarizeDailyDreamPreparedRun({ ...preparedFixture, revision: 2, status: 'CANCELLED' })
-assert.deepEqual(mergeDailyDreamPreparedRuns([cancelled], [preparedSummary]), [cancelled])
-assert.deepEqual(mergeDailyDreamPreparedRuns([preparedSummary], [cancelled, { ...preparedSummary, id: 42 }]).map((row) => [row.id,row.status]), [[42,'PREPARED'],[41,'CANCELLED']])
-const savedRunRoute = readFileSync('server/api/daily-dream-studio/recipe-runs/index.get.ts', 'utf8')
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, requestKey: 'other' }),
+)
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, snapshot: {} }),
+)
+assert.throws(() =>
+  summarizeDailyDreamPreparedRun({ ...preparedFixture, revision: 0 }),
+)
+const cancelled = summarizeDailyDreamPreparedRun({
+  ...preparedFixture,
+  revision: 2,
+  status: 'CANCELLED',
+})
+assert.deepEqual(mergeDailyDreamPreparedRuns([cancelled], [preparedSummary]), [
+  cancelled,
+])
+assert.deepEqual(
+  mergeDailyDreamPreparedRuns(
+    [preparedSummary],
+    [cancelled, { ...preparedSummary, id: 42 }],
+  ).map((row) => [row.id, row.status]),
+  [
+    [42, 'PREPARED'],
+    [41, 'CANCELLED'],
+  ],
+)
+const savedRunRoute = readFileSync(
+  'server/api/daily-dream-studio/recipe-runs/index.get.ts',
+  'utf8',
+)
 assert.ok(savedRunRoute.includes('await requireDailyDreamMember(event)'))
 assert.ok(savedRunRoute.includes('dailyDreamDraftWhere(auth)'))
 assert.ok(savedRunRoute.includes('assertDailyDreamRunReplay('))
 assert.ok(savedRunRoute.includes('private, no-store'))
-const savedRunControls = readFileSync('components/dreams/daily-dream-prepared-runs.vue', 'utf8')
+const savedRunControls = readFileSync(
+  'components/dreams/daily-dream-prepared-runs.vue',
+  'utf8',
+)
 assert.ok(derivativeComposer.includes('<daily-dream-prepared-runs'))
 assert.ok(savedRunControls.includes('retryKey ??= crypto.randomUUID()'))
 assert.ok(savedRunControls.includes('epoch !== ownerEpoch'))

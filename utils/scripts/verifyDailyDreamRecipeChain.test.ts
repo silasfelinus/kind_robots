@@ -27,6 +27,7 @@ import {
   canCancelDailyDreamSheetJob,
 } from '../../server/utils/dailyDreamSheetExecutionContract'
 import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
+import { derivativeCompletionAttemptMatches } from '../../server/utils/dailyDreamDerivativeClaimContract'
 
 const taxonomies = ['GENRE', 'ANIMAL']
 const text = { lane: 'text', provider: 'agent' }
@@ -818,3 +819,31 @@ const cancelRuntime = readFileSync(
 )
 assert.ok(cancelRuntime.includes('await requireDailyDreamMember(event)'))
 assert.ok(cancelRuntime.includes('await cancelDailyDreamSheetRun('))
+
+const currentClaim = {
+  status: 'RUNNING',
+  attempts: 2,
+  claimedAt: new Date(),
+  claimedBy: 'relay-a',
+}
+assert.equal(derivativeCompletionAttemptMatches(currentClaim, 2), true)
+assert.equal(derivativeCompletionAttemptMatches(currentClaim, undefined), true)
+for (const wrong of [1, 3, '2', null, 2.5, 0]) {
+  assert.equal(derivativeCompletionAttemptMatches(currentClaim, wrong), false)
+}
+assert.equal(
+  derivativeCompletionAttemptMatches({ ...currentClaim, status: 'FAILED' }, 2),
+  false,
+)
+assert.equal(
+  derivativeCompletionAttemptMatches({ ...currentClaim, claimedAt: null }, 2),
+  false,
+)
+const completionRuntime = readFileSync(
+  'server/api/art/queue/[id]/complete.post.ts',
+  'utf8',
+)
+assert.equal((completionRuntime.match(/where: attemptFence/g) ?? []).length, 2)
+assert.ok(
+  completionRuntime.includes('if (won.count !== 1) throw staleCompletion()'),
+)

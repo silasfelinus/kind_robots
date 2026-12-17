@@ -62,9 +62,9 @@
           <button
             type="button"
             class="btn btn-ghost btn-xs min-h-9"
-            :disabled="store.artQueueLoading"
+            :disabled="store.artQueueLoading || store.plexLoading"
             data-testid="cc-refresh"
-            @click="store.refreshArtQueue()"
+            @click="refreshAll()"
           >
             <icon name="kind-icon:refresh" class="size-4" />
             <span class="hidden sm:inline">Refresh</span>
@@ -125,6 +125,10 @@
         />
         <command-center-artqueue
           v-else-if="store.focused.key === 'artqueue'"
+          detailed
+        />
+        <command-center-plex
+          v-else-if="store.focused.key === 'plex'"
           detailed
         />
         <habitat-pending v-else :def="store.focused.def" />
@@ -266,6 +270,10 @@
             v-else-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"
           />
+          <command-center-plex
+            v-else-if="habitat.key === 'plex'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"
@@ -304,6 +312,10 @@ import {
 const userStore = useUserStore()
 const store = useCommandCenterStore()
 const downloads = useCommandCenterDownloadsStore()
+function refreshAll() {
+  store.refreshHabitats()
+  downloads.refresh()
+}
 function health(key: HabitatKey): HabitatHealth {
   return key === 'media' ? downloads.health : store.health(key)
 }

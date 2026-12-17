@@ -77,6 +77,9 @@ jobs:
       - name: Serendipity Sonarr and Radarr queue contracts
         run: npx tsx utils/scripts/verifyArrQueue.test.ts
 
+      - name: Serendipity Kapowarr queue contract
+        run: npx tsx utils/scripts/verifyKapowarrQueue.test.ts
+
       - name: Holodeck private player avatar contract
         run: npx tsx utils/scripts/verifyHolodeckPlayerAvatar.test.ts
 

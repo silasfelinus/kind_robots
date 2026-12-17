@@ -765,7 +765,11 @@ console.log('Slime City VS early deal: next hand visible between turns PASS')
   assert.match(board, /<SlimeCityClashHand[\s\S]*?:side="pvp\.duel\.seat"/)
   assert.match(board, /@drop="onDrop"/, 'cards drag onto alleys')
   assert.match(board, /:data-clash-lane="lane"/)
-  assert.match(board, /data-testid="slime-pvp-plays"/, 'active boss play diamonds')
+  assert.match(
+    board,
+    /data-testid="slime-pvp-plays"/,
+    'active boss play diamonds',
+  )
   assert.match(
     board,
     /t: 'pass'[\s\S]*?t: 'end'[\s\S]*?t: 'strike'/,
@@ -1340,7 +1344,10 @@ assert.match(armorView, /lab\.largeCombatNumbers/)
 
 {
   const duel = readFileSync('components/slime-city-pvp-game.vue', 'utf8')
-  assert.match(duel, /class="scpvp-boss-line"[\s\S]*?v-if="!finished && board\.active === side && board\.phase === 'play'"\s+class="scpvp-pips"/)
+  assert.match(
+    duel,
+    /class="scpvp-boss-line"[\s\S]*?v-if="!finished && board\.active === side && board\.phase === 'play'"\s+class="scpvp-pips"/,
+  )
   assert.match(duel, /\.scpvp-pip \{[^}]*transform: rotate\(45deg\)/s)
   assert.equal((duel.match(/data-testid="slime-pvp-plays"/g) ?? []).length, 1)
 }

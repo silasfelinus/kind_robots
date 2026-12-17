@@ -282,7 +282,9 @@
                 }}<small>/ {{ clashBossCap(game, side) }}</small></b
               >
               <span
-                v-if="!game.victor && game.active === side && game.phase === 'play'"
+                v-if="
+                  !game.victor && game.active === side && game.phase === 'play'
+                "
                 class="clash-bank"
                 role="status"
                 :aria-label="
@@ -293,8 +295,7 @@
                   v-for="n in clashPlayLimit(game, side)"
                   :key="n"
                   :class="{ used: n <= game.plays[side] }"
-                /></span
-              >
+              /></span>
             </span>
           </div>
         </div>

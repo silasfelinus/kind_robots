@@ -521,7 +521,9 @@
                   }}<small> / {{ bossCap(side) }}</small></b
                 >
                 <div
-                  v-if="!finished && board.active === side && board.phase === 'play'"
+                  v-if="
+                    !finished && board.active === side && board.phase === 'play'
+                  "
                   class="scpvp-pips"
                   role="status"
                   :aria-label="pipsLabel"

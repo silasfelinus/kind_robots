@@ -3265,5 +3265,11 @@ assert.match(
 )
 assert.match(view, /lab\.largeCombatNumbers/)
 
-assert.match(view, /v-if="!game\.victor && game\.active === side && game\.phase === 'play'"\s+class="clash-bank"/)
-assert.match(view, /class="clash-bank"[\s\S]*?Math\.max\(0, clashPlayLimit\(game, side\) - game\.plays\[side\]\)/)
+assert.match(
+  view,
+  /v-if="!game\.victor && game\.active === side && game\.phase === 'play'"\s+class="clash-bank"/,
+)
+assert.match(
+  view,
+  /class="clash-bank"[\s\S]*?Math\.max\(0, clashPlayLimit\(game, side\) - game\.plays\[side\]\)/,
+)

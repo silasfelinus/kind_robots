@@ -5,6 +5,31 @@
     data-testid="text-manager-composer"
     @submit.prevent="submit"
   >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="label-text text-xs">Conversation style</span>
+      <div class="join" role="group" aria-label="Conversation style">
+        <button
+          type="button"
+          class="btn join-item btn-sm"
+          :class="matureChat ? 'btn-ghost' : 'btn-primary'"
+          :aria-pressed="!matureChat"
+          @click="setMatureChat(false)"
+        >
+          Standard
+        </button>
+        <button
+          type="button"
+          class="btn join-item btn-sm"
+          :class="matureChat ? 'btn-primary' : 'btn-ghost'"
+          :aria-pressed="matureChat"
+          :disabled="!matureChat && !canEnableMature"
+          data-testid="text-manager-mature"
+          @click="setMatureChat(true)"
+        >
+          Mature chat
+        </button>
+      </div>
+    </div>
     <label class="grid content-start gap-1">
       <span class="label-text text-xs">System (optional)</span>
       <textarea
@@ -188,6 +213,32 @@ import { TEXT_MANAGER_PRIORITIES } from '~/utils/textManager'
 
 const textJobStore = useTextJobStore()
 const composer = computed(() => textJobStore.composer)
+const maturePreset =
+  'Use a candid, respectful adult conversational tone. Discuss mature ' +
+  'themes, relationships, sexual health, and dark humor without judgment.'
+const maturePrefix = maturePreset + '\n\n'
+const matureChat = computed(
+  () =>
+    composer.value.system === maturePreset ||
+    composer.value.system.startsWith(maturePrefix),
+)
+const canEnableMature = computed(
+  () => (maturePrefix + composer.value.system).length <= 4000,
+)
+
+function setMatureChat(enabled: boolean) {
+  if (enabled === matureChat.value) return
+  if (enabled) {
+    if (!canEnableMature.value) return
+    composer.value.system = composer.value.system
+      ? maturePrefix + composer.value.system
+      : maturePreset
+  } else {
+    composer.value.system = composer.value.system.slice(maturePrefix.length)
+  }
+}
+
+
 const formats = [
   { label: 'Text', value: 'text' as const },
   { label: 'JSON', value: 'json' as const },

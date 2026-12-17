@@ -52,20 +52,21 @@
             <option value="image">Artwork / images</option>
           </select>
         </label>
-        <label v-if="media.canGroup" class="text-xs">
+        <label class="text-xs">
           Browse
           <select
             v-model="media.groupBy"
             class="select select-sm mt-1 w-full"
             :disabled="media.loading"
           >
-            <option value="">Search tracks</option>
-            <option value="artist">Artists</option>
-            <option value="album">Albums</option>
+            <option value="">Search media</option>
+            <option value="folder">Folders</option>
+            <option v-if="media.canGroup" value="artist">Artists</option>
+            <option v-if="media.canGroup" value="album">Albums</option>
           </select>
         </label>
         <label
-          v-if="!media.groupBy || media.activeGroup"
+          v-if="!media.groupBy || media.activeGroup || media.folderFiles"
           class="min-w-32 flex-1 text-xs"
         >
           Track, artist, album or filename
@@ -86,9 +87,14 @@
             (!media.groupBy && !media.query.trim())
           "
         >
-          {{ media.groupBy && !media.activeGroup ? 'Browse' : 'Search' }}
+          {{ media.groupBy && !media.activeGroup && !media.folderFiles ? 'Browse' : 'Search' }}
         </button>
       </form>
+      <div v-if="media.groupBy === 'folder' && media.activeFolder" class="flex shrink-0 flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-ghost btn-xs" :disabled="media.loading" @click="media.upFolder()">Back</button>
+        <span class="min-w-0 truncate font-semibold">{{ media.activeFolder.name }}</span>
+        <button v-if="media.folderListing" type="button" class="btn btn-primary btn-xs" :disabled="media.loading" @click="media.showFolderFiles()">Show files</button>
+      </div>
       <div v-if="media.activeGroup" class="flex shrink-0 items-center gap-2">
         <button
           type="button"
@@ -113,17 +119,20 @@
       </p>
       <p
         v-else-if="
-          media.searched && !media.items.length && !media.groups.length
+          media.searched && !media.items.length && !media.groups.length && !media.folders.length
         "
         class="text-sm"
       >
         {{
-          media.groupBy && !media.activeGroup
+          media.folderListing ? 'No subfolders.' : media.groupBy && !media.activeGroup && !media.folderFiles
             ? 'No tagged music groups.'
             : 'No matching files.'
         }}
       </p>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+        <button v-for="folder in media.folders" :key="folder.id" type="button" class="flex w-full items-center justify-between rounded-xl border border-base-300 bg-base-100 p-3 text-left" :disabled="media.loading" @click="media.openFolder(folder.id)">
+          <span class="min-w-0 break-words font-medium">{{ folder.name }}</span><span class="text-xs">Open folder</span>
+        </button>
         <button
           v-for="group in media.groups"
           :key="group.id"
@@ -175,7 +184,7 @@
         </button>
       </div>
       <div
-        v-if="media.total"
+        v-if="media.total || (media.folderListing && media.searched && (media.offset || media.nextOffset !== null))"
         class="flex shrink-0 flex-wrap items-center gap-2 text-xs"
       >
         <button
@@ -188,9 +197,9 @@
         </button>
         <span
           >{{ media.offset + 1 }}–{{
-            media.offset + media.items.length + media.groups.length
+            media.offset + media.items.length + media.groups.length + media.folders.length
           }}
-          of {{ media.total }}</span
+          <template v-if="!media.folderListing">of {{ media.total }}</template></span
         >
         <button
           class="btn btn-ghost btn-xs"

@@ -243,3 +243,9 @@ IDs through `/items`. The group revision binds the first track request and
 subsequent pages; account/library/filter changes discard stale selections.
 Only validated text labels, counts and opaque IDs appear in the pane.
 Untagged music remains searchable by filename. No playback or second index.
+
+Folder mode navigates authorized catalog root and child receipts with opaque
+parent IDs and a pinned catalog revision. The user can descend, return to a
+parent, or explicitly show that folder's direct files. No raw paths, recursive
+filesystem crawl, or automatic playback is performed by Serendipity. Invalid
+parent IDs, stale revisions, labels and page continuations fail closed.

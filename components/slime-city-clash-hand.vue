@@ -1,27 +1,16 @@
 <!-- /components/slime-city-clash-hand.vue -->
-<!--
-  CLASH HAND. Silas, 2026-11-07 PT: "The cards shift the layout in and out
-  during turns and it's awkward ... I really want it to look like a floating
-  icon when closed, and a hand of fanned out cards that grow large and show the
-  text when selected. This needs great and fluid animation."
-
-  The hand never takes layout space: it floats in a fixed-height zone at the
-  bottom of the Clash screen. Closed, it is a deck icon; open, the cards form
-  an upright row with no overlap. A selected card grows and shows its rules;
-  drag a card onto an alley or tap a glowing alley to play it.
-  Each card sits in a still wrapper (the TransitionGroup child) so Vue's
-  move-FLIP never fights the card's own transforms.
--->
+<!-- Always-visible hand. The actual tray is measured independently of the
+     arena; hovering previews a card without selecting or moving it. -->
 <template>
   <div
-    class="cxh"
+    ref="handRoot"
+    class="cxh open persistent"
     :class="{
-      open: isOpen,
-      persistent,
       holding: big !== null || !!inspectCard,
       cycling: big !== null && cards.length > 1,
     }"
     :style="{
+      ...trayStyle,
       '--fan-count': Math.max(1, cards.length),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
     }"
@@ -59,7 +48,7 @@
           <button
             type="button"
             class="cxh-select"
-            :tabindex="isOpen ? 0 : -1"
+            :tabindex="game.victor ? -1 : 0"
             :aria-pressed="held === index"
             :aria-label="
               cardById(cardId).name +
@@ -73,6 +62,10 @@
               )
             "
             :data-testid="'clash-hand-' + index"
+            @pointerenter="previewHand($event, cardId)"
+            @pointerleave="handHover = null"
+            @focus="focusHand($event, cardId)"
+            @blur="handHover = null"
             @pointerdown="grab($event, index)"
             @click="tap(index)"
           />
@@ -241,38 +234,7 @@
       </p>
     </Transition>
 
-    <Teleport v-if="!persistent" to="#clash-hand-dock" defer>
-      <button
-        type="button"
-        class="cxh-toggle"
-        :aria-expanded="isOpen"
-        :aria-label="
-          isOpen
-            ? 'Close your hand'
-            : 'Open your hand: ' + cards.length + ' cards'
-        "
-        data-testid="clash-hand-toggle"
-        @click="toggle"
-      >
-        <span
-          class="cxh-stack"
-          aria-hidden="true"
-          :data-card-back="backFrame ? backFrame.name : 'default'"
-          data-testid="clash-hand-card-back"
-          ><i
-            v-for="n in 3"
-            :key="n"
-            :style="
-              backFrame
-                ? { '--n': n, background: backFrame.background }
-                : { '--n': n }
-            "
-        /></span>
-        <b>{{ cards.length }}</b>
-        <small>{{ game.decks[me].length }} DECK</small>
-      </button>
-    </Teleport>
-  </div>
+ </div>
 </template>
 
 <script setup lang="ts">
@@ -303,24 +265,8 @@ const props = defineProps<{
     hover?: boolean
     dock?: 'left' | 'right'
   } | null
-  /** Equipped crew card-back frame (slime-city/t-065); default back if absent. */
-  backFrame?: { name: string; background: string } | null
   /** The seat whose hand this is: a VS duel guest plays the 'enemy' seat. */
   side?: Side
-  /**
-   * VS duels deal the next hand at turn end (Silas, 2026-11-22 PT: "you
-   * should see your new hand at the end of a round"): show it open off-turn
-   * too, still closable from the deck icon.
-   */
-  openOffTurn?: boolean
-  /**
-   * Silas, 2026-11-24 PT, VS duel: "The card enlarged is fully blocking the
-   * middle lane." The held card docks to one side of the board instead of
-   * standing over the middle alley. A parent can push it further out (onto a
-   * rail beside the board) with the `--held-reach` CSS variable.
-   */
-  dockHeld?: boolean
-  persistent?: boolean
 }>()
 const emit = defineEmits<{
   pick: [index: number | null]
@@ -335,34 +281,55 @@ const ready = computed(
     props.game.active === me.value &&
     props.game.phase === 'play',
 )
-const userClosed = ref(false)
-const userPeek = ref(false)
-const isOpen = computed(
-  () =>
-    props.persistent ||
-    (ready.value
-      ? !userClosed.value
-      : (props.openOffTurn ? !userClosed.value : userPeek.value) &&
-        cards.value.length > 0),
-)
-watch(ready, (now) => {
-  if (props.persistent) return
-  userClosed.value = false
-  if (now) userPeek.value = false
-})
-function toggle(): void {
-  if (props.persistent) return
-  if (ready.value || props.openOffTurn) userClosed.value = !userClosed.value
-  else userPeek.value = !userPeek.value
-  if (!isOpen.value) emit('pick', null)
+const handRoot = ref<HTMLElement | null>(null)
+const trayStyle = ref<Record<string, string>>({})
+const handHover = ref<string | null>(null)
+let trayObserver: ResizeObserver | undefined
+function measureTray(): void {
+  const root = handRoot.value
+  const tray = root?.parentElement?.querySelector<HTMLElement>('[data-clash-hand-tray]')
+  if (!root || !tray) return
+  const outer = root.getBoundingClientRect()
+  const box = tray.getBoundingClientRect()
+  // client geometry is in CSS pixels, even when large-text zoom is enabled.
+  const scale = outer.width / (root.offsetWidth || outer.width || 1) || 1
+  const inset = 6
+  trayStyle.value = {
+    '--tray-width': Math.max(0, box.width / scale - inset * 2) + 'px',
+    '--tray-height': Math.max(0, box.height / scale - inset * 2) + 'px',
+    '--tray-center': (box.left + box.width / 2 - outer.left) / scale + 'px',
+    '--tray-bottom': (outer.bottom - box.bottom) / scale + inset + 'px',
+  }
 }
-const big = computed(() => (isOpen.value ? props.held : null))
+onMounted(() => {
+  measureTray()
+  const root = handRoot.value
+  const tray = root?.parentElement?.querySelector('[data-clash-hand-tray]')
+  if (root && tray && typeof ResizeObserver !== 'undefined') {
+    trayObserver = new ResizeObserver(measureTray)
+    trayObserver.observe(root)
+    trayObserver.observe(tray)
+  }
+  window.addEventListener('resize', measureTray)
+})
+onBeforeUnmount(() => {
+  trayObserver?.disconnect()
+  window.removeEventListener('resize', measureTray)
+})
+function previewHand(event: PointerEvent, id: string): void {
+  if (event.pointerType === 'mouse') handHover.value = id
+}
+function focusHand(event: FocusEvent, id: string): void {
+  if ((event.target as HTMLElement | null)?.matches(':focus-visible'))
+    handHover.value = id
+}
+const big = computed(() => props.held)
 /** Silas, 2026-11-07 PT: "The user should be able to select to see the upgraded versions." */
 const previewLevel = ref<number | null>(null)
 const inspectCard = computed(() =>
   props.inspect &&
   !props.inspect.hover &&
-  (props.held === null || !isOpen.value)
+  props.held === null
     ? props.inspect
     : null,
 )
@@ -377,6 +344,9 @@ const peekCard = computed<{
   // hover previews only while nothing is pinned.
   if (props.held !== null || (props.inspect && !props.inspect.hover))
     return null
+  const id = handHover.value
+  if (id && cards.value.includes(id) && !props.game.victor)
+    return { id, level: clashLevel(props.game, me.value, id), dock: 'right' }
   return props.inspect?.hover
     ? { ...props.inspect, dock: props.inspect.dock ?? 'right' }
     : null
@@ -556,7 +526,7 @@ function tap(index: number): void {
     swallowClick = false
     return
   }
-  if (!isOpen.value) return
+  handHover.value = null
   emit('pick', props.held === index ? null : index)
 }
 </script>
@@ -657,14 +627,6 @@ function tap(index: number): void {
   cursor: pointer;
 }
 .cxh-slot > .cxh-card > :deep(.ccf) {
-  pointer-events: none;
-}
-.cxh:not(.open) .cxh-card {
-  --x: var(--icon-x);
-  --y: 1.2rem;
-  --s: 0.18;
-  --r: 14deg;
-  opacity: 0;
   pointer-events: none;
 }
 .cxh.open:not(.holding)
@@ -988,88 +950,7 @@ function tap(index: number): void {
     0 0 34px #b9f15166,
     0 18px 40px #000c;
 }
-.cxh-toggle {
-  position: relative;
-  flex: none;
-  width: 3.4rem;
-  height: 3.4rem;
-  cursor: pointer;
-  border-radius: 999px;
-  border: 2px solid #b9f15199;
-  background: radial-gradient(circle at 35% 30%, #2c5a4f, #0b1f24);
-  color: #f3fbf6;
-  pointer-events: auto;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    0 6px 18px #000b,
-    0 0 16px #b9f15133;
-  animation: cxh-float 3.2s ease-in-out infinite;
-  transition:
-    transform 0.3s var(--ease),
-    border-color 0.3s;
-  z-index: 7;
-}
-.cxh-toggle[aria-expanded='true'] {
-  transform: scale(0.9);
-  border-color: #ffffff55;
-  animation: none;
-}
-.cxh-stack {
-  position: absolute;
-  inset: 0;
-}
-.cxh-stack i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1.35rem;
-  height: 2rem;
-  margin: -1.15rem 0 0 -0.68rem;
-  border-radius: 0.25rem;
-  border: 1px solid #d7ff8999;
-  background: repeating-linear-gradient(45deg, #1d4a40 0 4px, #13332e 4px 8px);
-  transform: rotate(calc((var(--n) - 2) * 14deg))
-    translateX(calc((var(--n) - 2) * 0.28rem));
-  transition: transform 0.35s var(--ease);
-}
-.cxh-toggle[aria-expanded='true'] .cxh-stack i {
-  transform: rotate(calc((var(--n) - 2) * 24deg))
-    translateX(calc((var(--n) - 2) * 0.45rem));
-}
-.cxh-toggle b {
-  position: absolute;
-  top: -0.3rem;
-  right: -0.3rem;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 999px;
-  background: #ff5fa2;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 950;
-  display: grid;
-  place-items: center;
-}
-.cxh-toggle small {
-  position: absolute;
-  bottom: -0.95rem;
-  font-size: 0.52rem;
-  font-weight: 850;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  color: #b5dfd1;
-}
-@keyframes cxh-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -0.3rem;
-  }
-}
-/* Deal: each card flies out of the deck icon into the row. */
+/* Deal and discard use the hand edge, not a hidden deck icon. */
 .cxh-deal-enter-active {
   animation: cxh-deal 0.6s var(--ease) both;
   animation-delay: calc(var(--i) * 70ms);
@@ -1116,14 +997,7 @@ function tap(index: number): void {
   opacity: 0;
 }
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
-  .cxh:not(.open) .cxh-card {
-    --x: calc(var(--o) * var(--fan-step));
-    --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)));
-    --s: var(--rest);
-    --r: 0deg;
-    opacity: 0.55;
-  }
-  .cxh-card.dragging {
+    .cxh-card.dragging {
     --s: 0.34;
   }
   .cxh-levels button {
@@ -1131,20 +1005,10 @@ function tap(index: number): void {
     padding: 0.2rem 0.45rem;
   }
 }
-@media (max-width: 700px) {
-  .cxh-toggle {
-    width: 3rem;
-    height: 3rem;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .cxh-card,
-  .cxh-stack i {
+  .cxh-card {
     transition-duration: 0.12s;
     transition-delay: 0ms;
-  }
-  .cxh-toggle {
-    animation: none;
   }
   .cxh-deal-enter-active,
   .cxh-deal-leave-active,
@@ -1169,17 +1033,18 @@ function tap(index: number): void {
 .cxh.persistent {
   --rest: 1;
   --peek: 1;
-  --hand-h: calc(100cqh * var(--hand-share, 0.42) - 0.75rem);
+  --hand-h: var(--tray-height, 0px);
   --fan-W: min(
-    15rem,
+    max(9rem, calc(var(--hand-h) * 0.8)),
     calc(
-      (100cqw - 1rem - (var(--fan-count) - 1) * var(--hand-gap)) /
+      (var(--tray-width, 0px) - (var(--fan-count) - 1) * var(--hand-gap)) /
         var(--fan-count)
     )
   );
 }
 .cxh.persistent .cxh-slot {
-  bottom: 0.35rem;
+  left: var(--tray-center, 50%);
+  bottom: var(--tray-bottom, 0.35rem);
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big):not(.dragging) {
   --rules-open: 1;
@@ -1189,9 +1054,11 @@ function tap(index: number): void {
   aspect-ratio: auto;
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules) {
+  opacity: 1;
+  transform: none;
   gap: 0.1rem;
   padding: 0.2rem 0.25rem;
-  max-height: 60%;
+  max-height: 72%;
   overflow: hidden;
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-text) {
@@ -1200,5 +1067,8 @@ function tap(index: number): void {
 }
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules small) {
   font-size: clamp(0.48rem, 4.4cqw, 0.7rem);
+}
+.cxh .cxh-card.cxh-peek {
+  pointer-events: none;
 }
 </style>

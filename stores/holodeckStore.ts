@@ -4,6 +4,7 @@ import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import type { DreamWithRelations } from '@/stores/dreamStore'
 import { renderableArtPath } from '@/utils/artImageSrc'
+import { readHolodeckCatalog, type HolodeckCatalogMeta } from '@/utils/holodeck/locationCatalog'
 import {
   getProjectPlacement,
   placementLiveUrl,
@@ -177,14 +178,23 @@ export const useHolodeckStore = defineStore('holodeck', () => {
         : null
     clear()
     if (!userStore.isAdmin || actor === null) return
+    const token = userStore.token || userStore.user?.token
+    if (!token) {
+      error.value = 'Signed-in administrator required.'
+      return
+    }
     loadedActor = actor
     const version = requestVersion
     loading.value = true
     void loadIdentityArt(version, actor)
     void verifyProjectPresentation(version, actor)
     try {
-      const result = await performFetch<DreamWithRelations[]>(
-        '/api/dreams?dreamType=LOCATION&includeMature=false',
+      const result = await performFetch<DreamWithRelations[], HolodeckCatalogMeta>(
+        '/api/dreams?holodeckCatalog=true',
+        {
+          cache: 'no-store',
+          headers: { Authorization: `Bearer ${token}` },
+        },
       )
       if (
         version !== requestVersion ||
@@ -193,14 +203,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
       ) {
         return
       }
-      if (!result.success || !Array.isArray(result.data)) {
-        error.value = result.message || 'Location catalog unavailable.'
-        return
-      }
-      locations.value = result.data.filter(
-        (item) =>
-          item.dreamType === 'LOCATION' && item.isActive && !item.isMature,
-      )
+      locations.value = readHolodeckCatalog(result, actor)
       const retained = previous
         ? locations.value.find((item) => item.id === previous.id)
         : undefined

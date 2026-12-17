@@ -714,6 +714,8 @@ assert.throws(() =>
   assertSheetPin(pin, { ...pinSource, compactPrompt: 'Blue fox' }),
 )
 const first = sheetUnits[0]!
+const firstProfileDigest = first.profileDigest
+assert.ok(firstProfileDigest)
 const pilotUnit = {
   jobId: 42,
   deliveredArtImageId: null,
@@ -728,7 +730,7 @@ const pilotUnit = {
       ordinal: first.ordinal,
       sourceImageId: pin.sourceImageId,
       sourceImageHash: pin.sourceImageHash,
-      profileDigest: first.profileDigest,
+      profileDigest: firstProfileDigest,
       workflowDigest: 'd'.repeat(64),
       seed: Number.parseInt(sha256(first.requestKey).slice(0, 7), 16),
     },

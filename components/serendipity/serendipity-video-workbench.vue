@@ -89,7 +89,15 @@
       <p v-else-if="selected?.status === 'RUNNING'" class="text-xs opacity-70">
         Rendering in progress. The worker must finish or acknowledge a stop.
       </p>
-      <button v-else-if="selected && ['FAILED', 'CANCELLED'].includes(selected.status)" type="button" class="btn btn-outline btn-sm" :disabled="retryLoading || !!video.pendingSubmissionKey" @click="loadRetryDraft(selected.id)">
+      <button
+        v-else-if="
+          selected && ['FAILED', 'CANCELLED'].includes(selected.status)
+        "
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="retryLoading || !!video.pendingSubmissionKey"
+        @click="loadRetryDraft(selected.id)"
+      >
         {{ retryLoading ? 'Loading retry draft…' : 'Retry as draft' }}
       </button>
       <p v-if="video.history.error" class="text-error text-sm" role="alert">
@@ -106,10 +114,22 @@
       class="kr-panel-tint-compact flex flex-col gap-3"
       @submit.prevent="submit"
     >
-      <div v-if="retryJobId !== null" class="rounded-xl border border-info/40 p-2 text-xs">
+      <div
+        v-if="retryJobId !== null"
+        class="rounded-xl border border-info/40 p-2 text-xs"
+      >
         Draft from render #{{ retryJobId }}. Review before queueing a new clip.
-        <p v-if="retryRequiresReference && !reference">Select a reference image again; the original image is not automatically reused.</p>
-        <button type="button" class="btn btn-ghost btn-xs" @click="resetRetryDraft">Start new draft</button>
+        <p v-if="retryRequiresReference && !reference">
+          Select a reference image again; the original image is not
+          automatically reused.
+        </p>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          @click="resetRetryDraft"
+        >
+          Start new draft
+        </button>
       </div>
       <label class="text-sm font-semibold" for="private-video-prompt">
         Motion prompt
@@ -416,14 +436,27 @@ async function loadRetryDraft(id: number) {
   if (!allowed.value || retryLoading.value || video.pendingSubmissionKey) return
   const revision = ++retryRevision
   const account = user.user?.id
-  const before = [prompt.value, preset.value, mature.value, referenceRevision] as const
+  const before = [
+    prompt.value,
+    preset.value,
+    mature.value,
+    referenceRevision,
+  ] as const
   retryLoading.value = true
   error.value = ''
   try {
     const draft = await video.loadPrivateRetryDraft(id)
-    if (revision !== retryRevision || !allowed.value || user.user?.id !== account ||
-        selected.value?.id !== id || prompt.value !== before[0] || preset.value !== before[1] ||
-        mature.value !== before[2] || referenceRevision !== before[3]) return
+    if (
+      revision !== retryRevision ||
+      !allowed.value ||
+      user.user?.id !== account ||
+      selected.value?.id !== id ||
+      prompt.value !== before[0] ||
+      preset.value !== before[1] ||
+      mature.value !== before[2] ||
+      referenceRevision !== before[3]
+    )
+      return
     if (!draft || (draft.isMature && !canUseMature.value)) {
       error.value = 'This render cannot be restored as a private retry draft.'
       return

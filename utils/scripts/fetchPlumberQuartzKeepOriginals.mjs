@@ -15,6 +15,7 @@ assert.ok(
     'long-drop-shaft-review',
     'neon-tiles',
     'chimney-chase',
+    'teahouse',
   ].includes(batch),
 )
 const root =
@@ -29,8 +30,17 @@ const chimneyAssets = [
   ['chimney-chase-rising-lantern', 83980, 290287],
   ['chimney-chase-flue-facade', 84022, 290311],
 ]
+const teahouseAssets = [
+  ['teahouse-paper-halls', 84082, 290382],
+  ['teahouse-sliding-screen', 84077, 290367],
+  ['teahouse-garden-pavilion', 84078, 290368],
+  ['teahouse-shadow-cabinet', 84079, 290369],
+  ['teahouse-whistle-kettle', 84080, 290370],
+]
 const assets =
-  batch === 'chimney-chase'
+  batch === 'teahouse'
+    ? teahouseAssets
+    : batch === 'chimney-chase'
     ? chimneyAssets
     : batch === 'neon-tiles'
       ? [

@@ -9,6 +9,8 @@ export type MediaItem = {
   bytes: number
   metadata?: { title?: string; artist?: string; album?: string }
 }
+export type MusicGroupBy = 'artist' | 'album'
+export type MusicGroup = { id: string; name: string; count: number }
 export type MediaSelection = { libraryId: string; itemId: string }
 export const MEDIA_PAGE_SIZE = 40
 const libraryId = /^[a-z][a-z0-9-]{0,63}$/
@@ -191,4 +193,48 @@ export function parseMediaPage(
   const next = offset + items.length < row.total ? offset + items.length : null
   if (row.nextOffset !== next) throw new Error('Invalid media continuation')
   return { items, revision, total: row.total, nextOffset: next }
+}
+
+export function parseMusicGroupPage(
+  value: unknown,
+  offset: number,
+  expectedRevision?: string,
+) {
+  const row = record(value)
+  const revision = identifier(row.revision, opaque)
+  if (
+    (expectedRevision && expectedRevision !== revision) ||
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    !Array.isArray(row.groups) ||
+    row.groups.length > MEDIA_PAGE_SIZE ||
+    typeof row.total !== 'number' ||
+    !Number.isSafeInteger(row.total) ||
+    row.total < 0 ||
+    row.total > 250_000
+  )
+    throw new Error('Invalid music group page')
+  const groups = row.groups.map((value): MusicGroup => {
+    const group = record(value)
+    const name = named(group.name, 323)
+    if (
+      /[\u0080-\u009f\u202a-\u202e\u2066-\u2069]/.test(name) ||
+      typeof group.count !== 'number' ||
+      !Number.isSafeInteger(group.count) ||
+      group.count < 1 ||
+      group.count > 250_000
+    )
+      throw new Error('Invalid music group')
+    return { id: identifier(group.id, opaque), name, count: group.count }
+  })
+  if (
+    new Set(groups.map((group) => group.id)).size !== groups.length ||
+    groups.length !== Math.min(MEDIA_PAGE_SIZE, Math.max(0, row.total - offset))
+  )
+    throw new Error('Invalid music group count')
+  const nextOffset =
+    offset + groups.length < row.total ? offset + groups.length : null
+  if (row.nextOffset !== nextOffset)
+    throw new Error('Invalid music group continuation')
+  return { groups, revision, total: row.total, nextOffset }
 }

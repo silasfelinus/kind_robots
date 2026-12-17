@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
-import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
+import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
@@ -487,7 +487,19 @@ assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, 'video'))
 assert.throws(() => parseMediaPage({ ...mediaPage, nextOffset: 4 }, mediaLibrary, 0))
 assert.throws(() => parseMediaPage(mediaPage, mediaLibrary, 0, undefined, 'd'.repeat(64)))
 assert.throws(() => parseMediaPage({ ...mediaPage, items: [{ ...mediaItem, id: '../private' }] }, mediaLibrary, 0))
+const musicGroup = { id: 'd'.repeat(64), name: 'Night Shift · Silver Robots', count: 2 }
+const groupPage = { revision: mediaPage.revision, groups: [musicGroup], total: 1, nextOffset: null }
+assert.deepEqual(parseMusicGroupPage(groupPage, 0).groups, [musicGroup])
+assert.throws(() => parseMusicGroupPage(groupPage, 0, 'e'.repeat(64)))
+assert.throws(() => parseMusicGroupPage({ ...groupPage, nextOffset: 40 }, 0))
+for (const group of [{ ...musicGroup, count: 0 }, { ...musicGroup, id: '../private' }, { ...musicGroup, name: 'a'.repeat(324) }]) {
+  assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [group] }, 0))
+}
+assert.throws(() => parseMusicGroupPage({ ...groupPage, groups: [musicGroup, musicGroup], total: 2 }, 0))
 const mediaStore = fs.readFileSync('stores/serendipityMediaStore.ts', 'utf8')
+assert.match(mediaStore, /parseMusicGroupPage\(data, target, expectedRevision\)/)
+assert.match(mediaStore, /params\.set\('groupId', group\.id\)/)
+assert.match(mediaStore, /revision \?\? group\?\.revision/)
 assert.match(mediaStore, /trustedMediaOrigin\(configuredOrigin\)/)
 assert.match(mediaStore, /parseMediaLibraries\(raw, turn\.expected\.id\)/)
 assert.match(mediaStore, /redirect: 'error'/)

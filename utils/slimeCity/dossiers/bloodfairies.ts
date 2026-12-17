@@ -341,7 +341,7 @@ export const BLOODFAIRY_DOSSIERS: readonly SlimeCityDossier[] = [
       'To say one whole sentence out loud onstage without it turning into a bass drop. The sentence is for the crowd, and they have been building toward it for years.',
     backstory:
       'The Colossus began as a timid fairy who built a walking suit of salvaged speaker cabinets so they would never have to stand in front of a crowd unprotected. The suit caught every feeling they had and turned it into low end, and the first time they laughed, a club ceiling came down. The Mosquito Disc Jockey counts them into every drop from her booth, because they cannot bring themselves to start one alone.',
-    look: 'A towering adult fairy colossus built from stacked black speaker cabinets, with glowing pink woofer cones for a chest, cable-wrapped limbs, small shy wings on the top cabinet beside a potted fern, and the gentle, soft-eyed face of its adult fairy pilot behind a mesh grille. Rippling rings of sound. Bashful, kind expression.',
+    look: 'A towering adult fairy colossus built from stacked black speaker cabinets, with glowing pink woofer cones for a chest, cable-wrapped limbs, shy wings on the top cabinet beside a potted fern, and behind a mesh grille the weathered face of its fifty-year-old fairy pilot, crow’s feet and greying temples. Rings of sound. Kind eyes.',
     scenes: [
       'Over a neon sewer dance floor the speaker colossus raises one fist, a low hum rippling the puddles and freezing a rival in place mid-stride.',
       'Building the drop: the colossus leans forward with every cone swelling, rings of pink pressure building around it while the fairies beside it cover their ears and brace.',
@@ -541,9 +541,9 @@ export const BLOODFAIRY_DOSSIERS: readonly SlimeCityDossier[] = [
       'For nobody to stand alone at the edge of the pit. She remembers being the one by the wall, and every person she pulls in fixes a little of that night.',
     backstory:
       'She worked alone in a tollbooth on the Foundry Bridge for seven years, talking to nobody but headlights, and went to her first Bloodfairies show by herself at thirty. She stood at the wall for three songs until somebody knocked her into the pit and two strangers pulled her up. The crew calls her Minnow because she is the shortest adult in the swarm and swims through crowds like a fish. She once flew back into a dark alley to fetch the Moshpit Firefly.',
-    look: 'A short adult fairy woman in her early thirties with a round friendly face, a messy brown bob with a cowlick, a gap-toothed grin, flickering glitter wings, an oversized borrowed band hoodie and untied boots. Arms always outstretched to grab a hand. Joyful, open, unstoppable.',
+    look: 'A wiry adult fairy woman in her mid thirties with a lean angular face, laugh lines, a messy brown undercut, a gap-toothed grin, flickering glitter wings, a ripped sleeveless band hoodie, tattooed forearms and untied boots. Arms always outstretched to grab a hand. Joyful, open, unstoppable.',
     scenes: [
-      'She crowd-surfs on dozens of hands in a packed neon sewer club, glitter wings flickering, as small fairies scramble from every side to join her.',
+      'She crowd-surfs on dozens of hands in a packed neon sewer club, glitter wings flickering, as tattooed fairy punks scramble from every side to join her.',
       'The pit grows: spinning at the center of a widening mosh pit, she waves more glitter-winged fairies in through the club doors as the floor swells with every song.',
       'Circle pit: seen from above, she leads a roaring circle pit that fills every corner of the club, swarms of fairies pouring in to close every gap around her.',
     ],
@@ -668,7 +668,7 @@ export const BLOODFAIRY_DOSSIERS: readonly SlimeCityDossier[] = [
     look: 'A translucent, softly glowing sea-green ghost of an adult fairy woman in her sixties, wiry and long-armed, with a wild grey-streaked shag, a toothy grin, a tattered stage jacket over a faded band shirt, leather trousers and flickering moth-eaten wings. Drumsticks raised mid-count behind a battered drum kit. Relaxed, amused, patient.',
     scenes: [
       'In an empty, trashed punk venue she sits behind a battered drum kit, sticks raised, a single spotlight cutting through the dust and broken bottles around her glow.',
-      'Second encore: she clicks her sticks to count in, and a whirlwind of torn setlists and old show flyers spirals up off the floor around the kit, glowing faintly red.',
+      'Second encore: she clicks her sticks to count in, and a whirlwind of blank torn paper scraps and confetti spirals up off the floor around the kit, glowing faintly red.',
       'The encore never ends: she pounds the kit flanked by two spectral backing fairies on bass and guitar as the venue packs wall to wall again and the crowd screams for more.',
     ],
   },

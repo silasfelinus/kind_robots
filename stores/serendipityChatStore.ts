@@ -177,9 +177,19 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   }
 
   function recordSpeechStart(jobId: number, automatic: boolean) {
-    if (!timing.value || !allowed.value || replyId.value !== jobId ||
-        (mode.value === 'mature' && !canUseMature.value)) return
-    timing.value = observeAutomaticSpeechStart(timing.value, jobId, performance.now(), automatic)
+    if (
+      !timing.value ||
+      !allowed.value ||
+      replyId.value !== jobId ||
+      (mode.value === 'mature' && !canUseMature.value)
+    )
+      return
+    timing.value = observeAutomaticSpeechStart(
+      timing.value,
+      jobId,
+      performance.now(),
+      automatic,
+    )
   }
 
   async function submit(text = '') {
@@ -347,7 +357,9 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       'Unconfirmed request discarded locally; check the queue before repeating.'
   }
 
-  watch(() => [user.user?.id, allowed.value, canUseMature.value], clear, { flush: 'sync' })
+  watch(() => [user.user?.id, allowed.value, canUseMature.value], clear, {
+    flush: 'sync',
+  })
 
   return {
     mode,

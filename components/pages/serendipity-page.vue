@@ -789,6 +789,7 @@
             </p>
           </div>
         </details>
+        <SerendipityMotionPreview v-if="user.isAdmin" />
         <div class="kr-panel-tint-compact">
           <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
             Type a command or use a microphone

@@ -3,6 +3,8 @@ import {
   type DailyDreamQueueOverview,
 } from '../dailyDreamBatchEstimate'
 import assert from 'node:assert/strict'
+import { effectScope, reactive } from 'vue'
+import { createDailyDreamPreparedRunState } from '../../stores/helpers/dailyDreamPreparedRunState'
 import { readFileSync } from 'node:fs'
 import {
   dailyDreamStarterPresets,
@@ -288,7 +290,7 @@ const savedRunControls = readFileSync(
 )
 assert.ok(derivativeComposer.includes('<daily-dream-prepared-runs'))
 const savedRunStore = readFileSync(
-  'stores/dailyDreamPreparedRunStore.ts',
+  'stores/helpers/dailyDreamPreparedRunState.ts',
   'utf8',
 )
 assert.ok(savedRunControls.includes('useDailyDreamPreparedRunStore()'))
@@ -300,3 +302,90 @@ assert.ok(savedRunStore.includes('user.isLoggedIn'))
 assert.ok(savedRunStore.includes('if (active) void loadRuns(true)'))
 assert.ok(savedRunStore.includes('active = false'))
 assert.ok(!savedRunStore.includes('/enqueue'))
+
+async function testSavedRunAccountIsolation() {
+  const account = reactive({
+    userId: 7,
+    isLoggedIn: true,
+    showMature: false,
+    isFamily: true,
+    isAdmin: false,
+  })
+  type Reply = { success: boolean; data?: unknown; message?: string }
+  const requests: {
+    url: string
+    options?: RequestInit
+    resolve: (reply: Reply) => void
+  }[] = []
+  const transport = <T>(url: string, options?: RequestInit) =>
+    new Promise<Reply>((resolve) => {
+      requests.push({ url, options, resolve })
+    }) as Promise<{ success: boolean; data?: T; message?: string }>
+  const scope = effectScope()
+  const runs = scope.run(() =>
+    createDailyDreamPreparedRunState(account, transport),
+  )!
+  const reply = (index: number, data: unknown) =>
+    requests[index]!.resolve({ success: true, data })
+  const page = (items: unknown[]) => ({ items, nextBefore: null })
+  const settle = async () => {
+    await Promise.resolve()
+    await Promise.resolve()
+  }
+  try {
+    const oldLoad = runs.activate()
+    assert.equal(requests.length, 1)
+    account.userId = 8
+    assert.equal(requests.length, 2)
+    reply(1, page([{ ...preparedSummary, id: 82 }]))
+    await settle()
+    reply(0, page([preparedSummary]))
+    await oldLoad
+    assert.deepEqual(runs.rows.value.map((row) => row.id), [82])
+    assert.equal(runs.available.value, true)
+
+    const input = {
+      recipe: sheetPlan.recipe,
+      isPublic: false,
+      isMature: false,
+    }
+    const oldPrepare = runs.prepare(input)
+    assert.equal(requests.length, 3)
+    account.isLoggedIn = false
+    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.busy.value, false)
+    reply(2, preparedFixture)
+    await oldPrepare
+    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.prepared.value, null)
+
+    account.isLoggedIn = true
+    reply(3, page([]))
+    await settle()
+    const failed = runs.prepare(input)
+    const firstBody = JSON.parse(String(requests[4]!.options?.body))
+    requests[4]!.resolve({ success: false, message: 'Transport lost' })
+    await failed
+    const retry = runs.prepare(input)
+    const secondBody = JSON.parse(String(requests[5]!.options?.body))
+    assert.equal(firstBody.requestKey, secondBody.requestKey)
+    runs.resetPlan()
+    reply(5, preparedFixture)
+    await retry
+    assert.equal(runs.prepared.value, null)
+    assert.deepEqual(runs.rows.value.map((row) => row.id), [41])
+
+    const newPlan = runs.prepare(input)
+    const thirdBody = JSON.parse(String(requests[6]!.options?.body))
+    assert.notEqual(thirdBody.requestKey, firstBody.requestKey)
+    runs.deactivate()
+    reply(6, preparedFixture)
+    await newPlan
+    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.prepared.value, null)
+  } finally {
+    runs.deactivate()
+    scope.stop()
+  }
+}
+await testSavedRunAccountIsolation()

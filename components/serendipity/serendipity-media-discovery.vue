@@ -53,13 +53,13 @@
           </select>
         </label>
         <label class="min-w-32 flex-1 text-xs">
-          Filename
+          Track, artist, album or filename
           <input
             v-model="media.query"
             class="kr-input-sm mt-1 w-full"
             maxlength="120"
             :disabled="media.loading"
-            placeholder="Search media"
+            placeholder="Search media or music tags"
           />
         </label>
         <button
@@ -100,7 +100,26 @@
             class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase"
             >{{ item.kind }}</span
           >
-          <span class="min-w-0 flex-1 break-all text-sm">{{ item.name }}</span>
+          <span class="min-w-0 flex-1 text-sm">
+            <span class="block break-words font-medium">{{
+              item.metadata?.title || item.name
+            }}</span>
+            <span
+              v-if="item.metadata?.artist || item.metadata?.album"
+              class="kr-text-dim-xs block break-words"
+            >
+              {{
+                [item.metadata.artist, item.metadata.album]
+                  .filter(Boolean)
+                  .join(' · ')
+              }}
+            </span>
+            <span
+              v-if="item.metadata?.title && item.metadata.title !== item.name"
+              class="kr-text-dim-xs block break-words"
+              >{{ item.name }}</span
+            >
+          </span>
         </button>
       </div>
       <div

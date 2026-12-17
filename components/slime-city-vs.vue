@@ -231,7 +231,11 @@
         >
       </h3>
       <div class="vs-lobby-tools">
-        <button type="button" class="vs-more vs-deck-tile" @click="selectView('cpu')">
+        <button
+          type="button"
+          class="vs-more vs-deck-tile"
+          @click="selectView('cpu')"
+        >
           <SlimeCityArtwork
             :image-id="slimeArtId('crews', lab.activeTeam)"
             alt=""
@@ -587,8 +591,7 @@ const activeGames = computed(() =>
   pvp.games
     .filter((game) => game.stage === 'waiting' || game.stage === 'battle')
     .sort(
-      (a, b) =>
-        Number(b.myTurn || b.incoming) - Number(a.myTurn || a.incoming),
+      (a, b) => Number(b.myTurn || b.incoming) - Number(a.myTurn || a.incoming),
     ),
 )
 const actionCount = computed(

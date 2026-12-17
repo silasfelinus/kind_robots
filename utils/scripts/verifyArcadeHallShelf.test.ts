@@ -182,8 +182,10 @@ const page = readFileSync('pages/play/arcade/index.vue', 'utf8')
 assert.match(page, /:class="\{ 'max-w-7xl': slug \}"/)
 assert.doesNotMatch(page, /class="kr-pane-scroll">\s*<ArcadeHall/)
 // The artwork is anchored to the bounded hall, not its scrolling contents.
-assert.ok(hall.indexOf('class="arcade-hall-backdrop"') <
-  hall.indexOf('class="arcade-hall-scroll kr-scroll"'))
+assert.ok(
+  hall.indexOf('class="arcade-hall-backdrop"') <
+    hall.indexOf('class="arcade-hall-scroll kr-scroll"'),
+)
 assert.match(
   page,
   /@scored="runScore = \$event"/,

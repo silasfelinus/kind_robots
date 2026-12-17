@@ -81,18 +81,18 @@
               </span>
             </div>
             <button
-            v-if="!isHallPreview(game)"
-            type="button"
-            class="btn btn-ghost btn-sm mt-2 text-amber-200"
-            @click="
-              selectedReview = selectedReview === game.slug ? '' : game.slug
-            "
-          >
-            {{
-              selectedReview === game.slug
-                ? 'Hide reviews'
-                : 'Rate & read reviews'
-            }}
+              v-if="!isHallPreview(game)"
+              type="button"
+              class="btn btn-ghost btn-sm mt-2 text-amber-200"
+              @click="
+                selectedReview = selectedReview === game.slug ? '' : game.slug
+              "
+            >
+              {{
+                selectedReview === game.slug
+                  ? 'Hide reviews'
+                  : 'Rate & read reviews'
+              }}
             </button>
           </details>
         </li>
@@ -128,8 +128,8 @@
       <section class="arcade-fame" aria-labelledby="arcade-fame-title">
         <h2 id="arcade-fame-title" class="arcade-fame-title">Hall of fame</h2>
         <p class="arcade-fame-lede">
-          Every board is global: one high-score list per cabinet for everyone who
-          plays, updated the moment a score lands.
+          Every board is global: one high-score list per cabinet for everyone
+          who plays, updated the moment a score lands.
           <span v-if="store.pendingCount">
             {{ store.pendingCount }}
             {{ store.pendingCount === 1 ? 'score' : 'scores' }} from this device
@@ -425,7 +425,13 @@ onMounted(async () => {
   border-radius: 1.1rem 1.1rem 0.5rem 0.5rem;
   overflow: hidden;
   background:
-    linear-gradient(90deg, #09051b66, transparent 22%, transparent 78%, #09051b88),
+    linear-gradient(
+      90deg,
+      #09051b66,
+      transparent 22%,
+      transparent 78%,
+      #09051b88
+    ),
     url('/images/arcade/cabinet-side-art.webp') center / cover no-repeat,
     #1e1b4b;
   border: 3px solid var(--arcade-accent);

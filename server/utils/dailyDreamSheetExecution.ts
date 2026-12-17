@@ -302,8 +302,7 @@ export async function cancelDailyDreamSheetRun(
     if (
       !claim ||
       claim.requestKey !== outstanding.receipt.requestKey ||
-      canonicalJson(claim.scope) !==
-        canonicalJson(outstanding.receipt.scope) ||
+      canonicalJson(claim.scope) !== canonicalJson(outstanding.receipt.scope) ||
       canonicalJson(parseArtJobPayload(job.payload).dreamStudioDerivative) !==
         canonicalJson(outstanding.receipt.tag)
     )

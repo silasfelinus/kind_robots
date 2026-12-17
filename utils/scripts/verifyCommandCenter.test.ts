@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { plexCounts, plexFailure, plexSnapshot } from '../plexSummary'
 import { readFileSync } from 'node:fs'
 import { completedTiming, seconds } from '../../server/utils/artQueueTiming'
 import {
@@ -346,3 +347,65 @@ assert.equal(
 )
 
 console.log('Serendipity GitHub operations read-only contract: ok')
+
+const plexRoute = read('server/api/serendipity/plex.get.ts')
+const plexAdapter = read('server/utils/serendipityPlex.ts')
+assert.match(plexRoute, /await requireAdminApiUser\(event\)/)
+assert.match(plexRoute, /private, no-store/)
+assert.match(plexAdapter, /method: 'GET'/)
+assert.match(plexAdapter, /redirect: 'error'/)
+assert.match(plexAdapter, /AbortSignal.timeout\(5000\)/)
+assert.match(plexAdapter, /'X-Plex-Token': token/)
+assert.doesNotMatch(plexRoute, /getQuery|readBody/)
+const idlePlex = plexCounts({ MediaContainer: { size: 0 } })!
+assert.equal(idlePlex.sessions, 0)
+assert.equal(plexSnapshot(idlePlex, '2026-12-16T00:00:00Z').state, 'idle')
+const activePlex = plexCounts({
+  MediaContainer: {
+    size: 3,
+    Metadata: [
+      {
+        User: { id: 1, title: 'Private user' },
+        title: 'Private movie',
+        Player: { state: 'playing' },
+        TranscodeSession: { videoDecision: 'transcode' },
+      },
+      {
+        User: { id: '1' },
+        Player: { state: 'paused' },
+        TranscodeSession: { videoDecision: 'copy', audioDecision: 'copy' },
+      },
+      { User: { id: 2 }, Player: { state: 'buffering' } },
+    ],
+  },
+})!
+assert.deepEqual(activePlex, {
+  sessions: 3,
+  uniqueViewers: 2,
+  playing: 1,
+  paused: 1,
+  buffering: 1,
+  unknownState: 0,
+  transcoding: 1,
+})
+assert.doesNotMatch(JSON.stringify(activePlex), /Private/)
+const livePlex = plexSnapshot(activePlex, '2026-12-16T00:00:00Z')
+assert.equal(livePlex.state, 'active')
+assert.equal(plexFailure('unavailable', livePlex).state, 'stale')
+assert.equal(plexFailure('unavailable', livePlex).counts?.sessions, 3)
+assert.equal(plexFailure('unavailable', null).counts, null)
+assert.equal(plexFailure('unauthorized', livePlex).counts, null)
+assert.equal(plexFailure('unconfigured', livePlex).counts, null)
+assert.equal(plexCounts({ MediaContainer: { size: 2, Metadata: [] } }), null)
+assert.equal(plexCounts({}), null)
+assert.equal(
+  plexCounts({ MediaContainer: { size: 1, Metadata: [null] } }),
+  null,
+)
+const unknownPlex = plexCounts({
+  MediaContainer: { size: 1, Metadata: [{ TranscodeSession: {} }] },
+})!
+assert.equal(unknownPlex.uniqueViewers, null)
+assert.equal(unknownPlex.transcoding, null)
+assert.equal(unknownPlex.unknownState, 1)
+console.log('Serendipity Plex aggregate privacy and state contract: ok')

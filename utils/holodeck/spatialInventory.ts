@@ -266,7 +266,8 @@ export function buildSpatialInventory(input: InventoryInput) {
   const tabs = new Map<string, SpatialInventoryRow>()
 
   function routeDisposition(path: string): RouteDisposition | undefined {
-    const redirect = sourcePageRedirects[path] ?? input.aliases[path]?.redirect.to
+    const redirect =
+      sourcePageRedirects[path] ?? input.aliases[path]?.redirect.to
     if (redirect) {
       const target = localPath(redirect)
       const valid = Boolean(target && target !== path && paths.has(target))

@@ -386,8 +386,14 @@ for (const [path, target] of [
   assert.ok(sourcePaths.includes(target), target)
   const entries = sourceAudit.rows.filter((item) => item.path === path)
   assert.ok(entries.length, path)
-  assert.ok(entries.every((item) => item.kind === 'excluded'), path)
-  assert.ok(entries.every((item) => item.destination === null), path)
+  assert.ok(
+    entries.every((item) => item.kind === 'excluded'),
+    path,
+  )
+  assert.ok(
+    entries.every((item) => item.destination === null),
+    path,
+  )
 }
 for (const key of [
   'pattern:/play/challenges/:slug()',
@@ -425,7 +431,9 @@ assert.equal(
 )
 // Static source keys only: CI can tell us exactly which routes remain,
 // without ever publishing a live private Project list or user snapshot.
-for (const item of sourceAudit.rows.filter((entry) => entry.kind === 'review')) {
+for (const item of sourceAudit.rows.filter(
+  (entry) => entry.kind === 'review',
+)) {
   console.log('Holodeck source review:', item.key, '|', item.reason)
 }
 console.log('Holodeck spatial inventory source and access fixtures passed')

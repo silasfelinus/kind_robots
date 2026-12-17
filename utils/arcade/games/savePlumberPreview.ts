@@ -216,6 +216,7 @@ import {
   SOLID_FRAGILE_ICE,
   TILE,
   CAMPAIGN,
+  PUMP_READING_ROOM,
   BULWARK,
   drydockCol,
   BARON_ARENA,
@@ -18126,6 +18127,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderEcho(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
+    this.renderPumpReadingRoom(g)
     this.renderThings(g)
     if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
@@ -21235,6 +21237,35 @@ export class PlumberRun implements ArcadeGameInstance {
       g.quadraticCurveTo((left + right) / 2, axis + sag, right, axis)
       g.stroke()
     }
+  }
+
+  /** Procedural reading alcove remains readable before its original art arrives. */
+  private renderPumpReadingRoom(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== '8-2') return
+    const room = PUMP_READING_ROOM
+    const x = room.from * TILE
+    const w = (room.to - room.from + 1) * TILE
+    const floor = room.floor * TILE
+    if (x + w < this.camera || x > this.camera + W) return
+    g.save()
+    g.fillStyle = this.highContrast ? '#182432' : '#59434e'
+    g.fillRect(x, floor - 72, w, 72)
+    g.fillStyle = '#bd8a51'
+    g.fillRect(x, floor - 72, w, 4)
+    for (const offset of [4, w - 34]) {
+      g.fillStyle = '#342b3a'
+      g.fillRect(x + offset, floor - 57, 30, 50)
+      for (const shelf of [0, 22]) {
+        for (let book = 0; book < 5; book++) {
+          g.fillStyle = ['#f0bf72', '#8cd1cb', '#da8997'][book % 3]!
+          g.fillRect(x + offset + 3 + book * 5, floor - 54 + shelf, 3, 16)
+        }
+        g.fillStyle = '#bd8a51'
+        g.fillRect(x + offset, floor - 36 + shelf, 30, 3)
+      }
+    }
+    this.text(g, 'READING ROOM', x + w / 2, floor - 80, 11, '#fff0bb')
+    g.restore()
   }
 
   private renderThings(g: CanvasRenderingContext2D) {

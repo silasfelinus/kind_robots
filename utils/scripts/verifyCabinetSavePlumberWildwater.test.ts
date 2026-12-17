@@ -3,6 +3,7 @@ import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import { climbLightsOn } from './savePlumberCanopiesRoute'
 import {
   CAMPAIGN,
+  PUMP_READING_ROOM,
   CANOPY_TREETOP,
   CONSERVATORY_GREENHOUSE,
   COPPER_HOUSE_LENGTH,
@@ -924,3 +925,37 @@ for (const [col, row, kind] of archiveBooths) {
   priorPower = kind
 }
 console.log('Save the Plumber Pump Archives seven power booths: OK')
+
+// Mid-course reading room: ordinary walking claims a safe recovery flag,
+// and the death/reload path preserves it. This is not the full course replay.
+{
+  const room = PUMP_READING_ROOM
+  const run = new PlumberRun(options, { customLevel: archiveDef })
+  const flagX = (room.checkpoint + 0.5) * TILE
+  const flag = run.checkpoints.find((checkpoint) => checkpoint.x === flagX)
+  assert.ok(flag, 'reading room recovery flag')
+  assert.equal(flag.y, room.floor * TILE)
+  assert.equal(flag.reached, false)
+  for (let col = room.from; col <= room.to; col++) {
+    assert.ok(run.solidAt(col, room.floor), 'reading room floor')
+    assert.equal(run.solidAt(col, room.floor - 1), 0, 'clear walking band')
+  }
+  run.hero = {
+    x: (room.from + 0.5) * TILE,
+    y: room.floor * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  frame(run)
+  walkTo(run, room.checkpoint)
+  assert.ok(flag.reached, 'walk through the reading room checkpoint')
+  assert.equal(run.deaths, 0)
+  ;(run as unknown as { die(): void }).die()
+  for (let i = 0; i < 400 && run.mode !== 'play'; i++) frame(run)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, 1)
+  assert.ok(Math.abs(run.hero.x - flagX) <= TILE)
+  assert.equal(run.hero.y + HERO_TALL, room.floor * TILE)
+  assert.ok(run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached)
+  console.log('Pump Archives reading room: safe walk and checkpoint recovery')
+}

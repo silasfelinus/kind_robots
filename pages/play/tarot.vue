@@ -118,11 +118,20 @@ const questArt = computed((): Record<string, string> => {
   if (!store.settings.sceneArt) return {}
   return {
     'reading-visited': store.worldSrc('scenes-hero', TAROT_HERO.src),
-    'spread-drawn': store.worldSrc('scenes-readings', TAROT_VIEW_ART.readings.src),
+    'spread-drawn': store.worldSrc(
+      'scenes-readings',
+      TAROT_VIEW_ART.readings.src,
+    ),
     'chart-visited': store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src),
     'card-studied': store.worldSrc('scenes-deck', TAROT_VIEW_ART.deck.src),
-    'profile-created': store.worldSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src),
-    'pack-opened': store.worldSrc('scenes-collection', TAROT_VIEW_ART.collection.src),
+    'profile-created': store.worldSrc(
+      'scenes-horoscope',
+      TAROT_VIEW_ART.horoscope.src,
+    ),
+    'pack-opened': store.worldSrc(
+      'scenes-collection',
+      TAROT_VIEW_ART.collection.src,
+    ),
   }
 })
 

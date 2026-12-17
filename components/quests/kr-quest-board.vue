@@ -123,8 +123,14 @@
               }}
             </button>
             <span v-else class="kr-quest-reward">
-              <img v-if="rewardIcon" :src="rewardIcon" class="kr-quest-star" alt="" />
-              {{ row.claimed ? 'Claimed · ' : '' }}{{ starWord(row.quest.stars) }}
+              <img
+                v-if="rewardIcon"
+                :src="rewardIcon"
+                class="kr-quest-star"
+                alt=""
+              />
+              {{ row.claimed ? 'Claimed · ' : ''
+              }}{{ starWord(row.quest.stars) }}
             </span>
           </li>
         </ul>
@@ -543,7 +549,11 @@ onBeforeUnmount(() => {
 }
 
 .kr-quests--tarot .kr-quest-bar i {
-  background: color-mix(in srgb, var(--color-primary) 30%, var(--color-base-100));
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 30%,
+    var(--color-base-100)
+  );
 }
 
 .kr-quests--tarot .kr-quest-claim,
@@ -561,7 +571,8 @@ onBeforeUnmount(() => {
 
 .kr-quests--tarot .is-done:not(.is-claimed) {
   border: 2px solid var(--color-primary);
-  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-primary) 40%, transparent);
+  box-shadow: 0 0 0.75rem
+    color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 .kr-quests--tarot .is-done:not(.is-claimed) .kr-quest-claim {

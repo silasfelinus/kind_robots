@@ -7,6 +7,7 @@ import {
   githubOperationsPage,
   githubOperationsRepo,
   pullReadiness,
+  headCheckEvidence,
   type PullEvidence,
 } from '../../server/utils/serendipityGithubReadiness'
 import {
@@ -466,3 +467,94 @@ assert.match(downloadStore, /\/api\/serendipity\/kapowarr\?page=/)
 assert.match(downloadStore, /revision === epoch/)
 assert.match(downloadStore, /sonarr.value = null/)
 assert.doesNotMatch(downloadPanel, /\$fetch|performFetch|localStorage|fetch\(/)
+
+const checkRun = {
+  name: 'TypeScript',
+  head_sha: head,
+  status: 'completed',
+  conclusion: 'success',
+}
+const commitStatus = {
+  sha: head,
+  total_count: 1,
+  statuses: [{ context: 'external CI', state: 'success' }],
+}
+const runEnvelope = { total_count: 1, check_runs: [checkRun] }
+const normalizedChecks = headCheckEvidence(
+  head,
+  runEnvelope,
+  commitStatus,
+  false,
+)
+assert.equal(normalizedChecks.complete, true)
+assert.deepEqual(
+  normalizedChecks.checks.map((check) => check.name),
+  ['TypeScript', 'external CI'],
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    { ...runEnvelope, total_count: 2 },
+    commitStatus,
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    { ...runEnvelope, check_runs: [{ ...checkRun, head_sha: previousHead }] },
+    commitStatus,
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    { ...commitStatus, sha: previousHead },
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(head, runEnvelope, commitStatus, true).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    {
+      ...commitStatus,
+      total_count: 2,
+      statuses: [...commitStatus.statuses, ...commitStatus.statuses],
+    },
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    { ...commitStatus, statuses: [{ context: 'external CI', state: 'error' }] },
+    false,
+  ).checks[1]?.conclusion,
+  'failure',
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    {
+      ...commitStatus,
+      statuses: [{ context: 'external CI', state: 'pending' }],
+    },
+    false,
+  ).checks[1]?.status,
+  'pending',
+)
+assert.match(githubAdapter, /checksComplete: complete/)
+assert.match(githubAdapter, /protectionVerified: false/)

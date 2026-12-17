@@ -28,10 +28,22 @@ const props = defineProps<{ game: ClashState; side: Side }>()
 const emit = defineEmits<{ open: [] }>()
 const team = computed(() => props.game.teams[props.side])
 const power = computed(() => factionPower(team.value))
-const spent = computed(() => clashPowerSpent(props.game, props.side, team.value))
-const charged = computed(() => !spent.value && clashOvercharged(props.game, props.side))
-const description = computed(() =>
-  power.value.name + ': ' + (spent.value ? 'already used' : charged.value ? 'OVERCHARGED' : 'faction power') + '. Inspect and activate.',
+const spent = computed(() =>
+  clashPowerSpent(props.game, props.side, team.value),
+)
+const charged = computed(
+  () => !spent.value && clashOvercharged(props.game, props.side),
+)
+const description = computed(
+  () =>
+    power.value.name +
+    ': ' +
+    (spent.value
+      ? 'already used'
+      : charged.value
+        ? 'OVERCHARGED'
+        : 'faction power') +
+    '. Inspect and activate.',
 )
 </script>
 
@@ -69,7 +81,9 @@ const description = computed(() =>
 }
 @keyframes faction-charge {
   to {
-    box-shadow: 0 0 1.1rem #d9ff5a, inset 0 0 0.6rem #fff19b;
+    box-shadow:
+      0 0 1.1rem #d9ff5a,
+      inset 0 0 0.6rem #fff19b;
   }
 }
 @media (prefers-reduced-motion: reduce) {

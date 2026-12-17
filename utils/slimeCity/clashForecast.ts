@@ -11,7 +11,9 @@ export type ClashForecast = 'danger' | 'advantage'
  * or reveal hidden traps/deck contents. Different synthetic seeds suppress
  * markers when the sampled outcomes disagree. Future plays can change this.
  */
-export function forecastClash(input: ClashState): Record<number, ClashForecast> {
+export function forecastClash(
+  input: ClashState,
+): Record<number, ClashForecast> {
   if (input.victor) return {}
   const samples = [1, 129, 1021, 8191, 65521].map((rng) => {
     // JSON also unwraps the reactive proxy produced by the duel view.
@@ -28,12 +30,19 @@ export function forecastClash(input: ClashState): Record<number, ClashForecast> 
     if (state.phase === 'play') state = passClash(state, active)
     while (nextClashStrike(state, active) >= 0) {
       const lane = nextClashStrike(state, active)
-      const attacker = state.units.find((u) => u.side === active && u.lane === lane)
-      const defender = state.units.find((u) => u.side !== active && u.lane === lane)
+      const attacker = state.units.find(
+        (u) => u.side === active && u.lane === lane,
+      )
+      const defender = state.units.find(
+        (u) => u.side !== active && u.lane === lane,
+      )
       state = strikeClash(state, active)
       if (!attacker || !state.strike) continue
       const alive = (uid: number) => state.units.some((u) => u.uid === uid)
-      if (alive(attacker.uid) && (defender ? !alive(defender.uid) : state.strike.dealt > 0))
+      if (
+        alive(attacker.uid) &&
+        (defender ? !alive(defender.uid) : state.strike.dealt > 0)
+      )
         favored.add(attacker.uid)
       if (defender && alive(defender.uid) && !alive(attacker.uid))
         favored.add(defender.uid)
@@ -56,7 +65,9 @@ export function forecastClash(input: ClashState): Record<number, ClashForecast> 
 }
 
 export function clashForecastLabel(value?: ClashForecast): string {
-  if (value === 'danger') return 'Projected knockout on the next fight (visible board only)'
-  if (value === 'advantage') return 'Projected surviving knockout or unopposed strike (visible board only)'
+  if (value === 'danger')
+    return 'Projected knockout on the next fight (visible board only)'
+  if (value === 'advantage')
+    return 'Projected surviving knockout or unopposed strike (visible board only)'
   return ''
 }

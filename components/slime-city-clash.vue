@@ -51,8 +51,10 @@
                 class="clash-slot"
                 :class="{
                   filled: !!unit(side, lane),
-                  'forecast-danger': forecast[unit(side, lane)?.uid ?? -1] === 'danger',
-                  'forecast-advantage': forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
+                  'forecast-danger':
+                    forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                  'forecast-advantage':
+                    forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                   target: targetable(side, lane),
                   selected: selectedUnit === unit(side, lane)?.uid,
                   lunge: lunge?.side === side && lunge.lane === lane,
@@ -60,7 +62,14 @@
                   'tap-ready': tapReady(side, lane),
                 }"
                 :disabled="!targetable(side, lane) && !unit(side, lane)"
-                :aria-label="[slotLabel(side, lane), clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1])].filter(Boolean).join('. ')"
+                :aria-label="
+                  [
+                    slotLabel(side, lane),
+                    clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1]),
+                  ]
+                    .filter(Boolean)
+                    .join('. ')
+                "
                 :data-testid="'clash-' + side + '-' + lane"
                 :data-clash-side="side"
                 :data-clash-lane="lane"
@@ -574,7 +583,10 @@ import {
 } from '~/utils/slimeCity/sound'
 import { bossQuip, type BossMood } from '~/utils/slimeCity/bossReactions'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
-import { clashForecastLabel, forecastClash } from '~/utils/slimeCity/clashForecast'
+import {
+  clashForecastLabel,
+  forecastClash,
+} from '~/utils/slimeCity/clashForecast'
 import {
   clashEvolutionChoice,
   type EvoPick,

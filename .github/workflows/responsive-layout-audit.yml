@@ -220,6 +220,24 @@ jobs:
           fi
           npm run audit:slime-city-clash-layout -- --base "$BASE_URL" --shots audit-shots
 
+      - name: Audit Dream Studio preset console
+        if: always()
+        env:
+          BASE_URL: ${{ steps.target.outputs.url }}
+          KR_AUDIT_USERNAME: ${{ secrets.KR_AUDIT_USERNAME }}
+          KR_AUDIT_PASSWORD: ${{ secrets.KR_AUDIT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KR_AUDIT_USERNAME" ] || [ -z "$KR_AUDIT_PASSWORD" ]; then
+            echo "::notice::Dream Studio preset audit not run: no audit account."
+            exit 0
+          fi
+          if [ "$BASE_URL" != "https://kindrobots.org" ]; then
+            echo "::notice::Dream Studio authenticated audit only runs against the canonical host."
+            exit 0
+          fi
+          node utils/scripts/auditDreamStudioPresets.mjs --base "$BASE_URL"
+
       - name: Audit gallery chrome budget
         if: always()
         env:

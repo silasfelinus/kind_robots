@@ -34,10 +34,13 @@ export default defineEventHandler(async (event) => {
         statusCode: 403,
         message: 'Mature generation unavailable.',
       })
-    return await event.$fetch<VideoGenerateResponse, string>('/api/video/generate', {
-      method: 'POST',
-      body: input,
-    })
+    return await event.$fetch<VideoGenerateResponse, string>(
+      '/api/video/generate',
+      {
+        method: 'POST',
+        body: input,
+      },
+    )
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

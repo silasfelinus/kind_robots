@@ -21,8 +21,10 @@ export const COUCH_CAST_CLIPS: readonly string[] = [
   'intro/crew-kivo',
   'intro/crew-mox',
   'intro/crew-omi',
+  'intro/crew-pell',
   'intro/crew-rue',
   'intro/crew-sora',
+  'intro/crew-taal',
   'intro/crew-tess',
   'intro/crew-vela',
 ]

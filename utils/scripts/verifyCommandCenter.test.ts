@@ -1,3 +1,4 @@
+import './verifyAlexandriaHealth.test'
 import './verifyGlobalOverride.test'
 import assert from 'node:assert/strict'
 import { plexCounts, plexFailure, plexSnapshot } from '../plexSummary'

@@ -1,4 +1,4 @@
-import { pullReadiness, type HeadCheck } from './serendipityGithubReadiness'
+import { headCheckEvidence, pullReadiness } from './serendipityGithubReadiness'
 
 type GithubPage = {
   body: unknown
@@ -72,6 +72,9 @@ type GithubRow = {
   number: number
   title: string
   updated_at: string
+  created_at?: string
+  user?: { login?: string }
+  base?: { ref?: string }
   draft?: boolean
   pull_request?: unknown
   head?: { sha: string }
@@ -96,6 +99,8 @@ export async function githubOperationsList(
       number: row.number,
       title: row.title,
       updatedAt: row.updated_at,
+      createdAt: row.created_at ?? null,
+      author: row.user?.login ?? null,
       headSha: kind === 'pulls' ? (row.head?.sha ?? null) : null,
       status: kind === 'pulls' ? (row.draft ? 'draft' : 'unknown') : null,
     }))
@@ -107,19 +112,6 @@ export async function githubOperationsList(
     more: result.more,
     fetchedAt: result.fetchedAt,
   }
-}
-
-type GithubCheckRun = {
-  name: string
-  head_sha: string
-  status: string
-  conclusion: string | null
-}
-
-type GithubCommitStatus = {
-  sha: string
-  total_count: number
-  state: string
 }
 
 export async function githubOperationsPull(
@@ -138,32 +130,12 @@ export async function githubOperationsPull(
     ),
     githubGet(`${repo}/commits/${headSha}/status?per_page=100`, token),
   ])
-  const runBody = runs.body as { check_runs?: GithubCheckRun[] }
-  if (!Array.isArray(runBody.check_runs))
-    throw new Error('Invalid GitHub checks.')
-  const checks: HeadCheck[] = runBody.check_runs
-    .filter((check) => check.head_sha === headSha)
-    .map((check) => ({
-      name: check.name,
-      headSha: check.head_sha,
-      status: check.status,
-      conclusion: check.conclusion,
-    }))
-  const combined = status.body as GithubCommitStatus
-  if (combined.sha === headSha && combined.total_count > 0) {
-    const state = combined.state
-    checks.push({
-      name: 'Combined commit status',
-      headSha,
-      status: state === 'pending' ? 'pending' : 'completed',
-      conclusion:
-        state === 'success'
-          ? 'success'
-          : state === 'failure' || state === 'error'
-            ? 'failure'
-            : null,
-    })
-  }
+  const { checks, complete } = headCheckEvidence(
+    headSha,
+    runs.body,
+    status.body,
+    runs.more || status.more,
+  )
 
   const readiness = pullReadiness({
     draft: row.draft === true,
@@ -171,7 +143,7 @@ export async function githubOperationsPull(
     mergeableState: row.mergeable_state ?? 'unknown',
     headSha,
     checks,
-    complete: !runs.more && !status.more && combined.sha === headSha,
+    complete,
     requiredChecks: null,
     review: 'unknown',
   })
@@ -180,7 +152,13 @@ export async function githubOperationsPull(
     number: row.number,
     title: row.title,
     updatedAt: row.updated_at,
+    createdAt: row.created_at ?? null,
+    author: row.user?.login ?? null,
+    baseRef: row.base?.ref ?? null,
     headSha,
+    checksComplete: complete,
+    mergeable: row.mergeable ?? null,
+    mergeableState: row.mergeable_state ?? 'unknown',
     readiness,
     checks,
     protectionVerified: false,

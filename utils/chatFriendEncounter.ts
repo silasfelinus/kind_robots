@@ -348,8 +348,10 @@ export function splitCrossoverReply(
   const parts: { speaker: 'host' | 'guest'; lines: string[] }[] = []
   for (const line of text.split('\n')) {
     const match = /^\s*\**([^:*\n]{1,40})\**\s*:\s*(.*)$/.exec(line)
-    const who = match ? speakerOf(match[1]!, host, guest) : null
-    if (who) parts.push({ speaker: who, lines: [match![2]!] })
+    const name = match?.[1] ?? ''
+    const said = match?.[2] ?? ''
+    const who = name ? speakerOf(name, host, guest) : null
+    if (who) parts.push({ speaker: who, lines: [said] })
     else if (parts.length) parts[parts.length - 1]!.lines.push(line)
     else parts.push({ speaker: 'host', lines: [line] })
   }

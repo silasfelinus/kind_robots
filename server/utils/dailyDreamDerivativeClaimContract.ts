@@ -188,3 +188,29 @@ export function readFrozenDreamDerivativeClaim(
     },
   }
 }
+
+/** Rollout compatibility: older relays omit the attempt number. Before
+ * explicit retries are admitted, require a capability-gated receipt.
+ * New relays already reject stale numbered success and failure reports. */
+export function derivativeCompletionAttemptMatches(
+  job: {
+    status: string
+    attempts: number
+    claimedAt: unknown
+    claimedBy: unknown
+  },
+  reported: unknown,
+): boolean {
+  return (
+    job.status === 'RUNNING' &&
+    job.claimedAt != null &&
+    typeof job.claimedBy === 'string' &&
+    job.claimedBy.length > 0 &&
+    Number.isSafeInteger(job.attempts) &&
+    job.attempts > 0 &&
+    (reported === undefined ||
+      (typeof reported === 'number' &&
+        Number.isSafeInteger(reported) &&
+        reported === job.attempts))
+  )
+}

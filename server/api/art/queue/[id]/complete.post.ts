@@ -56,10 +56,16 @@ import {
   type ForumArtCompletion,
 } from '../../../../utils/forumGeneration'
 
+import {
+  isDreamDerivativeArtPayload,
+  derivativeCompletionAttemptMatches,
+} from '../../../../utils/dailyDreamDerivativeClaimContract'
+
 const MAX_ATTEMPTS = 3
 
 type CompleteRequestBody = {
   success?: boolean
+  attempt?: number
   artImageId?: number | null
   error?: string | null
   provenance?: ArtJobCompletionProof | null
@@ -260,6 +266,23 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const derivative = isDreamDerivativeArtPayload(job.payload)
+    const attemptFence = {
+      id: job.id,
+      status: job.status,
+      attempts: job.attempts,
+      claimedAt: job.claimedAt,
+      claimedBy: job.claimedBy,
+      payload: job.payload,
+    }
+    const staleCompletion = () =>
+      createError({
+        statusCode: 409,
+        message: 'Dream Studio render attempt changed; completion refused.',
+      })
+    if (derivative && !derivativeCompletionAttemptMatches(job, body.attempt))
+      throw staleCompletion()
+
     const parsedJobPayload = parseArtJobPayload(job.payload)
     const declaredEntityArt = asRecord(parsedJobPayload.entityArt)
     const expectsEntityArtCompletion = Object.keys(declaredEntityArt).length > 0
@@ -322,6 +345,7 @@ export default defineEventHandler(async (event) => {
       const entityArtMetadata = readEntityArtMetadata(tracedPayload)
       const workflowSeed = extractWorkflowSeed(job.payload)
 
+      if (derivative && retry) throw staleCompletion()
       if (retry?.mode === 'OVERWRITE') {
         const targetArtImageId = retry.targetArtImageId
 
@@ -550,15 +574,24 @@ export default defineEventHandler(async (event) => {
                 entityArt: entityArtMetadata,
               })
 
-          const completed = await tx.artJob.update({
-            where: { id },
-            data: {
-              status: 'DONE',
-              artImageId: uploadedArtImageId,
-              error: null,
-              payload: serializeArtJobPayload(tracedPayload),
-            },
-          })
+          const data = {
+            status: 'DONE' as const,
+            artImageId: uploadedArtImageId,
+            error: null,
+            payload: serializeArtJobPayload(tracedPayload),
+          }
+          // Roll back image/collection changes if the claim changed while
+          // completion was running. Legacy jobs keep their existing path.
+          const completed = derivative
+            ? await (async () => {
+                const won = await tx.artJob.updateMany({
+                  where: attemptFence,
+                  data,
+                })
+                if (won.count !== 1) throw staleCompletion()
+                return tx.artJob.findUniqueOrThrow({ where: { id } })
+              })()
+            : await tx.artJob.update({ where: { id }, data })
 
           return { completed, facetIds, collectionIds, entityArt, forumArt }
         }, COMPLETION_TRANSACTION_OPTIONS)
@@ -573,15 +606,22 @@ export default defineEventHandler(async (event) => {
       const message = String(body.error || 'Generation failed.').slice(0, 4000)
       const exhausted = body.final === true || job.attempts >= MAX_ATTEMPTS
 
-      updated = await prisma.artJob.update({
-        where: { id },
-        data: {
-          status: exhausted ? 'FAILED' : 'PENDING',
-          error: message,
-          claimedAt: null,
-          claimedBy: null,
-        },
-      })
+      const data = {
+        status: exhausted ? ('FAILED' as const) : ('PENDING' as const),
+        error: message,
+        claimedAt: null,
+        claimedBy: null,
+      }
+      updated = derivative
+        ? await prisma.$transaction(async (tx) => {
+            const won = await tx.artJob.updateMany({
+              where: attemptFence,
+              data,
+            })
+            if (won.count !== 1) throw staleCompletion()
+            return tx.artJob.findUniqueOrThrow({ where: { id } })
+          })
+        : await prisma.artJob.update({ where: { id }, data })
     }
 
     /*

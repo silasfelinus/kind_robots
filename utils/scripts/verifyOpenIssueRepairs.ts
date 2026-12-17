@@ -56,10 +56,27 @@ const normalImageUpdate = completionRoute.indexOf(
   'await tx.artImage.update',
   normalTransaction,
 )
-const normalJobUpdate = completionRoute.indexOf(
-  'const completed = await tx.artJob.update',
-  normalImageUpdate,
+const normalTransactionEnd = completionRoute.indexOf(
+  '}, COMPLETION_TRANSACTION_OPTIONS)',
+  normalTransaction,
 )
+const normalBody = completionRoute.slice(normalTransaction, normalTransactionEnd)
+const imageWrite = normalBody.indexOf('await tx.artImage.update')
+const jobWrites = [...normalBody.matchAll(/await tx\.artJob\.update(?:Many)?\(/g)]
+const doneAssignment = normalBody.indexOf("status: 'DONE'")
+assert.ok(normalTransactionEnd > normalTransaction)
+assert.ok(imageWrite >= 0)
+assert.ok(doneAssignment > imageWrite)
+assert.equal(jobWrites.length, 2, 'both completion branches must be inspected')
+for (const write of jobWrites) {
+  assert.ok(
+    write.index! > doneAssignment,
+    'every DONE write must follow the ArtImage update within the transaction',
+  )
+}
+assert.match(normalBody, /where: attemptFence/)
+assert.match(normalBody, /if \(won.count !== 1\) throw staleCompletion\(\)/)
+const normalJobUpdate = normalTransaction + jobWrites[0]!.index!
 
 assert.ok(normalTransaction >= 0, 'normal completion must use a transaction')
 assert.ok(

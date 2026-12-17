@@ -8084,6 +8084,17 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-2',
     name: 'The Pump Archives',
+    wildwater: {
+      name: 'Archives Open',
+      tap: { col: 34, row: 21 },
+      pearl: { col: 47, row: 9 },
+      steps: [
+        { row: 18, from: 34, to: 37 },
+        { row: 15, from: 38, to: 41 },
+        { row: 12, from: 42, to: 45 },
+        { row: 9, from: 46, to: 49 },
+      ],
+    },
     switchBlocks: [
       { chapel: '3-c', row: 18, from: 5, to: 8 },
       { chapel: '3-c', row: 16, from: 9, to: 12 },

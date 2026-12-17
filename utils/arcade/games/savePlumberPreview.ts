@@ -20159,6 +20159,15 @@ export class PlumberRun implements ArcadeGameInstance {
             continue
           }
           if (this.wildwaterCells.has(row * this.stage.cols + col)) {
+            if (this.stage.code === '8-2') {
+              g.fillStyle = this.highContrast ? '#fff' : '#c6a36d'
+              g.fillRect(x, y, TILE, 9)
+              g.fillStyle = this.highContrast ? '#000' : '#614629'
+              g.fillRect(x + 1, y + 2, TILE - 2, 6)
+              g.fillStyle = this.highContrast ? '#fff' : '#f5dd9e'
+              g.fillRect(x + 5, y + 4, 6, 2)
+              continue
+            }
             g.fillStyle = this.wildwater?.bloomPistons ? '#529c50' : '#8deeff'
             g.fillRect(x, y, TILE, 4)
             g.fillStyle = this.wildwater?.bloomPistons ? '#b6ed85' : '#e6fbff'

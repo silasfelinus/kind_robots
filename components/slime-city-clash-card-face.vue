@@ -143,7 +143,7 @@
         v-if="hasTap && !iconOnly"
         class="ccf-tap"
         data-testid="clash-card-tap"
-        >↷ TAP ABILITY</em
+        >↷ SKIP STRIKE</em
       >
     </span>
     <!--
@@ -347,7 +347,7 @@ const hasTap = computed(() => {
   )
 })
 function isTapLine(line: { label: boolean; text: string }[]): boolean {
-  return line.some((part) => part.label && /^Tap\b/.test(part.text))
+  return line.some((part) => part.label && /^Skip strike\b/.test(part.text))
 }
 const balance = computed(() =>
   clashBalance(card.value, props.level, props.balanceVersion),
@@ -357,7 +357,7 @@ const rules = computed(() =>
 )
 /**
  * The rules as one line per sentence, with a leading "Label:" (Armor, Regen,
- * Arrive, Tap (skip strike), Cast...) split out so it can be picked out.
+ * Arrive, Skip strike, Cast...) split out so it can be picked out.
  */
 const ruleLines = computed(() =>
   rules.value
@@ -591,6 +591,9 @@ const kind = computed(() =>
   background: var(--lv);
   border-color: var(--lv);
   box-shadow: 0 0 2cqw var(--lv);
+}
+.ccf.lv-1 .ccf-level {
+  display: none;
 }
 .ccf-level b {
   font-size: 4.6cqw;

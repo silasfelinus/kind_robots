@@ -17535,6 +17535,7 @@ export class PlumberRun implements ArcadeGameInstance {
               (this.camera + W / 2) / TILE,
               this.locked && !!this.boss,
             ) ??
+            teahouseArt(this.stage.code)?.halls ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
             (chapelCourse(this.stage.code)

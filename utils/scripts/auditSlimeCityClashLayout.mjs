@@ -448,10 +448,25 @@ try {
       console.log(vp.name + '-resting-hand: ' + JSON.stringify(fan))
       if (!fan.ok) failures += 1
       if (vp.width >= 1000) {
-        await page.locator('.cxh-select').first().hover()
-        await page.getByTestId('clash-peek').waitFor({ state: 'visible' })
+        const first = page.locator('.cxh-select').first()
+        const resting = await first.boundingBox()
+        await first.hover()
+        await page
+          .locator('.cxh-card.highlighted')
+          .waitFor({ state: 'visible' })
+        await page.waitForTimeout(250)
+        const expanded = await first.boundingBox()
+        if (
+          (await page.locator('.cxh-select').count()) > 1 &&
+          resting &&
+          expanded &&
+          expanded.width <= resting.width
+        )
+          throw new Error('Hovered card did not widen in the tray')
+        if (await page.getByTestId('clash-peek').count())
+          throw new Error('Hand hover opened a detached preview')
         await page.mouse.move(8, 8)
-        await page.getByTestId('clash-peek').waitFor({ state: 'hidden' })
+        await page.locator('.cxh-card.highlighted').waitFor({ state: 'hidden' })
       }
       const openFight = await page.evaluate(measureFightHitTarget)
       console.log(vp.name + '-open-hand-fight: ' + JSON.stringify(openFight))

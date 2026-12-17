@@ -138,28 +138,25 @@
                     <span
                       v-if="status(unit(side, lane)!)"
                       class="clash-status"
+                      title="Stunned: skips its strike"
                       >{{ status(unit(side, lane)!) }}</span
                     >
                     <span
                       v-if="unit(side, lane)!.gear.length"
                       class="clash-gear"
+                      :title="unit(side, lane)!.gear.length + ' attached gear'"
                       >✦ {{ unit(side, lane)!.gear.length }}</span
                     >
                     <span
-                      v-if="tapStage(unit(side, lane)!)"
+                      v-if="tapReady(side, lane)"
                       class="clash-tag is-tap"
                       :class="{ ready: tapReady(side, lane) }"
                       :title="evoTapText(tapStage(unit(side, lane)!)!)"
                       :data-testid="
                         tapReady(side, lane) ? 'clash-tap-ready' : undefined
                       "
-                      >{{
-                        tapReady(side, lane)
-                          ? '↷ TAP READY'
-                          : unit(side, lane)!.attacked
-                            ? '↷ USED'
-                            : '↷ TAP'
-                      }}</span
+                      :aria-label="evoTapText(tapStage(unit(side, lane)!)!)"
+                      >↷</span
                     >
                   </span>
                   <SlimeCityLevelFrame :level="unit(side, lane)!.level" />
@@ -325,15 +322,6 @@
             <small>ROUND {{ game.round }}</small>
             <strong>{{ phaseLabel }}</strong>
           </span>
-          <button
-            type="button"
-            class="clash-log-toggle"
-            :aria-expanded="logOpen"
-            data-testid="clash-log-toggle"
-            @click="logOpen = !logOpen"
-          >
-            LOG
-          </button>
           <span
             v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
             class="clash-kind"
@@ -1017,7 +1005,10 @@ watch(
 )
 
 /** Silas, 2026-11-10 PT: "we should be able to see a log of an active game". */
-const logOpen = ref(false)
+const logOpen = computed(() => lab.battleLogOpen)
+onBeforeUnmount(() => {
+  lab.battleLogOpen = false
+})
 const logList = ref<HTMLOListElement | null>(null)
 const logEntries = computed(() =>
   game.value.log.slice(-80).map((entry, i, all) => ({
@@ -1682,6 +1673,9 @@ function pass(): void {
   font-size: 0.85em;
   letter-spacing: 0.1em;
   color: #8af2c2;
+}
+.clash-stars.lv-1 {
+  display: none;
 }
 .clash-stars.lv-2 {
   color: #b9adff;

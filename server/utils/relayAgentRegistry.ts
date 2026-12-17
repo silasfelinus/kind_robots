@@ -175,7 +175,8 @@ export function recordRelayClaimAttempt(
     ...(input.supportsCompletionProof === undefined
       ? {}
       : { supportsCompletionProof: input.supportsCompletionProof === true }),
-    supportsDerivativeAttemptReceipt: input.supportsDerivativeAttemptReceipt === true,
+    supportsDerivativeAttemptReceipt:
+      input.supportsDerivativeAttemptReceipt === true,
     engines: input.engines,
     agentVersion: input.agentVersion?.trim() || null,
     checkpointInventory: readRelayCheckpointInventory(

@@ -43,7 +43,10 @@ function touchable(index: number): {
     autopilot: true,
   })
   const seeds = new Map<string, { x: number; feet: number }>()
-  const seedSeconds = CAMPAIGN[index]?.code === '7-2' ? 300 : 120
+  // 7-2's district and 7-3's Lantern Row approach outlast two minutes.
+  const seedSeconds = ['7-2', '7-3'].includes(CAMPAIGN[index]?.code ?? '')
+    ? 300
+    : 120
   for (let t = 0; t < 60 * seedSeconds && !pilot.cleared.length; t++) {
     pilot.update(emptyInput())
     if (pilot.ground && pilot.mode === 'play' && !pilot.riding) {

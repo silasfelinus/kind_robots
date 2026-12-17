@@ -445,13 +445,8 @@ export const useVideoStore = defineStore('videoStore', () => {
         !Number.isSafeInteger(jobId) ||
         jobId <= 0
       ) {
-        if ([400, 401, 402, 403, 404, 422, 429].includes(receipt.status ?? 0)) {
-          pendingReceipts.delete(account)
-          submissionMessage.value = ''
-          throw new Error(receipt.message || 'Video request rejected.')
-        }
         submissionMessage.value =
-          'Submission outcome unknown. Check the original receipt before generating again.'
+          'Submission not confirmed. Check the original receipt before generating again.'
         throw new Error(submissionMessage.value)
       }
       pendingReceipts.delete(account)

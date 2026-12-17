@@ -160,6 +160,7 @@ function measureRestingHand() {
   const hand = document.querySelector('.cxh.open')
   if (!hand) return { ok: false, reason: 'Open hand missing' }
   const bounds = hand.getBoundingClientRect()
+  const tray = document.querySelector('.clash-tray')?.getBoundingClientRect()
   const cards = [...hand.querySelectorAll('.cxh-slot > .cxh-card')]
   const clipped = cards.filter((card) => {
     const box = card.getBoundingClientRect()
@@ -171,6 +172,24 @@ function measureRestingHand() {
     )
   })
   const boxes = cards.map((card) => card.getBoundingClientRect())
+  const outsideTray = boxes.some(
+    (box) =>
+      !tray ||
+      box.top < tray.top - 2 ||
+      box.bottom > tray.bottom + 2 ||
+      box.left < tray.left - 2 ||
+      box.right > tray.right + 2,
+  )
+  const rulesVisible = cards.every((card) => {
+    const rules = card.querySelector('.ccf-rules')
+    return rules && Number(getComputedStyle(rules).opacity) > 0.95
+  })
+  const fillHeight =
+    !!tray && boxes.every((box) => box.height >= tray.height - 16)
+  const noToggle = !document.querySelector('[data-testid="clash-hand-toggle"]')
+  const narrow = window.innerWidth <= 690
+  const lane = document.querySelector('.clash-slot')?.getBoundingClientRect()
+  const nearSquare = !narrow || (!!lane && lane.height <= lane.width * 1.2)
   const overlapping = boxes.some((box, i) =>
     boxes
       .slice(i + 1)
@@ -193,10 +212,20 @@ function measureRestingHand() {
       cards.length > 0 &&
       clipped.length === 0 &&
       !overlapping &&
+      !outsideTray &&
+      rulesVisible &&
+      fillHeight &&
+      noToggle &&
+      nearSquare &&
       hiddenStats.length === 0,
     count: cards.length,
     clipped: clipped.map((card) => card.dataset.testid),
     overlapping,
+    outsideTray,
+    rulesVisible,
+    fillHeight,
+    noToggle,
+    nearSquare,
     hiddenStats,
   }
 }
@@ -303,12 +332,9 @@ function measureRail() {
   }
 }
 
-/** Open the hand and pick up the first playable card; false if there is none. */
+/** Pick up the first playable card; false if there is none. */
 async function holdFirstCard(page) {
-  const toggle = page.getByTestId('clash-hand-toggle')
-  if ((await toggle.getAttribute('aria-expanded')) !== 'true')
-    await toggle.click()
-  const card = page.locator('[data-testid^="clash-hand-"]:not(.dim)').first()
+  const card = page.locator('.cxh-card:not(.dim) .cxh-select').first()
   if (!(await card.count())) return false
   await card.click()
   // Look up at the board: the pointer is off the hand, nothing is hovered.
@@ -416,14 +442,17 @@ try {
         if (!result.ok) failures += 1
       }
 
-      const toggle = page.getByTestId('clash-hand-toggle')
-      if ((await toggle.getAttribute('aria-expanded')) !== 'true')
-        await toggle.click()
       await page.mouse.move(8, 8)
       await page.waitForTimeout(800)
       const fan = await page.evaluate(measureRestingHand)
       console.log(vp.name + '-resting-hand: ' + JSON.stringify(fan))
       if (!fan.ok) failures += 1
+      if (vp.width >= 1000) {
+        await page.locator('.cxh-select').first().hover()
+        await page.getByTestId('clash-peek').waitFor({ state: 'visible' })
+        await page.mouse.move(8, 8)
+        await page.getByTestId('clash-peek').waitFor({ state: 'hidden' })
+      }
       const openFight = await page.evaluate(measureFightHitTarget)
       console.log(vp.name + '-open-hand-fight: ' + JSON.stringify(openFight))
       if (!openFight.ok) failures += 1

@@ -70,6 +70,7 @@ import {
   worstClashPairings,
 } from './slimeCityClashBalanceReport'
 import { clashSpectacle } from '../slimeCity/clashSpectacle'
+import { forecastClash } from '../slimeCity/clashForecast'
 import { reportCalibrationCandidates } from './slimeCityCalibrationDiagnostic'
 import { FUSED_FORM_CARDS, FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
@@ -375,26 +376,26 @@ const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
   'utf8',
 )
-assert.match(
-  view,
-  /<SlimeCityClashHand/,
-  'Clash uses the floating upright hand',
-)
-assert.doesNotMatch(
-  view,
-  /class="clash-tray"/,
-  'the hand takes no layout space',
-)
+assert.match(view, /<SlimeCityClashHand/, 'Clash uses the shared upright hand')
+assert.match(view, /class="clash-tray"/, 'the hand owns a dedicated tray')
+assert.match(view, /data-clash-hand-tray/)
+assert.doesNotMatch(view, /id="clash-hand-dock"/)
+assert.match(view, /\.clash-tray \{\s*flex: 0 0 42%;/)
+assert.match(view, /--stat: clamp\(1\.7rem, 36cqmin, 4\.8rem\);/)
+assert.match(view, /min\(40cqw \+ 1\.5rem, 42cqh\)/)
+assert.match(view, /--y: -1\.9rem;/)
 assert.match(
   view,
   /class="clash-hand-zone"/,
   'a fixed zone keeps the board still',
 )
 assert.match(view, /:data-clash-lane="lane"/, 'alleys accept dragged cards')
-assert.match(hand, /data-testid="clash-hand-toggle"/, 'closed hand is an icon')
-assert.match(hand, /:aria-expanded="isOpen"/)
+assert.doesNotMatch(hand, /clash-hand-toggle|userClosed|userPeek/)
+assert.match(hand, /class="cxh open persistent"/)
+assert.match(hand, /new ResizeObserver\(measureTray\)/)
+assert.match(hand, /@pointerenter="previewHand\(\$event, cardId\)"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
-assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
+assert.match(hand, /cxh-deal-enter-active/, 'cards deal into the tray')
 assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
 assert.match(
@@ -447,9 +448,10 @@ assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
 assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
 assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
 assert.match(hand, /:peek-powers="big !== index"/)
-assert.match(
+assert.doesNotMatch(
   cardFace,
-  /v-if="peekPowers && rules && !iconOnly"\s+class="ccf-power-icons ccf-peek-powers"/,
+  /ccf-peek-powers/,
+  'hand rules replace duplicate power chips',
 )
 assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
 assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)
@@ -1013,6 +1015,22 @@ lanes.units = [
   follower('player', 2, 3, 4, 2),
   follower('enemy', 4, 4, 5, 2),
 ]
+// Forecast uses the same strike rules without touching live state or its RNG.
+const beforeForecast = JSON.stringify(lanes)
+assert.deepEqual(forecastClash(lanes), {
+  1: 'advantage',
+  2: 'danger',
+  3: 'advantage',
+})
+assert.equal(JSON.stringify(lanes), beforeForecast)
+assert.deepEqual(forecastClash({ ...lanes, rng: 987654 }), forecastClash(lanes))
+const tiedForecast = createClash('catgirls', 'ironjaw', 41)
+tiedForecast.units = [
+  follower('player', 0, 1, 2, 2),
+  follower('enemy', 0, 2, 2, 2),
+  { ...follower('player', 1, 3, 3, 3), fresh: true },
+]
+assert.deepEqual(forecastClash(tiedForecast), { 1: 'danger', 2: 'danger' })
 assert.equal(nextClashStrike(lanes, 'player'), 0, 'sweep starts at alley 1')
 assert.equal(
   endClashTurn(lanes, 'player'),
@@ -3259,3 +3277,18 @@ for (const [id, extra] of [
       screen + ' fires a ticked power when it is due',
     )
 }
+
+assert.match(
+  view,
+  /class="clash-numbers"[\s\S]*?class="clash-stars"[\s\S]*?class="clash-defense"/,
+)
+assert.match(view, /lab\.largeCombatNumbers/)
+
+assert.match(
+  view,
+  /v-if="\s*!game\.victor && game\.active === side && game\.phase === 'play'\s*"\s+class="clash-bank"/,
+)
+assert.match(
+  view,
+  /class="clash-bank"[\s\S]*?Math\.max\(0, clashPlayLimit\(game, side\) - game\.plays\[side\]\)/,
+)

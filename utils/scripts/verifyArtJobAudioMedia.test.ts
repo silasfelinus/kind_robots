@@ -7,6 +7,11 @@
 // that cannot handle audio (it would store the song as a png), ogg is audio rather
 // than video, and nothing about images or video changes for existing jobs.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { verifyMeshDelivery } from '../../server/utils/meshDeliveryReceipt'
 import {
   buildQwenSpeechPayload,
   QWEN_SPEECH_REVISIONS,
@@ -541,3 +546,48 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
   assert.ok(!meshClaimCapability(true, true, 'ferngrotto', 2, true))
   assert.ok(!meshClaimCapability(true, true, 'ferngrotto', 1, false))
 }
+
+{
+  const root = await mkdtemp(join(tmpdir(), 'kr-mesh-delivery-'))
+  try {
+    const folder = join(root, 'artjob-42-attempt-1')
+    await mkdir(folder)
+    const glb = Buffer.alloc(20)
+    glb.write('glTF')
+    glb.writeUInt32LE(2, 4)
+    glb.writeUInt32LE(glb.length, 8)
+    const hash = (bytes: Uint8Array) =>
+      createHash('sha256').update(bytes).digest('hex')
+    const identity = { jobId: 42, attempt: 1, referenceArtImageId: 290125 }
+    const receipt = {
+      schemaVersion: 1,
+      status: 'private-delivery',
+      approval: 'not-catalogued',
+      ...identity,
+      promptId: 'fixture',
+      sourceReceiptSha256: 'a'.repeat(64),
+      validationReceiptSha256: 'b'.repeat(64),
+      artifact: { filename: 'model.glb', bytes: glb.length, sha256: hash(glb) },
+    }
+    const marker = Buffer.from(JSON.stringify(receipt))
+    await writeFile(join(folder, 'delivery.json'), marker)
+    await writeFile(join(folder, 'model.glb'), glb)
+    const verified = await verifyMeshDelivery(root, identity, hash(marker))
+    assert.equal(verified.catalogApproved, false)
+    assert.deepEqual(verified.receipt, receipt)
+    await assert.rejects(verifyMeshDelivery(root, identity, 'c'.repeat(64)))
+    await assert.rejects(
+      verifyMeshDelivery(
+        root,
+        { ...identity, referenceArtImageId: 3 },
+        hash(marker),
+      ),
+    )
+    glb[19] = 1
+    await writeFile(join(folder, 'model.glb'), glb)
+    await assert.rejects(verifyMeshDelivery(root, identity, hash(marker)))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+}
+console.log('Mesh completion verifies private delivery bytes and exact attempt')

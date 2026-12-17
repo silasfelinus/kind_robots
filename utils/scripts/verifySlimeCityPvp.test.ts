@@ -765,7 +765,11 @@ console.log('Slime City VS early deal: next hand visible between turns PASS')
   assert.match(board, /<SlimeCityClashHand[\s\S]*?:side="pvp\.duel\.seat"/)
   assert.match(board, /@drop="onDrop"/, 'cards drag onto alleys')
   assert.match(board, /:data-clash-lane="lane"/)
-  assert.match(board, /data-testid="slime-pvp-plays"/, 'floating play icons')
+  assert.match(
+    board,
+    /data-testid="slime-pvp-plays"/,
+    'active boss play diamonds',
+  )
   assert.match(
     board,
     /t: 'pass'[\s\S]*?t: 'end'[\s\S]*?t: 'strike'/,
@@ -980,12 +984,9 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
     readFileSync(new URL('../../components/' + file, import.meta.url), 'utf8')
   const duel = read('slime-city-pvp-game.vue')
   const hand = read('slime-city-clash-hand.vue')
-  assert.match(duel, /<SlimeCityClashHand[^>]*\bpersistent\b/)
-  assert.match(
-    hand,
-    /const isOpen = computed\(\s*\(\) =>\s*props\.persistent \|\|/,
-  )
-  assert.match(hand, /<Teleport v-if="!persistent"/)
+  assert.match(duel, /data-clash-hand-tray/)
+  assert.match(hand, /class="cxh open persistent"/)
+  assert.doesNotMatch(hand, /clash-hand-toggle|userClosed|userPeek/)
   assert.doesNotMatch(duel, /focus-toggle|split-hand|clash-hand-dock"/)
   assert.match(duel, /class="scpvp-hand-tray"/)
   assert.match(duel, /\.scpvp-hand-tray \{\s*grid-row: 4;/)
@@ -999,14 +1000,14 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   )
   assert.match(
     duel,
-    /--hand-row: clamp\(38%, calc\(100% - 40vw - 2rem\), 75%\);/,
+    /--lane-height: min\(calc\(\(100cqw - 1\.5rem\) \/ 5\), 23cqh\);/,
   )
   assert.match(
     hand,
     /'--held-offset': held === null \? 0 : held - \(cards\.length - 1\) \/ 2,/,
   )
   assert.match(duel, /--y: -1\.9rem;/)
-  assert.match(duel, /font-size: clamp\(0\.9rem, 2vw, 1\.75rem\);/)
+  assert.match(duel, /font-size: clamp\(1rem, 2\.4vw, 2\.1rem\);/)
   assert.doesNotMatch(
     duel,
     /SlimeCityTakebackChoice/,
@@ -1111,7 +1112,7 @@ for (const file of [
   )
   assert.match(
     duel,
-    /\.scpvp-unit-label \{\s*position: absolute;\s*inset: calc\(0\.8rem/,
+    /\.scpvp-unit-label \{\s*position: absolute;\s*inset: auto 0 0;/,
   )
 }
 
@@ -1331,4 +1332,19 @@ assert.equal(pvpRules({ powerVersion: 2 }).powerVersion, 2)
   })
   assert.deepEqual(clashPowers(legacy, 'player'), ['riot', 'ironjaw'])
   assert.ok(stepPvp(legacy, ally), 'old duel rules remain replayable')
+}
+
+assert.match(armorView, /class="scpvp-level"/)
+assert.match(armorView, /align-items: flex-start;\s*font-size: clamp\(1rem/)
+assert.match(armorView, /grid-column: 1 \/ -1;\s*grid-row: 1 \/ -1;/)
+assert.match(armorView, /lab\.largeCombatNumbers/)
+
+{
+  const duel = readFileSync('components/slime-city-pvp-game.vue', 'utf8')
+  assert.match(
+    duel,
+    /class="scpvp-boss-line"[\s\S]*?v-if="\s*!finished && board\.active === side && board\.phase === 'play'\s*"\s+class="scpvp-pips"/,
+  )
+  assert.match(duel, /\.scpvp-pip \{[^}]*transform: rotate\(45deg\)/s)
+  assert.equal((duel.match(/data-testid="slime-pvp-plays"/g) ?? []).length, 1)
 }

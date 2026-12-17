@@ -15,7 +15,7 @@ export type LanguageModelManifest =
     })
 
 const component = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
-const tagPattern = /^[a-z0-9][a-z0-9_-]{0,99}:[a-z0-9][a-z0-9._-]{0,99}$/
+const tagPattern = /^[a-z0-9][a-z0-9._-]{0,99}:[a-z0-9][a-z0-9._-]{0,99}$/
 const digestPattern = /^[a-f0-9]{64}$/
 const revisionPattern = /^[a-f0-9]{40}$/
 const maxBytes = 128 * 1024 ** 3

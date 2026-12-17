@@ -2,7 +2,9 @@
 //
 // Chat Friend texting (chat-friend phase 1): threads with preset bots and
 // Characters, sending texts, and following each reply's real receipt
-// (Delivered, Read, typing) by polling the open thread.
+// (Delivered, Read, typing) by polling the open thread. On the Serendipity
+// page it also browses Characters, bots and narrators to add, saves fresh
+// partners people design, and queues the art request for a fresh avatar.
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
@@ -12,6 +14,12 @@ import {
   type ChatPartnerCard,
   type PartnerActivity,
 } from '@/utils/chatFriend'
+import {
+  freshAvatarPrompt,
+  type ChatCompanionMode,
+  type ChatPartnerSource,
+  type FreshPartnerInput,
+} from '@/utils/chatFriendPartners'
 
 export type ChatFriendMessage = {
   id: number
@@ -36,6 +44,13 @@ export type ChatFriendThreadSummary = {
   activity: PartnerActivity
 }
 
+type PartnerShelves = {
+  presets: ChatPartnerCard[]
+  bots: ChatPartnerCard[]
+  narrators: ChatPartnerCard[]
+  characters: ChatPartnerCard[]
+}
+
 type ThreadDetail = {
   enabled: boolean
   thread: { id: number; isFavorite: boolean; favoriteOrder: number | null }
@@ -46,6 +61,8 @@ type ThreadDetail = {
   awayLine: string | null
   canEditAwayLines: boolean
   awayLines: string[]
+  canDrawAvatar?: boolean
+  avatarLook?: string
   calls?: {
     voice: string
     protectArt: boolean
@@ -68,6 +85,14 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const presets = ref<ChatPartnerCard[]>([])
   const characters = ref<ChatPartnerCard[]>([])
   const partnerSearch = ref('')
+  const browseSource = ref<ChatPartnerSource>('character')
+  const browseSearch = ref('')
+  const browseResults = ref<ChatPartnerCard[]>([])
+  const browsing = ref(false)
+  const savingFresh = ref(false)
+  const avatarBusy = ref(false)
+  const avatarNotice = ref('')
+  let browseGeneration = 0
   const active = ref<ThreadDetail | null>(null)
   const pendingTexts = ref<ChatFriendMessage[]>([])
   const loading = ref(false)
@@ -189,6 +214,118 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  async function browsePartners(
+    source: ChatPartnerSource,
+    search: string,
+    mode: ChatCompanionMode,
+  ) {
+    if (!allowed.value) return
+    const generation = ++browseGeneration
+    browseSource.value = source
+    browseSearch.value = search
+    browsing.value = true
+    try {
+      const params = new URLSearchParams({ source, mode })
+      if (search.trim()) params.set('q', search.trim())
+      const response = await performFetch<PartnerShelves>(
+        '/api/chat-threads/partners?' + params.toString(),
+        { cache: 'no-store' },
+      )
+      if (generation !== browseGeneration) return
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not load chat partners.'
+        return
+      }
+      const shelf =
+        source === 'bot'
+          ? 'bots'
+          : source === 'narrator'
+            ? 'narrators'
+            : 'characters'
+      browseResults.value = response.data[shelf]
+    } finally {
+      if (generation === browseGeneration) browsing.value = false
+    }
+  }
+
+  async function requestAvatar(
+    botId: number,
+    look: string,
+    name: string,
+    isMature: boolean,
+  ): Promise<boolean> {
+    if (avatarBusy.value || !look.trim()) return false
+    avatarBusy.value = true
+    avatarNotice.value = ''
+    try {
+      const response = await performFetch<{ jobId: number; status: string }>(
+        '/api/art/enqueue',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            promptString: freshAvatarPrompt(look, name),
+            isMature,
+            entityArt: {
+              entityType: 'bot',
+              entityId: botId,
+              field: 'avatarImage',
+              preserveOriginal: false,
+              mode: 'recreate',
+            },
+          }),
+        },
+      )
+      if (!response.success || !response.data?.jobId) {
+        error.value =
+          response.message || 'The avatar art request did not go through.'
+        return false
+      }
+      avatarNotice.value = `Avatar queued as ArtJob ${response.data.jobId}. It shows up here when the picture is done.`
+      return true
+    } finally {
+      avatarBusy.value = false
+    }
+  }
+
+  async function createFreshPartner(
+    input: FreshPartnerInput,
+    drawAvatar: boolean,
+  ): Promise<boolean> {
+    if (savingFresh.value) return false
+    savingFresh.value = true
+    error.value = ''
+    avatarNotice.value = ''
+    try {
+      const response = await performFetch<{ partner: ChatPartnerCard }>(
+        '/api/chat-threads/partners',
+        { method: 'POST', body: JSON.stringify(input) },
+      )
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not save the new partner.'
+        return false
+      }
+      const card = response.data.partner
+      await openPartner(card)
+      if (drawAvatar && input.look)
+        await requestAvatar(card.id, input.look, card.name, card.isMature)
+      return true
+    } finally {
+      savingFresh.value = false
+    }
+  }
+
+  async function redrawActiveAvatar(): Promise<boolean> {
+    const thread = active.value
+    if (!thread?.canDrawAvatar || !thread.avatarLook) return false
+    return requestAvatar(
+      thread.partner.id,
+      thread.avatarLook,
+      thread.partner.name,
+      thread.partner.isMature,
+    )
+  }
+
   async function initialize() {
     if (!allowed.value) return
     loading.value = true
@@ -292,6 +429,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     stopPolling()
     active.value = null
     pendingTexts.value = []
+    avatarNotice.value = ''
   }
 
   async function send(text: string) {
@@ -408,6 +546,13 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     presets,
     characters,
     partnerSearch,
+    browseSource,
+    browseSearch,
+    browseResults,
+    browsing,
+    savingFresh,
+    avatarBusy,
+    avatarNotice,
     active,
     activeMessages,
     activeExpression,
@@ -424,6 +569,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     setEnabled,
     fetchThreads,
     fetchPartners,
+    browsePartners,
+    createFreshPartner,
+    requestAvatar,
+    redrawActiveAvatar,
     openThread,
     openPartner,
     closeThread,

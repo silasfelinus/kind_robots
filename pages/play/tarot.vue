@@ -112,6 +112,29 @@ const sceneSrc = computed(() =>
   store.worldSrc(sceneKey.value, viewArt.value.src),
 )
 
+// Reuse the selected oracle's delivered illustrations for quest activities.
+// Never substitute a different oracle's room when a selected asset is absent.
+const questArt = computed((): Record<string, string> => {
+  if (!store.settings.sceneArt) return {}
+  return {
+    'reading-visited': store.worldSrc('scenes-hero', TAROT_HERO.src),
+    'spread-drawn': store.worldSrc(
+      'scenes-readings',
+      TAROT_VIEW_ART.readings.src,
+    ),
+    'chart-visited': store.worldSrc('scenes-chart', TAROT_VIEW_ART.chart.src),
+    'card-studied': store.worldSrc('scenes-deck', TAROT_VIEW_ART.deck.src),
+    'profile-created': store.worldSrc(
+      'scenes-horoscope',
+      TAROT_VIEW_ART.horoscope.src,
+    ),
+    'pack-opened': store.worldSrc(
+      'scenes-collection',
+      TAROT_VIEW_ART.collection.src,
+    ),
+  }
+})
+
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
   const sun = store.transits?.sky.find((point) => point.id === 'sun')
@@ -414,7 +437,11 @@ onBeforeUnmount(() => {
 
     <div
       v-if="
-        store.ready && store.settings.sceneArt && sceneSrc && view !== 'welcome'
+        store.ready &&
+        store.settings.sceneArt &&
+        sceneSrc &&
+        view !== 'welcome' &&
+        view !== 'quests'
       "
       class="tarot-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       data-testid="tarot-view-art"
@@ -1215,21 +1242,38 @@ onBeforeUnmount(() => {
 
     <section
       v-else-if="view === 'quests'"
-      class="kr-panes grid-cols-1 p-2 sm:p-3"
+      class="tarot-quest-chamber flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3"
       aria-label="Kind Tarot quests"
+      data-testid="tarot-quest-chamber"
     >
-      <div
-        class="kr-pane-scroll rounded-2xl border border-primary/30 bg-base-100/90 p-3"
-        tabindex="0"
-      >
-        <h2 class="mb-2 font-serif text-2xl text-primary">
-          Small acts, bright stars
-        </h2>
-        <p class="mb-3 text-sm">
-          Quest stars track your reflections. Moonbeams and packs remain in your
-          collection.
-        </p>
-        <kr-quest-board game="tarot-studio" @claimed="store.noteQuestClaimed" />
+      <header class="tarot-quest-portal">
+        <button
+          class="btn btn-primary btn-sm min-h-10 shrink-0"
+          type="button"
+          data-testid="tarot-quest-return"
+          @click="view = 'welcome'"
+        >
+          <span aria-hidden="true">←</span> Sanctuary
+        </button>
+        <div class="min-w-0">
+          <p class="tarot-label text-xs font-bold uppercase tracking-widest">
+            {{ store.world.title }} · Quest chamber
+          </p>
+          <h2 class="tarot-quest-title font-serif text-primary">
+            Small acts, bright stars
+          </h2>
+        </div>
+      </header>
+      <div class="tarot-quest-scroll flex min-h-0 flex-1 flex-col">
+        <kr-quest-board
+          :key="store.reader.id"
+          game="tarot-studio"
+          heading="Your constellation"
+          presentation="tarot"
+          :quest-art="questArt"
+          :reward-icon="TAROT_STAR_MARK.src"
+          @claimed="store.noteQuestClaimed"
+        />
       </div>
     </section>
 
@@ -1394,6 +1438,43 @@ onBeforeUnmount(() => {
 
 .tarot-reader[data-contrast='high'] .tarot-scene {
   opacity: 0.08;
+}
+
+.tarot-quest-chamber {
+  background: var(--color-base-300);
+}
+
+.tarot-quest-portal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0.45rem 0.65rem;
+  flex-shrink: 0;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.75rem;
+  background: var(--color-base-100);
+}
+
+.tarot-quest-title {
+  font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+  line-height: 1.15;
+}
+
+.tarot-quest-scroll {
+  overflow: hidden;
+}
+
+.tarot-reader[data-reader-world='sprocket'] .tarot-quest-portal,
+.tarot-reader[data-reader-world='cosmic-rebel'] .tarot-quest-portal {
+  border-radius: 0.35rem;
+  border-width: 2px;
+}
+
+.tarot-reader[data-reader-world='nocturne'] .tarot-quest-portal {
+  border-radius: 0.25rem;
+  border-style: double;
+  border-width: 3px;
 }
 
 .tarot-navigation {

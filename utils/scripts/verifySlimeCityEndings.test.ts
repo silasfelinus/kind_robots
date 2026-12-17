@@ -276,7 +276,7 @@ console.log('slime-city crew trophies verified')
   assert.equal(kept.title, 'riot')
 
   // The server keeps the proposal's cosmetics, the store saves and equips
-  // them, and the UI shows the picker, the Clash back and the worn title.
+  // them, and the UI keeps the picker and worn title without a closed hand.
   const server = readFileSync('server/utils/slimeCityProgress.ts', 'utf8')
   assert.match(server, /cardBack: proposed\.cardBack/)
   assert.match(server, /title: proposed\.title/)
@@ -286,13 +286,14 @@ console.log('slime-city crew trophies verified')
   const endingsUi = readFileSync('components/slime-city-endings.vue', 'utf8')
   assert.match(endingsUi, /slime-equip-back-/)
   assert.match(endingsUi, /slime-equip-title-/)
-  assert.match(
+  assert.match(store, /const cardBackFrame = computed\(/)
+  assert.doesNotMatch(
     readFileSync('components/slime-city-clash.vue', 'utf8'),
     /:back-frame="lab\.cardBackFrame"/,
   )
-  assert.match(
+  assert.doesNotMatch(
     readFileSync('components/slime-city-clash-hand.vue', 'utf8'),
-    /background: backFrame\.background/,
+    /clash-hand-toggle|clash-hand-card-back/,
   )
   assert.match(
     readFileSync('components/slime-city-campaign.vue', 'utf8'),

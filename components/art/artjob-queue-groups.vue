@@ -1,7 +1,7 @@
 <!-- /components/art/artjob-queue-groups.vue -->
 <template>
   <section
-    class="grid gap-2 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
+    class="@container grid min-w-0 gap-2 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
     aria-label="Pending ArtJob groups"
   >
     <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -62,7 +62,7 @@
 
     <ul
       v-else
-      class="grid max-h-[26rem] grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2 overflow-y-auto pr-1"
+      class="grid max-h-[26rem] min-w-0 grid-cols-1 content-start gap-2 overflow-y-auto pr-1 @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-3 @min-[64rem]:grid-cols-4"
     >
       <li
         v-for="group in summary?.groups ?? []"
@@ -70,14 +70,14 @@
         class="flex min-w-0 flex-col gap-2 rounded-xl border border-base-300 bg-base-200/30 p-2"
       >
         <div
-          class="relative aspect-[16/9] overflow-hidden rounded-lg bg-base-200"
+          class="relative aspect-[16/9] max-h-44 w-full overflow-hidden rounded-lg bg-base-200"
         >
           <img
             v-if="previewSrc(group)"
             :key="group.preview?.version"
             :src="previewSrc(group)"
             :alt="`Latest completed image for ${group.name}`"
-            class="h-full w-full object-cover"
+            class="h-full w-full object-contain"
             loading="lazy"
             data-missing-image-report="false"
             @error="markPreviewFailed(group)"

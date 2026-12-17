@@ -81,6 +81,8 @@ export default defineEventHandler(async (event) => {
         activity,
         awayLine,
         canEditAwayLines: auth.isAdmin,
+        canDrawAvatar: !!partner.fresh?.canDraw,
+        avatarLook: partner.fresh?.canDraw ? partner.fresh.look : '',
         awayLines: auth.isAdmin ? partner.awayLines : [],
         calls: {
           voice: callVoiceFor(thread.partnerKey, thread.callVoice),

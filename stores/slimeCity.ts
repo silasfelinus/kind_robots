@@ -7,6 +7,7 @@ import {
   readClashSpeedPreference,
   readHighContrastPreference,
   readLargeTextPreference,
+  readLargeCombatNumbersPreference,
   readReducedMotionPreference,
   readShowPaidPreference,
   writeAutoPowerPreference,
@@ -14,6 +15,7 @@ import {
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
+  writeLargeCombatNumbersPreference,
   writeReducedMotionPreference,
   writeShowPaidPreference,
 } from './helpers/slimeCityClashPreference'
@@ -949,6 +951,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function setLargeText(on: boolean): void {
     largeText.value = on
     writeLargeTextPreference(on)
+  }
+  const largeCombatNumbers = ref(false)
+  function hydrateLargeCombatNumbers(): void {
+    const stored = readLargeCombatNumbersPreference()
+    if (stored !== null) largeCombatNumbers.value = stored
+  }
+  function setLargeCombatNumbers(on: boolean): void {
+    largeCombatNumbers.value = on
+    writeLargeCombatNumbersPreference(on)
   }
   /** Settings: black backdrop, bright body text and solid control outlines. */
   const highContrast = ref(false)
@@ -3992,6 +4003,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     largeText,
     hydrateLargeText,
     setLargeText,
+    largeCombatNumbers,
+    hydrateLargeCombatNumbers,
+    setLargeCombatNumbers,
     highContrast,
     hydrateHighContrast,
     setHighContrast,

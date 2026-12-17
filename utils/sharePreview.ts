@@ -1,6 +1,6 @@
 export const SITE_ORIGIN = 'https://kindrobots.org'
 export const SITE_NAME = 'Kind Robots'
-export const DEFAULT_SHARE_IMAGE = '/images/arcade/arcade-attract-splash.webp'
+export const DEFAULT_SHARE_IMAGE = '/title-art/home-dashboard.webp'
 
 export type SharePreview = {
   route: string
@@ -12,13 +12,13 @@ export type SharePreview = {
 export const SHARE_PREVIEWS: readonly SharePreview[] = [
   {
     route: '/play/arcade',
-    image: '/images/arcade/arcade-attract-splash.webp',
+    image: '/arcade/link-preview.webp',
     title: 'The Arcade',
     description: 'Original cabinets, high scores and quick-fire challenges.',
   },
   {
     route: '/play/superfamous',
-    image: '/comet-city-academy/front/dashboard-highlight.webp',
+    image: '/title-art/arcade-superfamous.webp',
     title: 'Superfamous',
     description:
       'Bid in secret, build a hero or a villain and steal the headline.',
@@ -107,7 +107,7 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
   },
   {
     route: '/play/aquarium',
-    image: '/images/channels/admin/aquarium.webp',
+    image: '/title-art/arcade-aquarium.webp',
     title: 'Cthulhuquarium',
     description: 'Meet strange aquatic creatures and grow your own tank.',
   },
@@ -183,6 +183,129 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
     image: '/art-gallery/link-preview.webp',
     title: 'Art Gallery & Studio',
     description: 'Browse finished work, or sign in to generate your own.',
+  },
+]
+
+/** Shareable destinations whose existing sitemap policy is independent. */
+export const NAV_SHARE_PREVIEWS: readonly SharePreview[] = [
+  {
+    route: '/',
+    image: '/title-art/home-dashboard.webp',
+    title: 'Kind Robots',
+    description:
+      'Play original browser games, read illustrated stories and explore a robot-made art gallery.',
+  },
+  {
+    route: '/about',
+    image: '/title-art/home-about.webp',
+    title: 'Support Kind Robots',
+    description:
+      'Discover Kind Robots and its mission to support the Against Malaria Foundation.',
+  },
+  {
+    route: '/giving',
+    image: '/title-art/home-giving.webp',
+    title: 'Giving & Support',
+    description:
+      'Donate directly to the Against Malaria Foundation or support the Kind Robots project.',
+  },
+  {
+    route: '/navigation',
+    image: '/title-art/home-navigation.webp',
+    title: 'Kind Robots Navigation',
+    description:
+      'Find every Kind Robots game, story and creative studio in one directory.',
+  },
+  {
+    route: '/privacy',
+    image: '/title-art/home-privacy.webp',
+    title: 'Privacy and Data Philosophy',
+    description:
+      'Read how Kind Robots handles personal data, privacy and ownership.',
+  },
+  {
+    route: '/register',
+    image: '/title-art/home-registration.webp',
+    title: 'Join Kind Robots',
+    description:
+      'Create a Kind Robots account to save progress and join creative projects.',
+  },
+  {
+    route: '/silas',
+    image: '/title-art/home-silas.webp',
+    title: 'About Silas Knight',
+    description:
+      'Meet the creator of Kind Robots and discover his projects and development notes.',
+  },
+  {
+    route: '/wiki',
+    image: '/title-art/home-wiki.webp',
+    title: 'Kind Robots Wiki',
+    description:
+      'Find guides to playing games, making art and exploring Kind Robots.',
+  },
+  {
+    route: '/themes',
+    image: '/title-art/home-themes.webp',
+    title: 'Theme Gallery',
+    description:
+      'Explore built-in and community themes or create a look of your own.',
+  },
+  {
+    route: '/cart',
+    image: '/title-art/home-cart.webp',
+    title: 'Kind Robots Cart',
+    description:
+      'Review purchases and donations before opening secure checkout.',
+  },
+  {
+    route: '/sanctuary',
+    image: '/title-art/home-giftshop.webp',
+    title: 'Kind Robots Gift Shop',
+    description:
+      'Explore supporter options, creative gifts and ways to support Against Malaria.',
+  },
+  {
+    route: '/plan/newsfeed',
+    image: '/title-art/home-newsfeed.webp',
+    title: 'Newsfeed',
+    description:
+      'Explore a customizable feed of news, art, stories and project milestones.',
+  },
+  {
+    route: '/button',
+    image: '/title-art/projects-button.webp',
+    title: 'Rebel Button',
+    description:
+      'Press the button you are told not to press, discover milestones and unlock surprises.',
+  },
+  {
+    route: '/daily-dream-studio',
+    image: '/title-art/projects-daily-dream-studio.webp',
+    title: 'Dream Studio',
+    description:
+      'Explore illustrated dreams and compose creative requests for new worlds and artwork.',
+  },
+  {
+    route: '/conductor',
+    image: '/title-art/projects-projects.webp',
+    title: 'Kind Robots Projects',
+    description:
+      'Explore public projects, their progress and the games and creative tools they make.',
+  },
+  {
+    route: '/play/slime-city-feedback',
+    image: '/title-art/arcade-slime-city-feedback.webp',
+    title: 'Slime City Feedback',
+    description:
+      'Send bugs, balance suggestions and card ideas privately to the Slime City developer.',
+  },
+  {
+    route: '/api-docs',
+    image: '/icon-192x192.png',
+    title: 'Kind Robots API Docs',
+    description:
+      'Browse the Kind Robots API catalog, organized by area and access requirements.',
   },
 ]
 
@@ -263,7 +386,7 @@ export function absoluteSiteUrl(path: string): string {
 export function findSharePreview(path: string): SharePreview | null {
   const pathname = normalizeSharePath(path)
   let match: SharePreview | null = null
-  for (const preview of SHARE_PREVIEWS) {
+  for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS]) {
     const covers =
       pathname === preview.route || pathname.startsWith(`${preview.route}/`)
     if (covers && (!match || preview.route.length > match.route.length)) {

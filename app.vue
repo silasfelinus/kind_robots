@@ -240,6 +240,7 @@ import {
   absoluteSiteUrl,
   buildWebsiteJsonLd,
   findSharePreview,
+  normalizeSharePath,
   sharePreviewImageUrl,
 } from '@/utils/sharePreview'
 import { gameLinkPreviewMeta } from '@/utils/gameLinkPreview'
@@ -530,7 +531,7 @@ const shareTitle = computed(
 )
 const shareDescription = computed(
   () =>
-    (sharePreview.value?.route === route.path
+    (sharePreview.value?.route === normalizeSharePath(route.path)
       ? sharePreview.value.description
       : undefined) ||
     routePageDescription.value ||

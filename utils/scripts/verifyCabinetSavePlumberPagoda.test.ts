@@ -12,17 +12,30 @@ import {
   STEEPWELL_ARENA,
 } from '../arcade/games/savePlumberPagoda'
 import {
+  CAMPAIGN,
+  GEAR_COURSE_CODES,
   TILE,
+  WILDWATER_COURSE_CODES,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
+import {
+  mapNode,
+  nodeBuilt,
+  nodeReachable,
+  stageNode,
+} from '../arcade/games/savePlumberOverworld'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 import { ventAtCol, waitForCork } from './savePlumberVentSlalomRoute'
 
 const stage = parseStage(PAGODA_APPROACH)
-assert.equal(optionalCourseAtNode('7-f'), undefined)
+assert.equal(optionalCourseAtNode('7-f'), PAGODA_STEEPWELL)
+assert.ok(nodeBuilt(mapNode('7-f')))
+assert.equal(stageNode('7-f')?.id, '7-f')
+assert.ok(GEAR_COURSE_CODES.includes('7-f'))
+assert.ok(WILDWATER_COURSE_CODES.includes('7-f'))
 assert.deepEqual(
   stage.spawns
     .filter((s) => s.kind === 'steam-vent')
@@ -110,6 +123,41 @@ assert.ok(run.hero.x >= (PAGODA_APPROACH_END - 1) * TILE)
 console.log(
   `Pagoda approach: five steam tiers, checkpoint, eaves Gear, bell loft, ${((run.tick - start) / 60).toFixed(1)}s`,
 )
+
+function fromMap(heroine: number) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine,
+          stage: CAMPAIGN.findIndex((course) => course.code === '7-3'),
+          node: '7-f',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          done: ['7-1', '7-2', '7-3', '7-h'],
+        },
+      ],
+    }),
+  })
+  const mode = () => run.mode as string
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && mode() !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && mode() !== 'play'; j++) frame(run)
+  }
+  assert.equal(mode(), 'play')
+  assert.equal(run.stage.code, '7-f')
+  assert.equal(run.boss?.name, 'Sir Steepwell')
+  assert.ok(!nodeReachable('7-4', run.progress))
+  return run
+}
 
 // Localized arena starts isolate both attack phases without injecting
 // state transitions. The approach above is tested as a connected route.
@@ -276,26 +324,21 @@ for (const heroine of [0, 3]) {
 }
 for (const heroine of [0, 3]) {
   const test = PAGODA_STEAM_TEST
-  const run = new PlumberRun(
-    {
-      rng: () => 0.5,
-      sound: { play() {} },
-      demo: false,
-      hiScore: 0,
-      resume: readPlumberFile({
-        v: 3,
-        active: 0,
-        slots: [
-          { heroine, stage: 0, node: '7-3', score: 0, lives: 3, tokens: 0 },
-        ],
-      }),
-    },
-    { customLevel: PAGODA_STEEPWELL },
-  )
-  // Localized start inside the arena gate, as in the phase checks above.
-  run.hero.x = (STEEPWELL_ARENA.gate + 5.5) * TILE
-  run.hero.y = STEEPWELL_ARENA.floor * TILE - HERO_TALL
-  run.hero.vx = run.hero.vy = 0
+  const run = fromMap(heroine)
+  const courseStart = run.tick
+  for (const [index, tier] of PAGODA_TIERS.entries()) {
+    if (index > 0) {
+      walkTo(run, tier.from - 1.5)
+      assert.ok(jumpTo(run, tier.from + 2.5, tier.floor))
+    }
+    walkTo(run, tier.vent - 3.5)
+    waitForCork(run, tier.vent, 90)
+    walkTo(run, tier.vent + 3.5)
+    assert.equal(run.deaths, 0)
+  }
+  assert.ok(run.checkpoints.some((cp) => cp.reached))
+  walkTo(run, STEEPWELL_ARENA.gate + 5.5)
+  assert.ok(run.locked, 'the arena locks only after entering')
   const boss = run.boss!
   const state = () => boss.state as string
   const fightStart = run.tick
@@ -353,6 +396,12 @@ for (const heroine of [0, 3]) {
   for (let i = 0; i < 600 && run.mode === 'play'; i++) frame(run, ['right'])
   assert.equal(run.mode, 'clear', `heroine ${heroine}: the keep is cleared`)
   assert.equal(run.deaths, 0)
+  const courseSeconds = (run.tick - courseStart) / 60
+  for (let i = 0; i < 1200 && (run.mode as string) !== 'map'; i++) frame(run)
+  assert.equal(run.mode, 'map')
+  assert.ok(run.done.has('7-f'))
+  assert.ok(nodeReachable('7-4', run.progress))
+  console.log(`Pagoda Keep connected clear: ${courseSeconds.toFixed(2)} s`)
   console.log(
     `Pagoda Keep steam Test, heroine ${heroine}: Sir Steepwell beaten in ${fight.toFixed(2)} s, wall opens, ${test.tiers.length} kettle tiers to the goal in ${((run.tick - testStart) / 60).toFixed(2)} s of real input, zero deaths`,
   )

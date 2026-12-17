@@ -41,6 +41,15 @@ import {
   presetBySlug,
 } from '@/utils/chatFriendPresets'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
+import {
+  FRESH_PARTNER_LIMIT,
+  FRESH_PARTNER_MODULE,
+  freshPartnerBot,
+  isFreshPartner,
+  type ChatCompanionMode,
+  type ChatPartnerSource,
+  type FreshPartnerInput,
+} from '@/utils/chatFriendPartners'
 
 export const CHAT_FRIEND_CONTROL_ID = 3
 
@@ -68,6 +77,7 @@ const characterSelect = {
   sampleResponse: true,
   imagePath: true,
   awayLines: true,
+  isMature: true,
 } as const
 
 const botSelect = {
@@ -86,6 +96,10 @@ const botSelect = {
   imagePath: true,
   slug: true,
   awayLines: true,
+  isMature: true,
+  userId: true,
+  modules: true,
+  artPrompt: true,
 } as const
 
 export async function requireChatFriendUser(event: H3Event) {
@@ -130,6 +144,7 @@ function characterCard(row: {
   species?: string | null
   genre?: string | null
   imagePath?: string | null
+  isMature?: boolean | null
 }): ChatPartnerCard {
   return {
     kind: 'CHARACTER',
@@ -143,6 +158,7 @@ function characterCard(row: {
       trimmed(row.genre),
     imagePath: row.imagePath || null,
     isPreset: false,
+    isMature: row.isMature === true,
   }
 }
 
@@ -154,6 +170,7 @@ function botCard(row: {
   tagline?: string | null
   avatarImage?: string | null
   imagePath?: string | null
+  isMature?: boolean | null
 }): ChatPartnerCard {
   return {
     kind: 'BOT',
@@ -163,6 +180,7 @@ function botCard(row: {
     label: trimmed(row.tagline) || trimmed(row.subtitle),
     imagePath: row.avatarImage || row.imagePath || null,
     isPreset: row.BotType === 'CHATBOT',
+    isMature: row.isMature === true,
   }
 }
 
@@ -214,44 +232,92 @@ export function ensureChatPresets(): Promise<void> {
   return presetsReady
 }
 
-export async function listChatPartners(auth: ChatAuth, search: string) {
+export async function listChatPartners(
+  auth: ChatAuth,
+  search: string,
+  options: { source?: ChatPartnerSource | null; mode?: ChatCompanionMode } = {},
+) {
   const query = search.trim().slice(0, 80)
-  if (!query) await ensureChatPresets()
+  const source = options.source ?? null
+  const maturity =
+    options.mode === 'standard' ? [{ isMature: false as const }] : []
+  const named = query ? [{ name: { contains: query } }] : []
+  if (!query && (!source || source === 'bot')) await ensureChatPresets()
   const characterVisible = await characterWhere(auth)
   const botVisible = await botWhere(auth)
-  const presetWhere = {
-    AND: [botVisible, { isActive: true, BotType: 'CHATBOT' }],
-  }
-  const characterFilter = {
-    AND: [
-      characterVisible,
-      { isActive: true },
-      ...(query ? [{ name: { contains: query } }] : []),
-    ],
-  }
-  const [bots, characters] = await Promise.all([
-    query
-      ? Promise.resolve([])
-      : prisma.bot.findMany({
-          where: presetWhere,
-          select: botSelect,
-          orderBy: { name: 'asc' },
-          take: 60,
-        }),
-    prisma.character.findMany({
-      where: characterFilter,
-      select: characterSelect,
-      orderBy: [{ imagePath: 'desc' }, { name: 'asc' }],
-      take: 120,
-    }),
+  const botsOf = (type: 'chat' | 'narrator', filter: object[]) =>
+    prisma.bot.findMany({
+      where: {
+        AND: [
+          botVisible,
+          { isActive: true },
+          type === 'narrator'
+            ? { BotType: 'NARRATOR' }
+            : { BotType: { not: 'NARRATOR' } },
+          ...maturity,
+          ...filter,
+        ],
+      },
+      select: botSelect,
+      orderBy: { name: 'asc' },
+      take: 60,
+    })
+  const presetBots =
+    !source && !query
+      ? botsOf('chat', [{ BotType: 'CHATBOT' }])
+      : Promise.resolve([])
+  const chatBots =
+    source === 'bot' ? botsOf('chat', named) : Promise.resolve([])
+  const narrators =
+    source === 'narrator' ? botsOf('narrator', named) : Promise.resolve([])
+  const characters =
+    !source || source === 'character'
+      ? prisma.character.findMany({
+          where: {
+            AND: [characterVisible, { isActive: true }, ...maturity, ...named],
+          },
+          select: characterSelect,
+          orderBy: [{ imagePath: 'desc' }, { name: 'asc' }],
+          take: 120,
+        })
+      : Promise.resolve([])
+  const [presetRows, botRows, narratorRows, characterRows] = await Promise.all([
+    presetBots,
+    chatBots,
+    narrators,
+    characters,
   ])
+  const presetsFirst = <T extends { slug: string | null }>(rows: T[]) => [
+    ...rows.filter((bot) => CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
+    ...rows.filter((bot) => !CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
+  ]
   return {
-    presets: [
-      ...bots.filter((bot) => CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
-      ...bots.filter((bot) => !CHAT_FRIEND_PRESET_SLUGS.has(bot.slug ?? '')),
-    ].map(botCard),
-    characters: characters.map(characterCard),
+    presets: presetsFirst(presetRows).map(botCard),
+    bots: presetsFirst(botRows).map(botCard),
+    narrators: narratorRows.map(botCard),
+    characters: characterRows.map(characterCard),
   }
+}
+
+/** Saves a partner the viewer designed. It stays private to them. */
+export async function createFreshPartner(
+  auth: ChatAuth,
+  input: FreshPartnerInput,
+) {
+  const count = await prisma.bot.count({
+    where: {
+      userId: auth.user.id,
+      isActive: true,
+      modules: { contains: FRESH_PARTNER_MODULE },
+    },
+  })
+  if (count >= FRESH_PARTNER_LIMIT) return null
+  const mature = input.mature && viewerShowsMature(auth.user)
+  const bot = await prisma.bot.create({
+    data: freshPartnerBot(input, auth.user, mature),
+    select: botSelect,
+  })
+  return botCard(bot)
 }
 
 export async function loadChatPartner(
@@ -271,6 +337,12 @@ export async function loadChatPartner(
       system: buildBotPersonaPrompt(bot),
       awayLines: parseAwayLines(bot.awayLines),
       openers: presetBySlug(bot.slug)?.openers ?? [],
+      fresh: isFreshPartner(bot.modules)
+        ? {
+            canDraw: auth.isAdmin || bot.userId === auth.user.id,
+            look: bot.artPrompt ?? '',
+          }
+        : null,
     }
   }
   const visible = await characterWhere(auth)
@@ -284,6 +356,7 @@ export async function loadChatPartner(
     system: buildCharacterPersonaPrompt(character),
     awayLines: parseAwayLines(character.awayLines),
     openers: [] as string[],
+    fresh: null,
   }
 }
 
@@ -468,6 +541,32 @@ export async function syncThreadReplies(threadId: number) {
 
 /** Queues one reply job for the newest unanswered USER text, unless a reply
  * is already on its way. Older unanswered texts ride along in its history. */
+/**
+ * The local model that answers a partner. A mature partner (one Sabrina mode
+ * shows) uses the verified mature model when the viewer may see mature
+ * content; everyone else uses the standard model.
+ */
+export async function chatFriendModel(
+  auth: ChatAuth,
+  ref: { botId: number | null; characterId: number | null },
+): Promise<string | null> {
+  const eligible = viewerShowsMature(auth.user)
+  const models = await serendipityChatModels(eligible)
+  if (!eligible || !models.mature) return models.standard
+  const row = ref.botId
+    ? await prisma.bot.findUnique({
+        where: { id: ref.botId },
+        select: { isMature: true },
+      })
+    : ref.characterId
+      ? await prisma.character.findUnique({
+          where: { id: ref.characterId },
+          select: { isMature: true },
+        })
+      : null
+  return row?.isMature ? models.mature : models.standard
+}
+
 export async function ensureReplyJob(
   auth: ChatAuth,
   thread: {
@@ -500,8 +599,7 @@ export async function ensureReplyJob(
     select: { id: true },
   })
   if (!target) return { queued: false, issue: null }
-  const models = await serendipityChatModels(viewerShowsMature(auth.user))
-  const model = models.standard
+  const model = await chatFriendModel(auth, thread)
   if (!model) {
     await prisma.chatMessage.updateMany({
       where: { id: target.id, status: 'DELIVERED', textJobId: null },

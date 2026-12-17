@@ -69,6 +69,7 @@ export type TextModelChoice = {
   quantization: string
   sizeBytes: number
   served: boolean
+  isMature?: boolean
 }
 
 export type TextWorkerView = {

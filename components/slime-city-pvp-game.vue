@@ -1,6 +1,7 @@
 <template>
   <main
     class="kr-surface scpvp h-full min-h-0 overflow-hidden"
+    :class="{ 'sc-large-combat': lab.largeCombatNumbers }"
     data-layout="console-fixed"
     data-testid="slime-pvp"
   >
@@ -339,6 +340,10 @@
               class="scpvp-slot"
               :class="{
                 filled: !!unit(side, lane),
+                'forecast-danger':
+                  forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                'forecast-advantage':
+                  forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                 target: targetable(side, lane),
                 inspected:
                   !!unit(side, lane) && pinnedUid === unit(side, lane)!.uid,
@@ -349,7 +354,14 @@
                 entered: slotFlash(side, lane) === 'entered',
                 'tap-ready': !!unit(side, lane) && tapReady(unit(side, lane)!),
               }"
-              :aria-label="slotLabel(side, lane)"
+              :aria-label="
+                [
+                  slotLabel(side, lane),
+                  clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1]),
+                ]
+                  .filter(Boolean)
+                  .join('. ')
+              "
               :disabled="!targetable(side, lane) && !unit(side, lane)"
               :data-clash-side="side"
               :data-clash-lane="lane"
@@ -377,6 +389,12 @@
                     class="is-attack"
                     :aria-label="unit(side, lane)!.power + ' attack'"
                     >⚔ {{ unit(side, lane)!.power }}</b
+                  >
+                  <i
+                    class="scpvp-level"
+                    :class="'lv-' + unit(side, lane)!.level"
+                    :aria-label="'Level ' + unit(side, lane)!.level"
+                    >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
                   >
                   <span class="scpvp-defense">
                     <b
@@ -412,18 +430,8 @@
                     >{{ tag.text }}</span
                   >
                 </span>
-                <span
-                  class="scpvp-unit-label"
-                  :class="{
-                    'has-armor':
-                      unit(side, lane)!.armor + (unit(side, lane)!.guard ?? 0) >
-                      0,
-                  }"
-                >
+                <span class="scpvp-unit-label">
                   {{ cardById(unit(side, lane)!.cardId).name }}
-                  <i :class="'lv-' + unit(side, lane)!.level">{{
-                    '★'.repeat(unit(side, lane)!.level)
-                  }}</i>
                 </span>
                 <SlimeCityLevelFrame :level="unit(side, lane)!.level" />
                 <SlimeCitySummoningSickness
@@ -448,31 +456,6 @@
             </button>
           </div>
           <div class="scpvp-midline">
-            <div
-              v-if="!finished"
-              class="scpvp-pips"
-              :class="{ rival: board.active !== pvp.duel.seat }"
-              role="status"
-              :aria-label="pipsLabel"
-              data-testid="slime-pvp-plays"
-            >
-              <i
-                v-for="n in playLimit"
-                :key="n"
-                class="scpvp-pip"
-                :class="{ used: n <= playsUsed }"
-                aria-hidden="true"
-              />
-              <i
-                v-if="freeReady"
-                class="scpvp-pip is-free"
-                aria-hidden="true"
-                title="A free play is ready"
-              />
-              <small>{{
-                board.active === pvp.duel.seat ? playsLeft + ' LEFT' : 'RIVAL'
-              }}</small>
-            </div>
             <p
               class="scpvp-ticker"
               :class="{ warn: tickerWarn }"
@@ -484,16 +467,17 @@
               {{ ticker }}
             </p>
           </div>
-          <div class="scpvp-hand-tray" aria-hidden="true" />
+          <div
+            class="scpvp-hand-tray"
+            data-clash-hand-tray
+            aria-hidden="true"
+          />
           <SlimeCityClashHand
             :game="view"
             :side="pvp.duel.seat"
             :held="heldIndex"
             :choice-pick="choice"
             :inspect="inspect"
-            open-off-turn
-            dock-held
-            persistent
             @pick="onPick"
             @drop="onDrop"
           />
@@ -543,10 +527,35 @@
               <span class="scpvp-life" aria-hidden="true"
                 ><i :style="{ width: lifeWidth(side) }"
               /></span>
-              <b
-                >♥ {{ Math.max(0, board.boss[side])
-                }}<small> / {{ bossCap(side) }}</small></b
-              >
+              <div class="scpvp-boss-line">
+                <b
+                  >♥ {{ Math.max(0, board.boss[side])
+                  }}<small> / {{ bossCap(side) }}</small></b
+                >
+                <div
+                  v-if="
+                    !finished && board.active === side && board.phase === 'play'
+                  "
+                  class="scpvp-pips"
+                  role="status"
+                  :aria-label="pipsLabel"
+                  data-testid="slime-pvp-plays"
+                >
+                  <i
+                    v-for="n in playLimit"
+                    :key="n"
+                    class="scpvp-pip"
+                    :class="{ used: n <= playsUsed }"
+                    aria-hidden="true"
+                  />
+                  <i
+                    v-if="freeReady"
+                    class="scpvp-pip is-free"
+                    aria-hidden="true"
+                    title="A free play is ready"
+                  />
+                </div>
+              </div>
             </div>
             <span
               v-for="pop in floatsAt(side, 'boss')"
@@ -584,6 +593,12 @@
         />
 
         <footer class="scpvp-console">
+          <SlimeCityFactionPowerButton
+            v-if="view && !finished"
+            :game="view"
+            :side="seat"
+            @open="powerSide = seat"
+          />
           <button
             v-if="pvp.isMyTurn && !finished && takeback"
             type="button"
@@ -771,6 +786,10 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { CLASH_SPEED_PACE } from '~/stores/helpers/slimeCityClashPreference'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
+import {
+  clashForecastLabel,
+  forecastClash,
+} from '~/utils/slimeCity/clashForecast'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 
 const route = useRoute()
@@ -891,6 +910,7 @@ const view = computed(() =>
       )
     : null,
 )
+const forecast = computed(() => (view.value ? forecastClash(view.value) : {}))
 const seat = computed<Side>(() => pvp.duel?.seat ?? 'player')
 const rivalSeat = computed<Side>(() =>
   seat.value === 'player' ? 'enemy' : 'player',
@@ -1704,6 +1724,7 @@ watch(
   color: #ecf5e9;
 }
 .scpvp-stage {
+  container-type: size;
   flex: 1;
   min-height: 0;
   position: relative;
@@ -2176,8 +2197,9 @@ watch(
   inset: 0.25rem 0.25rem auto;
   display: flex;
   justify-content: space-between;
-  gap: 0.2rem;
-  font-size: clamp(0.9rem, 2vw, 1.75rem);
+  gap: 0.1rem;
+  align-items: flex-start;
+  font-size: clamp(1rem, 2.4vw, 2.1rem);
   font-weight: 950;
   line-height: 1;
 }
@@ -2207,7 +2229,7 @@ watch(
 .scpvp-tags {
   position: absolute;
   z-index: 2;
-  inset: auto 0.25rem 0.25rem;
+  inset: auto 0.25rem 1.65rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem;
@@ -2216,7 +2238,7 @@ watch(
   padding: 0.12rem 0.32rem;
   border-radius: 0.35rem;
   background: #0b1719e6;
-  font-size: clamp(0.5rem, 1.15vw, 0.7rem);
+  font-size: clamp(0.75rem, 1.5vw, 1.05rem);
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -2261,32 +2283,31 @@ watch(
 }
 .scpvp-unit-label {
   position: absolute;
-  inset: calc(0.8rem + clamp(0.9rem, 2vw, 1.75rem)) 0 auto;
+  inset: auto 0 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0.2rem;
-  background: linear-gradient(#07131ad9, transparent);
+  background: linear-gradient(transparent, #07131af5 40%);
   font-size: clamp(0.55rem, 1.25vw, 0.85rem);
   font-weight: 900;
   line-height: 1.1;
   text-align: center;
   text-shadow: 0 1px 3px #000;
 }
-.scpvp-unit-label.has-armor {
-  right: clamp(1.35rem, 3vw, 2.1rem);
-}
-.scpvp-unit-label i {
+.scpvp-level {
   color: #8af2c2;
   font-style: normal;
-  font-size: 0.85em;
+  font-size: 0.65em;
+  line-height: 1.3;
+  white-space: nowrap;
 }
-.scpvp-unit-label i.lv-2 {
+.scpvp-level.lv-2 {
   color: #b9adff;
   text-shadow: 0 0 6px #3fd6ff;
 }
-.scpvp-unit-label i.lv-3 {
+.scpvp-level.lv-3 {
   color: #ffd34d;
   text-shadow: 0 0 6px #ff5fa2;
 }
@@ -2334,34 +2355,32 @@ watch(
   min-height: 1.9rem;
   pointer-events: none;
 }
-.scpvp-pips {
-  flex: none;
+.scpvp-boss-line {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.55rem;
-  border: 1px solid #c9ee5a88;
-  border-radius: 999px;
-  background: #0c1c22f0;
-  box-shadow: 0 0.3rem 1rem #000c;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
 }
-.scpvp-pips small {
-  color: #e8ff9a;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+.scpvp-boss-line b {
+  white-space: nowrap;
+}
+.scpvp-pips {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding-inline: 0.22rem;
 }
 .scpvp-pip {
-  width: 0.95rem;
-  height: 1.35rem;
-  border: 2px solid #c9ee5a;
-  border-radius: 0.25rem;
+  flex: 0 0 auto;
+  width: clamp(0.75rem, 1.2vw, 1.2rem);
+  aspect-ratio: 1;
+  border: 1px solid #c9ee5a;
+  border-radius: 0.2rem;
+  transform: rotate(45deg);
   background: linear-gradient(160deg, #e8ff9a, #8fc23a);
-  box-shadow: 0 0 0.6rem #c9ee5a99;
-  transition:
-    background 0.25s,
-    box-shadow 0.25s,
-    opacity 0.25s;
+  box-shadow: 0 0 0.4rem #c9ee5a66;
 }
 .scpvp-pip.used {
   background: transparent;
@@ -2371,21 +2390,14 @@ watch(
 .scpvp-pip.is-free {
   border-color: #ffdb76;
   background: linear-gradient(160deg, #fff0b3, #e3a93a);
-  box-shadow: 0 0 0.6rem #ffdb7699;
 }
-.scpvp-pips.rival {
-  border-color: #d98b8f88;
-}
-.scpvp-pips.rival .scpvp-pip {
-  border-color: #d98b8f;
-  background: linear-gradient(160deg, #ffc2c6, #c45a62);
-  box-shadow: none;
-}
-.scpvp-pips.rival .scpvp-pip.used {
-  background: transparent;
-}
-.scpvp-pips.rival small {
-  color: #ffc2c6;
+@media (max-width: 690px) {
+  .scpvp-pips {
+    gap: 0.3rem;
+  }
+  .scpvp-pip {
+    width: clamp(0.68rem, 2.2vw, 0.95rem);
+  }
 }
 .scpvp-ticker {
   min-width: 0;
@@ -2587,7 +2599,7 @@ watch(
   }
   .scpvp-tag {
     padding: 0.08rem 0.2rem;
-    font-size: 0.48rem;
+    font-size: 0.75rem;
   }
   .scpvp-ticker {
     font-size: 0.6rem;
@@ -3178,6 +3190,7 @@ watch(
   .scpvp-stats {
     inset: 0.15rem 0.12rem auto;
     gap: 0.05rem;
+    font-size: clamp(0.7rem, 2.8vw, 1.2rem);
   }
   .scpvp-arena :deep(.cxh) {
     --selected-max-W: min(62cqw, 15rem);
@@ -3230,10 +3243,81 @@ watch(
 }
 @media (max-width: 690px) {
   .scpvp-arena {
-    --hand-row: clamp(38%, calc(100% - 40vw - 2rem), 75%);
+    --lane-height: min(calc((100cqw - 1.5rem) / 5), 23cqh);
+    grid-template-rows:
+      minmax(0, var(--lane-height)) auto minmax(0, var(--lane-height))
+      minmax(0, 1fr);
   }
-  .scpvp-arena :deep(.cxh.persistent) {
-    --hand-h: calc(clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem);
+}
+
+/* Full-width battlefield, with the bosses sharing the hand's bottom band. */
+@media (min-width: 1280px) and (min-height: 600px) and (orientation: landscape) {
+  .scpvp-battle {
+    --xl-rail: clamp(21rem, 26vw, 32rem);
+    grid-template-columns: minmax(0, 1fr) var(--xl-rail);
+    grid-template-rows: 58% minmax(0, 1fr) auto;
+    grid-template-areas: none;
+  }
+  .scpvp-arena {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+  }
+  .scpvp-hand-tray {
+    margin-right: calc(var(--xl-rail) + 0.35rem);
+  }
+  .scpvp-rail {
+    grid-column: 2;
+    grid-row: 2;
+    z-index: 7;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 0.35rem 0.2rem 0;
+  }
+  .scpvp-console {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .scpvp-turn {
+    min-width: 0;
+    font-size: 0.65rem;
+  }
+  .scpvp-arena :deep(.cxh) {
+    --shift: calc(var(--xl-rail) / 2 + 0.2rem);
+    --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
+    --preview-center: calc(100% - var(--xl-rail) / 2);
+    --preview-offset: calc(50cqw + var(--shift) - var(--xl-rail) / 2);
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
+    --y: -2rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
+    top: auto;
+    bottom: 2.35rem;
+    transform: translateX(-50%);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked) {
+    bottom: calc(var(--selected-W) * 1.5 + 2.8rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked.with-live-stats) {
+    bottom: calc(var(--selected-W) * 1.5 + 4.6rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-deselect) {
+    top: auto;
+    bottom: 0.3rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle) {
+    top: auto;
+    bottom: calc(var(--selected-W) * 0.75 + 2rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
+    left: calc(
+      var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+    );
+    right: auto;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.next) {
+    left: calc(var(--preview-center) + var(--selected-W) / 2);
+    right: auto;
   }
 }
 </style>

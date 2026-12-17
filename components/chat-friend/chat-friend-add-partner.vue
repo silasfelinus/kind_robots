@@ -1,0 +1,269 @@
+<template>
+  <section
+    class="flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-2xl border border-primary/30 bg-base-200/60 p-3"
+    aria-label="Add a chat partner"
+    data-testid="chat-friend-add-partner"
+  >
+    <div class="flex shrink-0 items-center gap-2">
+      <p class="min-w-0 flex-1 truncate font-bold">
+        Add someone to text with {{ companionName }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        aria-label="Close"
+        @click="emit('close')"
+      >
+        <icon name="kind-icon:close" class="size-4" />
+      </button>
+    </div>
+
+    <div class="join w-full shrink-0" role="tablist" aria-label="Partner kind">
+      <button
+        v-for="tab in tabs"
+        :key="tab.key"
+        type="button"
+        role="tab"
+        class="btn join-item btn-xs flex-1"
+        :class="pane === tab.key ? 'btn-primary' : 'btn-ghost'"
+        :aria-selected="pane === tab.key"
+        :data-testid="`chat-friend-add-${tab.key}`"
+        @click="choose(tab.key)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <template v-if="pane !== 'fresh'">
+      <label
+        class="input input-sm input-bordered flex shrink-0 items-center gap-2"
+      >
+        <icon name="kind-icon:search" class="size-4 opacity-60" />
+        <input
+          v-model="search"
+          type="search"
+          class="grow"
+          :placeholder="'Find ' + activeTab.single"
+          :aria-label="'Find ' + activeTab.single"
+          @input="onSearch"
+        />
+      </label>
+      <div class="kr-scroll min-h-0 flex-1">
+        <p
+          v-if="!chat.browseResults.length && !chat.browsing"
+          class="p-3 text-sm text-base-content/60"
+        >
+          Nobody matches yet.
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="card in chat.browseResults"
+            :key="card.key"
+            type="button"
+            class="flex flex-col items-center gap-1 rounded-2xl p-1 hover:bg-base-300"
+            :data-testid="`chat-friend-add-card-${card.key}`"
+            @click="pick(card)"
+          >
+            <chat-friend-avatar
+              :src="card.imagePath"
+              :name="card.name"
+              size="lg"
+            />
+            <span class="w-full truncate text-center text-xs font-bold">
+              {{ card.name }}
+            </span>
+            <span
+              v-if="card.label"
+              class="w-full truncate text-center text-[0.65rem] text-base-content/60"
+            >
+              {{ card.label }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <form
+      v-else
+      class="kr-scroll flex min-h-0 flex-1 flex-col gap-2"
+      data-testid="chat-friend-fresh-form"
+      @submit.prevent="saveFresh"
+    >
+      <label class="flex flex-col gap-1 text-xs font-bold">
+        Name
+        <input
+          v-model="fresh.name"
+          class="input input-sm input-bordered"
+          :maxlength="FRESH_NAME_MAX"
+          required
+        />
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold">
+        Who they are
+        <textarea
+          v-model="fresh.about"
+          class="textarea textarea-bordered textarea-sm"
+          rows="2"
+          :maxlength="FRESH_ABOUT_MAX"
+          placeholder="A retired lighthouse keeper who collects sea glass"
+          required
+        />
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold">
+        Personality
+        <input
+          v-model="fresh.personality"
+          class="input input-sm input-bordered"
+          :maxlength="FRESH_PERSONALITY_MAX"
+          placeholder="Dry humor, patient, nosy about your day"
+        />
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold">
+        How they text
+        <input
+          v-model="fresh.talk"
+          class="input input-sm input-bordered"
+          :maxlength="FRESH_TALK_MAX"
+          placeholder="Short texts, lowercase, lots of questions"
+        />
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold">
+        How they look
+        <textarea
+          v-model="fresh.look"
+          class="textarea textarea-bordered textarea-sm"
+          rows="2"
+          :maxlength="FRESH_LOOK_MAX"
+          placeholder="Weathered older woman, silver braid, yellow raincoat"
+        />
+      </label>
+      <label class="flex items-center gap-2 text-xs">
+        <input
+          v-model="drawAvatar"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          :disabled="!fresh.look.trim()"
+        />
+        Send an art request to draw their avatar
+      </label>
+      <label v-if="mode === 'mature'" class="flex items-center gap-2 text-xs">
+        <input
+          v-model="fresh.mature"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+        />
+        Mature partner, shown only with Sabrina
+      </label>
+      <button
+        type="submit"
+        class="btn btn-primary btn-sm self-start"
+        :disabled="
+          chat.savingFresh || !fresh.name.trim() || !fresh.about.trim()
+        "
+      >
+        <span v-if="chat.savingFresh" class="kr-spinner-xs" />
+        Save and start texting
+      </button>
+    </form>
+
+    <p v-if="chat.error" class="kr-text-error-xs shrink-0" role="alert">
+      {{ chat.error }}
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useChatFriendStore } from '@/stores/chatFriendStore'
+import type { ChatPartnerCard } from '@/utils/chatFriend'
+import {
+  FRESH_ABOUT_MAX,
+  FRESH_LOOK_MAX,
+  FRESH_NAME_MAX,
+  FRESH_PERSONALITY_MAX,
+  FRESH_TALK_MAX,
+  type ChatCompanionMode,
+  type ChatPartnerSource,
+} from '@/utils/chatFriendPartners'
+
+const props = defineProps<{
+  mode: ChatCompanionMode
+  companionName: string
+}>()
+
+const emit = defineEmits<{ close: []; opened: [] }>()
+
+type Pane = ChatPartnerSource | 'fresh'
+
+const tabs: { key: Pane; label: string; single: string }[] = [
+  { key: 'character', label: 'Characters', single: 'a Character' },
+  { key: 'bot', label: 'Bots', single: 'a bot' },
+  { key: 'narrator', label: 'Narrators', single: 'a narrator' },
+  { key: 'fresh', label: 'Design one', single: '' },
+]
+
+const chat = useChatFriendStore()
+const pane = ref<Pane>('character')
+const search = ref('')
+const drawAvatar = ref(true)
+const fresh = reactive({
+  name: '',
+  about: '',
+  personality: '',
+  talk: '',
+  look: '',
+  mature: props.mode === 'mature',
+})
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
+const activeTab = computed(
+  () => tabs.find((tab) => tab.key === pane.value) ?? tabs[0]!,
+)
+
+function load() {
+  if (pane.value === 'fresh') return
+  void chat.browsePartners(pane.value, search.value, props.mode)
+}
+
+function choose(next: Pane) {
+  pane.value = next
+  search.value = ''
+  chat.error = ''
+  load()
+}
+
+function onSearch() {
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(load, 300)
+}
+
+async function pick(card: ChatPartnerCard) {
+  await chat.openPartner(card)
+  if (chat.active) emit('opened')
+}
+
+async function saveFresh() {
+  const saved = await chat.createFreshPartner(
+    {
+      name: fresh.name,
+      about: fresh.about,
+      personality: fresh.personality,
+      talk: fresh.talk,
+      look: fresh.look,
+      mature: props.mode === 'mature' && fresh.mature,
+    },
+    drawAvatar.value && !!fresh.look.trim(),
+  )
+  if (saved && chat.active) emit('opened')
+}
+
+watch(
+  () => props.mode,
+  (mode) => {
+    fresh.mature = mode === 'mature'
+    load()
+  },
+)
+
+onMounted(load)
+</script>

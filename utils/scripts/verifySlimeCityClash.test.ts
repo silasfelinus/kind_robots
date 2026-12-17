@@ -70,6 +70,7 @@ import {
   worstClashPairings,
 } from './slimeCityClashBalanceReport'
 import { clashSpectacle } from '../slimeCity/clashSpectacle'
+import { forecastClash } from '../slimeCity/clashForecast'
 import { reportCalibrationCandidates } from './slimeCityCalibrationDiagnostic'
 import { FUSED_FORM_CARDS, FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
@@ -1012,6 +1013,22 @@ lanes.units = [
   follower('player', 2, 3, 4, 2),
   follower('enemy', 4, 4, 5, 2),
 ]
+// Forecast uses the same strike rules without touching live state or its RNG.
+const beforeForecast = JSON.stringify(lanes)
+assert.deepEqual(forecastClash(lanes), {
+  1: 'advantage',
+  2: 'danger',
+  3: 'advantage',
+})
+assert.equal(JSON.stringify(lanes), beforeForecast)
+assert.deepEqual(forecastClash({ ...lanes, rng: 987654 }), forecastClash(lanes))
+const tiedForecast = createClash('catgirls', 'ironjaw', 41)
+tiedForecast.units = [
+  follower('player', 0, 1, 2, 2),
+  follower('enemy', 0, 2, 2, 2),
+  { ...follower('player', 1, 3, 3, 3), fresh: true },
+]
+assert.deepEqual(forecastClash(tiedForecast), { 1: 'danger', 2: 'danger' })
 assert.equal(nextClashStrike(lanes, 'player'), 0, 'sweep starts at alley 1')
 assert.equal(
   endClashTurn(lanes, 'player'),

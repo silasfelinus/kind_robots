@@ -10,6 +10,8 @@ export type DailyDreamPreparedRunSummary = {
   operations: string[]
   sourceCount: number
   maxArtifacts: number
+  sheetExecutable: boolean
+  deliveredViews: number
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -65,6 +67,48 @@ export function summarizeDailyDreamPreparedRun(
     },
     0,
   )
+  const maxArtifacts = count(snapshot.maxArtifacts, 1)
+  const step = record(recipe.steps[0] ?? {})
+  const source = Array.isArray(recipe.sources)
+    ? record(recipe.sources[0] ?? {})
+    : {}
+  const subject = record(step.subject ?? {})
+  const profile = record(step.profile ?? {})
+  // Conservative presentation gate; the server still revalidates the frozen
+  // source, profile, scope and every admission receipt before any job exists.
+  const sheetExecutable =
+    recipe.steps.length === 1 &&
+    Array.isArray(recipe.sources) &&
+    recipe.sources.length === 1 &&
+    step.operation === 'character-sheet' &&
+    subject.from === 'source' &&
+    subject.key === source.key &&
+    source.kind === 'character' &&
+    source.mode !== 'approved-pitches' &&
+    profile.lane === 'image' &&
+    profile.engine === 'comfy' &&
+    Array.isArray(step.ingredients) &&
+    step.ingredients.length === 0 &&
+    Array.isArray(step.assets) &&
+    step.assets.length === 0 &&
+    !step.review &&
+    sourceCount > 0 &&
+    sourceCount <= 5 &&
+    maxArtifacts <= 20
+  let deliveredViews = 0
+  if (sheetExecutable && snapshot.sheetExecution != null) {
+    const execution = record(snapshot.sheetExecution)
+    if (
+      execution.version !== 1 ||
+      !Array.isArray(execution.units) ||
+      execution.units.length > maxArtifacts
+    )
+      throw new Error('Invalid sheet execution receipt.')
+    deliveredViews = execution.units.filter((unit) => {
+      const imageId = record(unit).deliveredArtImageId
+      return imageId !== null && count(imageId, 1) > 0
+    }).length
+  }
   const createdAt =
     row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt
   if (typeof createdAt !== 'string' || !Number.isFinite(Date.parse(createdAt)))
@@ -79,7 +123,9 @@ export function summarizeDailyDreamPreparedRun(
     createdAt,
     operations,
     sourceCount,
-    maxArtifacts: count(snapshot.maxArtifacts, 1),
+    maxArtifacts,
+    sheetExecutable,
+    deliveredViews,
   }
 }
 export type DailyDreamPreparedRunPage = {
@@ -99,4 +145,35 @@ export function mergeDailyDreamPreparedRuns(
     if (!current || row.revision >= current.revision) rows.set(row.id, row)
   }
   return [...rows.values()].sort((a, b) => b.id - a.id)
+}
+
+export type DailyDreamAdvanceState =
+  | 'PENDING'
+  | 'RUNNING'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'VIEW_DELIVERED'
+  | 'DELIVERED'
+export function readDailyDreamAdvanceReceipt(
+  value: unknown,
+  requested: DailyDreamPreparedRunSummary,
+) {
+  const result = record(value)
+  const run = summarizeDailyDreamPreparedRun(result.run)
+  if (
+    run.id !== requested.id ||
+    run.requestKey !== requested.requestKey ||
+    run.revision < requested.revision ||
+    !run.sheetExecutable ||
+    ![
+      'PENDING',
+      'RUNNING',
+      'FAILED',
+      'CANCELLED',
+      'VIEW_DELIVERED',
+      'DELIVERED',
+    ].includes(String(result.state))
+  )
+    throw new Error('Invalid recipe advance receipt.')
+  return { run, state: result.state as DailyDreamAdvanceState }
 }

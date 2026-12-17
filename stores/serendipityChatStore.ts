@@ -2,6 +2,12 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
+import {
+  observeChatTiming,
+  startChatTiming,
+  type ChatTiming,
+  type ChatTimingStage,
+} from '@/utils/serendipityChatTiming'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import {
   chatReceiptAccessible,
@@ -44,6 +50,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const replyId = ref<number | null>(null)
   const status = ref('')
   const error = ref('')
+  const timing = ref<ChatTiming | null>(null)
   let generation = 0
 
   function preference(value?: SerendipityChatMode): SerendipityChatMode {
@@ -73,6 +80,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     replyId.value = null
     status.value = ''
     error.value = ''
+    timing.value = null
   }
 
   function current(
@@ -136,6 +144,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     replyId.value = null
     error.value = ''
     status.value = ''
+    timing.value = null
   }
 
   function matches(
@@ -153,6 +162,20 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       job.provider === 'ollama' &&
       job.model === model
     )
+  }
+
+  function observeTiming(jobId: number, stage: ChatTimingStage) {
+    if (!timing.value || !allowed.value) return
+    timing.value = observeChatTiming(
+      timing.value,
+      jobId,
+      stage,
+      performance.now(),
+    )
+  }
+
+  function recordSpeechStart(jobId: number) {
+    if (replyId.value === jobId) observeTiming(jobId, 'speechStart')
   }
 
   async function submit(text = '') {
@@ -179,6 +202,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         message,
         requestId: crypto.randomUUID(),
       }
+      timing.value = startChatTiming(pending.value.requestId, performance.now())
     }
     const batch = pending.value
     const turn = ++generation
@@ -225,17 +249,20 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           message: batch.message,
         }
         accepted.value = active
+        observeTiming(job.id, 'receipt')
         pending.value = null
       }
       const path = chatReceiptReadPath(active)
       const deadline = Date.now() + 135_000
       while (isCurrent()) {
+        if (job?.status === 'CLAIMED') observeTiming(job.id, 'workerObserved')
         if (job?.status === 'DONE') {
           accepted.value = null
           if (typeof job.result?.text !== 'string' || !job.result.text.trim()) {
             error.value = 'Chat job returned no text.'
             return false
           }
+          observeTiming(job.id, 'text')
           reply.value = job.result.text
           replyId.value = job.id
           status.value = 'Reply received.'
@@ -307,6 +334,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   function discardPending() {
     if (busy.value || accepted.value) return
     pending.value = null
+    timing.value = null
     error.value = ''
     status.value =
       'Unconfirmed request discarded locally; check the queue before repeating.'
@@ -325,6 +353,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     replyId,
     status,
     error,
+    timing,
+    recordSpeechStart,
     refresh,
     clear,
     selectMode,

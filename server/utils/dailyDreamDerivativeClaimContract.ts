@@ -56,6 +56,7 @@ export function dreamDerivativeRelayEligible(
   capability: {
     supportsInputImages: boolean
     supportsCompletionProof: boolean
+    supportsDerivativeAttemptReceipt?: boolean
     engines: readonly string[]
     checkpointInventory: unknown
   },
@@ -68,6 +69,7 @@ export function dreamDerivativeRelayEligible(
   return (
     capability.supportsInputImages &&
     capability.supportsCompletionProof &&
+    capability.supportsDerivativeAttemptReceipt === true &&
     capability.engines.includes('COMFY') &&
     typeof checkpoint === 'string' &&
     checkpoint.length > 0 &&
@@ -189,15 +191,19 @@ export function readFrozenDreamDerivativeClaim(
   }
 }
 
-/** Rollout compatibility: older relays omit the attempt number. Before
- * explicit retries are admitted, require a capability-gated receipt.
- * New relays already reject stale numbered success and failure reports. */
+/** Claim-time receipt marker persists independently of the relay registry.
+ * Only legacy first attempts already in flight may omit the number. */
+export function requiresDerivativeAttemptReceipt(payload: unknown): boolean {
+  return parseArtJobPayload(payload).derivativeAttemptReceiptRequired === true
+}
+
 export function derivativeCompletionAttemptMatches(
   job: {
     status: string
     attempts: number
     claimedAt: unknown
     claimedBy: unknown
+    payload?: unknown
   },
   reported: unknown,
 ): boolean {
@@ -208,7 +214,9 @@ export function derivativeCompletionAttemptMatches(
     job.claimedBy.length > 0 &&
     Number.isSafeInteger(job.attempts) &&
     job.attempts > 0 &&
-    (reported === undefined ||
+    ((reported === undefined &&
+      job.attempts === 1 &&
+      !requiresDerivativeAttemptReceipt(job.payload)) ||
       (typeof reported === 'number' &&
         Number.isSafeInteger(reported) &&
         reported === job.attempts))

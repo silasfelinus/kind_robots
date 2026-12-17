@@ -97,6 +97,7 @@ export type RelayAgentStatus = {
   /** Declared supportsAudio: may claim ACE-Step (payload.media 'audio') jobs. */
   supportsAudio: boolean
   supportsCompletionProof?: boolean
+  supportsDerivativeAttemptReceipt?: boolean
   engines: string[]
   agentVersion: string | null
   checkpointInventory?: RelayCheckpointInventory | null
@@ -107,6 +108,7 @@ export type RecordRelayClaimAttemptInput = {
   supportsInputImages: boolean
   supportsAudio?: boolean
   supportsCompletionProof?: boolean
+  supportsDerivativeAttemptReceipt?: boolean
   engines: string[]
   agentVersion?: string | null
   checkpointInventory?: unknown
@@ -173,6 +175,8 @@ export function recordRelayClaimAttempt(
     ...(input.supportsCompletionProof === undefined
       ? {}
       : { supportsCompletionProof: input.supportsCompletionProof === true }),
+    supportsDerivativeAttemptReceipt:
+      input.supportsDerivativeAttemptReceipt === true,
     engines: input.engines,
     agentVersion: input.agentVersion?.trim() || null,
     checkpointInventory: readRelayCheckpointInventory(

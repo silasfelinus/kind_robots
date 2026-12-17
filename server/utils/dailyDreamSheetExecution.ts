@@ -218,6 +218,8 @@ export async function advanceDailyDreamSheetRun(
             ...relay,
             checkpointInventory: relay.checkpointInventory ?? null,
             supportsCompletionProof: relay.supportsCompletionProof === true,
+            supportsDerivativeAttemptReceipt:
+              relay.supportsDerivativeAttemptReceipt === true,
           },
           now,
         ),
@@ -226,7 +228,7 @@ export async function advanceDailyDreamSheetRun(
     throw createError({
       statusCode: 409,
       message:
-        'Waiting for an exact compatible renderer with completion proof.',
+        'Waiting for an exact compatible renderer with completion proof and attempt receipts.',
     })
 
   const frozenExecution = execution

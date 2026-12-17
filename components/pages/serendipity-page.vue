@@ -446,6 +446,21 @@
             >
               {{ chat.status }}
             </p>
+            <div
+              v-if="user.isAdmin && chat.timing"
+              class="rounded-lg bg-base-100/90 px-2 py-1 text-xs"
+              data-testid="serendipity-chat-timing"
+            >
+              <span class="font-semibold">Turn timing (observed)</span>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
+                <span>Receipt: {{ chat.timing.receipt ?? '—' }} ms</span>
+                <span>Worker: {{ chat.timing.workerObserved ?? '—' }} ms</span>
+                <span>Text: {{ chat.timing.text ?? '—' }} ms</span>
+                <span
+                  >Speech start: {{ chat.timing.speechStart ?? '—' }} ms</span
+                >
+              </div>
+            </div>
             <p
               v-if="chat.error"
               class="rounded-lg bg-base-100/95 p-2 text-sm text-error"

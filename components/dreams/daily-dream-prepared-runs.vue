@@ -35,7 +35,7 @@
         }}
       </button>
       <span v-if="prepared" class="text-xs text-success"
-        >Run #{{ prepared }} saved. No jobs submitted.</span
+        >Run #{{ prepared }} saved.</span
       >
     </div>
     <p v-if="error" class="text-error text-xs" role="alert">{{ error }}</p>
@@ -69,14 +69,61 @@
           {{ row.isPublic ? 'Public' : 'Private'
           }}{{ row.isMature ? ' · Mature' : '' }}
         </p>
+        <div v-if="row.sheetExecutable" class="w-full space-y-1">
+          <progress
+            class="progress progress-primary w-full"
+            :value="row.deliveredViews"
+            :max="row.maxArtifacts"
+            :aria-label="`Run ${row.id}: delivered views`"
+          />
+          <p>
+            {{ row.deliveredViews }} / {{ row.maxArtifacts }} views
+            attached<span v-if="observed[row.id]?.revision === row.revision">
+              ·
+              {{
+                observed[row.id]?.state.replaceAll('_', ' ').toLowerCase()
+              }}</span
+            >
+          </p>
+          <button
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
+            type="button"
+            class="btn btn-primary btn-xs"
+            :disabled="busy"
+            @click="advance(row)"
+          >
+            {{
+              row.status === 'PREPARED'
+                ? 'Start character sheet'
+                : 'Check / advance one view'
+            }}
+          </button>
+          <p
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
+            class="opacity-70"
+          >
+            Each advance checks delivery or queues at most one view. Refresh
+            does not start generation.
+          </p>
+        </div>
+        <p v-else-if="row.status === 'PREPARED'" class="opacity-70">
+          Plan saved; execution for this recipe is not available yet.
+        </p>
         <button
-          v-if="row.status === 'PREPARED'"
+          v-if="
+            row.status === 'PREPARED' ||
+            (row.status === 'ACTIVE' && row.sheetExecutable)
+          "
           type="button"
           class="btn btn-ghost btn-xs"
           :disabled="busy"
           @click="cancel(row)"
         >
-          Cancel preparation
+          {{
+            row.status === 'PREPARED'
+              ? 'Cancel preparation'
+              : 'Cancel remaining views'
+          }}
         </button>
       </div>
       <p class="text-xs opacity-60">
@@ -107,9 +154,17 @@ const props = defineProps<{
   isMature: boolean
 }>()
 const runs = useDailyDreamPreparedRunStore()
-const { rows, nextBefore, available, preparing, busy, error, prepared } =
-  storeToRefs(runs)
-const { loadRuns, cancel } = runs
+const {
+  rows,
+  nextBefore,
+  available,
+  preparing,
+  busy,
+  error,
+  prepared,
+  observed,
+} = storeToRefs(runs)
+const { loadRuns, cancel, advance } = runs
 function prepare() {
   return runs.prepare({
     recipe: props.recipe,

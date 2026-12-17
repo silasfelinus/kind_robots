@@ -3137,7 +3137,7 @@ watch(
   z-index: 15;
   --pvp-preview-width: var(--selected-W);
 }
-.scpvp-arena :deep(.cxh .cxh-card.big:not(.dragging)) {
+.scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
   width: var(--pvp-preview-width);
 }
 .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {

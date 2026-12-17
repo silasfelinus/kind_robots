@@ -139,6 +139,9 @@ import {
   calliopeRoomBackdrops,
   clocktopArt,
   clocktopBackdropArt,
+  clockSpireBackdropArt,
+  clockSpireHandArt,
+  clockSpireHandSlot,
   clocktopFaceSprite,
   clocktopGalleryBackdrops,
   clocktopGondolaSprite,
@@ -17527,6 +17530,11 @@ export class PlumberRun implements ArcadeGameInstance {
             lighthouseInteriorArt(this.stage.code) ??
             calliopeBackdropArt(this.stage.code) ??
             clocktopBackdropArt(this.stage.code) ??
+            clockSpireBackdropArt(
+              this.stage.code,
+              (this.camera + W / 2) / TILE,
+              this.locked && !!this.boss,
+            ) ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
             (chapelCourse(this.stage.code)
@@ -21490,6 +21498,24 @@ export class PlumberRun implements ArcadeGameInstance {
         g.moveTo(p.baseX, p.baseY)
         g.lineTo(p.x + p.w / 2, p.y + 4)
         g.stroke()
+        const art =
+          p.clockHand && !this.customLevel && !this.endless && !this.highContrast
+            ? clockSpireHandArt(this.stage.code, p.clockHand.radius)
+            : null
+        const sprite = art ? keyedSprite(art) : null
+        if (sprite && p.clockHand) {
+          const slot = clockSpireHandSlot(
+            p.x + p.w / 2 - p.baseX,
+            p.y + 4 - p.baseY,
+            sprite.width / sprite.height,
+            p.clockHand.radius,
+          )
+          g.save()
+          g.translate(p.baseX, p.baseY)
+          g.rotate(slot.angle)
+          g.drawImage(sprite.canvas, slot.x, slot.y, slot.w, slot.h)
+          g.restore()
+        }
         g.fillStyle = '#f6cc83'
         g.fillRect(p.x, p.y, p.w, 6)
         g.fillStyle = '#624533'

@@ -192,7 +192,10 @@ assert.equal(stage.gate, 480 + CLOCK_SPIRE_GALLERY_LENGTH)
 for (const [bay, floors] of CLOCK_SPIRE_GALLERY_FLOORS.entries()) {
   for (const [tier, floor] of floors.entries()) {
     const col =
-      CLOCK_SPIRE_GALLERY_START + bay * CLOCK_SPIRE_GALLERY_WIDTH + tier * 24 + 2
+      CLOCK_SPIRE_GALLERY_START +
+      bay * CLOCK_SPIRE_GALLERY_WIDTH +
+      tier * 24 +
+      2
     assert.equal(def.rows[floor]![col], '#', 'gallery tier has a floor')
     assert.equal(def.rows[floor - 1]![col], '.', 'gallery tier has headroom')
   }

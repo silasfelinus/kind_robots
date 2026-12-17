@@ -37,6 +37,7 @@ export default defineEventHandler(async (event) => {
 
     const job = await prisma.artJob.findUnique({ where: { id } })
     const payload = parseArtJobPayload(job?.payload)
+    const storedDelivery = payload.meshDelivery
     if (
       !job ||
       !job.attemptFingerprint?.startsWith(MESH3D_FINGERPRINT_PREFIX) ||
@@ -68,10 +69,10 @@ export default defineEventHandler(async (event) => {
     }
 
     if (job.status === 'DONE') {
-      if (JSON.stringify(payload.meshDelivery) !== JSON.stringify(delivery))
+      if (JSON.stringify(storedDelivery) !== JSON.stringify(delivery))
         throw createError({ statusCode: 409, message: 'Completed mesh receipt differs.' })
     } else {
-      if (payload.meshDelivery !== undefined)
+      if (storedDelivery !== undefined)
         throw createError({ statusCode: 409, message: 'Unexpected existing mesh receipt.' })
       const completed = await prisma.artJob.updateMany({
         where: {

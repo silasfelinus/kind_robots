@@ -110,7 +110,14 @@ export function createDailyDreamPreparedRunState(
       // Refreshed rows replace prior action observations, including same-revision
       // worker changes (a job may finish without a ledger revision change).
       if (reset) observed.value = {}
-      else for (const item of result.data.items) delete observed.value[item.id]
+      else {
+        const refreshedIds = new Set(result.data.items.map((item) => item.id))
+        observed.value = Object.fromEntries(
+          Object.entries(observed.value).filter(
+            ([id]) => !refreshedIds.has(Number(id)),
+          ),
+        )
+      }
       nextBefore.value = result.data.nextBefore
       available.value = true
     } catch (cause) {

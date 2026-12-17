@@ -51,6 +51,8 @@
                 class="clash-slot"
                 :class="{
                   filled: !!unit(side, lane),
+                  'forecast-danger': forecast[unit(side, lane)?.uid ?? -1] === 'danger',
+                  'forecast-advantage': forecast[unit(side, lane)?.uid ?? -1] === 'advantage',
                   target: targetable(side, lane),
                   selected: selectedUnit === unit(side, lane)?.uid,
                   lunge: lunge?.side === side && lunge.lane === lane,
@@ -58,7 +60,7 @@
                   'tap-ready': tapReady(side, lane),
                 }"
                 :disabled="!targetable(side, lane) && !unit(side, lane)"
-                :aria-label="slotLabel(side, lane)"
+                :aria-label="[slotLabel(side, lane), clashForecastLabel(forecast[unit(side, lane)?.uid ?? -1])].filter(Boolean).join('. ')"
                 :data-testid="'clash-' + side + '-' + lane"
                 :data-clash-side="side"
                 :data-clash-lane="lane"
@@ -362,6 +364,12 @@
               class="clash-console-row"
               :class="{ 'is-over': !!game.victor }"
             >
+              <SlimeCityFactionPowerButton
+                v-if="!game.victor"
+                :game="game"
+                side="player"
+                @open="powerSide = 'player'"
+              />
               <button
                 v-if="backTarget"
                 type="button"
@@ -566,6 +574,7 @@ import {
 } from '~/utils/slimeCity/sound'
 import { bossQuip, type BossMood } from '~/utils/slimeCity/bossReactions'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
+import { clashForecastLabel, forecastClash } from '~/utils/slimeCity/clashForecast'
 import {
   clashEvolutionChoice,
   type EvoPick,
@@ -622,6 +631,7 @@ function dealt(): ClashState {
   )
 }
 const game = shallowRef<ClashState>(dealt())
+const forecast = computed(() => forecastClash(game.value))
 let dealtLaunch = lab.clashLaunch.id
 function teamOf(side: Side) {
   return teamById(game.value.teams[side])

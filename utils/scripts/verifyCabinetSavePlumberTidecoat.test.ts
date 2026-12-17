@@ -221,7 +221,9 @@ console.log('Save the Plumber Tidecoat: eight heroines and both pilots passed')
 const reservoir = WORLD_EIGHT.find((stage) => stage.code === '8-1')!
 const reservoirStage = parseStage(reservoir)
 assert.equal(reservoir.name, 'Reservoir Assault')
-assert.ok(reservoirStage.spawns.some((spawn) => spawn.kind === 'power-tidecoat'))
+assert.ok(
+  reservoirStage.spawns.some((spawn) => spawn.kind === 'power-tidecoat'),
+)
 for (const col of [100, 109, 117]) {
   assert.equal(
     reservoirStage.solid[19 * reservoirStage.cols + col],

@@ -11,9 +11,7 @@ export const PAGODA_TIERS = [21, 19, 17, 15, 13].map((floor, index) => ({
   from: index * PAGODA_TIER_WIDTH,
   floor,
   vent: index * PAGODA_TIER_WIDTH + 16,
-  crossings: [48, 74, 100].map((offset) =>
-    index * PAGODA_TIER_WIDTH + offset,
-  ),
+  crossings: [48, 74, 100].map((offset) => index * PAGODA_TIER_WIDTH + offset),
   gaps: [60, 86].map((offset) => ({
     from: index * PAGODA_TIER_WIDTH + offset,
     to: index * PAGODA_TIER_WIDTH + offset + 2,

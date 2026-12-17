@@ -52,10 +52,7 @@ assert.equal(
   PAGODA_EAVES.gear,
 )
 
-function crossTierAnnex(
-  run: PlumberRun,
-  tier: (typeof PAGODA_TIERS)[number],
-) {
+function crossTierAnnex(run: PlumberRun, tier: (typeof PAGODA_TIERS)[number]) {
   const hearts = run.hearts
   for (const [index, col] of tier.crossings.entries()) {
     walkTo(run, col - 3.5)

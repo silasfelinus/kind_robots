@@ -287,7 +287,16 @@ const savedRunControls = readFileSync(
   'utf8',
 )
 assert.ok(derivativeComposer.includes('<daily-dream-prepared-runs'))
-assert.ok(savedRunControls.includes('retryKey ??= crypto.randomUUID()'))
-assert.ok(savedRunControls.includes('epoch !== ownerEpoch'))
-assert.ok(savedRunControls.includes('revision: row.revision'))
-assert.ok(!savedRunControls.includes('/enqueue'))
+const savedRunStore = readFileSync(
+  'stores/dailyDreamPreparedRunStore.ts',
+  'utf8',
+)
+assert.ok(savedRunControls.includes('useDailyDreamPreparedRunStore()'))
+assert.ok(!savedRunControls.includes('performFetch'))
+assert.ok(savedRunStore.includes('retryKey ??= crypto.randomUUID()'))
+assert.ok(savedRunStore.includes('epoch !== ownerEpoch'))
+assert.ok(savedRunStore.includes('revision: row.revision'))
+assert.ok(savedRunStore.includes('user.isLoggedIn'))
+assert.ok(savedRunStore.includes('if (active) void loadRuns(true)'))
+assert.ok(savedRunStore.includes('active = false'))
+assert.ok(!savedRunStore.includes('/enqueue'))

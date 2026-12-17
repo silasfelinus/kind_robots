@@ -15,14 +15,14 @@ const laundry = batch === 'laundry'
 const course = laundry
   ? 'Laundry Line Leap'
   : tea
-  ? 'Paper Lantern Teahouse'
-  : chimney
-    ? 'Chimney Lantern Chase'
-    : neon
-      ? 'Neon Tiles'
-      : longDrop
-        ? 'The Long Drop'
-        : 'Quartz Keep'
+    ? 'Paper Lantern Teahouse'
+    : chimney
+      ? 'Chimney Lantern Chase'
+      : neon
+        ? 'Neon Tiles'
+        : longDrop
+          ? 'The Long Drop'
+          : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -46,32 +46,32 @@ const laundryNames = [
 const names = laundry
   ? laundryNames
   : tea
-  ? teaNames
-  : chimney
-    ? chimneyNames
-    : neon
-      ? [
-          'neon-tiles-rooftops-backdrop',
-          'neon-tiles-attic-laundries-interior',
-          'neon-tiles-noodle-awning',
-          'neon-tiles-water-tank',
-          'neon-tiles-lantern-string',
-        ]
-      : longDrop
+    ? teaNames
+    : chimney
+      ? chimneyNames
+      : neon
         ? [
-            'long-drop-shaft',
-            'long-drop-side-cave',
-            'long-drop-crystal-floor',
-            'long-drop-wind-vent',
-            'long-drop-mid-ledge',
+            'neon-tiles-rooftops-backdrop',
+            'neon-tiles-attic-laundries-interior',
+            'neon-tiles-noodle-awning',
+            'neon-tiles-water-tank',
+            'neon-tiles-lantern-string',
           ]
-        : [
-            'quartz-keep-backdrop',
-            'quartz-keep-cutting-room',
-            'quartz-keep-warden',
-            'quartz-keep-ledge',
-            'quartz-keep-bell',
-          ]
+        : longDrop
+          ? [
+              'long-drop-shaft',
+              'long-drop-side-cave',
+              'long-drop-crystal-floor',
+              'long-drop-wind-vent',
+              'long-drop-mid-ledge',
+            ]
+          : [
+              'quartz-keep-backdrop',
+              'quartz-keep-cutting-room',
+              'quartz-keep-warden',
+              'quartz-keep-ledge',
+              'quartz-keep-bell',
+            ]
 const shots =
   longDrop || neon || chimney || tea || laundry
     ? names.map((name) => ({ name }))
@@ -214,14 +214,14 @@ try {
           game.mapNodeId = laundry
             ? '7-4'
             : tea
-            ? '7-h'
-            : chimney
-              ? '7-2'
-              : neon
-                ? '7-1'
-                : drop
-                  ? '6-4'
-                  : '6-f'
+              ? '7-h'
+              : chimney
+                ? '7-2'
+                : neon
+                  ? '7-1'
+                  : drop
+                    ? '6-4'
+                    : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
@@ -229,15 +229,15 @@ try {
             laundry
               ? game.stage?.code !== '7-laundry'
               : tea
-              ? game.stage?.code !== '7-h'
-              : chimney
-                ? game.stage?.code !== '7-2'
-                : neon
-                  ? game.stage?.code !== '7-1'
-                  : drop
-                    ? game.stage?.code !== '6-drop'
-                    : game.stage?.code !== '6-f' ||
-                      game.boss?.name !== 'The Echo Warden'
+                ? game.stage?.code !== '7-h'
+                : chimney
+                  ? game.stage?.code !== '7-2'
+                  : neon
+                    ? game.stage?.code !== '7-1'
+                    : drop
+                      ? game.stage?.code !== '6-drop'
+                      : game.stage?.code !== '6-f' ||
+                        game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'

@@ -49,6 +49,8 @@
  *   (  teacup haunt: floats in formation toward the nearest open valve (tap)
  */
 
+import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+
 export const TILE = 16
 
 /** A rail point: a cart's deck rides on the top edge of `row` at `col`. */
@@ -15010,6 +15012,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
+  if (code === PAGODA_STEEPWELL.code) return PAGODA_STEEPWELL
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -15061,6 +15064,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   GONDOLA_KEEP.code,
   LONG_DROP_COURSE.code,
   TEAHOUSE.code,
+  PAGODA_STEEPWELL.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -15087,6 +15091,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   GONDOLA_KEEP.code,
   QUARTZ_KEEP.code,
   LONG_DROP_COURSE.code,
+  PAGODA_STEEPWELL.code,
 ]
 
 export function stageWorld(code: string): number {

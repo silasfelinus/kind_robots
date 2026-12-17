@@ -228,6 +228,11 @@ export type WildwaterDef = {
    * fold back onto the lines on the Pearl or a death.
    */
   washdayWind?: { sails: { col: number; row: number }[] }
+  clockHands?: {
+    col: number
+    row: number
+    hands: { radius: number; period: number; phase: number }[]
+  }
   ceilingLoop?: boolean
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
@@ -7859,6 +7864,17 @@ export const MARKET_FOLDS = {
   ],
 }
 
+export const CLOCK_SPIRE_HANDS = {
+  tap: { col: 174, row: 19 },
+  pearl: { col: 174, row: 8 },
+  col: 174,
+  row: 13,
+  hands: [
+    { radius: 4.5, period: 360, phase: 0 },
+    { radius: 2.5, period: 720, phase: Math.PI },
+  ],
+}
+
 export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-1',
@@ -7986,6 +8002,13 @@ export const WORLD_SEVEN: StageDef[] = [
   {
     code: '7-4',
     name: 'Market Clock Spire',
+    wildwater: {
+      name: 'Hands Move',
+      tap: CLOCK_SPIRE_HANDS.tap,
+      pearl: CLOCK_SPIRE_HANDS.pearl,
+      steps: [],
+      clockHands: CLOCK_SPIRE_HANDS,
+    },
     trapeze: { col: 190, row: 3, radius: 4, period: 240 },
     trapezeGear: true,
     rows: [

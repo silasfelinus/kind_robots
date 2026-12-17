@@ -62,7 +62,11 @@ assert.equal(
   SHARE_PREVIEWS.length,
 )
 
-for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
+for (const preview of [
+  ...SHARE_PREVIEWS,
+  ...NAV_SHARE_PREVIEWS,
+  { image: DEFAULT_SHARE_IMAGE },
+]) {
   assert.match(preview.image, /^\/[^?#]+\.(webp|png|jpe?g)$/i, preview.image)
   if (!preview.image.startsWith('/images/')) {
     assert.ok(
@@ -77,7 +81,11 @@ for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS, { image: DEFAUL
 // skip or truncate previews that heavy (WhatsApp stops near 300 KB), so each
 // now points at a committed link-preview card, and committed cards stay light.
 const SHARE_IMAGE_BUDGET_BYTES = 250_000
-for (const preview of [...SHARE_PREVIEWS, ...NAV_SHARE_PREVIEWS, { image: DEFAULT_SHARE_IMAGE }]) {
+for (const preview of [
+  ...SHARE_PREVIEWS,
+  ...NAV_SHARE_PREVIEWS,
+  { image: DEFAULT_SHARE_IMAGE },
+]) {
   if (preview.image.startsWith('/images/')) continue
   const bytes = statSync(repoPath(`public${preview.image}`)).size
   assert.ok(
@@ -195,8 +203,8 @@ const privateWorkspaceRoutes = new Set(['/stylist'])
 for (const channel of ['home', 'projects', 'arcade']) {
   for (const file of readdirSync(repoPath(`content/channels/${channel}`))) {
     if (!file.endsWith('.md')) continue
-    const frontmatter = read(`content/channels/${channel}/${file}`)
-      .split('---')[1] ?? ''
+    const frontmatter =
+      read(`content/channels/${channel}/${file}`).split('---')[1] ?? ''
     if (!/^contentType:\s*tab\s*$/m.test(frontmatter)) continue
     if (/^required(?:Role|Permission):\s*\S/m.test(frontmatter)) continue
     const route = frontmatter.match(/^route:\s*['"]?(\/[^\s'"]*)/m)?.[1]
@@ -221,7 +229,10 @@ assert.equal(
   allSharePreviews.length,
   'registered pages should not reuse unrelated artwork',
 )
-assert.equal(sharePreviewImageUrl('/unknown'), `${SITE_ORIGIN}${DEFAULT_SHARE_IMAGE}`)
+assert.equal(
+  sharePreviewImageUrl('/unknown'),
+  `${SITE_ORIGIN}${DEFAULT_SHARE_IMAGE}`,
+)
 assert.equal(findSharePreview('/stylist'), null)
 
 const robots = buildRobotsTxt()

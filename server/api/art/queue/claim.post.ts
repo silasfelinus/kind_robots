@@ -94,6 +94,7 @@ type ClaimRequestBody = {
   supportsVideoRestyleFast?: boolean | null
   supportsVideoRestyleStrength?: boolean | null
   supportsCompletionProof?: boolean | null
+  supportsDerivativeAttemptReceipt?: boolean | null
   agentVersion?: string | null
   checkpointInventory?: unknown
   smartQueue?: boolean | null
@@ -140,6 +141,8 @@ export default defineEventHandler(async (event) => {
     const supportsVideoRestyleStrength =
       body?.supportsVideoRestyleStrength === true
     const supportsCompletionProof = body?.supportsCompletionProof === true
+    const supportsDerivativeAttemptReceipt =
+      body?.supportsDerivativeAttemptReceipt === true
     const smartQueue = body?.smartQueue !== false
     const singleSlot = body?.singleSlot !== false
 
@@ -148,6 +151,7 @@ export default defineEventHandler(async (event) => {
       supportsInputImages,
       supportsAudio,
       supportsCompletionProof,
+      supportsDerivativeAttemptReceipt,
       engines,
       agentVersion: body?.agentVersion,
       checkpointInventory: body?.checkpointInventory,
@@ -479,6 +483,7 @@ export default defineEventHandler(async (event) => {
             !dreamDerivativeRelayEligible(candidate.payload, {
               supportsInputImages,
               supportsCompletionProof,
+              supportsDerivativeAttemptReceipt,
               engines,
               checkpointInventory: body?.checkpointInventory,
             })
@@ -610,6 +615,7 @@ export default defineEventHandler(async (event) => {
             attempts: { increment: 1 },
             payload: serializeArtJobPayload({
               ...candidate.payload,
+              derivativeAttemptReceiptRequired: true,
               processingStartedAt: derivativeClaimTime.toISOString(),
             }),
           },
@@ -627,6 +633,7 @@ export default defineEventHandler(async (event) => {
               relayContract: {
                 supportsCompletionProof,
                 completionProofRequired: true,
+                derivativeAttemptReceiptRequired: true,
               },
               scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
             },

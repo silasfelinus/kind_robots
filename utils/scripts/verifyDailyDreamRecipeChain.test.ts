@@ -827,7 +827,17 @@ const currentClaim = {
   claimedBy: 'relay-a',
 }
 assert.equal(derivativeCompletionAttemptMatches(currentClaim, 2), true)
-assert.equal(derivativeCompletionAttemptMatches(currentClaim, undefined), true)
+assert.equal(derivativeCompletionAttemptMatches(currentClaim, undefined), false)
+const legacyFirstClaim = { ...currentClaim, attempts: 1 }
+assert.equal(derivativeCompletionAttemptMatches(legacyFirstClaim, undefined), true)
+const fencedFirstClaim = {
+  ...legacyFirstClaim,
+  payload: { derivativeAttemptReceiptRequired: true },
+}
+assert.equal(derivativeCompletionAttemptMatches(fencedFirstClaim, undefined), false)
+assert.equal(derivativeCompletionAttemptMatches(fencedFirstClaim, 1), true)
+assert.equal(derivativeCompletionAttemptMatches(fencedFirstClaim, 2), false)
+assert.ok(claimRuntime.includes('derivativeAttemptReceiptRequired: true'))
 for (const wrong of [1, 3, '2', null, 2.5, 0]) {
   assert.equal(derivativeCompletionAttemptMatches(currentClaim, wrong), false)
 }

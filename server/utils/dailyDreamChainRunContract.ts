@@ -7,6 +7,7 @@ import {
 import { dailyDreamKey } from '~/utils/dailyDreamIdentity'
 import type { ChainSourceReceipt } from './dailyDreamChainSources'
 import type { DailyDreamChainProfileReceipt } from './dailyDreamChainProfiles'
+import { directSheetIngredientStep, readSheetIngredientReceipt, type SheetIngredientReceipt } from './dailyDreamSheetIngredients'
 
 type Scope = { userId: number; isPublic: boolean; isMature: boolean }
 type IdentityProfile = Pick<
@@ -72,6 +73,7 @@ export function freezeDailyDreamRun(
   userId: number,
   sources: readonly ChainSourceReceipt[],
   profiles: readonly DailyDreamChainProfileReceipt[],
+  sheetIngredients?: SheetIngredientReceipt,
 ) {
   const { plan, requestKey, isPublic, isMature } = preparation
   if (
@@ -129,6 +131,9 @@ export function freezeDailyDreamRun(
     requestKey,
     plan.recipe,
   )
+  const ingredientStep = directSheetIngredientStep(plan.recipe)
+  if (sheetIngredients !== undefined && !ingredientStep) invalid()
+  const frozenIngredients = sheetIngredients === undefined ? undefined : readSheetIngredientReceipt(ingredientStep!, sheetIngredients)
   const snapshot = {
     version: 1,
     requestKey,
@@ -137,6 +142,7 @@ export function freezeDailyDreamRun(
     sources: frozenSources,
     profiles: frozenProfiles,
     maxArtifacts: plan.maxArtifacts,
+    ...(frozenIngredients ? { sheetIngredients: frozenIngredients } : {}),
   }
   return {
     requestDigest,

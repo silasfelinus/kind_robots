@@ -49,7 +49,7 @@ type Reference = Awaited<ReturnType<typeof resolveDailyDreamReferenceCard>> & {
   mode: 'fixed' | 'random'
 }
 
-async function describeRoll(
+export async function describeDailyDreamRecipeRoll(
   roll: DailyDreamRecipeRoll,
   slots: readonly ScopedSlot[],
   scope: DailyDreamReferenceScope,
@@ -128,7 +128,7 @@ async function describeRoll(
 }
 
 export type DailyDreamRecipePitchIngredients = Pick<
-  Awaited<ReturnType<typeof describeRoll>>,
+  Awaited<ReturnType<typeof describeDailyDreamRecipeRoll>>,
   'round' | 'ordinal' | 'ingredients'
 >
 
@@ -165,7 +165,7 @@ export async function resolveDailyDreamRecipeContext(args: {
     string,
     {
       pitches?: DailyDreamRecipePitchIngredients[]
-      selected?: Awaited<ReturnType<typeof describeRoll>>
+      selected?: Awaited<ReturnType<typeof describeDailyDreamRecipeRoll>>
     }
   >()
   for (const output of input.outputs) {
@@ -198,7 +198,7 @@ export async function resolveDailyDreamRecipeContext(args: {
     if (pitching) {
       const pitches = []
       for (const roll of rolls) {
-        const { round, ordinal, ingredients } = await describeRoll(
+        const { round, ordinal, ingredients } = await describeDailyDreamRecipeRoll(
           roll,
           slots,
           scope,
@@ -227,7 +227,7 @@ export async function resolveDailyDreamRecipeContext(args: {
         unavailable()
       }
       byOutput.set(output.key, {
-        selected: await describeRoll(chosen, slots, scope),
+        selected: await describeDailyDreamRecipeRoll(chosen, slots, scope),
       })
     }
   }
@@ -289,7 +289,7 @@ export async function readDailyDreamRecipePitchLabels(
         continue
       }
       try {
-        const resolved = await describeRoll(roll, slots, scope)
+        const resolved = await describeDailyDreamRecipeRoll(roll, slots, scope)
         result[pitch.id] = {
           labels: resolved.ingredients.map((ingredient) =>
             ingredient.type === 'phrase'

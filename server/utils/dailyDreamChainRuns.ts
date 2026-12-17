@@ -8,6 +8,8 @@ import {
 import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCatalog'
+import { directSheetIngredientStep } from './dailyDreamSheetIngredients'
+import { resolveDailyDreamSheetIngredients } from './dailyDreamSheetIngredientCatalog'
 import { textJobDefaultsFromEnv } from './textJobContract'
 import { listRelayAgents, relayCheckpointEvidence } from './relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
@@ -73,11 +75,14 @@ export async function prepareDailyDreamRecipeRun(
     isPublic,
     isMature,
   })
+  const ingredientStep = directSheetIngredientStep(plan.recipe)
+  const ingredients = ingredientStep?.ingredients.length ? await resolveDailyDreamSheetIngredients(ingredientStep, { user: auth.user, isAdmin: auth.isAdmin, isPublic, isMature }) : undefined
   const frozen = freezeDailyDreamRun(
     preparation,
     scope.userId,
     sourceResult.receipts,
     profileResult.profiles,
+    ingredients?.receipt,
   )
   // Insert-or-read: a concurrent identical preparation uses the winning
   // snapshot, never overwrites it with the losing random draw. P2002 also

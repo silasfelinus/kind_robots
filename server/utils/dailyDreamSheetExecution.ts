@@ -12,6 +12,8 @@ import {
   readDailyDreamRecipeRun,
 } from './dailyDreamChainRuns'
 import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCatalog'
+import { resolveDailyDreamSheetIngredients } from './dailyDreamSheetIngredientCatalog'
+import { directSheetIngredientStep, readSheetIngredientReceipt } from './dailyDreamSheetIngredients'
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import { textJobDefaultsFromEnv } from './textJobContract'
@@ -75,6 +77,11 @@ async function revalidatePlan(snapshot: SheetSnapshot, auth: ModelAuth) {
     ) !== canonicalJson(snapshot.profiles)
   )
     invalidSheetRun()
+  const step = directSheetIngredientStep(snapshot.recipe)
+  if (!step) invalidSheetRun()
+  const receipt = readSheetIngredientReceipt(step, snapshot.sheetIngredients)
+  if (!receipt) return []
+  return (await resolveDailyDreamSheetIngredients(step, { user: auth.user, isAdmin: auth.isAdmin, ...scope }, receipt)).clauses
 }
 
 function pinFor(source: Owned['source']): SheetPin {
@@ -145,7 +152,7 @@ export async function advanceDailyDreamSheetRun(
   } = readSheetSnapshot(row)
   if (row.status === 'DELIVERED') return { state: 'DELIVERED', run: row }
   const scope = snapshot.scope
-  await revalidatePlan(snapshot, auth)
+  const ingredients = await revalidatePlan(snapshot, auth)
   let execution = saved
   if (!execution) {
     const pins: SheetPin[] = []
@@ -233,6 +240,7 @@ export async function advanceDailyDreamSheetRun(
     source,
     model,
     profileDigest: planned.profileDigest,
+    ingredients,
   })
   if (built.receipt.requestKey !== planned.requestKey) invalidSheetRun()
   assertSheetRendererAvailable(built.payload)
@@ -308,6 +316,7 @@ export async function retryDailyDreamSheetRun(
     })
   // Revalidate original owner, source image bytes, profile, frozen graph and ledger binding.
   await revalidateDailyDreamSheetClaim(job)
+  const ingredients = await revalidatePlan(snapshot, auth)
   const pin = execution.pins.find(
     (item) => item.characterId === unit.receipt.tag.characterId,
   )
@@ -330,6 +339,7 @@ export async function retryDailyDreamSheetRun(
     source,
     model,
     profileDigest: unit.receipt.tag.profileDigest,
+    ingredients,
   })
   if (canonicalJson(built.receipt) !== canonicalJson(unit.receipt))
     invalidSheetRun()
@@ -522,7 +532,7 @@ export async function revalidateDailyDreamSheetClaim(job: {
   )
   assertSheetPin(pin, source)
   const auth = { user: owner, isAdmin: userIsAdmin(owner) }
-  await revalidatePlan(snapshot, auth)
+  const ingredients = await revalidatePlan(snapshot, auth)
   const model = await resolveDailyDreamImageModel(auth, snapshot.scope, {
     engine: 'comfy',
     checkpointId,
@@ -535,6 +545,7 @@ export async function revalidateDailyDreamSheetClaim(job: {
     source,
     model,
     profileDigest: claim.profileDigest,
+    ingredients,
   })
   const expected = parseArtJobPayload(rebuilt.payload)
   const actual = parseArtJobPayload(job.payload)

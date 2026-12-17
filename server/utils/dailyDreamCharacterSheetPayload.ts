@@ -7,6 +7,7 @@ import {
 } from './dailyDreamImageWorkflow'
 import { canonicalJson, enrichArtJobPayload, sha256 } from './artJobProvenance'
 import { artRequestKeyFingerprint } from './artRequestKey'
+import { MAX_SHEET_INGREDIENT_CHARS } from './dailyDreamSheetIngredients'
 import { assertQueuedArtPromptContract } from './artJobQueueSettings'
 
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -47,8 +48,12 @@ export async function buildDailyDreamCharacterSheetPayload(input: {
   source: Source
   model: DailyDreamResolvedImageModel
   profileDigest: string
+  ingredients?: readonly string[]
 }) {
   const { scope, source, model, ordinal, profileDigest } = input
+  const ingredients = input.ingredients ?? []
+  if (!Array.isArray(ingredients) || ingredients.some(clause => typeof clause !== 'string' || !clause.trim()) || ingredients.join(', ').length > MAX_SHEET_INGREDIENT_CHARS)
+    throw new Error('Invalid frozen character-sheet ingredients.')
   const runKey = dailyDreamKey(input.runKey)
   const stepKey = dailyDreamKey(input.stepKey)
   if (
@@ -116,6 +121,7 @@ export async function buildDailyDreamCharacterSheetPayload(input: {
   const name = 'ddsheet-' + sha256(requestKey).slice(0, 32) + '.' + format
   const promptString = [
     source.compactPrompt.replace(/\s+/g, ' ').trim(),
+    ...ingredients,
     view,
     'consistent character design, matching clothing and colors, plain background',
   ].join(', ')

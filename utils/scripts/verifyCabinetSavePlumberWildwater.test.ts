@@ -892,3 +892,35 @@ assert.ok(
   }).slots[0]?.pearls?.includes('8-2'),
 )
 console.log('Save the Plumber Archives Open drawer staircase: OK')
+
+const archiveBooths = [
+  [65, 16, 'springstep'],
+  [108, 16, 'storm'],
+  [158, 13, 'lift'],
+  [208, 13, 'sailwing'],
+  [275, 16, 'ballast'],
+  [315, 16, 'tidecoat'],
+  [365, 20, 'bellows'],
+] as const
+const boothRun = new PlumberRun(options, { customLevel: archiveDef })
+let priorPower: typeof boothRun.power = null
+for (const [col, row, kind] of archiveBooths) {
+  const pickup = boothRun.pickups.find(
+    (item) => Math.floor(item.x / TILE) === col && item.kind === kind,
+  )
+  assert.ok(pickup, `the ${kind} booth is stocked`)
+  // Localized entry on the same dry platform, then walk into the booth.
+  boothRun.hero = {
+    x: (col - 1.5) * TILE,
+    y: (row + 1) * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (let i = 0; i < 60 && !pickup.taken; i++) frame(boothRun, ['right'])
+  assert.ok(pickup.taken, `walk into the ${kind} booth`)
+  assert.equal(boothRun.power, kind)
+  assert.equal(boothRun.reserve, priorPower)
+  assert.equal(boothRun.deaths, 0)
+  priorPower = kind
+}
+console.log('Save the Plumber Pump Archives seven power booths: OK')

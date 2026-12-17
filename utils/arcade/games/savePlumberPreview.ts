@@ -23544,6 +23544,18 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderPowers(g: CanvasRenderingContext2D) {
     const t = this.tick
     for (const pickup of this.pickups) {
+      if (this.stage.code === '8-2' && pickup.kind !== 'heart') {
+        const x = pickup.x - 13
+        const y = pickup.y - 23
+        g.fillStyle = this.highContrast ? '#000' : '#59483d'
+        g.fillRect(x, y, 26, 32)
+        g.strokeStyle = this.highContrast ? '#fff' : '#d5b77b'
+        g.lineWidth = 2
+        g.strokeRect(x, y, 26, 32)
+        g.fillStyle = pickup.taken ? '#837f78' : '#9bf4ba'
+        g.fillRect(x + 3, y + 3, 5, 3)
+        this.text(g, 'POWER', pickup.x, y - 3, 8, '#f5dd9e')
+      }
       if (pickup.taken) continue
       const bob = Math.sin(t / 15 + pickup.x) * 2
       const key = pickup.kind === 'heart' ? 'water-heart' : pickup.kind

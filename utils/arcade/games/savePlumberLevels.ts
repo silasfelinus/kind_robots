@@ -221,6 +221,13 @@ export type WildwaterDef = {
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
+  /**
+   * Washday Wind (GEN2-WORLDS.md 7-4 Laundry Line Leap): the washing on the
+   * lines inflates into floating sails, each a bouncy canvas whose top edge
+   * sits on its cell's `row` (like a spring pad) and that bobs gently. They
+   * fold back onto the lines on the Pearl or a death.
+   */
+  washdayWind?: { sails: { col: number; row: number }[] }
   ceilingLoop?: boolean
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
@@ -14834,8 +14841,10 @@ export const LONG_DROP_COURSE: StageDef = {
  * one-way step. Sub: the drying loft, a sealed room high above the roofs
  * reached by a pipe on a head-height one-way chimney ledge. The Umbrella
  * Dragon's shadow chase forces the scroll over the last roofs; its dive cuts
- * the high Gear line over the final roof. Washday Wind and the three-dive
- * Test are still to be built on this layout.
+ * the high Gear line over the final roof. Wildwater, Washday Wind: the Tap
+ * on roof 1 inflates the washing into a chain of floating sails that bounce
+ * her across the next wide gaps to a Pearl above them. The three-dive Test
+ * is still to be built on this layout.
  */
 export const LAUNDRY_NODE_ID = '7-4'
 export const LAUNDRY = (() => {
@@ -14908,6 +14917,23 @@ export const LAUNDRY = (() => {
     to: lastRoof.from + 24,
     gearCol: lastRoof.from + 24,
   }
+  // Wildwater, Washday Wind: the Tap is on roof 1. Its washing inflates into
+  // a chain of sails, one every `sailStep` columns at `sailRow`, from the
+  // first wide gap to the third, and the Pearl floats above the last sail,
+  // higher than any jump from a roof reaches.
+  const sailRow = row - 4
+  const sailStep = 9
+  const firstSail = gaps[1]!.from + 2
+  const lastSail = gaps[3]!.from + 2
+  const sails: { col: number; row: number }[] = []
+  for (let col = firstSail; col <= lastSail; col += sailStep)
+    sails.push({ col, row: sailRow })
+  const finalSail = sails[sails.length - 1]!
+  const washday = {
+    tap: { col: roofs[1]!.from + 19, row },
+    sails,
+    pearl: { col: finalSail.col + 3, row: row - 12 },
+  }
   const width = next
   return {
     row,
@@ -14918,6 +14944,7 @@ export const LAUNDRY = (() => {
     checkpoint: tower.from + 4,
     loft,
     gearLine,
+    washday,
     goal: width - 6,
     width,
     rows: 24,
@@ -14985,6 +15012,13 @@ export const LAUNDRY_LINE_LEAP: StageDef = {
   code: '7-laundry',
   name: 'Laundry Line Leap',
   autoScroll: LAUNDRY_DRAGON,
+  wildwater: {
+    name: 'Washday Wind',
+    tap: { ...LAUNDRY.washday.tap },
+    pearl: { ...LAUNDRY.washday.pearl },
+    steps: [],
+    washdayWind: { sails: LAUNDRY.washday.sails.map((sail) => ({ ...sail })) },
+  },
   switchBlocks: roseRails(
     LAUNDRY.row,
     LAUNDRY.gaps.map(({ from, to }) => [from, to] as const),

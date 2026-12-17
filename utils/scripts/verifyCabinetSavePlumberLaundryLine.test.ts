@@ -359,3 +359,116 @@ assert.ok(((gearLine.to - gearLine.from) * TILE) / LAUNDRY_DRAGON.speed > cycle)
   )
 }
 console.log('Laundry dragon: dive-cut Gear line secret')
+
+// Set her down on the walking row at `col` and let her settle.
+function onRoof(run: PlumberRun, col: number) {
+  run.hero.x = (col + 0.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 8; i++) frame(run)
+  assert.equal(feetRow(run), L.row)
+}
+
+// Wildwater, Washday Wind: the Wild Tap on roof 1 inflates the washing into
+// a chain of floating sails. Bouncing sail to sail with ordinary inputs
+// carries her over the next wide gaps to a Pearl no roof jump reaches.
+{
+  const wild = def.wildwater!
+  const W = L.washday
+  assert.equal(wild.name, 'Washday Wind')
+  assert.deepEqual(wild.tap, W.tap)
+  assert.deepEqual(wild.pearl, W.pearl)
+  assert.deepEqual(wild.washdayWind?.sails, W.sails)
+  const tapRoof = L.roofs[1]!
+  assert.ok(W.tap.col > tapRoof.from && W.tap.col < tapRoof.to)
+  assert.equal(W.tap.row, L.row, 'the tap stands on the walking row')
+  assert.ok(W.sails.length >= 5, `${W.sails.length} sails`)
+  assert.ok(
+    W.sails[0]!.col > L.gaps[1]!.from && W.sails[0]!.col < L.gaps[1]!.to,
+  )
+  assert.ok(
+    W.sails.some((s) => s.col >= L.gaps[3]!.from && s.col <= L.gaps[3]!.to),
+    'the chain reaches the third wide gap',
+  )
+  assert.ok(W.pearl.col < LAUNDRY_DRAGON.from, 'well before the dragon')
+
+  const run = fromMap(false, 3)
+  assert.equal(run.springs.filter((s) => s.sail).length, 0, 'no sails yet')
+  onRoof(run, tapRoof.from + 2)
+  walkTo(run, W.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive, 'turn the rooftop Wild Tap')
+  const sails = run.springs.filter((spring) => spring.sail)
+  assert.equal(sails.length, W.sails.length, 'the washing inflates')
+  // A run-up to the roof edge, then one jump onto the first sail.
+  walkTo(run, tapRoof.to - 1)
+  assert.equal(feetRow(run), L.row)
+  let peakFeet = Infinity
+  for (const [index, sail] of sails.entries()) {
+    let bounced = false
+    for (let tick = 0; tick < 160 && run.mode === 'play'; tick++) {
+      const error = sail.x - run.hero.x - run.hero.vx * 5
+      const held: ArcadeButton[] = ['a']
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+      frame(run, held, index === 0 && tick === 0 ? ['a'] : [])
+      peakFeet = Math.min(peakFeet, run.hero.y + HERO_TALL)
+      if (sail.squash === 12 && run.hero.vy < 0) {
+        bounced = true
+        break
+      }
+    }
+    assert.ok(bounced, 'bounced off sail ' + index)
+  }
+  const pearlX = (W.pearl.col + 0.5) * TILE
+  for (let i = 0; i < 120 && run.mode === 'play' && run.wildwaterActive; i++) {
+    const error = pearlX - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+  }
+  assert.ok(run.pearls.has(def.code), 'Washday Wind Pearl collected')
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(!run.springs.some((spring) => spring.sail), 'the sails fold')
+  for (let i = 0; i < 200 && run.mode === 'play' && !run.ground; i++) frame(run)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, 0)
+  console.log(
+    `Washday Wind: ${sails.length} sails bounced, Pearl at col ${W.pearl.col}, she landed on row ${feetRow(run)}`,
+  )
+}
+{
+  // Out of reach without the sails: a full roof jump under the Pearl peaks
+  // below it, so the Wildwater is the only way up.
+  const run = fromMap(false, 3)
+  const W = L.washday
+  const roof = L.roofs.find((r) => W.pearl.col >= r.from && W.pearl.col <= r.to)
+  const standCol = roof ? W.pearl.col + 0.5 : L.gaps[3]!.to + 2.5
+  run.hero.x = standCol * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  frame(run, ['a'], ['a'])
+  let top = run.hero.y
+  for (let i = 0; i < 40; i++) {
+    frame(run, ['a'])
+    top = Math.min(top, run.hero.y)
+  }
+  const pearlY = W.pearl.row * TILE - 10
+  assert.ok(top + HERO_TALL / 2 - pearlY > 18 + TILE, 'jump peaks below it')
+}
+{
+  // A fall ends the Wildwater: the sails fold back onto the lines.
+  const run = fromMap(false, 3)
+  onRoof(run, L.roofs[1]!.from + 2)
+  walkTo(run, L.washday.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(run.springs.some((spring) => spring.sail))
+  run.hero.x = (L.gaps[1]!.from + 4.5) * TILE
+  run.hero.y = (L.row + 1) * TILE
+  run.hero.vx = run.hero.vy = 0
+  for (let i = 0; i < 200 && run.mode === 'play'; i++) frame(run)
+  assert.notEqual(run.mode, 'play')
+  for (let i = 0; i < 400 && run.mode !== 'play'; i++) frame(run)
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(!run.springs.some((spring) => spring.sail), 'folded on a death')
+}
+console.log('Laundry Wildwater: Washday Wind sails and Pearl')

@@ -1261,6 +1261,14 @@ export function orbitingDebrisPosition(debris: OrbitingDebris, tick: number) {
   }
 }
 
+/** A Washday Wind sail's resting top edge, bobbing two pixels each way. */
+export function washdaySailY(
+  sail: { baseY: number; phase: number },
+  tick: number,
+): number {
+  return sail.baseY + Math.round(Math.sin((tick + sail.phase) * 0.06) * 2)
+}
+
 export function solarGustPhase(gust: SolarGust, tick: number) {
   return (tick + gust.offset) % SOLAR_CYCLE
 }
@@ -1273,6 +1281,8 @@ type Spring = {
   fish?: boolean
   harvest?: number
   sugar?: boolean
+  /** A Washday Wind sail: it bobs about `baseY`, offset by `phase` ticks. */
+  sail?: { baseY: number; phase: number }
   canvasWidth?: number
   ballastSensitive?: boolean
 }
@@ -8456,13 +8466,14 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     for (const spring of this.springs) {
       if (spring.squash) spring.squash--
+      if (spring.sail) spring.y = washdaySailY(spring.sail, this.tick)
       // The Big Top's trampolines flatten under Ballast Boots. Their solid
       // floor still catches her; lighter powers retain the ordinary bounce.
       if (spring.ballastSensitive && this.power === 'ballast') continue
       if (hero.vy < 0 && !this.ground) continue
       const reach = spring.canvasWidth
         ? spring.canvasWidth / 2
-        : spring.sugar
+        : spring.sugar || spring.sail
           ? 19
           : 12
       if (Math.abs(hero.x - spring.x) > reach) continue
@@ -10701,6 +10712,19 @@ export class PlumberRun implements ArcadeGameInstance {
           sugar: true,
         })
     }
+    if (wild.washdayWind) {
+      // The washing on the lines inflates into floating sails.
+      for (const [i, sail] of wild.washdayWind.sails.entries()) {
+        const y = sail.row * TILE + 10
+        this.springs.push({
+          x: (sail.col + 0.5) * TILE,
+          y,
+          squash: 0,
+          sail: { baseY: y, phase: i * 17 },
+        })
+      }
+      playPlumberCue(this.sound, 'tailwind')
+    }
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
@@ -11226,6 +11250,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(cart.deck)
       this.springs = this.springs.filter((spring) => !spring.sugar)
     }
+    if (this.wildwater?.washdayWind)
+      this.springs = this.springs.filter((spring) => !spring.sail)
     if (this.wildwater?.tentCollapse)
       this.springs = this.springs.filter((spring) => !spring.canvasWidth)
     if (this.wildwater?.harvestWind)
@@ -21441,6 +21467,10 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(sugarCloud.canvas, spring.x - 19, spring.y - h, 38, h)
         continue
       }
+      if (spring.sail) {
+        this.drawWashdaySail(g, spring.x, spring.y, squash)
+        continue
+      }
       if (spring.sugar) {
         g.fillStyle = '#f5b8df'
         g.beginPath()
@@ -22739,6 +22769,39 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = '#16304a'
     g.fillRect(5, -2, 2, 2)
     g.restore()
+  }
+
+  /**
+   * A Washday Wind sail: a sheet off the laundry line, bellied out by the
+   * wind, pegged at both top corners. `y` is its spring base, 10 px under
+   * the bounce edge; it flattens for a moment when she bounces.
+   */
+  private drawWashdaySail(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    squash: number,
+  ) {
+    const top = y - 10
+    const belly = (7 + Math.sin(this.tick / 9 + x / 30) * 2) * squash
+    const sheets = ['#f4efe2', '#9fd4e8', '#f2c46b', '#e99aa8']
+    g.fillStyle = sheets[Math.floor(x / TILE) % sheets.length]!
+    g.beginPath()
+    g.moveTo(x - 18, top)
+    g.lineTo(x + 18, top)
+    g.quadraticCurveTo(x + 22, top + belly + 4, x + 14, top + belly + 10)
+    g.quadraticCurveTo(x, top + belly + 14, x - 14, top + belly + 10)
+    g.quadraticCurveTo(x - 22, top + belly + 4, x - 18, top)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = 'rgba(40, 52, 70, 0.45)'
+    g.lineWidth = 1
+    g.stroke()
+    g.fillStyle = '#7a5a3a'
+    g.fillRect(x - 19, top - 3, 3, 5)
+    g.fillRect(x + 16, top - 3, 3, 5)
+    g.fillStyle = '#e7e2d4'
+    g.fillRect(x - 18, top - 1, 36, 2)
   }
 
   private renderWildwater(g: CanvasRenderingContext2D) {

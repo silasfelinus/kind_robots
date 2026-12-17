@@ -35,13 +35,13 @@ const keepers = Object.entries(
     ? TEAHOUSE_DELIVERY_CANDIDATES
     : batch === 'chimney-chase'
       ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
-    : batch === 'neon-tiles'
-      ? NEON_TILES_DELIVERY_CANDIDATES
-      : batch === 'long-drop'
-        ? LONG_DROP_DELIVERY_CANDIDATES
-        : batch === 'geode-filter'
-          ? GEODE_FILTER_DELIVERY_CANDIDATES
-          : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+      : batch === 'neon-tiles'
+        ? NEON_TILES_DELIVERY_CANDIDATES
+        : batch === 'long-drop'
+          ? LONG_DROP_DELIVERY_CANDIDATES
+          : batch === 'geode-filter'
+            ? GEODE_FILTER_DELIVERY_CANDIDATES
+            : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
 assert.equal(keepers.length, 5)
 const mode =

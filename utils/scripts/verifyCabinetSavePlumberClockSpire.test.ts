@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { CAMPAIGN, CLOCK_SPIRE_HANDS, TILE, parseStage } from '../arcade/games/savePlumberLevels'
+import {
+  CAMPAIGN,
+  CLOCK_SPIRE_HANDS,
+  TILE,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import type { ArcadeButton } from '../arcade/types'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
@@ -99,8 +104,7 @@ function atClock() {
   const [minute, hour] = hands
   const initialHour = hour!.x
   const start = run.tick
-  const riding = () =>
-    (run as unknown as { riding: unknown }).riding === minute
+  const riding = () => (run as unknown as { riding: unknown }).riding === minute
   for (let i = 0; i < 150 && !riding(); i++) {
     const error = minute!.x + minute!.w / 2 - run.hero.x - run.hero.vx * 5
     const held: ArcadeButton[] = ['a']

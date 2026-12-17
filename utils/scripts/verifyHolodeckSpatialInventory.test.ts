@@ -436,4 +436,82 @@ for (const item of sourceAudit.rows.filter(
 )) {
   console.log('Holodeck source review:', item.key, '|', item.reason)
 }
+for (const [path, target] of [
+  ['/admin/monstress-convention', '/admin/monstrique'],
+  ['/admin/monstrexx', '/admin/monstrique'],
+  ['/admin/monstrique-bible', '/admin/monstrique'],
+  ['/admin/sliding-tile-gallery', '/play/sliding-tile-gallery'],
+  ['/play/music-video', '/play/video-generator'],
+  ['/play/zuzu', '/play/arcade'],
+  ['/projects/build/stylist', '/stylist'],
+]) {
+  const source = readFileSync(`pages${path}.vue`, 'utf8')
+  assert.ok(source.includes('navigateTo('), path)
+  assert.ok(source.includes(target!), path)
+  assert.ok(sourcePaths.includes(target!), target)
+}
+// The preceding CI run identified these exact 50 source review rows.
+// Each decision is explicit; a future unknown route is still a review row.
+for (const [key, kind, destination] of [
+  ['page:/api-docs', 'private', 'home:about'],
+  ['page:/build-bench', 'private', 'art-studio'],
+  ['page:/cart', 'private', 'account-alcove'],
+  ['page:/chats', 'private', 'nexus-social'],
+  ['page:/coloring-page', 'private', 'art-studio'],
+  ['page:/creator-earnings', 'private', 'account-alcove'],
+  ['page:/dashboard', 'private', 'account-alcove'],
+  ['page:/messages', 'private', 'nexus-social'],
+  ['page:/music-mentor', 'private', 'serendipity'],
+  ['page:/navigation', 'excluded', null],
+  ['page:/plan/projects/coat-dance', 'private', 'project-library'],
+  ['page:/plan/projects/humboldt-scoop', 'private', 'project-library'],
+  ['page:/plan/projects/sketchy', 'private', 'project-library'],
+  ['page:/privacy', 'private', 'home:about'],
+  ['page:/wallet', 'private', 'account-alcove'],
+  ['page:/connect', 'excluded', null],
+  ['page:/for-you', 'excluded', null],
+  ['page:/plan/brainstorm', 'excluded', null],
+  ['page:/play/screenfx', 'excluded', null],
+  ['page:/stages', 'excluded', null],
+  ['page:/admin/monstress-convention', 'excluded', null],
+  ['page:/admin/monstrexx', 'excluded', null],
+  ['page:/admin/monstrique-bible', 'excluded', null],
+  ['page:/admin/sliding-tile-gallery', 'excluded', null],
+  ['page:/play/music-video', 'excluded', null],
+  ['page:/play/zuzu', 'excluded', null],
+  ['page:/projects/build/stylist', 'excluded', null],
+  ['tab:admin:animation-manager', 'private', 'admin:animation-manager'],
+  ['tab:admin:every-villain-tactics', 'private', 'admin:every-villain-tactics'],
+  ['tab:admin:forum-moderation', 'private', 'admin:forum-moderation'],
+  ['tab:admin:guest-ratings', 'private', 'admin:guest-ratings'],
+  ['tab:admin:hybridizer', 'private', 'hybridizer'],
+  ['tab:admin:lora-triage', 'private', 'admin:lora-triage'],
+  ['tab:admin:project-placement', 'private', 'admin:project-placement'],
+  ['tab:admin:slime-city', 'private', 'slime-city'],
+  ['tab:admin:user-admin', 'private', 'admin:user-admin'],
+  ['tab:admin:villain-tactics', 'private', 'admin:villain-tactics'],
+  ['tab:admin:villain-tactics-bible', 'private', 'admin:villain-tactics'],
+  ['tab:arcade:comet-city-academy', 'private', 'comet-city-academy'],
+  ['tab:arcade:rainbow-bullet-hell-space-princess', 'private', 'kind-arcade'],
+  ['tab:arcade:save-the-plumber', 'private', 'kind-arcade'],
+  ['tab:arcade:sliding-tile-gallery', 'private', 'sliding-tile-gallery'],
+  ['tab:arcade:zuzu-ghost-trail', 'private', 'kind-arcade'],
+  ['tab:arcade:zuzu-pinball', 'private', 'kind-arcade'],
+  ['tab:arcade:zuzu-showdown', 'private', 'zuzu-showdown'],
+  ['tab:home:friends', 'private', 'nexus-social'],
+  ['tab:home:giftshop', 'private', 'account-alcove'],
+  ['tab:home:giving', 'private', 'home:giving'],
+  ['tab:home:newsfeed', 'private', 'home:newsfeed'],
+  ['tab:home:silas', 'private', 'home:about'],
+] as const) {
+  const item = row(sourceAudit, key)
+  assert.equal(item?.kind, kind, key)
+  assert.equal(item?.destination, destination, key)
+}
+// Direct-only games must remain private fallbacks, not grant shared access.
+assert.equal(row(sourceAudit, 'tab:arcade:save-the-plumber').kind, 'private')
+assert.equal(
+  row(sourceAudit, 'tab:arcade:rainbow-bullet-hell-space-princess').destination,
+  'kind-arcade',
+)
 console.log('Holodeck spatial inventory source and access fixtures passed')

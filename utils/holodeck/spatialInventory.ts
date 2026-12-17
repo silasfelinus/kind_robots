@@ -124,6 +124,13 @@ type RouteDisposition = {
 // front-door redirects. The source-tree verifier checks both ends against
 // the current page implementation. A missing target remains reviewable.
 const sourcePageRedirects: Readonly<Record<string, string>> = {
+  '/admin/monstress-convention': '/admin/monstrique',
+  '/admin/monstrexx': '/admin/monstrique',
+  '/admin/monstrique-bible': '/admin/monstrique',
+  '/admin/sliding-tile-gallery': '/play/sliding-tile-gallery',
+  '/play/music-video': '/play/video-generator',
+  '/play/zuzu': '/play/arcade',
+  '/projects/build/stylist': '/stylist',
   '/admin/checkmate-chaos': '/play/checkmate-chaos',
   '/admin/crystal-street': '/play/crystal-street',
   '/admin/emperor-of-dust': '/play/emperor-of-dust',
@@ -144,6 +151,110 @@ const retiredSubstations: Readonly<Record<string, string>> = {
 }
 
 const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
+  '/api-docs': {
+    destination: 'home:about',
+    kind: 'private',
+    reason:
+      'Read source API reference; no endpoint invocation from shared space',
+  },
+  '/build-bench': {
+    destination: 'art-studio',
+    kind: 'private',
+    reason: 'Source A/B generation bench; private prompts and jobs',
+  },
+  '/cart': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Source checkout only; no payment actions through Holodeck',
+  },
+  '/chats': {
+    destination: 'nexus-social',
+    kind: 'private',
+    reason: 'Personal bot conversation history stays private',
+  },
+  '/coloring-page': {
+    destination: 'art-studio',
+    kind: 'private',
+    reason: 'Source coloring conversion and private art inputs',
+  },
+  '/creator-earnings': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Private creator earnings; no shared financial display',
+  },
+  '/dashboard': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Personal profile and galleries stay private',
+  },
+  '/messages': {
+    destination: 'nexus-social',
+    kind: 'private',
+    reason: 'Direct messages and consent settings stay private',
+  },
+  '/music-mentor': {
+    destination: 'serendipity',
+    kind: 'private',
+    reason: 'Source music mentoring and microphone consent',
+  },
+  '/navigation': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Source sitemap; destination registry already supplies navigation',
+  },
+  '/plan/projects/coat-dance': {
+    destination: 'project-library',
+    kind: 'private',
+    reason: 'Source motion remix project; private inputs and jobs',
+  },
+  '/plan/projects/humboldt-scoop': {
+    destination: 'project-library',
+    kind: 'private',
+    reason: 'Source real-world service project; booking stays outside Holodeck',
+  },
+  '/plan/projects/sketchy': {
+    destination: 'project-library',
+    kind: 'private',
+    reason:
+      'Source drawing practice project; progress and critique stay private',
+  },
+  '/privacy': {
+    destination: 'home:about',
+    kind: 'private',
+    reason:
+      'Source privacy policy remains accessible without sharing account data',
+  },
+  '/wallet': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Private karma and mana balance',
+  },
+  '/connect': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Legacy Account content stub, no independent destination',
+  },
+  '/for-you': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Legacy Home content stub, no independent destination',
+  },
+  '/plan/brainstorm': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Legacy Brainstorm content stub, not a revived tool',
+  },
+  '/play/screenfx': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Legacy Animation Manager content stub, no independent destination',
+  },
+  '/stages': {
+    destination: null,
+    kind: 'excluded',
+    reason:
+      'Legacy Characters stage-manager content stub, no independent destination',
+  },
   '/register': {
     destination: 'account-alcove',
     kind: 'private',
@@ -236,6 +347,152 @@ const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
   },
 }
 
+// Exact reviewed non-navigation tabs. A changed route or identity must be
+// reviewed again. These remain private source-browser fallbacks: hidden
+// navigation is not a reason to silently retire a playable source game.
+const directTabRoutes: Readonly<
+  Record<string, RouteDisposition & { path: string }>
+> = {
+  'admin:animation-manager': {
+    path: '/build/animation-manager',
+    destination: 'admin:animation-manager',
+    kind: 'private',
+    reason: 'Private source animation authoring and render jobs',
+  },
+  'admin:every-villain-tactics': {
+    path: '/admin/every-villain-tactics',
+    destination: 'admin:every-villain-tactics',
+    kind: 'private',
+    reason: 'Private development playtest; no public promotion',
+  },
+  'admin:forum-moderation': {
+    path: '/admin/forum-moderation',
+    destination: 'admin:forum-moderation',
+    kind: 'private',
+    reason: 'Private moderation tools',
+  },
+  'admin:guest-ratings': {
+    path: '/admin/guest-ratings',
+    destination: 'admin:guest-ratings',
+    kind: 'private',
+    reason: 'Private guest feedback review',
+  },
+  'admin:hybridizer': {
+    path: '/admin/hybridizer',
+    destination: 'hybridizer',
+    kind: 'private',
+    reason: 'Legacy private creator surface, not another public room',
+  },
+  'admin:lora-triage': {
+    path: '/admin/lora-triage',
+    destination: 'admin:lora-triage',
+    kind: 'private',
+    reason: 'Private maturity classification',
+  },
+  'admin:project-placement': {
+    path: '/project-placement',
+    destination: 'admin:project-placement',
+    kind: 'private',
+    reason: 'Private Project placement editor',
+  },
+  'admin:slime-city': {
+    path: '/admin/slime-city',
+    destination: 'slime-city',
+    kind: 'private',
+    reason: 'Private lab and legacy source game, not another public room',
+  },
+  'admin:user-admin': {
+    path: '/user-admin',
+    destination: 'admin:user-admin',
+    kind: 'private',
+    reason: 'Private account administration',
+  },
+  'admin:villain-tactics': {
+    path: '/admin/villain-tactics',
+    destination: 'admin:villain-tactics',
+    kind: 'private',
+    reason: 'Private development playtest',
+  },
+  'admin:villain-tactics-bible': {
+    path: '/admin/villain-tactics-bible',
+    destination: 'admin:villain-tactics',
+    kind: 'private',
+    reason: 'Private cast and card authoring utility',
+  },
+  'arcade:comet-city-academy': {
+    path: '/play/comet-city-academy',
+    destination: 'comet-city-academy',
+    kind: 'private',
+    reason: 'Direct source game fallback; no implicit navigation promotion',
+  },
+  'arcade:rainbow-bullet-hell-space-princess': {
+    path: '/play/rainbow-bullet-hell-space-princess',
+    destination: 'kind-arcade',
+    kind: 'private',
+    reason: 'Existing Arcade cabinet; source play and scores only',
+  },
+  'arcade:save-the-plumber': {
+    path: '/play/save-the-plumber',
+    destination: 'kind-arcade',
+    kind: 'private',
+    reason: 'Existing Arcade cabinet; source campaign and saves only',
+  },
+  'arcade:sliding-tile-gallery': {
+    path: '/play/sliding-tile-gallery',
+    destination: 'sliding-tile-gallery',
+    kind: 'private',
+    reason: 'Direct WIP source game fallback',
+  },
+  'arcade:zuzu-ghost-trail': {
+    path: '/play/zuzu-ghost-trail',
+    destination: 'kind-arcade',
+    kind: 'private',
+    reason: 'Existing Arcade cabinet; source save and progress only',
+  },
+  'arcade:zuzu-pinball': {
+    path: '/play/zuzu-pinball',
+    destination: 'kind-arcade',
+    kind: 'private',
+    reason: 'Existing private Arcade preview; no public promotion',
+  },
+  'arcade:zuzu-showdown': {
+    path: '/play/zuzu-showdown',
+    destination: 'zuzu-showdown',
+    kind: 'private',
+    reason: 'Direct source game fallback; retain existing modes',
+  },
+  'home:friends': {
+    path: '/friends',
+    destination: 'nexus-social',
+    kind: 'private',
+    reason: 'Friends and block settings stay private',
+  },
+  'home:giftshop': {
+    path: '/sanctuary',
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Source gift shop and checkout only',
+  },
+  'home:giving': {
+    path: '/giving',
+    destination: 'home:giving',
+    kind: 'private',
+    reason: 'Source donation page; no payments through shared room',
+  },
+  'home:newsfeed': {
+    path: '/plan/newsfeed',
+    destination: 'home:newsfeed',
+    kind: 'private',
+    reason: 'Source news and personal settings',
+  },
+  'home:silas': {
+    path: '/silas',
+    destination: 'home:about',
+    kind: 'private',
+    reason: 'Source biography; no separate room required',
+  },
+}
+
 function privateTab(channel: Channel, tab: Tab, path: string) {
   return (
     channel.channelKey === 'admin' ||
@@ -324,6 +581,7 @@ export function buildSpatialInventory(input: InventoryInput) {
         tab.requiredRole === 'ADMIN' &&
         paths.has(path)
       const disposition = path ? routeDisposition(path) : undefined
+      const direct = directTabRoutes[id]
       let row: SpatialInventoryRow
       if (explicitlyPrivateSorter) {
         row = {
@@ -355,6 +613,13 @@ export function buildSpatialInventory(input: InventoryInput) {
             namedRooms[privateSubstations[path]] ?? privateSubstations[path],
           kind: 'private',
           reason: 'Source-specific private substation; no shared screen access',
+        }
+      } else if (!tab.navigation && direct?.path === path && paths.has(path)) {
+        row = {
+          ...base,
+          destination: direct.destination,
+          kind: direct.kind,
+          reason: direct.reason,
         }
       } else if (!tab.navigation || !paths.has(path)) {
         row = {

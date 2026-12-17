@@ -154,7 +154,8 @@ const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
   '/api-docs': {
     destination: 'home:about',
     kind: 'private',
-    reason: 'Read source API reference; no endpoint invocation from shared space',
+    reason:
+      'Read source API reference; no endpoint invocation from shared space',
   },
   '/build-bench': {
     destination: 'art-studio',
@@ -214,12 +215,14 @@ const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
   '/plan/projects/sketchy': {
     destination: 'project-library',
     kind: 'private',
-    reason: 'Source drawing practice project; progress and critique stay private',
+    reason:
+      'Source drawing practice project; progress and critique stay private',
   },
   '/privacy': {
     destination: 'home:about',
     kind: 'private',
-    reason: 'Source privacy policy remains accessible without sharing account data',
+    reason:
+      'Source privacy policy remains accessible without sharing account data',
   },
   '/wallet': {
     destination: 'account-alcove',
@@ -249,7 +252,8 @@ const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
   '/stages': {
     destination: null,
     kind: 'excluded',
-    reason: 'Legacy Characters stage-manager content stub, no independent destination',
+    reason:
+      'Legacy Characters stage-manager content stub, no independent destination',
   },
   '/register': {
     destination: 'account-alcove',

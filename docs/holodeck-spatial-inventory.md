@@ -62,8 +62,7 @@ Deepheart authoring utilities do not create a second game room. The static
 contract prints remaining source review keys (never live Project/user data)
 so subsequent classification work can be driven by actual CI evidence.
 
-The next pass uses the 50 exact review keys reported by contract run
-49966483659. The source-inspected direct-only game tabs are private source
+The next pass uses the 50 exact review keys reported by contract run 49966483659. The source-inspected direct-only game tabs are private source
 fallbacks, not newly public or retired games; existing cabinet routes group
 under Kind Arcade. Account/payment/messaging and authoring utilities remain
 private source-browser destinations. Legacy content stubs and the source

@@ -510,5 +510,8 @@ for (const [key, kind, destination] of [
 }
 // Direct-only games must remain private fallbacks, not grant shared access.
 assert.equal(row(sourceAudit, 'tab:arcade:save-the-plumber').kind, 'private')
-assert.equal(row(sourceAudit, 'tab:arcade:rainbow-bullet-hell-space-princess').destination, 'kind-arcade')
+assert.equal(
+  row(sourceAudit, 'tab:arcade:rainbow-bullet-hell-space-princess').destination,
+  'kind-arcade',
+)
 console.log('Holodeck spatial inventory source and access fixtures passed')

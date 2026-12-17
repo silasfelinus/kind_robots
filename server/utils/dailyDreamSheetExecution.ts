@@ -13,7 +13,10 @@ import {
 } from './dailyDreamChainRuns'
 import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCatalog'
 import { resolveDailyDreamSheetIngredients } from './dailyDreamSheetIngredientCatalog'
-import { directSheetIngredientStep, readSheetIngredientReceipt } from './dailyDreamSheetIngredients'
+import {
+  directSheetIngredientStep,
+  readSheetIngredientReceipt,
+} from './dailyDreamSheetIngredients'
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import { textJobDefaultsFromEnv } from './textJobContract'
@@ -81,7 +84,13 @@ async function revalidatePlan(snapshot: SheetSnapshot, auth: ModelAuth) {
   if (!step) invalidSheetRun()
   const receipt = readSheetIngredientReceipt(step, snapshot.sheetIngredients)
   if (!receipt) return []
-  return (await resolveDailyDreamSheetIngredients(step, { user: auth.user, isAdmin: auth.isAdmin, ...scope }, receipt)).clauses
+  return (
+    await resolveDailyDreamSheetIngredients(
+      step,
+      { user: auth.user, isAdmin: auth.isAdmin, ...scope },
+      receipt,
+    )
+  ).clauses
 }
 
 function pinFor(source: Owned['source']): SheetPin {

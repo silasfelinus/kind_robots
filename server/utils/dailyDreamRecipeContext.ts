@@ -198,11 +198,8 @@ export async function resolveDailyDreamRecipeContext(args: {
     if (pitching) {
       const pitches = []
       for (const roll of rolls) {
-        const { round, ordinal, ingredients } = await describeDailyDreamRecipeRoll(
-          roll,
-          slots,
-          scope,
-        )
+        const { round, ordinal, ingredients } =
+          await describeDailyDreamRecipeRoll(roll, slots, scope)
         pitches.push({ round, ordinal, ingredients })
       }
       byOutput.set(output.key, { pitches })

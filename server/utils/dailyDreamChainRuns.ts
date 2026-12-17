@@ -76,7 +76,14 @@ export async function prepareDailyDreamRecipeRun(
     isMature,
   })
   const ingredientStep = directSheetIngredientStep(plan.recipe)
-  const ingredients = ingredientStep?.ingredients.length ? await resolveDailyDreamSheetIngredients(ingredientStep, { user: auth.user, isAdmin: auth.isAdmin, isPublic, isMature }) : undefined
+  const ingredients = ingredientStep?.ingredients.length
+    ? await resolveDailyDreamSheetIngredients(ingredientStep, {
+        user: auth.user,
+        isAdmin: auth.isAdmin,
+        isPublic,
+        isMature,
+      })
+    : undefined
   const frozen = freezeDailyDreamRun(
     preparation,
     scope.userId,

@@ -52,7 +52,13 @@ export async function buildDailyDreamCharacterSheetPayload(input: {
 }) {
   const { scope, source, model, ordinal, profileDigest } = input
   const ingredients = input.ingredients ?? []
-  if (!Array.isArray(ingredients) || ingredients.some(clause => typeof clause !== 'string' || !clause.trim()) || ingredients.join(', ').length > MAX_SHEET_INGREDIENT_CHARS)
+  if (
+    !Array.isArray(ingredients) ||
+    ingredients.some(
+      (clause) => typeof clause !== 'string' || !clause.trim(),
+    ) ||
+    ingredients.join(', ').length > MAX_SHEET_INGREDIENT_CHARS
+  )
     throw new Error('Invalid frozen character-sheet ingredients.')
   const runKey = dailyDreamKey(input.runKey)
   const stepKey = dailyDreamKey(input.stepKey)

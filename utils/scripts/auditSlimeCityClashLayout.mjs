@@ -451,7 +451,9 @@ try {
         const first = page.locator('.cxh-select').first()
         const resting = await first.boundingBox()
         await first.hover()
-        await page.locator('.cxh-card.highlighted').waitFor({ state: 'visible' })
+        await page
+          .locator('.cxh-card.highlighted')
+          .waitFor({ state: 'visible' })
         await page.waitForTimeout(250)
         const expanded = await first.boundingBox()
         if (

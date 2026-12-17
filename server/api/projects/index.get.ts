@@ -25,6 +25,7 @@ import {
 type ProjectListQuery = {
   take?: string
   spatialAudit?: string
+  spatialSnapshot?: string
   skip?: string
   includeMature?: string
   includeInactive?: string
@@ -106,6 +107,47 @@ export default defineEventHandler(async (event) => {
         ? undefined
         : booleanParam(query.includeMature),
     )
+    if (spatialAudit && booleanParam(query.spatialSnapshot)) {
+      const projects = await prisma.project.findMany({
+        where: {
+          isActive: true,
+          ...(showMature ? {} : { isMature: false }),
+        },
+        select: {
+          id: true,
+          title: true,
+          channelKey: true,
+          tabKey: true,
+          liveUrl: true,
+          isActive: true,
+          isPublic: true,
+          isMature: true,
+          status: true,
+        },
+        orderBy: { id: 'asc' },
+        take: 10001,
+      })
+      if (projects.length > 10000) {
+        throw createError({
+          statusCode: 409,
+          message: 'Project inventory snapshot exceeds the audit limit.',
+        })
+      }
+      event.node.res.statusCode = 200
+      return {
+        success: true,
+        message: 'Project inventory snapshot fetched successfully.',
+        data: projects,
+        meta: {
+          actorId: userId,
+          showMature,
+          snapshot: true,
+          count: projects.length,
+        },
+        statusCode: 200,
+      }
+    }
+
     const mine = booleanParam(query.mine)
     const search = typeof query.search === 'string' ? query.search.trim() : ''
     const status = projectStatuses.has(query.status as ProjectStatus)

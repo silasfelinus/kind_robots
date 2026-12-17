@@ -6,8 +6,8 @@ import { performFetch } from '@/stores/utils'
 import { buildSpatialInventory } from '@/utils/holodeck/spatialInventory'
 import type { SpatialProject } from '@/utils/holodeck/spatialInventory'
 import {
-  readProjectAuditPage,
-  type ProjectAuditMeta,
+  readProjectAuditSnapshot,
+  type ProjectAuditSnapshotMeta,
 } from '@/utils/holodeck/projectAudit'
 import { FRONT_DOOR_ALIASES } from '@/utils/routing/frontDoorAliases'
 
@@ -72,34 +72,22 @@ export const useHolodeckInventoryStore = defineStore(
         throw new Error('Navigation inventory unavailable')
       }
       const content = await queryCollection('content').select('path').all()
-      const records: SpatialProject[] = []
-      let lastId = 0
-      for (let skip = 0; skip <= 100000; skip += 250) {
-        if (identity() !== viewer)
-          throw new Error('Viewer changed during audit')
-        const response = await performFetch<SpatialProject[], ProjectAuditMeta>(
-          `/api/projects?spatialAudit=true&take=250&skip=${skip}&includeInactive=false&includeMature=${showMature}`,
-          {
-            cache: 'no-store',
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        )
-        if (identity() !== viewer)
-          throw new Error('Viewer changed during audit')
-        const page = readProjectAuditPage(response, {
-          actorId,
-          showMature,
-          take: 250,
-          skip,
-          lastId,
-        })
-        for (const project of page) {
-          lastId = project.id
-          records.push(project)
-        }
-        if (page.length < 250) break
-        if (skip === 100000) throw new Error('Project inventory limit reached')
-      }
+      if (identity() !== viewer) throw new Error('Viewer changed during audit')
+      const response = await performFetch<
+        SpatialProject[],
+        ProjectAuditSnapshotMeta
+      >(
+        `/api/projects?spatialAudit=true&spatialSnapshot=true&includeMature=${showMature}`,
+        {
+          cache: 'no-store',
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      )
+      if (identity() !== viewer) throw new Error('Viewer changed during audit')
+      const records = readProjectAuditSnapshot(response, {
+        actorId,
+        showMature,
+      })
       const after = await buildCommit()
       if (after !== sourceCommit || identity() !== viewer) {
         throw new Error('Build or viewer changed during audit')

@@ -70,7 +70,11 @@ export function parseMeshDeliveryReceipt(
 
 async function ordinaryDirectory(path: string) {
   const stat = await lstat(path)
-  if (!stat.isDirectory() || stat.isSymbolicLink() || (await realpath(path)) !== path) {
+  if (
+    !stat.isDirectory() ||
+    stat.isSymbolicLink() ||
+    (await realpath(path)) !== path
+  ) {
     throw new Error('Mesh delivery directory redirected.')
   }
 }
@@ -122,9 +126,15 @@ export async function verifyMeshDelivery(
   }
   const base = resolve(root)
   await ordinaryDirectory(base)
-  const folder = join(base, 'artjob-' + identity.jobId + '-attempt-' + identity.attempt)
+  const folder = join(
+    base,
+    'artjob-' + identity.jobId + '-attempt-' + identity.attempt,
+  )
   await ordinaryDirectory(folder)
-  const marker = await readBounded(join(folder, 'delivery.json'), MAX_RECEIPT_BYTES)
+  const marker = await readBounded(
+    join(folder, 'delivery.json'),
+    MAX_RECEIPT_BYTES,
+  )
   if (digest(marker) !== expectedDigest) {
     throw new Error('Mesh delivery receipt digest mismatch.')
   }
@@ -146,5 +156,9 @@ export async function verifyMeshDelivery(
   ) {
     throw new Error('Mesh delivery artifact mismatch.')
   }
-  return { receipt, deliveryReceiptSha256: expectedDigest, catalogApproved: false }
+  return {
+    receipt,
+    deliveryReceiptSha256: expectedDigest,
+    catalogApproved: false,
+  }
 }

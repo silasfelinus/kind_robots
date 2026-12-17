@@ -577,7 +577,11 @@ console.log('✅ Fast draft VACE jobs need a relay with the CausVid LoRA')
     assert.deepEqual(verified.receipt, receipt)
     await assert.rejects(verifyMeshDelivery(root, identity, 'c'.repeat(64)))
     await assert.rejects(
-      verifyMeshDelivery(root, { ...identity, referenceArtImageId: 3 }, hash(marker)),
+      verifyMeshDelivery(
+        root,
+        { ...identity, referenceArtImageId: 3 },
+        hash(marker),
+      ),
     )
     glb[19] = 1
     await writeFile(join(folder, 'model.glb'), glb)

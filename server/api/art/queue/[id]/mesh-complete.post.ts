@@ -24,7 +24,10 @@ export default defineEventHandler(async (event) => {
 
     const root = process.env.KR_MESH_PRIVATE_DELIVERY_ROOT
     if (!root || process.env.KR_MESH3D_COMPLETION_ENABLED !== 'true')
-      throw createError({ statusCode: 503, message: 'Mesh completion disabled.' })
+      throw createError({
+        statusCode: 503,
+        message: 'Mesh completion disabled.',
+      })
 
     const id = Number(getRouterParam(event, 'id'))
     const body = await readBody<{
@@ -32,8 +35,15 @@ export default defineEventHandler(async (event) => {
       attempt?: unknown
       deliveryReceiptSha256?: unknown
     }>(event)
-    if (!Number.isSafeInteger(id) || id <= 0 || !meshDigest(body?.deliveryReceiptSha256))
-      throw createError({ statusCode: 400, message: 'Invalid mesh receipt request.' })
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      !meshDigest(body?.deliveryReceiptSha256)
+    )
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid mesh receipt request.',
+      })
 
     const job = await prisma.artJob.findUnique({ where: { id } })
     const payload = parseArtJobPayload(job?.payload)
@@ -65,15 +75,24 @@ export default defineEventHandler(async (event) => {
         body.deliveryReceiptSha256,
       )
     } catch {
-      throw createError({ statusCode: 409, message: 'Private mesh delivery could not be verified.' })
+      throw createError({
+        statusCode: 409,
+        message: 'Private mesh delivery could not be verified.',
+      })
     }
 
     if (job.status === 'DONE') {
       if (JSON.stringify(storedDelivery) !== JSON.stringify(delivery))
-        throw createError({ statusCode: 409, message: 'Completed mesh receipt differs.' })
+        throw createError({
+          statusCode: 409,
+          message: 'Completed mesh receipt differs.',
+        })
     } else {
       if (storedDelivery !== undefined)
-        throw createError({ statusCode: 409, message: 'Unexpected existing mesh receipt.' })
+        throw createError({
+          statusCode: 409,
+          message: 'Unexpected existing mesh receipt.',
+        })
       const completed = await prisma.artJob.updateMany({
         where: {
           id,
@@ -87,11 +106,17 @@ export default defineEventHandler(async (event) => {
         data: {
           status: 'DONE',
           error: null,
-          payload: serializeArtJobPayload({ ...payload, meshDelivery: delivery }),
+          payload: serializeArtJobPayload({
+            ...payload,
+            meshDelivery: delivery,
+          }),
         },
       })
       if (completed.count !== 1)
-        throw createError({ statusCode: 409, message: 'Mesh attempt changed; reconcile before retry.' })
+        throw createError({
+          statusCode: 409,
+          message: 'Mesh attempt changed; reconcile before retry.',
+        })
     }
     return {
       success: true,

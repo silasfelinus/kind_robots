@@ -128,7 +128,8 @@ async function verifyViewport(label, width, height) {
     const match = (await count.textContent())?.match(
       /(\d+) rows\s*·\s*(\d+) need review/,
     )
-    assert.ok(match && Number(match[1]) > 0)
+    if (!match) throw new Error('Inventory count receipt unavailable')
+    assert.ok(Number(match[1]) > 0)
     assert.equal(Number(match[2]), 0)
     await fitsViewport(page)
     // Only commit and counts are emitted, never labels, paths or account data.

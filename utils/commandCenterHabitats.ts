@@ -99,7 +99,6 @@ export const HABITATS: readonly HabitatDef[] = [
     title: 'Kind Robots',
     icon: 'kind-icon:robot',
     summary: 'Owner notifications, issues and agent Todos.',
-    pending: 'Notification habitat arrives in a later slice.',
   },
   {
     key: 'alexandria',

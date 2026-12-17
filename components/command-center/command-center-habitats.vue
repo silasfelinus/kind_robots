@@ -131,6 +131,7 @@
           v-else-if="store.focused.key === 'plex'"
           detailed
         />
+        <command-center-inbox v-else-if="store.focused.key === 'kind-robots'" detailed />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -274,6 +275,7 @@
             v-else-if="habitat.key === 'plex'"
             :detailed="habitat.size === 'expanded'"
           />
+          <command-center-inbox v-else-if="habitat.key === 'kind-robots'" :detailed="habitat.size === 'expanded'" />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"
@@ -302,6 +304,7 @@ import {
 } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { useCommandCenterDownloadsStore } from '@/stores/commandCenterDownloadsStore'
+import { useOperationsInboxStore } from '@/stores/operationsInboxStore'
 import {
   useCommandCenterStore,
   type HabitatDef,
@@ -312,11 +315,14 @@ import {
 const userStore = useUserStore()
 const store = useCommandCenterStore()
 const downloads = useCommandCenterDownloadsStore()
+const inbox = useOperationsInboxStore()
 function refreshAll() {
   store.refreshHabitats()
   downloads.refresh()
+  void inbox.refresh()
 }
 function health(key: HabitatKey): HabitatHealth {
+  if (key === 'kind-robots') return inbox.health
   return key === 'media' ? downloads.health : store.health(key)
 }
 const ready = ref(false)
@@ -413,9 +419,11 @@ watch(
   () => {
     store.clear()
     downloads.clear()
+    inbox.clear()
     if (ready.value && userStore.isAdmin) {
       store.startPolling()
       downloads.start()
+      void inbox.refresh()
     }
   },
   { flush: 'sync' },
@@ -434,6 +442,7 @@ onMounted(async () => {
   if (userStore.isAdmin) {
     store.startPolling()
     downloads.start()
+      void inbox.refresh()
   }
 })
 
@@ -441,6 +450,7 @@ onBeforeUnmount(() => {
   mounted = false
   window.removeEventListener('resize', syncDevice)
   downloads.clear()
+    inbox.clear()
   store.clear()
 })
 </script>

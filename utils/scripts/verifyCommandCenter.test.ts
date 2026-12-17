@@ -127,7 +127,7 @@ assert.deepEqual(
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
 for (const def of HABITATS.filter(
-  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media',
+  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media' && h.key !== 'kind-robots',
 )) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
@@ -466,3 +466,14 @@ assert.match(downloadStore, /\/api\/serendipity\/kapowarr\?page=/)
 assert.match(downloadStore, /revision === epoch/)
 assert.match(downloadStore, /sonarr.value = null/)
 assert.doesNotMatch(downloadPanel, /\$fetch|performFetch|localStorage|fetch\(/)
+
+const inboxRoute = read('server/api/serendipity/inbox.get.ts')
+const inboxStore = read('stores/operationsInboxStore.ts')
+const inboxPanel = read('components/command-center/command-center-inbox.vue')
+assert.match(inboxRoute, /await requireAdminApiUser\(event\)/)
+assert.match(inboxRoute, /where: \{ userId: user.id, type:/)
+assert.doesNotMatch(inboxRoute, /deleteMany|updateMany|\.create\(/)
+assert.match(inboxStore, /user.userId === owner && epoch === revision/)
+assert.match(inboxStore, /receipt.data\?\.userId !== user.userId/)
+assert.match(inboxPanel, /does not resolve its underlying issue/)
+assert.match(read('server/api/notifications/[id]/read.post.ts'), /where: \{ id, userId: user.id \}/)

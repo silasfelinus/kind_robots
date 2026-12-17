@@ -1,8 +1,28 @@
 export const COMPANION_MOTION_PILOTS = {
-  serendipityIdle: { jobId: 83970, imageId: 290193, mature: false, label: 'Serendipity · breathing and blink' },
-  serendipityListen: { jobId: 83971, imageId: 290194, mature: false, label: 'Serendipity · listening nod' },
-  sabrinaIdle: { jobId: 83966, imageId: 290191, mature: true, label: 'Sabrina · breathing and blink' },
-  sabrinaListen: { jobId: 83967, imageId: 290192, mature: true, label: 'Sabrina · listening nod' },
+  serendipityIdle: {
+    jobId: 83970,
+    imageId: 290193,
+    mature: false,
+    label: 'Serendipity · breathing and blink',
+  },
+  serendipityListen: {
+    jobId: 83971,
+    imageId: 290194,
+    mature: false,
+    label: 'Serendipity · listening nod',
+  },
+  sabrinaIdle: {
+    jobId: 83966,
+    imageId: 290191,
+    mature: true,
+    label: 'Sabrina · breathing and blink',
+  },
+  sabrinaListen: {
+    jobId: 83967,
+    imageId: 290192,
+    mature: true,
+    label: 'Sabrina · listening nod',
+  },
 } as const
 
 export type CompanionMotionPilot = keyof typeof COMPANION_MOTION_PILOTS

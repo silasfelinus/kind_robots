@@ -20,10 +20,12 @@ export const useSerendipityMotionPreviewStore = defineStore(
 
     function allowed(slot: CompanionMotionPilot) {
       const pilot = companionMotionPilot(slot)
-      return !!pilot &&
+      return (
+        !!pilot &&
         user.isLoggedIn &&
         user.isAdmin &&
         (!pilot.mature || (user.showMature && !user.isMaturityRestricted))
+      )
     }
 
     function clear() {
@@ -41,7 +43,13 @@ export const useSerendipityMotionPreviewStore = defineStore(
       clear()
       const token = user.token || user.user?.token
       const account = user.user?.id
-      if (!import.meta.client || !token || !account || !allowed(slot) || document.hidden)
+      if (
+        !import.meta.client ||
+        !token ||
+        !account ||
+        !allowed(slot) ||
+        document.hidden
+      )
         return
       const turn = generation
       const abort = new AbortController()
@@ -56,14 +64,20 @@ export const useSerendipityMotionPreviewStore = defineStore(
         !document.hidden
       let url = ''
       try {
-        const response = await fetch('/api/serendipity/motion-preview/' + slot, {
-          headers: { Authorization: 'Bearer ' + token },
-          cache: 'no-store',
-          redirect: 'error',
-          signal: abort.signal,
-        })
+        const response = await fetch(
+          '/api/serendipity/motion-preview/' + slot,
+          {
+            headers: { Authorization: 'Bearer ' + token },
+            cache: 'no-store',
+            redirect: 'error',
+            signal: abort.signal,
+          },
+        )
         if (!current()) return
-        if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== 'image/webp')
+        if (
+          !response.ok ||
+          response.headers.get('content-type')?.split(';')[0] !== 'image/webp'
+        )
           throw new Error('Unavailable')
         const reader = response.body?.getReader()
         if (!reader) throw new Error('Missing media')
@@ -92,7 +106,8 @@ export const useSerendipityMotionPreviewStore = defineStore(
         url = ''
         message.value = 'Candidate only · not approved for automatic playback.'
       } catch {
-        if (current()) message.value = 'Original animation unavailable or invalid.'
+        if (current())
+          message.value = 'Original animation unavailable or invalid.'
       } finally {
         if (url) URL.revokeObjectURL(url)
         if (turn === generation) {
@@ -103,7 +118,14 @@ export const useSerendipityMotionPreviewStore = defineStore(
     }
 
     watch(
-      () => [user.user?.id, user.token || user.user?.token, user.isLoggedIn, user.isAdmin, user.showMature, user.isMaturityRestricted],
+      () => [
+        user.user?.id,
+        user.token || user.user?.token,
+        user.isLoggedIn,
+        user.isAdmin,
+        user.showMature,
+        user.isMaturityRestricted,
+      ],
       clear,
       { flush: 'sync' },
     )

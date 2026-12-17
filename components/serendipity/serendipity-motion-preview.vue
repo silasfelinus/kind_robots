@@ -3,7 +3,10 @@
     <summary class="cursor-pointer text-xs font-semibold">
       Motion candidates (admin)
     </summary>
-    <div class="mt-2 flex flex-col gap-2" data-testid="serendipity-motion-preview">
+    <div
+      class="mt-2 flex flex-col gap-2"
+      data-testid="serendipity-motion-preview"
+    >
       <p class="text-xs opacity-70">
         Original animation pilots. Preview only; not approved for live playback.
       </p>
@@ -29,7 +32,12 @@
       <p v-if="motion.loading || motion.message" class="text-xs" role="status">
         {{ motion.loading ? 'Loading original animation…' : motion.message }}
       </p>
-      <button v-if="motion.selected" class="btn btn-ghost btn-sm self-start" type="button" @click="motion.clear()">
+      <button
+        v-if="motion.selected"
+        class="btn btn-ghost btn-sm self-start"
+        type="button"
+        @click="motion.clear()"
+      >
         Stop preview
       </button>
     </div>
@@ -40,13 +48,21 @@
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityMotionPreviewStore } from '@/stores/serendipityMotionPreviewStore'
-import { COMPANION_MOTION_PILOTS, type CompanionMotionPilot } from '@/utils/serendipityMotionPilot'
+import {
+  COMPANION_MOTION_PILOTS,
+  type CompanionMotionPilot,
+} from '@/utils/serendipityMotionPilot'
 
 const user = useUserStore()
 const motion = useSerendipityMotionPreviewStore()
 const candidates = computed(() =>
   (Object.keys(COMPANION_MOTION_PILOTS) as CompanionMotionPilot[])
-    .filter((slot) => user.isAdmin && (!COMPANION_MOTION_PILOTS[slot].mature || (user.showMature && !user.isMaturityRestricted)))
+    .filter(
+      (slot) =>
+        user.isAdmin &&
+        (!COMPANION_MOTION_PILOTS[slot].mature ||
+          (user.showMature && !user.isMaturityRestricted)),
+    )
     .map((slot) => ({ slot, label: COMPANION_MOTION_PILOTS[slot].label })),
 )
 

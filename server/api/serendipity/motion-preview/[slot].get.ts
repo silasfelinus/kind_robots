@@ -44,7 +44,12 @@ async function readCandidate(row: {
     const bytes = Buffer.alloc(info.size + 1)
     let offset = 0
     while (offset < bytes.length) {
-      const result = await handle.read(bytes, offset, bytes.length - offset, offset)
+      const result = await handle.read(
+        bytes,
+        offset,
+        bytes.length - offset,
+        offset,
+      )
       if (result.bytesRead === 0) break
       offset += result.bytesRead
     }
@@ -61,7 +66,11 @@ export default defineEventHandler(async (event) => {
     createError({ statusCode: 404, message: 'Motion candidate unavailable.' })
   const auth = await requireVoiceSettingUser(event)
   const pilot = companionMotionPilot(getRouterParam(event, 'slot'))
-  if (!auth.isAdmin || !pilot || (pilot.mature && !viewerShowsMature(auth.user)))
+  if (
+    !auth.isAdmin ||
+    !pilot ||
+    (pilot.mature && !viewerShowsMature(auth.user))
+  )
     throw unavailable()
 
   try {
@@ -96,8 +105,7 @@ export default defineEventHandler(async (event) => {
       },
       select: { imageData: true, imagePath: true, fileType: true },
     })
-    if (!image || image.fileType?.toLowerCase() !== 'webp')
-      throw unavailable()
+    if (!image || image.fileType?.toLowerCase() !== 'webp') throw unavailable()
     const bytes = await readCandidate(image)
     if (!bytes || !bytes.length || bytes.length > MOTION_PREVIEW_MAX_BYTES)
       throw unavailable()

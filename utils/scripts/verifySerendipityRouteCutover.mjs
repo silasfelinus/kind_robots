@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
 import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, parseMediaFolderPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
-import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
+import { replyVoicePreference, replyVoiceKey, replySpeechPlan, savedAssistantDeviceVoice } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
 import { nextPortraitVariant, portraitPreference, portraitPreferenceKey } from '../serendipityPortraitPlayback.ts'
 import { chatModelChoices, chatPresetRequest, SERENDIPITY_CHAT_PRESETS } from '../serendipityChatPreset.ts'
@@ -410,9 +410,9 @@ assert.match(component, /prefers-reduced-motion: reduce/)
 
 assert.match(component, /:key="\(user\.user\?\.id \|\| 0\) \+ ':' \+ companionName"/)
 
-assert.deepEqual(replyVoicePreference(null), { enabled: false, voiceId: '' })
-assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: '' }), { enabled: false, voiceId: '' })
-assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: 'local-voice' }), { enabled: true, voiceId: 'local-voice' })
+assert.deepEqual(replyVoicePreference(null), { enabled: false, voiceId: '', rate: 1, pitch: 1 })
+assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: '' }), { enabled: false, voiceId: '', rate: 1, pitch: 1 })
+assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: 'local-voice', rate: 1, pitch: 1 }), { enabled: true, voiceId: 'local-voice' })
 assert.notEqual(replyVoiceKey(1, 'standard'), replyVoiceKey(1, 'mature'))
 assert.notEqual(replyVoiceKey(1, 'standard'), replyVoiceKey(2, 'standard'))
 assert.deepEqual(replySpeechPlan('local-voice', ' hello '), { voiceId: 'local-voice', text: 'hello', rate: 1, pitch: 1 })
@@ -592,3 +592,14 @@ assert.throws(() => buildVisemeTimeline([...visemePhonemes, { phoneme: 'M', star
 assert.throws(() => buildVisemeTimeline(visemePhonemes, 250))
 assert.throws(() => buildVisemeTimeline([], Infinity))
 assert.deepEqual(buildVisemeTimeline([], 100), [{pose:'rest',startMs:0,endMs:100}])
+
+const savedDevice = { subject: { kind: 'assistant', id: 'serendipity' }, engine: { kind: 'device', voiceId: 'local' }, rate: 0.85, pitch: 1.2 }
+assert.deepEqual(savedAssistantDeviceVoice(savedDevice, [{ id: 'local' }]), { voiceId: 'local', rate: 0.85, pitch: 1.2 })
+assert.equal(savedAssistantDeviceVoice(savedDevice, []), null)
+assert.equal(savedAssistantDeviceVoice({ ...savedDevice, engine: { kind: 'openai', voiceId: 'local' } }, [{ id: 'local' }]), null)
+assert.equal(savedAssistantDeviceVoice({ ...savedDevice, subject: { kind: 'character', id: 'sabrina' } }, [{ id: 'local' }]), null)
+assert.deepEqual(replySpeechPlan('local', 'hello', { rate: 0.85, pitch: 1.2 }), { voiceId: 'local', text: 'hello', rate: 0.85, pitch: 1.2 })
+assert.deepEqual(replyVoicePreference({ enabled: true, voiceId: 'local', rate: NaN, pitch: 3 }), { enabled: true, voiceId: 'local', rate: 1, pitch: 1 })
+assert.match(replySpeechStore, /response.data\?\.userId !== expected.account/)
+assert.match(replySpeechStore, /savedAssistantDeviceVoice\(profile, devices.value\)/)
+assert.match(component, /replySpeech.applySavedAssistantVoice\(\)/)

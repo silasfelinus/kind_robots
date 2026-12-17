@@ -22,7 +22,11 @@ const targets = new Map(
 )
 for (const [slug, preview] of Object.entries(GAME_LINK_PREVIEWS)) {
   const route = preview.path ?? `/play/${slug}`
-  if (targets.has(route) || STANDALONE_GAME_PATHS.includes(route)) {
+  if (
+    targets.has(route) ||
+    STANDALONE_GAME_PATHS.includes(route) ||
+    route === '/play/video-generator'
+  ) {
     targets.set(route, preview)
   }
 }
@@ -47,7 +51,7 @@ function checkImage(url: string) {
   return check
 }
 
-async function checkRoute(route: string, title: string) {
+async function checkRoute(route: string, title: string, expectedImage: string) {
   const problems = new Set<string>()
   for (const agent of CRAWLER_AGENTS) {
     const bot = agent.includes('facebookexternalhit')
@@ -77,6 +81,9 @@ async function checkRoute(route: string, title: string) {
         if (route !== '/' && new URL(image).pathname === DEFAULT_SHARE_IMAGE) {
           problems.add(`${bot}: generic artwork`)
         }
+        if (new URL(image).pathname !== expectedImage) {
+          problems.add(`${bot}: unexpected artwork ${new URL(image).pathname}`)
+        }
         const problem = await checkImage(image)
         if (problem) problems.add(`${bot}: ${problem}`)
       }
@@ -93,7 +100,7 @@ const entries = [...targets]
 for (let i = 0; i < entries.length; i += 5) {
   const batch = await Promise.all(
     entries.slice(i, i + 5).map(async ([route, preview]) => {
-      const problems = await checkRoute(route, preview.title)
+      const problems = await checkRoute(route, preview.title, preview.image)
       if (problems.length) failures++
       return `| ${route} | ${problems.join('; ').replaceAll('|', '\\|') || 'OK'} |`
     }),

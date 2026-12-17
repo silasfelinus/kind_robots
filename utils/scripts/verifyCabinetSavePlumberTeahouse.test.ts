@@ -19,6 +19,22 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
+  TEAHOUSE_ART,
+  TEAHOUSE_CABINET_HEIGHT,
+  TEAHOUSE_GARDEN_ALPHA,
+  TEAHOUSE_GARDEN_FADE,
+  TEAHOUSE_KETTLE_HEIGHT,
+  teahouseArt,
+  teahouseCabinetSlot,
+  teahouseGardenFade,
+  teahouseKettleSlot,
+} from '../arcade/games/savePlumberArt'
+import {
+  PLUMBER_DELIVERY_ART,
+  TEAHOUSE_DELIVERY_CANDIDATES,
+  parsePlumberKeeperKeys,
+} from '../arcade/games/savePlumberArtDelivery'
+import {
   mapNode,
   nodeBuilt,
   stageNode,
@@ -236,3 +252,96 @@ for (const heroine of [0, 3]) {
 console.log(
   `Paper Lantern Teahouse (${timings.map((t) => t.toFixed(1)).join(' s, ')} s): twelve furnished rooms, balcony patrols, connected screen route, hidden Gear, expired and retried whistle, two heroines`,
 )
+
+// The reviewed Teahouse keepers (Conductor PAPER-LANTERN-TEAHOUSE ledger,
+// 2026-12-17 PT) are opt-in delivery candidates wired to 7-h only. The paper
+// halls interior (84076, people silhouettes) was rejected.
+{
+  const keepers = {
+    teahouseSlidingScreen: [84077, 290367, 'teahouse-sliding-screen'],
+    teahouseGardenPavilion: [84078, 290368, 'teahouse-garden-pavilion'],
+    teahouseShadowCabinet: [84079, 290369, 'teahouse-shadow-cabinet'],
+    teahouseWhistleKettle: [84080, 290370, 'teahouse-whistle-kettle'],
+  } as const
+  assert.deepEqual(
+    Object.keys(TEAHOUSE_DELIVERY_CANDIDATES).sort(),
+    Object.keys(keepers).sort(),
+  )
+  for (const [key, [job, image, slug]] of Object.entries(keepers)) {
+    const keeper =
+      TEAHOUSE_DELIVERY_CANDIDATES[
+        key as keyof typeof TEAHOUSE_DELIVERY_CANDIDATES
+      ]
+    assert.deepEqual(keeper, {
+      path: `/images/arcade/save-the-plumber/props/${slug}.webp`,
+      job,
+      image,
+    })
+    assert.equal(
+      PLUMBER_DELIVERY_ART[key as keyof typeof PLUMBER_DELIVERY_ART],
+      keeper,
+    )
+    assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  }
+  assert.ok(
+    !Object.values(PLUMBER_DELIVERY_ART).some(
+      (art) => (art.job as number) === 84076,
+    ),
+    'the rejected paper halls render is never a delivery keeper',
+  )
+  assert.deepEqual(teahouseArt(TEAHOUSE_NODE_ID), {
+    screen: TEAHOUSE_DELIVERY_CANDIDATES.teahouseSlidingScreen.path,
+    garden: TEAHOUSE_DELIVERY_CANDIDATES.teahouseGardenPavilion.path,
+    cabinet: TEAHOUSE_DELIVERY_CANDIDATES.teahouseShadowCabinet.path,
+    kettle: TEAHOUSE_DELIVERY_CANDIDATES.teahouseWhistleKettle.path,
+  })
+  assert.equal(teahouseArt(TEAHOUSE_NODE_ID), TEAHOUSE_ART)
+  assert.equal(teahouseArt('7-3'), null)
+
+  // The cabinet stands on the hush floor, centred on the one hidden Gear.
+  const gear = stage.spawns.find((s) => s.kind === 'gear')!
+  const cabinet = teahouseCabinetSlot()
+  assert.equal(cabinet.x, (gear.col + 0.5) * TILE)
+  assert.equal(cabinet.y, HUSH_FLOOR_ROW * TILE)
+  assert.equal(cabinet.h, TEAHOUSE_CABINET_HEIGHT)
+  const cabinetRoom = TEAHOUSE_ROOMS.findIndex(
+    (r) => r.name === 'Shadow Cabinet',
+  )
+  assert.equal(Math.floor(gear.col / TEAHOUSE_ROOM_WIDTH), cabinetRoom)
+
+  // The kettle sits on the floor of the final, timed Whistling Screen room,
+  // clear of its sliding screen and of every folding screen.
+  const last = TEAHOUSE_ROOMS.length - 1
+  assert.equal(TEAHOUSE_ROOMS[last]!.name, 'Whistling Screen')
+  const kettle = teahouseKettleSlot()
+  const kettleCol = Math.floor(kettle.x / TILE)
+  assert.equal(Math.floor(kettleCol / TEAHOUSE_ROOM_WIDTH), last)
+  assert.equal(kettle.y, HUSH_FLOOR_ROW * TILE)
+  assert.equal(kettle.h, TEAHOUSE_KETTLE_HEIGHT)
+  const local = kettleCol % TEAHOUSE_ROOM_WIDTH
+  assert.ok(Math.abs(local - TEAHOUSE_SCREEN_OFFSET) >= 3)
+  assert.ok(!(TEAHOUSE_ROOMS[last]!.hops ?? []).includes(local))
+
+  // The garden pavilion fades in over the Garden Pavilion room only.
+  const garden =
+    TEAHOUSE_ROOMS.findIndex((r) => r.name === 'Garden Pavilion') *
+    TEAHOUSE_ROOM_WIDTH
+  assert.equal(teahouseGardenFade(TEAHOUSE_NODE_ID, garden), null)
+  assert.equal(
+    teahouseGardenFade(TEAHOUSE_NODE_ID, garden + TEAHOUSE_ROOM_WIDTH / 2)
+      ?.alpha,
+    TEAHOUSE_GARDEN_ALPHA,
+  )
+  assert.equal(
+    teahouseGardenFade(TEAHOUSE_NODE_ID, garden + TEAHOUSE_GARDEN_FADE / 2)
+      ?.over,
+    TEAHOUSE_ART.garden,
+  )
+  assert.equal(teahouseGardenFade(TEAHOUSE_NODE_ID, garden - 1), null)
+  assert.equal(
+    teahouseGardenFade(TEAHOUSE_NODE_ID, garden + TEAHOUSE_ROOM_WIDTH + 1),
+    null,
+  )
+  assert.equal(teahouseGardenFade('7-3', garden + 128), null)
+  console.log('Paper Lantern Teahouse reviewed art keepers: OK')
+}

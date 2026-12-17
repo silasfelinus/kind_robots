@@ -1021,6 +1021,37 @@ export const CHIMNEY_CHASE_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Paper Lantern Teahouse keepers (Conductor PAPER-LANTERN-TEAHOUSE ledger,
+// reviewed 2026-12-17 PT): the sliding paper screen, the garden pavilion
+// backdrop for the Garden Pavilion room, the shadow cabinet behind the hidden
+// Gear and the whistle kettle by the final screen. The paper halls interior
+// (84076) was rejected: it paints human silhouettes on the screens despite
+// the no-people brief, in a receding corridor rather than a side-on view, so
+// the other rooms keep the World 7 plates. Screen timing, shadow doors and
+// collision stay code-owned; opt-in, writes still require admin curation.
+export const TEAHOUSE_DELIVERY_CANDIDATES = {
+  teahouseSlidingScreen: {
+    path: `${ROOT}/props/teahouse-sliding-screen.webp`,
+    job: 84077,
+    image: 290367,
+  },
+  teahouseGardenPavilion: {
+    path: `${ROOT}/props/teahouse-garden-pavilion.webp`,
+    job: 84078,
+    image: 290368,
+  },
+  teahouseShadowCabinet: {
+    path: `${ROOT}/props/teahouse-shadow-cabinet.webp`,
+    job: 84079,
+    image: 290369,
+  },
+  teahouseWhistleKettle: {
+    path: `${ROOT}/props/teahouse-whistle-kettle.webp`,
+    job: 84080,
+    image: 290370,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Geode Filter originals reviewed from Actions artifact 16928874468.
 export const GEODE_FILTER_DELIVERY_CANDIDATES = {
   geodeFilterBackdrop: {
@@ -1086,6 +1117,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...LONG_DROP_DELIVERY_CANDIDATES,
   ...NEON_TILES_DELIVERY_CANDIDATES,
   ...CHIMNEY_CHASE_DELIVERY_CANDIDATES,
+  ...TEAHOUSE_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

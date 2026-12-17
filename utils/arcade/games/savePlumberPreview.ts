@@ -57,6 +57,11 @@ import {
   neonTilesArtSlots,
   neonRooftopsFade,
   chimneyRooftopsFade,
+  teahouseArt,
+  teahouseGardenFade,
+  teahouseCabinetSlot,
+  teahouseKettleSlot,
+  TEAHOUSE_SCREEN_HEIGHT,
   chimneyChaseArt,
   chimneyBellSlot,
   chimneyFlueSlot,
@@ -17549,7 +17554,8 @@ export class PlumberRun implements ArcadeGameInstance {
             glowpipeCavernFade(this.stage.code, fadeCol) ??
             echoAqueductFade(this.stage.code, fadeCol) ??
             neonRooftopsFade(this.stage.code, fadeCol) ??
-            chimneyRooftopsFade(this.stage.code, fadeCol))
+            chimneyRooftopsFade(this.stage.code, fadeCol) ??
+            teahouseGardenFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
       const next = stagePlate(fade.over)
@@ -18002,6 +18008,7 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, neonArt.tank, slot.tank.x, slot.tank.y, slot.tank.h)
     }
     const chimneyArt = painted ? chimneyChaseArt(this.stage.code) : null
+    const teaArt = painted ? teahouseArt(this.stage.code) : null
     if (chimneyArt) {
       // Chimney Lantern Chase: the painted belfry stands on the bell roof
       // behind the respite flag. The bell pause stays code-owned.
@@ -18097,6 +18104,12 @@ export class PlumberRun implements ArcadeGameInstance {
       const flue = keyedSprite(chimneyArt.flue)
       const { x, y, w, h } = chimneyFlueSlot()
       if (flue) g.drawImage(flue.canvas, x, y, w, h)
+    }
+    if (teaArt) {
+      // The painted shadow cabinet stands behind the hidden Gear, drawn
+      // before the pickups so the Gear stays in view inside its recess.
+      const slot = teahouseCabinetSlot()
+      drawSprite(g, teaArt.cabinet, slot.x, slot.y, slot.h)
     }
     if (dropArt) {
       const ledge = keyedSprite(dropArt.ledge)
@@ -18596,14 +18609,31 @@ export class PlumberRun implements ArcadeGameInstance {
     const x = (room.col + TEAHOUSE_SCREEN_OFFSET + 0.5) * TILE
     const floor = HUSH_FLOOR_ROW * TILE
     const screen = x + (open ? 30 : 0)
-    g.fillStyle = '#593e49'
-    g.fillRect(screen - 24, floor - 102, 48, 100)
-    g.fillStyle = '#f6d59f'
-    g.fillRect(screen - 20, floor - 98, 40, 92)
-    g.fillStyle = '#855a52'
-    for (let y = floor - 78; y < floor - 7; y += 22)
-      g.fillRect(screen - 20, y, 40, 2)
-    g.fillRect(screen - 1, floor - 98, 2, 92)
+    // The painted paper screen slides in place of the code panel once
+    // delivered; the slide, timer and shadow door stay code-owned.
+    const art =
+      this.customLevel || this.endless || this.highContrast
+        ? null
+        : teahouseArt(this.stage.code)
+    if (
+      !art ||
+      !drawSprite(g, art.screen, screen, floor - 2, TEAHOUSE_SCREEN_HEIGHT)
+    ) {
+      g.fillStyle = '#593e49'
+      g.fillRect(screen - 24, floor - 102, 48, 100)
+      g.fillStyle = '#f6d59f'
+      g.fillRect(screen - 20, floor - 98, 40, 92)
+      g.fillStyle = '#855a52'
+      for (let y = floor - 78; y < floor - 7; y += 22)
+        g.fillRect(screen - 20, y, 40, 2)
+      g.fillRect(screen - 1, floor - 98, 2, 92)
+    }
+    if (art && index === this.mazeRooms!.length - 1) {
+      // The whistle kettle sits by the final screen; its timer is the code
+      // countdown below, so the art is only a cue.
+      const kettle = teahouseKettleSlot()
+      drawSprite(g, art.kettle, kettle.x, kettle.y, kettle.h)
+    }
     const side = this.hushDripNow(index)
     this.text(g, side === 'left' ? '←' : '→', screen, floor - 45, 24, '#593e49')
     this.text(g, 'X · SLIDE SCREEN', x, floor - 112, 10)

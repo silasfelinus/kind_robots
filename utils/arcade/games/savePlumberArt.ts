@@ -33,6 +33,10 @@ import {
   CHIMNEY_FLUE,
   CHIMNEY_DISTRICT_START,
   chimneyRoofRow,
+  TEAHOUSE_NODE_ID,
+  TEAHOUSE_ROOMS,
+  TEAHOUSE_ROOM_WIDTH,
+  TEAHOUSE_SCREEN_OFFSET,
   NEON_ATTIC,
   NEON_HIGH_ROAD,
   NEON_NOODLE_AWNING,
@@ -95,6 +99,7 @@ import {
   GEODE_FILTER_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
   CHIMNEY_CHASE_DELIVERY_CANDIDATES,
+  TEAHOUSE_DELIVERY_CANDIDATES,
   ECHO_SLUICE_DELIVERY_CANDIDATES,
   HALL_OF_HUMS_DELIVERY_CANDIDATES,
   WINDMILL_DELIVERY_CANDIDATES,
@@ -1362,6 +1367,73 @@ export function chimneyRooftopsFade(code: string, col: number) {
   const fall = (CHIMNEY_CHASE.to + 1 - col) / CHIMNEY_ROOFTOPS_FADE
   const alpha = Math.max(0, Math.min(CHIMNEY_ROOFTOPS_ALPHA, rise, fall))
   return alpha > 0 ? { over: CHIMNEY_CHASE_ART.rooftops, alpha } : null
+}
+
+export const TEAHOUSE_ART = {
+  screen: TEAHOUSE_DELIVERY_CANDIDATES.teahouseSlidingScreen.path,
+  garden: TEAHOUSE_DELIVERY_CANDIDATES.teahouseGardenPavilion.path,
+  cabinet: TEAHOUSE_DELIVERY_CANDIDATES.teahouseShadowCabinet.path,
+  kettle: TEAHOUSE_DELIVERY_CANDIDATES.teahouseWhistleKettle.path,
+} as const
+
+export function teahouseArt(code: string) {
+  return code === TEAHOUSE_NODE_ID ? TEAHOUSE_ART : null
+}
+
+/** The painted sliding screen is this tall, standing on the hush floor
+ * where the code-drawn screen panel stands. */
+export const TEAHOUSE_SCREEN_HEIGHT = 100
+/** The shadow cabinet stands behind the hidden Gear, tall enough that the
+ * Gear sits inside its open recess. */
+export const TEAHOUSE_CABINET_HEIGHT = 4 * TILE
+/** The whistle kettle sits on the floor beside the final screen. */
+export const TEAHOUSE_KETTLE_HEIGHT = 2 * TILE
+/** How far left of the final sliding screen the kettle sits, in tiles. */
+export const TEAHOUSE_KETTLE_OFFSET = 4
+
+function teahouseRoomCol(name: string) {
+  const index = TEAHOUSE_ROOMS.findIndex((room) => room.name === name)
+  return index * TEAHOUSE_ROOM_WIDTH
+}
+
+/** Where the shadow cabinet stands: centred on the Shadow Cabinet Gear. */
+export function teahouseCabinetSlot() {
+  return {
+    x:
+      (teahouseRoomCol('Shadow Cabinet') + TEAHOUSE_SCREEN_OFFSET + 8.5) * TILE,
+    y: HUSH_FLOOR_ROW * TILE,
+    h: TEAHOUSE_CABINET_HEIGHT,
+  }
+}
+
+/** Where the whistle kettle sits: on the floor by the Whistling Screen. */
+export function teahouseKettleSlot() {
+  return {
+    x:
+      (teahouseRoomCol('Whistling Screen') +
+        TEAHOUSE_SCREEN_OFFSET -
+        TEAHOUSE_KETTLE_OFFSET +
+        0.5) *
+      TILE,
+    y: HUSH_FLOOR_ROW * TILE,
+    h: TEAHOUSE_KETTLE_HEIGHT,
+  }
+}
+
+/** The garden pavilion fades in over the Garden Pavilion room only; the
+ * other rooms keep the World 7 plates (the halls interior was rejected). */
+export const TEAHOUSE_GARDEN_FADE = 12
+/** Its stepping stones fill the lower band, so it never fully covers the
+ * World 7 plate behind the folding screens and token shelves. */
+export const TEAHOUSE_GARDEN_ALPHA = 0.8
+
+export function teahouseGardenFade(code: string, col: number) {
+  if (code !== TEAHOUSE_NODE_ID) return null
+  const from = teahouseRoomCol('Garden Pavilion')
+  const rise = (col - from) / TEAHOUSE_GARDEN_FADE
+  const fall = (from + TEAHOUSE_ROOM_WIDTH - col) / TEAHOUSE_GARDEN_FADE
+  const alpha = Math.max(0, Math.min(TEAHOUSE_GARDEN_ALPHA, rise, fall))
+  return alpha > 0 ? { over: TEAHOUSE_ART.garden, alpha } : null
 }
 
 /**

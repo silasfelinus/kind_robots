@@ -600,17 +600,17 @@ export default defineEventHandler(async (event) => {
           skippedIds.push(candidate.id)
           continue
         }
-        const claimTime = new Date()
+        const derivativeClaimTime = new Date()
         const won = await prisma.artJob.updateMany({
           where,
           data: {
             status: 'RUNNING',
-            claimedAt: claimTime,
+            claimedAt: derivativeClaimTime,
             claimedBy,
             attempts: { increment: 1 },
             payload: serializeArtJobPayload({
               ...candidate.payload,
-              processingStartedAt: claimTime.toISOString(),
+              processingStartedAt: derivativeClaimTime.toISOString(),
             }),
           },
         })

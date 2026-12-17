@@ -503,7 +503,7 @@ assert.match(
 )
 assert.match(
   readFileSync('components/slime-city-clash-hand.vue', 'utf8'),
-  /:art-toggle="big === index && !drag\?\.moved"/,
+  /:art-toggle="!portrait && big === index && !drag\?\.moved"/,
 )
 assert.match(slimeBoard, /<SlimeCityClashCardFace :card-id="id" art-toggle \/>/)
 assert.doesNotMatch(

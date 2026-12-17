@@ -12,6 +12,7 @@ import {
   MAX_EXPLICIT_SHEET_RETRIES,
   type DailyDreamCurrentView,
 } from '~/utils/dailyDreamPreparedRuns'
+import { readSheetIngredientReceipt } from './dailyDreamSheetIngredients'
 
 export type SheetPin = {
   characterId: number
@@ -66,11 +67,11 @@ export function directSheetPlan(snapshot: FrozenDailyDreamRun) {
     source.mode === 'approved-pitches' ||
     step.profile.lane !== 'image' ||
     step.profile.engine !== 'comfy' ||
-    step.ingredients.length ||
     step.assets.length ||
     step.review
   )
     invalidSheetRun()
+  readSheetIngredientReceipt(step, snapshot.sheetIngredients)
   const units = planInitialDailyDreamSheetUnits(snapshot)
   if (
     !units.length ||

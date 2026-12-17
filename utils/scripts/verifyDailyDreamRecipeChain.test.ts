@@ -29,6 +29,10 @@ import {
   replaceFailedSheetUnit,
   projectDailyDreamCurrentView,
 } from '../../server/utils/dailyDreamSheetExecutionContract'
+import {
+  resolveFrozenSheetIngredients,
+  readSheetIngredientReceipt,
+} from '../../server/utils/dailyDreamSheetIngredients'
 import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
 import { derivativeCompletionAttemptMatches } from '../../server/utils/dailyDreamDerivativeClaimContract'
 
@@ -915,6 +919,107 @@ const retryRuntime = readFileSync(
 )
 assert.ok(retryRuntime.includes('await requireDailyDreamMember(event)'))
 assert.ok(retryRuntime.includes('await retryDailyDreamSheetRun('))
+
+const ingredientRecipe = plan(
+  [characters],
+  [
+    {
+      ...sheets,
+      ingredients: [
+        { key: 'color', type: 'phrase', text: 'ruby red coat' },
+        { key: 'genre', type: 'facet', mode: 'random', taxonomy: 'GENRE' },
+        {
+          key: 'prop',
+          type: 'resource',
+          mode: 'fixed',
+          kind: 'reward',
+          id: 81,
+        },
+      ],
+    },
+  ],
+).recipe
+const ingredientStep = ingredientRecipe.steps[0]!
+let ingredientDraws = 0
+let facetClause = 'painted cel animation'
+const ingredientDeps = {
+  step: ingredientStep,
+  scope,
+  taxonomies,
+  resolve: async (_slot: unknown, options: { pinnedId?: number }) => {
+    if (options.pinnedId !== undefined) return options.pinnedId
+    ingredientDraws++
+    return 63
+  },
+  describe: async () => [
+    { identity: { text: 'ruby red coat' }, clause: 'ruby red coat' },
+    { identity: { id: 63, clause: facetClause }, clause: facetClause },
+    { identity: { id: 81, kind: 'reward' }, clause: 'brass compass' },
+  ],
+}
+const frozenIngredients = await resolveFrozenSheetIngredients(ingredientDeps)
+assert.equal(ingredientDraws, 1)
+assert.deepEqual(frozenIngredients.clauses, [
+  'ruby red coat',
+  'painted cel animation',
+  'brass compass',
+])
+const replayedIngredients = await resolveFrozenSheetIngredients({
+  ...ingredientDeps,
+  pinned: frozenIngredients.receipt,
+})
+assert.deepEqual(replayedIngredients, frozenIngredients)
+assert.equal(ingredientDraws, 1)
+assert.throws(() => readSheetIngredientReceipt(ingredientStep, undefined))
+assert.throws(() =>
+  readSheetIngredientReceipt(ingredientStep, {
+    ...frozenIngredients.receipt,
+    stepKey: 'wrong',
+  }),
+)
+const ingredientPrepared = freezeDailyDreamRun(
+  normalizeDailyDreamRunPreparation(
+    {
+      requestKey: 'run-ingredients',
+      recipe: ingredientRecipe,
+      isPublic: false,
+      isMature: false,
+    },
+    taxonomies,
+  ),
+  7,
+  frozenSource,
+  frozenProfile,
+  frozenIngredients.receipt,
+)
+assert.deepEqual(
+  ingredientPrepared.snapshot.sheetIngredients,
+  frozenIngredients.receipt,
+)
+assert.equal(directSheetPlan(ingredientPrepared.snapshot).units.length, 12)
+assert.throws(() =>
+  directSheetPlan({
+    ...ingredientPrepared.snapshot,
+    sheetIngredients: undefined,
+  }),
+)
+facetClause = 'edited catalog text'
+await assert.rejects(() =>
+  resolveFrozenSheetIngredients({
+    ...ingredientDeps,
+    pinned: frozenIngredients.receipt,
+  }),
+)
+await assert.rejects(() =>
+  resolveFrozenSheetIngredients({
+    ...ingredientDeps,
+    pinned: frozenIngredients.receipt,
+    resolve: async () => {
+      throw new Error('revoked')
+    },
+  }),
+)
+assert.equal(ingredientDraws, 1)
 
 const observedJob = {
   ...failedView,

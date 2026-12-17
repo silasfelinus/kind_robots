@@ -255,9 +255,11 @@ console.log(
 
 // The reviewed Teahouse keepers (Conductor PAPER-LANTERN-TEAHOUSE ledger,
 // 2026-12-17 PT) are opt-in delivery candidates wired to 7-h only. The paper
-// halls interior (84076, people silhouettes) was rejected.
+// halls original (84076, people silhouettes) was rejected; the reviewed
+// replacement (84082) is pinned as the base plate.
 {
   const keepers = {
+    teahousePaperHalls: [84082, 290382, 'teahouse-paper-halls'],
     teahouseSlidingScreen: [84077, 290367, 'teahouse-sliding-screen'],
     teahouseGardenPavilion: [84078, 290368, 'teahouse-garden-pavilion'],
     teahouseShadowCabinet: [84079, 290369, 'teahouse-shadow-cabinet'],
@@ -290,6 +292,7 @@ console.log(
     'the rejected paper halls render is never a delivery keeper',
   )
   assert.deepEqual(teahouseArt(TEAHOUSE_NODE_ID), {
+    halls: TEAHOUSE_DELIVERY_CANDIDATES.teahousePaperHalls.path,
     screen: TEAHOUSE_DELIVERY_CANDIDATES.teahouseSlidingScreen.path,
     garden: TEAHOUSE_DELIVERY_CANDIDATES.teahouseGardenPavilion.path,
     cabinet: TEAHOUSE_DELIVERY_CANDIDATES.teahouseShadowCabinet.path,

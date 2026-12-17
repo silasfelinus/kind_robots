@@ -1030,6 +1030,11 @@ export const CHIMNEY_CHASE_DELIVERY_CANDIDATES = {
 // the other rooms keep the World 7 plates. Screen timing, shadow doors and
 // collision stay code-owned; opt-in, writes still require admin curation.
 export const TEAHOUSE_DELIVERY_CANDIDATES = {
+  teahousePaperHalls: {
+    path: `${ROOT}/props/teahouse-paper-halls.webp`,
+    job: 84082,
+    image: 290382,
+  },
   teahouseSlidingScreen: {
     path: `${ROOT}/props/teahouse-sliding-screen.webp`,
     job: 84077,

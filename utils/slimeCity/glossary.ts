@@ -186,7 +186,7 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['adjacent foes', 'adjacent foe', 'adjacent allies', 'adjacent'],
   },
   {
-    term: 'Tap',
+    term: 'Skip strike',
     icon: '↷',
     definition:
       'Use the stated ability instead of this fighter’s strike for the turn.',

@@ -217,6 +217,8 @@ export const MESH_PROGRESS_STAGES = [
 
 export type MeshProgressStage = (typeof MESH_PROGRESS_STAGES)[number]
 
-export function isMeshProgressStage(value: unknown): value is MeshProgressStage {
+export function isMeshProgressStage(
+  value: unknown,
+): value is MeshProgressStage {
   return MESH_PROGRESS_STAGES.some((stage) => stage === value)
 }

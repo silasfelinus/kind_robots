@@ -305,7 +305,9 @@ import {
   type BazaarRoad,
   type WildwaterDef,
   NEON_ROOF_START,
+  LAUNDRY,
   LAUNDRY_DRAGON,
+  LAUNDRY_LINE_LEAP,
   neonSignLetter,
 } from './savePlumberLevels'
 import {
@@ -2102,6 +2104,8 @@ export class PlumberRun implements ArcadeGameInstance {
   laundryDive: { x: number; ticks: number } | null = null
   laundryDives = 0
   laundryDodges = 0
+  /** The dragon has cut Laundry Line Leap's Gear line this attempt. */
+  laundryLineCut = false
   private laundryRest = 0
   private reservoir: StageDef['reservoir']
   reservoirTicks = -1
@@ -2314,6 +2318,10 @@ export class PlumberRun implements ArcadeGameInstance {
     taken: boolean
     buoy?: true
     trapeze?: true
+    /** Laundry Line Leap: out of reach on its washing line until a dive cuts it. */
+    hanging?: true
+    /** Falling speed once the line is cut; null at rest. */
+    drop?: number | null
   } | null = null
   gears = new Set<string>()
   gearFlash = 0
@@ -3638,6 +3646,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.laundryDive = null
     this.laundryDives = 0
     this.laundryDodges = 0
+    this.laundryLineCut = false
     this.laundryRest = 0
     this.reservoir = def.reservoir
     this.reservoirTicks = -1
@@ -4280,6 +4289,10 @@ export class PlumberRun implements ArcadeGameInstance {
             taken: this.gears.has(stage.code),
             ...(def.buoyGear ? { buoy: true as const } : {}),
             ...(def.trapezeGear ? { trapeze: true as const } : {}),
+            ...(stage.code === LAUNDRY_LINE_LEAP.code &&
+            !this.gears.has(stage.code)
+              ? { hanging: true as const }
+              : {}),
           }
           break
         case 'power-springstep':
@@ -7139,6 +7152,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A closing canopy warns of a dive at a fixed, dodgeable location. */
   private updateLaundryDragon() {
     const chase = LAUNDRY_DRAGON
+    this.dropLaundryGear()
     const col = this.hero.x / TILE
     if (
       this.stage.code !== '7-laundry' ||
@@ -7163,6 +7177,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (strike.ticks === chase.dive) this.sound.play('shoot')
     if (strike.ticks > 0) return
     this.laundryDives++
+    this.cutLaundryGearLine(strike.x)
     if (Math.abs(this.hero.x - strike.x) < chase.radius) {
       this.hurt(this.hero.x < strike.x ? -1 : 1)
     } else {
@@ -7173,7 +7188,65 @@ export class PlumberRun implements ArcadeGameInstance {
     this.laundryRest = chase.rest
   }
 
+  /** A dive struck anywhere under the Gear line cuts it loose. */
+  private cutLaundryGearLine(x: number) {
+    const gear = this.gear
+    const line = LAUNDRY.gearLine
+    if (!gear?.hanging) return
+    if (x < line.from * TILE || x >= (line.to + 1) * TILE) return
+    delete gear.hanging
+    gear.drop = 0
+    this.laundryLineCut = true
+    playPlumberCue(this.sound, 'portal')
+  }
+
+  /** The cut Gear falls to the last roof, where she can catch or collect it. */
+  private dropLaundryGear() {
+    const gear = this.gear
+    if (!gear || gear.drop === undefined || gear.drop === null) return
+    gear.drop = Math.min(gear.drop + GRAVITY, 9)
+    gear.y += gear.drop
+    const rest = LAUNDRY.row * TILE - 8
+    if (gear.y >= rest) {
+      gear.y = rest
+      gear.drop = null
+    }
+  }
+
+  private renderLaundryGearLine(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== LAUNDRY_LINE_LEAP.code) return
+    const line = LAUNDRY.gearLine
+    const y = line.row * TILE + 6
+    const left = line.from * TILE
+    const right = (line.to + 1) * TILE + 6
+    g.save()
+    g.strokeStyle = '#e8dcc4'
+    g.lineWidth = 1.5
+    g.fillStyle = '#6b4a35'
+    g.fillRect(left - 3, y - 4, 4, 10)
+    g.fillRect(right - 1, y - 4, 4, 10)
+    g.beginPath()
+    if (this.laundryLineCut || this.gears.has(this.stage.code)) {
+      // The two cut ends hang from their posts.
+      g.moveTo(left, y)
+      g.lineTo(left + 4, y + 22)
+      g.moveTo(right, y)
+      g.lineTo(right - 4, y + 22)
+    } else {
+      g.moveTo(left, y)
+      g.quadraticCurveTo((left + right) / 2, y + 10, right, y)
+      const gear = this.gear
+      if (gear?.hanging) {
+        g.moveTo(gear.x, y + 1)
+        g.lineTo(gear.x, gear.y - 6)
+      }
+    }
+    g.stroke()
+    g.restore()
+  }
+
   private renderLaundryDragon(g: CanvasRenderingContext2D) {
+    this.renderLaundryGearLine(g)
     const strike = this.laundryDive
     if (!strike) return
     const chase = LAUNDRY_DRAGON
@@ -11642,6 +11715,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       gear &&
       !gear.taken &&
+      !gear.hanging &&
       this.gearPressOpen &&
       Math.abs(gear.x - hero.x) < 16 &&
       gear.y > hero.y - 12 &&

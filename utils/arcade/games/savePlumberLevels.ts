@@ -14833,8 +14833,9 @@ export const LONG_DROP_COURSE: StageDef = {
  * row once Rose Chapel is cleared. Mid: the water-tower roof, climbed from a
  * one-way step. Sub: the drying loft, a sealed room high above the roofs
  * reached by a pipe on a head-height one-way chimney ledge. The Umbrella
- * Dragon's shadow chase, forced scroll, the dive-cut Gear line, Washday Wind
- * and the three-dive Test are still to be built on this layout.
+ * Dragon's shadow chase forces the scroll over the last roofs; its dive cuts
+ * the high Gear line over the final roof. Washday Wind and the three-dive
+ * Test are still to be built on this layout.
  */
 export const LAUNDRY_NODE_ID = '7-4'
 export const LAUNDRY = (() => {
@@ -14897,6 +14898,16 @@ export const LAUNDRY = (() => {
     ],
     ledge,
   }
+  // Secret: high over the last roof a lone washing line, out of reach,
+  // carries the Gear at its far end. Only an Umbrella Dragon dive struck
+  // under the line cuts it, and the Gear drops onto the roof ahead of her.
+  const lastRoof = roofs[roofs.length - 1]!
+  const gearLine = {
+    row: row - 10,
+    from: lastRoof.from + 4,
+    to: lastRoof.from + 24,
+    gearCol: lastRoof.from + 24,
+  }
   const width = next
   return {
     row,
@@ -14906,6 +14917,7 @@ export const LAUNDRY = (() => {
     tower,
     checkpoint: tower.from + 4,
     loft,
+    gearLine,
     goal: width - 6,
     width,
     rows: 24,
@@ -14948,6 +14960,7 @@ function laundryCell(col: number, row: number): string {
     if (row === line.row - 1 && col > line.from && col < line.to && col % 2)
       return 'o'
   }
+  if (row === L.gearLine.row + 1 && col === L.gearLine.gearCol) return '*'
   if (row === L.row - 1) {
     if (col === 2) return '@'
     if (col === L.goal) return 'G'

@@ -206,7 +206,7 @@ for (const powered of [false, true]) {
   assert.ok(run.done.has(LAUNDRY_NODE_ID))
   assert.ok(nodeReachable('7-castle', run.progress))
   console.log(
-    `Laundry Line Leap: ${powered ? 'Rose rails' : 'laundry lines'}, ${(ticks / 60).toFixed(2)} s, ${run.deaths} deaths`,
+    `Laundry Line Leap: ${powered ? 'Rose rails' : 'laundry lines'}, ${(ticks / 60).toFixed(2)} s, ${run.deaths} deaths, Gear line ${run.laundryLineCut ? 'cut' : 'intact'}, Gear ${run.gears.has(def.code) ? 'found' : 'missed'}`,
   )
 }
 
@@ -283,6 +283,8 @@ for (const dodge of [false, true]) {
     frame(run, dodge && i < 18 ? ['right'] : [])
   assert.equal(run.laundryDives, 1)
   assert.equal(run.laundryDodges, dodge ? 1 : 0)
+  assert.ok(run.gear?.hanging, 'a dive away from the Gear line leaves it')
+  assert.equal(run.laundryLineCut, false)
   assert.ok(
     dodge ? Math.abs(run.hero.x - target) >= LAUNDRY_DRAGON.radius : true,
   )
@@ -290,3 +292,70 @@ for (const dodge of [false, true]) {
 console.log(
   'Laundry dragon: closing canopy, fixed dive target and real-input dodge',
 )
+
+// Secret: the Gear hangs from a lone washing line high over the last roof.
+// It is out of reach of an ordinary jump; a dragon dive struck under the
+// line cuts it, and the Gear drops onto the roof ahead of her.
+const gearLine = L.gearLine
+const lastRoof = L.roofs[L.roofs.length - 1]!
+const gearSpawns = stage.spawns.filter((s) => s.kind === 'gear')
+assert.deepEqual(
+  gearSpawns.map(({ col, row }) => ({ col, row })),
+  [{ col: gearLine.gearCol, row: gearLine.row + 1 }],
+)
+assert.ok(gearLine.from >= lastRoof.from && gearLine.to < L.goal)
+assert.ok(
+  gearLine.from >= LAUNDRY_DRAGON.from && gearLine.to < LAUNDRY_DRAGON.to,
+)
+for (let col = gearLine.from; col <= gearLine.to; col++)
+  assert.equal(solid(col, gearLine.row), 0, 'the Gear line is not a ledge')
+// The line is long enough that a heroine held at the scroll edge stays under
+// it for a whole dive cycle.
+const cycle = LAUNDRY_DRAGON.tell + LAUNDRY_DRAGON.dive + LAUNDRY_DRAGON.rest
+assert.ok(((gearLine.to - gearLine.from) * TILE) / LAUNDRY_DRAGON.speed > cycle)
+{
+  // Unreachable: a full jump under the hanging Gear does not take it.
+  const run = fromMap(false, 3)
+  run.hero.x = (gearLine.gearCol + 0.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  frame(run, ['a'], ['a'])
+  let top = run.hero.y
+  for (let i = 0; i < 40; i++) {
+    frame(run, ['a'])
+    top = Math.min(top, run.hero.y)
+  }
+  assert.ok(top < L.row * TILE - HERO_TALL - TILE * 2, 'she jumped')
+  assert.ok(run.gear?.hanging, 'still hanging after the jump')
+  assert.ok(!run.gears.has(def.code), 'the jump cannot reach the Gear')
+}
+{
+  // Real-input lure: she stands under the line's near end as the canopy
+  // closes, runs on with ordinary input, the dive cuts the line behind her
+  // and she collects the falling Gear on the last roof.
+  const run = fromMap(false, 3)
+  run.hero.x = (gearLine.from + 1.5) * TILE
+  run.hero.y = L.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  frame(run)
+  assert.ok(run.laundryDive, 'the canopy closes over her')
+  const target = run.laundryDive!.x
+  assert.ok(target >= gearLine.from * TILE && target < (gearLine.to + 1) * TILE)
+  let cutAt = -1
+  for (let i = 0; i < 240 && modeOf(run) === 'play'; i++) {
+    frame(run, ['right'])
+    if (cutAt < 0 && run.laundryLineCut) cutAt = i
+    if (run.gears.has(def.code)) break
+  }
+  assert.ok(cutAt >= 0, 'the dive cut the Gear line')
+  assert.equal(run.laundryDodges, 1, 'she outran the dive')
+  assert.equal(run.deaths, 0)
+  assert.ok(run.gears.has(def.code), 'Gear collected after the cut')
+  assert.ok(run.gear?.taken)
+  assert.ok(run.hero.x < L.goal * TILE, 'collected before the goal')
+  console.log(
+    `Laundry Gear: line cut ${cutAt} ticks after the tell, collected at col ${(run.hero.x / TILE).toFixed(1)}`,
+  )
+}
+console.log('Laundry dragon: dive-cut Gear line secret')

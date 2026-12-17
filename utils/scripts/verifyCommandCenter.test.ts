@@ -1,3 +1,4 @@
+import './verifyGlobalOverride.test'
 import assert from 'node:assert/strict'
 import { plexCounts, plexFailure, plexSnapshot } from '../plexSummary'
 import { readFileSync } from 'node:fs'
@@ -7,6 +8,7 @@ import {
   githubOperationsPage,
   githubOperationsRepo,
   pullReadiness,
+  headCheckEvidence,
   type PullEvidence,
 } from '../../server/utils/serendipityGithubReadiness'
 import {
@@ -127,11 +129,7 @@ assert.deepEqual(
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
 for (const def of HABITATS.filter(
-  (h) =>
-    h.key !== 'artqueue' &&
-    h.key !== 'plex' &&
-    h.key !== 'media' &&
-    h.key !== 'kind-robots',
+  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media' && h.key !== 'kind-robots',
 )) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
@@ -471,13 +469,104 @@ assert.match(downloadStore, /revision === epoch/)
 assert.match(downloadStore, /sonarr.value = null/)
 assert.doesNotMatch(downloadPanel, /\$fetch|performFetch|localStorage|fetch\(/)
 
+const checkRun = {
+  name: 'TypeScript',
+  head_sha: head,
+  status: 'completed',
+  conclusion: 'success',
+}
+const commitStatus = {
+  sha: head,
+  total_count: 1,
+  statuses: [{ context: 'external CI', state: 'success' }],
+}
+const runEnvelope = { total_count: 1, check_runs: [checkRun] }
+const normalizedChecks = headCheckEvidence(
+  head,
+  runEnvelope,
+  commitStatus,
+  false,
+)
+assert.equal(normalizedChecks.complete, true)
+assert.deepEqual(
+  normalizedChecks.checks.map((check) => check.name),
+  ['TypeScript', 'external CI'],
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    { ...runEnvelope, total_count: 2 },
+    commitStatus,
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    { ...runEnvelope, check_runs: [{ ...checkRun, head_sha: previousHead }] },
+    commitStatus,
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    { ...commitStatus, sha: previousHead },
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(head, runEnvelope, commitStatus, true).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    {
+      ...commitStatus,
+      total_count: 2,
+      statuses: [...commitStatus.statuses, ...commitStatus.statuses],
+    },
+    false,
+  ).complete,
+  false,
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    { ...commitStatus, statuses: [{ context: 'external CI', state: 'error' }] },
+    false,
+  ).checks[1]?.conclusion,
+  'failure',
+)
+assert.equal(
+  headCheckEvidence(
+    head,
+    runEnvelope,
+    {
+      ...commitStatus,
+      statuses: [{ context: 'external CI', state: 'pending' }],
+    },
+    false,
+  ).checks[1]?.status,
+  'pending',
+)
+assert.match(githubAdapter, /checksComplete: complete/)
+assert.match(githubAdapter, /protectionVerified: false/)
+
 const inboxRoute = read('server/api/serendipity/inbox.get.ts')
 const inboxStore = read('stores/operationsInboxStore.ts')
 const inboxPanel = read('components/command-center/command-center-inbox.vue')
 assert.match(inboxRoute, /await requireAdminApiUser\(event\)/)
 assert.match(inboxRoute, /where: \{ userId: user.id, type:/)
 assert.doesNotMatch(inboxRoute, /deleteMany|updateMany|\.create\(/)
-assert.match(inboxStore, /user.userId === owner && epoch === revision/)
+assert.match(inboxStore, /user\.userId === owner &&\s*epoch === revision/)
 assert.match(inboxStore, /receipt.data\?\.userId !== user.userId/)
 assert.match(inboxPanel, /does not resolve its underlying issue/)
 assert.match(

@@ -193,10 +193,16 @@ for (const patch of [
 ]) {
   assert.throws(() => privateVideoInput({ ...privateVideo, ...patch }))
 }
-assert.equal(videoDraftIntent('Serendipity: generate a video: Robot waves'), 'Robot waves')
+assert.equal(
+  videoDraftIntent('Serendipity: generate a video: Robot waves'),
+  'Robot waves',
+)
 assert.equal(videoDraftIntent('find video Robot waves'), null)
 assert.equal(videoDraftIntent('Can you generate a video?'), null)
-const privateRoute = readFileSync('server/api/serendipity/video.post.ts', 'utf8')
+const privateRoute = readFileSync(
+  'server/api/serendipity/video.post.ts',
+  'utf8',
+)
 assert.match(privateRoute, /await requireVoiceSettingUser\(event\)/)
 assert.match(privateRoute, /!viewerShowsMature\(auth.user\)/)
 assert.match(privateRoute, /event\.\$fetch\('\/api\/video\/generate'/)

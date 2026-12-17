@@ -464,9 +464,11 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.message = 'Queuing your clip…'
 
     try {
-      const receipt = await enqueue(params, requestKey, privateStudio).finally(() => {
-        submittingAccounts.delete(account)
-      })
+      const receipt = await enqueue(params, requestKey, privateStudio).finally(
+        () => {
+          submittingAccounts.delete(account)
+        },
+      )
       if (revision !== accountRevision) return
       const jobId = receipt.data?.jobId
       if (

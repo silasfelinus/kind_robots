@@ -152,11 +152,7 @@
           Dismiss unresolved request
         </button>
       </div>
-      <button
-        class="btn btn-primary"
-        type="submit"
-        :disabled="!canSubmit"
-      >
+      <button class="btn btn-primary" type="submit" :disabled="!canSubmit">
         <icon name="kind-icon:video" class="size-5" />
         Queue private clip
       </button>
@@ -194,7 +190,8 @@ const jobs = computed(() =>
     : [],
 )
 const selected = computed(
-  () => jobs.value.find((job) => job.id === video.history.selectedJobId) ?? null,
+  () =>
+    jobs.value.find((job) => job.id === video.history.selectedJobId) ?? null,
 )
 const preview = computed(() =>
   selected.value?.status === 'DONE' &&

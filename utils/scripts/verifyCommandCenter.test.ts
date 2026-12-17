@@ -128,7 +128,7 @@ assert.deepEqual(
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
 for (const def of HABITATS.filter(
-  (h) => h.key !== 'artqueue' && h.key !== 'plex',
+  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media',
 )) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')
@@ -452,6 +452,21 @@ assert.equal(
   plexHabitatHealth(plexFailure('unconfigured', null), now),
   'unconfigured',
 )
+
+const downloadPanel = read(
+  'components/command-center/command-center-downloads.vue',
+)
+const downloadStore = read('stores/commandCenterDownloadsStore.ts')
+assert.match(
+  page,
+  /<command-center-downloads\s+v-if="store.focused.key === 'media'"/,
+)
+assert.match(page, /<command-center-downloads\s+v-if="habitat.key === 'media'"/)
+assert.match(downloadStore, /\/api\/serendipity\/arr-queues/)
+assert.match(downloadStore, /\/api\/serendipity\/kapowarr\?page=/)
+assert.match(downloadStore, /revision === epoch/)
+assert.match(downloadStore, /sonarr.value = null/)
+assert.doesNotMatch(downloadPanel, /\$fetch|performFetch|localStorage|fetch\(/)
 
 const checkRun = {
   name: 'TypeScript',

@@ -87,7 +87,6 @@ export const HABITATS: readonly HabitatDef[] = [
     title: 'Downloads',
     icon: 'kind-icon:download',
     summary: 'Sonarr, Radarr and Kapowarr queues, read-only.',
-    pending: 'No media service adapter is configured yet.',
   },
   {
     key: 'plex',

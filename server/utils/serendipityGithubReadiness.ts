@@ -111,7 +111,7 @@ export function headCheckEvidence(
 ): { checks: HeadCheck[]; complete: boolean } {
   const object = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value)
-      ? value as Record<string, unknown>
+      ? (value as Record<string, unknown>)
       : {}
   const runs = object(runBody)
   const statuses = object(statusBody)
@@ -119,15 +119,25 @@ export function headCheckEvidence(
   let valid = !more && /^[a-f0-9]{40}$/i.test(headSha)
   const runRows = Array.isArray(runs.check_runs) ? runs.check_runs : []
   const statusRows = Array.isArray(statuses.statuses) ? statuses.statuses : []
-  if (!Array.isArray(runs.check_runs) || runs.total_count !== runRows.length ||
-      runRows.length > 100 || !Array.isArray(statuses.statuses) ||
-      statuses.total_count !== statusRows.length || statusRows.length > 100 ||
-      statuses.sha !== headSha) valid = false
+  if (
+    !Array.isArray(runs.check_runs) ||
+    runs.total_count !== runRows.length ||
+    runRows.length > 100 ||
+    !Array.isArray(statuses.statuses) ||
+    statuses.total_count !== statusRows.length ||
+    statusRows.length > 100 ||
+    statuses.sha !== headSha
+  )
+    valid = false
   for (const value of runRows.slice(0, 100)) {
     const row = object(value)
-    if (row.head_sha !== headSha || typeof row.name !== 'string' ||
-        !row.name.trim() || typeof row.status !== 'string' ||
-        (row.conclusion !== null && typeof row.conclusion !== 'string')) {
+    if (
+      row.head_sha !== headSha ||
+      typeof row.name !== 'string' ||
+      !row.name.trim() ||
+      typeof row.status !== 'string' ||
+      (row.conclusion !== null && typeof row.conclusion !== 'string')
+    ) {
       valid = false
       continue
     }
@@ -142,9 +152,12 @@ export function headCheckEvidence(
   if (statuses.sha === headSha) {
     for (const value of statusRows.slice(0, 100)) {
       const row = object(value)
-      if (typeof row.context !== 'string' || !row.context.trim() ||
-          seen.has(row.context) ||
-          !['pending', 'success', 'failure', 'error'].includes(String(row.state))) {
+      if (
+        typeof row.context !== 'string' ||
+        !row.context.trim() ||
+        seen.has(row.context) ||
+        !['pending', 'success', 'failure', 'error'].includes(String(row.state))
+      ) {
         valid = false
         continue
       }
@@ -153,7 +166,12 @@ export function headCheckEvidence(
         name: row.context,
         headSha,
         status: row.state === 'pending' ? 'pending' : 'completed',
-        conclusion: row.state === 'pending' ? null : row.state === 'success' ? 'success' : 'failure',
+        conclusion:
+          row.state === 'pending'
+            ? null
+            : row.state === 'success'
+              ? 'success'
+              : 'failure',
       })
     }
   }

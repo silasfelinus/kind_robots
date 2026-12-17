@@ -300,6 +300,52 @@ assert.equal(
   row(admin, 'pattern:/play/mandarin/learn/:key()').destination,
   'projects:mandarin',
 )
+// A guest-visible tab definition does not remove its channel's access policy.
+for (const restriction of [
+  { requiredRole: 'ADMIN', requiredPermission: '' },
+  { requiredRole: 'GUEST', requiredPermission: 'mature' },
+]) {
+  const inherited = resolveChannels([
+    {
+      contentType: 'channel',
+      channelKey: 'restricted-fixture',
+      label: 'Restricted',
+      route: '/restricted-fixture',
+      ...restriction,
+    },
+    {
+      contentType: 'tab',
+      channelKey: 'restricted-fixture',
+      tabKey: 'game',
+      label: 'Game',
+      route: '/restricted-fixture/game',
+      requiredRole: 'GUEST',
+    },
+  ])
+  const inheritedAudit = buildSpatialInventory({
+    sourceCommit,
+    origin: 'https://kindrobots.org',
+    channels: inherited,
+    visibleChannels: inherited,
+    projects: [
+      {
+        ...project,
+        channelKey: 'restricted-fixture',
+        tabKey: 'game',
+        liveUrl: '/restricted-fixture/game',
+      },
+    ],
+    showMature: true,
+    paths: ['/restricted-fixture', '/restricted-fixture/game'],
+    patterns: [],
+    aliases: {},
+  })
+  assert.equal(
+    row(inheritedAudit, 'tab:restricted-fixture:game').kind,
+    'private',
+  )
+  assert.equal(row(inheritedAudit, 'project:1').kind, 'private')
+}
 assert.ok(admin.reviewCount > 0)
 // Exercise the actual checked-out source tree, not a hand-maintained subset.
 // This is a static approximation of Nuxt routes, not a deployed capture.

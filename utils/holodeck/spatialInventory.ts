@@ -501,6 +501,8 @@ function privateTab(channel: Channel, tab: Tab, path: string) {
     path === '/play/tarot' ||
     path === '/admin' ||
     path.startsWith('/admin/') ||
+    Boolean(channel.requiredPermission) ||
+    Boolean(channel.requiredRole && channel.requiredRole !== 'GUEST') ||
     Boolean(tab.requiredPermission) ||
     Boolean(tab.requiredRole && tab.requiredRole !== 'GUEST')
   )

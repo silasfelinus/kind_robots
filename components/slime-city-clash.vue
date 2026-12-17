@@ -325,15 +325,6 @@
             <small>ROUND {{ game.round }}</small>
             <strong>{{ phaseLabel }}</strong>
           </span>
-          <button
-            type="button"
-            class="clash-log-toggle"
-            :aria-expanded="logOpen"
-            data-testid="clash-log-toggle"
-            @click="logOpen = !logOpen"
-          >
-            LOG
-          </button>
           <span
             v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
             class="clash-kind"
@@ -1017,7 +1008,10 @@ watch(
 )
 
 /** Silas, 2026-11-10 PT: "we should be able to see a log of an active game". */
-const logOpen = ref(false)
+const logOpen = computed(() => lab.battleLogOpen)
+onBeforeUnmount(() => {
+  lab.battleLogOpen = false
+})
 const logList = ref<HTMLOListElement | null>(null)
 const logEntries = computed(() =>
   game.value.log.slice(-80).map((entry, i, all) => ({
@@ -1682,6 +1676,9 @@ function pass(): void {
   font-size: 0.85em;
   letter-spacing: 0.1em;
   color: #8af2c2;
+}
+.clash-stars.lv-1 {
+  display: none;
 }
 .clash-stars.lv-2 {
   color: #b9adff;

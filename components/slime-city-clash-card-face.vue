@@ -592,6 +592,9 @@ const kind = computed(() =>
   border-color: var(--lv);
   box-shadow: 0 0 2cqw var(--lv);
 }
+.ccf.lv-1 .ccf-level {
+  display: none;
+}
 .ccf-level b {
   font-size: 4.6cqw;
   white-space: nowrap;

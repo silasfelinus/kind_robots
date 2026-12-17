@@ -1,5 +1,6 @@
 // Canonical Slime City CLASH regression suite. Legacy formats are intentionally
 // not used for balance acceptance; all 300 cards have Clash-only profiles.
+import { portraitHandSlot } from '../slimeCity/handLayout'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -371,6 +372,23 @@ assert.match(gamePage, /<SlimeCityClash\s+v-else-if="lab\.view === 'clash'"/)
 assert.doesNotMatch(gamePage, /Clash[^\n]*user\.isAdmin/)
 assert.doesNotMatch(view, /clash-attack-boss/, 'no manual attack picking')
 assert.match(view, /strikeClash/, 'board drives the automatic alley sweep')
+for (let count = 1; count <= 5; count++) {
+  for (const selected of [null, ...Array.from({ length: count }, (_, i) => i)]) {
+    const slots = Array.from({ length: count }, (_, i) =>
+      portraitHandSlot(count, i, selected),
+    )
+    const total = count + (selected === null ? 0 : 1.25)
+    assert.equal(slots[0]!.center - slots[0]!.weight / 2, -total / 2)
+    assert.equal(slots.at(-1)!.center + slots.at(-1)!.weight / 2, total / 2)
+    for (let i = 1; i < count; i++) {
+      const left = slots[i - 1]!
+      const right = slots[i]!
+      assert.equal(left.center + left.weight / 2, right.center - right.weight / 2)
+    }
+    for (let i = 0; i < count; i++)
+      assert.equal(slots[i]!.weight, i === selected ? 2.25 : 1)
+  }
+}
 const hand = readFileSync('components/slime-city-clash-hand.vue', 'utf8')
 const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
@@ -2975,7 +2993,11 @@ const quickSettings = readFileSync(
 )
 assert.doesNotMatch(clashView, /<SlimeCityQuickSettings\b/)
 assert.match(clashView, /v-if="logOpen"\s+class="clash-log"/)
-assert.match(clashView, /data-testid="clash-log-toggle"/)
+assert.doesNotMatch(clashView, /data-testid="clash-log-toggle"/)
+assert.match(quickSettings, /data-testid="slime-settings-battle-log"/)
+assert.match(quickSettings, /lab.battleLogOpen = !lab.battleLogOpen/)
+assert.match(cardFace, /\.ccf\.lv-1 \.ccf-level \{\s*display: none;/)
+assert.match(clashView, /\.clash-stars\.lv-1 \{\s*display: none;/)
 for (const call of [
   'lab.setReducedMotion(',
   'lab.setLargeText(',
@@ -3041,7 +3063,10 @@ assert.match(
   'only an unselected hovered or keyboard-focused card lifts',
 )
 assert.match(hand, /<button\s+type="button"\s+class="cxh-select"/)
-assert.match(hand, /:art-toggle="big === index && !drag\?\.moved"/)
+assert.match(hand, /:art-toggle="!portrait && big === index && !drag\?\.moved"/)
+assert.match(hand, /!portrait && big === index/)
+assert.match(hand, /width: var\(--inline-width\)/)
+assert.match(hand, /props.held === index \? null : index/)
 
 assert.equal(clashSummoningSick({ fresh: true, keywords: [] }), true)
 assert.equal(clashSummoningSick({ fresh: true, keywords: ['ambush'] }), false)

@@ -680,14 +680,6 @@
           >
             {{ step.label }}
           </button>
-          <button
-            type="button"
-            class="scpvp-log-toggle"
-            :aria-expanded="showLog"
-            @click="showLog = !showLog"
-          >
-            LOG
-          </button>
           <label class="scpvp-auto-advance">
             <input
               type="checkbox"
@@ -812,7 +804,7 @@ const answering = computed(
   () => pvp.duel?.stage === 'waiting' && pvp.duel.seat === 'enemy',
 )
 const copied = ref(false)
-const showLog = ref(false)
+const showLog = computed(() => lab.battleLogOpen)
 const board = computed(() => pvp.duel?.board ?? null)
 const lineup = computed<Side[]>(() =>
   pvp.duel?.seat === 'enemy' ? ['player', 'enemy'] : ['enemy', 'player'],
@@ -1407,6 +1399,9 @@ const bossFlash = ref<Record<Side, string>>({ player: '', enemy: '' })
 const animationTimers = new Set<ReturnType<typeof setTimeout>>()
 let floatKey = 0
 const lab = useSlimeCityStore()
+onBeforeUnmount(() => {
+  lab.battleLogOpen = false
+})
 watch(
   () =>
     view.value
@@ -2302,6 +2297,9 @@ watch(
   font-size: 0.65em;
   line-height: 1.3;
   white-space: nowrap;
+}
+.scpvp-level.lv-1 {
+  display: none;
 }
 .scpvp-level.lv-2 {
   color: #b9adff;

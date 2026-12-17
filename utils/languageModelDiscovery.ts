@@ -11,12 +11,22 @@ export const LANGUAGE_MODEL_REPOSITORIES = [
 export const REVIEWED_OLLAMA_TAGS = [
   { tag: 'qwen3:4b', label: 'Qwen3 4B' },
   { tag: 'qwen3:8b', label: 'Qwen3 8B' },
+  { tag: 'qwen3:1.7b', label: 'Qwen3 1.7B' },
+  { tag: 'qwen2.5:7b', label: 'Qwen2.5 7B' },
+  { tag: 'mistral:7b', label: 'Mistral 7B' },
+  { tag: 'dolphin3:8b', label: 'Dolphin 3 8B' },
 ] as const
 
 export function languageModelRepository(value: unknown): string {
-  const entry = LANGUAGE_MODEL_REPOSITORIES.find((item) => item.repo === value)
-  if (!entry) throw new Error('Select a supported language model repository.')
-  return entry.repo
+  if (
+    typeof value !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}\/[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/.test(
+      value,
+    )
+  ) {
+    throw new Error('Enter a Hugging Face publisher/model repository.')
+  }
+  return value
 }
 
 function record(value: unknown): Record<string, unknown> | null {

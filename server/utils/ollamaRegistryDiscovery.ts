@@ -10,12 +10,44 @@ type ReviewedLibraryEntry = {
   quantization: string
 }
 
-// Reviewed against https://ollama.com/library/qwen3:4b and :8b,
-// including the linked model and license detail pages, 2026-12-11.
+// Reviewed against the official Ollama library and linked model/license
+// detail pages, 2026-12-11 and 2026-12-16.
 // The publisher exposes short IDs there. They bind the review to the
 // revision; the immutable full digest is computed from the raw registry
 // response over HTTPS, never extrapolated from the short ID.
 const reviewed: readonly ReviewedLibraryEntry[] = [
+  {
+    tag: 'qwen3:1.7b',
+    manifestPrefix: '8f68893c685c',
+    modelPrefix: '3d0b790534fe',
+    licensePrefix: 'd18a5cc71b84',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'qwen2.5:7b',
+    manifestPrefix: '845dbda0ea48',
+    modelPrefix: '2bada8a74506',
+    licensePrefix: '832dd9e00a68',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'mistral:7b',
+    manifestPrefix: '6577803aa9a0',
+    modelPrefix: 'f5074b1221da',
+    licensePrefix: '43070e2d4e53',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'dolphin3:8b',
+    manifestPrefix: 'd5ab9ae8e1f2',
+    modelPrefix: '1eee69535308',
+    licensePrefix: '64e1b2889b78',
+    licenseId: 'llama3.1',
+    quantization: 'Q4_K_M',
+  },
   {
     tag: 'qwen3:4b',
     manifestPrefix: '359d7dd4bcda',

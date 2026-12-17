@@ -390,6 +390,9 @@ assert.ok(retryGuard.includes('languageModelResourceName(existing.languageModelK
 
 const repository = 'Qwen/Qwen3-8B-GGUF'
 assert.equal(languageModelRepository(repository), repository)
+assert.equal(languageModelRepository('another/model-GGUF'), 'another/model-GGUF')
+assert.throws(() => languageModelRepository('publisher/../model'))
+assert.throws(() => languageModelRepository('publisher/model?query=1'))
 assert.throws(() => languageModelRepository('https://untrusted.invalid'))
 const publisher = {
   id: repository,
@@ -466,6 +469,9 @@ assert.deepEqual(
     sizeBytes: 2620, licenseId: 'apache-2.0', quantization: 'Q4_K_M',
   },
 )
+for (const tag of ['qwen3:1.7b', 'qwen2.5:7b', 'mistral:7b', 'dolphin3:8b']) {
+  assert.equal(reviewedOllamaEntry(tag).tag, tag)
+}
 assert.throws(() => reviewedOllamaEntry('https://untrusted.invalid'))
 assert.throws(() => parseReviewedOllamaManifest(reviewedOllamaEntry('qwen3:4b'), rawRegistry, null))
 assert.throws(() => parseReviewedOllamaManifest(reviewedFixture, rawRegistry, 'sha256:' + '0'.repeat(64)))

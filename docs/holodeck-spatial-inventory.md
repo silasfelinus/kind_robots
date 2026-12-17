@@ -79,3 +79,12 @@ ordered page, rejects identity changes, and avoids modifying the shared
 Project store. This does not establish a transaction-consistent database
 snapshot: concurrent insert/delete remains a limitation. Live capture is
 still required; static zero-review evidence is not live acceptance.
+
+The console now requests a single bounded Project snapshot instead of stitching
+offset pages across database changes. The audit-only projection selects only
+placement fields, limits the query to 10,001 rows and rejects a result above
+10,000 rather than returning a truncated inventory. The client verifies the
+actor, maturity, count, ordering and placement field types. The ordinary
+Project list and legacy audit page contract are unchanged. This removes
+cross-page drift; it does not make navigation, content and database reads one
+transaction or establish live acceptance.

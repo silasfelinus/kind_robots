@@ -11,7 +11,10 @@ import {
   navigationPermissions,
 } from '../../stores/helpers/navigationAccess'
 import { buildSpatialInventory } from '../holodeck/spatialInventory'
-import { readProjectAuditPage } from '../holodeck/projectAudit'
+import {
+  readProjectAuditPage,
+  readProjectAuditSnapshot,
+} from '../holodeck/projectAudit'
 import { FRONT_DOOR_ALIASES } from '../routing/frontDoorAliases'
 
 function readContent(path: string): ChannelContentItem {
@@ -559,3 +562,39 @@ assert.ok(
     'meta: { actorId: userId, showMature, take, skip }',
   ),
 )
+
+const snapshotExpected = { actorId: 7, showMature: false }
+const snapshotMeta = { ...snapshotExpected, snapshot: true as const, count: 1 }
+const snapshotPage = { success: true, data: [project], meta: snapshotMeta }
+assert.deepEqual(
+  readProjectAuditSnapshot(snapshotPage, snapshotExpected),
+  [project],
+)
+assert.deepEqual(
+  readProjectAuditSnapshot(
+    { ...snapshotPage, data: [], meta: { ...snapshotMeta, count: 0 } },
+    snapshotExpected,
+  ),
+  [],
+)
+for (const invalid of [
+  { ...snapshotPage, meta: undefined },
+  { ...snapshotPage, meta: { ...snapshotMeta, count: 2 } },
+  { ...snapshotPage, meta: { ...snapshotMeta, actorId: 8 } },
+  { ...snapshotPage, meta: { ...snapshotMeta, showMature: true } },
+  {
+    ...snapshotPage,
+    data: [project, project],
+    meta: { ...snapshotMeta, count: 2 },
+  },
+  { ...snapshotPage, data: [{ ...project, isActive: false }] },
+  { ...snapshotPage, data: [{ ...project, isMature: true }] },
+  {
+    ...snapshotPage,
+    data: [{ ...project, liveUrl: 123 as unknown as string }],
+  },
+]) {
+  assert.throws(() => readProjectAuditSnapshot(invalid, snapshotExpected))
+}
+assert.ok(projectListSource.includes('take: 10001'))
+assert.ok(projectListSource.includes('projects.length > 10000'))

@@ -72,8 +72,7 @@ export const useHolodeckInventoryStore = defineStore(
         throw new Error('Navigation inventory unavailable')
       }
       const content = await queryCollection('content').select('path').all()
-      if (identity() !== viewer)
-        throw new Error('Viewer changed during audit')
+      if (identity() !== viewer) throw new Error('Viewer changed during audit')
       const response = await performFetch<
         SpatialProject[],
         ProjectAuditSnapshotMeta
@@ -84,9 +83,11 @@ export const useHolodeckInventoryStore = defineStore(
           headers: { Authorization: `Bearer ${token}` },
         },
       )
-      if (identity() !== viewer)
-        throw new Error('Viewer changed during audit')
-      const records = readProjectAuditSnapshot(response, { actorId, showMature })
+      if (identity() !== viewer) throw new Error('Viewer changed during audit')
+      const records = readProjectAuditSnapshot(response, {
+        actorId,
+        showMature,
+      })
       const after = await buildCommit()
       if (after !== sourceCommit || identity() !== viewer) {
         throw new Error('Build or viewer changed during audit')

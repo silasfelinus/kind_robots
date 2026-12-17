@@ -566,10 +566,9 @@ assert.ok(
 const snapshotExpected = { actorId: 7, showMature: false }
 const snapshotMeta = { ...snapshotExpected, snapshot: true as const, count: 1 }
 const snapshotPage = { success: true, data: [project], meta: snapshotMeta }
-assert.deepEqual(
-  readProjectAuditSnapshot(snapshotPage, snapshotExpected),
-  [project],
-)
+assert.deepEqual(readProjectAuditSnapshot(snapshotPage, snapshotExpected), [
+  project,
+])
 assert.deepEqual(
   readProjectAuditSnapshot(
     { ...snapshotPage, data: [], meta: { ...snapshotMeta, count: 0 } },

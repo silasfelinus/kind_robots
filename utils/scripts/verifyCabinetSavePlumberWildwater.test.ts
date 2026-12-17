@@ -958,7 +958,9 @@ console.log('Save the Plumber Pump Archives seven power booths: OK')
   assert.equal(run.deaths, 1)
   assert.ok(Math.abs(run.hero.x - flagX) <= TILE)
   assert.equal(run.hero.y + HERO_TALL, room.floor * TILE)
-  assert.ok(run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached)
+  assert.ok(
+    run.checkpoints.find((checkpoint) => checkpoint.x === flagX)?.reached,
+  )
   console.log('Pump Archives reading room: safe walk and checkpoint recovery')
 }
 
@@ -978,7 +980,9 @@ console.log('Save the Plumber Pump Archives seven power booths: OK')
   const broken = PUMP_FINAL_BOOTHS[5]!
   assert.equal(broken.stock, null)
   assert.equal(archiveDef.rows[row]![broken.col], '.')
-  assert.ok(!run.pickups.some((item) => Math.floor(item.x / TILE) === broken.col))
+  assert.ok(
+    !run.pickups.some((item) => Math.floor(item.x / TILE) === broken.col),
+  )
   run.hero = {
     x: 446.5 * TILE,
     y: (row + 1) * TILE - HERO_TALL,
@@ -991,8 +995,7 @@ console.log('Save the Plumber Pump Archives seven power booths: OK')
       (item) => Math.floor(item.x / TILE) === booth.col && item.kind === kind,
     )
     assert.ok(pickup, 'stocked final booth')
-    for (let tick = 0; tick < 90 && !pickup.taken; tick++)
-      frame(run, ['right'])
+    for (let tick = 0; tick < 90 && !pickup.taken; tick++) frame(run, ['right'])
     assert.ok(pickup.taken)
     assert.equal(run.power, kind)
     assert.equal(run.deaths, 0)

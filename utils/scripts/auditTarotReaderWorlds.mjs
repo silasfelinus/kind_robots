@@ -467,7 +467,7 @@ try {
   })
   await check('quest comfort settings', async () => {
     await selectWorld(1)
-    await root.getByTestId('tarot-settings-button').click()
+    await page.getByTestId('tarot-settings-button').click()
     const contrast = root.getByLabel('High contrast', { exact: true })
     const scene = root.getByLabel('Painted scene art above each view')
     await contrast.check()
@@ -486,7 +486,7 @@ try {
       ])
     } finally {
       await openWelcome()
-      await root.getByTestId('tarot-settings-button').click()
+      await page.getByTestId('tarot-settings-button').click()
       await contrast.uncheck()
       await scene.check()
       await openWelcome()

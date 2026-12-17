@@ -2,9 +2,15 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   CLOCK_SPIRE_HANDS,
+  CLOCK_SPIRE_GALLERY_START,
+  CLOCK_SPIRE_GALLERY_LENGTH,
+  CLOCK_SPIRE_GALLERY_WIDTH,
+  CLOCK_SPIRE_GALLERY_FLOORS,
   TILE,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
+import { nodeReachable, startId } from '../arcade/games/savePlumberOverworld'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import type { ArcadeButton } from '../arcade/types'
 import { feetRow, frame, pilotUntil } from './savePlumberCanopiesRoute'
@@ -179,4 +185,73 @@ function atClock() {
   console.log(
     `Umbrella Dragon: three-phase arena clear in ${((run.tick - start) / 60).toFixed(2)}s, no deaths`,
   )
+}
+
+const galleryEnd = CLOCK_SPIRE_GALLERY_START + CLOCK_SPIRE_GALLERY_LENGTH
+assert.equal(stage.gate, 480 + CLOCK_SPIRE_GALLERY_LENGTH)
+for (const [bay, floors] of CLOCK_SPIRE_GALLERY_FLOORS.entries()) {
+  for (const [tier, floor] of floors.entries()) {
+    const col =
+      CLOCK_SPIRE_GALLERY_START + bay * CLOCK_SPIRE_GALLERY_WIDTH + tier * 24 + 2
+    assert.equal(def.rows[floor]![col], '#', 'gallery tier has a floor')
+    assert.equal(def.rows[floor - 1]![col], '.', 'gallery tier has headroom')
+  }
+}
+const modeOf = (run: PlumberRun): string => run.mode
+for (const heroine of [0, 3]) {
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine,
+          stage: CAMPAIGN.indexOf(def),
+          node: '7-castle',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          done: ['6-castle', '7-1', '7-2', '7-3', '7-h', '7-f', '7-4'],
+        },
+      ],
+    }),
+  })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let j = 0; j < 240 && modeOf(run) !== 'play'; j++) frame(run)
+  }
+  assert.equal(modeOf(run), 'play')
+  assert.equal(run.stage.code, def.code)
+  assert.equal(run.autopilot, false)
+  const start = run.tick
+  pilotUntil(run, () => run.hero.x >= galleryEnd * TILE, 60 * 300)
+  const galleryAt = run.tick - start
+  assert.ok(run.hero.x >= galleryEnd * TILE, 'crosses the full bell gallery')
+  assert.ok(galleryAt >= 60 * 120, 'gallery takes real traversal time')
+  pilotUntil(run, () => modeOf(run) === 'clear', 60 * 90)
+  const seconds = (run.tick - start) / 60
+  console.log(
+    `Market Clock Spire connected heroine ${heroine}: ${seconds.toFixed(2)} s, ${run.deaths} deaths`,
+  )
+  assert.equal(modeOf(run), 'clear')
+  assert.equal(run.boss?.hp, 0)
+  assert.equal(run.clearedExit, 'normal')
+  assert.equal(run.deaths, 0)
+  assert.ok(seconds >= 195 && seconds <= 330, 'four-minute finale profile')
+  let interlude = false
+  for (let i = 0; i < 3000 && modeOf(run) !== 'map'; i++) {
+    frame(run)
+    if (modeOf(run) === 'victory') interlude = true
+  }
+  assert.equal(modeOf(run), 'map')
+  assert.ok(interlude, 'world-clear interlude plays')
+  assert.ok(run.done.has('7-castle'))
+  assert.ok(nodeReachable(startId(8), run.progress))
+  const save = readPlumberFile(run.save)
+  assert.ok(save.slots[save.active]?.done?.includes('7-castle'))
 }

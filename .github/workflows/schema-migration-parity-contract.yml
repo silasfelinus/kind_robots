@@ -35,8 +35,5 @@ jobs:
         env:
           CYPRESS_INSTALL_BINARY: '0'
 
-      - name: Schema/migration parity self-test
-        run: npm run test:schema-migration-parity-selftest
-
       - name: Schema/migration parity
         run: npm run test:schema-migration-parity

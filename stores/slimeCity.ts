@@ -952,6 +952,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     largeText.value = on
     writeLargeTextPreference(on)
   }
+  const battleLogOpen = ref(false)
   const largeCombatNumbers = ref(false)
   function hydrateLargeCombatNumbers(): void {
     const stored = readLargeCombatNumbersPreference()
@@ -4003,6 +4004,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     largeText,
     hydrateLargeText,
     setLargeText,
+    battleLogOpen,
     largeCombatNumbers,
     hydrateLargeCombatNumbers,
     setLargeCombatNumbers,

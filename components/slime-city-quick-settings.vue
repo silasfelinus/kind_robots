@@ -65,6 +65,16 @@
       </nav>
 
       <div v-if="settingsPane === 'game'" class="scq-pane">
+        <button
+          v-if="fighting"
+          type="button"
+          class="scq-log-link"
+          :aria-pressed="lab.battleLogOpen"
+          data-testid="slime-settings-battle-log"
+          @click="toggleBattleLog"
+        >
+          {{ lab.battleLogOpen ? 'Hide battle log' : 'View battle log' }}
+        </button>
         <fieldset data-testid="slime-settings-motion">
           <legend>MOTION</legend>
           <button
@@ -461,6 +471,11 @@ async function confirmDeleteAccount(): Promise<void> {
   }
 }
 
+function toggleBattleLog(): void {
+  lab.battleLogOpen = !lab.battleLogOpen
+  close()
+}
+
 function startTutorial(): void {
   open.value = false
   coach.start()
@@ -696,6 +711,13 @@ function close(): void {
 .scq-panel .scq-forfeit.armed {
   border-color: #ff6f7a;
   background: #4b1f26;
+}
+.scq-panel .scq-log-link {
+  border: 0;
+  background: transparent;
+  color: #d5ff22;
+  text-decoration: underline;
+  text-transform: none;
 }
 .scq-panel .scq-resume {
   margin-top: 0.2rem;

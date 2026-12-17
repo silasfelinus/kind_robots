@@ -427,6 +427,7 @@
                     class="scpvp-tag"
                     :class="'is-' + tag.kind"
                     :title="tag.title"
+                    :aria-label="tag.title"
                     >{{ tag.text }}</span
                   >
                 </span>
@@ -680,14 +681,6 @@
           >
             {{ step.label }}
           </button>
-          <button
-            type="button"
-            class="scpvp-log-toggle"
-            :aria-expanded="showLog"
-            @click="showLog = !showLog"
-          >
-            LOG
-          </button>
           <label class="scpvp-auto-advance">
             <input
               type="checkbox"
@@ -812,7 +805,7 @@ const answering = computed(
   () => pvp.duel?.stage === 'waiting' && pvp.duel.seat === 'enemy',
 )
 const copied = ref(false)
-const showLog = ref(false)
+const showLog = computed(() => lab.battleLogOpen)
 const board = computed(() => pvp.duel?.board ?? null)
 const lineup = computed<Side[]>(() =>
   pvp.duel?.seat === 'enemy' ? ['player', 'enemy'] : ['enemy', 'player'],
@@ -1062,14 +1055,10 @@ function fighterTags(
       title: 'Does not attack on its first turn, but still blocks',
     })
   const stage = tapStage(fighter)
-  if (stage && !fighter.token)
+  if (stage && !fighter.token && tapReady(fighter))
     tags.push({
-      kind: tapReady(fighter) ? 'tap ready' : 'tap',
-      text: tapReady(fighter)
-        ? '↷ TAP READY'
-        : fighter.attacked || fighter.activatedRound === board.value?.round
-          ? '↷ USED'
-          : '↷ TAP',
+      kind: 'tap ready',
+      text: '↷',
       title: evoTapText(stage),
     })
   if (fighter.guard)
@@ -1407,6 +1396,9 @@ const bossFlash = ref<Record<Side, string>>({ player: '', enemy: '' })
 const animationTimers = new Set<ReturnType<typeof setTimeout>>()
 let floatKey = 0
 const lab = useSlimeCityStore()
+onBeforeUnmount(() => {
+  lab.battleLogOpen = false
+})
 watch(
   () =>
     view.value
@@ -2303,6 +2295,9 @@ watch(
   line-height: 1.3;
   white-space: nowrap;
 }
+.scpvp-level.lv-1 {
+  display: none;
+}
 .scpvp-level.lv-2 {
   color: #b9adff;
   text-shadow: 0 0 6px #3fd6ff;
@@ -3139,7 +3134,7 @@ watch(
   z-index: 15;
   --pvp-preview-width: var(--selected-W);
 }
-.scpvp-arena :deep(.cxh .cxh-card.big:not(.dragging)) {
+.scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
   width: var(--pvp-preview-width);
 }
 .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {

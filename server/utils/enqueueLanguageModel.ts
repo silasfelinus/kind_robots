@@ -15,9 +15,14 @@ const requestFields = {
   resourceId: true,
   label: true,
   source: true,
+  isMature: true,
 } as const
 
-export async function enqueueLanguageModel(value: unknown, userId: number) {
+export async function enqueueLanguageModel(
+  value: unknown,
+  userId: number,
+  isMature?: boolean,
+) {
   let manifest: ReturnType<typeof parseLanguageModelManifest>
   try {
     manifest = parseLanguageModelManifest(value)
@@ -52,6 +57,12 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
 
           const owned = await tx.resource.findUnique({ where: { name } })
           if (owned) {
+            if (isMature !== undefined && owned.isMature !== isMature) {
+              throw createError({
+                statusCode: 409,
+                message: 'This model is registered with a different maturity tag.',
+              })
+            }
             if (!matchesLanguageModelResource(owned, manifest)) {
               throw createError({
                 statusCode: 409,
@@ -67,6 +78,12 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
           }
 
           if (existing) {
+            if (isMature !== undefined && existing.isMature !== isMature) {
+              throw createError({
+                statusCode: 409,
+                message: 'This download already has a different maturity tag.',
+              })
+            }
             if (existing.status === 'DONE') {
               throw createError({
                 statusCode: 409,
@@ -93,6 +110,7 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
               fileName: manifest.kind === 'gguf' ? manifest.filename : null,
               languageModelKey: key,
               languageModelManifest: serialized,
+              isMature: isMature ?? false,
             },
             select: requestFields,
           })

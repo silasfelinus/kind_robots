@@ -32,6 +32,7 @@ const sizeBytes = ref<number | null>(null)
 const licenseId = ref('')
 const quantization = ref('')
 const confirmed = ref(false)
+const isMature = ref(false)
 const ollamaManifest = computed(() => {
   try {
     return parseLanguageModelManifest({
@@ -111,6 +112,7 @@ async function queue(manifest: LanguageModelManifest, card?: Card) {
       body: JSON.stringify({
         resourceType: 'LANGUAGE_MODEL',
         languageModelManifest: manifest,
+        isMature: isMature.value,
       }),
     })
     if (!response.success || !response.data) {
@@ -198,6 +200,16 @@ const statusLabel: Record<Card['status'], string> = {
         Manual manifest
       </button>
     </div>
+
+    <label class="flex shrink-0 items-center gap-2 text-sm">
+      <input
+        v-model="isMature"
+        type="checkbox"
+        class="checkbox checkbox-sm"
+        :disabled="busy || loading"
+      />
+      Mature checkpoint (adult-oriented model)
+    </label>
 
     <p v-if="error" role="alert" class="kr-note kr-note-error p-2">
       {{ error }}

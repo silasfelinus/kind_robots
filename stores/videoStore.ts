@@ -556,7 +556,8 @@ export const useVideoStore = defineStore('videoStore', () => {
     pendingReceipts.delete(account)
     submissionMissing.value = false
     submissionMessage.value = ''
-    history.notice = 'Unresolved request dismissed. Check history for late jobs.'
+    history.notice =
+      'Unresolved request dismissed. Check history for late jobs.'
   }
 
   async function displaySelectedJob(): Promise<void> {

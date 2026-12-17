@@ -373,7 +373,10 @@ assert.doesNotMatch(gamePage, /Clash[^\n]*user\.isAdmin/)
 assert.doesNotMatch(view, /clash-attack-boss/, 'no manual attack picking')
 assert.match(view, /strikeClash/, 'board drives the automatic alley sweep')
 for (let count = 1; count <= 5; count++) {
-  for (const selected of [null, ...Array.from({ length: count }, (_, i) => i)]) {
+  for (const selected of [
+    null,
+    ...Array.from({ length: count }, (_, i) => i),
+  ]) {
     const slots = Array.from({ length: count }, (_, i) =>
       portraitHandSlot(count, i, selected),
     )
@@ -383,7 +386,10 @@ for (let count = 1; count <= 5; count++) {
     for (let i = 1; i < count; i++) {
       const left = slots[i - 1]!
       const right = slots[i]!
-      assert.equal(left.center + left.weight / 2, right.center - right.weight / 2)
+      assert.equal(
+        left.center + left.weight / 2,
+        right.center - right.weight / 2,
+      )
     }
     for (let i = 0; i < count; i++)
       assert.equal(slots[i]!.weight, i === selected ? 2.25 : 1)

@@ -13,7 +13,8 @@
     :style="{
       ...trayStyle,
       '--fan-count': Math.max(1, cards.length),
-      '--inline-total': Math.max(1, cards.length) + (inlineSelected === null ? 0 : 1.25),
+      '--inline-total':
+        Math.max(1, cards.length) + (inlineSelected === null ? 0 : 1.25),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
     }"
     data-testid="clash-hand"
@@ -194,7 +195,9 @@
       Silas, 2026-12-07 PT: "There should be chevrons on either side of the
       card to loop through the hand." Wraps at both ends; arrow keys too.
     -->
-    <template v-if="!portrait && big !== null && !drag?.moved && cards.length > 1">
+    <template
+      v-if="!portrait && big !== null && !drag?.moved && cards.length > 1"
+    >
       <button
         type="button"
         class="cxh-cycle prev"

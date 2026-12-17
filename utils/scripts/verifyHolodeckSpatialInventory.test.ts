@@ -367,4 +367,65 @@ console.log(
   sourceAudit.reviewCount,
   'review rows (live inventory still required)',
 )
+// Verify the actual redirect implementation, target and inventory decision.
+for (const [path, target] of [
+  ['/admin/checkmate-chaos', '/play/checkmate-chaos'],
+  ['/admin/crystal-street', '/play/crystal-street'],
+  ['/admin/emperor-of-dust', '/play/emperor-of-dust'],
+  [
+    '/admin/rainbow-bullet-hell-space-princess',
+    '/play/rainbow-bullet-hell-space-princess',
+  ],
+  ['/admin/save-the-plumber', '/play/save-the-plumber'],
+  ['/admin/slime-city-pvp', '/play/slime-city-pvp'],
+  ['/admin/zuzu-pinball', '/play/zuzu-pinball'],
+  ['/admin/zuzu-shifting-lands', '/play/zuzu-shifting-lands'],
+]) {
+  const source = readFileSync(`pages${path}.vue`, 'utf8')
+  assert.ok(source.includes(`navigateTo('${target}'`), path)
+  assert.ok(sourcePaths.includes(target), target)
+  const entries = sourceAudit.rows.filter((item) => item.path === path)
+  assert.ok(entries.length, path)
+  assert.ok(entries.every((item) => item.kind === 'excluded'), path)
+  assert.ok(entries.every((item) => item.destination === null), path)
+}
+for (const key of [
+  'pattern:/play/challenges/:slug()',
+  'page:/play/challenges/leaderboard',
+  'pattern:/play/daily-pitches/:slug()',
+  'tab:admin:wiki',
+  'tab:arcade:monstrique',
+]) {
+  assert.equal(row(sourceAudit, key).kind, 'excluded', key)
+  assert.equal(row(sourceAudit, key).destination, null, key)
+}
+assert.equal(
+  row(sourceAudit, 'page:/admin/deepheart/deck-review').kind,
+  'private',
+)
+const changedParent = buildSpatialInventory({
+  sourceCommit,
+  origin: 'https://kindrobots.org',
+  channels,
+  visibleChannels: channels,
+  projects: [],
+  paths: ['/admin/checkmate-chaos', '/play/challenges/leaderboard'],
+  patterns: ['/play/daily-pitches/:slug()'],
+  aliases: {},
+  showMature: false,
+})
+assert.equal(row(changedParent, 'page:/admin/checkmate-chaos').kind, 'review')
+assert.equal(
+  row(changedParent, 'page:/play/challenges/leaderboard').kind,
+  'review',
+)
+assert.equal(
+  row(changedParent, 'pattern:/play/daily-pitches/:slug()').kind,
+  'review',
+)
+// Static source keys only: CI can tell us exactly which routes remain,
+// without ever publishing a live private Project list or user snapshot.
+for (const item of sourceAudit.rows.filter((entry) => entry.kind === 'review')) {
+  console.log('Holodeck source review:', item.key, '|', item.reason)
+}
 console.log('Holodeck spatial inventory source and access fixtures passed')

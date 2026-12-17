@@ -116,11 +116,74 @@ const privateSubstations: Readonly<Record<string, string>> = {
 
 type RouteDisposition = {
   destination: string | null
-  kind: 'private' | 'excluded'
+  kind: 'private' | 'excluded' | 'review'
   reason: string
 }
 
+// These are actual redirect-only Vue pages, separate from the configured
+// front-door redirects. The source-tree verifier checks both ends against
+// the current page implementation. A missing target remains reviewable.
+const sourcePageRedirects: Readonly<Record<string, string>> = {
+  '/admin/checkmate-chaos': '/play/checkmate-chaos',
+  '/admin/crystal-street': '/play/crystal-street',
+  '/admin/emperor-of-dust': '/play/emperor-of-dust',
+  '/admin/rainbow-bullet-hell-space-princess':
+    '/play/rainbow-bullet-hell-space-princess',
+  '/admin/save-the-plumber': '/play/save-the-plumber',
+  '/admin/slime-city-pvp': '/play/slime-city-pvp',
+  '/admin/zuzu-pinball': '/play/zuzu-pinball',
+  '/admin/zuzu-shifting-lands': '/play/zuzu-shifting-lands',
+}
+
+// The exact child routes of the two retired Admin shelves. A renamed or
+// reactivated parent requires review rather than inheriting a stale decision.
+const retiredSubstations: Readonly<Record<string, string>> = {
+  '/play/challenges/:slug': 'admin:challenges',
+  '/play/challenges/leaderboard': 'admin:challenges',
+  '/play/daily-pitches/:slug': 'admin:daily-pitches',
+}
+
 const standaloneRoutes: Readonly<Record<string, RouteDisposition>> = {
+  '/register': {
+    destination: 'account-alcove',
+    kind: 'private',
+    reason: 'Registration remains in the source browser',
+  },
+  '/error': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Source not-found presentation, not an independent destination',
+  },
+  '/dev/missing-image-test': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Diagnostic page deliberately triggers art-request errors',
+  },
+  '/admin/wiki': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Owner removed the Admin wiki from navigation',
+  },
+  '/play/monstrique': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Intentionally hidden source game; do not revive it spatially',
+  },
+  '/admin/deepheart': {
+    destination: null,
+    kind: 'excluded',
+    reason: 'Hidden legacy game surface; Play Deepheart owns the destination',
+  },
+  '/admin/deepheart/bible': {
+    destination: 'admin:deepheart-bible',
+    kind: 'private',
+    reason: 'Private art direction utility, not a second game room',
+  },
+  '/admin/deepheart/deck-review': {
+    destination: 'admin:deepheart-bible',
+    kind: 'private',
+    reason: 'Private card review utility; source Admin authorization required',
+  },
   '/login': {
     destination: 'account-alcove',
     kind: 'private',
@@ -202,6 +265,37 @@ export function buildSpatialInventory(input: InventoryInput) {
   const rows: SpatialInventoryRow[] = []
   const tabs = new Map<string, SpatialInventoryRow>()
 
+  function routeDisposition(path: string): RouteDisposition | undefined {
+    const redirect = sourcePageRedirects[path] ?? input.aliases[path]?.redirect.to
+    if (redirect) {
+      const target = localPath(redirect)
+      const valid = Boolean(target && target !== path && paths.has(target))
+      return {
+        destination: null,
+        kind: valid ? 'excluded' : 'review',
+        reason: valid ? `Redirect to ${target}` : 'Unresolved redirect target',
+      }
+    }
+    const retiredOwner = retiredSubstations[path]
+    if (retiredOwner) {
+      const parent = tabs.get(retiredOwner)
+      return {
+        destination: null,
+        kind:
+          parent?.kind === 'excluded' &&
+          parent.reason === 'Explicit retired navigation group'
+            ? 'excluded'
+            : 'review',
+        reason:
+          parent?.kind === 'excluded' &&
+          parent.reason === 'Explicit retired navigation group'
+            ? 'Child of explicitly retired navigation group'
+            : 'Retired child parent changed; review source disposition',
+      }
+    }
+    return standaloneRoutes[path]
+  }
+
   for (const channel of input.channels) {
     const channelPath = localPath(channel.route)
     rows.push({
@@ -228,7 +322,7 @@ export function buildSpatialInventory(input: InventoryInput) {
         path === '/butterfly-gallery' &&
         tab.requiredRole === 'ADMIN' &&
         paths.has(path)
-      const disposition = path ? standaloneRoutes[path] : undefined
+      const disposition = path ? routeDisposition(path) : undefined
       let row: SpatialInventoryRow
       if (explicitlyPrivateSorter) {
         row = {
@@ -295,6 +389,14 @@ export function buildSpatialInventory(input: InventoryInput) {
       parent.kind !== 'review'
       ? parent.destination
       : null
+  }
+
+  // Resolve retired child dispositions after the entire parent graph exists.
+  for (const row of rows) {
+    if (row.path && retiredSubstations[row.path] && paths.has(row.path)) {
+      const disposition = routeDisposition(row.path)
+      if (disposition) Object.assign(row, disposition)
+    }
   }
 
   // A non-navigation substation must have an active source parent, too.
@@ -385,7 +487,7 @@ export function buildSpatialInventory(input: InventoryInput) {
   )
   for (const path of paths) {
     if (accounted.has(path)) continue
-    const disposition = standaloneRoutes[path]
+    const disposition = routeDisposition(path)
     const destination = disposition?.destination ?? substation(path)
     rows.push({
       key: `page:${path}`,
@@ -403,7 +505,7 @@ export function buildSpatialInventory(input: InventoryInput) {
   }
   for (const pattern of new Set(input.patterns)) {
     const normalized = pattern.replace(/\(\)/g, '')
-    const disposition = standaloneRoutes[normalized]
+    const disposition = routeDisposition(normalized)
     const destination = disposition?.destination ?? substation(normalized)
     const dispatcher = pattern === '/:slug(.*)*'
     rows.push({

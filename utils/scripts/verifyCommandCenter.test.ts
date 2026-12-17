@@ -129,7 +129,11 @@ assert.deepEqual(
 const artqueue = HABITATS.find((h) => h.key === 'artqueue')!
 assert.equal(artqueue.pending, undefined)
 for (const def of HABITATS.filter(
-  (h) => h.key !== 'artqueue' && h.key !== 'plex' && h.key !== 'media' && h.key !== 'kind-robots',
+  (h) =>
+    h.key !== 'artqueue' &&
+    h.key !== 'plex' &&
+    h.key !== 'media' &&
+    h.key !== 'kind-robots',
 )) {
   assert.ok(def.pending, `${def.key} explains its missing source`)
   assert.equal(habitatHealth(def, null, '', Date.now()), 'unconfigured')

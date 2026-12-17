@@ -355,11 +355,11 @@ async function testSavedRunAccountIsolation() {
     const oldPrepare = runs.prepare(input)
     assert.equal(requests.length, 3)
     account.isLoggedIn = false
-    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.rows.value.length, 0)
     assert.equal(runs.busy.value, false)
     reply(2, preparedFixture)
     await oldPrepare
-    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.rows.value.length, 0)
     assert.equal(runs.prepared.value, null)
 
     account.isLoggedIn = true
@@ -387,7 +387,7 @@ async function testSavedRunAccountIsolation() {
     runs.deactivate()
     reply(6, preparedFixture)
     await newPlan
-    assert.deepEqual(runs.rows.value, [])
+    assert.equal(runs.rows.value.length, 0)
     assert.equal(runs.prepared.value, null)
   } finally {
     runs.deactivate()

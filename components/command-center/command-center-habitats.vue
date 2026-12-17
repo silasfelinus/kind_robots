@@ -62,9 +62,9 @@
           <button
             type="button"
             class="btn btn-ghost btn-xs min-h-9"
-            :disabled="store.artQueueLoading"
+            :disabled="store.artQueueLoading || store.plexLoading"
             data-testid="cc-refresh"
-            @click="store.refreshArtQueue()"
+            @click="store.refreshHabitats()"
           >
             <icon name="kind-icon:refresh" class="size-4" />
             <span class="hidden sm:inline">Refresh</span>
@@ -123,6 +123,7 @@
           v-if="store.focused.key === 'artqueue'"
           detailed
         />
+        <command-center-plex v-else-if="store.focused.key === 'plex'" detailed />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -258,6 +259,7 @@
             v-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"
           />
+          <command-center-plex v-else-if="habitat.key === 'plex'" :detailed="habitat.size === 'expanded'" />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"

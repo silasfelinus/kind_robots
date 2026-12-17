@@ -1,3 +1,5 @@
+import type { PlexSummary } from './plexSummary'
+
 export type HabitatKey =
   | 'artqueue'
   | 'github'
@@ -92,7 +94,6 @@ export const HABITATS: readonly HabitatDef[] = [
     title: 'Plex',
     icon: 'kind-icon:video',
     summary: 'Active streams and unique viewers, read-only.',
-    pending: 'No Plex adapter is configured yet.',
   },
   {
     key: 'kind-robots',
@@ -203,6 +204,16 @@ export function normalizeLayout(raw: unknown): HabitatLayout[] | null {
     if (!seen.has(fallback.key)) result.push(fallback)
   }
   return result
+}
+
+export function plexHabitatHealth(summary: PlexSummary | null, now: number): HabitatHealth {
+  if (!summary) return 'unknown'
+  if (summary.state === 'unconfigured') return 'unconfigured'
+  if (summary.state === 'unauthorized') return 'error'
+  if (summary.state === 'unavailable') return 'offline'
+  if (!summary.refreshedAt || !Number.isFinite(Date.parse(summary.refreshedAt))) return 'unknown'
+  if (summary.state === 'stale' || now - Date.parse(summary.refreshedAt) > ART_QUEUE_STALE_MS) return 'stale'
+  return summary.state === 'idle' ? 'empty' : 'live'
 }
 
 export function habitatHealth(

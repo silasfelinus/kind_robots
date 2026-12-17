@@ -2,11 +2,13 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
+import { plexFailure, type PlexSummary } from '@/utils/plexSummary'
 import {
   ART_QUEUE_POLL_MS,
   HABITATS,
   defaultDeviceLayout,
   habitatHealth,
+  plexHabitatHealth,
   layoutDevice,
   normalizeDeviceLayouts,
   type ArtQueueSummary,
@@ -39,6 +41,9 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
   const artQueue = ref<ArtQueueSummary | null>(null)
   const artQueueError = ref('')
   const artQueueLoading = ref(false)
+  const plex = ref<PlexSummary | null>(null)
+  const plexLoading = ref(false)
+  let plexVersion = 0
   const now = ref(Date.now())
   const layoutError = ref('')
   let pollTimer: ReturnType<typeof setInterval> | null = null
@@ -67,6 +72,7 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
   }
 
   function health(key: HabitatKey): HabitatHealth {
+    if (key === 'plex') return plexHabitatHealth(plex.value, now.value)
     const def = HABITATS.find((habitat) => habitat.key === key)!
     return habitatHealth(def, artQueue.value, artQueueError.value, now.value)
   }
@@ -253,14 +259,45 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     }
   }
 
+  async function refreshPlex() {
+    if (!userStore.isAdmin || plexLoading.value) return
+    const version = ++plexVersion
+    const actor = userStore.userId
+    const current = () => version === plexVersion && userStore.isAdmin && userStore.userId === actor
+    plexLoading.value = true
+    try {
+      const res = await performFetch<PlexSummary>(
+        '/api/serendipity/plex',
+        { method: 'GET', cache: 'no-store', redirect: 'error' },
+        1,
+        10_000,
+      )
+      if (!current()) return
+      if (res.success && res.data) plex.value = res.data
+      else plex.value = plexFailure(res.status === 401 || res.status === 403 ? 'unauthorized' : 'unavailable', null)
+    } catch {
+      if (current()) plex.value = plexFailure('unavailable', null)
+    } finally {
+      if (current()) {
+        plexLoading.value = false
+        now.value = Date.now()
+      }
+    }
+  }
+
+  function refreshHabitats() {
+    void refreshArtQueue()
+    void refreshPlex()
+  }
+
   function startPolling() {
     if (!import.meta.client || pollTimer) return
     void loadLayout()
-    void refreshArtQueue()
+    refreshHabitats()
     pollTimer = setInterval(() => {
       now.value = Date.now()
       if (document.hidden) return
-      void refreshArtQueue()
+      refreshHabitats()
     }, ART_QUEUE_POLL_MS)
   }
 
@@ -273,6 +310,9 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     stopPolling()
     flushSave()
     requestVersion++
+    plexVersion++
+    plex.value = null
+    plexLoading.value = false
     layoutVersion++
     editedDevices.clear()
     pending.clear()
@@ -297,6 +337,10 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     artQueue,
     artQueueError,
     artQueueLoading,
+    plex,
+    plexLoading,
+    refreshPlex,
+    refreshHabitats,
     layoutError,
     now,
     health,

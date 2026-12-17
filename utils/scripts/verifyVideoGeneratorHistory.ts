@@ -3,6 +3,11 @@ import { existsSync, readFileSync } from 'node:fs'
 import type { ArtJob } from '~/prisma/generated/prisma/client'
 import { privateVideoInput, videoDraftIntent } from '../serendipityVideo'
 import {
+  clearPendingVideoReceipt,
+  readPendingVideoReceipt,
+  savePendingVideoReceipt,
+} from '../videoReceiptStorage'
+import {
   summarizeVideoGeneratorJob,
   videoGeneratorMetadata,
 } from '../../server/utils/videoGeneratorJobs'
@@ -219,6 +224,36 @@ const workbench = readFileSync(
 assert.match(workbench, /@submit.prevent="submit"/)
 assert.match(workbench, /video.generatePrivate\(/)
 assert.doesNotMatch(workbench, /localStorage|sessionStorage/)
+const receiptEntries = new Map<string, string>()
+const receiptStorage = {
+  getItem: (key: string) => receiptEntries.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    receiptEntries.set(key, value)
+  },
+  removeItem: (key: string) => {
+    receiptEntries.delete(key)
+  },
+}
+const receiptKey = privateVideo.requestKey
+const otherKey = 'video-generator:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+assert.equal(savePendingVideoReceipt(receiptStorage, 1, receiptKey), true)
+assert.equal(readPendingVideoReceipt(receiptStorage, 1), receiptKey)
+assert.equal(readPendingVideoReceipt(receiptStorage, 2), '')
+assert.equal(savePendingVideoReceipt(receiptStorage, 1, otherKey), false)
+assert.equal(clearPendingVideoReceipt(receiptStorage, 1, otherKey), false)
+assert.equal(savePendingVideoReceipt(receiptStorage, 2, otherKey), true)
+assert.equal(
+  savePendingVideoReceipt(receiptStorage, 3, 'a private prompt'),
+  false,
+)
+assert.deepEqual([...receiptEntries.values()], [receiptKey, otherKey])
+assert.equal(clearPendingVideoReceipt(receiptStorage, 1, receiptKey), true)
+assert.equal(readPendingVideoReceipt(receiptStorage, 1), '')
+assert.equal(readPendingVideoReceipt(receiptStorage, 2), otherKey)
+assert.throws(() => readPendingVideoReceipt(receiptStorage, -1))
+assert.match(store, /window\.sessionStorage/)
+assert.match(store, /if \(!persistPendingReceipt\(account, requestKey\)\)/)
+assert.match(store, /forgetPendingReceipt\(account, requestKey\)/)
 assert.match(queue, /WAN TI2V for prompt-only video/)
 assert.match(recent, /viewerShowsMature\(preference\)/)
 assert.match(recent, /filter === 'mature'/)

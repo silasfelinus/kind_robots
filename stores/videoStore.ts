@@ -8,6 +8,11 @@
 // focused surface.
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
+import {
+  clearPendingVideoReceipt,
+  readPendingVideoReceipt,
+  savePendingVideoReceipt,
+} from '@/utils/videoReceiptStorage'
 import { reactive, computed, ref, watch } from 'vue'
 import type { ArtImage } from '~/prisma/generated/prisma/client'
 import { performFetch } from '@/stores/utils'
@@ -202,6 +207,43 @@ export const useVideoStore = defineStore('videoStore', () => {
   const submissionMessage = ref('')
   let accountRevision = 0
 
+  function restorePendingReceipt(account: number): void {
+    if (!import.meta.client || pendingReceipts.has(account)) return
+    try {
+      const key = readPendingVideoReceipt(window.sessionStorage, account)
+      if (key) pendingReceipts.set(account, key)
+    } catch {
+      // A submission must still pass the storage preflight below.
+    }
+  }
+
+  function persistPendingReceipt(account: number, key: string): boolean {
+    if (!import.meta.client) return false
+    try {
+      if (!savePendingVideoReceipt(window.sessionStorage, account, key)) {
+        restorePendingReceipt(account)
+        return false
+      }
+      pendingReceipts.set(account, key)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function forgetPendingReceipt(account: number, key: string): boolean {
+    if (pendingReceipts.get(account) !== key || !import.meta.client)
+      return false
+    try {
+      if (!clearPendingVideoReceipt(window.sessionStorage, account, key))
+        return false
+      pendingReceipts.delete(account)
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const selectedJob = computed(
     () => history.jobs.find((job) => job.id === history.selectedJobId) ?? null,
   )
@@ -257,7 +299,7 @@ export const useVideoStore = defineStore('videoStore', () => {
 
   watch(
     activeAccount,
-    () => {
+    (account) => {
       accountRevision += 1
       reset()
       history.jobs = []
@@ -277,8 +319,9 @@ export const useVideoStore = defineStore('videoStore', () => {
       recoveringSubmission.value = false
       submissionMissing.value = false
       submissionMessage.value = ''
+      if (account !== null) restorePendingReceipt(account)
     },
-    { flush: 'sync' },
+    { immediate: true, flush: 'sync' },
   )
 
   async function enqueue(
@@ -448,12 +491,19 @@ export const useVideoStore = defineStore('videoStore', () => {
     privateStudio = false,
   ): Promise<void> {
     const account = activeAccount.value
-    if (account === null || pendingSubmissionKey.value) return
+    if (account === null) return
+    restorePendingReceipt(account)
+    if (pendingSubmissionKey.value) return
     const revision = accountRevision
     const requestKey = privateStudio
       ? `serendipity-video:${crypto.randomUUID()}`
       : `video-generator:${crypto.randomUUID()}`
-    pendingReceipts.set(account, requestKey)
+    if (!persistPendingReceipt(account, requestKey)) {
+      state.status = 'error'
+      state.error =
+        'Cannot save a recoverable receipt in this tab. No render was submitted.'
+      return
+    }
     submittingAccounts.add(account)
     submissionMissing.value = false
     submissionMessage.value = 'Submitting one render request…'
@@ -481,8 +531,9 @@ export const useVideoStore = defineStore('videoStore', () => {
           'Submission not confirmed. Check the original receipt before generating again.'
         throw new Error(submissionMessage.value)
       }
-      pendingReceipts.delete(account)
-      submissionMessage.value = ''
+      submissionMessage.value = forgetPendingReceipt(account, requestKey)
+        ? ''
+        : 'Render accepted. Receipt cleanup failed; check the original receipt before submitting again.'
       submittedJobId = jobId
       state.jobId = jobId
       history.selectedJobId = jobId
@@ -580,8 +631,9 @@ export const useVideoStore = defineStore('videoStore', () => {
           'No receipt found yet. A delayed submission could still appear.'
         return
       }
-      pendingReceipts.delete(account)
-      submissionMessage.value = ''
+      submissionMessage.value = forgetPendingReceipt(account, requestKey)
+        ? ''
+        : 'Render found. Receipt cleanup failed; try checking again.'
       history.selectedJobId = receipt.jobId
       history.notice = `Recovered render #${receipt.jobId}.`
       await fetchJobs(1)
@@ -603,7 +655,10 @@ export const useVideoStore = defineStore('videoStore', () => {
       submissionInFlight.value
     )
       return
-    pendingReceipts.delete(account)
+    if (!forgetPendingReceipt(account, pendingSubmissionKey.value)) {
+      submissionMessage.value = 'Could not clear the saved receipt. Try again.'
+      return
+    }
     submissionMissing.value = false
     submissionMessage.value = ''
     history.notice =
@@ -670,6 +725,7 @@ export const useVideoStore = defineStore('videoStore', () => {
 
   async function fetchJobs(page = history.page): Promise<void> {
     if (history.loading || activeAccount.value === null) return
+    restorePendingReceipt(activeAccount.value)
     const revision = accountRevision
     history.loading = true
     history.error = ''

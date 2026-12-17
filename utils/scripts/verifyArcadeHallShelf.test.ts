@@ -160,7 +160,30 @@ assert.match(
   /againstmalaria\.com\/amibot/,
   'the AMI link stays in the hall',
 )
+for (const asset of [
+  'arcade-hall-backdrop',
+  'cabinet-marquee',
+  'cabinet-bezel',
+  'cabinet-control-panel',
+  'cabinet-side-art',
+]) {
+  assert.ok(
+    hall.includes(`/images/arcade/${asset}.webp`),
+    `the hall uses the original ${asset} painting`,
+  )
+}
+assert.match(hall, /class="arcade-hall-scroll kr-scroll"/)
+assert.match(hall, /<details class="arcade-mini-info">/)
+assert.match(hall, /\.arcade-hall-scroll\s*\{[^}]*overflow: auto/)
+assert.match(hall, /class="arcade-mini-controls"/)
+assert.match(hall, /:aria-label="`Play \$\{game.title\}`"/)
+
 const page = readFileSync('pages/play/arcade/index.vue', 'utf8')
+assert.match(page, /:class="\{ 'max-w-7xl': slug \}"/)
+assert.doesNotMatch(page, /class="kr-pane-scroll">\s*<ArcadeHall/)
+// The artwork is anchored to the bounded hall, not its scrolling contents.
+assert.ok(hall.indexOf('class="arcade-hall-backdrop"') <
+  hall.indexOf('class="arcade-hall-scroll kr-scroll"'))
 assert.match(
   page,
   /@scored="runScore = \$event"/,

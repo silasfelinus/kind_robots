@@ -27,158 +27,166 @@
       </div>
     </section>
 
-    <ul class="arcade-row" aria-label="Cabinets">
-      <li v-for="game in games" :key="game.slug" class="flex flex-col">
-        <NuxtLink
-          :to="hallLink(game)"
-          class="arcade-mini"
-          :class="{
-            'arcade-mini--showcase':
-              game.shelf === 'showcase' || isFeaturedCabinet(game),
-          }"
-          :style="{ '--arcade-accent': game.accent }"
-        >
-          <span class="arcade-mini-marquee">{{ game.title }}</span>
-          <span class="arcade-mini-screen">
-            <img
-              v-if="brokenArt[game.slug] !== 'none'"
-              :src="brokenArt[game.slug] ? FALLBACK_ART : game.titleArt"
-              :alt="`${game.title} title screen`"
-              class="arcade-mini-art"
-              loading="lazy"
-              @error="onArtError(game.slug)"
-            />
-            <span
-              v-if="isGrowingCabinet(game)"
-              class="arcade-mini-stamp"
-              data-testid="arcade-growing-stamp"
-              title="Playable now; new stages are still being added"
-              >Growing</span
-            >
-            <span class="arcade-mini-press">Press start</span>
-          </span>
-          <span class="arcade-mini-panel">
-            <span class="arcade-mini-riff">Riffs on {{ game.riffsOn }}</span>
-            <span class="arcade-mini-blurb">
-              {{ shortArcadeBlurb(game.blurb) }}
-            </span>
-            <span v-if="game.maxPlausibleScore > 0" class="arcade-mini-score">
-              {{ topLine(game.slug) }}
-            </span>
-            <span v-if="!isHallPreview(game)" class="arcade-mini-score">
-              {{ ratingLine(game.slug) }}
-            </span>
-            <span v-if="achievementLine(game.slug)" class="arcade-mini-score">
-              {{ achievementLine(game.slug) }}
-            </span>
-            <span class="arcade-mini-play">Play</span>
-          </span>
-        </NuxtLink>
-        <button
-          v-if="!isHallPreview(game)"
-          type="button"
-          class="btn btn-ghost btn-sm mt-2 text-amber-200"
-          @click="
-            selectedReview = selectedReview === game.slug ? '' : game.slug
-          "
-        >
-          {{
-            selectedReview === game.slug
-              ? 'Hide reviews'
-              : 'Rate & read reviews'
-          }}
-        </button>
-      </li>
-      <li v-for="soon in comingSoon" :key="soon.slug">
-        <div
-          class="arcade-mini arcade-mini-soon"
-          :style="{ '--arcade-accent': soon.accent }"
-        >
-          <span class="arcade-mini-marquee">{{ soon.title }}</span>
-          <span class="arcade-mini-screen">
-            <img
-              v-if="soon.titleArt && !brokenArt[soon.slug]"
-              :src="soon.titleArt"
-              :alt="`${soon.title} title screen`"
-              class="arcade-mini-art"
-              loading="lazy"
-              @error="brokenArt[soon.slug] = 'none'"
-            />
-            <span class="arcade-mini-press">Coming soon</span>
-          </span>
-          <span class="arcade-mini-panel">
-            <span class="arcade-mini-riff">Riffs on {{ soon.riffsOn }}</span>
-            <span class="arcade-mini-blurb">
-              Being built now. New cabinets arrive as the robots finish them.
-            </span>
-          </span>
-        </div>
-      </li>
-    </ul>
-
-    <ArcadeReviews v-if="selectedReview" :game="selectedReview" />
-
-    <section class="arcade-fame" aria-labelledby="arcade-fame-title">
-      <h2 id="arcade-fame-title" class="arcade-fame-title">Hall of fame</h2>
-      <p class="arcade-fame-lede">
-        Every board is global: one high-score list per cabinet for everyone who
-        plays, updated the moment a score lands.
-        <span v-if="store.pendingCount">
-          {{ store.pendingCount }}
-          {{ store.pendingCount === 1 ? 'score' : 'scores' }} from this device
-          will join the boards as soon as the score server answers.
-        </span>
-      </p>
-      <ol class="arcade-fame-grid">
-        <li
-          v-for="game in scoredGames"
-          :key="game.slug"
-          class="arcade-fame-card"
-        >
+    <div class="arcade-hall-scroll kr-scroll">
+      <ul class="arcade-row" aria-label="Cabinets">
+        <li v-for="game in games" :key="game.slug" class="arcade-machine">
           <NuxtLink
             :to="hallLink(game)"
-            class="arcade-fame-game"
+            class="arcade-mini"
+            :aria-label="`Play ${game.title}`"
+            :class="{
+              'arcade-mini--showcase':
+                game.shelf === 'showcase' || isFeaturedCabinet(game),
+            }"
             :style="{ '--arcade-accent': game.accent }"
           >
-            {{ game.title }}
-          </NuxtLink>
-          <ol v-if="fame(game.slug)?.top.length" class="arcade-fame-top">
-            <li
-              v-for="(row, index) in fame(game.slug)?.top"
-              :key="`${game.slug}-${index}`"
-            >
-              <span class="arcade-fame-who">
-                {{ index + 1 }}. {{ row.initials }}
-                <span v-if="row.username" class="arcade-fame-user">{{
-                  row.username
-                }}</span>
-              </span>
-              <span>{{ row.score.toLocaleString('en-US') }}</span>
-            </li>
-          </ol>
-          <p v-else class="arcade-fame-empty">No scores yet. Be the first!</p>
-          <p class="arcade-fame-meta">
-            <span v-if="fame(game.slug)?.todayBest">
-              Today: {{ formatChampion(fame(game.slug)?.todayBest) }}
+            <span class="arcade-mini-marquee">{{ game.title }}</span>
+            <span class="arcade-mini-screen">
+              <img
+                v-if="brokenArt[game.slug] !== 'none'"
+                :src="brokenArt[game.slug] ? FALLBACK_ART : game.titleArt"
+                :alt="`${game.title} title screen`"
+                class="arcade-mini-art"
+                loading="lazy"
+                @error="onArtError(game.slug)"
+              />
+              <span
+                v-if="isGrowingCabinet(game)"
+                class="arcade-mini-stamp"
+                data-testid="arcade-growing-stamp"
+                title="Playable now; new stages are still being added"
+                >Growing</span
+              >
+              <span class="arcade-mini-press">Press start</span>
             </span>
-            <span v-else>Today: open</span>
-            <span>{{ playsLabel(fame(game.slug)?.plays ?? 0) }}</span>
-          </p>
+            <span class="arcade-mini-controls" aria-hidden="true">
+              <span class="arcade-mini-play">Play</span>
+            </span>
+          </NuxtLink>
+          <details class="arcade-mini-info">
+            <summary>Game info</summary>
+            <div class="arcade-mini-panel">
+              <span class="arcade-mini-riff">Riffs on {{ game.riffsOn }}</span>
+              <span class="arcade-mini-blurb">
+                {{ shortArcadeBlurb(game.blurb) }}
+              </span>
+              <span v-if="game.maxPlausibleScore > 0" class="arcade-mini-score">
+                {{ topLine(game.slug) }}
+              </span>
+              <span v-if="!isHallPreview(game)" class="arcade-mini-score">
+                {{ ratingLine(game.slug) }}
+              </span>
+              <span v-if="achievementLine(game.slug)" class="arcade-mini-score">
+                {{ achievementLine(game.slug) }}
+              </span>
+            </div>
+            <button
+            v-if="!isHallPreview(game)"
+            type="button"
+            class="btn btn-ghost btn-sm mt-2 text-amber-200"
+            @click="
+              selectedReview = selectedReview === game.slug ? '' : game.slug
+            "
+          >
+            {{
+              selectedReview === game.slug
+                ? 'Hide reviews'
+                : 'Rate & read reviews'
+            }}
+            </button>
+          </details>
         </li>
-      </ol>
-    </section>
+        <li v-for="soon in comingSoon" :key="soon.slug">
+          <div
+            class="arcade-mini arcade-mini-soon"
+            :style="{ '--arcade-accent': soon.accent }"
+          >
+            <span class="arcade-mini-marquee">{{ soon.title }}</span>
+            <span class="arcade-mini-screen">
+              <img
+                v-if="soon.titleArt && !brokenArt[soon.slug]"
+                :src="soon.titleArt"
+                :alt="`${soon.title} title screen`"
+                class="arcade-mini-art"
+                loading="lazy"
+                @error="brokenArt[soon.slug] = 'none'"
+              />
+              <span class="arcade-mini-press">Coming soon</span>
+            </span>
+            <span class="arcade-mini-panel">
+              <span class="arcade-mini-riff">Riffs on {{ soon.riffsOn }}</span>
+              <span class="arcade-mini-blurb">
+                Being built now. New cabinets arrive as the robots finish them.
+              </span>
+            </span>
+          </div>
+        </li>
+      </ul>
 
-    <p class="arcade-hall-footnote">
-      Butterfly Blaster plays for AMI, our Anti-Malaria Intelligence. Real bed
-      nets protect real villages:
-      <a
-        href="https://againstmalaria.com/amibot"
-        target="_blank"
-        rel="noopener"
-        class="arcade-link"
-        >help AMI buy one</a
-      >.
-    </p>
+      <ArcadeReviews v-if="selectedReview" :game="selectedReview" />
+
+      <section class="arcade-fame" aria-labelledby="arcade-fame-title">
+        <h2 id="arcade-fame-title" class="arcade-fame-title">Hall of fame</h2>
+        <p class="arcade-fame-lede">
+          Every board is global: one high-score list per cabinet for everyone who
+          plays, updated the moment a score lands.
+          <span v-if="store.pendingCount">
+            {{ store.pendingCount }}
+            {{ store.pendingCount === 1 ? 'score' : 'scores' }} from this device
+            will join the boards as soon as the score server answers.
+          </span>
+        </p>
+        <ol class="arcade-fame-grid">
+          <li
+            v-for="game in scoredGames"
+            :key="game.slug"
+            class="arcade-fame-card"
+          >
+            <NuxtLink
+              :to="hallLink(game)"
+              class="arcade-fame-game"
+              :style="{ '--arcade-accent': game.accent }"
+            >
+              {{ game.title }}
+            </NuxtLink>
+            <ol v-if="fame(game.slug)?.top.length" class="arcade-fame-top">
+              <li
+                v-for="(row, index) in fame(game.slug)?.top"
+                :key="`${game.slug}-${index}`"
+              >
+                <span class="arcade-fame-who">
+                  {{ index + 1 }}. {{ row.initials }}
+                  <span v-if="row.username" class="arcade-fame-user">{{
+                    row.username
+                  }}</span>
+                </span>
+                <span>{{ row.score.toLocaleString('en-US') }}</span>
+              </li>
+            </ol>
+            <p v-else class="arcade-fame-empty">No scores yet. Be the first!</p>
+            <p class="arcade-fame-meta">
+              <span v-if="fame(game.slug)?.todayBest">
+                Today: {{ formatChampion(fame(game.slug)?.todayBest) }}
+              </span>
+              <span v-else>Today: open</span>
+              <span>{{ playsLabel(fame(game.slug)?.plays ?? 0) }}</span>
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <p class="arcade-hall-footnote">
+        Butterfly Blaster plays for AMI, our Anti-Malaria Intelligence. Real bed
+        nets protect real villages:
+        <a
+          href="https://againstmalaria.com/amibot"
+          target="_blank"
+          rel="noopener"
+          class="arcade-link"
+          >help AMI buy one</a
+        >.
+      </p>
+    </div>
   </div>
 </template>
 
@@ -316,8 +324,10 @@ onMounted(async () => {
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: clamp(1rem, 3vw, 2rem);
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(0.5rem, 2vw, 1.5rem);
   border-radius: 1.5rem;
   overflow: hidden;
   background: linear-gradient(180deg, #0b0620, #2e1065 70%, #4a044e);
@@ -336,8 +346,8 @@ onMounted(async () => {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(11, 6, 32, 0.55),
-    rgba(11, 6, 32, 0.85)
+    rgba(11, 6, 32, 0.12),
+    rgba(11, 6, 32, 0.28)
   );
 }
 
@@ -345,13 +355,28 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 42%;
+}
+
+.arcade-hall-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.35rem 1rem;
+  scrollbar-gutter: stable;
 }
 
 .arcade-hall-intro {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  max-width: 46rem;
+  flex: 0 0 auto;
+  min-height: clamp(7rem, 20vh, 13rem);
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #0b0620d9, transparent 85%);
 }
 
 .arcade-hall-actions {
@@ -377,22 +402,34 @@ onMounted(async () => {
 
 .arcade-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.arcade-machine {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .arcade-mini {
   --arcade-accent: #f472b6;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  border-radius: 1rem 1rem 0.5rem 0.5rem;
+  min-width: 0;
+  border-radius: 1.1rem 1.1rem 0.5rem 0.5rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #312e81, #1e1b4b);
-  border: 2px solid #a78bfa;
+  background:
+    linear-gradient(90deg, #09051b66, transparent 22%, transparent 78%, #09051b88),
+    url('/images/arcade/cabinet-side-art.webp') center / cover no-repeat,
+    #1e1b4b;
+  border: 3px solid var(--arcade-accent);
+  border-bottom-width: 6px;
   box-shadow: 0 0 18px color-mix(in srgb, var(--arcade-accent) 40%, transparent);
   color: inherit;
   text-decoration: none;
@@ -425,13 +462,13 @@ a.arcade-mini:focus-visible {
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: linear-gradient(
-    90deg,
-    #0d9488,
-    #7c3aed 35%,
-    #db2777 70%,
-    #f59e0b
-  );
+  min-height: 3.5rem;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, #140b32b3, #140b3266, #140b32b3),
+    url('/images/arcade/cabinet-marquee.webp') center / cover no-repeat,
+    var(--arcade-accent);
   border-bottom: 3px solid #fde68a;
   text-shadow:
     0 0 6px var(--arcade-accent),
@@ -443,19 +480,24 @@ a.arcade-mini:focus-visible {
   display: grid;
   place-items: end center;
   aspect-ratio: 4 / 3;
-  margin: 0.75rem;
+  margin: 0.7rem 0.65rem 0.3rem;
+  border: 5px solid #120b2a;
   border-radius: 0.75rem;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #4c1d95, #0b0620 80%);
+  background:
+    url('/images/arcade/cabinet-bezel.webp') center / cover no-repeat,
+    radial-gradient(circle at 50% 35%, #4c1d95, #0b0620 80%);
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
 }
 
 .arcade-mini-art {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  border-radius: 0.4rem;
+  background: #100820;
 }
 
 .arcade-mini-press {
@@ -490,6 +532,31 @@ a.arcade-mini:focus-visible {
   border-color: #fde68a;
 }
 
+.arcade-mini-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: clamp(4rem, 7vw, 6rem);
+  padding: 0.5rem;
+  background:
+    url('/images/arcade/cabinet-control-panel.webp') center / cover no-repeat,
+    linear-gradient(135deg, #27124b, var(--arcade-accent));
+  border-top: 2px solid var(--arcade-accent);
+}
+
+.arcade-mini-info {
+  border-radius: 0.5rem;
+  background: #130c2ae8;
+  color: #f5f3ff;
+}
+
+.arcade-mini-info summary {
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: #fde68a;
+}
+
 .arcade-mini-panel {
   display: flex;
   flex: 1;
@@ -506,7 +573,6 @@ a.arcade-mini:focus-visible {
 }
 
 .arcade-mini-blurb {
-  flex: 1;
   font-size: 0.9rem;
   line-height: 1.45;
   color: #ede9fe;
@@ -535,6 +601,10 @@ a.arcade-mini:focus-visible {
 }
 
 .arcade-fame {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #0b0620d9;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -635,7 +705,10 @@ a.arcade-mini:focus-visible {
 }
 
 .arcade-hall-footnote {
-  margin: 0;
+  margin: 1rem 0 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #0b0620d9;
   font-size: 0.9rem;
   color: #e9d5ff;
 }

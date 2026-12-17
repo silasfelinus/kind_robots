@@ -184,6 +184,11 @@ function measureRestingHand() {
     const rules = card.querySelector('.ccf-rules')
     return rules && Number(getComputedStyle(rules).opacity) > 0.95
   })
+  const fillHeight = !!tray && boxes.every((box) => box.height >= tray.height - 16)
+  const noToggle = !document.querySelector('[data-testid="clash-hand-toggle"]')
+  const narrow = window.innerWidth <= 690
+  const lane = document.querySelector('.clash-slot')?.getBoundingClientRect()
+  const nearSquare = !narrow || (!!lane && lane.height <= lane.width * 1.2)
   const overlapping = boxes.some((box, i) =>
     boxes
       .slice(i + 1)
@@ -208,12 +213,18 @@ function measureRestingHand() {
       !overlapping &&
       !outsideTray &&
       rulesVisible &&
+      fillHeight &&
+      noToggle &&
+      nearSquare &&
       hiddenStats.length === 0,
     count: cards.length,
     clipped: clipped.map((card) => card.dataset.testid),
     overlapping,
     outsideTray,
     rulesVisible,
+    fillHeight,
+    noToggle,
+    nearSquare,
     hiddenStats,
   }
 }
@@ -435,6 +446,12 @@ try {
       const fan = await page.evaluate(measureRestingHand)
       console.log(vp.name + '-resting-hand: ' + JSON.stringify(fan))
       if (!fan.ok) failures += 1
+      if (vp.width >= 1000) {
+        await page.locator('.cxh-select').first().hover()
+        await page.getByTestId('clash-peek').waitFor({ state: 'visible' })
+        await page.mouse.move(8, 8)
+        await page.getByTestId('clash-peek').waitFor({ state: 'hidden' })
+      }
       const openFight = await page.evaluate(measureFightHitTarget)
       console.log(vp.name + '-open-hand-fight: ' + JSON.stringify(openFight))
       if (!openFight.ok) failures += 1

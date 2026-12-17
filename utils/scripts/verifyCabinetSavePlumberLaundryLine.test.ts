@@ -28,6 +28,17 @@ import {
   nodeReachable,
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
+import {
+  LAUNDRY_ART,
+  laundryArt,
+  laundryBackdropArt,
+  laundryLineSlots,
+} from '../arcade/games/savePlumberArt'
+import {
+  LAUNDRY_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+} from '../arcade/games/savePlumberArtDelivery'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import type { ArcadeButton } from '../arcade/types'
@@ -535,3 +546,43 @@ console.log('Laundry Wildwater: Washday Wind sails and Pearl')
   assert.equal(modeOf(run), 'play')
 }
 console.log('Laundry final Test: three line dodges required, no roof bypass')
+
+// Exact keeper provenance and display geometry are independent of physics.
+{
+  const expected = {
+    laundryRooftops: [84058, 290348, 'laundry-line-rooftops'],
+    laundryDryingLoft: [84059, 290349, 'laundry-drying-loft'],
+    laundryWashingLine: [84060, 290350, 'laundry-washing-line'],
+    laundryFloatingSail: [84061, 290351, 'laundry-floating-sail'],
+  } as const
+  assert.deepEqual(Object.keys(LAUNDRY_DELIVERY_CANDIDATES), Object.keys(expected))
+  for (const [name, [job, image, slug]] of Object.entries(expected)) {
+    const key = name as keyof typeof expected
+    const keeper = LAUNDRY_DELIVERY_CANDIDATES[key]
+    assert.deepEqual(keeper, {
+      job,
+      image,
+      path: `/images/arcade/save-the-plumber/props/${slug}.webp`,
+    })
+    assert.equal(PLUMBER_DELIVERY_ART[key], keeper)
+    assert.ok(!parsePlumberKeeperKeys(undefined).includes(key))
+  }
+  assert.equal(laundryArt('7-4'), null, 'castle is not laundry')
+  assert.equal(laundryArt(def.code), LAUNDRY_ART)
+  assert.equal(laundryBackdropArt(def.code, false), LAUNDRY_ART.roofs)
+  assert.equal(laundryBackdropArt(def.code, true), LAUNDRY_ART.loft)
+  assert.equal(laundryBackdropArt('7-4', true), null)
+  for (const inLoft of [false, true]) {
+    const lines = inLoft ? L.loft.lines : [...L.lines, L.testLine]
+    assert.deepEqual(
+      laundryLineSlots(inLoft),
+      lines.map(({ from, to, row }) => ({
+        x: from * TILE,
+        y: row * TILE + 2,
+        w: (to - from + 1) * TILE,
+        h: TILE,
+      })),
+    )
+  }
+  console.log('Laundry Line Leap reviewed art keepers: OK')
+}

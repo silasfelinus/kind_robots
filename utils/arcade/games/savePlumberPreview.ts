@@ -691,6 +691,7 @@ type Platform = {
     | 'crate'
     | 'echo'
     | 'cup'
+    | 'clock-hand'
   x: number
   y: number
   w: number
@@ -705,6 +706,7 @@ type Platform = {
   /** An Airship Sorting Yard deck crate (StageDef.sortingCrates). */
   sorting?: SortingCrate
   trapeze?: { radius: number; period: number }
+  clockHand?: { radius: number; period: number; phase: number; started: number }
   /** Sound Made Solid: a ring-wave's footstep (its centre, base and birth). */
   echo?: { x: number; y: number; born: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
@@ -10811,6 +10813,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.steeping) this.floatTeaCups(wild.steeping)
+    if (wild.clockHands) this.startClockHands(wild.clockHands)
     if (wild.tilt) {
       for (const { col, row } of wild.tilt.ramps)
         this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
@@ -10886,6 +10889,28 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     playPlumberCue(this.sound, 'portal')
     return true
+  }
+
+  private startClockHands(clock: NonNullable<WildwaterDef['clockHands']>) {
+    for (const hand of clock.hands) {
+      const deck: Platform = {
+        kind: 'clock-hand',
+        x: 0,
+        y: 0,
+        w: TILE * 3,
+        baseX: (clock.col + 0.5) * TILE,
+        baseY: clock.row * TILE,
+        sign: 1,
+        dx: 0,
+        dy: 0,
+        clockHand: { ...hand, started: this.tick - this.clockStoppedTicks },
+      }
+      const at = this.platformAt(deck, this.tick - this.clockStoppedTicks)
+      deck.x = at.x
+      deck.y = at.y
+      this.platforms.push(deck)
+    }
+    this.sound.play('blip')
   }
 
   /** Steeping: every floating cup rests on the tea as a boat deck. */
@@ -11265,6 +11290,13 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
+    if (this.wildwater?.clockHands) {
+      if (this.riding?.kind === 'clock-hand') {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((p) => p.kind !== 'clock-hand')
+    }
     if (this.platforms.some((p) => p.kind === 'cup')) {
       // Steeping: the tea drains and the cups settle back onto their shelves.
       if (this.riding?.kind === 'cup') {
@@ -15156,6 +15188,14 @@ export class PlumberRun implements ArcadeGameInstance {
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
     if (p.echo) return this.ringWaveAt(p, t)
+    if (p.clockHand) {
+      const { radius, period, phase, started } = p.clockHand
+      const angle = (2 * Math.PI * (t - started)) / period + phase
+      return {
+        x: p.baseX + Math.sin(angle) * radius * TILE - p.w / 2,
+        y: p.baseY + Math.cos(angle) * radius * TILE,
+      }
+    }
     if (p.trapeze) {
       const { radius, period } = p.trapeze
       const angle = 0.4 * Math.sin((2 * Math.PI * t) / period)
@@ -21359,6 +21399,22 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.kind === 'ghost') {
         this.renderGhostShip(g, p)
+        continue
+      }
+      if (p.kind === 'clock-hand') {
+        g.strokeStyle = '#b48b50'
+        g.lineWidth = 5
+        g.beginPath()
+        g.moveTo(p.baseX, p.baseY)
+        g.lineTo(p.x + p.w / 2, p.y + 4)
+        g.stroke()
+        g.fillStyle = '#f6cc83'
+        g.fillRect(p.x, p.y, p.w, 6)
+        g.fillStyle = '#624533'
+        g.fillRect(p.x + 3, p.y + 3, p.w - 6, 3)
+        g.beginPath()
+        g.arc(p.baseX, p.baseY, 6, 0, Math.PI * 2)
+        g.fill()
         continue
       }
       if (p.kind === 'cup') {

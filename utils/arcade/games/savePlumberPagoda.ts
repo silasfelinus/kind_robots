@@ -1,27 +1,40 @@
 import type { StageDef } from './savePlumberLevels'
 
-export const PAGODA_TIER_WIDTH = 40
+export const PAGODA_TIER_WIDTH = 112
+const ORIGINAL_TIER_WIDTH = 40
+const tierCol = (col: number) =>
+  Math.floor(col / ORIGINAL_TIER_WIDTH) * PAGODA_TIER_WIDTH +
+  (col % ORIGINAL_TIER_WIDTH)
+const arenaCol = (col: number) =>
+  col + PAGODA_TIERS.length * (PAGODA_TIER_WIDTH - ORIGINAL_TIER_WIDTH)
 export const PAGODA_TIERS = [21, 19, 17, 15, 13].map((floor, index) => ({
   from: index * PAGODA_TIER_WIDTH,
   floor,
   vent: index * PAGODA_TIER_WIDTH + 16,
+  crossings: [48, 74, 100].map((offset) =>
+    index * PAGODA_TIER_WIDTH + offset,
+  ),
+  gaps: [60, 86].map((offset) => ({
+    from: index * PAGODA_TIER_WIDTH + offset,
+    to: index * PAGODA_TIER_WIDTH + offset + 2,
+  })),
 }))
 
 export const PAGODA_CHECKPOINT = PAGODA_TIERS[2]!.from + 7
 export const PAGODA_EAVES = {
-  lower: { from: 143, to: 148, row: 13 },
-  upper: { from: 148, to: 154, row: 11 },
-  gear: 151,
+  lower: { from: tierCol(143), to: tierCol(148), row: 13 },
+  upper: { from: tierCol(148), to: tierCol(154), row: 11 },
+  gear: tierCol(151),
 }
-export const PAGODA_APPROACH_END = 195
+export const PAGODA_APPROACH_END = PAGODA_TIERS.length * PAGODA_TIER_WIDTH - 5
 export const PAGODA_BELL_LOFT = {
-  ladder: 181,
+  ladder: tierCol(181),
   floor: 7,
-  from: 179,
-  to: 188,
+  from: tierCol(179),
+  to: tierCol(188),
   roof: 3,
-  heart: 180,
-  tokens: [182, 184, 186],
+  heart: tierCol(180),
+  tokens: [182, 184, 186].map(tierCol),
 }
 
 // Wildwater, "Steeping": a Wild Tap on the third tier past its kettle vent.
@@ -29,21 +42,22 @@ export const PAGODA_BELL_LOFT = {
 // tier's wall, and the floating cups become boats that carry her up to the
 // Pearl, far above any ordinary jump from the tier.
 export const PAGODA_STEEPING = {
-  tap: { col: 102, row: 17 },
-  pearl: { col: 113, row: 4 },
-  tea: { from: 104, to: 118, top: 5, bottom: 16, rise: 240 },
+  tap: { col: tierCol(102), row: 17 },
+  pearl: { col: tierCol(113), row: 4 },
+  tea: { from: tierCol(104), to: tierCol(118), top: 5, bottom: 16, rise: 240 },
   cups: [
-    { col: 105, width: 3 },
-    { col: 112, width: 3 },
+    { col: tierCol(105), width: 3 },
+    { col: tierCol(112), width: 3 },
   ],
 }
 
 function pagodaCell(col: number, row: number): string {
   const tier = PAGODA_TIERS[Math.floor(col / PAGODA_TIER_WIDTH)]!
+  if (tier.gaps.some((gap) => col >= gap.from && col <= gap.to)) return '.'
   if (row >= tier.floor) return '#'
   if (row === tier.floor - 1) {
     if (col === 2) return '@'
-    if (col === tier.vent) return '^'
+    if (col === tier.vent || tier.crossings.includes(col)) return '^'
     if (col === PAGODA_CHECKPOINT) return 'K'
     if (col === PAGODA_APPROACH_END) return 'G'
     if (col % 8 === 0) return 'o'
@@ -86,11 +100,11 @@ export const PAGODA_APPROACH: StageDef = {
 
 // The encounter extends the approach into the full campaign fortress.
 export const STEEPWELL_ARENA = {
-  gate: 202,
-  boss: 224,
+  gate: arenaCol(202),
+  boss: arenaCol(224),
   floor: 13,
-  end: 244,
-  boil: [210, 218, 226, 234],
+  end: arenaCol(244),
+  boil: [210, 218, 226, 234].map(arenaCol),
 }
 
 // Test, "steam-timed tiers": beaten, Sir Steepwell opens the arena's east
@@ -103,10 +117,15 @@ export const PAGODA_STEAM_TEST = {
     { from: 254, to: 263, floor: 12, vents: [259] },
     { from: 264, to: 273, floor: 11, vents: [269] },
     { from: 274, to: 291, floor: 10, vents: [278, 282] },
-  ],
-  tokens: [246, 256, 266, 286],
-  goal: 288,
-  end: 292,
+  ].map((tier) => ({
+    ...tier,
+    from: arenaCol(tier.from),
+    to: arenaCol(tier.to),
+    vents: tier.vents.map(arenaCol),
+  })),
+  tokens: [246, 256, 266, 286].map(arenaCol),
+  goal: arenaCol(288),
+  end: arenaCol(292),
 }
 
 function steamTestCell(col: number, row: number): string {

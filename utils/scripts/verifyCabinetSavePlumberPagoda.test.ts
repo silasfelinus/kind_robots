@@ -41,7 +41,7 @@ assert.deepEqual(
     .filter((s) => s.kind === 'steam-vent')
     .map((s) => s.col)
     .sort((a, b) => a - b),
-  PAGODA_TIERS.map((tier) => tier.vent),
+  PAGODA_TIERS.flatMap((tier) => [tier.vent, ...tier.crossings]),
 )
 assert.equal(
   stage.spawns.find((s) => s.kind === 'checkpoint')?.col,
@@ -51,6 +51,32 @@ assert.equal(
   stage.spawns.find((s) => s.kind === 'gear')?.col,
   PAGODA_EAVES.gear,
 )
+
+function crossTierAnnex(
+  run: PlumberRun,
+  tier: (typeof PAGODA_TIERS)[number],
+) {
+  const hearts = run.hearts
+  for (const [index, col] of tier.crossings.entries()) {
+    walkTo(run, col - 3.5)
+    assert.equal(feetRow(run), tier.floor)
+    waitForCork(run, col, 90)
+    walkTo(run, col + 3.5)
+    assert.equal(run.hearts, hearts, 'cross annex kettle without damage')
+    const gap = tier.gaps[index]
+    if (gap) {
+      walkTo(run, gap.from - 1.5)
+      assert.ok(jumpTo(run, gap.to + 2.5, tier.floor), 'jump roof gap')
+      assert.equal(run.deaths, 0)
+    }
+  }
+}
+
+for (const tier of PAGODA_TIERS) {
+  for (const gap of tier.gaps)
+    for (let col = gap.from; col <= gap.to; col++)
+      assert.equal(stage.solid[tier.floor * stage.cols + col], 0)
+}
 
 const run = new PlumberRun(
   { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
@@ -110,6 +136,7 @@ for (const [index, tier] of PAGODA_TIERS.entries()) {
     assert.ok(run.tokens >= tokens + loft.tokens.length, 'loft tokens')
     assert.equal(run.deaths, 0)
   }
+  crossTierAnnex(run, tier)
 }
 assert.ok(
   run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === PAGODA_CHECKPOINT)
@@ -121,7 +148,7 @@ assert.equal(run.mode, 'clear')
 assert.equal(run.deaths, 0)
 assert.ok(run.hero.x >= (PAGODA_APPROACH_END - 1) * TILE)
 console.log(
-  `Pagoda approach: five steam tiers, checkpoint, eaves Gear, bell loft, ${((run.tick - start) / 60).toFixed(1)}s`,
+  `Pagoda approach: five steam tiers with annex kettles and roof gaps, checkpoint, eaves Gear, bell loft, ${((run.tick - start) / 60).toFixed(1)}s`,
 )
 
 function fromMap(heroine: number) {
@@ -334,6 +361,7 @@ for (const heroine of [0, 3]) {
     walkTo(run, tier.vent - 3.5)
     waitForCork(run, tier.vent, 90)
     walkTo(run, tier.vent + 3.5)
+    crossTierAnnex(run, tier)
     assert.equal(run.deaths, 0)
   }
   assert.ok(run.checkpoints.some((cp) => cp.reached))

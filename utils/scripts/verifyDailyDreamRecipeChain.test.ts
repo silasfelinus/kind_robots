@@ -12,6 +12,14 @@ import {
 import { buildDailyDreamCharacterReferenceWorkflow } from '../../server/utils/dailyDreamImageWorkflow'
 import type { DailyDreamResolvedImageModel } from '../../server/utils/dailyDreamImageWorkflow'
 
+import {
+  assertDailyDreamRunReplay,
+  freezeDailyDreamRun,
+  normalizeDailyDreamRunPreparation,
+  planInitialDailyDreamSheetUnits,
+} from '../../server/utils/dailyDreamChainRunContract'
+import { readFileSync } from 'node:fs'
+
 const taxonomies = ['GENRE', 'ANIMAL']
 const text = { lane: 'text', provider: 'agent' }
 const image = { lane: 'image', engine: 'comfy', checkpointId: 41 }
@@ -514,4 +522,138 @@ await assert.rejects(() =>
     resources,
     frozen.receipts.slice(1),
   ),
+)
+const prepared = normalizeDailyDreamRunPreparation(
+  {
+    requestKey: 'run-one',
+    recipe: sheetPlan.recipe,
+    isPublic: false,
+    isMature: false,
+  },
+  taxonomies,
+)
+const frozenSource = [
+  {
+    key: 'characters',
+    artifacts: [9, 7, 12].map((id) => ({ id, digest: 'a'.repeat(64) })),
+  },
+]
+const frozenProfile = [
+  {
+    stepKey: 'sheets',
+    capability: 'character-reference-image',
+    digest: 'b'.repeat(64),
+    state: 'CONFIGURED_UNVERIFIED' as const,
+    reason: 'test',
+  },
+]
+const preparedRun = freezeDailyDreamRun(
+  prepared,
+  7,
+  frozenSource,
+  frozenProfile,
+)
+assert.equal(preparedRun.snapshot.maxArtifacts, 12)
+assert.deepEqual(preparedRun.snapshot.sources, frozenSource)
+assert.deepEqual(preparedRun.snapshot.profiles, [
+  {
+    stepKey: 'sheets',
+    capability: 'character-reference-image',
+    digest: 'b'.repeat(64),
+  },
+])
+assert.equal(
+  freezeDailyDreamRun(prepared, 7, frozenSource, [
+    {
+      ...frozenProfile[0]!,
+      reason: 'changed telemetry',
+      rendererEvidence: 'NAME_ADVERTISED',
+    },
+  ]).snapshotDigest,
+  preparedRun.snapshotDigest,
+)
+assert.notEqual(
+  freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).requestDigest,
+  preparedRun.requestDigest,
+)
+assert.throws(() => freezeDailyDreamRun(prepared, 7, [], frozenProfile))
+assert.throws(() =>
+  freezeDailyDreamRun(
+    prepared,
+    7,
+    [
+      {
+        ...frozenSource[0]!,
+        artifacts: [...frozenSource[0]!.artifacts].reverse(),
+      },
+    ],
+    frozenProfile,
+  ),
+)
+assert.throws(() =>
+  freezeDailyDreamRun(prepared, 7, frozenSource, [
+    { ...frozenProfile[0]!, digest: null },
+  ]),
+)
+assert.throws(() =>
+  normalizeDailyDreamRunPreparation(
+    {
+      requestKey: 'run-one',
+      recipe: sheetPlan.recipe,
+      isPublic: false,
+      isMature: false,
+      snapshot: {},
+    },
+    taxonomies,
+  ),
+)
+const ledgerRow = { ...preparedRun, requestKey: 'run-one' }
+assertDailyDreamRunReplay(ledgerRow, 'run-one', preparedRun.requestDigest)
+assert.throws(() =>
+  assertDailyDreamRunReplay(ledgerRow, 'run-two', preparedRun.requestDigest),
+)
+assert.throws(() =>
+  assertDailyDreamRunReplay(
+    { ...ledgerRow, snapshot: {} },
+    'run-one',
+    preparedRun.requestDigest,
+  ),
+)
+const ledgerRuntime = readFileSync(
+  'server/utils/dailyDreamChainRuns.ts',
+  'utf8',
+)
+assert.match(ledgerRuntime, /userId_requestKey: key/)
+assert.match(ledgerRuntime, /update: \{\}/)
+assert.match(ledgerRuntime, /status: 'PREPARED', revision/)
+assert.ok(!ledgerRuntime.includes('artJob.create'))
+assert.ok(!ledgerRuntime.includes('textJob.create'))
+
+const sheetUnits = planInitialDailyDreamSheetUnits(preparedRun.snapshot)
+assert.equal(sheetUnits.length, 12)
+assert.equal(new Set(sheetUnits.map((unit) => unit.requestKey)).size, 12)
+assert.deepEqual(
+  sheetUnits.map((unit) => unit.characterId),
+  [9, 9, 9, 9, 7, 7, 7, 7, 12, 12, 12, 12],
+)
+assert.deepEqual(
+  sheetUnits.slice(0, 4).map((unit) => unit.ordinal),
+  [1, 2, 3, 4],
+)
+assert.ok(
+  sheetUnits.every(
+    (unit) =>
+      unit.sourceDigest === 'a'.repeat(64) &&
+      unit.profileDigest === 'b'.repeat(64),
+  ),
+)
+assert.deepEqual(
+  planInitialDailyDreamSheetUnits(preparedRun.snapshot),
+  sheetUnits,
+)
+assert.notEqual(
+  planInitialDailyDreamSheetUnits(
+    freezeDailyDreamRun(prepared, 8, frozenSource, frozenProfile).snapshot,
+  )[0]?.requestKey,
+  sheetUnits[0]?.requestKey,
 )

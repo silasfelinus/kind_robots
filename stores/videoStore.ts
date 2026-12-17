@@ -18,6 +18,10 @@ import type {
 } from '@/utils/recentArtImages'
 import type { VideoGeneratorJobSummary } from '@/server/utils/videoGeneratorJobs'
 import { artJobRetryNotice } from '@/utils/artJobRetryNotice'
+import {
+  privateVideoInput,
+  type PrivateVideoPreset,
+} from '@/utils/serendipityVideo'
 import type { LoraPick } from '@/utils/loraSelection'
 import type { WanVideoMode } from '@/utils/videoModelResources'
 import type {
@@ -277,7 +281,11 @@ export const useVideoStore = defineStore('videoStore', () => {
     { flush: 'sync' },
   )
 
-  async function enqueue(params: GenerateVideoParams, requestKey: string) {
+  async function enqueue(
+    params: GenerateVideoParams,
+    requestKey: string,
+    privateStudio: boolean,
+  ) {
     const body = {
       requestKey,
       engine: params.engine,
@@ -314,6 +322,23 @@ export const useVideoStore = defineStore('videoStore', () => {
       projectSlug: params.projectSlug ?? undefined,
     }
 
+    if (privateStudio) {
+      return await performFetch<{ jobId: number; status: string }>(
+        '/api/serendipity/video',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            requestKey,
+            promptString: params.promptString,
+            presetId: params.presetId,
+            firstImageBase64: params.firstImageBase64,
+            isMature: params.isMature,
+          }),
+        },
+        1,
+        60_000,
+      )
+    }
     return await performFetch<{ jobId: number; status: string }>(
       '/api/video/generate',
       { method: 'POST', body: JSON.stringify(body) },
@@ -418,11 +443,16 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.fileType = (res.data.fileType || '').toLowerCase()
   }
 
-  async function generate(params: GenerateVideoParams): Promise<void> {
+  async function generate(
+    params: GenerateVideoParams,
+    privateStudio = false,
+  ): Promise<void> {
     const account = activeAccount.value
     if (account === null || pendingSubmissionKey.value) return
     const revision = accountRevision
-    const requestKey = `video-generator:${crypto.randomUUID()}`
+    const requestKey = privateStudio
+      ? `serendipity-video:${crypto.randomUUID()}`
+      : `video-generator:${crypto.randomUUID()}`
     pendingReceipts.set(account, requestKey)
     submittingAccounts.add(account)
     submissionMissing.value = false
@@ -434,9 +464,11 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.message = 'Queuing your clip…'
 
     try {
-      const receipt = await enqueue(params, requestKey).finally(() => {
-        submittingAccounts.delete(account)
-      })
+      const receipt = await enqueue(params, requestKey, privateStudio).finally(
+        () => {
+          submittingAccounts.delete(account)
+        },
+      )
       if (revision !== accountRevision) return
       const jobId = receipt.data?.jobId
       if (
@@ -489,6 +521,24 @@ export const useVideoStore = defineStore('videoStore', () => {
       }
       await fetchJobs(1)
     }
+  }
+
+  async function generatePrivate(
+    promptString: string,
+    presetId: PrivateVideoPreset,
+    firstImageBase64: string,
+    isMature: boolean,
+  ): Promise<void> {
+    if (!userStore.isAdmin && !userStore.isFamily) return
+    if (isMature && !userStore.showMature) return
+    const input = privateVideoInput({
+      requestKey: 'serendipity-video:00000000-0000-0000-0000-000000000000',
+      promptString,
+      presetId,
+      firstImageBase64,
+      isMature,
+    })
+    await generate(input, true)
   }
 
   async function recoverSubmission(): Promise<void> {
@@ -822,6 +872,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     resultIsImage,
     reset,
     generate,
+    generatePrivate,
     pendingSubmissionKey,
     submissionInFlight,
     recoveringSubmission,

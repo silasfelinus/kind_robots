@@ -7105,7 +7105,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
-      (this.stage.code !== LAUNDRY_LINE_LEAP.code || this.laundryTestDodges >= 3) &&
+      (this.stage.code !== LAUNDRY_LINE_LEAP.code ||
+        this.laundryTestDodges >= 3) &&
       !this.mirrorHall &&
       Math.abs(this.goal.x - hero.x) < 16 &&
       hero.y + TALL > this.goal.y - 48 &&
@@ -14533,14 +14534,20 @@ export class PlumberRun implements ArcadeGameInstance {
     if (boss && this.locked && boss.state !== 'defeat')
       return this.pilotBoss(input)
     if (this.runnerOn) return this.pilotRunner(input)
-    if (this.stage.code === LAUNDRY_LINE_LEAP.code && this.laundryTestDodges < 3) {
+    if (
+      this.stage.code === LAUNDRY_LINE_LEAP.code &&
+      this.laundryTestDodges < 3
+    ) {
       const line = LAUNDRY.testLine
       const col = this.hero.x / TILE
       if (col >= line.from - 3) {
         const middle = (line.from + line.to + 1) / 2
         if (this.laundryTesting) {
           const strike = this.laundryDive
-          if (strike && Math.abs(this.hero.x - strike.x) < LAUNDRY_DRAGON.radius + 12) {
+          if (
+            strike &&
+            Math.abs(this.hero.x - strike.x) < LAUNDRY_DRAGON.radius + 12
+          ) {
             input.held[strike.x / TILE < middle ? 'right' : 'left'] = true
           }
         } else {

@@ -33,10 +33,7 @@ export async function enqueueLanguageModel(
       message: error instanceof Error ? error.message : 'Invalid manifest.',
     })
   }
-  if (
-    manifest.kind === 'ollama' &&
-    reviewedMatureOllamaTag(manifest.tag)
-  ) {
+  if (manifest.kind === 'ollama' && reviewedMatureOllamaTag(manifest.tag)) {
     isMature = true
   }
   const key = languageModelKey(manifest)

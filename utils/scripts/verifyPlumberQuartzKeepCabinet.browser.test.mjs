@@ -9,8 +9,22 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 const longDrop = batch === 'long-drop'
 const neon = batch === 'neon-tiles'
-const course = neon ? 'Neon Tiles' : longDrop ? 'The Long Drop' : 'Quartz Keep'
-const names = neon
+const chimney = batch === 'chimney-chase'
+const course = chimney
+  ? 'Chimney Lantern Chase'
+  : neon
+    ? 'Neon Tiles'
+    : longDrop
+      ? 'The Long Drop'
+      : 'Quartz Keep'
+const chimneyNames = [
+  'chimney-chase-rooftop-backdrop',
+  'chimney-chase-bell-roof',
+  'chimney-chase-soot-crest',
+  'chimney-chase-rising-lantern',
+  'chimney-chase-flue-facade',
+]
+const names = chimney ? chimneyNames : neon
   ? [
       'neon-tiles-rooftops-backdrop',
       'neon-tiles-attic-laundries-interior',
@@ -34,7 +48,7 @@ const names = neon
         'quartz-keep-bell',
       ]
 const shots =
-  longDrop || neon
+  longDrop || neon || chimney
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -97,7 +111,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -169,13 +183,16 @@ try {
           game.mode = 'map'
           const drop = name.startsWith('long-drop-')
           const neon = name.startsWith('neon-tiles-')
-          game.mapNodeId = neon ? '7-1' : drop ? '6-4' : '6-f'
+          const chimney = name.startsWith('chimney-chase-')
+          game.mapNodeId = chimney ? '7-2' : neon ? '7-1' : drop ? '6-4' : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            neon
-              ? game.stage?.code !== '7-1'
+            chimney
+              ? game.stage?.code !== '7-2'
+              : neon
+                ? game.stage?.code !== '7-1'
               : drop
                 ? game.stage?.code !== '6-drop'
                 : game.stage?.code !== '6-f' ||
@@ -186,6 +203,31 @@ try {
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (chimney) {
+            const chase = game.sootChaseDef
+            if (!chase) throw new Error('Missing chimney chase definition')
+            const focus = (col, row) => {
+              game.hero.x = (col + 0.5) * 16
+              game.hero.y = row * 16 - 20
+            }
+            if (name === 'chimney-chase-bell-roof') {
+              focus(chase.bell, 15)
+            } else if (name === 'chimney-chase-flue-facade') {
+              focus(chase.from + 40, 10)
+            } else if (name === 'chimney-chase-rising-lantern') {
+              const swarm = game.wildwater.lanternsFly[0]
+              game.wildwaterActive = true
+              focus(swarm.col, 14)
+            } else {
+              focus(chase.from + 12, 21)
+              if (name === 'chimney-chase-soot-crest') game.sootTideY = 19 * 16
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (neon) {
             // Stage columns from savePlumberLevels.ts: rooftops from 430 in
             // 40-column modules on roof row 21; the attic laundries chamber

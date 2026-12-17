@@ -9,17 +9,30 @@ import { fetchPinnedArtFile } from './fetchPinnedArtFile.mjs'
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 assert.ok(
-  ['quartz-keep', 'long-drop', 'long-drop-shaft-review', 'neon-tiles'].includes(
-    batch,
-  ),
+  [
+    'quartz-keep',
+    'long-drop',
+    'long-drop-shaft-review',
+    'neon-tiles',
+    'chimney-chase',
+  ].includes(batch),
 )
 const root =
   process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const token = process.env.KR_API_TOKEN
 assert.ok(root && token, 'Original-art audit requires its private inputs')
 const origin = 'https://kindrobots.org'
+const chimneyAssets = [
+  ['chimney-chase-rooftop-backdrop', 83976, 290185],
+  ['chimney-chase-bell-roof', 83978, 290285],
+  ['chimney-chase-soot-crest', 83979, 290286],
+  ['chimney-chase-rising-lantern', 83980, 290287],
+  ['chimney-chase-flue-facade', 84022, 290311],
+]
 const assets =
-  batch === 'neon-tiles'
+  batch === 'chimney-chase'
+    ? chimneyAssets
+    : batch === 'neon-tiles'
     ? [
         ['neon-tiles-rooftops-backdrop', 83865, 290115],
         ['neon-tiles-attic-laundries-interior', 83866, 290116],

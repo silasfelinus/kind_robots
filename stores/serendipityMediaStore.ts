@@ -30,11 +30,13 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const groupBy = ref<MusicGroupBy | ''>('')
   const groups = ref<MusicGroup[]>([])
   const activeGroup = ref<(MusicGroup & { revision: string }) | null>(null)
-  const canGroup = computed(() =>
-    (!kind.value || kind.value === 'audio') &&
-    libraries.value.some((library) =>
-      library.id === libraryId.value && library.kinds.includes('audio'),
-    ),
+  const canGroup = computed(
+    () =>
+      (!kind.value || kind.value === 'audio') &&
+      libraries.value.some(
+        (library) =>
+          library.id === libraryId.value && library.kinds.includes('audio'),
+      ),
   )
   const selection = ref<MediaSelection | null>(null)
   const loading = ref(false)
@@ -278,7 +280,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         activeGroup.value?.id !== group?.id ||
         (!listingGroups && query.value.trim() !== term) ||
         (groupBy.value ? 'audio' : kind.value || undefined) !== filter
-      ) return
+      )
+        return
       const result = listingGroups
         ? parseMusicGroupPage(data, target, expectedRevision)
         : parseMediaPage(data, authorized, target, filter, expectedRevision)
@@ -320,7 +323,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       applied.groupBy !== groupBy.value ||
       !groupBy.value ||
       activeGroup.value
-    ) return
+    )
+      return
     const group = groups.value.find((entry) => entry.id === id)
     if (!group) return
     activeGroup.value = { ...group, revision: applied.revision }

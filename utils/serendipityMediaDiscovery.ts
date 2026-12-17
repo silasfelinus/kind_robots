@@ -232,9 +232,8 @@ export function parseMusicGroupPage(
     groups.length !== Math.min(MEDIA_PAGE_SIZE, Math.max(0, row.total - offset))
   )
     throw new Error('Invalid music group count')
-  const nextOffset = offset + groups.length < row.total
-    ? offset + groups.length
-    : null
+  const nextOffset =
+    offset + groups.length < row.total ? offset + groups.length : null
   if (row.nextOffset !== nextOffset)
     throw new Error('Invalid music group continuation')
   return { groups, revision, total: row.total, nextOffset }

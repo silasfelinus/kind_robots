@@ -1,18 +1,20 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef, watch } from 'vue'
 import { useChannelContentStore } from '@/stores/channelContentStore'
-import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import { buildSpatialInventory } from '@/utils/holodeck/spatialInventory'
 import type { SpatialProject } from '@/utils/holodeck/spatialInventory'
+import {
+  readProjectAuditPage,
+  type ProjectAuditMeta,
+} from '@/utils/holodeck/projectAudit'
 import { FRONT_DOOR_ALIASES } from '@/utils/routing/frontDoorAliases'
 
 export const useHolodeckInventoryStore = defineStore(
   'holodeckInventory',
   () => {
     const navigation = useChannelContentStore()
-    const projects = useProjectStore()
     const user = useUserStore()
     const router = useRouter()
     const snapshot = shallowRef<ReturnType<
@@ -59,6 +61,11 @@ export const useHolodeckInventoryStore = defineStore(
 
     async function capture() {
       const viewer = identity()
+      const actorId = user.user?.id
+      const token = user.token || user.user?.token
+      if (!actorId || !token)
+        throw new Error('Signed-in administrator required')
+      const showMature = user.showMature
       const sourceCommit = await buildCommit()
       await navigation.initialize(true)
       if (!navigation.initialized || navigation.lastError) {
@@ -66,23 +73,28 @@ export const useHolodeckInventoryStore = defineStore(
       }
       const content = await queryCollection('content').select('path').all()
       const records: SpatialProject[] = []
-      const seen = new Set<number>()
+      let lastId = 0
       for (let skip = 0; skip <= 100000; skip += 250) {
         if (identity() !== viewer)
           throw new Error('Viewer changed during audit')
-        const page = await projects.fetchProjects(
+        const response = await performFetch<SpatialProject[], ProjectAuditMeta>(
+          `/api/projects?spatialAudit=true&take=250&skip=${skip}&includeInactive=false&includeMature=${showMature}`,
           {
-            take: 250,
-            skip,
-            includeInactive: false,
-            includeMature: user.showMature,
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${token}` },
           },
-          true,
         )
+        if (identity() !== viewer)
+          throw new Error('Viewer changed during audit')
+        const page = readProjectAuditPage(response, {
+          actorId,
+          showMature,
+          take: 250,
+          skip,
+          lastId,
+        })
         for (const project of page) {
-          if (seen.has(project.id))
-            throw new Error('Project list changed during audit')
-          seen.add(project.id)
+          lastId = project.id
           records.push(project)
         }
         if (page.length < 250) break
@@ -99,7 +111,7 @@ export const useHolodeckInventoryStore = defineStore(
         channels: navigation.channels,
         visibleChannels: navigation.visibleChannels,
         projects: records,
-        showMature: user.showMature,
+        showMature,
         paths: [
           ...content.map((page) => page.path),
           ...routes.filter((path) => !path.includes(':')),

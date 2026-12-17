@@ -69,3 +69,13 @@ private source-browser destinations. Legacy content stubs and the source
 sitemap do not create rooms. Explicit tab decisions require matching source
 identity and path, and unknown routes still fail to review. Live authenticated
 Project coverage and actual route resolution are separately required.
+
+Authenticated capture uses the existing Project list endpoint's explicit
+`spatialAudit=true` mode. Unlike the ordinary optionally authenticated public
+list, this mode refuses anonymous/non-admin/non-JWT requests, returns a
+private no-store actor/maturity/page receipt, and orders by stable ID. The
+client pins the current credential in memory, validates every receipt and
+ordered page, rejects identity changes, and avoids modifying the shared
+Project store. This does not establish a transaction-consistent database
+snapshot: concurrent insert/delete remains a limitation. Live capture is
+still required; static zero-review evidence is not live acceptance.

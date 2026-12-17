@@ -11,6 +11,7 @@ import {
   navigationPermissions,
 } from '../../stores/helpers/navigationAccess'
 import { buildSpatialInventory } from '../holodeck/spatialInventory'
+import { readProjectAuditPage } from '../holodeck/projectAudit'
 import { FRONT_DOOR_ALIASES } from '../routing/frontDoorAliases'
 
 function readContent(path: string): ChannelContentItem {
@@ -515,3 +516,37 @@ assert.equal(
   'kind-arcade',
 )
 console.log('Holodeck spatial inventory source and access fixtures passed')
+
+// A normal public fallback cannot be mistaken for an authenticated audit page.
+const expectedAudit = {
+  actorId: 7,
+  showMature: false,
+  take: 250,
+  skip: 0,
+  lastId: 0,
+}
+const auditMeta = { actorId: 7, showMature: false, take: 250, skip: 0 }
+const auditPage = { success: true, data: [project], meta: auditMeta }
+assert.deepEqual(readProjectAuditPage(auditPage, expectedAudit), [project])
+assert.deepEqual(
+  readProjectAuditPage({ ...auditPage, data: [] }, expectedAudit),
+  [],
+)
+for (const invalid of [
+  { ...auditPage, meta: undefined },
+  { ...auditPage, success: false },
+  { ...auditPage, meta: { ...auditMeta, actorId: 8 } },
+  { ...auditPage, meta: { ...auditMeta, showMature: true } },
+  { ...auditPage, meta: { ...auditMeta, skip: 250 } },
+  { ...auditPage, data: [project, project] },
+  { ...auditPage, data: [{ ...project, isActive: false }] },
+  { ...auditPage, data: [{ ...project, isMature: true }] },
+]) {
+  assert.throws(() => readProjectAuditPage(invalid, expectedAudit))
+}
+assert.throws(() =>
+  readProjectAuditPage(auditPage, { ...expectedAudit, lastId: project.id }),
+)
+const projectListSource = readFileSync('server/api/projects/index.get.ts', 'utf8')
+assert.ok(projectListSource.includes('spatialAudit && (!userId || !isAdmin || !isJwt)'))
+assert.ok(projectListSource.includes('meta: { actorId: userId, showMature, take, skip }'))

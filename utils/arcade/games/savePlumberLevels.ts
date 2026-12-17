@@ -14956,19 +14956,44 @@ export const LAUNDRY = (() => {
   const row = 20
   const lineRise = 3
   // [gap before this roof, roof width]; the first roof has no gap.
-  const plan: readonly (readonly [number, number])[] = [
+  // Keep the Washday Wind district intact, then cross a second washing
+  // district before the water tower and a longer chase after the loft.
+  const approach: readonly (readonly [number, number])[] = [
     [0, 40],
     [4, 30],
     [9, 32],
     [5, 28],
     [10, 34],
+    [5, 30],
+    [10, 34],
+    [4, 28],
+    [9, 36],
+    [5, 30],
+    [10, 34],
+    [4, 28],
+    [9, 36],
+  ]
+  const towerAndLoft: readonly (readonly [number, number])[] = [
     [4, 44],
     [9, 30],
     [5, 46],
+  ]
+  const chase: readonly (readonly [number, number])[] = [
     [10, 30],
+    [4, 30],
+    [9, 34],
+    [5, 28],
+    [10, 36],
+    [4, 30],
+    [9, 34],
+    [5, 28],
+    [10, 36],
     [4, 28],
     [9, 40],
   ]
+  const towerIndex = approach.length
+  const chaseIndex = towerIndex + towerAndLoft.length
+  const plan = [...approach, ...towerAndLoft, ...chase]
   let next = 0
   const roofs = plan.map(([gap, width]) => {
     const from = next + gap
@@ -14983,16 +15008,16 @@ export const LAUNDRY = (() => {
     from: gap.from - 2,
     to: gap.to + 2,
   }))
-  // Mid: the water tower stands on roof 5 with its one-way step before it.
-  const towerRoof = roofs[5]!
+  // Mid: the water tower stands between the two districts.
+  const towerRoof = roofs[towerIndex]!
   const tower = {
     from: towerRoof.from + 14,
     to: towerRoof.from + 22,
     top: row - 6,
     step: { row: row - 3, from: towerRoof.from + 9, to: towerRoof.from + 13 },
   }
-  // Sub: the chimney ledge on roof 7 carries the loft pipe.
-  const loftRoof = roofs[7]!
+  // Sub: the chimney ledge on the last roof before the chase carries the loft pipe.
+  const loftRoof = roofs[chaseIndex - 1]!
   const ledge = {
     row: row - 3,
     from: loftRoof.from + 12,
@@ -15045,6 +15070,7 @@ export const LAUNDRY = (() => {
   return {
     row,
     roofs,
+    chaseStart: roofs[chaseIndex]!.from + 5,
     gaps,
     lines,
     testLine,
@@ -15109,7 +15135,7 @@ function laundryCell(col: number, row: number): string {
 
 // The final roofs become a forced-scroll escape after the drying loft.
 export const LAUNDRY_DRAGON = {
-  from: LAUNDRY.roofs[8]!.from + 5,
+  from: LAUNDRY.chaseStart,
   to: LAUNDRY.testLine.from - 6,
   speed: 2.6,
   tell: 42,

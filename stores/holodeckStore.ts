@@ -4,7 +4,10 @@ import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import type { DreamWithRelations } from '@/stores/dreamStore'
 import { renderableArtPath } from '@/utils/artImageSrc'
-import { readHolodeckCatalog, type HolodeckCatalogMeta } from '@/utils/holodeck/locationCatalog'
+import {
+  readHolodeckCatalog,
+  type HolodeckCatalogMeta,
+} from '@/utils/holodeck/locationCatalog'
 import {
   getProjectPlacement,
   placementLiveUrl,
@@ -189,13 +192,13 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     void loadIdentityArt(version, actor)
     void verifyProjectPresentation(version, actor)
     try {
-      const result = await performFetch<DreamWithRelations[], HolodeckCatalogMeta>(
-        '/api/dreams?holodeckCatalog=true',
-        {
-          cache: 'no-store',
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      )
+      const result = await performFetch<
+        DreamWithRelations[],
+        HolodeckCatalogMeta
+      >('/api/dreams?holodeckCatalog=true', {
+        cache: 'no-store',
+        headers: { Authorization: `Bearer ${token}` },
+      })
       if (
         version !== requestVersion ||
         !userStore.isAdmin ||

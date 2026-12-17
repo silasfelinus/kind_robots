@@ -1138,4 +1138,8 @@ assert.ok(holodeckStore.includes("'/api/dreams?holodeckCatalog=true'"))
 const holodeckDreamList = readFileSync('server/api/dreams/index.get.ts', 'utf8')
 assert.ok(holodeckDreamList.includes('await requireAdminApiUser(event)'))
 assert.ok(holodeckDreamList.includes("auth.kind !== 'jwt'"))
-assert.ok(holodeckDreamList.includes("{ dreamType: 'LOCATION', isActive: true, isMature: false }"))
+assert.ok(
+  holodeckDreamList.includes(
+    "{ dreamType: 'LOCATION', isActive: true, isMature: false }",
+  ),
+)

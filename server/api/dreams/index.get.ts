@@ -1,5 +1,11 @@
 // /server/api/dreams/index.get.ts
-import { createError, defineEventHandler, getHeader, getQuery, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getHeader,
+  getQuery,
+  setHeader,
+} from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import { validateApiKey } from '@/server/utils/validateKey'
@@ -448,7 +454,10 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       message: 'Dreams loaded successfully.',
-      data: await withholdMatureEntities(dreams, holodeckCatalog || !includeMature),
+      data: await withholdMatureEntities(
+        dreams,
+        holodeckCatalog || !includeMature,
+      ),
       ...(holodeckCatalog ? { meta: { actorId: userId, count } } : {}),
       count,
       statusCode: 200,

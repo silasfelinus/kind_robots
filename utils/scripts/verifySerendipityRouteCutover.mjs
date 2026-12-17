@@ -420,7 +420,7 @@ const replySpeechStore = fs.readFileSync('stores/serendipityReplySpeechStore.ts'
 assert.match(replySpeechStore, /entry\.localService === true/)
 assert.match(replySpeechStore, /spoken\.has\(jobId\)/)
 assert.match(replySpeechStore, /await listener\.pause\(\)/)
-assert.match(replySpeechStore, /await voice\.playLocalReply\(selected, text, current, completed\)/)
+assert.match(replySpeechStore, /await voice\.playLocalReply\(selected, text, current, completed,/)
 assert.match(replySpeechStore, /user\.user\?\.id === expected\.account/)
 assert.match(replySpeechStore, /!document\.hidden/)
 assert.match(component, /speakChatReply\(\)/)
@@ -428,7 +428,7 @@ assert.match(component, /data-testid="serendipity-reply-speech"/)
 assert.match(component, /replySpeech\.clear\(\)/)
 
 assert.match(store, /async function playDeviceVoice\([\s\S]*?devicePlaybackPlan\(profile, text\)[\s\S]*?await playDevicePlan\(plan\)/)
-assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current, onCompleted\)/)
+assert.match(store, /async function playLocalReply\([\s\S]*?await playDevicePlan\(plan, current, onCompleted, onStarted\)/)
 assert.match(store, /!current\(\) \|\|\s*turn !== playbackGeneration/)
 
 const voiceThemeNames = ['cyberpunk', 'lemonade', 'To the Moon', 'Sun Set', 'Sun-Set']
@@ -536,3 +536,10 @@ assert.match(chatStore, /accepted\.value = active/)
 assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
 assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
 assert.match(component, /Resume reply/)
+
+assert.match(chatStore, /startChatTiming\(pending.value.requestId, performance.now\(\)\)/)
+assert.match(chatStore, /observeTiming\(job.id, 'receipt'\)/)
+assert.match(chatStore, /observeTiming\(job.id, 'text'\)/)
+assert.match(store, /utterance.onstart = \(\) => \{/)
+assert.match(replySpeechStore, /if \(current\(\)\) chat.recordSpeechStart\(jobId\)/)
+assert.match(component, /data-testid="serendipity-chat-timing"/)

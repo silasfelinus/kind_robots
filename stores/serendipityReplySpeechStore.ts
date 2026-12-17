@@ -1,6 +1,7 @@
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import {
@@ -13,6 +14,7 @@ export const useSerendipityReplySpeechStore = defineStore(
   'serendipityReplySpeech',
   () => {
     const user = useUserStore()
+    const chat = useSerendipityChatStore()
     const voice = useSerendipityVoiceStore()
     const listener = useSerendipityListenerStore()
     const preference = ref(replyVoicePreference(null))
@@ -206,7 +208,9 @@ export const useSerendipityReplySpeechStore = defineStore(
             void resume()
           }, 500)
         }
-        await voice.playLocalReply(selected, text, current, completed)
+        await voice.playLocalReply(selected, text, current, completed, () => {
+          if (current()) chat.recordSpeechStart(jobId)
+        })
         if (current()) message.value = voice.playbackMessage
       } finally {
         if (turn === generation) preparing.value = false

@@ -59,6 +59,7 @@ import {
   chimneyRooftopsFade,
   chimneyChaseArt,
   chimneyBellSlot,
+  chimneyFlueSlot,
   CHIMNEY_SOOT_CREST_HEIGHT,
   CHIMNEY_LANTERN_HEIGHT,
   echoSluiceArt,
@@ -17847,6 +17848,13 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderSortingYard(g)
     this.renderSilicaPools(g)
     this.renderTiles(g)
+    if (chimneyArt) {
+      // The painted flue facade dresses the flue's brick walls and cap; its
+      // keyed-open centre leaves the soot ledges and Gear in view.
+      const flue = keyedSprite(chimneyArt.flue)
+      const { x, y, w, h } = chimneyFlueSlot()
+      if (flue) g.drawImage(flue.canvas, x, y, w, h)
+    }
     if (dropArt) {
       const ledge = keyedSprite(dropArt.ledge)
       const { x, y, w, h } = longDropArtSlots().ledge

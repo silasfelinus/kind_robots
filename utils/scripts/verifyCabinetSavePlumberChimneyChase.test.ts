@@ -23,6 +23,7 @@ import {
   CHIMNEY_ROOFTOPS_ALPHA,
   CHIMNEY_ROOFTOPS_FADE,
   chimneyBellSlot,
+  chimneyFlueSlot,
   chimneyChaseArt,
   chimneyRooftopsFade,
   neonRooftopsFade,
@@ -375,6 +376,7 @@ for (const heroine of [3, 0]) {
     chimneyChaseBellRoof: [83978, 290285, 'chimney-chase-bell-roof'],
     chimneyChaseSootCrest: [83979, 290286, 'chimney-chase-soot-crest'],
     chimneyChaseRisingLantern: [83980, 290287, 'chimney-chase-rising-lantern'],
+    chimneyChaseFlueFacade: [84022, 290311, 'chimney-chase-flue-facade'],
   } as const
   for (const [key, [job, image, slug]] of Object.entries(props)) {
     const prop =
@@ -403,7 +405,15 @@ for (const heroine of [3, 0]) {
     bell: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseBellRoof.path,
     soot: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseSootCrest.path,
     lantern: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseRisingLantern.path,
+    flue: CHIMNEY_CHASE_DELIVERY_CANDIDATES.chimneyChaseFlueFacade.path,
   })
+  // The flue facade (retry 84022) spans the flue walls from the cap row to
+  // the bottom of the walls, so it never covers the open hearth beneath.
+  const flueSlot = chimneyFlueSlot()
+  assert.equal(flueSlot.x, CHIMNEY_FLUE.left * TILE)
+  assert.equal(flueSlot.y, CHIMNEY_FLUE.cap * TILE)
+  assert.equal(flueSlot.w, (CHIMNEY_FLUE.right - CHIMNEY_FLUE.left + 1) * TILE)
+  assert.equal(flueSlot.y + flueSlot.h, (CHIMNEY_FLUE.wallBottom + 1) * TILE)
   // The belfry stands on the bell roof, centred on the respite flag column.
   const bell = chimneyBellSlot()
   assert.equal(bell.x, (CHIMNEY_CHASE.bell + 0.5) * TILE)

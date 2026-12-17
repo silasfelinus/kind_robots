@@ -212,8 +212,8 @@
       class="vs-card vs-players"
       data-testid="slime-vs-players"
     >
-      <h3>
-        ACTIVE GAMES
+      <h3 class="vs-lobby-heading">
+        YOUR MATCHES
         <small
           v-if="pvp.gamesLoaded"
           class="vs-record"
@@ -230,9 +230,34 @@
           {{ pvp.tally.draw }}D</small
         >
       </h3>
-      <button type="button" class="vs-more" @click="selectView('cpu')">
-        {{ lab.team.name }} · CHANGE MATCH DECK ›
-      </button>
+      <div class="vs-lobby-tools">
+        <button type="button" class="vs-more vs-deck-tile" @click="selectView('cpu')">
+          <SlimeCityArtwork
+            :image-id="slimeArtId('crews', lab.activeTeam)"
+            alt=""
+            :fallback="lab.team.insignia"
+            compact
+          />
+          <span>
+            <small>YOUR MATCH DECK</small>
+            <b>{{ lab.team.name }}</b>
+          </span>
+          <span>CHANGE ›</span>
+        </button>
+        <button
+          type="button"
+          class="vs-more vs-invite-tile"
+          aria-haspopup="dialog"
+          @click="optionsDialog?.showModal()"
+        >
+          <span class="vs-invite-symbol" aria-hidden="true">+</span>
+          <span>
+            <b>Find / invite a player</b>
+            <small>Open challenges · private links · notifications</small>
+          </span>
+          <span>›</span>
+        </button>
+      </div>
       <section
         class="vs-friends"
         aria-label="Challenge a friend"
@@ -258,12 +283,14 @@
                 />
                 <template v-else>{{ initialOf(friend.username) }}</template>
               </span>
-              <b>{{ friend.username }}</b>
-              <small>{{
-                pvp.sending && challenging === friend.id
-                  ? 'SENDING…'
-                  : 'CHALLENGE ›'
-              }}</small>
+              <span class="vs-friend-copy">
+                <b>{{ friend.username }}</b>
+                <small>{{
+                  pvp.sending && challenging === friend.id
+                    ? 'SENDING…'
+                    : 'CHALLENGE ›'
+                }}</small>
+              </span>
             </button>
           </li>
         </ul>
@@ -271,14 +298,6 @@
           No friends yet. Find a player by username, or invite one by email.
         </p>
       </section>
-      <button
-        type="button"
-        class="vs-more"
-        aria-haspopup="dialog"
-        @click="optionsDialog?.showModal()"
-      >
-        FIND / INVITE · NOTIFICATIONS ›
-      </button>
       <p v-if="pvp.error || pvp.gamesError" class="vs-error" role="alert">
         {{ pvp.error || pvp.gamesError }}
       </p>
@@ -326,7 +345,8 @@
               compact
             />
             <span class="vs-game-text">
-              <b>{{ statusOf(game) }}</b>
+              <span class="vs-turn-status">{{ statusOf(game) }}</span>
+              <b class="vs-rival-name">{{ game.rivalName || 'Open seat' }}</b>
               <small v-if="game.incoming && game.rivalTeam">
                 They bring {{ teamName(game.rivalTeam) }} · tap to pick your
                 crew
@@ -334,12 +354,14 @@
               <small v-else>
                 {{ teamName(game.myTeam) }} vs
                 {{ game.rivalTeam ? teamName(game.rivalTeam) : 'an open seat' }}
-                {{ game.rivalName ? '· ' + game.rivalName : '' }}
               </small>
             </span>
             <span v-if="game.bosses" class="vs-game-life">
-              {{ game.bosses.mine }}<small>–{{ game.bosses.rival }}</small>
+              <span><small>YOU</small>{{ game.bosses.mine }}</span>
+              <span class="vs-life-vs">VS</span>
+              <span><small>RIVAL</small>{{ game.bosses.rival }}</span>
             </span>
+            <span class="vs-game-enter" aria-hidden="true">›</span>
           </button>
           <button
             v-if="game.stage === 'waiting'"
@@ -562,9 +584,12 @@ const powerAdvice: Record<TeamId, string> = {
     'The ledger always balances in your favor. Collect when your boss is wounded to get both the healing and the rival life loss.',
 }
 const activeGames = computed(() =>
-  pvp.games.filter(
-    (game) => game.stage === 'waiting' || game.stage === 'battle',
-  ),
+  pvp.games
+    .filter((game) => game.stage === 'waiting' || game.stage === 'battle')
+    .sort(
+      (a, b) =>
+        Number(b.myTurn || b.incoming) - Number(a.myTurn || a.incoming),
+    ),
 )
 const actionCount = computed(
   () => activeGames.value.filter((game) => game.myTurn || game.incoming).length,
@@ -1176,11 +1201,12 @@ onMounted(() => {
 }
 .vs-friend {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.2rem;
-  width: 5.4rem;
-  padding: 0.45rem 0.3rem;
+  gap: 0.7rem;
+  width: clamp(10rem, 20vw, 15rem);
+  min-height: 4.5rem;
+  padding: 0.65rem;
   border: 1px solid #c5ff5977;
   border-radius: 0.7rem;
   background: #16262b;
@@ -1192,16 +1218,26 @@ onMounted(() => {
   border-color: #c5ff59;
   box-shadow: 0 0 12px #c5ff5944;
 }
+.vs-friend-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+}
+.vs-friend .vs-avatar {
+  width: 3rem;
+  height: 3rem;
+}
 .vs-friend b {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.7rem;
+  font-size: 1rem;
   font-weight: 900;
 }
 .vs-friend small {
-  font-size: 0.55rem;
+  font-size: 0.7rem;
   font-weight: 950;
   letter-spacing: 0.06em;
   color: #c5ff59;
@@ -1299,12 +1335,15 @@ onMounted(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  align-content: start;
+  gap: 0.8rem;
 }
 .vs-games li:not(.vs-empty, .vs-list-label) {
   display: flex;
+  flex-direction: column;
+  min-width: 0;
   gap: 0.35rem;
 }
 .vs-games li > button:first-child {
@@ -1312,11 +1351,12 @@ onMounted(() => {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.35rem 0.55rem 0.35rem 0.35rem;
-  border: 1px solid #3d5550;
-  border-radius: 0.6rem;
-  background: #132227;
+  gap: 0.8rem;
+  min-height: 9rem;
+  padding: 0.65rem;
+  border: 2px solid #496b66;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #23413e, #101e29);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1328,8 +1368,8 @@ onMounted(() => {
 }
 .vs-games :deep(.slime-art) {
   flex: none;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: clamp(4.25rem, 9vw, 6.75rem);
+  height: 7.5rem;
   margin: 0;
   overflow: hidden;
   border-radius: 0.45rem;
@@ -1346,29 +1386,42 @@ onMounted(() => {
   flex-direction: column;
 }
 .vs-game-text b {
-  font-size: 0.72rem;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   font-weight: 950;
-  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
 }
 .vs-games li.my-turn .vs-game-text b {
   color: #c5ff59;
 }
 .vs-game-text small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.66rem;
-  color: #a6c7bc;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #c1d8ce;
+  overflow-wrap: anywhere;
 }
 .vs-game-life {
   flex: none;
-  font-size: 1.05rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 1.35rem;
   font-weight: 1000;
-  font-style: italic;
+  line-height: 1;
+  text-align: center;
+}
+.vs-game-life > span:not(.vs-life-vs) {
+  display: grid;
+  gap: 0.15rem;
 }
 .vs-game-life small {
-  font-size: 0.7rem;
+  font-size: 0.55rem;
+  color: #c1d8ce;
+}
+.vs-game-life > span:last-child {
   color: #ffb4bd;
+}
+.vs-life-vs {
+  font-size: 0.55rem;
+  color: #a6c7bc;
 }
 .vs-games li > .vs-cancel {
   flex: none;
@@ -1387,6 +1440,10 @@ onMounted(() => {
   border-color: #ff6f7a;
   background: #4b1f26;
   color: #ffd6dc;
+}
+.vs-list-label,
+.vs-empty {
+  grid-column: 1 / -1;
 }
 .vs-list-label {
   padding: 0.2rem 0.1rem 0;
@@ -1513,5 +1570,121 @@ onMounted(() => {
 }
 .vs-cover :deep(.slime-art) {
   height: 100%;
+}
+.vs-lobby-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.vs-players .vs-lobby-heading {
+  font-size: clamp(1.15rem, 2vw, 1.75rem);
+}
+.vs-players .vs-record {
+  font-size: 0.8rem;
+}
+.vs-lobby-tools {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.vs-lobby-tools .vs-more {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.55rem;
+  border-radius: 0.8rem;
+  text-align: left;
+}
+.vs-lobby-tools .vs-more > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.vs-lobby-tools b {
+  font-size: 1rem;
+  color: #f1f8ed;
+}
+.vs-lobby-tools small {
+  font-size: 0.7rem;
+  color: #c1d8ce;
+}
+.vs-deck-tile :deep(.slime-art),
+.vs-invite-symbol {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.55rem;
+}
+.vs-invite-symbol {
+  display: grid;
+  place-items: center;
+  background: #c5ff59;
+  color: #13210a;
+  font-size: 2.3rem;
+}
+.vs-turn-status {
+  align-self: flex-start;
+  margin-bottom: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #334b53;
+  color: #e5f4ef;
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+.vs-games li.my-turn .vs-turn-status {
+  background: #c5ff59;
+  color: #13210a;
+}
+.vs-game-enter {
+  font-size: 1.5rem;
+  color: #c5ff59;
+}
+.vs-games li > button:first-child:hover,
+.vs-lobby-tools .vs-more:hover {
+  border-color: #c5ff59;
+  background-color: #263e3c;
+  box-shadow: inset 0 0 0 1px #c5ff59;
+}
+.vs-players .vs-label {
+  font-size: 0.78rem;
+}
+.vs-games li > .vs-cancel {
+  min-height: 2rem;
+}
+@container (max-width: 640px) {
+  .vs-lobby-tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .vs-lobby-tools .vs-more {
+    padding: 0.35rem;
+  }
+  .vs-deck-tile :deep(.slime-art),
+  .vs-invite-symbol {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.5rem;
+  }
+  .vs-friend {
+    min-height: 3.2rem;
+    padding: 0.35rem;
+  }
+  .vs-friend .vs-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .vs-games li > button:first-child {
+    min-height: 7rem;
+    gap: 0.5rem;
+  }
+  .vs-games :deep(.slime-art) {
+    width: 4rem;
+    height: 5.5rem;
+  }
 }
 </style>

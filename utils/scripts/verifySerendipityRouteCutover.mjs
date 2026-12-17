@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { chatReceiptAccessible, chatReceiptGone, chatReceiptReadPath } from '../serendipityChatReceipt.ts'
+import { companionMotionPilot, validMotionMetadata } from '../serendipityMotionPilot.ts'
 import { mediaDiscovery, trustedMediaOrigin, parseMediaLibraries, parseMediaPage, parseMusicGroupPage, hasMediaControlCharacters } from '../serendipityMediaDiscovery.ts'
 import { replyVoicePreference, replyVoiceKey, replySpeechPlan } from '../serendipityReplySpeech.ts'
 import { resolveVoiceTheme } from '../serendipityThemeName.ts'
@@ -536,3 +537,20 @@ assert.match(chatStore, /accepted\.value = active/)
 assert.match(chatStore, /const path = chatReceiptReadPath\(active\)/)
 assert.match(chatStore, /matches\(next\.data\?\.job, accountId, active\.model, active\.jobId\)/)
 assert.match(component, /Resume reply/)
+
+assert.equal(companionMotionPilot('serendipityIdle')?.imageId, 290193)
+assert.equal(companionMotionPilot('sabrinaListen')?.mature, true)
+assert.equal(companionMotionPilot('__proto__'), null)
+assert.equal(companionMotionPilot('290191'), null)
+const motionMeta = { format: 'webp', width: 512, pageHeight: 768, pages: 32, loop: 0, delay: Array(32).fill(62) }
+assert.equal(validMotionMetadata(motionMeta), true)
+for (const patch of [{ pages: 1 }, { loop: 1 }, { width: 768 }, { delay: [62] }, { format: 'png' }, { delay: Array(32).fill(500) }]) {
+  assert.equal(validMotionMetadata({ ...motionMeta, ...patch }), false)
+}
+const motionRoute = fs.readFileSync('server/api/serendipity/motion-preview/[slot].get.ts', 'utf8')
+assert.match(motionRoute, /!auth.isAdmin/)
+assert.match(motionRoute, /pilot.mature && !viewerShowsMature/)
+assert.match(motionRoute, /isPublic: false/)
+assert.match(motionRoute, /artImageId: pilot.imageId/)
+assert.match(motionRoute, /validMotionMetadata\(metadata\)/)
+assert.match(component, /SerendipityMotionPreview v-if="user.isAdmin"/)

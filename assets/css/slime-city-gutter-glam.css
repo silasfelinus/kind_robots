@@ -139,3 +139,138 @@
   color: #fff;
   text-shadow: none;
 }
+
+/* Same stats / artwork / name hierarchy in CPU, Tower and VS. */
+.clash .clash-numbers {
+  --stat: min(40cqw, clamp(1.7rem, 38cqmin, 4.8rem));
+}
+.clash .clash-stat {
+  font-size: calc(var(--stat) * 0.68);
+}
+.clash .clash-stars {
+  align-self: flex-start;
+  white-space: nowrap;
+  font-size: clamp(0.55rem, 9cqmin, 1.1rem);
+}
+.clash .clash-tags {
+  bottom: calc(clamp(0.5rem, 11cqmin, 0.85rem) * 2.2 + 0.35rem);
+  pointer-events: auto;
+}
+.clash :is(.clash-tag, .clash-status, .clash-gear) {
+  font-size: clamp(0.7rem, 10cqmin, 1rem);
+}
+.scpvp .scpvp-tags,
+.clash .clash-tags {
+  cursor: help;
+}
+.scpvp .scpvp-tags .sc-ability-icon,
+.clash .clash-tags .sc-ability-icon {
+  pointer-events: auto;
+}
+.scpvp.sc-large-combat .scpvp-stats {
+  font-size: clamp(1rem, 3vw, 2.65rem);
+}
+.clash.sc-large-combat .clash-stat {
+  font-size: calc(var(--stat) * 0.82);
+}
+@media (max-width: 690px) {
+  .scpvp.sc-large-combat .scpvp-stats {
+    font-size: clamp(0.8rem, 3.2vw, 1.4rem);
+  }
+}
+/* CPU and Tower use the same tray as VS once the permanent-hand PR lands. */
+@container clash (min-width: 80rem) and (min-height: 32rem) {
+  .clash .clash-layout:not(.is-over):has(.clash-tray) {
+    --vs-w: clamp(21rem, 26cqw, 32rem);
+    --clash-hand-row: 42cqh;
+    grid-template-columns: minmax(0, 1fr) var(--vs-w);
+    grid-template-rows: minmax(0, 1fr) var(--clash-hand-row);
+    grid-template-areas: 'stage stage' 'hand vs';
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-stage {
+    display: contents;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-board {
+    grid-area: stage;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-hand-zone {
+    grid-area: stage;
+    align-self: end;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-tray {
+    grid-area: hand;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-vs {
+    grid-area: vs;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.25rem;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-log-toggle {
+    display: block;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-log {
+    display: none;
+  }
+  .clash.log-open .clash-layout:not(.is-over):has(.clash-tray) .clash-log {
+    display: flex;
+    position: absolute;
+    bottom: 0.5rem;
+    right: calc(var(--vs-w) + 0.8rem);
+    width: min(22rem, 45%);
+    height: 35%;
+    z-index: 24;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .clash-console {
+    grid-column: 1 / -1;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh.persistent {
+    --shift: calc(var(--vs-w) / 2 + 0.2rem);
+    --hand-h: calc(var(--clash-hand-row) - 0.75rem);
+    --fan-W: min(
+      15rem,
+      calc(
+        (
+            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
+          var(--fan-count)
+      )
+    );
+    --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
+    --preview-center: calc(100% - var(--vs-w) / 2);
+    --preview-offset: calc(50cqw + var(--shift) - var(--vs-w) / 2);
+  }
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-card.big.held-dock:not(.dragging) {
+    --y: -2rem;
+  }
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-card.cxh-inspect {
+    top: auto;
+    bottom: 2.35rem;
+    transform: translateX(-50%);
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-levels.docked {
+    bottom: calc(var(--selected-W) * 1.5 + 2.8rem);
+  }
+  .clash
+    .clash-layout:not(.is-over):has(.clash-tray)
+    .cxh
+    .cxh-levels.docked.with-live-stats {
+    bottom: calc(var(--selected-W) * 1.5 + 4.6rem);
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-deselect {
+    top: auto;
+    bottom: 0.3rem;
+  }
+  .clash .clash-layout:not(.is-over):has(.clash-tray) .cxh .cxh-cycle {
+    top: auto;
+    bottom: calc(var(--selected-W) * 0.75 + 2rem);
+  }
+}

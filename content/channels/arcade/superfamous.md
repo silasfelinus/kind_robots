@@ -9,7 +9,7 @@ summary: Bid, build a hero, steal the headline.
 description: 'A superhero celebrity board game. Compete for Renown in eight-round City Versus, challenge friends asynchronously, or build a three-act Legacy career.'
 icon: kind-icon:camera
 titleArt: /title-art/arcade-superfamous.webp
-image: /comet-city-academy/front/home-brawl-03.webp
+image: /images/channels/arcade/superfamous.webp
 route: /play/superfamous
 sort: 143
 tutorial:

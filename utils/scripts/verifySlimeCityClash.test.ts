@@ -375,23 +375,21 @@ const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
   'utf8',
 )
-assert.match(
-  view,
-  /<SlimeCityClashHand/,
-  'Clash uses the floating upright hand',
-)
-assert.doesNotMatch(
-  view,
-  /class="clash-tray"/,
-  'the hand takes no layout space',
-)
+assert.match(view, /<SlimeCityClashHand/, 'Clash uses the shared upright hand')
+assert.match(view, /class="clash-tray"/, 'the hand owns a dedicated tray')
+assert.match(view, /<SlimeCityClashHand[^>]*\bpersistent\b/)
+assert.doesNotMatch(view, /id="clash-hand-dock"/)
+assert.match(view, /\.clash-tray \{\s*flex: 0 0 42%;/)
+assert.match(view, /--stat: clamp\(1\.7rem, 36cqmin, 4\.8rem\);/)
+assert.match(view, /--hand-h: calc\(var\(--clash-hand-row\) - 0\.75rem\);/)
+assert.match(view, /--y: -1\.9rem;/)
 assert.match(
   view,
   /class="clash-hand-zone"/,
   'a fixed zone keeps the board still',
 )
 assert.match(view, /:data-clash-lane="lane"/, 'alleys accept dragged cards')
-assert.match(hand, /data-testid="clash-hand-toggle"/, 'closed hand is an icon')
+assert.match(hand, /<Teleport v-if="!persistent"/)
 assert.match(hand, /:aria-expanded="isOpen"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
@@ -447,9 +445,10 @@ assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
 assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
 assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
 assert.match(hand, /:peek-powers="big !== index"/)
-assert.match(
+assert.doesNotMatch(
   cardFace,
-  /v-if="peekPowers && rules && !iconOnly"\s+class="ccf-power-icons ccf-peek-powers"/,
+  /ccf-peek-powers/,
+  'hand rules replace duplicate power chips',
 )
 assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
 assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)
@@ -3259,3 +3258,9 @@ for (const [id, extra] of [
       screen + ' fires a ticked power when it is due',
     )
 }
+
+assert.match(
+  view,
+  /class="clash-numbers"[\s\S]*?class="clash-stars"[\s\S]*?class="clash-defense"/,
+)
+assert.match(view, /lab\.largeCombatNumbers/)

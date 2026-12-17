@@ -1,6 +1,7 @@
 <template>
   <main
     class="kr-surface scpvp h-full min-h-0 overflow-hidden"
+    :class="{ 'sc-large-combat': lab.largeCombatNumbers }"
     data-layout="console-fixed"
     data-testid="slime-pvp"
   >
@@ -378,6 +379,12 @@
                     :aria-label="unit(side, lane)!.power + ' attack'"
                     >⚔ {{ unit(side, lane)!.power }}</b
                   >
+                  <i
+                    class="scpvp-level"
+                    :class="'lv-' + unit(side, lane)!.level"
+                    :aria-label="'Level ' + unit(side, lane)!.level"
+                    >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
+                  >
                   <span class="scpvp-defense">
                     <b
                       class="is-life"
@@ -412,18 +419,8 @@
                     >{{ tag.text }}</span
                   >
                 </span>
-                <span
-                  class="scpvp-unit-label"
-                  :class="{
-                    'has-armor':
-                      unit(side, lane)!.armor + (unit(side, lane)!.guard ?? 0) >
-                      0,
-                  }"
-                >
+                <span class="scpvp-unit-label">
                   {{ cardById(unit(side, lane)!.cardId).name }}
-                  <i :class="'lv-' + unit(side, lane)!.level">{{
-                    '★'.repeat(unit(side, lane)!.level)
-                  }}</i>
                 </span>
                 <SlimeCityLevelFrame :level="unit(side, lane)!.level" />
                 <SlimeCitySummoningSickness
@@ -2176,8 +2173,9 @@ watch(
   inset: 0.25rem 0.25rem auto;
   display: flex;
   justify-content: space-between;
-  gap: 0.2rem;
-  font-size: clamp(0.9rem, 2vw, 1.75rem);
+  gap: 0.1rem;
+  align-items: flex-start;
+  font-size: clamp(1rem, 2.4vw, 2.1rem);
   font-weight: 950;
   line-height: 1;
 }
@@ -2207,7 +2205,7 @@ watch(
 .scpvp-tags {
   position: absolute;
   z-index: 2;
-  inset: auto 0.25rem 0.25rem;
+  inset: auto 0.25rem 1.65rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem;
@@ -2216,7 +2214,7 @@ watch(
   padding: 0.12rem 0.32rem;
   border-radius: 0.35rem;
   background: #0b1719e6;
-  font-size: clamp(0.5rem, 1.15vw, 0.7rem);
+  font-size: clamp(0.75rem, 1.5vw, 1.05rem);
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -2261,32 +2259,31 @@ watch(
 }
 .scpvp-unit-label {
   position: absolute;
-  inset: calc(0.8rem + clamp(0.9rem, 2vw, 1.75rem)) 0 auto;
+  inset: auto 0 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0.2rem;
-  background: linear-gradient(#07131ad9, transparent);
+  background: linear-gradient(transparent, #07131af5 40%);
   font-size: clamp(0.55rem, 1.25vw, 0.85rem);
   font-weight: 900;
   line-height: 1.1;
   text-align: center;
   text-shadow: 0 1px 3px #000;
 }
-.scpvp-unit-label.has-armor {
-  right: clamp(1.35rem, 3vw, 2.1rem);
-}
-.scpvp-unit-label i {
+.scpvp-level {
   color: #8af2c2;
   font-style: normal;
-  font-size: 0.85em;
+  font-size: 0.65em;
+  line-height: 1.3;
+  white-space: nowrap;
 }
-.scpvp-unit-label i.lv-2 {
+.scpvp-level.lv-2 {
   color: #b9adff;
   text-shadow: 0 0 6px #3fd6ff;
 }
-.scpvp-unit-label i.lv-3 {
+.scpvp-level.lv-3 {
   color: #ffd34d;
   text-shadow: 0 0 6px #ff5fa2;
 }
@@ -2587,7 +2584,7 @@ watch(
   }
   .scpvp-tag {
     padding: 0.08rem 0.2rem;
-    font-size: 0.48rem;
+    font-size: 0.75rem;
   }
   .scpvp-ticker {
     font-size: 0.6rem;
@@ -3178,6 +3175,7 @@ watch(
   .scpvp-stats {
     inset: 0.15rem 0.12rem auto;
     gap: 0.05rem;
+    font-size: clamp(0.7rem, 2.8vw, 1.2rem);
   }
   .scpvp-arena :deep(.cxh) {
     --selected-max-W: min(62cqw, 15rem);
@@ -3234,6 +3232,89 @@ watch(
   }
   .scpvp-arena :deep(.cxh.persistent) {
     --hand-h: calc(clamp(38cqh, calc(100cqh - 40vw - 2rem), 75cqh) - 0.75rem);
+  }
+}
+
+/* Full-width battlefield, with the bosses sharing the hand's bottom band. */
+@media (min-width: 1280px) and (min-height: 600px) and (orientation: landscape) {
+  .scpvp-battle {
+    --xl-rail: clamp(21rem, 26vw, 32rem);
+    grid-template-columns: minmax(0, 1fr) var(--xl-rail);
+    grid-template-rows: 58% minmax(0, 1fr) auto;
+    grid-template-areas: none;
+  }
+  .scpvp-arena {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+  }
+  .scpvp-hand-tray {
+    margin-right: calc(var(--xl-rail) + 0.35rem);
+  }
+  .scpvp-rail {
+    grid-column: 2;
+    grid-row: 2;
+    z-index: 7;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 0.35rem 0.2rem 0;
+  }
+  .scpvp-console {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .scpvp-turn {
+    min-width: 0;
+    font-size: 0.65rem;
+  }
+  .scpvp-arena :deep(.cxh) {
+    --shift: calc(var(--xl-rail) / 2 + 0.2rem);
+    --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
+    --preview-center: calc(100% - var(--xl-rail) / 2);
+    --preview-offset: calc(50cqw + var(--shift) - var(--xl-rail) / 2);
+  }
+  .scpvp-arena :deep(.cxh.persistent) {
+    --fan-W: min(
+      15rem,
+      calc(
+        (
+            100cqw - var(--xl-rail) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
+          var(--fan-count)
+      )
+    );
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
+    --y: -2rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
+    top: auto;
+    bottom: 2.35rem;
+    transform: translateX(-50%);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked) {
+    bottom: calc(var(--selected-W) * 1.5 + 2.8rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-levels.docked.with-live-stats) {
+    bottom: calc(var(--selected-W) * 1.5 + 4.6rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-deselect) {
+    top: auto;
+    bottom: 0.3rem;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle) {
+    top: auto;
+    bottom: calc(var(--selected-W) * 0.75 + 2rem);
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
+    left: calc(
+      var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+    );
+    right: auto;
+  }
+  .scpvp-arena :deep(.cxh .cxh-cycle.next) {
+    left: calc(var(--preview-center) + var(--selected-W) / 2);
+    right: auto;
   }
 }
 </style>

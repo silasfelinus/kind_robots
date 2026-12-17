@@ -3,7 +3,7 @@
   <section
     ref="clashRoot"
     class="clash"
-    :class="{ 'log-open': logOpen }"
+    :class="{ 'log-open': logOpen, 'sc-large-combat': lab.largeCombatNumbers }"
     data-testid="slime-clash"
     aria-label="Slime City Clash"
   >
@@ -84,6 +84,15 @@
                       ><i aria-hidden="true">⚔</i
                       >{{ clashPower(game, unit(side, lane)!) }}</b
                     >
+                    <i
+                      class="clash-stars"
+                      :class="[
+                        'lv-' + unit(side, lane)!.level,
+                        { max: unit(side, lane)!.level >= 3 },
+                      ]"
+                      :aria-label="'Level ' + unit(side, lane)!.level"
+                      >{{ '◆'.repeat(unit(side, lane)!.level) }}</i
+                    >
                     <span class="clash-defense">
                       <b
                         :key="'hp-' + unit(side, lane)!.hp"
@@ -105,17 +114,9 @@
                       />
                     </span>
                   </span>
-                  <span class="clash-fighter-label"
-                    ><i
-                      class="clash-stars"
-                      :class="[
-                        'lv-' + unit(side, lane)!.level,
-                        { max: unit(side, lane)!.level >= 3 },
-                      ]"
-                      :aria-label="'Level ' + unit(side, lane)!.level"
-                      >{{ '★'.repeat(unit(side, lane)!.level) }}</i
-                    >{{ cardById(unit(side, lane)!.cardId).name }}</span
-                  >
+                  <span class="clash-fighter-label">{{
+                    cardById(unit(side, lane)!.cardId).name
+                  }}</span>
                   <span class="clash-tags">
                     <SlimeCityAbilityIcon
                       v-for="keyword in unit(side, lane)!.keywords"
@@ -205,7 +206,9 @@
             <small>{{ clashCardText(selectedCard, 3, i === 1 ? 1 : 0) }}</small>
           </button>
         </div>
+        <div class="clash-tray" aria-hidden="true" />
         <SlimeCityClashHand
+          persistent
           :game="game"
           :held="heldIndex"
           :choice-pick="evoPick"
@@ -354,7 +357,6 @@
         </section>
 
         <div class="clash-console">
-          <div id="clash-hand-dock" class="clash-hand-dock"></div>
           <div class="clash-console-main">
             <div
               class="clash-console-row"
@@ -549,6 +551,7 @@ import {
   type ClashUnit,
 } from '~/utils/slimeCity/clash'
 import { pvpCardRow, visibleClashTrapAt } from '~/utils/slimeCity/pvp'
+import '~/assets/css/slime-city-gutter-glam.css'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
@@ -1554,7 +1557,7 @@ function pass(): void {
   opacity: 1;
 }
 .clash-numbers {
-  --stat: clamp(1.6rem, 30cqmin, 4.2rem);
+  --stat: clamp(1.7rem, 36cqmin, 4.8rem);
   position: absolute;
   top: 0.2rem;
   left: 0.2rem;
@@ -1578,7 +1581,7 @@ function pass(): void {
   place-items: center;
   width: var(--stat);
   height: var(--stat);
-  font-size: calc(var(--stat) * 0.52);
+  font-size: calc(var(--stat) * 0.65);
   font-weight: 1000;
   font-style: italic;
   line-height: 1;
@@ -2202,19 +2205,14 @@ function pass(): void {
   z-index: 25;
   flex: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'hand main';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main';
   align-items: center;
   gap: 0.35rem 0.5rem;
   padding: 0.45rem 0.5rem 0.4rem;
   border-radius: 0.8rem;
   border: 1px solid #76b5a448;
   background: #0b1f24f0;
-}
-.clash-hand-dock {
-  grid-area: hand;
-  display: flex;
-  padding-bottom: 0.7rem;
 }
 .clash-console-main {
   grid-area: main;
@@ -2513,9 +2511,9 @@ function pass(): void {
 */
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
   .clash-layout {
-    --hand-h: calc(min(18rem, 54cqw, 46cqh) * 0.69 + 0.2rem);
+    --clash-hand-row: clamp(28cqh, calc(100cqh - 40cqw - 12rem), 58cqh);
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto minmax(0, 1fr) var(--hand-h);
+    grid-template-rows: auto auto auto minmax(0, 1fr) var(--clash-hand-row);
     grid-template-areas:
       'rival rival'
       'mid mid'
@@ -2540,9 +2538,6 @@ function pass(): void {
       'me me'
       'console console'
       'hand hand';
-  }
-  .clash-layout.is-over .clash-hand-dock {
-    display: none;
   }
   .clash-layout.is-over .clash-console-main {
     flex: 1;
@@ -2571,16 +2566,16 @@ function pass(): void {
   */
   .clash-layout :deep(.cxh) {
     --peek: 1;
-    --fan-max-W: calc((var(--hand-h) - 0.3rem) / (1.5 * var(--rest)));
+    --fan-max-W: calc((var(--clash-hand-row) - 0.3rem) / (1.5 * var(--rest)));
     /*
       The enlarged card, its level tabs and Back fit between the top strips
       (about 7.75rem) and the hand row: cap its width on short screens, then
       raise it just enough that Back clears the hand.
     */
-    --selected-max-W: calc((100cqh - var(--hand-h) - 14rem) / 1.5);
+    --selected-max-W: calc((100cqh - var(--clash-hand-row) - 14rem) / 1.5);
     --dock-lift: max(
       0rem,
-      calc(var(--selected-W) * 0.75 + var(--hand-h) + 2.9rem - 50cqh)
+      calc(var(--selected-W) * 0.75 + var(--clash-hand-row) + 2.9rem - 50cqh)
     );
   }
   .clash-hand-zone {
@@ -2699,20 +2694,13 @@ function pass(): void {
       'bar powers';
   }
   .clash-console {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.3rem;
     padding: 0.2rem 0.3rem;
     border-radius: 0.6rem;
   }
-  .clash-hand-dock {
-    padding: 0;
-  }
   .clash-stage :deep(.cxh) {
     z-index: 20;
-  }
-  .clash-hand-dock :deep(.cxh-toggle) {
-    width: 2.5rem;
-    height: 2.5rem;
   }
   .clash-console-row .clash-reset,
   .clash-console-row .clash-pass {
@@ -2740,13 +2728,9 @@ function pass(): void {
 @container clash (min-width: 36rem) and (max-aspect-ratio: 1 / 1) {
   .clash-layout:not(.is-over) {
     --vs-w: max(11rem, 22cqw);
-    --hand-h: clamp(
-      10.25rem,
-      calc((100cqw - var(--vs-w) - 2.5rem) * 0.3),
-      30cqh
-    );
+    --clash-hand-row: clamp(32cqh, calc(100cqh - 40cqw - 3rem), 58cqh);
     grid-template-columns: minmax(0, 1fr) var(--vs-w);
-    grid-template-rows: minmax(0, 1fr) var(--hand-h);
+    grid-template-rows: minmax(0, 1fr) var(--clash-hand-row);
     grid-template-areas:
       'stage stage'
       'hand vs';
@@ -2813,10 +2797,6 @@ function pass(): void {
     font-size: 0.6rem;
     line-height: 1.15;
   }
-  .clash-layout:not(.is-over) .clash-hand-dock :deep(.cxh-toggle) {
-    width: 2.2rem;
-    height: 2.2rem;
-  }
   .clash-layout:not(.is-over) .clash-console-row .clash-pass {
     min-width: 0;
     padding-inline: 0.3rem;
@@ -2839,7 +2819,7 @@ function pass(): void {
     /* The fan centres in the space left of the panel and stays out of it. */
     --shift: calc(var(--vs-w) / 2 + 0.15rem);
     --fan-max-W: min(
-      calc((var(--hand-h) - 0.3rem) / (1.5 * var(--rest))),
+      calc((var(--clash-hand-row) - 0.3rem) / (1.5 * var(--rest))),
       calc(
         (
             100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
@@ -2849,7 +2829,7 @@ function pass(): void {
       )
     );
     /* No strips above the board now: the big card may use that height. */
-    --selected-max-W: calc((100cqh - var(--hand-h) - 6.5rem) / 1.5);
+    --selected-max-W: calc((100cqh - var(--clash-hand-row) - 6.5rem) / 1.5);
   }
 }
 
@@ -3034,6 +3014,127 @@ function pass(): void {
   }
   .clash-float {
     animation-duration: 0.5s;
+  }
+}
+
+.clash-tray {
+  flex: 0 0 42%;
+  min-height: 0;
+  border-top: 2px solid #b9f15188;
+  border-radius: 0.6rem;
+  background: #071a20dc;
+  box-shadow: inset 0 0.25rem 1rem #0008;
+}
+.clash-layout.is-over .clash-tray {
+  display: none;
+}
+.clash-layout.is-over :deep(.cxh-slot) {
+  visibility: hidden;
+}
+.clash-layout :deep(.cxh.persistent) {
+  overflow: visible;
+  --selected-max-W: min(10.5rem, calc((100cqh - 7rem) / 1.5));
+  --preview-offset: calc(50cqw + var(--selected-W) / 2 + 0.6rem);
+  --preview-center: calc(100% + var(--selected-W) / 2 + 0.6rem);
+}
+.clash-layout :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
+  --x: var(--preview-offset);
+  --y: calc(var(--selected-W) * 0.75 - 50cqh);
+}
+.clash-layout :deep(.cxh .cxh-card.cxh-inspect) {
+  left: var(--preview-center);
+  right: auto;
+  transform: translate(-50%, -50%);
+}
+.clash-layout :deep(.cxh .cxh-levels.docked),
+.clash-layout :deep(.cxh .cxh-deselect) {
+  left: var(--preview-center);
+  right: auto;
+  transform: translateX(-50%);
+}
+.clash-layout :deep(.cxh .cxh-cycle.prev) {
+  left: calc(
+    var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
+  );
+  right: auto;
+}
+.clash-layout :deep(.cxh .cxh-cycle.next) {
+  left: calc(var(--preview-center) + var(--selected-W) / 2);
+  right: auto;
+}
+@container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
+  .clash-tray {
+    grid-area: hand;
+  }
+  .clash-layout :deep(.cxh.persistent) {
+    --hand-h: calc(var(--clash-hand-row) - 0.75rem);
+    --selected-max-W: min(62cqw, 15rem);
+    --dock-lift: 0rem;
+    --preview-center: calc(50% - var(--shift, 0rem) + var(--preview-offset));
+    --preview-offset: clamp(
+      calc(
+        -50cqw + var(--shift, 0rem) + var(--selected-W) / 2 +
+          var(--cycle-reserve, 0.5rem)
+      ),
+      calc(var(--held-offset, 0) * (var(--fan-W) + var(--hand-gap))),
+      calc(
+        50cqw + var(--shift, 0rem) - var(--selected-W) / 2 -
+          var(--cycle-reserve, 0.5rem)
+      )
+    );
+  }
+  .clash-layout :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
+    --y: -1.9rem;
+  }
+  .clash-layout :deep(.cxh .cxh-card.cxh-inspect) {
+    top: auto;
+    bottom: 2.25rem;
+    transform: translateX(-50%);
+  }
+  .clash-layout :deep(.cxh .cxh-levels.docked) {
+    bottom: calc(var(--selected-W) * 1.5 + 2.5rem);
+  }
+  .clash-layout :deep(.cxh .cxh-levels.docked.with-live-stats) {
+    bottom: calc(var(--selected-W) * 1.5 + 4.25rem);
+  }
+  .clash-layout :deep(.cxh .cxh-deselect) {
+    top: auto;
+    bottom: 0.25rem;
+  }
+  .clash-layout :deep(.cxh .cxh-cycle) {
+    top: auto;
+    bottom: calc(var(--selected-W) * 0.75 + 2rem);
+    transform: translateY(50%);
+  }
+  .clash-layout :deep(.cxh .cxh-cycle.prev) {
+    left: max(
+      0rem,
+      calc(var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width))
+    );
+  }
+  .clash-layout :deep(.cxh .cxh-cycle.next) {
+    left: auto;
+    right: max(
+      0rem,
+      calc(
+        100% - var(--preview-center) - var(--selected-W) / 2 -
+          var(--cycle-width)
+      )
+    );
+  }
+}
+@container clash (min-width: 36rem) and (max-aspect-ratio: 1 / 1) {
+  .clash-layout:not(.is-over) :deep(.cxh.persistent) {
+    --fan-W: min(
+      15rem,
+      calc(
+        (
+            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
+          var(--fan-count)
+      )
+    );
   }
 }
 </style>

@@ -37,10 +37,32 @@ const expectedDecks = ['superkate', 'kind-robots', 'zuzu']
 // The four new worlds still require their own guest-visible job images.
 const kindFallback = {
   hero: '/images/generated/2026/11/artimage-283289-a7b50e0b.webp',
+  readings: '/images/generated/2026/11/artimage-283291-aaa8a970.webp',
+  chart: '/images/generated/2026/11/artimage-283293-88e398d7.webp',
   horoscope: '/images/generated/2026/11/artimage-283292-96a576d0.webp',
   deck: '/images/generated/2026/11/artimage-283294-ed5f41e6.webp',
   collection: '/images/generated/2026/11/artimage-283295-09b9157c.webp',
 }
+const questScenes = {
+  'daily-companion': 'hero',
+  'daily-shuffle': 'readings',
+  'daily-sky': 'chart',
+  'daily-study': 'deck',
+  'weekly-spreads': 'hero',
+  'weekly-study': 'deck',
+  'weekly-sky': 'chart',
+  'weekly-draws': 'readings',
+  'ever-first-spread': 'readings',
+  'ever-chart': 'horoscope',
+  'ever-arcana': 'deck',
+  'ever-collection': 'collection',
+  'ever-wanderer': 'hero',
+}
+const questPaths = [
+  ['daily', 3],
+  ['weekly', 3],
+  ['evergreen', 5],
+]
 const failures = []
 const observations = []
 const record = (check, error) => {
@@ -204,6 +226,74 @@ try {
       )
     }
   }
+  const questChamber = root.getByTestId('tarot-quest-chamber')
+  const questReturn = root.getByTestId('tarot-quest-return')
+  const openQuests = async () => {
+    await openWelcome()
+    await root.getByTestId('tarot-welcome-quests').click()
+    await questChamber.waitFor({ state: 'visible' })
+  }
+  const assertQuestPath = async (id, cadence, count, label) => {
+    const path = questChamber.getByTestId('quest-path-' + cadence)
+    await path.click()
+    assert.equal(await path.getAttribute('aria-pressed'), 'true')
+    const group = questChamber.locator('[data-cadence="' + cadence + '"]')
+    await group.waitFor({ state: 'visible' })
+    const cards = group.locator('li[data-testid^="quest-"]')
+    assert.equal(await cards.count(), count, 'Unexpected quest count')
+    assert.equal(
+      await questChamber.locator('.kr-quests-group:visible').count(),
+      1,
+      'More than one quest path is displayed',
+    )
+    const expected = new Set()
+    for (const card of await cards.all()) {
+      const key = (await card.getAttribute('data-testid')).slice(6)
+      const scene = questScenes[key]
+      assert.ok(scene, 'Unknown quest ' + key)
+      const src =
+        id === 'kind'
+          ? art['scenes-' + scene] || kindFallback[scene]
+          : art[id + '-scenes-' + scene]
+      assert.ok(src, 'Missing quest art for ' + key)
+      assert.ok(!expected.has(key), 'Duplicate quest ' + key)
+      expected.add(key)
+      const image = card.locator('.kr-quest-illustration img')
+      await image.waitFor({ state: 'visible' })
+      await image.evaluate((img) => img.decode())
+      assert.equal(await image.getAttribute('src'), src, 'Wrong oracle art')
+      assert.ok(await image.evaluate((img) => img.naturalWidth > 0))
+      const progress = card.getByRole('progressbar')
+      const value = Number(await progress.getAttribute('aria-valuenow'))
+      const target = Number(await progress.getAttribute('aria-valuemax'))
+      assert.ok(target > 0 && value >= 0 && value <= target)
+      const claimed = (await card.getAttribute('class')).includes('is-claimed')
+      const claim = card.getByTestId('quest-claim-' + key)
+      assert.equal(
+        await claim.count(),
+        value === target && !claimed ? 1 : 0,
+        'Claim action disagrees with quest state',
+      )
+      await card.scrollIntoViewIfNeeded()
+      const box = await card.boundingBox()
+      const scroll = await questChamber.locator('.kr-quests-groups').boundingBox()
+      assert.ok(box && scroll && box.width >= 100 && box.height >= 80)
+      assert.ok(
+        box.x >= scroll.x - 2 && box.x + box.width <= scroll.x + scroll.width + 2,
+        'Quest card overflows its scrolling area',
+      )
+    }
+    await questChamber.locator('.kr-quests-groups').evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await measure(label + '-quests-' + cadence, [
+      '[data-testid="tarot-quest-return"]',
+      '.kr-quests-head',
+      '.kr-quest-paths',
+      '.kr-quests-groups',
+    ])
+  }
+
   const assertHero = async (id) => {
     const expected =
       id === 'kind'
@@ -304,6 +394,22 @@ try {
         prose.add(wording)
         await measure(label + '-reading', ['.tarot-interpretation'])
       })
+      await check(label + ' illustrated quest paths', async () => {
+        await selectWorld(index)
+        await openQuests()
+        for (const [cadence, count] of questPaths) {
+          await assertQuestPath(id, cadence, count, label)
+        }
+        // The fixed return must work from the bottom of the lifetime path.
+        const last = questChamber.locator('[data-cadence="evergreen"] li').last()
+        await last.scrollIntoViewIfNeeded()
+        await questReturn.focus()
+        assert.ok(await questReturn.evaluate((el) => el === document.activeElement))
+        await questReturn.press('Enter')
+        await sanctuary.waitFor({ state: 'visible' })
+        assert.equal(await root.getAttribute('data-reader-world'), id)
+        assert.equal(await deck.inputValue(), 'zuzu')
+      })
       if (width === 1440) {
         await check(label + ' room navigation', async () => {
           await openWelcome()
@@ -331,6 +437,50 @@ try {
     await sanctuary.waitFor({ state: 'visible' })
     assert.equal(await root.getAttribute('data-reader-world'), 'cosmic-rebel')
     assert.equal(await deck.inputValue(), 'zuzu')
+  })
+  await check('guest quest reward claim and reload', async () => {
+    await selectWorld(1)
+    await root.getByTestId('tarot-enter-reading').click()
+    await root.getByRole('button', { name: 'Draw again', exact: true }).click()
+    await openQuests()
+    await questChamber.getByTestId('quest-path-evergreen').click()
+    const stars = questChamber.getByTestId('quest-stars').locator('strong')
+    const before = Number(await stars.innerText())
+    const claim = questChamber.getByTestId('quest-claim-ever-first-spread')
+    await claim.click()
+    assert.equal(Number(await stars.innerText()), before + 2)
+    assert.equal(await claim.count(), 0, 'Quest can be claimed twice')
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await sanctuary.waitFor({ state: 'visible' })
+    await openQuests()
+    await questChamber.getByTestId('quest-path-evergreen').click()
+    assert.equal(Number(await stars.innerText()), before + 2)
+    assert.equal(await claim.count(), 0, 'Claim was lost after reload')
+    await questReturn.click()
+  })
+  await check('quest comfort settings', async () => {
+    await selectWorld(1)
+    await root.getByTestId('tarot-settings-button').click()
+    const contrast = root.getByLabel('High contrast', { exact: true })
+    const scene = root.getByLabel('Painted scene art above each view')
+    await contrast.check()
+    await scene.uncheck()
+    try {
+      await openQuests()
+      assert.equal(await root.getAttribute('data-contrast'), 'high')
+      assert.equal(await questChamber.locator('.kr-quest-illustration').count(), 0)
+      await measure('comfort-quests', [
+        '[data-testid="tarot-quest-return"]',
+        '.kr-quest-paths',
+        '.kr-quests-groups',
+      ])
+    } finally {
+      await openWelcome()
+      await root.getByTestId('tarot-settings-button').click()
+      await contrast.uncheck()
+      await scene.check()
+      await openWelcome()
+    }
   })
   await check('failed hero uses correct reader fallback', async () => {
     await selectWorld(0)

@@ -247,6 +247,15 @@ const preparedFixture = {
 const preparedSummary = summarizeDailyDreamPreparedRun(preparedFixture)
 assert.equal(preparedSummary.sourceCount, 5)
 assert.equal(preparedSummary.maxArtifacts, 20)
+assert.equal(preparedSummary.sheetExecutable, true)
+assert.equal(preparedSummary.deliveredViews, 0)
+assert.equal(
+  summarizeDailyDreamPreparedRun({
+    ...preparedFixture,
+    snapshot: { ...preparedFixture.snapshot, maxArtifacts: 21 },
+  }).sheetExecutable,
+  false,
+)
 assert.deepEqual(preparedSummary.operations, ['character-sheet'])
 assert.ok(!('snapshot' in preparedSummary))
 assert.throws(() =>
@@ -381,11 +390,33 @@ async function testSavedRunAccountIsolation() {
       [41],
     )
 
+    const start = runs.advance(runs.rows.value[0]!)
+    assert.ok(requests[6]!.url.endsWith('/41/advance'))
+    assert.deepEqual(JSON.parse(String(requests[6]!.options?.body)), {
+      revision: 1,
+    })
+    await runs.advance(runs.rows.value[0]!)
+    assert.equal(requests.length, 7)
+    const activeFixture = { ...preparedFixture, status: 'ACTIVE', revision: 2 }
+    reply(6, { state: 'PENDING', run: activeFixture })
+    await start
+    assert.equal(runs.rows.value[0]?.revision, 2)
+    assert.equal(runs.observed.value[41]?.state, 'PENDING')
+    const staleAdvance = runs.advance(runs.rows.value[0]!)
+    account.isLoggedIn = false
+    reply(7, { state: 'RUNNING', run: activeFixture })
+    await staleAdvance
+    assert.equal(runs.rows.value.length, 0)
+    assert.deepEqual(runs.observed.value, {})
+    account.isLoggedIn = true
+    reply(8, page([]))
+    await settle()
+
     const newPlan = runs.prepare(input)
-    const thirdBody = JSON.parse(String(requests[6]!.options?.body))
+    const thirdBody = JSON.parse(String(requests[9]!.options?.body))
     assert.notEqual(thirdBody.requestKey, firstBody.requestKey)
     runs.deactivate()
-    reply(6, preparedFixture)
+    reply(9, preparedFixture)
     await newPlan
     assert.equal(runs.rows.value.length, 0)
     assert.equal(runs.prepared.value, null)

@@ -53,12 +53,12 @@ const names = chimney
             'laundry-floating-sail',
           ]
         : [
-          'quartz-keep-backdrop',
-          'quartz-keep-cutting-room',
-          'quartz-keep-warden',
-          'quartz-keep-ledge',
-          'quartz-keep-bell',
-        ]
+            'quartz-keep-backdrop',
+            'quartz-keep-cutting-room',
+            'quartz-keep-warden',
+            'quartz-keep-ledge',
+            'quartz-keep-bell',
+          ]
 const shots =
   longDrop || neon || chimney || laundry
     ? names.map((name) => ({ name }))
@@ -206,13 +206,13 @@ try {
             laundry
               ? game.stage?.code !== '7-laundry'
               : chimney
-              ? game.stage?.code !== '7-2'
-              : neon
-                ? game.stage?.code !== '7-1'
-                : drop
-                  ? game.stage?.code !== '6-drop'
-                  : game.stage?.code !== '6-f' ||
-                    game.boss?.name !== 'The Echo Warden'
+                ? game.stage?.code !== '7-2'
+                : neon
+                  ? game.stage?.code !== '7-1'
+                  : drop
+                    ? game.stage?.code !== '6-drop'
+                    : game.stage?.code !== '6-f' ||
+                      game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
@@ -276,7 +276,12 @@ try {
               const x = (sail.col + 0.5) * 16
               const y = sail.row * 16 + 10
               game.wildwaterActive = true
-              game.springs.push({ x, y, squash: 0, sail: { baseY: y, phase: 0 } })
+              game.springs.push({
+                x,
+                y,
+                squash: 0,
+                sail: { baseY: y, phase: 0 },
+              })
               game.hero.x = x
               game.hero.y = y - 30
             } else {

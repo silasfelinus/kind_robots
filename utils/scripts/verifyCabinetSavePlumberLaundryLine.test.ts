@@ -555,7 +555,10 @@ console.log('Laundry final Test: three line dodges required, no roof bypass')
     laundryWashingLine: [84060, 290350, 'laundry-washing-line'],
     laundryFloatingSail: [84061, 290351, 'laundry-floating-sail'],
   } as const
-  assert.deepEqual(Object.keys(LAUNDRY_DELIVERY_CANDIDATES), Object.keys(expected))
+  assert.deepEqual(
+    Object.keys(LAUNDRY_DELIVERY_CANDIDATES),
+    Object.keys(expected),
+  )
   for (const [name, [job, image, slug]] of Object.entries(expected)) {
     const key = name as keyof typeof expected
     const keeper = LAUNDRY_DELIVERY_CANDIDATES[key]

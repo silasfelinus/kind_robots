@@ -59,12 +59,12 @@ const assets =
                 ['laundry-floating-sail', 84061, 290351],
               ]
             : [
-              ['quartz-keep-backdrop', 83736, 289844],
-              ['quartz-keep-cutting-room', 83737, 289845],
-              ['quartz-keep-warden', 83738, 289846],
-              ['quartz-keep-ledge', 83739, 289847],
-              ['quartz-keep-bell', 83740, 289848],
-            ]
+                ['quartz-keep-backdrop', 83736, 289844],
+                ['quartz-keep-cutting-room', 83737, 289845],
+                ['quartz-keep-warden', 83738, 289846],
+                ['quartz-keep-ledge', 83739, 289847],
+                ['quartz-keep-bell', 83740, 289848],
+              ]
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {

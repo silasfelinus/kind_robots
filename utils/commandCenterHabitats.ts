@@ -206,13 +206,21 @@ export function normalizeLayout(raw: unknown): HabitatLayout[] | null {
   return result
 }
 
-export function plexHabitatHealth(summary: PlexSummary | null, now: number): HabitatHealth {
+export function plexHabitatHealth(
+  summary: PlexSummary | null,
+  now: number,
+): HabitatHealth {
   if (!summary) return 'unknown'
   if (summary.state === 'unconfigured') return 'unconfigured'
   if (summary.state === 'unauthorized') return 'error'
   if (summary.state === 'unavailable') return 'offline'
-  if (!summary.refreshedAt || !Number.isFinite(Date.parse(summary.refreshedAt))) return 'unknown'
-  if (summary.state === 'stale' || now - Date.parse(summary.refreshedAt) > ART_QUEUE_STALE_MS) return 'stale'
+  if (!summary.refreshedAt || !Number.isFinite(Date.parse(summary.refreshedAt)))
+    return 'unknown'
+  if (
+    summary.state === 'stale' ||
+    now - Date.parse(summary.refreshedAt) > ART_QUEUE_STALE_MS
+  )
+    return 'stale'
   return summary.state === 'idle' ? 'empty' : 'live'
 }
 

@@ -263,7 +263,8 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
     if (!userStore.isAdmin || plexLoading.value) return
     const version = ++plexVersion
     const actor = userStore.userId
-    const current = () => version === plexVersion && userStore.isAdmin && userStore.userId === actor
+    const current = () =>
+      version === plexVersion && userStore.isAdmin && userStore.userId === actor
     plexLoading.value = true
     try {
       const res = await performFetch<PlexSummary>(
@@ -274,7 +275,13 @@ export const useCommandCenterStore = defineStore('commandCenter', () => {
       )
       if (!current()) return
       if (res.success && res.data) plex.value = res.data
-      else plex.value = plexFailure(res.status === 401 || res.status === 403 ? 'unauthorized' : 'unavailable', null)
+      else
+        plex.value = plexFailure(
+          res.status === 401 || res.status === 403
+            ? 'unauthorized'
+            : 'unavailable',
+          null,
+        )
     } catch {
       if (current()) plex.value = plexFailure('unavailable', null)
     } finally {

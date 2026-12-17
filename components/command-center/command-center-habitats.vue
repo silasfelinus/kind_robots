@@ -123,7 +123,10 @@
           v-if="store.focused.key === 'artqueue'"
           detailed
         />
-        <command-center-plex v-else-if="store.focused.key === 'plex'" detailed />
+        <command-center-plex
+          v-else-if="store.focused.key === 'plex'"
+          detailed
+        />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -259,7 +262,10 @@
             v-if="habitat.key === 'artqueue'"
             :detailed="habitat.size === 'expanded'"
           />
-          <command-center-plex v-else-if="habitat.key === 'plex'" :detailed="habitat.size === 'expanded'" />
+          <command-center-plex
+            v-else-if="habitat.key === 'plex'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"

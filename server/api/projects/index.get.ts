@@ -8,9 +8,10 @@ import type {
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { validateApiKey } from '~/server/utils/validateKey'
+import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { projectInclude, projectPriorities, projectStatuses } from './index'
 import { userIsAdmin } from '../../utils/authUser'
-import { viewerShowsMature } from '~/server/utils/contentAccess'
+import { viewerShowsMature, type MaturityUser } from '~/server/utils/contentAccess'
 
 type ProjectListQuery = {
   take?: string
@@ -44,9 +45,17 @@ export default defineEventHandler(async (event) => {
     let userId: number | null = null
     let isAdmin = false
     let isJwt = false
-    let viewer: Awaited<ReturnType<typeof validateApiKey>>['user']
+    let viewer: MaturityUser | undefined
 
-    if (authorization?.startsWith('Bearer ')) {
+    if (spatialAudit) {
+      // Use the full server-side user, including persisted maturity consent.
+      // The ordinary lightweight API-key resolver does not load that field.
+      const auth = await requireAdminApiUser(event)
+      userId = auth.user.id
+      isAdmin = auth.isAdmin
+      isJwt = auth.kind === 'jwt'
+      viewer = auth.user
+    } else if (authorization?.startsWith('Bearer ')) {
       try {
         const auth = await validateApiKey(event)
         if (auth.isValid && auth.user) {

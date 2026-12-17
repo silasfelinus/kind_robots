@@ -456,31 +456,6 @@
             </button>
           </div>
           <div class="scpvp-midline">
-            <div
-              v-if="!finished"
-              class="scpvp-pips"
-              :class="{ rival: board.active !== pvp.duel.seat }"
-              role="status"
-              :aria-label="pipsLabel"
-              data-testid="slime-pvp-plays"
-            >
-              <i
-                v-for="n in playLimit"
-                :key="n"
-                class="scpvp-pip"
-                :class="{ used: n <= playsUsed }"
-                aria-hidden="true"
-              />
-              <i
-                v-if="freeReady"
-                class="scpvp-pip is-free"
-                aria-hidden="true"
-                title="A free play is ready"
-              />
-              <small>{{
-                board.active === pvp.duel.seat ? playsLeft + ' LEFT' : 'RIVAL'
-              }}</small>
-            </div>
             <p
               class="scpvp-ticker"
               :class="{ warn: tickerWarn }"
@@ -552,10 +527,35 @@
               <span class="scpvp-life" aria-hidden="true"
                 ><i :style="{ width: lifeWidth(side) }"
               /></span>
-              <b
-                >♥ {{ Math.max(0, board.boss[side])
-                }}<small> / {{ bossCap(side) }}</small></b
-              >
+              <div class="scpvp-boss-line">
+                <b
+                  >♥ {{ Math.max(0, board.boss[side])
+                  }}<small> / {{ bossCap(side) }}</small></b
+                >
+                <div
+                  v-if="
+                    !finished && board.active === side && board.phase === 'play'
+                  "
+                  class="scpvp-pips"
+                  role="status"
+                  :aria-label="pipsLabel"
+                  data-testid="slime-pvp-plays"
+                >
+                  <i
+                    v-for="n in playLimit"
+                    :key="n"
+                    class="scpvp-pip"
+                    :class="{ used: n <= playsUsed }"
+                    aria-hidden="true"
+                  />
+                  <i
+                    v-if="freeReady"
+                    class="scpvp-pip is-free"
+                    aria-hidden="true"
+                    title="A free play is ready"
+                  />
+                </div>
+              </div>
             </div>
             <span
               v-for="pop in floatsAt(side, 'boss')"
@@ -2355,34 +2355,32 @@ watch(
   min-height: 1.9rem;
   pointer-events: none;
 }
-.scpvp-pips {
-  flex: none;
+.scpvp-boss-line {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.55rem;
-  border: 1px solid #c9ee5a88;
-  border-radius: 999px;
-  background: #0c1c22f0;
-  box-shadow: 0 0.3rem 1rem #000c;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
 }
-.scpvp-pips small {
-  color: #e8ff9a;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
+.scpvp-boss-line b {
+  white-space: nowrap;
+}
+.scpvp-pips {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding-inline: 0.22rem;
 }
 .scpvp-pip {
-  width: 0.95rem;
-  height: 1.35rem;
-  border: 2px solid #c9ee5a;
-  border-radius: 0.25rem;
+  flex: 0 0 auto;
+  width: clamp(0.75rem, 1.2vw, 1.2rem);
+  aspect-ratio: 1;
+  border: 1px solid #c9ee5a;
+  border-radius: 0.2rem;
+  transform: rotate(45deg);
   background: linear-gradient(160deg, #e8ff9a, #8fc23a);
-  box-shadow: 0 0 0.6rem #c9ee5a99;
-  transition:
-    background 0.25s,
-    box-shadow 0.25s,
-    opacity 0.25s;
+  box-shadow: 0 0 0.4rem #c9ee5a66;
 }
 .scpvp-pip.used {
   background: transparent;
@@ -2392,21 +2390,14 @@ watch(
 .scpvp-pip.is-free {
   border-color: #ffdb76;
   background: linear-gradient(160deg, #fff0b3, #e3a93a);
-  box-shadow: 0 0 0.6rem #ffdb7699;
 }
-.scpvp-pips.rival {
-  border-color: #d98b8f88;
-}
-.scpvp-pips.rival .scpvp-pip {
-  border-color: #d98b8f;
-  background: linear-gradient(160deg, #ffc2c6, #c45a62);
-  box-shadow: none;
-}
-.scpvp-pips.rival .scpvp-pip.used {
-  background: transparent;
-}
-.scpvp-pips.rival small {
-  color: #ffc2c6;
+@media (max-width: 690px) {
+  .scpvp-pips {
+    gap: 0.3rem;
+  }
+  .scpvp-pip {
+    width: clamp(0.68rem, 2.2vw, 0.95rem);
+  }
 }
 .scpvp-ticker {
   min-width: 0;

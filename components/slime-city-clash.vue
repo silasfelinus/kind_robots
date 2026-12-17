@@ -291,19 +291,20 @@
                 }}<small>/ {{ clashBossCap(game, side) }}</small></b
               >
               <span
+                v-if="
+                  !game.victor && game.active === side && game.phase === 'play'
+                "
                 class="clash-bank"
+                role="status"
                 :aria-label="
-                  game.plays[side] +
-                  ' of ' +
-                  clashPlayLimit(game, side) +
-                  ' card plays used'
+                  Math.max(0, clashPlayLimit(game, side) - game.plays[side]) +
+                  ' card plays left'
                 "
                 ><i
                   v-for="n in clashPlayLimit(game, side)"
                   :key="n"
                   :class="{ used: n <= game.plays[side] }"
-                />PLAYS</span
-              >
+              /></span>
             </span>
           </div>
         </div>
@@ -1980,15 +1981,14 @@ function pass(): void {
 .clash-bank {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  font-size: 0.55rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  color: #a3c2b9;
+  gap: 0.38rem;
+  padding-inline: 0.24rem;
+  flex: 0 0 auto;
 }
 .clash-bank i {
-  width: 0.7rem;
-  height: 0.7rem;
+  flex: 0 0 auto;
+  width: clamp(0.75rem, 1.2cqw, 1.2rem);
+  aspect-ratio: 1;
   border-radius: 0.2rem;
   border: 1px solid #d7ff89;
   background: #d7ff89;
@@ -2650,12 +2650,10 @@ function pass(): void {
     font-size: 1.05rem;
   }
   .clash-bank {
-    font-size: 0;
-    gap: 0.2rem;
+    gap: 0.32rem;
   }
   .clash-bank i {
-    width: 0.55rem;
-    height: 0.55rem;
+    width: clamp(0.72rem, 2.1cqw, 0.95rem);
   }
   .clash-powers {
     grid-area: powers;

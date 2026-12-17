@@ -179,14 +179,14 @@ for (const [id, level] of [
       level,
       clashEvolutionChoice(id, level) ? 0 : undefined,
     ),
-    /Tap \(skip strike\): /,
+    /Skip strike: /,
     id + ' L' + level + ' shows its complete active ability',
   )
 }
 
 assert.match(
   clashCardText(cardById('s2-ironjaw-foundry-lion'), 3, 1),
-  /Tap \(skip strike\): /,
+  /Skip strike: /,
   'the alternate crane-jaw evolution retains its own full tap rule',
 )
 
@@ -653,11 +653,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   assert.ok(!at(s, 2)!.keywords.includes('regen'))
   for (const level of [1, 2, 3] as const) {
     const text = clashCardText(cardById('s1-alley-vet'), level)
-    assert.match(
-      text,
-      /Tap \(skip strike\): heal /,
-      'tap rules stand on their own',
-    )
+    assert.match(text, /Skip strike: heal /, 'tap rules stand on their own')
     assert.ok(text.length <= 160, 'fully worded stage fits the card face')
   }
   const unit = mine(s, 's1-alley-vet')!

@@ -285,7 +285,7 @@ assert.match(
 )
 assert.match(workbench, /video.loadArtImageFrame\(id\)/)
 assert.match(workbench, /item.isMature \|\| frame.isMature/)
-assert.match(workbench, /:disabled="referenceMature"/)
+assert.match(workbench, /:disabled="referenceMature \|\| retryMature"/)
 
 const cancelRoute = readFileSync(
   'server/api/video/jobs/[id]/cancel.post.ts',

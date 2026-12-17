@@ -34,7 +34,9 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const folderTrail = ref<MediaFolder[]>([])
   const folderRevision = ref('')
   const folderFiles = ref(false)
-  const folderListing = computed(() => groupBy.value === 'folder' && !folderFiles.value)
+  const folderListing = computed(
+    () => groupBy.value === 'folder' && !folderFiles.value,
+  )
   const activeFolder = computed(() => folderTrail.value.at(-1))
   const groups = ref<MusicGroup[]>([])
   const activeGroup = ref<(MusicGroup & { revision: string }) | null>(null)
@@ -281,7 +283,10 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         offset: String(target),
         limit: String(MEDIA_PAGE_SIZE),
       })
-      const expectedRevision = revision ?? group?.revision ?? (by === 'folder' ? folderRevision.value || undefined : undefined)
+      const expectedRevision =
+        revision ??
+        group?.revision ??
+        (by === 'folder' ? folderRevision.value || undefined : undefined)
       if (expectedRevision) params.set('revision', expectedRevision)
       if (listingFolders) params.set('parentId', folder?.id ?? 'root')
       else if (listingGroups && musicBy) params.set('by', musicBy)
@@ -297,7 +302,11 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
           params.set('groupId', group.id)
         }
       }
-      const endpoint = listingFolders ? '/folders?' : listingGroups ? '/groups?' : '/items?'
+      const endpoint = listingFolders
+        ? '/folders?'
+        : listingGroups
+          ? '/groups?'
+          : '/items?'
       const data = await request(
         '/media/libraries/' + authorized.id + endpoint + params,
         turn.expected.token,
@@ -311,11 +320,18 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
         activeFolder.value?.id !== folder?.id ||
         folderFiles.value !== files ||
         (!listingGroups && !listingFolders && query.value.trim() !== term) ||
-        (groupBy.value === 'artist' || groupBy.value === 'album' ? 'audio' : kind.value || undefined) !== filter
+        (groupBy.value === 'artist' || groupBy.value === 'album'
+          ? 'audio'
+          : kind.value || undefined) !== filter
       )
         return
       const result = listingFolders
-        ? parseMediaFolderPage(data, folder?.id ?? null, target, expectedRevision)
+        ? parseMediaFolderPage(
+            data,
+            folder?.id ?? null,
+            target,
+            expectedRevision,
+          )
         : listingGroups
           ? parseMusicGroupPage(data, target, expectedRevision)
           : parseMediaPage(data, authorized, target, filter, expectedRevision)
@@ -355,9 +371,21 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   }
 
   function openFolder(id: string) {
-    if (!actor() || loading.value || !applied || applied.library !== libraryId.value || !folderListing.value) return
-    const folder = folders.value.find(entry => entry.id === id)
-    if (!folder || folderTrail.value.some(entry => entry.id === id) || folderTrail.value.length >= 64) return
+    if (
+      !actor() ||
+      loading.value ||
+      !applied ||
+      applied.library !== libraryId.value ||
+      !folderListing.value
+    )
+      return
+    const folder = folders.value.find((entry) => entry.id === id)
+    if (
+      !folder ||
+      folderTrail.value.some((entry) => entry.id === id) ||
+      folderTrail.value.length >= 64
+    )
+      return
     folderTrail.value = [...folderTrail.value, folder]
     query.value = ''
     void search()
@@ -432,12 +460,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     () => {
       activeGroup.value = null
       resetFolder()
-      if (groupBy.value && groupBy.value !== 'folder' && !canGroup.value) groupBy.value = ''
+      if (groupBy.value && groupBy.value !== 'folder' && !canGroup.value)
+        groupBy.value = ''
       clearResults()
     },
     { flush: 'sync' },
   )
-  watch([query, activeGroup, folderTrail, folderFiles], clearResults, { flush: 'sync' })
+  watch([query, activeGroup, folderTrail, folderFiles], clearResults, {
+    flush: 'sync',
+  })
 
   return {
     available,

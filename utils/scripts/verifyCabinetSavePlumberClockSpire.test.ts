@@ -11,6 +11,18 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { nodeReachable, startId } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import {
+  CLOCK_SPIRE_ART,
+  clockSpireArt,
+  clockSpireBackdropArt,
+  clockSpireHandArt,
+  clockSpireHandSlot,
+} from '../arcade/games/savePlumberArt'
+import {
+  CLOCK_SPIRE_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
+  parsePlumberKeeperKeys,
+} from '../arcade/games/savePlumberArtDelivery'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import type { ArcadeButton } from '../arcade/types'
 import { feetRow, frame, pilotUntil } from './savePlumberCanopiesRoute'
@@ -257,4 +269,58 @@ for (const heroine of [0, 3]) {
   assert.ok(nodeReachable(startId(8), run.progress))
   const save = readPlumberFile(run.save)
   assert.ok(save.slots[save.active]?.done?.includes('7-castle'))
+}
+
+// Pinned originals and visual slots must not alter the live hand mechanics.
+{
+  const expected = {
+    clockSpireFace: [84062, 290352, 'clock-spire-clock-face'],
+    clockSpireMinute: [84063, 290353, 'clock-spire-minute-hand'],
+    clockSpireHour: [84064, 290354, 'clock-spire-hour-hand'],
+    clockSpireCage: [84065, 290355, 'clock-spire-bell-cage'],
+  } as const
+  assert.deepEqual(
+    Object.keys(CLOCK_SPIRE_DELIVERY_CANDIDATES),
+    Object.keys(expected),
+  )
+  for (const [name, [job, image, slug]] of Object.entries(expected)) {
+    const key = name as keyof typeof expected
+    const keeper = CLOCK_SPIRE_DELIVERY_CANDIDATES[key]
+    assert.deepEqual(keeper, {
+      job,
+      image,
+      path: `/images/arcade/save-the-plumber/props/${slug}.webp`,
+    })
+    assert.equal(PLUMBER_DELIVERY_ART[key], keeper)
+    assert.ok(!parsePlumberKeeperKeys(undefined).includes(key))
+  }
+  assert.equal(clockSpireArt('7-laundry'), null)
+  assert.equal(clockSpireArt(def.code), CLOCK_SPIRE_ART)
+  assert.equal(
+    clockSpireBackdropArt(def.code, clock.col, false),
+    CLOCK_SPIRE_ART.face,
+  )
+  assert.equal(clockSpireBackdropArt(def.code, clock.col + 25, false), null)
+  assert.equal(
+    clockSpireBackdropArt(def.code, 2000, true),
+    CLOCK_SPIRE_ART.cage,
+  )
+  assert.equal(clockSpireBackdropArt('7-laundry', clock.col, true), null)
+  for (const [index, hand] of clock.hands.entries()) {
+    assert.equal(
+      clockSpireHandArt(def.code, hand.radius),
+      index === 0 ? CLOCK_SPIRE_ART.minute : CLOCK_SPIRE_ART.hour,
+    )
+    for (const [dx, dy] of [
+      [48, 0],
+      [0, -48],
+      [-36, 48],
+    ] as const) {
+      const slot = clockSpireHandSlot(dx, dy, 3, hand.radius)
+      assert.ok(Math.abs(slot.x + slot.w - Math.hypot(dx, dy)) < 1e-8)
+      assert.equal(slot.angle, Math.atan2(dy, dx))
+      assert.ok(slot.h > 0 && slot.h <= 28)
+    }
+  }
+  console.log('Market Clock Spire reviewed art keepers: OK')
 }

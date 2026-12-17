@@ -128,36 +128,62 @@ export const useSerendipityReplySpeechStore = defineStore(
     }
 
     async function applySavedAssistantVoice() {
-      if (!scope || scope.mode !== 'standard' || !authorized(scope.mode) ||
-          loadingProfile.value || preparing.value || voice.playbackBusy) return
+      if (
+        !scope ||
+        scope.mode !== 'standard' ||
+        !authorized(scope.mode) ||
+        loadingProfile.value ||
+        preparing.value ||
+        voice.playbackBusy
+      )
+        return
       const expected = scope
       const turn = ++generation
       loadingProfile.value = true
       message.value = ''
-      const current = () => scope === expected && generation === turn &&
-        user.user?.id === expected.account && authorized(expected.mode)
+      const current = () =>
+        scope === expected &&
+        generation === turn &&
+        user.user?.id === expected.account &&
+        authorized(expected.mode)
       try {
-        const response = await performFetch<{ userId: number; profiles: unknown[] }>(
+        const response = await performFetch<{
+          userId: number
+          profiles: unknown[]
+        }>(
           '/api/serendipity/voice-profiles?q=serendipity&page=0',
           { cache: 'no-store', redirect: 'error' },
           1,
         )
         if (!current()) return
-        if (!response.success || response.data?.userId !== expected.account ||
-            !Array.isArray(response.data.profiles))
+        if (
+          !response.success ||
+          response.data?.userId !== expected.account ||
+          !Array.isArray(response.data.profiles)
+        )
           throw new Error('Profile unavailable')
-        const profile = response.data.profiles.map(parseCharacterVoiceProfile)
-          .find((entry) => entry.subject.kind === 'assistant' && entry.subject.id === 'serendipity')
+        const profile = response.data.profiles
+          .map(parseCharacterVoiceProfile)
+          .find(
+            (entry) =>
+              entry.subject.kind === 'assistant' &&
+              entry.subject.id === 'serendipity',
+          )
         const tuning = savedAssistantDeviceVoice(profile, devices.value)
         if (!tuning) {
-          message.value = 'Save a compatible local device voice in Voice Profiles first.'
+          message.value =
+            'Save a compatible local device voice in Voice Profiles first.'
           return
         }
-        preference.value = replyVoicePreference({ ...preference.value, ...tuning })
+        preference.value = replyVoicePreference({
+          ...preference.value,
+          ...tuning,
+        })
         message.value = 'Saved voice and tuning applied to standard replies.'
         save()
       } catch {
-        if (current()) message.value = 'Could not load your saved voice profile.'
+        if (current())
+          message.value = 'Could not load your saved voice profile.'
       } finally {
         if (current()) loadingProfile.value = false
       }
@@ -251,9 +277,16 @@ export const useSerendipityReplySpeechStore = defineStore(
             void resume()
           }, 500)
         }
-        await voice.playLocalReply(selected, text, current, completed, () => {
-          if (current()) chat.recordSpeechStart(jobId)
-        }, { rate: preference.value.rate, pitch: preference.value.pitch })
+        await voice.playLocalReply(
+          selected,
+          text,
+          current,
+          completed,
+          () => {
+            if (current()) chat.recordSpeechStart(jobId)
+          },
+          { rate: preference.value.rate, pitch: preference.value.pitch },
+        )
         if (current()) message.value = voice.playbackMessage
       } finally {
         if (turn === generation) preparing.value = false

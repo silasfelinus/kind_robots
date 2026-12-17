@@ -50,7 +50,8 @@ const bytes = (value: unknown): number | null =>
 function remainingSeconds(value: unknown): number | null {
   if (typeof value !== 'string') return null
   const match = /^(?:(\d{1,4})\.)?(\d{1,2}):([0-5]\d):([0-5]\d)(?:\.\d+)?$/.exec(value)
-  if (!match || Number(match[2]) > 23) return null
+  if (!match) return null
+  if (Number(match[2]) > 23) return null
   return Number(match[1] ?? 0) * 86400 + Number(match[2]) * 3600 +
     Number(match[3]) * 60 + Number(match[4])
 }

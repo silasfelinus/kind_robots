@@ -13904,7 +13904,8 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       boss.timer = 999
       boss.dir = this.hero.x < boss.x ? -1 : 1
-      boss.vx = boss.dir * (this.stage.code === '7-4' && boss.hp === 1 ? 5.4 : 4.4)
+      boss.vx =
+        boss.dir * (this.stage.code === '7-4' && boss.hp === 1 ? 5.4 : 4.4)
       this.sound.play('shoot')
     } else if (boss.kind === 'gale') {
       boss.timer = 90
@@ -15508,7 +15509,11 @@ export class PlumberRun implements ArcadeGameInstance {
       return input
     }
     if (boss.kind === 'dive') {
-      if (this.stage.code === '7-4' && boss.hp === 2 && this.dragonRainX !== null) {
+      if (
+        this.stage.code === '7-4' &&
+        boss.hp === 2 &&
+        this.dragonRainX !== null
+      ) {
         const x = this.dragonRainX
         if (Math.abs(hero.x - x) < 42) {
           const right = (this.stage.cols - 2) * TILE
@@ -24120,8 +24125,14 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
     if (this.stage.code === '7-4' && boss.hp > 0 && this.locked) {
       if (boss.hp === 1) {
-        const left = Math.max(((this.stage.gate ?? 0) + 3) * TILE + 24, boss.home - 144)
-        const right = Math.min((this.stage.cols - 2) * TILE - 30, boss.home + 104)
+        const left = Math.max(
+          ((this.stage.gate ?? 0) + 3) * TILE + 24,
+          boss.home - 144,
+        )
+        const right = Math.min(
+          (this.stage.cols - 2) * TILE - 30,
+          boss.home + 104,
+        )
         g.strokeStyle = '#a17b49'
         g.lineWidth = 3
         for (let x = left; x <= right; x += 24) {
@@ -24135,7 +24146,10 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (this.dragonRainX !== null) {
         const x = this.dragonRainX
-        g.fillStyle = boss.state === 'tell' ? 'rgba(255, 209, 140, 0.2)' : 'rgba(127, 209, 255, 0.35)'
+        g.fillStyle =
+          boss.state === 'tell'
+            ? 'rgba(255, 209, 140, 0.2)'
+            : 'rgba(127, 209, 255, 0.35)'
         g.fillRect(x - 27, boss.floor - 176, 54, 176)
         if (boss.state === 'burst') {
           g.strokeStyle = '#b9ebff'
@@ -24149,7 +24163,20 @@ export class PlumberRun implements ArcadeGameInstance {
           }
         }
       }
-      this.text(g, boss.state === 'recover' ? 'CANOPY OPEN · STRIKE' : boss.hp === 2 ? 'RAIN · CLEAR THE MARKED LANE' : boss.hp === 1 ? 'BELL CAGE · QUICK DIVE' : 'CANOPY CLOSING · JUMP', boss.home, boss.floor - 190, 10, '#ffe08a')
+      this.text(
+        g,
+        boss.state === 'recover'
+          ? 'CANOPY OPEN · STRIKE'
+          : boss.hp === 2
+            ? 'RAIN · CLEAR THE MARKED LANE'
+            : boss.hp === 1
+              ? 'BELL CAGE · QUICK DIVE'
+              : 'CANOPY CLOSING · JUMP',
+        boss.home,
+        boss.floor - 190,
+        10,
+        '#ffe08a',
+      )
     }
     if (this.stage.code === '7-f' && boss.hp > 0) {
       if (this.steepwellBoiling) {

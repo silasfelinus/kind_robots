@@ -749,7 +749,7 @@ assert.match(replySpeechStore, /spoken\.has\(jobId\)/)
 assert.match(replySpeechStore, /await listener\.pause\(\)/)
 assert.match(
   replySpeechStore,
-  /await voice\.playLocalReply\(selected, text, current, completed,/,
+  /await voice\.playLocalReply\(\s*selected,\s*text,\s*current,\s*completed,/,
 )
 assert.match(replySpeechStore, /user\.user\?\.id === expected\.account/)
 assert.match(replySpeechStore, /!document\.hidden/)

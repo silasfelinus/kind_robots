@@ -1499,6 +1499,12 @@ export type CharacterVoiceSetting = Prisma.CharacterVoiceSettingModel
  */
 export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
 /**
+ * Model DailyDreamRecipeRun
+ * Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
+ * and ArtJob queues remain the sole worker admission paths.
+ */
+export type DailyDreamRecipeRun = Prisma.DailyDreamRecipeRunModel
+/**
  * Model SiteStatDaily
  * 
  */

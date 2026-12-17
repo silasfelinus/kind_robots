@@ -169,7 +169,7 @@ try {
       )
       await root.getByRole('button', { name: 'Derivative recipes' }).click()
       const derivative = root.getByTestId('dream-studio-derivative-composer')
-      for (const title of ['Character Sheets', 'Characters in 3D', 'Walkable Worlds']) {
+      for (const title of ['Character sheets', 'Characters in 3D', 'Walkable worlds']) {
         const image = derivative.getByRole('button', {
           name: title,
           exact: true,
@@ -180,6 +180,31 @@ try {
         row.covers.push(title)
       }
       await root.getByRole('button', { name: 'Batch recipes' }).click()
+      const starter = root.locator('article').filter({
+        has: page.getByRole('heading', { name: names[0], exact: true }),
+      })
+      await starter.getByRole('button', { name: 'Customize' }).click()
+      await page.getByTestId('dream-studio-compose-actions')
+        .getByRole('button', { name: 'Save preset', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Save recipe preset' })
+      const picker = dialog.getByRole('group', { name: 'Cover illustration' })
+      await picker.getByRole('button', { name: 'Choose cover' }).click()
+      for (let pageIndex = 0; pageIndex < 3; pageIndex++) {
+        const covers = picker.locator('button[aria-pressed] img')
+        assert.equal(await covers.count(), 3)
+        for (const image of await covers.all()) {
+          await image.scrollIntoViewIfNeeded()
+          await image.evaluate((img) => img.decode())
+          assert.ok(await image.evaluate((img) => img.naturalWidth > 0))
+        }
+        if (pageIndex < 2)
+          await picker.getByRole('button', { name: 'Next', exact: true }).click()
+      }
+      await picker.getByRole('button', { name: 'Walkable Worlds', exact: true }).click()
+      await picker.getByText('Walkable Worlds', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await presets.click()
+      await root.waitFor()
       assert.equal(blockedWrites, 0, 'Audit attempted a Studio write')
       row.ok = true
     } catch (error) {

@@ -181,7 +181,10 @@ export async function revalidateDailyDreamSheetClaim(job: {
     scope: snapshot.scope, runKey: claim.runKey, stepKey: claim.stepKey,
     ordinal: claim.ordinal, source, model, profileDigest: claim.profileDigest,
   })
+  const expected = parseArtJobPayload(rebuilt.payload)
+  const actual = parseArtJobPayload(job.payload)
   if (canonicalJson(rebuilt.receipt) !== canonicalJson(unit.receipt) ||
-      parseArtJobPayload(rebuilt.payload).promptString !== parseArtJobPayload(job.payload).promptString)
+      ['promptString', 'workflow', 'images', 'resources', 'save'].some((key) =>
+        canonicalJson(actual[key]) !== canonicalJson(expected[key])))
     invalidSheetRun()
 }

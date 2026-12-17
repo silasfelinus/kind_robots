@@ -182,6 +182,12 @@ export const useVideoStore = defineStore('videoStore', () => {
     userStore.isLoggedIn ? (userStore.user?.id ?? null) : null,
   )
   const pendingReceipts = reactive(new Map<number, string>())
+  const submittingAccounts = reactive(new Set<number>())
+  const submissionInFlight = computed(
+    () =>
+      activeAccount.value !== null &&
+      submittingAccounts.has(activeAccount.value),
+  )
   const pendingSubmissionKey = computed(() =>
     activeAccount.value === null
       ? ''
@@ -418,6 +424,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     const revision = accountRevision
     const requestKey = `video-generator:${crypto.randomUUID()}`
     pendingReceipts.set(account, requestKey)
+    submittingAccounts.add(account)
     submissionMissing.value = false
     submissionMessage.value = 'Submitting one render request…'
     let submittedJobId: number | null = null
@@ -427,7 +434,9 @@ export const useVideoStore = defineStore('videoStore', () => {
     state.message = 'Queuing your clip…'
 
     try {
-      const receipt = await enqueue(params, requestKey)
+      const receipt = await enqueue(params, requestKey).finally(() => {
+        submittingAccounts.delete(account)
+      })
       if (revision !== accountRevision) return
       const jobId = receipt.data?.jobId
       if (
@@ -490,7 +499,13 @@ export const useVideoStore = defineStore('videoStore', () => {
   async function recoverSubmission(): Promise<void> {
     const account = activeAccount.value
     const requestKey = pendingSubmissionKey.value
-    if (account === null || !requestKey || recoveringSubmission.value) return
+    if (
+      account === null ||
+      !requestKey ||
+      recoveringSubmission.value ||
+      submissionInFlight.value
+    )
+      return
     const revision = accountRevision
     recoveringSubmission.value = true
     submissionMissing.value = false
@@ -536,7 +551,13 @@ export const useVideoStore = defineStore('videoStore', () => {
 
   function dismissPendingSubmission(): void {
     const account = activeAccount.value
-    if (account === null || !submissionMissing.value) return
+    if (
+      account === null ||
+      !submissionMissing.value ||
+      recoveringSubmission.value ||
+      submissionInFlight.value
+    )
+      return
     pendingReceipts.delete(account)
     submissionMissing.value = false
     submissionMessage.value = ''
@@ -806,6 +827,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     reset,
     generate,
     pendingSubmissionKey,
+    submissionInFlight,
     recoveringSubmission,
     submissionMissing,
     submissionMessage,

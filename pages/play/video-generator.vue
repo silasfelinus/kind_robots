@@ -665,7 +665,9 @@
             <button
               type="button"
               class="btn btn-sm btn-warning"
-              :disabled="videoStore.recoveringSubmission"
+              :disabled="
+                videoStore.recoveringSubmission || videoStore.submissionInFlight
+              "
               @click="videoStore.recoverSubmission()"
             >
               Check receipt
@@ -674,6 +676,7 @@
               v-if="videoStore.submissionMissing"
               type="button"
               class="btn btn-sm btn-ghost"
+              :disabled="videoStore.recoveringSubmission"
               @click="videoStore.dismissPendingSubmission()"
             >
               Dismiss unresolved request

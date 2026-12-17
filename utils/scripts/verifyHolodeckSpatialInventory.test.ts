@@ -380,7 +380,7 @@ for (const [path, target] of [
   ['/admin/slime-city-pvp', '/play/slime-city-pvp'],
   ['/admin/zuzu-pinball', '/play/zuzu-pinball'],
   ['/admin/zuzu-shifting-lands', '/play/zuzu-shifting-lands'],
-]) {
+] as const) {
   const source = readFileSync(`pages${path}.vue`, 'utf8')
   assert.ok(source.includes(`navigateTo('${target}'`), path)
   assert.ok(sourcePaths.includes(target), target)

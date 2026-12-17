@@ -203,3 +203,20 @@ export function sameMesh3dSubmission(
     stored.mesh3d.seed === spec.seed
   )
 }
+
+export const MESH_PROGRESS_STAGES = [
+  'reference',
+  'generating',
+  'staging',
+  'validating',
+  'delivering',
+  'acknowledging',
+  'retrying',
+  'blocked',
+] as const
+
+export type MeshProgressStage = (typeof MESH_PROGRESS_STAGES)[number]
+
+export function isMeshProgressStage(value: unknown): value is MeshProgressStage {
+  return MESH_PROGRESS_STAGES.some((stage) => stage === value)
+}

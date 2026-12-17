@@ -311,8 +311,16 @@
         v-if="meshSummary && canShowJobContent"
         class="space-y-2 rounded-xl border border-info/30 bg-info/5 p-3 text-xs"
       >
-        <p class="font-semibold text-info">{{ meshSummary.stage }}</p>
-        <dl class="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
+        <p
+          class="font-semibold"
+          :class="meshSummary.progressStage === 'blocked' ? 'text-error' : meshSummary.progressStage === 'retrying' ? 'text-warning' : 'text-info'"
+        >
+          {{ meshSummary.stage }}
+        </p>
+        <p v-if="meshSummary.reportedAt" class="text-base-content/70">
+          Last stage report {{ formatDateTime(meshSummary.reportedAt) }}
+        </p>
+        <dl class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-3 gap-y-2">
           <div>
             <dt class="text-base-content/60">Source image</dt>
             <dd class="font-semibold">#{{ meshSummary.referenceArtImageId }}</dd>
@@ -399,10 +407,10 @@
         v-if="runningStartedAt !== null && runningElapsed"
         class="flex flex-wrap items-center gap-x-1 text-[11px] font-semibold text-info"
       >
-        <span>{{ isMeshJob ? 'Claimed for' : 'Actively processing' }} {{ runningElapsed }}</span>
+        <span>{{ isMeshJob ? 'Last lease renewal' : 'Actively processing' }} {{ runningElapsed }}{{ isMeshJob ? ' ago' : '' }}</span>
         <span class="text-base-content/40">·</span>
         <span class="font-normal text-base-content/55">
-          started {{ formatDateTime(jobStartedAtValue) }}
+          {{ isMeshJob ? 'renewed' : 'started' }} {{ formatDateTime(jobStartedAtValue) }}
         </span>
       </p>
 

@@ -648,3 +648,31 @@ console.log('Mesh completion verifies private delivery bytes and exact attempt')
   )
   assert.equal(artJobMeshSummary({ ...job, payload: { media: 'image' } }), null)
 }
+
+{
+  const job = {
+    id: 84083,
+    status: 'RUNNING',
+    attempts: 1,
+    payload: {
+      media: 'mesh-3d',
+      mesh3d: {
+        schemaVersion: 1,
+        profile: 'mv-turbo',
+        referenceArtImageId: 290125,
+        seed: 93723,
+      },
+      meshProgress: {
+        attempt: 1,
+        stage: 'blocked',
+        reportedAt: '2026-12-17T22:00:00Z',
+      },
+    },
+  }
+  assert.equal(artJobMeshSummary(job)?.progressStage, 'blocked')
+  assert.equal(artJobMeshSummary({ ...job, attempts: 2 })?.progressStage, null)
+  assert.equal(
+    artJobMeshSummary({ ...job, status: 'DONE' })?.progressStage,
+    null,
+  )
+}

@@ -16,7 +16,7 @@
 // pure util that both components and stores can call without a cycle.
 import { resolveMaturityPrivacy } from './maturityPrivacy'
 import type { MaturityPrivacy } from './maturityPrivacy'
-import { isMesh3dRequest } from './mesh3dArtJob'
+import { isMesh3dRequest, isMeshProgressStage } from './mesh3dArtJob'
 
 export type ArtJobFieldsSource = {
   id: number
@@ -467,11 +467,31 @@ export function artJobMeshSummary(
     bytes >= 20 &&
     bytes <= 64 * 1024 * 1024 &&
     /^[a-f0-9]{64}$/.test(sha256)
+  const progress = asRecord(payload.meshProgress)
+  const progressStage =
+    job.status === 'RUNNING' &&
+    progress.attempt === job.attempts &&
+    isMeshProgressStage(progress.stage) &&
+    validTimestamp(progress.reportedAt)
+      ? progress.stage
+      : null
+  const labels = {
+    reference: 'Resolving source image',
+    generating: 'ComfyUI generation or prompt recovery',
+    staging: 'Staging generated geometry',
+    validating: 'Blender validation and optimization',
+    delivering: 'Delivering validated GLB',
+    acknowledging: 'Awaiting server completion acknowledgement',
+    retrying: 'Recovery retry scheduled · GPU reserved',
+    blocked: 'Recovery blocked · GPU reserved',
+  }
   const stage =
     job.status === 'PENDING'
       ? 'Waiting for a mesh-capable relay'
       : job.status === 'RUNNING'
-        ? 'Claimed by relay · stage not yet reported'
+        ? progressStage
+          ? labels[progressStage]
+          : 'Claimed by relay · stage not yet reported'
         : job.status === 'DONE'
           ? verified
             ? 'Delivery verified · awaiting catalog approval'
@@ -487,6 +507,8 @@ export function artJobMeshSummary(
     seed: spec.seed,
     requestKey: scalar(payload.meshRequestKey),
     stage,
+    progressStage,
+    reportedAt: progressStage ? validTimestamp(progress.reportedAt) : '',
     delivery: verified ? { bytes, sha256 } : null,
   }
 }

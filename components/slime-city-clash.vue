@@ -138,28 +138,25 @@
                     <span
                       v-if="status(unit(side, lane)!)"
                       class="clash-status"
+                      title="Stunned: skips its strike"
                       >{{ status(unit(side, lane)!) }}</span
                     >
                     <span
                       v-if="unit(side, lane)!.gear.length"
                       class="clash-gear"
+                      :title="unit(side, lane)!.gear.length + ' attached gear'"
                       >✦ {{ unit(side, lane)!.gear.length }}</span
                     >
                     <span
-                      v-if="tapStage(unit(side, lane)!)"
+                      v-if="tapReady(side, lane)"
                       class="clash-tag is-tap"
                       :class="{ ready: tapReady(side, lane) }"
                       :title="evoTapText(tapStage(unit(side, lane)!)!)"
                       :data-testid="
                         tapReady(side, lane) ? 'clash-tap-ready' : undefined
                       "
-                      >{{
-                        tapReady(side, lane)
-                          ? '↷ TAP READY'
-                          : unit(side, lane)!.attacked
-                            ? '↷ USED'
-                            : '↷ TAP'
-                      }}</span
+                      :aria-label="evoTapText(tapStage(unit(side, lane)!)!)"
+                      >↷</span
                     >
                   </span>
                   <SlimeCityLevelFrame :level="unit(side, lane)!.level" />

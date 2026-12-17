@@ -163,9 +163,24 @@
 .clash .clash-tags {
   cursor: help;
 }
-.scpvp .scpvp-tags .sc-ability-icon,
-.clash .clash-tags .sc-ability-icon {
+.scpvp .scpvp-tags :is(.sc-ability-icon, .is-tap),
+.clash .clash-tags :is(.sc-ability-icon, .is-tap) {
+  display: inline-grid;
+  place-items: center;
+  font-size: clamp(1rem, 14cqmin, 1.8rem);
+  min-width: 1.35em;
+  min-height: 1.35em;
+  padding: 0.08em;
+  line-height: 1;
+  cursor: help;
   pointer-events: auto;
+}
+.scpvp .scpvp-tags :is(.sc-ability-icon, .is-tap):hover,
+.clash .clash-tags :is(.sc-ability-icon, .is-tap):hover {
+  color: #fff;
+  background: #193d40;
+  outline: 2px solid #fff4ae;
+  outline-offset: 1px;
 }
 .scpvp.sc-large-combat .scpvp-stats {
   font-size: clamp(1rem, 3vw, 2.65rem);

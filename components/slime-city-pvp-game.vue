@@ -427,6 +427,7 @@
                     class="scpvp-tag"
                     :class="'is-' + tag.kind"
                     :title="tag.title"
+                    :aria-label="tag.title"
                     >{{ tag.text }}</span
                   >
                 </span>
@@ -1054,14 +1055,10 @@ function fighterTags(
       title: 'Does not attack on its first turn, but still blocks',
     })
   const stage = tapStage(fighter)
-  if (stage && !fighter.token)
+  if (stage && !fighter.token && tapReady(fighter))
     tags.push({
-      kind: tapReady(fighter) ? 'tap ready' : 'tap',
-      text: tapReady(fighter)
-        ? '↷ TAP READY'
-        : fighter.attacked || fighter.activatedRound === board.value?.round
-          ? '↷ USED'
-          : '↷ TAP',
+      kind: 'tap ready',
+      text: '↷',
       title: evoTapText(stage),
     })
   if (fighter.guard)

@@ -9,6 +9,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useSlimeCityStore } from './slimeCity'
+import { useGameExperienceStore } from './gameExperienceStore'
 import {
   readTutorialDone,
   writeTutorialDone,
@@ -21,6 +22,7 @@ import {
   tutorialStepDone,
   type TutorialTourStep,
 } from '~/utils/slimeCity/tutorial'
+import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 import type { ClashState } from '~/utils/slimeCity/clash'
 import type { Side } from '~/utils/slimeCity/prototypes'
 
@@ -123,14 +125,15 @@ export const useSlimeCityTutorialStore = defineStore(
         lab.collectionPane = tour.screen === 'deck' ? 'deck' : 'gallery'
       }
     }
-    function remember(): void {
+    function remember(status: 'completed' | 'dismissed'): void {
       deviceDone.value = true
       writeTutorialDone()
       lab.markTutorialSeen()
+      useGameExperienceStore().recordIntro(SLIME_CITY_EXPERIENCE.key, status)
     }
     /** Done with the tour: back to VS to play for real. */
     function finish(): void {
-      remember()
+      remember('completed')
       phase.value = 'idle'
       step.value = 0
       board.value = null
@@ -139,7 +142,7 @@ export const useSlimeCityTutorialStore = defineStore(
     /** Skip from any step. A skipped fight drops you at VS, never mid-board. */
     function skip(): void {
       const wasBattle = phase.value === 'battle'
-      remember()
+      remember('dismissed')
       phase.value = 'idle'
       step.value = 0
       board.value = null
@@ -149,6 +152,11 @@ export const useSlimeCityTutorialStore = defineStore(
     function close(): void {
       if (phase.value === 'offer') phase.value = 'idle'
       else if (phase.value !== 'idle') skip()
+    }
+    /** Rules first: the offer steps aside and returns next visit. */
+    function readRules(): void {
+      if (phase.value === 'offer') phase.value = 'idle'
+      useGameExperienceStore().openGuide(SLIME_CITY_EXPERIENCE.key)
     }
     /** Leaving the tutorial board by any other door ends the lesson. */
     function leftBoard(): void {
@@ -176,6 +184,7 @@ export const useSlimeCityTutorialStore = defineStore(
       skip,
       finish,
       close,
+      readRules,
       leftBoard,
     }
   },

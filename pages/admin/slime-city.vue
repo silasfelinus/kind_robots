@@ -1039,6 +1039,10 @@
 
         <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
+      <page-help
+        :label="SLIME_CITY_EXPERIENCE.guide?.label ?? 'How to play'"
+        @open="experience.openGuide(SLIME_CITY_EXPERIENCE.key)"
+      />
       <SlimeCityTutorial />
       <SlimeCityUnlockReveal />
     </div>
@@ -1154,9 +1158,12 @@ import { SLIME_CITY_ACHIEVEMENT_FALLBACKS } from '~/utils/slimeCity/achievementA
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
+import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 
 const lab = useSlimeCityStore()
 const userStore = useUserStore()
+const experience = useGameExperienceStore()
 
 function openScrapbook(): void {
   lab.showCampaign()

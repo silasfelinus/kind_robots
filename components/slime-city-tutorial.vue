@@ -59,6 +59,14 @@
           I KNOW THE STREETS
         </button>
       </div>
+      <button
+        type="button"
+        class="sct-rules"
+        data-testid="slime-tutorial-rules"
+        @click="coach.readRules()"
+      >
+        JUST THE RULES
+      </button>
       <small>Replay it any time from Settings.</small>
     </dialog>
 
@@ -488,6 +496,15 @@ onBeforeUnmount(() => {
 .sct button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
+}
+.sct-rules {
+  display: block;
+  margin: 0.4rem auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--sct-slime);
+  font-size: 0.78rem;
+  text-decoration: underline;
 }
 .sct-wait {
   font-size: 0.78rem;

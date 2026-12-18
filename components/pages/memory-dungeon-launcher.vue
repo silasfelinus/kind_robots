@@ -222,6 +222,14 @@
             <button
               type="button"
               class="md-title-item"
+              data-testid="memory-launcher-how-to-play"
+              @click="experience.openGuide(MEMORY_DUNGEON_EXPERIENCE.key)"
+            >
+              <span>How to play</span>
+            </button>
+            <button
+              type="button"
+              class="md-title-item"
               data-testid="memory-launcher-classic"
               @click="menu = 'classic'"
             >
@@ -418,6 +426,9 @@ import { useMemoryStore } from '~/stores/memoryStore'
 import { useUserStore } from '~/stores/userStore'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { INTRO_PANELS } from '~/utils/memoryDungeon/introPanels'
+import { MEMORY_DUNGEON_EXPERIENCE } from '~/utils/gameExperience/games/memoryDungeon'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
+import { useIntroStore } from '~/stores/introStore'
 import {
   DEFAULT_BRIAR_CARD_BACK,
   hideMissingMemoryCardBack,
@@ -621,10 +632,31 @@ function finishPrologue(choice: BriarPrologueChoice): void {
   emit('explore', 'briar')
 }
 
+const experience = useGameExperienceStore()
+const siteIntro = useIntroStore()
+const welcomeNewcomer = computed(
+  () =>
+    !hasExistingSave.value &&
+    !siteIntro.isOpen &&
+    experience.shouldShowIntro(MEMORY_DUNGEON_EXPERIENCE.key),
+)
+function offerPipWelcome(): void {
+  if (!welcomeNewcomer.value) return
+  if (experience.openGuide(MEMORY_DUNGEON_EXPERIENCE.key))
+    experience.recordIntro(MEMORY_DUNGEON_EXPERIENCE.key, 'seen')
+}
+watch(
+  () => siteIntro.isOpen,
+  (open) => {
+    if (!open) offerPipWelcome()
+  },
+)
+
 onMounted(() => {
   display.hydrate()
   world.hydrate()
   profile.hydrate()
+  offerPipWelcome()
 })
 </script>
 

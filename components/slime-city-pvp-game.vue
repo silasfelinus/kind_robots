@@ -3261,74 +3261,20 @@ watch(
   }
 }
 
-/* Full-width battlefield, with the bosses sharing the hand's bottom band. */
-@media (min-width: 1280px) and (min-height: 600px) and (orientation: landscape) {
-  .scpvp-battle {
-    --xl-rail: clamp(21rem, 26vw, 32rem);
-    grid-template-columns: minmax(0, 1fr) var(--xl-rail);
-    grid-template-rows: 58% minmax(0, 1fr) auto;
-    grid-template-areas: none;
-  }
+@media (min-width: 691px) and (orientation: landscape) {
   .scpvp-arena {
-    grid-column: 1 / -1;
-    grid-row: 1 / -1;
+    --hand-share: 0.45;
   }
-  .scpvp-hand-tray {
-    margin-right: calc(var(--xl-rail) + 0.35rem);
+  .scpvp-row {
+    margin-inline: 6px;
+    gap: 0.25rem;
+    align-items: stretch;
+    justify-items: stretch;
   }
-  .scpvp-rail {
-    grid-column: 2;
-    grid-row: 2;
-    z-index: 7;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    padding: 0.35rem 0.2rem 0;
-  }
-  .scpvp-console {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  .scpvp-turn {
-    min-width: 0;
-    font-size: 0.65rem;
-  }
-  .scpvp-arena :deep(.cxh) {
-    --shift: calc(var(--xl-rail) / 2 + 0.2rem);
-    --selected-max-W: min(15rem, calc((42cqh - 3.5rem) / 1.5));
-    --preview-center: calc(100% - var(--xl-rail) / 2);
-    --preview-offset: calc(50cqw + var(--shift) - var(--xl-rail) / 2);
-  }
-  .scpvp-arena :deep(.cxh .cxh-card.big.held-dock:not(.dragging)) {
-    --y: -2rem;
-  }
-  .scpvp-arena :deep(.cxh .cxh-card.cxh-inspect) {
-    top: auto;
-    bottom: 2.35rem;
-    transform: translateX(-50%);
-  }
-  .scpvp-arena :deep(.cxh .cxh-levels.docked) {
-    bottom: calc(var(--selected-W) * 1.5 + 2.8rem);
-  }
-  .scpvp-arena :deep(.cxh .cxh-levels.docked.with-live-stats) {
-    bottom: calc(var(--selected-W) * 1.5 + 4.6rem);
-  }
-  .scpvp-arena :deep(.cxh .cxh-deselect) {
-    top: auto;
-    bottom: 0.3rem;
-  }
-  .scpvp-arena :deep(.cxh .cxh-cycle) {
-    top: auto;
-    bottom: calc(var(--selected-W) * 0.75 + 2rem);
-  }
-  .scpvp-arena :deep(.cxh .cxh-cycle.prev) {
-    left: calc(
-      var(--preview-center) - var(--selected-W) / 2 - var(--cycle-width)
-    );
-    right: auto;
-  }
-  .scpvp-arena :deep(.cxh .cxh-cycle.next) {
-    left: calc(var(--preview-center) + var(--selected-W) / 2);
-    right: auto;
+  .scpvp-slot {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
   }
 }
 </style>

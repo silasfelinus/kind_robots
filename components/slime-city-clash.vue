@@ -3028,6 +3028,18 @@ function pass(): void {
   background: #071a20dc;
   box-shadow: inset 0 0.25rem 1rem #0008;
 }
+@container clash not ((max-width: 46rem) or (max-aspect-ratio: 1 / 1)) {
+  .clash-layout:not(.is-over) .clash-board {
+    flex: 1 1 0;
+    padding: 5px;
+  }
+  .clash-layout:not(.is-over) :is(.clash-lane-numbers, .clash-row) {
+    gap: 0.25rem;
+  }
+  .clash-layout:not(.is-over) .clash-tray {
+    flex-basis: 45%;
+  }
+}
 .clash-layout.is-over .clash-tray {
   display: none;
 }

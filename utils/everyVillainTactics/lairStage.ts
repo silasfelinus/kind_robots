@@ -7,7 +7,9 @@ export type LairLayout = Pick<
   StageDraft,
   'map' | 'secrets' | 'props' | 'activeHazards' | 'victory' | 'civilians'
 >
-export const walls = (...points: Array<[number, number]>): Record<string, Tile> =>
+export const walls = (
+  ...points: Array<[number, number]>
+): Record<string, Tile> =>
   Object.fromEntries(
     points.map(([x, y]) => [x + ',' + y, { elevation: 0, wall: true }]),
   )
@@ -170,5 +172,4 @@ export function lairStage(voice: LairVoice) {
       },
     }
   }
-
 }

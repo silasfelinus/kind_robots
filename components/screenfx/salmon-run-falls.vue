@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -95,17 +96,12 @@ const RAINBOW = [
 ]
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let backgroundCanvas: HTMLCanvasElement | null = null
 let rockCanvas: HTMLCanvasElement | null = null
-let lastFrameTs = 0
 let clock = 0
 let width = 1
 let height = 1
 let scale = 1
-let reducedMotion = false
 let seedState = 1
 let baseFishCount = 10
 let pointerX = -1
@@ -145,16 +141,6 @@ function makeCanvas(w: number, h: number): HTMLCanvasElement {
   canvas.width = Math.max(1, Math.round(w))
   canvas.height = Math.max(1, Math.round(h))
   return canvas
-}
-
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pointerActive(): boolean {
@@ -1110,8 +1096,8 @@ function drawScene(seconds: number): void {
 // ---------- interaction ----------
 
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) {
     pointerX = -1
     pointerY = -1
@@ -1140,8 +1126,8 @@ function poolAt(x: number, y: number): number {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   if (
     Math.hypot(point.x - bear.x, point.y - (bear.baseY - 30 * scale)) <
@@ -1224,89 +1210,47 @@ function resetScene(): void {
     salmon.push(spawnSalmon(x, poolIndex))
   }
   // Reduced motion lands on a moment with fish in the air over both falls.
-  warmUp(reducedMotion ? 14 : 6)
+  warmUp(canvasFx.reducedMotion ? 14 : 6)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
-  seedState = 6122026
-  layoutRiver()
-  buildBackground()
-  buildRocks()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene(clock)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
+    seedState = 6122026
+    layoutRiver()
+    buildBackground()
+    buildRocks()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene(clock)
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene(clock)
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene(clock)
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene(clock)
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  rockCanvas = null
-  pools.length = 0
-  falls.length = 0
-  salmon.length = 0
-  drops.length = 0
-  bear.holding = null
+  },
+  dispose() {
+    backgroundCanvas = null
+    rockCanvas = null
+    pools.length = 0
+    falls.length = 0
+    salmon.length = 0
+    drops.length = 0
+    bear.holding = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

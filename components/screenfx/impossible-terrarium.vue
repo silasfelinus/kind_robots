@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 // Fixed grammar: each pocket is a rectangular tile region with its own "down" direction.
 // Pockets share the terrarium's glass bounds but disagree about which way gravity points,
@@ -54,15 +55,10 @@ interface Droplet {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let glowPulse = 0
 
 const pockets: Pocket[] = []
@@ -223,7 +219,7 @@ function pocketPoint(
 }
 
 function inhabitantCount(): number {
-  if (reducedMotion) return Math.min(3, pockets.length)
+  if (canvasFx.reducedMotion) return Math.min(3, pockets.length)
   return Math.min(9, Math.max(4, pockets.length * 2))
 }
 
@@ -263,7 +259,7 @@ function createDroplet(kind: 'water' | 'spore'): Droplet {
 }
 
 function dropletCount(): number {
-  if (reducedMotion) return 0
+  if (canvasFx.reducedMotion) return 0
   return Math.min(14, Math.max(6, pockets.length * 3))
 }
 
@@ -272,19 +268,6 @@ function seedDroplets(): void {
   while (droplets.length < count)
     droplets.push(createDroplet(Math.random() < 0.6 ? 'water' : 'spore'))
   if (droplets.length > count) droplets.splice(count)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pocketAt(x: number, y: number): number {
@@ -298,8 +281,11 @@ function pocketAt(x: number, y: number): number {
 // Pointer rotates only the local gravity pocket it's over -- a purely visual "tilt" of that
 // pocket's contents rather than changing the fixed gravity grammar itself.
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
-  if (!point || reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
+  if (!point || canvasFx.reducedMotion) return
   const index = pocketAt(point.x, point.y)
   for (let i = 0; i < pockets.length; i += 1) {
     const pocket = pockets[i]!
@@ -310,7 +296,10 @@ function handlePointerMove(event: PointerEvent): void {
 
 // Click opens a temporary door between the clicked pocket and its nearest neighbor door.
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
   const index = pocketAt(point.x, point.y)
   if (index === -1) return
@@ -333,25 +322,6 @@ function handlePointerDown(event: PointerEvent): void {
   glowPulse = 1
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  buildPockets()
-  buildDoors()
-  seedInhabitants()
-  seedDroplets()
-}
-
 function updateInhabitant(self: Inhabitant, delta: number, now: number): void {
   self.bobPhase += delta * 0.05
 
@@ -366,7 +336,7 @@ function updateInhabitant(self: Inhabitant, delta: number, now: number): void {
     return
   }
 
-  self.t += self.speed * delta * (reducedMotion ? 0.4 : 1)
+  self.t += self.speed * delta * (canvasFx.reducedMotion ? 0.4 : 1)
   if (self.t >= 1) {
     self.t = 1
 
@@ -488,7 +458,7 @@ function drawDoors(now: number, glow: number): void {
   if (!context) return
   for (const door of doors) {
     const open = door.openUntil > now
-    if (!open && !reducedMotion) continue
+    if (!open && !canvasFx.reducedMotion) continue
 
     const remaining = open ? (door.openUntil - now) / MAX_DOOR_OPEN_MS : 0
     context.save()
@@ -502,77 +472,53 @@ function drawDoors(now: number, glow: number): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    buildPockets()
+    buildDoors()
+    seedInhabitants()
+    seedDroplets()
+  },
+  frame(_dt, timestamp) {
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    const now = performance.now()
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
-  const now = performance.now()
+    context.clearRect(0, 0, width, height)
 
-  context.clearRect(0, 0, width, height)
+    glowPulse *= 0.94
 
-  glowPulse *= 0.94
+    for (const pocket of pockets) drawPocketFrame(pocket)
+    drawDoors(now, glowPulse)
 
-  for (const pocket of pockets) drawPocketFrame(pocket)
-  drawDoors(now, glowPulse)
+    if (!canvasFx.reducedMotion) {
+      for (const droplet of droplets) updateDroplet(droplet, delta)
+      for (const droplet of droplets) drawDroplet(droplet)
+    }
 
-  if (!reducedMotion) {
-    for (const droplet of droplets) updateDroplet(droplet, delta)
-    for (const droplet of droplets) drawDroplet(droplet)
-  }
-
-  for (const inhabitant of inhabitants) updateInhabitant(inhabitant, delta, now)
-  for (const inhabitant of inhabitants) drawInhabitant(inhabitant)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedInhabitants()
-  seedDroplets()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  pockets.length = 0
-  doors.length = 0
-  inhabitants.length = 0
-  droplets.length = 0
+    for (const inhabitant of inhabitants)
+      updateInhabitant(inhabitant, delta, now)
+    for (const inhabitant of inhabitants) drawInhabitant(inhabitant)
+  },
+  motionChange() {
+    seedInhabitants()
+    seedDroplets()
+  },
+  dispose() {
+    pockets.length = 0
+    doors.length = 0
+    inhabitants.length = 0
+    droplets.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

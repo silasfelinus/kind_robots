@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -40,14 +41,10 @@ interface Mote {
 }
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
 let clockMs = 0
-let reducedMotion = false
 let lastClickTs = 0
 let pointerActive = false
 let pointerX = 0
@@ -87,19 +84,9 @@ function buildScene(): void {
   }))
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerX = point.x
@@ -108,25 +95,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
   lastClickTs = now
   for (const jelly of jellies) jelly.burst = 1
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  buildScene()
 }
 
 // Pulse is a smooth 0..1 contraction: sharp squeeze, slow relax.
@@ -217,89 +191,69 @@ function drawJelly(jelly: Jelly, timeMs: number): void {
   context.stroke()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    buildScene()
+  },
+  frame(_dt, timestamp) {
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
 
-  const sky = context.createLinearGradient(0, 0, 0, height)
-  sky.addColorStop(0, BACKGROUND_TOP)
-  sky.addColorStop(1, BACKGROUND_BOTTOM)
-  context.fillStyle = sky
-  context.fillRect(0, 0, width, height)
+    const sky = context.createLinearGradient(0, 0, 0, height)
+    sky.addColorStop(0, BACKGROUND_TOP)
+    sky.addColorStop(1, BACKGROUND_BOTTOM)
+    context.fillStyle = sky
+    context.fillRect(0, 0, width, height)
 
-  if (!reducedMotion) clockMs += delta
-  const timeMs = reducedMotion ? REDUCED_FRAME_MS : clockMs
+    if (!canvasFx.reducedMotion) clockMs += delta
+    const timeMs = canvasFx.reducedMotion ? REDUCED_FRAME_MS : clockMs
 
-  context.fillStyle = 'rgba(170, 220, 255, 0.45)'
-  for (const mote of motes) {
-    if (!reducedMotion) {
-      mote.y -= mote.speed * delta
-      if (mote.y < -4) mote.y = height + 4
+    context.fillStyle = 'rgba(170, 220, 255, 0.45)'
+    for (const mote of motes) {
+      if (!canvasFx.reducedMotion) {
+        mote.y -= mote.speed * delta
+        if (mote.y < -4) mote.y = height + 4
+      }
+      const x = mote.x + Math.sin(timeMs / 3000 + mote.seed) * 8
+      context.globalAlpha =
+        0.25 + 0.3 * Math.abs(Math.sin(timeMs / 2000 + mote.seed))
+      context.beginPath()
+      context.arc(x, mote.y, mote.size, 0, Math.PI * 2)
+      context.fill()
     }
-    const x = mote.x + Math.sin(timeMs / 3000 + mote.seed) * 8
-    context.globalAlpha =
-      0.25 + 0.3 * Math.abs(Math.sin(timeMs / 2000 + mote.seed))
-    context.beginPath()
-    context.arc(x, mote.y, mote.size, 0, Math.PI * 2)
-    context.fill()
-  }
-  context.globalAlpha = 1
+    context.globalAlpha = 1
 
-  for (const jelly of jellies) {
-    if (!reducedMotion) {
-      const squeeze = pulseAt(jelly, timeMs, jelly.burst)
-      // Each squeeze thrusts the jelly upward; between pulses it sinks.
-      jelly.y += (0.012 - squeeze * 0.03 * (1 + jelly.burst)) * delta
-      jelly.x += Math.sin(timeMs / 4000 + jelly.driftSeed) * 0.012 * delta
-      if (jelly.y < -jelly.size * 4) jelly.y = height + jelly.size * 3
-      if (jelly.y > height + jelly.size * 4) jelly.y = -jelly.size * 2
-      if (jelly.x < -jelly.size * 2) jelly.x = width + jelly.size
-      if (jelly.x > width + jelly.size * 2) jelly.x = -jelly.size
-      const near =
-        pointerActive &&
-        Math.hypot(pointerX - jelly.x, pointerY - jelly.y) < GLOW_RADIUS
-      jelly.glow = near ? Math.min(1, jelly.glow + 0.04) : jelly.glow * 0.97
-      jelly.burst = Math.max(0, jelly.burst - BURST_DECAY * delta)
+    for (const jelly of jellies) {
+      if (!canvasFx.reducedMotion) {
+        const squeeze = pulseAt(jelly, timeMs, jelly.burst)
+        // Each squeeze thrusts the jelly upward; between pulses it sinks.
+        jelly.y += (0.012 - squeeze * 0.03 * (1 + jelly.burst)) * delta
+        jelly.x += Math.sin(timeMs / 4000 + jelly.driftSeed) * 0.012 * delta
+        if (jelly.y < -jelly.size * 4) jelly.y = height + jelly.size * 3
+        if (jelly.y > height + jelly.size * 4) jelly.y = -jelly.size * 2
+        if (jelly.x < -jelly.size * 2) jelly.x = width + jelly.size
+        if (jelly.x > width + jelly.size * 2) jelly.x = -jelly.size
+        const near =
+          pointerActive &&
+          Math.hypot(pointerX - jelly.x, pointerY - jelly.y) < GLOW_RADIUS
+        jelly.glow = near ? Math.min(1, jelly.glow + 0.04) : jelly.glow * 0.97
+        jelly.burst = Math.max(0, jelly.burst - BURST_DECAY * delta)
+      }
+      drawJelly(jelly, timeMs)
     }
-    drawJelly(jelly, timeMs)
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  clockMs = 0
-  buildScene()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
+  },
+  motionChange() {
+    clockMs = 0
+    buildScene()
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

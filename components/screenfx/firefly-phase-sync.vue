@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -36,15 +37,11 @@ const neighbors: number[] = new Array(FIREFLY_COUNT * NEIGHBOR_COUNT).fill(0)
 
 let context: CanvasRenderingContext2D | null = null
 let glowSprite: HTMLCanvasElement | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
 let runMs = 0
 let syncedMs = 0
-let reducedMotion = false
 let lastClickTs = 0
 let pointerActive = false
 let pointerX = 0
@@ -118,19 +115,9 @@ function orderParameter(): number {
   return Math.hypot(cosSum, sinSum) / FIREFLY_COUNT
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerX = point.x
@@ -139,24 +126,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
   lastClickTs = now
   reseed(true)
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
 function stepPhases(dt: number): void {
@@ -192,87 +167,70 @@ function flashLevel(angle: number): number {
   return 0.08 + 0.92 * Math.exp(-((wrapped * wrapped) / 0.09))
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    buildField()
+    buildSprite()
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+  },
+  frame(_dt, timestamp) {
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
 
-  if (!reducedMotion) {
-    stepPhases(delta / 1000)
-    runMs += delta
-    if (orderParameter() >= SYNC_THRESHOLD) {
-      syncedMs += delta
-      if (syncedMs >= SYNC_HOLD_MS) reseed(false)
-    } else {
-      syncedMs = 0
-      if (runMs >= MAX_RUN_MS) reseed(true)
+    if (!canvasFx.reducedMotion) {
+      stepPhases(delta / 1000)
+      runMs += delta
+      if (orderParameter() >= SYNC_THRESHOLD) {
+        syncedMs += delta
+        if (syncedMs >= SYNC_HOLD_MS) reseed(false)
+      } else {
+        syncedMs = 0
+        if (runMs >= MAX_RUN_MS) reseed(true)
+      }
     }
-  }
 
-  const backdrop = context.createLinearGradient(0, 0, 0, height)
-  backdrop.addColorStop(0, BACKGROUND_TOP)
-  backdrop.addColorStop(1, BACKGROUND_BOTTOM)
-  context.globalCompositeOperation = 'source-over'
-  context.globalAlpha = 1
-  context.fillStyle = backdrop
-  context.fillRect(0, 0, width, height)
-
-  if (glowSprite) {
-    context.globalCompositeOperation = 'lighter'
-    const base = Math.max(22, Math.min(width, height) * 0.06)
-    for (let i = 0; i < FIREFLY_COUNT; i += 1) {
-      const level = flashLevel(reducedMotion ? 0 : (phase[i] ?? 0))
-      const size = base * (0.7 + level * 1.1)
-      context.globalAlpha = level
-      context.drawImage(
-        glowSprite,
-        (posX[i] ?? 0) * width - size / 2,
-        (posY[i] ?? 0) * height - size / 2,
-        size,
-        size,
-      )
-    }
-    context.globalAlpha = 1
+    const backdrop = context.createLinearGradient(0, 0, 0, height)
+    backdrop.addColorStop(0, BACKGROUND_TOP)
+    backdrop.addColorStop(1, BACKGROUND_BOTTOM)
     context.globalCompositeOperation = 'source-over'
-  }
+    context.globalAlpha = 1
+    context.fillStyle = backdrop
+    context.fillRect(0, 0, width, height)
 
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  if (!reducedMotion) reseed(true)
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  buildField()
-  buildSprite()
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  glowSprite = null
+    if (glowSprite) {
+      context.globalCompositeOperation = 'lighter'
+      const base = Math.max(22, Math.min(width, height) * 0.06)
+      for (let i = 0; i < FIREFLY_COUNT; i += 1) {
+        const level = flashLevel(canvasFx.reducedMotion ? 0 : (phase[i] ?? 0))
+        const size = base * (0.7 + level * 1.1)
+        context.globalAlpha = level
+        context.drawImage(
+          glowSprite,
+          (posX[i] ?? 0) * width - size / 2,
+          (posY[i] ?? 0) * height - size / 2,
+          size,
+          size,
+        )
+      }
+      context.globalAlpha = 1
+      context.globalCompositeOperation = 'source-over'
+    }
+  },
+  motionChange() {
+    if (!canvasFx.reducedMotion) reseed(true)
+  },
+  dispose() {
+    glowSprite = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

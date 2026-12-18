@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -20,54 +21,27 @@ const TWO_PI = Math.PI * 2
 const COLORS = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5']
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
-let lastFrameTs = 0
 let width = 1
 let height = 1
-let reducedMotion = false
 let boost = 0
 let lastBoostTs = 0
 let pointerX = -1
 let pointerY = -1
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerX = point ? point.x : -1
   pointerY = point ? point.y : -1
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastBoostTs < BOOST_COOLDOWN_MS) return
   lastBoostTs = now
   boost = 1
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
 // Closed form of the topple wave: domino i tips when the wave front reaches it
@@ -167,52 +141,28 @@ function drawScene(seconds: number): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.1, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  boost = Math.max(0, boost - BOOST_DECAY_PER_SEC * dt)
-  drawScene(timestamp / 1000)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  boost = 0
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) drawScene(0)
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene(0)
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene(0)
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+  },
+  frame(dt, timestamp) {
+    boost = Math.max(0, boost - BOOST_DECAY_PER_SEC * dt)
+    drawScene(timestamp / 1000)
+  },
+  still() {
+    drawScene(0)
+  },
+  motionChange() {
+    boost = 0
+    pointerX = -1
+    pointerY = -1
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

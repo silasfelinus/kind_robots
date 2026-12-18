@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -190,11 +191,6 @@ const SAMPLES = 36
 
 let context: CanvasRenderingContext2D | null = null
 let backgroundCanvas: HTMLCanvasElement | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
-let reducedMotion = false
-let lastFrameTs = 0
 let clock = 0
 
 let width = 0
@@ -1282,28 +1278,16 @@ function drawScene(): void {
   drawSparks(ctx)
 }
 
-// --- Lifecycle ---------------------------------------------------------------
-
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerX = point ? point.x : -1
   pointerY = point ? point.y : -1
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
 
   for (let i = 0; i < shelf.length; i++) {
@@ -1354,7 +1338,7 @@ function resetScene(): void {
     previous = made
   }
   piece = makePiece(previous)
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     // A still frame: a piece freshly blown, still glowing cherry red.
     phase = 'finish'
     phaseT = 0
@@ -1371,106 +1355,65 @@ function resetScene(): void {
   clock = 0
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    const portrait = width < height
+    unit = Math.min(width, height * (portrait ? 1 : 1.15))
+    scale = unit / 720
+    floorY = height * (portrait ? 0.74 : 0.8)
+    furnaceX1 = width * (portrait ? 0.3 : 0.24)
+    furnaceY0 = floorY - unit * (portrait ? 0.58 : 0.62)
+    holeR = unit * 0.07
+    holeX = furnaceX1 - holeR * 1.6
+    holeY = furnaceY0 + (floorY - furnaceY0) * 0.42
+    // The longest piece must clear the furnace when the tip is at the bench.
+    const longest = Math.max(
+      ...SHAPE_NAMES.map(
+        (name) => SHAPES[name].size * 1.1 * SHAPES[name].aspect,
+      ),
+    )
+    workX = Math.min(width * 0.86, furnaceX1 + unit * (longest + 0.07))
+    // Leave room above the shelf for the tallest finished piece.
+    shelfHeadroom = unit * longest * shelfScale
+    shelfY = Math.max(
+      Math.min(height * 0.3, holeY - unit * 0.2),
+      shelfHeadroom + unit * 0.04,
+    )
+    shelfX0 = portrait ? width * 0.08 : furnaceX1 + unit * 0.12
+    shelfX1 = width - unit * 0.05
+    shelfSlot = unit * 0.13
+    shelfCapacity = Math.max(2, Math.floor((shelfX1 - shelfX0) / shelfSlot))
+    shelfSlot = (shelfX1 - shelfX0) / shelfCapacity
 
-  const portrait = width < height
-  unit = Math.min(width, height * (portrait ? 1 : 1.15))
-  scale = unit / 720
-  floorY = height * (portrait ? 0.74 : 0.8)
-  furnaceX1 = width * (portrait ? 0.3 : 0.24)
-  furnaceY0 = floorY - unit * (portrait ? 0.58 : 0.62)
-  holeR = unit * 0.07
-  holeX = furnaceX1 - holeR * 1.6
-  holeY = furnaceY0 + (floorY - furnaceY0) * 0.42
-  // The longest piece must clear the furnace when the tip is at the bench.
-  const longest = Math.max(
-    ...SHAPE_NAMES.map((name) => SHAPES[name].size * 1.1 * SHAPES[name].aspect),
-  )
-  workX = Math.min(width * 0.86, furnaceX1 + unit * (longest + 0.07))
-  // Leave room above the shelf for the tallest finished piece.
-  shelfHeadroom = unit * longest * shelfScale
-  shelfY = Math.max(
-    Math.min(height * 0.3, holeY - unit * 0.2),
-    shelfHeadroom + unit * 0.04,
-  )
-  shelfX0 = portrait ? width * 0.08 : furnaceX1 + unit * 0.12
-  shelfX1 = width - unit * 0.05
-  shelfSlot = unit * 0.13
-  shelfCapacity = Math.max(2, Math.floor((shelfX1 - shelfX0) / shelfSlot))
-  shelfSlot = (shelfX1 - shelfX0) / shelfCapacity
-
-  buildBackground()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+    buildBackground()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene()
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene()
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene()
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene()
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  shelf.length = 0
-  sparks.length = 0
-  haze.length = 0
+  },
+  dispose() {
+    backgroundCanvas = null
+    shelf.length = 0
+    sparks.length = 0
+    haze.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

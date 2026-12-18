@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -105,14 +106,10 @@ function buildTips(): Tip[] {
 const tips: Tip[] = buildTips()
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
 let clockMs = YEAR_MS * 0.4
-let reducedMotion = false
 let lastClickTs = 0
 let pointerActive = false
 let pointerX = 0
@@ -127,19 +124,9 @@ function smooth(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerX = point.x
@@ -148,25 +135,13 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
   lastClickTs = now
   // Every tip advances together by a small, equal increment.
   clockMs = (clockMs + CLICK_ADVANCE_MS) % YEAR_MS
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
 function leafColor(tint: number, colour: number): string {
@@ -176,152 +151,133 @@ function leafColor(tint: number, colour: number): string {
   return `hsl(${hue}, ${58 + colour * 12}%, ${light}%)`
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
-  if (!reducedMotion) clockMs = (clockMs + delta) % YEAR_MS
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+  },
+  frame(_dt, timestamp) {
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
+    if (!canvasFx.reducedMotion) clockMs = (clockMs + delta) % YEAR_MS
 
-  const background = context.createLinearGradient(0, 0, 0, height)
-  background.addColorStop(0, BACKGROUND_TOP)
-  background.addColorStop(1, BACKGROUND_BOTTOM)
-  context.fillStyle = background
-  context.fillRect(0, 0, width, height)
+    const background = context.createLinearGradient(0, 0, 0, height)
+    background.addColorStop(0, BACKGROUND_TOP)
+    background.addColorStop(1, BACKGROUND_BOTTOM)
+    context.fillStyle = background
+    context.fillRect(0, 0, width, height)
 
-  const scale = Math.min(width * 0.9, height * 0.62)
-  const originX = width / 2
-  const baseY = height * 0.84
-  const toX = (nx: number): number => originX + nx * scale
-  const toY = (ny: number): number => baseY - ny * scale
+    const scale = Math.min(width * 0.9, height * 0.62)
+    const originX = width / 2
+    const baseY = height * 0.84
+    const toX = (nx: number): number => originX + nx * scale
+    const toY = (ny: number): number => baseY - ny * scale
 
-  // Stone ledge and pot
-  context.fillStyle = '#4a4650'
-  context.fillRect(originX - scale * 0.5, baseY + scale * 0.07, scale, 10)
-  context.fillStyle = '#6b4a3a'
-  context.beginPath()
-  context.moveTo(originX - scale * 0.16, baseY)
-  context.lineTo(originX + scale * 0.16, baseY)
-  context.lineTo(originX + scale * 0.12, baseY + scale * 0.07)
-  context.lineTo(originX - scale * 0.12, baseY + scale * 0.07)
-  context.closePath()
-  context.fill()
-
-  // Branch skeleton
-  context.lineCap = 'round'
-  context.strokeStyle = '#5a4030'
-  for (const segment of SEGMENTS) {
-    context.lineWidth = Math.max(1.5, segment.width * (scale / 520))
+    // Stone ledge and pot
+    context.fillStyle = '#4a4650'
+    context.fillRect(originX - scale * 0.5, baseY + scale * 0.07, scale, 10)
+    context.fillStyle = '#6b4a3a'
     context.beginPath()
-    context.moveTo(toX(segment.x0), toY(segment.y0))
-    context.quadraticCurveTo(
-      toX(segment.cx),
-      toY(segment.cy),
-      toX(segment.x1),
-      toY(segment.y1),
-    )
-    context.stroke()
-  }
+    context.moveTo(originX - scale * 0.16, baseY)
+    context.lineTo(originX + scale * 0.16, baseY)
+    context.lineTo(originX + scale * 0.12, baseY + scale * 0.07)
+    context.lineTo(originX - scale * 0.12, baseY + scale * 0.07)
+    context.closePath()
+    context.fill()
 
-  const yearPhase = reducedMotion ? REDUCED_PHASE : clockMs / YEAR_MS
-  const breathe = reducedMotion
-    ? Math.sin(
-        (2 * Math.PI * (timestamp % REDUCED_BREATHE_MS)) / REDUCED_BREATHE_MS,
-      ) * 0.02
-    : 0
-
-  for (const tip of tips) {
-    const tipX = toX(tip.x)
-    const tipY = toY(tip.y)
-    if (!reducedMotion) {
-      const near =
-        pointerActive &&
-        Math.hypot(pointerX - tipX, pointerY - (tipY - scale * 0.04)) <
-          SWAY_RADIUS
-      tip.sway = near
-        ? Math.min(SWAY_MAX_RAD, tip.sway + 0.015)
-        : tip.sway * (1 - SWAY_EASE)
-    }
-    // Each tip reads the shared clock through its own lag.
-    const phase = (((yearPhase - tip.lag) % 1) + 1) % 1
-    const sway = tip.sway + breathe
-
-    const bud = smooth((phase - BUD_START) / (CANOPY_START - BUD_START))
-    const colour = smooth((phase - COLOUR_START) / (DROP_START - COLOUR_START))
-    const dropProgress = clamp01(
-      (phase - DROP_START) / (BARE_START - DROP_START),
-    )
-
-    for (const leaf of tip.leaves) {
-      // Closed-form per-leaf growth and fall; no particle list is kept.
-      const grow = smooth((bud - leaf.budAt * 0.6) / 0.4)
-      if (grow <= 0.001) continue
-      const fall = clamp01((dropProgress - leaf.dropAt) / 0.2)
-      if (fall >= 1) continue
-      const offsetX = leaf.dx * scale
-      const offsetY = -leaf.dy * scale
-      const lx =
-        tipX +
-        offsetX * Math.cos(sway) -
-        offsetY * Math.sin(sway) +
-        Math.sin(fall * 5 + leaf.rotation) * 12 * fall
-      const ly =
-        tipY +
-        offsetY * Math.cos(sway) +
-        offsetX * Math.sin(sway) +
-        fall * fall * scale * 0.5
-      const alpha = (1 - fall) * grow
-      const radius = leaf.size * (0.25 + 0.75 * grow) * (scale / 520 + 0.3)
-      context.globalAlpha = alpha
-      context.fillStyle = leafColor(leaf.tint, colour)
+    // Branch skeleton
+    context.lineCap = 'round'
+    context.strokeStyle = '#5a4030'
+    for (const segment of SEGMENTS) {
+      context.lineWidth = Math.max(1.5, segment.width * (scale / 520))
       context.beginPath()
-      context.ellipse(
-        lx,
-        ly,
-        radius,
-        radius * 0.55,
-        leaf.rotation + fall * 3,
-        0,
-        Math.PI * 2,
+      context.moveTo(toX(segment.x0), toY(segment.y0))
+      context.quadraticCurveTo(
+        toX(segment.cx),
+        toY(segment.cy),
+        toX(segment.x1),
+        toY(segment.y1),
       )
-      context.fill()
+      context.stroke()
     }
-    context.globalAlpha = 1
-  }
 
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
+    const yearPhase = canvasFx.reducedMotion ? REDUCED_PHASE : clockMs / YEAR_MS
+    const breathe = canvasFx.reducedMotion
+      ? Math.sin(
+          (2 * Math.PI * (timestamp % REDUCED_BREATHE_MS)) / REDUCED_BREATHE_MS,
+        ) * 0.02
+      : 0
 
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  for (const tip of tips) tip.sway = 0
-}
+    for (const tip of tips) {
+      const tipX = toX(tip.x)
+      const tipY = toY(tip.y)
+      if (!canvasFx.reducedMotion) {
+        const near =
+          pointerActive &&
+          Math.hypot(pointerX - tipX, pointerY - (tipY - scale * 0.04)) <
+            SWAY_RADIUS
+        tip.sway = near
+          ? Math.min(SWAY_MAX_RAD, tip.sway + 0.015)
+          : tip.sway * (1 - SWAY_EASE)
+      }
+      // Each tip reads the shared clock through its own lag.
+      const phase = (((yearPhase - tip.lag) % 1) + 1) % 1
+      const sway = tip.sway + breathe
 
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
+      const bud = smooth((phase - BUD_START) / (CANOPY_START - BUD_START))
+      const colour = smooth(
+        (phase - COLOUR_START) / (DROP_START - COLOUR_START),
+      )
+      const dropProgress = clamp01(
+        (phase - DROP_START) / (BARE_START - DROP_START),
+      )
 
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
+      for (const leaf of tip.leaves) {
+        // Closed-form per-leaf growth and fall; no particle list is kept.
+        const grow = smooth((bud - leaf.budAt * 0.6) / 0.4)
+        if (grow <= 0.001) continue
+        const fall = clamp01((dropProgress - leaf.dropAt) / 0.2)
+        if (fall >= 1) continue
+        const offsetX = leaf.dx * scale
+        const offsetY = -leaf.dy * scale
+        const lx =
+          tipX +
+          offsetX * Math.cos(sway) -
+          offsetY * Math.sin(sway) +
+          Math.sin(fall * 5 + leaf.rotation) * 12 * fall
+        const ly =
+          tipY +
+          offsetY * Math.cos(sway) +
+          offsetX * Math.sin(sway) +
+          fall * fall * scale * 0.5
+        const alpha = (1 - fall) * grow
+        const radius = leaf.size * (0.25 + 0.75 * grow) * (scale / 520 + 0.3)
+        context.globalAlpha = alpha
+        context.fillStyle = leafColor(leaf.tint, colour)
+        context.beginPath()
+        context.ellipse(
+          lx,
+          ly,
+          radius,
+          radius * 0.55,
+          leaf.rotation + fall * 3,
+          0,
+          Math.PI * 2,
+        )
+        context.fill()
+      }
+      context.globalAlpha = 1
+    }
+  },
+  motionChange() {
+    for (const tip of tips) tip.sway = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

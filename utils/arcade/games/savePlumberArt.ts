@@ -2,6 +2,8 @@ import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
   COTTONGEAR_LOOP,
+  LAUNDRY_LINE_LEAP,
+  LAUNDRY,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
   DRYDOCK_ROLL,
@@ -66,6 +68,7 @@ import {
   BECALMED_INN_NODE_ID,
   CALLIOPE_BELLOWS,
   CALLIOPE_OFFBEAT,
+  CLOCK_SPIRE_HANDS,
   CLOCKTOP_BAY_WIDTH,
   CLOCKTOP_LOWER_BAYS,
   CLOCKTOP_SPLICE,
@@ -86,6 +89,7 @@ import {
 } from './savePlumberHeroine'
 import {
   BLUEBELL_GEN2_ART,
+  LAUNDRY_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
@@ -110,6 +114,7 @@ import {
   INN_DELIVERY_CANDIDATES,
   CALLIOPE_DELIVERY_CANDIDATES,
   CLOCKTOP_DELIVERY_CANDIDATES,
+  CLOCK_SPIRE_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -131,6 +136,81 @@ export const PLUMBER_ART = {
 // Approved GEN2-ROUND-1 keepers live in savePlumberArtDelivery.ts so the
 // admin delivery route can share the pinned paths without loading the game.
 export { BLUEBELL_GEN2_ART }
+
+export const CLOCK_SPIRE_ART = {
+  face: CLOCK_SPIRE_DELIVERY_CANDIDATES.clockSpireFace.path,
+  minute: CLOCK_SPIRE_DELIVERY_CANDIDATES.clockSpireMinute.path,
+  hour: CLOCK_SPIRE_DELIVERY_CANDIDATES.clockSpireHour.path,
+  cage: CLOCK_SPIRE_DELIVERY_CANDIDATES.clockSpireCage.path,
+} as const
+
+export function clockSpireArt(code: string) {
+  return code === '7-4' ? CLOCK_SPIRE_ART : null
+}
+
+/** Only the clock chamber and the locked dragon arena change their plates. */
+export function clockSpireBackdropArt(
+  code: string,
+  col: number,
+  arena: boolean,
+) {
+  const art = clockSpireArt(code)
+  if (!art) return null
+  if (arena) return art.cage
+  return Math.abs(col - CLOCK_SPIRE_HANDS.col) <= 24 ? art.face : null
+}
+
+export function clockSpireHandArt(code: string, radius: number) {
+  const art = clockSpireArt(code)
+  if (!art) return null
+  if (radius === CLOCK_SPIRE_HANDS.hands[0]!.radius) return art.minute
+  if (radius === CLOCK_SPIRE_HANDS.hands[1]!.radius) return art.hour
+  return null
+}
+
+/** The keyed image extends slightly behind the pivot; the tip stays at the
+ * code-owned platform centre. The horizontal landing deck is drawn separately. */
+export function clockSpireHandSlot(
+  dx: number,
+  dy: number,
+  aspect: number,
+  radius: number,
+) {
+  const length = Math.hypot(dx, dy)
+  const pivot = radius === CLOCK_SPIRE_HANDS.hands[0]!.radius ? 0.13 : 0.2
+  const w = length / (1 - pivot)
+  const h = Math.min(28, w / Math.max(1, aspect))
+  return { angle: Math.atan2(dy, dx), x: -w * pivot, y: -h / 2, w, h }
+}
+
+export const LAUNDRY_ART = {
+  roofs: LAUNDRY_DELIVERY_CANDIDATES.laundryRooftops.path,
+  loft: LAUNDRY_DELIVERY_CANDIDATES.laundryDryingLoft.path,
+  line: LAUNDRY_DELIVERY_CANDIDATES.laundryWashingLine.path,
+  sail: LAUNDRY_DELIVERY_CANDIDATES.laundryFloatingSail.path,
+} as const
+
+export function laundryArt(code: string) {
+  return code === LAUNDRY_LINE_LEAP.code ? LAUNDRY_ART : null
+}
+
+export function laundryBackdropArt(code: string, inLoft: boolean) {
+  const art = laundryArt(code)
+  return art ? (inLoft ? art.loft : art.roofs) : null
+}
+
+/** Decorative strips sit below the original code-owned landing edges. */
+export function laundryLineSlots(inLoft: boolean) {
+  const lines = inLoft
+    ? LAUNDRY.loft.lines
+    : [...LAUNDRY.lines, LAUNDRY.testLine]
+  return lines.map(({ from, to, row }) => ({
+    x: from * TILE,
+    y: row * TILE + 2,
+    w: (to - from + 1) * TILE,
+    h: TILE,
+  }))
+}
 
 export const WINDFALL_ART = {
   storm: PLUMBER_ART.prop('windfall-ridge-storm'),

@@ -2108,11 +2108,21 @@ watch(
   background: #071a20dc;
   box-shadow: inset 0 0.25rem 1rem #0008;
 }
+/*
+  Silas, 2026-12-17 PT: "orientation is off for our new more square battle map
+  tokens". Each lane is a size container so every fighter token is a square
+  as big as the lane allows (its height on wide screens, its column width on
+  narrow ones), centred in its alley, never a stretched landscape box that
+  crops portrait card paintings to a strip of chest and hands.
+*/
 .scpvp-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
   gap: clamp(0.2rem, 0.8vw, 0.5rem);
   min-height: 0;
+  container-type: size;
 }
 .scpvp-row.is-rival {
   grid-row: 1;
@@ -2122,6 +2132,8 @@ watch(
 }
 .scpvp-slot {
   position: relative;
+  width: min(100%, 100cqh);
+  aspect-ratio: 1;
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -2171,6 +2183,10 @@ watch(
 .scpvp-slot > .slime-art {
   position: absolute;
   inset: 0;
+}
+/* Portrait paintings in a square token: keep the face, crop the feet. */
+.scpvp-slot > .slime-art :deep(img) {
+  object-position: 50% 22%;
 }
 .scpvp-slot > .slime-art::after {
   content: '';

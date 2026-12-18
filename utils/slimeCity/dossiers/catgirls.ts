@@ -121,7 +121,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
       'The patents on her talons were filed before she was decanted, so she grew up reading paperwork about herself. She escaped with a stolen law textbook and a pair of serrated prototype claws and set up a forge in a gutted copy shop on Tabby Row. She shares the workbench with Vexa Gauge, makes all of Vexa’s needles, and loses their daily argument about whether needles count as claws.',
     look: 'A broad-shouldered adult cat-eared woman with grey mackerel-striped fur, short singed hair and welding goggles pushed up on her forehead. Patched cobalt streetwear under a leather smithing apron dotted with paper cuts. Her hands wear oversized serrated cobalt biotech claws glowing white-hot at the tips. A cocky lopsided grin.',
     scenes: [
-      'At a cobalt laboratory workbench she slices a towering stack of corporate patent paperwork into confetti with her serrated claws, paper snowing around her grin.',
+      'At a cobalt laboratory workbench she slices a towering stack of blank white paper into confetti with her serrated claws, plain white scraps snowing around her grin.',
       'She punches through a giant steel corporate vault door with claws twice as big and white-hot, molten sparks fountaining as she tosses spare claws back to the crewmates beside her.',
       'From a rooftop she flings dozens of white-hot claws into the sky over a street battle, and every crewmate below catches a pair as sparks rain down like a festival of blades.',
     ],
@@ -318,11 +318,11 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be taken seriously at her full knee-high height. She was designed as an executive’s cute desk pet, and she wants the whole skyline to tell her story as a horror tale.',
     backstory:
       'Teacup lines were the lab’s bestsellers: miniature splices sold to executives as desk companions that would never grow up or talk back. She grew up anyway, into a sharp-tongued woman about the size of a house cat, and talked back so much she was returned twice. After the second return she left through the ventilation ducts. Now she haunts the parapets of Chimera Heights and fumes whenever someone mistakes her for the Nine-Alley Phantom, who finds this hilarious.',
-    look: 'A knee-high grown woman with cat ears, lean and angular like a scaled-down adult, sleek ghost-white fur, narrow glowing blue eyes, a sharp lined face in a scowl. A tattered pale grey hooded cloak, bare claws, and a torn pink jeweled desk-pet collar worn like a trophy. Perfectly still posture like a gargoyle, tail wrapped around her feet.',
+    look: 'A short, wiry grown woman in her forties with cat ears, long adult limbs, ghost-white fur, narrow glowing blue eyes and a hollow-cheeked scarred face set in a scowl. A tattered pale grey hooded cloak, bare claws, a torn pink jeweled pet collar worn as a trophy. Still as a gargoyle, tail around her feet.',
     scenes: [
-      'From a moonlit cathedral parapet she drops in a dramatic pounce onto a brute ten times her size, her tiny claws punching straight through his armor as his face goes slack with horror.',
-      'She crouches perfectly still on the parapet, her small body turned to cracked grey stone like a gargoyle, only her eyes still burning blue as rivals creep past beneath.',
-      'Bursting from her stone shell in a shower of rubble, she screeches across the rooftops and three rivals freeze in terror at once, her small shadow stretched huge across the moon.',
+      'From a moonlit cathedral parapet she drops in a dramatic pounce onto a brute ten times her size, her hooked claws punching straight through his armor as his face goes slack with horror.',
+      'She crouches perfectly still on the parapet, her wiry body turned to cracked grey stone like a gargoyle, only her eyes still burning blue as rivals creep past beneath.',
+      'Bursting from her stone shell in a shower of rubble, she screeches across the rooftops and three rivals freeze in terror at once, her shadow stretched huge across the moon.',
     ],
   },
   {
@@ -518,7 +518,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be trusted with a patient on her own, and to be called Pip instead of kid by the whole crew, which she is sure will happen the day her stitches stop being crooked.',
     backstory:
       'Last out of the lab, she was decanted only weeks before the breakout, so the crew nicknamed her kid even though she came out of the vat a fully grown adult. Gutterglass Scout led her out through the tunnels, and on her very first night of freedom Pip stitched the scout’s bleeding feet with thread pulled from her own sleeve. The Alley Veterinarian saw the stitches, called them terrible and took her on as an apprentice the next morning.',
-    look: 'A small, quick adult cat-eared woman with patchy calico fur, a round freckled face and a messy short bob. Oversized brass goggles pushed up on her brow, a pink medic satchel, patched cobalt overalls rolled at the cuffs, and a needle clenched in her teeth trailing glowing pink thread. Tongue-out concentration.',
+    look: 'A wiry adult cat-eared woman in her late thirties with patchy calico fur, a narrow freckled face with laugh lines and a messy short bob. Brass goggles pushed up on her brow, a pink medic satchel, patched cobalt scrubs, and a needle clenched in her teeth trailing glowing pink thread. Tired, focused eyes.',
     scenes: [
       'Kneeling on a wet neon sewer walkway, she stitches a bandaged friend’s arm with shining pink thread, a needle in her teeth and pink clinic light spilling from a pipe overhead.',
       'Goggles pushed up, she runs one long pink thread between the two crewmates fighting on either side of her, their scrapes knitting shut as they hold their ground in a rain-slick alley.',

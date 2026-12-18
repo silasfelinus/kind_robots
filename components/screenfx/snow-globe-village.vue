@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -23,16 +24,12 @@ interface Flake {
 }
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
 let shake = 0
 let tilt = 0
 let tiltTarget = 0
-let reducedMotion = false
 let lastShakeTs = 0
 const flakes: Flake[] = []
 
@@ -69,26 +66,16 @@ function seedFlakes(settled: boolean): void {
   }
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   tiltTarget = ((point.x / width) * 2 - 1) * 0.12
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastShakeTs < SHAKE_COOLDOWN_MS) return
   lastShakeTs = now
@@ -97,19 +84,6 @@ function handlePointerDown(event: PointerEvent): void {
     flake.vx += (Math.random() - 0.5) * 240
     flake.vy -= 60 + Math.random() * 220
   }
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  seedFlakes(reducedMotion)
 }
 
 function drawHouse(
@@ -162,7 +136,7 @@ function drawScene(timestamp: number): void {
   context.fill()
 
   const glow = 0.8 + 0.2 * Math.sin(timestamp / 600)
-  context.globalAlpha = reducedMotion ? 1 : glow
+  context.globalAlpha = canvasFx.reducedMotion ? 1 : glow
   drawHouse(cx - r * 0.5, ground, r * 0.3, r * 0.22, true)
   drawHouse(cx - r * 0.05, ground - r * 0.02, r * 0.26, r * 0.3, true)
   drawHouse(cx + r * 0.38, ground, r * 0.24, r * 0.18, hash(3) > 0.2)
@@ -231,50 +205,33 @@ function stepFlakes(delta: number, timestamp: number): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed)) / 1000
-  if (!reducedMotion) stepFlakes(delta, timestamp)
-  drawScene(timestamp)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  shake = 0
-  tilt = 0
-  tiltTarget = 0
-  seedFlakes(reducedMotion)
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  flakes.length = 0
-  context = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    seedFlakes(canvasFx.reducedMotion)
+  },
+  frame(_dt, timestamp) {
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed)) / 1000
+    if (!canvasFx.reducedMotion) stepFlakes(delta, timestamp)
+    drawScene(timestamp)
+  },
+  motionChange() {
+    shake = 0
+    tilt = 0
+    tiltTarget = 0
+    seedFlakes(canvasFx.reducedMotion)
+  },
+  dispose() {
+    flakes.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

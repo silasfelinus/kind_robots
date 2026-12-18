@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -84,11 +85,6 @@ interface Cloud {
   seed: number
 }
 
-interface Point {
-  x: number
-  y: number
-}
-
 const TWO_PI = Math.PI * 2
 const MAX_BUBBLES = 420
 const MAX_PUFFS = 60
@@ -103,17 +99,12 @@ const BOAT_SCHEMES: [string, string, string][] = [
 ]
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let backgroundCanvas: HTMLCanvasElement | null = null
 let foregroundCanvas: HTMLCanvasElement | null = null
-let lastFrameTs = 0
 let clock = 0
 let width = 1
 let height = 1
 let scale = 1
-let reducedMotion = false
 let seedState = 1
 
 // Geometry. Levels are measured in "rises": the lower canal sits at 0, each
@@ -187,16 +178,6 @@ function makeCanvas(w: number, h: number): HTMLCanvasElement {
   canvas.width = Math.max(1, Math.round(w))
   canvas.height = Math.max(1, Math.round(h))
   return canvas
-}
-
-function canvasPoint(event: PointerEvent): Point | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pointerActive(): boolean {
@@ -1288,8 +1269,8 @@ function drawScene(seconds: number): void {
 // ---------- interaction ----------
 
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) {
     pointerX = -1
     pointerY = -1
@@ -1303,8 +1284,8 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   for (const duck of ducks) {
     const dy = point.y - surfaceY(duck.body)
@@ -1395,104 +1376,62 @@ function resetScene(): void {
   }
   // Open on a working flight: the still frame for reduced motion catches the
   // keeper setting the chambers while a boat waits in the lower pound.
-  warmUp(reducedMotion ? 34 : 9)
+  warmUp(canvasFx.reducedMotion ? 34 : 9)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
 
-  const portrait = width < height
-  chamberCount = portrait ? 2 : 3
-  const n = chamberCount
-  baseY = height * (portrait ? 0.83 : 0.84)
-  riseH = height * (portrait ? 0.125 : 0.14)
-  depthH = riseH * 0.62
-  freeH = riseH * 0.3
-  gateX.length = 0
-  const first = portrait ? 0.3 : 0.24
-  const lastGate = portrait ? 0.74 : 0.8
-  for (let k = 0; k <= n; k += 1) {
-    gateX.push(width * (first + ((lastGate - first) * k) / n))
-  }
-  const chamber = at(gateX, 1) - at(gateX, 0)
-  boatLen = Math.min(chamber * 0.74, 190 * scale)
+    const portrait = width < height
+    chamberCount = portrait ? 2 : 3
+    const n = chamberCount
+    baseY = height * (portrait ? 0.83 : 0.84)
+    riseH = height * (portrait ? 0.125 : 0.14)
+    depthH = riseH * 0.62
+    freeH = riseH * 0.3
+    gateX.length = 0
+    const first = portrait ? 0.3 : 0.24
+    const lastGate = portrait ? 0.74 : 0.8
+    for (let k = 0; k <= n; k += 1) {
+      gateX.push(width * (first + ((lastGate - first) * k) / n))
+    }
+    const chamber = at(gateX, 1) - at(gateX, 0)
+    boatLen = Math.min(chamber * 0.74, 190 * scale)
 
-  buildBackground()
-  buildForeground()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene(clock)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+    buildBackground()
+    buildForeground()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene(clock)
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene(clock)
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene(clock)
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene(clock)
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  foregroundCanvas = null
-  ops.length = 0
-  bubbles.length = 0
-  puffs.length = 0
-  ducks.length = 0
-  clouds.length = 0
+  },
+  dispose() {
+    backgroundCanvas = null
+    foregroundCanvas = null
+    ops.length = 0
+    bubbles.length = 0
+    puffs.length = 0
+    ducks.length = 0
+    clouds.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

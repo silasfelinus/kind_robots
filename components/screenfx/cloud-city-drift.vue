@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Building {
   offset: number
@@ -36,15 +37,10 @@ interface PointerState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 const clouds: Cloud[] = []
 const puffShapes = new Map<number, Path2D>()
@@ -55,7 +51,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function cloudCount(): number {
-  if (reducedMotion) return 6
+  if (canvasFx.reducedMotion) return 6
   return Math.round(Math.min(16, Math.max(7, (width * height) / 95000)))
 }
 
@@ -142,23 +138,11 @@ function seedClouds(): void {
   }
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -174,7 +158,7 @@ function handlePointerMove(event: PointerEvent): void {
 // mid-flash answers the click with a brief window-light pulse, rather than reacting at the
 // click point itself.
 function triggerBeacon(): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
   let candidate: Cloud | null = null
   for (const cloud of clouds) {
@@ -186,40 +170,17 @@ function triggerBeacon(): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   triggerBeacon()
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  clouds.forEach((cloud) => {
-    cloud.x *= scaleX
-    cloud.y *= scaleY
-  })
-
-  seedClouds()
-}
-
 function updateCloud(cloud: Cloud, delta: number, timestamp: number): void {
-  const driftScale = reducedMotion ? 0 : 1
+  const driftScale = canvasFx.reducedMotion ? 0 : 1
   cloud.x += cloud.vx * delta * driftScale
 
   const margin = cloud.puffBucket * 4
@@ -227,7 +188,7 @@ function updateCloud(cloud: Cloud, delta: number, timestamp: number): void {
   if (cloud.x > width + margin) cloud.x = -margin
 
   // Wind parting: nearby puffs drift away from the pointer and settle back once it moves on.
-  if (pointer.active && !reducedMotion) {
+  if (pointer.active && !canvasFx.reducedMotion) {
     const distance = Math.hypot(pointer.x - cloud.x, pointer.y - cloud.y)
     const partRadius = 160 * cloud.depth
     if (distance < partRadius) {
@@ -237,7 +198,11 @@ function updateCloud(cloud: Cloud, delta: number, timestamp: number): void {
     }
   }
 
-  if (!reducedMotion && !cloud.flipping && timestamp >= cloud.nextFlipAt) {
+  if (
+    !canvasFx.reducedMotion &&
+    !cloud.flipping &&
+    timestamp >= cloud.nextFlipAt
+  ) {
     cloud.flipping = true
     cloud.flipPhase = 0
   }
@@ -328,68 +293,48 @@ function drawCloud(cloud: Cloud, timestamp: number): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    clouds.forEach((cloud) => {
+      cloud.x *= scaleX
+      cloud.y *= scaleY
+    })
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    seedClouds()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
 
-  context.clearRect(0, 0, width, height)
+    context.clearRect(0, 0, width, height)
 
-  // Back-to-front by depth so nearer clouds occlude farther ones.
-  const ordered = [...clouds].sort((a, b) => a.depth - b.depth)
-  for (const cloud of ordered) updateCloud(cloud, delta, timestamp)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  for (const cloud of clouds) {
-    cloud.flipping = false
-    cloud.flipPhase = 0
-    cloud.beaconUntil = 0
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  puffShapes.clear()
-  clouds.length = 0
+    // Back-to-front by depth so nearer clouds occlude farther ones.
+    const ordered = [...clouds].sort((a, b) => a.depth - b.depth)
+    for (const cloud of ordered) updateCloud(cloud, delta, timestamp)
+  },
+  motionChange() {
+    for (const cloud of clouds) {
+      cloud.flipping = false
+      cloud.flipPhase = 0
+      cloud.beaconUntil = 0
+    }
+  },
+  dispose() {
+    puffShapes.clear()
+    clouds.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type ClusterPhase = 'growing' | 'holding' | 'receding'
 
@@ -31,13 +32,9 @@ const STEP_MS = 420
 const HOLD_MS = 2400
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let spawnElapsed = 0
 let seedCounter = 1
 let pointerX = 0
@@ -52,7 +49,12 @@ function seededRandom(seed: number): () => number {
   }
 }
 
-function createHexPath(cx: number, cy: number, radius: number, rotation: number): Path2D {
+function createHexPath(
+  cx: number,
+  cy: number,
+  radius: number,
+  rotation: number,
+): Path2D {
   const path = new Path2D()
   for (let index = 0; index < 6; index += 1) {
     const angle = rotation + (Math.PI * 2 * index) / 6
@@ -89,7 +91,13 @@ function createCluster(x: number, y: number): Cluster {
     })
   }
 
-  return { facets, phase: 'growing', visible: 1, accumulator: 0, holdElapsed: 0 }
+  return {
+    facets,
+    phase: 'growing',
+    visible: 1,
+    accumulator: 0,
+    holdElapsed: 0,
+  }
 }
 
 function randomSeedPoint(): { x: number; y: number } {
@@ -104,7 +112,8 @@ function randomSeedPoint(): { x: number; y: number } {
 
 function seedCluster(x?: number, y?: number): void {
   if (clusters.length >= MAX_CLUSTERS) return
-  const point = x === undefined || y === undefined ? randomSeedPoint() : { x, y }
+  const point =
+    x === undefined || y === undefined ? randomSeedPoint() : { x, y }
   clusters.push(createCluster(point.x, point.y))
 }
 
@@ -158,14 +167,23 @@ function drawCavity(timestamp: number): void {
   context.strokeStyle = 'rgba(148, 163, 184, 0.7)'
   context.lineWidth = Math.max(8, Math.min(width, height) * 0.035)
   context.beginPath()
-  context.ellipse(width * 0.5, height * 0.5, width * 0.47, height * 0.43, 0, 0, Math.PI * 2)
+  context.ellipse(
+    width * 0.5,
+    height * 0.5,
+    width * 0.47,
+    height * 0.43,
+    0,
+    0,
+    Math.PI * 2,
+  )
   context.stroke()
   context.restore()
 }
 
 function drawFacet(facet: Facet, timestamp: number): void {
   if (!context) return
-  let light = 56 + Math.sin(timestamp * 0.0008 + facet.cx * 0.013 + facet.cy * 0.009) * 8
+  let light =
+    56 + Math.sin(timestamp * 0.0008 + facet.cx * 0.013 + facet.cy * 0.009) * 8
   if (pointerActive) {
     const distance = Math.hypot(facet.cx - pointerX, facet.cy - pointerY)
     light += Math.max(0, 20 * (1 - distance / 220))
@@ -205,19 +223,9 @@ function drawStaticBloom(timestamp: number): void {
   for (const cluster of clusters) drawCluster(cluster, timestamp)
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerX = point.x
@@ -226,84 +234,57 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion || clusters.length >= MAX_CLUSTERS) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion || clusters.length >= MAX_CLUSTERS) return
+  const point = canvasFx.point(event)
   if (point) seedCluster(point.x, point.y)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  clusters.length = 0
-  spawnElapsed = 0
-}
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    clusters.length = 0
+    spawnElapsed = 0
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
+    context.clearRect(0, 0, width, height)
+    drawCavity(timestamp)
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
-  context.clearRect(0, 0, width, height)
-  drawCavity(timestamp)
-
-  if (reducedMotion) {
-    drawStaticBloom(timestamp)
-  } else {
-    spawnElapsed += delta
-    if (clusters.length < 2 || (clusters.length < MAX_CLUSTERS && spawnElapsed >= 4200)) {
-      seedCluster()
-      spawnElapsed = 0
+    if (canvasFx.reducedMotion) {
+      drawStaticBloom(timestamp)
+    } else {
+      spawnElapsed += delta
+      if (
+        clusters.length < 2 ||
+        (clusters.length < MAX_CLUSTERS && spawnElapsed >= 4200)
+      ) {
+        seedCluster()
+        spawnElapsed = 0
+      }
+      for (let index = clusters.length - 1; index >= 0; index -= 1) {
+        const cluster = clusters[index]
+        if (!cluster) continue
+        if (!updateCluster(cluster, delta)) clusters.splice(index, 1)
+        else drawCluster(cluster, timestamp)
+      }
     }
-    for (let index = clusters.length - 1; index >= 0; index -= 1) {
-      const cluster = clusters[index]
-      if (!cluster) continue
-      if (!updateCluster(cluster, delta)) clusters.splice(index, 1)
-      else drawCluster(cluster, timestamp)
-    }
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  clusters.length = 0
-  spawnElapsed = 0
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  clusters.length = 0
-  context = null
+  },
+  motionChange() {
+    clusters.length = 0
+    spawnElapsed = 0
+  },
+  dispose() {
+    clusters.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

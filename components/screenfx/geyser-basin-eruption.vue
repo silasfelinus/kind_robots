@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -103,15 +104,10 @@ const SECONDARY_SPAN = 4
 const SPECTRUM_STEPS = 64
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
-let lastFrameTs = 0
 let clock = 0
 let width = 1
 let height = 1
 let scale = 1
-let reducedMotion = false
 let seedState = 1
 
 let horizonY = 1
@@ -185,16 +181,6 @@ function makeCanvas(w: number, h: number): HTMLCanvasElement {
   canvas.width = Math.max(1, Math.round(w))
   canvas.height = Math.max(1, Math.round(h))
   return canvas
-}
-
-function canvasPoint(event: PointerEvent): Point | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pointerActive(): boolean {
@@ -1047,8 +1033,8 @@ function bisonMuzzle(b: Bison): Point {
 // ---------- input ----------
 
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) {
     pointerX = -1
     pointerY = -1
@@ -1062,8 +1048,8 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
@@ -1462,7 +1448,7 @@ function resetScene(): void {
   lastDuration = 11
   for (const pool of pools) pool.level = 1
   if (bowDensity) bowDensity.fill(0)
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     // One still frame, caught mid-eruption with the bow standing in the spray
     // and a bison grazing below.
     enterPhase('erupt')
@@ -1480,150 +1466,109 @@ function resetScene(): void {
   }
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    buildSpectrum()
+    buildPuffSprite()
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    scale = Math.max(0.6, Math.min(1.4, Math.min(width, height) / 800))
 
-  horizonY = height * 0.5
-  groundY = height * 0.66
-  gx = width * 0.5
-  coneH = 34 * scale
-  coneHalf = 110 * scale
-  ventY = groundY - coneH
-  eruptH = (ventY - height * 0.09) * 0.9
-  const apexTime = 1.7
-  gravity = (2 * eruptH) / (apexTime * apexTime)
-  v0 = gravity * apexTime
-  // Fix the camera's angular scale so the bow's apex sits three quarters up a
-  // full column when the sun is at its mean elevation.
-  const apexY = ventY - eruptH * 0.74
-  degPx = Math.max(1, (horizonY - apexY) / (42 - 10))
-  bisonLineY = groundY + height * 0.165
-  deckY = height * 0.885
+    horizonY = height * 0.5
+    groundY = height * 0.66
+    gx = width * 0.5
+    coneH = 34 * scale
+    coneHalf = 110 * scale
+    ventY = groundY - coneH
+    eruptH = (ventY - height * 0.09) * 0.9
+    const apexTime = 1.7
+    gravity = (2 * eruptH) / (apexTime * apexTime)
+    v0 = gravity * apexTime
+    // Fix the camera's angular scale so the bow's apex sits three quarters up a
+    // full column when the sun is at its mean elevation.
+    const apexY = ventY - eruptH * 0.74
+    degPx = Math.max(1, (horizonY - apexY) / (42 - 10))
+    bisonLineY = groundY + height * 0.165
+    deckY = height * 0.885
 
-  const portrait = width < height
-  pools.length = 0
-  pools.push(
-    makePool(
-      width * (portrait ? 0.24 : 0.2),
-      groundY + height * 0.075,
-      105 * scale,
-      24 * scale,
-      true,
-    ),
-  )
-  pools.push(
-    makePool(
-      width * (portrait ? 0.8 : 0.79),
-      groundY + height * 0.035,
-      70 * scale,
-      15 * scale,
-      false,
-    ),
-  )
-  pools.push(
-    makePool(
-      width * 0.62,
-      groundY + height * 0.13,
-      46 * scale,
-      12 * scale,
-      false,
-    ),
-  )
+    const portrait = width < height
+    pools.length = 0
+    pools.push(
+      makePool(
+        width * (portrait ? 0.24 : 0.2),
+        groundY + height * 0.075,
+        105 * scale,
+        24 * scale,
+        true,
+      ),
+    )
+    pools.push(
+      makePool(
+        width * (portrait ? 0.8 : 0.79),
+        groundY + height * 0.035,
+        70 * scale,
+        15 * scale,
+        false,
+      ),
+    )
+    pools.push(
+      makePool(
+        width * 0.62,
+        groundY + height * 0.13,
+        46 * scale,
+        12 * scale,
+        false,
+      ),
+    )
 
-  bowCell = Math.max(5, Math.round(7 * scale))
-  bowW = Math.ceil(width / bowCell)
-  bowH = Math.ceil(height / bowCell)
-  bowCanvas = makeCanvas(bowW, bowH)
-  bowContext = bowCanvas.getContext('2d')
-  bowImage = bowContext ? bowContext.createImageData(bowW, bowH) : null
-  bowDensity = new Float32Array(bowW * bowH)
+    bowCell = Math.max(5, Math.round(7 * scale))
+    bowW = Math.ceil(width / bowCell)
+    bowH = Math.ceil(height / bowCell)
+    bowCanvas = makeCanvas(bowW, bowH)
+    bowContext = bowCanvas.getContext('2d')
+    bowImage = bowContext ? bowContext.createImageData(bowW, bowH) : null
+    bowDensity = new Float32Array(bowW * bowH)
 
-  buildChannels()
-  buildBackground()
-  buildForeground()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene(clock)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+    buildChannels()
+    buildBackground()
+    buildForeground()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene(clock)
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene(clock)
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  buildSpectrum()
-  buildPuffSprite()
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene(clock)
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene(clock)
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  foregroundCanvas = null
-  puffSprite = null
-  bowCanvas = null
-  bowContext = null
-  bowImage = null
-  bowDensity = null
-  droplets.length = 0
-  puffs.length = 0
-  ripples.length = 0
-  pools.length = 0
-  channels.length = 0
-  herd.length = 0
+  },
+  dispose() {
+    backgroundCanvas = null
+    foregroundCanvas = null
+    puffSprite = null
+    bowCanvas = null
+    bowContext = null
+    bowImage = null
+    bowDensity = null
+    droplets.length = 0
+    puffs.length = 0
+    ripples.length = 0
+    pools.length = 0
+    channels.length = 0
+    herd.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

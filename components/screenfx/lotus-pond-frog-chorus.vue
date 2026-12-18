@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -96,15 +97,10 @@ const PAD_TINTS = ['#2f6b3c', '#34763f', '#2a6237', '#3a7d45', '#2d6f45']
 const LOTUS_HUES = [338, 345, 330, 350, 322]
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let backgroundCanvas: HTMLCanvasElement | null = null
-let lastFrameTs = 0
 let clock = 0
 let width = 1
 let height = 1
-let reducedMotion = false
 let seedState = 1
 let pointerX = -1
 let pointerY = -1
@@ -136,16 +132,6 @@ function clamp(value: number, min: number, max: number): number {
 
 function pick<T>(list: readonly T[], fallback: T): T {
   return list[Math.floor(random() * list.length)] ?? fallback
-}
-
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pointerActive(): boolean {
@@ -1073,8 +1059,8 @@ function drawScene(): void {
 // ---------- interaction ----------
 
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) {
     pointerX = -1
     pointerY = -1
@@ -1086,8 +1072,8 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   if (point.y < horizonY) {
     // Sky: release a swirl of fireflies.
@@ -1129,94 +1115,51 @@ function resetScene(): void {
   fireflies.length = 0
   buildPads()
   buildFrogs()
-  const seconds = reducedMotion ? 9 : 4
+  const seconds = canvasFx.reducedMotion ? 9 : 4
   const step = 1 / 30
   for (let t = 0; t < seconds; t += step) simulate(step)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-
-  const portrait = width < height
-  unit = clamp(Math.min(width / 900, height / 800), 0.5, 1.6)
-  horizonY = height * (portrait ? 0.3 : 0.34)
-  span = height - horizonY
-  moonX = width * (portrait ? 0.62 : 0.7)
-  moonR = 22 * unit
-  moonY = horizonY * 0.38
-  seedState = 11122026
-  buildBackground()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    const portrait = width < height
+    unit = clamp(Math.min(width / 900, height / 800), 0.5, 1.6)
+    horizonY = height * (portrait ? 0.3 : 0.34)
+    span = height - horizonY
+    moonX = width * (portrait ? 0.62 : 0.7)
+    moonR = 22 * unit
+    moonY = horizonY * 0.38
+    seedState = 11122026
+    buildBackground()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene()
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene()
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene()
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene()
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  pads.length = 0
-  frogs.length = 0
-  ripples.length = 0
-  fireflies.length = 0
+  },
+  dispose() {
+    backgroundCanvas = null
+    pads.length = 0
+    frogs.length = 0
+    ripples.length = 0
+    fireflies.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

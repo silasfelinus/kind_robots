@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type AntMode = 'digging' | 'moving'
 
@@ -49,15 +50,10 @@ const OBSTACLE_LEVEL = 0.28
 const TRINKET_COOLDOWN_MS = 60000
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 let cols = 0
 let rows = 0
@@ -86,7 +82,7 @@ function inBounds(col: number, row: number): boolean {
 }
 
 function computeGrid(): { cols: number; rows: number; cellSize: number } {
-  const targetCells = reducedMotion ? 220 : 620
+  const targetCells = canvasFx.reducedMotion ? 220 : 620
   const rawCellSize = Math.sqrt((width * height) / targetCells)
   const size = Math.min(30, Math.max(12, rawCellSize))
 
@@ -98,7 +94,9 @@ function computeGrid(): { cols: number; rows: number; cellSize: number } {
 }
 
 function antCount(): number {
-  return reducedMotion ? 4 : Math.round(Math.min(9, Math.max(5, cols / 4)))
+  return canvasFx.reducedMotion
+    ? 4
+    : Math.round(Math.min(9, Math.max(5, cols / 4)))
 }
 
 function cellCenter(col: number, row: number): { x: number; y: number } {
@@ -157,7 +155,7 @@ function seedGrid(): void {
     openness[cellIndex(c, r)] = DIG_COMPLETE
   }
 
-  seedTrinkets(reducedMotion ? 0 : 6)
+  seedTrinkets(canvasFx.reducedMotion ? 0 : 6)
 
   const count = antCount()
   for (let i = 0; i < count; i += 1) {
@@ -178,23 +176,11 @@ function seedGrid(): void {
   }
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -205,8 +191,11 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const centerCol = Math.floor(point.x / cellSize)
@@ -224,22 +213,6 @@ function handlePointerDown(event: PointerEvent): void {
       openness[index] = Math.min(openness[index] ?? 0, OBSTACLE_LEVEL)
     }
   }
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  seedGrid()
 }
 
 function neighborsOf(col: number, row: number): Array<[number, number]> {
@@ -302,7 +275,7 @@ function pickNextTarget(self: Ant): void {
     if (r < 1) score -= 1.4
     if (c <= 0 || c >= cols - 1) score -= 0.6
 
-    if (pointer.active && !reducedMotion) {
+    if (pointer.active && !canvasFx.reducedMotion) {
       const center = cellCenter(c, r)
       const dx = pointer.x - center.x
       const dy = pointer.y - center.y
@@ -333,7 +306,7 @@ function pickNextTarget(self: Ant): void {
 function updateAnt(self: Ant, delta: number, timestamp: number): void {
   if (self.mode === 'digging') {
     const index = cellIndex(self.targetCol, self.targetRow)
-    const digRate = (reducedMotion ? 0.0009 : 0.0022) * delta
+    const digRate = (canvasFx.reducedMotion ? 0.0009 : 0.0022) * delta
     const current = openness[index] ?? 0
     const next = Math.min(DIG_COMPLETE, current + digRate)
     openness[index] = next
@@ -368,7 +341,7 @@ function updateAnt(self: Ant, delta: number, timestamp: number): void {
 }
 
 function decayGrid(timestamp: number, delta: number): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
   const decayDelay = 9000
   const decayRate = 0.00007 * delta
@@ -487,76 +460,49 @@ function drawAnt(self: Ant): void {
   context.restore()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    seedGrid()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    decayGrid(timestamp, delta)
+    for (const self of ants) updateAnt(self, delta, timestamp)
 
-  decayGrid(timestamp, delta)
-  for (const self of ants) updateAnt(self, delta, timestamp)
+    context.clearRect(0, 0, width, height)
 
-  context.clearRect(0, 0, width, height)
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      drawCell(col, row, timestamp)
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        drawCell(col, row, timestamp)
+      }
     }
-  }
 
-  for (const trinket of trinkets) drawTrinket(trinket, timestamp)
-  for (const self of ants) drawAnt(self)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedGrid()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  openness = new Float32Array(0)
-  lastVisited = new Float32Array(0)
-  hasTrinket = new Uint8Array(0)
-  ants.length = 0
-  flashes.length = 0
-  trinkets.length = 0
+    for (const trinket of trinkets) drawTrinket(trinket, timestamp)
+    for (const self of ants) drawAnt(self)
+  },
+  motionChange() {
+    seedGrid()
+  },
+  dispose() {
+    openness = new Float32Array(0)
+    lastVisited = new Float32Array(0)
+    hasTrinket = new Uint8Array(0)
+    ants.length = 0
+    flashes.length = 0
+    trinkets.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

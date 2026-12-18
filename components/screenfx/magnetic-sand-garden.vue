@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface PointerState {
   x: number
@@ -21,15 +22,10 @@ interface Ripple {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 let polarity: 1 | -1 = 1
 
@@ -49,7 +45,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function computeGrid(): { cols: number; rows: number; cellSize: number } {
-  const targetCells = reducedMotion ? 260 : 760
+  const targetCells = canvasFx.reducedMotion ? 260 : 760
   const rawCellSize = Math.sqrt((width * height) / targetCells)
   const size = Math.min(26, Math.max(11, rawCellSize))
 
@@ -81,23 +77,11 @@ function seedGrid(): void {
   ripples.length = 0
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -122,27 +106,14 @@ function spawnRipple(x: number, y: number): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   polarity = polarity === 1 ? -1 : 1
   spawnRipple(point.x, point.y)
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  seedGrid()
 }
 
 function flowField(cx: number, cy: number, t: number): number {
@@ -221,89 +192,62 @@ function drawCell(index: number, cx: number, cy: number, value: number): void {
   context.fill()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    seedGrid()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    simTime += delta * (canvasFx.reducedMotion ? 2 : 16.67)
+    pruneRipples(timestamp)
 
-  simTime += delta * (reducedMotion ? 2 : 16.67)
-  pruneRipples(timestamp)
+    context.clearRect(0, 0, width, height)
 
-  context.clearRect(0, 0, width, height)
+    const easeRate = canvasFx.reducedMotion ? 0.006 : 0.022
+    const half = cellSize / 2
 
-  const easeRate = reducedMotion ? 0.006 : 0.022
-  const half = cellSize / 2
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const index = row * cols + col
+        const cx = col * cellSize + half
+        const cy = row * cellSize + half
 
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      const index = row * cols + col
-      const cx = col * cellSize + half
-      const cy = row * cellSize + half
+        const target =
+          flowField(cx, cy, simTime) +
+          magnetInfluence(cx, cy) +
+          rippleInfluence(cx, cy, timestamp)
+        const clampedTarget = Math.max(-1.4, Math.min(1.4, target))
 
-      const target =
-        flowField(cx, cy, simTime) +
-        magnetInfluence(cx, cy) +
-        rippleInfluence(cx, cy, timestamp)
-      const clampedTarget = Math.max(-1.4, Math.min(1.4, target))
+        const current = heights[index] ?? 0
+        const next = current + (clampedTarget - current) * easeRate * delta
+        heights[index] = next
 
-      const current = heights[index] ?? 0
-      const next = current + (clampedTarget - current) * easeRate * delta
-      heights[index] = next
-
-      drawCell(index, cx, cy, next)
+        drawCell(index, cx, cy, next)
+      }
     }
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedGrid()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  heights = new Float32Array(0)
-  jitterX = new Float32Array(0)
-  jitterY = new Float32Array(0)
-  grainScale = new Float32Array(0)
-  ripples.length = 0
+  },
+  motionChange() {
+    seedGrid()
+  },
+  dispose() {
+    heights = new Float32Array(0)
+    jitterX = new Float32Array(0)
+    jitterY = new Float32Array(0)
+    grainScale = new Float32Array(0)
+    ripples.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

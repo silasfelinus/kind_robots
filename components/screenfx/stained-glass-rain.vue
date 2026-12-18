@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface PointerState {
   x: number
@@ -21,15 +22,10 @@ interface Rosette {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 let cols = 0
@@ -67,7 +63,7 @@ function normalizeHue(hue: number): number {
 }
 
 function computeGrid(): { cols: number; rows: number; cellSize: number } {
-  const targetCells = reducedMotion ? 20 : 42
+  const targetCells = canvasFx.reducedMotion ? 20 : 42
   const rawCellSize = Math.sqrt((width * height) / targetCells)
   const size = Math.min(150, Math.max(52, rawCellSize))
 
@@ -120,23 +116,11 @@ function seedGrid(): void {
   rosettes.length = 0
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -155,36 +139,23 @@ function spawnRosette(x: number, y: number): void {
     x,
     y,
     startedAt: performance.now(),
-    life: reducedMotion ? 900 : 1600,
+    life: canvasFx.reducedMotion ? 900 : 1600,
     hueBase: randomBetween(0, 360),
   })
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   spawnRosette(point.x, point.y)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  seedGrid()
-}
-
 function cellHue(col: number, row: number, t: number): number {
-  const drift = reducedMotion ? t * 0.4 : t
+  const drift = canvasFx.reducedMotion ? t * 0.4 : t
   const n =
     Math.sin(col * 0.55 + row * 0.4 + drift * 0.00012) * 0.6 +
     Math.sin(col * 0.22 - row * 0.5 + drift * 0.00019) * 0.4
@@ -260,7 +231,7 @@ function drawSeams(t: number, delta: number): void {
   // Vertical leaded boundaries, with a rain-droplet sheen traveling down
   // seams that are currently open (drawn only over an already-visible lead).
   for (let c = 0; c < vSeamCount; c += 1) {
-    if (!reducedMotion) {
+    if (!canvasFx.reducedMotion) {
       dropPhase[c] =
         (dropPhase[c] ?? 0) + delta * 0.006 * (dropSpeedScale[c] ?? 1)
       if ((dropPhase[c] ?? 0) > rows + 1) dropPhase[c] = -1
@@ -283,7 +254,7 @@ function drawSeams(t: number, delta: number): void {
       context.lineTo(seamX, y2)
       context.stroke()
 
-      if (reducedMotion) continue
+      if (canvasFx.reducedMotion) continue
 
       const distance = Math.abs(dropRow - (r + 0.5))
       if (distance > 1.1) continue
@@ -329,7 +300,7 @@ function drawRosette(rosette: Rosette, timestamp: number): boolean {
   const progress = age / rosette.life
   const fade = 1 - progress
   const wedgeCount = 14
-  const radius = 12 + progress * (reducedMotion ? 70 : 130)
+  const radius = 12 + progress * (canvasFx.reducedMotion ? 70 : 130)
 
   context.save()
   context.globalCompositeOperation = 'lighter'
@@ -351,83 +322,57 @@ function drawRosette(rosette: Rosette, timestamp: number): boolean {
   return true
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    seedGrid()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    simTime += delta * 16.67
+    if (!canvasFx.reducedMotion) updateSeams(simTime)
 
-  simTime += delta * 16.67
-  if (!reducedMotion) updateSeams(simTime)
+    context.clearRect(0, 0, width, height)
 
-  context.clearRect(0, 0, width, height)
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      drawCell(col, row, simTime)
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        drawCell(col, row, simTime)
+      }
     }
-  }
 
-  drawSeams(simTime, delta)
+    drawSeams(simTime, delta)
 
-  for (let index = rosettes.length - 1; index >= 0; index -= 1) {
-    const rosette = rosettes[index]
-    if (!rosette || !drawRosette(rosette, timestamp)) rosettes.splice(index, 1)
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedGrid()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  vPhase = new Float32Array(0)
-  vFreq = new Float32Array(0)
-  vOpen = new Uint8Array(0)
-  hPhase = new Float32Array(0)
-  hFreq = new Float32Array(0)
-  hOpen = new Uint8Array(0)
-  dropPhase = new Float32Array(0)
-  dropSpeedScale = new Float32Array(0)
-  rosettes.length = 0
+    for (let index = rosettes.length - 1; index >= 0; index -= 1) {
+      const rosette = rosettes[index]
+      if (!rosette || !drawRosette(rosette, timestamp))
+        rosettes.splice(index, 1)
+    }
+  },
+  motionChange() {
+    seedGrid()
+  },
+  dispose() {
+    vPhase = new Float32Array(0)
+    vFreq = new Float32Array(0)
+    vOpen = new Uint8Array(0)
+    hPhase = new Float32Array(0)
+    hFreq = new Float32Array(0)
+    hOpen = new Uint8Array(0)
+    dropPhase = new Float32Array(0)
+    dropSpeedScale = new Float32Array(0)
+    rosettes.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

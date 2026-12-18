@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Point {
   x: number
@@ -166,15 +167,10 @@ interface Walker {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let windTime = 0
 let nextWalkerId = 0
 
@@ -219,41 +215,18 @@ function spawnWalker(atHorizon: boolean): void {
 
 function resetHerd(): void {
   walkers = []
-  const count = reducedMotion ? 2 : 5
+  const count = canvasFx.reducedMotion ? 2 : 5
   for (let i = 0; i < count; i += 1) {
     spawnWalker(false)
   }
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  if (walkers.length === 0) resetHerd()
-}
-
-function canvasPoint(clientX: number, clientY: number): Point | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -264,8 +237,11 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
   if (walkers.length >= MAX_WALKERS) return
   spawnWalker(true)
@@ -389,7 +365,7 @@ function drawWalker(walker: Walker, screenX: number): void {
 
 function updateWalker(walker: Walker, delta: number, windValue: number): void {
   const targetGust = (() => {
-    if (reducedMotion || !pointer.active) return 0
+    if (canvasFx.reducedMotion || !pointer.active) return 0
     const screenX = screenXFor(walker)
     const baselineY = walkerBaseline(walker.depth)
     const dx = pointer.x - screenX
@@ -416,77 +392,50 @@ function updateWalker(walker: Walker, delta: number, windValue: number): void {
     BASE_CRANK_SPEED * walker.speedMult * windValue * gustSpeed * delta
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    if (walkers.length === 0) resetHerd()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67)) * 16.67
+    const deltaUnits = delta / 16.67
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67)) * 16.67
-  const deltaUnits = delta / 16.67
+    windTime += canvasFx.reducedMotion ? 0 : deltaUnits
+    const windValue = canvasFx.reducedMotion
+      ? 1
+      : Math.max(
+          0.5,
+          1 +
+            Math.sin(windTime * 0.015) * 0.35 +
+            Math.sin(windTime * 0.037 + 1.3) * 0.12,
+        )
 
-  windTime += reducedMotion ? 0 : deltaUnits
-  const windValue = reducedMotion
-    ? 1
-    : Math.max(
-        0.5,
-        1 +
-          Math.sin(windTime * 0.015) * 0.35 +
-          Math.sin(windTime * 0.037 + 1.3) * 0.12,
-      )
+    context.clearRect(0, 0, width, height)
+    drawDuneHorizon()
 
-  context.clearRect(0, 0, width, height)
-  drawDuneHorizon()
-
-  const ordered = [...walkers].sort((a, b) => b.depth - a.depth)
-  for (const walker of ordered) {
-    updateWalker(walker, deltaUnits, windValue)
-    drawWalker(walker, screenXFor(walker))
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resetHerd()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  walkers = []
+    const ordered = [...walkers].sort((a, b) => b.depth - a.depth)
+    for (const walker of ordered) {
+      updateWalker(walker, deltaUnits, windValue)
+      drawWalker(walker, screenXFor(walker))
+    }
+  },
+  motionChange() {
+    resetHerd()
+  },
+  dispose() {
+    walkers = []
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

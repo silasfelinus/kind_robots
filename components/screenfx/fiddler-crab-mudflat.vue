@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -99,15 +100,10 @@ const FEMALE_SHELLS = ['#c9a98e', '#b8987e', '#d0b296', '#c1a084']
 const CLAWS = ['#f2a23a', '#f5c048', '#ef8a3a', '#f7d77a', '#f3b05a']
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let backgroundCanvas: HTMLCanvasElement | null = null
-let lastFrameTs = 0
 let clock = 0
 let width = 1
 let height = 1
-let reducedMotion = false
 let seedState = 1
 let pointerX = -1
 let pointerY = -1
@@ -153,16 +149,6 @@ function clamp(value: number, min: number, max: number): number {
 
 function pick<T>(list: readonly T[], fallback: T): T {
   return list[Math.floor(random() * list.length)] ?? fallback
-}
-
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
 }
 
 function pointerActive(): boolean {
@@ -1049,8 +1035,8 @@ function drawScene(): void {
 // ---------- interaction ----------
 
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) {
     pointerX = -1
     pointerY = -1
@@ -1062,8 +1048,8 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   if (point.y < horizonY) {
     // Sky: call in an egret, or a pair of gulls if one is already hunting.
@@ -1104,97 +1090,54 @@ function resetScene(): void {
   const area = width * (height - horizonY)
   const count = clamp(Math.round(area / 30000), 8, 18)
   for (let i = 0; i < count; i += 1) crabs.push(makeCrab(i, count))
-  const seconds = reducedMotion ? 22 : 6
+  const seconds = canvasFx.reducedMotion ? 22 : 6
   const step = 1 / 30
   for (let t = 0; t < seconds; t += step) simulate(step)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-
-  const portrait = width < height
-  unit = clamp(Math.min(width / 900, height / 800), 0.5, 1.6)
-  horizonY = height * (portrait ? 0.34 : 0.38)
-  span = height - horizonY
-  sunX = width * (portrait ? 0.6 : 0.68)
-  sunR = 30 * unit
-  sunY = horizonY - sunR * 0.35
-  flatTop = horizonY + span * 0.14
-  waterY = horizonY + span * 0.2
-  seedState = 10122026
-  buildBackground()
-  resetScene()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const dt = lastFrameTs ? Math.min(0.05, (timestamp - lastFrameTs) / 1000) : 0
-  lastFrameTs = timestamp
-  simulate(dt)
-  drawScene()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  pointerX = -1
-  pointerY = -1
-  if (reducedMotion) {
-    if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-    animationFrameId = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  maxDt: 0.05,
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    const portrait = width < height
+    unit = clamp(Math.min(width / 900, height / 800), 0.5, 1.6)
+    horizonY = height * (portrait ? 0.34 : 0.38)
+    span = height - horizonY
+    sunX = width * (portrait ? 0.6 : 0.68)
+    sunR = 30 * unit
+    sunY = horizonY - sunR * 0.35
+    flatTop = horizonY + span * 0.14
+    waterY = horizonY + span * 0.2
+    seedState = 10122026
+    buildBackground()
     resetScene()
+  },
+  frame(dt) {
+    simulate(dt)
     drawScene()
-  } else if (animationFrameId === null) {
+  },
+  still() {
+    drawScene()
+  },
+  motionChange() {
+    pointerX = -1
+    pointerY = -1
     resetScene()
-    lastFrameTs = 0
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(() => {
-    resizeCanvas()
-    if (reducedMotion) drawScene()
-  })
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  if (reducedMotion) drawScene()
-  else animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  animationFrameId = null
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
-  backgroundCanvas = null
-  crabs.length = 0
-  pellets.length = 0
-  ripples.length = 0
-  gulls.length = 0
-  egret.active = false
+  },
+  dispose() {
+    backgroundCanvas = null
+    crabs.length = 0
+    pellets.length = 0
+    ripples.length = 0
+    gulls.length = 0
+    egret.active = false
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

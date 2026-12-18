@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Lantern {
   x: number
@@ -34,15 +35,10 @@ interface PointerState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 const lanterns: Lantern[] = []
 const ripples: Ripple[] = []
@@ -58,7 +54,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function lanternCount(): number {
-  if (reducedMotion) return 12
+  if (canvasFx.reducedMotion) return 12
   return Math.round(Math.min(44, Math.max(20, (width * height) / 42000)))
 }
 
@@ -84,18 +80,6 @@ function seedLanterns(): void {
   if (lanterns.length > count) lanterns.splice(count)
 }
 
-function canvasPoint(clientX: number, clientY: number): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function addRipple(
   x: number,
   y: number,
@@ -115,7 +99,10 @@ function addRipple(
 }
 
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -127,43 +114,20 @@ function handlePointerMove(event: PointerEvent): void {
   pointer.active = true
 
   const now = performance.now()
-  if (!reducedMotion && now - pointer.lastWakeAt > 115) {
+  if (!canvasFx.reducedMotion && now - pointer.lastWakeAt > 115) {
     addRipple(point.x, point.y, 0.42, 182)
     pointer.lastWakeAt = now
   }
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   addRipple(point.x, point.y, 1.25)
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  lanterns.forEach((lantern) => {
-    lantern.x *= scaleX
-    lantern.y *= scaleY
-  })
-
-  seedLanterns()
 }
 
 function drawTideBands(timestamp: number): void {
@@ -173,7 +137,7 @@ function drawTideBands(timestamp: number): void {
   context.globalCompositeOperation = 'lighter'
   context.lineCap = 'round'
 
-  const bandCount = reducedMotion ? 2 : 4
+  const bandCount = canvasFx.reducedMotion ? 2 : 4
 
   for (let band = 0; band < bandCount; band += 1) {
     const baseline = height * (0.18 + band * 0.21)
@@ -202,8 +166,12 @@ function drawTideBands(timestamp: number): void {
   context.restore()
 }
 
-function updateLantern(lantern: Lantern, delta: number, timestamp: number): void {
-  const driftScale = reducedMotion ? 0.22 : 1
+function updateLantern(
+  lantern: Lantern,
+  delta: number,
+  timestamp: number,
+): void {
+  const driftScale = canvasFx.reducedMotion ? 0.22 : 1
   const pulse = Math.sin(timestamp * 0.0012 + lantern.phase)
 
   lantern.vx += Math.sin(timestamp * 0.00022 + lantern.phase) * 0.0008 * delta
@@ -257,7 +225,10 @@ function drawLantern(lantern: Lantern, pulse: number): void {
     glowRadius,
   )
   glow.addColorStop(0, `hsla(${lantern.hue}, 100%, 78%, ${alpha})`)
-  glow.addColorStop(0.28, `hsla(${lantern.hue + 12}, 95%, 62%, ${alpha * 0.44})`)
+  glow.addColorStop(
+    0.28,
+    `hsla(${lantern.hue + 12}, 95%, 62%, ${alpha * 0.44})`,
+  )
   glow.addColorStop(1, `hsla(${lantern.hue + 24}, 90%, 52%, 0)`)
 
   context.fillStyle = glow
@@ -330,61 +301,39 @@ function drawRipples(delta: number): void {
   context.restore()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    lanterns.forEach((lantern) => {
+      lantern.x *= scaleX
+      lantern.y *= scaleY
+    })
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    seedLanterns()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
 
-  context.clearRect(0, 0, width, height)
-  drawTideBands(timestamp)
-  lanterns.forEach((lantern) => updateLantern(lantern, delta, timestamp))
-  drawRipples(delta)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedLanterns()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
+    context.clearRect(0, 0, width, height)
+    drawTideBands(timestamp)
+    lanterns.forEach((lantern) => updateLantern(lantern, delta, timestamp))
+    drawRipples(delta)
+  },
+  motionChange() {
+    seedLanterns()
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

@@ -6,6 +6,12 @@
  * or renderer-dependent rules. The engine creates WebAudio only when unlocked
  * in a genuine player gesture. The pure cue rules run in Node tests.
  */
+import {
+  ChordLoopSound,
+  REST,
+  type AudioMix,
+  type ChordLoopTheme,
+} from '../moodScoreSound'
 import type { TrainingState } from './training'
 
 export type TacticsMood =
@@ -32,12 +38,7 @@ export type TacticsCue =
   | 'victory'
   | 'defeat'
 
-export type TacticsMix = {
-  master: number
-  music: number
-  effects: number
-  muted: boolean
-}
+export type TacticsMix = AudioMix
 
 export const TACTICS_MIX_KEY = 'kr-every-villain-tactics:audio-v1'
 export const DEFAULT_TACTICS_MIX: Readonly<TacticsMix> = {
@@ -45,35 +46,6 @@ export const DEFAULT_TACTICS_MIX: Readonly<TacticsMix> = {
   music: 0.5,
   effects: 0.75,
   muted: false,
-}
-
-const clamp = (value: unknown, fallback: number) =>
-  typeof value === 'number' && Number.isFinite(value)
-    ? Math.max(0, Math.min(1, value))
-    : fallback
-
-export function parseTacticsMix(raw: unknown): TacticsMix {
-  let value = raw
-  if (typeof raw === 'string') {
-    try {
-      value = JSON.parse(raw)
-    } catch {
-      value = null
-    }
-  }
-  const record =
-    value && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {}
-  return {
-    master: clamp(record.master, DEFAULT_TACTICS_MIX.master),
-    music: clamp(record.music, DEFAULT_TACTICS_MIX.music),
-    effects: clamp(record.effects, DEFAULT_TACTICS_MIX.effects),
-    muted:
-      typeof record.muted === 'boolean'
-        ? record.muted
-        : DEFAULT_TACTICS_MIX.muted,
-  }
 }
 
 export type TacticsAudioFrame = {
@@ -158,14 +130,7 @@ export function tacticsCuesFor(
   return cues.slice(0, 3)
 }
 
-export type TacticsTheme = {
-  bpm: number
-  chords: readonly (readonly number[])[]
-  lead: readonly number[]
-  energy: number
-}
-
-const REST = -1
+export type TacticsTheme = ChordLoopTheme
 
 // Original heroic brass-synth themes: each changes harmony and hook, not
 // merely the tempo of a single recycled loop. Notes are MIDI pitches.
@@ -384,267 +349,23 @@ export const TACTICS_CUE_NOTES: Record<TacticsCue, readonly number[]> = {
   defeat: [62, 59, 54, 47],
 }
 
-export const tacticsNoteHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-
-/** WebAudio is optional: the game, SSR and every test work silently without it. */
-export class TacticsSound {
-  private context: AudioContext | null = null
-  private master: GainNode | null = null
-  private music: GainNode | null = null
-  private effects: GainNode | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
-  private mood: TacticsMood = 'title'
-  private mix: TacticsMix = { ...DEFAULT_TACTICS_MIX }
-  private step = 0
-  private nextStep = 0
-  private hidden = false
-  private enabled = true
-  private voices = new Map<OscillatorNode, { gain: GainNode; bus: GainNode }>()
-
-  get unlocked(): boolean {
-    return this.context !== null
-  }
-
-  unlock(): boolean {
-    if (typeof window === 'undefined') return false
-    if (!this.context) {
-      const Context =
-        window.AudioContext ??
-        (window as Window & { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext
-      if (!Context) return false
-      try {
-        this.context = new Context()
-      } catch {
-        return false
-      }
-      this.master = this.context.createGain()
-      this.music = this.context.createGain()
-      this.effects = this.context.createGain()
-      this.music.connect(this.master)
-      this.effects.connect(this.master)
-      this.master.connect(this.context.destination)
-      this.applyMix()
-      this.nextStep = this.context.currentTime + 0.03
-      this.timer = setInterval(() => this.pump(), 60)
-    }
-    if (!this.hidden && this.context.state !== 'running') {
-      this.cancelVoices()
-      this.resetClock()
-      void this.context.resume().catch(() => {})
-    }
-    return true
-  }
-
-  setEnabled(enabled: boolean): void {
-    if (this.enabled === enabled) return
-    this.enabled = enabled
-    this.cancelVoices()
-    this.resetClock()
-    this.applyMix()
-  }
-
-  setMix(mix: TacticsMix): void {
-    const musicWasAudible = this.canPlayMusic()
-    this.mix = parseTacticsMix(mix)
-    if (this.mix.muted || this.mix.master === 0) this.cancelVoices()
-    else {
-      if (this.music && this.mix.music === 0) this.cancelVoices(this.music)
-      if (this.effects && this.mix.effects === 0)
-        this.cancelVoices(this.effects)
-    }
-    if (musicWasAudible !== this.canPlayMusic()) this.resetClock()
-    this.applyMix()
-  }
-
-  setMood(mood: TacticsMood): void {
-    if (this.mood === mood) return
-    this.mood = mood
-    this.step = 0
-    this.cancelVoices()
-    this.resetClock()
-  }
-
-  play(cues: readonly TacticsCue[]): void {
-    if (
-      !this.context ||
-      !this.effects ||
-      this.hidden ||
-      this.mix.muted ||
-      this.mix.master === 0 ||
-      this.mix.effects === 0 ||
-      !this.enabled ||
-      this.context.state !== 'running'
-    )
-      return
-    for (const [index, cue] of cues.slice(0, 3).entries()) {
-      const notes = TACTICS_CUE_NOTES[cue]
-      if (!notes) continue
-      notes.forEach((note, part) => {
-        this.note(
-          note,
-          this.context!.currentTime + 0.02 + index * 0.18 + part * 0.055,
-          0.09,
-          0.075,
-          this.effects!,
-          'square',
-        )
-      })
-    }
-  }
-
-  setHidden(hidden: boolean): void {
-    this.hidden = hidden
-    if (!this.context) return
-    this.cancelVoices()
-    this.resetClock()
-    if (hidden) void this.context.suspend().catch(() => {})
-    else void this.context.resume().catch(() => {})
-  }
-
-  dispose(): void {
-    if (this.timer) clearInterval(this.timer)
-    this.timer = null
-    this.cancelVoices()
-    if (this.context) void this.context.close().catch(() => {})
-    this.context = null
-    this.master = null
-    this.music = null
-    this.effects = null
-    this.step = 0
-    this.nextStep = 0
-  }
-
-  private canPlayMusic(): boolean {
-    return (
-      this.enabled &&
-      !this.mix.muted &&
-      this.mix.master > 0 &&
-      this.mix.music > 0
-    )
-  }
-
-  private resetClock(): void {
-    if (this.context) this.nextStep = this.context.currentTime + 0.05
-  }
-
-  private cancelVoices(bus?: GainNode): void {
-    for (const [tone, voice] of this.voices) {
-      if (bus && voice.bus !== bus) continue
-      this.voices.delete(tone)
-      tone.onended = null
-      tone.stop()
-      tone.disconnect()
-      voice.gain.disconnect()
-    }
-  }
-
-  private applyMix(): void {
-    if (!this.context || !this.master || !this.music || !this.effects) return
-    const at = this.context.currentTime
-    this.master.gain.setTargetAtTime(
-      this.mix.muted || !this.enabled ? 0 : this.mix.master,
-      at,
-      0.03,
-    )
-    this.music.gain.setTargetAtTime(this.mix.music, at, 0.03)
-    this.effects.gain.setTargetAtTime(this.mix.effects, at, 0.03)
-  }
-
-  private note(
-    midi: number,
-    at: number,
-    length: number,
-    level: number,
-    bus: GainNode,
-    type: OscillatorType,
-  ): void {
-    const context = this.context
-    if (!context) return
-    const tone = context.createOscillator()
-    const gain = context.createGain()
-    tone.type = type
-    tone.frequency.setValueAtTime(tacticsNoteHz(midi), at)
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(Math.max(level, 0.001), at + 0.018)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    tone.connect(gain)
-    gain.connect(bus)
-    this.voices.set(tone, { gain, bus })
-    tone.onended = () => {
-      if (!this.voices.delete(tone)) return
-      tone.disconnect()
-      gain.disconnect()
-    }
-    tone.start(at)
-    tone.stop(at + length + 0.025)
-  }
-
-  private pump(): void {
-    const context = this.context
-    if (
-      !context ||
-      !this.music ||
-      this.hidden ||
-      !this.canPlayMusic() ||
-      context.state !== 'running'
-    ) {
-      if (context && context.state !== 'running') {
-        this.cancelVoices()
-        this.resetClock()
-      }
-      return
-    }
-    const score = TACTICS_THEMES[this.mood]
-    const stepSeconds = 60 / score.bpm / 4
-    if (this.nextStep < context.currentTime - 0.3)
-      this.nextStep = context.currentTime + 0.03
-    while (this.nextStep < context.currentTime + 0.25) {
-      const beat = this.step % 16
-      const bar = Math.floor((this.step % 64) / 16)
-      const chord = score.chords[bar]!
-      if (beat === 0) {
-        chord.forEach((pitch) =>
-          this.note(
-            pitch,
-            this.nextStep,
-            stepSeconds * 14,
-            0.018 * score.energy,
-            this.music!,
-            'sawtooth',
-          ),
-        )
-      }
-      if (beat % 4 === 0)
-        this.note(
-          chord[0]! - 12,
-          this.nextStep,
-          stepSeconds * 2.4,
-          0.09 * score.energy,
-          this.music,
-          'triangle',
-        )
-      const melody = score.lead[beat]
-      if (melody !== undefined && melody !== REST)
-        this.note(
-          melody,
-          this.nextStep,
-          stepSeconds * 1.5,
-          0.045 * score.energy,
-          this.music,
-          'square',
-        )
-      if (beat === 0 || beat === 8)
-        this.note(
-          beat === 0 ? 35 : 43,
-          this.nextStep,
-          0.08,
-          0.06 * score.energy,
-          this.music,
-          'sine',
-        )
-      this.step++
-      this.nextStep += stepSeconds
-    }
-  }
-}
+export const createTacticsSound = () =>
+  new ChordLoopSound<TacticsMood, TacticsCue>({
+    themes: TACTICS_THEMES,
+    cueNotes: TACTICS_CUE_NOTES,
+    defaults: DEFAULT_TACTICS_MIX,
+    initialMood: 'title',
+    voicing: {
+      pad: { wave: 'sawtooth', steps: 14, level: 0.018 },
+      bass: { wave: 'triangle', steps: 2.4, level: 0.09 },
+      lead: { wave: 'square', steps: 1.5, level: 0.045 },
+      kick: { notes: [35, 43], wave: 'sine', level: 0.06 },
+      cue: {
+        wave: 'square',
+        gap: 0.18,
+        spacing: 0.055,
+        length: 0.09,
+        level: 0.075,
+      },
+    },
+  })

@@ -6,6 +6,7 @@
  * rules are pure, so Node tests cover them without a browser.
  */
 import type { CaseState, RoomId } from '../monstressConvention/prologue'
+import { MoodScoreSound, REST as R, type AudioMix } from '../moodScoreSound'
 
 const BEACH_ROOMS: readonly RoomId[] = [
   'drive-in',
@@ -65,12 +66,7 @@ export type MonstriqueCue =
   | 'denied'
   | 'ending'
 
-export type MonstriqueMix = {
-  master: number
-  music: number
-  effects: number
-  muted: boolean
-}
+export type MonstriqueMix = AudioMix
 
 export const MONSTRIQUE_MIX_KEY = 'kr-monstrique:audio-v1'
 export const DEFAULT_MONSTRIQUE_MIX: Readonly<MonstriqueMix> = {
@@ -78,35 +74,6 @@ export const DEFAULT_MONSTRIQUE_MIX: Readonly<MonstriqueMix> = {
   music: 0.45,
   effects: 0.75,
   muted: false,
-}
-
-const clamp = (value: unknown, fallback: number) =>
-  typeof value === 'number' && Number.isFinite(value)
-    ? Math.max(0, Math.min(1, value))
-    : fallback
-
-export function parseMonstriqueMix(raw: unknown): MonstriqueMix {
-  let value = raw
-  if (typeof raw === 'string') {
-    try {
-      value = JSON.parse(raw)
-    } catch {
-      value = null
-    }
-  }
-  const record =
-    value && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : {}
-  return {
-    master: clamp(record.master, DEFAULT_MONSTRIQUE_MIX.master),
-    music: clamp(record.music, DEFAULT_MONSTRIQUE_MIX.music),
-    effects: clamp(record.effects, DEFAULT_MONSTRIQUE_MIX.effects),
-    muted:
-      typeof record.muted === 'boolean'
-        ? record.muted
-        : DEFAULT_MONSTRIQUE_MIX.muted,
-  }
 }
 
 export function monstriqueMoodFor(
@@ -178,8 +145,6 @@ export type MonstriqueTheme = {
   rain: number
   brushes: boolean
 }
-
-const R = -1
 
 // Original themes. Title and city are reverb-drenched surf-noir in E minor;
 // the motel is a slinky lounge walk; Room 205 is a low drone with a tritone
@@ -427,168 +392,34 @@ export const MONSTRIQUE_CUE_NOTES: Record<MonstriqueCue, readonly number[]> = {
   ending: [64, 67, 71, 76],
 }
 
-export const monstriqueNoteHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-
-type Voice = { gain: GainNode; bus: GainNode }
-
 /** One gesture-unlocked WebAudio player for the title console and the stage. */
-export class MonstriqueSound {
-  private context: AudioContext | null = null
-  private master: GainNode | null = null
-  private music: GainNode | null = null
-  private effects: GainNode | null = null
+export class MonstriqueSound extends MoodScoreSound<
+  MonstriqueMood,
+  MonstriqueCue
+> {
   private rain: GainNode | null = null
   private rainSource: AudioBufferSourceNode | null = null
   private noise: AudioBuffer | null = null
-  private mix: MonstriqueMix = { ...DEFAULT_MONSTRIQUE_MIX }
-  private mood: MonstriqueMood = 'title'
-  private step = 0
-  private nextStep = 0
-  private timer: ReturnType<typeof setInterval> | null = null
-  private hidden = false
-  private enabled = true
-  private voices = new Map<AudioScheduledSourceNode, Voice>()
 
-  get unlocked(): boolean {
-    return this.context !== null
+  constructor() {
+    super(DEFAULT_MONSTRIQUE_MIX, 'title', 0.2)
   }
 
-  unlock(): boolean {
-    if (typeof window === 'undefined') return false
-    if (!this.context) {
-      const Context =
-        window.AudioContext ??
-        (window as Window & { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext
-      if (!Context) return false
-      try {
-        this.context = new Context()
-      } catch {
-        return false
-      }
-      const context = this.context
-      this.master = context.createGain()
-      this.music = context.createGain()
-      this.effects = context.createGain()
-      this.rain = context.createGain()
-      this.music.connect(this.master)
-      this.effects.connect(this.master)
-      this.rain.connect(this.music)
-      this.master.connect(context.destination)
-      this.noise = context.createBuffer(
-        1,
-        context.sampleRate * 2,
-        context.sampleRate,
-      )
-      const data = this.noise.getChannelData(0)
-      for (let index = 0; index < data.length; index++)
-        data[index] = Math.random() * 2 - 1
-      this.startRain()
-      this.applyMix()
-      this.nextStep = context.currentTime + 0.05
-      this.timer = setInterval(() => this.pump(), 60)
-    }
-    if (!this.hidden && this.context.state !== 'running') {
-      this.cancelVoices()
-      this.resetClock()
-      void this.context.resume().catch(() => {})
-    }
-    return true
+  protected bpm(): number {
+    return MONSTRIQUE_THEMES[this.mood].bpm
   }
 
-  setEnabled(enabled: boolean): void {
-    if (this.enabled === enabled) return
-    this.enabled = enabled
-    this.cancelVoices()
-    this.resetClock()
-    this.applyMix()
-  }
-
-  setMix(mix: MonstriqueMix): void {
-    this.mix = parseMonstriqueMix(mix)
-    if (this.mix.muted || this.mix.master === 0) this.cancelVoices()
-    this.applyMix()
-  }
-
-  setMood(mood: MonstriqueMood): void {
-    if (this.mood === mood) return
-    this.mood = mood
-    this.step = 0
-    this.cancelVoices(this.music ?? undefined)
-    this.resetClock()
-    this.applyMix()
-  }
-
-  play(cues: readonly MonstriqueCue[]): void {
-    const context = this.context
-    if (
-      !context ||
-      !this.effects ||
-      this.hidden ||
-      !this.enabled ||
-      this.mix.muted ||
-      this.mix.master === 0 ||
-      this.mix.effects === 0 ||
-      context.state !== 'running'
+  protected override onUnlock(context: AudioContext): void {
+    this.rain = context.createGain()
+    this.rain.connect(this.music!)
+    this.noise = context.createBuffer(
+      1,
+      context.sampleRate * 2,
+      context.sampleRate,
     )
-      return
-    for (const [index, cue] of cues.slice(0, 3).entries()) {
-      const notes = MONSTRIQUE_CUE_NOTES[cue]
-      const start = context.currentTime + 0.02 + index * 0.2
-      if (cue === 'clank' || cue === 'room') {
-        this.hit(
-          start,
-          cue === 'clank' ? 0.09 : 0.05,
-          cue === 'clank' ? 900 : 300,
-        )
-      }
-      const spacing = cue === 'rebuff' ? 0.16 : cue === 'ghost' ? 0.09 : 0.06
-      const wave: OscillatorType =
-        cue === 'ghost' ? 'sine' : cue === 'rebuff' ? 'sawtooth' : 'triangle'
-      notes.forEach((note, part) =>
-        this.note(
-          note,
-          start + part * spacing,
-          cue === 'rebuff' ? 0.2 : 0.12,
-          0.08,
-          this.effects!,
-          wave,
-          cue === 'ghost' ? 6 : 0,
-        ),
-      )
-    }
-  }
-
-  setHidden(hidden: boolean): void {
-    this.hidden = hidden
-    if (!this.context) return
-    this.cancelVoices()
-    this.resetClock()
-    if (hidden) void this.context.suspend().catch(() => {})
-    else void this.context.resume().catch(() => {})
-  }
-
-  dispose(): void {
-    if (this.timer) clearInterval(this.timer)
-    this.timer = null
-    this.cancelVoices()
-    this.rainSource?.stop()
-    this.rainSource?.disconnect()
-    this.rainSource = null
-    if (this.context) void this.context.close().catch(() => {})
-    this.context = null
-    this.master = null
-    this.music = null
-    this.effects = null
-    this.rain = null
-    this.noise = null
-    this.step = 0
-    this.nextStep = 0
-  }
-
-  private startRain(): void {
-    const context = this.context
-    if (!context || !this.noise || !this.rain) return
+    const data = this.noise.getChannelData(0)
+    for (let index = 0; index < data.length; index++)
+      data[index] = Math.random() * 2 - 1
     const source = context.createBufferSource()
     source.buffer = this.noise
     source.loop = true
@@ -602,99 +433,86 @@ export class MonstriqueSound {
     this.rainSource = source
   }
 
-  private canPlayMusic(): boolean {
-    return (
-      this.enabled &&
-      !this.mix.muted &&
-      this.mix.master > 0 &&
-      this.mix.music > 0
-    )
+  protected override onDispose(): void {
+    this.rainSource?.stop()
+    this.rainSource?.disconnect()
+    this.rainSource = null
+    this.rain = null
+    this.noise = null
   }
 
-  private resetClock(): void {
-    if (this.context) this.nextStep = this.context.currentTime + 0.05
-  }
-
-  private cancelVoices(bus?: GainNode): void {
-    for (const [source, voice] of this.voices) {
-      if (bus && voice.bus !== bus) continue
-      this.voices.delete(source)
-      source.onended = null
-      try {
-        source.stop()
-      } catch {
-        // already stopped
-      }
-      source.disconnect()
-      voice.gain.disconnect()
-    }
-  }
-
-  private applyMix(): void {
-    if (
-      !this.context ||
-      !this.master ||
-      !this.music ||
-      !this.effects ||
-      !this.rain
-    )
-      return
-    const at = this.context.currentTime
-    this.master.gain.setTargetAtTime(
-      this.mix.muted || !this.enabled ? 0 : this.mix.master,
-      at,
-      0.04,
-    )
-    this.music.gain.setTargetAtTime(this.mix.music, at, 0.04)
-    this.effects.gain.setTargetAtTime(this.mix.effects, at, 0.04)
-    this.rain.gain.setTargetAtTime(
+  protected override applyExtraMix(at: number): void {
+    this.rain?.gain.setTargetAtTime(
       0.06 * MONSTRIQUE_THEMES[this.mood].rain,
       at,
       0.4,
     )
   }
 
-  private track(
-    source: AudioScheduledSourceNode,
-    gain: GainNode,
-    bus: GainNode,
-  ) {
-    this.voices.set(source, { gain, bus })
-    source.onended = () => {
-      if (!this.voices.delete(source)) return
-      source.disconnect()
-      gain.disconnect()
-    }
+  protected playCue(cue: MonstriqueCue, at: number, effects: GainNode): void {
+    if (cue === 'clank' || cue === 'room')
+      this.hit(at, cue === 'clank' ? 0.09 : 0.05, cue === 'clank' ? 900 : 300)
+    const spacing = cue === 'rebuff' ? 0.16 : cue === 'ghost' ? 0.09 : 0.06
+    const wave: OscillatorType =
+      cue === 'ghost' ? 'sine' : cue === 'rebuff' ? 'sawtooth' : 'triangle'
+    MONSTRIQUE_CUE_NOTES[cue].forEach((note, part) =>
+      this.note(
+        note,
+        at + part * spacing,
+        cue === 'rebuff' ? 0.2 : 0.12,
+        0.08,
+        effects,
+        wave,
+        cue === 'ghost' ? 6 : 0,
+      ),
+    )
   }
 
-  private note(
-    midi: number,
+  protected scheduleStep(
     at: number,
-    length: number,
-    level: number,
-    bus: GainNode,
-    type: OscillatorType,
-    vibrato = 0,
+    step: number,
+    stepSeconds: number,
+    music: GainNode,
   ): void {
-    const context = this.context
-    if (!context) return
-    const tone = context.createOscillator()
-    const gain = context.createGain()
-    tone.type = type
-    tone.frequency.setValueAtTime(monstriqueNoteHz(midi), at)
-    if (vibrato)
-      tone.frequency.linearRampToValueAtTime(
-        monstriqueNoteHz(midi) * (1 + vibrato / 1000),
-        at + length,
+    const theme = MONSTRIQUE_THEMES[this.mood]
+    const beat = step % 16
+    const bar = Math.floor((step % 64) / 16)
+    if (beat === 0)
+      theme.chords[bar]!.forEach((pitch) =>
+        this.note(
+          pitch,
+          at,
+          stepSeconds * 15,
+          0.014 * theme.energy,
+          music,
+          theme.padWave,
+        ),
       )
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(Math.max(level, 0.001), at + 0.015)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
-    tone.connect(gain)
-    gain.connect(bus)
-    this.track(tone, gain, bus)
-    tone.start(at)
-    tone.stop(at + length + 0.03)
+    if (beat % 4 === 0) {
+      const walk = theme.bass[bar * 4 + beat / 4]
+      if (walk !== undefined && walk !== R)
+        this.note(
+          walk,
+          at,
+          stepSeconds * 3.2,
+          0.08 * theme.energy,
+          music,
+          'triangle',
+        )
+    }
+    const melody = theme.lead[beat]
+    if (melody !== undefined && melody !== R)
+      this.note(
+        melody,
+        at,
+        stepSeconds * 1.6,
+        0.035 * theme.energy,
+        music,
+        theme.leadWave,
+        theme.leadWave === 'square' ? 4 : 0,
+      )
+    if (theme.brushes && beat % 2 === 0)
+      this.hit(at, (beat % 4 === 2 ? 0.035 : 0.015) * theme.energy, 6000, music)
   }
 
   private hit(at: number, level: number, cutoff: number, bus?: GainNode): void {
@@ -715,74 +533,5 @@ export class MonstriqueSound {
     this.track(source, gain, target)
     source.start(at, Math.random())
     source.stop(at + 0.09)
-  }
-
-  private pump(): void {
-    const context = this.context
-    if (
-      !context ||
-      !this.music ||
-      this.hidden ||
-      !this.canPlayMusic() ||
-      context.state !== 'running'
-    ) {
-      if (context && context.state !== 'running') {
-        this.cancelVoices()
-        this.resetClock()
-      }
-      return
-    }
-    const theme = MONSTRIQUE_THEMES[this.mood]
-    const stepSeconds = 60 / theme.bpm / 4
-    if (this.nextStep < context.currentTime - 0.3)
-      this.nextStep = context.currentTime + 0.05
-    while (this.nextStep < context.currentTime + 0.25) {
-      const beat = this.step % 16
-      const bar = Math.floor((this.step % 64) / 16)
-      const chord = theme.chords[bar]!
-      if (beat === 0)
-        chord.forEach((pitch) =>
-          this.note(
-            pitch,
-            this.nextStep,
-            stepSeconds * 15,
-            0.014 * theme.energy,
-            this.music!,
-            theme.padWave,
-          ),
-        )
-      if (beat % 4 === 0) {
-        const walk = theme.bass[bar * 4 + beat / 4]
-        if (walk !== undefined && walk !== R)
-          this.note(
-            walk,
-            this.nextStep,
-            stepSeconds * 3.2,
-            0.08 * theme.energy,
-            this.music,
-            'triangle',
-          )
-      }
-      const melody = theme.lead[beat]
-      if (melody !== undefined && melody !== R)
-        this.note(
-          melody,
-          this.nextStep,
-          stepSeconds * 1.6,
-          0.035 * theme.energy,
-          this.music,
-          theme.leadWave,
-          theme.leadWave === 'square' ? 4 : 0,
-        )
-      if (theme.brushes && beat % 2 === 0)
-        this.hit(
-          this.nextStep,
-          (beat % 4 === 2 ? 0.035 : 0.015) * theme.energy,
-          6000,
-          this.music,
-        )
-      this.step++
-      this.nextStep += stepSeconds
-    }
   }
 }

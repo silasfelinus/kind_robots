@@ -2751,7 +2751,7 @@ function pass(): void {
   .clash-layout:not(.is-over) .clash-board {
     flex: 0 1 min(40cqw + 1.5rem, 42cqh);
   }
-  .clash-tray {
+  .clash-layout:not(.is-over) .clash-tray {
     flex: 1 1 0;
   }
 }

@@ -11,8 +11,16 @@ function requireMatch(pattern: RegExp, message: string): void {
 }
 
 requireMatch(
-  /const concreteStatusFilters: ArtJobStatus\[\] = \[\s*'PENDING',\s*'RUNNING',\s*'FAILED',\s*'DONE',\s*'CANCELLED',\s*\]/,
-  `${componentPath} must keep the startup status order PENDING -> RUNNING -> FAILED -> DONE -> CANCELLED.`,
+  /const concreteStatusFilters: ArtJobStatus\[\] = \[\s*'PENDING',\s*'FAILED',\s*'DONE',\s*'CANCELLED',\s*\]/,
+  `${componentPath} must keep the startup status order PENDING -> FAILED -> DONE -> CANCELLED.`,
+)
+
+// RUNNING has no tab of its own: what is rendering is pinned above the list
+// on every status. Silas, 2026-12-17: "The processing item should actually be
+// shown always on the top, it doesn't need it's own tab."
+requireMatch(
+  /data-testid="artjob-now-rendering"[\s\S]*v-for="job in runningJobs"/,
+  `${componentPath} must pin RUNNING jobs above the status list.`,
 )
 
 requireMatch(

@@ -391,6 +391,48 @@
         </div>
       </div>
 
+      <section
+        class="grid gap-2 rounded-2xl border p-2"
+        :class="
+          runningJobs.length
+            ? 'border-info/40 bg-info/5'
+            : 'border-base-300 bg-base-200/40'
+        "
+        aria-label="Now rendering"
+        data-testid="artjob-now-rendering"
+      >
+        <header class="flex items-center gap-2 px-1 text-xs font-semibold">
+          <span
+            class="h-2 w-2 rounded-full"
+            :class="
+              runningJobs.length
+                ? 'animate-pulse bg-info'
+                : artJobStore.queuePaused
+                  ? 'bg-warning'
+                  : 'bg-base-content/30'
+            "
+          />
+          <span v-if="runningJobs.length">Now rendering</span>
+          <span v-else-if="artJobStore.queuePaused" class="text-warning">
+            Queue paused, nothing rendering
+          </span>
+          <span v-else class="text-base-content/60">
+            Nothing rendering right now
+          </span>
+        </header>
+        <div
+          v-if="runningJobs.length"
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3"
+        >
+          <artjob-queue-card
+            v-for="job in runningJobs"
+            :key="job.id"
+            :job="job"
+            @edit="openEditor"
+          />
+        </div>
+      </section>
+
       <artjob-queue-groups v-if="groupsOpen" />
 
       <div
@@ -413,14 +455,14 @@
         class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3"
       >
         <artjob-queue-card
-          v-for="job in artJobStore.jobs"
+          v-for="job in listedJobs"
           :key="job.id"
           :job="job"
           @edit="openEditor"
         />
 
         <div
-          v-if="!artJobStore.jobs.length && !artJobStore.loadingJobs"
+          v-if="!listedJobs.length && !artJobStore.loadingJobs"
           class="kr-text-dim-sm-50 kr-panel-dashed-plain text-center xl:col-span-2"
         >
           No {{ artJobStore.jobStatusFilter }} jobs on this page.
@@ -501,7 +543,6 @@ const removingServerIds = ref<number[]>([])
 
 const concreteStatusFilters: ArtJobStatus[] = [
   'PENDING',
-  'RUNNING',
   'FAILED',
   'DONE',
   'CANCELLED',
@@ -510,6 +551,13 @@ const statusFilters: Array<ArtJobStatus | 'ALL'> = [
   ...concreteStatusFilters,
   'ALL',
 ]
+const runningJobs = computed(() =>
+  artJobStore.focusedJobId === null ? artJobStore.runningJobs : [],
+)
+const listedJobs = computed(() => {
+  const pinned = new Set(runningJobs.value.map((job) => job.id))
+  return artJobStore.jobs.filter((job) => !pinned.has(job.id))
+})
 const stats = computed(() => artJobStore.stats)
 const uptime = computed(() => artJobStore.uptime)
 const privateArtServers = computed<Server[]>(() =>

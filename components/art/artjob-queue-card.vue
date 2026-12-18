@@ -76,17 +76,17 @@
 
         <div class="ml-auto flex shrink-0 items-center gap-1">
           <button
+            v-if="!isMeshJob"
             type="button"
             class="kr-btn-ghost-xs-2xl"
-            v-if="!isMeshJob"
             :disabled="!jobPrompt || !canShowJobContent"
             @click="handleCopy"
           >
             {{ copied ? 'Copied' : 'Copy prompt' }}
           </button>
           <button
-            type="button"
             v-if="!isMeshJob"
+            type="button"
             class="btn btn-primary btn-xs rounded-2xl"
             :disabled="!canShowJobContent"
             @click="emit('edit', job, 'NEW_OUTPUT')"
@@ -552,9 +552,9 @@
             {{ briefOpen ? 'Hide brief' : isMeshJob ? 'Mesh receipt' : 'Full brief' }}
           </button>
           <button
+            v-if="!isMeshJob"
             type="button"
             class="kr-btn-ghost-xs-2xl"
-            v-if="!isMeshJob"
             :disabled="!jobPrompt || !canShowJobContent"
             :title="
               canShowJobContent

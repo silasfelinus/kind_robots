@@ -56,188 +56,201 @@
       }}
     </button>
 
-    <div
-      v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="'Add a resource to ' + (label || 'this dream')"
-      @click.self="close"
-      @keydown.esc.stop="inspected ? backToGallery() : close()"
-    >
-      <section
-        class="flex h-full max-h-[52rem] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-base-100 shadow-2xl"
+    <Teleport to="body">
+      <div
+        v-if="open"
+        class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-2 sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="'Add a resource to ' + (label || 'this dream')"
+        @click.self="close"
+        @keydown.esc.stop="inspected ? backToGallery() : close()"
       >
-        <header
-          class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-3"
+        <section
+          class="flex h-full max-h-[52rem] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-base-100 shadow-2xl"
         >
-          <nav class="flex flex-1 flex-wrap gap-1" aria-label="Resource type">
+          <header
+            class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-3"
+          >
+            <nav class="flex flex-1 flex-wrap gap-1" aria-label="Resource type">
+              <button
+                v-for="value in DAILY_DREAM_REFERENCE_KINDS"
+                :key="value"
+                type="button"
+                class="rounded-full px-3 py-1 text-sm font-semibold"
+                :class="
+                  kind === value
+                    ? 'bg-primary text-primary-content'
+                    : 'hover:bg-base-200'
+                "
+                :aria-pressed="kind === value"
+                @click="setKind(value)"
+              >
+                {{ kindLabel(value) }}
+              </button>
+            </nav>
+            <form class="flex min-w-48 flex-1 gap-1" @submit.prevent="load()">
+              <input
+                ref="searchInput"
+                v-model="search"
+                type="search"
+                maxlength="80"
+                aria-label="Search resources"
+                placeholder="Search…"
+                class="input input-bordered input-sm min-w-0 flex-1"
+              />
+              <button
+                type="submit"
+                class="btn btn-ghost btn-sm"
+                :disabled="disabled"
+              >
+                Search
+              </button>
+            </form>
             <button
-              v-for="value in DAILY_DREAM_REFERENCE_KINDS"
-              :key="value"
               type="button"
-              class="rounded-full px-3 py-1 text-sm font-semibold"
-              :class="
-                kind === value
-                  ? 'bg-primary text-primary-content'
-                  : 'hover:bg-base-200'
-              "
-              :aria-pressed="kind === value"
-              @click="setKind(value)"
+              class="btn btn-ghost btn-sm btn-circle"
+              aria-label="Close"
+              @click="close"
             >
-              {{ kindLabel(value) }}
+              <Icon name="kind-icon:x" class="size-4" />
             </button>
-          </nav>
-          <form class="flex min-w-48 flex-1 gap-1" @submit.prevent="load()">
-            <input
-              ref="searchInput"
-              v-model="search"
-              type="search"
-              maxlength="80"
-              aria-label="Search resources"
-              placeholder="Search…"
-              class="input input-bordered input-sm min-w-0 flex-1"
+          </header>
+          <div
+            v-show="!inspected"
+            ref="galleryScroll"
+            class="kr-scroll min-h-0 flex-1 p-3"
+            @scroll.passive="loadMoreOnScroll"
+          >
+            <button
+              v-if="!fixedOnly"
+              type="button"
+              class="mb-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-secondary/60 p-3 text-left hover:bg-secondary/10 disabled:opacity-40"
+              :disabled="!canAdd || has({ mode: 'random', kind })"
+              @click="add({ mode: 'random', kind })"
+            >
+              <Icon name="kind-icon:dice" class="size-8 text-secondary" />
+              <span class="font-serif text-lg font-bold"
+                >Surprise me:
+                {{
+                  kind === 'dream' ? 'any Dream' : 'a random ' + kindLabel(kind)
+                }}</span
+              >
+            </button>
+            <p v-if="error" role="alert" class="mb-2 text-sm text-error">
+              {{ error }}
+            </p>
+            <kr-gallery
+              :items="galleryItems"
+              :modes="[]"
+              mode="cards"
+              density="sm"
+              :loading="loading"
+              :reload-key="artReloadKey"
+              empty-label="matching resources"
+              @open="inspect"
             />
             <button
-              type="submit"
-              class="btn btn-ghost btn-sm"
-              :disabled="disabled"
-            >
-              Search
-            </button>
-          </form>
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-circle"
-            aria-label="Close"
-            @click="close"
-          >
-            <Icon name="kind-icon:x" class="size-4" />
-          </button>
-        </header>
-        <div
-          v-show="!inspected"
-          ref="galleryScroll"
-          class="kr-scroll min-h-0 flex-1 p-3"
-          @scroll.passive="loadMoreOnScroll"
-        >
-          <button
-            v-if="!fixedOnly"
-            type="button"
-            class="mb-3 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-secondary/60 p-3 text-left hover:bg-secondary/10 disabled:opacity-40"
-            :disabled="!canAdd || has({ mode: 'random', kind })"
-            @click="add({ mode: 'random', kind })"
-          >
-            <Icon name="kind-icon:dice" class="size-8 text-secondary" />
-            <span class="font-serif text-lg font-bold"
-              >Surprise me:
-              {{
-                kind === 'dream' ? 'any Dream' : 'a random ' + kindLabel(kind)
-              }}</span
-            >
-          </button>
-          <p v-if="error" role="alert" class="mb-2 text-sm text-error">
-            {{ error }}
-          </p>
-          <kr-gallery
-            :items="galleryItems"
-            :modes="[]"
-            mode="cards"
-            density="sm"
-            :loading="loading"
-            :reload-key="artReloadKey"
-            empty-label="matching resources"
-            @open="inspect"
-          />
-          <button
-            v-if="items.length"
-            type="button"
-            class="btn btn-ghost btn-sm mt-3 w-full"
-            :disabled="loading"
-            @click="retryArtwork"
-          >
-            Retry artwork
-          </button>
-          <button
-            v-if="nextAfter !== null"
-            type="button"
-            class="btn btn-ghost btn-sm mt-3 w-full"
-            :disabled="loading || search.trim() !== loadedSearch"
-            @click="load(nextAfter)"
-          >
-            {{ loading ? 'Loading more…' : error ? 'Retry next page' : 'More' }}
-          </button>
-        </div>
-        <div v-if="inspected" class="flex min-h-0 flex-1 flex-col gap-3 p-3">
-          <div class="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
-            <div
-              class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-base-200"
-            >
-              <img
-                v-if="imageSource(inspected)"
-                :src="imageSource(inspected)"
-                :alt="inspected.label"
-                class="size-full min-h-0 object-contain"
-              />
-              <Icon v-else name="kind-icon:image" class="size-12 opacity-40" />
-            </div>
-            <div class="kr-scroll min-h-0 flex-1 space-y-3 sm:max-w-[45%]">
-              <p class="text-xs font-bold uppercase tracking-widest opacity-60">
-                {{ kindLabel(inspected.kind) }}
-              </p>
-              <h2 class="font-serif text-2xl font-bold">
-                {{ inspected.label }}
-              </h2>
-              <p class="whitespace-pre-line text-sm">
-                {{ inspected.description || inspected.clause }}
-              </p>
-              <div v-if="inspected.facets?.length" class="flex flex-wrap gap-1">
-                <span
-                  v-for="facet in inspected.facets"
-                  :key="facet.id"
-                  class="badge badge-outline h-auto py-1"
-                  :title="facet.taxonomy"
-                  >{{ facet.title }}</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="flex shrink-0 justify-between gap-2">
-            <button
-              ref="detailBack"
+              v-if="items.length"
               type="button"
-              class="btn btn-ghost btn-sm"
-              @click="backToGallery"
+              class="btn btn-ghost btn-sm mt-3 w-full"
+              :disabled="loading"
+              @click="retryArtwork"
             >
-              Back to gallery
+              Retry artwork
             </button>
             <button
+              v-if="nextAfter !== null"
               type="button"
-              class="btn btn-primary btn-sm"
-              :disabled="disabled || (!inspectedAdded && !canAdd)"
-              @click="toggleInspected"
+              class="btn btn-ghost btn-sm mt-3 w-full"
+              :disabled="loading || search.trim() !== loadedSearch"
+              @click="load(nextAfter)"
             >
               {{
-                inspectedAdded ? 'Remove' : canAdd ? 'Add' : 'Selection full'
+                loading ? 'Loading more…' : error ? 'Retry next page' : 'More'
               }}
             </button>
           </div>
-        </div>
-        <footer
-          class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3 text-sm"
-        >
-          <span class="opacity-70"
-            >{{ modelValue.length }}/{{
-              DAILY_DREAM_MAX_REFERENCES
-            }}
-            added</span
+          <div v-if="inspected" class="flex min-h-0 flex-1 flex-col gap-3 p-3">
+            <div class="flex min-h-0 flex-1 flex-col gap-3 sm:flex-row">
+              <div
+                class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-base-200"
+              >
+                <img
+                  v-if="imageSource(inspected)"
+                  :src="imageSource(inspected)"
+                  :alt="inspected.label"
+                  class="size-full min-h-0 object-contain"
+                />
+                <Icon
+                  v-else
+                  name="kind-icon:image"
+                  class="size-12 opacity-40"
+                />
+              </div>
+              <div class="kr-scroll min-h-0 flex-1 space-y-3 sm:max-w-[45%]">
+                <p
+                  class="text-xs font-bold uppercase tracking-widest opacity-60"
+                >
+                  {{ kindLabel(inspected.kind) }}
+                </p>
+                <h2 class="font-serif text-2xl font-bold">
+                  {{ inspected.label }}
+                </h2>
+                <p class="whitespace-pre-line text-sm">
+                  {{ inspected.description || inspected.clause }}
+                </p>
+                <div
+                  v-if="inspected.facets?.length"
+                  class="flex flex-wrap gap-1"
+                >
+                  <span
+                    v-for="facet in inspected.facets"
+                    :key="facet.id"
+                    class="badge badge-outline h-auto py-1"
+                    :title="facet.taxonomy"
+                    >{{ facet.title }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="flex shrink-0 justify-between gap-2">
+              <button
+                ref="detailBack"
+                type="button"
+                class="btn btn-ghost btn-sm"
+                @click="backToGallery"
+              >
+                Back to gallery
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                :disabled="disabled || (!inspectedAdded && !canAdd)"
+                @click="toggleInspected"
+              >
+                {{
+                  inspectedAdded ? 'Remove' : canAdd ? 'Add' : 'Selection full'
+                }}
+              </button>
+            </div>
+          </div>
+          <footer
+            class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3 text-sm"
           >
-          <button type="button" class="btn btn-primary btn-sm" @click="close">
-            Done
-          </button>
-        </footer>
-      </section>
-    </div>
+            <span class="opacity-70"
+              >{{ modelValue.length }}/{{
+                DAILY_DREAM_MAX_REFERENCES
+              }}
+              added</span
+            >
+            <button type="button" class="btn btn-primary btn-sm" @click="close">
+              Done
+            </button>
+          </footer>
+        </section>
+      </div>
+    </Teleport>
   </div>
 </template>
 

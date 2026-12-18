@@ -89,6 +89,7 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
     file: 'pages/play/sliding-tile-gallery.vue',
     preview: 'sliding-tile-gallery',
   },
+  { file: 'pages/play/holodeck.vue', title: 'Holodeck | Kind Robots' },
 ]
 
 export function clientOnlyPageFor(file: string): ClientOnlyPage | null {

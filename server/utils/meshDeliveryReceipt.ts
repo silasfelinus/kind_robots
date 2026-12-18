@@ -115,6 +115,16 @@ export async function verifyMeshDelivery(
   identity: MeshDeliveryIdentity,
   expectedDigest: string,
 ) {
+  const { receipt, deliveryReceiptSha256, catalogApproved } =
+    await readVerifiedMeshDelivery(root, identity, expectedDigest)
+  return { receipt, deliveryReceiptSha256, catalogApproved }
+}
+
+export async function readVerifiedMeshDelivery(
+  root: string,
+  identity: MeshDeliveryIdentity,
+  expectedDigest: string,
+) {
   if (
     !isAbsolute(root) ||
     !meshDigest(expectedDigest) ||
@@ -160,5 +170,6 @@ export async function verifyMeshDelivery(
     receipt,
     deliveryReceiptSha256: expectedDigest,
     catalogApproved: false,
+    bytes,
   }
 }

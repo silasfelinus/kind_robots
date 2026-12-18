@@ -65,6 +65,16 @@
           >
             <icon name="kind-icon:layers" class="size-16 text-primary/50" />
           </div>
+          <template v-if="store.showThreshold && store.meshUrl">
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-base-300/80 via-base-300/30 to-transparent"
+            />
+            <HolodeckMeshStage
+              :src="store.meshUrl"
+              :label="meshLabel"
+              @rendered="meshRendered = $event"
+            />
+          </template>
           <div
             class="absolute inset-x-0 bottom-0 bg-base-100/90 p-3 backdrop-blur"
           >
@@ -82,7 +92,13 @@
                   : store.selected?.title || 'Select a location'
               }}
             </h2>
-            <p v-if="store.showThreshold" class="line-clamp-2 text-sm">
+            <p
+              v-if="store.showThreshold && store.meshShowcase && meshRendered"
+              class="line-clamp-2 text-sm"
+            >
+              {{ meshTitle }} — our first generated 3D piece. Drag to turn it.
+            </p>
+            <p v-else-if="store.showThreshold" class="line-clamp-2 text-sm">
               Choose a location to begin preparing a shared world.
             </p>
             <p
@@ -130,6 +146,25 @@
                   : store.projectReceipt === 'checking'
                     ? 'Checking'
                     : 'Unverified'
+            }}
+          </span>
+          <span
+            v-if="store.showThreshold"
+            class="text-xs opacity-70"
+            data-testid="holodeck-mesh-receipt"
+            role="status"
+          >
+            3D piece:
+            {{
+              meshRendered && store.meshShowcase
+                ? `Rendered · job ${store.meshShowcase.jobId} · ${meshCatalogLabel}`
+                : store.meshState === 'loading'
+                  ? 'Loading'
+                  : store.meshState === 'none'
+                    ? 'None delivered'
+                    : store.meshState === 'error'
+                      ? 'Unverified'
+                      : 'Checking'
             }}
           </span>
           <span class="badge badge-warning badge-outline">Not connected</span>
@@ -262,6 +297,30 @@ const showInventory = ref(false)
 const failedArt = ref('')
 const loadedArt = ref('')
 const loadedPickerArt = ref('')
+const meshRendered = ref(false)
+
+const meshTitle = computed(
+  () =>
+    store.meshShowcase?.catalog?.title ||
+    (store.meshShowcase?.requestKey?.includes('mushroom-throne')
+      ? 'Mushroom Throne'
+      : 'Generated piece'),
+)
+const meshCatalogLabel = computed(() => {
+  const catalog = store.meshShowcase?.catalog
+  if (!catalog) return 'private, not catalogued'
+  return catalog.isPublic ? 'catalogued, public' : 'catalogued, private'
+})
+const meshLabel = computed(
+  () => `${meshTitle.value}, a generated 3D model you can rotate`,
+)
+
+watch(
+  () => store.meshUrl,
+  () => {
+    meshRendered.value = false
+  },
+)
 
 function hideBrokenImage(event: Event) {
   if (event.target instanceof HTMLImageElement) {

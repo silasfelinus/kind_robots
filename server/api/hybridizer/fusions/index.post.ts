@@ -9,6 +9,7 @@ import {
   HYBRIDIZER_MAX_DEPTH,
 } from '~/server/utils/hybridizerFusion'
 import { resolveHybridizerIngredient } from '~/server/utils/hybridizerIngredients'
+import { recordHybridizerRequest } from '~/server/utils/hybridizerRequests'
 
 type InputInfo = { title: string; depth: number; isPublic: boolean }
 
@@ -54,6 +55,14 @@ export default defineEventHandler(async (event) => {
     if (existing) {
       if (!existing.isPublic && existing.creatorUserId !== auth.user.id)
         throw createError({ statusCode: 404, message: 'Hybrid not available.' })
+      await recordHybridizerRequest(
+        auth.user.id,
+        existing.id,
+        existing.artJobId,
+        existing.status === 'QUEUED' || existing.status === 'RENDERING'
+          ? 'PENDING'
+          : 'DONE',
+      )
       return {
         success: true,
         data: {
@@ -97,6 +106,12 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 404, message: 'Hybrid not available.' })
     }
 
+    await recordHybridizerRequest(
+      auth.user.id,
+      created.id,
+      created.artJobId,
+      created.artJobId ? 'PENDING' : null,
+    )
     return {
       success: true,
       data: {

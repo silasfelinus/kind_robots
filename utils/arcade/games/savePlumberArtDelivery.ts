@@ -1086,7 +1086,57 @@ export const GEODE_FILTER_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Reviewed Market Clock Spire originals, artifact 17157999160.
+export const CLOCK_SPIRE_DELIVERY_CANDIDATES = {
+  clockSpireFace: {
+    path: `${ROOT}/props/clock-spire-clock-face.webp`,
+    job: 84062,
+    image: 290352,
+  },
+  clockSpireMinute: {
+    path: `${ROOT}/props/clock-spire-minute-hand.webp`,
+    job: 84063,
+    image: 290353,
+  },
+  clockSpireHour: {
+    path: `${ROOT}/props/clock-spire-hour-hand.webp`,
+    job: 84064,
+    image: 290354,
+  },
+  clockSpireCage: {
+    path: `${ROOT}/props/clock-spire-bell-cage.webp`,
+    job: 84065,
+    image: 290355,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// World 7 Laundry Line Leap keepers, reviewed in artifact 17157999160.
+export const LAUNDRY_DELIVERY_CANDIDATES = {
+  laundryRooftops: {
+    path: `${ROOT}/props/laundry-line-rooftops.webp`,
+    job: 84058,
+    image: 290348,
+  },
+  laundryDryingLoft: {
+    path: `${ROOT}/props/laundry-drying-loft.webp`,
+    job: 84059,
+    image: 290349,
+  },
+  laundryWashingLine: {
+    path: `${ROOT}/props/laundry-washing-line.webp`,
+    job: 84060,
+    image: 290350,
+  },
+  laundryFloatingSail: {
+    path: `${ROOT}/props/laundry-floating-sail.webp`,
+    job: 84061,
+    image: 290351,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...LAUNDRY_DELIVERY_CANDIDATES,
+  ...CLOCK_SPIRE_DELIVERY_CANDIDATES,
   ...GEODE_FILTER_DELIVERY_CANDIDATES,
   ...BLUEBELL_GEN2_ART,
   ...WINDMILL_DELIVERY_CANDIDATES,

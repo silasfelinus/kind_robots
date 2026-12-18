@@ -1390,6 +1390,14 @@ export type ResourcePreview = Prisma.ResourcePreviewModel
  */
 export type HybridizerFusion = Prisma.HybridizerFusionModel
 /**
+ * Model HybridizerRequest
+ * One row per player per Hybridizer fusion they asked for: activated, queued
+ * or re-rolled. Drives the player's own gallery and the one-time "your hybrid
+ * is ready" notification. artJobId is the render this player is waiting on;
+ * notifiedAt is set once they have been told (or saw it already finished).
+ */
+export type HybridizerRequest = Prisma.HybridizerRequestModel
+/**
  * Model HybridizerUpload
  * Player-uploaded Hybridizer ingredient (t-008). Always private to its owner:
  * never listed, shared or reusable by anyone else, and every fusion that uses

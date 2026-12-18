@@ -118,7 +118,7 @@ export const RIOT_DOSSIERS: readonly SlimeCityDossier[] = [
       'To save enough to buy the drained Canal Street Baths where she learned to swim, fill the pool again and open it free to Redline on hot nights.',
     backstory:
       'She grew up lifeguarding at the Canal Street Baths until the city drained them to store road salt. Diving jobs were scarce, so she took the cheapest gig in town: off the top of the big top into a tub of burning glitter, for scale pay plus whatever she finds under the seats. She has a scar for every season, and every scar is a deposit toward the pool. Gloria Glowboat lets her practice off the top deck of the parade float.',
-    look: 'A compact adult woman in her thirties with tawny brown skin, a slicked black bob, silver lightning-bolt eye makeup, swallow and flame tattoos sleeving both arms, a black lamé swimsuit with a rhinestone collar, a tattered lace cape, tarnished pewter goggles and fireworks clipped to her belt. Total professional boredom on her face.',
+    look: 'A lean, muscular adult woman in her late thirties with tawny brown skin, a sharp angular face, a slicked black bob, silver lightning-bolt eye makeup, flame tattoos on both arms, a black lamé swimsuit with a rhinestone collar, a tattered lace cape, tarnished pewter goggles and fireworks clipped to her belt. Bored expression.',
     scenes: [
       'She swan-dives from the peak of a black velvet big top through a single cold spotlight toward a small tub of burning scarlet glitter far below, sparks trailing behind her as the candlelit crowd gasps.',
       'At the top of the ladder she taps a chalkboard of diagrams for the grimacing acrobats beside her as her belt fireworks start going off early, singeing them all and lighting her up brighter in hard noir shadow.',
@@ -270,7 +270,7 @@ export const RIOT_DOSSIERS: readonly SlimeCityDossier[] = [
     look: 'A towering adult drag queen in her sixties with a huge silver-white beehive wig crackling with green sparks, bold pink and green makeup with long lashes, an emerald sequined gown, a hot pink feather boa, a brass ferry whistle and a string of burning beads at her throat, riding the prow of a glowing radioactive paddle-wheel showboat float.',
     scenes: [
       'Her float rolls slowly down a flooded neon boulevard, the view low among the crowd as she leans out over the prow with a huge grin and tosses a single burning bead toward the viewer, fireworks bursting behind her beehive.',
-      'Standing tall on the top deck, she whirls flaming bead strings over her head like a lasso and lets them fly, one at the smallest rival and one at the biggest, while the marquee bulbs blaze green.',
+      'Standing tall on the top deck, she whirls flaming bead strings over her head like a lasso and lets them fly, one at the smallest rival and one at the biggest, while rows of bare round bulbs along the float blaze green.',
       'Her float fills the whole boulevard as glowing echo marchers pour from every empty alley to join the procession, bands playing and beads raining fire on the rivals while she blows her whistle from the prow.',
     ],
   },
@@ -519,7 +519,7 @@ export const RIOT_DOSSIERS: readonly SlimeCityDossier[] = [
       'She was a traffic warden on Crown Market for twenty years, loathed and incorruptible, until the Meat Exchange tried to bribe her to ignore a double-parked hearse. She quit on the spot and took the only job in Redline that needed someone that strict. She has removed Roxy Front-Row from the aisle forty times, and then quietly wrote the reference that got her an audition.',
     look: 'A stern adult woman in her fifties with a sharp grey bob, pencil-thin brows and crimson lipstick, a crisply pressed crimson usher’s uniform with brass buttons and white gloves, a crimson pillbox hat, a flashlight in one hand and a roman-candle rocket slung across her back like a quiver. An unimpressed glare.',
     scenes: [
-      'In a flooded neon theater she shoves a startled slime patron out of her aisle, flashlight beam pinning them in place, the roman candle fizzing on her back.',
+      'In a flooded theater lit by rows of bare round bulbs she shoves a startled slime patron out of her aisle, flashlight beam pinning them in place, the roman candle fizzing on her back.',
       'She rides her roaring roman-candle rocket down the aisle, knocking a rival clean into a velvet seat, then plants herself in the cleared aisle wreathed in sparks, arms folded.',
       'She rockets straight up through the theater toward the gilded royal box where the rival boss sits, rivals bowled out of every aisle in her wake and sparks spraying across the velvet seats.',
     ],
@@ -666,11 +666,11 @@ export const RIOT_DOSSIERS: readonly SlimeCityDossier[] = [
       'Nothing much, and he means it. He wants Hettie happy, boards under his feet and a quiet cup of cocoa after the show.',
     backstory:
       'Bertie was a night watchman at the Crown Market fireworks warehouse, which is where he got into the habit of carrying a pocketful of bottle rockets at all times. He met Hettie Forelock when she came in to buy a single sparkler for her witch’s wand and left with a husband. He has been the back half of her horse for thirty-one years, walking blind and steering by her humming. He knows perfectly well the act is his, and he would rather she never found out.',
-    look: 'A soft, round adult man in his sixties with a bald head fringed in grey, fogged round spectacles and a cozy cardigan, bent double inside the back half of a sequined panto horse costume whose tail is a fizzing bundle of sparklers and bottle rockets. A bashful, peaceful smile peeking out.',
+    look: 'A soft, round adult man in his sixties with a bald head fringed in grey, fogged round spectacles and a cozy cardigan, wearing the floppy sequined fabric back half of a two-person panto horse costume like baggy overalls, cloth hooves at his knees, its tail a fizzing bundle of sparklers and bottle rockets. A bashful smile.',
     scenes: [
-      'He shuffles blindly across a neon sewer stage bent double in the back half of the horse costume, sparkler tail fizzing, leaving a trail of colored smoke behind him.',
+      'He shuffles across a neon sewer stage in the floppy fabric back half of the horse costume, cloth hooves flapping, sparkler tail fizzing, leaving a trail of colored smoke behind him.',
       'He gives the tail a cheerful wiggle and stray sparks shoot into the crowd, singeing a startled rival while he peers out from under the sequins, apologizing.',
-      'He bends low as bottle rockets blast out of the tail in every direction, while just ahead the grinning horse head and Hettie wait, ready to zip up.',
+      'He bends low as bottle rockets blast out of the tail in every direction, while just ahead Hettie, wearing the costume’s grinning fabric front half, waits to zip up.',
     ],
   },
   {

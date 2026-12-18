@@ -1,12 +1,11 @@
 <template>
   <main class="kr-surface">
     <div
-      class="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col gap-2 overflow-hidden px-2 py-2 sm:px-4"
+      class="mx-auto flex h-full min-h-0 w-full flex-col gap-2 overflow-hidden px-2 py-2 sm:px-4"
+      :class="{ 'max-w-7xl': slug }"
     >
-      <div v-if="!slug" class="kr-panes min-h-0 grid-cols-1">
-        <div class="kr-pane-scroll">
-          <ArcadeHall />
-        </div>
+      <div v-if="!slug" class="kr-pane flex h-full min-h-0 flex-col">
+        <ArcadeHall />
       </div>
 
       <template v-else-if="meta">

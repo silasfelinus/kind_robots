@@ -17,6 +17,9 @@ import {
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
+  laundryArt,
+  laundryBackdropArt,
+  laundryLineSlots,
   WINDFALL_ART,
   COTTONGEAR_ART,
   COTTONGEAR_CODE,
@@ -139,6 +142,9 @@ import {
   calliopeRoomBackdrops,
   clocktopArt,
   clocktopBackdropArt,
+  clockSpireBackdropArt,
+  clockSpireHandArt,
+  clockSpireHandSlot,
   clocktopFaceSprite,
   clocktopGalleryBackdrops,
   clocktopGondolaSprite,
@@ -7252,6 +7258,18 @@ export class PlumberRun implements ArcadeGameInstance {
     if (gear.y >= rest) {
       gear.y = rest
       gear.drop = null
+    }
+  }
+
+  private renderLaundryLines(g: CanvasRenderingContext2D) {
+    if (this.customLevel || this.endless || this.highContrast) return
+    const art = laundryArt(this.stage.code)
+    if (!art) return
+    const sprite = keyedSprite(art.line)
+    if (!sprite) return
+    for (const { x, y, w, h } of laundryLineSlots(!!this.activePipeRoom)) {
+      if (x + w < this.camera || x > this.camera + W) continue
+      g.drawImage(sprite.canvas, x, y, w, h)
     }
   }
 
@@ -17520,6 +17538,7 @@ export class PlumberRun implements ArcadeGameInstance {
             quartz?.halls ??
             (geode && (filterBed ? geode.bed : geode.backdrop)) ??
             longDropArt(this.stage.code)?.shaft ??
+            laundryBackdropArt(this.stage.code, !!this.activePipeRoom) ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??
@@ -17530,6 +17549,11 @@ export class PlumberRun implements ArcadeGameInstance {
             lighthouseInteriorArt(this.stage.code) ??
             calliopeBackdropArt(this.stage.code) ??
             clocktopBackdropArt(this.stage.code) ??
+            clockSpireBackdropArt(
+              this.stage.code,
+              (this.camera + W / 2) / TILE,
+              this.locked && !!this.boss,
+            ) ??
             teahouseArt(this.stage.code)?.halls ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
@@ -18141,6 +18165,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWinterHazards(g)
     this.renderMiteRain(g)
     this.renderSootTide(g)
+    this.renderLaundryLines(g)
     this.renderLaundryDragon(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
@@ -21546,6 +21571,27 @@ export class PlumberRun implements ArcadeGameInstance {
         g.moveTo(p.baseX, p.baseY)
         g.lineTo(p.x + p.w / 2, p.y + 4)
         g.stroke()
+        const art =
+          p.clockHand &&
+          !this.customLevel &&
+          !this.endless &&
+          !this.highContrast
+            ? clockSpireHandArt(this.stage.code, p.clockHand.radius)
+            : null
+        const sprite = art ? keyedSprite(art) : null
+        if (sprite && p.clockHand) {
+          const slot = clockSpireHandSlot(
+            p.x + p.w / 2 - p.baseX,
+            p.y + 4 - p.baseY,
+            sprite.width / sprite.height,
+            p.clockHand.radius,
+          )
+          g.save()
+          g.translate(p.baseX, p.baseY)
+          g.rotate(slot.angle)
+          g.drawImage(sprite.canvas, slot.x, slot.y, slot.w, slot.h)
+          g.restore()
+        }
         g.fillStyle = '#f6cc83'
         g.fillRect(p.x, p.y, p.w, 6)
         g.fillStyle = '#624533'
@@ -23037,6 +23083,17 @@ export class PlumberRun implements ArcadeGameInstance {
     squash: number,
   ) {
     const top = y - 10
+    const art =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? laundryArt(this.stage.code)
+        : null
+    const sail = art ? keyedSprite(art.sail) : null
+    if (sail) {
+      g.drawImage(sail.canvas, x - 18, top, 36, 20 * squash)
+      g.fillStyle = '#e7e2d4'
+      g.fillRect(x - 18, top - 1, 36, 2)
+      return
+    }
     const belly = (7 + Math.sin(this.tick / 9 + x / 30) * 2) * squash
     const sheets = ['#f4efe2', '#9fd4e8', '#f2c46b', '#e99aa8']
     g.fillStyle = sheets[Math.floor(x / TILE) % sheets.length]!

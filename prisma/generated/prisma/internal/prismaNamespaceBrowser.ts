@@ -212,6 +212,7 @@ export const ModelName = {
   MediaEntry: 'MediaEntry',
   ResourcePreview: 'ResourcePreview',
   HybridizerFusion: 'HybridizerFusion',
+  HybridizerRequest: 'HybridizerRequest',
   HybridizerUpload: 'HybridizerUpload',
   SpaceCouchAlienGuide: 'SpaceCouchAlienGuide',
   SpaceCouchVoyageSave: 'SpaceCouchVoyageSave',
@@ -3344,6 +3345,19 @@ export const HybridizerFusionScalarFieldEnum = {
 export type HybridizerFusionScalarFieldEnum = (typeof HybridizerFusionScalarFieldEnum)[keyof typeof HybridizerFusionScalarFieldEnum]
 
 
+export const HybridizerRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fusionId: 'fusionId',
+  artJobId: 'artJobId',
+  notifiedAt: 'notifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HybridizerRequestScalarFieldEnum = (typeof HybridizerRequestScalarFieldEnum)[keyof typeof HybridizerRequestScalarFieldEnum]
+
+
 export const HybridizerUploadScalarFieldEnum = {
   id: 'id',
   ownerUserId: 'ownerUserId',
@@ -5709,6 +5723,13 @@ export const HybridizerFusionOrderByRelevanceFieldEnum = {
 } as const
 
 export type HybridizerFusionOrderByRelevanceFieldEnum = (typeof HybridizerFusionOrderByRelevanceFieldEnum)[keyof typeof HybridizerFusionOrderByRelevanceFieldEnum]
+
+
+export const HybridizerRequestOrderByRelevanceFieldEnum = {
+  fusionId: 'fusionId'
+} as const
+
+export type HybridizerRequestOrderByRelevanceFieldEnum = (typeof HybridizerRequestOrderByRelevanceFieldEnum)[keyof typeof HybridizerRequestOrderByRelevanceFieldEnum]
 
 
 export const HybridizerUploadOrderByRelevanceFieldEnum = {

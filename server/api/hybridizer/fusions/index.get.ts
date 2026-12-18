@@ -2,17 +2,9 @@ import { defineEventHandler, getQuery } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
-import { clientIngredientKey } from '~/server/utils/hybridizerFusion'
-import {
-  hybridizerArtFirstPage,
-  hybridizerArtUrl,
-} from '~/server/utils/hybridizerArt'
-import { artImageIdsWithStoredBytes } from '~/server/utils/hybridizerVersions'
-import type { Prisma } from '~/prisma/generated/prisma/client'
-import {
-  buildArtImageWhere,
-  getArtImageAccessContext,
-} from '~/server/utils/artImageAccess'
+import { hybridizerArtFirstPage } from '~/server/utils/hybridizerArt'
+import { hybridizerFusionCards } from '~/server/utils/hybridizerGallery'
+import type { HybridizerFusion, Prisma } from '~/prisma/generated/prisma/client'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -23,7 +15,12 @@ export default defineEventHandler(async (event) => {
     const visibility: Prisma.HybridizerFusionWhereInput = auth
       ? { OR: [{ isPublic: true }, { creatorUserId: auth.user.id }] }
       : { isPublic: true }
-    const status = typeof query.status === 'string' ? query.status : 'ALL'
+    const recent = query.sort === 'recent'
+    const status = recent
+      ? 'READY'
+      : typeof query.status === 'string'
+        ? query.status
+        : 'ALL'
     const search =
       typeof query.search === 'string' ? query.search.trim().slice(0, 100) : ''
     const ids =
@@ -63,25 +60,40 @@ export default defineEventHandler(async (event) => {
     const artlessWhere: Prisma.HybridizerFusionWhereInput = {
       AND: [...filters, { artImageId: null }],
     }
-    const page = hybridizerArtFirstPage(
-      await prisma.hybridizerFusion.count({ where: illustratedWhere }),
-      skip,
-      take,
-    )
-    const pageOf = (
-      slice: (typeof page)['illustrated'],
-      sliceWhere: Prisma.HybridizerFusionWhereInput,
-    ) =>
-      slice
-        ? prisma.hybridizerFusion.findMany({
-            where: sliceWhere,
-            orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-            ...slice,
-          })
-        : Promise.resolve([])
-    const [illustrated, artless, grouped, filteredTotal] = await Promise.all([
-      pageOf(page.illustrated, illustratedWhere),
-      pageOf(page.artless, artlessWhere),
+    // Recently painted first: a fusion's updatedAt moves when its newest
+    // render is delivered, so the recent sort is the lab's generation feed.
+    async function pageRecords(): Promise<HybridizerFusion[]> {
+      if (recent)
+        return prisma.hybridizerFusion.findMany({
+          where: illustratedWhere,
+          orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+          skip,
+          take,
+        })
+      const page = hybridizerArtFirstPage(
+        await prisma.hybridizerFusion.count({ where: illustratedWhere }),
+        skip,
+        take,
+      )
+      const pageOf = (
+        slice: (typeof page)['illustrated'],
+        sliceWhere: Prisma.HybridizerFusionWhereInput,
+      ) =>
+        slice
+          ? prisma.hybridizerFusion.findMany({
+              where: sliceWhere,
+              orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+              ...slice,
+            })
+          : Promise.resolve([])
+      const [illustrated, artless] = await Promise.all([
+        pageOf(page.illustrated, illustratedWhere),
+        pageOf(page.artless, artlessWhere),
+      ])
+      return [...illustrated, ...artless]
+    }
+    const [records, grouped, filteredTotal] = await Promise.all([
+      pageRecords(),
       prisma.hybridizerFusion.groupBy({
         by: ['status'],
         where: visibility,
@@ -89,7 +101,6 @@ export default defineEventHandler(async (event) => {
       }),
       prisma.hybridizerFusion.count({ where }),
     ])
-    const records = [...illustrated, ...artless]
     const countFor = (status: string) =>
       grouped.find((item) => item.status === status)?._count._all ?? 0
     const total = grouped.reduce((sum, item) => sum + item._count._all, 0)
@@ -101,64 +112,10 @@ export default defineEventHandler(async (event) => {
         countFor('QUEUED') + countFor('RENDERING') + countFor('DELIVERING'),
     }
 
-    // The shelf shows each finished hybrid's picture without a status call per
-    // card, under the same visibility rules as fusions/[id]/status.
-    const imageIds = records
-      .filter((record) => record.artImageId)
-      .map((record) => record.artImageId as number)
-    const images = imageIds.length
-      ? await prisma.artImage.findMany({
-          where: {
-            AND: [
-              { id: { in: imageIds } },
-              buildArtImageWhere(await getArtImageAccessContext(event)),
-            ],
-          },
-          select: {
-            id: true,
-            imagePath: true,
-            isPublic: true,
-            isMature: true,
-            isActive: true,
-            userId: true,
-          },
-        })
-      : []
-    const imageById = new Map(images.map((image) => [image.id, image]))
-    const storedBytes = await artImageIdsWithStoredBytes(
-      images.filter((image) => !image.imagePath).map((image) => image.id),
-    )
-    function deliverablePath(record: (typeof records)[number]) {
-      const image = record.artImageId
-        ? imageById.get(record.artImageId)
-        : undefined
-      if (!image || image.isActive === false || image.isMature === true)
-        return null
-      const visible = record.isPublic
-        ? image.isPublic === true
-        : image.userId === record.creatorUserId ||
-          image.userId === auth?.user.id
-      return visible ? hybridizerArtUrl(image, storedBytes.has(image.id)) : null
-    }
     return {
       success: true,
       meta: stats,
-      data: records.map((record) => ({
-        key: 'fusion:' + record.id,
-        title: record.title,
-        taxonomy: 'HYBRID',
-        sources: [
-          clientIngredientKey(record.leftKey),
-          clientIngredientKey(record.rightKey),
-        ],
-        depth: record.depth,
-        createdAt: record.createdAt,
-        status: record.status,
-        isPublic: record.isPublic,
-        artJobId: record.artJobId,
-        artImageId: record.artImageId,
-        imagePath: deliverablePath(record),
-      })),
+      data: await hybridizerFusionCards(event, records, auth?.user.id),
     }
   } catch (error) {
     const handled = errorHandler(error)

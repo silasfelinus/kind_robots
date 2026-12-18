@@ -222,6 +222,9 @@ import {
   SOLID_FRAGILE_ICE,
   TILE,
   CAMPAIGN,
+  PUMP_READING_ROOM,
+  PUMP_FINAL_BOOTHS,
+  PUMP_FINAL_BOOTH_ROW,
   BULWARK,
   drydockCol,
   BARON_ARENA,
@@ -18150,6 +18153,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderEcho(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
+    this.renderPumpReadingRoom(g)
+    this.renderPumpFinalBooths(g)
     this.renderThings(g)
     if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
@@ -21259,6 +21264,56 @@ export class PlumberRun implements ArcadeGameInstance {
       g.moveTo(left, axis)
       g.quadraticCurveTo((left + right) / 2, axis + sag, right, axis)
       g.stroke()
+    }
+  }
+
+  /** Procedural reading alcove remains readable before its original art arrives. */
+  private renderPumpReadingRoom(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== '8-2') return
+    const room = PUMP_READING_ROOM
+    const x = room.from * TILE
+    const w = (room.to - room.from + 1) * TILE
+    const floor = room.floor * TILE
+    if (x + w < this.camera || x > this.camera + W) return
+    g.save()
+    g.fillStyle = this.highContrast ? '#182432' : '#59434e'
+    g.fillRect(x, floor - 72, w, 72)
+    g.fillStyle = '#bd8a51'
+    g.fillRect(x, floor - 72, w, 4)
+    for (const offset of [4, w - 34]) {
+      g.fillStyle = '#342b3a'
+      g.fillRect(x + offset, floor - 57, 30, 50)
+      for (const shelf of [0, 22]) {
+        for (let book = 0; book < 5; book++) {
+          g.fillStyle = ['#f0bf72', '#8cd1cb', '#da8997'][book % 3]!
+          g.fillRect(x + offset + 3 + book * 5, floor - 54 + shelf, 3, 16)
+        }
+        g.fillStyle = '#bd8a51'
+        g.fillRect(x + offset, floor - 36 + shelf, 30, 3)
+      }
+    }
+    this.text(g, 'READING ROOM', x + w / 2, floor - 80, 11, '#fff0bb')
+    g.restore()
+  }
+
+  private renderPumpFinalBooths(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== '8-2') return
+    const floor = (PUMP_FINAL_BOOTH_ROW + 1) * TILE
+    for (const [index, booth] of PUMP_FINAL_BOOTHS.entries()) {
+      const x = (booth.col + 0.5) * TILE
+      if (x + TILE < this.camera || x - TILE > this.camera + W) continue
+      const broken = booth.stock === null
+      g.fillStyle = this.highContrast ? '#111' : '#403648'
+      g.fillRect(x - 14, floor - 57, 28, 55)
+      g.strokeStyle = broken ? '#ff9b8d' : '#f4d17c'
+      g.lineWidth = 2
+      g.strokeRect(x - 14, floor - 57, 28, 55)
+      this.text(g, String(index + 1), x, floor - 43, 10)
+      if (broken) {
+        this.text(g, '×', x, floor - 18, 23, '#ff9b8d')
+        this.text(g, 'BROKEN BELLOWS', x, floor - 70, 10, '#ffb7a8')
+        this.text(g, 'CHECK RESERVE', x, floor - 83, 9, '#fff0bb')
+      }
     }
   }
 

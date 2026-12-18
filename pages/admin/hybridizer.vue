@@ -637,16 +637,20 @@
           </button>
         </div>
         <div v-if="drawer === 'atlas'" class="atlas-summary" role="status">
-          <span
-            ><strong>{{ lab.discoveryTotal ?? lab.discoveries.length }}</strong>
-            saved</span
-          >
-          <span
-            ><strong>{{ lab.readyTotal }}</strong> art-ready</span
-          >
-          <span
-            ><strong>{{ lab.renderingTotal }}</strong> rendering</span
-          >
+          <template v-if="atlasStatus !== 'MINE' && atlasStatus !== 'RECENT'">
+            <span
+              ><strong>{{
+                lab.discoveryTotal ?? lab.discoveries.length
+              }}</strong>
+              saved</span
+            >
+            <span
+              ><strong>{{ lab.readyTotal }}</strong> art-ready</span
+            >
+            <span
+              ><strong>{{ lab.renderingTotal }}</strong> rendering</span
+            >
+          </template>
           <span class="atlas-shown"
             >{{ lab.atlasEntries.length }} of
             {{ lab.atlasFilteredTotal }} shown</span

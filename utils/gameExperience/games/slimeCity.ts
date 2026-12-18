@@ -7,6 +7,65 @@ export const SLIME_CITY_EXPERIENCE: GameExperience = {
   introMode: 'page',
   introVersion: 1,
   pageOwnsHelp: true,
+  guide: {
+    label: 'How to play Slime City',
+    welcome: {
+      speaker: 'Auditor Prime Gilt',
+      line: 'Welcome to my little corner of the ledger. Six crews, five alleys, and one boss who has to hit zero. I will keep the books.',
+    },
+    steps: [
+      {
+        key: 'win',
+        title: 'Knock the rival boss to zero',
+        body: 'Both bosses start at 40. A ready fighter facing an empty, untrapped alley hits the rival boss. If both survive round 24, the higher boss life wins.',
+        image:
+          '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp',
+        imageAlt: 'A neon gutter alley in Slime City',
+        icon: 'kind-icon:cat',
+      },
+      {
+        key: 'plays',
+        title: 'Two plays, then FIGHT',
+        body: 'Drag a card onto a glowing alley, or tap the card and then the alley. Make two plays a turn, then press FIGHT. A card marked 2 PLAYS uses both.',
+        image: '/slime-city/tutorial/two-plays.webp',
+        imageAlt: 'Two cards being played into glowing alleys',
+      },
+      {
+        key: 'first',
+        title: 'The opener gets one play',
+        body: 'Whoever opens the match plays one card on that first turn. After that, both crews get two.',
+        image: '/slime-city/tutorial/first-turn.webp',
+        imageAlt: 'The first turn of a match with one card played',
+      },
+      {
+        key: 'stats',
+        title: 'Attack and toughness',
+        body: '⚔ is the damage a fighter deals and ♥ is the damage it can take. On FIGHT, every fighter strikes straight across its alley.',
+        image: '/slime-city/tutorial/attack-toughness.webp',
+        imageAlt: 'A fighter card with its attack and toughness marked',
+      },
+      {
+        key: 'ready',
+        title: 'Fresh fighters wait a turn',
+        body: 'A fighter marked ⏳ NEW can block but not strike. From its second turn it fights or uses its TAP power. AMBUSH lets it strike at once.',
+        image: '/slime-city/tutorial/fighters-wait.webp',
+        imageAlt: 'A newly played fighter waiting with an hourglass',
+      },
+      {
+        key: 'evolve',
+        title: 'Cards evolve as you play them',
+        body: 'Each play levels that card up for the match, up to LV 3, with stronger stats and new art. Tap a card and use the LV tabs to preview it.',
+        image: '/slime-city/tutorial/evolve.webp',
+        imageAlt: 'A card shown at three evolution levels',
+      },
+      {
+        key: 'modes',
+        title: 'VS, TOWER and COLLECTION',
+        body: 'VS is a quick match against the CPU or a friend. TOWER is a twelve-floor climb. COLLECTION builds 20-card decks. Bounties on the Slime Board pay Meat.',
+        icon: 'kind-icon:trophy',
+      },
+    ],
+  },
   loading: {
     heading: 'Entering Slime City...',
     messages: [

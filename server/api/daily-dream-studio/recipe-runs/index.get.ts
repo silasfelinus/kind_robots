@@ -4,7 +4,11 @@ import {
   dailyDreamDraftWhere,
   requireDailyDreamMember,
 } from '~/server/utils/dailyDreamRequests'
-import { assertDailyDreamRunReplay } from '~/server/utils/dailyDreamChainRunContract'
+import {
+  assertDailyDreamRunReplay,
+  planInitialDailyDreamMaterializeUnits,
+  type FrozenDailyDreamRun,
+} from '~/server/utils/dailyDreamChainRunContract'
 import { summarizeDailyDreamPreparedRun } from '~/utils/dailyDreamPreparedRuns'
 import { errorHandler } from '~/server/utils/error'
 import {
@@ -44,6 +48,15 @@ export default defineEventHandler(async (event) => {
     const items = rows.slice(0, PAGE_SIZE).map((row) => {
       assertDailyDreamRunReplay(row, row.requestKey, row.requestDigest)
       const summary = summarizeDailyDreamPreparedRun(row)
+      if (
+        planInitialDailyDreamMaterializeUnits(
+          row.snapshot as FrozenDailyDreamRun,
+        ).length !== summary.materializationUnits
+      )
+        throw createError({
+          statusCode: 409,
+          message: 'Frozen recipe materialization receipt changed.',
+        })
       if (summary.sheetExecutable && row.status === 'ACTIVE') {
         const unit = readSheetSnapshot(row).execution?.units.at(-1)
         if (unit && unit.deliveredArtImageId === null)

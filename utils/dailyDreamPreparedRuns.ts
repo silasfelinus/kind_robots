@@ -23,9 +23,44 @@ export type DailyDreamPreparedRunSummary = {
   sourceCount: number
   maxArtifacts: number
   sheetExecutable: boolean
+  materializationUnits: number
   deliveredViews: number
   remainingRetries: number | null
   currentView?: DailyDreamCurrentView | null
+}
+
+function initialMaterializationUnits(recipe: Record<string, unknown>) {
+  if (!Array.isArray(recipe.steps) || !Array.isArray(recipe.sources)) return 0
+  const sources = new Map(
+    recipe.sources.map((value) => {
+      const source = record(value)
+      return [source.key, source] as const
+    }),
+  )
+  return recipe.steps.reduce<number>((total, value) => {
+    const step = record(value)
+    const subject = record(step.subject ?? {})
+    const source = sources.get(subject.key)
+    if (
+      step.operation !== 'materialize' ||
+      subject.from !== 'source' ||
+      !source ||
+      source.mode !== 'approved-pitches'
+    )
+      return total
+    const ids = source.ids
+    const variants = step.variants
+    if (
+      !Array.isArray(ids) ||
+      !ids.length ||
+      ids.length > 100 ||
+      !Number.isSafeInteger(variants) ||
+      (variants as number) < 1 ||
+      (variants as number) > 20
+    )
+      throw new Error('Invalid approved-pitch materialization receipt.')
+    return total + ids.length * (variants as number)
+  }, 0)
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -82,6 +117,7 @@ export function summarizeDailyDreamPreparedRun(
     0,
   )
   const maxArtifacts = count(snapshot.maxArtifacts, 1)
+  const materializationUnits = initialMaterializationUnits(recipe)
   const step = record(recipe.steps[0] ?? {})
   const source = Array.isArray(recipe.sources)
     ? record(recipe.sources[0] ?? {})
@@ -155,6 +191,7 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount,
     maxArtifacts,
     sheetExecutable,
+    materializationUnits,
     deliveredViews,
     remainingRetries,
   }

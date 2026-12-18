@@ -116,7 +116,14 @@
           </p>
         </div>
         <p v-else-if="row.status === 'PREPARED'" class="opacity-70">
-          Plan saved; execution for this recipe is not available yet.
+          <template v-if="row.materializationUnits">
+            {{ row.materializationUnits }} approved-pitch
+            {{ row.materializationUnits === 1 ? 'resource' : 'resources' }}
+            frozen; catalog materialization is the next dependency.
+          </template>
+          <template v-else>
+            Plan saved; execution for this recipe is not available yet.
+          </template>
         </p>
         <button
           v-if="

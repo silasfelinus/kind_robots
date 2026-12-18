@@ -495,7 +495,7 @@ export function artJobMeshSummary(
           : 'Claimed by relay · stage not yet reported'
         : job.status === 'DONE'
           ? verified
-            ? 'Delivery verified · awaiting catalog approval'
+            ? 'Delivery verified'
             : 'Completed · delivery receipt unavailable'
           : job.status === 'FAILED'
             ? 'Failed'

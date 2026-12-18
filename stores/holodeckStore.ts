@@ -13,6 +13,25 @@ import {
   placementLiveUrl,
 } from '@/utils/projectPlacements'
 
+type HolodeckMeshShowcase = {
+  jobId: number
+  attempt: number
+  requestKey: string | null
+  referenceArtImageId: number
+  profile: string
+  bytes: number
+  sha256: string
+  completedAt: string
+  isMature: boolean
+  catalog: {
+    title: string
+    isPublic: boolean
+    approvedAt: string
+  } | null
+}
+
+const MESH_SHOWCASE_MAX_BYTES = 64 * 1024 * 1024
+
 const IDENTITY_ART = { threshold: 289466, picker: 289467 } as const
 type IdentitySlot = keyof typeof IDENTITY_ART
 
@@ -29,6 +48,9 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     picker: '',
   })
   const showThreshold = ref(true)
+  const meshShowcase = ref<HolodeckMeshShowcase | null>(null)
+  const meshUrl = ref('')
+  const meshState = ref<'idle' | 'loading' | 'ready' | 'none' | 'error'>('idle')
   const projectReceipt = ref<
     'checking' | 'verified' | 'mismatch' | 'unavailable'
   >('unavailable')
@@ -125,6 +147,54 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     )
   }
 
+  async function loadMeshShowcase(
+    version: number,
+    actor: number,
+    token: string,
+  ) {
+    meshState.value = 'loading'
+    try {
+      const result = await performFetch<HolodeckMeshShowcase[]>(
+        '/api/art/queue/mesh-showcase',
+        { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
+      )
+      if (!currentRequest(version, actor)) return
+      const item = result.success ? result.data?.[0] : undefined
+      if (!item || item.bytes > MESH_SHOWCASE_MAX_BYTES) {
+        meshState.value = 'none'
+        return
+      }
+      const response = await fetch(`/api/art/queue/${item.jobId}/mesh`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(60000),
+      })
+      if (
+        !currentRequest(version, actor) ||
+        !response.ok ||
+        !/^model\/gltf-binary(;|$)/i.test(
+          response.headers.get('content-type') || '',
+        )
+      ) {
+        if (currentRequest(version, actor)) meshState.value = 'error'
+        return
+      }
+      const blob = await response.blob()
+      if (!currentRequest(version, actor)) return
+      if (blob.size !== item.bytes) {
+        meshState.value = 'error'
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      ownedUrls.add(url)
+      meshShowcase.value = item
+      meshUrl.value = url
+      meshState.value = 'ready'
+    } catch {
+      if (currentRequest(version, actor)) meshState.value = 'error'
+    }
+  }
+
   const selected = computed(
     () => locations.value.find((item) => item.id === selectedId.value) ?? null,
   )
@@ -157,6 +227,9 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     for (const url of ownedUrls) URL.revokeObjectURL(url)
     ownedUrls.clear()
     identityArt.value = { threshold: '', picker: '' }
+    meshShowcase.value = null
+    meshUrl.value = ''
+    meshState.value = 'idle'
     showThreshold.value = true
     locations.value = []
     selectedId.value = null
@@ -191,6 +264,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     loading.value = true
     void loadIdentityArt(version, actor)
     void verifyProjectPresentation(version, actor)
+    void loadMeshShowcase(version, actor, token)
     try {
       const result = await performFetch<
         DreamWithRelations[],
@@ -234,6 +308,9 @@ export const useHolodeckStore = defineStore('holodeck', () => {
   return {
     locations,
     identityArt,
+    meshShowcase,
+    meshUrl,
+    meshState,
     projectReceipt,
     showThreshold,
     selected,

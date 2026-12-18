@@ -54,6 +54,9 @@ const MAX_STUDY_DEPTH = 4
 const MAX_SHELF = 10000
 const PAGE_SIZE = 120
 
+export type HybridizerAtlasFilter =
+  'ALL' | 'MINE' | 'RECENT' | 'READY' | 'IN_PROGRESS' | 'OTHER'
+
 type AtlasMeta = {
   total: number
   ready: number
@@ -314,7 +317,7 @@ export const useHybridizerStore = defineStore('hybridizer', () => {
 
   async function loadAtlas(
     reset = true,
-    filter: 'ALL' | 'READY' | 'IN_PROGRESS' | 'OTHER' = 'ALL',
+    filter: HybridizerAtlasFilter = 'ALL',
     search = '',
   ) {
     const signature = filter + ':' + search.trim()
@@ -337,11 +340,14 @@ export const useHybridizerStore = defineStore('hybridizer', () => {
       const params = new URLSearchParams({
         take: String(PAGE_SIZE),
         skip: String(skip),
-        status: filter,
         search: search.trim().slice(0, 100),
       })
+      if (filter === 'RECENT') params.set('sort', 'recent')
+      else if (filter !== 'MINE') params.set('status', filter)
       const response = await performFetch<HybridizerDiscovery[], AtlasMeta>(
-        '/api/hybridizer/fusions?' + params,
+        (filter === 'MINE'
+          ? '/api/hybridizer/fusions/mine?'
+          : '/api/hybridizer/fusions?') + params,
       )
       if (
         requestId !== atlasRequestSerial ||

@@ -89,6 +89,17 @@
       <p v-else-if="selected?.status === 'RUNNING'" class="text-xs opacity-70">
         Rendering in progress. The worker must finish or acknowledge a stop.
       </p>
+      <button
+        v-else-if="
+          selected && ['FAILED', 'CANCELLED'].includes(selected.status)
+        "
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="retryLoading || !!video.pendingSubmissionKey"
+        @click="loadRetryDraft(selected.id)"
+      >
+        {{ retryLoading ? 'Loading retry draft…' : 'Retry as draft' }}
+      </button>
       <p v-if="video.history.error" class="text-error text-sm" role="alert">
         {{ video.history.error }}
       </p>
@@ -103,6 +114,23 @@
       class="kr-panel-tint-compact flex flex-col gap-3"
       @submit.prevent="submit"
     >
+      <div
+        v-if="retryJobId !== null"
+        class="rounded-xl border border-info/40 p-2 text-xs"
+      >
+        Draft from render #{{ retryJobId }}. Review before queueing a new clip.
+        <p v-if="retryRequiresReference && !reference">
+          Select a reference image again; the original image is not
+          automatically reused.
+        </p>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          @click="resetRetryDraft"
+        >
+          Start new draft
+        </button>
+      </div>
       <label class="text-sm font-semibold" for="private-video-prompt">
         Motion prompt
       </label>
@@ -200,7 +228,7 @@
           v-model="mature"
           type="checkbox"
           class="toggle toggle-sm"
-          :disabled="referenceMature"
+          :disabled="referenceMature || retryMature"
         />
         Mature content
       </label>
@@ -264,6 +292,11 @@ const preset = ref<PrivateVideoPreset>('wan-startup-webm')
 const mature = ref(false)
 const loadingReference = ref(false)
 const error = ref('')
+const retryJobId = ref<number | null>(null)
+const retryRequiresReference = ref(false)
+const retryMature = ref(false)
+const retryLoading = ref(false)
+let retryRevision = 0
 let referenceRevision = 0
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -300,6 +333,9 @@ const canSubmit = computed(
     allowed.value &&
     !!prompt.value.trim() &&
     !loadingReference.value &&
+    !retryLoading.value &&
+    (!retryRequiresReference.value || !!reference.value) &&
+    (!retryMature.value || (mature.value && canUseMature.value)) &&
     !video.pendingSubmissionKey &&
     (!mature.value || canUseMature.value) &&
     (!referenceMature.value || (mature.value && canUseMature.value)),
@@ -384,6 +420,61 @@ async function chooseReference(event: Event) {
   }
 }
 
+function resetRetryDraft() {
+  retryRevision += 1
+  retryLoading.value = false
+  retryJobId.value = null
+  retryRequiresReference.value = false
+  retryMature.value = false
+  prompt.value = ''
+  mature.value = false
+  clearReference()
+  error.value = ''
+}
+
+async function loadRetryDraft(id: number) {
+  if (!allowed.value || retryLoading.value || video.pendingSubmissionKey) return
+  const revision = ++retryRevision
+  const account = user.user?.id
+  const before = [
+    prompt.value,
+    preset.value,
+    mature.value,
+    referenceRevision,
+  ] as const
+  retryLoading.value = true
+  error.value = ''
+  try {
+    const draft = await video.loadPrivateRetryDraft(id)
+    if (
+      revision !== retryRevision ||
+      !allowed.value ||
+      user.user?.id !== account ||
+      selected.value?.id !== id ||
+      prompt.value !== before[0] ||
+      preset.value !== before[1] ||
+      mature.value !== before[2] ||
+      referenceRevision !== before[3]
+    )
+      return
+    if (!draft || (draft.isMature && !canUseMature.value)) {
+      error.value = 'This render cannot be restored as a private retry draft.'
+      return
+    }
+    clearReference()
+    retryJobId.value = id
+    retryRequiresReference.value = draft.requiresReference
+    retryMature.value = draft.isMature
+    prompt.value = draft.promptString
+    preset.value = draft.presetId
+    mature.value = draft.isMature
+  } catch {
+    if (revision === retryRevision) error.value = 'Retry draft unavailable.'
+  } finally {
+    if (revision === retryRevision) retryLoading.value = false
+  }
+}
+
 async function submit() {
   if (!canSubmit.value) return
   error.value = ''
@@ -407,17 +498,15 @@ function chooseClip(event: Event) {
 watch(
   () => [user.user?.id, allowed.value, canUseMature.value],
   () => {
-    prompt.value = ''
-    mature.value = false
+    resetRetryDraft()
     recentVisible.value = false
-    error.value = ''
-    clearReference()
   },
   { flush: 'sync' },
 )
 watch(
   () => props.initialPrompt,
   (value) => {
+    resetRetryDraft()
     prompt.value = value
   },
 )
@@ -428,7 +517,7 @@ onMounted(() => {
   }, 5000)
 })
 onBeforeUnmount(() => {
-  clearReference()
+  resetRetryDraft()
   recentVisible.value = false
   if (timer) clearInterval(timer)
 })

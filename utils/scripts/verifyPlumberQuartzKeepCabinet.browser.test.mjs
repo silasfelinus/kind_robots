@@ -9,32 +9,82 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 const longDrop = batch === 'long-drop'
 const neon = batch === 'neon-tiles'
-const course = neon ? 'Neon Tiles' : longDrop ? 'The Long Drop' : 'Quartz Keep'
-const names = neon
-  ? [
-      'neon-tiles-rooftops-backdrop',
-      'neon-tiles-attic-laundries-interior',
-      'neon-tiles-noodle-awning',
-      'neon-tiles-water-tank',
-      'neon-tiles-lantern-string',
-    ]
-  : longDrop
-    ? [
-        'long-drop-shaft',
-        'long-drop-side-cave',
-        'long-drop-crystal-floor',
-        'long-drop-wind-vent',
-        'long-drop-mid-ledge',
-      ]
-    : [
-        'quartz-keep-backdrop',
-        'quartz-keep-cutting-room',
-        'quartz-keep-warden',
-        'quartz-keep-ledge',
-        'quartz-keep-bell',
-      ]
+const chimney = batch === 'chimney-chase'
+const tea = batch === 'teahouse'
+const laundry = batch === 'laundry'
+const clock = batch === 'clock-spire'
+const course = laundry
+  ? 'Laundry Line Leap'
+  : clock
+    ? 'Market Clock Spire'
+    : tea
+      ? 'Paper Lantern Teahouse'
+      : chimney
+        ? 'Chimney Lantern Chase'
+        : neon
+          ? 'Neon Tiles'
+          : longDrop
+            ? 'The Long Drop'
+            : 'Quartz Keep'
+const chimneyNames = [
+  'chimney-chase-rooftop-backdrop',
+  'chimney-chase-bell-roof',
+  'chimney-chase-soot-crest',
+  'chimney-chase-rising-lantern',
+  'chimney-chase-flue-facade',
+]
+const teaNames = [
+  'teahouse-paper-halls',
+  'teahouse-sliding-screen',
+  'teahouse-garden-pavilion',
+  'teahouse-shadow-cabinet',
+  'teahouse-whistle-kettle',
+]
+const laundryNames = [
+  'laundry-line-rooftops',
+  'laundry-drying-loft',
+  'laundry-washing-line',
+  'laundry-floating-sail',
+]
+const clockNames = [
+  'clock-spire-clock-face',
+  'clock-spire-minute-hand',
+  'clock-spire-hour-hand',
+  'clock-spire-bell-cage',
+]
+const names = laundry
+  ? laundryNames
+  : clock
+    ? clockNames
+    : tea
+      ? teaNames
+      : chimney
+        ? chimneyNames
+        : neon
+          ? [
+              'neon-tiles-rooftops-backdrop',
+              'neon-tiles-attic-laundries-interior',
+              'neon-tiles-noodle-awning',
+              'neon-tiles-water-tank',
+              'neon-tiles-lantern-string',
+            ]
+          : longDrop
+            ? [
+                'long-drop-shaft',
+                'long-drop-side-cave',
+                'long-drop-crystal-floor',
+                'long-drop-wind-vent',
+                'long-drop-mid-ledge',
+              ]
+            : [
+                'quartz-keep-backdrop',
+                'quartz-keep-cutting-room',
+                'quartz-keep-warden',
+                'quartz-keep-ledge',
+                'quartz-keep-bell',
+              ]
 const shots =
-  longDrop || neon
+  longDrop || neon || chimney || tea || laundry || clock
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -97,7 +147,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -169,23 +219,160 @@ try {
           game.mode = 'map'
           const drop = name.startsWith('long-drop-')
           const neon = name.startsWith('neon-tiles-')
-          game.mapNodeId = neon ? '7-1' : drop ? '6-4' : '6-f'
+          const chimney = name.startsWith('chimney-chase-')
+          const tea = name.startsWith('teahouse-')
+          const laundry = name.startsWith('laundry-')
+          const clock = name.startsWith('clock-spire-')
+          game.mapNodeId = laundry
+            ? '7-4'
+            : clock
+              ? '7-castle'
+              : tea
+                ? '7-h'
+                : chimney
+                  ? '7-2'
+                  : neon
+                    ? '7-1'
+                    : drop
+                      ? '6-4'
+                      : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            neon
-              ? game.stage?.code !== '7-1'
-              : drop
-                ? game.stage?.code !== '6-drop'
-                : game.stage?.code !== '6-f' ||
-                  game.boss?.name !== 'The Echo Warden'
+            laundry
+              ? game.stage?.code !== '7-laundry'
+              : clock
+                ? game.stage?.code !== '7-4'
+                : tea
+                  ? game.stage?.code !== '7-h'
+                  : chimney
+                    ? game.stage?.code !== '7-2'
+                    : neon
+                      ? game.stage?.code !== '7-1'
+                      : drop
+                        ? game.stage?.code !== '6-drop'
+                        : game.stage?.code !== '6-f' ||
+                          game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (laundry) {
+            if (name === 'laundry-drying-loft') {
+              const room = game.pipeRooms[0]
+              if (!room) throw new Error('Missing drying loft')
+              game.hero.x = (room.left + room.right) / 2
+              game.hero.y = room.bottom - 32
+              if (!game.activePipeRoom) throw new Error('Not inside loft')
+            } else if (name === 'laundry-floating-sail') {
+              const sail = game.wildwater.washdayWind.sails[0]
+              const x = (sail.col + 0.5) * 16
+              const y = sail.row * 16 + 10
+              game.wildwaterActive = true
+              game.springs.push({
+                x,
+                y,
+                squash: 0,
+                sail: { baseY: y, phase: 0 },
+              })
+              game.hero.x = x
+              game.hero.y = y - 30
+            } else {
+              // First rooftop gap, with a one-way washing line at row 17.
+              game.hero.x = 42 * 16
+              game.hero.y = 20 * 16 - 20
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (clock) {
+            if (name === 'clock-spire-bell-cage') {
+              if (!game.boss) throw new Error('Missing Umbrella Dragon')
+              game.locked = true
+              game.hero.x = game.boss.home
+              game.hero.y = game.boss.floor - 20
+            } else {
+              const mechanism = game.wildwater.clockHands
+              if (!mechanism) throw new Error('Missing clock hands')
+              game.hero.x = (mechanism.col + 0.5) * 16
+              game.hero.y = mechanism.row * 16 - 20
+              if (name !== 'clock-spire-clock-face') {
+                game.wildwaterActive = true
+                game.startClockHands(mechanism)
+                for (const deck of game.platforms.filter((p) => p.clockHand)) {
+                  const pos = game.platformAt(deck, game.tick + 45)
+                  deck.x = pos.x
+                  deck.y = pos.y
+                }
+              }
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (tea) {
+            const roomName = {
+              'teahouse-paper-halls': 'Lantern Foyer',
+              'teahouse-sliding-screen': 'Lantern Foyer',
+              'teahouse-garden-pavilion': 'Garden Pavilion',
+              'teahouse-shadow-cabinet': 'Shadow Cabinet',
+              'teahouse-whistle-kettle': 'Whistling Screen',
+            }[name]
+            const index = game.mazeRooms.findIndex(
+              (room) => room.name === roomName,
+            )
+            if (index < 0) throw new Error('Missing Teahouse room')
+            const room = game.mazeRooms[index]
+            const col =
+              room.col +
+              room.entry +
+              (name === 'teahouse-shadow-cabinet'
+                ? 8.5
+                : name === 'teahouse-whistle-kettle'
+                  ? -3.5
+                  : 0.5)
+            game.hushRoom = index
+            game.hero.x = col * 16
+            game.hero.y = 21 * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (chimney) {
+            const chase = game.sootChaseDef
+            if (!chase) throw new Error('Missing chimney chase definition')
+            const focus = (col, row) => {
+              game.hero.x = (col + 0.5) * 16
+              game.hero.y = row * 16 - 20
+            }
+            if (name === 'chimney-chase-bell-roof') {
+              focus(chase.bell, 15)
+            } else if (name === 'chimney-chase-flue-facade') {
+              focus(chase.from + 40, 10)
+            } else if (name === 'chimney-chase-rising-lantern') {
+              const swarm = game.wildwater.lanternsFly[0]
+              game.wildwaterActive = true
+              focus(swarm.col, 14)
+            } else {
+              focus(chase.from + 12, 21)
+              if (name === 'chimney-chase-soot-crest') game.sootTideY = 19 * 16
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (neon) {
             // Stage columns from savePlumberLevels.ts: rooftops from 430 in
             // 40-column modules on roof row 21; the attic laundries chamber

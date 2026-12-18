@@ -1,7 +1,7 @@
 <!-- /components/art/artjob-queue-groups.vue -->
 <template>
   <section
-    class="@container grid min-w-0 gap-2 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
+    class="grid min-w-0 gap-2 rounded-2xl border border-base-300 bg-base-100 p-2 shadow-sm"
     aria-label="Pending ArtJob groups"
   >
     <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -61,16 +61,16 @@
     </p>
 
     <ul
-      v-else
-      class="grid max-h-[26rem] min-w-0 grid-cols-1 content-start gap-2 overflow-y-auto pr-1 @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-3 @min-[64rem]:grid-cols-4"
+      v-else-if="summary?.groups.length"
+      class="grid h-[clamp(12rem,30dvh,20rem)] min-w-0 snap-x auto-cols-max grid-flow-col gap-2 overflow-x-auto overflow-y-hidden pb-1"
     >
       <li
         v-for="group in summary?.groups ?? []"
         :key="group.name"
-        class="flex min-w-0 flex-col gap-2 rounded-xl border border-base-300 bg-base-200/30 p-2"
+        class="flex h-full w-[calc(100vw-5rem)] min-w-0 snap-start overflow-hidden rounded-2xl border border-base-300 bg-base-200/30 sm:w-auto"
       >
         <div
-          class="relative aspect-[16/9] max-h-44 w-full overflow-hidden rounded-lg bg-base-200"
+          class="relative aspect-square h-full max-w-[50%] shrink-0 overflow-hidden bg-base-200 sm:max-w-none"
         >
           <img
             v-if="previewSrc(group)"
@@ -84,7 +84,7 @@
           />
           <div
             v-else
-            class="flex h-full flex-col items-center justify-center gap-1 text-xs text-base-content/60"
+            class="flex h-full flex-col items-center justify-center gap-1 p-2 text-center text-xs text-base-content/60"
           >
             <icon name="kind-icon:image" class="text-3xl" />
             {{
@@ -93,13 +93,19 @@
           </div>
           <span
             v-if="previewSrc(group)"
-            class="absolute bottom-1 left-1 rounded-full bg-base-100/90 px-2 py-1 text-[10px]"
+            class="absolute bottom-1 left-1 rounded-full bg-base-100/90 px-2 py-0.5 text-[10px]"
           >
             Latest · #{{ group.preview?.jobId }}
           </span>
         </div>
-        <div class="grid gap-1">
-          <span class="break-words text-sm font-bold" :title="group.name">
+
+        <div
+          class="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5 sm:w-48 sm:flex-none"
+        >
+          <span
+            class="line-clamp-2 break-words text-sm font-black"
+            :title="group.name"
+          >
             {{ group.name }}
           </span>
           <span class="text-[11px] text-base-content/60">
@@ -108,51 +114,54 @@
             {{
               formatArtJobPriorityRange(group.minPriority, group.maxPriority)
             }}
-            · #{{ group.oldestJobId }}–#{{ group.newestJobId }}
           </span>
-        </div>
+          <span class="font-mono text-[10px] text-base-content/45">
+            #{{ group.oldestJobId }}–#{{ group.newestJobId }}
+          </span>
 
-        <div class="mt-auto flex flex-wrap items-center gap-1">
-          <button
-            v-for="preset in presets"
-            :key="preset.label"
-            type="button"
-            class="kr-btn-xs-2xl"
-            :class="preset.className"
-            :disabled="isBusy(group.name) || isAt(group, preset.priority)"
-            :title="`Set all ${group.count} pending ${group.name} jobs to priority ${preset.priority}`"
-            @click="apply(group.name, preset.priority)"
-          >
-            {{ preset.label }} ({{ preset.priority }})
-          </button>
-
-          <form
-            class="flex w-full items-center gap-1"
-            @submit.prevent="applyDraft(group.name)"
-          >
-            <input
-              v-model="drafts[group.name]"
-              type="number"
-              inputmode="numeric"
-              step="1"
-              :min="MIN_ART_JOB_PRIORITY"
-              :max="MAX_ART_JOB_PRIORITY"
-              :placeholder="String(group.maxPriority)"
-              class="input input-bordered input-xs w-20 rounded-2xl font-mono"
-              :aria-label="`Priority for every pending ${group.name} job`"
-              :title="`Priority from ${MIN_ART_JOB_PRIORITY} to ${MAX_ART_JOB_PRIORITY}; higher jobs run first`"
-            />
+          <div class="mt-auto grid gap-1">
             <button
-              type="submit"
-              class="kr-btn-xs-2xl btn-accent"
-              :disabled="
-                isBusy(group.name) || draftPriority(group.name) === null
-              "
+              v-for="preset in presets"
+              :key="preset.label"
+              type="button"
+              class="kr-btn-xs-2xl justify-between"
+              :class="preset.className"
+              :disabled="isBusy(group.name) || isAt(group, preset.priority)"
+              :title="`Set all ${group.count} pending ${group.name} jobs to priority ${preset.priority}`"
+              @click="apply(group.name, preset.priority)"
             >
-              <span v-if="isBusy(group.name)" class="kr-spinner-xs" />
-              Set all
+              <span>{{ preset.label }}</span>
+              <span class="font-mono opacity-70">{{ preset.priority }}</span>
             </button>
-          </form>
+
+            <form
+              class="flex items-center gap-1"
+              @submit.prevent="applyDraft(group.name)"
+            >
+              <input
+                v-model="drafts[group.name]"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                :min="MIN_ART_JOB_PRIORITY"
+                :max="MAX_ART_JOB_PRIORITY"
+                :placeholder="String(group.maxPriority)"
+                class="input input-bordered input-xs w-0 min-w-0 flex-1 rounded-2xl font-mono"
+                :aria-label="`Priority for every pending ${group.name} job`"
+                :title="`Priority from ${MIN_ART_JOB_PRIORITY} to ${MAX_ART_JOB_PRIORITY}; higher jobs run first`"
+              />
+              <button
+                type="submit"
+                class="kr-btn-xs-2xl btn-accent"
+                :disabled="
+                  isBusy(group.name) || draftPriority(group.name) === null
+                "
+              >
+                <span v-if="isBusy(group.name)" class="kr-spinner-xs" />
+                Set all
+              </button>
+            </form>
+          </div>
         </div>
       </li>
     </ul>

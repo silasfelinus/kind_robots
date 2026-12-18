@@ -9,41 +9,82 @@ import { fetchPinnedArtFile } from './fetchPinnedArtFile.mjs'
 
 const batch = process.env.PLUMBER_ART_BATCH ?? 'quartz-keep'
 assert.ok(
-  ['quartz-keep', 'long-drop', 'long-drop-shaft-review', 'neon-tiles'].includes(
-    batch,
-  ),
+  [
+    'quartz-keep',
+    'long-drop',
+    'long-drop-shaft-review',
+    'neon-tiles',
+    'chimney-chase',
+    'teahouse',
+    'laundry',
+    'clock-spire',
+  ].includes(batch),
 )
 const root =
   process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const token = process.env.KR_API_TOKEN
 assert.ok(root && token, 'Original-art audit requires its private inputs')
 const origin = 'https://kindrobots.org'
+const chimneyAssets = [
+  ['chimney-chase-rooftop-backdrop', 83976, 290185],
+  ['chimney-chase-bell-roof', 83978, 290285],
+  ['chimney-chase-soot-crest', 83979, 290286],
+  ['chimney-chase-rising-lantern', 83980, 290287],
+  ['chimney-chase-flue-facade', 84022, 290311],
+]
+const teahouseAssets = [
+  ['teahouse-paper-halls', 84082, 290382],
+  ['teahouse-sliding-screen', 84077, 290367],
+  ['teahouse-garden-pavilion', 84078, 290368],
+  ['teahouse-shadow-cabinet', 84079, 290369],
+  ['teahouse-whistle-kettle', 84080, 290370],
+]
+const laundryAssets = [
+  ['laundry-line-rooftops', 84058, 290348],
+  ['laundry-drying-loft', 84059, 290349],
+  ['laundry-washing-line', 84060, 290350],
+  ['laundry-floating-sail', 84061, 290351],
+]
+const clockAssets = [
+  ['clock-spire-clock-face', 84062, 290352],
+  ['clock-spire-minute-hand', 84063, 290353],
+  ['clock-spire-hour-hand', 84064, 290354],
+  ['clock-spire-bell-cage', 84065, 290355],
+]
 const assets =
-  batch === 'neon-tiles'
-    ? [
-        ['neon-tiles-rooftops-backdrop', 83865, 290115],
-        ['neon-tiles-attic-laundries-interior', 83866, 290116],
-        ['neon-tiles-noodle-awning', 83867, 290117],
-        ['neon-tiles-water-tank', 83868, 290118],
-        ['neon-tiles-lantern-string', 83869, 290119],
-      ]
-    : batch === 'long-drop'
-      ? [
-          ['long-drop-shaft', 83776, 290053],
-          ['long-drop-side-cave', 83742, 289878],
-          ['long-drop-crystal-floor', 83743, 289879],
-          ['long-drop-wind-vent', 83744, 289880],
-          ['long-drop-mid-ledge', 83745, 289881],
-        ]
-      : batch === 'long-drop-shaft-review'
-        ? [['long-drop-shaft-c2', 83776, 290053]]
-        : [
-            ['quartz-keep-backdrop', 83736, 289844],
-            ['quartz-keep-cutting-room', 83737, 289845],
-            ['quartz-keep-warden', 83738, 289846],
-            ['quartz-keep-ledge', 83739, 289847],
-            ['quartz-keep-bell', 83740, 289848],
-          ]
+  batch === 'laundry'
+    ? laundryAssets
+    : batch === 'clock-spire'
+      ? clockAssets
+      : batch === 'teahouse'
+        ? teahouseAssets
+        : batch === 'chimney-chase'
+          ? chimneyAssets
+          : batch === 'neon-tiles'
+            ? [
+                ['neon-tiles-rooftops-backdrop', 83865, 290115],
+                ['neon-tiles-attic-laundries-interior', 83866, 290116],
+                ['neon-tiles-noodle-awning', 83867, 290117],
+                ['neon-tiles-water-tank', 83868, 290118],
+                ['neon-tiles-lantern-string', 83869, 290119],
+              ]
+            : batch === 'long-drop'
+              ? [
+                  ['long-drop-shaft', 83776, 290053],
+                  ['long-drop-side-cave', 83742, 289878],
+                  ['long-drop-crystal-floor', 83743, 289879],
+                  ['long-drop-wind-vent', 83744, 289880],
+                  ['long-drop-mid-ledge', 83745, 289881],
+                ]
+              : batch === 'long-drop-shaft-review'
+                ? [['long-drop-shaft-c2', 83776, 290053]]
+                : [
+                    ['quartz-keep-backdrop', 83736, 289844],
+                    ['quartz-keep-cutting-room', 83737, 289845],
+                    ['quartz-keep-warden', 83738, 289846],
+                    ['quartz-keep-ledge', 83739, 289847],
+                    ['quartz-keep-bell', 83740, 289848],
+                  ]
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {

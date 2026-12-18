@@ -27,7 +27,7 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}) {
   }
 }
 
-async function artProblem(target: ArcadeShareTarget) {
+async function artProblem(target: Pick<ArcadeShareTarget, 'artUrl'>) {
   try {
     const res = await fetchWithTimeout(target.artUrl)
     const type = res.headers.get('content-type') ?? ''
@@ -87,15 +87,38 @@ for (const target of targets) {
   )
 }
 
+const hallAssets = [
+  'arcade-hall-backdrop',
+  'cabinet-marquee',
+  'cabinet-bezel',
+  'cabinet-control-panel',
+  'cabinet-side-art',
+]
+const hallRows = await Promise.all(
+  hallAssets.map(async (asset) => {
+    const problem = await artProblem({
+      artUrl: `${base.replace(/\/$/, '')}/images/arcade/${asset}.webp`,
+    })
+    if (problem) missingArt++
+    return `| ${asset} | ${problem || 'ok'} |`
+  }),
+)
+
 const report = [
   `## Arcade share check: ${base}`,
   '',
-  `${targets.length} cabinets · ${missingArt} missing title art` +
+  `${targets.length} cabinets · ${missingArt} missing art assets` +
     (checkUnfurls ? ` · ${badUnfurls} unfurl problems` : ''),
   '',
   '| Cabinet | Shelf | Title art | Unfurl | |',
   '| --- | --- | --- | --- | --- |',
   ...rows,
+  '',
+  '### Original hall and cabinet paintings',
+  '',
+  '| Asset | Availability |',
+  '| --- | --- |',
+  ...hallRows,
   '',
 ].join('\n')
 console.log(report)

@@ -183,7 +183,7 @@ assert.match(googleExchangeSource, /email_verified\s*!==\s*true/)
 assert.match(googleExchangeSource, /code_verifier:\s*verifier/)
 assert.doesNotMatch(googleExchangeSource, /return\s+\{[^}]*access_token/s)
 assert.doesNotMatch(registrationSource, /Received user data.*userData/)
-assert.match(registrationSource, /password:\s*_password/)
+assert.match(registrationSource, /withoutUserSecrets\(result\.user\)/)
 
 // Registration returns a user, not a token. Login is the only session creator.
 const registerStoreAction = registrationStoreSource.match(

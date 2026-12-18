@@ -8,7 +8,12 @@ name: CI failure dispatch
 
 on:
   workflow_run:
-    workflows: ['**']
+    # Only the merge-gate workflows summon the fixer (Silas, 2026-12-17 CI cut).
+    workflows:
+      - 'TypeScript Type Check'
+      - 'Contract Tests'
+      - 'Schema Migration Parity'
+      - 'Fast Changed-File Formatting'
     types: [completed]
 
 permissions:

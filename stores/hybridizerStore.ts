@@ -55,12 +55,7 @@ const MAX_SHELF = 10000
 const PAGE_SIZE = 120
 
 export type HybridizerAtlasFilter =
-  | 'ALL'
-  | 'MINE'
-  | 'RECENT'
-  | 'READY'
-  | 'IN_PROGRESS'
-  | 'OTHER'
+  'ALL' | 'MINE' | 'RECENT' | 'READY' | 'IN_PROGRESS' | 'OTHER'
 
 type AtlasMeta = {
   total: number

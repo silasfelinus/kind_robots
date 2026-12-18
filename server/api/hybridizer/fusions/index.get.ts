@@ -4,10 +4,7 @@ import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { hybridizerArtFirstPage } from '~/server/utils/hybridizerArt'
 import { hybridizerFusionCards } from '~/server/utils/hybridizerGallery'
-import type {
-  HybridizerFusion,
-  Prisma,
-} from '~/prisma/generated/prisma/client'
+import type { HybridizerFusion, Prisma } from '~/prisma/generated/prisma/client'
 
 export default defineEventHandler(async (event) => {
   try {

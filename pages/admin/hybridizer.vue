@@ -918,7 +918,7 @@
                     : 'Sign in to see every hybrid you asked for.'
                   : drawer === 'atlas'
                     ? 'No discoveries match this filter.'
-                  : 'No ingredients match your search.'
+                    : 'No ingredients match your search.'
             }}
           </p>
           <button

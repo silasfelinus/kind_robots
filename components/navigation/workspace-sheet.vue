@@ -14,6 +14,10 @@
       </span>
       <Icon name="kind-icon:arrow-right" class="kr-icon-4" />
     </button>
+    <game-startup-toggle
+      v-if="gameExperienceStore.activeKey"
+      :game-key="gameExperienceStore.activeKey"
+    />
     <section v-if="pageTutorial" class="overflow-hidden kr-panel p-0">
       <div class="relative overflow-hidden bg-base-300">
         <img
@@ -569,6 +573,7 @@ import { achievementGameForPath } from '~/utils/achievements/gameAchievements'
 import { useBuilderStore } from '@/stores/builderStore'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useNavStore } from '@/stores/navStore'
+import { useGameExperienceStore } from '@/stores/gameExperienceStore'
 import { ADVERT_POSTERS, advertPlayPath } from '@/utils/adverts/posters'
 import { useProjectStore } from '@/stores/projectStore'
 import { useReactionStore } from '@/stores/reactionStore'
@@ -619,6 +624,7 @@ const routeAchievementGame = computed(() => achievementGameForPath(route.path))
 const builderStore = useBuilderStore()
 const channelContentStore = useChannelContentStore()
 const navStore = useNavStore()
+const gameExperienceStore = useGameExperienceStore()
 const projectStore = useProjectStore()
 const reactionStore = useReactionStore()
 const tutorialNotesStore = useTutorialNotesStore()

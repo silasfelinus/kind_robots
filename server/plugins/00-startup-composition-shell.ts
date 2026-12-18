@@ -24,13 +24,27 @@
  * and starts only once the app is actually running.
  */
 
-import { getCookie } from 'h3'
+import { getCookie, getRequestURL } from 'h3'
 import { SKIP_STARTUP_COOKIE } from '../../utils/startupLaunch'
 import {
   DEFAULT_STARTUP_ANIMATION_SRC,
   STARTUP_ANIMATION_META_NAME,
-  STARTUP_ANIMATION_SOURCES,
+  startupAnimationSourcesForPath,
+  startupStillForPath,
 } from '../../utils/startupAnimations'
+import {
+  SKIP_GAME_STARTUP_COOKIE,
+  gameExperienceForPath,
+  parseSkippedGameKeys,
+} from '../../utils/gameExperience/registry'
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+}
 
 const RELEASE_DELAY_MS = 6000
 const RELEASE_FADE_MS = 500
@@ -39,10 +53,25 @@ export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html, { event }) => {
     if (getCookie(event, SKIP_STARTUP_COOKIE) === 'true') return
 
+    const path = getRequestURL(event).pathname
+    const game = gameExperienceForPath(path)
+    if (
+      game &&
+      parseSkippedGameKeys(getCookie(event, SKIP_GAME_STARTUP_COOKIE)).includes(
+        game.key,
+      )
+    ) {
+      return
+    }
+
+    const sources = startupAnimationSourcesForPath(path)
     const launchSrc =
-      STARTUP_ANIMATION_SOURCES[
-        Math.floor(Math.random() * STARTUP_ANIMATION_SOURCES.length)
-      ] ?? DEFAULT_STARTUP_ANIMATION_SRC
+      sources[Math.floor(Math.random() * sources.length)] ??
+      DEFAULT_STARTUP_ANIMATION_SRC
+    const stillSrc = startupStillForPath(path)
+    const coverTitle = escapeHtml(
+      game?.loading.heading || 'Building Kind Robots...',
+    )
 
     // Nuxt has already rendered the Vue intro with the deterministic default.
     // Replace it in the completed response and publish the same choice in a
@@ -208,19 +237,25 @@ export default defineNitroPlugin((nitroApp) => {
             class="kr-boot-cover__title"
             style="background: rgba(0, 0, 0, 0.78); color: #fff; padding: 0.65rem 1.2rem; text-align: center"
           >
-            Building Kind Robots...
+            ${coverTitle}
           </p>
 
           <div class="kr-boot-cover__media-frame">
-            <img
-              src="${launchSrc}"
-              alt=""
-              class="kr-boot-cover__media"
-              width="720"
-              height="720"
-              fetchpriority="high"
-              decoding="async"
-            />
+            <picture>
+              <source
+                srcset="${stillSrc}"
+                media="(prefers-reduced-motion: reduce)"
+              />
+              <img
+                src="${launchSrc}"
+                alt=""
+                class="kr-boot-cover__media"
+                width="720"
+                height="720"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
           </div>
 
           <div class="kr-boot-cover__status-spacer"></div>

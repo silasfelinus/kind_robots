@@ -18,7 +18,12 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { getStartupAnimationSrc } from '~/utils/startupAnimations'
+import { useRoute } from 'vue-router'
+import {
+  STARTUP_STILL_SRC,
+  getStartupAnimationSrc,
+  startupStillForPath,
+} from '~/utils/startupAnimations'
 
 type IntroVisualKind = 'logo' | 'animation'
 
@@ -26,8 +31,13 @@ const emit = defineEmits<{
   settled: [kind: IntroVisualKind]
 }>()
 
-const ANIMATION_SRC = getStartupAnimationSrc()
-const LOGO_SRC = '/images/kindlogo_new.webp'
+const prefersReducedMotion =
+  import.meta.client &&
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+const ANIMATION_SRC = prefersReducedMotion
+  ? startupStillForPath(useRoute().path)
+  : getStartupAnimationSrc()
+const LOGO_SRC = STARTUP_STILL_SRC
 
 const imageElement = ref<HTMLImageElement | null>(null)
 const visualSrc = ref(ANIMATION_SRC)

@@ -3,10 +3,122 @@ import {
   type LanguageModelManifest,
 } from './languageModelManifest'
 
-export const LANGUAGE_MODEL_REPOSITORIES = [
-  { repo: 'Qwen/Qwen3-4B-GGUF', label: 'Qwen3 4B' },
-  { repo: 'Qwen/Qwen3-8B-GGUF', label: 'Qwen3 8B' },
-] as const
+export type LanguageModelPick = {
+  repo: string
+  label: string
+  blurb: string
+  /** The publisher file Ferngrotto should get by default. Re-verified live. */
+  recommended: string
+  mature: boolean
+  /** 'update': the weights stage fine, but the host engine must be upgraded to load them. */
+  engine: 'ready' | 'update'
+}
+
+// Reviewed 2026-12-18 against live Hugging Face metadata: public, ungated,
+// accepted license, single-file GGUFs in the repository root.
+export const LANGUAGE_MODEL_PICKS: readonly LanguageModelPick[] = [
+  {
+    repo: 'Qwen/Qwen3-4B-GGUF',
+    label: 'Qwen3 4B',
+    blurb: 'Fast everyday helper. Already the benchmark baseline.',
+    recommended: 'Qwen3-4B-Q4_K_M.gguf',
+    mature: false,
+    engine: 'ready',
+  },
+  {
+    repo: 'Qwen/Qwen3-8B-GGUF',
+    label: 'Qwen3 8B',
+    blurb: 'Better writing and JSON, still quick on the 3060.',
+    recommended: 'Qwen3-8B-Q4_K_M.gguf',
+    mature: false,
+    engine: 'ready',
+  },
+  {
+    repo: 'unsloth/Qwen3-14B-GGUF',
+    label: 'Qwen3 14B',
+    blurb: 'The biggest Qwen that still fits entirely on the GPU.',
+    recommended: 'Qwen3-14B-Q4_K_M.gguf',
+    mature: false,
+    engine: 'ready',
+  },
+  {
+    repo: 'bartowski/Mistral-Nemo-Instruct-2407-GGUF',
+    label: 'Mistral Nemo 12B',
+    blurb: 'Warm storyteller voice for fiction, quests and characters.',
+    recommended: 'Mistral-Nemo-Instruct-2407-Q4_K_M.gguf',
+    mature: false,
+    engine: 'ready',
+  },
+  {
+    repo: 'unsloth/Inkling-2-Mini-GGUF',
+    label: 'Inkling 2 Mini 26B',
+    blurb: 'Thinking Machines open model. Strongest pick; splits GPU and RAM.',
+    recommended: 'Inkling-2-Mini-UD-Q3_K_XL.gguf',
+    mature: false,
+    engine: 'update',
+  },
+  {
+    repo: 'bartowski/Dolphin3.0-Llama3.1-8B-GGUF',
+    label: 'Dolphin 3 8B',
+    blurb: 'Uncensored generalist that follows the system prompt.',
+    recommended: 'Dolphin3.0-Llama3.1-8B-Q4_K_M.gguf',
+    mature: true,
+    engine: 'ready',
+  },
+  {
+    repo: 'bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF',
+    label: 'Qwen3 14B Abliterated',
+    blurb: 'Qwen3 14B with refusals removed. Fits on the GPU.',
+    recommended: 'huihui-ai_Qwen3-14B-abliterated-Q4_K_M.gguf',
+    mature: true,
+    engine: 'ready',
+  },
+  {
+    repo: 'AtomicChat/Inkling-2-Mini-Uncensored-GGUF',
+    label: 'Inkling 2 Mini Uncensored',
+    blurb: 'Most-downloaded uncensored Inkling 2 Mini build.',
+    recommended: 'Inkling-2-Mini-Uncensored-AD-IQ3_S.gguf',
+    mature: true,
+    engine: 'update',
+  },
+]
+
+/** Suggestions for the free-text repository field. */
+export const LANGUAGE_MODEL_REPOSITORIES = LANGUAGE_MODEL_PICKS.map(
+  ({ repo, label }) => ({ repo, label }),
+)
+
+export function matureLanguageModelRepository(repo: string): boolean {
+  return LANGUAGE_MODEL_PICKS.some((pick) => pick.repo === repo && pick.mature)
+}
+
+// Ferngrotto: RTX 3060 12 GiB and about 24 GB host RAM (FERNGROTTO-BASELINE.md).
+const GPU_FIT_BYTES = 10 * 1024 ** 3
+const SPLIT_FIT_BYTES = 18 * 1024 ** 3
+
+export type HostFit = 'gpu' | 'split' | 'too-big'
+
+export function languageModelHostFit(sizeBytes: number): HostFit {
+  return sizeBytes <= GPU_FIT_BYTES
+    ? 'gpu'
+    : sizeBytes <= SPLIT_FIT_BYTES
+      ? 'split'
+      : 'too-big'
+}
+
+export const LANGUAGE_MODEL_LICENSES: readonly string[] = [
+  'apache-2.0',
+  'mit',
+  'llama3',
+  'llama3.1',
+  'llama3.2',
+]
+
+const PIPELINES = new Set(['text-generation', 'image-text-to-text'])
+const QUANTIZATION =
+  /-((?:UD-|AD-)?(?:Q[2-8]_K(?:_(?:XL|L|M|S))?|Q[2-8]_[01]|IQ[1-4]_(?:XXS|XS|NL|S|M)|BF16|F16))\.gguf$/
+// Projectors, draft heads, adapters and calibration files are not chat models.
+const SIDECAR = /^(?:mmproj|dspark|imatrix)|lora/i
 
 export const REVIEWED_OLLAMA_TAGS = [
   { tag: 'qwen3:4b', label: 'Qwen3 4B' },
@@ -56,8 +168,10 @@ export function discoverGgufManifests(
     model.private !== false ||
     model.gated !== false ||
     model.disabled !== false ||
-    model.pipeline_tag !== 'text-generation' ||
-    card?.license !== 'apache-2.0' ||
+    typeof model.pipeline_tag !== 'string' ||
+    !PIPELINES.has(model.pipeline_tag) ||
+    typeof card?.license !== 'string' ||
+    !LANGUAGE_MODEL_LICENSES.includes(card.license) ||
     typeof model.sha !== 'string' ||
     !/^[a-f0-9]{40}$/.test(model.sha) ||
     !Array.isArray(model.siblings)
@@ -71,10 +185,10 @@ export function discoverGgufManifests(
     const file = record(value)
     const filename = file?.rfilename
     if (typeof filename !== 'string') continue
-    const quantization = filename.match(
-      /-(Q[2-8]_(?:K_[SML]|K|[01])|BF16|F16)\.gguf$/,
-    )?.[1]
-    if (!quantization || /[/\\]/.test(filename)) continue
+    const quantization = filename.match(QUANTIZATION)?.[1]
+    if (!quantization || /[/\\]/.test(filename) || SIDECAR.test(filename)) {
+      continue
+    }
     const lfs = record(file?.lfs)
     if (!lfs || file?.size !== lfs.size) continue
     try {

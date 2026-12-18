@@ -2,6 +2,7 @@ import { createError, defineEventHandler, readBody, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { isExpectedRevision, writeAccountSave } from '~/server/utils/gameSaves'
 import {
   ABODE_GAME_SLUG,
   ABODE_MAX_BYTES,
@@ -24,10 +25,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid save request.' })
     const input = raw as { save?: unknown; expectedRevision?: unknown }
     const expected = input.expectedRevision
-    if (
-      expected !== null &&
-      (!Number.isSafeInteger(expected) || (expected as number) < 0)
-    )
+    if (!isExpectedRevision(expected))
       throw createError({ statusCode: 400, message: 'Invalid save revision.' })
     const save = parseAbodeSave(input.save)
     if (!save)
@@ -36,26 +34,15 @@ export default defineEventHandler(async (event) => {
     if (new TextEncoder().encode(payload).byteLength > ABODE_MAX_BYTES)
       throw createError({ statusCode: 413, message: 'Home save too large.' })
 
-    if (expected === null) {
-      try {
-        await prisma.arcadeCabinetSave.create({
-          data: { userId: user.id, gameSlug: ABODE_GAME_SLUG, payload },
-        })
-      } catch (error) {
-        if ((error as { code?: string })?.code === 'P2002')
-          throw createError({ statusCode: 409, message: CONFLICT })
-        throw error
-      }
-      return { success: true, data: { revision: 0 } }
-    }
-    const prior = expected as number
-    const updated = await prisma.arcadeCabinetSave.updateMany({
-      where: { userId: user.id, gameSlug: ABODE_GAME_SLUG, revision: prior },
-      data: { payload, revision: { increment: 1 } },
-    })
-    if (updated.count !== 1)
-      throw createError({ statusCode: 409, message: CONFLICT })
-    return { success: true, data: { revision: prior + 1 } }
+    const written = await writeAccountSave(
+      prisma.arcadeCabinetSave,
+      user.id,
+      ABODE_GAME_SLUG,
+      payload,
+      expected,
+    )
+    if (!written.ok) throw createError({ statusCode: 409, message: CONFLICT })
+    return { success: true, data: { revision: written.revision } }
   } catch (error) {
     const failure = errorHandler(error)
     event.node.res.statusCode = failure.statusCode || 500

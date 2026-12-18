@@ -2,6 +2,7 @@ import { createError, defineEventHandler, readBody, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { isExpectedRevision, writeAccountSave } from '~/server/utils/gameSaves'
 import { monstriqueAudienceFor } from '~/server/utils/monstriqueAccess'
 import {
   accountSaveSlot,
@@ -32,11 +33,7 @@ export default defineEventHandler(async (event) => {
         statusCode: 409,
         message: 'This session is playing a different edition.',
       })
-    if (
-      input.expectedRevision !== null &&
-      (!Number.isSafeInteger(input.expectedRevision) ||
-        (input.expectedRevision as number) < 0)
-    )
+    if (!isExpectedRevision(input.expectedRevision))
       throw createError({
         statusCode: 400,
         message: 'Read the account save first.',
@@ -49,29 +46,19 @@ export default defineEventHandler(async (event) => {
       })
     const payload = JSON.stringify(save)
     const gameSlug = accountSaveSlot(edition)
-    const conflict = () =>
-      createError({
+    const written = await writeAccountSave(
+      prisma.arcadeCabinetSave,
+      auth.user.id,
+      gameSlug,
+      payload,
+      input.expectedRevision,
+    )
+    if (!written.ok)
+      throw createError({
         statusCode: 409,
         message: 'Another device saved first. Read the account save again.',
       })
-    if (input.expectedRevision === null) {
-      try {
-        await prisma.arcadeCabinetSave.create({
-          data: { userId: auth.user.id, gameSlug, payload },
-        })
-      } catch (error) {
-        if ((error as { code?: string })?.code === 'P2002') throw conflict()
-        throw error
-      }
-      return { success: true, data: { edition, revision: 0 } }
-    }
-    const prior = input.expectedRevision as number
-    const result = await prisma.arcadeCabinetSave.updateMany({
-      where: { userId: auth.user.id, gameSlug, revision: prior },
-      data: { payload, revision: { increment: 1 } },
-    })
-    if (result.count !== 1) throw conflict()
-    return { success: true, data: { edition, revision: prior + 1 } }
+    return { success: true, data: { edition, revision: written.revision } }
   } catch (error) {
     const failure = errorHandler(error)
     event.node.res.statusCode = failure.statusCode || 500

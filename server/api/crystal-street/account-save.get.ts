@@ -2,6 +2,7 @@ import { createError, defineEventHandler, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { readAccountSave } from '~/server/utils/gameSaves'
 import { parseCrystalStreetSave } from '~/utils/crystalStreet/accountSave'
 
 export default defineEventHandler(async (event) => {
@@ -14,12 +15,11 @@ export default defineEventHandler(async (event) => {
         statusCode: 401,
         message: 'Sign in to use the Crystal Street save.',
       })
-    const row = await prisma.arcadeCabinetSave.findUnique({
-      where: {
-        userId_gameSlug: { userId: user.id, gameSlug: 'crystal-street' },
-      },
-      select: { payload: true, revision: true, updatedAt: true },
-    })
+    const row = await readAccountSave(
+      prisma.arcadeCabinetSave,
+      user.id,
+      'crystal-street',
+    )
     if (!row)
       return {
         success: true,

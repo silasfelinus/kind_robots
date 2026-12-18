@@ -16,269 +16,32 @@
   -->
   <article
     v-if="!hiddenFromViewer"
-    class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
+    class="@container min-w-0 overflow-hidden rounded-2xl border bg-base-100 shadow-sm"
+    :class="isStrip ? 'border-info/40' : 'border-base-300'"
+    :data-layout="isStrip ? 'strip' : 'row'"
   >
-    <div
-      v-if="job.status === 'DONE' && !isRestylePilot"
-      class="relative flex aspect-[4/3] min-h-52 w-full items-center justify-center overflow-hidden bg-base-100"
-    >
-      <!-- The output opens its art card, not the raw file. Silas, 2026-09-28:
-           "clicking the art should take us to the art card, not the actual
-           final art link ... i should be able to adjust its maturity/privacy
-           rating, or delete it". The file is still one click away on the
-           corner link. -->
-      <template v-if="jobImageSrc && canShowJobContent">
-        <!-- A song plays in place. <audio controls> cannot sit inside the
-             art-card button (interactive content in a button is invalid, and
-             every click on play would open the card), so audio gets its own
-             layout with the icon as the art-card button. -->
-        <div
-          v-if="jobImageKind === 'audio'"
-          class="flex h-full w-full flex-col items-center justify-center gap-4 bg-base-200 p-5"
-        >
-          <button
-            type="button"
-            class="cursor-pointer rounded-2xl p-2 transition hover:bg-base-300"
-            :title="`Open art card for ArtImage ${job.artImageId}`"
-            :aria-label="`Open art card for ArtImage ${job.artImageId}`"
-            :disabled="openingArtCard"
-            @click="openArtCard"
-          >
-            <Icon
-              name="kind-icon:music"
-              class="kr-icon-10 text-base-content/60"
-            />
-          </button>
-          <audio
-            :src="jobImageSrc"
-            class="w-full max-w-sm"
-            controls
-            preload="metadata"
-            :aria-label="`Generated audio for ArtJob ${job.id}`"
-          />
-        </div>
-        <div
-          v-else-if="jobImageKind === 'video'"
-          class="flex h-full w-full flex-col"
-        >
-          <video
-            :src="jobImageSrc"
-            class="min-h-0 w-full flex-1 object-contain"
-            controls
-            muted
-            playsinline
-            preload="metadata"
-            :aria-label="`Generated video for ArtJob ${job.id}`"
-          />
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm mx-auto my-1"
-            :disabled="openingArtCard"
-            @click="openArtCard"
-          >
-            Open art card
-          </button>
-        </div>
-        <button
-          v-else
-          type="button"
-          class="block h-full w-full cursor-pointer"
-          :title="`Open art card for ArtImage ${job.artImageId}`"
-          :aria-label="`Open art card for ArtImage ${job.artImageId}`"
-          :disabled="openingArtCard"
-          @click="openArtCard"
-        >
-          <img
-            :src="jobImageSrc"
-            alt="Generated ArtJob output"
-            class="h-full w-full object-contain"
-            loading="lazy"
-            decoding="async"
-            data-missing-image-report="false"
-          />
-        </button>
-        <a
-          :href="jobImageSrc"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-circle btn-ghost btn-xs absolute bottom-2 right-2 bg-base-100/80"
-          :title="`Open the ${jobImageKind} file for ArtImage ${job.artImageId}`"
-          :aria-label="`Open the ${jobImageKind} file for ArtImage ${job.artImageId}`"
-        >
-          <Icon name="kind-icon:link" class="h-3.5 w-3.5" />
-        </a>
-      </template>
-
-      <button
-        v-else-if="canRevealMatureJob"
-        type="button"
-        class="group flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed border-warning/30 bg-warning/5 p-5 text-center transition hover:bg-warning/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-warning"
-        :aria-label="`Reveal mature ArtJob ${job.id}`"
-        @click="revealMatureJob"
-      >
-        <Icon
-          name="kind-icon:eye"
-          class="h-6 w-6 text-warning/70 transition group-hover:text-warning"
+    <div v-if="isStrip" class="flex min-w-0 flex-col gap-1 px-3 py-1.5">
+      <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span
+          class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-info"
+          aria-hidden="true"
         />
-        <span
-          class="kr-text-eyebrow text-xs tracking-widest text-base-content/45"
-        >
-          Mature hidden
-        </span>
-        <span class="text-xs text-warning-content/80">Click to reveal</span>
-      </button>
-
-      <div
-        v-else
-        class="flex h-full w-full flex-col items-center justify-center gap-3 border-dashed border-base-300 bg-base-100 p-5 text-center"
-      >
-        <span
-          class="kr-text-eyebrow text-xs tracking-widest text-base-content/35"
-        >
-          {{ canShowJobContent ? previewPlaceholder : 'Mature hidden' }}
-        </span>
-        <button
-          v-if="canLoadProtectedPreview"
-          type="button"
-          class="kr-btn-outline-plain rounded-2xl"
-          :disabled="isLoadingPreview"
-          @click="revealPrivateOutput()"
-        >
-          <span v-if="isLoadingPreview" class="kr-spinner-xs" />
-          {{
-            isLoadingPreview
-              ? 'Loading preview'
-              : adminMayOverridePrivate
-                ? 'Admin override · show private output'
-                : 'Load preview'
-          }}
-        </button>
-        <p
-          v-if="!canShowJobContent"
-          class="max-w-sm text-xs text-warning-content"
-        >
-          {{ hiddenMatureMessage }}
-        </p>
-      </div>
-
-      <button
-        v-if="canHideMatureJob"
-        type="button"
-        class="kr-btn-xs-2xl btn-warning btn-outline absolute bottom-2 right-2 z-10 bg-base-100/80"
-        :aria-label="`Hide mature ArtJob ${job.id} again`"
-        @click.stop.prevent="hideMatureJob"
-      >
-        <Icon name="kind-icon:eye" class="kr-icon-4" />
-        Hide
-      </button>
-
-      <div class="absolute left-2 top-2 flex flex-wrap gap-1">
         <span class="badge badge-neutral badge-sm rounded-2xl font-mono">
           #{{ job.id }}
         </span>
-        <span
-          class="kr-badge-sm rounded-2xl"
-          :class="jobStatusClass(job.status)"
-        >
-          {{ job.status }}
-        </span>
-      </div>
-
-      <div
-        class="absolute right-2 top-2 flex max-w-[65%] flex-wrap justify-end gap-1"
-      >
-        <span class="kr-badge-outline-sm rounded-2xl">
-          {{ job.engine }}
-        </span>
+        <span class="kr-badge-outline-sm rounded-2xl">{{ job.engine }}</span>
         <span
           v-if="job.priority > 0"
           class="badge badge-accent badge-sm rounded-2xl"
         >
           Priority {{ job.priority }}
         </span>
-      </div>
-    </div>
-
-    <div class="flex min-w-0 flex-1 flex-col gap-3 p-3">
-      <div
-        v-if="job.status !== 'DONE' || isRestylePilot"
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <div class="flex flex-wrap gap-1">
-          <span class="badge badge-neutral badge-sm rounded-2xl font-mono">
-            #{{ job.id }}
-          </span>
-          <span
-            class="kr-badge-sm rounded-2xl"
-            :class="jobStatusClass(job.status)"
-          >
-            {{ job.status }}
-          </span>
-        </div>
-        <div class="flex flex-wrap justify-end gap-1">
-          <span class="kr-badge-outline-sm rounded-2xl">
-            {{ job.engine }}
-          </span>
-          <span
-            v-if="job.priority > 0"
-            class="badge badge-accent badge-sm rounded-2xl"
-          >
-            Priority {{ job.priority }}
-          </span>
-        </div>
-      </div>
-
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <h3 class="kr-text-black-base truncate" :title="jobTitle">
-              {{ jobTitle }}
-            </h3>
-            <p
-              v-if="jobPageLabel"
-              class="mt-0.5 truncate text-xs font-semibold text-primary"
-              :title="jobPageLabel"
-            >
-              Destination · {{ jobPageLabel }}
-            </p>
-
-            <!-- What this image was made for. Only an entity origin has
-                 somewhere to go; the rest state themselves and stop. -->
-            <button
-              v-if="resolvedOrigin?.exists"
-              type="button"
-              class="mt-0.5 flex min-w-0 items-center gap-1 truncate text-xs font-semibold text-secondary hover:underline"
-              :title="`View ${originTypeLabel}: ${originLabel}`"
-              @click="showOriginCard = true"
-            >
-              <Icon name="kind-icon:link" class="h-3 w-3 shrink-0" />
-              <span class="truncate"
-                >{{ originTypeLabel }} · {{ originLabel }}</span
-              >
-            </button>
-            <p
-              v-else-if="originText"
-              class="mt-0.5 truncate text-xs text-base-content/55"
-              :title="originText"
-            >
-              {{ originText }}
-            </p>
-          </div>
-          <span v-if="jobVariant" class="kr-badge-ghost-sm rounded-2xl">
-            {{ jobVariant }}
-          </span>
-        </div>
-
-        <p
-          v-if="jobImagePath"
-          class="mt-1 truncate font-mono text-[10px] text-base-content/45"
-          :title="jobImagePath"
+        <h3
+          class="min-w-0 max-w-[24rem] truncate text-sm font-black"
+          :title="jobTitle"
         >
-          {{ jobImagePath }}
-        </p>
-      </div>
-
-      <div class="flex flex-wrap gap-1">
+          {{ jobTitle }}
+        </h3>
         <span
           class="kr-badge-sm rounded-2xl"
           :class="jobVisibility.isMature ? 'badge-warning' : 'badge-outline'"
@@ -299,125 +62,582 @@
           {{ job.projectSlug }}
         </span>
         <span
-          v-if="jobRequestId"
-          class="kr-badge-ghost-sm max-w-full truncate rounded-2xl"
-          :title="jobRequestId"
+          v-if="runningElapsed"
+          class="font-semibold tabular-nums text-info"
+          :title="`Started ${formatDateTime(jobStartedAtValue)}`"
         >
-          {{ jobRequestId }}
+          Actively processing {{ runningElapsed }}
         </span>
-      </div>
-
-      <div v-if="canShowJobContent" class="min-w-0">
-        <p
-          class="whitespace-pre-wrap text-sm leading-relaxed"
-          :class="promptExpanded ? '' : 'line-clamp-5'"
-        >
-          {{ jobPrompt || 'Prompt unavailable.' }}
-        </p>
-        <button
-          v-if="jobPrompt.length > 180"
-          type="button"
-          class="mt-1 text-xs font-semibold text-primary hover:underline"
-          :aria-expanded="promptExpanded"
-          @click="promptExpanded = !promptExpanded"
-        >
-          {{ promptExpanded ? 'Show less' : 'Show full prompt' }}
-        </button>
-      </div>
-      <div
-        v-else
-        class="flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 p-2 text-xs text-warning-content"
-      >
-        <span class="min-w-0 flex-1">{{ hiddenMatureMessage }}</span>
-        <button
-          v-if="canRevealMatureJob"
-          type="button"
-          class="kr-btn-outline-plain rounded-2xl"
-          :aria-label="`Reveal mature ArtJob ${job.id}`"
-          @click="revealMatureJob"
-        >
-          <Icon name="kind-icon:eye" class="kr-icon-4" />
-          Reveal
-        </button>
-      </div>
-
-      <div
-        v-if="isRestylePilot"
-        class="space-y-2 rounded-xl border border-info/30 bg-info/10 p-3 text-xs"
-      >
-        <p class="font-semibold">Coat Dance · motion-controlled VACE pilot</p>
-        <p>
-          Registered in ArtJob. KR Relay will claim this VACE pilot when its GPU
-          reports the required Wan VACE 1.3B model, video nodes, and FFmpeg.
-          The normal relay process handles rendering and completion.
-        </p>
-        <NuxtLink to="/admin/coat-dance" class="btn btn-primary btn-sm text-primary-content">
-          Open Coat Dance Studio
-        </NuxtLink>
-      </div>
-      <div class="flex flex-wrap gap-1">
-        <span
-          v-for="setting in jobSettings.slice(0, 6)"
-          :key="setting"
-          class="kr-badge-ghost-sm h-auto rounded-2xl py-1 text-[10px]"
-        >
-          {{ setting }}
+        <span class="text-[11px] text-base-content/50">
+          queued {{ formatDateTime(job.createdAt) }} · attempt
+          {{ job.attempts }}
         </span>
+
+        <div class="ml-auto flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            class="kr-btn-ghost-xs-2xl"
+            :disabled="!jobPrompt || !canShowJobContent"
+            @click="handleCopy"
+          >
+            {{ copied ? 'Copied' : 'Copy prompt' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-xs rounded-2xl"
+            :disabled="!canShowJobContent"
+            @click="emit('edit', job, 'NEW_OUTPUT')"
+          >
+            Edit as new job
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs rounded-2xl text-error"
+            @click="artJobStore.cancelJob(job.id)"
+          >
+            Cancel
+          </button>
+        </div>
       </div>
 
-      <p
-        v-if="runningStartedAt !== null && runningElapsed"
-        class="flex flex-wrap items-center gap-x-1 text-[11px] font-semibold text-info"
-      >
-        <span>Actively processing {{ runningElapsed }}</span>
-        <span class="text-base-content/40">·</span>
-        <span class="font-normal text-base-content/55">
-          started {{ formatDateTime(jobStartedAtValue) }}
-        </span>
-      </p>
-
-      <p
-        v-if="jobFinishedAtValue"
-        class="text-sm font-semibold tabular-nums"
-      >
-        Processing time: {{ generationDuration || 'Unavailable' }}
-      </p>
-
-      <p class="text-[11px] text-base-content/50">
-        Queued {{ formatDateTime(job.createdAt) }}
-        <template v-if="jobStartedAtValue && job.status !== 'RUNNING'">
-          · Started {{ formatDateTime(jobStartedAtValue) }}
+      <div class="flex min-w-0 items-start gap-2 text-[11px]">
+        <template v-if="canShowJobContent">
+          <button
+            type="button"
+            class="min-w-0 flex-1 text-left text-base-content/75"
+            :class="promptExpanded ? 'whitespace-pre-wrap' : 'truncate'"
+            :aria-expanded="promptExpanded"
+            :title="promptExpanded ? 'Collapse prompt' : 'Show full prompt'"
+            @click="promptExpanded = !promptExpanded"
+          >
+            {{ jobPrompt || 'Prompt unavailable.' }}
+          </button>
         </template>
-        <template v-if="jobFinishedAtValue">
-          · Finished {{ formatDateTime(jobFinishedAtValue) }}
-        </template>
-        · attempt {{ job.attempts }} · priority {{ job.priority }}
-      </p>
+        <div
+          v-else
+          class="flex min-w-0 flex-1 items-center gap-2 text-warning-content"
+        >
+          <span class="truncate">{{ hiddenMatureMessage }}</span>
+          <button
+            v-if="canRevealMatureJob"
+            type="button"
+            class="kr-btn-outline-plain btn-xs rounded-2xl"
+            :aria-label="`Reveal mature ArtJob ${job.id}`"
+            @click="revealMatureJob"
+          >
+            Reveal
+          </button>
+        </div>
+        <div
+          class="hidden shrink-0 flex-wrap justify-end gap-1 @min-[48rem]:flex"
+        >
+          <span
+            v-for="setting in jobSettings.slice(0, 4)"
+            :key="setting"
+            class="kr-badge-ghost-sm max-w-56 justify-start rounded-2xl text-[10px]"
+            :title="setting"
+          >
+            <span class="truncate">{{ setting }}</span>
+          </span>
+        </div>
+      </div>
 
-      <div
-        v-if="job.error"
-        class="kr-text-error-xs rounded-2xl border border-error/30 bg-error/10 p-2"
-      >
+      <p v-if="job.error" class="kr-text-error-xs truncate" :title="job.error">
         <span v-if="errorIsFromEarlierAttempt" class="font-semibold">
           Earlier attempt ·
         </span>
         {{ job.error }}
+      </p>
+    </div>
+
+    <div v-else class="flex h-full min-w-0 flex-col @min-[30rem]:flex-row">
+      <div
+        v-if="job.status === 'DONE' && !isRestylePilot"
+        class="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-base-200/60 @min-[30rem]:aspect-auto @min-[30rem]:min-h-44 @min-[30rem]:w-48 @min-[44rem]:w-60"
+      >
+        <!-- The output opens its art card, not the raw file. Silas, 2026-09-28:
+             "clicking the art should take us to the art card, not the actual
+             final art link ... i should be able to adjust its maturity/privacy
+             rating, or delete it". The file is still one click away on the
+             corner link. -->
+        <template v-if="jobImageSrc && canShowJobContent">
+          <!-- A song plays in place. <audio controls> cannot sit inside the
+               art-card button (interactive content in a button is invalid, and
+               every click on play would open the card), so audio gets its own
+               layout with the icon as the art-card button. -->
+          <div
+            v-if="jobImageKind === 'audio'"
+            class="flex h-full w-full flex-col items-center justify-center gap-3 bg-base-200 p-3"
+          >
+            <button
+              type="button"
+              class="cursor-pointer rounded-2xl p-2 transition hover:bg-base-300"
+              :title="`Open art card for ArtImage ${job.artImageId}`"
+              :aria-label="`Open art card for ArtImage ${job.artImageId}`"
+              :disabled="openingArtCard"
+              @click="openArtCard"
+            >
+              <Icon
+                name="kind-icon:music"
+                class="kr-icon-10 text-base-content/60"
+              />
+            </button>
+            <audio
+              :src="jobImageSrc"
+              class="w-full"
+              controls
+              preload="metadata"
+              :aria-label="`Generated audio for ArtJob ${job.id}`"
+            />
+          </div>
+          <div
+            v-else-if="jobImageKind === 'video'"
+            class="flex h-full w-full flex-col"
+          >
+            <video
+              :src="jobImageSrc"
+              class="min-h-0 w-full flex-1 object-contain"
+              controls
+              muted
+              playsinline
+              preload="metadata"
+              :aria-label="`Generated video for ArtJob ${job.id}`"
+            />
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs mx-auto my-1"
+              :disabled="openingArtCard"
+              @click="openArtCard"
+            >
+              Open art card
+            </button>
+          </div>
+          <button
+            v-else
+            type="button"
+            class="absolute inset-0 block h-full w-full cursor-pointer"
+            :title="`Open art card for ArtImage ${job.artImageId}`"
+            :aria-label="`Open art card for ArtImage ${job.artImageId}`"
+            :disabled="openingArtCard"
+            @click="openArtCard"
+          >
+            <img
+              :src="jobImageSrc"
+              alt="Generated ArtJob output"
+              class="h-full w-full object-contain"
+              loading="lazy"
+              decoding="async"
+              data-missing-image-report="false"
+            />
+          </button>
+          <a
+            :href="jobImageSrc"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-circle btn-ghost btn-xs absolute bottom-2 right-2 bg-base-100/80"
+            :title="`Open the ${jobImageKind} file for ArtImage ${job.artImageId}`"
+            :aria-label="`Open the ${jobImageKind} file for ArtImage ${job.artImageId}`"
+          >
+            <Icon name="kind-icon:link" class="h-3.5 w-3.5" />
+          </a>
+        </template>
+
+        <button
+          v-else-if="canRevealMatureJob"
+          type="button"
+          class="group absolute inset-0 flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 border-dashed border-warning/30 bg-warning/5 p-3 text-center transition hover:bg-warning/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-warning"
+          :aria-label="`Reveal mature ArtJob ${job.id}`"
+          @click="revealMatureJob"
+        >
+          <Icon
+            name="kind-icon:eye"
+            class="h-6 w-6 text-warning/70 transition group-hover:text-warning"
+          />
+          <span
+            class="kr-text-eyebrow text-xs tracking-widest text-base-content/45"
+          >
+            Mature hidden
+          </span>
+          <span class="text-xs text-warning-content/80">Click to reveal</span>
+        </button>
+
+        <div
+          v-else
+          class="flex h-full w-full flex-col items-center justify-center gap-2 p-3 pt-9 text-center"
+        >
+          <span
+            class="kr-text-eyebrow text-xs tracking-widest text-base-content/35"
+          >
+            {{ canShowJobContent ? previewPlaceholder : 'Mature hidden' }}
+          </span>
+          <button
+            v-if="canLoadProtectedPreview"
+            type="button"
+            class="kr-btn-outline-plain btn-xs rounded-2xl"
+            :disabled="isLoadingPreview"
+            @click="revealPrivateOutput()"
+          >
+            <span v-if="isLoadingPreview" class="kr-spinner-xs" />
+            {{
+              isLoadingPreview
+                ? 'Loading preview'
+                : adminMayOverridePrivate
+                  ? 'Admin override · show private output'
+                  : 'Load preview'
+            }}
+          </button>
+          <p v-if="!canShowJobContent" class="text-[11px] text-warning-content">
+            {{ hiddenMatureMessage }}
+          </p>
+        </div>
+
+        <button
+          v-if="canHideMatureJob"
+          type="button"
+          class="kr-btn-xs-2xl btn-warning btn-outline absolute bottom-2 left-2 z-10 bg-base-100/80"
+          :aria-label="`Hide mature ArtJob ${job.id} again`"
+          @click.stop.prevent="hideMatureJob"
+        >
+          <Icon name="kind-icon:eye" class="kr-icon-4" />
+          Hide
+        </button>
+
+        <div
+          class="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1"
+        >
+          <span class="badge badge-neutral badge-sm rounded-2xl font-mono">
+            #{{ job.id }}
+          </span>
+          <span
+            class="kr-badge-sm rounded-2xl"
+            :class="jobStatusClass(job.status)"
+          >
+            {{ job.status }}
+          </span>
+        </div>
       </div>
 
-      <details class="kr-panel-flat">
-        <summary class="cursor-pointer px-3 py-2 text-xs font-semibold">
-          Full brief and generation fields
-        </summary>
-        <div class="flex flex-col gap-3 kr-panel-footer-bare text-xs">
+      <div
+        v-else
+        class="flex w-full shrink-0 flex-row items-center justify-center gap-3 px-3 py-2 @min-[30rem]:w-28 @min-[30rem]:flex-col @min-[30rem]:gap-1.5 @min-[30rem]:py-3"
+        :class="statusTileClass"
+      >
+        <Icon :name="statusTileIcon" class="h-7 w-7 opacity-80" />
+        <span class="font-mono text-sm font-black text-base-content/80">
+          #{{ job.id }}
+        </span>
+        <span class="text-[10px] font-bold uppercase tracking-widest">
+          {{ job.status }}
+        </span>
+        <span
+          class="text-[10px] tabular-nums text-base-content/55"
+          :title="`Priority ${job.priority}`"
+        >
+          P {{ job.priority }}
+        </span>
+      </div>
+
+      <div class="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5">
+        <div class="flex min-w-0 items-start gap-2">
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-sm font-black" :title="jobTitle">
+              {{ jobTitle }}
+            </h3>
+            <p
+              v-if="jobPageLabel"
+              class="truncate text-[11px] font-semibold text-primary"
+              :title="jobPageLabel"
+            >
+              Destination · {{ jobPageLabel }}
+            </p>
+
+            <!-- What this image was made for. Only an entity origin has
+                 somewhere to go; the rest state themselves and stop. -->
+            <button
+              v-if="resolvedOrigin?.exists"
+              type="button"
+              class="flex min-w-0 max-w-full items-center gap-1 truncate text-[11px] font-semibold text-secondary hover:underline"
+              :title="`View ${originTypeLabel}: ${originLabel}`"
+              @click="showOriginCard = true"
+            >
+              <Icon name="kind-icon:link" class="h-3 w-3 shrink-0" />
+              <span class="truncate"
+                >{{ originTypeLabel }} · {{ originLabel }}</span
+              >
+            </button>
+            <p
+              v-else-if="originText"
+              class="truncate text-[11px] text-base-content/55"
+              :title="originText"
+            >
+              {{ originText }}
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap justify-end gap-1">
+            <span class="kr-badge-outline-sm rounded-2xl">
+              {{ job.engine }}
+            </span>
+            <span
+              v-if="job.priority > 0"
+              class="badge badge-accent badge-sm rounded-2xl"
+            >
+              Priority {{ job.priority }}
+            </span>
+            <span v-if="jobVariant" class="kr-badge-ghost-sm rounded-2xl">
+              {{ jobVariant }}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex min-w-0 flex-wrap gap-1">
+          <span
+            class="kr-badge-sm rounded-2xl"
+            :class="jobVisibility.isMature ? 'badge-warning' : 'badge-outline'"
+          >
+            {{ jobVisibility.isMature ? 'Mature' : 'General' }}
+          </span>
+          <span
+            class="kr-badge-sm rounded-2xl"
+            :class="
+              jobVisibility.isPublic
+                ? 'badge-success badge-outline'
+                : 'badge-neutral'
+            "
+          >
+            {{ jobVisibility.isPublic ? 'Public' : 'Private' }}
+          </span>
+          <span
+            v-if="job.projectSlug"
+            class="kr-badge-secondary-sm rounded-2xl"
+          >
+            {{ job.projectSlug }}
+          </span>
+          <span
+            v-if="jobRequestId"
+            class="kr-badge-ghost-sm max-w-48 justify-start rounded-2xl"
+            :title="jobRequestId"
+          >
+            <span class="truncate">{{ jobRequestId }}</span>
+          </span>
+          <span
+            v-for="setting in jobSettings.slice(0, 4)"
+            :key="setting"
+            class="kr-badge-ghost-sm max-w-56 justify-start rounded-2xl text-[10px]"
+            :title="setting"
+          >
+            <span class="truncate">{{ setting }}</span>
+          </span>
+        </div>
+
+        <div v-if="canShowJobContent" class="min-w-0">
+          <p
+            class="whitespace-pre-wrap text-xs leading-snug text-base-content/80"
+            :class="promptExpanded ? '' : 'line-clamp-3'"
+          >
+            {{ jobPrompt || 'Prompt unavailable.' }}
+          </p>
+          <button
+            v-if="jobPrompt.length > 180"
+            type="button"
+            class="text-[11px] font-semibold text-primary hover:underline"
+            :aria-expanded="promptExpanded"
+            @click="promptExpanded = !promptExpanded"
+          >
+            {{ promptExpanded ? 'Show less' : 'Show full prompt' }}
+          </button>
+        </div>
+        <div
+          v-else
+          class="flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] text-warning-content"
+        >
+          <span class="min-w-0 flex-1">{{ hiddenMatureMessage }}</span>
+          <button
+            v-if="canRevealMatureJob"
+            type="button"
+            class="kr-btn-outline-plain btn-xs rounded-2xl"
+            :aria-label="`Reveal mature ArtJob ${job.id}`"
+            @click="revealMatureJob"
+          >
+            <Icon name="kind-icon:eye" class="kr-icon-4" />
+            Reveal
+          </button>
+        </div>
+
+        <div
+          v-if="isRestylePilot"
+          class="space-y-1 rounded-xl border border-info/30 bg-info/10 p-2 text-[11px]"
+        >
+          <p class="font-semibold">Coat Dance · motion-controlled VACE pilot</p>
+          <p>
+            Registered in ArtJob. KR Relay will claim this VACE pilot when its
+            GPU reports the required Wan VACE 1.3B model, video nodes, and
+            FFmpeg. The normal relay process handles rendering and completion.
+          </p>
+          <NuxtLink
+            to="/admin/coat-dance"
+            class="btn btn-primary btn-xs text-primary-content"
+          >
+            Open Coat Dance Studio
+          </NuxtLink>
+        </div>
+
+        <p class="text-[11px] text-base-content/50">
+          <span
+            v-if="runningStartedAt !== null && runningElapsed"
+            class="font-semibold text-info"
+          >
+            Actively processing {{ runningElapsed }} ·
+          </span>
+          <span v-if="jobFinishedAtValue" class="font-semibold tabular-nums">
+            Processing time: {{ generationDuration || 'Unavailable' }} ·
+          </span>
+          Queued {{ formatDateTime(job.createdAt) }}
+          <template v-if="jobStartedAtValue && job.status !== 'RUNNING'">
+            · Started {{ formatDateTime(jobStartedAtValue) }}
+          </template>
+          <template v-if="jobFinishedAtValue">
+            · Finished {{ formatDateTime(jobFinishedAtValue) }}
+          </template>
+          · attempt {{ job.attempts }} · priority {{ job.priority }}
+        </p>
+
+        <div
+          v-if="job.error"
+          class="kr-text-error-xs line-clamp-3 rounded-xl border border-error/30 bg-error/10 px-2 py-1"
+          :title="job.error"
+        >
+          <span v-if="errorIsFromEarlierAttempt" class="font-semibold">
+            Earlier attempt ·
+          </span>
+          {{ job.error }}
+        </div>
+
+        <div class="mt-auto flex flex-wrap items-center gap-1 pt-1">
+          <button
+            type="button"
+            class="kr-btn-ghost-xs-2xl"
+            :aria-expanded="briefOpen"
+            @click="briefOpen = !briefOpen"
+          >
+            {{ briefOpen ? 'Hide brief' : 'Full brief' }}
+          </button>
+          <button
+            type="button"
+            class="kr-btn-ghost-xs-2xl"
+            :disabled="!jobPrompt || !canShowJobContent"
+            :title="
+              canShowJobContent
+                ? 'Copy prompt'
+                : 'Reveal mature content before copying this prompt'
+            "
+            @click="handleCopy"
+          >
+            {{ copied ? 'Copied' : 'Copy prompt' }}
+          </button>
+
+          <div
+            v-if="!isRestylePilot"
+            class="ml-auto flex flex-wrap items-center justify-end gap-1"
+          >
+            <form
+              v-if="job.status === 'PENDING'"
+              class="flex items-center gap-1"
+              @submit.prevent="applyPriority"
+            >
+              <input
+                v-model="priorityDraft"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                :min="MIN_ART_JOB_PRIORITY"
+                :max="MAX_ART_JOB_PRIORITY"
+                class="input input-bordered input-xs w-16 rounded-2xl font-mono"
+                :class="parsedPriorityDraft === null ? 'input-error' : ''"
+                :aria-label="`Priority for ArtJob ${job.id}`"
+                :aria-invalid="parsedPriorityDraft === null"
+                :title="`Priority from ${MIN_ART_JOB_PRIORITY} to ${MAX_ART_JOB_PRIORITY}; higher jobs run first`"
+              />
+              <button
+                type="submit"
+                class="kr-btn-xs-2xl btn-accent"
+                :disabled="!canSetPriority"
+              >
+                <span v-if="priorityBusy" class="kr-spinner-xs" />
+                {{ priorityBusy ? 'Saving' : 'Set priority' }}
+              </button>
+            </form>
+            <button
+              v-if="isEditableInPlace"
+              type="button"
+              class="btn btn-primary btn-xs rounded-2xl"
+              :disabled="!canShowJobContent"
+              @click="emit('edit', job, 'EDIT')"
+            >
+              Edit & queue
+            </button>
+            <button
+              v-else-if="job.status === 'RUNNING'"
+              type="button"
+              class="btn btn-primary btn-xs rounded-2xl"
+              :disabled="!canShowJobContent"
+              @click="emit('edit', job, 'NEW_OUTPUT')"
+            >
+              Edit as new job
+            </button>
+            <button
+              v-if="job.status === 'DONE'"
+              type="button"
+              class="btn btn-primary btn-xs rounded-2xl"
+              :disabled="!canShowJobContent"
+              @click="emit('edit', job, 'NEW_OUTPUT')"
+            >
+              Edited output
+            </button>
+            <button
+              v-if="job.status === 'DONE' && job.artImageId"
+              type="button"
+              class="btn btn-warning btn-xs rounded-2xl"
+              :disabled="!canShowJobContent"
+              @click="emit('edit', job, 'OVERWRITE')"
+            >
+              Edit & replace
+            </button>
+            <button
+              v-if="job.status === 'FAILED'"
+              type="button"
+              class="kr-btn-ghost-xs-2xl"
+              @click="artJobStore.requeueJob(job.id)"
+            >
+              Resume unchanged
+            </button>
+            <button
+              v-if="
+                job.status === 'PENDING' ||
+                job.status === 'RUNNING' ||
+                job.status === 'FAILED'
+              "
+              type="button"
+              class="btn btn-ghost btn-xs rounded-2xl text-error"
+              @click="artJobStore.cancelJob(job.id)"
+            >
+              {{ job.status === 'FAILED' ? 'Clear failure' : 'Cancel' }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="briefOpen"
+          class="flex flex-col gap-2 rounded-xl border border-base-300 bg-base-200/40 p-2 text-xs"
+        >
           <div
             v-if="!canShowJobContent"
-            class="flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-warning-content"
+            class="flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 p-2 text-warning-content"
           >
             <span class="min-w-0 flex-1">{{ hiddenMatureMessage }}</span>
             <button
               v-if="canRevealMatureJob"
               type="button"
-              class="kr-btn-outline-plain rounded-2xl"
+              class="kr-btn-outline-plain btn-xs rounded-2xl"
               :aria-label="`Reveal mature ArtJob ${job.id}`"
               @click="revealMatureJob"
             >
@@ -470,108 +690,6 @@
               </span>
             </div>
           </template>
-        </div>
-      </details>
-
-      <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          class="kr-btn-ghost-xs-2xl"
-          :disabled="!jobPrompt || !canShowJobContent"
-          :title="
-            canShowJobContent
-              ? 'Copy prompt'
-              : 'Reveal mature content before copying this prompt'
-          "
-          @click="handleCopy"
-        >
-          {{ copied ? 'Copied' : 'Copy prompt' }}
-        </button>
-
-        <div v-if="!isRestylePilot" class="flex flex-wrap items-center justify-end gap-1">
-          <form
-            v-if="job.status === 'PENDING'"
-            class="flex items-center gap-1"
-            @submit.prevent="applyPriority"
-          >
-            <input
-              v-model="priorityDraft"
-              type="number"
-              inputmode="numeric"
-              step="1"
-              :min="MIN_ART_JOB_PRIORITY"
-              :max="MAX_ART_JOB_PRIORITY"
-              class="input input-bordered input-xs w-20 rounded-2xl font-mono"
-              :class="parsedPriorityDraft === null ? 'input-error' : ''"
-              :aria-label="`Priority for ArtJob ${job.id}`"
-              :aria-invalid="parsedPriorityDraft === null"
-              :title="`Priority from ${MIN_ART_JOB_PRIORITY} to ${MAX_ART_JOB_PRIORITY}; higher jobs run first`"
-            />
-            <button
-              type="submit"
-              class="kr-btn-xs-2xl btn-accent"
-              :disabled="!canSetPriority"
-            >
-              <span v-if="priorityBusy" class="kr-spinner-xs" />
-              {{ priorityBusy ? 'Saving' : 'Set priority' }}
-            </button>
-          </form>
-          <button
-            v-if="isEditableInPlace"
-            type="button"
-            class="btn btn-primary btn-xs rounded-2xl"
-            :disabled="!canShowJobContent"
-            @click="emit('edit', job, 'EDIT')"
-          >
-            Edit & queue
-          </button>
-          <button
-            v-else-if="job.status === 'RUNNING'"
-            type="button"
-            class="btn btn-primary btn-xs rounded-2xl"
-            :disabled="!canShowJobContent"
-            @click="emit('edit', job, 'NEW_OUTPUT')"
-          >
-            Edit as new job
-          </button>
-          <button
-            v-if="job.status === 'DONE'"
-            type="button"
-            class="btn btn-primary btn-xs rounded-2xl"
-            :disabled="!canShowJobContent"
-            @click="emit('edit', job, 'NEW_OUTPUT')"
-          >
-            Edited output
-          </button>
-          <button
-            v-if="job.status === 'DONE' && job.artImageId"
-            type="button"
-            class="btn btn-warning btn-xs rounded-2xl"
-            :disabled="!canShowJobContent"
-            @click="emit('edit', job, 'OVERWRITE')"
-          >
-            Edit & replace
-          </button>
-          <button
-            v-if="job.status === 'FAILED'"
-            type="button"
-            class="kr-btn-ghost-xs-2xl"
-            @click="artJobStore.requeueJob(job.id)"
-          >
-            Resume unchanged
-          </button>
-          <button
-            v-if="
-              job.status === 'PENDING' ||
-              job.status === 'RUNNING' ||
-              job.status === 'FAILED'
-            "
-            type="button"
-            class="btn btn-ghost btn-xs rounded-2xl text-error"
-            @click="artJobStore.cancelJob(job.id)"
-          >
-            {{ job.status === 'FAILED' ? 'Clear failure' : 'Cancel' }}
-          </button>
         </div>
       </div>
     </div>
@@ -646,9 +764,33 @@ type EditorAction = 'EDIT' | 'NEW_OUTPUT' | 'OVERWRITE'
 
 const props = defineProps<{
   job: ArtJobRecord
+  layout?: 'row' | 'strip'
 }>()
 
-const isRestylePilot = computed(() => isVideoRestyleArtJobPayload(props.job.payload))
+const isStrip = computed(() => props.layout === 'strip')
+const briefOpen = ref(false)
+
+const statusTileClass = computed<string>(() => {
+  const status = props.job.status
+  if (status === 'FAILED') return 'bg-error/10 text-error'
+  if (status === 'RUNNING') return 'bg-info/10 text-info'
+  if (status === 'CANCELLED') return 'bg-base-200 text-base-content/40'
+  if (status === 'DONE') return 'bg-success/10 text-success'
+  return 'bg-warning/10 text-warning'
+})
+
+const statusTileIcon = computed<string>(() => {
+  const status = props.job.status
+  if (status === 'FAILED') return 'kind-icon:alert-triangle'
+  if (status === 'RUNNING') return 'kind-icon:sparkles'
+  if (status === 'CANCELLED') return 'kind-icon:x'
+  if (status === 'DONE') return 'kind-icon:check-circle'
+  return 'kind-icon:clock'
+})
+
+const isRestylePilot = computed(() =>
+  isVideoRestyleArtJobPayload(props.job.payload),
+)
 
 const emit = defineEmits<{
   edit: [job: ArtJobRecord, action: EditorAction]

@@ -451,13 +451,19 @@
               class="rounded-lg bg-base-100/90 px-2 py-1 text-xs"
               data-testid="serendipity-chat-timing"
             >
-              <span class="font-semibold">Turn timing (observed)</span>
+              <span class="font-semibold"
+                >Turn timing (browser observations)</span
+              >
+              <span v-if="chat.timing.interrupted" class="text-warning"
+                >Resumed turn · not an uninterrupted latency sample</span
+              >
               <div class="flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
                 <span>Receipt: {{ chat.timing.receipt ?? '—' }} ms</span>
                 <span>Worker: {{ chat.timing.workerObserved ?? '—' }} ms</span>
                 <span>Text: {{ chat.timing.text ?? '—' }} ms</span>
                 <span
-                  >Speech start: {{ chat.timing.speechStart ?? '—' }} ms</span
+                  >Automatic speech event:
+                  {{ chat.timing.speechStart ?? '—' }} ms</span
                 >
               </div>
             </div>

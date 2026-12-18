@@ -283,7 +283,7 @@ export const useSerendipityReplySpeechStore = defineStore(
           current,
           completed,
           () => {
-            if (current()) chat.recordSpeechStart(jobId)
+            if (current()) chat.recordSpeechStart(jobId, automatic)
           },
           { rate: preference.value.rate, pitch: preference.value.pitch },
         )

@@ -1,9 +1,11 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import {
   observeChatTiming,
+  interruptChatTiming,
+  observeAutomaticSpeechStart,
   startChatTiming,
   type ChatTiming,
   type ChatTimingStage,
@@ -174,8 +176,20 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     )
   }
 
-  function recordSpeechStart(jobId: number) {
-    if (replyId.value === jobId) observeTiming(jobId, 'speechStart')
+  function recordSpeechStart(jobId: number, automatic: boolean) {
+    if (
+      !timing.value ||
+      !allowed.value ||
+      replyId.value !== jobId ||
+      (mode.value === 'mature' && !canUseMature.value)
+    )
+      return
+    timing.value = observeAutomaticSpeechStart(
+      timing.value,
+      jobId,
+      performance.now(),
+      automatic,
+    )
   }
 
   async function submit(text = '') {
@@ -203,6 +217,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         requestId: crypto.randomUUID(),
       }
       timing.value = startChatTiming(pending.value.requestId, performance.now())
+    } else if (timing.value) {
+      timing.value = interruptChatTiming(timing.value)
     }
     const batch = pending.value
     const turn = ++generation
@@ -324,6 +340,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   }
 
   function stopFollowing() {
+    if (timing.value) timing.value = interruptChatTiming(timing.value)
     generation++
     busy.value = false
     status.value = accepted.value
@@ -339,6 +356,10 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     status.value =
       'Unconfirmed request discarded locally; check the queue before repeating.'
   }
+
+  watch(() => [user.user?.id, allowed.value, canUseMature.value], clear, {
+    flush: 'sync',
+  })
 
   return {
     mode,

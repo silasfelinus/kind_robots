@@ -7,6 +7,7 @@ import {
   companionMotionPilot,
   validMotionMetadata,
 } from '../serendipityMotionPilot.ts'
+import { startChatTiming, observeChatTiming, interruptChatTiming, observeAutomaticSpeechStart } from '../serendipityChatTiming.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {
@@ -1059,7 +1060,7 @@ assert.match(chatStore, /observeTiming\(job.id, 'text'\)/)
 assert.match(store, /utterance.onstart = \(\) => \{/)
 assert.match(
   replySpeechStore,
-  /if \(current\(\)\) chat.recordSpeechStart\(jobId\)/,
+  /if \(current\(\)\) chat.recordSpeechStart\(jobId, automatic\)/,
 )
 assert.match(component, /data-testid="serendipity-chat-timing"/)
 
@@ -1181,3 +1182,20 @@ assert.match(
   /savedAssistantDeviceVoice\(profile, devices.value\)/,
 )
 assert.match(component, /replySpeech.applySavedAssistantVoice\(\)/)
+
+const timingInitial = startChatTiming('turn-test', 100)
+const timingReceipt = observeChatTiming(timingInitial, 7, 'receipt', 120)
+const timingText = observeChatTiming(timingReceipt, 7, 'text', 150)
+assert.equal(timingText.interrupted, false)
+assert.equal(observeAutomaticSpeechStart(timingText, 7, 160, false), timingText)
+assert.equal(observeAutomaticSpeechStart(timingText, 7, 160, true).speechStart, 60)
+assert.equal(observeAutomaticSpeechStart(timingText, 8, 160, true), timingText)
+assert.equal(observeAutomaticSpeechStart(timingReceipt, 7, 160, true), timingReceipt)
+const resumedTiming = interruptChatTiming(timingText)
+assert.equal(resumedTiming.interrupted, true)
+assert.equal(resumedTiming.traceId, timingText.traceId)
+assert.equal(interruptChatTiming(resumedTiming), resumedTiming)
+assert.equal(observeAutomaticSpeechStart(resumedTiming, 7, 5000, true).interrupted, true)
+assert.match(chatStore, /timing.value = interruptChatTiming\(timing.value\)/)
+assert.match(component, /not an uninterrupted latency sample/)
+assert.match(component, /Automatic speech event/)

@@ -3,6 +3,7 @@ export type ChatTimingStage =
 
 export type ChatTiming = {
   traceId: string
+  interrupted: boolean
   startedAt: number
   jobId: number | null
   receipt: number | null
@@ -16,6 +17,7 @@ export function startChatTiming(traceId: string, now: number): ChatTiming {
     throw new Error('Invalid chat timing origin.')
   return {
     traceId,
+    interrupted: false,
     startedAt: now,
     jobId: null,
     receipt: null,
@@ -50,4 +52,19 @@ export function observeChatTiming(
   )
     return trace
   return { ...trace, jobId, [stage]: elapsed }
+}
+
+// Recovery retains the original trace for diagnosis, but an interrupted turn
+// cannot be compared to an uninterrupted automatic conversation benchmark.
+export function interruptChatTiming(trace: ChatTiming): ChatTiming {
+  return trace.interrupted ? trace : { ...trace, interrupted: true }
+}
+
+export function observeAutomaticSpeechStart(
+  trace: ChatTiming,
+  jobId: number,
+  now: number,
+  automatic: boolean,
+): ChatTiming {
+  return automatic ? observeChatTiming(trace, jobId, 'speechStart', now) : trace
 }

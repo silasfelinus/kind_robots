@@ -8,11 +8,8 @@ import { createError, defineEventHandler, getQuery } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
 import { resolveServer } from '../../../utils/serverResolver'
-import {
-  assertComfyServer,
-  fetchComfyInfo,
-  getComfyBaseUrl,
-} from '../../../utils/comfyTestClient'
+import { assertComfyServer, getComfyBaseUrl } from '../../../utils/comfyClient'
+import { fetchComfyInfo } from '../../../utils/comfyTestClient'
 
 type ComfyInfoTarget = 'system' | 'queue'
 

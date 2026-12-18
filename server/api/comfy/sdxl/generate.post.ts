@@ -31,6 +31,13 @@ import {
   patchComfyWorkflow,
   type ComfyWorkflow,
 } from './utils/workflow'
+import {
+  getComfyBaseUrl,
+  getFirstComfyImage,
+  readResponseDetails,
+  sleep,
+  stringifyServerError,
+} from '../../../utils/comfyClient'
 
 type ComfyGenerateRequestData = RequestData &
   CheckpointResourceRequestData & {
@@ -368,21 +375,6 @@ export async function generateComfyImage({
   }
 }
 
-function getComfyBaseUrl(server: Server): string {
-  const endpoint = getServerEndpoint(server)
-  const trimmed = endpoint.replace(/\/+$/, '')
-
-  if (trimmed.endsWith('/prompt')) {
-    return trimmed.replace(/\/prompt$/, '')
-  }
-
-  if (trimmed.endsWith('/api/prompt')) {
-    return trimmed.replace(/\/api\/prompt$/, '')
-  }
-
-  return trimmed
-}
-
 async function postComfyPrompt(
   baseUrl: string,
   workflow: ComfyWorkflow,
@@ -447,24 +439,6 @@ async function waitForComfyHistory(
   throw new Error(`Comfy generation timed out after ${comfyTimeoutMs}ms.`)
 }
 
-function getFirstComfyImage(
-  historyEntry: ComfyHistoryEntry,
-): ComfyImageOutput | null {
-  const outputs = Object.values(historyEntry.outputs || {})
-
-  for (const output of outputs) {
-    const image = output.images?.find((entry) => entry.filename)
-    if (image) return image
-  }
-
-  for (const output of outputs) {
-    const gif = output.gifs?.find((entry) => entry.filename)
-    if (gif) return gif
-  }
-
-  return null
-}
-
 async function fetchComfyImageAsBase64(
   baseUrl: string,
   image: ComfyImageOutput,
@@ -506,46 +480,6 @@ function getComfyHeaders(includeJson = true): HeadersInit {
   return headers
 }
 
-async function readResponseDetails(response: Response): Promise<string> {
-  try {
-    const contentType = response.headers.get('content-type') || ''
-
-    if (contentType.includes('application/json')) {
-      return stringifyServerError(await response.json())
-    }
-
-    return await response.text()
-  } catch {
-    return response.statusText
-  }
-}
-
 function calculateCfg(cfg: number, cfgHalf: boolean): number {
   return cfgHalf ? cfg + 0.5 : cfg
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-function stringifyServerError(errorData: unknown): string {
-  if (!errorData) return ''
-
-  if (typeof errorData === 'string') return errorData
-
-  if (typeof errorData === 'object') {
-    const data = errorData as Record<string, unknown>
-
-    const message = data.message
-    const error = data.error
-    const detail = data.detail
-
-    if (typeof error === 'string') return error
-    if (typeof message === 'string') return message
-    if (typeof detail === 'string') return detail
-
-    return JSON.stringify(data)
-  }
-
-  return String(errorData)
 }

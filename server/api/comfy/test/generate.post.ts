@@ -20,10 +20,8 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
 import { resolveServer } from '../../../utils/serverResolver'
-import {
-  assertComfyServer,
-  runComfySmokeGeneration,
-} from '../../../utils/comfyTestClient'
+import { assertComfyServer } from '../../../utils/comfyClient'
+import { runComfySmokeGeneration } from '../../../utils/comfyTestClient'
 
 type ComfyDirectGenerateRequest = {
   serverId?: number | null
@@ -98,8 +96,7 @@ export default defineEventHandler(async (event) => {
         filename: result.filename,
         subfolder: result.subfolder,
         type: result.type,
-        mimeType:
-          result.imageData.match(/^data:([^;]+);base64,/)?.[1] ?? null,
+        mimeType: result.imageData.match(/^data:([^;]+);base64,/)?.[1] ?? null,
         serverId: server.id,
         serverName: server.title,
         baseUrl: result.baseUrl,

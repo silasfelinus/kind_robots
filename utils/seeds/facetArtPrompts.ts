@@ -166,6 +166,9 @@ export const CURATED_FACET_ART_PROMPTS: Record<string, string> = {
   // Fungal Horror
   'fungal-horror':
     'A farmhouse hallway where the wallpaper has gone soft and grey with growth, spores turning slowly in a bar of window light.',
+  // Anthropomorphic (Dream Studio "Fang & Fur" fixed genre)
+  'anthropomorphic':
+    'A hare in a long travelling coat buying a train ticket at a small country station, ears folded under a felt hat, a badger clerk counting out the change.',
   // Furry Pastoral
   'furry-pastoral':
     'A badger in a waistcoat hoeing a vegetable row, a fox dozing on the gate, hay meadow rolling away behind them.',

@@ -244,13 +244,13 @@ export function dailyDreamStarterPresets(
     card(
       'dream-collision',
       'Dream Collision',
-      'Two genres, mood and visual style.',
+      'Two genres, theme and visual style.',
       'Dream Vibe',
       5,
       [
         randomFacet('genre-a', 'GENRE'),
         randomFacet('genre-b', 'GENRE'),
-        randomFacet('mood', 'MOOD'),
+        randomFacet('theme', 'THEME'),
         randomFacet('style', 'STYLE'),
       ],
     ),

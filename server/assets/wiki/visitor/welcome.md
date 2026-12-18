@@ -17,7 +17,7 @@ Kind Robots is a playful, socially conscious home for making things with AI and 
 
 ## Who makes it
 
-Kind Robots is built by Silas, a writer, performer and developer in Northern California, with a crew of AI helpers who propose, build and test features under his review. New things appear often, and some start as previews before they open to everyone. [Meet Silas](/silas) tells the longer story.
+Kind Robots is built by Silas, a writer, performer and developer in Northern California, with a crew of AI helpers who propose, build and test features under his review. New things appear often, and some start as previews before they open to everyone.
 
 ## Where to go next
 

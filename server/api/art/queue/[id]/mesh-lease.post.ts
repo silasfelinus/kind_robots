@@ -2,9 +2,13 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireMachineUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { parseArtJobPayload } from '~/server/utils/artJobPayload'
+import {
+  parseArtJobPayload,
+  serializeArtJobPayload,
+} from '~/server/utils/artJobPayload'
 import {
   isMesh3dRequest,
+  isMeshProgressStage,
   meshLeaseOwnerMatches,
   MESH3D_FINGERPRINT_PREFIX,
 } from '~/utils/mesh3dArtJob'
@@ -16,16 +20,23 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 403, message: 'Relay access required.' })
 
     const id = Number(getRouterParam(event, 'id'))
-    const body = await readBody<{ agentId?: unknown; attempt?: unknown }>(event)
+    const body = await readBody<{
+      agentId?: unknown
+      attempt?: unknown
+      stage?: unknown
+    }>(event)
+    if (body?.stage !== undefined && !isMeshProgressStage(body.stage))
+      throw createError({ statusCode: 400, message: 'Invalid mesh stage.' })
     if (!Number.isSafeInteger(id) || id <= 0)
       throw createError({ statusCode: 400, message: 'Invalid job ID.' })
 
     const job = await prisma.artJob.findUnique({ where: { id } })
     const now = new Date()
+    const payload = parseArtJobPayload(job?.payload)
     if (
       !job ||
       !job.attemptFingerprint?.startsWith(MESH3D_FINGERPRINT_PREFIX) ||
-      !isMesh3dRequest(parseArtJobPayload(job.payload)) ||
+      !isMesh3dRequest(payload) ||
       !meshLeaseOwnerMatches(job, body?.agentId, body?.attempt, now.getTime())
     )
       throw createError({ statusCode: 409, message: 'Mesh lease not owned.' })
@@ -41,7 +52,21 @@ export default defineEventHandler(async (event) => {
         attempts: job.attempts,
         payload: job.payload,
       },
-      data: { claimedAt: now },
+      data: {
+        claimedAt: now,
+        ...(isMeshProgressStage(body.stage)
+          ? {
+              payload: serializeArtJobPayload({
+                ...payload,
+                meshProgress: {
+                  attempt: job.attempts,
+                  stage: body.stage,
+                  reportedAt: now.toISOString(),
+                },
+              }),
+            }
+          : {}),
+      },
     })
     if (renewed.count !== 1)
       throw createError({ statusCode: 409, message: 'Mesh lease changed.' })

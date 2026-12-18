@@ -64,9 +64,10 @@
         <span
           v-if="runningElapsed"
           class="font-semibold tabular-nums text-info"
-          :title="`Started ${formatDateTime(jobStartedAtValue)}`"
+          :title="`${isMeshJob ? 'Renewed' : 'Started'} ${formatDateTime(isMeshJob ? job.claimedAt : jobStartedAtValue)}`"
         >
-          Actively processing {{ runningElapsed }}
+          {{ isMeshJob ? 'Last lease renewal' : 'Actively processing' }}
+          {{ runningElapsed }}{{ isMeshJob ? ' ago' : '' }}
         </span>
         <span class="text-[11px] text-base-content/50">
           queued {{ formatDateTime(job.createdAt) }} · attempt
@@ -75,6 +76,7 @@
 
         <div class="ml-auto flex shrink-0 items-center gap-1">
           <button
+            v-if="!isMeshJob"
             type="button"
             class="kr-btn-ghost-xs-2xl"
             :disabled="!jobPrompt || !canShowJobContent"
@@ -83,6 +85,7 @@
             {{ copied ? 'Copied' : 'Copy prompt' }}
           </button>
           <button
+            v-if="!isMeshJob"
             type="button"
             class="btn btn-primary btn-xs rounded-2xl"
             :disabled="!canShowJobContent"
@@ -101,7 +104,14 @@
       </div>
 
       <div class="flex min-w-0 items-start gap-2 text-[11px]">
-        <template v-if="canShowJobContent">
+        <p v-if="meshSummary && canShowJobContent" class="min-w-0 flex-1">
+          {{ meshSummary.stage }} · Source #{{ meshSummary.referenceArtImageId }}
+          · {{ meshSummary.profile }} · Seed {{ meshSummary.seed }}
+          <template v-if="meshSummary.reportedAt">
+            · Reported {{ formatDateTime(meshSummary.reportedAt) }}
+          </template>
+        </p>
+        <template v-else-if="canShowJobContent && !isMeshJob">
           <button
             type="button"
             class="min-w-0 flex-1 text-left text-base-content/75"
@@ -114,7 +124,7 @@
           </button>
         </template>
         <div
-          v-else
+          v-else-if="!canShowJobContent"
           class="flex min-w-0 flex-1 items-center gap-2 text-warning-content"
         >
           <span class="truncate">{{ hiddenMatureMessage }}</span>
@@ -132,7 +142,7 @@
           class="hidden shrink-0 flex-wrap justify-end gap-1 @min-[48rem]:flex"
         >
           <span
-            v-for="setting in jobSettings.slice(0, 4)"
+            v-for="setting in isMeshJob ? [] : jobSettings.slice(0, 4)"
             :key="setting"
             class="kr-badge-ghost-sm max-w-56 justify-start rounded-2xl text-[10px]"
             :title="setting"
@@ -152,7 +162,7 @@
 
     <div v-else class="flex h-full min-w-0 flex-col @min-[30rem]:flex-row">
       <div
-        v-if="job.status === 'DONE' && !isRestylePilot"
+        v-if="job.status === 'DONE' && !isRestylePilot && !isMeshJob"
         class="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-base-200/60 @min-[30rem]:aspect-auto @min-[30rem]:min-h-44 @min-[30rem]:w-48 @min-[44rem]:w-60"
       >
         <!-- The output opens its art card, not the raw file. Silas, 2026-09-28:
@@ -420,7 +430,7 @@
             <span class="truncate">{{ jobRequestId }}</span>
           </span>
           <span
-            v-for="setting in jobSettings.slice(0, 4)"
+            v-for="setting in isMeshJob ? [] : jobSettings.slice(0, 4)"
             :key="setting"
             class="kr-badge-ghost-sm max-w-56 justify-start rounded-2xl text-[10px]"
             :title="setting"
@@ -429,7 +439,26 @@
           </span>
         </div>
 
-        <div v-if="canShowJobContent" class="min-w-0">
+        <div
+          v-if="meshSummary && canShowJobContent"
+          class="space-y-1 rounded-xl border border-info/30 bg-info/5 p-2 text-xs"
+        >
+          <p class="font-semibold">{{ meshSummary.stage }}</p>
+          <p v-if="meshSummary.reportedAt">
+            Last stage report {{ formatDateTime(meshSummary.reportedAt) }}
+          </p>
+          <p>
+            Source #{{ meshSummary.referenceArtImageId }} · {{ meshSummary.profile }}
+            · Seed {{ meshSummary.seed }} · GLB geometry
+          </p>
+          <p v-if="job.status === 'RUNNING' && job.claimedBy">
+            Relay: {{ job.claimedBy }}
+          </p>
+          <p v-if="meshSummary.delivery">
+            {{ (meshSummary.delivery.bytes / 1024).toFixed(1) }} KiB · Blender validated
+          </p>
+        </div>
+        <div v-else-if="canShowJobContent && !isMeshJob" class="min-w-0">
           <p
             class="whitespace-pre-wrap text-xs leading-snug text-base-content/80"
             :class="promptExpanded ? '' : 'line-clamp-3'"
@@ -447,7 +476,7 @@
           </button>
         </div>
         <div
-          v-else
+          v-else-if="!canShowJobContent"
           class="flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-2 py-1 text-[11px] text-warning-content"
         >
           <span class="min-w-0 flex-1">{{ hiddenMatureMessage }}</span>
@@ -486,13 +515,14 @@
             v-if="runningStartedAt !== null && runningElapsed"
             class="font-semibold text-info"
           >
-            Actively processing {{ runningElapsed }} ·
+            {{ isMeshJob ? 'Last lease renewal' : 'Actively processing' }}
+            {{ runningElapsed }}{{ isMeshJob ? ' ago' : '' }} ·
           </span>
-          <span v-if="jobFinishedAtValue" class="font-semibold tabular-nums">
+          <span v-if="jobFinishedAtValue && !isMeshJob" class="font-semibold tabular-nums">
             Processing time: {{ generationDuration || 'Unavailable' }} ·
           </span>
           Queued {{ formatDateTime(job.createdAt) }}
-          <template v-if="jobStartedAtValue && job.status !== 'RUNNING'">
+          <template v-if="!isMeshJob && jobStartedAtValue && job.status !== 'RUNNING'">
             · Started {{ formatDateTime(jobStartedAtValue) }}
           </template>
           <template v-if="jobFinishedAtValue">
@@ -519,9 +549,10 @@
             :aria-expanded="briefOpen"
             @click="briefOpen = !briefOpen"
           >
-            {{ briefOpen ? 'Hide brief' : 'Full brief' }}
+            {{ briefOpen ? 'Hide brief' : isMeshJob ? 'Mesh receipt' : 'Full brief' }}
           </button>
           <button
+            v-if="!isMeshJob"
             type="button"
             class="kr-btn-ghost-xs-2xl"
             :disabled="!jobPrompt || !canShowJobContent"
@@ -567,7 +598,7 @@
               </button>
             </form>
             <button
-              v-if="isEditableInPlace"
+              v-if="!isMeshJob && isEditableInPlace"
               type="button"
               class="btn btn-primary btn-xs rounded-2xl"
               :disabled="!canShowJobContent"
@@ -576,7 +607,7 @@
               Edit & queue
             </button>
             <button
-              v-else-if="job.status === 'RUNNING'"
+              v-else-if="!isMeshJob && job.status === 'RUNNING'"
               type="button"
               class="btn btn-primary btn-xs rounded-2xl"
               :disabled="!canShowJobContent"
@@ -585,7 +616,7 @@
               Edit as new job
             </button>
             <button
-              v-if="job.status === 'DONE'"
+              v-if="!isMeshJob && job.status === 'DONE'"
               type="button"
               class="btn btn-primary btn-xs rounded-2xl"
               :disabled="!canShowJobContent"
@@ -594,7 +625,7 @@
               Edited output
             </button>
             <button
-              v-if="job.status === 'DONE' && job.artImageId"
+              v-if="!isMeshJob && job.status === 'DONE' && job.artImageId"
               type="button"
               class="btn btn-warning btn-xs rounded-2xl"
               :disabled="!canShowJobContent"
@@ -645,7 +676,18 @@
               Reveal
             </button>
           </div>
-          <template v-else>
+          <template v-else-if="meshSummary">
+            <div v-if="meshSummary.requestKey">
+              <div class="font-semibold text-base-content/60">Request key</div>
+              <p class="break-all font-mono">{{ meshSummary.requestKey }}</p>
+            </div>
+            <div v-if="meshSummary.delivery">
+              <div class="font-semibold text-base-content/60">Model SHA-256</div>
+              <p class="break-all font-mono">{{ meshSummary.delivery.sha256 }}</p>
+            </div>
+            <p v-else>Delivery receipt not yet verified.</p>
+          </template>
+          <template v-else-if="!isMeshJob">
             <div v-if="jobPageLabel || jobImagePath">
               <div
                 class="font-semibold uppercase tracking-wide text-base-content/50"
@@ -718,7 +760,10 @@
 </template>
 
 <script setup lang="ts">
-import { isVideoRestyleArtJobPayload } from '@/utils/artJobMedia'
+import {
+  isMesh3dArtJobPayload,
+  isVideoRestyleArtJobPayload,
+} from '@/utils/artJobMedia'
 import {
   computed,
   onBeforeUnmount,
@@ -747,6 +792,7 @@ import {
   artJobImagePath,
   artJobImageVersion,
   artJobNegativePrompt,
+  artJobMeshSummary,
   artJobOutputKind,
   artJobPageLabel,
   artJobPrompt,
@@ -766,6 +812,9 @@ const props = defineProps<{
   job: ArtJobRecord
   layout?: 'row' | 'strip'
 }>()
+
+const isMeshJob = computed(() => isMesh3dArtJobPayload(props.job.payload))
+const meshSummary = computed(() => artJobMeshSummary(props.job))
 
 const isStrip = computed(() => props.layout === 'strip')
 const briefOpen = ref(false)
@@ -1114,7 +1163,7 @@ const jobStartedAtValue = computed<string | Date | null>(() => {
 
 const runningStartedAt = computed<number | null>(() => {
   if (props.job.status !== 'RUNNING') return null
-  const value = jobStartedAtValue.value
+  const value = isMeshJob.value ? props.job.claimedAt : jobStartedAtValue.value
   if (!value) return null
   const startedAt = new Date(value).getTime()
   return Number.isFinite(startedAt) ? startedAt : null

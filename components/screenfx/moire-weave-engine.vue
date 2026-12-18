@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface GratingPalette {
   periodA: number
@@ -37,9 +38,6 @@ const CLICK_COOLDOWN_MS = 900
 const CROSSFADE_MS = 600
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let texSize = 1
@@ -51,7 +49,6 @@ let crossfadeElapsed = 0
 let previousTimestamp = 0
 let phaseElapsed = 0
 let breathePhase = 0
-let reducedMotion = false
 let paletteIndex = 0
 let paletteElapsed = 0
 let lastClickTs = 0
@@ -142,19 +139,9 @@ function drawGrating(
   ctx.restore()
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerTargetX = point.x - width / 2
@@ -185,8 +172,8 @@ function advancePalette(): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
@@ -194,180 +181,148 @@ function handlePointerDown(event: PointerEvent): void {
   advancePalette()
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  texSize = Math.min(
-    MAX_TEXTURE_SIZE,
-    Math.ceil(Math.hypot(width, height) * 1.3),
-  )
-  regenerateTextures()
-  crossfadeActive = false
-  crossfadeCanvas = null
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context || !texA || !texB) {
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
-  const palette = PALETTES[paletteIndex]
-  if (!palette) {
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  context.clearRect(0, 0, width, height)
-  context.fillStyle = BACKGROUND_COLOR
-  context.fillRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    breathePhase += delta
-    const breathe =
-      0.85 + 0.15 * Math.sin((2 * Math.PI * breathePhase) / BREATHE_PERIOD_MS)
-    const alpha = REDUCED_ALPHA_BASE * breathe
-    drawGrating(
-      context,
-      texA,
-      texSize,
-      width / 2,
-      height / 2,
-      0,
-      0,
-      0,
-      1,
-      alpha,
-      'source-over',
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    texSize = Math.min(
+      MAX_TEXTURE_SIZE,
+      Math.ceil(Math.hypot(width, height) * 1.3),
     )
-    drawGrating(
-      context,
-      texB,
-      texSize,
-      width / 2,
-      height / 2,
-      palette.angleB,
-      0,
-      0,
-      1,
-      alpha,
-      'difference',
-    )
-  } else {
-    phaseElapsed += delta
-    const w = (2 * Math.PI) / PHASE_PERIOD_MS
-    const t = phaseElapsed
-    const rotDelta = ROT_AMPLITUDE_DEG * Math.sin(w * t)
-    paletteElapsed += delta
-    const translateAmplitude = translateAmplitudeFor(palette)
-    const dx =
-      translateAmplitude *
-      (0.6 * Math.sin(w * t) + 0.4 * Math.sin(2 * w * t + 1.3))
-    const dy =
-      translateAmplitude *
-      (0.6 * Math.cos(w * t) + 0.4 * Math.sin(2 * w * t + 0.6))
-    const scaleDelta = 1 + SCALE_AMPLITUDE * Math.sin(w * t)
-
-    const maxBias = maxBiasFor(palette)
-    const targetBiasX = pointerActive
-      ? clamp(pointerTargetX * BIAS_FACTOR, -maxBias, maxBias)
-      : 0
-    const targetBiasY = pointerActive
-      ? clamp(pointerTargetY * BIAS_FACTOR, -maxBias, maxBias)
-      : 0
-    biasX += (targetBiasX - biasX) * BIAS_EASE
-    biasY += (targetBiasY - biasY) * BIAS_EASE
-
-    drawGrating(
-      context,
-      texA,
-      texSize,
-      width / 2,
-      height / 2,
-      0,
-      0,
-      0,
-      1,
-      ALPHA_BASE,
-      'source-over',
-    )
-    drawGrating(
-      context,
-      texB,
-      texSize,
-      width / 2,
-      height / 2,
-      palette.angleB + rotDelta,
-      dx + biasX,
-      dy + biasY,
-      scaleDelta,
-      ALPHA_BASE,
-      'difference',
-    )
-
-    if (paletteElapsed >= AUTO_PALETTE_INTERVAL_MS && !crossfadeActive) {
-      advancePalette()
+    regenerateTextures()
+    crossfadeActive = false
+    crossfadeCanvas = null
+  },
+  frame(_dt, timestamp) {
+    if (!context || !texA || !texB) {
+      return
+    }
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
+    const palette = PALETTES[paletteIndex]
+    if (!palette) {
+      return
     }
 
-    if (crossfadeActive && crossfadeCanvas) {
-      crossfadeElapsed += delta
-      const fade = Math.max(0, 1 - crossfadeElapsed / CROSSFADE_MS)
-      context.save()
-      context.setTransform(1, 0, 0, 1, 0, 0)
-      context.globalAlpha = fade
-      context.globalCompositeOperation = 'source-over'
-      context.drawImage(crossfadeCanvas, 0, 0)
-      context.restore()
-      if (crossfadeElapsed >= CROSSFADE_MS) crossfadeActive = false
+    context.clearRect(0, 0, width, height)
+    context.fillStyle = BACKGROUND_COLOR
+    context.fillRect(0, 0, width, height)
+
+    if (canvasFx.reducedMotion) {
+      breathePhase += delta
+      const breathe =
+        0.85 + 0.15 * Math.sin((2 * Math.PI * breathePhase) / BREATHE_PERIOD_MS)
+      const alpha = REDUCED_ALPHA_BASE * breathe
+      drawGrating(
+        context,
+        texA,
+        texSize,
+        width / 2,
+        height / 2,
+        0,
+        0,
+        0,
+        1,
+        alpha,
+        'source-over',
+      )
+      drawGrating(
+        context,
+        texB,
+        texSize,
+        width / 2,
+        height / 2,
+        palette.angleB,
+        0,
+        0,
+        1,
+        alpha,
+        'difference',
+      )
+    } else {
+      phaseElapsed += delta
+      const w = (2 * Math.PI) / PHASE_PERIOD_MS
+      const t = phaseElapsed
+      const rotDelta = ROT_AMPLITUDE_DEG * Math.sin(w * t)
+      paletteElapsed += delta
+      const translateAmplitude = translateAmplitudeFor(palette)
+      const dx =
+        translateAmplitude *
+        (0.6 * Math.sin(w * t) + 0.4 * Math.sin(2 * w * t + 1.3))
+      const dy =
+        translateAmplitude *
+        (0.6 * Math.cos(w * t) + 0.4 * Math.sin(2 * w * t + 0.6))
+      const scaleDelta = 1 + SCALE_AMPLITUDE * Math.sin(w * t)
+
+      const maxBias = maxBiasFor(palette)
+      const targetBiasX = pointerActive
+        ? clamp(pointerTargetX * BIAS_FACTOR, -maxBias, maxBias)
+        : 0
+      const targetBiasY = pointerActive
+        ? clamp(pointerTargetY * BIAS_FACTOR, -maxBias, maxBias)
+        : 0
+      biasX += (targetBiasX - biasX) * BIAS_EASE
+      biasY += (targetBiasY - biasY) * BIAS_EASE
+
+      drawGrating(
+        context,
+        texA,
+        texSize,
+        width / 2,
+        height / 2,
+        0,
+        0,
+        0,
+        1,
+        ALPHA_BASE,
+        'source-over',
+      )
+      drawGrating(
+        context,
+        texB,
+        texSize,
+        width / 2,
+        height / 2,
+        palette.angleB + rotDelta,
+        dx + biasX,
+        dy + biasY,
+        scaleDelta,
+        ALPHA_BASE,
+        'difference',
+      )
+
+      if (paletteElapsed >= AUTO_PALETTE_INTERVAL_MS && !crossfadeActive) {
+        advancePalette()
+      }
+
+      if (crossfadeActive && crossfadeCanvas) {
+        crossfadeElapsed += delta
+        const fade = Math.max(0, 1 - crossfadeElapsed / CROSSFADE_MS)
+        context.save()
+        context.setTransform(1, 0, 0, 1, 0, 0)
+        context.globalAlpha = fade
+        context.globalCompositeOperation = 'source-over'
+        context.drawImage(crossfadeCanvas, 0, 0)
+        context.restore()
+        if (crossfadeElapsed >= CROSSFADE_MS) crossfadeActive = false
+      }
     }
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  crossfadeActive = false
-  crossfadeCanvas = null
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  texA = null
-  texB = null
-  crossfadeCanvas = null
-  context = null
+  },
+  motionChange() {
+    crossfadeActive = false
+    crossfadeCanvas = null
+  },
+  dispose() {
+    texA = null
+    texB = null
+    crossfadeCanvas = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

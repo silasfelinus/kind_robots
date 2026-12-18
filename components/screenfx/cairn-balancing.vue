@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface LocalPoint {
   x: number
@@ -61,13 +62,9 @@ type CyclePhase =
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 // Fixed regardless of viewport, cycle count, or elapsed session time, per the pitch's
@@ -504,7 +501,7 @@ function updateScatter(delta: number): void {
 
 function updateBreeze(delta: number): void {
   const target = (() => {
-    if (reducedMotion || !pointer.active) return 0
+    if (canvasFx.reducedMotion || !pointer.active) return 0
     const stackScreenX = clearingCenterX
     const dist = Math.abs(pointer.x - stackScreenX)
     const radius = Math.max(
@@ -593,7 +590,7 @@ function fadeAlpha(): number {
 
 function drawStack(ctx: CanvasRenderingContext2D): void {
   const alpha = fadeAlpha()
-  const shadowSway = reducedMotion
+  const shadowSway = canvasFx.reducedMotion
     ? 0
     : Math.sin(simTime * 0.0007) * unit * 0.04
 
@@ -674,75 +671,16 @@ function drawStaticFrame(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(48, Math.max(4, elapsed))
-  simTime += delta
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    drawStaticFrame(context)
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  updateBreeze(delta)
-  drawGround(context)
-
-  if (phase === 'placing') {
-    spawnNextStone()
-  } else if (phase === 'falling' || phase === 'settling') {
-    settleFallingStone(delta)
-  } else if (phase === 'pacing') {
-    placementCooldownMs -= delta
-    if (placementCooldownMs <= 0) phase = 'placing'
-  } else if (phase === 'scattering') {
-    updateScatter(delta)
-  } else if (phase === 'settled-pause') {
-    pauseElapsedMs += delta
-    if (pauseElapsedMs >= CLEARING_PAUSE_MS) {
-      phase = 'clearing'
-      clearFadeElapsedMs = 0
-    }
-  } else if (phase === 'clearing') {
-    clearFadeElapsedMs += delta
-    if (clearFadeElapsedMs >= CLEAR_FADE_MS) {
-      resetCycle()
-    }
-  }
-
-  if (stack.length > 0 || fallingStone) drawStack(context)
-  if (scatterStones.length > 0) drawScatter(context)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     pointer.active = false
     return
   }
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -761,81 +699,87 @@ const CLICK_TOPPLE_PHASES: ReadonlySet<CyclePhase> = new Set([
 ])
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
   if (clickToppleUsedThisCycle) return
   if (!CLICK_TOPPLE_PHASES.has(phase)) return
   if (stack.length === 0) return
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   clickToppleUsedThisCycle = true
   beginTopple()
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    unit = clamp(Math.min(width, height) * 0.09, 22, 58)
+    groundY = height * 0.76
+    clearingCenterX = width / 2
 
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
+    resetCycle()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(48, Math.max(4, elapsed))
+    simTime += delta
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    context.clearRect(0, 0, width, height)
 
-  unit = clamp(Math.min(width, height) * 0.09, 22, 58)
-  groundY = height * 0.76
-  clearingCenterX = width / 2
+    if (canvasFx.reducedMotion) {
+      drawStaticFrame(context)
+      return
+    }
 
-  resetCycle()
-}
+    updateBreeze(delta)
+    drawGround(context)
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resetCycle()
-}
+    if (phase === 'placing') {
+      spawnNextStone()
+    } else if (phase === 'falling' || phase === 'settling') {
+      settleFallingStone(delta)
+    } else if (phase === 'pacing') {
+      placementCooldownMs -= delta
+      if (placementCooldownMs <= 0) phase = 'placing'
+    } else if (phase === 'scattering') {
+      updateScatter(delta)
+    } else if (phase === 'settled-pause') {
+      pauseElapsedMs += delta
+      if (pauseElapsedMs >= CLEARING_PAUSE_MS) {
+        phase = 'clearing'
+        clearFadeElapsedMs = 0
+      }
+    } else if (phase === 'clearing') {
+      clearFadeElapsedMs += delta
+      if (clearFadeElapsedMs >= CLEAR_FADE_MS) {
+        resetCycle()
+      }
+    }
 
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  stack = []
-  scatterStones = []
-  fallingStone = null
+    if (stack.length > 0 || fallingStone) drawStack(context)
+    if (scatterStones.length > 0) drawScatter(context)
+  },
+  motionChange() {
+    resetCycle()
+  },
+  dispose() {
+    stack = []
+    scatterStones = []
+    fallingStone = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

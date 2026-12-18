@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type Phase = 'pouring' | 'settling' | 'flipping'
 
@@ -22,15 +23,10 @@ interface BulbState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 // Fixed regardless of viewport, per the pitch's performance_risk note: in-flight grain
@@ -360,74 +356,17 @@ function drawScene(ctx: CanvasRenderingContext2D, hueShift: number): void {
   ctx.restore()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(48, Math.max(4, elapsed))
-  simTime += delta
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    drawStaticFrame(context)
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  if (phase === 'pouring') {
-    maybeSpawnGrain(timestamp)
-    updateInFlight(timestamp)
-    checkPourComplete()
-  } else if (phase === 'settling') {
-    settleElapsed += delta
-    if (settleElapsed >= HOLD_AFTER_EMPTY_MS) {
-      phase = 'flipping'
-      flipElapsed = 0
-    }
-  } else if (phase === 'flipping') {
-    flipElapsed += delta
-    if (flipElapsed >= FLIP_DURATION_MS) {
-      performFlip()
-      phase = 'pouring'
-      earlyFlipUsed = false
-      flipAngle = 0
-      lastSpawnAt = timestamp
-    } else {
-      flipAngle = easeInOutCubic(flipElapsed / FLIP_DURATION_MS) * Math.PI
-    }
-  }
-
-  const hueShift = Math.sin(simTime * 0.00003) * 4
-  drawScene(context, hueShift)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     pointer.active = false
     hoverNeck = false
     return
   }
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     hoverNeck = false
@@ -444,10 +383,13 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
   if (phase !== 'pouring' || earlyFlipUsed) return
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const top = bulbs[topBulbIndex]
@@ -463,84 +405,85 @@ function handlePointerDown(event: PointerEvent): void {
   earlyFlipUsed = true
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    centerX = width / 2
+    centerY = height / 2
+    bulbRadius = clamp(Math.min(width, height) * 0.2, 34, 130)
+    neckHalfWidth = bulbRadius * Math.sin(GAP_HALF_ANGLE)
 
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
+    const neckGap = bulbRadius * 0.42
+    topBulbCenterY = centerY - bulbRadius - neckGap / 2
+    bottomBulbCenterY = centerY + bulbRadius + neckGap / 2
+    neckTopY = topBulbCenterY + bulbRadius * Math.cos(GAP_HALF_ANGLE)
+    neckBottomY = bottomBulbCenterY - bulbRadius * Math.cos(GAP_HALF_ANGLE)
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    bandWidth = bulbRadius * 1.15
+    binWidth = bandWidth / BIN_COUNT
+    grainHeight = Math.max(1.5, bulbRadius * 0.045)
+    reposeThreshold = grainHeight * 3
+    maxBinHeight = bulbRadius * 1.2
 
-  centerX = width / 2
-  centerY = height / 2
-  bulbRadius = clamp(Math.min(width, height) * 0.2, 34, 130)
-  neckHalfWidth = bulbRadius * Math.sin(GAP_HALF_ANGLE)
+    glassPath = buildGlassPath()
 
-  const neckGap = bulbRadius * 0.42
-  topBulbCenterY = centerY - bulbRadius - neckGap / 2
-  bottomBulbCenterY = centerY + bulbRadius + neckGap / 2
-  neckTopY = topBulbCenterY + bulbRadius * Math.cos(GAP_HALF_ANGLE)
-  neckBottomY = bottomBulbCenterY - bulbRadius * Math.cos(GAP_HALF_ANGLE)
+    resetState()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(48, Math.max(4, elapsed))
+    simTime += delta
 
-  bandWidth = bulbRadius * 1.15
-  binWidth = bandWidth / BIN_COUNT
-  grainHeight = Math.max(1.5, bulbRadius * 0.045)
-  reposeThreshold = grainHeight * 3
-  maxBinHeight = bulbRadius * 1.2
+    context.clearRect(0, 0, width, height)
 
-  glassPath = buildGlassPath()
+    if (canvasFx.reducedMotion) {
+      drawStaticFrame(context)
+      return
+    }
 
-  resetState()
-}
+    if (phase === 'pouring') {
+      maybeSpawnGrain(timestamp)
+      updateInFlight(timestamp)
+      checkPourComplete()
+    } else if (phase === 'settling') {
+      settleElapsed += delta
+      if (settleElapsed >= HOLD_AFTER_EMPTY_MS) {
+        phase = 'flipping'
+        flipElapsed = 0
+      }
+    } else if (phase === 'flipping') {
+      flipElapsed += delta
+      if (flipElapsed >= FLIP_DURATION_MS) {
+        performFlip()
+        phase = 'pouring'
+        earlyFlipUsed = false
+        flipAngle = 0
+        lastSpawnAt = timestamp
+      } else {
+        flipAngle = easeInOutCubic(flipElapsed / FLIP_DURATION_MS) * Math.PI
+      }
+    }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resetState()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  glassPath = null
-  inFlight.length = 0
-  staticPile = []
+    const hueShift = Math.sin(simTime * 0.00003) * 4
+    drawScene(context, hueShift)
+  },
+  motionChange() {
+    resetState()
+  },
+  dispose() {
+    glassPath = null
+    inFlight.length = 0
+    staticPile = []
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

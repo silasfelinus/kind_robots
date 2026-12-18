@@ -11,7 +11,7 @@ export type MeshShowcaseJob = {
   attempts: number
   artImageId: number | null
   attemptFingerprint: string | null
-  updatedAt: Date
+  updatedAt: Date | null
   payload: unknown
 }
 
@@ -45,30 +45,33 @@ export function meshShowcaseItem(
     return null
   const payload = parseArtJobPayload(job.payload)
   if (!isMesh3dRequest(payload)) return null
-  const delivery = record(payload.meshDelivery)
+  const fields = payload as Record<string, unknown>
+  const delivery = record(fields.meshDelivery)
   const receipt = record(delivery?.receipt)
   const artifact = record(receipt?.artifact)
+  const deliveryReceiptSha256 = delivery?.deliveryReceiptSha256
+  const sha256 = artifact?.sha256
+  const bytes = artifact?.bytes
   if (
-    !delivery ||
-    !meshDigest(delivery.deliveryReceiptSha256) ||
+    !meshDigest(deliveryReceiptSha256) ||
     receipt?.jobId !== job.id ||
     receipt.attempt !== job.attempts ||
     receipt.referenceArtImageId !== payload.mesh3d.referenceArtImageId ||
-    typeof artifact?.bytes !== 'number' ||
-    !meshDigest(artifact.sha256)
+    typeof bytes !== 'number' ||
+    !meshDigest(sha256)
   )
     return null
-  const requestKey = (payload as Record<string, unknown>).meshRequestKey
+  const requestKey = fields.meshRequestKey
   return {
     jobId: job.id,
     attempt: job.attempts,
     requestKey: typeof requestKey === 'string' ? requestKey : null,
     referenceArtImageId: payload.mesh3d.referenceArtImageId,
     profile: payload.mesh3d.profile,
-    bytes: artifact.bytes,
-    sha256: artifact.sha256,
-    deliveryReceiptSha256: delivery.deliveryReceiptSha256,
-    completedAt: job.updatedAt.toISOString(),
+    bytes,
+    sha256,
+    deliveryReceiptSha256,
+    completedAt: (job.updatedAt ?? new Date(0)).toISOString(),
     catalogApproved: false,
   }
 }

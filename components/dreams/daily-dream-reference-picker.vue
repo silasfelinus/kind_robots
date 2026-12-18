@@ -72,7 +72,10 @@
           <header
             class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 p-3"
           >
-            <nav class="flex flex-1 flex-wrap gap-1" aria-label="Resource type">
+            <nav
+              class="flex basis-full flex-wrap gap-1 sm:flex-1 sm:basis-0"
+              aria-label="Resource type"
+            >
               <button
                 v-for="value in DAILY_DREAM_REFERENCE_KINDS"
                 :key="value"

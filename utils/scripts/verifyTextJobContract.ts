@@ -749,14 +749,32 @@ assert.deepEqual(pausedSummary, {
   groups: [],
 })
 
-// Combined GPU queue view keeps both lane browsers mounted and art polling live.
+// Combined GPU queue view: text stacked over art, each collapsible (text
+// collapsed by default, choice remembered), both browsers stay mounted and
+// art polling stays live. Silas, 2026-12-17.
 {
   const manager = readFileSync('components/art/art-manager.vue', 'utf8')
   assert.match(manager, /data-testid="combined-queue-view"/)
-  assert.match(manager, /grid-rows-2 lg:grid-cols-2 lg:grid-rows-1/)
-  assert.match(manager, /queueLane\.value !== 'text'/)
-  assert.match(manager, /v-if="queueLane !== 'text'"/)
-  assert.match(manager, /v-if="queueLane !== 'art'"/)
+  assert.doesNotMatch(manager, /queueLane|QUEUE_LANES|queue-lane-tabs/)
+  assert.ok(
+    manager.indexOf('data-testid="text-queue-panel"') <
+      manager.indexOf('data-testid="art-queue-panel"'),
+    'text queue panel sits above the art queue panel',
+  )
+  assert.match(manager, /v-show="queuePanels\.text"/)
+  assert.match(manager, /v-show="queuePanels\.art"/)
+  const artStore = readFileSync('stores/artJobStore.ts', 'utf8')
+  assert.match(
+    artStore,
+    /DEFAULT_QUEUE_PANELS: QueuePanelState = \{ art: true, text: false \}/,
+  )
+  assert.match(artStore, /localStorage\.setItem\(\s*QUEUE_PANELS_STORAGE_KEY/)
+  const textStore = readFileSync('stores/textJobStore.ts', 'utf8')
+  assert.doesNotMatch(
+    textStore.slice(textStore.indexOf('TEXT_JOB_STATUS_FILTERS')),
+    /^\s*'CLAIMED',$/m,
+  )
+  assert.match(textStore, /status=CLAIMED/)
 }
 
 // Admin text lane (t-018): due targets 2 minutes to 5 days.

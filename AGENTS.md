@@ -192,7 +192,14 @@ commit, and if `Changed-file Prettier` still fails, **don't hand-apply its patch
 Prettier autofix` job commits it (with safe ESLint fixes: attribute order, import placement and
 duplicates, `prefer-const`, unused imports) and re-runs the checks; re-read files after it lands.
 Other new ESLint problems show as annotations on the same check; fix those by hand. Typecheck
-and run the tests that cover what you touched. Don't weaken, skip or delete a legitimate test to manufacture a pass; if a check is red
+and run the tests that cover what you touched.
+
+**CI stays lean (Silas, 2026-12-17).** The PR gate is TypeScript, Contract verifiers (Prisma
+client parity and the security boundary checks), schema/migration parity and changed-file Prettier; Cypress is the end-to-end
+suite. Add no workflow file or gate step without Silas's approval. A fix gets a behaviour test or
+none: never a script that asserts source text, never a test of a test, never a permanent check for
+a one-time delivery. A finished project's checks are deleted with it. See
+[`docs/ci-test-lifecycle.md`](docs/ci-test-lifecycle.md). Don't weaken, skip or delete a legitimate test to manufacture a pass; if a check is red
 for reasons that predate your change, say so explicitly. Hook mechanics:
 [`docs/agent-standards-detail.md`](docs/agent-standards-detail.md).
 

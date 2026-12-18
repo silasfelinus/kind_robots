@@ -16,7 +16,6 @@ export type TextJobStatus =
 
 export const TEXT_JOB_STATUS_FILTERS: TextJobStatus[] = [
   'PENDING',
-  'CLAIMED',
   'DONE',
   'FAILED',
   'CANCELLED',
@@ -213,6 +212,7 @@ export type TextTodoResponse = {
 export const useTextJobStore = defineStore('textJobStore', () => {
   const state = reactive({
     jobs: [] as TextJobView[],
+    claimedJobs: [] as TextJobView[],
     statusFilter: 'PENDING' as TextJobStatus,
     status: null as TextLaneStatus | null,
     models: [] as TextModelChoice[],
@@ -238,6 +238,14 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     () => state.status?.workers.filter((worker) => worker.live) ?? [],
   )
   const servedModels = computed(() => state.models.filter((m) => m.served))
+
+  async function fetchClaimedJobs() {
+    const res = await performFetch<{ jobs: TextJobView[] }>(
+      '/api/text-jobs?status=CLAIMED&limit=10',
+      { method: 'GET' },
+    )
+    if (res.success && res.data) state.claimedJobs = res.data.jobs
+  }
 
   async function fetchJobs(options: { quiet?: boolean } = {}) {
     if (!options.quiet) state.loadingJobs = true
@@ -271,7 +279,7 @@ export const useTextJobStore = defineStore('textJobStore', () => {
   }
 
   async function refresh(options: { quiet?: boolean } = {}) {
-    await Promise.all([fetchJobs(options), fetchStatus()])
+    await Promise.all([fetchJobs(options), fetchClaimedJobs(), fetchStatus()])
   }
 
   async function setStatusFilter(status: TextJobStatus) {

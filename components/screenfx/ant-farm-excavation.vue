@@ -471,6 +471,7 @@ const canvasFx = useCanvasEffect(canvasRef, {
     seedGrid()
   },
   frame(_dt, timestamp) {
+    if (!context) return
     const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
     previousTimestamp = timestamp
     const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))

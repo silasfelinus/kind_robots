@@ -250,6 +250,7 @@ const canvasFx = useCanvasEffect(canvasRef, {
     spawnElapsed = 0
   },
   frame(_dt, timestamp) {
+    if (!context) return
     const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
     previousTimestamp = timestamp
     const delta = Math.min(50, Math.max(4, elapsed))

@@ -2,6 +2,8 @@ import { computed, ref, watch } from 'vue'
 import type { DailyDreamRecipeChain } from '../../utils/dailyDreamRecipeChain'
 import {
   mergeDailyDreamPreparedRuns,
+  dailyDreamRunCanRetry,
+  dailyDreamRunViewState,
   readDailyDreamAdvanceReceipt,
   type DailyDreamAdvanceState,
   summarizeDailyDreamPreparedRun,
@@ -105,7 +107,17 @@ export function createDailyDreamPreparedRunState(
         reset ? [] : rows.value,
         result.data.items,
       )
+      // Refreshed rows replace prior action observations, including same-revision
+      // worker changes (a job may finish without a ledger revision change).
       if (reset) observed.value = {}
+      else {
+        const refreshedIds = new Set(result.data.items.map((item) => item.id))
+        observed.value = Object.fromEntries(
+          Object.entries(observed.value).filter(
+            ([id]) => !refreshedIds.has(Number(id)),
+          ),
+        )
+      }
       nextBefore.value = result.data.nextBefore
       available.value = true
     } catch (cause) {
@@ -175,10 +187,7 @@ export function createDailyDreamPreparedRunState(
       busy.value ||
       !row.sheetExecutable ||
       !['PREPARED', 'ACTIVE'].includes(row.status) ||
-      (retry &&
-        (row.status !== 'ACTIVE' ||
-          observed.value[row.id]?.revision !== row.revision ||
-          observed.value[row.id]?.state !== 'FAILED')) ||
+      (retry && !dailyDreamRunCanRetry(row, observed.value[row.id])) ||
       !rows.value.some(
         (current) => current.id === row.id && current.revision === row.revision,
       )
@@ -290,6 +299,10 @@ export function createDailyDreamPreparedRunState(
     resetPlan,
     loadRuns,
     prepare,
+    viewState: (row: DailyDreamPreparedRunSummary) =>
+      dailyDreamRunViewState(row, observed.value[row.id]),
+    canRetry: (row: DailyDreamPreparedRunSummary) =>
+      dailyDreamRunCanRetry(row, observed.value[row.id]),
     advance,
     cancel,
   }

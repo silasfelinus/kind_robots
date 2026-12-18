@@ -78,11 +78,11 @@
           />
           <p>
             {{ row.deliveredViews }} / {{ row.maxArtifacts }} views
-            attached<span v-if="observed[row.id]?.revision === row.revision">
-              ·
-              {{
-                observed[row.id]?.state.replaceAll('_', ' ').toLowerCase()
-              }}</span
+            attached<span v-if="viewState(row)">
+              · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span
+            >
+            <span v-if="row.remainingRetries !== null">
+              · {{ row.remainingRetries }} retries left for this view</span
             >
           </p>
           <button
@@ -99,11 +99,7 @@
             }}
           </button>
           <button
-            v-if="
-              row.status === 'ACTIVE' &&
-              observed[row.id]?.revision === row.revision &&
-              observed[row.id]?.state === 'FAILED'
-            "
+            v-if="canRetry(row)"
             type="button"
             class="btn btn-outline btn-warning btn-xs"
             :disabled="busy"
@@ -129,7 +125,7 @@
           "
           type="button"
           class="btn btn-ghost btn-xs"
-          :disabled="busy"
+          :disabled="busy || row.currentView?.cancelAllowed === false"
           @click="cancel(row)"
         >
           {{
@@ -167,17 +163,9 @@ const props = defineProps<{
   isMature: boolean
 }>()
 const runs = useDailyDreamPreparedRunStore()
-const {
-  rows,
-  nextBefore,
-  available,
-  preparing,
-  busy,
-  error,
-  prepared,
-  observed,
-} = storeToRefs(runs)
-const { loadRuns, cancel, advance } = runs
+const { rows, nextBefore, available, preparing, busy, error, prepared } =
+  storeToRefs(runs)
+const { loadRuns, cancel, advance, viewState, canRetry } = runs
 function prepare() {
   return runs.prepare({
     recipe: props.recipe,

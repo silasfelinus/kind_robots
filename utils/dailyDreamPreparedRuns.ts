@@ -1,4 +1,16 @@
 /** Minimal member-visible run receipts. Preparation is not job admission. */
+export const MAX_EXPLICIT_SHEET_RETRIES = 3
+export type DailyDreamCurrentView = {
+  state:
+    | 'PENDING'
+    | 'RUNNING'
+    | 'FAILED'
+    | 'CANCELLED'
+    | 'AWAITING_DELIVERY'
+    | 'UNAVAILABLE'
+  retryAllowed: boolean
+  cancelAllowed: boolean
+}
 export type DailyDreamPreparedRunSummary = {
   id: number
   requestKey: string
@@ -12,6 +24,8 @@ export type DailyDreamPreparedRunSummary = {
   maxArtifacts: number
   sheetExecutable: boolean
   deliveredViews: number
+  remainingRetries: number | null
+  currentView?: DailyDreamCurrentView | null
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -98,6 +112,7 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount <= 5 &&
     maxArtifacts <= 20
   let deliveredViews = 0
+  let remainingRetries: number | null = null
   if (sheetExecutable && snapshot.sheetExecution != null) {
     const execution = record(snapshot.sheetExecution)
     if (
@@ -110,6 +125,19 @@ export function summarizeDailyDreamPreparedRun(
       const imageId = record(unit).deliveredArtImageId
       return imageId !== null && count(imageId, 1) > 0
     }).length
+    if (row.status === 'ACTIVE' && execution.units.length) {
+      const last = record(execution.units.at(-1))
+      if (last.deliveredArtImageId === null) {
+        const history =
+          last.supersededJobIds === undefined ? [] : last.supersededJobIds
+        if (
+          !Array.isArray(history) ||
+          history.length > MAX_EXPLICIT_SHEET_RETRIES
+        )
+          throw new Error('Invalid sheet retry history.')
+        remainingRetries = MAX_EXPLICIT_SHEET_RETRIES - history.length
+      }
+    }
   }
   const createdAt =
     row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt
@@ -128,6 +156,7 @@ export function summarizeDailyDreamPreparedRun(
     maxArtifacts,
     sheetExecutable,
     deliveredViews,
+    remainingRetries,
   }
 }
 export type DailyDreamPreparedRunPage = {
@@ -178,4 +207,28 @@ export function readDailyDreamAdvanceReceipt(
   )
     throw new Error('Invalid recipe advance receipt.')
   return { run, state: result.state as DailyDreamAdvanceState }
+}
+
+/** Prefer a fresh server projection on a list refresh; an action response
+ * is allowed to supply only its own revision-bound observation. */
+export function dailyDreamRunViewState(
+  row: DailyDreamPreparedRunSummary,
+  observed?: { revision: number; state: DailyDreamAdvanceState },
+) {
+  if (row.currentView !== undefined) return row.currentView?.state ?? null
+  return observed?.revision === row.revision ? observed.state : null
+}
+export function dailyDreamRunCanRetry(
+  row: DailyDreamPreparedRunSummary,
+  observed?: { revision: number; state: DailyDreamAdvanceState },
+) {
+  if (
+    !row.sheetExecutable ||
+    row.status !== 'ACTIVE' ||
+    !(row.remainingRetries != null && row.remainingRetries > 0)
+  )
+    return false
+  return row.currentView !== undefined
+    ? row.currentView?.retryAllowed === true
+    : dailyDreamRunViewState(row, observed) === 'FAILED'
 }

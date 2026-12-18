@@ -128,73 +128,107 @@
           class="min-h-full w-full"
         />
 
-        <div v-else-if="activeTab === 'artjob'" class="kr-stage gap-1 p-2">
-          <div
-            role="tablist"
-            aria-label="Queue lane"
-            class="tabs tabs-box tabs-sm shrink-0 self-start bg-base-200/70"
-            data-testid="queue-lane-tabs"
+        <div
+          v-else-if="activeTab === 'artjob'"
+          class="flex min-h-0 flex-1 flex-col gap-2 p-2"
+          data-testid="combined-queue-view"
+        >
+          <section
+            class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
+            :class="queuePanels.text ? 'min-h-0 flex-[2]' : 'shrink-0'"
+            aria-label="Text queue"
+            data-testid="text-queue-panel"
           >
-            <button
-              v-for="lane in QUEUE_LANES"
-              :key="lane.value"
-              type="button"
-              role="tab"
-              class="tab h-auto min-h-8 gap-1.5 rounded-xl px-3"
-              :class="{ 'tab-active': queueLane === lane.value }"
-              :aria-selected="queueLane === lane.value"
-              @click="setQueueLane(lane.value)"
+            <header
+              class="flex shrink-0 items-center gap-2 px-3 py-2"
+              :class="{ 'border-b border-base-300': queuePanels.text }"
             >
-              <icon :name="lane.icon" class="kr-icon-3-5" />
-              {{ lane.label }}
-            </button>
-          </div>
-          <NuxtLink
-            v-if="queueLane !== 'art'"
-            to="/admin/text-manager"
-            class="btn btn-ghost btn-xs shrink-0 self-start rounded-xl"
-            data-testid="open-text-manager"
-          >
-            <icon name="kind-icon:pen" class="kr-icon-3" />
-            Open Text Manager
-          </NuxtLink>
-          <div
-            class="grid min-h-0 flex-1 gap-2 overflow-hidden"
-            :class="
-              queueLane === 'both'
-                ? 'grid-rows-2 lg:grid-cols-2 lg:grid-rows-1'
-                : 'grid-cols-1 grid-rows-1'
-            "
-            data-testid="combined-queue-view"
-          >
-            <section
-              v-if="queueLane !== 'text'"
-              class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300"
-              aria-label="Art queue"
-            >
-              <h2
-                v-if="queueLane === 'both'"
-                class="shrink-0 px-3 pt-2 text-sm font-bold"
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left"
+                :aria-expanded="queuePanels.text"
+                aria-controls="text-queue-body"
+                data-testid="text-queue-toggle"
+                @click="toggleQueuePanel('text')"
               >
-                Art queue
-              </h2>
+                <icon
+                  name="kind-icon:chevron-down"
+                  class="kr-icon-4 shrink-0 transition-transform"
+                  :class="{ '-rotate-90': !queuePanels.text }"
+                />
+                <icon name="kind-icon:chat" class="kr-icon-4 shrink-0" />
+                <h2 class="text-sm font-bold">Text queue</h2>
+                <span
+                  v-for="chip in textQueueChips"
+                  :key="chip.label"
+                  class="badge badge-sm gap-1"
+                  :class="chip.class"
+                >
+                  {{ chip.value }} {{ chip.label }}
+                </span>
+              </button>
+              <NuxtLink
+                to="/admin/text-manager"
+                class="btn btn-ghost btn-xs shrink-0 rounded-xl"
+                data-testid="open-text-manager"
+              >
+                <icon name="kind-icon:pen" class="kr-icon-3" />
+                Text Manager
+              </NuxtLink>
+            </header>
+            <div
+              v-show="queuePanels.text"
+              id="text-queue-body"
+              class="flex min-h-0 flex-1 flex-col"
+            >
+              <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+            </div>
+          </section>
+
+          <section
+            class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
+            :class="queuePanels.art ? 'min-h-0 flex-[3]' : 'shrink-0'"
+            aria-label="Art queue"
+            data-testid="art-queue-panel"
+          >
+            <header
+              class="flex shrink-0 items-center gap-2 px-3 py-2"
+              :class="{ 'border-b border-base-300': queuePanels.art }"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left"
+                :aria-expanded="queuePanels.art"
+                aria-controls="art-queue-body"
+                data-testid="art-queue-toggle"
+                @click="toggleQueuePanel('art')"
+              >
+                <icon
+                  name="kind-icon:chevron-down"
+                  class="kr-icon-4 shrink-0 transition-transform"
+                  :class="{ '-rotate-90': !queuePanels.art }"
+                />
+                <icon name="kind-icon:image" class="kr-icon-4 shrink-0" />
+                <h2 class="text-sm font-bold">Art queue</h2>
+                <span
+                  v-for="chip in artQueueChips"
+                  :key="chip.label"
+                  class="badge badge-sm gap-1"
+                  :class="chip.class"
+                >
+                  {{ chip.value }} {{ chip.label }}
+                </span>
+              </button>
+            </header>
+            <div
+              v-show="queuePanels.art"
+              id="art-queue-body"
+              class="flex min-h-0 flex-1 flex-col"
+            >
               <artjob-failed-page-requeue class="shrink-0" />
               <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-            </section>
-            <section
-              v-if="queueLane !== 'art'"
-              class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300"
-              aria-label="Text queue"
-            >
-              <h2
-                v-if="queueLane === 'both'"
-                class="shrink-0 px-3 pt-2 text-sm font-bold"
-              >
-                Text queue
-              </h2>
-              <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-            </section>
-          </div>
+            </div>
+          </section>
         </div>
 
         <div
@@ -252,12 +286,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import { useRoute } from '#app'
-import { useArtJobStore } from '@/stores/artJobStore'
+import { useArtJobStore, type QueuePanel } from '@/stores/artJobStore'
 import { useArtStore } from '@/stores/artStore'
 import { useCheckpointStore } from '@/stores/checkpointStore'
 import { useLoadStore } from '@/stores/loadStore'
 import { useNavStore } from '@/stores/navStore'
 import { useServerStore } from '@/stores/serverStore'
+import { useTextJobStore } from '@/stores/textJobStore'
 import { useUserStore } from '@/stores/userStore'
 import { querySelectionId } from '@/utils/routeSelection'
 
@@ -279,34 +314,48 @@ const GALLERY_VIEWS = [
   { value: 'collections', label: 'Collections', icon: 'kind-icon:folder' },
 ] as const
 const ART_JOB_STATS_REFRESH_INTERVAL_MS = 60_000
-// Text lane (text-generation/t-018) sits beside the ArtJob queue.
-const QUEUE_LANES = [
-  { value: 'both', label: 'Both queues', icon: 'kind-icon:layers' },
-  { value: 'art', label: 'Art queue', icon: 'kind-icon:image' },
-  { value: 'text', label: 'Text queue', icon: 'kind-icon:chat' },
-] as const
-type QueueLane = (typeof QUEUE_LANES)[number]['value']
-
 const artJobStore = useArtJobStore()
 const artStore = useArtStore()
 const checkpointStore = useCheckpointStore()
 const loadStore = useLoadStore()
 const navStore = useNavStore()
 const serverStore = useServerStore()
+const textJobStore = useTextJobStore()
 const userStore = useUserStore()
 const route = useRoute()
 const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>('images')
-const queueLane = ref<QueueLane>(
-  route.query.lane === 'text'
-    ? 'text'
-    : route.query.lane === 'art'
-      ? 'art'
-      : 'both',
-)
+const queuePanels = computed(() => artJobStore.queuePanels)
 
-function setQueueLane(lane: QueueLane) {
-  queueLane.value = lane
+function toggleQueuePanel(panel: QueuePanel): void {
+  artJobStore.setQueuePanelOpen(panel, !artJobStore.queuePanels[panel])
 }
+
+type QueueChip = { label: string; value: number; class: string }
+
+const hasMounted = ref(false)
+
+function visibleChips(chips: QueueChip[]): QueueChip[] {
+  if (!hasMounted.value) return []
+  return chips.filter((chip) => chip.value > 0)
+}
+
+const artQueueChips = computed(() => {
+  const depth = artJobStore.stats?.queueDepth ?? {}
+  return visibleChips([
+    { label: 'rendering', value: depth.RUNNING ?? 0, class: 'badge-info' },
+    { label: 'pending', value: depth.PENDING ?? 0, class: 'badge-ghost' },
+    { label: 'failed', value: depth.FAILED ?? 0, class: 'badge-error' },
+  ])
+})
+
+const textQueueChips = computed(() => {
+  const counts = textJobStore.status?.counts
+  return visibleChips([
+    { label: 'generating', value: counts?.CLAIMED ?? 0, class: 'badge-info' },
+    { label: 'pending', value: counts?.PENDING ?? 0, class: 'badge-ghost' },
+    { label: 'failed', value: counts?.FAILED ?? 0, class: 'badge-error' },
+  ])
+})
 
 const defaultDashboardKey = 'art'
 const defaultTab: ArtTab = 'generate'
@@ -364,10 +413,7 @@ const forumPostId = computed(() => querySelectionId(route.query.forumPost))
 const shouldLoadManagerData = computed(() => activeTab.value === 'styler')
 
 const shouldLiveRefreshArtJobs = computed(
-  () =>
-    userStore.isAdmin &&
-    activeTab.value === 'artjob' &&
-    queueLane.value !== 'text',
+  () => userStore.isAdmin && activeTab.value === 'artjob',
 )
 
 async function loadManagerData(force = false) {
@@ -503,6 +549,11 @@ async function syncArtFromRoute(): Promise<void> {
 }
 
 onMounted(async () => {
+  hasMounted.value = true
+  artJobStore.loadQueuePanels()
+  if (route.query.lane === 'text') {
+    artJobStore.setQueuePanelOpen('text', true, { persist: false })
+  }
   document.addEventListener('visibilitychange', handleVisibilityChange)
   if (shouldLoadManagerData.value) {
     await loadManagerData()

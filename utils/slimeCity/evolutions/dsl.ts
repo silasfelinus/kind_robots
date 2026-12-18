@@ -678,7 +678,7 @@ const WHEN: Record<EvoTrigger, string> = {
   death: 'Last breath',
   roundEnd: 'Round end',
   turnStart: 'Turn start',
-  tap: 'Tap (skip strike)',
+  tap: 'Skip strike',
   spring: 'Sprung',
 }
 type Kind = 'creature' | 'spell' | 'trap' | 'equipment'

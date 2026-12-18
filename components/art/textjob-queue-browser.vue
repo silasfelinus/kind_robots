@@ -232,19 +232,45 @@
 
       <textjob-schedules v-if="!managed" />
 
-      <!-- Jobs -->
+      <div
+        v-if="!claimedJobs.length"
+        class="flex items-center gap-2 rounded-2xl border border-base-300 bg-base-200/40 px-3 py-2 text-xs font-semibold text-base-content/60"
+        data-testid="text-now-generating"
+      >
+        <span
+          class="h-2 w-2 rounded-full"
+          :class="lanePaused ? 'bg-warning' : 'bg-base-content/30'"
+        />
+        {{
+          lanePaused
+            ? 'Text lane paused, nothing generating'
+            : 'Nothing generating right now'
+        }}
+      </div>
       <p
-        v-if="!textJobStore.jobs.length && !textJobStore.loadingJobs"
-        class="rounded-2xl border border-dashed border-base-300 p-6 text-center text-sm text-base-content/55"
+        v-if="!listedJobs.length && !textJobStore.loadingJobs"
+        class="rounded-2xl border border-dashed border-base-300 bg-base-100 p-6 text-center text-sm text-base-content/60"
       >
         No {{ textJobStore.statusFilter }} text jobs.
       </p>
       <article
-        v-for="job in textJobStore.jobs"
+        v-for="job in displayedJobs"
         :key="job.id"
-        class="grid gap-1.5 rounded-2xl border border-base-300 bg-base-100 p-3 text-xs shadow-sm"
+        class="grid gap-1.5 rounded-2xl border p-3 text-xs shadow-sm"
+        :class="
+          job.status === 'CLAIMED'
+            ? 'border-info/40 bg-info/5'
+            : 'border-base-300 bg-base-100'
+        "
         :data-testid="`text-job-${job.id}`"
       >
+        <p
+          v-if="job.status === 'CLAIMED'"
+          class="flex items-center gap-2 font-semibold"
+        >
+          <span class="h-2 w-2 animate-pulse rounded-full bg-info" />
+          Now generating
+        </p>
         <header class="flex flex-wrap items-center gap-2">
           <strong class="text-sm">#{{ job.id }}</strong>
           <span class="badge badge-sm" :class="statusBadge(job.status)">{{
@@ -352,6 +378,15 @@ const draft = reactive({
 let timer: ReturnType<typeof setInterval> | null = null
 
 const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
+const claimedJobs = computed(() => textJobStore.claimedJobs)
+const listedJobs = computed(() => {
+  const pinned = new Set(claimedJobs.value.map((job) => job.id))
+  return textJobStore.jobs.filter((job) => !pinned.has(job.id))
+})
+const displayedJobs = computed(() => [
+  ...claimedJobs.value,
+  ...listedJobs.value,
+])
 const worker = computed(() => textJobStore.liveWorkers[0] ?? null)
 
 const gpuLabel = computed(() => {

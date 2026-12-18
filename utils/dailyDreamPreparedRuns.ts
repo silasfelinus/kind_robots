@@ -88,7 +88,9 @@ export function summarizeDailyDreamPreparedRun(
     profile.lane === 'image' &&
     profile.engine === 'comfy' &&
     Array.isArray(step.ingredients) &&
-    step.ingredients.length === 0 &&
+    (step.ingredients.length === 0 ||
+      (snapshot.sheetIngredients != null &&
+        record(snapshot.sheetIngredients).stepKey === step.key)) &&
     Array.isArray(step.assets) &&
     step.assets.length === 0 &&
     !step.review &&

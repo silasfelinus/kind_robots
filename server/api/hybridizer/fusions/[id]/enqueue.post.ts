@@ -19,6 +19,7 @@ import {
   buildHybridizerArtJob,
   reserveHybridizerArtJob,
 } from '~/server/utils/hybridizerQueue'
+import { recordHybridizerRequest } from '~/server/utils/hybridizerRequests'
 
 const activeStatuses = ['PENDING', 'RUNNING'] as const
 
@@ -98,6 +99,7 @@ export default defineEventHandler(async (event) => {
             data: { status: 'QUEUED' },
           })
         }
+        await recordHybridizerRequest(auth.user.id, id, job.id, 'PENDING')
         return {
           success: true,
           data: {
@@ -108,6 +110,7 @@ export default defineEventHandler(async (event) => {
           },
         }
       }
+      await recordHybridizerRequest(auth.user.id, id, job.id, job.status)
       return {
         success: true,
         data: {
@@ -166,6 +169,7 @@ export default defineEventHandler(async (event) => {
     )
     if (created.created)
       await gate.commit('hybridizer-artjob:' + created.artJobId)
+    await recordHybridizerRequest(auth.user.id, id, created.artJobId, 'PENDING')
     event.node.res.statusCode = created.created ? 201 : 200
     return {
       success: true,

@@ -487,10 +487,10 @@ export const IRONJAW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be the reason everyone on the dock goes home in one piece. She is the smallest lizard on the crew, and she has decided that this is a tactical advantage.',
     backstory:
       'She was hatched in the sewers long after the lab escape, the only lizard on the dock with no specimen tag, and she has always felt she arrived late to the story. She took the worst job on the loading dock, wedging chocks under runaway pallets, because nobody else wanted it. Her forewoman Ida Crowbarrow has told her a hundred times to let the barrier stop the forklift instead of her, and Chockie nods seriously every time.',
-    look: 'A tiny adult lizard woman, chrome-grey pebbled scales, a riveted chrome jaw, huge earnest eyes, an oversized dented yellow hard hat sliding over her brow, a baggy safety vest over rolled coveralls, a short stubby tail, bare ear-holes with no tag, and a wooden wheel chock clutched in both claws. Defiant grin.',
+    look: 'A short, stocky adult lizard woman in her forties, chrome-grey pebbled scales, a riveted chrome jaw, a weathered lined face with narrow squinting eyes, a dented yellow hard hat, a safety vest over rolled coveralls, a thick tail, bare ear-holes with no tag, and a wooden wheel chock clutched in both claws. Defiant grin.',
     scenes: [
       'On a flooded neon loading dock she dives under the forks of a runaway forklift, arms spread to shield two bigger lizard workers behind her, sparks and puddle spray flying.',
-      'She braces her whole small body against a toppling tower of pallets, holding it off the two comrades beside her, who grit their teeth and ready their tools in fury.',
+      'She braces her whole stocky body against a toppling tower of pallets, holding it off the two comrades beside her, who grit their teeth and ready their tools in fury.',
       'She darts across a chaotic loading dock as crates rain down, wedging chocks, pallets and her own body in front of every lizard on the crew, hard hat dented and grin defiant.',
     ],
   },
@@ -660,7 +660,7 @@ export const IRONJAW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To live in a city that needs no pens. Until then she wants to be the one holding the keys, because she knows exactly what happens when the wrong claws hold them.',
     backstory:
       'In the lab she was a trusty, the specimen handed a prod and a key ring to keep the others in line, and she pulled the lever that flushed the Storm-Drain Leviathan because she was told to. On the night of the escape she unlocked every pen she had a key for and kept the prod. She joined Ironjaw to make it up to the lizards she once herded, and now runs the Foundry lockup for anything that tries to eat the crew.',
-    look: 'A broad adult lizard woman warden, olive-and-ochre pebbled scales, a riveted chrome jaw, a scar across one brow, a dented riot vest over union coveralls, a crackling blue cattle prod in one claw and a jangling ring of heavy old keys in the other. Stern mouth, tired kind eyes.',
+    look: 'A broad adult lizard woman warden, olive-and-ochre pebbled scales, a riveted chrome jaw, a scar across one brow, a dented plain unlettered riot vest over union coveralls, a crackling blue cattle prod in one claw and a jangling ring of heavy old keys in the other. Stern mouth, tired kind eyes.',
     scenes: [
       'She stands before rows of old steel cages, cattle prod crackling blue in one claw and her heavy key ring jangling in the other, calmly sizing up the rival in front of her.',
       'She herds three snarling mutant monsters backward into steel pens with sweeps of her crackling prod, sparks flying off the bars, her face calm as a librarian’s.',

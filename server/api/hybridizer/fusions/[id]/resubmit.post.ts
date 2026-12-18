@@ -16,6 +16,7 @@ import {
   hybridizerRevisionRequest,
 } from '~/server/utils/hybridizerArt'
 import { buildHybridizerArtJob } from '~/server/utils/hybridizerQueue'
+import { recordHybridizerRequest } from '~/server/utils/hybridizerRequests'
 import {
   HYBRIDIZER_MAX_VERSIONS,
   isFusionEditor,
@@ -181,6 +182,8 @@ export default defineEventHandler(async (event) => {
       return job
     })
     await gate.commit('hybridizer-revision:' + created.id)
+    if (!curation)
+      await recordHybridizerRequest(auth.user.id, id, created.id, 'PENDING')
     event.node.res.statusCode = 201
     return {
       success: true,

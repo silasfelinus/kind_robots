@@ -3078,10 +3078,10 @@ watch(
 @media (orientation: portrait) {
   .scpvp-battle {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
-      'rail console'
-      'arena arena';
+      'arena arena'
+      'rail console';
     padding-bottom: 0;
   }
   .scpvp-rail {
@@ -3129,11 +3129,11 @@ watch(
 @media (max-width: 690px) and (orientation: portrait) {
   .scpvp-battle {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas:
+      'arena'
       'rail'
-      'console'
-      'arena';
+      'console';
   }
 }
 @media (prefers-reduced-motion: reduce) {

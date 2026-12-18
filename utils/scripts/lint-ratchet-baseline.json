@@ -1,7 +1,7 @@
 {
-  "note": "ESLint RATCHET: this file may only ever shrink. --update refuses to record a larger count. See utils/scripts/verifyLintRatchet.ts.",
+  "note": "ESLint RATCHET: this file may only ever shrink. --update refuses to record a larger count. Read by utils/scripts/lintFixChanged.mjs.",
   "recorded": "2026-09-19",
-  "total": 330,
+  "total": 315,
   "violations": {
     "vue/v-on-event-hyphenation": [
       "app.vue:49:22"
@@ -48,19 +48,7 @@
       "types/entity-art-prisma-compat.d.ts:8:47",
       "types/entity-art-prisma-compat.d.ts:8:63",
       "types/entity-art-prisma-compat.d.ts:9:51",
-      "types/entity-art-prisma-compat.d.ts:9:67",
-      "utils/scripts/verifyArtJobLoraOverride.ts:102:33",
-      "utils/scripts/verifyArtJobLoraOverride.ts:118:33",
-      "utils/scripts/verifyArtJobLoraOverride.ts:119:47",
-      "utils/scripts/verifyArtJobLoraOverride.ts:154:34",
-      "utils/scripts/verifyArtJobLoraOverride.ts:161:50",
-      "utils/scripts/verifyArtJobLoraOverride.ts:195:34",
-      "utils/scripts/verifyArtJobLoraOverride.ts:30:33",
-      "utils/scripts/verifyArtJobLoraOverride.ts:35:38",
-      "utils/scripts/verifyArtJobLoraOverride.ts:59:22",
-      "utils/scripts/verifyArtJobLoraOverride.ts:64:22",
-      "utils/scripts/verifyArtJobLoraOverride.ts:86:33",
-      "utils/scripts/verifyArtJobLoraOverride.ts:87:33"
+      "types/entity-art-prisma-compat.d.ts:9:67"
     ],
     "@typescript-eslint/no-invalid-void-type": [
       "components/admin/kind-loader.vue:95:35"
@@ -72,7 +60,6 @@
       "components/art/stylist-clients.vue:120:20",
       "components/art/stylist-clients.vue:170:22",
       "components/giftshop/shopping-cart.vue:177:50",
-      "components/pages/for-you-manager.vue:556:44",
       "plugins/reconcile-server-cache.client.ts:70:40",
       "stores/artJobStore.ts:324:33",
       "stores/artJobStore.ts:325:34",
@@ -293,8 +280,7 @@
       "utils/scripts/cleanupRetiredFacetShells.ts:195:35",
       "utils/scripts/cleanupRetiredFacetShells.ts:195:42",
       "utils/scripts/cleanupRetiredFacetShells.ts:195:45",
-      "utils/scripts/cleanupRetiredFacetShells.ts:195:55",
-      "utils/scripts/verifyStorybookPickerRestoredSelectionGuard.mjs:41:40"
+      "utils/scripts/cleanupRetiredFacetShells.ts:195:55"
     ],
     "@typescript-eslint/no-unused-expressions": [
       "scripts/link_cthulhuquarium_monster_art.ts:87:7"
@@ -380,7 +366,6 @@
     "no-unused-vars": [
       "utils/scripts/create-component-json.mjs:114:27",
       "utils/scripts/repair-cypress-auth-pass5.mjs:29:31",
-      "utils/scripts/verifyNarrativeAccessibility.mjs:34:7",
       "utils/update.mjs:2:26"
     ]
   }

@@ -12,10 +12,10 @@ export default defineEventHandler(async (event) => {
   try {
     const jobs = await prisma.artJob.findMany({
       where: {
+        projectSlug: 'holodeck',
         status: 'DONE',
         artImageId: null,
         attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
-        payload: { contains: '"meshCatalog"' },
       },
       orderBy: { updatedAt: 'desc' },
       take: 48,

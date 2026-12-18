@@ -8,6 +8,7 @@ export type PublicMesh = {
   bytes: number
   sha256: string
   approvedAt: string
+  runtime: { bytes: number; sha256: string; triangles: number } | null
 }
 
 const MAX_MESH_BYTES = 64 * 1024 * 1024
@@ -35,13 +36,15 @@ export const useMeshGalleryStore = defineStore('meshGallery', () => {
     const version = ++modelVersion
     selectedId.value = id
     releaseModel()
-    if (mesh.bytes > MAX_MESH_BYTES) {
+    const bytes = mesh.runtime?.bytes ?? mesh.bytes
+    if (bytes > MAX_MESH_BYTES) {
       modelState.value = 'error'
       return
     }
     modelState.value = 'loading'
     try {
-      const response = await fetch(`/api/art/meshes/${id}/model`, {
+      const path = mesh.runtime ? 'runtime' : 'model'
+      const response = await fetch(`/api/art/meshes/${id}/${path}`, {
         signal: AbortSignal.timeout(60000),
       })
       if (
@@ -56,7 +59,7 @@ export const useMeshGalleryStore = defineStore('meshGallery', () => {
       }
       const blob = await response.blob()
       if (version !== modelVersion) return
-      if (blob.size !== mesh.bytes) {
+      if (blob.size !== bytes) {
         modelState.value = 'error'
         return
       }

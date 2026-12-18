@@ -31,6 +31,13 @@ export default defineEventHandler(async (event) => {
           bytes: item.bytes,
           sha256: item.sha256,
           approvedAt: item.catalog.approvedAt,
+          runtime: item.runtime
+            ? {
+                bytes: item.runtime.bytes,
+                sha256: item.runtime.sha256,
+                triangles: item.runtime.triangles,
+              }
+            : null,
         },
       ]
     })

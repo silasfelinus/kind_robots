@@ -68,7 +68,9 @@ export function parseMeshDeliveryReceipt(
   }
 }
 
-async function ordinaryDirectory(path: string) {
+export const meshSha256 = digest
+
+export async function ordinaryDirectory(path: string) {
   const stat = await lstat(path)
   if (
     !stat.isDirectory() ||
@@ -79,7 +81,7 @@ async function ordinaryDirectory(path: string) {
   }
 }
 
-async function readBounded(path: string, maxBytes: number) {
+export async function readBounded(path: string, maxBytes: number) {
   if ((await realpath(path)) !== path || !(await lstat(path)).isFile()) {
     throw new Error('Mesh delivery file redirected.')
   }

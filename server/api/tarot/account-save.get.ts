@@ -3,6 +3,7 @@ import { createError, defineEventHandler, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { readAccountSave } from '~/server/utils/gameSaves'
 import {
   TAROT_ACCOUNT_SLUG,
   parseTarotAccountSave,
@@ -18,12 +19,11 @@ export default defineEventHandler(async (event) => {
         message: 'Sign in to keep your charts in your account.',
       })
     }
-    const row = await prisma.arcadeCabinetSave.findUnique({
-      where: {
-        userId_gameSlug: { userId: user.id, gameSlug: TAROT_ACCOUNT_SLUG },
-      },
-      select: { payload: true, revision: true, updatedAt: true },
-    })
+    const row = await readAccountSave(
+      prisma.arcadeCabinetSave,
+      user.id,
+      TAROT_ACCOUNT_SLUG,
+    )
     if (!row) return { success: true, data: { save: null, revision: null } }
     return {
       success: true,

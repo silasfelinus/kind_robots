@@ -1,8 +1,9 @@
 // Shared compare-and-swap for account saves kept in ArcadeCabinetSave.
 //
-// Seven per-game routes carry their own copy of this logic. New games use the
-// shared /api/game-saves/[game] routes, which call these helpers; the older
-// routes can adopt them one at a time without changing their rows.
+// The shared /api/game-saves/[game] routes and the older per-game account-save
+// routes (Ruler Is Hooked, Deepheart, Crystal Street, Tarot, MONSTRIQUE,
+// Bespoke Abode) all write through these helpers. Zuzu Gamebook keeps its own
+// table and is the one route that does not.
 //
 // The delegate is passed in so the rules can be tested without a database.
 

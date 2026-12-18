@@ -556,6 +556,15 @@
           <button
             type="button"
             class="tool-button"
+            data-testid="hybridizer-mine"
+            title="Every hybrid you asked for"
+            @click="openDrawer('atlas', 'MINE')"
+          >
+            <span aria-hidden="true">🧬</span> My hybrids
+          </button>
+          <button
+            type="button"
+            class="tool-button"
             data-testid="hybridizer-settings"
             title="Hybridizer settings"
             @click="openDrawer('settings')"
@@ -605,7 +614,11 @@
             <h2>
               {{
                 drawer === 'atlas'
-                  ? 'Discovery shelf'
+                  ? atlasStatus === 'MINE'
+                    ? 'My hybrids'
+                    : atlasStatus === 'RECENT'
+                      ? 'Recent generations'
+                      : 'Discovery shelf'
                   : drawer === 'favorites'
                     ? 'Favorite creatures'
                     : drawer === 'settings'
@@ -899,8 +912,12 @@
             {{
               drawer === 'favorites'
                 ? 'No illustrated favorites yet. Tap ♡ on any artwork.'
-                : drawer === 'atlas'
-                  ? 'No discoveries match this filter.'
+                : drawer === 'atlas' && atlasStatus === 'MINE'
+                  ? userStore.isLoggedIn
+                    ? 'No hybrids of yours yet. Activate a fusion and it lands here.'
+                    : 'Sign in to see every hybrid you asked for.'
+                  : drawer === 'atlas'
+                    ? 'No discoveries match this filter.'
                   : 'No ingredients match your search.'
             }}
           </p>
@@ -934,7 +951,10 @@ import {
   getReactionTargetPayload,
 } from '@/stores/reactionStore'
 import { useUserStore } from '@/stores/userStore'
-import { useHybridizerStore } from '@/stores/hybridizerStore'
+import {
+  useHybridizerStore,
+  type HybridizerAtlasFilter,
+} from '@/stores/hybridizerStore'
 
 const lab = useHybridizerStore()
 const achievementStore = useAchievementStore()
@@ -1092,9 +1112,11 @@ async function shareFusion(platform: 'copy' | 'x' | 'facebook' | 'reddit') {
 const drawer = ref<
   'left' | 'right' | 'atlas' | 'favorites' | 'settings' | null
 >(null)
-const atlasStatus = ref<'ALL' | 'READY' | 'IN_PROGRESS' | 'OTHER'>('ALL')
+const atlasStatus = ref<HybridizerAtlasFilter>('ALL')
 const atlasFilters = [
   { value: 'ALL', label: 'All' },
+  { value: 'MINE', label: 'Mine' },
+  { value: 'RECENT', label: 'Recent' },
   { value: 'READY', label: 'Illustrated' },
   { value: 'IN_PROGRESS', label: 'Rendering' },
   { value: 'OTHER', label: 'Unillustrated' },
@@ -1145,11 +1167,12 @@ function onBaseOnlyChanged(event: Event) {
 
 function openDrawer(
   side: 'left' | 'right' | 'atlas' | 'favorites' | 'settings',
+  atlasView: HybridizerAtlasFilter = 'ALL',
 ) {
   drawer.value = side
   search.value = ''
   filter.value = 'ALL'
-  atlasStatus.value = 'ALL'
+  atlasStatus.value = atlasView
   if (side === 'favorites') void lab.loadFavoriteRecords()
 }
 
@@ -1239,6 +1262,15 @@ function glyphFor(title?: string, taxonomy?: string): string {
   if (taxonomy === 'ARCHETYPE') return '🎭'
   return '✧'
 }
+
+watch(
+  () => route.query.fusion,
+  (id) => {
+    if (typeof id !== 'string') return
+    drawer.value = null
+    void lab.openSharedFusion(id)
+  },
+)
 
 onMounted(() => {
   lab.hydrate()

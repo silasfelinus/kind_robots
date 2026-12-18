@@ -10,6 +10,7 @@ import {
   hybridizerArtUrl,
   hybridizerQueueState,
 } from '~/server/utils/hybridizerArt'
+import { settleHybridizerArtJob } from '~/server/utils/hybridizerRequests'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -73,6 +74,8 @@ export default defineEventHandler(async (event) => {
           ...(status === 'READY' && image ? { artImageId: image.id } : {}),
         },
       })
+      if (job && (status === 'READY' || status === 'FAILED'))
+        await settleHybridizerArtJob(job)
     }
     return {
       success: true,

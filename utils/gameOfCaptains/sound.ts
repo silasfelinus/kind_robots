@@ -521,6 +521,7 @@ export class CouchSound {
   private timer: ReturnType<typeof setInterval> | null = null
   private mood: CouchMood = 'title'
   private enabled = true
+  private yielded = false
   private mix: CouchMix = { ...DEFAULT_COUCH_MIX }
 
   /** True once a gesture has created the AudioContext. */
@@ -549,7 +550,7 @@ export class CouchSound {
       this.musicBus.connect(this.master)
       this.effectsBus.connect(this.master)
       this.applyMix()
-      this.startMood(this.mood)
+      if (!this.yielded) this.startMood(this.mood)
       this.timer = setInterval(() => this.schedule(), TICK_MS)
     }
     if (this.context.state === 'suspended') void this.context.resume()
@@ -575,9 +576,22 @@ export class CouchSound {
   }
 
   setMood(mood: CouchMood): void {
-    if (mood === this.mood && this.band) return
+    if (mood === this.mood && (this.band || this.yielded)) return
     this.mood = mood
-    if (this.context) this.startMood(mood)
+    if (this.context && !this.yielded) this.startMood(mood)
+  }
+
+  /**
+   * Kind Radio is playing: the lounge score fades out so the two never play
+   * over each other, and fades back in on the current mood when the radio
+   * stops. Effects keep playing either way.
+   */
+  setYieldToRadio(on: boolean): void {
+    if (on === this.yielded) return
+    this.yielded = on
+    if (!this.context) return
+    if (on) this.fadeOutBand()
+    else this.startMood(this.mood)
   }
 
   play(cues: readonly CouchCue[]): void {
@@ -610,17 +624,24 @@ export class CouchSound {
     this.effectsBus.gain.setTargetAtTime(this.mix.effects ** 2, now, 0.05)
   }
 
+  private fadeOutBand(): void {
+    const ctx = this.context
+    const old = this.band
+    this.band = null
+    if (!ctx || !old) return
+    const now = ctx.currentTime
+    old.bus.gain.cancelScheduledValues(now)
+    old.bus.gain.setValueAtTime(old.bus.gain.value, now)
+    old.bus.gain.linearRampToValueAtTime(0, now + FADE)
+    setTimeout(() => old.bus.disconnect(), (FADE + 3) * 1000)
+  }
+
   private startMood(mood: CouchMood): void {
     const ctx = this.context
     if (!ctx || !this.musicBus) return
     const now = ctx.currentTime
     const old = this.band
-    if (old) {
-      old.bus.gain.cancelScheduledValues(now)
-      old.bus.gain.setValueAtTime(old.bus.gain.value, now)
-      old.bus.gain.linearRampToValueAtTime(0, now + FADE)
-      setTimeout(() => old.bus.disconnect(), (FADE + 3) * 1000)
-    }
+    this.fadeOutBand()
     const bus = ctx.createGain()
     const target = COUCH_SCORES[mood].level
     bus.gain.setValueAtTime(old ? 0 : target, now)

@@ -4,18 +4,15 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 // Fixed regardless of viewport size or how long the session has run, per the
@@ -322,52 +319,16 @@ function drawStaticFrame(ctx: CanvasRenderingContext2D): void {
   drawFilm(ctx, true)
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(48, Math.max(4, elapsed))
-  simTime += delta
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    drawStaticFrame(context)
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  if (clickCooldownMs > 0)
-    clickCooldownMs = Math.max(0, clickCooldownMs - delta)
-
-  advanceCycle(delta)
-  drawFilm(context, false)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     pointer.active = false
     return
   }
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -386,11 +347,14 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
   if (rupture.phase !== 'none') return
   if (clickCooldownMs > 0) return
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const localX = point.x - loopX
@@ -401,69 +365,49 @@ function handlePointerDown(event: PointerEvent): void {
   startRupture(localX / loopW, localY / loopH)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    seedThicknessGrid()
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    loopW = clamp(Math.min(width, height) * 0.62, 200, 480)
+    loopH = loopW * 0.66
+    loopX = (width - loopW) / 2
+    loopY = (height - loopH) / 2
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(48, Math.max(4, elapsed))
+    simTime += delta
 
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
+    context.clearRect(0, 0, width, height)
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    if (canvasFx.reducedMotion) {
+      drawStaticFrame(context)
+      return
+    }
 
-  loopW = clamp(Math.min(width, height) * 0.62, 200, 480)
-  loopH = loopW * 0.66
-  loopX = (width - loopW) / 2
-  loopY = (height - loopH) / 2
-}
+    if (clickCooldownMs > 0)
+      clickCooldownMs = Math.max(0, clickCooldownMs - delta)
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  seedThicknessGrid()
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  filmCanvas = null
-  filmContext = null
-  filmImageData = null
+    advanceCycle(delta)
+    drawFilm(context, false)
+  },
+  dispose() {
+    filmCanvas = null
+    filmContext = null
+    filmImageData = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type CandlePhase = 'burning' | 'guttering' | 'relighting'
 
@@ -35,13 +36,9 @@ interface Drip {
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 // Fixed regardless of viewport or elapsed session time, per the pitch's
@@ -304,7 +301,7 @@ function drawFlame(
 
   const wickX = candle.centerX + candle.flameBend
   const wickY = candleTopY(candle)
-  const flicker = reducedMotion
+  const flicker = canvasFx.reducedMotion
     ? 0
     : Math.sin(candle.flicker * 0.012 + candle.wickSeed) * 1.4 +
       Math.sin(candle.flicker * 0.031 + candle.wickSeed * 1.7) * 0.8
@@ -402,57 +399,16 @@ function drawScene(ctx: CanvasRenderingContext2D, hueShift: number): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(48, Math.max(4, elapsed))
-  simTime += delta
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    drawStaticFrame(context)
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  for (const candle of candles) {
-    advanceCandle(candle, delta)
-  }
-  maybeSpawnDrips(timestamp, delta)
-  updateInFlight(timestamp)
-  relaxPools(delta)
-
-  const hueShift = Math.sin(simTime * 0.00004) * 3
-  drawScene(context, hueShift)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     pointer.active = false
     return
   }
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -476,9 +432,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   for (let index = 0; index < candles.length; index += 1) {
@@ -495,74 +454,59 @@ function handlePointerDown(event: PointerEvent): void {
   }
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    ledgeY = height * 0.78
+    maxCandleHeight = clamp(height * 0.32, 60, 180)
+    candleWidth = clamp(Math.min(width, height) * 0.03, 10, 26)
+    maxPoolHeight = maxCandleHeight * 0.22
+    poolBinWidth = (candleWidth * 2.6) / POOL_BINS
 
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
+    resetState()
+    layoutCandles()
+    if (canvasFx.reducedMotion) buildStaticPools()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(48, Math.max(4, elapsed))
+    simTime += delta
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    context.clearRect(0, 0, width, height)
 
-  ledgeY = height * 0.78
-  maxCandleHeight = clamp(height * 0.32, 60, 180)
-  candleWidth = clamp(Math.min(width, height) * 0.03, 10, 26)
-  maxPoolHeight = maxCandleHeight * 0.22
-  poolBinWidth = (candleWidth * 2.6) / POOL_BINS
+    if (canvasFx.reducedMotion) {
+      drawStaticFrame(context)
+      return
+    }
 
-  resetState()
-  layoutCandles()
-  if (reducedMotion) buildStaticPools()
-}
+    for (const candle of candles) {
+      advanceCandle(candle, delta)
+    }
+    maybeSpawnDrips(timestamp, delta)
+    updateInFlight(timestamp)
+    relaxPools(delta)
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resetState()
-  layoutCandles()
-  if (reducedMotion) buildStaticPools()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  candles.length = 0
-  inFlight.length = 0
+    const hueShift = Math.sin(simTime * 0.00004) * 3
+    drawScene(context, hueShift)
+  },
+  motionChange() {
+    resetState()
+    layoutCandles()
+    if (canvasFx.reducedMotion) buildStaticPools()
+  },
+  dispose() {
+    candles.length = 0
+    inFlight.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

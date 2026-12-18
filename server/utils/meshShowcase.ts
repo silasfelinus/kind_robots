@@ -9,6 +9,10 @@ import {
   isMesh3dRequest,
   MESH3D_FINGERPRINT_PREFIX,
 } from '~/utils/mesh3dArtJob'
+import {
+  meshRuntimeEntry,
+  type MeshRuntimeEntry,
+} from '~/server/utils/meshRuntime'
 
 export type MeshShowcaseJob = {
   id: number
@@ -42,6 +46,7 @@ export type MeshShowcaseItem = {
   completedAt: string
   isMature: boolean
   catalog: MeshCatalogEntry | null
+  runtime: MeshRuntimeEntry | null
 }
 
 export const MESH_SHOWCASE_SELECT = {
@@ -131,6 +136,7 @@ export function meshShowcaseItem(
     completedAt: (job.updatedAt ?? new Date(0)).toISOString(),
     isMature: record(fields.save)?.isMature !== false,
     catalog: meshCatalogEntry(fields.meshCatalog, sha256),
+    runtime: meshRuntimeEntry(fields.meshRuntime, sha256),
   }
 }
 

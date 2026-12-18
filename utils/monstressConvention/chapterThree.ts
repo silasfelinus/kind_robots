@@ -31,6 +31,7 @@ import type {
   HotelRoom,
   Verb,
 } from './prologue'
+import { add, done, drop, has, listOf, refuse } from './caseTools'
 
 export type ChapterThreeRoomId =
   | 'brine-bottoms'
@@ -522,11 +523,6 @@ export function missingChapterThreeClues(state: CaseState): string[] {
   ).map((clue) => REQUIRED_NAMES[clue])
 }
 
-function listOf(parts: readonly string[]): string {
-  if (parts.length < 2) return parts.join('')
-  return parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1)!
-}
-
 /** Every wrong combination gets a joke, Chapter Three edition. */
 export const CHAPTER_THREE_WRONG_ITEM: Record<
   string,
@@ -571,30 +567,6 @@ function copy(state: CaseState): CaseState {
     filed: state.filed ? [...state.filed] : state.filed,
     ...(state.deductions ? { deductions: [...state.deductions] } : {}),
   }
-}
-function add(list: string[], value: string): void {
-  if (!list.includes(value)) list.push(value)
-}
-function drop(list: string[], value: string): void {
-  const index = list.indexOf(value)
-  if (index >= 0) list.splice(index, 1)
-}
-function has(state: CaseState, value: string): boolean {
-  return (
-    state.evidence.includes(value) ||
-    state.flags.includes(value) ||
-    state.inventory.includes(value)
-  )
-}
-function done(state: CaseState, line: string): CaseResult {
-  return {
-    state: { ...state, transcript: [...state.transcript, line] },
-    line,
-    changed: true,
-  }
-}
-function refuse(state: CaseState, line: string): CaseResult {
-  return { state, line, changed: false }
 }
 function thank(state: CaseState, who: 'delta' | 'cherie'): void {
   const max = CHAPTER_THREE_GRACES[who]!.max

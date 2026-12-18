@@ -43,6 +43,7 @@ import type {
   HotelRoom,
   Verb,
 } from './prologue'
+import { add, done, drop, has, listOf, refuse } from './caseTools'
 
 export type ChapterSixRoomId =
   'hex-giggles' | 'hex-giggles-back' | 'mansion-crypt'
@@ -450,11 +451,6 @@ export function missingChapterSixProofs(state: CaseState): string[] {
   ).map((clue) => REQUIRED_NAMES[clue])
 }
 
-function listOf(parts: readonly string[]): string {
-  if (parts.length < 2) return parts.join('')
-  return parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1)!
-}
-
 /** Every wrong combination gets a joke, Chapter Six edition. */
 export const CHAPTER_SIX_WRONG_ITEM: Record<string, Record<string, string>> = {
   'manor-tape': {
@@ -497,30 +493,6 @@ export const CHAPTER_SIX_WRONG_ITEM: Record<string, Record<string, string>> = {
 const NARRATOR_TAKE =
   'Iris reaches for it. Norb clears his throat in a way that means shoplifting.'
 
-function add(list: string[], value: string): void {
-  if (!list.includes(value)) list.push(value)
-}
-function drop(list: string[], value: string): void {
-  const index = list.indexOf(value)
-  if (index >= 0) list.splice(index, 1)
-}
-function has(state: CaseState, value: string): boolean {
-  return (
-    state.evidence.includes(value) ||
-    state.flags.includes(value) ||
-    state.inventory.includes(value)
-  )
-}
-function done(state: CaseState, line: string): CaseResult {
-  return {
-    state: { ...state, transcript: [...state.transcript, line] },
-    line,
-    changed: true,
-  }
-}
-function refuse(state: CaseState, line: string): CaseResult {
-  return { state, line, changed: false }
-}
 const inChapterSix = (state: CaseState) => state.chapter === 6
 
 /** Any Chapter Six clue the ghosts and Norb can react to. */

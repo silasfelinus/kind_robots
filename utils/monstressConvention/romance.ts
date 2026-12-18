@@ -23,6 +23,7 @@
  * Like chapterTwo.ts, this module has no runtime import from prologue.ts.
  */
 import type { CaseResult, CaseState } from './prologue'
+import { add, done, drop, refuse } from './caseTools'
 
 function clone(state: CaseState): CaseState {
   const next: CaseState = {
@@ -38,23 +39,6 @@ function clone(state: CaseState): CaseState {
   if (state.filed) next.filed = [...state.filed]
   if (state.deductions) next.deductions = [...state.deductions]
   return next
-}
-function done(state: CaseState, line: string): CaseResult {
-  return {
-    state: { ...state, transcript: [...state.transcript, line] },
-    line,
-    changed: true,
-  }
-}
-function refuse(state: CaseState, line: string): CaseResult {
-  return { state, line, changed: false }
-}
-function add(list: string[], value: string): void {
-  if (!list.includes(value)) list.push(value)
-}
-function drop(list: string[], value: string): void {
-  const index = list.indexOf(value)
-  if (index >= 0) list.splice(index, 1)
 }
 const chapter = (state: CaseState): number => state.chapter ?? 1
 const level = (state: CaseState, who: string): number =>

@@ -12,29 +12,11 @@
 
 import { defineStore } from 'pinia'
 import { reactive } from 'vue'
+import { safeGetLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
-const isClient = typeof window !== 'undefined'
 const storageKey = 'krGalleryPreferences'
 
 type PreferenceMap = Record<string, Record<string, string>>
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Quota/private-mode failures are non-fatal; preferences stay unsaved.
-  }
-}
 
 function parsePreferences(raw: string | null): PreferenceMap {
   if (!raw) return {}

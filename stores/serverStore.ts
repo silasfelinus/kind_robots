@@ -19,6 +19,7 @@ import {
   mergeServerRows,
   type SafeServerRow,
 } from './helpers/serverMerge'
+import { safeGetLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
 export interface ServerForm extends Partial<Server> {}
 
@@ -234,23 +235,9 @@ function getResponseStatusCode(response: FetchResponse<unknown>): number {
   return response.statusCode ?? response.status ?? 0
 }
 
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
 
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
 
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
 
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
 
 function parseStoredValue<T>(key: string, fallback: T): T {
   const rawValue = safeGetLocalStorage(key)

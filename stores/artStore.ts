@@ -48,6 +48,7 @@ import {
   type ArtRandomBatchResult,
   type ArtRandomSource,
 } from '@/utils/artRandomBatch'
+import { safeGetLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
 type ApiResponse<T> = {
   success: boolean
@@ -343,22 +344,6 @@ function safeParseOutputVisibility(
   } catch {
     return null
   }
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
 }
 
 function safeParseArtImages(raw: string | null): ArtImage[] {

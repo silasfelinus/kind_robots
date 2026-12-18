@@ -21,6 +21,7 @@ import type {
   HotelRoom,
   Verb,
 } from './prologue'
+import { add, done, drop, has, refuse } from './caseTools'
 
 export type ChapterTwoRoomId =
   | 'drive-in'
@@ -508,30 +509,6 @@ function copy(state: CaseState): CaseState {
     filed: state.filed ? [...state.filed] : state.filed,
     ...(state.deductions ? { deductions: [...state.deductions] } : {}),
   }
-}
-function add(list: string[], value: string): void {
-  if (!list.includes(value)) list.push(value)
-}
-function drop(list: string[], value: string): void {
-  const index = list.indexOf(value)
-  if (index >= 0) list.splice(index, 1)
-}
-function has(state: CaseState, value: string): boolean {
-  return (
-    state.evidence.includes(value) ||
-    state.flags.includes(value) ||
-    state.inventory.includes(value)
-  )
-}
-function done(state: CaseState, line: string): CaseResult {
-  return {
-    state: { ...state, transcript: [...state.transcript, line] },
-    line,
-    changed: true,
-  }
-}
-function refuse(state: CaseState, line: string): CaseResult {
-  return { state, line, changed: false }
 }
 function thankFrancesca(state: CaseState): void {
   const max = CHAPTER_TWO_GRACES.francesca!.max

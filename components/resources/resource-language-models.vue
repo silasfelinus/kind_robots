@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { performFetch } from '@/stores/utils'
 import {
+  LANGUAGE_MODEL_PICKS,
   LANGUAGE_MODEL_REPOSITORIES,
   REVIEWED_OLLAMA_TAGS,
+  languageModelHostFit,
   reviewedMatureOllamaTag,
+  type HostFit,
+  type LanguageModelPick,
 } from '~/utils/languageModelDiscovery'
 import {
   parseLanguageModelManifest,
@@ -18,14 +22,15 @@ type Card = {
   resourceId: number | null
   requestId: number | null
 }
-const repo = ref<string>(LANGUAGE_MODEL_REPOSITORIES[0].repo)
+const repo = ref<string>(LANGUAGE_MODEL_REPOSITORIES[0]?.repo ?? '')
 const cards = ref<Card[]>([])
 const loading = ref(false)
 const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 const loaded = ref(false)
-const engine = ref<'gguf' | 'ollama' | 'manual'>('gguf')
+type Engine = 'picks' | 'gguf' | 'ollama' | 'manual'
+const engine = ref<Engine>('picks')
 const reviewedTag = ref<string>(REVIEWED_OLLAMA_TAGS[0].tag)
 const tag = ref('')
 const digest = ref('')
@@ -34,6 +39,89 @@ const licenseId = ref('')
 const quantization = ref('')
 const confirmed = ref(false)
 const isMature = ref(false)
+const showMature = ref(false)
+
+type PickState = {
+  loading: boolean
+  error: string
+  card: Card | null
+  missing: boolean
+}
+const pickStates = ref<Record<string, PickState>>({})
+const visiblePicks = computed(() =>
+  LANGUAGE_MODEL_PICKS.filter((pick) => showMature.value || !pick.mature),
+)
+const pickRows = computed(() =>
+  visiblePicks.value.map((pick) => ({
+    pick,
+    state: pickStates.value[pick.repo] ?? null,
+  })),
+)
+
+async function fetchCards(query: Record<string, string>) {
+  const response = await performFetch<{ cards: Card[] }>(
+    `/api/lora/language-models?${new URLSearchParams(query).toString()}`,
+    {},
+    1,
+    20_000,
+  )
+  if (!response.success || !response.data) {
+    throw new Error(response.message || 'Could not discover models.')
+  }
+  return response.data.cards
+}
+
+async function loadPick(pick: LanguageModelPick) {
+  if (pickStates.value[pick.repo]?.loading) return
+  pickStates.value[pick.repo] = {
+    loading: true,
+    error: '',
+    card: null,
+    missing: false,
+  }
+  const state = pickStates.value[pick.repo]!
+  try {
+    const found = (await fetchCards({ repo: pick.repo })).find(
+      (card) =>
+        card.manifest.kind === 'gguf' &&
+        card.manifest.filename === pick.recommended,
+    )
+    state.card = found ?? null
+    state.missing = !found
+  } catch (caught) {
+    state.error =
+      caught instanceof Error ? caught.message : 'Could not check this model.'
+  } finally {
+    state.loading = false
+  }
+}
+
+function loadVisiblePicks() {
+  for (const pick of visiblePicks.value) {
+    if (!pickStates.value[pick.repo]) void loadPick(pick)
+  }
+}
+
+onMounted(loadVisiblePicks)
+watch(showMature, loadVisiblePicks)
+
+function otherSizes(pick: LanguageModelPick) {
+  changeEngine('gguf')
+  repo.value = pick.repo
+  isMature.value = pick.mature
+  void discover()
+}
+
+const fitLabel: Record<HostFit, string> = {
+  gpu: 'Fits on the GPU',
+  split: 'Splits GPU + RAM (slower)',
+  'too-big': 'Too big for Ferngrotto',
+}
+
+function fitOf(bytes: number) {
+  return languageModelHostFit(bytes)
+}
+
 const matureRequired = computed(() =>
   engine.value === 'ollama'
     ? reviewedMatureOllamaTag(reviewedTag.value)
@@ -62,21 +150,11 @@ async function discover() {
   notice.value = ''
   cards.value = []
   try {
-    const query = new URLSearchParams(
+    cards.value = await fetchCards(
       engine.value === 'ollama'
         ? { tag: reviewedTag.value }
         : { repo: repo.value },
     )
-    const response = await performFetch<{ cards: Card[] }>(
-      `/api/lora/language-models?${query.toString()}`,
-      {},
-      1,
-      20_000,
-    )
-    if (!response.success || !response.data) {
-      throw new Error(response.message || 'Could not discover models.')
-    }
-    cards.value = response.data.cards
     loaded.value = true
   } catch (caught) {
     error.value = caught instanceof Error ? caught.message : 'Discovery failed.'
@@ -85,7 +163,7 @@ async function discover() {
   }
 }
 
-function changeEngine(value: 'gguf' | 'ollama' | 'manual') {
+function changeEngine(value: Engine) {
   engine.value = value
   changeRepo()
   confirmed.value = false
@@ -102,7 +180,11 @@ function sizeLabel(bytes: number) {
   return `${(bytes / 1024 ** 3).toFixed(2)} GiB`
 }
 
-async function queue(manifest: LanguageModelManifest, card?: Card) {
+async function queue(
+  manifest: LanguageModelManifest,
+  card?: Card,
+  mature?: boolean,
+) {
   if (busy.value || loading.value) return
   busy.value = true
   error.value = ''
@@ -118,7 +200,7 @@ async function queue(manifest: LanguageModelManifest, card?: Card) {
       body: JSON.stringify({
         resourceType: 'LANGUAGE_MODEL',
         languageModelManifest: manifest,
-        isMature: isMature.value || matureRequired.value,
+        isMature: mature ?? (isMature.value || matureRequired.value),
       }),
     })
     if (!response.success || !response.data) {
@@ -196,12 +278,22 @@ const statusLabel: Record<Card['status'], string> = {
       <button
         type="button"
         class="btn btn-sm"
+        :class="engine === 'picks' ? 'btn-primary' : 'btn-ghost'"
+        :aria-pressed="engine === 'picks'"
+        :disabled="busy || loading"
+        @click="changeEngine('picks')"
+      >
+        Recommended
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
         :class="engine === 'gguf' ? 'btn-primary' : 'btn-ghost'"
         :aria-pressed="engine === 'gguf'"
         :disabled="busy || loading"
         @click="changeEngine('gguf')"
       >
-        GGUF discovery
+        Any GGUF
       </button>
       <button
         type="button"
@@ -211,7 +303,7 @@ const statusLabel: Record<Card['status'], string> = {
         :disabled="busy || loading"
         @click="changeEngine('ollama')"
       >
-        Ollama discovery
+        Ollama library
       </button>
       <button
         type="button"
@@ -225,7 +317,18 @@ const statusLabel: Record<Card['status'], string> = {
       </button>
     </div>
 
-    <label class="flex shrink-0 items-center gap-2 text-sm">
+    <label
+      v-if="engine === 'picks'"
+      class="flex shrink-0 items-center gap-2 text-sm"
+    >
+      <input
+        v-model="showMature"
+        type="checkbox"
+        class="checkbox checkbox-sm"
+      />
+      Show mature (uncensored) models
+    </label>
+    <label v-else class="flex shrink-0 items-center gap-2 text-sm">
       <input
         :checked="isMature || matureRequired"
         type="checkbox"
@@ -243,7 +346,99 @@ const statusLabel: Record<Card['status'], string> = {
       {{ notice }}
     </p>
 
-    <div v-if="engine !== 'manual'" class="flex min-h-0 flex-1 flex-col gap-2">
+    <div v-if="engine === 'picks'" class="kr-scroll min-h-0 flex-1 pr-1">
+      <p class="kr-text-dim-xs mb-2">
+        One press downloads a size chosen for Ferngrotto's 12 GB GPU to local
+        D:. Each file is re-verified against the publisher before it queues.
+      </p>
+      <div
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-2"
+      >
+        <article
+          v-for="{ pick, state } in pickRows"
+          :key="pick.repo"
+          class="flex flex-col gap-2 rounded-xl border border-base-300 bg-base-200 p-3"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-semibold">{{ pick.label }}</h3>
+            <span v-if="pick.mature" class="kr-badge-sm badge-warning"
+              >Mature</span
+            >
+          </div>
+          <p class="text-sm">{{ pick.blurb }}</p>
+          <p v-if="!state || state.loading" class="kr-text-dim-xs">
+            Checking publisher…
+          </p>
+          <p v-else-if="state.error" class="kr-text-dim-xs">
+            {{ state.error }}
+          </p>
+          <p v-else-if="state.missing" class="kr-text-dim-xs">
+            The usual file changed upstream. Choose another size.
+          </p>
+          <template v-else-if="state.card">
+            <p class="kr-text-dim-xs">
+              {{ state.card.manifest.quantization }} ·
+              {{ sizeLabel(state.card.manifest.sizeBytes) }} ·
+              {{ fitLabel[fitOf(state.card.manifest.sizeBytes)] }}
+            </p>
+            <p class="kr-text-dim-xs">{{ statusLabel[state.card.status] }}</p>
+          </template>
+          <p
+            v-if="pick.engine === 'update'"
+            class="kr-note kr-note-warning p-2 text-xs"
+          >
+            Downloads now. Ferngrotto's Ollama and llama.cpp need an update
+            before they can run Inkling 2.
+          </p>
+          <div class="mt-auto flex flex-wrap gap-2">
+            <button
+              v-if="state?.card?.status === 'available'"
+              type="button"
+              class="btn btn-sm btn-primary"
+              :disabled="busy"
+              @click="queue(state.card.manifest, state.card, pick.mature)"
+            >
+              Download
+            </button>
+            <NuxtLink
+              v-else-if="state?.card?.resourceId"
+              :to="`/resources?resourceId=${state.card.resourceId}`"
+              class="btn btn-sm btn-outline"
+            >
+              Downloaded
+            </NuxtLink>
+            <NuxtLink
+              v-else-if="state?.card?.requestId"
+              to="/resources?tab=downloads"
+              class="btn btn-sm btn-outline"
+            >
+              View queue
+            </NuxtLink>
+            <button
+              v-else-if="state?.error"
+              type="button"
+              class="btn btn-sm btn-outline"
+              @click="loadPick(pick)"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-ghost"
+              :disabled="busy || loading"
+              @click="otherSizes(pick)"
+            >
+              Other sizes
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div
+      v-else-if="engine !== 'manual'"
+      class="flex min-h-0 flex-1 flex-col gap-2"
+    >
       <div class="flex shrink-0 flex-wrap items-end gap-2">
         <label
           v-if="engine === 'gguf'"
@@ -295,8 +490,9 @@ const statusLabel: Record<Card['status'], string> = {
       </div>
       <p class="kr-text-dim-xs">
         <template v-if="engine === 'gguf'">
-          Enter a public Apache-2.0 text-generation GGUF repository. Only files
-          with verified revision, size and digest are offered.
+          Enter a public, ungated Hugging Face GGUF repository (Apache-2.0, MIT
+          or Llama 3 license). Only single files with a verified revision, size
+          and digest are offered.
         </template>
         <template v-else>
           Browse the Ollama library for other tags; use Manual manifest for tags
@@ -328,7 +524,8 @@ const statusLabel: Record<Card['status'], string> = {
             <p class="kr-text-dim-xs">
               {{ card.manifest.quantization }} ·
               {{ sizeLabel(card.manifest.sizeBytes) }} ·
-              {{ card.manifest.licenseId }}
+              {{ card.manifest.licenseId }} ·
+              {{ fitLabel[fitOf(card.manifest.sizeBytes)] }}
             </p>
             <p class="kr-text-dim-xs break-all" :title="card.manifest.digest">
               SHA-256 {{ card.manifest.digest.slice(0, 12) }}…

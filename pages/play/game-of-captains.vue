@@ -541,6 +541,26 @@
         @close="titlePanel = 'home'"
         @start="startFromOpening"
       />
+      <button
+        type="button"
+        class="cap-mute"
+        data-testid="space-couch-mute"
+        :aria-pressed="soundMuted"
+        :aria-label="soundMuted ? 'Turn sound on' : 'Mute all sound'"
+        :title="soundMuted ? 'Sound off: tap to turn it on' : 'Mute all sound'"
+        @click="toggleMute"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+          <template v-if="soundMuted">
+            <path d="m16 9 6 6m0-6-6 6" />
+          </template>
+          <template v-else>
+            <path d="M16 8.5a4.5 4.5 0 0 1 0 7" />
+            <path d="M18.5 5.5a8.5 8.5 0 0 1 0 13" />
+          </template>
+        </svg>
+      </button>
     </section>
     <PlaybookKitShell
       v-if="!atTitle"
@@ -2778,6 +2798,17 @@ watch(
   (value) => sound.setEnabled(value !== 'off'),
   { immediate: true },
 )
+// The title screen's mute button flips the same Sound setting, so it silences
+// the lounge score, the effects and Kind Radio together (Silas, 2026-12-17).
+const soundMuted = computed(() => kit.settings.sound === 'off')
+function toggleMute() {
+  const next = soundMuted.value ? 'on' : 'off'
+  kit.setSetting('sound', next)
+  if (next === 'on') {
+    sound.setEnabled(true)
+    sound.unlock()
+  }
+}
 watch(
   () => store.run,
   (next, prev) => {
@@ -2802,6 +2833,10 @@ function onSoundVisibility() {
   sound.setHidden(document.visibilityState === 'hidden')
 }
 onMounted(() => {
+  // The kit shell mounts only past the title, so open Space Couch's kit save
+  // here too: the mute button and Sound setting must read this game's choice.
+  kit.open(SPACE_COUCH_KIT.id)
+  sound.attach()
   document.addEventListener('visibilitychange', onSoundVisibility)
 })
 onBeforeUnmount(() => {
@@ -2833,6 +2868,52 @@ function toggleAway(id: CrewId) {
 </script>
 
 <style scoped>
+.cap-mute {
+  position: absolute;
+  right: clamp(0.75rem, 2cqi, 1.5rem);
+  bottom: clamp(0.75rem, 2cqi, 1.5rem);
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: clamp(4rem, 7cqi, 5.5rem);
+  height: clamp(4rem, 7cqi, 5.5rem);
+  border: 3px solid #ebc591;
+  border-radius: 9999px;
+  background: rgb(9 14 32 / 0.82);
+  color: #ffc59c;
+  box-shadow:
+    0 6px 22px rgb(0 0 0 / 0.55),
+    inset 0 0 0 2px rgb(255 197 156 / 0.18);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+.cap-mute:hover,
+.cap-mute:focus-visible {
+  transform: scale(1.06);
+  background: rgb(30 22 48 / 0.92);
+}
+.cap-mute:focus-visible {
+  outline: 3px solid #ffc59c;
+  outline-offset: 3px;
+}
+.cap-mute[aria-pressed='true'] {
+  border-color: #ff7a6b;
+  color: #ff9d8f;
+}
+.cap-mute svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cap-reduce-motion .cap-mute {
+  transition: none;
+}
 .cap-menu {
   position: relative;
   flex: 1;

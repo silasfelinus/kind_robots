@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const ZUZU_SHIFTING_LANDS_EXPERIENCE: GameExperience = {
+  key: 'zuzu-shifting-lands',
+  title: 'Zuzu · Shifting Lands',
+  routes: ['/play/zuzu-shifting-lands'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Unfolding the Shifting Lands...',
+    messages: [
+      "Unfolding the map. It's moved again...",
+      'Seating thirteen travelers. Augustin takes two...',
+      'Getting a reading from Old Ash. Price to follow...',
+      'Counting Bao as half a traveler. Ling disagrees...',
+      'Buying blessed water. Mostly water...',
+      'Asking the roads to hold still for one turn...',
+      'Paying Mags in kindness. Exact change...',
+      "Reading 'Risky 7' out loud. Bravely...",
+      'Asking Hester Kell to fib. Not a chance...',
+      "Asking Gideon Vane's ledger to wait outside...",
+      'Hearing out Hollis. Hungry, not wicked...',
+      'Shuffling 120 painted encounter cards...',
+      'Stretching one pot to seven bowls...',
+      'Gluing endings into the scrapbook...',
+      'Writing the journal in pencil. Places change...',
+      'Practicing a parley for the Canyon Warden...',
+      'Haggling half fare for a small one...',
+      "Checking which doors Sister Wren's keys open...",
+      'Lighting the refuge lantern at midnight...',
+      'Sweeping the Homestead porch before the trip...',
+      'Drawing a road. Drawing a better road...',
+      'Nudging the Black Verge a little farther off...',
+      'Making a traveler of your own. Bring a hat...',
+    ],
+  },
+}

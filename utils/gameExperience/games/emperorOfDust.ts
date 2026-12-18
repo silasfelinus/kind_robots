@@ -1,0 +1,38 @@
+import type { GameExperience } from '../types'
+
+export const EMPEROR_OF_DUST_EXPERIENCE: GameExperience = {
+  key: 'emperor-of-dust',
+  title: 'Emperor of Dust: Fifty Days',
+  routes: ['/play/emperor-of-dust'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Calling the court to order...',
+    messages: [
+      'Sorting the morning reports. Two true, one false...',
+      'Checking whether little Zuzu wandered off again...',
+      'Asking the Mole Revolutionaries to revolt quietly...',
+      'Serving hot meals before the victory speech...',
+      'Letting Pip Thread add one more footnote...',
+      'Counting the grain sacks. Counting them again...',
+      'Stamping brass. Counting brass. Missing brass...',
+      'Not asking Duchess Flint which duchy...',
+      'Checking who owns the weather today...',
+      'Promising everyone everything. Briefly...',
+      "Steeping Kiyo's bitter tea for the whole court...",
+      'Ironing the imperial glove...',
+      'Rewinding to dawn. Different weather, probably...',
+      'Paying the Gate Watch. Respectfully, this time...',
+      'Admiring Jackalwire paint jobs from the wall...',
+      'Putting the reforms in writing. Reading them aloud...',
+      "Filing the Dust Tax under 'regrettable'...",
+      "Turning over Komodo's Brass Hourglass...",
+      'Counting to fifty on gloved fingers...',
+      'Seating the Old Houses by precedence. Again...',
+      'Hearing one more petition. Then another...',
+      'Polishing a throne nobody has warmed yet...',
+      'Saving to slot one. And two. And three...',
+      'Ringing First Bell for the court...',
+    ],
+  },
+}

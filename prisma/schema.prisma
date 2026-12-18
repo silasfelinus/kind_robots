@@ -3843,6 +3843,25 @@ model HybridizerFusion {
   @@unique([leftKey, rightKey, recipeVersion])
   @@index([creatorUserId, createdAt])
   @@index([isPublic, createdAt])
+  @@index([isPublic, updatedAt])
+}
+
+/// One row per player per Hybridizer fusion they asked for: activated, queued
+/// or re-rolled. Drives the player's own gallery and the one-time "your hybrid
+/// is ready" notification. artJobId is the render this player is waiting on;
+/// notifiedAt is set once they have been told (or saw it already finished).
+model HybridizerRequest {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  fusionId   String    @db.VarChar(64)
+  artJobId   Int?
+  notifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, fusionId])
+  @@index([userId, updatedAt])
+  @@index([artJobId])
 }
 
 /// Player-uploaded Hybridizer ingredient (t-008). Always private to its owner:

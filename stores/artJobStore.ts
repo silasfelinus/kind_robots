@@ -172,6 +172,8 @@ type ArtJobState = {
   stats: QueueStats | null
   uptime: ServerUptime[]
   jobs: ArtJobRecord[]
+  runningJobs: ArtJobRecord[]
+  queuePanels: QueuePanelState
   trainerJobs: ArtJobRecord[]
   imageSrcById: Record<number, string>
   imageInfoById: Record<number, ArtImageSource>
@@ -214,7 +216,13 @@ type ArtJobState = {
   windowHours: number
 }
 
+export type QueuePanel = 'art' | 'text'
+export type QueuePanelState = Record<QueuePanel, boolean>
+
 const DEFAULT_JOB_PAGE_SIZE = 20
+const RUNNING_JOB_LIMIT = 10
+const QUEUE_PANELS_STORAGE_KEY = 'kr.queuePanels'
+const DEFAULT_QUEUE_PANELS: QueuePanelState = { art: true, text: false }
 const QUEUE_BADGE_POLL_MS = 60_000
 const ACTIVE_JOB_STATUSES = ['PENDING', 'RUNNING', 'FAILED'] as const
 const MAX_JOB_PAGE_SIZE = 100
@@ -229,6 +237,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     stats: null,
     uptime: [],
     jobs: [],
+    runningJobs: [],
+    queuePanels: { ...DEFAULT_QUEUE_PANELS },
     trainerJobs: [],
     imageSrcById: {},
     imageInfoById: {},
@@ -476,6 +486,62 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     state.jobHasNextPage = pagination.hasNextPage
   }
 
+  async function fetchRunningJobs(): Promise<void> {
+    const params = new URLSearchParams({
+      status: 'RUNNING',
+      page: '1',
+      pageSize: String(RUNNING_JOB_LIMIT),
+    })
+    if (state.jobMaturityFilter !== 'all')
+      params.set('maturity', state.jobMaturityFilter)
+
+    const res = await performFetch<{ jobs: ArtJobRecord[] }>(
+      `/api/art/queue?${params.toString()}`,
+    )
+    if (res.success && res.data) {
+      state.runningJobs = res.data.jobs
+      cachePublicImageUrls(res.data.jobs)
+    }
+  }
+
+  function loadQueuePanels(): void {
+    if (!import.meta.client) return
+    try {
+      const stored = localStorage.getItem(QUEUE_PANELS_STORAGE_KEY)
+      if (!stored) return
+      const parsed = JSON.parse(stored) as Partial<QueuePanelState>
+      state.queuePanels = {
+        art:
+          typeof parsed.art === 'boolean'
+            ? parsed.art
+            : DEFAULT_QUEUE_PANELS.art,
+        text:
+          typeof parsed.text === 'boolean'
+            ? parsed.text
+            : DEFAULT_QUEUE_PANELS.text,
+      }
+    } catch {
+      state.queuePanels = { ...DEFAULT_QUEUE_PANELS }
+    }
+  }
+
+  function setQueuePanelOpen(
+    panel: QueuePanel,
+    open: boolean,
+    options: { persist?: boolean } = {},
+  ): void {
+    state.queuePanels = { ...state.queuePanels, [panel]: open }
+    if (options.persist === false || !import.meta.client) return
+    try {
+      localStorage.setItem(
+        QUEUE_PANELS_STORAGE_KEY,
+        JSON.stringify(state.queuePanels),
+      )
+    } catch {
+      // Storage can be unavailable (private mode); the choice still applies.
+    }
+  }
+
   async function fetchJobs(
     status: ArtJobStatus | 'ALL' = state.jobStatusFilter,
     page?: number,
@@ -486,6 +552,9 @@ export const useArtJobStore = defineStore('artJobStore', () => {
       ? 1
       : Math.max(Math.floor(page ?? state.jobPage), 1)
     state.loadingJobs = true
+
+    if (state.focusedJobId === null) void fetchRunningJobs()
+    else state.runningJobs = []
 
     try {
       const params = new URLSearchParams({
@@ -621,6 +690,11 @@ export const useArtJobStore = defineStore('artJobStore', () => {
   function replaceJob(updated: ArtJobRecord): void {
     const jobIndex = state.jobs.findIndex((job) => job.id === updated.id)
     if (jobIndex >= 0) state.jobs[jobIndex] = updated
+
+    const runningIndex = state.runningJobs.findIndex(
+      (job) => job.id === updated.id,
+    )
+    if (runningIndex >= 0) state.runningJobs[runningIndex] = updated
 
     const trainerIndex = state.trainerJobs.findIndex(
       (job) => job.id === updated.id,
@@ -806,6 +880,9 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     stopQueueBadgePolling,
     fetchUptime,
     fetchJobs,
+    fetchRunningJobs,
+    loadQueuePanels,
+    setQueuePanelOpen,
     focusJob,
     setJobPage,
     setJobPageSize,

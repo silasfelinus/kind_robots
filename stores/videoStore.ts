@@ -26,6 +26,7 @@ import { artJobRetryNotice } from '@/utils/artJobRetryNotice'
 import {
   privateVideoInput,
   type PrivateVideoPreset,
+  type PrivateVideoRetryDraft,
 } from '@/utils/serendipityVideo'
 import type { LoraPick } from '@/utils/loraSelection'
 import type { WanVideoMode } from '@/utils/videoModelResources'
@@ -592,6 +593,50 @@ export const useVideoStore = defineStore('videoStore', () => {
     await generate(input, true)
   }
 
+  async function loadPrivateRetryDraft(
+    id: number,
+  ): Promise<PrivateVideoRetryDraft | null> {
+    const account = activeAccount.value
+    if (
+      account === null ||
+      (!userStore.isAdmin && !userStore.isFamily) ||
+      !history.jobs.some(
+        (job) => job.id === id && ['FAILED', 'CANCELLED'].includes(job.status),
+      )
+    )
+      return null
+    const revision = accountRevision
+    const res = await performFetch<PrivateVideoRetryDraft>(
+      '/api/serendipity/video-retry/' + id,
+      { method: 'GET', cache: 'no-store', redirect: 'error' },
+      1,
+      15_000,
+    )
+    if (
+      revision !== accountRevision ||
+      !userStore.isLoggedIn ||
+      (!userStore.isAdmin && !userStore.isFamily) ||
+      !res.success ||
+      res.data?.jobId !== id ||
+      typeof res.data.requiresReference !== 'boolean' ||
+      (res.data.isMature &&
+        (!userStore.showMature || userStore.isMaturityRestricted))
+    )
+      return null
+    try {
+      privateVideoInput({
+        requestKey: 'serendipity-video:00000000-0000-0000-0000-000000000000',
+        promptString: res.data.promptString,
+        presetId: res.data.presetId,
+        firstImageBase64: '',
+        isMature: res.data.isMature,
+      })
+      return res.data
+    } catch {
+      return null
+    }
+  }
+
   async function recoverSubmission(): Promise<void> {
     const account = activeAccount.value
     const requestKey = pendingSubmissionKey.value
@@ -972,6 +1017,7 @@ export const useVideoStore = defineStore('videoStore', () => {
     reset,
     generate,
     generatePrivate,
+    loadPrivateRetryDraft,
     pendingSubmissionKey,
     submissionInFlight,
     recoveringSubmission,

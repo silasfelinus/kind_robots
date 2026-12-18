@@ -7,6 +7,14 @@ export const PRIVATE_VIDEO_PRESETS = [
 export type PrivateVideoPreset = (typeof PRIVATE_VIDEO_PRESETS)[number]
 export const PRIVATE_VIDEO_MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
+export type PrivateVideoRetryDraft = {
+  jobId: number
+  promptString: string
+  presetId: PrivateVideoPreset
+  isMature: boolean
+  requiresReference: boolean
+}
+
 export function videoDraftIntent(text: string): string | null {
   const match =
     /^(?:serendipity\s*[:,]?\s*)?(?:create|generate|make)\s+(?:a\s+)?(?:video|clip)(?:\s*:\s*|\s+of\s+)(.+)$/is.exec(

@@ -317,9 +317,10 @@
         </div>
       </section>
 
-      <character-facet-picker
+      <owner-facet-picker
         v-model="characterFacetIds"
-        :character-id="currentCharacterId"
+        kind="character"
+        :owner-id="currentCharacterId"
       />
 
       <section class="kr-panel-flat p-4">
@@ -916,11 +917,11 @@ async function saveCharacter(): Promise<void> {
   }
 
   // In add mode, Facets picked before the Character had an ID are only
-  // staged locally by character-facet-picker.vue (it no-ops persistence
+  // staged locally by owner-facet-picker.vue (it no-ops persistence
   // without a characterId). Attach them now that saveCharacter() resolved
   // a real ID, mirroring reward-manager.vue's deferred-persist handling.
   if (wasAdding && characterFacetIds.value.length && currentCharacterId.value) {
-    const facetResult = await characterFacetStore.replaceCharacterFacets(
+    const facetResult = await characterFacetStore.replaceFacets(
       currentCharacterId.value,
       characterFacetIds.value,
     )

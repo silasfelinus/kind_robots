@@ -1,13 +1,12 @@
-<!-- /components/rewards/reward-facet-picker.vue -->
+<!-- /components/facets/owner-facet-picker.vue -->
 <template>
   <section class="space-y-3 kr-panel-flat p-4">
     <div class="flex flex-wrap items-center gap-2">
       <Icon name="kind-icon:tag" class="size-4 text-secondary" />
       <div class="min-w-0 flex-1">
-        <h3 class="kr-text-bold-sm">Reward Facets</h3>
+        <h3 class="kr-text-bold-sm">{{ owner.label }} Facets</h3>
         <p class="kr-text-dim-xs">
-          Materials, colors, themes, and other reusable traits that shape the
-          object independently of its name.
+          {{ owner.blurb }}
         </p>
       </div>
       <span v-if="loading || saving" class="kr-spinner-xs" />
@@ -43,7 +42,7 @@
         v-model="search"
         type="search"
         class="kr-input-sm w-full bg-base-200"
-        placeholder="Search materials, colors, themes, styles..."
+        :placeholder="owner.placeholder"
         @focus="showResults = true"
       />
       <div
@@ -77,24 +76,23 @@
             {{ facet.taxonomy.replace(/_/g, ' ') }}
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-semibold">{{ facet.title }}</span>
+            <span class="block truncate text-sm font-semibold">{{
+              facet.title
+            }}</span>
             <span class="kr-text-dim-xs-40 block truncate">
               {{ facet.aliases.join(' · ') }}
             </span>
           </span>
           <Icon name="kind-icon:plus" class="kr-icon-3-5 shrink-0" />
         </button>
-        <p
-          v-if="!searchResults.length"
-          class="kr-text-dim-xs-40 px-3 py-3"
-        >
+        <p v-if="!searchResults.length" class="kr-text-dim-xs-40 px-3 py-3">
           No matching Facet.
         </p>
       </div>
     </div>
 
-    <p v-if="!rewardId" class="kr-text-dim-xs-45">
-      These choices will attach when the new Reward is saved.
+    <p v-if="!ownerId" class="kr-text-dim-xs-45">
+      These choices will attach when the new {{ owner.label }} is saved.
     </p>
     <p v-if="errorMessage" class="kr-text-error-xs">{{ errorMessage }}</p>
   </section>
@@ -102,33 +100,49 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import {
-  useFacetStore,
-  type FacetWithAliases,
-} from '@/stores/facetStore'
+import { useFacetStore, type FacetWithAliases } from '@/stores/facetStore'
+import { useCharacterFacetStore } from '@/stores/characterFacetStore'
 import { useRewardFacetStore } from '@/stores/rewardFacetStore'
 import { normalizeFacetLookupKey } from '@/utils/facetAliases'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
+// What each kind of owner calls its Facets, and where they are kept.
+const OWNERS = {
+  character: {
+    label: 'Character',
+    blurb:
+      'Species, archetype, quirks, and other reusable traits that shape this character independently of their name.',
+    placeholder: 'Search species, archetypes, quirks, themes...',
+    useStore: useCharacterFacetStore,
+  },
+  reward: {
+    label: 'Reward',
+    blurb:
+      'Materials, colors, themes, and other reusable traits that shape the object independently of its name.',
+    placeholder: 'Search materials, colors, themes, styles...',
+    useStore: useRewardFacetStore,
+  },
+}
+
 const props = withDefaults(
   defineProps<{
     modelValue: number[]
-    rewardId?: number | null
+    kind: keyof typeof OWNERS
+    ownerId?: number | null
   }>(),
-  { rewardId: null },
+  { ownerId: null },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: number[]] }>()
 const facetStore = useFacetStore()
-const rewardFacetStore = useRewardFacetStore()
+const owner = OWNERS[props.kind]
+const ownerFacetStore = owner.useStore()
 const search = ref('')
 const showResults = ref(false)
 const errorMessage = ref('')
 
-const loading = computed(() =>
-  rewardFacetStore.isLoadingReward(props.rewardId),
-)
-const saving = computed(() => rewardFacetStore.isSavingReward(props.rewardId))
+const loading = computed(() => ownerFacetStore.isLoading(props.ownerId))
+const saving = computed(() => ownerFacetStore.isSaving(props.ownerId))
 const selectedIds = computed(() => new Set(props.modelValue))
 const selectedFacets = computed(() =>
   props.modelValue
@@ -159,12 +173,13 @@ function artwork(facet: FacetWithAliases): string | null {
 }
 
 async function loadAssigned(): Promise<void> {
-  if (!props.rewardId || props.rewardId <= 0) return
+  if (!props.ownerId || props.ownerId <= 0) return
   errorMessage.value = ''
 
-  const result = await rewardFacetStore.fetchRewardFacets(props.rewardId)
+  const result = await ownerFacetStore.fetchFacets(props.ownerId)
   if (!result.success || !result.data) {
-    errorMessage.value = result.message || 'Reward Facets could not be loaded.'
+    errorMessage.value =
+      result.message || `${owner.label} Facets could not be loaded.`
     return
   }
 
@@ -177,13 +192,14 @@ async function loadAssigned(): Promise<void> {
 async function persist(next: number[]): Promise<void> {
   const previous = [...props.modelValue]
   emit('update:modelValue', next)
-  if (!props.rewardId || props.rewardId <= 0) return
+  if (!props.ownerId || props.ownerId <= 0) return
   errorMessage.value = ''
 
-  const result = await rewardFacetStore.replaceRewardFacets(props.rewardId, next)
+  const result = await ownerFacetStore.replaceFacets(props.ownerId, next)
   if (!result.success || !result.data) {
     emit('update:modelValue', previous)
-    errorMessage.value = result.message || 'Reward Facets could not be saved.'
+    errorMessage.value =
+      result.message || `${owner.label} Facets could not be saved.`
     return
   }
 
@@ -210,7 +226,7 @@ onMounted(async () => {
 })
 
 watch(
-  () => props.rewardId,
+  () => props.ownerId,
   async (next, previous) => {
     if (next && next !== previous) await loadAssigned()
   },

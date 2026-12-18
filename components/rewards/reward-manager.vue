@@ -30,9 +30,10 @@
 
     <template #add>
       <add-reward mode="add" @saved="handleRewardSaved" />
-      <reward-facet-picker
+      <owner-facet-picker
         v-model="rewardFacetIds"
-        :reward-id="null"
+        kind="reward"
+        :owner-id="null"
         class="mt-4"
       />
     </template>

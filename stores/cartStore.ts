@@ -2,6 +2,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { handleError, performFetch } from '@/stores/utils'
+import {
+  safeGetLocalStorage,
+  safeRemoveLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 export interface CartItem {
   id: string
@@ -31,32 +36,6 @@ type CartCheckoutResult = {
 
 const isClient = typeof window !== 'undefined'
 const cartItemsStorageKey = 'cartItems'
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}
 
 function isCartItem(value: unknown): value is CartItem {
   if (!value || typeof value !== 'object') return false

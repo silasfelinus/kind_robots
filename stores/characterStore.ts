@@ -13,8 +13,12 @@ import { useArtStore } from '@/stores/artStore'
 import { useUserStore } from '@/stores/userStore'
 import { useGeneratorStore } from '@/stores/generatorStore'
 import { useAchievementStore } from '@/stores/achievementStore'
-
-const isClient = typeof window !== 'undefined'
+import {
+  safeGetLocalStorage,
+  safeParseObject,
+  safeRemoveLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 type CharacterInitializeOptions = {
   force?: boolean
@@ -105,43 +109,6 @@ function rerollStats(): Record<CharacterStatKey, Rarity> {
     grace: randomRarity(),
     charm: randomRarity(),
     empathy: randomRarity(),
-  }
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}
-
-function safeParseObject<T>(raw: string | null, fallback: T): T {
-  if (!raw) return fallback
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? (parsed as T) : fallback
-  } catch {
-    return fallback
   }
 }
 

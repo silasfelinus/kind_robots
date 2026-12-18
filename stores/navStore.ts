@@ -11,6 +11,10 @@ import {
   type DashboardTabConfig,
 } from '@/stores/helpers/dashboardHelper'
 import { useSheetStore } from '@/stores/sheetStore'
+import {
+  safeGetLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 export interface ContentDashboardInput {
   title?: string | null
@@ -92,26 +96,6 @@ function defaultDashboardShellState(): DashboardShellState {
 const dashboardTabsStorageKey = 'dashboardTabs'
 const workspaceSheetOpenStorageKey = 'workspaceSheetOpen'
 const workspaceHandOpenStorageKey = 'workspaceHandOpen'
-const isClient = typeof window !== 'undefined'
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
 function safeParseRecord(raw: string | null): Record<string, string> {
   if (!raw) return {}
 

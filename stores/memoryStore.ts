@@ -10,6 +10,7 @@ import { usePromptStore } from './promptStore'
 import { useArtStore } from './artStore'
 import { handleError, performFetch } from './utils'
 import { loadMemoryArtCandidates, type MemoryArtFeedPage } from '@/utils/memoryArtFeed'
+import { safeGetLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
 type NotificationType = 'error' | 'info' | 'success'
 type PowerupId = 'lantern' | 'shield' | 'compass' | 'jellybean'
@@ -194,23 +195,9 @@ function safeParseMemoryCardSource(raw: string | null): MemoryCardSourceConfig {
   }
 }
 
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
 
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
 
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
 
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
 
 function randomEntry<T>(items: T[], fallback: T): T {
   if (!items.length) return fallback

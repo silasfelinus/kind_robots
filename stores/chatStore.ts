@@ -18,6 +18,11 @@ import {
   markChatAsRead,
   type AddChatInput,
 } from '@/stores/helpers/chatHelper'
+import {
+  safeGetLocalStorage,
+  safeRemoveLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 const isClient = typeof window !== 'undefined'
 const chatsStorageKey = 'chats'
@@ -162,32 +167,6 @@ function validateTextPrompt(prompt: string): ApiResponse<true> {
   }
 
   return { success: true, data: true }
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
 }
 
 function normalizeServerSearchText(server: Server): string {

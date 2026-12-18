@@ -2,7 +2,10 @@ import { defineEventHandler } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { meshShowcaseItem } from '~/server/utils/meshShowcase'
+import {
+  MESH_SHOWCASE_SELECT,
+  meshShowcaseItem,
+} from '~/server/utils/meshShowcase'
 import { MESH3D_FINGERPRINT_PREFIX } from '~/utils/mesh3dArtJob'
 
 export default defineEventHandler(async (event) => {
@@ -17,15 +20,7 @@ export default defineEventHandler(async (event) => {
       },
       orderBy: { updatedAt: 'desc' },
       take: 12,
-      select: {
-        id: true,
-        status: true,
-        attempts: true,
-        artImageId: true,
-        attemptFingerprint: true,
-        updatedAt: true,
-        payload: true,
-      },
+      select: MESH_SHOWCASE_SELECT,
     })
     const data = jobs.flatMap((job) => {
       const item = meshShowcaseItem(job)

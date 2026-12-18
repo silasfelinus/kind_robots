@@ -157,7 +157,7 @@
             3D piece:
             {{
               meshRendered && store.meshShowcase
-                ? `Rendered · job ${store.meshShowcase.jobId} · private, not catalogued`
+                ? `Rendered · job ${store.meshShowcase.jobId} · ${meshCatalogLabel}`
                 : store.meshState === 'loading'
                   ? 'Loading'
                   : store.meshState === 'none'
@@ -299,11 +299,18 @@ const loadedArt = ref('')
 const loadedPickerArt = ref('')
 const meshRendered = ref(false)
 
-const meshTitle = computed(() =>
-  store.meshShowcase?.requestKey?.includes('mushroom-throne')
-    ? 'Mushroom Throne'
-    : 'Generated piece',
+const meshTitle = computed(
+  () =>
+    store.meshShowcase?.catalog?.title ||
+    (store.meshShowcase?.requestKey?.includes('mushroom-throne')
+      ? 'Mushroom Throne'
+      : 'Generated piece'),
 )
+const meshCatalogLabel = computed(() => {
+  const catalog = store.meshShowcase?.catalog
+  if (!catalog) return 'private, not catalogued'
+  return catalog.isPublic ? 'catalogued, public' : 'catalogued, private'
+})
 const meshLabel = computed(
   () => `${meshTitle.value}, a generated 3D model you can rotate`,
 )

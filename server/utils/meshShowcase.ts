@@ -1,5 +1,10 @@
+import { createError } from 'h3'
+import prisma from '~/server/utils/prisma'
 import { parseArtJobPayload } from '~/server/utils/artJobPayload'
-import { meshDigest } from '~/server/utils/meshDeliveryReceipt'
+import {
+  meshDigest,
+  readVerifiedMeshDelivery,
+} from '~/server/utils/meshDeliveryReceipt'
 import {
   isMesh3dRequest,
   MESH3D_FINGERPRINT_PREFIX,
@@ -15,6 +20,16 @@ export type MeshShowcaseJob = {
   payload: unknown
 }
 
+export type MeshCatalogEntry = {
+  schemaVersion: 1
+  status: 'approved'
+  title: string
+  isPublic: boolean
+  sha256: string
+  approvedBy: number
+  approvedAt: string
+}
+
 export type MeshShowcaseItem = {
   jobId: number
   attempt: number
@@ -25,13 +40,55 @@ export type MeshShowcaseItem = {
   sha256: string
   deliveryReceiptSha256: string
   completedAt: string
-  catalogApproved: false
+  isMature: boolean
+  catalog: MeshCatalogEntry | null
 }
+
+export const MESH_SHOWCASE_SELECT = {
+  id: true,
+  status: true,
+  attempts: true,
+  artImageId: true,
+  attemptFingerprint: true,
+  updatedAt: true,
+  payload: true,
+} as const
+
+export const MESH_TITLE_MAX = 80
 
 function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null
+}
+
+export function meshCatalogEntry(
+  value: unknown,
+  sha256: string,
+): MeshCatalogEntry | null {
+  const row = record(value)
+  if (
+    !row ||
+    row.schemaVersion !== 1 ||
+    row.status !== 'approved' ||
+    typeof row.title !== 'string' ||
+    !row.title.trim() ||
+    row.title.length > MESH_TITLE_MAX ||
+    typeof row.isPublic !== 'boolean' ||
+    row.sha256 !== sha256 ||
+    typeof row.approvedBy !== 'number' ||
+    typeof row.approvedAt !== 'string'
+  )
+    return null
+  return {
+    schemaVersion: 1,
+    status: 'approved',
+    title: row.title,
+    isPublic: row.isPublic,
+    sha256,
+    approvedBy: row.approvedBy,
+    approvedAt: row.approvedAt,
+  }
 }
 
 export function meshShowcaseItem(
@@ -72,6 +129,55 @@ export function meshShowcaseItem(
     sha256,
     deliveryReceiptSha256,
     completedAt: (job.updatedAt ?? new Date(0)).toISOString(),
-    catalogApproved: false,
+    isMature: record(fields.save)?.isMature !== false,
+    catalog: meshCatalogEntry(fields.meshCatalog, sha256),
+  }
+}
+
+export function isPublicMesh(item: MeshShowcaseItem) {
+  return Boolean(item.catalog?.isPublic) && !item.isMature
+}
+
+export async function findMeshShowcaseItem(id: number) {
+  if (!Number.isSafeInteger(id) || id <= 0)
+    throw createError({ statusCode: 400, message: 'Invalid mesh job.' })
+  const job = await prisma.artJob.findUnique({
+    where: { id },
+    select: MESH_SHOWCASE_SELECT,
+  })
+  const item = job ? meshShowcaseItem(job) : null
+  if (!job || !item)
+    throw createError({
+      statusCode: 404,
+      message: 'No delivered mesh for this job.',
+    })
+  return { job, item }
+}
+
+export async function readShowcaseMeshBytes(item: MeshShowcaseItem) {
+  const root = process.env.KR_MESH_PRIVATE_DELIVERY_ROOT
+  if (!root)
+    throw createError({
+      statusCode: 503,
+      message: 'Mesh storage is not configured.',
+    })
+  try {
+    const verified = await readVerifiedMeshDelivery(
+      root,
+      {
+        jobId: item.jobId,
+        attempt: item.attempt,
+        referenceArtImageId: item.referenceArtImageId,
+      },
+      item.deliveryReceiptSha256,
+    )
+    if (verified.receipt.artifact.sha256 !== item.sha256)
+      throw new Error('Stored and delivered mesh differ.')
+    return verified.bytes
+  } catch {
+    throw createError({
+      statusCode: 409,
+      message: 'Mesh delivery could not be verified.',
+    })
   }
 }

@@ -22,7 +22,12 @@ type HolodeckMeshShowcase = {
   bytes: number
   sha256: string
   completedAt: string
-  catalogApproved: false
+  isMature: boolean
+  catalog: {
+    title: string
+    isPublic: boolean
+    approvedAt: string
+  } | null
 }
 
 const MESH_SHOWCASE_MAX_BYTES = 64 * 1024 * 1024

@@ -7,11 +7,12 @@ import {
   BAZAAR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
   PUMP_ARCHIVES_DELIVERY_CANDIDATES,
-  SKY_SIPHON_DELIVERY_CANDIDATES,
   CHIMNEY_CHASE_DELIVERY_CANDIDATES,
   CLOCK_SPIRE_DELIVERY_CANDIDATES,
   GEODE_FILTER_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
+  RESERVOIR_DELIVERY_CANDIDATES,
+  SKY_SIPHON_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
@@ -40,6 +41,7 @@ assert.ok(
     'pagoda',
     'pump-archives',
     'lamplight',
+    'reservoir',
     'siphon',
   ].includes(batch),
   'Pinned course only',
@@ -47,37 +49,44 @@ assert.ok(
 const keepers = Object.entries(
   batch === 'siphon'
     ? SKY_SIPHON_DELIVERY_CANDIDATES
-    : batch === 'lamplight'
-      ? LAMPLIGHT_DELIVERY_CANDIDATES
-      : batch === 'pump-archives'
-        ? PUMP_ARCHIVES_DELIVERY_CANDIDATES
-        : batch === 'pagoda'
-          ? PAGODA_DELIVERY_CANDIDATES
-          : batch === 'bazaar'
-            ? BAZAAR_DELIVERY_CANDIDATES
-            : batch === 'laundry'
-              ? LAUNDRY_DELIVERY_CANDIDATES
-              : batch === 'clock-spire'
-                ? CLOCK_SPIRE_DELIVERY_CANDIDATES
-                : batch === 'teahouse'
-                  ? TEAHOUSE_DELIVERY_CANDIDATES
-                  : batch === 'chimney-chase'
-                    ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
-                    : batch === 'neon-tiles'
-                      ? NEON_TILES_DELIVERY_CANDIDATES
-                      : batch === 'long-drop'
-                        ? LONG_DROP_DELIVERY_CANDIDATES
-                        : batch === 'geode-filter'
-                          ? GEODE_FILTER_DELIVERY_CANDIDATES
-                          : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+    : batch === 'reservoir'
+      ? RESERVOIR_DELIVERY_CANDIDATES
+      : batch === 'lamplight'
+        ? LAMPLIGHT_DELIVERY_CANDIDATES
+        : batch === 'pump-archives'
+          ? PUMP_ARCHIVES_DELIVERY_CANDIDATES
+          : batch === 'pagoda'
+            ? PAGODA_DELIVERY_CANDIDATES
+            : batch === 'bazaar'
+              ? BAZAAR_DELIVERY_CANDIDATES
+              : batch === 'laundry'
+                ? LAUNDRY_DELIVERY_CANDIDATES
+                : batch === 'clock-spire'
+                  ? CLOCK_SPIRE_DELIVERY_CANDIDATES
+                  : batch === 'teahouse'
+                    ? TEAHOUSE_DELIVERY_CANDIDATES
+                    : batch === 'chimney-chase'
+                      ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
+                      : batch === 'neon-tiles'
+                        ? NEON_TILES_DELIVERY_CANDIDATES
+                        : batch === 'long-drop'
+                          ? LONG_DROP_DELIVERY_CANDIDATES
+                          : batch === 'geode-filter'
+                            ? GEODE_FILTER_DELIVERY_CANDIDATES
+                            : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
 assert.equal(
   keepers.length,
   batch === 'lamplight'
     ? 3
-    : ['laundry', 'clock-spire', 'bazaar', 'pump-archives', 'siphon'].includes(
-          batch,
-        )
+    : [
+          'laundry',
+          'clock-spire',
+          'bazaar',
+          'pump-archives',
+          'reservoir',
+          'siphon',
+        ].includes(batch)
       ? 4
       : 5,
 )

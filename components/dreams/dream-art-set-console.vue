@@ -65,36 +65,37 @@
             />
           </form>
         </div>
-        <div class="flex gap-2 overflow-x-auto pb-1">
+        <div class="flex h-64 gap-2 @3xl:h-72">
           <button
             type="button"
-            class="grid w-28 shrink-0 place-items-center gap-1 rounded-xl border border-dashed border-primary/50 p-2 text-center text-xs font-bold"
+            class="grid w-24 shrink-0 place-items-center gap-1 rounded-xl border border-dashed border-primary/50 p-2 text-center text-xs font-bold @sm:w-28"
             :disabled="busy"
             @click="insertToken(randomPlaceholder)"
           >
             <Icon name="kind-icon:dice" class="size-6" aria-hidden="true" />
             Surprise me: a random {{ referenceLabel.toLowerCase() }}
           </button>
-          <kr-gallery
-            class="min-w-0 flex-1"
-            :items="referenceGallery"
-            :modes="[]"
-            mode="cards"
-            density="xs"
-            :loading="busy && !referenceCards.length"
-            empty-label="matching resources"
-            @open="pickReference"
-          />
+          <div class="kr-scroll min-w-0 flex-1 pr-1">
+            <kr-gallery
+              :items="referenceGallery"
+              :modes="[]"
+              mode="cards"
+              density="xs"
+              :loading="busy && !referenceCards.length"
+              empty-label="matching resources"
+              @open="pickReference"
+            />
+            <button
+              v-if="referenceAfter !== null"
+              type="button"
+              class="btn btn-ghost btn-xs mt-2 w-full"
+              :disabled="busy"
+              @click="findReferences(referenceAfter)"
+            >
+              More resources
+            </button>
+          </div>
         </div>
-        <button
-          v-if="referenceAfter !== null"
-          type="button"
-          class="btn btn-ghost btn-xs w-full"
-          :disabled="busy"
-          @click="findReferences(referenceAfter)"
-        >
-          More resources
-        </button>
       </div>
       <art-facet-selector
         v-model="facetIds"

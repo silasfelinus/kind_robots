@@ -17,6 +17,7 @@ on:
         options:
           - pump-archives
           - lamplight
+          - reservoir
           - siphon
           - pagoda
           - bazaar

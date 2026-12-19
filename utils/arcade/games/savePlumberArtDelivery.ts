@@ -1213,6 +1213,30 @@ export const PUMP_ARCHIVES_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 8 Reservoir Assault keepers, visually reviewed in Conductor.
+export const RESERVOIR_DELIVERY_CANDIDATES = {
+  reservoirDamWalk: {
+    path: `${ROOT}/props/reservoir-dam-walk.webp`,
+    job: 84451,
+    image: 290631,
+  },
+  reservoirIntakeGrille: {
+    path: `${ROOT}/props/reservoir-intake-grille.webp`,
+    job: 84452,
+    image: 290632,
+  },
+  reservoirPumpGallery: {
+    path: `${ROOT}/props/reservoir-pump-gallery.webp`,
+    job: 84453,
+    image: 290633,
+  },
+  reservoirBeachedMachinery: {
+    path: `${ROOT}/props/reservoir-beached-machinery.webp`,
+    job: 84454,
+    image: 290634,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // World 8 Sky Siphon keepers, reviewed in Conductor (SKY-SIPHON.yaml).
 export const SKY_SIPHON_DELIVERY_CANDIDATES = {
   skySiphonInterior: {
@@ -1239,6 +1263,7 @@ export const SKY_SIPHON_DELIVERY_CANDIDATES = {
 
 export const PLUMBER_DELIVERY_ART = {
   ...SKY_SIPHON_DELIVERY_CANDIDATES,
+  ...RESERVOIR_DELIVERY_CANDIDATES,
   ...PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   ...PAGODA_DELIVERY_CANDIDATES,
   ...BAZAAR_DELIVERY_CANDIDATES,

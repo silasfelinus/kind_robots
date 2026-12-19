@@ -17,30 +17,33 @@ const bazaar = batch === 'bazaar'
 const pagoda = batch === 'pagoda'
 const pump = batch === 'pump-archives'
 const lamplight = batch === 'lamplight'
+const reservoir = batch === 'reservoir'
 const siphon = batch === 'siphon'
 const course = siphon
   ? 'The Sky Siphon'
-  : lamplight
-    ? 'Lamplight Rapids'
-    : pump
-      ? 'The Pump Archives'
-      : pagoda
-        ? 'Pagoda Keep'
-        : bazaar
-          ? 'Midnight Plumbing Bazaar'
-          : laundry
-            ? 'Laundry Line Leap'
-            : clock
-              ? 'Market Clock Spire'
-              : tea
-                ? 'Paper Lantern Teahouse'
-                : chimney
-                  ? 'Chimney Lantern Chase'
-                  : neon
-                    ? 'Neon Tiles'
-                    : longDrop
-                      ? 'The Long Drop'
-                      : 'Quartz Keep'
+  : reservoir
+    ? 'Reservoir Assault'
+    : lamplight
+      ? 'Lamplight Rapids'
+      : pump
+        ? 'The Pump Archives'
+        : pagoda
+          ? 'Pagoda Keep'
+          : bazaar
+            ? 'Midnight Plumbing Bazaar'
+            : laundry
+              ? 'Laundry Line Leap'
+              : clock
+                ? 'Market Clock Spire'
+                : tea
+                  ? 'Paper Lantern Teahouse'
+                  : chimney
+                    ? 'Chimney Lantern Chase'
+                    : neon
+                      ? 'Neon Tiles'
+                      : longDrop
+                        ? 'The Long Drop'
+                        : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -97,47 +100,55 @@ const siphonNames = [
   'sky-siphon-piston-head',
   'sky-siphon-window',
 ]
+const reservoirNames = [
+  'reservoir-dam-walk',
+  'reservoir-intake-grille',
+  'reservoir-pump-gallery',
+  'reservoir-beached-machinery',
+]
 const names = siphon
   ? siphonNames
-  : lamplight
-    ? lamplightNames
-    : pump
-      ? pumpNames
-      : pagoda
-        ? pagodaNames
-        : bazaar
-          ? bazaarNames
-          : laundry
-            ? laundryNames
-            : clock
-              ? clockNames
-              : tea
-                ? teaNames
-                : chimney
-                  ? chimneyNames
-                  : neon
-                    ? [
-                        'neon-tiles-rooftops-backdrop',
-                        'neon-tiles-attic-laundries-interior',
-                        'neon-tiles-noodle-awning',
-                        'neon-tiles-water-tank',
-                        'neon-tiles-lantern-string',
-                      ]
-                    : longDrop
+  : reservoir
+    ? reservoirNames
+    : lamplight
+      ? lamplightNames
+      : pump
+        ? pumpNames
+        : pagoda
+          ? pagodaNames
+          : bazaar
+            ? bazaarNames
+            : laundry
+              ? laundryNames
+              : clock
+                ? clockNames
+                : tea
+                  ? teaNames
+                  : chimney
+                    ? chimneyNames
+                    : neon
                       ? [
-                          'long-drop-shaft',
-                          'long-drop-side-cave',
-                          'long-drop-crystal-floor',
-                          'long-drop-wind-vent',
-                          'long-drop-mid-ledge',
+                          'neon-tiles-rooftops-backdrop',
+                          'neon-tiles-attic-laundries-interior',
+                          'neon-tiles-noodle-awning',
+                          'neon-tiles-water-tank',
+                          'neon-tiles-lantern-string',
                         ]
-                      : [
-                          'quartz-keep-backdrop',
-                          'quartz-keep-cutting-room',
-                          'quartz-keep-warden',
-                          'quartz-keep-ledge',
-                          'quartz-keep-bell',
-                        ]
+                      : longDrop
+                        ? [
+                            'long-drop-shaft',
+                            'long-drop-side-cave',
+                            'long-drop-crystal-floor',
+                            'long-drop-wind-vent',
+                            'long-drop-mid-ledge',
+                          ]
+                        : [
+                            'quartz-keep-backdrop',
+                            'quartz-keep-cutting-room',
+                            'quartz-keep-warden',
+                            'quartz-keep-ledge',
+                            'quartz-keep-bell',
+                          ]
 const shots = bazaar
   ? [
       { name: 'bazaar-lantern-row' },
@@ -153,8 +164,9 @@ const shots = bazaar
       clock ||
       pagoda ||
       pump ||
-      siphon ||
-      lamplight
+      lamplight ||
+      reservoir ||
+      siphon
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -217,7 +229,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|sky-siphon)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -316,59 +328,64 @@ try {
           const pagoda = name.startsWith('pagoda-')
           const pump = name.startsWith('pump-archives-')
           const lamplight = name.startsWith('lamplight-')
+          const reservoir = name.startsWith('reservoir-')
           const siphon = name.startsWith('sky-siphon-')
           game.mapNodeId = siphon
             ? '8-3'
-            : lamplight
-              ? 'sky-1'
-              : pump
-                ? '8-2'
-                : pagoda
-                  ? '7-f'
-                  : bazaar
-                    ? '7-3'
-                    : laundry
-                      ? '7-4'
-                      : clock
-                        ? '7-castle'
-                        : tea
-                          ? '7-h'
-                          : chimney
-                            ? '7-2'
-                            : neon
-                              ? '7-1'
-                              : drop
-                                ? '6-4'
-                                : '6-f'
+            : reservoir
+              ? '8-1'
+              : lamplight
+                ? 'sky-1'
+                : pump
+                  ? '8-2'
+                  : pagoda
+                    ? '7-f'
+                    : bazaar
+                      ? '7-3'
+                      : laundry
+                        ? '7-4'
+                        : clock
+                          ? '7-castle'
+                          : tea
+                            ? '7-h'
+                            : chimney
+                              ? '7-2'
+                              : neon
+                                ? '7-1'
+                                : drop
+                                  ? '6-4'
+                                  : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
             siphon
               ? game.stage?.code !== '8-3'
-              : lamplight
-                ? game.stage?.code !== 'sky-1'
-                : pump
-                  ? game.stage?.code !== '8-2'
-                  : pagoda
-                    ? game.stage?.code !== '7-f' ||
-                      game.boss?.name !== 'Sir Steepwell'
-                    : bazaar
-                      ? game.stage?.code !== '7-3'
-                      : laundry
-                        ? game.stage?.code !== '7-laundry'
-                        : clock
-                          ? game.stage?.code !== '7-4'
-                          : tea
-                            ? game.stage?.code !== '7-h'
-                            : chimney
-                              ? game.stage?.code !== '7-2'
-                              : neon
-                                ? game.stage?.code !== '7-1'
-                                : drop
-                                  ? game.stage?.code !== '6-drop'
-                                  : game.stage?.code !== '6-f' ||
-                                    game.boss?.name !== 'The Echo Warden'
+              : reservoir
+                ? game.stage?.code !== '8-1'
+                : lamplight
+                  ? game.stage?.code !== 'sky-1'
+                  : pump
+                    ? game.stage?.code !== '8-2'
+                    : pagoda
+                      ? game.stage?.code !== '7-f' ||
+                        game.boss?.name !== 'Sir Steepwell'
+                      : bazaar
+                        ? game.stage?.code !== '7-3'
+                        : laundry
+                          ? game.stage?.code !== '7-laundry'
+                          : clock
+                            ? game.stage?.code !== '7-4'
+                            : tea
+                              ? game.stage?.code !== '7-h'
+                              : chimney
+                                ? game.stage?.code !== '7-2'
+                                : neon
+                                  ? game.stage?.code !== '7-1'
+                                  : drop
+                                    ? game.stage?.code !== '6-drop'
+                                    : game.stage?.code !== '6-f' ||
+                                      game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
@@ -387,6 +404,32 @@ try {
             }[name]
             game.hero.x = (col + 0.5) * 16
             game.hero.y = row * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
+          if (reservoir) {
+            // savePlumberLevels.ts RESERVOIR_*: the inherited spine ends at
+            // column 404; the grille flag stands at 1170 and the sealed pump
+            // gallery spans columns 1175-1221 between rows 2 and 10; the
+            // Reservoir Empties basin drains columns 99-119 to a row 23 bed.
+            const focus = (col, row) => {
+              game.hero.x = (col + 0.5) * 16
+              game.hero.y = row * 16 - 20
+            }
+            if (name === 'reservoir-intake-grille') {
+              focus(1170, 21)
+            } else if (name === 'reservoir-pump-gallery') {
+              focus(1198, 10)
+            } else if (name === 'reservoir-beached-machinery') {
+              if (!game.wildwater?.drain) throw new Error('Missing drain')
+              game.wildwaterActive = true
+              focus(109, 23)
+            } else {
+              focus(480, 19)
+            }
             game.camera = game.cameraTarget()
             game.cameraY = game.cameraTargetY()
             window.__quartzDraws = {}

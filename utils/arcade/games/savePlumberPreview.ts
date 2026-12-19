@@ -6658,8 +6658,19 @@ export class PlumberRun implements ArcadeGameInstance {
     return (
       !this.weightless &&
       (this.gurgleSurface !== null ||
-        (this.power === 'tidecoat' && this.waterAt(this.hero.y + TALL - 6)))
+        ((this.power === 'tidecoat' || this.inSiphonStalls) &&
+          this.waterAt(this.hero.y + TALL - 6)))
     )
+  }
+
+  /** Siphon Stalls: she is inside the hanging column while Wildwater lasts. */
+  private get inSiphonStalls(): boolean {
+    const column = this.wildwaterActive
+      ? this.wildwater?.siphonStalls
+      : undefined
+    if (!column) return false
+    const col = Math.floor(this.hero.x / TILE)
+    return col >= column.from && col <= column.to
   }
 
   private swim(keys: InputFrame, move: number) {
@@ -7153,7 +7164,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.waterAt(hero.y + TALL - 6) &&
       this.power !== 'tidecoat' &&
-      !this.mounted
+      !this.mounted &&
+      !this.inSiphonStalls
     ) {
       this.sound.play('pop')
       return this.die()
@@ -10942,6 +10954,12 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const { col, top, bottom } of wild.barnacles ?? [])
       for (let row = top; row <= bottom; row++)
         this.addWildwaterTile(col, row, SOLID_LADDER)
+    if (wild.siphonStalls) {
+      const { from, to, top, bottom } = wild.siphonStalls
+      for (let col = from; col <= to; col++)
+        for (let row = top; row <= bottom; row++)
+          this.addWildwaterTile(col, row, SOLID_WATER)
+    }
     if (wild.tide) {
       const { row, from, to } = wild.tide
       for (let col = from; col <= to; col++)
@@ -23497,6 +23515,34 @@ export class PlumberRun implements ArcadeGameInstance {
         'SWIM UP TO THE PEARL',
         ((from + to + 1) / 2) * TILE,
         y + 18,
+        10,
+        '#99f5ff',
+      )
+    }
+    if (wild.siphonStalls) {
+      const { from, to, top, bottom } = wild.siphonStalls
+      const left = from * TILE
+      const width = (to + 1 - from) * TILE
+      const height = (bottom + 1 - top) * TILE
+      g.fillStyle = 'rgba(150, 230, 255, 0.35)'
+      for (let k = 0; k < 8; k++) {
+        const rise = (k * 53 + this.tick * 1.3) % height
+        g.fillRect(left + ((k * 19) % width), (bottom + 1) * TILE - rise, 3, 3)
+      }
+      g.strokeStyle = '#a2eeff'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = left; x <= left + width; x += 4) {
+        const wave = top * TILE + Math.sin(x / 6 + this.tick / 8) * 1.5
+        if (x === left) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'SWIM UP TO THE PEARL',
+        left + width / 2,
+        (bottom - 3) * TILE,
         10,
         '#99f5ff',
       )

@@ -139,6 +139,10 @@
           v-else-if="store.focused.key === 'god-button'"
           detailed
         />
+        <command-center-github
+          v-else-if="store.focused.key === 'github'"
+          detailed
+        />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -290,6 +294,10 @@
             v-else-if="habitat.key === 'god-button'"
             :detailed="habitat.size === 'expanded'"
           />
+          <command-center-github
+            v-else-if="habitat.key === 'github'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"
@@ -320,6 +328,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useCommandCenterDownloadsStore } from '@/stores/commandCenterDownloadsStore'
 import { useOperationsInboxStore } from '@/stores/operationsInboxStore'
 import { useGlobalOverrideStore } from '@/stores/globalOverrideStore'
+import { useSerendipityGithubStore } from '@/stores/serendipityGithubStore'
 import {
   useCommandCenterStore,
   type HabitatDef,
@@ -332,14 +341,17 @@ const store = useCommandCenterStore()
 const downloads = useCommandCenterDownloadsStore()
 const inbox = useOperationsInboxStore()
 const overrides = useGlobalOverrideStore()
+const github = useSerendipityGithubStore()
 function refreshAll() {
   store.refreshHabitats()
   downloads.refresh()
   void inbox.refresh()
   void overrides.refresh()
+  void github.refresh()
 }
 function health(key: HabitatKey): HabitatHealth {
   if (key === 'kind-robots') return inbox.health
+  if (key === 'github') return github.health
   if (key === 'god-button') return overrides.health
   return key === 'media' ? downloads.health : store.health(key)
 }
@@ -439,11 +451,13 @@ watch(
     downloads.clear()
     inbox.clear()
     overrides.clearAdmin()
+    github.clear()
     if (ready.value && userStore.isAdmin) {
       store.startPolling()
       downloads.start()
       void inbox.refresh()
       void overrides.refresh()
+      void github.refresh()
     }
   },
   { flush: 'sync' },
@@ -464,6 +478,7 @@ onMounted(async () => {
     downloads.start()
     void inbox.refresh()
     void overrides.refresh()
+    void github.refresh()
   }
 })
 
@@ -473,6 +488,7 @@ onBeforeUnmount(() => {
   downloads.clear()
   inbox.clear()
   overrides.clearAdmin()
+  github.clear()
   store.clear()
 })
 </script>

@@ -11,6 +11,10 @@ import {
   type DashboardTabConfig,
 } from '@/stores/helpers/dashboardHelper'
 import { useSheetStore } from '@/stores/sheetStore'
+import {
+  safeGetLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 export interface ContentDashboardInput {
   title?: string | null
@@ -92,26 +96,6 @@ function defaultDashboardShellState(): DashboardShellState {
 const dashboardTabsStorageKey = 'dashboardTabs'
 const workspaceSheetOpenStorageKey = 'workspaceSheetOpen'
 const workspaceHandOpenStorageKey = 'workspaceHandOpen'
-const isClient = typeof window !== 'undefined'
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
 function safeParseRecord(raw: string | null): Record<string, string> {
   if (!raw) return {}
 
@@ -194,6 +178,22 @@ export const useNavStore = defineStore('navStore', () => {
 
   function registerConsoleTheme(consoleTheme: string): number {
     return registerPageBar(consoleTheme, false)
+  }
+
+  const pageHomes = shallowRef<
+    { path: string; label: string; open: () => void }[]
+  >([])
+
+  function registerPageHome(path: string, label: string, open: () => void) {
+    const entry = { path, label, open }
+    pageHomes.value = [...pageHomes.value, entry]
+    return () => {
+      pageHomes.value = pageHomes.value.filter((home) => home !== entry)
+    }
+  }
+
+  function getPageHome(path: string) {
+    return pageHomes.value.findLast((home) => home.path === path)
   }
 
   const pageHelps = shallowRef<
@@ -615,6 +615,8 @@ export const useNavStore = defineStore('navStore', () => {
     consoleTheme,
     registerPageBar,
     registerConsoleTheme,
+    registerPageHome,
+    getPageHome,
     pageHelpLabel,
     registerPageHelp,
     releasePageHelp,

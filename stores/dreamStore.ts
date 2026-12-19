@@ -44,6 +44,13 @@ import type {
   Scenario,
   User,
 } from '~/prisma/generated/prisma/client'
+import {
+  safeGetLocalStorage,
+  safeParseArray,
+  safeParseObject,
+  safeRemoveLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 export interface DreamForm extends Partial<Dream> {
   scenarioId?: number | null
@@ -196,54 +203,6 @@ export const dreamSeeds = [
   'A botanical dreamhouse where every vine remembers a story and every doorway leads somewhere suspiciously charming.',
   'A safe glowing sanctuary that feels like a hub, a starter town, and a tiny miracle with paperwork.',
 ]
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}
-
-function safeParseArray<T>(raw: string | null): T[] {
-  if (!raw) return []
-
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function safeParseObject<T>(raw: string | null, fallback: T): T {
-  if (!raw) return fallback
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? (parsed as T) : fallback
-  } catch {
-    return fallback
-  }
-}
 
 function safeParseNumber(raw: string | null, fallback: number): number {
   if (!raw) return fallback

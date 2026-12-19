@@ -26,6 +26,10 @@ import {
   type PerspectiveMode,
   type PerspectiveWeights,
 } from '@/stores/helpers/newsfeed'
+import {
+  safeGetLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 /**
  * The feed the newsfeed opens on. 'all' is the merged view; anything else is a
@@ -50,26 +54,7 @@ export interface NewsfeedPreferences {
   sortMode: FeedSortMode
 }
 
-const isClient = typeof window !== 'undefined'
 const storageKey = 'newsfeedPreferences'
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Quota/private-mode failures are non-fatal; preferences stay unsaved.
-  }
-}
 
 function defaultPreferences(): NewsfeedPreferences {
   return {

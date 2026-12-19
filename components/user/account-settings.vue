@@ -14,16 +14,16 @@
       <h2 class="kr-text-black-lg mb-1">Appearance</h2>
       <label class="flex items-center justify-between gap-4 py-3">
         <span>
-          <span class="block font-semibold">Skip startup animation</span>
+          <span class="block font-semibold">Skip all startup animations</span>
           <span class="kr-text-dim-xs-60 block">
-            Open the site directly, without the launch animation, messages or
-            fade. Saved on this browser.
+            Open the site and every game directly, without the launch animation,
+            messages or fade. Saved on this browser.
           </span>
         </span>
         <input
           type="checkbox"
           class="kr-toggle-primary"
-          :checked="startupStore.skipStartupPresentation"
+          :checked="startupStore.skipAllStartupPresentation"
           @change="onStartupToggle"
         />
       </label>

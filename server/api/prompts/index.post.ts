@@ -7,6 +7,7 @@ import { assertOnlyFields } from '../../utils/chatApi'
 import { awardKarma } from '../../utils/karma'
 import type { Prisma, Prompt } from '~/prisma/generated/prisma/client'
 import { promptResourceSelect } from './selects'
+import { getPositiveIntegerOrUndefined } from '~/server/utils/requestValues'
 
 type PromptCreateBody = Partial<Omit<Prompt, 'userId'>> &
   Record<string, unknown> & {
@@ -54,13 +55,6 @@ const promptCreateFields = new Set<string>([
   'User',
   'Reactions',
 ])
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
-}
 
 function assertOwnershipMatchesAuthentication(
   body: Record<string, unknown>,

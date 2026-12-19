@@ -151,6 +151,7 @@ import {
   romanceArcFor,
   romanceFlirt,
 } from './romance'
+import { add, drop, has, listOf } from './caseTools'
 
 export type Investigator = 'iris' | 'nico'
 export type RoomId =
@@ -267,11 +268,6 @@ export function filingOpen(state: CaseState): boolean {
     !state.flags.includes('city-lead') &&
     state.evidence.includes('double-murder')
   )
-}
-
-function listOf(parts: readonly string[]): string {
-  if (parts.length < 2) return parts.join('')
-  return parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1)!
 }
 
 /** Every ending a case file can record, Chapter One's first. */
@@ -1121,20 +1117,6 @@ function copyState(state: CaseState): CaseState {
   if (state.filed) next.filed = [...state.filed]
   if (state.deductions) next.deductions = [...state.deductions]
   return next
-}
-function add(list: string[], value: string): void {
-  if (!list.includes(value)) list.push(value)
-}
-function drop(list: string[], value: string): void {
-  const index = list.indexOf(value)
-  if (index >= 0) list.splice(index, 1)
-}
-function has(state: CaseState, value: string): boolean {
-  return (
-    state.evidence.includes(value) ||
-    state.flags.includes(value) ||
-    state.inventory.includes(value)
-  )
 }
 function grace(state: CaseState, who: string): number {
   return state.gratitude[who] ?? 0

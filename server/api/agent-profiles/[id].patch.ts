@@ -7,6 +7,7 @@ import {
   getAgentForumChannels,
   normalizeAgentForumChannelAllowlist,
 } from '@/server/utils/agentForumPolicy'
+import { parseAgentProfileId } from '~/server/utils/agentProfileRuntime'
 
 type UpdateAgentProfilePayload = {
   name?: unknown
@@ -17,18 +18,13 @@ type UpdateAgentProfilePayload = {
   forumChannels?: unknown
 }
 
-function parseId(value: string | undefined) {
-  const id = Number(value)
-  if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, message: 'Invalid agent profile id.' })
-  }
-  return id
-}
-
 function optionalString(value: unknown, maxLength: number, field: string) {
   if (value === null || value === '') return null
   if (typeof value !== 'string') {
-    throw createError({ statusCode: 400, message: `${field} must be a string or null.` })
+    throw createError({
+      statusCode: 400,
+      message: `${field} must be a string or null.`,
+    })
   }
   const trimmed = value.trim()
   if (!trimmed) return null
@@ -44,14 +40,20 @@ function optionalString(value: unknown, maxLength: number, field: string) {
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireHumanOrRainbowApiUser(event)
-    const id = parseId(getRouterParam(event, 'id'))
+    const id = parseAgentProfileId(getRouterParam(event, 'id'))
     const existing = await prisma.agentProfile.findUnique({ where: { id } })
 
     if (!existing) {
-      throw createError({ statusCode: 404, message: 'Agent profile not found.' })
+      throw createError({
+        statusCode: 404,
+        message: 'Agent profile not found.',
+      })
     }
     if (existing.userId !== auth.user.id) {
-      throw createError({ statusCode: 403, message: 'You do not own this agent profile.' })
+      throw createError({
+        statusCode: 403,
+        message: 'You do not own this agent profile.',
+      })
     }
 
     const body = await readBody<UpdateAgentProfilePayload>(event)
@@ -69,7 +71,10 @@ export default defineEventHandler(async (event) => {
       }
       const name = body.name.trim()
       if (name.length > 120) {
-        throw createError({ statusCode: 400, message: 'name must be 120 characters or fewer.' })
+        throw createError({
+          statusCode: 400,
+          message: 'name must be 120 characters or fewer.',
+        })
       }
       data.name = name
     }
@@ -81,13 +86,19 @@ export default defineEventHandler(async (event) => {
     }
     if (body.isPublic !== undefined) {
       if (typeof body.isPublic !== 'boolean') {
-        throw createError({ statusCode: 400, message: 'isPublic must be boolean.' })
+        throw createError({
+          statusCode: 400,
+          message: 'isPublic must be boolean.',
+        })
       }
       data.isPublic = body.isPublic
     }
     if (body.allowMessages !== undefined) {
       if (typeof body.allowMessages !== 'boolean') {
-        throw createError({ statusCode: 400, message: 'allowMessages must be boolean.' })
+        throw createError({
+          statusCode: 400,
+          message: 'allowMessages must be boolean.',
+        })
       }
       data.allowMessages = body.allowMessages
     }
@@ -122,6 +133,9 @@ export default defineEventHandler(async (event) => {
   } catch (error) {
     const { message, statusCode } = errorHandler(error)
     event.node.res.statusCode = statusCode || 500
-    return { success: false, message: message || 'Failed to update agent profile.' }
+    return {
+      success: false,
+      message: message || 'Failed to update agent profile.',
+    }
   }
 })

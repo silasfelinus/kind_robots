@@ -19,6 +19,16 @@
       >
         <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
       </button>
+      <button
+        v-else-if="pageHome"
+        type="button"
+        class="kr-header-glyph"
+        :aria-label="pageHome.label"
+        :title="pageHome.label"
+        @click="pageHome.open()"
+      >
+        <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+      </button>
       <NuxtLink
         v-else-if="!slimeCityStandalone"
         to="/"
@@ -269,6 +279,7 @@ const slimePvpStore = useSlimeCityPvpStore()
 const pinia = useNuxtApp().$pinia
 const router = useRouter()
 const route = useRoute()
+const pageHome = computed(() => navStore.getPageHome(route.path))
 
 await channelContentStore.initialize()
 

@@ -1,6 +1,7 @@
 // /stores/workspaceStore.ts
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { safeGetLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
 export type WorkspaceModel = 'dream' | 'scenario' | 'character' | 'reward' | 'art'
 
@@ -20,8 +21,6 @@ export type ScenarioWorkspacePanel =
   | 'rewards'
 
 const workspaceStorageKey = 'organicWorkspaceContext'
-const isClient = typeof window !== 'undefined'
-
 const workspaceModels = ['dream', 'scenario', 'character', 'reward', 'art'] as const
 const dreamWorkspacePanels = [
   'asset-sheet',
@@ -43,24 +42,6 @@ type StoredWorkspace = {
   artImageId?: number | null
   dreamPanel?: DreamWorkspacePanel
   scenarioPanel?: ScenarioWorkspacePanel
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
 }
 
 function safeParseWorkspace(raw: string | null): StoredWorkspace | null {

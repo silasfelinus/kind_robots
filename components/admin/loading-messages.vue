@@ -9,7 +9,7 @@
       class="loading-content"
       :class="{ 'loading-content--hidden': startupStore.immersive }"
     >
-      <div class="loading-heading">Building Kind Robots...</div>
+      <div class="loading-heading">{{ heading }}</div>
 
       <div class="loading-logo-frame">
         <startup-intro-visual />
@@ -31,9 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useLoadStore } from '../../stores/loadStore'
 import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
+import { useGameExperienceStore } from '@/stores/gameExperienceStore'
+import { gameExperienceByKey } from '@/utils/gameExperience/registry'
 
 const props = defineProps<{ storesReady: boolean }>()
 const emit = defineEmits<{
@@ -44,8 +46,19 @@ const emit = defineEmits<{
 
 const loadStore = useLoadStore()
 const startupStore = useStartupAnimationStore()
+const gameExperienceStore = useGameExperienceStore()
 
-const currentMessage = ref('Wiring robots for suspicious levels of charm...')
+const deckKey = startupStore.activeGameKey
+const game = gameExperienceByKey(deckKey)
+const heading = computed(
+  () => game?.loading.heading || 'Building Kind Robots...',
+)
+
+const currentMessage = ref(
+  game
+    ? loadStore.randomLoadMessage(deckKey)
+    : 'Wiring robots for suspicious levels of charm...',
+)
 const messageKey = ref(0)
 const fadeOverlay = ref(false)
 const hiddenEmitted = ref(false)
@@ -89,7 +102,7 @@ function elapsed(): number {
 
 function nextMessage() {
   currentMessage.value =
-    loadStore.randomLoadMessage?.() ??
+    loadStore.randomLoadMessage?.(deckKey) ??
     'Wiring robots for suspicious levels of charm...'
   messageKey.value += 1
 }
@@ -201,7 +214,18 @@ watch(
   () => props.storesReady,
   (ready) => {
     if (!ready || startupStore.immersive) return
-    if (elapsed() >= INTRO_BASE_MS) doFade()
+    if (elapsed() >= INTRO_BASE_MS || gameExperienceStore.gameReady) doFade()
+  },
+)
+
+/*
+ * A game that reports itself playable ends the cover as soon as the shell is
+ * ready too: the intro never holds a player back from a game that is waiting.
+ */
+watch(
+  () => gameExperienceStore.gameReady,
+  (ready) => {
+    if (ready && props.storesReady && !startupStore.immersive) doFade()
   },
 )
 

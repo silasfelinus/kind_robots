@@ -10,21 +10,7 @@ import {
   COLORING_BOOK_REPO,
   COLORING_BOOK_ROOT,
 } from '@/server/utils/coloringBookStudio'
-
-function capture(text: string, pattern: RegExp, group = 1): string | undefined {
-  return pattern.exec(text)?.[group]
-}
-
-function yamlValue(value: string | undefined): string | null {
-  const clean = String(value ?? '').trim()
-  if (!clean || clean === 'null' || clean === '~') return null
-  if (clean.startsWith('"')) {
-    try {
-      return String(JSON.parse(clean))
-    } catch {}
-  }
-  return clean.replace(/^['"]|['"]$/g, '')
-}
+import { capture, yamlValue } from './coloringBookYaml'
 
 function yamlNumber(value: string | null): number | null {
   if (value === null) return null

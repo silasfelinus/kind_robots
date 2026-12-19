@@ -94,6 +94,15 @@
           </button>
         </template>
       </footer>
+      <button
+        v-if="last"
+        type="button"
+        class="sch-more"
+        data-testid="slime-how-more"
+        @click="coach.readRules()"
+      >
+        MORE RULES
+      </button>
     </article>
   </dialog>
 </template>
@@ -272,6 +281,20 @@ watch(
   border: 1px solid #ffffff55;
   background: #ffffff0f;
   color: inherit;
+}
+.sch-more {
+  align-self: center;
+  padding: 0.2rem 0.5rem;
+  border: 0;
+  background: none;
+  color: #b9f151;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 .sch button:focus-visible {
   outline: 3px solid #fff6e0;

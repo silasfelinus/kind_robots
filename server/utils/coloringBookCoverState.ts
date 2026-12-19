@@ -7,26 +7,12 @@ import {
   COLORING_BOOK_REPO,
   COLORING_BOOK_ROOT,
 } from '@/server/utils/coloringBookStudio'
+import { capture, yamlValue } from './coloringBookYaml'
 
 export const COLORING_BOOK_COVER_QUEUE_PATH = `${COLORING_BOOK_ROOT}/cover-art-jobs.yaml`
 
-function capture(text: string, pattern: RegExp, group = 1): string | undefined {
-  return pattern.exec(text)?.[group]
-}
-
 function indentation(line: string): number {
   return /^\s*/.exec(line)?.[0].length ?? 0
-}
-
-function yamlValue(value: string | undefined): string | null {
-  const clean = String(value ?? '').trim()
-  if (!clean || clean === 'null' || clean === '~') return null
-  if (clean.startsWith('"')) {
-    try {
-      return String(JSON.parse(clean))
-    } catch {}
-  }
-  return clean.replace(/^['"]|['"]$/g, '')
 }
 
 function yamlNumber(value: string | null): number | null {

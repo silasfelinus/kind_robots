@@ -8,6 +8,11 @@ import type {
   Prisma,
 } from '~/prisma/generated/prisma/client'
 import { userIsAdmin } from '../../utils/authUser'
+import {
+  getBooleanOrUndefined,
+  getPositiveIntegerOrUndefined,
+  getStringOrUndefined,
+} from '~/server/utils/requestValues'
 
 // Allow up to 60s on Vercel (Pro). Harmless on platforms that ignore it.
 export const config = {
@@ -32,24 +37,9 @@ type TransitionBatchBody =
       transitions?: TransitionBatchRow[]
     }
 
-function getStringOrUndefined(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
 function getNonEmptyStringOrUndefined(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() !== ''
     ? value.trim()
-    : undefined
-}
-
-function getBooleanOrUndefined(value: unknown): boolean | undefined {
-  return typeof value === 'boolean' ? value : undefined
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
     : undefined
 }
 

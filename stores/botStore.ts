@@ -18,6 +18,12 @@ import { mergeDefinedRecord, reconcileRecordsById } from './helpers/recordMerge'
 import { useServerStore } from './serverStore'
 import { useUserStore } from './userStore'
 import { useAchievementStore } from './achievementStore'
+import {
+  safeGetLocalStorage,
+  safeParseObject,
+  safeRemoveLocalStorage,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 export interface BotForm extends Partial<Bot> {
   serverId?: number | null
@@ -37,49 +43,11 @@ type BotSaveResult = {
   data?: Bot | null
 }
 
-const isClient = typeof window !== 'undefined'
 const botsStorageKey = 'bots'
 const botFormStorageKey = 'botForm'
 const currentBotStorageKey = 'currentBot'
 const currentImagePathStorageKey = 'currentImagePath'
 const botPlaceholder = '/images/bot.webp'
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}
-
-function safeParseObject<T>(raw: string | null): T | null {
-  if (!raw) return null
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? (parsed as T) : null
-  } catch {
-    return null
-  }
-}
 
 function safeParseBotArray(raw: string | null): Bot[] {
   if (!raw) return []

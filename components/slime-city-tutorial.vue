@@ -75,11 +75,11 @@
       <button
         v-if="coach.offer === 'arrival'"
         type="button"
-        class="sct-quick-link"
-        data-testid="slime-tutorial-quick"
+        class="sct-rules"
+        data-testid="slime-tutorial-rules"
         @click="coach.openQuick()"
       >
-        SHOW ME THE 3-STEP VERSION
+        JUST THE RULES · 3 STEPS
       </button>
       <small>Play it any time from Settings.</small>
     </dialog>
@@ -401,21 +401,6 @@ onBeforeUnmount(() => {
   color: var(--sct-ink);
   text-align: center;
 }
-.sct-quick-link {
-  display: block;
-  margin: 0.6rem auto 0.35rem;
-  padding: 0.3rem 0.5rem;
-  border: 0;
-  background: none;
-  color: var(--sct-slime);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
 .sct-offer::backdrop {
   background: #02060bcc;
 }
@@ -525,6 +510,15 @@ onBeforeUnmount(() => {
 .sct button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
+}
+.sct-rules {
+  display: block;
+  margin: 0.4rem auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--sct-slime);
+  font-size: 0.78rem;
+  text-decoration: underline;
 }
 .sct-wait {
   font-size: 0.78rem;

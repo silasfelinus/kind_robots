@@ -99,6 +99,7 @@ export async function mediaShareRootIsMounted(root: string): Promise<boolean> {
 
 export async function offloadArtImageBytes(
   artImageId: number,
+  options: { verbatim?: boolean } = {},
 ): Promise<OffloadResult> {
   const root = mediaShareRoot()
   if (!root) return { offloaded: false, reason: 'IMAGES_PATH not set' }
@@ -143,6 +144,7 @@ export async function offloadArtImageBytes(
     const { extension, bytes, keepVerbatim } = await resolveOffloadEncoding(
       storedType,
       original,
+      options,
     )
 
     /*

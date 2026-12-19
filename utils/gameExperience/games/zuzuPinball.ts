@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const ZUZU_PINBALL_EXPERIENCE: GameExperience = {
+  key: 'zuzu-pinball',
+  title: 'Zuzu · The Last Bell',
+  routes: ['/play/zuzu-pinball'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Warming up The Last Bell...',
+    messages: [
+      'Pulling back the plunger. Holding. Holding...',
+      'Feeding the River Croc a ball. It always pays...',
+      'Nudging the table. Not quite enough to TILT...',
+      'Asking the Mortuary for a bedtime story...',
+      'Leveling the table with a folded bounty notice...',
+      'Teaching the Storm Crow to share four balls...',
+      "Ball saved. Don't tell the croc...",
+      'Counting swallows. Five buys an extra ball...',
+      "Checking the croc's teeth. All accounted for...",
+      'Tuning the bumpers to a minor key...',
+      'Breaking the first Abbey seal. Four to go...',
+      'Hanging the Harvest Moon over the playfield...',
+      "Teaching the dot matrix to spell 'almost'...",
+      'Waking the Undercrypt. Three skulls, no rush...',
+      'Ringing the Bell lane until somebody answers...',
+      'Aiming a soft plunge for the skill shot...',
+      'Asking the steel ball to stay out of the drain...',
+      'Lighting the kickback. Just in case...',
+      'Testing the outlanes. They look hungry...',
+      'Waxing the playfield. Mind the croc...',
+      'Ringing the Last Bell three times. Once more...',
+      'Flexing both flippers. Then the upper ones...',
+      'Wiping fingerprints off the backglass...',
+    ],
+  },
+}

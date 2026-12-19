@@ -1,0 +1,35 @@
+import type { GameExperience } from '../types'
+
+export const ZUZU_SHOWDOWN_EXPERIENCE: GameExperience = {
+  key: 'zuzu-showdown',
+  title: 'Zuzu Showdown',
+  routes: ['/play/zuzu-showdown'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Stepping into the Showdown...',
+    messages: [
+      'Waiting for Zuzu to say something...',
+      "Politely declining the Abbess's stew...",
+      'Ranking nine fighters by appetite...',
+      'Letting Old Komodo save us for later...',
+      'Telling the River Croc it is not snack time...',
+      'Splitting half a biscuit with the Coyote...',
+      "Reading the Swamp Witch's terms. All of them...",
+      'Launching the loading bar into an air combo...',
+      'Pretending the Hyena Matriarch is laughing with us...',
+      'Counting our boots before Jeffery Mittens does...',
+      'Restocking apples for The Siblings. Ba ba...',
+      'Asking Storm Crow to land somewhere else...',
+      'Doing a quarter-circle forward on the progress bar...',
+      "Straightening Zuzu's kasa for the close-up...",
+      'Waking Old Komodo. Gently. From a distance...',
+      'Leaving The Thing Behind the Door alone. For now...',
+      'Checking the Watering Hole for eyes. Two found...',
+      'Mashing buttons, but respectfully...',
+      'Unsheathing a perfectly quiet sword...',
+      'Picking a fighter. Unpicking. Picking again...',
+      "Tipping Zuzu's hat to the dead...",
+    ],
+  },
+}

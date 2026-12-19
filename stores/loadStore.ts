@@ -2,11 +2,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useButterflyStore } from './butterflyStore'
+import { gameExperienceByKey } from '@/utils/gameExperience/registry'
 
 export const useLoadStore = defineStore('loadStore', () => {
   const desktopRevealStarted = ref(false)
   const recentLoadMessages = ref<string[]>([])
-  let remainingLoadMessages: string[] = []
+  const remainingByDeck = new Map<string, string[]>()
 
   const loadMessages = [
     'Brewing tea...',
@@ -112,11 +113,19 @@ export const useLoadStore = defineStore('loadStore', () => {
   ]
 
   function rememberLoadMessage(message: string) {
-    recentLoadMessages.value = [message, ...recentLoadMessages.value].slice(0, 4)
+    recentLoadMessages.value = [message, ...recentLoadMessages.value].slice(
+      0,
+      4,
+    )
   }
 
-  function refillLoadMessageDeck() {
-    const shuffled = [...loadMessages]
+  function deckMessages(deckKey: string): string[] {
+    const gameMessages = gameExperienceByKey(deckKey)?.loading.messages
+    return gameMessages?.length ? gameMessages : loadMessages
+  }
+
+  function refillLoadMessageDeck(deckKey: string) {
+    const shuffled = [...deckMessages(deckKey)]
 
     for (let index = shuffled.length - 1; index > 0; index -= 1) {
       const swapIndex = Math.floor(Math.random() * (index + 1))
@@ -138,15 +147,17 @@ export const useLoadStore = defineStore('loadStore', () => {
       shuffled[swapIndex] = current
     }
 
-    remainingLoadMessages = shuffled
+    remainingByDeck.set(deckKey, shuffled)
   }
 
-  function randomLoadMessage() {
-    if (!remainingLoadMessages.length) {
-      refillLoadMessageDeck()
+  function randomLoadMessage(deckKey = '') {
+    const key = gameExperienceByKey(deckKey) ? deckKey : ''
+    if (!remainingByDeck.get(key)?.length) {
+      refillLoadMessageDeck(key)
     }
 
-    const message = remainingLoadMessages.pop() ?? 'Loading failed successfully...'
+    const message =
+      remainingByDeck.get(key)?.pop() ?? 'Loading failed successfully...'
 
     rememberLoadMessage(message)
     return message

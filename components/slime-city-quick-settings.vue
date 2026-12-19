@@ -87,17 +87,17 @@
           </button>
           <button
             type="button"
-            :aria-pressed="!startup.skipStartupPresentation"
-            title="The loading splash and its animation when the game opens. Saved on this browser."
-            data-testid="slime-settings-loading-splash"
-            @click="
-              startup.setSkipStartupPresentation(
-                !startup.skipStartupPresentation,
-              )
+            :aria-pressed="!splashSkipped"
+            :disabled="startup.skipAllStartupPresentation"
+            :title="
+              startup.skipAllStartupPresentation
+                ? 'Already skipped everywhere in your account settings.'
+                : 'The Slime City loading splash and its animation. Saved on this browser.'
             "
+            data-testid="slime-settings-loading-splash"
+            @click="startup.setSkipForGame(SPLASH_KEY, !splashSkipped)"
           >
-            LOADING SPLASH ·
-            {{ startup.skipStartupPresentation ? 'OFF' : 'ON' }}
+            LOADING SPLASH · {{ splashSkipped ? 'OFF' : 'ON' }}
           </button>
         </fieldset>
         <fieldset data-testid="slime-settings-clash-speed">
@@ -371,6 +371,7 @@ import {
 } from '~/utils/slimeCity/installIdentity'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { useStartupAnimationStore } from '~/stores/startupAnimationStore'
+import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
@@ -388,6 +389,10 @@ const pvp = useSlimeCityPvpStore()
 const sound = useSlimeCitySoundStore()
 const coach = useSlimeCityTutorialStore()
 const startup = useStartupAnimationStore()
+const SPLASH_KEY = SLIME_CITY_EXPERIENCE.key
+const splashSkipped = computed(
+  () => startup.skipAllStartupPresentation || startup.skipsGame(SPLASH_KEY),
+)
 const user = useUserStore()
 const route = useRoute()
 const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)

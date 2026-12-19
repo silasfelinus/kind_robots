@@ -11,6 +11,7 @@ import {
 } from '~/prisma/generated/prisma/client'
 import { userIsAdmin } from '../../utils/authUser'
 import { isMaturityRestricted } from '../../utils/contentAccess'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type ReactionBody = Record<string, unknown> & {
   reactionType?: unknown
@@ -170,11 +171,6 @@ function toRating(value: unknown): number {
   const parsed = Number(value)
   if (!Number.isFinite(parsed)) return 0
   return Math.max(0, Math.min(5, Math.round(parsed)))
-}
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
 }
 
 function getTargetFields(body: ReactionBody) {

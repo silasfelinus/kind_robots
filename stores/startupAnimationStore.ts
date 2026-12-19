@@ -3,6 +3,11 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useCookie } from '#app'
 import { SKIP_STARTUP_COOKIE } from '@/utils/startupLaunch'
+import {
+  SKIP_GAME_STARTUP_COOKIE,
+  gameExperienceForPath,
+  parseSkippedGameKeys,
+} from '@/utils/gameExperience/registry'
 
 export const useStartupAnimationStore = defineStore(
   'startupAnimationStore',
@@ -12,8 +17,26 @@ export const useStartupAnimationStore = defineStore(
       path: '/',
       sameSite: 'lax',
     })
-    const skipStartupPresentation = computed(
+    const skipGamesCookie = useCookie<string[] | null>(
+      SKIP_GAME_STARTUP_COOKIE,
+      {
+        maxAge: 60 * 60 * 24 * 365,
+        path: '/',
+        sameSite: 'lax',
+      },
+    )
+    const activeGameKey = ref('')
+    const skipAllStartupPresentation = computed(
       () => skipStartupCookie.value === true,
+    )
+    const skippedGameKeys = computed(() =>
+      parseSkippedGameKeys(skipGamesCookie.value),
+    )
+    const skipStartupPresentation = computed(
+      () =>
+        skipAllStartupPresentation.value ||
+        (Boolean(activeGameKey.value) &&
+          skippedGameKeys.value.includes(activeGameKey.value)),
     )
     const immersive = ref(false)
     const controlsActive = ref(false)
@@ -21,6 +44,20 @@ export const useStartupAnimationStore = defineStore(
 
     function setSkipStartupPresentation(value: boolean): void {
       skipStartupCookie.value = value
+    }
+
+    function setActiveGamePath(path: string): void {
+      activeGameKey.value = gameExperienceForPath(path)?.key ?? ''
+    }
+
+    function skipsGame(key: string): boolean {
+      return skippedGameKeys.value.includes(key)
+    }
+
+    function setSkipForGame(key: string, value: boolean): void {
+      const others = skippedGameKeys.value.filter((entry) => entry !== key)
+      const next = parseSkippedGameKeys(value ? [...others, key] : others)
+      skipGamesCookie.value = next.length ? next : null
     }
 
     function setImmersive(value: boolean): void {
@@ -49,7 +86,13 @@ export const useStartupAnimationStore = defineStore(
 
     return {
       skipStartupPresentation,
+      skipAllStartupPresentation,
       setSkipStartupPresentation,
+      activeGameKey,
+      skippedGameKeys,
+      setActiveGamePath,
+      skipsGame,
+      setSkipForGame,
       immersive,
       controlsActive,
       exitRequest,

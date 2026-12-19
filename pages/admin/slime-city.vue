@@ -107,14 +107,6 @@
               >
                 ADMIN
               </NuxtLink>
-              <button
-                v-if="lab.view !== 'home'"
-                type="button"
-                data-testid="slime-home-tab"
-                @click="goTitleScreen"
-              >
-                ◀ TITLE SCREEN
-              </button>
             </div>
             <div v-show="moreShown" ref="moreWrap" class="sc-more">
               <button
@@ -1044,6 +1036,10 @@
 
         <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
+      <page-help
+        :label="SLIME_CITY_EXPERIENCE.guide?.label ?? 'How to play'"
+        @open="experience.openGuide(SLIME_CITY_EXPERIENCE.key)"
+      />
       <SlimeCityTutorial />
       <SlimeCityHowToPlay />
       <SlimeCityUnlockReveal />
@@ -1161,9 +1157,12 @@ import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
+import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 
 const lab = useSlimeCityStore()
 const userStore = useUserStore()
+const experience = useGameExperienceStore()
 
 function openScrapbook(): void {
   lab.showCampaign()
@@ -1399,7 +1398,15 @@ function pickOverflow(tab: HTMLElement): void {
 }
 function goTitleScreen(): void {
   closeMore()
-  lab.view = 'home'
+  if (lab.view !== 'home') {
+    coach.close()
+    lab.view = 'home'
+  }
+  if (route.query.vs !== undefined) {
+    const query = { ...route.query }
+    delete query.vs
+    void router.replace({ path: route.path, query, hash: route.hash })
+  }
 }
 function closeMoreOutside(event: PointerEvent): void {
   if (moreOpen.value && !moreWrap.value?.contains(event.target as Node))
@@ -1711,9 +1718,17 @@ const routeLabel = computed(() =>
 onMounted(() => lab.hydrateProgression())
 /** The two-player board links back here with ?vs=1. */
 const route = useRoute()
+const router = useRouter()
+let releasePageHome: (() => void) | undefined
 onMounted(() => {
+  releasePageHome = navStore.registerPageHome(
+    route.path,
+    'Slime City home',
+    goTitleScreen,
+  )
   if (route.query.vs) lab.showVs()
 })
+onBeforeUnmount(() => releasePageHome?.())
 watch(
   () => route.query.vs,
   (target) => {

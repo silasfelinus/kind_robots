@@ -15,8 +15,12 @@ import {
 import { useSheetStore } from '@/stores/sheetStore'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { scenarios as seedScenarios } from '@/utils/sceneChoices'
-
-const isClient = typeof window !== 'undefined'
+import {
+  safeGetLocalStorage,
+  safeParseArray,
+  safeParseObject,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 type ScenarioInitializeOptions = {
   force?: boolean
@@ -116,46 +120,6 @@ export interface ScenarioForm extends Omit<
   dreamIds?: number[]
   facetIds?: number[]
   characterIds?: number[]
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeParseArray<T>(raw: string | null): T[] {
-  if (!raw) return []
-
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function safeParseObject<T>(raw: string | null): T | null {
-  if (!raw) return null
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? (parsed as T) : null
-  } catch {
-    return null
-  }
 }
 
 function normalizeIntrosForForm(raw: unknown): string[] {

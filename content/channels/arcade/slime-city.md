@@ -12,7 +12,6 @@ titleArt: /slime-city/title/slime-city-title.webp
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /play/slime-city
 sort: 145
-requiredPermission: authenticated
 tutorial:
   image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
   title: How to play

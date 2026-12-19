@@ -1,0 +1,38 @@
+import type { GameExperience } from '../types'
+
+export const ECOTONE_EXPERIENCE: GameExperience = {
+  key: 'ecotone',
+  title: 'Ecotone',
+  routes: ['/play/ecotone'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Following the fog into Humboldt...',
+    messages: [
+      'Letting a banana slug cross the bay first...',
+      'Asking if Uncle Glenn got the invitation...',
+      "Tuning Cedar's CB to next Tuesday...",
+      'Waiting for the marsh to finish its sentence...',
+      'Trading one gnome for one fence board...',
+      'Asking the Sea-Goat to use the stairs...',
+      'Counting the deviled eggs. Still impossible...',
+      "Rolling two dice. Reloading won't help...",
+      'Pouring the fog over Kneeland Road...',
+      "Packing frozen peas for Dot's ankle...",
+      'Measuring car doors at headbutt height...',
+      'Asking Mara which tree just moved...',
+      'Skipping the forty-dollar mermaid tour...',
+      'Waiting for the crows to adjourn...',
+      'Bailing out the Banana Slug Express...',
+      'Turning the tide back around. Gently...',
+      'Unfolding the county map. Damp side up...',
+      'Saving the lion a seat at the Palace...',
+      'Letting the glowing calf lead the way...',
+      'Waiting for the foghorn to answer itself...',
+      'Getting the crabs off the good rug...',
+      'Waiting for the noon whistle in Arcata...',
+      'Letting the deer trail keep its secret...',
+      'Checking the trail cam for horns...',
+    ],
+  },
+}

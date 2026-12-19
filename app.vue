@@ -53,7 +53,8 @@
       <butterfly-layer class="pointer-events-none fixed inset-0 z-60" />
       <fx-clear-all />
       <achievement-popup />
-      <first-launch-intro v-if="!slimeCityInstallRoute" />
+      <first-launch-intro v-if="!slimeCityStandalone" />
+      <game-intro />
       <slime-city-app-offline v-if="slimeCityStandalone" />
     </ClientOnly>
 
@@ -232,6 +233,7 @@ import { usePageStore } from '@/stores/pageStore'
 import { useUserStore } from '@/stores/userStore'
 import { useIntroStore } from '@/stores/introStore'
 import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
+import { useGameExperienceStore } from '@/stores/gameExperienceStore'
 import { retireBootCover } from '@/utils/startupLaunch'
 import { watchLayoutViewportHeight } from '@/utils/layoutViewport'
 import {
@@ -290,7 +292,10 @@ const navStore = useNavStore()
 const userStore = useUserStore()
 const introStore = useIntroStore()
 const startupStore = useStartupAnimationStore()
+const gameExperienceStore = useGameExperienceStore()
 const route = useRoute()
+startupStore.setActiveGamePath(route.path)
+gameExperienceStore.setActivePath(route.path)
 const slimeCityInstallRoute = computed(() =>
   isSlimeCityInstallRoute(route.path),
 )
@@ -489,6 +494,8 @@ watch(
   () => route.fullPath,
   (path, previousPath) => {
     navStore.recordVisit(path)
+    startupStore.setActiveGamePath(path)
+    gameExperienceStore.setActivePath(path)
 
     if (previousPath !== undefined) {
       void import('@/stores/achievementStore').then(({ useAchievementStore }) =>
@@ -500,14 +507,9 @@ watch(
 )
 
 watch(
-  () =>
-    [
-      userStore.user?.id,
-      userStore.isGuest,
-      slimeCityInstallRoute.value,
-    ] as const,
+  () => [userStore.user?.id, userStore.isGuest, route.path] as const,
   () => {
-    if (!slimeCityInstallRoute.value) introStore.maybeAutoOpen()
+    if (!slimeCityInstallRoute.value) introStore.maybeAutoOpen(route.path)
   },
   { immediate: true },
 )

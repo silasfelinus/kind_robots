@@ -22,6 +22,7 @@
 import type { CaseState } from './prologue'
 import type { ChapterSixEnding } from './chapterSix'
 import { ROMANCE_ARCS } from './romance'
+import { listOf } from './caseTools'
 
 export type EpilogueSubject =
   | 'iris'
@@ -392,11 +393,6 @@ const FAVOURS: ReadonlyArray<readonly [string, string]> = [
   ['pack-truce', 'Nyx Sable'],
   ['albina-portrait', 'Allie Gator'],
 ]
-
-function listOf(parts: readonly string[]): string {
-  if (parts.length < 2) return parts.join('')
-  return parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1)!
-}
 
 /** The stars whose favours this case did, in the order Iris met them. */
 export function favoursDone(state: Pick<CaseState, 'flags'>): string[] {

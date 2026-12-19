@@ -14,13 +14,9 @@ import {
   TzaddikCandidateNotFoundError,
   TzaddikCandidateStateError,
 } from '../../utils/tzaddikModeration'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type ApproveBody = { candidateId?: unknown }
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
-}
 
 export default defineEventHandler(async (event) => {
   try {

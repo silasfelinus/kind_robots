@@ -10,8 +10,12 @@ import { performFetch, handleError } from './utils'
 import { loadSnapshot, markSnapshotActive } from './helpers/snapshotLoader'
 import { useNavStore } from '@/stores/navStore'
 import { useAchievementStore } from '@/stores/achievementStore'
-
-const isClient = typeof window !== 'undefined'
+import {
+  safeGetLocalStorage,
+  safeParseArray,
+  safeParseObject,
+  safeSetLocalStorage,
+} from '@/stores/helpers/safeStorage'
 
 type RewardInitializeOptions = {
   force?: boolean
@@ -104,46 +108,6 @@ const rewardFormStorageKey = 'rewardForm'
 const selectedRewardStorageKey = 'selectedReward'
 const startingRewardIdStorageKey = 'startingRewardId'
 const dashboardKey = 'reward' as const
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string): void {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeParseArray<T>(raw: string | null): T[] {
-  if (!raw) return []
-
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function safeParseObject<T>(raw: string | null): T | null {
-  if (!raw) return null
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? (parsed as T) : null
-  } catch {
-    return null
-  }
-}
 
 function safeParseNumber(raw: string | null): number | null {
   if (!raw) return null

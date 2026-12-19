@@ -21,6 +21,7 @@ import {
 import { slugify } from '~/utils/slugify'
 import { gameAchievementByCode } from '~/utils/achievements/gameAchievements'
 import type { ApiResponse } from '~/types/api'
+import { safeGetLocalStorage, safeParseArray, safeRemoveLocalStorage, safeSetLocalStorage } from '@/stores/helpers/safeStorage'
 
 type UserScore = {
   id: number
@@ -54,43 +55,6 @@ function isKnownAchievementCode(code: string) {
 const routeAchievementCodes: Record<string, string> = {
   '/achievements': 'achievement-tour',
   '/giving': 'amibot',
-}
-
-function safeGetLocalStorage(key: string): string | null {
-  if (!isClient) return null
-
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function safeSetLocalStorage(key: string, value: string) {
-  if (!isClient) return
-
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
-
-function safeRemoveLocalStorage(key: string) {
-  if (!isClient) return
-
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}
-
-function safeParseArray<T>(raw: string | null): T[] {
-  if (!raw) return []
-
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
 }
 
 export const useAchievementStore = defineStore('achievementStore', () => {

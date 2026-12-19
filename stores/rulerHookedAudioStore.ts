@@ -51,7 +51,7 @@ export const useRulerHookedAudioStore = defineStore('rulerHookedAudio', () => {
   }
 
   function play(cue: RoyalCue) {
-    sound.play(cue)
+    sound.play([cue])
   }
 
   function dispose() {

@@ -32,36 +32,14 @@ import {
   auditMandarinLessons,
   type MandarinLessonAuditReport,
 } from '../mandarinLessonAudit'
-import type { MandarinCard, MandarinCatalogPayload } from '../mandarin'
+import type { MandarinCard } from '../mandarin'
+import { fetchLiveCatalog, fixtureCard } from './lib/mandarinAudit'
 
 const selfTest = process.argv.includes('--self-test')
 const strict = process.argv.includes('--strict')
-const baseUrlArg = process.argv.find((arg) => arg.startsWith('--base-url='))
-const baseUrl = baseUrlArg
-  ? baseUrlArg.slice('--base-url='.length)
-  : (process.env.MANDARIN_AUDIT_BASE_URL ?? 'https://kindrobots.org')
-
 /* -------------------------------------------------------------------------- */
 /* self-test -- the check logic, provable without a database or the network   */
 /* -------------------------------------------------------------------------- */
-
-function fixtureCard(overrides: Partial<MandarinCard>): MandarinCard {
-  return {
-    key: 'fixture:x',
-    simplified: 'x',
-    pinyin: 'xiè',
-    meaning: 'placeholder',
-    meanings: ['placeholder'],
-    kind: 'character',
-    partsOfSpeech: [],
-    classifiers: [],
-    categories: [],
-    components: [],
-    historyStatus: 'pending',
-    source: { label: 'fixture', version: 'fixture' },
-    ...overrides,
-  }
-}
 
 if (selfTest) {
   const failures: string[] = []
@@ -156,27 +134,6 @@ if (selfTest) {
 /* -------------------------------------------------------------------------- */
 /* live report                                                                */
 /* -------------------------------------------------------------------------- */
-
-type CatalogResponse = {
-  success: boolean
-  message?: string
-  data: MandarinCatalogPayload | null
-}
-
-async function fetchLiveCatalog(): Promise<MandarinCatalogPayload> {
-  const url = `${baseUrl.replace(/\/$/, '')}/api/mandarin`
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`GET ${url} -> HTTP ${response.status}`)
-  }
-  const body = (await response.json()) as CatalogResponse
-  if (!body.success || !body.data) {
-    throw new Error(
-      `GET ${url} responded without a usable catalog: ${body.message ?? 'no message'}`,
-    )
-  }
-  return body.data
-}
 
 function printReport(report: MandarinLessonAuditReport): void {
   const output = {

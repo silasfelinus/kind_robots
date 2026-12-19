@@ -3,6 +3,7 @@ import {
   sanitizeMemoryDisplay,
   type MemoryDisplaySettings,
 } from './displaySettings'
+import { MoodScoreSound } from '../moodScoreSound'
 
 type Scene = 'title' | 'briar' | 'shadow' | 'tide' | 'combat' | 'finale'
 type Cue = 'match' | 'miss' | 'turn' | 'victory'
@@ -53,180 +54,60 @@ export const MEMORY_CUES: Record<Cue, readonly number[]> = {
   victory: [69, 72, 76, 81],
 }
 
-export class MemoryDungeonSound {
-  private context: AudioContext | null = null
-  private music: GainNode | null = null
-  private effects: GainNode | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
-  private prefs = { ...MEMORY_DISPLAY_DEFAULTS }
-  private scene: Scene = 'title'
-  private hidden = false
-  private step = 0
-  private nextAt = 0
-  private voices = new Set<OscillatorNode>()
-
-  async unlock(): Promise<boolean> {
-    if (this.hidden || this.prefs.muted) return false
-    try {
-      if (!this.context) {
-        if (typeof window === 'undefined') return false
-        const Context =
-          window.AudioContext ??
-          (window as Window & { webkitAudioContext?: typeof AudioContext })
-            .webkitAudioContext
-        if (!Context) return false
-        const context = new Context()
-        this.context = context
-        this.music = context.createGain()
-        this.effects = context.createGain()
-        this.music.connect(context.destination)
-        this.effects.connect(context.destination)
-        this.applyLevels()
-      }
-      const context = this.context
-      if (context.state !== 'running') await context.resume()
-      if (context !== this.context || context.state !== 'running') return false
-      if (this.timer === null) {
-        this.nextAt = context.currentTime
-        this.timer = setInterval(() => this.tick(), 80)
-      }
-      return true
-    } catch {
-      this.dispose()
-      return false
-    }
+/** Memory Dungeon's score on the shared mood-score engine. */
+export class MemoryDungeonSound extends MoodScoreSound<Scene, Cue> {
+  constructor() {
+    super(
+      {
+        master: 1,
+        music: MEMORY_DISPLAY_DEFAULTS.musicVolume,
+        effects: MEMORY_DISPLAY_DEFAULTS.effectsVolume,
+        muted: MEMORY_DISPLAY_DEFAULTS.muted,
+      },
+      'title',
+      0,
+    )
   }
 
   setPrefs(prefs: MemoryDisplaySettings): void {
-    this.prefs = sanitizeMemoryDisplay(prefs)
-    this.applyLevels()
+    const clean = sanitizeMemoryDisplay(prefs)
+    this.setMix({
+      master: 1,
+      music: clean.musicVolume,
+      effects: clean.effectsVolume,
+      muted: clean.muted,
+    })
   }
 
-  setScene(scene: Scene): void {
-    if (scene === this.scene) return
-    this.scene = scene
-    this.step = 0
-    this.nextAt = this.context?.currentTime ?? 0
+  protected bpm(): number {
+    return 15 / MEMORY_THEMES[this.mood].beat
   }
 
-  setHidden(hidden: boolean): void {
-    this.hidden = hidden
-    this.applyLevels()
-    if (hidden && this.context) void this.context.suspend().catch(() => {})
-  }
-
-  private applyLevels(): void {
-    const silent = this.hidden || this.prefs.muted
-    if (this.music) this.music.gain.value = silent ? 0 : this.prefs.musicVolume
-    if (this.effects)
-      this.effects.gain.value = silent ? 0 : this.prefs.effectsVolume
-  }
-
-  private note(
-    bus: GainNode,
-    midi: number,
+  protected scheduleStep(
     at: number,
-    duration: number,
-    peak: number,
-    wave: OscillatorType,
+    step: number,
+    _stepSeconds: number,
+    music: GainNode,
   ): void {
-    const context = this.context
-    if (!context) return
-    const voice = context.createOscillator()
-    const envelope = context.createGain()
-    voice.type = wave
-    voice.frequency.value = 440 * 2 ** ((midi - 69) / 12)
-    envelope.gain.setValueAtTime(0, at)
-    envelope.gain.linearRampToValueAtTime(peak, at + 0.02)
-    envelope.gain.linearRampToValueAtTime(0, at + duration)
-    voice.connect(envelope)
-    envelope.connect(bus)
-    this.voices.add(voice)
-    voice.onended = () => {
-      this.voices.delete(voice)
-      voice.disconnect()
-      envelope.disconnect()
-    }
-    voice.start(at)
-    voice.stop(at + duration + 0.01)
-  }
-
-  private tick(): void {
-    const context = this.context
-    if (!context || !this.music || context.state !== 'running') return
-    if (this.hidden || this.prefs.muted || !this.prefs.musicVolume) {
-      this.nextAt = context.currentTime
-      return
-    }
-    this.nextAt = Math.max(this.nextAt, context.currentTime)
-    if (this.nextAt > context.currentTime + 0.12) return
-    const theme = MEMORY_THEMES[this.scene]
-    const midi = theme.melody[this.step]!
+    const theme = MEMORY_THEMES[this.mood]
+    const index = step % theme.melody.length
+    const midi = theme.melody[index]!
     if (midi >= 0)
-      this.note(
-        this.music,
-        midi,
-        this.nextAt,
-        theme.beat * 0.9,
-        0.1,
-        'triangle',
-      )
-    if (this.step % 4 === 0)
-      this.note(
-        this.music,
-        theme.bass[this.step / 4]!,
-        this.nextAt,
+      this.softNote(midi, at, theme.beat * 0.9, 0.1, music, 'triangle')
+    if (index % 4 === 0)
+      this.softNote(
+        theme.bass[index / 4]!,
+        at,
         theme.beat * 3.6,
         0.08,
+        music,
         'sine',
       )
-    this.step = (this.step + 1) % theme.melody.length
-    this.nextAt += theme.beat
   }
 
-  play(cue: Cue): void {
-    const context = this.context
-    if (
-      !context ||
-      !this.effects ||
-      context.state !== 'running' ||
-      this.hidden ||
-      this.prefs.muted ||
-      !this.prefs.effectsVolume
-    )
-      return
+  protected playCue(cue: Cue, at: number, effects: GainNode): void {
     MEMORY_CUES[cue].forEach((midi, index) =>
-      this.note(
-        this.effects!,
-        midi,
-        context.currentTime + index * 0.08,
-        0.2,
-        0.12,
-        'sine',
-      ),
+      this.softNote(midi, at + index * 0.08, 0.2, 0.12, effects, 'sine'),
     )
-  }
-
-  dispose(): void {
-    if (this.timer !== null) clearInterval(this.timer)
-    this.timer = null
-    for (const voice of this.voices) {
-      voice.onended = null
-      voice.disconnect()
-      try {
-        voice.stop()
-      } catch {
-        // A scheduled voice may have ended before the context was closed.
-      }
-    }
-    this.voices.clear()
-    const context = this.context
-    this.context = null
-    this.music = null
-    this.effects = null
-    this.step = 0
-    this.nextAt = 0
-    if (context && context.state !== 'closed')
-      void context.close().catch(() => {})
   }
 }

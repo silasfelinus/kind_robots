@@ -227,6 +227,31 @@ export abstract class MoodScoreSound<Mood extends string, Cue extends string> {
     tone.stop(at + length + 0.03)
   }
 
+  /** A note with a linear attack and release, for the gentler scores. */
+  protected softNote(
+    midi: number,
+    at: number,
+    length: number,
+    peak: number,
+    bus: GainNode,
+    type: OscillatorType,
+  ): void {
+    const context = this.context
+    if (!context) return
+    const tone = context.createOscillator()
+    const gain = context.createGain()
+    tone.type = type
+    tone.frequency.value = midiHz(midi)
+    gain.gain.setValueAtTime(0, at)
+    gain.gain.linearRampToValueAtTime(peak, at + 0.02)
+    gain.gain.linearRampToValueAtTime(0, at + length)
+    tone.connect(gain)
+    gain.connect(bus)
+    this.track(tone, gain, bus)
+    tone.start(at)
+    tone.stop(at + length + 0.01)
+  }
+
   protected track(
     source: AudioScheduledSourceNode,
     gain: GainNode,

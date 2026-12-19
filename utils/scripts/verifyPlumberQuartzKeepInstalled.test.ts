@@ -8,8 +8,8 @@ const harness = `
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
-import { BAZAAR_DELIVERY_CANDIDATES, RESERVOIR_DELIVERY_CANDIDATES, LAMPLIGHT_DELIVERY_CANDIDATES, CHIMNEY_CHASE_DELIVERY_CANDIDATES, CLOCK_SPIRE_DELIVERY_CANDIDATES, GEODE_FILTER_DELIVERY_CANDIDATES, LAUNDRY_DELIVERY_CANDIDATES, LONG_DROP_DELIVERY_CANDIDATES, NEON_TILES_DELIVERY_CANDIDATES, QUARTZ_KEEP_DELIVERY_CANDIDATES, TEAHOUSE_DELIVERY_CANDIDATES } from './utils/arcade/games/savePlumberArtDelivery.ts'
-const keepers = process.env.PLUMBER_ART_BATCH === 'reservoir' ? RESERVOIR_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'lamplight' ? LAMPLIGHT_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'bazaar' ? BAZAAR_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'laundry' ? LAUNDRY_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'clock-spire' ? CLOCK_SPIRE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'teahouse' ? TEAHOUSE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'chimney-chase' ? CHIMNEY_CHASE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'geode-filter' ? GEODE_FILTER_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'neon-tiles' ? NEON_TILES_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'long-drop' ? LONG_DROP_DELIVERY_CANDIDATES : QUARTZ_KEEP_DELIVERY_CANDIDATES
+import { BAZAAR_DELIVERY_CANDIDATES, RESERVOIR_DELIVERY_CANDIDATES, LAMPLIGHT_KEEPERS, CHIMNEY_CHASE_DELIVERY_CANDIDATES, CLOCK_SPIRE_DELIVERY_CANDIDATES, GEODE_FILTER_DELIVERY_CANDIDATES, LAUNDRY_DELIVERY_CANDIDATES, LONG_DROP_DELIVERY_CANDIDATES, NEON_TILES_DELIVERY_CANDIDATES, QUARTZ_KEEP_DELIVERY_CANDIDATES, TEAHOUSE_DELIVERY_CANDIDATES } from './utils/arcade/games/savePlumberArtDelivery.ts'
+const keepers = process.env.PLUMBER_ART_BATCH === 'reservoir' ? RESERVOIR_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'lamplight' ? LAMPLIGHT_KEEPERS : process.env.PLUMBER_ART_BATCH === 'bazaar' ? BAZAAR_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'laundry' ? LAUNDRY_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'clock-spire' ? CLOCK_SPIRE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'teahouse' ? TEAHOUSE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'chimney-chase' ? CHIMNEY_CHASE_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'geode-filter' ? GEODE_FILTER_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'neon-tiles' ? NEON_TILES_DELIVERY_CANDIDATES : process.env.PLUMBER_ART_BATCH === 'long-drop' ? LONG_DROP_DELIVERY_CANDIDATES : QUARTZ_KEEP_DELIVERY_CANDIDATES
 const scenario = process.env.QUARTZ_TEST_SCENARIO
 const bytes = await sharp({
   create: { width: 400, height: 250, channels: 3, background: '#765432' },
@@ -96,7 +96,7 @@ try {
         assert.equal(
           (result.stdout.match(/installed sha256=/g) ?? []).length,
           batch === 'lamplight'
-            ? 3
+            ? 2
             : ['laundry', 'clock-spire', 'bazaar', 'reservoir'].includes(batch)
               ? 4
               : 5,

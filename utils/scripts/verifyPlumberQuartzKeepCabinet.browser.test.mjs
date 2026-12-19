@@ -13,19 +13,22 @@ const chimney = batch === 'chimney-chase'
 const tea = batch === 'teahouse'
 const laundry = batch === 'laundry'
 const clock = batch === 'clock-spire'
-const course = laundry
-  ? 'Laundry Line Leap'
-  : clock
-    ? 'Market Clock Spire'
-    : tea
-      ? 'Paper Lantern Teahouse'
-      : chimney
-        ? 'Chimney Lantern Chase'
-        : neon
-          ? 'Neon Tiles'
-          : longDrop
-            ? 'The Long Drop'
-            : 'Quartz Keep'
+const bazaar = batch === 'bazaar'
+const course = bazaar
+  ? 'Midnight Plumbing Bazaar'
+  : laundry
+    ? 'Laundry Line Leap'
+    : clock
+      ? 'Market Clock Spire'
+      : tea
+        ? 'Paper Lantern Teahouse'
+        : chimney
+          ? 'Chimney Lantern Chase'
+          : neon
+            ? 'Neon Tiles'
+            : longDrop
+              ? 'The Long Drop'
+              : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -52,39 +55,53 @@ const clockNames = [
   'clock-spire-hour-hand',
   'clock-spire-bell-cage',
 ]
-const names = laundry
-  ? laundryNames
-  : clock
-    ? clockNames
-    : tea
-      ? teaNames
-      : chimney
-        ? chimneyNames
-        : neon
-          ? [
-              'neon-tiles-rooftops-backdrop',
-              'neon-tiles-attic-laundries-interior',
-              'neon-tiles-noodle-awning',
-              'neon-tiles-water-tank',
-              'neon-tiles-lantern-string',
-            ]
-          : longDrop
+const bazaarNames = [
+  'bazaar-lantern-row',
+  'bazaar-trade-stalls',
+  'bazaar-drain-grate',
+  'bazaar-folded-stall',
+]
+const names = bazaar
+  ? bazaarNames
+  : laundry
+    ? laundryNames
+    : clock
+      ? clockNames
+      : tea
+        ? teaNames
+        : chimney
+          ? chimneyNames
+          : neon
             ? [
-                'long-drop-shaft',
-                'long-drop-side-cave',
-                'long-drop-crystal-floor',
-                'long-drop-wind-vent',
-                'long-drop-mid-ledge',
+                'neon-tiles-rooftops-backdrop',
+                'neon-tiles-attic-laundries-interior',
+                'neon-tiles-noodle-awning',
+                'neon-tiles-water-tank',
+                'neon-tiles-lantern-string',
               ]
-            : [
-                'quartz-keep-backdrop',
-                'quartz-keep-cutting-room',
-                'quartz-keep-warden',
-                'quartz-keep-ledge',
-                'quartz-keep-bell',
-              ]
-const shots =
-  longDrop || neon || chimney || tea || laundry || clock
+            : longDrop
+              ? [
+                  'long-drop-shaft',
+                  'long-drop-side-cave',
+                  'long-drop-crystal-floor',
+                  'long-drop-wind-vent',
+                  'long-drop-mid-ledge',
+                ]
+              : [
+                  'quartz-keep-backdrop',
+                  'quartz-keep-cutting-room',
+                  'quartz-keep-warden',
+                  'quartz-keep-ledge',
+                  'quartz-keep-bell',
+                ]
+const shots = bazaar
+  ? [
+      { name: 'bazaar-lantern-row' },
+      { name: 'bazaar-trade-stalls', label: 'MID · GURGLE' },
+      { name: 'bazaar-drain-grate', label: 'REFUSED ALL' },
+      { name: 'bazaar-folded-stall', label: 'MARKET FOLDS UP' },
+    ]
+  : longDrop || neon || chimney || tea || laundry || clock
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -147,7 +164,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -223,43 +240,75 @@ try {
           const tea = name.startsWith('teahouse-')
           const laundry = name.startsWith('laundry-')
           const clock = name.startsWith('clock-spire-')
-          game.mapNodeId = laundry
-            ? '7-4'
-            : clock
-              ? '7-castle'
-              : tea
-                ? '7-h'
-                : chimney
-                  ? '7-2'
-                  : neon
-                    ? '7-1'
-                    : drop
-                      ? '6-4'
-                      : '6-f'
+          const bazaar = name.startsWith('bazaar-')
+          game.mapNodeId = bazaar
+            ? '7-3'
+            : laundry
+              ? '7-4'
+              : clock
+                ? '7-castle'
+                : tea
+                  ? '7-h'
+                  : chimney
+                    ? '7-2'
+                    : neon
+                      ? '7-1'
+                      : drop
+                        ? '6-4'
+                        : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            laundry
-              ? game.stage?.code !== '7-laundry'
-              : clock
-                ? game.stage?.code !== '7-4'
-                : tea
-                  ? game.stage?.code !== '7-h'
-                  : chimney
-                    ? game.stage?.code !== '7-2'
-                    : neon
-                      ? game.stage?.code !== '7-1'
-                      : drop
-                        ? game.stage?.code !== '6-drop'
-                        : game.stage?.code !== '6-f' ||
-                          game.boss?.name !== 'The Echo Warden'
+            bazaar
+              ? game.stage?.code !== '7-3'
+              : laundry
+                ? game.stage?.code !== '7-laundry'
+                : clock
+                  ? game.stage?.code !== '7-4'
+                  : tea
+                    ? game.stage?.code !== '7-h'
+                    : chimney
+                      ? game.stage?.code !== '7-2'
+                      : neon
+                        ? game.stage?.code !== '7-1'
+                        : drop
+                          ? game.stage?.code !== '6-drop'
+                          : game.stage?.code !== '6-f' ||
+                            game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (bazaar) {
+            // BAZAAR_SPINE = fourteen 96-column bays; vendor and drain
+            // coordinates are relative to the retained Gen-1 street.
+            const spine = 14 * 96
+            const focus = (col, row) => {
+              game.hero.x = (col + 0.5) * 16
+              game.hero.y = row * 16 - 20
+            }
+            if (name === 'bazaar-trade-stalls') {
+              focus(spine + 165, 14)
+            } else if (name === 'bazaar-drain-grate') {
+              game.bazaarRoad = null
+              focus(spine + 278, 16)
+            } else if (name === 'bazaar-folded-stall') {
+              const folds = game.wildwater.marketFolds
+              if (!folds) throw new Error('Missing Market Folds Up')
+              game.wildwaterActive = true
+              focus((folds.from + folds.to) / 2, 10)
+            } else {
+              focus(52, 17)
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (laundry) {
             if (name === 'laundry-drying-loft') {
               const room = game.pipeRooms[0]
@@ -452,6 +501,12 @@ try {
           ({ name }) => window.__quartzDraws[name],
           shot,
         )
+        if (shot.label) {
+          await page.waitForFunction(
+            (label) => window.__quartzLabels.has(label),
+            shot.label,
+          )
+        }
         if (shot.cue) {
           const state = await page.evaluate(
             ({ name, cue }) => ({

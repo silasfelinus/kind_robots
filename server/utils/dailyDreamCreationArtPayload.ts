@@ -13,6 +13,7 @@ import {
   compactArtReferenceClause,
   compactArtReferenceBudget,
 } from '../../utils/compactArtPrompt'
+import { asRecord } from '~/utils/artJobFields'
 
 export const DREAM_CREATION_PROJECT = 'daily-dream-studio'
 export const DREAM_CREATION_ART_PREFIX = 'ddcreate:'
@@ -83,12 +84,6 @@ export function creationArtWorkflowMatches(
     ? resources.checkpointResourceId == null && resources.checkpointName == null
     : resources.checkpointResourceId === model.checkpointId &&
         resources.checkpointName === model.checkpoint
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
 }
 
 /** Use the existing local image workflow builders. No synchronous provider

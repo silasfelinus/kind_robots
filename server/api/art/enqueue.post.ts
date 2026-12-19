@@ -84,6 +84,7 @@ import {
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
 import { isDreamCreationArtKey } from '../../utils/dailyDreamCreationArtPayload'
 import { isDreamDerivativeArtKey } from '../../utils/dailyDreamDerivativeClaimContract'
+import { asRecord } from '~/utils/artJobFields'
 
 const ART_FACET_WORKFLOW_KEY = '__kindRobotsFacetSelection'
 
@@ -99,8 +100,6 @@ type EnqueueEngine =
   | 'wan'
   | 'zimage'
   | 'acestep'
-
-type JsonRecord = Record<string, unknown>
 
 type NarrativeEnqueueContext = {
   product: 'storybook' | 'taskmaster' | 'davinci'
@@ -295,12 +294,6 @@ function resourcePreviewAttemptFingerprint(
     return null
   }
   return `resource-preview:${metadata.entityId}:${metadata.field}`
-}
-
-function asRecord(value: unknown): JsonRecord {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {}
 }
 
 function narrativeRequest(

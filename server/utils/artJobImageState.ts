@@ -12,15 +12,11 @@
 // link to an image that no longer exists so the card says so instead.
 import prisma from './prisma'
 import type { ArtJobPayloadRecord } from './artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 type ListedArtJob = {
   artImageId: number | null
   payload: ArtJobPayloadRecord
-}
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
 }
 
 export async function applyCurrentArtImageState<T extends ListedArtJob>(

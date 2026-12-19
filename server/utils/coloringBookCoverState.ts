@@ -15,7 +15,7 @@ function indentation(line: string): number {
   return /^\s*/.exec(line)?.[0].length ?? 0
 }
 
-function yamlNumber(value: string | null): number | null {
+export function yamlNumber(value: string | null): number | null {
   if (value === null) return null
   const parsed = Number(value)
   return Number.isFinite(parsed) ? parsed : null
@@ -69,7 +69,7 @@ function historyBlocks(block: string): string[] {
     .filter((entry) => entry.startsWith('  - '))
 }
 
-function historyScalar(block: string, key: string): string | null {
+export function historyScalar(block: string, key: string): string | null {
   const first = capture(block, new RegExp(`^  - ${key}:\\s*(.*?)\\s*$`, 'm'))
   if (first !== undefined) return yamlValue(first)
   return yamlValue(
@@ -77,7 +77,7 @@ function historyScalar(block: string, key: string): string | null {
   )
 }
 
-function rawAssetUrl(path: string | null, bookSlug: string): string | null {
+export function rawAssetUrl(path: string | null, bookSlug: string): string | null {
   const clean = String(path || '').trim()
   if (!clean || clean.includes(':') || clean.startsWith('user-attachment')) return null
   const repoPath = clean.startsWith('projects/')

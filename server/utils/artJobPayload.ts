@@ -1,5 +1,6 @@
 import type { ArtJob } from '~/prisma/generated/prisma/client'
 import { artRequestKeyFingerprint } from './artRequestKey'
+import { asRecord } from '~/utils/artJobFields'
 
 export type ArtJobPayloadRecord = Record<string, unknown>
 
@@ -8,11 +9,6 @@ export type DecodedArtJob<T extends Pick<ArtJob, 'payload'>> = Omit<
   'payload'
 > & {
   payload: ArtJobPayloadRecord
-}
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
 }
 
 export function parseArtJobPayload(value: unknown): ArtJobPayloadRecord {

@@ -20,17 +20,10 @@ import { errorHandler } from '~/server/utils/error'
 import { requireMachineUser } from '~/server/utils/authGuard'
 import { folderPathFromImageUrl } from '~/server/utils/folderCollections'
 import { clampInt } from '~/server/utils/requestValues'
+import { labelFromSlug } from '~/server/utils/syncFolderCollection'
 
 const DEFAULT_LIMIT = 200
 const MAX_LIMIT = 1000
-
-function labelFromSlug(slug: string): string {
-  return slug
-    .split(/[-_]/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
 
 export default defineEventHandler(async (event) => {
   try {

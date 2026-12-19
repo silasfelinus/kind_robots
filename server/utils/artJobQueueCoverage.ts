@@ -37,6 +37,7 @@ import {
   getDeferredKrea2JobIds,
   tryPromoteDeferredKrea2Job,
 } from './krea2Quota'
+import { asRecord } from '~/utils/artJobFields'
 
 export const FACET_COVERAGE_FIELD_ORDER = [
   'imagePath',
@@ -67,11 +68,6 @@ type StaticDeliveryTarget = {
   targetRepo: string
   imagePath: string
   prompt: string
-}
-
-function asRecord(value: unknown): JsonRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as JsonRecord
 }
 
 function clean(value: unknown): string {

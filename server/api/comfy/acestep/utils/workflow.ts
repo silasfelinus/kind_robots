@@ -1,3 +1,4 @@
+import { resolveSeed } from '~/server/utils/comfyClient'
 // /server/api/comfy/acestep/utils/workflow.ts
 //
 // ACE-Step 1.5 turbo text-to-song graph (music-video/t-010). Pure and DB-free.
@@ -56,13 +57,6 @@ export const ACESTEP_INSTRUMENTAL_LYRICS = '[Instrumental]'
 const KEY_PATTERN = /^[A-G](?:#|b)? (?:major|minor)$/
 const LANGUAGE_PATTERN = /^[a-z]{2}$/
 const TIME_SIGNATURES: readonly AceStepTimeSignature[] = ['2', '3', '4', '6']
-
-function resolveSeed(seed?: number | null): number {
-  if (typeof seed === 'number' && Number.isFinite(seed) && seed >= 0) {
-    return Math.floor(seed)
-  }
-  return Math.floor(Math.random() * 2_147_483_647)
-}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))

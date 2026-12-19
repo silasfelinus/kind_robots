@@ -4,6 +4,7 @@ import {
   normalizeVideoOutputFormat,
   type VideoOutputFormat,
 } from '../../utils/videoOutput'
+import { resolveSeed } from '~/server/utils/comfyClient'
 
 export type ComfyWorkflow = Record<string, ComfyWorkflowNode>
 
@@ -56,13 +57,6 @@ export const LTX_DEFAULT_LORA_STRENGTH = 0.5
 export const LTX_CHECKPOINT = 'ltx/ltx-2.3-22b-dev-fp8.safetensors'
 export const LTX_TEXT_ENCODER = 'gemma_3_12B_it_fp4_mixed.safetensors'
 export const LTX_LORA = 'ltx-2.3-22b-distilled-lora-384.safetensors'
-
-function resolveSeed(seed?: number | null): number {
-  if (typeof seed === 'number' && Number.isFinite(seed) && seed >= 0) {
-    return Math.floor(seed)
-  }
-  return Math.floor(Math.random() * 2_147_483_647)
-}
 
 function clampRenderScale(value?: number | null): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 1

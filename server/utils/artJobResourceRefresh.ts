@@ -6,14 +6,10 @@ import {
   type ArtJobPayloadRecord,
 } from './artJobPayload'
 import { applyArtJobOverrides } from './artJobRetry'
+import { asRecord } from '~/utils/artJobFields'
 
 const LORA_TYPES = [ResourceType.LORA, ResourceType.LYCORIS]
 const LORA_NODE_TYPES = new Set(['LoraLoaderModelOnly', 'LoraLoader'])
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
-}
 
 function normalizeResourceIds(value: unknown): number[] {
   if (!Array.isArray(value)) return []

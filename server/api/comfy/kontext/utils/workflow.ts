@@ -10,6 +10,7 @@ import {
   normalizeLoraSelections,
   type LoraSelectionInput,
 } from '../../utils/loraChain'
+import { resolveSeed } from '~/server/utils/comfyClient'
 
 export type ComfyWorkflow = Record<string, ComfyWorkflowNode>
 
@@ -92,14 +93,6 @@ export const DEFAULT_KONTEXT_CFG = 2.5
 // Minimum denoise floor so a very high originalWeight still leaves the model
 // enough budget to actually apply the requested change.
 const MIN_IMG2IMG_DENOISE = 0.15
-
-function resolveSeed(seed?: number | null): number {
-  if (typeof seed === 'number' && Number.isFinite(seed) && seed >= 0) {
-    return Math.floor(seed)
-  }
-
-  return Math.floor(Math.random() * 2_147_483_647)
-}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))

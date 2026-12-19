@@ -12,6 +12,7 @@ import {
   type JobStatus,
   type LedgerJob,
 } from '~/utils/playbookForge/ledger'
+import { seconds } from '~/server/utils/artQueueTiming'
 
 // Playbook Forge production ledger (conductor playbook-kit t-016): what the art
 // relay has done for one playbook. A Playbook Studio game id returns its beats'
@@ -19,12 +20,6 @@ import {
 // project's job totals only. Read-only and admin-only. Render time runs from
 // the relay claiming a job to its image being saved, as in /api/admin/art-review.
 const MAX_JOBS = 5000
-
-function seconds(from?: Date | null, to?: Date | null): number | null {
-  if (!from || !to) return null
-  const value = (to.getTime() - from.getTime()) / 1000
-  return value >= 0 ? Math.round(value * 10) / 10 : null
-}
 
 export default defineEventHandler(async (event) => {
   try {

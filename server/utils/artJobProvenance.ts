@@ -4,6 +4,7 @@ import {
   parseArtJobPayload,
   type ArtJobPayloadRecord,
 } from './artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 export type ArtJobCompletionOutput = {
   filename: string
@@ -47,11 +48,6 @@ type ProvenanceOptions = {
 const TEXT_INPUT_PATTERN = /(^|_)(prompt|text)($|_)/i
 const MODEL_INPUT_PATTERN =
   /(^|_)(ckpt|checkpoint|unet|clip|vae|lora|controlnet|ipadapter|ip_adapter|upscale|model).*name($|_)/i
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
-}
 
 function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonicalize)

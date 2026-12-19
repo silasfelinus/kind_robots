@@ -5,6 +5,7 @@ import {
   parseArtJobPayload,
   type ArtJobPayloadRecord,
 } from './artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 export const KIND_ROBOTS_REPO = 'silasfelinus/kind_robots'
 
@@ -66,11 +67,6 @@ const LEGACY_ASSET_ART_DIRECTION =
 const LEGACY_CARD_COMPOSITION = /\b(?:2:3\s+portrait\s+)?card composition\b/gi
 const LEGACY_TREASURE_CARD = /\btreasure[- ]card illustration\b/gi
 const LEGACY_ABILITY_CARD = /\bability[- ]card illustration\b/gi
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
-}
 
 function unsafePath(value: string): boolean {
   return value

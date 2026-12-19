@@ -1,14 +1,10 @@
 import { resolveMaturityPrivacy } from '~/utils/maturityPrivacy'
 import type { ArtJobPayloadRecord } from './artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 type VisibilityOverrides = {
   isMature?: boolean | null
   isPublic?: boolean | null
-}
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
 }
 
 /**

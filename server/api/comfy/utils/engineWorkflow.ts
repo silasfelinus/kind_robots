@@ -10,6 +10,7 @@ import { buildFluxWorkflowFromRequest } from '../flux/utils/workflow'
 import { buildKrea2WorkflowFromRequest } from '../krea2/utils/workflow'
 import { buildFlux2KleinWorkflowFromRequest } from '../flux2/utils/workflow'
 import type { ComfyWorkflow } from './simpleCheckpointWorkflow'
+import { asRecord } from '~/utils/artJobFields'
 
 export type ImageEngine = 'comfy' | 'flux' | 'krea2' | 'flux2'
 
@@ -42,11 +43,6 @@ type RenderRequest = {
   width: number
   height: number
   seed: number | null
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as Record<string, unknown>
 }
 
 function str(value: unknown): string {

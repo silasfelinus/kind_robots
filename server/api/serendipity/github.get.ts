@@ -7,6 +7,7 @@ import {
   githubOperationsRepo,
 } from '../../utils/serendipityGithubReadiness'
 import {
+  githubOperationsIssue,
   githubOperationsList,
   githubOperationsPull,
 } from '../../utils/serendipityGithubOperations'
@@ -39,17 +40,22 @@ export default defineEventHandler(async (event) => {
       return { success: false, message: 'Repository not allowed.' }
     }
 
-    if (query.pull !== undefined) {
+    const detail = query.pull ?? query.issue
+    if (detail !== undefined) {
       if (
-        typeof query.pull !== 'string' ||
-        !/^[1-9]\d{0,9}$/.test(query.pull)
+        (query.pull !== undefined && query.issue !== undefined) ||
+        typeof detail !== 'string' ||
+        !/^[1-9]\d{0,9}$/.test(detail)
       ) {
         event.node.res.statusCode = 400
-        return { success: false, message: 'Invalid pull request number.' }
+        return { success: false, message: 'Invalid GitHub item number.' }
       }
       return {
         success: true,
-        data: await githubOperationsPull(repo, Number(query.pull), token),
+        data:
+          query.pull !== undefined
+            ? await githubOperationsPull(repo, Number(detail), token)
+            : await githubOperationsIssue(repo, Number(detail), token),
       }
     }
 

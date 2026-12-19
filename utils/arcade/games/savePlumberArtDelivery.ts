@@ -1187,7 +1187,34 @@ export const PAGODA_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// 8-2 The Pump Archives (conductor PUMP-ARCHIVES.yaml): the filing-stacks
+// backdrop, the power booth cabinet, the gilded exhibit frame and the reading
+// room plate. Booth stock, gates and exhibit rooms stay code-owned.
+export const PUMP_ARCHIVES_DELIVERY_CANDIDATES = {
+  pumpArchivesStacks: {
+    path: `${ROOT}/props/pump-archives-stacks.webp`,
+    job: 84459,
+    image: 290639,
+  },
+  pumpArchivesPowerBooth: {
+    path: `${ROOT}/props/pump-archives-power-booth.webp`,
+    job: 84460,
+    image: 290640,
+  },
+  pumpArchivesExhibitFrame: {
+    path: `${ROOT}/props/pump-archives-exhibit-frame.webp`,
+    job: 84461,
+    image: 290641,
+  },
+  pumpArchivesReadingRoom: {
+    path: `${ROOT}/props/pump-archives-reading-room.webp`,
+    job: 84462,
+    image: 290642,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   ...PAGODA_DELIVERY_CANDIDATES,
   ...BAZAAR_DELIVERY_CANDIDATES,
   ...LAUNDRY_DELIVERY_CANDIDATES,

@@ -16,10 +16,29 @@ type Pending = {
   reject: (error: Error) => void
 }
 
+export type CallSpeakerMouth = {
+  beginTurn: (
+    mode: 'cold' | 'warm',
+    clock: 'webaudio' | 'device-estimate',
+    requestedAt?: number,
+  ) => void
+  markAudible: (delayMs?: number) => void
+  playSamples: (
+    samples: Float32Array,
+    sampleRate: number,
+    position: () => number | null,
+  ) => void
+  startDevice: (text: string, rate: number) => void
+  deviceBoundary: (charIndex: number) => void
+  pause: () => void
+  endTurn: () => void
+}
+
 export function createCallSpeaker(handlers: {
   onState: (state: CallSpeakerState, engine: CallSpeakerEngine) => void
   onProgress: (percent: number) => void
   onSpeaking: (speaking: boolean) => void
+  mouth?: CallSpeakerMouth
 }) {
   let worker: Worker | null = null
   let engine: CallSpeakerEngine = 'kokoro'
@@ -29,6 +48,7 @@ export function createCallSpeaker(handlers: {
   let source: AudioBufferSourceNode | null = null
   let nextId = 1
   let generation = 0
+  let warm = false
   const pending = new Map<number, Pending>()
 
   function setState(next: CallSpeakerState) {
@@ -132,10 +152,20 @@ export function createCallSpeaker(handlers: {
       node.connect(ctx.destination)
       node.onended = () => {
         if (source === node) source = null
+        if (turn === generation) handlers.mouth?.pause()
         resolve()
       }
       source = node
+      const latency = ((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000
+      const startedAt = ctx.currentTime
+      const durationMs = buffer.duration * 1000
       node.start()
+      handlers.mouth?.markAudible(latency)
+      handlers.mouth?.playSamples(samples, sampleRate, () => {
+        if (source !== node || turn !== generation) return null
+        const position = (ctx.currentTime - startedAt) * 1000 - latency
+        return position > durationMs ? null : position
+      })
     })
   }
 
@@ -155,8 +185,20 @@ export function createCallSpeaker(handlers: {
       const utterance = new SpeechSynthesisUtterance(line)
       const voice = deviceVoice()
       if (voice) utterance.voice = voice
-      utterance.onend = () => resolve()
-      utterance.onerror = () => resolve()
+      const done = () => {
+        if (turn === generation) handlers.mouth?.pause()
+        resolve()
+      }
+      utterance.onstart = () => {
+        if (turn === generation)
+          handlers.mouth?.startDevice(line, utterance.rate)
+      }
+      utterance.onboundary = (event) => {
+        if (turn === generation && event.name === 'word')
+          handlers.mouth?.deviceBoundary(event.charIndex)
+      }
+      utterance.onend = done
+      utterance.onerror = done
       speechSynthesis.speak(utterance)
     })
   }
@@ -165,8 +207,16 @@ export function createCallSpeaker(handlers: {
     const turn = ++generation
     const sentences = splitSentences(text)
     if (!sentences.length) return
+    const requestedAt = performance.now()
     await prepare()
+    if (turn !== generation) return
     handlers.onSpeaking(true)
+    handlers.mouth?.beginTurn(
+      warm ? 'warm' : 'cold',
+      engine === 'device' ? 'device-estimate' : 'webaudio',
+      requestedAt,
+    )
+    warm = true
     try {
       if (engine === 'device') {
         for (const line of sentences) {
@@ -185,7 +235,10 @@ export function createCallSpeaker(handlers: {
         else await speakDeviceIfAvailable(sentences[index]!, turn)
       }
     } finally {
-      if (turn === generation) handlers.onSpeaking(false)
+      if (turn === generation) {
+        handlers.mouth?.endTurn()
+        handlers.onSpeaking(false)
+      }
     }
   }
 
@@ -203,6 +256,7 @@ export function createCallSpeaker(handlers: {
     }
     source = null
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
+    handlers.mouth?.endTurn()
     handlers.onSpeaking(false)
   }
 
@@ -218,6 +272,7 @@ export function createCallSpeaker(handlers: {
     worker?.terminate()
     worker = null
     ready = null
+    warm = false
     void context?.close().catch(() => undefined)
     context = null
     setState('idle')

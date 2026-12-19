@@ -23,6 +23,7 @@ import {
   bazaarArt,
   bazaarLanternFade,
   pagodaArt,
+  pumpArchivesArt,
   WINDFALL_ART,
   COTTONGEAR_ART,
   COTTONGEAR_CODE,
@@ -227,6 +228,10 @@ import {
   CAMPAIGN,
   PUMP_READING_ROOM,
   PUMP_FINAL_BOOTHS,
+  PUMP_TIDE_POOL,
+  PUMP_EXHIBITS,
+  PUMP_EXHIBIT_WIDTH,
+  PUMP_EXHIBIT_ROWS,
   PUMP_FINAL_BOOTH_ROW,
   BULWARK,
   drydockCol,
@@ -1345,7 +1350,12 @@ type Pickup = {
    * her, and is gone when the time runs out uncaught.
    */
   falling?: number
+  /** A refilling power booth (`restockingBooths`) and the ticks until it refills. */
+  booth?: true
+  restock?: number
 }
+/** Ticks before a refilling power booth stocks again after she takes it. */
+export const BOOTH_RESTOCK_TICKS = 60
 /** How long a dropped reserve power drifts before it is lost (frames). */
 export const RESERVE_DROP_FRAMES = 300
 /** Harvest Wind: how many fruit avalanche, and its timing (frames). */
@@ -4420,6 +4430,9 @@ export class PlumberRun implements ArcadeGameInstance {
                             ? 'bellows'
                             : 'tidecoat',
             taken: false,
+            ...(def.restockingBooths && spawn.kind !== 'heart'
+              ? { booth: true as const }
+              : {}),
           })
           break
         case 'cargo':
@@ -6658,8 +6671,19 @@ export class PlumberRun implements ArcadeGameInstance {
     return (
       !this.weightless &&
       (this.gurgleSurface !== null ||
-        (this.power === 'tidecoat' && this.waterAt(this.hero.y + TALL - 6)))
+        ((this.power === 'tidecoat' || this.inSiphonStalls) &&
+          this.waterAt(this.hero.y + TALL - 6)))
     )
+  }
+
+  /** Siphon Stalls: she is inside the hanging column while Wildwater lasts. */
+  private get inSiphonStalls(): boolean {
+    const column = this.wildwaterActive
+      ? this.wildwater?.siphonStalls
+      : undefined
+    if (!column) return false
+    const col = Math.floor(this.hero.x / TILE)
+    return col >= column.from && col <= column.to
   }
 
   private swim(keys: InputFrame, move: number) {
@@ -7153,7 +7177,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.waterAt(hero.y + TALL - 6) &&
       this.power !== 'tidecoat' &&
-      !this.mounted
+      !this.mounted &&
+      !this.inSiphonStalls
     ) {
       this.sound.play('pop')
       return this.die()
@@ -10942,6 +10967,12 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const { col, top, bottom } of wild.barnacles ?? [])
       for (let row = top; row <= bottom; row++)
         this.addWildwaterTile(col, row, SOLID_LADDER)
+    if (wild.siphonStalls) {
+      const { from, to, top, bottom } = wild.siphonStalls
+      for (let col = from; col <= to; col++)
+        for (let row = top; row <= bottom; row++)
+          this.addWildwaterTile(col, row, SOLID_WATER)
+    }
     if (wild.tide) {
       const { row, from, to } = wild.tide
       for (let col = from; col <= to; col++)
@@ -11921,10 +11952,16 @@ export class PlumberRun implements ArcadeGameInstance {
       playPlumberCue(this.sound, 'gear')
     }
     for (const pickup of this.pickups) {
+      if (pickup.taken && pickup.booth) {
+        if (pickup.restock) pickup.restock--
+        else pickup.taken = false
+      }
       if (pickup.taken) continue
       if (Math.abs(pickup.x - hero.x) > 15) continue
       if (pickup.y < hero.y - 10 || pickup.y > hero.y + TALL + 8) continue
+      if (pickup.booth && pickup.kind === this.power) continue
       pickup.taken = true
+      if (pickup.booth) pickup.restock = BOOTH_RESTOCK_TICKS
       this.score += 100
       if (pickup.kind === 'heart')
         this.hearts = Math.min(this.heartCapacity, this.hearts + 1)
@@ -14678,7 +14715,12 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.mode !== 'play') return input
     if (this.swimming) {
       input.held.right = true
-      input.held.a = true
+      const curtain = this.stage.code === '8-2' ? PUMP_TIDE_POOL.curtain : null
+      const col = this.hero.x / TILE
+      // Pump Archives: dive under the reading-pool curtain, then surface.
+      if (curtain && col > curtain.from - 4 && col < curtain.to + 1.5)
+        input.held.down = true
+      else input.held.a = true
       this.pilotRight = true
       this.pilotHold = 8
       return input
@@ -14786,6 +14828,20 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (hero.x > to) input.held.left = true
       else if (this.facing < 0) input.held.right = true
       else if (!this.cooldown && Math.abs(hero.vx) < 1.2) input.pressed.x = true
+      return input
+    }
+    // Pump Archives: the sealed filing panel just ahead. Face it and gust.
+    const panel = this.stormPanel
+    if (
+      panel &&
+      !this.stormPanelOpen &&
+      this.ground &&
+      this.power === 'bottled-storm' &&
+      panel.col * TILE > hero.x &&
+      panel.col * TILE - hero.x < TILE * 3
+    ) {
+      if (this.facing < 0) input.held.right = true
+      else if (!this.cooldown) input.pressed.x = true
       return input
     }
     // Echo Sluice: a shut noise gate just ahead. Stand and make a noise to
@@ -17644,6 +17700,7 @@ export class PlumberRun implements ArcadeGameInstance {
             longDropArt(this.stage.code)?.shaft ??
             laundryBackdropArt(this.stage.code, !!this.activePipeRoom) ??
             pagodaArt(this.stage.code)?.tiers ??
+            pumpArchivesArt(this.stage.code)?.stacks ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??
@@ -18281,6 +18338,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderPumpReadingRoom(g)
+    this.renderPumpExhibits(g)
+    this.renderPumpRouteBooths(g)
     this.renderPumpFinalBooths(g)
     this.renderBazaarProps(g)
     this.renderThings(g)
@@ -21441,6 +21500,13 @@ export class PlumberRun implements ArcadeGameInstance {
     const w = (room.to - room.from + 1) * TILE
     const floor = room.floor * TILE
     if (x + w < this.camera || x > this.camera + W) return
+    const art = this.pumpArt()
+    const plate = art ? stagePlate(art.reading) : null
+    if (plate) {
+      g.drawImage(plate, x, floor - 72, w, 72)
+      this.text(g, 'READING ROOM', x + w / 2, floor - 80, 11, '#fff0bb')
+      return
+    }
     g.save()
     g.fillStyle = this.highContrast ? '#182432' : '#59434e'
     g.fillRect(x, floor - 72, w, 72)
@@ -21462,6 +21528,71 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /** The Pump Archives' painted plates and props, when they are in play. */
+  private pumpArt() {
+    return !this.customLevel && !this.endless && !this.highContrast
+      ? pumpArchivesArt(this.stage.code)
+      : null
+  }
+
+  /** The painted cabinet behind each on-route power booth of 8-2. */
+  private renderPumpRouteBooths(g: CanvasRenderingContext2D) {
+    const art = this.pumpArt()
+    if (!art) return
+    for (const pickup of this.pickups) {
+      if (!pickup.booth || pickup.falling !== undefined) continue
+      const col = Math.floor(pickup.x / TILE)
+      if (PUMP_FINAL_BOOTHS.some((booth) => booth.col === col)) continue
+      if (pickup.x + TILE < this.camera || pickup.x - TILE > this.camera + W)
+        continue
+      const floor = pickup.y + 8
+      if (this.solidAt(col, Math.floor(floor / TILE)) === 0) continue
+      drawSprite(g, art.booth, pickup.x, floor, 40, { alpha: 0.9 })
+    }
+  }
+
+  /** Gilded frames on the three exhibit doors and around each exhibit room. */
+  private renderPumpExhibits(g: CanvasRenderingContext2D) {
+    if (this.stage.code !== '8-2') return
+    g.save()
+    for (const exhibit of PUMP_EXHIBITS) {
+      const door = exhibit.door * TILE
+      if (door + TILE * 2 > this.camera && door - TILE < this.camera + W) {
+        const left = door - TILE + 3
+        const top = 13 * TILE + 2
+        const w = TILE * 3 - 6
+        const h = 17 * TILE - top
+        const art = this.pumpArt()
+        if (!(art && drawSprite(g, art.frame, door + TILE / 2, 17 * TILE, h))) {
+          g.strokeStyle = this.highContrast ? '#fff' : '#d9a845'
+          g.lineWidth = 4
+          g.strokeRect(left, top, w, h)
+          g.strokeStyle = '#7a4f1d'
+          g.lineWidth = 1
+          g.strokeRect(left + 4, top + 4, w - 8, h - 4)
+        }
+        this.text(g, exhibit.course, door + TILE / 2, top - 4, 9, '#fff0bb')
+      }
+      const room = exhibit.room * TILE
+      const width = PUMP_EXHIBIT_WIDTH * TILE
+      if (room + width < this.camera || room > this.camera + W) continue
+      const top = (PUMP_EXHIBIT_ROWS.top + 1) * TILE
+      const bottom = PUMP_EXHIBIT_ROWS.bottom * TILE - TILE
+      g.strokeStyle = this.highContrast ? '#fff' : '#d9a845'
+      g.lineWidth = 3
+      g.strokeRect(room + TILE + 2, top + 2, width - TILE * 2 - 4, bottom - top)
+      this.text(
+        g,
+        `EXHIBIT ${exhibit.course} · ${exhibit.title}`,
+        room + width / 2,
+        top + 12,
+        9,
+        '#fff0bb',
+      )
+    }
+    g.restore()
+  }
+
   private renderPumpFinalBooths(g: CanvasRenderingContext2D) {
     if (this.stage.code !== '8-2') return
     const floor = (PUMP_FINAL_BOOTH_ROW + 1) * TILE
@@ -21469,8 +21600,11 @@ export class PlumberRun implements ArcadeGameInstance {
       const x = (booth.col + 0.5) * TILE
       if (x + TILE < this.camera || x - TILE > this.camera + W) continue
       const broken = booth.stock === null
-      g.fillStyle = this.highContrast ? '#111' : '#403648'
-      g.fillRect(x - 14, floor - 57, 28, 55)
+      const art = this.pumpArt()
+      if (!(art && drawSprite(g, art.booth, x, floor - 2, 55))) {
+        g.fillStyle = this.highContrast ? '#111' : '#403648'
+        g.fillRect(x - 14, floor - 57, 28, 55)
+      }
       g.strokeStyle = broken ? '#ff9b8d' : '#f4d17c'
       g.lineWidth = 2
       g.strokeRect(x - 14, floor - 57, 28, 55)
@@ -21478,7 +21612,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (broken) {
         this.text(g, '×', x, floor - 18, 23, '#ff9b8d')
         this.text(g, 'BROKEN BELLOWS', x, floor - 70, 10, '#ffb7a8')
-        this.text(g, 'CHECK RESERVE', x, floor - 83, 9, '#fff0bb')
+        this.text(g, 'BAY 4 HAS BELLOWS', x, floor - 83, 9, '#fff0bb')
       }
     }
   }
@@ -23497,6 +23631,34 @@ export class PlumberRun implements ArcadeGameInstance {
         'SWIM UP TO THE PEARL',
         ((from + to + 1) / 2) * TILE,
         y + 18,
+        10,
+        '#99f5ff',
+      )
+    }
+    if (wild.siphonStalls) {
+      const { from, to, top, bottom } = wild.siphonStalls
+      const left = from * TILE
+      const width = (to + 1 - from) * TILE
+      const height = (bottom + 1 - top) * TILE
+      g.fillStyle = 'rgba(150, 230, 255, 0.35)'
+      for (let k = 0; k < 8; k++) {
+        const rise = (k * 53 + this.tick * 1.3) % height
+        g.fillRect(left + ((k * 19) % width), (bottom + 1) * TILE - rise, 3, 3)
+      }
+      g.strokeStyle = '#a2eeff'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = left; x <= left + width; x += 4) {
+        const wave = top * TILE + Math.sin(x / 6 + this.tick / 8) * 1.5
+        if (x === left) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'SWIM UP TO THE PEARL',
+        left + width / 2,
+        (bottom - 3) * TILE,
         10,
         '#99f5ff',
       )

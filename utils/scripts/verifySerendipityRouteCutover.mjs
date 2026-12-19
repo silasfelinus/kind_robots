@@ -4,10 +4,21 @@ import {
   visemeAtAudioTime,
 } from '../serendipityViseme.ts'
 import {
+  visemesFromSamples,
+  visemesFromText,
+  reanchorDeviceTimeline,
+  mouthOpenness,
+} from '../serendipityAudioVisemes.ts'
+import {
   companionMotionPilot,
   validMotionMetadata,
 } from '../serendipityMotionPilot.ts'
-import { startChatTiming, observeChatTiming, interruptChatTiming, observeAutomaticSpeechStart } from '../serendipityChatTiming.ts'
+import {
+  startChatTiming,
+  observeChatTiming,
+  interruptChatTiming,
+  observeAutomaticSpeechStart,
+} from '../serendipityChatTiming.ts'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {
@@ -127,7 +138,10 @@ assert.match(voiceLab, /to="\/admin\/serendipity"/)
 assert.match(voiceLab, /href: '\/admin\/serendipity'/)
 assert.doesNotMatch(voiceLab, /(?:to="|href: ')\/serendipity-voice/)
 
-assert.match(boundary, /`\/admin\/serendipity` is the canonical Serendipity product route/)
+assert.match(
+  boundary,
+  /`\/admin\/serendipity` is the canonical Serendipity product route/,
+)
 assert.match(boundary, /`\/serendipity-voice` must not remain as a route/)
 
 const store = fs.readFileSync('stores/serendipityVoiceStore.ts', 'utf8')
@@ -851,6 +865,121 @@ assert.throws(() =>
     3,
   ),
 )
+const sharedLibrary = {
+  id: 'folder-books',
+  label: 'Books',
+  kinds: ['image', 'video', 'audio', 'model', 'document', 'hologram'],
+  layout: 'files',
+  posters: false,
+}
+assert.deepEqual(
+  parseMediaLibraries(
+    {
+      actorId: 3,
+      libraries: [
+        mediaLibrary,
+        sharedLibrary,
+        { id: 'future', label: 'Future', kinds: ['hologram'] },
+      ],
+    },
+    3,
+  ),
+  [
+    mediaLibrary,
+    {
+      id: 'folder-books',
+      label: 'Books',
+      kinds: ['image', 'video', 'audio', 'model', 'document'],
+    },
+  ],
+)
+assert.throws(() =>
+  parseMediaLibraries(
+    { actorId: 3, libraries: [{ ...sharedLibrary, kinds: ['../audio'] }] },
+    3,
+  ),
+)
+const books = parseMediaLibraries(
+  { actorId: 3, libraries: [sharedLibrary] },
+  3,
+)[0]
+const comicItem = {
+  id: 'e'.repeat(64),
+  kind: 'document',
+  name: 'Issue 1.cbz',
+  folder: 'b'.repeat(64),
+  bytes: 4096,
+  document: { format: 'cbz', pages: 24 },
+}
+const modelItem = {
+  id: 'f'.repeat(64),
+  kind: 'model',
+  name: 'chair.glb',
+  folder: 'b'.repeat(64),
+  bytes: 2048,
+}
+assert.deepEqual(
+  parseMediaPage(
+    {
+      library: sharedLibrary,
+      revision: 'c'.repeat(64),
+      items: [comicItem, modelItem],
+      total: 2,
+      nextOffset: null,
+    },
+    books,
+    0,
+  ).items,
+  [comicItem, modelItem],
+)
+for (const bad of [
+  { ...comicItem, document: { format: 'docx' } },
+  { ...comicItem, document: { format: 'pdf', pages: 3 } },
+  { ...comicItem, document: { format: 'cbz', pages: 0 } },
+  { ...comicItem, document: { format: 'cbz', path: '/books' } },
+  { ...comicItem, document: undefined },
+  { ...modelItem, document: { format: 'pdf' } },
+  { ...comicItem, kind: 'hologram' },
+]) {
+  assert.throws(() =>
+    parseMediaPage(
+      {
+        library: sharedLibrary,
+        revision: 'c'.repeat(64),
+        items: [bad],
+        total: 1,
+        nextOffset: null,
+      },
+      books,
+      0,
+    ),
+  )
+}
+assert.throws(() =>
+  parseMediaPage(
+    {
+      library: sharedLibrary,
+      revision: 'c'.repeat(64),
+      items: [comicItem],
+      total: 1,
+      nextOffset: null,
+    },
+    mediaLibrary,
+    0,
+  ),
+)
+assert.deepEqual(mediaDiscovery('find comics Saga'), {
+  query: 'Saga',
+  kind: 'document',
+})
+assert.deepEqual(mediaDiscovery('Serendipity, find 3D models dragon'), {
+  query: 'dragon',
+  kind: 'model',
+})
+assert.deepEqual(mediaDiscovery('find books Moby Dick'), {
+  query: 'Moby Dick',
+  kind: 'document',
+})
 const mediaItem = {
   id: 'a'.repeat(64),
   kind: 'audio',
@@ -1133,6 +1262,74 @@ assert.deepEqual(buildVisemeTimeline([], 100), [
   { pose: 'rest', startMs: 0, endMs: 100 },
 ])
 
+const audioRate = 24000
+const audioSegment = (ms, wave) =>
+  Array.from({ length: (audioRate * ms) / 1000 }, (_, index) =>
+    wave(index / audioRate),
+  )
+let audioSeed = 7
+const audioNoise = () => {
+  audioSeed = (audioSeed * 16807) % 2147483647
+  return (audioSeed / 2147483647) * 2 - 1
+}
+const spokenAudio = new Float32Array([
+  ...audioSegment(200, () => 0),
+  ...audioSegment(200, (t) => 0.5 * Math.sin(2 * Math.PI * 300 * t)),
+  ...audioSegment(200, (t) => 0.4 * Math.sin(2 * Math.PI * 900 * t)),
+  ...audioSegment(200, (t) => 0.4 * Math.sin(2 * Math.PI * 2200 * t)),
+  ...audioSegment(200, () => 0.2 * audioNoise()),
+  ...audioSegment(200, () => 0),
+])
+const audioTimeline = visemesFromSamples(spokenAudio, audioRate)
+assert.equal(audioTimeline[0].startMs, 0)
+assert.equal(audioTimeline.at(-1).endMs, 1200)
+for (let index = 1; index < audioTimeline.length; index++) {
+  assert.equal(audioTimeline[index].startMs, audioTimeline[index - 1].endMs)
+  assert.notEqual(audioTimeline[index].pose, audioTimeline[index - 1].pose)
+}
+for (const [ms, pose] of [
+  [100, 'rest'],
+  [300, 'round'],
+  [500, 'open'],
+  [700, 'wide'],
+  [900, 'teeth'],
+  [1100, 'rest'],
+])
+  assert.equal(visemeAtAudioTime(audioTimeline, ms, true), pose)
+assert.equal(visemeAtAudioTime(audioTimeline, 500, false), 'rest')
+assert.deepEqual(visemesFromSamples(new Float32Array(2400), audioRate), [
+  { pose: 'rest', startMs: 0, endMs: 100 },
+])
+assert.throws(() => visemesFromSamples(new Float32Array(), audioRate))
+assert.throws(() => visemesFromSamples(spokenAudio, 100))
+assert.throws(() => visemesFromSamples(new Float32Array(8000 * 121), 8000))
+assert.ok(mouthOpenness('open') > mouthOpenness('round'))
+assert.equal(mouthOpenness('closed'), 0)
+
+const deviceTimeline = visemesFromText('Hello, mom!', 0, 65)
+assert.equal(deviceTimeline.at(-1).endMs, 715)
+assert.equal(visemeAtAudioTime(deviceTimeline, 10, true), 'open')
+assert.equal(visemeAtAudioTime(deviceTimeline, 400, true), 'rest')
+assert.equal(visemeAtAudioTime(deviceTimeline, 470, true), 'closed')
+const reanchored = reanchorDeviceTimeline(
+  deviceTimeline,
+  'Hello, mom!',
+  7,
+  600,
+  65,
+)
+assert.equal(visemeAtAudioTime(reanchored, 560, true), 'round')
+assert.equal(visemeAtAudioTime(reanchored, 610, true), 'closed')
+assert.equal(reanchored.at(-1).endMs, 860)
+for (let index = 1; index < reanchored.length; index++)
+  assert.equal(reanchored[index].startMs, reanchored[index - 1].endMs)
+assert.deepEqual(
+  reanchorDeviceTimeline(deviceTimeline, 'Hello, mom!', 99, 600, 65),
+  deviceTimeline,
+)
+assert.throws(() => visemesFromText('hi', -1, 65))
+assert.throws(() => visemesFromText('hi', 0, 0))
+
 const savedDevice = {
   subject: { kind: 'assistant', id: 'serendipity' },
   engine: { kind: 'device', voiceId: 'local' },
@@ -1184,14 +1381,23 @@ const timingReceipt = observeChatTiming(timingInitial, 7, 'receipt', 120)
 const timingText = observeChatTiming(timingReceipt, 7, 'text', 150)
 assert.equal(timingText.interrupted, false)
 assert.equal(observeAutomaticSpeechStart(timingText, 7, 160, false), timingText)
-assert.equal(observeAutomaticSpeechStart(timingText, 7, 160, true).speechStart, 60)
+assert.equal(
+  observeAutomaticSpeechStart(timingText, 7, 160, true).speechStart,
+  60,
+)
 assert.equal(observeAutomaticSpeechStart(timingText, 8, 160, true), timingText)
-assert.equal(observeAutomaticSpeechStart(timingReceipt, 7, 160, true), timingReceipt)
+assert.equal(
+  observeAutomaticSpeechStart(timingReceipt, 7, 160, true),
+  timingReceipt,
+)
 const resumedTiming = interruptChatTiming(timingText)
 assert.equal(resumedTiming.interrupted, true)
 assert.equal(resumedTiming.traceId, timingText.traceId)
 assert.equal(interruptChatTiming(resumedTiming), resumedTiming)
-assert.equal(observeAutomaticSpeechStart(resumedTiming, 7, 5000, true).interrupted, true)
+assert.equal(
+  observeAutomaticSpeechStart(resumedTiming, 7, 5000, true).interrupted,
+  true,
+)
 assert.match(chatStore, /timing.value = interruptChatTiming\(timing.value\)/)
 assert.match(component, /not an uninterrupted latency sample/)
 assert.match(component, /Automatic speech event/)

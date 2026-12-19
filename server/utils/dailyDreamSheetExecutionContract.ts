@@ -8,11 +8,11 @@ import {
   type FrozenDailyDreamRun,
 } from './dailyDreamChainRunContract'
 import {
-  isChainedSheetRecipe,
+  isChainedMaterializeRecipe,
   readMaterializeSnapshot,
   type MaterializeExecution,
 } from './dailyDreamMaterializeContract'
-import { isMeshRecipe } from './dailyDreamMeshContract'
+import { isMeshRecipe, meshRecipeShape } from './dailyDreamMeshContract'
 import type { DreamDerivativeReceipt } from './dailyDreamDerivativeReceipt'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import {
@@ -61,8 +61,12 @@ const digest = (value: unknown) =>
 /** First live execution slice: one direct character-sheet step, no implicit
  * review bypass or unimplemented ingredient/mesh/scene operations. */
 export function directSheetPlan(snapshot: SheetSnapshot) {
-  if (isChainedSheetRecipe(snapshot.recipe)) return chainedSheetPlan(snapshot)
-  if (isMeshRecipe(snapshot.recipe)) return meshReferencePlan(snapshot)
+  if (isChainedMaterializeRecipe(snapshot.recipe))
+    return chainedSheetPlan(snapshot)
+  const mesh = meshRecipeShape(snapshot.recipe)
+  // An object run meshes its own art: it has no reference views to render.
+  if (mesh?.subject === 'reward') invalidSheetRun()
+  if (mesh) return meshReferencePlan(snapshot)
   const step = snapshot.recipe.steps[0]
   const source = snapshot.recipe.sources[0]
   if (
@@ -135,10 +139,12 @@ function chainedSheetPlan(snapshot: SheetSnapshot) {
         adopted.map((unit) => unit.entityId),
       )
     : []
+  // A chained 3D run also owes one mesh per reference view.
+  const meshes = isMeshRecipe(snapshot.recipe) ? units.length : 0
   if (
     ready &&
     (!units.length ||
-      units.length + pitches !== snapshot.maxArtifacts ||
+      units.length + pitches + meshes !== snapshot.maxArtifacts ||
       units.length > 20 ||
       pitches > 5)
   )
@@ -196,7 +202,7 @@ export function readSheetSnapshot(row: {
     ) !== row.requestDigest
   )
     invalidSheetRun()
-  const chained = isChainedSheetRecipe(snapshot.recipe)
+  const chained = isChainedMaterializeRecipe(snapshot.recipe)
   // The adoption ledger that names a chained run's characters is validated
   // by its own contract before any view is planned from it.
   if (chained) readMaterializeSnapshot(row)

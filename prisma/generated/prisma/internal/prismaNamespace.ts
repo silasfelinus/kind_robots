@@ -580,6 +580,9 @@ export const ModelName = {
   DailyDreamOutput: 'DailyDreamOutput',
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
+  GlobalOverridePreset: 'GlobalOverridePreset',
+  GlobalOverrideState: 'GlobalOverrideState',
+  GlobalOverrideAudit: 'GlobalOverrideAudit',
   DailyDreamArtSet: 'DailyDreamArtSet',
   DailyDreamFeedback: 'DailyDreamFeedback',
   DailyDreamPitchReaction: 'DailyDreamPitchReaction',
@@ -612,7 +615,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "dailyDreamRecipeRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "dailyDreamRecipeRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -12694,6 +12697,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GlobalOverridePreset: {
+      payload: Prisma.$GlobalOverridePresetPayload<ExtArgs>
+      fields: Prisma.GlobalOverridePresetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GlobalOverridePresetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GlobalOverridePresetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        findFirst: {
+          args: Prisma.GlobalOverridePresetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GlobalOverridePresetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        findMany: {
+          args: Prisma.GlobalOverridePresetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>[]
+        }
+        create: {
+          args: Prisma.GlobalOverridePresetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        createMany: {
+          args: Prisma.GlobalOverridePresetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GlobalOverridePresetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        update: {
+          args: Prisma.GlobalOverridePresetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        deleteMany: {
+          args: Prisma.GlobalOverridePresetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GlobalOverridePresetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GlobalOverridePresetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverridePresetPayload>
+        }
+        aggregate: {
+          args: Prisma.GlobalOverridePresetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGlobalOverridePreset>
+        }
+        groupBy: {
+          args: Prisma.GlobalOverridePresetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverridePresetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GlobalOverridePresetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverridePresetCountAggregateOutputType> | number
+        }
+      }
+    }
+    GlobalOverrideState: {
+      payload: Prisma.$GlobalOverrideStatePayload<ExtArgs>
+      fields: Prisma.GlobalOverrideStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GlobalOverrideStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GlobalOverrideStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        findFirst: {
+          args: Prisma.GlobalOverrideStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GlobalOverrideStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        findMany: {
+          args: Prisma.GlobalOverrideStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>[]
+        }
+        create: {
+          args: Prisma.GlobalOverrideStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        createMany: {
+          args: Prisma.GlobalOverrideStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GlobalOverrideStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        update: {
+          args: Prisma.GlobalOverrideStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.GlobalOverrideStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GlobalOverrideStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GlobalOverrideStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideStatePayload>
+        }
+        aggregate: {
+          args: Prisma.GlobalOverrideStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGlobalOverrideState>
+        }
+        groupBy: {
+          args: Prisma.GlobalOverrideStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverrideStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GlobalOverrideStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverrideStateCountAggregateOutputType> | number
+        }
+      }
+    }
+    GlobalOverrideAudit: {
+      payload: Prisma.$GlobalOverrideAuditPayload<ExtArgs>
+      fields: Prisma.GlobalOverrideAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GlobalOverrideAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GlobalOverrideAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.GlobalOverrideAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GlobalOverrideAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        findMany: {
+          args: Prisma.GlobalOverrideAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>[]
+        }
+        create: {
+          args: Prisma.GlobalOverrideAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        createMany: {
+          args: Prisma.GlobalOverrideAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GlobalOverrideAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        update: {
+          args: Prisma.GlobalOverrideAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.GlobalOverrideAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GlobalOverrideAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GlobalOverrideAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlobalOverrideAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.GlobalOverrideAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGlobalOverrideAudit>
+        }
+        groupBy: {
+          args: Prisma.GlobalOverrideAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverrideAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GlobalOverrideAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlobalOverrideAuditCountAggregateOutputType> | number
+        }
+      }
+    }
     DailyDreamArtSet: {
       payload: Prisma.$DailyDreamArtSetPayload<ExtArgs>
       fields: Prisma.DailyDreamArtSetFieldRefs
@@ -17292,6 +17493,57 @@ export const SerendipityCommandScalarFieldEnum = {
 export type SerendipityCommandScalarFieldEnum = (typeof SerendipityCommandScalarFieldEnum)[keyof typeof SerendipityCommandScalarFieldEnum]
 
 
+export const GlobalOverridePresetScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  audience: 'audience',
+  durationMinutes: 'durationMinutes',
+  message: 'message',
+  settings: 'settings',
+  revision: 'revision',
+  retiredAt: 'retiredAt',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GlobalOverridePresetScalarFieldEnum = (typeof GlobalOverridePresetScalarFieldEnum)[keyof typeof GlobalOverridePresetScalarFieldEnum]
+
+
+export const GlobalOverrideStateScalarFieldEnum = {
+  id: 'id',
+  revision: 'revision',
+  presetId: 'presetId',
+  name: 'name',
+  audience: 'audience',
+  message: 'message',
+  settings: 'settings',
+  durationMinutes: 'durationMinutes',
+  appliedById: 'appliedById',
+  appliedAt: 'appliedAt',
+  expiresAt: 'expiresAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GlobalOverrideStateScalarFieldEnum = (typeof GlobalOverrideStateScalarFieldEnum)[keyof typeof GlobalOverrideStateScalarFieldEnum]
+
+
+export const GlobalOverrideAuditScalarFieldEnum = {
+  id: 'id',
+  operation: 'operation',
+  actorId: 'actorId',
+  presetId: 'presetId',
+  previousRevision: 'previousRevision',
+  revision: 'revision',
+  expired: 'expired',
+  snapshot: 'snapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type GlobalOverrideAuditScalarFieldEnum = (typeof GlobalOverrideAuditScalarFieldEnum)[keyof typeof GlobalOverrideAuditScalarFieldEnum]
+
+
 export const DailyDreamArtSetScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -19571,6 +19823,31 @@ export const SerendipityCommandOrderByRelevanceFieldEnum = {
 export type SerendipityCommandOrderByRelevanceFieldEnum = (typeof SerendipityCommandOrderByRelevanceFieldEnum)[keyof typeof SerendipityCommandOrderByRelevanceFieldEnum]
 
 
+export const GlobalOverridePresetOrderByRelevanceFieldEnum = {
+  name: 'name',
+  audience: 'audience',
+  message: 'message'
+} as const
+
+export type GlobalOverridePresetOrderByRelevanceFieldEnum = (typeof GlobalOverridePresetOrderByRelevanceFieldEnum)[keyof typeof GlobalOverridePresetOrderByRelevanceFieldEnum]
+
+
+export const GlobalOverrideStateOrderByRelevanceFieldEnum = {
+  name: 'name',
+  audience: 'audience',
+  message: 'message'
+} as const
+
+export type GlobalOverrideStateOrderByRelevanceFieldEnum = (typeof GlobalOverrideStateOrderByRelevanceFieldEnum)[keyof typeof GlobalOverrideStateOrderByRelevanceFieldEnum]
+
+
+export const GlobalOverrideAuditOrderByRelevanceFieldEnum = {
+  operation: 'operation'
+} as const
+
+export type GlobalOverrideAuditOrderByRelevanceFieldEnum = (typeof GlobalOverrideAuditOrderByRelevanceFieldEnum)[keyof typeof GlobalOverrideAuditOrderByRelevanceFieldEnum]
+
+
 export const DailyDreamArtSetOrderByRelevanceFieldEnum = {
   requestKey: 'requestKey'
 } as const
@@ -20681,6 +20958,9 @@ export type GlobalOmitConfig = {
   dailyDreamOutput?: Prisma.DailyDreamOutputOmit
   dailyDreamPitch?: Prisma.DailyDreamPitchOmit
   serendipityCommand?: Prisma.SerendipityCommandOmit
+  globalOverridePreset?: Prisma.GlobalOverridePresetOmit
+  globalOverrideState?: Prisma.GlobalOverrideStateOmit
+  globalOverrideAudit?: Prisma.GlobalOverrideAuditOmit
   dailyDreamArtSet?: Prisma.DailyDreamArtSetOmit
   dailyDreamFeedback?: Prisma.DailyDreamFeedbackOmit
   dailyDreamPitchReaction?: Prisma.DailyDreamPitchReactionOmit

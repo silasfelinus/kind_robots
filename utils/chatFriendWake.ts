@@ -16,6 +16,7 @@ export const CHAT_WAKE_RESTART_LIMIT = 30
 export const CHAT_WAKE_RESTART_WINDOW_MS = 60_000
 export const CHAT_WAKE_ACTION_SHOW_MS = 6000
 export const CHAT_WAKE_LANG = 'en-US'
+export const CHAT_CONVERSATION_QUIET_MS = 45_000
 
 export type WakeSource = 'host' | 'alias'
 
@@ -368,6 +369,25 @@ export function isHangUpPhrase(text: string): boolean {
   return /^(hang up|end the call|end call|hang up the phone)$/.test(rest)
 }
 
+/** In conversation mode a whole turn that only says goodbye ends the call,
+ * so the person never has to say the wake word or "hang up" to finish. */
+export function isGoodbyePhrase(text: string): boolean {
+  if (isHangUpPhrase(text)) return true
+  const phrase = trimEnd(normalizePhrase(text).split(' ').filter(Boolean))
+  if (!phrase.length) return false
+  let start = 0
+  if (phrase[0] === 'okay' || phrase[0] === 'ok') start = 1
+  if (phrase[start] === 'thanks' || phrase[start] === 'thank') {
+    start++
+    if (phrase[start] === 'you') start++
+  }
+  const rest = phrase.slice(start)
+  if (rest.length && hostWordsAt(rest, rest.length - 1) === 1) rest.pop()
+  return /^(goodbye|good bye|bye|bye bye|bye for|that all|that is all|talk to you later|talk later|see you|see you later|good night|goodnight|stop the conversation|end the conversation)$/.test(
+    rest.join(' '),
+  )
+}
+
 /** Continuous recognition ends on long silence and is restarted; too many
  * restarts in a minute means the device is refusing, so listening stops. */
 export function canRestart(history: readonly number[], now: number): boolean {
@@ -397,4 +417,8 @@ export function pickChanceEncounter<
 
 export function wakeSettingKey(userId: number): string {
   return 'chat-friend:wake:' + userId
+}
+
+export function conversationSettingKey(userId: number): string {
+  return 'chat-friend:conversation:' + userId
 }

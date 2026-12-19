@@ -5,11 +5,17 @@
 // then connects. The caller's words are recognized on their own device, sent
 // as text turns, and the partner's replies are spoken on the device with
 // Kokoro. startCall(threadId) is also the wake word's entry point, and saying
-// "hang up" as a whole turn ends the call.
+// "hang up" as a whole turn ends the call. A conversation call (the wake
+// word's conversation mode) is always hands-free, sends the words said with
+// the wake word as its first turn once it connects, ends on a goodbye, and
+// hangs up on its own after a quiet stretch so art gets the GPU back. While
+// the Windows Serendipity app is connected, a call holds that app's
+// microphone lease so the two never listen at the same time.
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { performFetch } from '@/stores/utils'
 import {
@@ -32,7 +38,16 @@ import {
   type ChatCallVoice,
 } from '@/utils/chatFriendCall'
 import type { LocalSpeechStatus } from '@/utils/serendipityLocalSpeech'
-import { isHangUpPhrase } from '@/utils/chatFriendWake'
+import {
+  CHAT_CONVERSATION_QUIET_MS,
+  isGoodbyePhrase,
+  isHangUpPhrase,
+} from '@/utils/chatFriendWake'
+import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
+import {
+  BrowserListenerLease,
+  LeaseRequestError,
+} from '@/utils/serendipityBrowserListener'
 
 export type ChatCallState = {
   id: number
@@ -49,6 +64,11 @@ export type ChatCallState = {
 }
 
 export type CallTalkMode = 'push' | 'hands-free'
+
+export type StartCallOptions = {
+  conversation?: boolean
+  opening?: string
+}
 
 type CallPoll = {
   call: ChatCallState
@@ -79,12 +99,18 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
   const speechStatus = ref<LocalSpeechStatus | 'checking'>('checking')
   const mode = ref<CallTalkMode>('push')
   const sendingTurn = ref(false)
+  const conversation = ref(false)
+  const handsFreeCall = ref(false)
+  const opening = ref('')
+  const micShared = ref(true)
   const speaker = shallowRef<CallSpeaker | null>(null)
   const listener = shallowRef<CallListener | null>(null)
   const spoken = new Set<number>()
   let pollTimer: ReturnType<typeof setTimeout> | null = null
   let lastSeen = 0
   let generation = 0
+  let quietSince = 0
+  let micLease: BrowserListenerLease | null = null
 
   const phase = computed(() => {
     if (starting.value) return 'starting'
@@ -116,6 +142,9 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     )
   })
   const voices = CHAT_CALL_VOICES
+  const talkMode = computed<CallTalkMode>(() =>
+    handsFreeCall.value ? 'hands-free' : mode.value,
+  )
 
   function ensureSpeaker() {
     if (speaker.value) return speaker.value
@@ -127,13 +156,14 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
       onProgress: (percent) => {
         voiceProgress.value = percent
       },
+      mouth: useSerendipityMouthStore(),
       onSpeaking: (next) => {
         const was = speaking.value
         speaking.value = next
         if (
           was &&
           !next &&
-          mode.value === 'hands-free' &&
+          talkMode.value === 'hands-free' &&
           phase.value === 'connected'
         )
           void listen()
@@ -147,6 +177,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     listener.value = createCallListener({
       onHeard: (text) => {
         heard.value = text
+        if (text) quietSince = 0
       },
       onTurn: (text) => {
         void sendTurn(text)
@@ -177,6 +208,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
 
   function setMode(next: CallTalkMode) {
     mode.value = next
+    handsFreeCall.value = false
     const id = user.user?.id
     if (import.meta.client && id)
       try {
@@ -258,19 +290,106 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
       finish(response.data.call.endReason)
       return
     }
+    if (response.data.call.status === 'CONNECTED' && opening.value) {
+      const first = opening.value
+      opening.value = ''
+      void sendTurn(first).then(() => {
+        if (live.value && !pollTimer) schedulePoll()
+      })
+      return
+    }
     if (
       wasRinging &&
       response.data.call.status === 'CONNECTED' &&
-      mode.value === 'hands-free' &&
+      talkMode.value === 'hands-free' &&
       !speaking.value
     )
       void listen()
+    if (await endedQuietly()) return
     schedulePoll()
+  }
+
+  function quiet() {
+    return (
+      phase.value === 'connected' &&
+      !thinking.value &&
+      !speaking.value &&
+      !sendingTurn.value &&
+      !heard.value &&
+      !opening.value
+    )
+  }
+
+  async function endedQuietly() {
+    if (!conversation.value || !micShared.value || !quiet()) {
+      quietSince = 0
+      return false
+    }
+    const now = Date.now()
+    if (!quietSince) quietSince = now
+    if (now - quietSince < CHAT_CONVERSATION_QUIET_MS) return false
+    await hangUp()
+    return true
+  }
+
+  async function releaseMic() {
+    const held = micLease
+    micLease = null
+    micShared.value = true
+    await held?.end()
+  }
+
+  async function acquireMic(
+    transport: Parameters<typeof BrowserListenerLease.acquire>[0],
+    boot: string,
+  ) {
+    try {
+      return await BrowserListenerLease.acquire(transport, boot)
+    } catch (error) {
+      if (!(error instanceof LeaseRequestError) || error.status !== 409)
+        throw error
+      await new Promise((resolve) => setTimeout(resolve, 800))
+      return BrowserListenerLease.acquire(transport, boot)
+    }
+  }
+
+  async function shareMic(session: number) {
+    const voiceStore = useSerendipityVoiceStore()
+    const transport = voiceStore.leaseTransport()
+    const boot = voiceStore.currentBootId()
+    if (!transport || !boot) return
+    try {
+      const granted = await acquireMic(transport, boot)
+      if (session !== generation || !live.value) {
+        await granted.end()
+        return
+      }
+      micLease = granted
+      micShared.value = true
+      granted.onLost(() => {
+        if (micLease !== granted || session !== generation) return
+        micLease = null
+        micShared.value = false
+        listener.value?.cancel()
+        problem.value =
+          'The Windows Serendipity app needed the microphone. Typing works.'
+      })
+    } catch (error) {
+      if (session !== generation) return
+      micShared.value = false
+      problem.value =
+        error instanceof LeaseRequestError && error.status === 409
+          ? 'The Windows Serendipity app is listening, so this call uses typing.'
+          : 'Could not share the microphone with the Windows Serendipity app.'
+    }
   }
 
   function resetCall() {
     generation++
     stopPolling()
+    void releaseMic()
+    quietSince = 0
+    opening.value = ''
     turns.value = []
     spoken.clear()
     lastSeen = 0
@@ -282,6 +401,9 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
 
   function finish(reason: string | null) {
     stopPolling()
+    opening.value = ''
+    quietSince = 0
+    void releaseMic()
     listener.value?.dispose()
     listener.value = null
     listening.value = false
@@ -292,12 +414,15 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     void chat.refreshActive()
   }
 
-  async function startCall(threadId?: number) {
+  async function startCall(threadId?: number, options: StartCallOptions = {}) {
     const id = threadId ?? chat.active?.thread.id
     if (!id || starting.value || live.value) return false
     if (chat.active?.thread.id !== id) await chat.openThread(id)
     resetCall()
     loadMode()
+    conversation.value = options.conversation === true
+    handsFreeCall.value = conversation.value
+    const session = generation
     starting.value = true
     try {
       const speakerReady = ensureSpeaker()
@@ -314,6 +439,8 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
         return false
       }
       adopt(response.data.call)
+      opening.value = (options.opening ?? '').replace(/\s+/g, ' ').trim()
+      await shareMic(session)
     } finally {
       starting.value = false
     }
@@ -325,6 +452,9 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     if (call.value?.id === callId && live.value) return
     resetCall()
     loadMode()
+    conversation.value = false
+    handsFreeCall.value = false
+    const session = generation
     call.value = {
       id: callId,
       threadId: chat.active?.thread.id ?? 0,
@@ -342,13 +472,15 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     void ensureSpeaker().prepare()
     void checkSpeech()
     await poll(true)
+    if (live.value) await shareMic(session)
   }
 
   async function listen() {
     if (phase.value !== 'connected' || sendingTurn.value) return false
+    if (!micShared.value) return false
     if (speaking.value) speaker.value?.stop()
     problem.value = ''
-    return ensureListener().start(mode.value)
+    return ensureListener().start(talkMode.value)
   }
 
   function sendHeard() {
@@ -359,10 +491,13 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     const current = call.value
     const content = text.replace(/\s+/g, ' ').trim()
     if (!current || phase.value !== 'connected' || !content) return false
-    if (isHangUpPhrase(content)) {
+    if (
+      conversation.value ? isGoodbyePhrase(content) : isHangUpPhrase(content)
+    ) {
       await hangUp()
       return true
     }
+    quietSince = 0
     if (content.length > CHAT_CALL_MAX_TURN) {
       problem.value = 'That was a long one. Try saying it in shorter parts.'
       return false
@@ -468,6 +603,10 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     speechStatus,
     canListen,
     mode,
+    talkMode,
+    conversation,
+    opening,
+    micShared,
     sendingTurn,
     partnerExpression,
     startCall,

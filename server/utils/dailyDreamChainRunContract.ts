@@ -321,18 +321,26 @@ export function planDailyDreamChainedSheetUnits(
   snapshot: FrozenDailyDreamRun,
   characterIds: readonly number[],
 ) {
-  const [materialize, step] = snapshot.recipe.steps
+  const [materialize, step, mesh] = snapshot.recipe.steps
   const source = snapshot.sources[0]
   const profile = snapshot.profiles.find(
     (receipt) => receipt.stepKey === step?.key,
   )
+  // Sheets end the chain; a 3D chain's reference views feed one mesh step.
+  const shape =
+    snapshot.recipe.steps.length === 2
+      ? step?.operation === 'character-sheet'
+      : snapshot.recipe.steps.length === 3 &&
+        step?.operation === 'reference-image' &&
+        mesh?.operation === 'mesh' &&
+        mesh.subject.from === 'step' &&
+        mesh.subject.key === step.key
   if (
-    snapshot.recipe.steps.length !== 2 ||
+    !shape ||
     snapshot.sources.length !== 1 ||
     !materialize ||
     !step ||
     !source ||
-    step.operation !== 'character-sheet' ||
     step.subject.from !== 'step' ||
     step.subject.key !== materialize.key ||
     !profile ||

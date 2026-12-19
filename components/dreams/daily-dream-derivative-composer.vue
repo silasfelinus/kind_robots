@@ -3,9 +3,9 @@
     class="min-h-0 flex-1 overflow-hidden flex flex-col"
     data-testid="dream-studio-derivative-composer"
   >
-    <div class="grid shrink-0 grid-cols-3 gap-2 border-b border-base-300 p-2">
+    <div class="grid shrink-0 grid-cols-2 gap-2 border-b border-base-300 p-2">
       <button
-        v-for="item in DAILY_DREAM_DERIVATIVE_PRESETS"
+        v-for="item in availablePresets"
         :key="item.key"
         type="button"
         class="relative min-h-24 overflow-hidden rounded-xl bg-neutral text-left text-neutral-content"
@@ -14,7 +14,7 @@
         @click="choosePreset(item.key)"
       >
         <img
-          :src="dreamStudioPresetCoverUrl(item.key) || ''"
+          :src="presetCover(item.key, item.kind)"
           alt=""
           class="absolute inset-0 size-full object-cover"
         />
@@ -37,22 +37,28 @@
           >
             <option value="random">Random eligible</option>
             <option value="selected">Choose existing</option>
-            <option v-if="preset === 'character-sheets'" value="pitches">
+            <option v-if="activePreset.kind === 'character'" value="pitches">
               Approved pitches
             </option>
           </select>
         </label>
         <label v-if="mode === 'random'" class="text-xs font-bold">
-          {{ activePreset.kind === 'character' ? 'Characters' : 'Locations' }}
+          {{ kindLabel.plural }}
           <input
             v-model.number="count"
             type="number"
             min="1"
-            max="100"
+            :max="activePreset.kind === 'reward' ? 5 : 100"
             class="input input-bordered input-sm w-24"
           />
         </label>
-        <label class="text-xs font-bold">
+        <label
+          v-if="
+            activePreset.kind === 'character' &&
+            !(preset === 'characters-in-3d' && mode === 'pitches')
+          "
+          class="text-xs font-bold"
+        >
           {{
             preset === 'character-sheets'
               ? 'Views per character'
@@ -72,10 +78,8 @@
         :key="activePreset.kind"
         v-model="selected"
         label="Existing sources"
-        :output-kind="
-          activePreset.kind === 'character' ? 'Character' : 'Location'
-        "
-        :remaining="12 - selected.length"
+        :output-kind="kindLabel.output"
+        :remaining="(activePreset.kind === 'reward' ? 5 : 12) - selected.length"
         :is-public="isPublic"
         :is-mature="isMature"
         :disabled="false"
@@ -124,16 +128,26 @@
         </label>
         <p class="text-xs opacity-70">
           Each pitch is created once, by its own request. The run waits for it,
-          then renders the views.
+          then
+          {{
+            preset === 'character-sheets'
+              ? 'renders the views.'
+              : 'renders one reference image and one 3D model each.'
+          }}
         </p>
       </fieldset>
       <p v-if="mode === 'selected'" class="text-xs opacity-70">
-        Choose matching
-        {{ activePreset.kind === 'character' ? 'characters' : 'locations' }} in
-        the gallery. {{ selected.length }} selected.
+        Choose matching {{ kindLabel.plural.toLowerCase() }} in the gallery.
+        {{ selected.length }} selected.<template
+          v-if="activePreset.kind === 'reward'"
+        >
+          Each object's own art is its reference, so choose objects with clear
+          art. Up to five per run.</template
+        >
       </p>
       <div class="flex flex-wrap items-center gap-2">
         <daily-dream-image-model-picker
+          v-if="activePreset.kind === 'character'"
           v-model="imageModel"
           label="Image model"
           default-label="Choose model"
@@ -148,13 +162,6 @@
           >
             <option value="mv-turbo">MV Turbo</option>
             <option value="v2.1">Hunyuan 2.1</option>
-          </select>
-        </label>
-        <label v-if="preset === 'walkable-worlds'" class="text-xs font-bold">
-          Scene plan
-          <select v-model="provider" class="select select-bordered select-sm">
-            <option value="agent">Agent</option>
-            <option value="local">Local</option>
           </select>
         </label>
       </div>
@@ -257,13 +264,32 @@ import {
   type DailyDreamReference,
 } from '@/utils/dailyDreamRequest'
 import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
-import { dreamStudioPresetCoverUrl } from '@/utils/dreamStudioCardArt'
+import {
+  dreamStudioCardArtUrl,
+  dreamStudioPresetCoverUrl,
+} from '@/utils/dreamStudioCardArt'
 
 const user = useUserStore()
+const availablePresets = DAILY_DREAM_DERIVATIVE_PRESETS.filter(
+  (item) => item.key !== 'walkable-worlds',
+)
 const preset = ref<DerivativePresetKey>('character-sheets')
 const activePreset = computed(() =>
   DAILY_DREAM_DERIVATIVE_PRESETS.find((item) => item.key === preset.value)!,
 )
+const kindLabel = computed(() =>
+  activePreset.value.kind === 'character'
+    ? { plural: 'Characters', output: 'Character' as const }
+    : activePreset.value.kind === 'reward'
+      ? { plural: 'Objects', output: 'Reward' as const }
+      : { plural: 'Locations', output: 'Location' as const },
+)
+function presetCover(key: DerivativePresetKey, kind: string) {
+  return (
+    dreamStudioPresetCoverUrl(key) ||
+    (kind === 'reward' ? dreamStudioCardArtUrl('Reward') : '')
+  )
+}
 const mode = ref<'random' | 'selected' | 'pitches'>('random')
 const count = ref(5)
 const selected = ref<DailyDreamReference[]>([])
@@ -318,12 +344,13 @@ const computedPlan = computed(() => {
 const plan = computed(() => computedPlan.value.plan)
 const validationError = computed(() => computedPlan.value.error)
 function choosePreset(key: DerivativePresetKey) {
-  if (preset.value === key) return
+  if (key === 'walkable-worlds' || preset.value === key) return
   preset.value = key
   selected.value = []
   pitchIds.value = []
-  if (key !== 'character-sheets' && mode.value === 'pitches')
+  if (activePreset.value.kind !== 'character' && mode.value === 'pitches')
     mode.value = 'random'
+  if (activePreset.value.kind === 'reward' && count.value > 5) count.value = 5
   variants.value = activePreset.value.variants
 }
 function resetPreflight() {

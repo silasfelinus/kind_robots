@@ -50,6 +50,8 @@
             <option value="audio">Music / audio</option>
             <option value="video">Movies / video</option>
             <option value="image">Artwork / images</option>
+            <option value="model">3D models</option>
+            <option value="document">Books / comics / documents</option>
           </select>
         </label>
         <label class="text-xs">
@@ -196,7 +198,7 @@
         >
           <span
             class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase"
-            >{{ item.kind }}</span
+            >{{ item.document ? item.document.format : item.kind }}</span
           >
           <span class="min-w-0 flex-1 text-sm">
             <span class="block break-words font-medium">{{
@@ -211,6 +213,9 @@
                   .filter(Boolean)
                   .join(' · ')
               }}
+            </span>
+            <span v-if="item.document?.pages" class="kr-text-dim-xs block">
+              {{ item.document.pages }} pages
             </span>
             <span
               v-if="item.metadata?.title && item.metadata.title !== item.name"

@@ -55,6 +55,9 @@ type OperationDescriptor = {
   needsApprovedInput?: boolean
   supportsAssets?: boolean
   needsReferenceCheckpoint?: boolean
+  /** Kinds whose own catalog art already is a usable reference, so the step
+   * may take the resource itself in place of its usual input. */
+  resourceInputKinds?: readonly ResourceKind[]
 }
 
 export const DAILY_DREAM_CHAIN_OPERATIONS = {
@@ -94,6 +97,7 @@ export const DAILY_DREAM_CHAIN_OPERATIONS = {
     output: 'mesh',
     kinds: ['character', 'reward', 'location'],
     capability: 'validated-static-glb',
+    resourceInputKinds: ['reward'],
   },
   'scene-plan': {
     lane: 'text',
@@ -404,8 +408,11 @@ export function planDailyDreamRecipeChain(
     const descriptor: OperationDescriptor =
       DAILY_DREAM_CHAIN_OPERATIONS[step.operation]
     const subject = resolve(step.subject)
+    const fromOwnArt =
+      subject.artifact.type === 'resource' &&
+      descriptor.resourceInputKinds?.includes(subject.artifact.kind) === true
     if (
-      subject.artifact.type !== descriptor.input ||
+      (subject.artifact.type !== descriptor.input && !fromOwnArt) ||
       !descriptor.kinds.includes(subject.artifact.kind) ||
       (descriptor.needsApprovedInput && !subject.approvalPath)
     )

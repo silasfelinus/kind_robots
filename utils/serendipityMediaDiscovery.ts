@@ -1,4 +1,6 @@
-export type MediaKind = 'audio' | 'video' | 'image'
+export type MediaKind = 'audio' | 'video' | 'image' | 'model' | 'document'
+export type MediaDocumentFormat = 'pdf' | 'epub' | 'cbz' | 'cbr' | 'text'
+export type MediaDocument = { format: MediaDocumentFormat; pages?: number }
 export type MediaDiscovery = { query: string; kind?: MediaKind }
 export type MediaLibrary = { id: string; label: string; kinds: MediaKind[] }
 export type MediaItem = {
@@ -8,6 +10,7 @@ export type MediaItem = {
   folder: string
   bytes: number
   metadata?: { title?: string; artist?: string; album?: string }
+  document?: MediaDocument
 }
 export type MediaFolder = { id: string; name: string; parentId: string | null }
 export type MusicGroupBy = 'artist' | 'album'
@@ -16,7 +19,8 @@ export type MediaSelection = { libraryId: string; itemId: string }
 export const MEDIA_PAGE_SIZE = 40
 const libraryId = /^[a-z][a-z0-9-]{0,63}$/
 const opaque = /^[0-9a-f]{64}$/
-const kindNames = ['audio', 'video', 'image']
+const kindNames = ['audio', 'video', 'image', 'model', 'document']
+const documentFormats = ['pdf', 'epub', 'cbz', 'cbr', 'text']
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -62,6 +66,26 @@ function parseMusicMetadata(value: unknown): MediaItem['metadata'] {
   return Object.keys(metadata).length ? metadata : undefined
 }
 
+function parseDocument(value: unknown): MediaDocument {
+  const row = record(value)
+  if (
+    Object.keys(row).some((key) => !['format', 'pages'].includes(key)) ||
+    typeof row.format !== 'string' ||
+    !documentFormats.includes(row.format) ||
+    (row.pages !== undefined &&
+      (row.format !== 'cbz' ||
+        typeof row.pages !== 'number' ||
+        !Number.isSafeInteger(row.pages) ||
+        row.pages < 1 ||
+        row.pages > 10_000))
+  )
+    throw new Error('Invalid document metadata')
+  return {
+    format: row.format as MediaDocumentFormat,
+    ...(row.pages !== undefined ? { pages: row.pages as number } : {}),
+  }
+}
+
 function identifier(value: unknown, pattern: RegExp): string {
   if (typeof value !== 'string' || !pattern.test(value))
     throw new Error('Invalid media identifier')
@@ -93,7 +117,7 @@ export function trustedMediaOrigin(raw: unknown): URL | null {
 
 export function mediaDiscovery(text: string): MediaDiscovery | null {
   const match =
-    /^(?:serendipity\s*[:,]?\s*)?find\s+(media|music|audio|videos?|images?|artwork)\s+(.+)$/i.exec(
+    /^(?:serendipity\s*[:,]?\s*)?find\s+(media|music|audio|videos?|images?|artwork|3d\s+models?|models?|books?|comics?|documents?|pdfs?)\s+(.+)$/i.exec(
       text.trim(),
     )
   if (
@@ -112,18 +136,48 @@ export function mediaDiscovery(text: string): MediaDiscovery | null {
     return { query, kind: 'video' }
   if (subject === 'image' || subject === 'images' || subject === 'artwork')
     return { query, kind: 'image' }
+  if (subject?.includes('model')) return { query, kind: 'model' }
+  if (subject && subject !== 'media') return { query, kind: 'document' }
   return { query }
 }
 
 function parseLibrary(value: unknown): MediaLibrary {
   const row = record(value)
-  if (!Array.isArray(row.kinds) || !row.kinds.length || row.kinds.length > 3)
+  if (
+    !Array.isArray(row.kinds) ||
+    !row.kinds.length ||
+    row.kinds.length > 16 ||
+    row.kinds.some(
+      (kind) =>
+        typeof kind !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(kind),
+    )
+  )
     throw new Error('Invalid media library kinds')
+  const kinds = [
+    ...new Set(
+      (row.kinds as string[]).filter((kind) => kindNames.includes(kind)),
+    ),
+  ] as MediaKind[]
+  if (!kinds.length) throw new Error('Unsupported media library kinds')
   return {
     id: identifier(row.id, libraryId),
     label: named(row.label, 80),
-    kinds: [...new Set(row.kinds.map(mediaKind))],
+    kinds,
   }
+}
+
+function supportedLibrary(value: unknown) {
+  const row = record(value)
+  return (
+    !Array.isArray(row.kinds) ||
+    !row.kinds.length ||
+    row.kinds.some(
+      (kind) =>
+        typeof kind !== 'string' ||
+        !/^[a-z][a-z0-9-]{0,31}$/.test(kind) ||
+        kindNames.includes(kind),
+    )
+  )
 }
 
 export function parseMediaLibraries(value: unknown, account: number) {
@@ -134,7 +188,7 @@ export function parseMediaLibraries(value: unknown, account: number) {
     row.libraries.length > 32
   )
     throw new Error('Media catalog account or library mismatch')
-  const libraries = row.libraries.map(parseLibrary)
+  const libraries = row.libraries.filter(supportedLibrary).map(parseLibrary)
   if (new Set(libraries.map((library) => library.id)).size !== libraries.length)
     throw new Error('Duplicate media library')
   return libraries
@@ -176,7 +230,11 @@ export function parseMediaPage(
       throw new Error('Invalid media item')
     if (itemKind !== 'audio' && item.metadata !== undefined)
       throw new Error('Invalid metadata kind')
+    if (itemKind !== 'document' && item.document !== undefined)
+      throw new Error('Invalid document kind')
     const metadata = parseMusicMetadata(item.metadata)
+    const document =
+      itemKind === 'document' ? parseDocument(item.document) : undefined
     return {
       id: identifier(item.id, opaque),
       kind: itemKind,
@@ -184,6 +242,7 @@ export function parseMediaPage(
       folder: identifier(item.folder, opaque),
       bytes: item.bytes,
       ...(metadata ? { metadata } : {}),
+      ...(document ? { document } : {}),
     }
   })
   if (

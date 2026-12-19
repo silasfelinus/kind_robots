@@ -22,6 +22,7 @@ import {
   laundryLineSlots,
   bazaarArt,
   bazaarLanternFade,
+  pagodaArt,
   WINDFALL_ART,
   COTTONGEAR_ART,
   COTTONGEAR_CODE,
@@ -189,7 +190,7 @@ import {
   bossStillFlipX,
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
-import { STEEPWELL_ARENA } from './savePlumberPagoda'
+import { PAGODA_BELL_LOFT, STEEPWELL_ARENA } from './savePlumberPagoda'
 import {
   PLUMBER_GRAVITY_SCALE,
   PLUMBER_MODS_OFF,
@@ -17541,6 +17542,7 @@ export class PlumberRun implements ArcadeGameInstance {
             (geode && (filterBed ? geode.bed : geode.backdrop)) ??
             longDropArt(this.stage.code)?.shaft ??
             laundryBackdropArt(this.stage.code, !!this.activePipeRoom) ??
+            pagodaArt(this.stage.code)?.tiers ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??
@@ -18013,6 +18015,27 @@ export class PlumberRun implements ArcadeGameInstance {
         if (sw > 0 && sh > 0) g.drawImage(cave, sx, sy, sw, sh, x, y, w, h)
       }
       drawSprite(g, dropArt.vent, slot.vent.x, slot.vent.y, 24)
+    }
+    const pagoda = painted ? pagodaArt(this.stage.code) : null
+    if (pagoda) {
+      // The loft's painted chamber sits strictly inside the authored room.
+      const loft = PAGODA_BELL_LOFT
+      const x = loft.from * TILE
+      const y = (loft.roof + 1) * TILE
+      const w = (loft.to - loft.from + 1) * TILE
+      const h = (loft.floor - loft.roof - 1) * TILE
+      if (x < this.camera + W && x + w > this.camera) {
+        const room = stagePlate(pagoda.loft)
+        if (room) {
+          const { sx, sy, sw, sh } = coverCrop(
+            room.naturalWidth,
+            room.naturalHeight,
+            w,
+            h,
+          )
+          if (sw > 0 && sh > 0) g.drawImage(room, sx, sy, sw, sh, x, y, w, h)
+        }
+      }
     }
     const neonArt = painted ? neonTilesArt(this.stage.code) : null
     if (neonArt) {
@@ -21871,9 +21894,14 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = '#d9a441'
       g.fillRect(spring.x - 9, spring.y - 10 * squash, 18, 10 * squash)
     }
+    const pagoda =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? pagodaArt(this.stage.code)
+        : null
     for (const vent of this.vents) {
       const state = this.ventActive(vent)
       if (
+        !(pagoda && drawSprite(g, pagoda.vent, vent.x, vent.y, 16)) &&
         !drawSprite(
           g,
           '/images/arcade/save-the-plumber/props/steam-vent.webp',
@@ -22391,6 +22419,18 @@ export class PlumberRun implements ArcadeGameInstance {
    */
   /** Steeping: a floating teacup boat, its rim the deck she stands on. */
   private renderTeaCup(g: CanvasRenderingContext2D, p: Platform) {
+    const art =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? pagodaArt(this.stage.code)
+        : null
+    const cup = art ? keyedSprite(art.cup) : null
+    if (cup) {
+      // The horizontal code-owned deck is the landing surface, not the art.
+      g.drawImage(cup.canvas, p.x, p.y, p.w, 20)
+      g.fillStyle = '#c9a15a'
+      g.fillRect(p.x, p.y, p.w, 2)
+      return
+    }
     const bob = Math.sin(this.tick / 11 + p.baseX) * 0.8
     const y = p.y + bob
     g.fillStyle = '#f4ead8'
@@ -24588,19 +24628,48 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x, y, 3, 6)
       }
     }
-    const ok = drawSheetFrame(
-      g,
-      anim.src,
-      anim.frames,
-      frame,
-      boss.x + shake,
-      boss.y + 2,
-      tall,
-      {
+    const pagoda =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? pagodaArt(this.stage.code)
+        : null
+    const paintedSteepwell =
+      pagoda &&
+      drawSprite(g, pagoda.steepwell, boss.x + shake, boss.y + 2, tall, {
         flipX: boss.dir < 0,
         alpha: boss.state === 'hurt' && this.tick % 6 < 3 ? 0.5 : 1,
-      },
-    )
+      })
+    const ok =
+      paintedSteepwell ||
+      drawSheetFrame(
+        g,
+        anim.src,
+        anim.frames,
+        frame,
+        boss.x + shake,
+        boss.y + 2,
+        tall,
+        {
+          flipX: boss.dir < 0,
+          alpha: boss.state === 'hurt' && this.tick % 6 < 3 ? 0.5 : 1,
+        },
+      )
+    if (paintedSteepwell && boss.state === 'tell') {
+      // A code-owned steam cue preserves the established whistle tell while
+      // the matching source-edit pose is still being reviewed.
+      for (let k = 0; k < 3; k++) {
+        const rise = (this.tick + k * 8) % 24
+        g.fillStyle = `rgba(255, 245, 216, ${0.9 - rise / 32})`
+        g.beginPath()
+        g.arc(
+          boss.x + boss.dir * (28 + rise / 4),
+          boss.y - 55 - rise,
+          3 + rise / 8,
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+      }
+    }
     if (!ok) {
       const pose =
         boss.state === 'tell' || boss.state === 'burst' ? 'tell' : 'idle'

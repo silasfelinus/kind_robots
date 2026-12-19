@@ -53,7 +53,7 @@
       <butterfly-layer class="pointer-events-none fixed inset-0 z-60" />
       <fx-clear-all />
       <achievement-popup />
-      <first-launch-intro v-if="!slimeCityStandalone" />
+      <first-launch-intro v-if="!slimeCityInstallRoute" />
       <slime-city-app-offline v-if="slimeCityStandalone" />
     </ClientOnly>
 
@@ -500,9 +500,14 @@ watch(
 )
 
 watch(
-  () => [userStore.user?.id, userStore.isGuest] as const,
+  () =>
+    [
+      userStore.user?.id,
+      userStore.isGuest,
+      slimeCityInstallRoute.value,
+    ] as const,
   () => {
-    if (!slimeCityStandalone.value) introStore.maybeAutoOpen()
+    if (!slimeCityInstallRoute.value) introStore.maybeAutoOpen()
   },
   { immediate: true },
 )

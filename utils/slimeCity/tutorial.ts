@@ -451,7 +451,7 @@ export const TUTORIAL_TOUR: TutorialTourStep[] = [
     id: 'tower',
     screen: 'tower',
     title: 'THE TOWER',
-    body: 'Twelve floors, one deck. Each floor hits harder. Signed in, every floor you win pays Meat. Lose once and the climb starts over.',
+    body: 'Twelve floors, one deck. Each floor hits harder. It opens after ten VS games. Lose once and the climb starts over.',
     target: '[data-testid="slime-alliance-tower"]',
   },
   {
@@ -534,3 +534,41 @@ function nextFollowAlong(
           return { t: 'play', side: 'player', card, lane }
   return step.fight ? { t: 'pass', side: 'player' } : null
 }
+
+/**
+ * The three-step HOW TO PLAY (Silas, 2026-12-18 PT: "a large hero three or
+ * so stage simplified tutorial ... a simple three step walkthrough visual
+ * instructions with images"). The title screen links it; the full coached
+ * fight above stays the long version.
+ */
+export interface QuickTutorialStep {
+  id: string
+  title: string
+  body: string
+  image: string
+  alt: string
+}
+
+export const QUICK_TUTORIAL: QuickTutorialStep[] = [
+  {
+    id: 'play',
+    title: 'PLAY TWO CARDS',
+    body: 'Drag a card onto a glowing alley. Two plays a turn, then press FIGHT.',
+    image: '/slime-city/tutorial/two-plays.webp',
+    alt: 'Two cards from the hand dragged onto two glowing alleys, then the FIGHT button.',
+  },
+  {
+    id: 'strike',
+    title: 'FIGHTERS HIT STRAIGHT ACROSS',
+    body: 'A fighter hits whoever faces it. If the alley across is empty, it hits the rival boss.',
+    image: '/slime-city/tutorial/attack-toughness.webp',
+    alt: 'A fighter striking the fighter facing it, and another striking the rival boss through an empty alley.',
+  },
+  {
+    id: 'win',
+    title: 'KNOCK OUT THE RIVAL BOSS',
+    body: 'Both bosses start at 40. Drop theirs to 0 before they drop yours.',
+    image: '/slime-city/tutorial/how-to-win.webp',
+    alt: 'Three fighters hitting the rival boss down from 40 to 0 while your boss still stands.',
+  },
+]

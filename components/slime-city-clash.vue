@@ -9,16 +9,6 @@
   >
     <div class="clash-layout" :class="{ 'is-over': !!game.victor }">
       <div class="clash-stage">
-        <button
-          type="button"
-          class="clash-exit"
-          data-testid="clash-exit"
-          :title="exitLabel"
-          :aria-label="exitLabel"
-          @click="leave"
-        >
-          ◀
-        </button>
         <div
           class="clash-board"
           role="grid"
@@ -559,6 +549,7 @@ import '~/assets/css/slime-city-gutter-glam.css'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import { useNavStore } from '~/stores/navStore'
 import {
   createTutorialClash,
   tutorialRivalCommand,
@@ -684,6 +675,12 @@ function leave(): void {
   else if (kind === 'rival' || kind === 'contract') lab.showCity()
   else lab.showVs()
 }
+const navStore = useNavStore()
+let exitId = 0
+onMounted(() => {
+  exitId = navStore.registerPageExit(exitLabel.value, leave)
+})
+onBeforeUnmount(() => navStore.releasePageExit(exitId))
 function goBack(): void {
   if (lab.clashResult?.kind === 'campaign') lab.showCampaign()
   else if (lab.clashResult?.kind === 'tower') lab.showTower()
@@ -2124,28 +2121,6 @@ function pass(): void {
 .clash-log-toggle[aria-expanded='true'] {
   border-color: var(--neon);
   color: var(--neon);
-}
-.clash-exit {
-  position: absolute;
-  top: 0.35rem;
-  left: 0.35rem;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid #5c99917a;
-  border-radius: 0.45rem;
-  background: #10231fdd;
-  color: #b9f151;
-  font-size: 0.9rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.clash-exit:focus-visible {
-  outline: 2px solid #b9f151;
-  outline-offset: 2px;
 }
 .clash-log {
   position: absolute;

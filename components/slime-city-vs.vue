@@ -20,7 +20,7 @@
         :aria-pressed="view === 'cpu'"
         @click="selectView('cpu')"
       >
-        CREW &amp; CPU
+        VS COMPUTER
       </button>
       <button
         type="button"
@@ -28,7 +28,7 @@
         :aria-pressed="view === 'games'"
         @click="selectView('games')"
       >
-        ACTIVE GAMES <span v-if="actionCount">· {{ actionCount }}</span>
+        VS HUMAN <span v-if="actionCount">· {{ actionCount }}</span>
       </button>
     </div>
     <div v-show="view === 'cpu'" class="vs-left">
@@ -196,9 +196,7 @@
               :class="{ 'is-quiet': lab.vsBout }"
               data-testid="slime-vs-fight-cpu"
               :disabled="lab.progressBusy || !duelDeck"
-              @click="
-                duelDeck && lab.playClashFormat(duelDeck.format, duelDeck)
-              "
+              @click="fightCpu"
             >
               FIGHT THE CPU ›
             </button>
@@ -560,6 +558,13 @@ watch(
   },
   { immediate: true },
 )
+watch(
+  () => lab.vsOpening,
+  (pane) => {
+    if (pane === 'games' || route.query.vs !== 'games') view.value = pane
+  },
+  { immediate: true },
+)
 function selectView(next: 'cpu' | 'games'): void {
   view.value = next
   if (route.query.vs === 'games' && next === 'cpu') {
@@ -614,6 +619,14 @@ function selectCrew(id: TeamId): void {
   }
   lockNote.value = ''
   if (id !== lab.activeTeam) lab.chooseTeam(id)
+}
+
+/** A player's very first VS game gets the tutorial offer once more. */
+function fightCpu(): void {
+  const deck = duelDeck.value
+  if (!deck) return
+  const fight = () => lab.playClashFormat(deck.format, deck)
+  if (!coach.offerBeforeFirstGame(fight)) fight()
 }
 
 const powerDialog = ref<HTMLDialogElement | null>(null)

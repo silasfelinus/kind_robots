@@ -56,6 +56,10 @@ import {
   writeSeenReveals,
 } from './helpers/slimeCityUnlockPreference'
 import {
+  readVsGames,
+  writeVsGames,
+} from './helpers/slimeCityTutorialPreference'
+import {
   campaignBattleTerms,
   campaignChapter,
   campaignEchoFor,
@@ -387,6 +391,8 @@ function sameCards(a: readonly string[], b: readonly string[]): boolean {
   const right = [...b].sort()
   return left.every((id, index) => id === right[index])
 }
+
+export const TOWER_UNLOCK_GAMES = 10
 
 export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   // Account + network services load lazily so the pure game store stays
@@ -2411,6 +2417,40 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     }
     view.value = 'clash'
   }
+  /**
+   * Silas, 2026-12-18 PT: "Tower mode should be unlocked after 10 vs games."
+   * VS games are CPU matches settled on this device or by the account, plus
+   * finished player duels. Anyone who already climbed keeps the Tower.
+   */
+  const deviceVsGames = ref(0)
+  const pvpGamesFinished = ref(0)
+  function hydrateVsGames(): void {
+    deviceVsGames.value = readVsGames()
+  }
+  function notePvpGames(finished: number): void {
+    pvpGamesFinished.value = finished
+  }
+  const vsGamesPlayed = computed(
+    () =>
+      Math.max(
+        deviceVsGames.value,
+        progressLoaded.value
+          ? progress.value.wins + progress.value.losses + progress.value.draws
+          : 0,
+      ) + pvpGamesFinished.value,
+  )
+  const towerUnlocked = computed(
+    () =>
+      vsGamesPlayed.value >= TOWER_UNLOCK_GAMES ||
+      !!towerSave.value.run ||
+      towerSave.value.meta.runs > 0 ||
+      towerSave.value.meta.bestFloor > 0,
+  )
+  const towerGamesLeft = computed(() =>
+    towerUnlocked.value
+      ? 0
+      : Math.max(1, TOWER_UNLOCK_GAMES - vsGamesPlayed.value),
+  )
   /** VS: the unfinished CPU match this device can resume, if any. */
   const vsBout = ref<VsBoutSave | null>(null)
   let vsSavedAt = 0
@@ -2780,7 +2820,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     const launch = clashLaunch.value
     if (launchId !== launch.id || !state.victor || clashResult.value) return
     clashResult.value = { kind: launch.kind, victor: state.victor }
-    if (launch.kind === 'practice' || launch.kind === 'reward') forgetVsBout()
+    if (launch.kind === 'practice' || launch.kind === 'reward') {
+      forgetVsBout()
+      deviceVsGames.value += 1
+      writeVsGames(deviceVsGames.value)
+    }
     const shownMeat = reportMeat(clashMatchReport(state))
     if (launch.kind !== 'reward' && launch.rewardId)
       void finishCpuBattle(
@@ -3061,8 +3105,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'tower'
   }
   /** VS: fight the CPU, or start and track games against other players. */
-  function showVs(): void {
+  const vsOpening = ref<'cpu' | 'games'>('cpu')
+  function showVs(pane: 'cpu' | 'games' = 'cpu'): void {
     stop()
+    vsOpening.value = pane
     view.value = 'vs'
   }
 
@@ -3960,6 +4006,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     recordTowerCommands,
     vsBout,
     hydrateVsBout,
+    hydrateVsGames,
+    vsOpening,
+    notePvpGames,
+    vsGamesPlayed,
+    towerUnlocked,
+    towerGamesLeft,
     recordVsCommands,
     recordClashCommands,
     resumeVsBout,

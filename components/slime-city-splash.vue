@@ -80,6 +80,21 @@
         </h1>
         <p class="scs-tagline">Six crews. One radioactive megacity.</p>
         <button
+          v-if="coach.helpShown"
+          type="button"
+          class="scs-howto"
+          :disabled="leaving"
+          data-testid="slime-splash-how-to-play"
+          @click="coach.openQuick()"
+        >
+          <span class="scs-howto-mark" aria-hidden="true">?</span>
+          <span class="scs-howto-words">
+            <strong>HOW TO PLAY</strong>
+            <small>3 quick steps, with pictures</small>
+          </span>
+          <span class="scs-howto-go" aria-hidden="true">›</span>
+        </button>
+        <button
           v-if="lab.journeyOpen && canContinue"
           type="button"
           class="scs-continue"
@@ -134,28 +149,52 @@
         :class="{ 'no-journey': !lab.journeyOpen }"
         aria-label="Play Slime City"
       >
+        <p id="slime-splash-prompt" class="scs-prompt">
+          WHO DO YOU WANT TO FIGHT?
+        </p>
         <button
           type="button"
           class="scs-tile primary"
           :disabled="leaving"
+          aria-describedby="slime-splash-prompt"
           data-testid="slime-splash-battle"
-          @click="enter(modes[0]!.id)"
+          @click="fightComputer"
         >
           <SlimeCityArtwork
             class="scs-tile-art"
             :image-id="modes[0]!.art"
             :fallback-image-id="slimeArtId('crews', picked.id)"
-            :alt="modes[0]!.title"
+            alt=""
             compact
           />
-          <icon :name="modes[0]!.icon" class="scs-tile-icon" />
-          <strong>{{ modes[0]!.title }}</strong>
-          <small class="scs-tile-caption">BATTLE</small>
+          <icon name="kind-icon:bot" class="scs-tile-icon" />
+          <strong>THE COMPUTER</strong>
+          <small class="scs-tile-caption">{{
+            firstFight ? 'START A FIGHT NOW' : 'PICK A CREW AND FIGHT'
+          }}</small>
+        </button>
+        <button
+          type="button"
+          class="scs-tile primary human"
+          :disabled="leaving"
+          aria-describedby="slime-splash-prompt"
+          data-testid="slime-splash-human"
+          @click="go(() => lab.showVs('games'))"
+        >
+          <SlimeCityArtwork
+            class="scs-tile-art"
+            :image-id="slimeArtId('crews', rival.id)"
+            alt=""
+            compact
+          />
+          <icon name="kind-icon:users" class="scs-tile-icon" />
+          <strong>A HUMAN</strong>
+          <small class="scs-tile-caption">CHALLENGE A FRIEND</small>
         </button>
         <button
           v-if="lab.journeyOpen"
           type="button"
-          class="scs-tile"
+          class="scs-tile minor"
           :disabled="leaving"
           data-testid="slime-splash-journey"
           @click="enter(modes[1]!.id)"
@@ -172,7 +211,8 @@
         </button>
         <button
           type="button"
-          class="scs-tile"
+          class="scs-tile minor"
+          :class="{ locked: !lab.towerUnlocked }"
           :disabled="leaving"
           data-testid="slime-splash-tower"
           @click="enter(modes[2]!.id)"
@@ -186,11 +226,19 @@
           />
           <icon :name="modes[2]!.icon" class="scs-tile-icon" />
           <strong>{{ modes[2]!.title }}</strong>
-          <small class="scs-tile-caption">CLIMB</small>
+          <small
+            class="scs-tile-caption"
+            data-testid="slime-splash-tower-caption"
+            >{{
+              lab.towerUnlocked
+                ? 'CLIMB'
+                : '🔒 ' + lab.towerGamesLeft + ' MORE VS TO OPEN'
+            }}</small
+          >
         </button>
         <button
           type="button"
-          class="scs-tile"
+          class="scs-tile minor"
           :disabled="leaving"
           data-testid="slime-splash-decks"
           @click="enter(modes[3]!.id)"
@@ -214,6 +262,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { CAMPAIGN_DISTRICTS } from '~/utils/slimeCity/city'
 import type { Team } from '~/utils/slimeCity/prototypes'
@@ -226,6 +275,7 @@ import {
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
 const lab = useSlimeCityStore()
+const coach = useSlimeCityTutorialStore()
 const focused = ref(false)
 
 const backgroundScene = ref<GutterScene | null>(null)
@@ -334,6 +384,22 @@ function go(open: () => void): void {
 }
 function resumeJourney(): void {
   go(() => lab.showCampaign())
+}
+
+/**
+ * Silas, 2026-12-18 PT: "When people first load they should get clear prompts
+ * asking if they want to play against computer or another human, and make the
+ * startup easy." A first fight skips the setup screen: starter crew, straight
+ * to the board, after one more offer of the tutorial.
+ */
+const firstFight = computed(() => lab.vsGamesPlayed === 0 && !lab.vsBout)
+const rival = computed(
+  () => lab.teams.find((team) => team.id !== picked.value.id) ?? picked.value,
+)
+function fightComputer(): void {
+  if (!firstFight.value) return enter('clash')
+  const fight = () => go(() => lab.playClashFormat())
+  if (!coach.offerBeforeFirstGame(fight)) fight()
 }
 
 function enter(destination: Destination): void {
@@ -1178,6 +1244,221 @@ onBeforeUnmount(() => {
 @container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 18rem) {
   .scs-tile-icon,
   .scs-tagline {
+    display: none;
+  }
+}
+/* Silas, 2026-12-18 PT: a giant HOW TO PLAY link and a plain "computer or
+   human?" choice lead the title screen; Tower and Collection sit behind. */
+.scs-howto {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.6cqw, 1rem);
+  width: fit-content;
+  max-width: 100%;
+  margin-top: clamp(0.3rem, 1.4cqh, 0.9rem);
+  padding: clamp(0.45rem, 1.4cqh, 0.8rem) clamp(0.7rem, 2cqw, 1.4rem);
+  border: 3px solid #140e1b;
+  background: #fff4d9;
+  color: #140e1b;
+  box-shadow:
+    5px 6px 0 #ff299e,
+    0 0 0 2px #fff4d9;
+  text-align: left;
+  transform: rotate(-1deg);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.scs-howto:hover:not(:disabled) {
+  transform: rotate(-1deg) translateY(-3px);
+}
+.scs-howto:focus-visible {
+  outline: 3px solid #d5ff22;
+  outline-offset: 4px;
+}
+.scs-howto-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #ff299e;
+  color: #fff4d9;
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(1.3rem, min(5cqw, 6cqh), 2.6rem);
+}
+.scs-howto-words {
+  display: grid;
+  gap: 0.1rem;
+}
+.scs-howto-words strong {
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(1.3rem, min(5.5cqw, 6.5cqh), 2.9rem);
+  font-style: italic;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+.scs-howto-words small {
+  font-size: clamp(0.7rem, 1.6cqw, 1rem);
+  font-weight: 850;
+}
+.scs-howto-go {
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(1.6rem, min(6cqw, 7cqh), 3.2rem);
+  line-height: 0.8;
+  color: #ff299e;
+}
+.scs-modes,
+.scs-modes.no-journey {
+  grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.scs-modes.no-journey {
+  grid-template-columns: 1.3fr 1.3fr 1fr 1fr;
+}
+.scs-content {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 30%);
+}
+.scs-prompt {
+  grid-column: 1 / 3;
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  background: #d5ff22;
+  color: #140e1b;
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(0.85rem, min(2.6cqw, 4cqh), 1.6rem);
+  font-style: italic;
+  letter-spacing: 0.03em;
+  transform: rotate(-1deg);
+}
+.scs-modes .scs-tile {
+  grid-row: 2;
+}
+.scs-modes {
+  width: min(100%, 68rem);
+}
+.scs-tile.primary strong {
+  font-size: clamp(1rem, 2.3cqw, 2.1rem);
+}
+.scs-tile.minor strong {
+  font-size: clamp(0.8rem, 1.8cqw, 1.5rem);
+}
+.scs-tile.primary.human {
+  --tile-ink: #6fc8ff;
+}
+.scs-tile.primary::before {
+  background:
+    radial-gradient(circle at 1px 1px, #170f1e33 0.8px, transparent 1px) 0 0 /
+      5px 5px,
+    linear-gradient(100deg, var(--tile-ink) 0 78%, transparent 78.5%);
+}
+.scs-tile.minor {
+  align-self: end;
+  height: 78%;
+}
+.scs-tile.minor:last-child {
+  --tile-ink: #b978ff;
+}
+.scs-tile.locked .scs-tile-art {
+  filter: saturate(0.35) brightness(0.55);
+}
+.scs-tile.locked .scs-tile-caption {
+  color: #f7c968;
+}
+@container slime-splash (max-aspect-ratio: 5 / 4) {
+  .scs-howto {
+    align-self: center;
+  }
+  .scs-modes,
+  .scs-modes.no-journey {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .scs-content {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
+  }
+  .scs-prompt {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .scs-modes .scs-tile.primary {
+    grid-row: 2;
+    grid-column: span 3;
+  }
+  .scs-modes .scs-tile.minor {
+    grid-row: 3;
+    grid-column: span 2;
+    height: 100%;
+  }
+  .scs-modes.no-journey .scs-tile.minor {
+    grid-column: span 3;
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(1rem, 5.4cqw, 2.4rem);
+  }
+  .scs-tile.minor strong {
+    font-size: clamp(0.8rem, 3.6cqw, 1.6rem);
+  }
+  .scs-modes .scs-tile-caption {
+    font-size: clamp(0.6rem, 2.2cqw, 1rem);
+  }
+}
+@container slime-splash (max-width: 34rem) {
+  .scs-howto {
+    transform: none;
+  }
+  .scs-howto:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .scs-prompt {
+    transform: none;
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(1rem, 5.4cqw, 1.7rem);
+  }
+  .scs-tile.primary::before {
+    background: linear-gradient(180deg, transparent 20%, var(--tile-ink) 55%);
+  }
+  .scs-tile.minor strong {
+    font-size: clamp(0.8rem, 3.6cqw, 1.1rem);
+  }
+  .scs-tile-caption {
+    font-size: 0.6rem;
+  }
+}
+@container slime-splash (max-height: 26rem) {
+  .scs-howto-words small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scs-howto {
+    transition: none;
+  }
+}
+@container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 34rem) {
+  .scs-content {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 44%);
+  }
+  .scs-howto {
+    margin-top: 0.15rem;
+    padding-block: 0.25rem;
+  }
+  .scs-prompt {
+    padding: 0.15rem 0.5rem;
+    font-size: clamp(0.7rem, 4cqh, 1rem);
+  }
+  .scs-tile.minor {
+    height: 100%;
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(0.85rem, 5.5cqh, 1.6rem);
+  }
+  .scs-tile.minor strong {
+    font-size: clamp(0.7rem, 4.5cqh, 1.2rem);
+  }
+  .scs-modes .scs-tile-icon {
     display: none;
   }
 }

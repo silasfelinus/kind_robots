@@ -20,7 +20,8 @@
       aria-labelledby="slime-tutorial-offer-title"
       aria-describedby="slime-tutorial-offer-body"
       data-testid="slime-tutorial-offer"
-      @cancel.prevent="coach.skip()"
+      :data-offer="coach.offer"
+      @cancel.prevent="coach.decline()"
     >
       <SlimeCityArtwork
         class="sct-portrait sct-offer-portrait"
@@ -33,8 +34,20 @@
         data-testid="slime-tutorial-portrait"
       />
       <p class="sct-speaker">{{ TUTORIAL_NARRATOR }}</p>
-      <p class="sct-kicker">FIRST NIGHT IN TOWN?</p>
-      <h2 id="slime-tutorial-offer-title">LEARN TO FIGHT</h2>
+      <p class="sct-kicker">
+        {{
+          coach.offer === 'first-game'
+            ? 'YOUR FIRST FIGHT?'
+            : 'FIRST NIGHT IN TOWN?'
+        }}
+      </p>
+      <h2 id="slime-tutorial-offer-title">
+        {{
+          coach.offer === 'first-game'
+            ? 'WANT A PRACTICE ROUND?'
+            : 'LEARN TO FIGHT'
+        }}
+      </h2>
       <p id="slime-tutorial-offer-body">
         <span class="sct-quip">{{ narration.line }}</span>
         One rigged fight against a soft rival, then a quick walk around the
@@ -54,12 +67,21 @@
           type="button"
           class="sct-skip"
           data-testid="slime-tutorial-decline"
-          @click="coach.skip()"
+          @click="coach.decline()"
         >
-          I KNOW THE STREETS
+          {{ coach.offer === 'first-game' ? 'JUST LET ME FIGHT' : 'NOT NOW' }}
         </button>
       </div>
-      <small>Replay it any time from Settings.</small>
+      <button
+        v-if="coach.offer === 'arrival'"
+        type="button"
+        class="sct-quick-link"
+        data-testid="slime-tutorial-quick"
+        @click="coach.openQuick()"
+      >
+        SHOW ME THE 3-STEP VERSION
+      </button>
+      <small>Play it any time from Settings.</small>
     </dialog>
 
     <template v-else-if="step">
@@ -379,6 +401,21 @@ onBeforeUnmount(() => {
   color: var(--sct-ink);
   text-align: center;
 }
+.sct-quick-link {
+  display: block;
+  margin: 0.6rem auto 0.35rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--sct-slime);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
 .sct-offer::backdrop {
   background: #02060bcc;
 }
@@ -494,5 +531,21 @@ onBeforeUnmount(() => {
   font-weight: 900;
   letter-spacing: 0.1em;
   color: var(--sct-slime);
+}
+/* A phone has no room for the coach's portrait beside the board it teaches. */
+@media (max-width: 30rem) {
+  .sct-coach {
+    padding: 0.45rem 0.6rem 0.5rem;
+  }
+  .sct-coach .sct-dialogue {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0.1rem;
+  }
+  .sct-coach .sct-portrait {
+    display: none;
+  }
+  .sct-coach .sct-meter {
+    margin-bottom: 0.25rem;
+  }
 }
 </style>

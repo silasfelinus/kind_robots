@@ -1504,6 +1504,21 @@ export type DailyDreamPitch = Prisma.DailyDreamPitchModel
  */
 export type SerendipityCommand = Prisma.SerendipityCommandModel
 /**
+ * Model GlobalOverridePreset
+ * Owner-authored God Button preset. Settings are an allowlisted, reduce-only map.
+ */
+export type GlobalOverridePreset = Prisma.GlobalOverridePresetModel
+/**
+ * Model GlobalOverrideState
+ * Single-row effective site override (id 1). Personal preferences are never stored here.
+ */
+export type GlobalOverrideState = Prisma.GlobalOverrideStateModel
+/**
+ * Model GlobalOverrideAudit
+ * Append-only receipt for each God Button apply or restore.
+ */
+export type GlobalOverrideAudit = Prisma.GlobalOverrideAuditModel
+/**
  * Model DailyDreamArtSet
  * Frozen owner-scoped plan, not a second render queue. ArtJob owns execution.
  */

@@ -135,6 +135,10 @@
           v-else-if="store.focused.key === 'kind-robots'"
           detailed
         />
+        <command-center-overrides
+          v-else-if="store.focused.key === 'god-button'"
+          detailed
+        />
         <habitat-pending v-else :def="store.focused.def" />
       </article>
     </section>
@@ -282,6 +286,10 @@
             v-else-if="habitat.key === 'kind-robots'"
             :detailed="habitat.size === 'expanded'"
           />
+          <command-center-overrides
+            v-else-if="habitat.key === 'god-button'"
+            :detailed="habitat.size === 'expanded'"
+          />
           <habitat-pending v-else :def="habitat.def" />
           <p
             v-if="habitat.key === 'artqueue'"
@@ -311,6 +319,7 @@ import {
 import { useUserStore } from '@/stores/userStore'
 import { useCommandCenterDownloadsStore } from '@/stores/commandCenterDownloadsStore'
 import { useOperationsInboxStore } from '@/stores/operationsInboxStore'
+import { useGlobalOverrideStore } from '@/stores/globalOverrideStore'
 import {
   useCommandCenterStore,
   type HabitatDef,
@@ -322,13 +331,16 @@ const userStore = useUserStore()
 const store = useCommandCenterStore()
 const downloads = useCommandCenterDownloadsStore()
 const inbox = useOperationsInboxStore()
+const overrides = useGlobalOverrideStore()
 function refreshAll() {
   store.refreshHabitats()
   downloads.refresh()
   void inbox.refresh()
+  void overrides.refresh()
 }
 function health(key: HabitatKey): HabitatHealth {
   if (key === 'kind-robots') return inbox.health
+  if (key === 'god-button') return overrides.health
   return key === 'media' ? downloads.health : store.health(key)
 }
 const ready = ref(false)
@@ -426,10 +438,12 @@ watch(
     store.clear()
     downloads.clear()
     inbox.clear()
+    overrides.clearAdmin()
     if (ready.value && userStore.isAdmin) {
       store.startPolling()
       downloads.start()
       void inbox.refresh()
+      void overrides.refresh()
     }
   },
   { flush: 'sync' },
@@ -449,6 +463,7 @@ onMounted(async () => {
     store.startPolling()
     downloads.start()
     void inbox.refresh()
+    void overrides.refresh()
   }
 })
 
@@ -457,6 +472,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', syncDevice)
   downloads.clear()
   inbox.clear()
+  overrides.clearAdmin()
   store.clear()
 })
 </script>

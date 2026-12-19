@@ -112,7 +112,6 @@ export const HABITATS: readonly HabitatDef[] = [
     title: 'God Button',
     icon: 'kind-icon:lightning',
     summary: 'Allowlisted, expiring global setting overrides.',
-    pending: 'Override controls arrive in a later slice.',
   },
 ] as const
 

@@ -5,6 +5,7 @@ import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
 import { resolveVoiceTheme } from '@/utils/serendipityThemeName'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import {
   matchingRelayCredential,
   passwordCredentialConstructor,
@@ -137,6 +138,8 @@ export const useSerendipityVoiceStore = defineStore(
     const playbackMessage = ref('')
     let playbackGeneration = 0
     let playbackInFlight = false
+    let deviceWarm = false
+    const mouth = useSerendipityMouthStore()
     let playing: {
       credential: string
       clientId: string
@@ -201,6 +204,7 @@ export const useSerendipityVoiceStore = defineStore(
       if (lease) {
         clearTimeout(lease.timer)
         window.speechSynthesis.cancel()
+        mouth.endTurn()
         void releasePlayback(lease).then((released) => {
           if (released && stopped === playbackGeneration && !playbackBusy.value)
             onReleased?.()
@@ -313,8 +317,10 @@ export const useSerendipityVoiceStore = defineStore(
         utterance.rate = plan.rate
         utterance.pitch = plan.pitch
         const finish = (message: string, completed = false) => {
-          if (turn === playbackGeneration)
+          if (turn === playbackGeneration) {
+            mouth.endTurn()
             stopPlayback(message, completed ? onCompleted : undefined)
+          }
         }
         playing = {
           ...granted,
@@ -324,8 +330,20 @@ export const useSerendipityVoiceStore = defineStore(
           ),
         }
         granted = null
+        mouth.beginTurn(
+          deviceWarm ? 'warm' : 'cold',
+          'device-estimate',
+          started,
+        )
+        deviceWarm = true
         utterance.onstart = () => {
-          if (turn === playbackGeneration && current()) onStarted?.()
+          if (turn !== playbackGeneration) return
+          mouth.startDevice(plan.text, plan.rate)
+          if (current()) onStarted?.()
+        }
+        utterance.onboundary = (event) => {
+          if (turn === playbackGeneration && event.name === 'word')
+            mouth.deviceBoundary(event.charIndex)
         }
         utterance.onend = () => finish('Playback complete.', true)
         utterance.onerror = () => finish('Local playback failed.')

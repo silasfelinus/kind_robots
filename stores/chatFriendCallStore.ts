@@ -10,6 +10,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { performFetch } from '@/stores/utils'
 import {
@@ -127,6 +128,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
       onProgress: (percent) => {
         voiceProgress.value = percent
       },
+      mouth: useSerendipityMouthStore(),
       onSpeaking: (next) => {
         const was = speaking.value
         speaking.value = next

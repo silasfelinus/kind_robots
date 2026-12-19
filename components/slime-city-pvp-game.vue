@@ -614,7 +614,7 @@
               compact
             />
             <Icon name="kind-icon:undo" class="sc-undo-icon" />
-            <span>UNDO</span>
+            <span class="scpvp-takeback-word">UNDO</span>
           </button>
           <div
             v-if="choiceStages && selectedCard"
@@ -994,7 +994,7 @@ const fightLabel = computed(() =>
     ? 'STRIKING…'
     : !pvp.isMyTurn
       ? 'RIVAL’S TURN'
-      : board.value?.phase === 'play'
+      : board.value?.phase === 'play' || board.value?.cursor === 0
         ? 'FIGHT'
         : 'FINISH ATTACKS',
 )
@@ -3065,7 +3065,7 @@ watch(
   .scpvp-turn small {
     font-size: 0.5rem;
   }
-  .scpvp-takeback span {
+  .scpvp-takeback-word {
     display: none;
   }
 }
@@ -3280,7 +3280,7 @@ watch(
   isolation: isolate;
   overflow: hidden;
 }
-.sc-undo-art {
+.scpvp-takeback .sc-undo-art {
   position: absolute;
   inset: 0;
   z-index: -1;

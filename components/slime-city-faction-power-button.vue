@@ -71,7 +71,7 @@ const description = computed(
   line-height: 1;
   cursor: pointer;
 }
-.sc-faction-art {
+.sc-faction-button .sc-faction-art {
   position: absolute;
   inset: 0;
 }

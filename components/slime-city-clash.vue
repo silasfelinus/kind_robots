@@ -3046,7 +3046,7 @@ function pass(): void {
   isolation: isolate;
   overflow: hidden;
 }
-.sc-undo-art {
+.clash-undo .sc-undo-art {
   position: absolute;
   inset: 0;
   z-index: -1;

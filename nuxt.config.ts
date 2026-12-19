@@ -307,6 +307,7 @@ const websiteConfig = defineNuxtConfig({
     '~/assets/css/startup-cover.css',
     '~/assets/css/tailwind.css',
     '~/assets/css/memory-dungeon.css',
+    '~/assets/css/global-override.css',
   ],
 
   runtimeConfig: {

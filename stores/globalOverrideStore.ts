@@ -4,11 +4,16 @@ import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import type { HabitatHealth } from '@/utils/commandCenterHabitats'
 import {
+  OVERRIDE_CLIENT_HEADER,
   OVERRIDE_SETTINGS,
   effectiveSettings,
+  nextPollDelay,
   overrideIncludesClient,
   parsePublicOverride,
+  validClientId,
+  validClock,
   type ActiveOverride,
+  type OverrideDeliveryReport,
   type OverridePreset,
   type PersonalSettings,
   type PublicOverride,
@@ -48,6 +53,7 @@ export type OverrideAdminView = {
   lapsed: ActiveOverride | null
   presets: OverridePresetRow[]
   audit: OverrideAuditRow[]
+  delivery: OverrideDeliveryReport
 }
 
 export type OverrideTarget =
@@ -65,10 +71,58 @@ export type OverridePreview = {
 }
 
 const REQUEST = { cache: 'no-store', redirect: 'error' } as const
+const SESSION_KEYS = {
+  client: 'kr-override-client',
+  started: 'kr-override-session-start',
+  dismissed: 'kr-override-dismissed',
+} as const
+const NO_SETTINGS: PersonalSettings = {
+  reduceMotion: false,
+  muteAudio: false,
+  pauseScreenEffects: false,
+}
+
+function readSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeSession(key: string, value: string) {
+  try {
+    window.sessionStorage.setItem(key, value)
+  } catch {
+    return
+  }
+}
+
+function sessionClientId(): string {
+  if (typeof window === 'undefined') return ''
+  const saved = readSession(SESSION_KEYS.client)
+  if (validClientId(saved)) return saved
+  const created =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`
+  writeSession(SESSION_KEYS.client, created)
+  return created
+}
+
+function sessionStartedAt(): number {
+  const now = Date.now()
+  if (typeof window === 'undefined') return now
+  const saved = Number(readSession(SESSION_KEYS.started))
+  if (validClock(saved) && saved <= now) return saved
+  writeSession(SESSION_KEYS.started, String(now))
+  return now
+}
 
 export const useGlobalOverrideStore = defineStore('globalOverride', () => {
   const user = useUserStore()
-  const clientStartedAt = Date.now()
+  const clientStartedAt = sessionStartedAt()
+  const clientId = sessionClientId()
   const snapshot = ref<PublicOverride | null>(null)
   const clockOffset = ref(0)
   const now = ref(Date.now())
@@ -77,7 +131,19 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
   const busy = ref(false)
   const error = ref('')
   const lastReceipt = ref<OverrideReceipt | null>(null)
+  const syncing = ref(false)
+  const lastSyncedAt = ref<number | null>(null)
+  const acknowledgedRevision = ref<number | null>(null)
+  const dismissedRevision = ref<number | null>(
+    typeof window === 'undefined'
+      ? null
+      : Number(readSession(SESSION_KEYS.dismissed)) || null,
+  )
   let epoch = 0
+  let pollTimer: ReturnType<typeof setTimeout> | null = null
+  let expiryTimer: ReturnType<typeof setTimeout> | null = null
+  let failures = 0
+  let acking = false
 
   const serverNow = computed(() => now.value + clockOffset.value)
   const active = computed(() => {
@@ -96,6 +162,17 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
         ).map((key) => OVERRIDE_SETTINGS[key].label)
       : [],
   )
+  const revision = computed(() => snapshot.value?.revision ?? null)
+  const imposed = computed(() =>
+    effectiveSettings(NO_SETTINGS, active.value, included.value),
+  )
+  const notice = computed(() =>
+    active.value &&
+    included.value &&
+    dismissedRevision.value !== snapshot.value?.revision
+      ? active.value
+      : null,
+  )
   const health = computed<HabitatHealth>(() => {
     if (error.value && !admin.value) return 'error'
     if (!admin.value) return 'unknown'
@@ -111,6 +188,23 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
     return effectiveSettings(personal, active.value, included.value)
   }
 
+  function scheduleExpiry() {
+    if (expiryTimer) clearTimeout(expiryTimer)
+    expiryTimer = null
+    const entry = snapshot.value?.active
+    if (!entry || typeof window === 'undefined') return
+    const wait = entry.expiresAt - serverNow.value
+    if (wait <= 0) return
+    expiryTimer = setTimeout(
+      () => {
+        expiryTimer = null
+        tick()
+        scheduleExpiry()
+      },
+      Math.min(wait + 250, 2_147_000_000),
+    )
+  }
+
   function accept(value: unknown) {
     const parsed = parsePublicOverride(value)
     if (!parsed) return false
@@ -118,19 +212,122 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
     snapshot.value = parsed
     clockOffset.value = parsed.serverTime - Date.now()
     tick()
+    scheduleExpiry()
     return true
   }
 
   async function refreshActive() {
     const res = await performFetch<PublicOverride>(
       '/api/serendipity/overrides/active',
-      { method: 'GET', ...REQUEST },
+      {
+        method: 'GET',
+        headers: clientId ? { [OVERRIDE_CLIENT_HEADER]: clientId } : {},
+        ...REQUEST,
+      },
       1,
       10_000,
     )
-    if (!res.success || !accept(res.data))
-      error.value = 'Site override status unavailable.'
-    return res.success
+    const ok = res.success && accept(res.data)
+    if (ok) {
+      lastSyncedAt.value = Date.now()
+      if (error.value === 'Site override status unavailable.') error.value = ''
+    } else error.value = 'Site override status unavailable.'
+    return ok
+  }
+
+  async function acknowledge() {
+    const current = snapshot.value
+    if (!current || !clientId || acking) return
+    if (acknowledgedRevision.value === current.revision) return
+    acking = true
+    try {
+      const res = await performFetch<{ revision: number }>(
+        '/api/serendipity/overrides/ack',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            clientId,
+            revision: current.revision,
+            affected: included.value && active.value !== null,
+          }),
+          ...REQUEST,
+        },
+        1,
+        10_000,
+      )
+      if (res.success) acknowledgedRevision.value = current.revision
+      else if (res.status === 409) void syncNow()
+    } finally {
+      acking = false
+    }
+  }
+
+  function hidden() {
+    return typeof document !== 'undefined' && document.hidden
+  }
+
+  function schedulePoll() {
+    if (pollTimer) clearTimeout(pollTimer)
+    pollTimer = null
+    if (!syncing.value) return
+    pollTimer = setTimeout(
+      () => void syncNow(),
+      nextPollDelay(failures, hidden()),
+    )
+  }
+
+  let inFlight: Promise<boolean> | null = null
+  async function syncNow() {
+    if (!syncing.value) return false
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      schedulePoll()
+      return false
+    }
+    if (!inFlight)
+      inFlight = refreshActive().finally(() => {
+        inFlight = null
+      })
+    const ok = await inFlight
+    failures = ok ? 0 : failures + 1
+    schedulePoll()
+    return ok
+  }
+
+  let lastWake = 0
+  function wake() {
+    if (hidden()) return schedulePoll()
+    const at = Date.now()
+    if (at - lastWake < 5_000) return
+    lastWake = at
+    void syncNow()
+  }
+
+  function startSync() {
+    if (syncing.value || typeof window === 'undefined') return
+    syncing.value = true
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('online', wake)
+    window.addEventListener('focus', wake)
+    void syncNow()
+  }
+
+  function stopSync() {
+    syncing.value = false
+    if (pollTimer) clearTimeout(pollTimer)
+    if (expiryTimer) clearTimeout(expiryTimer)
+    pollTimer = null
+    expiryTimer = null
+    if (typeof window === 'undefined') return
+    document.removeEventListener('visibilitychange', wake)
+    window.removeEventListener('online', wake)
+    window.removeEventListener('focus', wake)
+  }
+
+  function dismissNotice() {
+    const current = snapshot.value?.revision
+    if (current === undefined) return
+    dismissedRevision.value = current
+    writeSession(SESSION_KEYS.dismissed, String(current))
   }
 
   function scope() {
@@ -259,11 +456,19 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
 
   return {
     clientStartedAt,
+    clientId,
     snapshot,
+    revision,
     active,
     included,
+    imposed,
+    notice,
+    syncing,
+    lastSyncedAt,
+    acknowledgedRevision,
     settingLabels,
     serverNow,
+    clockOffset,
     admin,
     loading,
     busy,
@@ -274,6 +479,11 @@ export const useGlobalOverrideStore = defineStore('globalOverride', () => {
     effective,
     accept,
     refreshActive,
+    acknowledge,
+    syncNow,
+    startSync,
+    stopSync,
+    dismissNotice,
     refresh,
     clearAdmin,
     preview,

@@ -334,3 +334,121 @@ export function parsePublicOverride(value: unknown): PublicOverride | null {
     return null
   }
 }
+
+export const OVERRIDE_CLIENT_HEADER = 'x-kr-override-client'
+export const OVERRIDE_POLL_VISIBLE_MS = 20_000
+export const OVERRIDE_POLL_HIDDEN_MS = 60_000
+export const OVERRIDE_POLL_MAX_MS = 120_000
+export const OVERRIDE_TRACKED_CLIENTS = 5_000
+export const OVERRIDE_TRACKED_REVISIONS = 6
+
+const CLIENT_ID = /^[A-Za-z0-9-]{16,64}$/
+
+export function validClientId(value: unknown): value is string {
+  return typeof value === 'string' && CLIENT_ID.test(value)
+}
+
+export function nextPollDelay(failures: number, hidden: boolean): number {
+  const base = hidden ? OVERRIDE_POLL_HIDDEN_MS : OVERRIDE_POLL_VISIBLE_MS
+  const steps = Math.min(Math.max(0, Math.floor(failures)), 6)
+  return Math.min(base * 2 ** steps, OVERRIDE_POLL_MAX_MS)
+}
+
+export type OverrideAck = {
+  clientId: string
+  revision: number
+  affected: boolean
+}
+
+export function parseOverrideAck(value: unknown): OverrideAck {
+  const row = record(value, 'acknowledgement')
+  onlyKeys(row, ['clientId', 'revision', 'affected'])
+  if (!validClientId(row.clientId))
+    throw new OverrideError('Invalid page identifier.')
+  if (!validRevision(row.revision))
+    throw new OverrideError('Invalid override revision.')
+  if (typeof row.affected !== 'boolean')
+    throw new OverrideError('Invalid acknowledgement.')
+  return {
+    clientId: row.clientId,
+    revision: row.revision,
+    affected: row.affected,
+  }
+}
+
+export type OverrideDeliveryReport = {
+  revision: number
+  delivered: number
+  acknowledged: number
+  affected: number
+  capped: boolean
+  trackedSince: string
+}
+
+type RevisionTally = {
+  delivered: Set<string>
+  acknowledged: Set<string>
+  affected: Set<string>
+}
+
+export class OverrideDeliveryTracker {
+  private tallies = new Map<number, RevisionTally>()
+  private capped = new Set<number>()
+
+  constructor(readonly startedAt = Date.now()) {}
+
+  private tally(revision: number) {
+    let entry = this.tallies.get(revision)
+    if (!entry) {
+      entry = {
+        delivered: new Set(),
+        acknowledged: new Set(),
+        affected: new Set(),
+      }
+      this.tallies.set(revision, entry)
+      const stale = [...this.tallies.keys()]
+        .sort((a, b) => b - a)
+        .slice(OVERRIDE_TRACKED_REVISIONS)
+      for (const key of stale) {
+        this.tallies.delete(key)
+        this.capped.delete(key)
+      }
+    }
+    return entry
+  }
+
+  private add(revision: number, bucket: Set<string>, clientId: string) {
+    if (bucket.has(clientId)) return
+    if (bucket.size >= OVERRIDE_TRACKED_CLIENTS) {
+      this.capped.add(revision)
+      return
+    }
+    bucket.add(clientId)
+  }
+
+  delivered(revision: number, clientId: string) {
+    if (!validRevision(revision) || !validClientId(clientId)) return
+    this.add(revision, this.tally(revision).delivered, clientId)
+  }
+
+  acknowledged(ack: OverrideAck, currentRevision: number) {
+    if (ack.revision !== currentRevision) return false
+    const entry = this.tally(ack.revision)
+    this.add(ack.revision, entry.delivered, ack.clientId)
+    this.add(ack.revision, entry.acknowledged, ack.clientId)
+    if (ack.affected) this.add(ack.revision, entry.affected, ack.clientId)
+    return true
+  }
+
+  report(revision: number): OverrideDeliveryReport {
+    const entry = this.tallies.get(revision)
+    return {
+      revision,
+      delivered: entry?.delivered.size ?? 0,
+      acknowledged: entry?.acknowledged.size ?? 0,
+      affected: entry?.affected.size ?? 0,
+      capped: this.capped.has(revision),
+      trackedSince: new Date(this.startedAt).toISOString(),
+    }
+  }
+}

@@ -42,7 +42,18 @@
       {{ presetCount }} saved preset{{ presetCount === 1 ? '' : 's' }} ·
       revision {{ overrides.admin?.revision ?? '?' }}
     </p>
+    <p
+      v-if="overrides.admin?.delivery"
+      class="text-xs opacity-70"
+      data-testid="cc-god-button-delivery"
+    >
+      {{ deliveryLine }}
+    </p>
     <template v-if="detailed && overrides.admin">
+      <command-center-override-controls v-if="overrides.admin.canManage" />
+      <p v-else class="mt-1 text-xs opacity-70">
+        Only the owner can apply or restore overrides.
+      </p>
       <h3 class="mt-2 text-xs font-bold uppercase opacity-70">Receipts</h3>
       <p
         v-for="row in overrides.admin.audit"
@@ -61,13 +72,45 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
 import { useGlobalOverrideStore } from '@/stores/globalOverrideStore'
 import type { OverrideAudience } from '@/utils/globalOverride'
 
-defineProps<{ detailed?: boolean }>()
+const props = defineProps<{ detailed?: boolean }>()
 const overrides = useGlobalOverrideStore()
 const presetCount = computed(() => overrides.admin?.presets.length ?? 0)
+
+const deliveryLine = computed(() => {
+  const report = overrides.admin?.delivery
+  if (!report) return ''
+  const pages = (count: number) => `${count} page${count === 1 ? '' : 's'}`
+  const base = `Revision ${report.revision}: sent to ${pages(report.delivered)}, confirmed applied by ${pages(report.acknowledged)}`
+  const affected = overrides.admin?.active
+    ? `, ${report.affected} affected`
+    : ''
+  const since = new Date(report.trackedSince).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  return `${base}${affected}${report.capped ? ' (count capped)' : ''}. Counted since the server started at ${since}.`
+})
+
+let timer: ReturnType<typeof setInterval> | null = null
+watch(
+  () => props.detailed,
+  (detailed) => {
+    if (timer) clearInterval(timer)
+    timer = detailed
+      ? setInterval(() => {
+          if (!overrides.loading && !overrides.busy) void overrides.refresh()
+        }, 15_000)
+      : null
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  if (timer) clearInterval(timer)
+})
 
 function audienceLabel(audience: OverrideAudience) {
   return audience === 'site-wide' ? 'Everyone' : 'Open sessions only'

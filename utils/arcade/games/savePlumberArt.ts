@@ -93,6 +93,7 @@ import {
   LAUNDRY_DELIVERY_CANDIDATES,
   BAZAAR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
+  PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
@@ -196,6 +197,17 @@ export const PAGODA_ART = {
 
 export function pagodaArt(code: string) {
   return code === '7-f' ? PAGODA_ART : null
+}
+
+export const PUMP_ARCHIVES_ART = {
+  stacks: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesStacks.path,
+  booth: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesPowerBooth.path,
+  frame: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesExhibitFrame.path,
+  reading: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesReadingRoom.path,
+} as const
+
+export function pumpArchivesArt(code: string) {
+  return code === '8-2' ? PUMP_ARCHIVES_ART : null
 }
 
 export const BAZAAR_ART = {

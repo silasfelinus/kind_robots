@@ -82,6 +82,14 @@ export const useSerendipityVoiceStore = defineStore(
 
     const relayBaseUrl = computed(() => DEFAULT_RELAY_URL)
     let localCredential = ''
+    // Admins connect with their own Kind Robots sign-in; the relay checks it
+    // with Kind Robots (serendipity-voice kr-session). A relay that refuses it
+    // (not updated, or pointed elsewhere) falls back to the local-key flow.
+    const accountSession = ref(false)
+    let refusedAccountBearer = ''
+    // Automatic (page-load) attempt: one failed probe means no relay on this
+    // device (a phone, say), so stop instead of polling loopback forever.
+    let accountProbe = false
     const autoConnectEnabled = ref(false)
     const credentialVaultBusy = ref(false)
     const credentialVaultMessage = ref('')
@@ -412,6 +420,7 @@ export const useSerendipityVoiceStore = defineStore(
         !connected.value ||
         !polling.value ||
         !localCredential ||
+        accountSession.value ||
         credentialVaultBusy.value
       )
         return
@@ -444,7 +453,38 @@ export const useSerendipityVoiceStore = defineStore(
       }
     }
 
+    function accountBearer(): string | null {
+      if (!userStore.isLoggedIn || !userStore.isAdmin) return null
+      const bearer = userStore.token || userStore.user?.token || ''
+      if (!/^[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}$/.test(bearer)) return null
+      return bearer === refusedAccountBearer ? null : bearer
+    }
+
+    /** Connect with the signed-in admin's own session; false if unavailable. */
+    function startWithAccount(automatic = false): boolean {
+      const bearer = accountBearer()
+      if (!bearer || !vaultAccountId() || polling.value || !isClient())
+        return false
+      start(bearer)
+      accountSession.value = polling.value
+      accountProbe = automatic && polling.value
+      return accountSession.value
+    }
+
+    function accountRefused() {
+      refusedAccountBearer = localCredential
+      stop()
+      lastError.value =
+        'This relay does not accept Kind Robots sign-in yet. Update serendipity-voice, or connect with the local key.'
+      restoreSavedConnection()
+    }
+
     function restoreRelayConnection() {
+      if (startWithAccount(true)) return
+      restoreSavedConnection()
+    }
+
+    function restoreSavedConnection() {
       const accountId = vaultAccountId()
       autoConnectEnabled.value =
         !!accountId && relayAutoConnectPreference(accountId)
@@ -870,6 +910,13 @@ export const useSerendipityVoiceStore = defineStore(
         if (!polling.value) return
         if (session !== generation) return
 
+        if (
+          accountSession.value &&
+          (commandsRes.status === 401 || messagesRes.status === 401)
+        ) {
+          accountRefused()
+          return
+        }
         if (!commandsRes.ok || !messagesRes.ok) {
           throw new Error(
             `Relay responded ${commandsRes.status}/${messagesRes.status}`,
@@ -914,6 +961,7 @@ export const useSerendipityVoiceStore = defineStore(
           artRequests.value = []
           lastAppliedText.value = null
           connected.value = true
+          accountProbe = false
           lastError.value = restarted
             ? 'Runtime restarted. Previous commands were not replayed.'
             : null
@@ -950,9 +998,16 @@ export const useSerendipityVoiceStore = defineStore(
         artRequests.value = artRequests.value.slice(-100)
 
         connected.value = true
+        accountProbe = false
         if (!pending) lastError.value = null
       } catch (error) {
         if (session !== generation) return
+        if (accountProbe && !connected.value) {
+          stop()
+          lastError.value =
+            'No Serendipity relay answered on this device. Press Connect once it is running.'
+          return
+        }
         connected.value = false
         lastError.value =
           error instanceof Error ? error.message : 'Relay poll failed'
@@ -969,6 +1024,7 @@ export const useSerendipityVoiceStore = defineStore(
         return
       }
       localCredential = credential
+      accountSession.value = false
       generation++
       commandCursor.value = 0
       messageCursor.value = 0
@@ -1003,6 +1059,8 @@ export const useSerendipityVoiceStore = defineStore(
       polling.value = false
       connected.value = false
       localCredential = ''
+      accountSession.value = false
+      accountProbe = false
       bootId = null
       pending = null
       pendingBoot = null
@@ -1297,6 +1355,8 @@ export const useSerendipityVoiceStore = defineStore(
       setRelayBaseUrl,
       autoConnectEnabled,
       restoreRelayConnection,
+      startWithAccount,
+      accountSession,
       setAutoConnect,
       credentialVaultBusy,
       credentialVaultMessage,

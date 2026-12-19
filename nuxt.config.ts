@@ -333,6 +333,9 @@ const websiteConfig = defineNuxtConfig({
     public: {
       appBaseUrl: process.env.APP_BASE_URL || 'https://kindrobots.org',
       holodeckMediaOrigin: '',
+      // Tailnet host suffixes the Holodeck sign-in popup may answer
+      // (utils/holodeckHandoff.ts). NUXT_PUBLIC_HOLODECK_TRUSTED_HOSTS overrides.
+      holodeckTrustedHosts: 'foxhound-chicken.ts.net',
       k8PortalUrl:
         process.env.NUXT_PUBLIC_K8_PORTAL_URL ||
         'https://critical-mass.acrocatranch.com',

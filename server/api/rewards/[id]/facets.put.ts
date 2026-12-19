@@ -9,6 +9,7 @@ import {
   rewardFacetFieldKey,
   type RewardFacetAssignment,
 } from '~/server/utils/rewardFacetCatalog'
+import { normalizeSource } from '~/server/utils/facetAssignments'
 
 type RewardFacetInput = {
   facetId?: unknown
@@ -32,14 +33,6 @@ function normalizeFieldKey(value: unknown): string {
     })
   }
   return fieldKey
-}
-
-function normalizeSource(value: unknown): string {
-  const source = String(value ?? 'CURATED')
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_-]+/g, '_')
-  return (source || 'CURATED').slice(0, 64)
 }
 
 function explicitAssignments(body: unknown): RewardFacetAssignment[] | null {

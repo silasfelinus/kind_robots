@@ -16,6 +16,10 @@ import {
   getStringOrUndefined,
   hasUpdateData,
 } from '~/server/utils/requestValues'
+import {
+  assertOwnershipIsServerManaged,
+  assertRelatedRecordsExist,
+} from '~/server/utils/botWriteGuards'
 
 type BotPatchBody = Partial<Omit<Bot, 'userId'>> &
   Record<string, unknown> & {
@@ -23,15 +27,6 @@ type BotPatchBody = Partial<Omit<Bot, 'userId'>> &
     addDreamIds?: unknown
     removeDreamIds?: unknown
   }
-
-function assertOwnershipIsServerManaged(body: Record<string, unknown>) {
-  if (Object.prototype.hasOwnProperty.call(body, 'userId')) {
-    throw createError({
-      statusCode: 400,
-      message: 'Unsupported Bot field: userId. Ownership is server-owned.',
-    })
-  }
-}
 
 function getDreamRelationUpdate(
   body: BotPatchBody,
@@ -71,41 +66,6 @@ function getDreamAttachIds(body: BotPatchBody): number[] {
       : []
 
   return [...toIds(body.dreamIds), ...toIds(body.addDreamIds)]
-}
-
-async function assertRelatedRecordsExist(options: {
-  serverId?: number
-  artImageId?: number
-}) {
-  const { serverId, artImageId } = options
-
-  if (serverId) {
-    const server = await prisma.server.findUnique({
-      where: { id: serverId },
-      select: { id: true },
-    })
-
-    if (!server) {
-      throw createError({
-        statusCode: 404,
-        message: `Server ID not found: ${serverId}.`,
-      })
-    }
-  }
-
-  if (artImageId) {
-    const artImage = await prisma.artImage.findUnique({
-      where: { id: artImageId },
-      select: { id: true },
-    })
-
-    if (!artImage) {
-      throw createError({
-        statusCode: 404,
-        message: `ArtImage ID not found: ${artImageId}.`,
-      })
-    }
-  }
 }
 
 export default defineEventHandler(async (event) => {

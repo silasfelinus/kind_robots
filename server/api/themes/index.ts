@@ -1,6 +1,7 @@
 // /server/api/themes/index.ts
 import { createError } from 'h3'
 import type { Prisma, Theme } from '~/prisma/generated/prisma/client'
+import { optionalText } from '~/server/utils/facetProfileInput'
 
 export type ParsedTheme = Omit<Theme, 'values'> & {
   values: Record<string, string>
@@ -77,10 +78,6 @@ export function parseTheme(theme: Theme): ParsedTheme {
     ...theme,
     values: parsed,
   }
-}
-
-function optionalText(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
 function booleanValue(value: unknown, fallback: boolean): boolean {

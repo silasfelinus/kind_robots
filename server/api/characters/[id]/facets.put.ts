@@ -31,6 +31,7 @@ import { requireApiUser } from '~/server/utils/authGuard'
 import { resolveFacetSelection } from '~/server/utils/facetAssignments'
 import { loadCharacterFacetCatalog } from '~/server/utils/facetCatalog'
 import { characterFacetFieldKey } from '~/server/utils/characterFacetSync'
+import { normalizeSource } from '~/server/utils/facetAssignments'
 
 type CharacterFacetInput = {
   facetId?: unknown
@@ -55,14 +56,6 @@ function normalizeFieldKey(value: unknown): string {
   }
 
   return key
-}
-
-function normalizeSource(value: unknown): string {
-  const source = String(value ?? 'CURATED')
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_-]+/g, '_')
-  return (source || 'CURATED').slice(0, 64)
 }
 
 type CharacterFacetAssignment = {

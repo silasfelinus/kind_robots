@@ -4,6 +4,7 @@ import {
   FACET_TAXONOMIES,
   type FacetTaxonomy,
 } from '~/server/utils/facetCatalog'
+import { normalizeFacetLookupKey } from '~/utils/facetAliases'
 
 export type FacetProfileInput = Record<string, unknown>
 
@@ -20,7 +21,7 @@ export type FacetProfileData = {
   metadata: string | null
 }
 
-function optionalText(value: unknown): string | null {
+export function optionalText(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
@@ -156,4 +157,25 @@ export function buildFacetProfileUpdateData(
   if (body.metadata !== undefined) data.metadata = normalizeMetadata(body.metadata)
 
   return data
+}
+
+export function normalizeAliases(value: unknown): string[] {
+  const entries = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(',')
+      : []
+
+  const aliases = entries
+    .map((entry) => (typeof entry === 'string' ? entry.trim() : ''))
+    .filter(Boolean)
+
+  const byLookupKey = new Map<string, string>()
+  for (const alias of aliases) {
+    const lookupKey = normalizeFacetLookupKey(alias)
+    if (lookupKey && !byLookupKey.has(lookupKey))
+      byLookupKey.set(lookupKey, alias)
+  }
+
+  return Array.from(byLookupKey.values())
 }

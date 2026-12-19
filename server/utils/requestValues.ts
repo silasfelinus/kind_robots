@@ -1,6 +1,8 @@
 // Small readers for untrusted request values, shared by the routes that
-// used to carry their own copies. Each returns the value in the shape a route
-// wants, or the fallback, and never throws.
+// used to carry their own copies. The readers return the value in the shape a
+// route wants, or the fallback; `assertFound` and `optionalString` answer a
+// bad request with an HTTP error instead.
+import { createError } from 'h3'
 
 export function getPositiveIntegerOrUndefined(
   value: unknown,
@@ -49,4 +51,47 @@ export function parsePositiveInt(
   if (!Number.isFinite(parsed) || parsed < 0) return fallback
   const truncated = Math.trunc(parsed)
   return max ? Math.min(truncated, max) : truncated
+}
+
+export function assertFound(
+  requestedIds: number[],
+  records: Array<{ id: number }>,
+  label: string,
+): void {
+  const found = new Set(records.map((record) => record.id))
+  const missing = requestedIds.filter((id) => !found.has(id))
+
+  if (missing.length) {
+    throw createError({
+      statusCode: 404,
+      message: `${label} IDs not found: ${missing.join(', ')}.`,
+    })
+  }
+}
+
+export function optionalString(
+  value: unknown,
+  field: string,
+  maxLength: number,
+): string | null {
+  if (value === undefined || value === null || value === '') return null
+
+  if (typeof value !== 'string') {
+    throw createError({
+      statusCode: 400,
+      message: `${field} must be a string.`,
+    })
+  }
+
+  const normalized = value.trim()
+  if (!normalized) return null
+
+  if (normalized.length > maxLength) {
+    throw createError({
+      statusCode: 400,
+      message: `${field} must be ${maxLength} characters or fewer.`,
+    })
+  }
+
+  return normalized
 }

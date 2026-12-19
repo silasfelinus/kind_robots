@@ -11,6 +11,10 @@ import type { Bot, Prisma } from '~/prisma/generated/prisma/client'
 import { botMutationSelect } from './selects'
 import { assertBotRelationsAttachable } from './relations'
 import { getPositiveIntegerOrUndefined } from '~/server/utils/requestValues'
+import {
+  assertOwnershipIsServerManaged,
+  assertRelatedRecordsExist,
+} from '~/server/utils/botWriteGuards'
 
 const botCreateFields = new Set<string>([
   'BotType',
@@ -69,15 +73,6 @@ type BotCreateBody = Partial<Omit<Bot, 'userId'>> &
     dreamIds?: number[]
   }
 
-function assertOwnershipIsServerManaged(body: Record<string, unknown>) {
-  if (Object.prototype.hasOwnProperty.call(body, 'userId')) {
-    throw createError({
-      statusCode: 400,
-      message: 'Unsupported Bot field: userId. Ownership is server-owned.',
-    })
-  }
-}
-
 function getStringOrDefault(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback
 }
@@ -102,41 +97,6 @@ function getDreamConnect(
     .filter((id) => Number.isInteger(id) && id > 0)
 
   return ids.length ? { connect: ids.map((id) => ({ id })) } : undefined
-}
-
-async function assertRelatedRecordsExist(options: {
-  serverId?: number
-  artImageId?: number
-}) {
-  const { serverId, artImageId } = options
-
-  if (serverId) {
-    const server = await prisma.server.findUnique({
-      where: { id: serverId },
-      select: { id: true },
-    })
-
-    if (!server) {
-      throw createError({
-        statusCode: 404,
-        message: `Server ID not found: ${serverId}.`,
-      })
-    }
-  }
-
-  if (artImageId) {
-    const artImage = await prisma.artImage.findUnique({
-      where: { id: artImageId },
-      select: { id: true },
-    })
-
-    if (!artImage) {
-      throw createError({
-        statusCode: 404,
-        message: `ArtImage ID not found: ${artImageId}.`,
-      })
-    }
-  }
 }
 
 export default defineEventHandler(async (event) => {

@@ -1,6 +1,5 @@
 // /server/api/scenarios/[id].get.ts
 import { defineEventHandler } from 'h3'
-import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
@@ -10,6 +9,10 @@ import {
   facetSummarySelect,
   hydrateFacetSummaries,
 } from '~/server/utils/facetAssignments'
+import {
+  facetVisibilityWhere,
+  scenarioVisibilityWhere,
+} from '~/server/utils/scenarioVisibility'
 
 const dreamSelect = {
   id: true,
@@ -60,41 +63,6 @@ const characterSelect = {
  * is why this read as guarded for so long: a filter on a different model counts
  * for nothing.
  */
-function scenarioVisibilityWhere(options: {
-  userId: number | null
-  isAdmin: boolean
-  isRestricted: boolean
-}): Prisma.ScenarioWhereInput {
-  const clauses: Prisma.ScenarioWhereInput[] = []
-
-  if (!options.isAdmin) {
-    clauses.push(
-      options.userId
-        ? { OR: [{ isPublic: true }, { userId: options.userId }] }
-        : { isPublic: true },
-    )
-  }
-
-  // Applied to an admin too: being an admin is not being an adult.
-  if (options.isRestricted) clauses.push({ isMature: false })
-
-  return clauses.length ? { AND: clauses } : {}
-}
-
-function facetVisibilityWhere(options: {
-  userId: number | null
-  isAdmin: boolean
-}): Prisma.FacetWhereInput {
-  const where: Prisma.FacetWhereInput = { isActive: true }
-  if (options.isAdmin) return where
-
-  where.isMature = false
-  where.OR = options.userId
-    ? [{ isPublic: true }, { userId: options.userId }]
-    : [{ isPublic: true }]
-  return where
-}
-
 export default defineEventHandler(async (event) => {
   try {
     const id = Number(event.context.params?.id)

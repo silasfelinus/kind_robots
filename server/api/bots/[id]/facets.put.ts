@@ -17,6 +17,7 @@ import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
 import { resolveFacetSelection } from '~/server/utils/facetAssignments'
 import { loadBotFacetCatalog } from '~/server/utils/facetCatalog'
+import { normalizeSource } from '~/server/utils/facetAssignments'
 
 type BotFacetInput = {
   facetId?: unknown
@@ -41,14 +42,6 @@ function normalizeFieldKey(value: unknown): string {
   }
 
   return key
-}
-
-function normalizeSource(value: unknown): string {
-  const source = String(value ?? 'CURATED')
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9_-]+/g, '_')
-  return (source || 'CURATED').slice(0, 64)
 }
 
 type BotFacetAssignment = {

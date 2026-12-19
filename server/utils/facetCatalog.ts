@@ -94,7 +94,9 @@ function normalizeTaxonomy(value: string | null | undefined): FacetTaxonomy {
     : 'OTHER'
 }
 
-function parseMetadata(value: string | null): Record<string, unknown> | null {
+export function parseMetadata(
+  value: string | null,
+): Record<string, unknown> | null {
   if (!value) return null
 
   try {

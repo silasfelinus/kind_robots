@@ -456,7 +456,7 @@ export function threadPartnerRef(thread: {
   return null
 }
 
-function jobText(result: string | null): string {
+export function jobText(result: string | null): string {
   if (!result) return ''
   try {
     const parsed = JSON.parse(result) as { text?: unknown }

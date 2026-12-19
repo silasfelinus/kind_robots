@@ -5,6 +5,7 @@ import {
 } from '~/prisma/generated/prisma/client'
 import prisma from '@/server/utils/prisma'
 import { normalizeSlugInput } from '~/utils/slugify'
+import { assertFound } from '~/server/utils/requestValues'
 
 export const SCENARIO_RELATION_ID_LIMIT = 100
 export const SCENARIO_BATCH_LIMIT = 100
@@ -547,22 +548,6 @@ export function normalizeScenarioJsonString(
   }
 
   return serialized
-}
-
-function assertFound(
-  requestedIds: number[],
-  records: Array<{ id: number }>,
-  label: string,
-): void {
-  const found = new Set(records.map((record) => record.id))
-  const missing = requestedIds.filter((id) => !found.has(id))
-
-  if (missing.length) {
-    throw createError({
-      statusCode: 404,
-      message: `${label} IDs not found: ${missing.join(', ')}.`,
-    })
-  }
 }
 
 // Permission gate for relation connects: a non-admin may only attach public or

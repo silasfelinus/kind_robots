@@ -10,9 +10,12 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { validateApiKey } from '../../utils/validateKey'
-import { slugify } from '../../../utils/slugify'
 import { TzaddikLifeState } from '~/prisma/generated/prisma/client'
 import { findTzaddikBlacklistEntry } from '../../../utils/tzaddikBlacklist'
+import {
+  isWikipediaUrl,
+  reserveUniqueCandidateSlug,
+} from '~/server/utils/tzaddikCandidates'
 
 type SubmitBody = {
   displayName?: unknown
@@ -37,37 +40,6 @@ function parseLifeState(value: unknown): TzaddikLifeState | undefined {
   return SUBMITTABLE_LIFE_STATES.has(upper)
     ? (upper as TzaddikLifeState)
     : undefined
-}
-
-function isWikipediaUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return (
-      (url.protocol === 'http:' || url.protocol === 'https:') &&
-      /(^|\.)wikipedia\.org$/i.test(url.hostname)
-    )
-  } catch {
-    return false
-  }
-}
-
-async function reserveUniqueCandidateSlug(base: string): Promise<string> {
-  const seed = slugify(base) || 'candidate'
-  let slug = seed.slice(0, 255)
-  let suffix = 2
-
-  while (
-    await prisma.tzaddikCandidate.findUnique({
-      where: { slug },
-      select: { id: true },
-    })
-  ) {
-    const suffixText = `-${suffix}`
-    slug = `${seed.slice(0, 255 - suffixText.length)}${suffixText}`
-    suffix += 1
-  }
-
-  return slug
 }
 
 export default defineEventHandler(async (event) => {

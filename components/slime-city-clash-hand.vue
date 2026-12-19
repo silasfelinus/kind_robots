@@ -9,9 +9,8 @@
     }"
     :style="{
       ...trayStyle,
-      '--fan-count': Math.max(1, cards.length),
-      '--inline-total':
-        Math.max(1, cards.length) + (inlineSelected === null ? 0 : 1.25),
+      '--fan-count': handSlots,
+      '--inline-total': handSlots + (inlineSelected === null ? 0 : 1.25),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
     }"
     data-testid="clash-hand"
@@ -207,8 +206,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cardById, type Side } from '~/utils/slimeCity/prototypes'
 import { portraitHandSlot } from '~/utils/slimeCity/handLayout'
 import {
+  CLASH_HAND_SIZE,
   CLASH_MAX_LEVEL,
   CLASH_NEVER_UPGRADES,
+  clashHandLimit,
   clashPlayLimit,
   clashBalance,
   canClashPlay,
@@ -241,6 +242,31 @@ const emit = defineEmits<{
 
 const me = computed<Side>(() => props.side ?? 'player')
 const cards = computed(() => props.game.hands[me.value])
+const handSlots = ref(CLASH_HAND_SIZE)
+// Keep the widest hand this round, including opening bonuses and extra draws.
+watch(
+  [
+    () => props.game.seed,
+    () => props.game.round,
+    me,
+    () =>
+      Math.max(
+        CLASH_HAND_SIZE,
+        clashHandLimit(props.game, me.value),
+        cards.value.length,
+      ),
+  ],
+  (
+    [seed, round, seat, capacity],
+    [previousSeed, previousRound, previousSeat],
+  ) => {
+    handSlots.value =
+      seed === previousSeed && round === previousRound && seat === previousSeat
+        ? Math.max(handSlots.value, capacity)
+        : capacity
+  },
+  { immediate: true },
+)
 const ready = computed(
   () =>
     !props.game.victor &&

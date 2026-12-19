@@ -33,9 +33,9 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/admin/every-villain-tactics',
   },
   'daily-dream-studio': {
-    channelKey: 'projects',
+    channelKey: 'admin',
     tabKey: 'daily-dream-studio',
-    route: '/daily-dream-studio',
+    route: '/admin/daily-dream-studio',
   },
   holodeck: {
     channelKey: 'admin',
@@ -276,9 +276,9 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/tzaddik-gallery',
   },
   'evolve-rebel-button': {
-    channelKey: 'projects',
+    channelKey: 'admin',
     tabKey: 'button',
-    route: '/button',
+    route: '/admin/rebel-button',
   },
   newsfeed: {
     channelKey: 'home',
@@ -296,9 +296,9 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/conductor-app',
   },
   serendipity: {
-    channelKey: 'projects',
+    channelKey: 'admin',
     tabKey: 'serendipity',
-    route: '/serendipity',
+    route: '/admin/serendipity',
   },
   'alexa-integration': {
     channelKey: 'admin',

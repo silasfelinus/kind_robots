@@ -1,7 +1,8 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: button
+parentTabKey: retired
 label: Rebel Button
 title: Rebel Button
 subtitle: Don't do it!
@@ -10,7 +11,8 @@ summary: Press the button. See what happens.
 icon: kind-icon:button
 titleArt: /title-art/projects-button.webp
 image: /images/channels/play/button.webp
-route: /button
+route: /admin/rebel-button
+requiredRole: ADMIN
 sort: 110
 tutorial:
   title: Press the button anyway

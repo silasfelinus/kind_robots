@@ -4,11 +4,13 @@
 
     <!-- A redirecting page must not paint its own body first; the prose in a
          legacy stub is a description of the redirect, not content. -->
+    <div v-else-if="adminContentLocked" />
+
     <div
       v-else-if="activePage?.body && !redirectTarget"
       class="content-host flex h-full min-h-0 w-full flex-col overflow-y-auto overscroll-contain rounded-2xl"
       :style="
-        contentPath === '/artjob' || contentPath === '/daily-dream-studio'
+        contentPath === '/artjob' || contentPath === '/admin/daily-dream-studio'
           ? { overflow: 'clip', overscrollBehaviorY: 'auto' }
           : undefined
       "
@@ -81,6 +83,7 @@ import { setResponseStatus } from 'h3'
 import type { ContentCollectionItem } from '@nuxt/content'
 import { preloadModelCards } from '@/stores/helpers/modelCards'
 import { usePageStore } from '@/stores/pageStore'
+import { useUserStore } from '@/stores/userStore'
 
 type PagePayload = {
   path: string
@@ -102,6 +105,7 @@ type CardContentPage = ContentCollectionItem & {
 
 const route = useRoute()
 const pageStore = usePageStore()
+const userStore = useUserStore()
 
 const contentPath = computed(() => {
   const path = route.path.replace(/\/+$/, '')
@@ -183,6 +187,13 @@ const activePage = computed(() => {
 
   return normalizePageNarrator(pagePayload.value?.page ?? null)
 })
+
+const adminContentLocked = computed(
+  () =>
+    contentPath.value.startsWith('/admin/') &&
+    activePage.value?.requiredRole === 'ADMIN' &&
+    !userStore.isAdmin,
+)
 
 /*
  * Honour a `redirect:` frontmatter key on a legacy route.

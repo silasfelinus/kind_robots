@@ -1,6 +1,6 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: daily-dream-studio
 label: Dream Studio
 title: Dream Studio
@@ -10,7 +10,8 @@ summary: Dream worlds, pitches and art sets.
 icon: kind-icon:moon
 titleArt: /title-art/projects-daily-dream-studio.webp
 image: /images/tutorials/dream/dreams.webp
-route: /daily-dream-studio
+route: /admin/daily-dream-studio
+requiredRole: ADMIN
 sort: 12
 tutorial:
   title: Dream Studio

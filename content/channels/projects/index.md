@@ -5,7 +5,7 @@ label: Projects
 title: Projects
 room: The Creative Workshop
 subtitle: Stories, projects, creation and learning
-description: Art, video, Hybridizer, Mandarin, Rebel Button and other creative projects. Games live in Play.
+description: Art, video, Hybridizer, Mandarin and other creative projects. Games live in Play.
 icon: kind-icon:blueprint
 image: /images/art/generate.webp
 backgroundMobile: /api/art/backdrop/play-mobile
@@ -23,7 +23,7 @@ tutorial:
   tagline: Make art, build stories, explore projects.
   overview: >-
     Projects gathers a public project showcase and administrator-only planning controls,
-    Art Studio, Video Studio (including Music Videos), Hybridizer, Mandarin and Rebel Button. Games
+    Art Studio, Video Studio (including Music Videos), Hybridizer and Mandarin. Games
     share the Play channel, including the Arcade and Zuzu's weird-west adventures. Each destination opens with
     its own page help, and this overview stays behind the About Projects
     control.
@@ -54,13 +54,6 @@ tutorial:
         Cthulhuquarium, Ecotone, Emperor of Dust, Zuzu's gamebook, Shifting
         Lands, Showdown, Ghost Trail and the pinball table.
       image: /images/arcade/arcade-attract-splash.webp
-    - key: toys
-      title: New projects and toys
-      body: >-
-        Rebel Button is a button you are told not to press; each press changes
-        its message and adds to a click leaderboard. Daily Dream project
-        management now lives in Admin > Retired.
-      image: /images/channels/play/button.webp
 # Stage 3 backdrop art, resolved by slug via /api/art/backdrop/<page>-<variant>.
 # The route finds the completed ArtJob for this page and redirects to its
 # image, so art appears on its own once generation finishes. Until then the

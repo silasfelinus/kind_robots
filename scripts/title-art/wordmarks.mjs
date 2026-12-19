@@ -32,12 +32,12 @@ export const WORDMARKS = [
   w('home/wallet', 'homeGold', 'Wallet'),
 
   w('projects/art', 'paint', 'Art Studio'),
-  w('projects/button', 'rebel', 'Rebel Button'),
-  w('projects/daily-dream-studio', 'dream', 'Dream Studio'),
+  w('admin/button', 'rebel', 'Rebel Button'),
+  w('admin/daily-dream-studio', 'dream', 'Dream Studio'),
   w('projects/hybridizer', 'lab', 'Hybridizer'),
   w('projects/mandarin', 'mandarin', 'Mandarin', { sub: '中文 Tutor' }),
   w('projects/projects', 'homeViolet', 'Projects'),
-  w('projects/serendipity', 'butterfly', 'Serendipity'),
+  w('admin/serendipity', 'butterfly', 'Serendipity'),
   w('projects/stylist', 'superkate', 'Superkate', { sub: 'Services' }),
   w('projects/tarot', 'tarot', 'Kind Tarot'),
   w('projects/video-generator', 'film', 'Video Studio'),
@@ -142,6 +142,6 @@ export const WORDMARKS = [
 ]
 
 export const titleArtPath = (page) =>
-  page === 'projects/serendipity'
-    ? '/title-art/admin-serendipity.webp'
+  page === 'admin/daily-dream-studio' || page === 'admin/button'
+    ? `/title-art/${page.replace('admin/', 'projects-')}.webp`
     : `/title-art/${page.replace('/', '-')}.webp`

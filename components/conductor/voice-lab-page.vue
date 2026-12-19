@@ -27,7 +27,7 @@
         </p>
 
         <NuxtLink
-          to="/serendipity"
+          to="/admin/serendipity"
           class="btn btn-ghost btn-sm w-fit gap-1.5 rounded-xl border border-base-300"
         >
           <Icon name="kind-icon:external-link" class="kr-icon-4" />
@@ -133,7 +133,7 @@ const config: ProjectFrontConfig = {
     'Windows-first private voice interaction with optional Echo output.',
   launch: {
     label: 'Open Serendipity view',
-    href: '/serendipity',
+    href: '/admin/serendipity',
     icon: 'kind-icon:microphone',
   },
   deliverables: {

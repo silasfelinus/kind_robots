@@ -895,19 +895,6 @@ export const dashboardConfigs = {
       // where a reader who wants to turn real work into a quest goes. Keeping a
       // second tab whose route 301s to /storybook would have put the same screen
       // on the board twice -- the same reason Da Vinci has no tab of its own.
-      {
-        key: 'serendipity',
-        label: 'Serendipity',
-        icon: 'kind-icon:microphone',
-        title: 'Serendipity',
-        summary:
-          'Talk to Serendipity, answer aloud, and keep the Kind Robots voice surface moving.',
-        image: tabImage('scenario', 'serendipity-voice'),
-        narrative:
-          'Hear Serendipity, answer out loud, and let a hands-free narrator carry the helpful little fairy tale while you keep your hands busy.',
-        route: '/serendipity',
-        requiredRole: 'FAMILY',
-      },
     ],
   },
 

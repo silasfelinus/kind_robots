@@ -7,8 +7,7 @@ const storageKey = 'kr-game-header-pins-v1'
 function isGameRoute(route: string): boolean {
   return (
     /^\/play\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route) ||
-    route === '/brainstorm' ||
-    route === '/button'
+    route === '/brainstorm'
   )
 }
 
@@ -18,9 +17,7 @@ export function isGameShortcutTab(
   return (
     tab.navigation &&
     isGameRoute(tab.route) &&
-    (tab.channelKey === 'arcade' ||
-      tab.route === '/brainstorm' ||
-      tab.route === '/button')
+    (tab.channelKey === 'arcade' || tab.route === '/brainstorm')
   )
 }
 

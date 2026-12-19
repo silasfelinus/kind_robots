@@ -757,7 +757,7 @@
         </p>
         <NuxtLink
           v-if="!userStore.isLoggedIn"
-          to="/login?redirect=/daily-dream-studio"
+          to="/login?redirect=/admin/daily-dream-studio"
           class="btn btn-primary btn-sm"
           >Sign in</NuxtLink
         >

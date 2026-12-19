@@ -2,6 +2,7 @@ import {
   GAME_EXPERIENCES,
   gameExperienceForPath,
 } from './gameExperience/registry'
+import { isSafeStartupSource } from './startupManager'
 
 export const STARTUP_ANIMATION_SOURCES: readonly string[] = [
   '/images/startup-animations/launch-04.webp',
@@ -35,7 +36,10 @@ export function getStartupAnimationSrc(): string {
       )
       ?.content.trim()
 
-    if (selected && KNOWN_STARTUP_SOURCES.has(selected)) {
+    if (
+      selected &&
+      (KNOWN_STARTUP_SOURCES.has(selected) || isSafeStartupSource(selected))
+    ) {
       return selected
     }
   }

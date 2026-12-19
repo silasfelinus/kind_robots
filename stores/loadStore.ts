@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useButterflyStore } from './butterflyStore'
 import { gameExperienceByKey } from '@/utils/gameExperience/registry'
+import { readStartupBootDeck } from '@/utils/startupManager'
 
 export const useLoadStore = defineStore('loadStore', () => {
   const desktopRevealStarted = ref(false)
@@ -120,6 +121,10 @@ export const useLoadStore = defineStore('loadStore', () => {
   }
 
   function deckMessages(deckKey: string): string[] {
+    const bootDeck = readStartupBootDeck()
+    if (bootDeck?.gameKey === deckKey && bootDeck.messages?.length) {
+      return bootDeck.messages
+    }
     const gameMessages = gameExperienceByKey(deckKey)?.loading.messages
     return gameMessages?.length ? gameMessages : loadMessages
   }

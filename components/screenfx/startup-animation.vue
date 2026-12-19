@@ -22,7 +22,10 @@
         />
 
         <template #fallback>
-          <span class="startup-animation__effect-placeholder" aria-hidden="true" />
+          <span
+            class="startup-animation__effect-placeholder"
+            aria-hidden="true"
+          />
         </template>
       </Suspense>
     </div>
@@ -135,6 +138,7 @@ import { useAnimationStore } from '@/stores/animationStore'
 import { useAnimationPreferenceStore } from '@/stores/animationPreferenceStore'
 import { useButterflyStore } from '@/stores/butterflyStore'
 import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
+import { readStartupBootDeck } from '@/utils/startupManager'
 
 defineOptions({ inheritAttrs: false })
 
@@ -152,11 +156,17 @@ const FADE_MS = 650
 
 let fadeTimer: ReturnType<typeof setTimeout> | null = null
 
+const disabledStartupEffects = new Set(
+  import.meta.client ? (readStartupBootDeck()?.disabledEffects ?? []) : [],
+)
+
 const availableEffectIds = computed(() => {
   return animationStore.safeEffects
     .filter(
       (effect) =>
-        !effect.blocksInput && Boolean(getAnimationEffectComponent(effect.id)),
+        !effect.blocksInput &&
+        !disabledStartupEffects.has(effect.id) &&
+        Boolean(getAnimationEffectComponent(effect.id)),
     )
     .map((effect) => effect.id)
 })

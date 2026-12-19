@@ -1580,6 +1580,32 @@ export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
  */
 export type DailyDreamRecipeRun = Prisma.DailyDreamRecipeRunModel
 /**
+ * Model StartupLoop
+ * One looping loading scene for a game's startup pool: an A-to-B clip and a
+ * B-to-A clip pinned to the same two stills. Approved loops are the pool the
+ * boot screen picks from at random; with none approved the code default plays.
+ */
+export type StartupLoop = Prisma.StartupLoopModel
+/**
+ * Model StartupLoopRequest
+ * An administrator's request for more startup loops for one game. Each request
+ * is also posted to the Conductor inbox, where the art agents pick it up.
+ */
+export type StartupLoopRequest = Prisma.StartupLoopRequestModel
+/**
+ * Model LoadingMessage
+ * Administrator-edited loading message deck. A game with no rows here uses
+ * the deck written in its utils/gameExperience/games file; gameKey "" is the
+ * site-wide default deck.
+ */
+export type LoadingMessage = Prisma.LoadingMessageModel
+/**
+ * Model ScreenFxSetting
+ * Administrator notes and the startup-pool switch for one Screen FX effect.
+ * An effect with no row stays in the startup screensaver pool.
+ */
+export type ScreenFxSetting = Prisma.ScreenFxSettingModel
+/**
  * Model SiteStatDaily
  * 
  */

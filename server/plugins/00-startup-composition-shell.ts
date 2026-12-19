@@ -37,6 +37,19 @@ import {
   gameExperienceForPath,
   parseSkippedGameKeys,
 } from '../../utils/gameExperience/registry'
+import { readStartupBootConfig } from '../utils/startupManager'
+import {
+  DEFAULT_DECK_KEY,
+  STARTUP_BOOT_DECK_ID,
+  type StartupBootDeck,
+} from '../../utils/startupManager'
+
+function inlineJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e')
+    .replaceAll('&', '\\u0026')
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -50,7 +63,7 @@ const RELEASE_DELAY_MS = 6000
 const RELEASE_FADE_MS = 500
 
 export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hook('render:html', (html, { event }) => {
+  nitroApp.hooks.hook('render:html', async (html, { event }) => {
     if (getCookie(event, SKIP_STARTUP_COOKIE) === 'true') return
 
     const path = getRequestURL(event).pathname
@@ -64,11 +77,27 @@ export default defineNitroPlugin((nitroApp) => {
       return
     }
 
+    const boot = await readStartupBootConfig()
+    const gameKey = game?.key ?? DEFAULT_DECK_KEY
+    const approvedLoops = game ? (boot.loopsByGame.get(game.key) ?? []) : []
+    const loop = approvedLoops.length
+      ? approvedLoops[Math.floor(Math.random() * approvedLoops.length)]
+      : null
     const sources = startupAnimationSourcesForPath(path)
-    const launchSrc =
-      sources[Math.floor(Math.random() * sources.length)] ??
-      DEFAULT_STARTUP_ANIMATION_SRC
-    const stillSrc = startupStillForPath(path)
+    const launchSrc = escapeHtml(
+      loop?.sources[0] ??
+        sources[Math.floor(Math.random() * sources.length)] ??
+        DEFAULT_STARTUP_ANIMATION_SRC,
+    )
+    const stillSrc = escapeHtml(loop?.poster ?? startupStillForPath(path))
+    const deckMessages = boot.decks.get(gameKey)
+    const deck: StartupBootDeck = {
+      gameKey,
+      messages: deckMessages?.length ? deckMessages : null,
+      disabledEffects: boot.disabledEffects,
+      returnSrc: loop?.sources[1] ?? null,
+      durationMs: loop?.durationMs ?? 2000,
+    }
     const coverTitle = escapeHtml(
       game?.loading.heading || 'Building Kind Robots...',
     )
@@ -86,6 +115,9 @@ export default defineNitroPlugin((nitroApp) => {
     html.bodyPrepend = html.bodyPrepend.map(useSelectedLaunch)
     html.head.push(
       `<meta name="${STARTUP_ANIMATION_META_NAME}" content="${launchSrc}">`,
+    )
+    html.bodyAppend.push(
+      `<script type="application/json" id="${STARTUP_BOOT_DECK_ID}">${inlineJson(deck)}</script>`,
     )
 
     /*

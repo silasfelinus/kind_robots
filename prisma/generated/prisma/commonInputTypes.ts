@@ -1656,6 +1656,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
 }
 
+export type EnumStartupLoopStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StartupLoopStatus | Prisma.EnumStartupLoopStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StartupLoopStatus[]
+  notIn?: $Enums.StartupLoopStatus[]
+  not?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel> | $Enums.StartupLoopStatus
+}
+
+export type EnumStartupLoopStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StartupLoopStatus | Prisma.EnumStartupLoopStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StartupLoopStatus[]
+  notIn?: $Enums.StartupLoopStatus[]
+  not?: Prisma.NestedEnumStartupLoopStatusWithAggregatesFilter<$PrismaModel> | $Enums.StartupLoopStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel>
+}
+
 export type EnumTzaddikLifeStateFilter<$PrismaModel = never> = {
   equals?: $Enums.TzaddikLifeState | Prisma.EnumTzaddikLifeStateFieldRefInput<$PrismaModel>
   in?: $Enums.TzaddikLifeState[]
@@ -3305,6 +3322,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue
   gte?: runtime.InputJsonValue
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumStartupLoopStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StartupLoopStatus | Prisma.EnumStartupLoopStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StartupLoopStatus[]
+  notIn?: $Enums.StartupLoopStatus[]
+  not?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel> | $Enums.StartupLoopStatus
+}
+
+export type NestedEnumStartupLoopStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StartupLoopStatus | Prisma.EnumStartupLoopStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StartupLoopStatus[]
+  notIn?: $Enums.StartupLoopStatus[]
+  not?: Prisma.NestedEnumStartupLoopStatusWithAggregatesFilter<$PrismaModel> | $Enums.StartupLoopStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStartupLoopStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumTzaddikLifeStateFilter<$PrismaModel = never> = {

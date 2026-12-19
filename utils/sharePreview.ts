@@ -273,20 +273,6 @@ export const NAV_SHARE_PREVIEWS: readonly SharePreview[] = [
       'Explore a customizable feed of news, art, stories and project milestones.',
   },
   {
-    route: '/button',
-    image: '/title-art/projects-button.webp',
-    title: 'Rebel Button',
-    description:
-      'Press the button you are told not to press, discover milestones and unlock surprises.',
-  },
-  {
-    route: '/daily-dream-studio',
-    image: '/title-art/projects-daily-dream-studio.webp',
-    title: 'Dream Studio',
-    description:
-      'Explore illustrated dreams and compose creative requests for new worlds and artwork.',
-  },
-  {
     route: '/conductor',
     image: '/title-art/projects-projects.webp',
     title: 'Kind Robots Projects',

@@ -2,11 +2,11 @@
 
 Serendipity is the canonical voice-led product identity in Kind Robots.
 
-- The canonical product route is `/serendipity`, and it requires a signed-in Family or administrator account.
-- The root content page and active `Projects` tab keep the `serendipity` identity. The existing `family` navigation permission includes administrators. The component and private API enforce the same account access.
+- The canonical product route is `/admin/serendipity`, and it requires a signed-in administrator. The old `/serendipity` bookmark redirects there.
+- The content page and active Admin tab keep the `serendipity` identity. The standalone page is Admin-only; existing Family access to the private chat dock and authorized APIs is unchanged.
 - `/serendipity-voice` is not a redirect, alias, compatibility route, content slug, component identity, or dashboard key.
 - The external relay repository and internal voice integration types may retain the `serendipity-voice` name when referring specifically to that subsystem.
-- Voice Lab links to `/serendipity`.
+- Voice Lab links to `/admin/serendipity`.
 
 The browser bridge targets only http://127.0.0.1:4173, requires explicit
 explicit local authentication and exact runtime origin opt-in. The raw relay
@@ -28,7 +28,7 @@ forget it. Unsupported browsers retain manual Connect. A fresh connection or run
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
 
-The Kind Robots placement registry maps the `serendipity` Project to Projects / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.
+The Kind Robots placement registry maps the `serendipity` Project to Admin / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.
 
 ## Private agent work orders (t-019)
 
@@ -56,7 +56,7 @@ creation; explicitly distinguish drafts, queued work, immediate completion,
 ambiguity and failed/unknown submissions. Apply required safety and confirmation
 boundaries to consequential or ambiguous writes, not routine questions.
 
-The Projects workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser supports one to five explicitly confirmed agent work orders via the existing dispatch API. Conductor #8675 merged the scoped Worker pickup/completion integration. The account queue read reports server dispatch availability; the UI does not submit new work while it is disabled. The batch is frozen for retry, and the client validates requester, request ID, number and uniqueness of Todo IDs, and canonical status before reporting success. Private drafts and pending request IDs live only in the page session; leaving it or changing accounts clears them. If a response is lost, retry the same batch before leaving. No separate queue or relay publication. Live deployment and dispatch activation still require verification.
+The Admin workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser supports one to five explicitly confirmed agent work orders via the existing dispatch API. Conductor #8675 merged the scoped Worker pickup/completion integration. The account queue read reports server dispatch availability; the UI does not submit new work while it is disabled. The batch is frozen for retry, and the client validates requester, request ID, number and uniqueness of Todo IDs, and canonical status before reporting success. Private drafts and pending request IDs live only in the page session; leaving it or changing accounts clears them. If a response is lost, retry the same batch before leaving. No separate queue or relay publication. Live deployment and dispatch activation still require verification.
 
 ## Durable dispatch boundary
 

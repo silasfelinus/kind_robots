@@ -68,7 +68,7 @@ not reopen it.
   `stores/taskmasterStore.ts`, `content/taskmaster.md` and `content/channels/plan/taskmaster.md` are
   deleted; the three Taskmaster CI guards were REWRITTEN against the storymaker surface rather than
   removed, and still pin the checkpoint engine, the work sources and the quest's durability.
-- `/serendipity` is the sole Serendipity product route and hosts the voice-led experience.
+- `/admin/serendipity` is the canonical Serendipity product route. The old `/serendipity` bookmark redirects there.
 - `/serendipity-voice` must not remain as a route, redirect, alias, compatibility page, content slug,
   component identity, or dashboard key.
 - The separate voice-relay repository and internal integration types may retain `serendipity-voice`

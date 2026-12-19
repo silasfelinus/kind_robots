@@ -166,17 +166,14 @@ Kind Robots has grown into a big collection of original games and creative tools
 
 <p align="center">
   <a href="https://kindrobots.org/play/tarot"><img src="public/title-art/projects-tarot.webp" alt="Kind Tarot" height="40"></a>&nbsp;&nbsp;
-  <a href="https://kindrobots.org/button"><img src="public/title-art/projects-button.webp" alt="Rebel Button" height="40"></a>&nbsp;&nbsp;
   <a href="https://kindrobots.org/stylist"><img src="public/title-art/projects-stylist.webp" alt="Superkate Services" height="40"></a>&nbsp;&nbsp;
 </p>
 
 - **[Art Studio](https://kindrobots.org/art)**: generate images from a prompt and a recipe on the backend of your choice, then browse the public gallery.
 - **[Video Studio](https://kindrobots.org/play/video-generator)**: animate still images and make illustrated music videos.
-- **[Dream Studio](https://kindrobots.org/daily-dream-studio)**: an illustrated archive of daily Dreams, the seeds of ideas that Kind Robots grows into characters, stories and art.
 - **[Hybridizer](https://kindrobots.org/play/hybridizer)**: mix any two of 200 illustrated specimens and discover new combinations.
 - **[Mandarin Tutor](https://kindrobots.org/play/mandarin)**: a Chinese course that shows which part of each character carries the meaning and which carries the sound.
 - **[Kind Tarot](https://kindrobots.org/play/tarot)**: daily readings from the 78-card Kind Oracle, plus horoscopes and natal charts.
-- **[Rebel Button](https://kindrobots.org/button)**: a button you're told not to press, with milestones and a leaderboard.
 - **[Superkate Services](https://kindrobots.org/stylist)**: appointment pricing, client history and friendly receipts for a hair stylist.
 
 The **[Projects page](https://kindrobots.org/conductor)** always has the current list, with each project's progress.

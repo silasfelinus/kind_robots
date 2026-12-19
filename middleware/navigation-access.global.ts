@@ -6,6 +6,13 @@ import { useUserStore } from '@/stores/userStore'
 
 const INITIALIZE_TIMEOUT_MS = 4000
 
+const adminRouteMoves = new Map([
+  ['/serendipity', '/admin/serendipity'],
+  ['/admin/chat-friend', '/admin/serendipity'],
+  ['/daily-dream-studio', '/admin/daily-dream-studio'],
+  ['/button', '/admin/rebel-button'],
+])
+
 const navigationReturnStorageKey = 'kindrobots:navigation-return-to'
 const accountPermissions = new Set([
   'authenticated',
@@ -49,6 +56,13 @@ function consumeReturnPath(): string {
 
 export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === '/k8-wildlife') return navigateTo('/', { replace: true })
+  const adminDestination = adminRouteMoves.get(to.path.replace(/\/+$/, ''))
+  if (adminDestination) {
+    return navigateTo(
+      { path: adminDestination, query: to.query, hash: to.hash },
+      { replace: true, redirectCode: 302 },
+    )
+  }
   if (import.meta.server) return
 
   const nuxtApp = useNuxtApp()

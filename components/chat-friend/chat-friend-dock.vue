@@ -50,6 +50,7 @@
             <icon name="kind-icon:add" class="size-4" />
           </button>
           <nuxt-link
+            v-if="userStore.isAdmin"
             :to="fullPageLink"
             class="btn btn-ghost btn-sm btn-square"
             aria-label="Open in Serendipity"
@@ -148,11 +149,13 @@ import { useRoute } from 'vue-router'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
+import { useUserStore } from '@/stores/userStore'
 import {
   CHAT_DOCK_FULL_PAGE,
   CHAT_DOCK_LONG_PRESS_MS,
 } from '@/utils/chatFriendDock'
 
+const userStore = useUserStore()
 const dock = useChatFriendDockStore()
 const chat = useChatFriendStore()
 const wake = useChatFriendWakeStore()

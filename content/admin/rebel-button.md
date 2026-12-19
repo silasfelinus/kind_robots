@@ -1,5 +1,8 @@
 ---
-title: 'Button'
+title: Rebel Button
+channelKey: admin
+tabKey: button
+requiredRole: ADMIN
 room: 'Rebel Button Room'
 subtitle: Don't do it!
 description: A button you are told not to press. Each press changes its message, milestones unlock extras, and a leaderboard tracks the most clicks.

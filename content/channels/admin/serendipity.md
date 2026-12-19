@@ -1,9 +1,7 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: serendipity
-dashboardKey: scenario
-dashboardTab: serendipity
 label: Serendipity
 title: Serendipity
 subtitle: Direct your AI workforce
@@ -11,9 +9,9 @@ description: Connect the Windows runtime or view the private agent work queue us
 summary: Direct your AI agents by voice.
 icon: kind-icon:butterfly
 titleArt: /title-art/admin-serendipity.webp
-route: /serendipity
+route: /admin/serendipity
+requiredRole: ADMIN
 sort: 45
-requiredPermission: family
 tutorial:
   title: Talk to Kind Robots through Windows
   body: >-
@@ -32,4 +30,4 @@ tutorial:
   image: /images/tutorials/wonder/voice-lab.webp
 ---
 
-Serendipity is a private workspace for signed-in Family members and administrators.
+Serendipity is a private workspace for administrators.

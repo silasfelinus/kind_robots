@@ -49,7 +49,8 @@ tutorial:
     - key: studios
       title: Studios being built
       body: >-
-        Tzaddikim presents a sourced gallery. Comic Studio, Advert Studio and
+        Open Serendipity for voice and agent work, or Dream Studio to make and
+        browse daily creations. Tzaddikim presents a sourced gallery. Comic Studio, Advert Studio and
         Zuzu's Lair are now on the Retired shelf, along with Tarot Studio,
         Arcade Audio, Site Stats and Project Progress. Tarot Studio also opens
         directly from Kind Tarot for administrators.
@@ -67,7 +68,7 @@ tutorial:
       body: >-
         Coloring Book pairs color and black-and-white pages for the coloring book. Animation Manager previews and layers the site's screen effects and sets the
         startup animation for your browser. Retired keeps older pages reachable
-        without crowding the menu, including Storybook and its ingredient
+        without crowding the menu, including Rebel Button, Storybook and its ingredient
         galleries, AppMaker, the Conductor App page, the Mermaids of Venice page editor, and the
         Scene Animator, Coat Dance, Zuzu World, Zuzu Pinball Workshop, Butterfly
         Gallery, Art Archive, Checkpoint Review, Brainstorm and Playbook Studio.

@@ -55,8 +55,8 @@ import {
   relayAutoConnectPreference,
 } from '../serendipityCredentialVault.ts'
 
-const rootPath = 'content/serendipity.md'
-const channelPath = 'content/channels/projects/serendipity.md'
+const rootPath = 'content/admin/serendipity.md'
+const channelPath = 'content/channels/admin/serendipity.md'
 const componentPath = 'components/pages/serendipity-page.vue'
 
 for (const path of [rootPath, channelPath, componentPath]) {
@@ -69,7 +69,8 @@ for (const path of [rootPath, channelPath, componentPath]) {
 
 for (const path of [
   'content/channels/admin/retired/serendipity.md',
-  'content/channels/admin/serendipity.md',
+  'content/channels/projects/serendipity.md',
+  'content/serendipity.md',
   'content/serendipity-voice.md',
   'content/channels/play/serendipity-voice.md',
   'content/channels/plan/serendipity-voice.md',
@@ -97,21 +98,19 @@ const boundary = fs.readFileSync(
 )
 
 assert.match(root, /^title: Serendipity$/m)
-assert.match(root, /^channelKey: projects$/m)
+assert.match(root, /^channelKey: admin$/m)
 assert.match(root, /^tabKey: serendipity$/m)
-assert.match(root, /^dashboardTab: serendipity$/m)
-assert.match(root, /^requiredPermission: family$/m)
+assert.match(root, /^requiredRole: ADMIN$/m)
 assert.match(root, /:serendipity-page\s*$/m)
 assert.doesNotMatch(root, /serendipity-voice-page/)
 
-assert.match(channel, /^channelKey: projects$/m)
+assert.match(channel, /^channelKey: admin$/m)
 assert.match(channel, /^tabKey: serendipity$/m)
 assert.doesNotMatch(channel, /^parentTabKey: retired$/m)
-assert.match(channel, /^dashboardTab: serendipity$/m)
 assert.match(channel, /^label: Serendipity$/m)
 assert.match(channel, /^title: Serendipity$/m)
-assert.match(channel, /^route: \/serendipity$/m)
-assert.match(channel, /^requiredPermission: family$/m)
+assert.match(channel, /^route: \/admin\/serendipity$/m)
+assert.match(channel, /^requiredRole: ADMIN$/m)
 assert.doesNotMatch(channel, /^route: \/serendipity-voice$/m)
 
 assert.match(
@@ -120,18 +119,15 @@ assert.match(
 )
 assert.doesNotMatch(component, /components\/pages\/serendipity-voice-page\.vue/)
 
-const serendipityTab = dashboard.match(
-  /\{\s*key: 'serendipity',[\s\S]*?route: '\/serendipity',\s*requiredRole: 'FAMILY',\s*\}/,
-)
-assert.ok(serendipityTab, 'dashboard must expose a canonical Serendipity tab')
+assert.doesNotMatch(dashboard, /key: 'serendipity'/)
 assert.doesNotMatch(dashboard, /route: '\/serendipity-voice'/)
 assert.doesNotMatch(dashboard, /key: 'serendipity-voice'/)
 
-assert.match(voiceLab, /to="\/serendipity"/)
-assert.match(voiceLab, /href: '\/serendipity'/)
+assert.match(voiceLab, /to="\/admin\/serendipity"/)
+assert.match(voiceLab, /href: '\/admin\/serendipity'/)
 assert.doesNotMatch(voiceLab, /(?:to="|href: ')\/serendipity-voice/)
 
-assert.match(boundary, /`\/serendipity` is the sole Serendipity product route/)
+assert.match(boundary, /`\/admin\/serendipity` is the canonical Serendipity product route/)
 assert.match(boundary, /`\/serendipity-voice` must not remain as a route/)
 
 const store = fs.readFileSync('stores/serendipityVoiceStore.ts', 'utf8')
@@ -178,7 +174,7 @@ const placements = fs.readFileSync('utils/projectPlacements.ts', 'utf8')
 const projectStore = fs.readFileSync('stores/projectStore.ts', 'utf8')
 assert.match(
   placements,
-  /serendipity: \{\s*channelKey: 'projects',\s*tabKey: 'serendipity',\s*route: '\/serendipity'/,
+  /serendipity: \{\s*channelKey: 'admin',\s*tabKey: 'serendipity',\s*route: '\/admin\/serendipity'/,
 )
 assert.match(projectStore, /async function restoreSerendipityPlacement\(/)
 assert.match(projectStore, /project\.conductorSlug !== 'serendipity'/)
@@ -216,7 +212,7 @@ assert.match(agentStore, /\/api\/serendipity\/todos/)
 assert.doesNotMatch(agentStore, /localStorage|sessionStorage|127\.0\.0\.1/)
 
 console.log(
-  'Serendipity route cutover contract passed: canonical identity, Projects placement, and Family/Admin access are pinned.',
+  'Serendipity route cutover contract passed: canonical identity, Admin placement, and account-scoped APIs are pinned.',
 )
 
 const dispatch = fs.readFileSync('server/api/serendipity/todos.post.ts', 'utf8')

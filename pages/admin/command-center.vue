@@ -8,7 +8,7 @@
         <span class="truncate text-sm font-black tracking-widest uppercase">
           Operations
         </span>
-        <NuxtLink to="/serendipity" class="btn btn-ghost btn-xs ml-auto">
+        <NuxtLink to="/admin/serendipity" class="btn btn-ghost btn-xs ml-auto">
           Serendipity
         </NuxtLink>
       </div>

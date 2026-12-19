@@ -140,6 +140,9 @@
       <p v-else-if="media.error" role="alert" class="text-sm text-error">
         {{ media.error }}
       </p>
+      <p v-else-if="media.notice" role="status" class="text-sm">
+        {{ media.notice }}
+      </p>
       <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">
         No authorized libraries are available.
       </p>
@@ -194,7 +197,11 @@
               : 'bg-base-100'
           "
           :aria-pressed="media.selection?.itemId === item.id"
-          @click="media.select(item.id)"
+          :aria-label="
+            (item.kind === 'document' ? 'Open ' : 'Play ') +
+            (item.metadata?.title || item.name)
+          "
+          @click="media.play(item.id)"
         >
           <span
             class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase"
@@ -265,8 +272,8 @@
       <p class="kr-text-dim-xs shrink-0">
         {{
           media.selection
-            ? 'Item selected. Playback integration is not connected yet.'
-            : 'Search the shared catalog. No media plays automatically.'
+            ? 'Opened in the private media stage above. Only you can see it.'
+            : 'Tap a file to play or open it. Nothing plays automatically.'
         }}
       </p>
     </template>

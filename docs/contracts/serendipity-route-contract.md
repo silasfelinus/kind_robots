@@ -220,6 +220,35 @@ Scope changes and panel exit abort and clear private results. Live TLS/CORS,
 host provisioning, speech intent integration, metadata/folder search,
 document/archive formats and playback remain separate work.
 
+## Private media playback and reading (t-034)
+
+Tapping a Media result, or a typed or wake-word command such as "play music
+Fireflies", "read comic Saga", "show photos Beach" or "open movie Arrival",
+opens it in a collapsible private stage above the panels. A command plays only
+when exactly one file matches; otherwise the results stay on screen to pick
+from. Nothing plays until it is chosen. The stage is in-page only, with no
+sharing and no shell or app launch.
+
+Music and video use Holodeck's own playback grant (POST `/playback`, a
+five-minute Secure HttpOnly SameSite=Strict cookie scoped to the grant, renewed
+every four minutes, revoked on close). Grants need the media service on the
+same site as Kind Robots; when a HEAD probe shows the cookie is not usable, a
+file up to 96 MiB is read through the bearer `/content` range read into a
+private in-memory copy instead, and larger files explain why they cannot play.
+If the browser cannot decode the format, the user may ask for Holodeck's
+compatible audio or converted MP4 stream, which the media server limits itself.
+Images, PDF (up to 192 MiB), plain text and Markdown (shown as text) are read
+the same bearer way. CBZ comics and EPUB books are read page by page: only the
+ZIP directory and the requested member are fetched, with Holodeck's member
+rules re-checked. EPUB chapters render in a sandboxed frame with scripts,
+forms, embeds, links and remote loads removed and a `default-src 'none'`
+policy; images are inlined from the book itself. CBR and 3D models show a
+plain explanation. Next and previous move tracks, slides, pages or chapters;
+music queues the other tracks in the result list and can shuffle. Media volume
+drops while the companion speaks or the microphone hears speech. Account,
+role or maturity change, page exit, renewal failure or Holodeck's per-chunk
+recheck stops playback and releases the grant.
+
 ## Accepted chat receipt recovery (t-025)
 
 A confirmed TextJob receipt remains in memory for the requesting account and

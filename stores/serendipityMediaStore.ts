@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
 import {
   MEDIA_PAGE_SIZE,
   hasMediaControlCharacters,
@@ -21,6 +22,7 @@ import {
 
 export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const user = useUserStore()
+  const player = useSerendipityMediaPlayerStore()
   const configuredOrigin = useRuntimeConfig().public.holodeckMediaOrigin
   const origin = trustedMediaOrigin(configuredOrigin)
   const available = computed(() => !!origin)
@@ -53,6 +55,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   const loaded = ref(false)
   const searched = ref(false)
   const error = ref('')
+  const notice = ref('')
   const total = ref(0)
   const offset = ref(0)
   const nextOffset = ref<number | null>(null)
@@ -113,6 +116,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     loaded.value = false
     loading.value = false
     error.value = ''
+    notice.value = ''
     clearResults()
   }
 
@@ -182,6 +186,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     if (!turn.expected) return
     loading.value = true
     error.value = ''
+    notice.value = ''
     loaded.value = false
     libraries.value = []
     libraryId.value = ''
@@ -443,6 +448,35 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     selection.value = { libraryId: applied.library, itemId: id }
   }
 
+  function play(id: string) {
+    if (
+      !actor() ||
+      loading.value ||
+      !applied ||
+      applied.library !== libraryId.value ||
+      !items.value.some((item) => item.id === id)
+    )
+      return
+    notice.value = ''
+    selection.value = { libraryId: applied.library, itemId: id }
+    player.play(applied.library, items.value, id)
+  }
+
+  async function findAndPlay(intent: MediaDiscovery) {
+    await loadLibraries(intent)
+    if (!loaded.value) return
+    if (!libraryId.value) {
+      notice.value = 'Choose a library and search, then pick what to play.'
+      return
+    }
+    await search()
+    if (!searched.value) return
+    if (items.value.length === 1 && nextOffset.value === null)
+      play(items.value[0]!.id)
+    else if (!items.value.length) notice.value = 'Nothing matched that request.'
+    else notice.value = 'Several files match. Pick the one to play.'
+  }
+
   watch(
     () => [
       user.user?.id,
@@ -496,8 +530,11 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     total,
     offset,
     nextOffset,
+    notice,
     loadLibraries,
     search,
+    play,
+    findAndPlay,
     openGroup,
     backToGroups,
     select,

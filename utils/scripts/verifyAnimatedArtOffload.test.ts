@@ -164,6 +164,25 @@ async function run(): Promise<void> {
     'a one-frame webp is a still and must take the transcode path',
   )
 
+  /* -- proof-bound stills are written verbatim on request ------------------- */
+  // A Dream Studio sheet view is attached only while its stored bytes hash to
+  // the relay's completion proof, so its offload must not re-encode it.
+
+  const proofPng = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: '#336699' },
+  })
+    .png()
+    .toBuffer()
+  const proof = await resolveOffloadEncoding('png', proofPng, {
+    verbatim: true,
+  })
+  assert.equal(proof.keepVerbatim, true)
+  assert.equal(proof.extension, 'png')
+  assert.ok(proof.bytes.equals(proofPng), 'proof-bound png changed bytes')
+  const ordinary = await resolveOffloadEncoding('png', proofPng)
+  assert.equal(ordinary.keepVerbatim, false)
+  assert.equal(ordinary.extension, 'webp')
+
   /* -- video containers are untouched, as before ---------------------------- */
 
   const fakeMp4 = Buffer.from('not really an mp4, and sharp must never open it')

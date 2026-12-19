@@ -184,6 +184,7 @@
           />
         </label>
         <chat-friend-wake-button v-if="friend.enabled" />
+        <chat-friend-conversation-toggle v-if="friend.enabled" />
       </template>
     </div>
     <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />

@@ -14,9 +14,10 @@
 
 export const AGENT_AUTOPOST_SLOT_CHOICES = [60, 120, 180, 240, 360] as const
 export const AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES = 120
-/** ETHICS.md launch cap: 3 original posts per platform per day. Raising it
- * is a human decision recorded in ETHICS.md's changelog. */
-export const AGENT_AUTOPOST_DEFAULT_DAILY_CAP = 3
+/** ETHICS.md's launch cap is 3 original posts per platform per day. Silas
+ * raised it to 12 for AMI's automatic forum posts on 2026-12-19 (one per
+ * two-hour slot), recorded in ETHICS.md's changelog. */
+export const AGENT_AUTOPOST_DEFAULT_DAILY_CAP = 12
 export const AGENT_AUTOPOST_MAX_DAILY_CAP = 24
 /** A slot noticed later than this (worker was asleep) is skipped, not run. */
 export const AGENT_AUTOPOST_SLOT_GRACE_MS = 20 * 60_000
@@ -292,6 +293,45 @@ export function validateAgentAutoPostDraft(raw: string): AgentAutoPostVerdict {
   return { ok: true, draft }
 }
 
+/** Silas, 2026-12-19: every post says plainly that it is a test of AMI's
+ * automated posting, in the post text itself and in the title. */
+export const AGENT_AUTOPOST_TEST_NOTE =
+  "This is a test of AMI's automated posting: a local AI model wrote this post on its own, on a two-hour schedule."
+export const AGENT_AUTOPOST_TEST_TITLE_PREFIX = '[Test] '
+
+export function agentAutoPostTitle(title: string): string {
+  return `${AGENT_AUTOPOST_TEST_TITLE_PREFIX}${title.trim()}`.slice(0, 255)
+}
+
+/** Strip the test prefix so dedupe compares the model's own titles. */
+export function agentAutoPostBareTitle(title: string): string {
+  return title.startsWith(AGENT_AUTOPOST_TEST_TITLE_PREFIX)
+    ? title.slice(AGENT_AUTOPOST_TEST_TITLE_PREFIX.length)
+    : title
+}
+
+/** The model AMI should use from what live workers serve: Qwen3 4B under
+ * whatever tag the worker installed it, else the default tag. */
+export function pickAgentAutoPostModel(liveModels: readonly string[]): string {
+  const exact = liveModels.find((m) => m === AGENT_AUTOPOST_DEFAULT_MODEL)
+  if (exact) return exact
+  const qwen4b = liveModels.find((m) => /qwen3/i.test(m) && /\b4b\b/i.test(m))
+  return qwen4b ?? AGENT_AUTOPOST_DEFAULT_MODEL
+}
+
+/** Which agent profile AMI's poster uses when it sets itself up: an AMI
+ * profile, preferring the one named for the local box or model. */
+export function pickAgentAutoPostProfile<
+  T extends { id: number; name: string },
+>(profiles: readonly T[]): T | null {
+  const ami = profiles
+    .filter((p) => /^\s*ami(\b|_)/i.test(p.name))
+    .sort((a, b) => a.id - b.id)
+  return (
+    ami.find((p) => /ferngrotto|qwen|local/i.test(p.name)) ?? ami[0] ?? null
+  )
+}
+
 export function agentAutoPostDisclosure(model: string): string {
   return `Posted automatically by AMI, a declared AI agent, using a local model (${model}). Not reviewed by a human before posting.`
 }
@@ -303,7 +343,7 @@ export function agentAutoPostContent(input: {
   topic: AgentAutoPostTopic
   model: string
 }): string {
-  const parts = [input.body.trim()]
+  const parts = [AGENT_AUTOPOST_TEST_NOTE, input.body.trim()]
   if (input.topic.fundraiserLink) {
     parts.push(
       `Give directly to malaria prevention: ${AGENT_AUTOPOST_FUNDRAISER_URL}`,

@@ -202,7 +202,13 @@ export function summarizeDailyDreamPreparedRun(
   const meshStep = record(recipe.steps[1] ?? {})
   const meshSubject = record(meshStep.subject ?? {})
   const meshProfile = record(meshStep.profile ?? {})
-  const meshRecipe =
+  const plainStep = (value: Record<string, unknown>) =>
+    Array.isArray(value.ingredients) &&
+    value.ingredients.length === 0 &&
+    Array.isArray(value.assets) &&
+    value.assets.length === 0 &&
+    !value.review
+  const directMesh =
     recipe.steps.length === 2 &&
     Array.isArray(recipe.sources) &&
     recipe.sources.length === 1 &&
@@ -213,11 +219,7 @@ export function summarizeDailyDreamPreparedRun(
     source.mode !== 'approved-pitches' &&
     profile.lane === 'image' &&
     profile.engine === 'comfy' &&
-    Array.isArray(step.ingredients) &&
-    step.ingredients.length === 0 &&
-    Array.isArray(step.assets) &&
-    step.assets.length === 0 &&
-    !step.review &&
+    plainStep(step) &&
     meshStep.operation === 'mesh' &&
     meshSubject.from === 'step' &&
     meshSubject.key === step.key &&
@@ -229,8 +231,52 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount <= 5 &&
     maxArtifacts % 2 === 0 &&
     maxArtifacts <= 40
+  // Approved character pitches, adopted, one reference view each, one mesh.
+  const chainedMeshStep = record(recipe.steps[2] ?? {})
+  const chainedMeshSubject = record(chainedMeshStep.subject ?? {})
+  const chainedMesh =
+    adoptsFirst &&
+    recipe.steps.length === 3 &&
+    source.kind === 'character' &&
+    sheet.operation === 'reference-image' &&
+    sheetSubject.from === 'step' &&
+    sheetSubject.key === step.key &&
+    sheetProfile.lane === 'image' &&
+    sheetProfile.engine === 'comfy' &&
+    sheet.variants === 1 &&
+    plainStep(sheet) &&
+    chainedMeshStep.operation === 'mesh' &&
+    chainedMeshSubject.from === 'step' &&
+    chainedMeshSubject.key === sheet.key &&
+    record(chainedMeshStep.profile ?? {}).lane === 'mesh' &&
+    chainedMeshStep.variants === 1 &&
+    !chainedMeshStep.review &&
+    snapshot.sheetIngredients == null &&
+    materializationUnits <= 5 &&
+    maxArtifacts === materializationUnits * 3
+  // Rewards are objects whose own art is the reference: meshed directly.
+  const objectMesh =
+    recipe.steps.length === 1 &&
+    Array.isArray(recipe.sources) &&
+    recipe.sources.length === 1 &&
+    step.operation === 'mesh' &&
+    subject.from === 'source' &&
+    subject.key === source.key &&
+    source.kind === 'reward' &&
+    source.mode !== 'approved-pitches' &&
+    profile.lane === 'mesh' &&
+    step.variants === 1 &&
+    !step.review &&
+    sourceCount > 0 &&
+    sourceCount <= 5 &&
+    maxArtifacts === sourceCount
+  const meshRecipe = directMesh || chainedMesh || objectMesh
   let materializedUnits = 0
-  if ((directMaterialize || chained) && snapshot.materialization != null) {
+  const adoptsThenRenders = chained || chainedMesh
+  if (
+    (directMaterialize || adoptsThenRenders) &&
+    snapshot.materialization != null
+  ) {
     const execution = record(snapshot.materialization)
     if (
       execution.version !== 1 ||
@@ -241,13 +287,23 @@ export function summarizeDailyDreamPreparedRun(
     materializedUnits = execution.units.length
   }
   const adopted = materializedUnits === materializationUnits
-  const materializeExecutable = directMaterialize || (chained && !adopted)
-  const sheetShape = directSheet || (chained && adopted) || meshRecipe
-  const sheetViews = meshRecipe
-    ? maxArtifacts / 2
-    : chained
-      ? maxArtifacts - materializationUnits
-      : maxArtifacts
+  const materializeExecutable =
+    directMaterialize || (adoptsThenRenders && !adopted)
+  const sheetShape =
+    directSheet ||
+    (chained && adopted) ||
+    directMesh ||
+    (chainedMesh && adopted)
+  const sheetViews = objectMesh
+    ? 0
+    : directMesh
+      ? maxArtifacts / 2
+      : chainedMesh
+        ? materializationUnits
+        : chained
+          ? maxArtifacts - materializationUnits
+          : maxArtifacts
+  const meshUnits = objectMesh ? sourceCount : meshRecipe ? sheetViews : 0
   let deliveredViews = 0
   let remainingRetries: number | null = null
   if (sheetShape && snapshot.sheetExecution != null) {
@@ -276,7 +332,9 @@ export function summarizeDailyDreamPreparedRun(
       }
     }
   }
-  const referencesIn = meshRecipe && deliveredViews === sheetViews
+  const referencesIn =
+    objectMesh ||
+    (meshRecipe && (!chainedMesh || adopted) && deliveredViews === sheetViews)
   const sheetExecutable = sheetShape && !referencesIn
   const meshExecutable = referencesIn
   let deliveredMeshes = 0
@@ -286,12 +344,25 @@ export function summarizeDailyDreamPreparedRun(
       !referencesIn ||
       execution.version !== 1 ||
       !Array.isArray(execution.units) ||
-      execution.units.length > sheetViews
+      execution.units.length > meshUnits
     )
       throw new Error('Invalid mesh execution receipt.')
     deliveredMeshes = execution.units.filter(
       (unit) => record(unit).delivered != null,
     ).length
+    if (row.status === 'ACTIVE' && execution.units.length) {
+      const last = record(execution.units.at(-1))
+      if (last.delivered === null) {
+        const history =
+          last.supersededJobIds === undefined ? [] : last.supersededJobIds
+        if (
+          !Array.isArray(history) ||
+          history.length > MAX_EXPLICIT_SHEET_RETRIES
+        )
+          throw new Error('Invalid mesh retry history.')
+        remainingRetries = MAX_EXPLICIT_SHEET_RETRIES - history.length
+      }
+    }
   }
   const createdAt =
     row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt
@@ -315,7 +386,7 @@ export function summarizeDailyDreamPreparedRun(
     materializedUnits,
     deliveredViews,
     meshExecutable,
-    meshUnits: meshRecipe ? sheetViews : 0,
+    meshUnits,
     deliveredMeshes,
     remainingRetries,
   }
@@ -390,7 +461,7 @@ export function dailyDreamRunCanRetry(
   observed?: { revision: number; state: DailyDreamAdvanceState },
 ) {
   if (
-    !row.sheetExecutable ||
+    !(row.sheetExecutable || row.meshExecutable) ||
     row.status !== 'ACTIVE' ||
     !(row.remainingRetries != null && row.remainingRetries > 0)
   )

@@ -1,0 +1,37 @@
+# Throwaway (t-025): real-play capture of the motion atlases at three sizes. Delete after review.
+name: Scratch t-025 motion gameplay
+on:
+  push:
+    branches: [scratch/plumber-t025-gameplay-check]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm rebuild sharp esbuild
+      - run: npx playwright install --with-deps chromium
+      - name: Capture motion in play
+        env:
+          OUT: ${{ runner.temp }}/motion
+        run: node utils/scripts/scratchPlumberMotionGameplay.mjs
+      - name: Push captures to scratch output branch
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/motion
+        run: |
+          cd "$OUT"
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "t-025 motion gameplay captures"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:scratch/plumber-t025-gameplay-out

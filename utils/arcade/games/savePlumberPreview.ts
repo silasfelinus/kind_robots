@@ -22,6 +22,8 @@ import {
   laundryLineSlots,
   bazaarArt,
   bazaarLanternFade,
+  reservoirArt,
+  reservoirDamFade,
   pagodaArt,
   pumpArchivesArt,
   WINDFALL_ART,
@@ -320,6 +322,8 @@ import {
   GEODE_FILTER,
   BAZAAR_DRAIN,
   BAZAAR_ROADS,
+  RESERVOIR_INTAKE_GRILLE,
+  RESERVOIR_PUMP_GALLERY,
   BAZAAR_FINALES,
   BAZAAR_VENDOR_ROW,
   BAZAAR_ROAD_FLOOR,
@@ -17746,6 +17750,7 @@ export class PlumberRun implements ArcadeGameInstance {
             neonRooftopsFade(this.stage.code, fadeCol) ??
             chimneyRooftopsFade(this.stage.code, fadeCol) ??
             bazaarLanternFade(this.stage.code, fadeCol) ??
+            reservoirDamFade(this.stage.code, fadeCol) ??
             teahouseGardenFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
@@ -18342,6 +18347,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderPumpRouteBooths(g)
     this.renderPumpFinalBooths(g)
     this.renderBazaarProps(g)
+    this.renderReservoirProps(g)
     this.renderThings(g)
     if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
@@ -18948,6 +18954,52 @@ export class PlumberRun implements ArcadeGameInstance {
         grate.row * TILE,
         TILE,
       )
+    }
+  }
+
+  /** Reservoir Assault's painted grille, pump gallery wall and drained bed. */
+  private renderReservoirProps(g: CanvasRenderingContext2D) {
+    if (this.customLevel || this.endless || this.highContrast) return
+    const art = reservoirArt(this.stage.code)
+    if (!art) return
+    const grille = RESERVOIR_INTAKE_GRILLE
+    const gx = (grille.checkpoint.col + 0.5) * TILE
+    if (gx + 6 * TILE > this.camera && gx - 6 * TILE < this.camera + W)
+      drawSprite(
+        g,
+        art.intakeGrille,
+        gx,
+        21 * TILE,
+        (21 - grille.lintel) * TILE,
+      )
+    const room = RESERVOIR_PUMP_GALLERY
+    const rx = (room.left + 1) * TILE
+    const rw = (room.right - room.left - 1) * TILE
+    const ry = (room.ceiling + 1) * TILE
+    const rh = (room.floor - room.ceiling - 1) * TILE
+    const wall = rx + rw > this.camera && rx < this.camera + W
+    const plate = wall ? stagePlate(art.pumpGallery) : null
+    if (plate) {
+      const tw = (plate.naturalWidth / plate.naturalHeight) * rh
+      for (let x = 0; x < rw; x += tw) {
+        const w = Math.min(tw, rw - x)
+        g.drawImage(
+          plate,
+          0,
+          0,
+          (plate.naturalWidth * w) / tw,
+          plate.naturalHeight,
+          rx + x,
+          ry,
+          w,
+          rh,
+        )
+      }
+    }
+    const drain = this.wildwaterActive ? this.wildwater?.drain : undefined
+    if (drain) {
+      const x = ((drain.from + drain.to + 1) / 2) * TILE
+      drawSprite(g, art.beachedMachinery, x, drain.bed * TILE, 4 * TILE)
     }
   }
 

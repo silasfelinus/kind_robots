@@ -16,6 +16,7 @@ on:
         type: choice
         options:
           - pump-archives
+          - reservoir
           - pagoda
           - bazaar
           - clock-spire

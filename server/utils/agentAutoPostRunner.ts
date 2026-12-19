@@ -22,12 +22,19 @@ import {
   forumAgentAuthorUpsertSql,
   getAgentForumChannels,
 } from './agentForumPolicy'
+import { userIsAdmin } from './authUser'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DUE_MINUTES,
   AGENT_AUTOPOST_TOPICS,
   agentAutoPostChannel,
+  AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
+  AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
+  agentAutoPostBareTitle,
   agentAutoPostContent,
+  agentAutoPostTitle,
+  pickAgentAutoPostModel,
+  pickAgentAutoPostProfile,
   agentAutoPostSystemPrompt,
   agentAutoPostTopic,
   agentAutoPostUserPrompt,
@@ -138,7 +145,9 @@ export async function enqueueAgentAutoPostDraft(
       system: agentAutoPostSystemPrompt(profile?.name || 'AMI'),
       prompt: agentAutoPostUserPrompt({
         topic,
-        recentTitles: recent.map((post) => post.title ?? ''),
+        recentTitles: recent.map((post) =>
+          agentAutoPostBareTitle(post.title ?? ''),
+        ),
       }),
       format: 'json',
       maxTokens: 700,
@@ -173,9 +182,74 @@ export async function enqueueAgentAutoPostDraft(
   return { jobId: job.id, topic }
 }
 
+/**
+ * Silas asked for AMI's poster to be on from the start (2026-12-19). The
+ * first time a live local worker polls and no config exists yet, create one
+ * ON for an admin-owned AMI profile, every two hours, up to 12 a day, on the
+ * auto boards, with Qwen3 4B as the worker names it. Runs once: after that a
+ * row exists, and turning it off in the Text Manager keeps it off.
+ */
+export async function bootstrapAgentAutoPost(now: Date = new Date()) {
+  if ((await prisma.agentAutoPost.count()) > 0) return null
+  const workers = listTextWorkers(now).filter(
+    (worker) => worker.live && worker.providers.includes('ollama'),
+  )
+  if (!workers.length) return null
+  const candidates = await prisma.agentProfile.findMany({
+    where: { isActive: true },
+    select: { id: true, name: true, userId: true },
+    orderBy: { id: 'asc' },
+    take: 200,
+  })
+  const amiProfiles = candidates.filter((p) => /^\s*ami(\b|_)/i.test(p.name))
+  const owners = await prisma.user.findMany({
+    where: { id: { in: [...new Set(amiProfiles.map((p) => p.userId))] } },
+    select: {
+      id: true,
+      Role: true,
+      isActive: true,
+      UserRoles: { select: { role: true } },
+    },
+  })
+  const adminIds = new Set(
+    owners
+      .filter(
+        (user) =>
+          user.isActive &&
+          userIsAdmin({
+            ...user,
+            roles: user.UserRoles.map((entry) => entry.role),
+          }),
+      )
+      .map((user) => user.id),
+  )
+  const profile = pickAgentAutoPostProfile(
+    amiProfiles.filter((p) => adminIds.has(p.userId)),
+  )
+  if (!profile) return null
+  const model = pickAgentAutoPostModel(workers.flatMap((w) => w.models))
+  try {
+    return await prisma.agentAutoPost.create({
+      data: {
+        agentProfileId: profile.id,
+        userId: profile.userId,
+        enabled: true,
+        channelMode: 'auto',
+        model,
+        slotMinutes: AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
+        dailyCap: AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
+        nextRunAt: now,
+      },
+    })
+  } catch {
+    return null // another poll created it first (unique agentProfileId)
+  }
+}
+
 export async function materializeAgentAutoPosts(now: Date = new Date()) {
   const summary = { enqueued: 0, skipped: 0 }
   if (agentAutoPostKillSwitch()) return summary
+  await bootstrapAgentAutoPost(now)
   const configs = await prisma.agentAutoPost.findMany({
     where: { enabled: true, nextRunAt: { lte: now } },
     take: 10,
@@ -377,7 +451,7 @@ async function publishAgentAutoPost(
   if (
     isRepeatedAgentAutoPostTitle(
       title,
-      recent.map((post) => post.title ?? ''),
+      recent.map((post) => agentAutoPostBareTitle(post.title ?? '')),
     ) ||
     recent.some((post) => isForumNearDuplicate(body, post.content ?? ''))
   ) {
@@ -400,7 +474,7 @@ async function publishAgentAutoPost(
         type: 'ToForum',
         sender: profile.name,
         content,
-        title,
+        title: agentAutoPostTitle(title),
         channel,
         isPublic: true,
         isActive: true,

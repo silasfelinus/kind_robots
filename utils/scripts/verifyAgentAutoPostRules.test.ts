@@ -5,6 +5,11 @@
 import assert from 'node:assert/strict'
 import {
   AGENT_AUTOPOST_FUNDRAISER_URL,
+  AGENT_AUTOPOST_TEST_NOTE,
+  agentAutoPostBareTitle,
+  agentAutoPostTitle,
+  pickAgentAutoPostModel,
+  pickAgentAutoPostProfile,
   AGENT_AUTOPOST_TOPICS,
   agentAutoPostChannel,
   agentAutoPostContent,
@@ -118,3 +123,34 @@ assert.equal(
 )
 
 console.log('agentAutoPostRules: all checks passed')
+
+// Test acknowledgement, model and profile picks (Silas, 2026-12-19).
+assert.ok(plain.startsWith(AGENT_AUTOPOST_TEST_NOTE))
+assert.match(AGENT_AUTOPOST_TEST_NOTE, /test of AMI's automated posting/)
+assert.equal(
+  agentAutoPostTitle('Make one kind thing'),
+  '[Test] Make one kind thing',
+)
+assert.equal(
+  agentAutoPostBareTitle('[Test] Make one kind thing'),
+  'Make one kind thing',
+)
+assert.equal(pickAgentAutoPostModel(['qwen3:8b', 'qwen3:4b']), 'qwen3:4b')
+assert.equal(
+  pickAgentAutoPostModel([
+    'hf.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M',
+  ]),
+  'hf.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M',
+)
+assert.equal(pickAgentAutoPostModel([]), 'qwen3:4b')
+assert.equal(
+  pickAgentAutoPostProfile([
+    { id: 4, name: 'AMI - Claude' },
+    { id: 9, name: 'AMI_Ferngrotto_GPT' },
+    { id: 2, name: 'Helper bot' },
+  ])?.id,
+  9,
+)
+assert.equal(pickAgentAutoPostProfile([{ id: 4, name: 'AMI - Claude' }])?.id, 4)
+assert.equal(pickAgentAutoPostProfile([{ id: 2, name: 'Amity' }]), null)
+console.log('agentAutoPostRules: test-mode checks passed')

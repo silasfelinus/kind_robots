@@ -275,7 +275,7 @@ const draft = reactive({
   channelMode: 'auto',
   model: '',
   slotMinutes: 120,
-  dailyCap: 3,
+  dailyCap: 12,
 })
 let timer: ReturnType<typeof setInterval> | null = null
 

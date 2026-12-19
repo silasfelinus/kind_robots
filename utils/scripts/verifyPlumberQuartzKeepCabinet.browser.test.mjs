@@ -86,11 +86,7 @@ const pumpNames = [
   'pump-archives-exhibit-frame',
   'pump-archives-reading-room',
 ]
-const lamplightNames = [
-  'lamplight-gantry',
-  'lamplight-culvert',
-  'lamplight-flume',
-]
+const lamplightNames = ['lamplight-gantry', 'lamplight-culvert']
 const reservoirNames = [
   'reservoir-dam-walk',
   'reservoir-intake-grille',
@@ -405,13 +401,13 @@ try {
             // savePlumberLevels.ts: the first upper raft leg's gantry spans
             // column 336 two rows above its water (row 19); the Turning
             // Pool's first low culvert roof covers columns 979-994 above the
-            // flume surface (row 21). The flume backdrop shows from the start.
+            // flume surface (row 21).
             const focus = (col, row) => {
               game.hero.x = (col + 0.5) * 16
               game.hero.y = row * 16 - 20
             }
             if (name === 'lamplight-gantry') focus(337, 19)
-            else if (name === 'lamplight-culvert') focus(986, 21)
+            else focus(986, 21)
             game.camera = game.cameraTarget()
             game.cameraY = game.cameraTargetY()
             window.__quartzDraws = {}

@@ -10,7 +10,7 @@ import {
   CHIMNEY_CHASE_DELIVERY_CANDIDATES,
   CLOCK_SPIRE_DELIVERY_CANDIDATES,
   GEODE_FILTER_DELIVERY_CANDIDATES,
-  LAMPLIGHT_DELIVERY_CANDIDATES,
+  LAMPLIGHT_KEEPERS,
   RESERVOIR_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
@@ -48,7 +48,7 @@ const keepers = Object.entries(
   batch === 'reservoir'
     ? RESERVOIR_DELIVERY_CANDIDATES
     : batch === 'lamplight'
-      ? LAMPLIGHT_DELIVERY_CANDIDATES
+      ? LAMPLIGHT_KEEPERS
       : batch === 'pump-archives'
         ? PUMP_ARCHIVES_DELIVERY_CANDIDATES
         : batch === 'pagoda'
@@ -74,7 +74,7 @@ const keepers = Object.entries(
 assert.equal(
   keepers.length,
   batch === 'lamplight'
-    ? 3
+    ? 2
     : [
           'laundry',
           'clock-spire',

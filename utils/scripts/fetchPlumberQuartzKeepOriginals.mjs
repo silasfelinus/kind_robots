@@ -78,7 +78,6 @@ const pumpArchivesAssets = [
 const lamplightAssets = [
   ['lamplight-gantry', 82098, 288396],
   ['lamplight-culvert', 82099, 288397],
-  ['lamplight-flume', 82100, 288398],
 ]
 const reservoirAssets = [
   ['reservoir-dam-walk', 84451, 290631],

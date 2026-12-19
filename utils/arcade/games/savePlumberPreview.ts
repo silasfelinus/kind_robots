@@ -165,6 +165,7 @@ import {
   windmillTowerSprite,
   WINDMILL_SAIL_SPAR,
   LAMPLIGHT_ART,
+  LAMPLIGHT_CULVERT_TEXTURE,
   PARADE_ART,
   paradeFloatHullArt,
   lamplightBackdropArt,
@@ -20161,7 +20162,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.customLevel &&
       !this.endless &&
       this.stage.code === 'sky-1'
-        ? tilePattern(g, LAMPLIGHT_ART.culvert, TILE)
+        ? tilePattern(g, LAMPLIGHT_ART.culvert, LAMPLIGHT_CULVERT_TEXTURE)
         : null
     const moonpool =
       !this.highContrast && this.stage.code === '2-3'

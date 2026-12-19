@@ -281,6 +281,14 @@ export const LAMPLIGHT_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Lamplight Rapids keepers after agent visual review (Conductor t-089,
+// 2026-12-19 PT). The flume backdrop was rejected: its painted foreground
+// bridges sit at the play line, so sky-1 keeps its World 2 plate.
+export const LAMPLIGHT_KEEPERS = {
+  lamplightGantry: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightGantry,
+  lamplightCulvert: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightCulvert,
+} as const satisfies Record<string, PlumberKeeper>
+
 // Rendered Parade Street candidates, not yet visually reviewed or installed.
 export const PARADE_DELIVERY_CANDIDATES = {
   paradeFloatHull: {

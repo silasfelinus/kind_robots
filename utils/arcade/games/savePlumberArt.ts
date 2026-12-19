@@ -2193,6 +2193,9 @@ export const LAMPLIGHT_ART = {
   flume: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightFlume.path,
 } as const
 
+/** Culvert texture repeat in pixels, so each painted stone reads at tile size. */
+export const LAMPLIGHT_CULVERT_TEXTURE = 128
+
 export function lamplightBackdropArt(code: string): string | null {
   return code === LAMPLIGHT_NODE_ID ? LAMPLIGHT_ART.flume : null
 }

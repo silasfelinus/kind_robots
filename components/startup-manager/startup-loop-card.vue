@@ -55,13 +55,12 @@
         Ledger: {{ loop.sourceNote }}
       </p>
 
-      <textarea
-        v-model="comment"
-        class="textarea textarea-bordered textarea-sm min-h-16 w-full rounded-xl"
-        placeholder="Comment on this loop"
-        maxlength="4000"
-        :aria-label="`Comment on ${loop.title}`"
-      />
+      <p
+        v-if="loop.comment"
+        class="kr-text-dim-sm line-clamp-3 whitespace-pre-line break-words"
+      >
+        {{ loop.comment }}
+      </p>
 
       <div class="mt-auto flex flex-wrap gap-1">
         <button
@@ -95,41 +94,87 @@
           Back to review
         </button>
         <button
-          v-if="commentChanged"
           type="button"
-          class="btn btn-primary btn-xs ml-auto rounded-xl"
-          :disabled="store.saving"
-          @click="saveComment"
+          class="btn btn-ghost btn-sm ml-auto rounded-xl"
+          :aria-label="`Comment on ${loop.title}`"
+          @click="openComment"
         >
-          Save comment
+          <Icon name="kind-icon:message-square" class="kr-icon-4" />
+          {{ loop.comment ? 'Edit comment' : 'Comment' }}
         </button>
       </div>
     </div>
+
+    <dialog
+      ref="editor"
+      class="sm-comment-dialog rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-xl"
+      :aria-labelledby="`startup-loop-comment-${loop.id}`"
+      @close="detachViewport"
+      @cancel="blockCancelWhileSaving"
+    >
+      <form class="flex flex-col gap-3 p-4" @submit.prevent="saveComment">
+        <div>
+          <label
+            :id="`startup-loop-comment-${loop.id}`"
+            :for="`startup-loop-comment-input-${loop.id}`"
+            class="font-bold"
+          >
+            Loop comment
+          </label>
+          <p class="kr-text-dim-sm">{{ loop.title }}</p>
+        </div>
+        <textarea
+          :id="`startup-loop-comment-input-${loop.id}`"
+          v-model="comment"
+          class="sm-comment-input textarea textarea-bordered w-full rounded-xl"
+          rows="3"
+          maxlength="4000"
+          autocomplete="off"
+          placeholder="Comment on this loop"
+          :readonly="store.saving"
+        />
+        <p v-if="commentError" class="text-sm text-error" role="alert">
+          {{ commentError }}
+        </p>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="store.saving"
+            @click="editor?.close()"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm"
+            :disabled="!commentChanged || store.saving"
+          >
+            Save comment
+          </button>
+        </div>
+      </form>
+    </dialog>
   </article>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useStartupManagerStore } from '@/stores/startupManagerStore'
 import type { StartupLoopStatus, StartupLoopView } from '@/utils/startupManager'
 
 const props = defineProps<{ loop: StartupLoopView }>()
 
 const store = useStartupManagerStore()
-const comment = ref(props.loop.comment ?? '')
+const comment = ref('')
+const commentError = ref('')
+const editor = ref<HTMLDialogElement | null>(null)
 const playing = ref(false)
 const phase = ref<0 | 1>(0)
 const cycle = ref(0)
 const loadingPreview = ref(false)
 
 let timer: ReturnType<typeof setInterval> | null = null
-
-watch(
-  () => props.loop.comment,
-  (value) => {
-    comment.value = value ?? ''
-  },
-)
 
 const hasClips = computed(() => Boolean(props.loop.clipAbImageId))
 const commentChanged = computed(
@@ -204,17 +249,81 @@ async function togglePlay(): Promise<void> {
 }
 
 async function setStatus(status: StartupLoopStatus): Promise<void> {
-  await store.updateLoop(props.loop.id, {
-    status,
-    ...(commentChanged.value ? { comment: comment.value } : {}),
-  })
+  await store.updateLoop(props.loop.id, { status })
+}
+
+// The keyboard shrinks the visual viewport and the app shell beneath this
+// dialog. Keep the editor in the visible area instead of in the loop grid.
+function alignEditor(): void {
+  const dialog = editor.value
+  const viewport = window.visualViewport
+  if (!dialog || !viewport) return
+  dialog.style.setProperty('--sm-visible-top', `${viewport.offsetTop}px`)
+  dialog.style.setProperty('--sm-visible-height', `${viewport.height}px`)
+}
+
+function openComment(): void {
+  if (!editor.value || editor.value.open) return
+  comment.value = props.loop.comment ?? ''
+  commentError.value = ''
+  alignEditor()
+  editor.value.showModal()
+  window.visualViewport?.addEventListener('resize', alignEditor)
+  window.visualViewport?.addEventListener('scroll', alignEditor)
+}
+
+function detachViewport(): void {
+  window.visualViewport?.removeEventListener('resize', alignEditor)
+  window.visualViewport?.removeEventListener('scroll', alignEditor)
+}
+
+function blockCancelWhileSaving(event: Event): void {
+  if (store.saving) event.preventDefault()
 }
 
 async function saveComment(): Promise<void> {
-  await store.updateLoop(props.loop.id, { comment: comment.value })
+  if (store.saving || !commentChanged.value) return
+  commentError.value = ''
+  try {
+    if (await store.updateLoop(props.loop.id, { comment: comment.value })) {
+      editor.value?.close()
+      return
+    }
+    commentError.value =
+      store.error || 'Could not save your comment. Try again.'
+  } catch {
+    commentError.value = 'Could not save your comment. Try again.'
+  }
 }
 
 void store.loadPreview(props.loop.posterImageId)
 
-onBeforeUnmount(stop)
+onBeforeUnmount(() => {
+  detachViewport()
+  stop()
+})
 </script>
+
+<style scoped>
+.sm-comment-dialog {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--sm-visible-top, 0px) + 0.75rem);
+  inset-inline: 0;
+  width: min(calc(100% - 1.5rem), 27rem);
+  max-height: calc(var(--sm-visible-height, 100dvh) - 1.5rem);
+  margin: 0 auto;
+  overflow-y: auto;
+}
+
+.sm-comment-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.sm-comment-input {
+  /* iOS zooms small text fields on keyboard focus. */
+  font-size: max(1rem, 16px);
+  min-height: 4rem;
+  resize: vertical;
+}
+</style>

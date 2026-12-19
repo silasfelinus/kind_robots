@@ -1,34 +1,26 @@
 <template>
   <section
-    class="sm-split min-h-0 flex-1"
+    class="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
     data-testid="startup-manager-messages"
   >
-    <nav
-      class="kr-scroll flex min-h-0 flex-col gap-1 rounded-2xl border border-base-300 bg-base-100 p-2"
-      aria-label="Loading message decks"
+    <startup-game-gallery
+      :games="decks"
+      :selected-key="store.selectedDeckKey"
+      label="Loading message decks"
+      test-id-prefix="startup-deck"
+      @select="store.selectDeck"
     >
-      <button
-        v-for="deck in decks"
-        :key="deck.key || 'default'"
-        type="button"
-        class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm"
-        :class="
-          deck.key === store.selectedDeckKey
-            ? 'bg-primary text-primary-content'
-            : 'hover:bg-base-200'
-        "
-        @click="store.selectDeck(deck.key)"
-      >
-        <span class="truncate font-semibold">{{ deck.title }}</span>
+      <template #badges="{ gameKey }">
         <span
-          v-if="store.hasCustomDeck(deck.key)"
-          class="badge badge-accent badge-xs shrink-0"
-          >edited</span
+          v-if="store.hasCustomDeck(gameKey)"
+          class="badge badge-accent badge-xs"
         >
-      </button>
-    </nav>
+          edited
+        </span>
+      </template>
+    </startup-game-gallery>
 
-    <div class="flex min-h-0 flex-col gap-2">
+    <div class="flex min-h-0 flex-1 flex-col gap-2">
       <div
         class="flex flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100 p-3"
       >
@@ -202,19 +194,3 @@ async function resetDeck(): Promise<void> {
   await store.saveDeck(store.selectedDeckKey, null)
 }
 </script>
-
-<style scoped>
-.sm-split {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 12rem) minmax(0, 1fr);
-}
-
-@container (min-width: 760px) {
-  .sm-split {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-}
-</style>

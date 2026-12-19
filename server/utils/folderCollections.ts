@@ -370,3 +370,27 @@ async function addChildDirsAsSlugs(dir: string, slugs: Set<string>) {
     // not a directory / unreadable - ignore
   }
 }
+
+/**
+ * Images in one exact folder under the image root, such as `avatars` or
+ * `bots/avatars`. Unlike resolveFolderImages it never searches other contexts
+ * for a same-named slug, so `avatars` means /images/avatars and nothing else.
+ * Filesystem first, then that folder's gallery.json manifest.
+ */
+export async function resolveExactFolderImages(
+  folder: string,
+  origin: string,
+): Promise<string[]> {
+  if (!/^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_-]*)*$/.test(folder)) return []
+  const fromDisk = await listImages(
+    path.join(getImageStorageRoot(), ...folder.split('/')),
+    `/images/${folder}`,
+  )
+  if (fromDisk) return fromDisk
+  return (
+    stemsToUrls(
+      await fetchJson(`${origin}/images/${folder}/gallery.json`),
+      `/images/${folder}`,
+    ) ?? []
+  )
+}

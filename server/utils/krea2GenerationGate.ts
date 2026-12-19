@@ -2,6 +2,7 @@ import { createError, type H3Event } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import { requireScopedApiUser } from './authGuard'
 import { userRoles } from './authUser'
+import { applyMana } from './mana'
 import { estimateArtCostUsd } from './manaCost'
 import { manaGate } from './manaGate'
 import prisma from './prisma'
@@ -20,6 +21,7 @@ type Krea2GateInput = {
 }
 
 type Krea2QuotaMode =
+  | 'ADMIN_REFUNDED'
   | 'RESOURCE_FREE'
   | 'FREE_QUOTA'
   | 'DEFERRED_FREE'
@@ -29,6 +31,8 @@ type Krea2EnqueueOutcome = {
   job: Awaited<ReturnType<typeof prisma.artJob.create>>
   balance: number
   charged: number
+  // Tokens handed straight back. Only an admin's pay-then-refund sets this.
+  refunded: number
   quotaMode: Krea2QuotaMode
   quota: Krea2QuotaStatus | null
 }
@@ -70,10 +74,18 @@ async function usesFreeCompute(input: {
   )
 }
 
-async function requirePaidTokenGate(
-  event: H3Event,
-  input: Krea2GateInput,
-) {
+// Same price manaGate puts on a paid generation of this size.
+export function adminArtTokenCost(input: Krea2GateInput): number {
+  const usd = estimateArtCostUsd({
+    engine: 'comfy',
+    steps: input.steps,
+    width: input.width,
+    height: input.height,
+  })
+  return Math.max(1, Math.ceil((usd ?? 0.001) * 1000))
+}
+
+async function requirePaidTokenGate(event: H3Event, input: Krea2GateInput) {
   const paid = await manaGate(event, {
     kind: 'art',
     estCostUsd: estimateArtCostUsd({
@@ -106,6 +118,59 @@ export async function krea2GenerationGate(
   input: Krea2GateInput,
 ): Promise<Krea2GenerationGate> {
   const auth = await requireScopedApiUser(event, 'generation:art')
+
+  // Admins skip the daily allowance by paying the real token price and getting
+  // it straight back (Silas, 2026-12-19), so every admin image still shows
+  // what it would have cost. Server keys stay plain free compute.
+  if (auth.isAdmin && !auth.isServerKey) {
+    const cost = adminArtTokenCost(input)
+    return {
+      user: { id: auth.user.id },
+      isAdmin: true,
+      cost,
+      free: true,
+      quotaMode: 'ADMIN_REFUNDED',
+      quota: null,
+      enqueueArtJob: async (data, refPrefix) => {
+        const job = await prisma.artJob.create({ data })
+        const refId = `${refPrefix}:${job.id}`
+        const balance = await prisma.$transaction(async (tx) => {
+          await applyMana({
+            userId: auth.user.id,
+            amount: -cost,
+            reason: 'GENERATION_ART',
+            resource: 'TOKENS',
+            refId,
+            provider: 'admin',
+            note: 'admin art, refunded in the same step',
+            // The refund lands in this same transaction, so a low balance
+            // never blocks an admin image.
+            allowNegative: true,
+            tx,
+          })
+          const refund = await applyMana({
+            userId: auth.user.id,
+            amount: cost,
+            reason: 'ADMIN_REFUND',
+            resource: 'TOKENS',
+            refId,
+            note: `auto-refund for ${refId}`,
+            tx,
+          })
+          return refund.balance
+        })
+        return {
+          job,
+          balance,
+          charged: cost,
+          refunded: cost,
+          quotaMode: 'ADMIN_REFUNDED',
+          quota: null,
+        }
+      },
+    }
+  }
+
   const intrinsicFree = await usesFreeCompute({
     userId: auth.user.id,
     serverId: input.serverId ?? null,
@@ -139,6 +204,7 @@ export async function krea2GenerationGate(
           job,
           balance: committed.balance,
           charged: 0,
+          refunded: 0,
           quotaMode: 'RESOURCE_FREE',
           quota: null,
         }
@@ -164,6 +230,7 @@ export async function krea2GenerationGate(
           job,
           balance: committed.balance,
           charged: paid.cost,
+          refunded: 0,
           quotaMode: 'PAID_TOKENS',
           quota: await getKrea2QuotaStatus(auth.user.id),
         }
@@ -204,6 +271,7 @@ export async function krea2GenerationGate(
           job,
           balance: committed.balance,
           charged: paid.cost,
+          refunded: 0,
           quotaMode: 'PAID_TOKENS',
           quota: await getKrea2QuotaStatus(auth.user.id),
         }
@@ -222,6 +290,7 @@ export async function krea2GenerationGate(
         job,
         balance: Number(auth.user.mana ?? 0),
         charged: 0,
+        refunded: 0,
         quotaMode: freeResult.mode,
         quota: await getKrea2QuotaStatus(auth.user.id),
       }

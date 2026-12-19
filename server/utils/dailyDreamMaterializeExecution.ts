@@ -2,6 +2,7 @@ import {
   advanceDailyDreamMeshRun,
   cancelDailyDreamMeshRun,
   meshPhaseReady,
+  retryDailyDreamMeshRun,
 } from './dailyDreamMeshExecution'
 import { createError } from 'h3'
 import prisma from './prisma'
@@ -22,10 +23,11 @@ import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import {
   advanceDailyDreamSheetRun,
   cancelDailyDreamSheetRun,
+  retryDailyDreamSheetRun,
 } from './dailyDreamSheetExecution'
 import {
   invalidMaterializeRun,
-  isChainedSheetRecipe,
+  isChainedMaterializeRecipe,
   isDirectMaterializeRecipe,
   readMaterializeSnapshot,
   type MaterializeExecution,
@@ -203,7 +205,7 @@ async function isMaterializeRun(auth: DailyDreamMemberAuth, id: number) {
   const row = await readDailyDreamRecipeRun(auth, id)
   const snapshot = row.snapshot as MaterializeSnapshot | null
   if (isDirectMaterializeRecipe(snapshot?.recipe)) return true
-  if (!isChainedSheetRecipe(snapshot?.recipe)) return false
+  if (!isChainedMaterializeRecipe(snapshot?.recipe)) return false
   return (
     (snapshot!.materialization?.units.length ?? 0) <
     (snapshot!.sources[0]?.artifacts.length ?? 0)
@@ -232,4 +234,15 @@ export async function cancelDailyDreamRecipeRun(
   return meshPhaseReady(await readDailyDreamRecipeRun(auth, id))
     ? cancelDailyDreamMeshRun(auth, id, revision)
     : cancelDailyDreamSheetRun(auth, id, revision)
+}
+/** A retry replaces the one failed job a run is waiting on: a 3D model in
+ * the mesh phase, otherwise a reference or sheet view. */
+export async function retryDailyDreamRecipeRun(
+  auth: DailyDreamMemberAuth,
+  id: number,
+  revision: number,
+) {
+  return meshPhaseReady(await readDailyDreamRecipeRun(auth, id))
+    ? retryDailyDreamMeshRun(auth, id, revision)
+    : retryDailyDreamSheetRun(auth, id, revision)
 }

@@ -7,6 +7,7 @@ import {
   type FrozenDailyDreamRun,
 } from './dailyDreamChainRunContract'
 import type { DailyDreamReferenceKind } from '~/utils/dailyDreamIdentity'
+import { isChainedMeshRecipe } from './dailyDreamMeshContract'
 
 /** The catalog table a delivered Dream Studio output of each kind lands in. */
 export const DAILY_DREAM_MATERIALIZE_ENTITY_TYPES: Partial<
@@ -99,18 +100,27 @@ export function isChainedSheetRecipe(
   )
 }
 
+/** Any recipe whose created resources feed later image or mesh steps. */
+export function isChainedMaterializeRecipe(
+  recipe: FrozenDailyDreamRun['recipe'] | undefined,
+): boolean {
+  return isChainedSheetRecipe(recipe) || isChainedMeshRecipe(recipe)
+}
+
 export function directMaterializePlan(snapshot: FrozenDailyDreamRun) {
-  const chained = isChainedSheetRecipe(snapshot.recipe)
+  const chained = isChainedMaterializeRecipe(snapshot.recipe)
   if (!chained && !isDirectMaterializeRecipe(snapshot.recipe))
     invalidMaterializeRun()
   const source = snapshot.recipe.sources[0]!
   const units = planInitialDailyDreamMaterializeUnits(snapshot)
   const views = chained ? units.length * snapshot.recipe.steps[1]!.variants : 0
+  // A chained 3D run owes one mesh per reference view after its views.
+  const meshes = isChainedMeshRecipe(snapshot.recipe) ? views : 0
   if (
     !units.length ||
     units.length > (chained ? 5 : 100) ||
     views > 20 ||
-    units.length + views !== snapshot.maxArtifacts ||
+    units.length + views + meshes !== snapshot.maxArtifacts ||
     new Set(units.map((unit) => unit.pitchId)).size !== units.length
   )
     invalidMaterializeRun()

@@ -187,7 +187,8 @@ export function createDailyDreamPreparedRunState(
       busy.value ||
       !(
         row.sheetExecutable ||
-        ((row.materializeExecutable || row.meshExecutable) && !retry)
+        row.meshExecutable ||
+        (row.materializeExecutable && !retry)
       ) ||
       !['PREPARED', 'ACTIVE'].includes(row.status) ||
       (retry && !dailyDreamRunCanRetry(row, observed.value[row.id])) ||

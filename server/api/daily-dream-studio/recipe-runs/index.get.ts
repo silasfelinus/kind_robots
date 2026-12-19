@@ -16,6 +16,11 @@ import {
   projectDailyDreamCurrentView,
   type SheetUnit,
 } from '~/server/utils/dailyDreamSheetExecutionContract'
+import { outstandingDailyDreamMeshUnit } from '~/server/utils/dailyDreamMeshExecution'
+import {
+  projectDailyDreamMeshView,
+  type MeshUnit,
+} from '~/server/utils/dailyDreamMeshContract'
 
 const PAGE_SIZE = 12
 
@@ -45,6 +50,7 @@ export default defineEventHandler(async (event) => {
       take: PAGE_SIZE + 1,
     })
     const outstanding = new Map<number, SheetUnit>()
+    const meshes = new Map<number, { unit: MeshUnit; fingerprint: string }>()
     const items = rows.slice(0, PAGE_SIZE).map((row) => {
       assertDailyDreamRunReplay(row, row.requestKey, row.requestDigest)
       const summary = summarizeDailyDreamPreparedRun(row)
@@ -61,6 +67,10 @@ export default defineEventHandler(async (event) => {
         const unit = readSheetSnapshot(row).execution?.units.at(-1)
         if (unit && unit.deliveredArtImageId === null)
           outstanding.set(row.id, unit)
+      }
+      if (summary.meshExecutable && row.status === 'ACTIVE') {
+        const mesh = outstandingDailyDreamMeshUnit(row as never)
+        if (mesh) meshes.set(row.id, mesh)
       }
       return summary
     })
@@ -87,11 +97,39 @@ export default defineEventHandler(async (event) => {
         })
       : []
     const byId = new Map(jobs.map((job) => [job.id, job]))
+    const meshJobs = meshes.size
+      ? await prisma.artJob.findMany({
+          where: {
+            id: { in: [...meshes.values()].map(({ unit }) => unit.jobId) },
+            userId: auth.user.id!,
+            projectSlug: 'holodeck',
+          },
+          select: {
+            id: true,
+            userId: true,
+            projectSlug: true,
+            attemptFingerprint: true,
+            status: true,
+            claimedAt: true,
+            claimedBy: true,
+            artImageId: true,
+          },
+        })
+      : []
+    const meshById = new Map(meshJobs.map((job) => [job.id, job]))
     for (const item of items) {
       const unit = outstanding.get(item.id)
+      const mesh = meshes.get(item.id)
       item.currentView = unit
         ? projectDailyDreamCurrentView(unit, byId.get(unit.jobId))
-        : null
+        : mesh
+          ? projectDailyDreamMeshView(
+              mesh.unit,
+              mesh.fingerprint,
+              auth.user.id!,
+              meshById.get(mesh.unit.jobId),
+            )
+          : null
     }
     return {
       success: true,

@@ -18,6 +18,14 @@ export const DAILY_DREAM_DERIVATIVE_PRESETS = [
     variants: 1,
   },
   {
+    key: 'objects-in-3d',
+    name: 'Objects in 3D',
+    description:
+      'Turn rewards and other objects into reusable static meshes from their own art.',
+    kind: 'reward',
+    variants: 1,
+  },
+  {
     key: 'walkable-worlds',
     name: 'Walkable worlds',
     description:
@@ -35,7 +43,7 @@ export function buildDailyDreamDerivativePlan(
     mode: 'random' | 'selected' | 'pitches'
     count: number
     selected: readonly DailyDreamReference[]
-    /** Approved pitch IDs, for mode 'pitches' (character sheets only). */
+    /** Approved character pitch IDs, for mode 'pitches'. */
     pitchIds?: readonly number[]
     variants: number
     imageModel?: DailyDreamImageModelChoice
@@ -56,22 +64,62 @@ export function buildDailyDreamDerivativePlan(
     !Number.isInteger(input.variants) ||
     input.variants < 1 ||
     input.variants > 20 ||
-    !input.imageModel ||
+    (preset.kind === 'character' && !input.imageModel) ||
     !['mv-turbo', 'v2.1'].includes(input.meshProfile)
   )
     throw new Error('Choose valid source counts, variants and an image model.')
+  const meshProfile = { lane: 'mesh', profileKey: input.meshProfile }
+  // An object's own art is its reference: one static mesh per object.
+  if (preset.key === 'objects-in-3d') {
+    if (input.mode === 'pitches')
+      throw new Error('Choose existing objects to turn into 3D models.')
+    const ids = input.selected.map((reference) => {
+      if (reference.mode !== 'fixed' || reference.kind !== 'reward')
+        throw new Error('Choose matching existing objects.')
+      return reference.id
+    })
+    const count = input.mode === 'random' ? input.count : ids.length
+    if (count < 1 || count > 5)
+      throw new Error('Choose one to five objects per 3D run.')
+    return planDailyDreamRecipeChain(
+      {
+        version: 1,
+        sources: [
+          input.mode === 'random'
+            ? { key: 'subjects', mode: 'random', kind: 'reward', count }
+            : { key: 'subjects', mode: 'selected', kind: 'reward', ids },
+        ],
+        steps: [
+          {
+            key: 'meshes',
+            operation: 'mesh',
+            subject: { from: 'source', key: 'subjects' },
+            profile: meshProfile,
+          },
+        ],
+      },
+      taxonomies,
+    )
+  }
   // Sheet views and 3D reference images are both rendered from the
   // character's own art, which needs a reference-compatible checkpoint.
-  if (preset.kind === 'character' && input.imageModel.engine !== 'comfy')
+  if (preset.kind === 'character' && input.imageModel!.engine !== 'comfy')
     throw new Error(
       'Character sheets and 3D references require a named reference-compatible checkpoint.',
     )
   if (input.mode === 'pitches') {
     const ids = input.pitchIds ?? []
-    if (preset.key !== 'character-sheets' || ids.length < 1 || ids.length > 5)
+    if (preset.kind !== 'character' || ids.length < 1 || ids.length > 5)
       throw new Error('Choose one to five approved character pitches.')
     // Each pitch's own request creates its character; the run adopts it and
-    // then renders the views.
+    // then renders the views, or one reference view and one mesh each.
+    const create = {
+      key: 'create',
+      operation: 'materialize',
+      subject: { from: 'source', key: 'subjects' },
+      profile: { lane: 'text', provider: input.provider },
+    }
+    const image = { lane: 'image', ...input.imageModel }
     return planDailyDreamRecipeChain(
       {
         version: 1,
@@ -83,21 +131,34 @@ export function buildDailyDreamDerivativePlan(
             ids: [...ids],
           },
         ],
-        steps: [
-          {
-            key: 'create',
-            operation: 'materialize',
-            subject: { from: 'source', key: 'subjects' },
-            profile: { lane: 'text', provider: input.provider },
-          },
-          {
-            key: 'sheets',
-            operation: 'character-sheet',
-            subject: { from: 'step', key: 'create' },
-            profile: { lane: 'image', ...input.imageModel },
-            variants: input.variants,
-          },
-        ],
+        steps:
+          preset.key === 'character-sheets'
+            ? [
+                create,
+                {
+                  key: 'sheets',
+                  operation: 'character-sheet',
+                  subject: { from: 'step', key: 'create' },
+                  profile: image,
+                  variants: input.variants,
+                },
+              ]
+            : [
+                create,
+                {
+                  key: 'references',
+                  operation: 'reference-image',
+                  subject: { from: 'step', key: 'create' },
+                  profile: image,
+                  variants: 1,
+                },
+                {
+                  key: 'meshes',
+                  operation: 'mesh',
+                  subject: { from: 'step', key: 'references' },
+                  profile: meshProfile,
+                },
+              ],
       },
       taxonomies,
     )
@@ -141,7 +202,7 @@ export function buildDailyDreamDerivativePlan(
             key: 'meshes',
             operation: 'mesh',
             subject: { from: 'step', key: 'references' },
-            profile: { lane: 'mesh', profileKey: input.meshProfile },
+            profile: meshProfile,
           },
           ...(preset.key === 'walkable-worlds'
             ? [

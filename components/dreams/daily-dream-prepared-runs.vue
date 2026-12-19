@@ -126,23 +126,44 @@
             :aria-label="`Run ${row.id}: delivered 3D models`"
           />
           <p>
-            {{ row.deliveredViews }} reference
-            {{ row.deliveredViews === 1 ? 'image' : 'images' }} attached ·
+            <template v-if="row.sheetViews"
+              >{{ row.deliveredViews }} reference
+              {{ row.deliveredViews === 1 ? 'image' : 'images' }} attached ·
+            </template>
             {{ row.deliveredMeshes }} / {{ row.meshUnits }} 3D models
             delivered<span v-if="viewState(row)">
               · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span
             >
+            <span v-if="row.remainingRetries !== null">
+              · {{ row.remainingRetries }} retries left for this model</span
+            >
           </p>
           <button
-            v-if="row.status === 'ACTIVE'"
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
             type="button"
             class="btn btn-primary btn-xs"
             :disabled="busy"
             @click="advance(row)"
           >
-            Check / queue one 3D model
+            {{
+              row.status === 'PREPARED'
+                ? 'Queue first 3D model'
+                : 'Check / queue one 3D model'
+            }}
           </button>
-          <p v-if="row.status === 'ACTIVE'" class="opacity-70">
+          <button
+            v-if="canRetry(row)"
+            type="button"
+            class="btn btn-outline btn-warning btn-xs"
+            :disabled="busy"
+            @click="advance(row, true)"
+          >
+            Retry failed 3D model
+          </button>
+          <p
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
+            class="opacity-70"
+          >
             Each check records a finished model or queues at most one. Models
             are static meshes, not rigged; they wait for review in Admin before
             joining the 3D catalog.

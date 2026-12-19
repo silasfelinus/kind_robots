@@ -6,7 +6,7 @@ import {
   setHeader,
 } from 'h3'
 import { requireDailyDreamMember } from '~/server/utils/dailyDreamRequests'
-import { retryDailyDreamSheetRun } from '~/server/utils/dailyDreamSheetExecution'
+import { retryDailyDreamRecipeRun } from '~/server/utils/dailyDreamMaterializeExecution'
 import { errorHandler } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
       })
     return {
       success: true,
-      data: await retryDailyDreamSheetRun(auth, id, body.revision),
+      data: await retryDailyDreamRecipeRun(auth, id, body.revision),
       statusCode: 200,
     }
   } catch (error: unknown) {

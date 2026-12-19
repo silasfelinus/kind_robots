@@ -1,0 +1,62 @@
+{
+  "status": "reviewed",
+  "heroine": "jiwoo",
+  "asset": "jiwoo-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 7,
+  "pivot": [80, 152],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [290098]
+    },
+    "jump": {
+      "first": 33,
+      "count": 13,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290183],
+      "sourceFrames": {
+        "290183": [
+          [0, 1],
+          [6, 16]
+        ]
+      }
+    },
+    "landing": {
+      "first": 46,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290249]
+    },
+    "skid": {
+      "first": 63,
+      "count": 9,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290440],
+      "sourceFrames": {
+        "290440": [8, 16]
+      }
+    },
+    "hurt": {
+      "first": 72,
+      "count": 9,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290316],
+      "sourceFrames": {
+        "290316": [8, 16]
+      }
+    }
+  },
+  "review": {
+    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "omitted": []
+  }
+}

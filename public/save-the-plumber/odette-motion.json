@@ -1,0 +1,39 @@
+{
+  "status": "reviewed",
+  "heroine": "odette",
+  "asset": "odette-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 6,
+  "pivot": [80, 152],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [290252]
+    },
+    "jump": {
+      "first": 33,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290318]
+    },
+    "hurt": {
+      "first": 50,
+      "count": 13,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [290324],
+      "sourceFrames": {
+        "290324": [4, 16]
+      }
+    }
+  },
+  "review": {
+    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "omitted": []
+  }
+}

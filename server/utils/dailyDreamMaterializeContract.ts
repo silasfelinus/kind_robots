@@ -47,14 +47,15 @@ const positive = (value: unknown): value is number =>
  * pitch. Nothing is generated: each pitch's own Dream Studio request creates
  * its resource, and the run adopts that result, so a pitch can never be
  * materialized twice. Variants, ingredients and review stay fail-closed. */
-export function isDirectMaterializeRecipe(
+function materializesFirst(
   recipe: FrozenDailyDreamRun['recipe'] | undefined,
+  steps: number,
 ): boolean {
   const step = recipe?.steps?.[0]
   const source = recipe?.sources?.[0]
   return Boolean(
     recipe &&
-    recipe.steps.length === 1 &&
+    recipe.steps.length === steps &&
     recipe.sources.length === 1 &&
     step &&
     source &&
@@ -70,15 +71,46 @@ export function isDirectMaterializeRecipe(
     !step.review,
   )
 }
+export function isDirectMaterializeRecipe(
+  recipe: FrozenDailyDreamRun['recipe'] | undefined,
+): boolean {
+  return materializesFirst(recipe, 1)
+}
+
+/** Approved character pitches, created by their own requests, then turned
+ * into character-sheet views by the existing sheet executor. */
+export function isChainedSheetRecipe(
+  recipe: FrozenDailyDreamRun['recipe'] | undefined,
+): boolean {
+  if (!materializesFirst(recipe, 2)) return false
+  const [first, sheet] = recipe!.steps
+  return Boolean(
+    recipe!.sources[0]!.kind === 'character' &&
+    first &&
+    sheet &&
+    sheet.operation === 'character-sheet' &&
+    sheet.subject.from === 'step' &&
+    sheet.subject.key === first.key &&
+    sheet.profile.lane === 'image' &&
+    sheet.profile.engine === 'comfy' &&
+    !sheet.ingredients.length &&
+    !sheet.assets.length &&
+    !sheet.review,
+  )
+}
 
 export function directMaterializePlan(snapshot: FrozenDailyDreamRun) {
-  if (!isDirectMaterializeRecipe(snapshot.recipe)) invalidMaterializeRun()
+  const chained = isChainedSheetRecipe(snapshot.recipe)
+  if (!chained && !isDirectMaterializeRecipe(snapshot.recipe))
+    invalidMaterializeRun()
   const source = snapshot.recipe.sources[0]!
   const units = planInitialDailyDreamMaterializeUnits(snapshot)
+  const views = chained ? units.length * snapshot.recipe.steps[1]!.variants : 0
   if (
     !units.length ||
-    units.length > 100 ||
-    units.length !== snapshot.maxArtifacts ||
+    units.length > (chained ? 5 : 100) ||
+    views > 20 ||
+    units.length + views !== snapshot.maxArtifacts ||
     new Set(units.map((unit) => unit.pitchId)).size !== units.length
   )
     invalidMaterializeRun()
@@ -86,6 +118,7 @@ export function directMaterializePlan(snapshot: FrozenDailyDreamRun) {
     kind: source.kind,
     entityType: DAILY_DREAM_MATERIALIZE_ENTITY_TYPES[source.kind]!,
     units,
+    chained,
   }
 }
 
@@ -148,8 +181,13 @@ export function readMaterializeSnapshot(row: {
       invalidMaterializeRun()
   }
   const complete = execution.units.length === plan.units.length
-  if ((row.status === 'DELIVERED') !== complete && row.status !== 'CANCELLED')
-    invalidMaterializeRun()
-  if (row.status === 'CANCELLED' && complete) invalidMaterializeRun()
+  // A chained run stays ACTIVE after its last adoption: its views follow.
+  if (plan.chained) {
+    if (row.status === 'DELIVERED' && !complete) invalidMaterializeRun()
+  } else {
+    if ((row.status === 'DELIVERED') !== complete && row.status !== 'CANCELLED')
+      invalidMaterializeRun()
+    if (row.status === 'CANCELLED' && complete) invalidMaterializeRun()
+  }
   return { snapshot, ...plan, execution }
 }

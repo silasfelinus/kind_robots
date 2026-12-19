@@ -29,6 +29,7 @@ import {
 import { appendDailyDreamDerivative } from './dailyDreamDerivativeDelivery'
 import { AUDIO_RELAY_MAX_AGE_MS, listRelayAgents } from './relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
+import { isChainedSheetRecipe } from './dailyDreamMaterializeContract'
 import {
   assertSheetPin,
   canCancelDailyDreamSheetJob,
@@ -80,6 +81,8 @@ async function revalidatePlan(snapshot: SheetSnapshot, auth: ModelAuth) {
     ) !== canonicalJson(snapshot.profiles)
   )
     invalidSheetRun()
+  // Chained sheets carry no ingredients; the contract rejects a receipt.
+  if (isChainedSheetRecipe(snapshot.recipe)) return []
   const step = directSheetIngredientStep(snapshot.recipe)
   if (!step) invalidSheetRun()
   const receipt = readSheetIngredientReceipt(step, snapshot.sheetIngredients)
@@ -158,8 +161,10 @@ export async function advanceDailyDreamSheetRun(
     units,
     checkpointId,
     execution: saved,
+    ready,
   } = readSheetSnapshot(row)
   if (row.status === 'DELIVERED') return { state: 'DELIVERED', run: row }
+  if (!ready || !units.length) invalidSheetRun()
   const scope = snapshot.scope
   const ingredients = await revalidatePlan(snapshot, auth)
   let execution = saved
@@ -457,11 +462,15 @@ export async function cancelDailyDreamSheetRun(
         canonicalJson(outstanding.receipt.tag)
     )
       invalidSheetRun()
-    if (!canCancelDailyDreamSheetJob(job))
+    // A finished render (DONE with an image) may be left behind: closing the
+    // run is the only way out when that image can never be attached.
+    if (
+      !canCancelDailyDreamSheetJob(job) &&
+      !(job.status === 'DONE' && job.artImageId !== null)
+    )
       throw createError({
         statusCode: 409,
-        message:
-          'A view is rendering or awaiting delivery. Advance it before cancelling.',
+        message: 'A view is rendering. Advance it before cancelling.',
       })
   }
 
@@ -472,7 +481,7 @@ export async function cancelDailyDreamSheetRun(
         data: { status: 'CANCELLED', revision: { increment: 1 } },
       })
       if (won.count !== 1) changed()
-      if (job) {
+      if (job && job.status !== 'DONE') {
         const cancelled = await tx.artJob.updateMany({
           where: {
             id: job.id,

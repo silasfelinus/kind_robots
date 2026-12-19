@@ -23,6 +23,7 @@ export type DailyDreamPreparedRunSummary = {
   sourceCount: number
   maxArtifacts: number
   sheetExecutable: boolean
+  sheetViews: number
   materializationUnits: number
   materializeExecutable: boolean
   materializedUnits: number
@@ -128,7 +129,7 @@ export function summarizeDailyDreamPreparedRun(
   const profile = record(step.profile ?? {})
   // Conservative presentation gate; the server still revalidates the frozen
   // source, profile, scope and every admission receipt before any job exists.
-  const sheetExecutable =
+  const directSheet =
     recipe.steps.length === 1 &&
     Array.isArray(recipe.sources) &&
     recipe.sources.length === 1 &&
@@ -151,8 +152,7 @@ export function summarizeDailyDreamPreparedRun(
     maxArtifacts <= 20
   // Same conservative gate for a run that only adopts approved pitches'
   // delivered resources; the server revalidates every pitch on each advance.
-  const materializeExecutable =
-    recipe.steps.length === 1 &&
+  const adoptsFirst =
     Array.isArray(recipe.sources) &&
     recipe.sources.length === 1 &&
     step.operation === 'materialize' &&
@@ -166,10 +166,36 @@ export function summarizeDailyDreamPreparedRun(
     Array.isArray(step.assets) &&
     step.assets.length === 0 &&
     !step.review &&
-    materializationUnits > 0 &&
+    materializationUnits > 0
+  const directMaterialize =
+    adoptsFirst &&
+    recipe.steps.length === 1 &&
     materializationUnits === maxArtifacts
+  // Approved character pitches whose created characters then get sheet views.
+  const sheet = record(recipe.steps[1] ?? {})
+  const sheetSubject = record(sheet.subject ?? {})
+  const sheetProfile = record(sheet.profile ?? {})
+  const chained =
+    adoptsFirst &&
+    recipe.steps.length === 2 &&
+    source.kind === 'character' &&
+    sheet.operation === 'character-sheet' &&
+    sheetSubject.from === 'step' &&
+    sheetSubject.key === step.key &&
+    sheetProfile.lane === 'image' &&
+    sheetProfile.engine === 'comfy' &&
+    Array.isArray(sheet.ingredients) &&
+    sheet.ingredients.length === 0 &&
+    Array.isArray(sheet.assets) &&
+    sheet.assets.length === 0 &&
+    !sheet.review &&
+    snapshot.sheetIngredients == null &&
+    materializationUnits <= 5 &&
+    maxArtifacts - materializationUnits <= 20 &&
+    maxArtifacts - materializationUnits ===
+      materializationUnits * count(sheet.variants, 1)
   let materializedUnits = 0
-  if (materializeExecutable && snapshot.materialization != null) {
+  if ((directMaterialize || chained) && snapshot.materialization != null) {
     const execution = record(snapshot.materialization)
     if (
       execution.version !== 1 ||
@@ -179,6 +205,12 @@ export function summarizeDailyDreamPreparedRun(
       throw new Error('Invalid materialization receipt.')
     materializedUnits = execution.units.length
   }
+  const adopted = materializedUnits === materializationUnits
+  const materializeExecutable = directMaterialize || (chained && !adopted)
+  const sheetExecutable = directSheet || (chained && adopted)
+  const sheetViews = chained
+    ? maxArtifacts - materializationUnits
+    : maxArtifacts
   let deliveredViews = 0
   let remainingRetries: number | null = null
   if (sheetExecutable && snapshot.sheetExecution != null) {
@@ -186,7 +218,7 @@ export function summarizeDailyDreamPreparedRun(
     if (
       execution.version !== 1 ||
       !Array.isArray(execution.units) ||
-      execution.units.length > maxArtifacts
+      execution.units.length > sheetViews
     )
       throw new Error('Invalid sheet execution receipt.')
     deliveredViews = execution.units.filter((unit) => {
@@ -223,6 +255,7 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount,
     maxArtifacts,
     sheetExecutable,
+    sheetViews,
     materializationUnits,
     materializeExecutable,
     materializedUnits,

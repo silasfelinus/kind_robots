@@ -14,13 +14,15 @@ import {
 } from '../../server/utils/dailyDreamChainRunContract'
 import { canonicalJson, sha256 } from '../../server/utils/artJobProvenance'
 import {
+  isChainedSheetRecipe,
   isDirectMaterializeRecipe,
   readMaterializeSnapshot,
 } from '../../server/utils/dailyDreamMaterializeContract'
+import { readSheetSnapshot } from '../../server/utils/dailyDreamSheetExecutionContract'
 import { summarizeDailyDreamPreparedRun } from '../dailyDreamPreparedRuns'
 
 const digest = (value: string) => sha256(value)
-function frozen(variants = 1) {
+function frozen(variants = 1, sheetViews = 0) {
   const preparation = normalizeDailyDreamRunPreparation(
     {
       requestKey: 'run-key-1',
@@ -44,6 +46,17 @@ function frozen(variants = 1) {
             profile: { lane: 'text', provider: 'agent' },
             variants,
           },
+          ...(sheetViews
+            ? [
+                {
+                  key: 'sheets',
+                  operation: 'character-sheet',
+                  subject: { from: 'step', key: 'create' },
+                  profile: { lane: 'image', engine: 'comfy', checkpointId: 3 },
+                  variants: sheetViews,
+                },
+              ]
+            : []),
         ],
       },
     },
@@ -69,11 +82,22 @@ function frozen(variants = 1) {
         digest: digest('profile'),
         reason: '',
       },
+      ...(sheetViews
+        ? [
+            {
+              stepKey: 'sheets',
+              capability: 'character-reference-image',
+              state: 'CONFIGURED_UNVERIFIED' as const,
+              digest: digest('sheet-profile'),
+              reason: '',
+            },
+          ]
+        : []),
     ],
   )
 }
-function row(status: string, units?: unknown[], variants = 1) {
-  const base = frozen(variants)
+function row(status: string, units?: unknown[], variants = 1, sheetViews = 0) {
+  const base = frozen(variants, sheetViews)
   const snapshot =
     units === undefined
       ? base.snapshot
@@ -138,6 +162,39 @@ assert.throws(() =>
 assert.throws(() =>
   readMaterializeSnapshot(row('PREPARED', [unit(first, 101)])),
 )
+
+// Chained: the same two pitches, then two sheet views per created character.
+const chain = (status: string, units?: unknown[]) => row(status, units, 1, 2)
+assert.equal(isChainedSheetRecipe(frozen(1, 2).snapshot.recipe), true)
+assert.equal(isDirectMaterializeRecipe(frozen(1, 2).snapshot.recipe), false)
+const waiting = readSheetSnapshot(chain('PREPARED'))
+assert.equal(waiting.ready, false)
+assert.equal(waiting.units.length, 0)
+const half = chain('ACTIVE', [unit(first, 101)])
+assert.equal(readSheetSnapshot(half).ready, false)
+assert.equal(summarizeDailyDreamPreparedRun(half).materializeExecutable, true)
+assert.equal(summarizeDailyDreamPreparedRun(half).sheetExecutable, false)
+const adopted = chain('ACTIVE', [unit(first, 101), unit(second, 102)])
+const sheets = readSheetSnapshot(adopted)
+assert.equal(sheets.ready, true)
+assert.deepEqual(
+  sheets.units.map((view) => [view.characterId, view.ordinal]),
+  [
+    [101, 1],
+    [101, 2],
+    [102, 1],
+    [102, 2],
+  ],
+)
+const summary = summarizeDailyDreamPreparedRun(adopted)
+assert.equal(summary.sheetExecutable, true)
+assert.equal(summary.materializeExecutable, false)
+assert.equal(summary.sheetViews, 4)
+// Adopting every pitch does not deliver a chained run: its views are owed.
+assert.throws(() =>
+  readSheetSnapshot(chain('DELIVERED', [unit(first, 101), unit(second, 102)])),
+)
+assert.throws(() => readSheetSnapshot(chain('ACTIVE')))
 
 console.log(
   '✅ Approved-pitch runs: one resource per pitch, adopted in frozen order, ' +

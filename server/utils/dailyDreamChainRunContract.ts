@@ -310,3 +310,56 @@ export function planInitialDailyDreamSheetUnits(snapshot: FrozenDailyDreamRun) {
     })
   })
 }
+
+/** Sheet units for characters a prior materialize step produced. The caller
+ * supplies the adopted character IDs from the run's own completed ledger, in
+ * the frozen pitch order; identities bind each view to its pitch receipt. */
+export function planDailyDreamChainedSheetUnits(
+  snapshot: FrozenDailyDreamRun,
+  characterIds: readonly number[],
+) {
+  const [materialize, step] = snapshot.recipe.steps
+  const source = snapshot.sources[0]
+  const profile = snapshot.profiles.find(
+    (receipt) => receipt.stepKey === step?.key,
+  )
+  if (
+    snapshot.recipe.steps.length !== 2 ||
+    snapshot.sources.length !== 1 ||
+    !materialize ||
+    !step ||
+    !source ||
+    step.operation !== 'character-sheet' ||
+    step.subject.from !== 'step' ||
+    step.subject.key !== materialize.key ||
+    !profile ||
+    !isDigest(profile.digest) ||
+    characterIds.length !== source.artifacts.length ||
+    new Set(characterIds).size !== characterIds.length
+  )
+    invalid()
+  const profileDigest = profile.digest
+  return characterIds.flatMap((characterId, index) => {
+    const artifact = source.artifacts[index]!
+    if (!positiveId(characterId) || !isDigest(artifact.digest)) invalid()
+    return Array.from({ length: step.variants }, (_, variant) => {
+      const identity = {
+        version: 1,
+        runKey: snapshot.requestKey,
+        stepKey: step.key,
+        characterId,
+        ordinal: variant + 1,
+      }
+      return {
+        ...identity,
+        requestKey:
+          'ddsheet:' +
+          sha256(canonicalJson({ userId: snapshot.scope.userId, ...identity })),
+        sourceKey: materialize.key,
+        sourceDigest: artifact.digest,
+        profileDigest,
+        capability: profile.capability,
+      }
+    })
+  })
+}

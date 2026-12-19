@@ -15,9 +15,10 @@ on:
         description: Reviewed course batch
         type: choice
         options:
+          - pagoda
           - bazaar
           - clock-spire
-        default: bazaar
+        default: pagoda
 
 permissions:
   contents: read
@@ -31,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PLUMBER_ART_BATCH: ${{ inputs.batch || 'bazaar' }}
+      PLUMBER_ART_BATCH: ${{ inputs.batch || 'pagoda' }}
     steps:
       - uses: actions/checkout@v4
         with:

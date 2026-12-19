@@ -4,6 +4,7 @@ import {
   COTTONGEAR_LOOP,
   LAUNDRY_LINE_LEAP,
   BAZAAR_SPINE,
+  RESERVOIR_SPINE_END,
   LAUNDRY,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
@@ -92,6 +93,7 @@ import {
   BLUEBELL_GEN2_ART,
   LAUNDRY_DELIVERY_CANDIDATES,
   BAZAAR_DELIVERY_CANDIDATES,
+  RESERVOIR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -214,6 +216,25 @@ export function bazaarLanternFade(code: string, col: number) {
   if (code !== '7-3') return null
   const alpha = Math.max(0, Math.min(0.8, (BAZAAR_SPINE - col) / 12))
   return alpha > 0 ? { over: BAZAAR_ART.lanternRow, alpha } : null
+}
+
+export const RESERVOIR_ART = {
+  damWalk: RESERVOIR_DELIVERY_CANDIDATES.reservoirDamWalk.path,
+  intakeGrille: RESERVOIR_DELIVERY_CANDIDATES.reservoirIntakeGrille.path,
+  pumpGallery: RESERVOIR_DELIVERY_CANDIDATES.reservoirPumpGallery.path,
+  beachedMachinery:
+    RESERVOIR_DELIVERY_CANDIDATES.reservoirBeachedMachinery.path,
+} as const
+
+export function reservoirArt(code: string) {
+  return code === '8-1' ? RESERVOIR_ART : null
+}
+
+/** The dam walk skyline fades in once she leaves the inherited basin. */
+export function reservoirDamFade(code: string, col: number) {
+  if (code !== '8-1') return null
+  const alpha = Math.max(0, Math.min(0.8, (col - RESERVOIR_SPINE_END) / 12))
+  return alpha > 0 ? { over: RESERVOIR_ART.damWalk, alpha } : null
 }
 
 export const LAUNDRY_ART = {

@@ -18,6 +18,7 @@ on:
           - pagoda
           - bazaar
           - clock-spire
+          - reservoir
         default: pagoda
 
 permissions:

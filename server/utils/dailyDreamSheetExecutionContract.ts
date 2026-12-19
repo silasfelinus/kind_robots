@@ -3,9 +3,15 @@ import { canonicalJson, sha256 } from './artJobProvenance'
 import {
   assertDailyDreamRunReplay,
   dailyDreamRunRequestDigest,
+  planDailyDreamChainedSheetUnits,
   planInitialDailyDreamSheetUnits,
   type FrozenDailyDreamRun,
 } from './dailyDreamChainRunContract'
+import {
+  isChainedSheetRecipe,
+  readMaterializeSnapshot,
+  type MaterializeExecution,
+} from './dailyDreamMaterializeContract'
 import type { DreamDerivativeReceipt } from './dailyDreamDerivativeReceipt'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import {
@@ -33,6 +39,7 @@ export type SheetExecution = {
 }
 export type SheetSnapshot = FrozenDailyDreamRun & {
   sheetExecution?: SheetExecution
+  materialization?: MaterializeExecution
 }
 
 export function invalidSheetRun(): never {
@@ -52,7 +59,8 @@ const digest = (value: unknown) =>
 
 /** First live execution slice: one direct character-sheet step, no implicit
  * review bypass or unimplemented ingredient/mesh/scene operations. */
-export function directSheetPlan(snapshot: FrozenDailyDreamRun) {
+export function directSheetPlan(snapshot: SheetSnapshot) {
+  if (isChainedSheetRecipe(snapshot.recipe)) return chainedSheetPlan(snapshot)
   const step = snapshot.recipe.steps[0]
   const source = snapshot.recipe.sources[0]
   if (
@@ -80,7 +88,39 @@ export function directSheetPlan(snapshot: FrozenDailyDreamRun) {
     new Set(units.map((unit) => unit.characterId)).size > 5
   )
     invalidSheetRun()
-  return { step, units, checkpointId: step.profile.checkpointId }
+  return { step, units, checkpointId: step.profile.checkpointId, ready: true }
+}
+
+/** Sheets over characters the run's own approved pitches produced. Until every
+ * pitch is adopted there are no characters, so no view can be planned. */
+function chainedSheetPlan(snapshot: SheetSnapshot) {
+  const step = snapshot.recipe.steps[1]!
+  const pitches = snapshot.sources[0]?.artifacts.length ?? 0
+  const adopted = snapshot.materialization?.units ?? []
+  if (
+    step.profile.lane !== 'image' ||
+    step.profile.engine !== 'comfy' ||
+    snapshot.sheetIngredients !== undefined ||
+    !pitches ||
+    adopted.length > pitches
+  )
+    invalidSheetRun()
+  const ready = adopted.length === pitches
+  const units = ready
+    ? planDailyDreamChainedSheetUnits(
+        snapshot,
+        adopted.map((unit) => unit.entityId),
+      )
+    : []
+  if (
+    ready &&
+    (!units.length ||
+      units.length + pitches !== snapshot.maxArtifacts ||
+      units.length > 20 ||
+      pitches > 5)
+  )
+    invalidSheetRun()
+  return { step, units, checkpointId: step.profile.checkpointId, ready }
 }
 
 export function assertSheetPin(
@@ -133,13 +173,24 @@ export function readSheetSnapshot(row: {
     ) !== row.requestDigest
   )
     invalidSheetRun()
+  const chained = isChainedSheetRecipe(snapshot.recipe)
+  // The adoption ledger that names a chained run's characters is validated
+  // by its own contract before any view is planned from it.
+  if (chained) readMaterializeSnapshot(row)
   const plan = directSheetPlan(snapshot)
   const execution = snapshot.sheetExecution
   if (!execution) {
-    if (row.status !== 'PREPARED') invalidSheetRun()
+    if (
+      chained
+        ? row.status === 'DELIVERED' ||
+          (row.status === 'PREPARED') !== !snapshot.materialization
+        : row.status !== 'PREPARED'
+    )
+      invalidSheetRun()
     return { snapshot, ...plan, execution: null }
   }
-  if (row.status !== 'ACTIVE' && row.status !== 'DELIVERED') invalidSheetRun()
+  if (!plan.ready || (row.status !== 'ACTIVE' && row.status !== 'DELIVERED'))
+    invalidSheetRun()
   const ids = [...new Set(plan.units.map((unit) => unit.characterId))]
   if (
     execution.version !== 1 ||
@@ -297,9 +348,11 @@ export function projectDailyDreamCurrentView(
     job.attemptFingerprint !== artRequestKeyFingerprint(unit.receipt.requestKey)
   )
     return unavailable
+  // A finished render that cannot be attached must not strand its run: the
+  // member may still close the run, leaving the image as ordinary art.
   if (job.status === 'DONE')
     return positive(job.artImageId)
-      ? { ...unavailable, state: 'AWAITING_DELIVERY' }
+      ? { ...unavailable, state: 'AWAITING_DELIVERY', cancelAllowed: true }
       : unavailable
   if (
     job.status !== 'PENDING' &&

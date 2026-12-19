@@ -73,12 +73,13 @@
           <progress
             class="progress progress-primary w-full"
             :value="row.deliveredViews"
-            :max="row.maxArtifacts"
+            :max="row.sheetViews"
             :aria-label="`Run ${row.id}: delivered views`"
           />
           <p>
-            {{ row.deliveredViews }} / {{ row.maxArtifacts }} views
-            attached<span v-if="viewState(row)">
+            {{ row.deliveredViews }} / {{ row.sheetViews }} views attached<span
+              v-if="viewState(row)"
+            >
               · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span
             >
             <span v-if="row.remainingRetries !== null">

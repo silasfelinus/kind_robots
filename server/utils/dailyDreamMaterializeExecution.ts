@@ -13,13 +13,14 @@ import { resolveDailyDreamChainCatalogSources } from './dailyDreamChainSourceCat
 import { resolveDailyDreamChainProfiles } from './dailyDreamChainProfiles'
 import { resolveDailyDreamReferenceCard } from './dailyDreamReferences'
 import { textJobDefaultsFromEnv } from './textJobContract'
+import { resolveDailyDreamImageModel } from './dailyDreamImageModels'
 import {
   advanceDailyDreamSheetRun,
   cancelDailyDreamSheetRun,
 } from './dailyDreamSheetExecution'
-import type { FrozenDailyDreamRun } from './dailyDreamChainRunContract'
 import {
   invalidMaterializeRun,
+  isChainedSheetRecipe,
   isDirectMaterializeRecipe,
   readMaterializeSnapshot,
   type MaterializeExecution,
@@ -69,7 +70,8 @@ async function revalidate(
     snapshot.recipe,
     DAILY_DREAM_RECIPE_TAXONOMIES,
     {
-      resolveImage: async () => invalidMaterializeRun(),
+      resolveImage: (choice) =>
+        resolveDailyDreamImageModel(auth, scope, choice),
       textDefaults: textJobDefaultsFromEnv(process.env),
       meshAdmissionEnabled: false,
     },
@@ -97,10 +99,11 @@ export async function advanceDailyDreamMaterializeRun(
 ) {
   const row = await readDailyDreamRecipeRun(auth, id)
   if (row.revision !== revision) changed()
-  const { snapshot, kind, entityType, units, execution } =
+  const { snapshot, kind, entityType, units, execution, chained } =
     readMaterializeSnapshot(row)
   if (row.status === 'DELIVERED') return { state: 'DELIVERED', run: row }
   if (row.status !== 'PREPARED' && row.status !== 'ACTIVE') changed()
+  if (execution?.units.length === units.length) changed()
   await revalidate(snapshot, auth)
   const scope = snapshot.scope
   const adopted: MaterializedUnit[] = [...(execution?.units ?? [])]
@@ -152,7 +155,8 @@ export async function advanceDailyDreamMaterializeRun(
   }
   if (adopted.length === (execution?.units.length ?? 0))
     return { state: 'WAITING', run: row }
-  const complete = adopted.length === units.length
+  // A chained run's views are still to come after its last adoption.
+  const complete = !chained && adopted.length === units.length
   const won = await prisma.dailyDreamRecipeRun.updateMany({
     where: { ...fence(row), ...dailyDreamDraftWhere(auth) },
     data: {
@@ -188,10 +192,16 @@ export async function cancelDailyDreamMaterializeRun(
   return readDailyDreamRecipeRun(auth, id)
 }
 
+/** True while the run's next step is adopting an approved pitch's resource:
+ * always for a direct run, and for a chained run until every pitch is in. */
 async function isMaterializeRun(auth: DailyDreamMemberAuth, id: number) {
   const row = await readDailyDreamRecipeRun(auth, id)
-  return isDirectMaterializeRecipe(
-    (row.snapshot as FrozenDailyDreamRun | null)?.recipe,
+  const snapshot = row.snapshot as MaterializeSnapshot | null
+  if (isDirectMaterializeRecipe(snapshot?.recipe)) return true
+  if (!isChainedSheetRecipe(snapshot?.recipe)) return false
+  return (
+    (snapshot!.materialization?.units.length ?? 0) <
+    (snapshot!.sources[0]?.artifacts.length ?? 0)
   )
 }
 

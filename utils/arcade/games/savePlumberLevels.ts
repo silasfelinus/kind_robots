@@ -15403,6 +15403,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   LONG_DROP_COURSE.code,
   TEAHOUSE.code,
   PAGODA_STEEPWELL.code,
+  LAUNDRY_LINE_LEAP.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -15430,6 +15431,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   QUARTZ_KEEP.code,
   LONG_DROP_COURSE.code,
   PAGODA_STEEPWELL.code,
+  LAUNDRY_LINE_LEAP.code,
 ]
 
 export function stageWorld(code: string): number {

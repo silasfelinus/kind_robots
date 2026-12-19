@@ -180,6 +180,11 @@ const KINDS: readonly NodeKind[] = [
   'special',
 ]
 const DIRS: readonly MapDirection[] = ['up', 'down', 'left', 'right']
+/**
+ * Up from the Bazaar is the Teahouse road, so its drain-grate warp to sky-5
+ * leaves downward; the sky-5 end keeps its heading.
+ */
+const BAZAAR_NODE_ID = '7-3'
 
 function buildWorld(raw: RawWorld): WorldMap {
   const special = raw.special === true
@@ -222,6 +227,9 @@ function buildWorld(raw: RawWorld): WorldMap {
         : {}),
       ...(p.warp === 'up' && (p.to === 'sky-2' || p.to === 'sky-4')
         ? { reverseWarp: 'up' as const }
+        : {}),
+      ...(p.from === BAZAAR_NODE_ID && p.to === 'sky-5'
+        ? { warp: 'down' as const, reverseWarp: 'down' as const }
         : {}),
     })),
   }
@@ -285,7 +293,8 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     node?.id === KITEMAKERS_LOFT_NODE_ID ||
     node?.id === PROSPECTORS_CABIN_NODE ||
     node?.id === '2-s' ||
-    node?.id === '4-s'
+    node?.id === '4-s' ||
+    node?.id === '7-s'
   )
 }
 

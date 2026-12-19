@@ -541,6 +541,26 @@ const PRIZE_BOOTH_STOCK = [
   label: string
   price: number
 }[]
+/** 7-s Lantern Stall (GEN2-WORLDS.md World 7): barter a tool-roll item, or pay tokens. */
+const LANTERN_STALL_NODE = '7-s'
+const LANTERN_STALL_STOCK = [
+  { item: 'bellows', label: 'Bellows vial', price: 20 },
+  { item: 'sailwing', label: 'Sailwing vial', price: 20 },
+  { item: 'spare-heart', label: 'Spare Heart', price: 15 },
+] as const satisfies readonly {
+  item: PlumberTool
+  label: string
+  price: number
+}[]
+const toolLabel = (tool: PlumberTool): string =>
+  [...CHANDLER_STOCK, ...PRIZE_BOOTH_STOCK, ...LANTERN_STALL_STOCK].find(
+    (offer) => offer.item === tool,
+  )?.label ?? tool.replaceAll('-', ' ')
+const UMBRELLA_DRAGON_LINES = [
+  'I keep the rain off the lanterns now.',
+  'Every rib is mended. Trade you a dry night.',
+  'I only dive for bargains these days.',
+] as const
 const DUCHESS_JOKES = [
   'I used to count down to the swing. Now I count change.',
   'Every ticket is a second chance. I should know.',
@@ -1860,14 +1880,29 @@ export class PlumberRun implements ArcadeGameInstance {
   get shopkeeper() {
     if (this.prizeBooth)
       return this.prizeHost ? 'The Tick-Tock Duchess' : 'Ticket Barker'
+    if (this.lanternStall)
+      return this.stallHost ? 'The Umbrella Dragon' : 'Lantern Keeper'
     return this.done.has('2-castle') ? 'Captain Barnaclejack' : 'Chandler'
   }
   /** She stands at the Prize Booth rather than the Chandler's Shop. */
   get prizeBooth(): boolean {
     return this.mapNodeId === PRIZE_BOOTH_NODE
   }
+  get lanternStall(): boolean {
+    return this.mapNodeId === LANTERN_STALL_NODE
+  }
   get shopStock() {
-    return this.prizeBooth ? PRIZE_BOOTH_STOCK : CHANDLER_STOCK
+    if (this.prizeBooth) return PRIZE_BOOTH_STOCK
+    return this.lanternStall ? LANTERN_STALL_STOCK : CHANDLER_STOCK
+  }
+  /** After 7-castle the repaired Umbrella Dragon keeps the Lantern Stall. */
+  get stallHost(): boolean {
+    return this.lanternStall && this.done.has('7-castle')
+  }
+  get stallHostLine(): string {
+    if (!this.stallHost) return ''
+    const market = worldMap(7).nodes.filter((node) => this.done.has(node.id))
+    return UMBRELLA_DRAGON_LINES[market.length % UMBRELLA_DRAGON_LINES.length]!
   }
   /** After 4-castle the repaired Tick-Tock Duchess keeps the Prize Booth. */
   get prizeHost(): boolean {
@@ -3149,7 +3184,11 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!(keys.pressed.a || keys.pressed.start)) return
     const node = mapNode(this.mapNodeId)
     if (!node || node.kind === 'start') return
-    if (node.id === '2-s' || node.id === PRIZE_BOOTH_NODE) {
+    if (
+      node.id === '2-s' ||
+      node.id === PRIZE_BOOTH_NODE ||
+      node.id === LANTERN_STALL_NODE
+    ) {
       this.shopCursor = 0
       this.shopNotice = ''
       this.sound.play('level')
@@ -3216,6 +3255,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('blip')
       return
     }
+    if (keys.pressed.x && this.lanternStall) {
+      this.barter(this.shopStock[this.shopCursor]!)
+      return
+    }
     if (!(keys.pressed.a || keys.pressed.start)) return
     const offer = this.shopStock[this.shopCursor]!
     if (this.toolRoll.length >= TOOL_ROLL_CAPACITY) {
@@ -3233,6 +3276,25 @@ export class PlumberRun implements ArcadeGameInstance {
     this.tokens -= offer.price
     this.toolRoll.push(offer.item)
     this.shopNotice = offer.label + ' added to the tool roll.'
+    this.remember()
+    this.sound.play('pickup')
+  }
+
+  /** The Lantern Stall swaps the next tool-roll item for the offer, no tokens. */
+  private barter(offer: { item: PlumberTool; label: string }) {
+    const traded = this.toolRoll[0]
+    if (!traded) {
+      this.shopNotice = 'Nothing on the tool roll to trade.'
+      this.sound.play('warn')
+      return
+    }
+    if (traded === offer.item) {
+      this.shopNotice = 'That is the same item.'
+      this.sound.play('warn')
+      return
+    }
+    this.toolRoll[0] = offer.item
+    this.shopNotice = `Traded ${toolLabel(traded)} for ${offer.label}.`
     this.remember()
     this.sound.play('pickup')
   }
@@ -16096,10 +16158,11 @@ export class PlumberRun implements ArcadeGameInstance {
     g.roundRect(16, 9, W - 32, H - 18, 12)
     g.fill()
     const booth = this.prizeBooth
+    const stall = this.lanternStall
     const money = booth ? 'tickets' : 'tokens'
     this.text(
       g,
-      booth ? 'PRIZE BOOTH' : "CHANDLER'S SHOP",
+      booth ? 'PRIZE BOOTH' : stall ? 'LANTERN STALL' : "CHANDLER'S SHOP",
       W / 2,
       32,
       20,
@@ -16114,6 +16177,7 @@ export class PlumberRun implements ArcadeGameInstance {
       12,
     )
     if (this.prizeHost) this.renderPrizeHost(g)
+    if (this.stallHost) this.renderStallHost(g)
     for (const [i, offer] of this.shopStock.entries()) {
       const y = 80 + i * 31
       const selected = i === this.shopCursor
@@ -16134,8 +16198,45 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.prizeHost && !this.shopNotice)
       this.read(g, `DUCHESS: ${this.prizeHostLine}`, W / 2, 196, 11, '#ffd98a')
-    this.text(g, this.shopNotice || 'Use purchases on the map.', W / 2, 220, 11)
-    this.text(g, 'UP / DOWN  SELECT    A  BUY    B  LEAVE', W / 2, 246, 11)
+    if (this.stallHost && !this.shopNotice)
+      this.read(g, `DRAGON: ${this.stallHostLine}`, W / 2, 196, 11, '#ffd98a')
+    const idle = stall
+      ? this.toolRoll[0]
+        ? `X trades your ${toolLabel(this.toolRoll[0])}.`
+        : 'Pay tokens, or bring an item to trade.'
+      : 'Use purchases on the map.'
+    this.text(g, this.shopNotice || idle, W / 2, 220, 11)
+    this.text(
+      g,
+      stall
+        ? 'UP / DOWN  SELECT   A  BUY   X  TRADE   B  LEAVE'
+        : 'UP / DOWN  SELECT    A  BUY    B  LEAVE',
+      W / 2,
+      246,
+      11,
+    )
+  }
+
+  private renderStallHost(g: CanvasRenderingContext2D) {
+    const x = W - 52
+    const floor = 64
+    const name = 'The Umbrella Dragon'
+    const drawn = drawSprite(g, bossAnimation(name).still, x, floor, 40, {
+      flipX: bossStillFlipX(name, -1),
+    })
+    if (drawn) return
+    g.fillStyle = '#ff9fb8'
+    g.beginPath()
+    g.moveTo(x - 18, floor - 20)
+    g.quadraticCurveTo(x, floor - 44, x + 18, floor - 20)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = '#33285e'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(x, floor - 20)
+    g.lineTo(x, floor - 4)
+    g.stroke()
   }
 
   private renderPrizeHost(g: CanvasRenderingContext2D) {

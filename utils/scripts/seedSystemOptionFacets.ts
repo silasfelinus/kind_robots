@@ -13,23 +13,13 @@ import {
 } from './../seeds/facetSystemOptionArtwork'
 import { prepareUniqueFacetAliases } from './../facetAliases'
 import { imageSrcToMediaPath, mediaAssetExists } from './mediaContractSource'
+import { slugify } from './lib/facetSeedTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
 
 const prisma = new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) })
 const apply = process.argv.includes('--apply')
-
-function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 220)
-}
 
 function taxonomyPrefix(target: SystemOptionFacetTarget): string {
   return target.taxonomy.toLowerCase().replaceAll('_', '-')

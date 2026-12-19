@@ -38,17 +38,7 @@
 
 import 'dotenv/config'
 import { fileURLToPath } from 'node:url'
-import { PrismaClient } from '../prisma/generated/prisma/client'
-import { createDatabaseAdapter } from '../server/utils/databaseAdapterConfig'
-
-function createSeedPrismaClient(): PrismaClient {
-  const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) throw new Error('DATABASE_URL is missing')
-
-  // Reuse the application's single adapter factory so maintenance follows the
-  // same long-lived pool, ProxySQL TLS, and text-protocol policy as production.
-  return new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) })
-}
+import { createSeedPrismaClient } from '../utils/scripts/lib/seedPrisma'
 
 // fileName is the idempotency key: ArtImage has no unique slug column, so a
 // stable, human-recognizable fileName that nothing else would plausibly seed

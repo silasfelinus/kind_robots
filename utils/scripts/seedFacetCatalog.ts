@@ -22,6 +22,8 @@ import {
   shouldAssignAliasToFacet,
   updateFacetWithSlugRaceRecovery,
 } from './facetCatalogWriteRace'
+import { slugify } from './lib/facetScriptTools'
+import { clean } from './lib/facetSeedTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -75,21 +77,6 @@ const candidates = new Map<string, Candidate>()
 const animalKeys = new Set(
   animalDataList.map((animal) => normalizeFacetLookupKey(animal.name)),
 )
-
-function clean(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 255)
-}
 
 function classTaxonomy(value: string): Taxonomy {
   const normalized = value.toLowerCase()

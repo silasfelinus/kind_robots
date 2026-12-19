@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { PrismaClient } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
+import { splitScalar } from './lib/facetScriptTools'
 
 const databaseUrl: string = process.env.DATABASE_URL ?? ''
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -77,21 +78,6 @@ type LinkReference = {
   ownerId: number
   facetId: number
   fieldKey?: string
-}
-
-function splitScalar(fieldKey: string, value: unknown): string[] {
-  if (typeof value !== 'string' || !value.trim()) return []
-  if (
-    fieldKey === 'personality' ||
-    fieldKey === 'quirks' ||
-    fieldKey === 'genres'
-  ) {
-    return value
-      .split(/\n---\n|\||\n|;|,/)
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-  }
-  return [value.trim()]
 }
 
 function hasUsableArt(facet: {

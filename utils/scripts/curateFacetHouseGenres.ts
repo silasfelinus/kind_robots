@@ -9,6 +9,7 @@ import {
   normalizeFacetLookupKey,
   prepareUniqueFacetAliases,
 } from './../facetAliases'
+import { parseMetadata, slugify } from './lib/facetScriptTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -19,8 +20,6 @@ const prisma = new PrismaClient({
 const apply = process.argv.includes('--apply')
 const BATCH_ID = '2026-08-01-house-genres-02'
 const CURATION_SOURCE_RANK = 1
-
-type JsonObject = Record<string, unknown>
 
 type TargetDefinition = {
   slug: string
@@ -205,29 +204,6 @@ const HOUSE_GENRES: readonly HouseGenreDefinition[] = [
     relatedTo: ['heist-fiction'],
   },
 ]
-
-function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 255)
-}
-
-function parseMetadata(value: string | null | undefined): JsonObject {
-  if (!value) return {}
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as JsonObject)
-      : {}
-  } catch {
-    return {}
-  }
-}
 
 function metadataWithEntry(options: {
   previous: string | null | undefined

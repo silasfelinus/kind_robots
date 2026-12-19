@@ -37,11 +37,10 @@
 import 'dotenv/config'
 import { fileURLToPath } from 'node:url'
 import {
-  PrismaClient,
   SupportedServer,
   type Resource,
 } from '../prisma/generated/prisma/client'
-import { createDatabaseAdapter } from '../server/utils/databaseAdapterConfig'
+import { createSeedPrismaClient } from '../utils/scripts/lib/seedPrisma'
 
 type Classification = {
   safe: boolean
@@ -99,12 +98,6 @@ export function classifyResource(resource: Resource): Classification {
   }
 
   return { safe: false, reason: 'no known-safe backend match (default-deny)' }
-}
-
-function createSeedPrismaClient(): PrismaClient {
-  const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) throw new Error('DATABASE_URL is missing')
-  return new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) })
 }
 
 async function main() {

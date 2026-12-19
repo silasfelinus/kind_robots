@@ -870,7 +870,8 @@ watch(
     const events = fight.log.slice(previous.log.length)
     if (fight.outcome === 'victory') sound.play(['victory'])
     else if (fight.outcome === 'defeat') sound.play(['miss'])
-    else if (events.some((event) => event.type === 'match')) sound.play(['match'])
+    else if (events.some((event) => event.type === 'match'))
+      sound.play(['match'])
     else if (events.some((event) => event.type === 'miss')) sound.play(['miss'])
     else sound.play(['turn'])
   },

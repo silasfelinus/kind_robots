@@ -281,7 +281,10 @@
                 :key="stagePortrait"
                 :src="stagePortrait"
                 :alt="stageName"
-                class="serendipity-portrait absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+                :data-viseme="mouth.pose"
+                :style="{ '--sr-mouth': mouthOpenness(mouth.pose) }"
+                class="serendipity-portrait serendipity-speaking absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+                data-testid="serendipity-stage-portrait"
               />
             </Transition>
             <p
@@ -836,6 +839,7 @@
           </div>
         </details>
         <SerendipityMotionPreview v-if="user.isAdmin" />
+        <SerendipityLipSyncTiming v-if="user.isAdmin" />
         <div class="kr-panel-tint-compact">
           <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
             Type a command or use a microphone
@@ -1545,6 +1549,8 @@ import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
+import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
+import { mouthOpenness } from '@/utils/serendipityAudioVisemes'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
@@ -1607,6 +1613,7 @@ const stageName = computed(
 const sceneArt = computed(
   () => friend.active?.thread.scene?.location.imagePath || '',
 )
+const mouth = useSerendipityMouthStore()
 const stagePortrait = computed(() =>
   friend.active ? friend.activeExpression || '' : companionPortrait.value,
 )
@@ -2199,6 +2206,12 @@ onBeforeUnmount(() => {
 .serendipity-portrait {
   border: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
 }
+.serendipity-speaking {
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--sr-mouth, 0) * 0.35%))
+    scale(1, calc(1 + var(--sr-mouth, 0) * 0.012));
+  transition: transform 60ms linear;
+}
 .serendipity-expression-enter-active,
 .serendipity-expression-leave-active {
   transition: opacity 240ms ease;
@@ -2210,6 +2223,10 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .serendipity-expression-enter-active,
   .serendipity-expression-leave-active {
+    transition: none;
+  }
+  .serendipity-speaking {
+    transform: none;
     transition: none;
   }
 }

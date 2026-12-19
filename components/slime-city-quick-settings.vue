@@ -85,6 +85,20 @@
           >
             REDUCED MOTION · {{ lab.reducedMotion ? 'ON' : 'OFF' }}
           </button>
+          <button
+            type="button"
+            :aria-pressed="!splashSkipped"
+            :disabled="startup.skipAllStartupPresentation"
+            :title="
+              startup.skipAllStartupPresentation
+                ? 'Already skipped everywhere in your account settings.'
+                : 'The Slime City loading splash and its animation. Saved on this browser.'
+            "
+            data-testid="slime-settings-loading-splash"
+            @click="startup.setSkipForGame(SPLASH_KEY, !splashSkipped)"
+          >
+            LOADING SPLASH · {{ splashSkipped ? 'OFF' : 'ON' }}
+          </button>
         </fieldset>
         <fieldset data-testid="slime-settings-clash-speed">
           <legend>CLASH SPEED</legend>
@@ -137,6 +151,23 @@
             @click="startTutorial"
           >
             PLAY THE TUTORIAL
+          </button>
+          <button
+            v-if="!pvpRoute"
+            type="button"
+            data-testid="slime-settings-how-to-play"
+            @click="openQuick"
+          >
+            HOW TO PLAY · 3 STEPS
+          </button>
+          <button
+            type="button"
+            :aria-pressed="coach.helpShown"
+            title="The tutorial offers for new players and the HOW TO PLAY link on the title screen."
+            data-testid="slime-settings-tutorial-help"
+            @click="coach.setHelpShown(!coach.helpShown)"
+          >
+            TUTORIAL PROMPTS · {{ coach.helpShown ? 'ON' : 'OFF' }}
           </button>
         </fieldset>
       </div>
@@ -339,6 +370,8 @@ import {
   isSlimeCityInstallRoute,
 } from '~/utils/slimeCity/installIdentity'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import { useStartupAnimationStore } from '~/stores/startupAnimationStore'
+import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
@@ -355,6 +388,11 @@ const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
 const sound = useSlimeCitySoundStore()
 const coach = useSlimeCityTutorialStore()
+const startup = useStartupAnimationStore()
+const SPLASH_KEY = SLIME_CITY_EXPERIENCE.key
+const splashSkipped = computed(
+  () => startup.skipAllStartupPresentation || startup.skipsGame(SPLASH_KEY),
+)
 const user = useUserStore()
 const route = useRoute()
 const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)
@@ -480,6 +518,10 @@ function startTutorial(): void {
   open.value = false
   coach.start()
 }
+function openQuick(): void {
+  open.value = false
+  coach.openQuick()
+}
 
 const gearButton = ref<HTMLButtonElement | null>(null)
 const root = ref<HTMLElement | null>(null)
@@ -492,6 +534,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOutside))
 
 onMounted(() => {
   document.addEventListener('pointerdown', closeOutside)
+  coach.hydrate()
   lab.hydrateReducedMotion()
   lab.hydrateClashSpeed()
   lab.hydrateLargeText()

@@ -53,7 +53,9 @@
                 data-testid="slime-tower-tab"
                 @click="lab.showTower()"
               >
-                TOWER
+                TOWER<span v-if="!lab.towerUnlocked" aria-label=", locked">
+                  🔒</span
+                >
               </button>
               <button
                 v-if="lab.view !== 'home'"
@@ -201,11 +203,7 @@
       </header-page-tools>
 
       <div class="sc-main">
-        <SlimeCitySplash
-          v-if="lab.view === 'home'"
-          data-testid="slime-home"
-          @open-guide="coach.readRules()"
-        />
+        <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
         <section
           v-else-if="lab.view === 'city'"
           class="sc-stage"
@@ -366,6 +364,9 @@
 
         <SlimeCityCampaign v-else-if="lab.view === 'campaign'" />
         <SlimeCityVs v-else-if="lab.view === 'vs'" />
+        <SlimeCityTowerLocked
+          v-else-if="lab.view === 'tower' && !lab.towerUnlocked"
+        />
         <SlimeCityTower v-else-if="lab.view === 'tower'" />
         <SlimeCityClash
           v-else-if="lab.view === 'clash'"
@@ -1040,6 +1041,7 @@
         @open="experience.openGuide(SLIME_CITY_EXPERIENCE.key)"
       />
       <SlimeCityTutorial />
+      <SlimeCityHowToPlay />
       <SlimeCityUnlockReveal />
     </div>
     <div
@@ -1154,6 +1156,7 @@ import { SLIME_CITY_ACHIEVEMENT_FALLBACKS } from '~/utils/slimeCity/achievementA
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useGameExperienceStore } from '~/stores/gameExperienceStore'
 import { SLIME_CITY_EXPERIENCE } from '~/utils/gameExperience/games/slimeCity'
 
@@ -1180,8 +1183,15 @@ watch(tutorialReady, (ready) => {
 })
 onMounted(() => {
   coach.hydrate()
+  lab.hydrateVsGames()
   if (tutorialReady.value) coach.offerIfNew()
 })
+const pvp = useSlimeCityPvpStore()
+watch(
+  () => pvp.tally,
+  (tally) => lab.notePvpGames(tally.win + tally.loss + tally.draw),
+  { immediate: true },
+)
 onUnmounted(() => coach.close())
 const boardNow = ref(new Date())
 let boardClock: ReturnType<typeof setInterval> | undefined

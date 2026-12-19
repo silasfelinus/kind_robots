@@ -509,7 +509,7 @@ watch(
 watch(
   () => [userStore.user?.id, userStore.isGuest, route.path] as const,
   () => {
-    if (!slimeCityStandalone.value) introStore.maybeAutoOpen(route.path)
+    if (!slimeCityInstallRoute.value) introStore.maybeAutoOpen(route.path)
   },
   { immediate: true },
 )

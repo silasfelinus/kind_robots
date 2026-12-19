@@ -312,15 +312,6 @@
         aria-label="Live CLASH duel"
         data-testid="slime-pvp-battle"
       >
-        <NuxtLink
-          :to="backHref"
-          class="scpvp-floating-back"
-          data-testid="slime-pvp-floating-back"
-          aria-label="Back to games or VS"
-          title="Back to games or VS"
-        >
-          ◀
-        </NuxtLink>
         <div class="scpvp-arena" role="grid" aria-label="Five CLASH alleys">
           <div
             v-for="side in lineup"
@@ -1663,6 +1654,20 @@ onBeforeUnmount(() => {
  * minimalist interface"). Back and forfeit live in the console's gear.
  */
 const navStore = useNavStore()
+let exitId = 0
+watch(
+  () => !!view.value,
+  (fighting) => {
+    navStore.releasePageExit(exitId)
+    exitId = fighting
+      ? navStore.registerPageExit('Back to games or VS', () => {
+          void navigateTo(backHref.value)
+        })
+      : 0
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => navStore.releasePageExit(exitId))
 let themeId = 0
 onMounted(() => {
   lab.hydrateAutoPower()
@@ -2665,28 +2670,6 @@ watch(
     'console console';
   gap: 0.4rem;
   padding: 0.4rem;
-}
-.scpvp-floating-back {
-  position: absolute;
-  top: 0.35rem;
-  left: 0.35rem;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid #5c99917a;
-  border-radius: 0.45rem;
-  background: #10231fdd;
-  color: #b9f151;
-  font-size: 0.9rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.scpvp-floating-back:focus-visible {
-  outline: 2px solid #b9f151;
-  outline-offset: 2px;
 }
 .scpvp-arena {
   grid-area: arena;

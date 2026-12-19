@@ -219,6 +219,32 @@ export const useNavStore = defineStore('navStore', () => {
     help.open()
   }
 
+  /**
+   * Silas, 2026-12-18 PT, on a Slime City match: "replace the home button to
+   * the return to vs button that is currently just below it." A page in the
+   * middle of something registers its own way out; while one is registered
+   * the header shows it where Home sits.
+   */
+  const pageExits = shallowRef<
+    { id: number; label: string; leave: () => void }[]
+  >([])
+  let nextPageExitId = 0
+  const pageExitLabel = computed(() => pageExits.value.at(-1)?.label ?? '')
+
+  function registerPageExit(label: string, leave: () => void): number {
+    nextPageExitId += 1
+    pageExits.value = [...pageExits.value, { id: nextPageExitId, label, leave }]
+    return nextPageExitId
+  }
+
+  function releasePageExit(id: number): void {
+    pageExits.value = pageExits.value.filter((exit) => exit.id !== id)
+  }
+
+  function leavePage(): void {
+    pageExits.value.at(-1)?.leave()
+  }
+
   function releasePageBar(id: number): void {
     pageBars.value = pageBars.value.filter((bar) => bar.id !== id)
   }
@@ -596,6 +622,10 @@ export const useNavStore = defineStore('navStore', () => {
     releasePageHelp,
     openPageHelp,
     releasePageBar,
+    pageExitLabel,
+    registerPageExit,
+    releasePageExit,
+    leavePage,
     routeHistory,
     currentIndex,
     dashboardTabs,

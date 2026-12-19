@@ -9,7 +9,18 @@
       class="flex min-h-12 min-w-0 flex-wrap items-center gap-1.5 px-1.5 py-1.5 sm:gap-2 sm:px-2 xl:min-h-16 xl:gap-3 xl:px-3"
     >
       <button
-        v-if="pageHome"
+        v-if="navStore.pageExitLabel"
+        type="button"
+        class="kr-header-glyph"
+        :aria-label="navStore.pageExitLabel"
+        :title="navStore.pageExitLabel"
+        data-testid="header-page-exit"
+        @click="navStore.leavePage()"
+      >
+        <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
+      </button>
+      <button
+        v-else-if="pageHome"
         type="button"
         class="kr-header-glyph"
         :aria-label="pageHome.label"
@@ -38,7 +49,7 @@
         the hub. Easy to remove if it is not wanted -- it is this one element.
       -->
       <button
-        v-if="showBackButton && !slimeCityStandalone"
+        v-if="showBackButton && !slimeCityStandalone && !navStore.pageExitLabel"
         type="button"
         class="kr-header-glyph"
         aria-label="Go back"

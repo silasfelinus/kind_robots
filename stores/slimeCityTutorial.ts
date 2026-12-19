@@ -11,8 +11,11 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useSlimeCityStore } from './slimeCity'
 import { useGameExperienceStore } from './gameExperienceStore'
 import {
-  readTutorialDone,
-  writeTutorialDone,
+  readTutorialOffers,
+  readTutorialState,
+  writeTutorialOffers,
+  writeTutorialState,
+  type TutorialDeviceState,
 } from './helpers/slimeCityTutorialPreference'
 import {
   TUTORIAL_BATTLE,
@@ -27,6 +30,12 @@ import type { ClashState } from '~/utils/slimeCity/clash'
 import type { Side } from '~/utils/slimeCity/prototypes'
 
 export type TutorialPhase = 'idle' | 'offer' | 'battle' | 'tour'
+/**
+ * Silas, 2026-12-18 PT: "We offer it to people once at first load, and again
+ * if we detect them playing their first game. After that it can be hidden by
+ * toggle, but there is a play tutorial link in settings."
+ */
+export type TutorialOffer = 'arrival' | 'first-game'
 
 export const useSlimeCityTutorialStore = defineStore(
   'slimeCityTutorial',
@@ -34,14 +43,21 @@ export const useSlimeCityTutorialStore = defineStore(
     const lab = useSlimeCityStore()
     const phase = ref<TutorialPhase>('idle')
     const step = ref(0)
-    const deviceDone = ref(false)
-    const offered = ref(false)
+    const device = ref<TutorialDeviceState>('new')
+    const helpShown = ref(true)
+    const offer = ref<TutorialOffer>('arrival')
+    const quickOpen = ref(false)
+    let askedFirstGame = false
+    let afterOffer: (() => void) | null = null
     const board = shallowRef<ClashState | null>(null)
 
-    const done = computed(() => deviceDone.value || lab.tutorialSeen)
+    const done = computed(() => device.value === 'done' || lab.tutorialSeen)
     // An account story that loads after a guest one may already say "seen".
     watch(done, (seen) => {
-      if (seen && phase.value === 'offer') phase.value = 'idle'
+      if (seen && phase.value === 'offer') {
+        phase.value = 'idle'
+        afterOffer = null
+      }
     })
     const battleStep = computed(() =>
       phase.value === 'battle' ? TUTORIAL_BATTLE[step.value] : undefined,
@@ -75,16 +91,60 @@ export const useSlimeCityTutorialStore = defineStore(
     })
 
     function hydrate(): void {
-      deviceDone.value = readTutorialDone()
+      device.value = readTutorialState()
+      helpShown.value = readTutorialOffers()
     }
     /** First visit: offer the tutorial once, on the title screen. */
     function offerIfNew(): void {
-      if (done.value || offered.value || phase.value !== 'idle') return
-      offered.value = true
+      if (done.value || !helpShown.value || device.value !== 'new') return
+      if (phase.value !== 'idle' || quickOpen.value) return
+      offer.value = 'arrival'
+      afterOffer = null
       phase.value = 'offer'
     }
+    /**
+     * A player about to start their very first VS game gets the offer once
+     * more. True means the offer is up and `proceed` waits on its answer.
+     */
+    function offerBeforeFirstGame(proceed: () => void): boolean {
+      if (done.value || !helpShown.value || askedFirstGame) return false
+      if (phase.value !== 'idle' || lab.vsGamesPlayed > 0) return false
+      askedFirstGame = true
+      offer.value = 'first-game'
+      afterOffer = proceed
+      phase.value = 'offer'
+      return true
+    }
+    /** "Not now": the first offer may return once; the second is final. */
+    function decline(): void {
+      if (phase.value !== 'offer') return
+      const proceed = afterOffer
+      afterOffer = null
+      if (offer.value === 'arrival') {
+        if (device.value === 'new') {
+          device.value = 'offered'
+          writeTutorialState('offered')
+        }
+      } else remember('dismissed')
+      phase.value = 'idle'
+      proceed?.()
+    }
+    /** Settings: hide or show the offers and the title screen's HOW TO PLAY. */
+    function setHelpShown(on: boolean): void {
+      helpShown.value = on
+      writeTutorialOffers(on)
+      if (!on && phase.value === 'offer') decline()
+    }
+    function openQuick(): void {
+      if (phase.value === 'offer') decline()
+      quickOpen.value = true
+    }
+    function closeQuick(): void {
+      quickOpen.value = false
+    }
     function start(): void {
-      offered.value = true
+      afterOffer = null
+      quickOpen.value = false
       board.value = null
       step.value = 0
       phase.value = 'battle'
@@ -126,8 +186,8 @@ export const useSlimeCityTutorialStore = defineStore(
       }
     }
     function remember(status: 'completed' | 'dismissed'): void {
-      deviceDone.value = true
-      writeTutorialDone()
+      device.value = 'done'
+      writeTutorialState('done')
       lab.markTutorialSeen()
       useGameExperienceStore().recordIntro(SLIME_CITY_EXPERIENCE.key, status)
     }
@@ -150,12 +210,15 @@ export const useSlimeCityTutorialStore = defineStore(
     }
     /** Leaving Slime City: an unanswered offer returns next visit. */
     function close(): void {
+      quickOpen.value = false
+      afterOffer = null
       if (phase.value === 'offer') phase.value = 'idle'
       else if (phase.value !== 'idle') skip()
     }
     /** Rules first: the offer steps aside and returns next visit. */
     function readRules(): void {
-      if (phase.value === 'offer') phase.value = 'idle'
+      if (phase.value === 'offer') decline()
+      quickOpen.value = false
       useGameExperienceStore().openGuide(SLIME_CITY_EXPERIENCE.key)
     }
     /** Leaving the tutorial board by any other door ends the lesson. */
@@ -176,8 +239,16 @@ export const useSlimeCityTutorialStore = defineStore(
       allowsPlay,
       target,
       keep,
+      offer,
+      helpShown,
+      quickOpen,
       hydrate,
       offerIfNew,
+      offerBeforeFirstGame,
+      decline,
+      setHelpShown,
+      openQuick,
+      closeQuick,
       start,
       observe,
       next,

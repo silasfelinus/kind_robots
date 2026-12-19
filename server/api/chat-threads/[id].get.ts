@@ -28,8 +28,11 @@ import {
   landFirstText,
   syncPartnerMemory,
 } from '@/server/utils/chatFriendMemoryService'
-import { liveCall, protectArtState } from '@/server/utils/chatFriendCallService'
-import { callVoiceFor } from '@/utils/chatFriendCall'
+import {
+  liveCall,
+  protectArtState,
+  threadCallVoice,
+} from '@/server/utils/chatFriendCallService'
 import { walkIn } from '@/server/utils/chatFriendEncounterService'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
 
@@ -123,7 +126,7 @@ export default defineEventHandler(async (event) => {
         awayLines: auth.isAdmin ? partner.awayLines : [],
         calls: {
           available: !crossover,
-          voice: callVoiceFor(thread.partnerKey, thread.callVoice),
+          voice: await threadCallVoice(thread),
           protectArt: protect.protected,
           liveCallId:
             live && live.userId === auth.user.id && live.threadId === thread.id

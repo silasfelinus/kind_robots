@@ -240,9 +240,23 @@
           <div
             class="relative z-10 flex shrink-0 items-center justify-between gap-2 px-4 pt-4"
           >
-            <span class="rounded-xl bg-base-100/90 px-3 py-2 font-bold">{{
-              stageName
-            }}</span>
+            <div class="flex min-w-0 items-center gap-1">
+              <span
+                class="truncate rounded-xl bg-base-100/90 px-3 py-2 font-bold"
+                >{{ stageName }}</span
+              >
+              <button
+                v-if="!friend.active"
+                class="btn btn-ghost btn-xs bg-base-100/90"
+                type="button"
+                :aria-label="'Choose ' + companionShortName + '\'s voice'"
+                data-testid="serendipity-stage-voice"
+                @click="openCompanionVoice"
+              >
+                <Icon name="kind-icon:microphone" class="size-4" />
+                Voice
+              </button>
+            </div>
             <button
               v-if="friend.active?.canDrawAvatar"
               class="btn btn-ghost btn-xs bg-base-100/90"
@@ -730,7 +744,6 @@
               Refresh voices
             </button>
             <button
-              v-if="chat.mode === 'standard'"
               type="button"
               class="btn btn-outline btn-xs"
               :disabled="
@@ -743,7 +756,7 @@
               {{
                 replySpeech.loadingProfile
                   ? 'Loading profile…'
-                  : 'Use saved Serendipity voice'
+                  : 'Use saved ' + companionShortName + ' voice'
               }}
             </button>
             <p v-if="replySpeech.preference.voiceId" class="text-xs w-full">
@@ -1554,6 +1567,7 @@ import { mouthOpenness } from '@/utils/serendipityAudioVisemes'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
+import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
 import {
   SERENDIPITY_CHAT_PRESETS,
@@ -1596,6 +1610,15 @@ const companionPortrait = computed(() => {
     ? stageArt.images.sabrina || ''
     : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
 })
+const companionShortName = computed(() =>
+  isSabrina.value ? 'Sabrina' : 'Serendipity',
+)
+function openCompanionVoice() {
+  voiceProfiles.focusSubject(
+    assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
+  )
+  selectPanel('voices')
+}
 const friend = useChatFriendStore()
 const friendDock = useChatFriendDockStore()
 const friendWake = useChatFriendWakeStore()

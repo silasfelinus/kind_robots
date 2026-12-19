@@ -34,6 +34,8 @@ import {
   pickupLine,
   type ChatCallEndReason,
 } from '@/utils/chatFriendCall'
+import { profileCallVoice } from '@/utils/characterVoiceProfile'
+import { decodeVoiceSetting } from '@/utils/characterVoiceStorage'
 
 type ChatAuth = Awaited<ReturnType<typeof requireVoiceSettingUser>>
 
@@ -462,6 +464,45 @@ export async function setCallVoice(thread: CallThread, voice: string) {
     data: { callVoice: voice },
   })
   return callVoiceFor(thread.partnerKey, voice)
+}
+
+/** The Kokoro voice saved on the partner's shared character voice profile. */
+export async function sharedCallVoice(thread: CallThread) {
+  const row = thread.botId
+    ? await prisma.bot.findUnique({
+        where: { id: thread.botId },
+        select: { slug: true },
+      })
+    : thread.characterId
+      ? await prisma.character.findUnique({
+          where: { id: thread.characterId },
+          select: { slug: true },
+        })
+      : null
+  if (!row?.slug) return null
+  const setting = await prisma.characterVoiceSetting.findUnique({
+    where: {
+      userId_subjectKey: {
+        userId: thread.userId,
+        subjectKey: (thread.botId ? 'bot:' : 'character:') + row.slug,
+      },
+    },
+    select: { subjectKey: true, revision: true, profileJson: true },
+  })
+  if (!setting) return null
+  try {
+    return profileCallVoice(decodeVoiceSetting(setting))
+  } catch {
+    return null
+  }
+}
+
+export async function threadCallVoice(thread: CallThread) {
+  return callVoiceFor(
+    thread.partnerKey,
+    thread.callVoice,
+    thread.callVoice ? null : await sharedCallVoice(thread),
+  )
 }
 
 /** Who holds the GPU for a call, for the art queue page. */

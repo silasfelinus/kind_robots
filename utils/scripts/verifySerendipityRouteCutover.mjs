@@ -1372,7 +1372,7 @@ assert.deepEqual(
 assert.match(replySpeechStore, /response.data\?\.userId !== expected.account/)
 assert.match(
   replySpeechStore,
-  /savedAssistantDeviceVoice\(profile, devices.value\)/,
+  /savedAssistantDeviceVoice\(\s*profile,\s*devices\.value,\s*assistant,/,
 )
 assert.match(component, /replySpeech.applySavedAssistantVoice\(\)/)
 

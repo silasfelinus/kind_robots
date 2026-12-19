@@ -15,15 +15,11 @@ import {
   TzaddikCandidateStateError,
   type TzaddikRecheckResolution,
 } from '../../utils/tzaddikModeration'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type ResolveBody = { candidateId?: unknown; resolution?: unknown }
 
 const RESOLUTIONS = new Set<TzaddikRecheckResolution>(['accept', 'dismiss'])
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
-}
 
 function toResolution(value: unknown): TzaddikRecheckResolution | undefined {
   return typeof value === 'string' &&

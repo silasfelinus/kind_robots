@@ -9,20 +9,10 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import { listPublicTanks } from '../../../utils/aquarium'
+import { parsePositiveInt } from '~/server/utils/requestValues'
 
 const DEFAULT_TAKE = 20
 const MAX_TAKE = 50
-
-function parsePositiveInt(
-  value: unknown,
-  fallback: number,
-  max?: number,
-): number {
-  const parsed = Number(value)
-  if (!Number.isFinite(parsed) || parsed < 0) return fallback
-  const truncated = Math.trunc(parsed)
-  return max ? Math.min(truncated, max) : truncated
-}
 
 export default defineEventHandler(async (event) => {
   let response

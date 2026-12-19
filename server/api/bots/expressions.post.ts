@@ -5,6 +5,7 @@ import { errorHandler } from '../../utils/error'
 import { validateApiKey } from '../../utils/validateKey'
 import type { ExpressionMedia, Prisma } from '~/prisma/generated/prisma/client'
 import { userIsAdmin } from '../../utils/authUser'
+import { getBooleanOrUndefined, getPositiveIntegerOrUndefined, getStringOrUndefined } from '~/server/utils/requestValues'
 
 export const config = {
   maxDuration: 60,
@@ -58,21 +59,6 @@ type ExpressionBatchBody =
       dryRun?: boolean
       expressions?: ExpressionBatchRow[]
     }
-
-function getStringOrUndefined(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
-function getBooleanOrUndefined(value: unknown): boolean | undefined {
-  return typeof value === 'boolean' ? value : undefined
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
-}
 
 function getExpressionOrUndefined(value: unknown): ExpressionValue | undefined {
   return typeof value === 'string' && EXPRESSION_SET.has(value)

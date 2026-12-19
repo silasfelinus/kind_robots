@@ -22,6 +22,7 @@ import {
   TzaddikCandidateNotFoundError,
   type TzaddikOverrideInput,
 } from '../../utils/tzaddikModeration'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type OverrideBody = TzaddikOverrideInput & { candidateId?: unknown }
 
@@ -31,11 +32,6 @@ const TEXT_FIELDS = [
   'objectionsOverride',
   'overrideNote',
 ] as const
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
-}
 
 /** `undefined` = field omitted (leave alone), `null` = clear, string = set.
  * Anything else (a non-string, non-null value) is treated as omitted rather

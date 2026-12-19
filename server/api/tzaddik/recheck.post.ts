@@ -19,6 +19,7 @@ import type {
   TzaddikRecheckRequest,
   TzaddikRecheckStatus,
 } from '~/prisma/generated/prisma/client'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type RecheckBody = { candidateId?: unknown; force?: unknown }
 
@@ -42,11 +43,6 @@ type CandidateSnapshot = {
 }
 
 type DiffEntry = { field: string; before: string | null; after: string | null }
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
-}
 
 function diffField(
   field: string,

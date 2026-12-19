@@ -6,6 +6,7 @@ import { validateApiKey } from '@/server/utils/validateKey'
 import { buildPitchSheetFromDream } from '@/server/utils/pitchSheets/defaults'
 import type { DreamType, Prisma } from '~/prisma/generated/prisma/client'
 import { userIsAdmin } from '@/server/utils/authUser'
+import { getPositiveIntegerOrUndefined } from '~/server/utils/requestValues'
 
 export const config = {
   maxDuration: 60,
@@ -42,13 +43,6 @@ type SheetBatchBody = {
   imagePathTemplate?: string
   layoutKey?: string
   designer?: string
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
 }
 
 function getPositiveIntegerArray(value: unknown): number[] | undefined {

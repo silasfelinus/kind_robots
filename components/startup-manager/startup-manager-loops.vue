@@ -1,49 +1,32 @@
 <template>
-  <section class="sm-split min-h-0 flex-1" data-testid="startup-manager-loops">
-    <nav
-      class="kr-scroll flex min-h-0 flex-col gap-1 rounded-2xl border border-base-300 bg-base-100 p-2"
-      aria-label="Games"
+  <section
+    class="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
+    data-testid="startup-manager-loops"
+  >
+    <startup-game-gallery
+      :games="store.games"
+      :selected-key="store.selectedGameKey"
+      label="Games"
+      test-id-prefix="startup-game"
+      @select="selectGame"
     >
-      <button
-        v-for="game in store.games"
-        :key="game.key"
-        type="button"
-        class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm"
-        :class="
-          game.key === store.selectedGameKey
-            ? 'bg-primary text-primary-content'
-            : 'hover:bg-base-200'
-        "
-        :data-testid="`startup-game-${game.key}`"
-        @click="store.selectGame(game.key)"
-      >
-        <span class="truncate font-semibold">{{ game.title }}</span>
-        <span class="flex shrink-0 gap-1">
-          <span
-            v-if="game.approved"
-            class="badge badge-success badge-xs"
-            :title="`${game.approved} in the pool`"
-            >{{ game.approved }}</span
-          >
-          <span
-            v-if="game.pending"
-            class="badge badge-info badge-xs"
-            :title="`${game.pending} to review`"
-            >{{ game.pending }}</span
-          >
-          <span
-            v-if="game.rendering"
-            class="badge badge-warning badge-xs"
-            :title="`${game.rendering} rendering`"
-            >{{ game.rendering }}</span
-          >
+      <template #badges="{ gameKey }">
+        <span
+          v-for="badge in gameBadges.get(gameKey)"
+          :key="badge.label"
+          class="badge badge-xs"
+          :class="badge.color"
+          :aria-label="`${badge.count} ${badge.label}`"
+          :title="`${badge.count} ${badge.label}`"
+        >
+          {{ badge.count }}
         </span>
-      </button>
-    </nav>
+      </template>
+    </startup-game-gallery>
 
-    <div class="kr-scroll flex min-h-0 flex-col gap-3">
+    <div ref="details" class="kr-scroll flex min-h-0 flex-1 flex-col gap-3">
       <div
-        class="flex flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100 p-3"
+        class="flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border border-base-300 bg-base-100 p-3"
       >
         <div class="min-w-0 flex-1">
           <h2 class="truncate text-base font-bold">
@@ -75,7 +58,7 @@
         <textarea
           id="startup-loop-request"
           v-model="requestNote"
-          class="textarea textarea-bordered min-h-20 rounded-xl"
+          class="textarea textarea-bordered min-h-20 rounded-xl text-base"
           maxlength="2000"
           placeholder="A scene, a mood, what changes from frame A to frame B"
         />
@@ -140,11 +123,10 @@
       </div>
       <div
         v-else
-        class="grid place-items-center rounded-2xl border border-dashed border-base-300 p-8 text-center"
+        class="grid place-items-center rounded-2xl border border-dashed border-base-300 bg-base-100 p-6 text-center"
       >
         <p class="kr-text-dim-sm max-w-md">
-          No loops for this game yet. Sync from Conductor reads its loading loop
-          ledgers, or request one above.
+          No loops yet. Sync from Conductor or request a new one.
         </p>
       </div>
     </div>
@@ -158,6 +140,30 @@ import { useStartupManagerStore } from '@/stores/startupManagerStore'
 const store = useStartupManagerStore()
 const requestOpen = ref(false)
 const requestNote = ref('')
+const details = ref<HTMLElement | null>(null)
+
+const gameBadges = computed(
+  () =>
+    new Map(
+      store.games.map((game) => [
+        game.key,
+        [
+          {
+            count: game.approved,
+            label: 'in the pool',
+            color: 'badge-success',
+          },
+          { count: game.pending, label: 'to review', color: 'badge-info' },
+          { count: game.rendering, label: 'rendering', color: 'badge-warning' },
+        ].filter((badge) => badge.count > 0),
+      ]),
+    ),
+)
+
+function selectGame(key: string): void {
+  store.selectGame(key)
+  if (details.value) details.value.scrollTop = 0
+}
 
 watch(
   () => store.selectedGameKey,
@@ -171,9 +177,9 @@ const poolSummary = computed(() => {
   const game = store.selectedGame
   if (!game) return ''
   if (!game.approved) {
-    return 'No approved loops, so this game shows the default launch animation. Each load picks one approved loop at random.'
+    return 'Using the default launch animation.'
   }
-  return `${game.approved} approved ${game.approved === 1 ? 'loop' : 'loops'}. Each load picks one at random.`
+  return `${game.approved} approved ${game.approved === 1 ? 'loop' : 'loops'} · one plays at random`
 })
 
 async function submitRequest(): Promise<void> {
@@ -188,19 +194,3 @@ async function submitRequest(): Promise<void> {
   }
 }
 </script>
-
-<style scoped>
-.sm-split {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 12rem) minmax(0, 1fr);
-}
-
-@container (min-width: 760px) {
-  .sm-split {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-}
-</style>

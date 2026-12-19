@@ -78,6 +78,7 @@
             @change="changeEngine"
           >
             <option value="device">Local device</option>
+            <option value="kokoro">Kokoro (in this browser)</option>
             <option value="qwen-custom">
               Qwen stock voice (planned local backend)
             </option>
@@ -116,6 +117,30 @@
           >
             Refresh local voices
           </button>
+        </div>
+        <div
+          v-else-if="draft.engine.kind === 'kokoro'"
+          class="flex flex-col gap-1"
+        >
+          <label class="text-xs font-semibold"
+            >Kokoro voice
+            <select
+              v-model="draft.engine.voiceId"
+              class="select select-bordered w-full"
+            >
+              <option
+                v-for="item in CHAT_CALL_VOICES"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.label }}
+              </option>
+            </select>
+          </label>
+          <p class="kr-text-dim-xs">
+            Also used for calls with this character in Chat Friend unless that
+            chat picks its own voice.
+          </p>
         </div>
         <template v-else-if="draft.engine.kind === 'qwen-custom'">
           <label class="text-xs font-semibold"
@@ -216,7 +241,40 @@
           </p>
         </details>
         <div
-          v-if="draft.engine.kind === 'device'"
+          v-if="draft.engine.kind === 'kokoro'"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="!validDraft || callVoice.live"
+            @click="previewKokoro"
+          >
+            Preview voice
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="callVoice.live"
+            @click="callVoice.stopSample()"
+          >
+            Stop
+          </button>
+          <p class="kr-text-dim-xs" role="status">
+            {{
+              callVoice.live
+                ? 'Finish the call to preview voices.'
+                : callVoice.voiceState === 'loading'
+                  ? 'Loading Kokoro ' + callVoice.voiceProgress + '%'
+                  : callVoice.voiceEngine === 'device' &&
+                      callVoice.voiceState === 'ready'
+                    ? 'Kokoro unavailable here; using the device voice.'
+                    : 'Runs in this browser. The first preview downloads the model.'
+            }}
+          </p>
+        </div>
+        <div
+          v-else-if="draft.engine.kind === 'device'"
           class="flex flex-wrap items-center gap-2"
         >
           <button
@@ -394,6 +452,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
+import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
+import { CHAT_CALL_VOICES } from '@/utils/chatFriendCall'
 import {
   characterVoiceKey,
   CHARACTER_VOICE_PRESETS,
@@ -407,6 +467,7 @@ import { radioVoiceProfile, voiceCard } from '@/utils/slimeCity/radio/voices'
 
 const settings = useSerendipityVoiceProfileStore()
 const voice = useSerendipityVoiceStore()
+const callVoice = useChatFriendCallStore()
 const query = ref('')
 const selectedKey = ref('')
 const gallery = ref<HTMLElement | null>(null)
@@ -427,6 +488,13 @@ function slide(direction: number) {
       behavior: 'smooth',
     })
 }
+function startingKey() {
+  const focus = settings.takeFocus()
+  return focus &&
+    settings.choices.some((item) => characterVoiceKey(item) === focus)
+    ? focus
+    : DEFAULT_SERENDIPITY_KEY
+}
 function choose(key: string) {
   selectedKey.value = key
   select()
@@ -441,7 +509,7 @@ async function loadMore() {
 }
 const draft = ref<CharacterVoiceProfile | null>(null)
 const expectedRevision = ref(0)
-const engineKind = ref<'device' | 'qwen-custom' | 'openai'>('device')
+const engineKind = ref<'device' | 'kokoro' | 'qwen-custom' | 'openai'>('device')
 const modelSize = ref<'0.6B' | '1.7B'>('0.6B')
 const message = ref('')
 const question = ref('')
@@ -495,7 +563,7 @@ async function search() {
   draft.value = null
   message.value = ''
   if (await settings.refresh(query.value)) {
-    selectedKey.value = DEFAULT_SERENDIPITY_KEY
+    selectedKey.value = startingKey()
     select()
   }
 }
@@ -550,12 +618,15 @@ function select() {
 }
 function changeEngine() {
   voice.stopPlayback()
+  callVoice.stopSample()
   if (!draft.value) return
   if (engineKind.value === 'device')
     draft.value.engine = {
       kind: 'device',
       voiceId: settings.deviceVoices[0]?.id ?? '',
     }
+  else if (engineKind.value === 'kokoro')
+    draft.value.engine = { kind: 'kokoro', voiceId: 'af_heart' }
   else if (engineKind.value === 'qwen-custom')
     draft.value.engine = {
       kind: 'qwen-custom',
@@ -585,6 +656,15 @@ async function save() {
     message.value = 'Private voice profile saved.'
   }
 }
+function previewKokoro() {
+  if (draft.value?.engine.kind !== 'kokoro' || !validDraft.value) return
+  voice.stopPlayback()
+  callVoice.sampleVoice(
+    draft.value.engine.voiceId,
+    'Hello! This is ' + draft.value.displayName + '.',
+    draft.value.rate,
+  )
+}
 function preview() {
   if (draft.value && validDraft.value)
     void voice.playDeviceVoice(
@@ -606,6 +686,7 @@ watch(
 )
 onBeforeUnmount(() => {
   voice.cancelCharacterReply()
+  callVoice.stopSample()
   if (import.meta.client)
     window.speechSynthesis?.removeEventListener(
       'voiceschanged',

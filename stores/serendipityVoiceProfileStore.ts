@@ -34,6 +34,7 @@ export const useSerendipityVoiceProfileStore = defineStore(
     const loaded = ref(false)
     const error = ref('')
     const deviceVoices = ref<{ id: string; name: string }[]>([])
+    let focus: { account: number; key: string } | null = null
     let generation = 0
     let catalogQuery = ''
     let nextPage = 0
@@ -42,7 +43,19 @@ export const useSerendipityVoiceProfileStore = defineStore(
         ? user.user?.id
         : null
     }
+    function focusSubject(subject: VoiceSubject) {
+      const accountId = owner()
+      focus = accountId
+        ? { account: accountId, key: characterVoiceKey(subject) }
+        : null
+    }
+    function takeFocus() {
+      const next = focus && focus.account === owner() ? focus.key : null
+      focus = null
+      return next
+    }
     function clear() {
+      focus = null
       generation++
       catalogQuery = ''
       nextPage = 0
@@ -147,6 +160,12 @@ export const useSerendipityVoiceProfileStore = defineStore(
         if (session === generation) busy.value = false
       }
     }
+    function profileFor(subject: VoiceSubject) {
+      const key = characterVoiceKey(subject)
+      return profiles.value.find(
+        (item) => characterVoiceKey(item.subject) === key,
+      )
+    }
     async function loadRemaining() {
       return refresh(catalogQuery, true)
     }
@@ -216,6 +235,9 @@ export const useSerendipityVoiceProfileStore = defineStore(
       loadRemaining,
       save,
       scanDeviceVoices,
+      focusSubject,
+      takeFocus,
+      profileFor,
     }
   },
 )

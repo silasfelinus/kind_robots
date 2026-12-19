@@ -9,6 +9,7 @@ import { errorHandler } from '@/server/utils/error'
 import {
   accessibleVoiceSubject,
   requireVoiceSettingUser,
+  voiceSubjectAccess,
 } from '@/server/utils/characterVoiceSettings'
 import {
   MAX_SAVED_VOICE_PROFILES,
@@ -30,7 +31,9 @@ export default defineEventHandler(async (event) => {
     }
     const { profile, subjectKey, expectedRevision } = save
     const userId = auth.user.id
-    if (!(await accessibleVoiceSubject(profile.subject, userId, auth.isAdmin)))
+    if (
+      !(await accessibleVoiceSubject(profile.subject, voiceSubjectAccess(auth)))
+    )
       throw createError({
         statusCode: 404,
         message: 'Voice subject not found.',

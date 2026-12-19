@@ -583,6 +583,16 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     void ensureSpeaker().speak('Hi, this is ' + name + '.', voice.value)
   }
 
+  function sampleVoice(next: ChatCallVoice, text: string, speed = 1) {
+    if (live.value || !isCallVoice(next)) return false
+    void ensureSpeaker().speak(text, next, speed)
+    return true
+  }
+
+  function stopSample() {
+    if (!live.value) speaker.value?.stop()
+  }
+
   return {
     call,
     turns,
@@ -620,6 +630,8 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     setVoice,
     useDeviceVoice,
     previewVoice,
+    sampleVoice,
+    stopSample,
     installSpeech,
   }
 })

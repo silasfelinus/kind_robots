@@ -28,8 +28,9 @@ import {
   protectArtState,
   publicCall,
   touchCall,
+  threadCallVoice,
 } from '@/server/utils/chatFriendCallService'
-import { callVoiceFor, isLiveCallStatus } from '@/utils/chatFriendCall'
+import { isLiveCallStatus } from '@/utils/chatFriendCall'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -59,7 +60,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         call: publicCall(call, {
-          voice: callVoiceFor(thread.partnerKey, thread.callVoice),
+          voice: await threadCallVoice(thread),
           protectArt: protect.protected,
         }),
         messages: messages.map(publicChatMessage),

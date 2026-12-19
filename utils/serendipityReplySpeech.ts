@@ -1,4 +1,7 @@
-import type { CharacterVoiceProfile } from './characterVoiceProfile'
+import type {
+  AssistantVoiceId,
+  CharacterVoiceProfile,
+} from './characterVoiceProfile'
 
 export type ReplyVoicePreference = {
   enabled: boolean
@@ -39,10 +42,11 @@ export function replyVoiceKey(account: number, mode: 'standard' | 'mature') {
 export function savedAssistantDeviceVoice(
   profile: CharacterVoiceProfile | undefined,
   available: readonly { id: string }[],
+  assistant: AssistantVoiceId = 'serendipity',
 ) {
   if (
     profile?.subject.kind !== 'assistant' ||
-    profile.subject.id !== 'serendipity' ||
+    profile.subject.id !== assistant ||
     profile.engine.kind !== 'device' ||
     profile.adapter
   )

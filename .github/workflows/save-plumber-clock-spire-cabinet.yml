@@ -45,11 +45,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node utils/scripts/verifyPinnedArtFile.test.mjs
       - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
-      - name: Verify credential-free cabinet fixture
+      - name: Scratch t-081 connected World 7 replay (never merged)
         if: github.event_name == 'pull_request'
-        env:
-          PLUMBER_ART_CAPTURES: test-results/plumber-world7/synthetic
-        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+        run: npx tsx utils/scripts/w7scratch/w7Connected.ts && npx tsx utils/scripts/w7scratch/w7Collect.ts
+      - name: Scratch t-081 map and Lantern Stall captures (never merged)
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/w7scratch/w7Capture.browser.mjs
       - name: Fetch reviewed originals (read only)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

@@ -8,7 +8,7 @@ import {
 } from '../holodeckHandoff'
 
 const suffixes = trustedHostSuffixes('')
-assert.deepEqual(suffixes, ['foxhound-chicken.ts.net'])
+assert.deepEqual(suffixes, ['foxhound-chicken.ts.net', 'holodeck.kindrobots.org'])
 assert.deepEqual(trustedHostSuffixes(' .a.ts.net, bad , b.example '), [
   'a.ts.net',
   'b.example',
@@ -22,6 +22,12 @@ assert.equal(ok('https://foxhound-chicken.ts.net.evil.example'), false)
 assert.equal(ok('https://evilfoxhound-chicken.ts.net'), false)
 assert.equal(ok('https://other.ts.net'), false)
 assert.equal(ok('https://ferngrotto.foxhound-chicken.ts.net/path'), false)
+assert.equal(ok('https://holodeck.kindrobots.org'), true)
+assert.equal(ok('http://holodeck.kindrobots.org'), false)
+assert.equal(ok('https://kindrobots.org'), false)
+assert.equal(ok('https://art.kindrobots.org'), false)
+assert.equal(ok('https://evilholodeck.kindrobots.org'), false)
+assert.equal(ok('https://holodeck.kindrobots.org.evil.example'), false)
 assert.equal(ok('null'), false)
 assert.equal(ok('http://localhost:5173'), false)
 assert.equal(ok('http://localhost:5173', true), true)

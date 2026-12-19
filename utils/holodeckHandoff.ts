@@ -2,15 +2,21 @@
 // (silasfelinus/holodeck apps/client). The Holodeck runs on its own tailnet
 // origin, so it cannot read this site's session; it opens /holodeck/connect
 // as a popup and asks for it by postMessage. The session goes only to an
-// exact HTTPS origin on a configured private host suffix (the owner's tailnet),
-// only to the window that opened the popup, and only for an admin.
+// exact HTTPS origin on a configured host (the owner's tailnet, or the
+// holodeck.kindrobots.org name Traefik forwards to it), only to the window that
+// opened the popup, and only for an admin.
 
 export const HOLODECK_HELLO = 'kr-holodeck:hello'
 export const HOLODECK_SESSION = 'kr-holodeck:session'
 export const HOLODECK_DENIED = 'kr-holodeck:denied'
 
-/** Owner's tailnet; override with NUXT_PUBLIC_HOLODECK_TRUSTED_HOSTS (comma list). */
-export const DEFAULT_HOLODECK_TRUSTED_HOSTS = 'foxhound-chicken.ts.net'
+/**
+ * Owner's tailnet, and the public Holodeck name (Traefik to the tailnet; holodeck
+ * repo: holodeck-up --public-host). Each entry trusts that host and its
+ * subdomains. Override with NUXT_PUBLIC_HOLODECK_TRUSTED_HOSTS (comma list).
+ */
+export const DEFAULT_HOLODECK_TRUSTED_HOSTS =
+  'foxhound-chicken.ts.net,holodeck.kindrobots.org'
 
 export function trustedHostSuffixes(config: unknown): string[] {
   const text =
@@ -23,7 +29,7 @@ export function trustedHostSuffixes(config: unknown): string[] {
     .filter((part) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(part))
 }
 
-/** True only for an exact origin (no path) on HTTPS under a trusted suffix. */
+/** True only for an exact origin (no path) on HTTPS at or under a trusted host. */
 export function isTrustedHolodeckOrigin(
   origin: unknown,
   suffixes: readonly string[],
@@ -45,7 +51,9 @@ export function isTrustedHolodeckOrigin(
   )
     return true
   if (url.protocol !== 'https:') return false
-  return suffixes.some((suffix) => host.endsWith('.' + suffix))
+  return suffixes.some(
+    (suffix) => host === suffix || host.endsWith('.' + suffix),
+  )
 }
 
 export type HolodeckHello = { type: typeof HOLODECK_HELLO; nonce: string }

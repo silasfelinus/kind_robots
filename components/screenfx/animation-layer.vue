@@ -11,12 +11,17 @@
 
     <Transition name="animation-layer-fade">
       <div
-        v-if="animationStore.isActive && activeComponent"
+        v-if="
+          animationStore.isActive &&
+          activeComponent &&
+          !overrides.imposed.pauseScreenEffects
+        "
         class="animation-effect-layer"
         :class="{
           'animation-effect-layer--preview': animationStore.showBackdrop,
           'animation-effect-layer--interactive':
-            animationStore.showBackdrop && animationStore.activeEffect?.blocksInput,
+            animationStore.showBackdrop &&
+            animationStore.activeEffect?.blocksInput,
         }"
         aria-hidden="true"
       >
@@ -32,7 +37,9 @@
       <div
         v-if="animationStore.isActive"
         class="animation-status-layer pointer-events-none flex justify-center px-4"
-        :class="{ 'animation-status-layer--preview': animationStore.showBackdrop }"
+        :class="{
+          'animation-status-layer--preview': animationStore.showBackdrop,
+        }"
         aria-live="polite"
       >
         <div
@@ -60,8 +67,10 @@
 import { computed } from 'vue'
 import { getAnimationEffectComponent } from '@/components/screenfx/effect-component-registry'
 import { useAnimationStore } from '@/stores/animationStore'
+import { useGlobalOverrideStore } from '@/stores/globalOverrideStore'
 
 const animationStore = useAnimationStore()
+const overrides = useGlobalOverrideStore()
 
 const activeComponent = computed(() => {
   const effectId = animationStore.activeEffectId

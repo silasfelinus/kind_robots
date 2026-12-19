@@ -52,6 +52,7 @@
       <animation-layer />
       <butterfly-layer class="pointer-events-none fixed inset-0 z-60" />
       <fx-clear-all />
+      <global-override-notice />
       <achievement-popup />
       <first-launch-intro v-if="!slimeCityStandalone" />
       <game-intro />

@@ -710,6 +710,20 @@ try {
           path: path.join(output, `${width}x${height}-${label}.png`),
         })
         const sha = createHash('sha256').update(png).digest('hex')
+        if (process.env.PLUMBER_ART_REVIEW_THUMBS) {
+          // Reviewers without artifact access read the capture from the log.
+          const preview = (
+            await sharp(png)
+              .resize({ width: 640, height: 640, fit: 'inside' })
+              .jpeg({ quality: 80 })
+              .toBuffer()
+          ).toString('base64')
+          const key = `${width}x${height}-${label}`
+          for (let i = 0; i < preview.length; i += 4000)
+            console.log(
+              `REVIEW ${key} ${i / 4000} ${preview.slice(i, i + 4000)}`,
+            )
+        }
         console.log(
           `${course} ${width}x${height} ${label} canvas sha256=${sha}`,
         )

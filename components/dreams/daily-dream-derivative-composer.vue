@@ -3,9 +3,9 @@
     class="min-h-0 flex-1 overflow-hidden flex flex-col"
     data-testid="dream-studio-derivative-composer"
   >
-    <div class="grid shrink-0 grid-cols-3 gap-2 border-b border-base-300 p-2">
+    <div class="grid shrink-0 grid-cols-2 gap-2 border-b border-base-300 p-2">
       <button
-        v-for="item in DAILY_DREAM_DERIVATIVE_PRESETS"
+        v-for="item in availablePresets"
         :key="item.key"
         type="button"
         class="relative min-h-24 overflow-hidden rounded-xl bg-neutral text-left text-neutral-content"
@@ -150,13 +150,6 @@
             <option value="v2.1">Hunyuan 2.1</option>
           </select>
         </label>
-        <label v-if="preset === 'walkable-worlds'" class="text-xs font-bold">
-          Scene plan
-          <select v-model="provider" class="select select-bordered select-sm">
-            <option value="agent">Agent</option>
-            <option value="local">Local</option>
-          </select>
-        </label>
       </div>
       <div class="flex flex-wrap gap-3 text-sm">
         <label class="flex items-center gap-1"
@@ -260,6 +253,9 @@ import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
 import { dreamStudioPresetCoverUrl } from '@/utils/dreamStudioCardArt'
 
 const user = useUserStore()
+const availablePresets = DAILY_DREAM_DERIVATIVE_PRESETS.filter(
+  (item) => item.key !== 'walkable-worlds',
+)
 const preset = ref<DerivativePresetKey>('character-sheets')
 const activePreset = computed(() =>
   DAILY_DREAM_DERIVATIVE_PRESETS.find((item) => item.key === preset.value)!,
@@ -318,7 +314,7 @@ const computedPlan = computed(() => {
 const plan = computed(() => computedPlan.value.plan)
 const validationError = computed(() => computedPlan.value.error)
 function choosePreset(key: DerivativePresetKey) {
-  if (preset.value === key) return
+  if (key === 'walkable-worlds' || preset.value === key) return
   preset.value = key
   selected.value = []
   pitchIds.value = []

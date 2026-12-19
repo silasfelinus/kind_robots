@@ -8,7 +8,10 @@ import {
 } from '../holodeckHandoff'
 
 const suffixes = trustedHostSuffixes('')
-assert.deepEqual(suffixes, ['foxhound-chicken.ts.net', 'holodeck.kindrobots.org'])
+assert.deepEqual(suffixes, [
+  'foxhound-chicken.ts.net',
+  'holodeck.kindrobots.org',
+])
 assert.deepEqual(trustedHostSuffixes(' .a.ts.net, bad , b.example '), [
   'a.ts.net',
   'b.example',

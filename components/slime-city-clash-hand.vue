@@ -1085,7 +1085,10 @@ function tap(index: number): void {
     --fan-W: min(
       calc(var(--hand-h) * 2 / 3),
       calc(
-        (var(--tray-width, 0px) - (var(--visible-count) - 1) * var(--hand-gap)) /
+        (
+            var(--tray-width, 0px) - (var(--visible-count) - 1) *
+              var(--hand-gap)
+          ) /
           var(--visible-count)
       )
     );

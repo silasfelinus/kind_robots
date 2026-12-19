@@ -1355,9 +1355,7 @@ const readyToFight = computed(() => {
   const s = game.value
   if (s.victor || s.active !== 'player' || s.phase !== 'attack') return false
   const last = s.commands.at(-1)
-  return (
-    (last?.t === 'play' || last?.t === 'power') && last.side === 'player'
-  )
+  return (last?.t === 'play' || last?.t === 'power') && last.side === 'player'
 })
 const undoAt = computed(() => {
   const s = game.value

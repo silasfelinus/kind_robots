@@ -5,38 +5,25 @@
   "cell": 160,
   "cols": 12,
   "rows": 7,
-  "pivot": [
-    80,
-    152
-  ],
+  "pivot": [80, 152],
   "clips": {
     "idle": {
       "first": 0,
       "count": 33,
       "fps": 16,
       "loop": true,
-      "sourceImageIds": [
-        290098
-      ]
+      "sourceImageIds": [290098]
     },
     "jump": {
       "first": 33,
       "count": 13,
       "fps": 16,
       "loop": false,
-      "sourceImageIds": [
-        290183
-      ],
+      "sourceImageIds": [290183],
       "sourceFrames": {
         "290183": [
-          [
-            0,
-            1
-          ],
-          [
-            6,
-            16
-          ]
+          [0, 1],
+          [6, 16]
         ]
       }
     },
@@ -45,23 +32,16 @@
       "count": 17,
       "fps": 16,
       "loop": false,
-      "sourceImageIds": [
-        290249
-      ]
+      "sourceImageIds": [290249]
     },
     "skid": {
       "first": 63,
       "count": 9,
       "fps": 16,
       "loop": false,
-      "sourceImageIds": [
-        290440
-      ],
+      "sourceImageIds": [290440],
       "sourceFrames": {
-        "290440": [
-          8,
-          16
-        ]
+        "290440": [8, 16]
       }
     },
     "hurt": {
@@ -69,14 +49,9 @@
       "count": 9,
       "fps": 16,
       "loop": false,
-      "sourceImageIds": [
-        290316
-      ],
+      "sourceImageIds": [290316],
       "sourceFrames": {
-        "290316": [
-          8,
-          16
-        ]
+        "290316": [8, 16]
       }
     }
   },

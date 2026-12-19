@@ -114,6 +114,14 @@
       />
 
       <section
+        v-else-if="view === 'ami'"
+        class="kr-scroll min-h-0 flex-1"
+        data-testid="text-manager-ami-view"
+      >
+        <text-manager-ami />
+      </section>
+
+      <section
         v-else
         class="kr-scroll min-h-0 flex-1"
         data-testid="text-manager-duties"
@@ -143,6 +151,7 @@ const tabs: Array<{ value: TextManagerView; label: string; icon: string }> = [
   { value: 'compose', label: 'Compose', icon: 'kind-icon:pen' },
   { value: 'queue', label: 'Queue', icon: 'kind-icon:layers' },
   { value: 'duties', label: 'Duties', icon: 'kind-icon:calendar' },
+  { value: 'ami', label: 'AMI', icon: 'kind-icon:butterfly' },
 ]
 
 const activeCount = computed(

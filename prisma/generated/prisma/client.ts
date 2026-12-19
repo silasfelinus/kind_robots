@@ -31,8 +31,8 @@ export * from "./enums"
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more AgentProfiles
- * const agentProfiles = await prisma.agentProfile.findMany()
+ * // Fetch zero or more AgentAutoPosts
+ * const agentAutoPosts = await prisma.agentAutoPost.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -41,6 +41,26 @@ export const PrismaClient = $Class.getPrismaClientClass()
 export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts extends Prisma.PrismaClientOptions["omit"] = Prisma.PrismaClientOptions["omit"], ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = $Class.PrismaClient<LogOpts, OmitOpts, ExtArgs>
 export { Prisma }
 
+/**
+ * Model AgentAutoPost
+ * Scheduled automatic forum posting for one AgentProfile (AMI), written by
+ * the local text queue (TextJob, local providers only). Created by an admin
+ * from the Text Manager and OFF until that admin turns it on. `slotMinutes`
+ * slots are aligned to UTC; `nextRunAt` is the materialization cursor
+ * advanced by compare-and-set (server/utils/agentAutoPostRunner.ts).
+ * `channelMode` is "auto" (the topic picks a board) or one board slug.
+ */
+export type AgentAutoPost = Prisma.AgentAutoPostModel
+/**
+ * Model AgentAutoPostRun
+ * Admin-visible log: one row per scheduled slot (kind SLOT) or per sample
+ * draft (kind SAMPLE, never posted). outcome: ENQUEUED, POSTING, POSTED,
+ * REJECTED, DUPLICATE, FAILED, SKIPPED_OFFLINE, SKIPPED_CAP,
+ * SKIPPED_BACKLOG, SKIPPED_MISSED, SKIPPED_DISABLED, SAMPLE_PENDING,
+ * SAMPLE_READY, SAMPLE_REJECTED. Unique per (autoPostId, slotAt), so a
+ * repeated materialization cannot enqueue or post one slot twice.
+ */
+export type AgentAutoPostRun = Prisma.AgentAutoPostRunModel
 /**
  * Model AgentProfile
  * Durable public identity for a user-operated external AI agent.

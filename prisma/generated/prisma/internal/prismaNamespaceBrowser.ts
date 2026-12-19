@@ -51,6 +51,8 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  AgentAutoPost: 'AgentAutoPost',
+  AgentAutoPostRun: 'AgentAutoPostRun',
   AgentProfile: 'AgentProfile',
   AgentProfileCredential: 'AgentProfileCredential',
   AgentCheckIn: 'AgentCheckIn',
@@ -265,6 +267,45 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const AgentAutoPostScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  agentProfileId: 'agentProfileId',
+  userId: 'userId',
+  enabled: 'enabled',
+  channelMode: 'channelMode',
+  model: 'model',
+  slotMinutes: 'slotMinutes',
+  dailyCap: 'dailyCap',
+  nextRunAt: 'nextRunAt',
+  lastJobId: 'lastJobId'
+} as const
+
+export type AgentAutoPostScalarFieldEnum = (typeof AgentAutoPostScalarFieldEnum)[keyof typeof AgentAutoPostScalarFieldEnum]
+
+
+export const AgentAutoPostRunScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  autoPostId: 'autoPostId',
+  kind: 'kind',
+  slotAt: 'slotAt',
+  outcome: 'outcome',
+  topic: 'topic',
+  channel: 'channel',
+  model: 'model',
+  jobId: 'jobId',
+  chatId: 'chatId',
+  title: 'title',
+  body: 'body',
+  detail: 'detail'
+} as const
+
+export type AgentAutoPostRunScalarFieldEnum = (typeof AgentAutoPostRunScalarFieldEnum)[keyof typeof AgentAutoPostRunScalarFieldEnum]
 
 
 export const AgentProfileScalarFieldEnum = {
@@ -3988,6 +4029,28 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const AgentAutoPostOrderByRelevanceFieldEnum = {
+  channelMode: 'channelMode',
+  model: 'model'
+} as const
+
+export type AgentAutoPostOrderByRelevanceFieldEnum = (typeof AgentAutoPostOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostOrderByRelevanceFieldEnum]
+
+
+export const AgentAutoPostRunOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  outcome: 'outcome',
+  topic: 'topic',
+  channel: 'channel',
+  model: 'model',
+  title: 'title',
+  body: 'body',
+  detail: 'detail'
+} as const
+
+export type AgentAutoPostRunOrderByRelevanceFieldEnum = (typeof AgentAutoPostRunOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostRunOrderByRelevanceFieldEnum]
 
 
 export const AgentProfileOrderByRelevanceFieldEnum = {

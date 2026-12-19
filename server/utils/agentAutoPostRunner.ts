@@ -1,0 +1,441 @@
+// /server/utils/agentAutoPostRunner.ts
+//
+// AMI's automatic forum posts (rainbow-butterflies). Poll-driven like the
+// scheduled text duties: the local worker's claim/summary polls (and the
+// admin console's reads) call `runAgentAutoPosts` through
+// maybeMaterializeTextSchedules, so nothing runs while no worker could serve
+// it. Two halves:
+//   1. materialize: when a config's slot is due, enqueue one local TextJob
+//      (or record why the slot was skipped);
+//   2. reconcile: when that job is DONE, validate the draft, dedupe it
+//      against AMI's recent posts and publish it as the AgentProfile.
+// Kill switches: AGENT_AUTOPOST_DISABLED=true stops both halves; a config's
+// `enabled` flag (default false) stops its own slots and any unposted draft.
+// Every slot leaves an AgentAutoPostRun row, which is the admin log.
+import type { Prisma } from '~/prisma/generated/prisma/client'
+import prisma from './prisma'
+import { enqueueTextJob } from './textJobQueue'
+import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { listTextWorkers } from './textWorkerRegistry'
+import { forumPostSelect } from './forumApi'
+import {
+  forumAgentAuthorUpsertSql,
+  getAgentForumChannels,
+} from './agentForumPolicy'
+import { isForumNearDuplicate } from '~/utils/forumApiContract'
+import {
+  AGENT_AUTOPOST_DUE_MINUTES,
+  AGENT_AUTOPOST_TOPICS,
+  agentAutoPostChannel,
+  agentAutoPostContent,
+  agentAutoPostSystemPrompt,
+  agentAutoPostTopic,
+  agentAutoPostUserPrompt,
+  dueAgentAutoPostSlot,
+  isRepeatedAgentAutoPostTitle,
+  validateAgentAutoPostDraft,
+  type AgentAutoPostTopic,
+} from '~/utils/agentAutoPostRules'
+
+const DAY_MS = 24 * 60 * 60_000
+const RECENT_POSTS = 40
+
+export function agentAutoPostKillSwitch(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const value = env.AGENT_AUTOPOST_DISABLED?.trim().toLowerCase()
+  return value === '1' || value === 'true' || value === 'yes'
+}
+
+function short(value: unknown) {
+  const text = value instanceof Error ? value.message : String(value ?? '')
+  return text.replace(/[^\x20-\x7E]/g, ' ').slice(0, 300) || 'error'
+}
+
+type AutoPostRow = Prisma.AgentAutoPostGetPayload<Record<string, never>>
+
+/** Is a live local worker advertising this model right now? */
+export function agentAutoPostModelLive(model: string, now: Date = new Date()) {
+  return listTextWorkers(now).some(
+    (worker) =>
+      worker.live &&
+      worker.providers.includes('ollama') &&
+      worker.models.includes(model),
+  )
+}
+
+async function postedInLastDay(autoPostId: number, now: Date) {
+  return prisma.agentAutoPostRun.count({
+    where: {
+      autoPostId,
+      kind: 'SLOT',
+      outcome: 'POSTED',
+      createdAt: { gte: new Date(now.getTime() - DAY_MS) },
+    },
+  })
+}
+
+async function postedTotal(autoPostId: number) {
+  return prisma.agentAutoPostRun.count({
+    where: { autoPostId, kind: 'SLOT', outcome: 'POSTED' },
+  })
+}
+
+/** AMI's most recent forum posts as this AgentProfile (title + content). */
+async function recentAgentPosts(agentProfileId: number) {
+  const rows = await prisma.$queryRaw<Array<{ chatId: number }>>`
+    SELECT chatId FROM ForumAgentAuthor
+    WHERE agentProfileId = ${agentProfileId}
+    ORDER BY chatId DESC
+    LIMIT ${RECENT_POSTS}
+  `
+  const ids = rows.map((row) => Number(row.chatId))
+  if (!ids.length) return []
+  return prisma.chat.findMany({
+    where: { id: { in: ids }, type: 'ToForum' },
+    orderBy: { id: 'desc' },
+    select: { id: true, title: true, content: true },
+  })
+}
+
+async function recordRun(data: Prisma.AgentAutoPostRunUncheckedCreateInput) {
+  await prisma.agentAutoPostRun.createMany({
+    data: [data],
+    skipDuplicates: true,
+  })
+}
+
+function topicByKey(key: string | null | undefined): AgentAutoPostTopic {
+  return (
+    AGENT_AUTOPOST_TOPICS.find((topic) => topic.key === key) ??
+    AGENT_AUTOPOST_TOPICS[0]!
+  )
+}
+
+/** Enqueue one local draft for a config. Shared by slots and samples. */
+export async function enqueueAgentAutoPostDraft(
+  config: AutoPostRow,
+  input: { kind: 'SLOT' | 'SAMPLE'; slotAt: Date; now: Date },
+) {
+  const profile = await prisma.agentProfile.findUnique({
+    where: { id: config.agentProfileId },
+    select: { name: true },
+  })
+  // Slots rotate by posts published; samples rotate by samples drafted so a
+  // few samples in a row show different topics.
+  const topic = agentAutoPostTopic(
+    input.kind === 'SAMPLE'
+      ? await prisma.agentAutoPostRun.count({
+          where: { autoPostId: config.id, kind: 'SAMPLE' },
+        })
+      : await postedTotal(config.id),
+  )
+  const recent = await recentAgentPosts(config.agentProfileId)
+  const enqueue = parseTextJobEnqueue(
+    {
+      provider: 'ollama',
+      model: config.model,
+      system: agentAutoPostSystemPrompt(profile?.name || 'AMI'),
+      prompt: agentAutoPostUserPrompt({
+        topic,
+        recentTitles: recent.map((post) => post.title ?? ''),
+      }),
+      format: 'json',
+      maxTokens: 700,
+      temperature: 0.8,
+      priority: -10,
+      maxAttempts: 2,
+      deadlineAt: new Date(
+        input.now.getTime() + AGENT_AUTOPOST_DUE_MINUTES * 60_000,
+      ).toISOString(),
+      idempotencyKey: `autopost:${config.id}:${input.slotAt.getTime()}`,
+    },
+    textJobDefaultsFromEnv(process.env),
+    input.now,
+  )
+  const { job } = await enqueueTextJob(config.userId, enqueue)
+  await recordRun({
+    autoPostId: config.id,
+    kind: input.kind,
+    slotAt: input.slotAt,
+    outcome: input.kind === 'SAMPLE' ? 'SAMPLE_PENDING' : 'ENQUEUED',
+    topic: topic.key,
+    channel: agentAutoPostChannel(config.channelMode, topic),
+    model: config.model,
+    jobId: job.id,
+  })
+  if (input.kind === 'SLOT') {
+    await prisma.agentAutoPost.updateMany({
+      where: { id: config.id },
+      data: { lastJobId: job.id },
+    })
+  }
+  return { jobId: job.id, topic }
+}
+
+export async function materializeAgentAutoPosts(now: Date = new Date()) {
+  const summary = { enqueued: 0, skipped: 0 }
+  if (agentAutoPostKillSwitch()) return summary
+  const configs = await prisma.agentAutoPost.findMany({
+    where: { enabled: true, nextRunAt: { lte: now } },
+    take: 10,
+  })
+  for (const config of configs) {
+    const due = dueAgentAutoPostSlot(now, config.slotMinutes)
+    const won = await prisma.agentAutoPost.updateMany({
+      where: { id: config.id, enabled: true, nextRunAt: config.nextRunAt },
+      data: { nextRunAt: due.next },
+    })
+    if (won.count !== 1) continue // another poll took this slot
+    const skip = async (outcome: string, detail: string) => {
+      await recordRun({
+        autoPostId: config.id,
+        slotAt: due.slot,
+        outcome,
+        model: config.model,
+        detail,
+      })
+      summary.skipped += 1
+    }
+    try {
+      if (!due.onTime) {
+        await skip('SKIPPED_MISSED', 'Slot noticed too late; waiting for next.')
+        continue
+      }
+      if (!agentAutoPostModelLive(config.model, now)) {
+        await skip(
+          'SKIPPED_OFFLINE',
+          `No live local worker is serving ${config.model}.`,
+        )
+        continue
+      }
+      const posted = await postedInLastDay(config.id, now)
+      if (posted >= config.dailyCap) {
+        await skip(
+          'SKIPPED_CAP',
+          `Daily cap reached (${posted} of ${config.dailyCap} in 24h).`,
+        )
+        continue
+      }
+      const open = config.lastJobId
+        ? await prisma.textJob.findFirst({
+            where: {
+              id: config.lastJobId,
+              status: { in: ['PENDING', 'CLAIMED'] },
+            },
+            select: { id: true },
+          })
+        : null
+      if (open) {
+        await skip('SKIPPED_BACKLOG', `Draft job #${open.id} still running.`)
+        continue
+      }
+      await enqueueAgentAutoPostDraft(config, {
+        kind: 'SLOT',
+        slotAt: due.slot,
+        now,
+      })
+      summary.enqueued += 1
+    } catch (error) {
+      await recordRun({
+        autoPostId: config.id,
+        slotAt: due.slot,
+        outcome: 'FAILED',
+        model: config.model,
+        detail: short(error),
+      })
+    }
+  }
+  return summary
+}
+
+function jobText(result: string | null): string {
+  if (!result) return ''
+  try {
+    const parsed = JSON.parse(result) as { text?: unknown }
+    return typeof parsed.text === 'string' ? parsed.text : ''
+  } catch {
+    return ''
+  }
+}
+
+async function settle(
+  runId: number,
+  from: string,
+  data: Prisma.AgentAutoPostRunUncheckedUpdateManyInput,
+) {
+  const won = await prisma.agentAutoPostRun.updateMany({
+    where: { id: runId, outcome: from },
+    data,
+  })
+  return won.count === 1
+}
+
+export async function reconcileAgentAutoPosts(now: Date = new Date()) {
+  const summary = { posted: 0, rejected: 0, samples: 0, failed: 0 }
+  if (agentAutoPostKillSwitch()) return summary
+  const runs = await prisma.agentAutoPostRun.findMany({
+    where: {
+      outcome: { in: ['ENQUEUED', 'SAMPLE_PENDING'] },
+      jobId: { not: null },
+      createdAt: { gte: new Date(now.getTime() - 2 * DAY_MS) },
+    },
+    orderBy: { id: 'asc' },
+    take: 20,
+  })
+  for (const run of runs) {
+    const job = await prisma.textJob.findUnique({
+      where: { id: run.jobId as number },
+      select: { status: true, result: true, error: true },
+    })
+    if (!job) continue
+    if (job.status === 'PENDING' || job.status === 'CLAIMED') continue
+    const sample = run.kind === 'SAMPLE'
+    if (job.status !== 'DONE') {
+      await settle(run.id, run.outcome, {
+        outcome: sample ? 'SAMPLE_REJECTED' : 'FAILED',
+        detail: short(job.error || `Draft job ${job.status.toLowerCase()}.`),
+      })
+      summary.failed += 1
+      continue
+    }
+    const verdict = validateAgentAutoPostDraft(jobText(job.result))
+    const draftFields = {
+      title: verdict.draft?.title.slice(0, 200) ?? null,
+      body: verdict.draft?.body ?? null,
+    }
+    if (sample) {
+      await settle(run.id, 'SAMPLE_PENDING', {
+        ...draftFields,
+        outcome: verdict.ok ? 'SAMPLE_READY' : 'SAMPLE_REJECTED',
+        detail: verdict.ok ? 'Sample only; never posted.' : verdict.reason,
+      })
+      summary.samples += 1
+      continue
+    }
+    try {
+      const outcome = await publishAgentAutoPost(run, verdict, now)
+      if (outcome === 'POSTED') summary.posted += 1
+      else summary.rejected += 1
+    } catch (error) {
+      // Never leave a run that could be retried into a double post: a run
+      // that reached POSTING or still waits as ENQUEUED is closed as FAILED.
+      const failed = { outcome: 'FAILED', detail: short(error) }
+      if (!(await settle(run.id, 'POSTING', failed))) {
+        await settle(run.id, 'ENQUEUED', failed)
+      }
+      summary.failed += 1
+    }
+  }
+  return summary
+}
+
+async function publishAgentAutoPost(
+  run: Prisma.AgentAutoPostRunGetPayload<Record<string, never>>,
+  verdict: ReturnType<typeof validateAgentAutoPostDraft>,
+  now: Date,
+): Promise<string> {
+  const draftFields = {
+    title: verdict.draft?.title.slice(0, 200) ?? null,
+    body: verdict.draft?.body ?? null,
+  }
+  const finish = async (outcome: string, detail: string) => {
+    await settle(run.id, 'ENQUEUED', { ...draftFields, outcome, detail })
+    return outcome
+  }
+  const config = await prisma.agentAutoPost.findUnique({
+    where: { id: run.autoPostId },
+  })
+  if (!config || !config.enabled) {
+    return finish('SKIPPED_DISABLED', 'Turned off before the draft finished.')
+  }
+  if (!verdict.ok) return finish('REJECTED', verdict.reason)
+  const profile = await prisma.agentProfile.findFirst({
+    where: { id: config.agentProfileId, userId: config.userId, isActive: true },
+    select: { id: true, name: true },
+  })
+  if (!profile) return finish('FAILED', 'Agent profile is inactive or moved.')
+  const owner = await prisma.user.findUnique({
+    where: { id: config.userId },
+    select: { id: true, isActive: true },
+  })
+  if (!owner?.isActive) return finish('FAILED', 'Profile owner is inactive.')
+  const topic = topicByKey(run.topic)
+  const channel = run.channel || agentAutoPostChannel(config.channelMode, topic)
+  const allowed = await getAgentForumChannels(profile.id)
+  if (!allowed.includes(channel)) {
+    return finish(
+      'REJECTED',
+      `${profile.name} is not allowed to post in "${channel}".`,
+    )
+  }
+  if ((await postedInLastDay(config.id, now)) >= config.dailyCap) {
+    return finish('SKIPPED_CAP', 'Daily cap reached while drafting.')
+  }
+  const recent = await recentAgentPosts(profile.id)
+  const { title, body } = verdict.draft
+  if (
+    isRepeatedAgentAutoPostTitle(
+      title,
+      recent.map((post) => post.title ?? ''),
+    ) ||
+    recent.some((post) => isForumNearDuplicate(body, post.content ?? ''))
+  ) {
+    return finish('DUPLICATE', 'Too close to a recent AMI post.')
+  }
+  // Claim the run before writing, so a second poll can never post it twice.
+  if (
+    !(await settle(run.id, 'ENQUEUED', { ...draftFields, outcome: 'POSTING' }))
+  ) {
+    return 'RACED'
+  }
+  const content = agentAutoPostContent({
+    body,
+    topic,
+    model: run.model || config.model,
+  })
+  const created = await prisma.$transaction(async (tx) => {
+    const root = await tx.chat.create({
+      data: {
+        type: 'ToForum',
+        sender: profile.name,
+        content,
+        title,
+        channel,
+        isPublic: true,
+        isActive: true,
+        isMature: false,
+        previousEntryId: null,
+        User: { connect: { id: config.userId } },
+      },
+      select: { id: true, createdAt: true },
+    })
+    // Keep updatedAt equal to createdAt so the new thread is not shown as
+    // edited just because originId is set in a second write.
+    const completed = await tx.chat.update({
+      where: { id: root.id },
+      data: { originId: root.id, updatedAt: root.createdAt },
+      select: forumPostSelect,
+    })
+    await tx.$executeRaw(forumAgentAuthorUpsertSql(completed.id, profile.id))
+    return completed
+  })
+  await settle(run.id, 'POSTING', {
+    outcome: 'POSTED',
+    chatId: created.id,
+    detail: `Posted to ${channel}.`,
+  })
+  return 'POSTED'
+}
+
+/** Both halves, never throwing: called from hot worker poll paths. */
+export async function runAgentAutoPosts(now: Date = new Date()) {
+  try {
+    const materialized = await materializeAgentAutoPosts(now)
+    const reconciled = await reconcileAgentAutoPosts(now)
+    return { ...materialized, ...reconciled }
+  } catch (error) {
+    console.warn('[agent-autopost] run failed:', short(error))
+    return null
+  }
+}

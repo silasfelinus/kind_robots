@@ -11,6 +11,7 @@
 import prisma from './prisma'
 import { enqueueTextJob } from './textJobQueue'
 import { reconcileScheduledTextTodos } from './textTodoHandler'
+import { runAgentAutoPosts } from './agentAutoPostRunner'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
   dueTextScheduleOccurrences,
@@ -181,7 +182,9 @@ export async function maybeMaterializeTextSchedules(now: Date = new Date()) {
     .then(async (summary) => {
       // t-020: explicitly configured auto-Todos for finished schedule jobs.
       const todos = await reconcileScheduledTextTodos(now)
-      return { ...summary, todos }
+      // AMI's automatic forum posts ride the same worker polls.
+      const autoPosts = await runAgentAutoPosts(now)
+      return { ...summary, todos, autoPosts }
     })
     .catch((error) => {
       console.warn('[text-schedules] materialize failed:', short(error))

@@ -8,6 +8,8 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/AgentAutoPost'
+export type * from './models/AgentAutoPostRun'
 export type * from './models/AgentProfile'
 export type * from './models/AgentProfileCredential'
 export type * from './models/AgentCheckIn'

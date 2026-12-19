@@ -471,10 +471,6 @@ export type AgentNoteUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.AgentNoteScalarWhereInput | Prisma.AgentNoteScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type AgentNoteCreateWithoutProfileInput = {
   createdAt?: Date | string
   userId: number

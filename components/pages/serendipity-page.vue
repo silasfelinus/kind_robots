@@ -302,6 +302,19 @@
                 data-testid="serendipity-stage-portrait"
               />
             </Transition>
+            <img
+              v-if="mouthFrame"
+              :src="mouthFrame"
+              alt=""
+              aria-hidden="true"
+              :data-viseme="mouth.pose"
+              :style="{
+                '--sr-mouth': mouthOpenness(mouth.pose),
+                ...mouthMask,
+              }"
+              class="serendipity-portrait serendipity-speaking serendipity-mouth-frame pointer-events-none absolute inset-0 m-auto max-h-full max-w-full rounded-xl object-contain"
+              data-testid="serendipity-stage-mouth"
+            />
             <p
               v-if="
                 !friend.active &&
@@ -1567,6 +1580,8 @@ import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechS
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import { mouthOpenness } from '@/utils/serendipityAudioVisemes'
+import { useSerendipityMouthArtStore } from '@/stores/serendipityMouthArtStore'
+import { mouthMaskStyle } from '@/utils/serendipityMouthArt'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
@@ -1644,6 +1659,18 @@ const mouth = useSerendipityMouthStore()
 const stagePortrait = computed(() =>
   friend.active ? friend.activeExpression || '' : companionPortrait.value,
 )
+const mouthArt = useSerendipityMouthArtStore()
+const mouthMask = mouthMaskStyle()
+// Mouth shapes are edits of the original narrator portrait, so they only line
+// up over that exact image, not a cached expression or a chat partner.
+const mouthFrame = computed(() => {
+  if (friend.active || !mouth.speaking) return ''
+  const original = isSabrina.value
+    ? stageArt.images.sabrina
+    : stageArt.images.serendipity
+  if (!original || stagePortrait.value !== original) return ''
+  return mouthArt.frame(mouth.pose)
+})
 
 function showCompanion() {
   adding.value = false
@@ -2000,6 +2027,11 @@ watch(
 )
 
 function syncPortraitPlayback() {
+  // Not tied to the chat panel: the admin review grid lives in Settings.
+  mouthArt.syncContext(
+    isSabrina.value ? 'sabrina' : 'serendipity',
+    allowed.value,
+  )
   portraitPlayback.syncContext(
     isSabrina.value ? 'sabrina' : 'serendipity',
     allowed.value && activePanel.value === 'chat',
@@ -2211,6 +2243,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   document.removeEventListener('visibilitychange', cancelHiddenReply)
   portraitPlayback.clear()
+  mouthArt.clear()
   stageArt.clear()
   lastQuestion.value = ''
   chat.clear()
@@ -2247,6 +2280,9 @@ onBeforeUnmount(() => {
 }
 .serendipity-portrait {
   border: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
+}
+.serendipity-mouth-frame {
+  border-color: transparent;
 }
 .serendipity-speaking {
   transform-origin: 50% 100%;

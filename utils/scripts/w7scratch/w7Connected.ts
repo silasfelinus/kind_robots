@@ -17,12 +17,6 @@ import {
 } from '../../arcade/games/savePlumberSave'
 import { PLUMBER_WORLDS } from '../../arcade/games/savePlumberWorlds'
 import { emptyInput, type ArcadeButton } from '../../arcade/types'
-const NORMAL_ROAD: Record<2 | 3 | 4 | 5, readonly string[]> = {
-  2: ['2-1', '2-2', '2-3', '2-h', '2-4', '2-f', '2-castle'],
-  3: ['3-1', '3-2', '3-h', '3-3', '3-f', '3-4', '3-castle'],
-  4: ['4-1', '4-2', '4-3', '4-h', '4-f', '4-4', '4-castle'],
-  5: ['5-1', '5-2', '5-h', '5-3', '5-f', '5-4', '5-castle'],
-}
 import {
   driveBazaar,
   driveBazaarRefusal,
@@ -32,6 +26,12 @@ import {
   drivePilot,
   driveTeahouse,
 } from './w7Drivers'
+const NORMAL_ROAD: Record<2 | 3 | 4 | 5, readonly string[]> = {
+  2: ['2-1', '2-2', '2-3', '2-h', '2-4', '2-f', '2-castle'],
+  3: ['3-1', '3-2', '3-h', '3-3', '3-f', '3-4', '3-castle'],
+  4: ['4-1', '4-2', '4-3', '4-h', '4-f', '4-4', '4-castle'],
+  5: ['5-1', '5-2', '5-h', '5-3', '5-f', '5-4', '5-castle'],
+}
 
 const options = (resume: unknown) => ({
   rng: () => 0.5,
@@ -136,7 +136,12 @@ function reload(run: PlumberRun) {
 }
 function play(run: PlumberRun, node: string) {
   enter(run)
-  assert.equal(run.stage.code, ({ '7-castle': '7-4', '7-4': '7-laundry' } as Record<string, string>)[node] ?? node)
+  assert.equal(
+    run.stage.code,
+    ({ '7-castle': '7-4', '7-4': '7-laundry' } as Record<string, string>)[
+      node
+    ] ?? node,
+  )
   const start = run.tick
   const deaths = run.deaths
   if (node === '7-h') driveTeahouse(run)
@@ -257,7 +262,10 @@ press(alt, 'up')
 const rollBefore = [...alt.toolRoll]
 press(alt, 'x')
 assert.equal(alt.tokens, tokens - 20, 'barter costs no tokens')
-assert.equal(alt.toolRoll[0], rollBefore[0] === 'bellows' ? rollBefore[0] : 'bellows')
+assert.equal(
+  alt.toolRoll[0],
+  rollBefore[0] === 'bellows' ? rollBefore[0] : 'bellows',
+)
 assert.equal(alt.toolRoll.length, rollBefore.length)
 const bartered = [...alt.toolRoll]
 press(alt, 'b')
@@ -272,7 +280,10 @@ driveBazaarRefusal(alt)
 returnToMap(alt)
 alt = reload(alt)
 assert.ok(alt.secrets.has('7-3'), 'Bazaar secret exit recorded')
-assert.ok(!alt.done.has('7-3'), 'secret exit does not count as the normal clear')
+assert.ok(
+  !alt.done.has('7-3'),
+  'secret exit does not count as the normal clear',
+)
 assert.ok(
   openPaths(alt.progress).some((p) => p.from === '7-3' && p.to === 'sky-5'),
   'refusal opens the warp up toward sky-5',
@@ -281,7 +292,18 @@ assert.ok(!nodeReachable('7-h', alt.progress), 'normal road still waits')
 play(alt, '7-3')
 returnToMap(alt)
 alt = reload(alt)
-console.log('after 7-3 normal', alt.mapNodeId, alt.done.has('7-3'), [...alt.secrets], openPaths(alt.progress).filter(p => p.from === '7-3' || p.to === '7-3').map(p => p.from + '>' + p.to), directions.map(d => d + ':' + stepFrom(alt.mapNodeId, d, alt.progress)?.to.id))
+console.log(
+  'after 7-3 normal',
+  alt.mapNodeId,
+  alt.done.has('7-3'),
+  [...alt.secrets],
+  openPaths(alt.progress)
+    .filter((p) => p.from === '7-3' || p.to === '7-3')
+    .map((p) => p.from + '>' + p.to),
+  directions.map(
+    (d) => d + ':' + stepFrom(alt.mapNodeId, d, alt.progress)?.to.id,
+  ),
+)
 for (const node of road.slice(3)) {
   walk(alt, node)
   play(alt, node)
@@ -329,6 +351,8 @@ console.log(
     node: alt.mapNodeId,
     deaths: alt.deaths,
     stallBefore: before.split(' | ').slice(0, 4),
-    stallAfter: after.split(' | ').filter((l) => /DRAGON|Umbrella|STALL/.test(l)),
+    stallAfter: after
+      .split(' | ')
+      .filter((l) => /DRAGON|Umbrella|STALL/.test(l)),
   }),
 )

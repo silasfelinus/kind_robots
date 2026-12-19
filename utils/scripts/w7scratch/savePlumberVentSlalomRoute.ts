@@ -3,7 +3,10 @@
 // holds buttons: wait pinned by the current until a vent will stay corked,
 // pass low under its trailing stalk, climb over the next rising stalk.
 import assert from 'node:assert/strict'
-import { HERO_TALL, type PlumberRun } from '../../arcade/games/savePlumberPreview'
+import {
+  HERO_TALL,
+  type PlumberRun,
+} from '../../arcade/games/savePlumberPreview'
 import {
   KELP_REEF_PASSAGES,
   KELP_VENTS,

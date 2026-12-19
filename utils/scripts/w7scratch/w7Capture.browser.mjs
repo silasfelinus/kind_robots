@@ -7,7 +7,8 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { bundleCabinetFixture, openCabinet } from '../arcadeCabinetFixture.mjs'
 
-const output = process.env.PLUMBER_ART_CAPTURES ?? 'test-results/plumber-world7/w7'
+const output =
+  process.env.PLUMBER_ART_CAPTURES ?? 'test-results/plumber-world7/w7'
 await mkdir(output, { recursive: true })
 const types = { webp: 'image/webp', webm: 'video/webm', mp4: 'video/mp4' }
 const fixture = await bundleCabinetFixture({ realArcadeStore: true })
@@ -24,8 +25,19 @@ const earlier = [
 const road = ['7-1', '7-2', '7-3', '7-h', '7-f', '7-4']
 const shots = [
   { name: 'map-7-3-after-secret', node: '7-3', castle: false, map: true },
-  { name: 'stall-before-castle', node: '7-s', castle: false, label: 'Lantern Keeper' },
-  { name: 'stall-after-castle', node: '7-s', castle: true, label: 'The Umbrella Dragon', host: true },
+  {
+    name: 'stall-before-castle',
+    node: '7-s',
+    castle: false,
+    label: 'Lantern Keeper',
+  },
+  {
+    name: 'stall-after-castle',
+    node: '7-s',
+    castle: true,
+    label: 'The Umbrella Dragon',
+    host: true,
+  },
   { name: 'map-world-7-clear', node: '7-castle', castle: true, map: true },
 ]
 try {
@@ -126,7 +138,9 @@ try {
       assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1)
       assert.ok(bounds.y >= -1 && bounds.y + bounds.height <= height + 1)
       assert.deepEqual(errors, [])
-      console.log(`World 7 ${width}x${height}: map and stall drawn, no page errors`)
+      console.log(
+        `World 7 ${width}x${height}: map and stall drawn, no page errors`,
+      )
     } finally {
       await context.close()
     }

@@ -14,7 +14,6 @@ import {
   TEAHOUSE_ROOM_WIDTH,
   TEAHOUSE_ROOMS,
   TEAHOUSE_SCREEN_OFFSET,
-  TEAHOUSE_WHISTLE_TICKS,
   TILE,
   hushDoorOffset,
 } from '../../arcade/games/savePlumberLevels'
@@ -24,8 +23,18 @@ import {
   STEEPWELL_ARENA,
 } from '../../arcade/games/savePlumberPagoda'
 import type { PlumberRun } from '../../arcade/games/savePlumberPreview'
-import { emptyInput, type ArcadeButton, type InputFrame } from '../../arcade/types'
-import { feetRow, frame, jumpTo, pilotUntil, walkTo } from './savePlumberCanopiesRoute'
+import {
+  emptyInput,
+  type ArcadeButton,
+  type InputFrame,
+} from '../../arcade/types'
+import {
+  feetRow,
+  frame,
+  jumpTo,
+  pilotUntil,
+  walkTo,
+} from './savePlumberCanopiesRoute'
 import { ventAtCol, waitForCork } from './savePlumberVentSlalomRoute'
 
 const modeOf = (run: PlumberRun): string => run.mode
@@ -264,6 +273,7 @@ export function driveBazaar(run: PlumberRun) {
   )
   assert.equal(modeOf(run), 'play')
   walkTo(run, 1736.5)
-  for (const col of [1749.5, 1756.5, 1765.5]) assert.ok(jumpTo(run, col, 12) || jumpTo(run, col, 12), 'hop ' + col)
+  for (const col of [1749.5, 1756.5, 1765.5])
+    assert.ok(jumpTo(run, col, 12) || jumpTo(run, col, 12), 'hop ' + col)
   drivePilot(run)
 }

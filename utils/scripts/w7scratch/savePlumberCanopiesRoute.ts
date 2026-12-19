@@ -11,8 +11,15 @@ import {
   FALSE_SWARM_CROSSING,
   TILE,
 } from '../../arcade/games/savePlumberLevels'
-import { HERO_TALL, type PlumberRun } from '../../arcade/games/savePlumberPreview'
-import { emptyInput, type ArcadeButton, type InputFrame } from '../../arcade/types'
+import {
+  HERO_TALL,
+  type PlumberRun,
+} from '../../arcade/games/savePlumberPreview'
+import {
+  emptyInput,
+  type ArcadeButton,
+  type InputFrame,
+} from '../../arcade/types'
 
 export function frame(
   run: PlumberRun,

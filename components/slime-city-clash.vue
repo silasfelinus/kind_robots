@@ -83,7 +83,7 @@
                         clashPower(game, unit(side, lane)!) + ' attack'
                       "
                       ><i aria-hidden="true">⚔</i
-                      >{{ clashPower(game, unit(side, lane)!) }}</b
+                      ><span>{{ clashPower(game, unit(side, lane)!) }}</span></b
                     >
                     <i
                       class="clash-stars"
@@ -446,7 +446,14 @@
                 :disabled="undoAt < 0"
                 @click="undo"
               >
-                ↶<span class="clash-undo-word"> UNDO</span>
+                <SlimeCityArtwork
+                  :image-id="slimeArtId('ui', 'card-back')"
+                  alt=""
+                  class="sc-undo-art"
+                  compact
+                />
+                <Icon name="kind-icon:undo" class="sc-undo-icon" />
+                <span class="clash-undo-word">UNDO</span>
               </button>
               <button
                 v-if="!game.victor"
@@ -1348,7 +1355,7 @@ const readyToFight = computed(() => {
   const s = game.value
   if (s.victor || s.active !== 'player' || s.phase !== 'attack') return false
   const last = s.commands.at(-1)
-  return last?.t === 'play' && last.side === 'player'
+  return (last?.t === 'play' || last?.t === 'power') && last.side === 'player'
 })
 const undoAt = computed(() => {
   const s = game.value
@@ -3030,6 +3037,54 @@ function pass(): void {
           var(--cycle-width)
       )
     );
+  }
+}
+.clash-undo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.clash-undo .sc-undo-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+}
+.sc-undo-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  filter: drop-shadow(0 1px 2px #000);
+}
+@container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
+  .clash-numbers {
+    --stat: clamp(1.15rem, 34cqmin, 2.1rem);
+    inset: 0.12rem 0.12rem auto;
+  }
+  .clash-stat {
+    font-size: clamp(0.85rem, 24cqmin, 1.5rem);
+  }
+  .clash-stat.is-attack i {
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.1em;
+    opacity: 0.3;
+  }
+  .clash-stat.is-attack span {
+    z-index: 1;
+  }
+  .clash-stat.is-life svg {
+    opacity: 0.7;
+  }
+  .clash-console-row:not(.is-over) .clash-undo {
+    flex: 0 0 2.75rem;
+  }
+  .clash-console-row .clash-pass {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.55rem;
+    font-size: 0.85rem;
+    box-shadow: inset 0 -3px 0 #0003;
   }
 }
 </style>

@@ -13,15 +13,16 @@
         <button type="button" autofocus @click="emit('close')">CLOSE</button>
       </header>
       <article v-for="team in teams" :key="team">
+        <p class="sc-power-blurb">{{ factionPower(team).blurb }}</p>
         <SlimeCityArtwork
-          :image-id="slimeArtId('crews', team)"
-          :alt="crew(team).name"
+          :image-id="slimeArtId('powers', team)"
+          :fallback-image-id="slimeArtId('crews', team)"
+          :alt="factionPower(team).name"
           compact
         />
         <div>
           <h3>{{ crew(team).name }}</h3>
-          <p>{{ crew(team).hook }}</p>
-          <b>{{ factionPower(team).symbol }} {{ factionPower(team).name }}</b>
+          <b>{{ factionPower(team).name }}</b>
           <p>{{ factionPower(team).text }}</p>
           <p>
             <strong>{{ charged ? 'OVERCHARGED NOW' : 'OVERCHARGE' }}:</strong>
@@ -108,8 +109,8 @@ function status(team: TeamId): string {
   if (props.game.victor) return 'Match finished.'
   if (!props.own) return 'Rival power: inspect only.'
   if (props.game.active !== props.side) return 'Available on your turn.'
-  if (props.game.phase !== 'play') return 'Available before you start fighting.'
   if (props.ready(team)) return 'Ready to activate.'
+  if (props.game.phase !== 'play') return 'Available before you start fighting.'
   const target = factionPower(team).target
   if (target !== 'none') {
     const targetSide =
@@ -165,6 +166,12 @@ function status(team: TeamId): string {
   margin-top: 0.8rem;
   padding-top: 0.8rem;
   border-top: 1px solid #586e68;
+}
+.sc-power-blurb {
+  grid-column: 1 / -1;
+  color: #b9cfc6;
+  font-size: 0.72rem;
+  font-style: italic;
 }
 .sc-power-content article > div {
   display: grid;

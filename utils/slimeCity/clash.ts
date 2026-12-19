@@ -4740,7 +4740,8 @@ export function canClashPower(
     clashPowerSpent(s, side, team) ||
     s.victor ||
     s.active !== side ||
-    s.phase !== 'play'
+    (s.phase !== 'play' &&
+      !(team === 'catgirls' && s.phase === 'attack' && s.cursor === 0))
   )
     return false
   const power = factionPower(team)

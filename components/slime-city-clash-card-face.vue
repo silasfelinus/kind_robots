@@ -139,12 +139,6 @@
       <em v-if="stageTitle && level > 1 && !iconOnly" class="ccf-stage">{{
         stageTitle
       }}</em>
-      <em
-        v-if="hasTap && !iconOnly"
-        class="ccf-tap"
-        data-testid="clash-card-tap"
-        >↷ SKIP STRIKE</em
-      >
     </span>
     <!--
       Silas, 2026-11-24 PT: "We need easier to read cards." Rules sit on a
@@ -278,8 +272,6 @@ import { useSlimeCityStore } from '~/stores/slimeCity'
 import { rarityOf } from '~/utils/slimeCity/progression'
 import { fusionRecipeOf } from '~/utils/slimeCity/fusionCards'
 import {
-  clashEvolutionChoice,
-  clashEvolutionStage,
   clashStageTitle,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
@@ -330,22 +322,6 @@ const fusionForm = computed(() => {
 const stageTitle = computed(() =>
   clashStageTitle(props.cardId, props.level, props.pick),
 )
-/**
- * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." A
- * card whose stage at this level carries a tap ability says so up front.
- */
-const hasTap = computed(() => {
-  if (card.value.kind !== 'creature') return false
-  const stages =
-    props.pick === undefined
-      ? (clashEvolutionChoice(props.cardId, props.level) ?? [
-          clashEvolutionStage(props.cardId, props.level),
-        ])
-      : [clashEvolutionStage(props.cardId, props.level, props.pick)]
-  return stages.some((stage) =>
-    stage?.abilities.some((ability) => ability.when === 'tap'),
-  )
-})
 function isTapLine(line: { label: boolean; text: string }[]): boolean {
   return line.some((part) => part.label && /^Skip strike\b/.test(part.text))
 }
@@ -772,18 +748,6 @@ const kind = computed(() =>
 }
 .ccf-line.is-tap .ccf-label {
   color: #d7ff89;
-}
-.ccf-tap {
-  padding: 0.8cqw 2.4cqw;
-  border-radius: 2.4cqw;
-  border: 1px solid #d7ff89;
-  background: #071a20e6;
-  color: #d7ff89;
-  font-size: 5.4cqw;
-  font-style: normal;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.15;
 }
 .ccf-label {
   font-weight: 900;

@@ -18,6 +18,7 @@ on:
           - pump-archives
           - lamplight
           - reservoir
+          - siphon
           - pagoda
           - bazaar
           - clock-spire

@@ -166,12 +166,15 @@ export function isCallVoice(value: unknown): value is ChatCallVoice {
   return CHAT_CALL_VOICES.some((voice) => voice.id === value)
 }
 
-/** The partner's saved call voice, or a steady pick from their key. */
+/** The partner's saved call voice, then their shared character voice, then a
+ * steady pick from their key. */
 export function callVoiceFor(
   key: string,
   saved: string | null | undefined,
+  shared?: string | null,
 ): ChatCallVoice {
   if (isCallVoice(saved)) return saved
+  if (isCallVoice(shared)) return shared
   let hash = 0
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return CHAT_CALL_VOICES[hash % CHAT_CALL_VOICES.length]!.id

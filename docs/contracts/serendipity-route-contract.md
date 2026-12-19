@@ -220,6 +220,35 @@ Scope changes and panel exit abort and clear private results. Live TLS/CORS,
 host provisioning, speech intent integration, metadata/folder search,
 document/archive formats and playback remain separate work.
 
+## Private media playback and reading (t-034)
+
+Tapping a Media result, or a typed or wake-word command such as "play music
+Fireflies", "read comic Saga", "show photos Beach" or "open movie Arrival",
+opens it in a collapsible private stage above the panels. A command plays only
+when exactly one file matches; otherwise the results stay on screen to pick
+from. Nothing plays until it is chosen. The stage is in-page only, with no
+sharing and no shell or app launch.
+
+Music and video use Holodeck's own playback grant (POST `/playback`, a
+five-minute Secure HttpOnly SameSite=Strict cookie scoped to the grant, renewed
+every four minutes, revoked on close). Grants need the media service on the
+same site as Kind Robots; when a HEAD probe shows the cookie is not usable, a
+file up to 96 MiB is read through the bearer `/content` range read into a
+private in-memory copy instead, and larger files explain why they cannot play.
+If the browser cannot decode the format, the user may ask for Holodeck's
+compatible audio or converted MP4 stream, which the media server limits itself.
+Images, PDF (up to 192 MiB), plain text and Markdown (shown as text) are read
+the same bearer way. CBZ comics and EPUB books are read page by page: only the
+ZIP directory and the requested member are fetched, with Holodeck's member
+rules re-checked. EPUB chapters render in a sandboxed frame with scripts,
+forms, embeds, links and remote loads removed and a `default-src 'none'`
+policy; images are inlined from the book itself. CBR and 3D models show a
+plain explanation. Next and previous move tracks, slides, pages or chapters;
+music queues the other tracks in the result list and can shuffle. Media volume
+drops while the companion speaks or the microphone hears speech. Account,
+role or maturity change, page exit, renewal failure or Holodeck's per-chunk
+recheck stops playback and releases the grant.
+
 ## Accepted chat receipt recovery (t-025)
 
 A confirmed TextJob receipt remains in memory for the requesting account and
@@ -249,3 +278,36 @@ parent IDs and a pinned catalog revision. The user can descend, return to a
 parent, or explicitly show that folder's direct files. No raw paths, recursive
 filesystem crawl, or automatic playback is performed by Serendipity. Invalid
 parent IDs, stale revisions, labels and page continuations fail closed.
+
+## GitHub habitat: guarded merges, fix requests and issues (t-039, t-040, t-041)
+
+The Operations GitHub habitat reads through the t-038 adapter and the existing
+server GITHUB_TOKEN and SERENDIPITY_GITHUB_REPOSITORIES allowlist; no new
+secret. Every write route requires a signed-in administrator JWT (no service
+keys or delegated credentials), an allowlisted repository and an explicit
+`confirmed: true` body after an in-page confirmation step.
+
+- `POST /api/serendipity/github/merge` re-reads the pull request, checks,
+  reviews and branch rules uncached. Immediate merge is sent only when the
+  adapter reads `ready`, protection is verified and the head equals
+  `expectedHeadSha`, and GitHub receives that SHA so a moved head is refused.
+  Auto-merge is offered only while the pull request is `pending`, protection is
+  verified with at least one required check and the repository allows it;
+  GitHub then enforces every required check and review. Merge queues, unknown
+  protection and disallowed methods are refused without sending anything. The
+  response is the GitHub receipt or failure; nothing bypasses protection.
+- `POST /api/serendipity/github/delegation` creates one AGENT Todo per
+  repository, pull request and head SHA (key `serendipity:github:<sha256>`),
+  owned by the requesting admin, carrying the repository, PR link, head SHA,
+  failing checks, conflict state, desired outcome and optional notes. Repeats
+  return the existing Todo. Conductor picks it up through the existing worker
+  dispatch queue; it follows the SERENDIPITY_AGENT_DISPATCH_ENABLED switch.
+  `GET` on the same path reports that Todo's status for the current head. The
+  browser never changes code.
+- `PATCH /api/serendipity/github/issue` edits title, body or labels, or closes
+  (completed / not planned) or reopens one issue. It compares the issue's
+  `updated_at` with `expectedUpdatedAt` and refuses a concurrent edit, never
+  touches comments, and returns GitHub's result. Master roadmap issues
+  (`[ROADMAP]` title, `roadmap` or `conductor:skip` label) are read-only here,
+  and these labels cannot be added. Closing an issue never marks a Conductor
+  task complete; Conductor's roadmap stays authoritative.

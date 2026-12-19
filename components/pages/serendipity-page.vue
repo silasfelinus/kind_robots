@@ -213,6 +213,7 @@
       <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
         {{ voice.lastError }}
       </p>
+      <SerendipityMediaStage v-if="mediaPlayer.active" />
       <div
         v-if="activePanel === 'chat'"
         class="serendipity-stage-grid min-h-0 flex-1"
@@ -240,9 +241,23 @@
           <div
             class="relative z-10 flex shrink-0 items-center justify-between gap-2 px-4 pt-4"
           >
-            <span class="rounded-xl bg-base-100/90 px-3 py-2 font-bold">{{
-              stageName
-            }}</span>
+            <div class="flex min-w-0 items-center gap-1">
+              <span
+                class="truncate rounded-xl bg-base-100/90 px-3 py-2 font-bold"
+                >{{ stageName }}</span
+              >
+              <button
+                v-if="!friend.active"
+                class="btn btn-ghost btn-xs bg-base-100/90"
+                type="button"
+                :aria-label="'Choose ' + companionShortName + '\'s voice'"
+                data-testid="serendipity-stage-voice"
+                @click="openCompanionVoice"
+              >
+                <Icon name="kind-icon:microphone" class="size-4" />
+                Voice
+              </button>
+            </div>
             <button
               v-if="friend.active?.canDrawAvatar"
               class="btn btn-ghost btn-xs bg-base-100/90"
@@ -730,7 +745,6 @@
               Refresh voices
             </button>
             <button
-              v-if="chat.mode === 'standard'"
               type="button"
               class="btn btn-outline btn-xs"
               :disabled="
@@ -743,7 +757,7 @@
               {{
                 replySpeech.loadingProfile
                   ? 'Loading profile…'
-                  : 'Use saved Serendipity voice'
+                  : 'Use saved ' + companionShortName + ' voice'
               }}
             </button>
             <p v-if="replySpeech.preference.voiceId" class="text-xs w-full">
@@ -1545,7 +1559,9 @@ import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfil
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
+import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
 import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
+import { mediaCommand } from '@/utils/serendipityMediaReader'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
@@ -1554,6 +1570,7 @@ import { mouthOpenness } from '@/utils/serendipityAudioVisemes'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
+import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
 import {
   SERENDIPITY_CHAT_PRESETS,
@@ -1578,6 +1595,7 @@ const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
 const chat = useSerendipityChatStore()
 const media = useSerendipityMediaStore()
+const mediaPlayer = useSerendipityMediaPlayerStore()
 const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
@@ -1596,6 +1614,15 @@ const companionPortrait = computed(() => {
     ? stageArt.images.sabrina || ''
     : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
 })
+const companionShortName = computed(() =>
+  isSabrina.value ? 'Sabrina' : 'Serendipity',
+)
+function openCompanionVoice() {
+  voiceProfiles.focusSubject(
+    assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
+  )
+  selectPanel('voices')
+}
 const friend = useChatFriendStore()
 const friendDock = useChatFriendDockStore()
 const friendWake = useChatFriendWakeStore()
@@ -1706,6 +1733,15 @@ function discoverMedia(text: string) {
   return true
 }
 
+function controlMedia(text: string) {
+  const command = mediaCommand(text)
+  if (!command || !allowed.value) return false
+  if (command.action !== 'play') return mediaPlayer.command(command.action)
+  selectPanel('media')
+  void media.findAndPlay({ query: command.query, kind: command.kind })
+  return true
+}
+
 function openVideoDraft(text: string) {
   const prompt = videoDraftIntent(text)
   if (!prompt || !allowed.value) return false
@@ -1720,6 +1756,10 @@ async function submitChat() {
     return
   }
   if (!chat.accepted && !chat.pending && discoverMedia(chatQuestion.value)) {
+    chatQuestion.value = ''
+    return
+  }
+  if (!chat.accepted && !chat.pending && controlMedia(chatQuestion.value)) {
     chatQuestion.value = ''
     return
   }
@@ -2061,6 +2101,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
   if (!viaSpeech && openVideoDraft(text)) return
   if (!viaSpeech && discoverMedia(text)) return
+  if (controlMedia(text)) return
   const chatIntent = text
     .trim()
     .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
@@ -2165,6 +2206,7 @@ onBeforeUnmount(() => {
   adding.value = false
   friend.closeThread()
   media.clear()
+  mediaPlayer.close()
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   document.removeEventListener('visibilitychange', cancelHiddenReply)

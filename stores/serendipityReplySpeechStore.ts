@@ -3,7 +3,10 @@ import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { performFetch } from '@/stores/utils'
-import { parseCharacterVoiceProfile } from '@/utils/characterVoiceProfile'
+import {
+  assistantVoiceSubject,
+  parseCharacterVoiceProfile,
+} from '@/utils/characterVoiceProfile'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import {
@@ -130,7 +133,6 @@ export const useSerendipityReplySpeechStore = defineStore(
     async function applySavedAssistantVoice() {
       if (
         !scope ||
-        scope.mode !== 'standard' ||
         !authorized(scope.mode) ||
         loadingProfile.value ||
         preparing.value ||
@@ -138,6 +140,8 @@ export const useSerendipityReplySpeechStore = defineStore(
       )
         return
       const expected = scope
+      const assistant = assistantVoiceSubject(expected.mode).id
+      const name = expected.mode === 'mature' ? 'Sabrina' : 'Serendipity'
       const turn = ++generation
       loadingProfile.value = true
       message.value = ''
@@ -151,7 +155,7 @@ export const useSerendipityReplySpeechStore = defineStore(
           userId: number
           profiles: unknown[]
         }>(
-          '/api/serendipity/voice-profiles?q=serendipity&page=0',
+          '/api/serendipity/voice-profiles?q=' + assistant + '&page=0',
           { cache: 'no-store', redirect: 'error' },
           1,
         )
@@ -167,19 +171,23 @@ export const useSerendipityReplySpeechStore = defineStore(
           .find(
             (entry) =>
               entry.subject.kind === 'assistant' &&
-              entry.subject.id === 'serendipity',
+              entry.subject.id === assistant,
           )
-        const tuning = savedAssistantDeviceVoice(profile, devices.value)
+        const tuning = savedAssistantDeviceVoice(
+          profile,
+          devices.value,
+          assistant,
+        )
         if (!tuning) {
           message.value =
-            'Save a compatible local device voice in Voice Profiles first.'
+            'Save a local device voice for ' + name + ' in Voices first.'
           return
         }
         preference.value = replyVoicePreference({
           ...preference.value,
           ...tuning,
         })
-        message.value = 'Saved voice and tuning applied to standard replies.'
+        message.value = 'Saved voice and tuning applied to ' + name + '.'
         save()
       } catch {
         if (current())

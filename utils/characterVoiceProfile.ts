@@ -1,3 +1,5 @@
+import { isCallVoice, type ChatCallVoice } from './chatFriendCall'
+
 export type VoiceSubject = {
   kind: 'bot' | 'character' | 'radio' | 'assistant'
   id: string
@@ -7,6 +9,7 @@ export type VoiceRights = 'original-synthetic' | 'consented' | 'licensed'
 
 export type VoiceEngine =
   | { kind: 'device'; voiceId: string }
+  | { kind: 'kokoro'; voiceId: ChatCallVoice }
   | { kind: 'openai'; voiceId: string }
   | {
       kind: 'qwen-custom'
@@ -73,7 +76,26 @@ export const CHARACTER_VOICE_PRESETS = {
     pitch: 0.85,
     direction: 'Measured, expressive storytelling.',
   },
+  cabaret: {
+    name: 'Cabaret',
+    rate: 0.95,
+    pitch: 0.9,
+    direction: 'Warm, wry, theatrical delivery.',
+  },
 } satisfies Record<string, VoicePreset>
+
+export const ASSISTANT_VOICE_IDS = ['serendipity', 'sabrina'] as const
+export type AssistantVoiceId = (typeof ASSISTANT_VOICE_IDS)[number]
+
+export function assistantVoiceSubject(mode: 'standard' | 'mature'): {
+  kind: 'assistant'
+  id: AssistantVoiceId
+} {
+  return {
+    kind: 'assistant',
+    id: mode === 'mature' ? 'sabrina' : 'serendipity',
+  }
+}
 
 export const QWEN_CUSTOM_SPEAKERS = [
   'Aiden',
@@ -149,6 +171,11 @@ function parseEngine(value: unknown): VoiceEngine {
     fields(row, ['kind', 'voiceId'])
     return { kind, voiceId: string(row.voiceId, 256) }
   }
+  if (kind === 'kokoro') {
+    fields(row, ['kind', 'voiceId'])
+    if (!isCallVoice(row.voiceId)) throw new Error('Unknown Kokoro voice')
+    return { kind, voiceId: row.voiceId }
+  }
   if (kind !== 'qwen-custom' && kind !== 'qwen-reference')
     throw new Error('Unsupported voice engine')
   const model = row.model
@@ -212,7 +239,10 @@ export function parseCharacterVoiceProfile(
   const id = string(subject.id, 100)
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(id))
     throw new Error('Invalid voice subject ID')
-  if (kind === 'assistant' && id !== 'serendipity')
+  if (
+    kind === 'assistant' &&
+    !ASSISTANT_VOICE_IDS.some((assistant) => assistant === id)
+  )
     throw new Error('Invalid assistant identity')
   const engine = parseEngine(row.engine)
   const profile: CharacterVoiceProfile = {
@@ -283,6 +313,12 @@ export function resolveCharacterVoice(
   if (valid.adapter && availability.adapterVerified?.(valid.adapter) !== true)
     return null
   return valid
+}
+
+export function profileCallVoice(
+  profile: CharacterVoiceProfile | null | undefined,
+): ChatCallVoice | null {
+  return profile?.engine.kind === 'kokoro' ? profile.engine.voiceId : null
 }
 
 export function voiceActingDirection(

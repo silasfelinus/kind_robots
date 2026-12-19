@@ -25,12 +25,13 @@ async function githubGet(
   path: string,
   token: string,
   acceptedStatuses: readonly number[] = [],
+  fresh = false,
 ): Promise<GithubPage> {
   const now = Date.now()
   const cached = cache.get(path)
-  if (cached && cached.expiresAt > now) return cached.page
+  if (!fresh && cached && cached.expiresAt > now) return cached.page
   const pending = inFlight.get(path)
-  if (pending) return pending
+  if (pending && !fresh) return pending
   if (now < cooldownUntil || inFlight.size >= MAX_IN_FLIGHT)
     throw new Error('GitHub operations temporarily unavailable.')
 
@@ -46,14 +47,7 @@ async function githubGet(
       },
     })
     if (!response.ok && !acceptedStatuses.includes(response.status)) {
-      if (
-        response.status === 429 ||
-        (response.status === 403 &&
-          response.headers.get('x-ratelimit-remaining') === '0')
-      ) {
-        const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000
-        cooldownUntil = Math.max(Date.now() + 60_000, reset || 0)
-      }
+      noteGithubRateLimit(response)
       throw new Error('GitHub operations temporarily unavailable.')
     }
 
@@ -71,12 +65,32 @@ async function githubGet(
     }
     return page
   })()
-  inFlight.set(path, request)
+  if (!fresh) inFlight.set(path, request)
   try {
     return await request
   } finally {
-    inFlight.delete(path)
+    if (inFlight.get(path) === request) inFlight.delete(path)
   }
+}
+
+export function forgetGithubCache(repo: string) {
+  for (const key of [...cache.keys()])
+    if (key.startsWith(`${repo}/`) || key === repo) cache.delete(key)
+}
+
+export function noteGithubRateLimit(response: Response) {
+  if (
+    response.status === 429 ||
+    (response.status === 403 &&
+      response.headers.get('x-ratelimit-remaining') === '0')
+  ) {
+    const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000
+    cooldownUntil = Math.max(Date.now() + 60_000, reset || 0)
+  }
+}
+
+export function githubCoolingDown() {
+  return Date.now() < cooldownUntil
 }
 
 type GithubLabel = string | { name?: string }
@@ -100,6 +114,7 @@ type GithubRow = {
   draft?: boolean
   pull_request?: unknown
   head?: { sha: string }
+  node_id?: string
   mergeable?: boolean | null
   mergeable_state?: string
 }
@@ -118,14 +133,26 @@ function logins(users: { login?: string }[] | undefined): string[] {
 
 const baseRefPattern = /^(?!.*\.\.)[A-Za-z0-9._/-]{1,255}$/
 
+export type IssueFilters = { labels: string[]; assignee: string | null }
+
 export async function githubOperationsList(
   repo: string,
   kind: 'pulls' | 'issues',
   page: number,
   token: string,
+  filters: IssueFilters = { labels: [], assignee: null },
 ) {
+  const filterQuery =
+    kind === 'issues'
+      ? (filters.labels.length
+          ? `&labels=${encodeURIComponent(filters.labels.join(','))}`
+          : '') +
+        (filters.assignee
+          ? `&assignee=${encodeURIComponent(filters.assignee)}`
+          : '')
+      : ''
   const result = await githubGet(
-    `${repo}/${kind}?state=open&per_page=25&page=${page}`,
+    `${repo}/${kind}?state=open&per_page=25&page=${page}${filterQuery}`,
     token,
   )
   if (!Array.isArray(result.body)) throw new Error('Invalid GitHub response.')
@@ -142,11 +169,16 @@ export async function githubOperationsList(
       labels: labelNames(row.labels),
       assignees: logins(row.assignees),
       comments: kind === 'issues' ? (row.comments ?? 0) : null,
+      roadmap:
+        kind === 'issues'
+          ? isRoadmapIssue(row.title, labelNames(row.labels))
+          : false,
     }))
   return {
     repo,
     kind,
     page,
+    filters: kind === 'issues' ? filters : null,
     rows,
     more: result.more,
     fetchedAt: result.fetchedAt,
@@ -157,8 +189,9 @@ export async function githubOperationsPull(
   repo: string,
   number: number,
   token: string,
+  fresh = false,
 ) {
-  const result = await githubGet(`${repo}/pulls/${number}`, token)
+  const result = await githubGet(`${repo}/pulls/${number}`, token, [], fresh)
   const row = result.body as GithubRow
   const headSha = row.head?.sha ?? ''
   if (!/^[a-f0-9]{40}$/i.test(headSha)) throw new Error('Invalid GitHub head.')
@@ -169,11 +202,23 @@ export async function githubOperationsPull(
     githubGet(
       `${repo}/commits/${headSha}/check-runs?per_page=100&filter=latest`,
       token,
+      [],
+      fresh,
     ),
-    githubGet(`${repo}/commits/${headSha}/status?per_page=100`, token),
-    githubGet(`${repo}/pulls/${number}/reviews?per_page=100`, token),
-    githubGet(`${repo}/rules/branches/${branch}?per_page=100`, token),
-    githubGet(`${repo}/branches/${branch}/protection`, token, [404]),
+    githubGet(
+      `${repo}/commits/${headSha}/status?per_page=100`,
+      token,
+      [],
+      fresh,
+    ),
+    githubGet(`${repo}/pulls/${number}/reviews?per_page=100`, token, [], fresh),
+    githubGet(
+      `${repo}/rules/branches/${branch}?per_page=100`,
+      token,
+      [],
+      fresh,
+    ),
+    githubGet(`${repo}/branches/${branch}/protection`, token, [404], fresh),
   ])
   const { checks, complete } = headCheckEvidence(
     headSha,
@@ -206,6 +251,7 @@ export async function githubOperationsPull(
     updatedAt: row.updated_at,
     createdAt: row.created_at ?? null,
     author: row.user?.login ?? null,
+    nodeId: typeof row.node_id === 'string' ? row.node_id : null,
     baseRef,
     headSha,
     checksComplete: complete,
@@ -235,15 +281,30 @@ export async function githubOperationsPull(
   }
 }
 
+export function isRoadmapIssue(title: string, labels: readonly string[]) {
+  return (
+    /\[ROADMAP\]/i.test(title) ||
+    labels.some((label) =>
+      ['roadmap', 'conductor:skip'].includes(label.toLowerCase()),
+    )
+  )
+}
+
+export function conductorTaskRefs(text: string): string[] {
+  return [...new Set(text.match(/\bt-\d{3,4}\b/g) ?? [])].slice(0, 20)
+}
+
 export async function githubOperationsIssue(
   repo: string,
   number: number,
   token: string,
+  fresh = false,
 ) {
-  const result = await githubGet(`${repo}/issues/${number}`, token)
+  const result = await githubGet(`${repo}/issues/${number}`, token, [], fresh)
   const row = result.body as GithubRow
   if (row.pull_request || typeof row.number !== 'number')
     throw new Error('Not a GitHub issue.')
+  const labels = labelNames(row.labels)
   return {
     repo,
     number: row.number,
@@ -252,12 +313,39 @@ export async function githubOperationsIssue(
     state: row.state ?? 'unknown',
     stateReason: row.state_reason ?? null,
     locked: row.locked === true,
-    labels: labelNames(row.labels),
+    labels,
+    roadmap: isRoadmapIssue(row.title, labels),
+    conductorTasks: conductorTaskRefs(`${row.title}\n${row.body ?? ''}`),
     assignees: logins(row.assignees),
     comments: row.comments ?? 0,
     author: row.user?.login ?? null,
     createdAt: row.created_at ?? null,
     updatedAt: row.updated_at,
     fetchedAt: result.fetchedAt,
+  }
+}
+
+export async function githubOperationsLabels(repo: string, token: string) {
+  const result = await githubGet(`${repo}/labels?per_page=100`, token)
+  if (!Array.isArray(result.body)) throw new Error('Invalid GitHub response.')
+  return {
+    repo,
+    labels: labelNames(result.body as GithubLabel[]),
+    more: result.more,
+    fetchedAt: result.fetchedAt,
+  }
+}
+
+export async function githubRepoMergeSettings(repo: string, token: string) {
+  const result = await githubGet(repo, token, [], true)
+  const body =
+    result.body && typeof result.body === 'object'
+      ? (result.body as Record<string, unknown>)
+      : {}
+  return {
+    squash: body.allow_squash_merge === true,
+    merge: body.allow_merge_commit === true,
+    rebase: body.allow_rebase_merge === true,
+    autoMerge: body.allow_auto_merge === true,
   }
 }

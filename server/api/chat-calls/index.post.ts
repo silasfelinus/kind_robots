@@ -14,8 +14,11 @@ import {
   requireChatFriendUser,
   threadPartnerRef,
 } from '@/server/utils/chatFriendService'
-import { publicCall, startCall } from '@/server/utils/chatFriendCallService'
-import { callVoiceFor } from '@/utils/chatFriendCall'
+import {
+  publicCall,
+  startCall,
+  threadCallVoice,
+} from '@/server/utils/chatFriendCallService'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -37,7 +40,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         call: publicCall(call, {
-          voice: callVoiceFor(thread.partnerKey, thread.callVoice),
+          voice: await threadCallVoice(thread),
           protectArt: false,
         }),
       },

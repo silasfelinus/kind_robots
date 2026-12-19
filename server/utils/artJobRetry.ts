@@ -11,6 +11,7 @@ import {
   buildKreaSemanticPrompt,
   rewriteKreaWorkflowPositivePrompt,
 } from '../../utils/kreaSemanticPrompt'
+import { asRecord } from '~/utils/artJobFields'
 
 export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 
@@ -23,11 +24,6 @@ const SEED_KEYS = new Set(['seed', 'noise_seed'])
 // Sourced from fluxTextEncoders so retry normalization follows the same
 // engine-specific encoder choice as fresh workflow builders. Kontext deliberately
 // uses a different T5 path from ordinary Flux after coloring-book/t-039.
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
-}
 
 function nextSeed(): number {
   return Math.floor(Math.random() * 2_147_483_647)

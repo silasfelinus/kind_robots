@@ -8,12 +8,7 @@ import {
 import prisma from '../../../../utils/prisma'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
-import {
-  decodeArtJobPayload,
-  parseArtJobPayload,
-  serializeArtJobPayload,
-  type ArtJobPayloadRecord,
-} from '../../../../utils/artJobPayload'
+import { decodeArtJobPayload, parseArtJobPayload, serializeArtJobPayload } from '../../../../utils/artJobPayload'
 import {
   applyArtJobOverrides,
   prepareArtJobRetryPayload,
@@ -32,6 +27,7 @@ import {
   buildKontextWorkflow,
   getKontextImageExtension,
 } from '../../../comfy/kontext/utils/workflow'
+import { asRecord } from '~/utils/artJobFields'
 
 type TrainerRedoMode = 'TEXT' | 'IMG2IMG'
 type TrainerRedoModel = 'SDXL' | 'KONTEXT'
@@ -43,11 +39,6 @@ type TrainerRedoBody = {
   sourceImageBase64?: string | null
   checkpointResourceId?: number | null
   checkpoint?: string | null
-}
-
-function asRecord(value: unknown): ArtJobPayloadRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as ArtJobPayloadRecord
 }
 
 function finiteNumber(value: unknown): number | undefined {

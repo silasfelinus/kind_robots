@@ -3,6 +3,7 @@ import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
+import { seconds } from '~/server/utils/artQueueTiming'
 
 // Temporary checkpoint review (conductor weird-humboldt t-043): live status,
 // image location and timings for a batch of ArtJobs. Render time runs from the
@@ -11,12 +12,6 @@ import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
 // each image comes with a short-lived signed thumbnail URL (this endpoint is
 // admin-only), and the page asks /api/art/image/:id for the full size.
 const MAX_IDS = 300
-
-function seconds(from?: Date | null, to?: Date | null): number | null {
-  if (!from || !to) return null
-  const value = (to.getTime() - from.getTime()) / 1000
-  return value >= 0 ? Math.round(value * 10) / 10 : null
-}
 
 export default defineEventHandler(async (event) => {
   try {

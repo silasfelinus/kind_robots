@@ -32,7 +32,7 @@ export type FolderSyncResult = {
   createdCollection: boolean
 }
 
-function labelFromSlug(slug: string): string {
+export function labelFromSlug(slug: string): string {
   return slug
     .split(/[-_]/)
     .filter(Boolean)

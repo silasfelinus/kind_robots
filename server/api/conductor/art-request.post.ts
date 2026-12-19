@@ -21,6 +21,7 @@ import {
   readGithubFile,
 } from '@/server/utils/githubFileContents'
 import { validateApiKey } from '@/server/utils/validateKey'
+import { titleFromSlug } from '~/server/utils/conductorArtPrompt'
 
 const GITHUB_API = 'https://api.github.com'
 const KIND_ROBOTS_REPO = 'silasfelinus/kind_robots'
@@ -149,14 +150,6 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80)
-}
-
-function titleFromSlug(slug: string): string {
-  return slug
-    .split('-')
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
 }
 
 function inferVariant(path: string, requested?: string): ArtVariant {

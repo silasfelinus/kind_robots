@@ -61,6 +61,7 @@ import {
   isDreamDerivativeArtPayload,
   derivativeCompletionAttemptMatches,
 } from '../../../../utils/dailyDreamDerivativeClaimContract'
+import { asRecord } from '~/utils/artJobFields'
 
 const MAX_ATTEMPTS = 3
 
@@ -76,18 +77,12 @@ type CompleteRequestBody = {
 }
 
 type RetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
-type JsonRecord = Record<string, unknown>
 
 type RetryMetadata = {
   mode: RetryMode
   sourceJobId: number | null
   rootJobId: number | null
   targetArtImageId: number | null
-}
-
-function asRecord(value: unknown): JsonRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as JsonRecord
 }
 
 function readRetry(payload: unknown): RetryMetadata | null {

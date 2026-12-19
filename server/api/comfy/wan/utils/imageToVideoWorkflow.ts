@@ -23,6 +23,7 @@ import {
   normalizeVideoOutputFormat,
   type VideoOutputFormat,
 } from '../../utils/videoOutput'
+import { resolveSeed } from '~/server/utils/comfyClient'
 
 export type ComfyWorkflow = Record<string, ComfyWorkflowNode>
 
@@ -154,14 +155,6 @@ export function resolveWanMode(
   if (input.mode === 'a14b' || input.mode === 'ti2v') return input.mode
   if (input.lastImageName?.trim()) return 'a14b'
   return WAN_DEFAULT_MODE
-}
-
-function resolveSeed(seed?: number | null): number {
-  if (typeof seed === 'number' && Number.isFinite(seed) && seed >= 0) {
-    return Math.floor(seed)
-  }
-
-  return Math.floor(Math.random() * 2_147_483_647)
 }
 
 // WAN wants a 4n+1 frame count. Round the requested seconds to the nearest

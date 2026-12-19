@@ -1,8 +1,7 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import { parseArtJobPayload } from './artJobPayload'
 import { forumAgentAuthorUpsertSql } from './agentForumPolicy'
-
-type JsonRecord = Record<string, unknown>
+import { asRecord } from '~/utils/artJobFields'
 
 export type ForumArtGenerationContext = {
   kind: 'forum-art'
@@ -34,12 +33,6 @@ type ForumCompletionTransaction = Pick<
 
 function asForumCompletionTransaction(tx: unknown): ForumCompletionTransaction {
   return tx as ForumCompletionTransaction
-}
-
-function asRecord(value: unknown): JsonRecord {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {}
 }
 
 function positiveInt(value: unknown): number | null {

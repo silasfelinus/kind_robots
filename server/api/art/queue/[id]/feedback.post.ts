@@ -13,6 +13,7 @@ import {
   parseArtJobPayload,
   serializeArtJobPayload,
 } from '../../../../utils/artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 type FeedbackSource = 'CURATOR' | 'HUMAN'
 type FeedbackVerdict = 'PROMOTE' | 'REVISE' | 'REJECT'
@@ -41,11 +42,6 @@ type FeedbackRecord = {
 
 const SOURCES = new Set<FeedbackSource>(['CURATOR', 'HUMAN'])
 const VERDICTS = new Set<FeedbackVerdict>(['PROMOTE', 'REVISE', 'REJECT'])
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as Record<string, unknown>
-}
 
 function sanitizeList(value: unknown): string[] {
   if (!Array.isArray(value)) return []

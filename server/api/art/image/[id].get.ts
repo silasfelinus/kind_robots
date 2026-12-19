@@ -6,7 +6,7 @@ import { errorHandler } from '../../../utils/error'
 import { validateApiKey } from '../../../utils/validateKey'
 import { userRoles } from '../../../utils/authUser'
 import { attachGalleryArchiveMediaPaths } from '~/server/utils/artGalleryArchiveMedia'
-import { canReadArtImage } from '~/server/utils/artImageAccess'
+import { canReadArtImage, readBoolean } from '~/server/utils/artImageAccess'
 import { matureHiddenFrom } from '~/server/utils/matureBarrier'
 import {
   isMaturityRestricted,
@@ -40,18 +40,6 @@ type FindSelectedArtImage = (args: {
   where: { id: number }
   select: Prisma.ArtImageSelect
 }) => Promise<ReadableArtImage | null>
-
-function readBoolean(value: unknown, fallback = false): boolean {
-  if (Array.isArray(value)) return readBoolean(value[0], fallback)
-  if (value == null) return fallback
-
-  const normalized = String(value).trim().toLowerCase()
-
-  if (['true', '1', 'yes', 'y', 'on'].includes(normalized)) return true
-  if (['false', '0', 'no', 'n', 'off'].includes(normalized)) return false
-
-  return fallback
-}
 
 // SYSTEM is treated as admin here (and only here) so internal render callbacks
 // can read any image. That extra grant is preserved; the ADMIN half now goes

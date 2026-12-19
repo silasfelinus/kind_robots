@@ -33,6 +33,7 @@
 import { DISTILLED_ENGINE_LIMITS } from './artPromptContract'
 import { inferQueuedArtEngine } from './artJobQueueSettings'
 import { parseArtJobPayload, type ArtJobPayloadRecord } from './artJobPayload'
+import { asRecord } from '~/utils/artJobFields'
 
 export type SamplerRepairEntry = {
   /** `payload.steps`, or `workflow.<nodeId>.inputs.cfg` — where the value lived. */
@@ -47,11 +48,6 @@ export type ArtJobSamplerRepairResult = {
   /** The model family the clamp was resolved against, for the audit record. */
   engine: string
   repairs: SamplerRepairEntry[]
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as Record<string, unknown>
 }
 
 function finiteNumber(value: unknown): number | null {

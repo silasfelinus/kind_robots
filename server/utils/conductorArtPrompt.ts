@@ -140,7 +140,7 @@ function promptContext(body: ArtPromptRequestBody, target: ArtPromptTarget): str
   return JSON.stringify(context, null, 2)
 }
 
-function titleFromSlug(slug: string): string {
+export function titleFromSlug(slug: string): string {
   return slug
     .split('-')
     .filter(Boolean)

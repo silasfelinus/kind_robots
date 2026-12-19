@@ -11,6 +11,7 @@ import {
   type ArtReferenceVisibility,
   type ArtFacetPromptEntry,
 } from '~/utils/artFacetPrompt'
+import { asRecord } from '~/utils/artJobFields'
 
 export type ArtFacetSnapshot = ArtFacetPromptEntry & {
   slug: string | null
@@ -20,12 +21,6 @@ export type ArtFacetSnapshot = ArtFacetPromptEntry & {
 }
 
 type JsonRecord = Record<string, unknown>
-
-function asRecord(value: unknown): JsonRecord {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : {}
-}
 
 export function normalizeArtFacetIds(value: unknown): number[] {
   if (!Array.isArray(value)) return []

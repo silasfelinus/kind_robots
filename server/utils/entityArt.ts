@@ -18,6 +18,7 @@ import {
   isLegacyGeneratedFacetPrompt,
   storedPromptIsCardCopy,
 } from '~/utils/facetVisualLanguage'
+import { asRecord } from '~/utils/artJobFields'
 
 export type EntityArtType =
   | 'bot'
@@ -310,12 +311,6 @@ export const ENTITY_FIELDS: Record<
 
 const IMAGE_API_PATTERN = /\/api\/art\/images\/(\d+)\/file/
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-}
 
 function positiveId(value: unknown, label: string): number {
   const id = Number(value)

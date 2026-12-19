@@ -5,18 +5,8 @@ import type {
   ColoringBookProductionData,
   ColoringBookVariant,
 } from '~/types/coloringBookStudio'
-import {
-  COLORING_BOOK_REF,
-  COLORING_BOOK_REPO,
-  COLORING_BOOK_ROOT,
-} from '@/server/utils/coloringBookStudio'
 import { capture, yamlValue } from './coloringBookYaml'
-
-function yamlNumber(value: string | null): number | null {
-  if (value === null) return null
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
-}
+import { historyScalar, rawAssetUrl, yamlNumber } from './coloringBookCoverState'
 
 function yamlBoolean(value: string | null): boolean {
   return value === 'true' || value === 'yes' || value === '1'
@@ -62,17 +52,6 @@ function historyBlocks(block: string, key: string): string[] {
     .filter((entry) => entry.startsWith('    - '))
 }
 
-function historyScalar(block: string, key: string): string | null {
-  const first = capture(
-    block,
-    new RegExp(`^    - ${key}:\\s*(.*?)\\s*$`, 'm'),
-  )
-  if (first !== undefined) return yamlValue(first)
-  return yamlValue(
-    capture(block, new RegExp(`^      ${key}:\\s*(.*?)\\s*$`, 'm')),
-  )
-}
-
 function historyList(block: string, key: string): string[] {
   const section = capture(
     block,
@@ -89,15 +68,6 @@ function historyList(block: string, key: string): string[] {
 
 function historyCount(block: string, key: string): number {
   return historyBlocks(block, key).length
-}
-
-function rawAssetUrl(path: string | null, bookSlug: string): string | null {
-  const clean = String(path || '').trim()
-  if (!clean || clean.includes(':') || clean.startsWith('user-attachment')) return null
-  const repoPath = clean.startsWith('projects/')
-    ? clean
-    : `${COLORING_BOOK_ROOT}/sets/${bookSlug}/${clean.replace(/^\.\//, '')}`
-  return `https://raw.githubusercontent.com/${COLORING_BOOK_REPO}/${COLORING_BOOK_REF}/${repoPath}`
 }
 
 function historyItems(

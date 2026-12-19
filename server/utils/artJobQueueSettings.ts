@@ -14,13 +14,9 @@
 // living apart from one keeps them testable in the workflow that gates every PR.
 import { assertArtPromptContract } from './artPromptContract'
 import { isAudioArtJobPayload } from '../../utils/artJobMedia'
+import { asRecord } from '~/utils/artJobFields'
 
 type JsonRecord = Record<string, unknown>
-
-function asRecord(value: unknown): JsonRecord {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return value as JsonRecord
-}
 
 function clean(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''

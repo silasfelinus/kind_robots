@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Fish {
   x: number
@@ -57,15 +58,10 @@ interface PointerState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let nextAmbientRippleAt = 0
 
 const fish: Fish[] = []
@@ -120,7 +116,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function fishCount(): number {
-  if (reducedMotion) return 2
+  if (canvasFx.reducedMotion) return 2
   return Math.round(Math.min(9, Math.max(4, (width * height) / 130000)))
 }
 
@@ -168,7 +164,7 @@ function recordVisit(px: number, py: number): void {
 
 function pickTarget(self: Fish): void {
   const margin = 24
-  const roll = reducedMotion ? 1 : Math.random()
+  const roll = canvasFx.reducedMotion ? 1 : Math.random()
 
   if (roll < 0.2 && fish.length > 1) {
     // Occasionally follow another fish rather than heading somewhere new.
@@ -257,23 +253,11 @@ function seedLeaves(): void {
   if (leaves.length > count) leaves.splice(count)
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -297,13 +281,16 @@ function spawnRipple(
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const now = performance.now()
   spawnRipple(point.x, point.y, 1, 1400, now)
 
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
   const attractRadius = 220
   for (const self of fish) {
@@ -314,39 +301,6 @@ function handlePointerDown(event: PointerEvent): void {
       self.resting = false
     }
   }
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  fish.forEach((self) => {
-    self.x *= scaleX
-    self.y *= scaleY
-    self.targetX *= scaleX
-    self.targetY *= scaleY
-  })
-  leaves.forEach((leaf) => {
-    leaf.baseX *= scaleX
-    leaf.baseY *= scaleY
-  })
-
-  seedFish()
-  seedLeaves()
 }
 
 function updateFish(self: Fish, delta: number, now: number): void {
@@ -370,10 +324,13 @@ function updateFish(self: Fish, delta: number, now: number): void {
       self.resting = true
       self.restUntil =
         now +
-        randomBetween(reducedMotion ? 2600 : 1200, reducedMotion ? 5200 : 3200)
+        randomBetween(
+          canvasFx.reducedMotion ? 2600 : 1200,
+          canvasFx.reducedMotion ? 5200 : 3200,
+        )
       recordVisit(self.x, self.y)
     } else if (distance > 1) {
-      const maxSpeed = reducedMotion ? 0.16 : usingFood ? 0.5 : 0.34
+      const maxSpeed = canvasFx.reducedMotion ? 0.16 : usingFood ? 0.5 : 0.34
       const pull = Math.min(1, distance / 80) * maxSpeed * delta
       self.vx += (dx / distance) * pull * 0.2
       self.vy += (dy / distance) * pull * 0.2
@@ -384,7 +341,7 @@ function updateFish(self: Fish, delta: number, now: number): void {
   }
 
   // Gentle avoidance: fish steer away from the pointer's "shadow" rather than through it.
-  if (pointer.active && !reducedMotion) {
+  if (pointer.active && !canvasFx.reducedMotion) {
     const distance = Math.hypot(pointer.x - self.x, pointer.y - self.y)
     const shadowRadius = 90
     if (distance < shadowRadius && distance > 2) {
@@ -397,7 +354,7 @@ function updateFish(self: Fish, delta: number, now: number): void {
   const speed = Math.hypot(self.vx, self.vy)
   const cap = self.resting
     ? 0.02
-    : reducedMotion
+    : canvasFx.reducedMotion
       ? 0.16
       : usingFood
         ? 0.5
@@ -422,7 +379,7 @@ function updateFish(self: Fish, delta: number, now: number): void {
 }
 
 function updateLeaf(leaf: Leaf, delta: number): void {
-  if (!reducedMotion) {
+  if (!canvasFx.reducedMotion) {
     leaf.driftPhase += delta * 0.006
   }
 
@@ -488,7 +445,7 @@ function drawFish(self: Fish): void {
 function drawLeaf(leaf: Leaf): void {
   if (!context) return
 
-  const bobY = reducedMotion ? 0 : Math.sin(leaf.driftPhase) * 3
+  const bobY = canvasFx.reducedMotion ? 0 : Math.sin(leaf.driftPhase) * 3
 
   context.save()
   context.translate(leaf.baseX + leaf.dispX, leaf.baseY + leaf.dispY + bobY)
@@ -543,78 +500,62 @@ function maybeSpawnAmbientRipple(now: number): void {
   )
   nextAmbientRippleAt =
     now +
-    (reducedMotion ? randomBetween(6000, 11000) : randomBetween(4000, 9000))
+    (canvasFx.reducedMotion
+      ? randomBetween(6000, 11000)
+      : randomBetween(4000, 9000))
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
-  const now = performance.now()
-
-  context.clearRect(0, 0, width, height)
-
-  maybeSpawnAmbientRipple(now)
-  drawRipples(now)
-
-  for (const leaf of leaves) updateLeaf(leaf, delta)
-  for (const leaf of leaves) drawLeaf(leaf)
-
-  for (const self of fish) updateFish(self, delta, now)
-  for (const self of fish) drawFish(self)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedFish()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  favorites = safeGetFavorites()
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  nextAmbientRippleAt = performance.now() + randomBetween(2000, 5000)
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  fish.length = 0
-  leaves.length = 0
-  ripples.length = 0
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    favorites = safeGetFavorites()
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    fish.forEach((self) => {
+      self.x *= scaleX
+      self.y *= scaleY
+      self.targetX *= scaleX
+      self.targetY *= scaleY
+    })
+    leaves.forEach((leaf) => {
+      leaf.baseX *= scaleX
+      leaf.baseY *= scaleY
+    })
+    seedFish()
+    seedLeaves()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    const now = performance.now()
+    context.clearRect(0, 0, width, height)
+    maybeSpawnAmbientRipple(now)
+    drawRipples(now)
+    for (const leaf of leaves) updateLeaf(leaf, delta)
+    for (const leaf of leaves) drawLeaf(leaf)
+    for (const self of fish) updateFish(self, delta, now)
+    for (const self of fish) drawFish(self)
+  },
+  start() {
+    nextAmbientRippleAt = performance.now() + randomBetween(2000, 5000)
+  },
+  motionChange: seedFish,
+  dispose() {
+    fish.length = 0
+    leaves.length = 0
+    ripples.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

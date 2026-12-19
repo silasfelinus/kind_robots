@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -72,15 +73,11 @@ const STARS: readonly [number, number, number][] = Array.from(
 )
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
 let scroll = 0
 let boost = 0
-let reducedMotion = false
 let lastClickTs = 0
 let lastPuffX = -1000
 let lastPuffY = -1000
@@ -102,19 +99,9 @@ function terrain(layer: Layer, u: number): number {
   return (a + b + c) / 1.7
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   if (!point) return
   if (Math.hypot(point.x - lastPuffX, point.y - lastPuffY) < PUFF_SPACING)
     return
@@ -125,24 +112,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
   lastClickTs = now
   boost = 1
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
 function drawLayer(layer: Layer, index: number): void {
@@ -231,7 +206,7 @@ function drawFrame(timestamp: number): void {
   context.fillRect(0, 0, width, height)
 
   for (const [sx, sy, size] of STARS) {
-    const twinkle = reducedMotion
+    const twinkle = canvasFx.reducedMotion
       ? 0.8
       : 0.55 + 0.45 * Math.sin(timestamp / 700 + sx * 40)
     context.fillStyle = `rgba(235, 240, 255, ${twinkle})`
@@ -288,58 +263,42 @@ function drawFrame(timestamp: number): void {
   context.fillRect(frame, frame, width - frame * 2, height - frame * 2.6)
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed)) / 1000
-
-  if (!reducedMotion) {
-    boost = Math.max(0, boost - BOOST_DECAY_PER_SEC * delta)
-    scroll += (BASE_SPEED + (BOOST_SPEED - BASE_SPEED) * boost) * delta
-    for (const puff of puffs) puff.alpha -= FOG_FADE_PER_SEC * delta
-    while (puffs.length && (puffs[0]?.alpha ?? 0) <= 0) puffs.shift()
-  }
-  drawFrame(timestamp)
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  if (reducedMotion) {
-    scroll = REDUCED_SCROLL
-    boost = 0
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    if (canvasFx.reducedMotion) scroll = REDUCED_SCROLL
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed)) / 1000
+    if (!canvasFx.reducedMotion) {
+      boost = Math.max(0, boost - BOOST_DECAY_PER_SEC * delta)
+      scroll += (BASE_SPEED + (BOOST_SPEED - BASE_SPEED) * boost) * delta
+      for (const puff of puffs) puff.alpha -= FOG_FADE_PER_SEC * delta
+      while (puffs.length && (puffs[0]?.alpha ?? 0) <= 0) puffs.shift()
+    }
+    drawFrame(timestamp)
+  },
+  motionChange() {
+    if (canvasFx.reducedMotion) {
+      scroll = REDUCED_SCROLL
+      boost = 0
+      puffs.length = 0
+    }
+  },
+  dispose() {
     puffs.length = 0
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  if (reducedMotion) scroll = REDUCED_SCROLL
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  puffs.length = 0
-  context = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

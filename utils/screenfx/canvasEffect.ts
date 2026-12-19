@@ -7,6 +7,8 @@ export type CanvasEffectOptions = {
   maxDt?: number
   context(value: CanvasRenderingContext2D | null): void
   ready?(): void
+  /** Runs just before the loop starts: at mount (`initial`) and when motion resumes. */
+  start?(initial: boolean): void
   resize(width: number, height: number): void
   frame(dt: number, timestamp: number): void
   still?(): void
@@ -65,6 +67,7 @@ export function useCanvasEffect(
       options.still()
     } else if (frameId === null) {
       lastFrame = 0
+      options.start?.(false)
       frameId = window.requestAnimationFrame(loop)
     }
   }
@@ -83,10 +86,10 @@ export function useCanvasEffect(
     context = canvas.getContext('2d', options.contextSettings)
     if (!context) return
     options.context(context)
-    options.ready?.()
-
     motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     reducedMotion = motionQuery.matches
+    options.ready?.()
+
     motionQuery.addEventListener('change', handleMotionChange)
 
     resizeObserver = new ResizeObserver(() => {
@@ -100,7 +103,10 @@ export function useCanvasEffect(
       window.addEventListener('pointerdown', pressPointer, { passive: true })
     resize()
     if (reducedMotion && options.still) options.still()
-    else frameId = window.requestAnimationFrame(loop)
+    else {
+      options.start?.(true)
+      frameId = window.requestAnimationFrame(loop)
+    }
   })
 
   onBeforeUnmount(() => {
@@ -115,6 +121,7 @@ export function useCanvasEffect(
   })
 
   return {
+    resize,
     get reducedMotion(): boolean {
       return reducedMotion
     },

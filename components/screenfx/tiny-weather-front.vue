@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type CellType = 'rain' | 'sun' | 'tornado'
 type CellPhase = 'forming' | 'active' | 'dissipating'
@@ -53,15 +54,10 @@ interface Spark {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 
 let width = 1
 let height = 1
-let reducedMotion = false
 let previousTimestamp = 0
 let currentScale = 1
 
@@ -95,11 +91,11 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function maxCells(): number {
-  return reducedMotion ? 3 : 6
+  return canvasFx.reducedMotion ? 3 : 6
 }
 
 function maxRaindrops(): number {
-  return reducedMotion ? 40 : 150
+  return canvasFx.reducedMotion ? 40 : 150
 }
 
 function computeScale(): number {
@@ -128,7 +124,7 @@ function phaseRadius(cell: WeatherCell): number {
 
 function pickCellType(): CellType {
   if (
-    !reducedMotion &&
+    !canvasFx.reducedMotion &&
     !cells.some((cell) => cell.type === 'tornado') &&
     Math.random() < 0.08
   ) {
@@ -273,7 +269,7 @@ function updateRaindrops(elapsed: number): void {
     }
   }
 
-  const fallScale = reducedMotion ? 0.5 : 1
+  const fallScale = canvasFx.reducedMotion ? 0.5 : 1
   raindrops = raindrops.filter((drop) => {
     const cell = cells.find((c) => c.id === drop.cellId)
     if (!cell) return false
@@ -284,7 +280,7 @@ function updateRaindrops(elapsed: number): void {
 
 function updateLeaves(elapsed: number): void {
   const tornado = cells.find((cell) => cell.type === 'tornado')
-  if (!tornado || reducedMotion) {
+  if (!tornado || canvasFx.reducedMotion) {
     if (leaves.length > 0) leaves = []
     return
   }
@@ -338,7 +334,7 @@ function updateSparks(elapsed: number): void {
 }
 
 function enforceReducedMotionCaps(): void {
-  if (!reducedMotion) return
+  if (!canvasFx.reducedMotion) return
 
   for (const cell of cells) {
     if (cell.type === 'tornado' && cell.phase !== 'dissipating') {
@@ -477,72 +473,12 @@ function render(): void {
   for (const spark of sparks) drawSpark(spark)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  currentScale = computeScale()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp
-    ? Math.min(100, timestamp - previousTimestamp)
-    : 16.67
-  previousTimestamp = timestamp
-
-  spawnCooldown -= elapsed
-  mergeCooldown -= elapsed
-  clickCooldown = Math.max(0, clickCooldown - elapsed)
-
-  updateCells(elapsed)
-
-  if (mergeCooldown <= 0) {
-    tryMergeOnce()
-    mergeCooldown = MERGE_CHECK_MS
-  }
-
-  const ambientCount = cells.filter((cell) => !cell.updraft).length
-  if (spawnCooldown <= 0 && ambientCount < maxCells()) {
-    spawnCell(false)
-    spawnCooldown = randomBetween(1800, 3400)
-  }
-
-  updateRaindrops(elapsed)
-  updateLeaves(elapsed)
-  updateSparks(elapsed)
-
-  render()
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const now = performance.now()
@@ -570,9 +506,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
   if (clickCooldown > 0) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   spawnCell(true, point.x, point.y)
@@ -580,56 +519,55 @@ function handlePointerDown(event: PointerEvent): void {
   clickCooldown = 900
 }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  enforceReducedMotionCaps()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-  enforceReducedMotionCaps()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  cells = []
-  raindrops = []
-  leaves = []
-  sparks = []
-  nextCellId = 1
-  spawnCooldown = 0
-  mergeCooldown = 0
-  clickCooldown = 0
-  previousTimestamp = 0
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    currentScale = computeScale()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp
+      ? Math.min(100, timestamp - previousTimestamp)
+      : 16.67
+    previousTimestamp = timestamp
+    spawnCooldown -= elapsed
+    mergeCooldown -= elapsed
+    clickCooldown = Math.max(0, clickCooldown - elapsed)
+    updateCells(elapsed)
+    if (mergeCooldown <= 0) {
+      tryMergeOnce()
+      mergeCooldown = MERGE_CHECK_MS
+    }
+    const ambientCount = cells.filter((cell) => !cell.updraft).length
+    if (spawnCooldown <= 0 && ambientCount < maxCells()) {
+      spawnCell(false)
+      spawnCooldown = randomBetween(1800, 3400)
+    }
+    updateRaindrops(elapsed)
+    updateLeaves(elapsed)
+    updateSparks(elapsed)
+    render()
+  },
+  start: enforceReducedMotionCaps,
+  motionChange: enforceReducedMotionCaps,
+  dispose() {
+    cells = []
+    raindrops = []
+    leaves = []
+    sparks = []
+    nextCellId = 1
+    spawnCooldown = 0
+    mergeCooldown = 0
+    clickCooldown = 0
+    previousTimestamp = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

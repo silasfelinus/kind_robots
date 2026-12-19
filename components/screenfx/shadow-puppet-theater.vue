@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 // A backlit paper screen where jointed shadow-puppet cutouts perform short
 // wordless vignettes (a bird released from a cage, a boat crossing choppy
@@ -137,15 +138,10 @@ const SCENERY_FILL = 'rgba(44, 30, 17, 0.5)'
 // ---- Mutable render state (fresh per mount) ------------------------------
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 let sceneTime = 0
 let vignetteIndex = 0
@@ -587,24 +583,12 @@ function drawHandShadow(): void {
   context.restore()
 }
 
-// ---- Pointer + resize plumbing ------------------------------------------
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -620,27 +604,13 @@ function advanceVignette(): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
   advanceVignette()
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  backlight.x = width * 0.5
-  backlight.y = height * 0.32
 }
 
 // ---- Main render loop -----------------------------------------------------
@@ -689,72 +659,45 @@ function renderReducedMotion(deltaMs: number): void {
   )
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const deltaMs = Math.min(48, Math.max(2, elapsed))
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    renderReducedMotion(deltaMs)
-  } else {
-    renderFullScene(deltaMs)
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  if (reducedMotion) {
-    pointer.active = false
-    handAlpha = 0
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
     backlight.x = width * 0.5
     backlight.y = height * 0.32
-  } else {
-    vignetteIndex = 0
-    vignetteElapsed = 0
-  }
-}
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
 
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const deltaMs = Math.min(48, Math.max(2, elapsed))
 
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
+    context.clearRect(0, 0, width, height)
 
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
+    if (canvasFx.reducedMotion) {
+      renderReducedMotion(deltaMs)
+    } else {
+      renderFullScene(deltaMs)
+    }
+  },
+  motionChange() {
+    if (canvasFx.reducedMotion) {
+      pointer.active = false
+      handAlpha = 0
+      backlight.x = width * 0.5
+      backlight.y = height * 0.32
+    } else {
+      vignetteIndex = 0
+      vignetteElapsed = 0
+    }
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

@@ -6,6 +6,7 @@ import {
 } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
+import { parseMetadata } from './lib/facetScriptTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -15,8 +16,6 @@ const prisma = new PrismaClient({
 })
 const apply = process.argv.includes('--apply')
 const BATCH_ID = '2026-08-01-catalog-directives-09'
-
-type JsonObject = Record<string, unknown>
 
 type MergeDefinition = {
   canonicalSlug: string
@@ -152,18 +151,6 @@ const NARRATIVE_TONES = [
   'tender',
   'whimsical-tone',
 ] as const
-
-function parseMetadata(value: string | null | undefined): JsonObject {
-  if (!value) return {}
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as JsonObject)
-      : {}
-  } catch {
-    return {}
-  }
-}
 
 function uniqueStrings(values: Array<string | null | undefined>): string[] {
   return [...new Set(values.filter((value): value is string => Boolean(value)))]

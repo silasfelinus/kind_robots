@@ -1,15 +1,14 @@
 // /utils/scripts/seedScenarioGenreFacetCatalog.ts
 import 'dotenv/config'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { PrismaClient } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { SCENARIO_CARDS } from './../../stores/helpers/scenarioCards'
-import { imageSrcToMediaPath, mediaAssetExists } from './mediaContractSource'
 import {
   normalizeFacetLookupKey,
   prepareUniqueFacetAliases,
 } from './../facetAliases'
+import { slugify } from './lib/facetScriptTools'
+import { clean, existingPublicImagePath } from './lib/facetSeedTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -30,41 +29,6 @@ type ScenarioGenreCandidate = {
   sourceRank: number
   aliases: Set<string>
   metadata: Record<string, unknown>
-}
-
-function clean(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 255)
-}
-
-async function existingPublicImagePath(value: unknown): Promise<{
-  imagePath?: string
-  requestedImagePath?: string
-}> {
-  const requestedImagePath = clean(value)
-  if (!requestedImagePath) return {}
-  if (!requestedImagePath.startsWith('/images/')) {
-    return { requestedImagePath }
-  }
-  // public/images/** is git-ignored and served from the media host, so a local
-  // existsSync check reports live art as missing in CI/production. Treat the
-  // asset as present if it exists locally OR on the media mount.
-  const exists =
-    existsSync(resolve(process.cwd(), 'public', requestedImagePath.slice(1))) ||
-    (await mediaAssetExists(imageSrcToMediaPath(requestedImagePath)))
-  return exists
-    ? { imagePath: requestedImagePath, requestedImagePath }
-    : { requestedImagePath }
 }
 
 async function collectScenarioGenreCandidates(): Promise<

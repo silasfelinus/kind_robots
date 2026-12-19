@@ -3,6 +3,7 @@ import 'dotenv/config'
 import { PrismaClient } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
+import { bestSourceRank, parseMetadata } from './lib/facetScriptTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -16,8 +17,6 @@ type MergeDefinition = {
   aliases: string[]
 }
 
-type JsonObject = Record<string, unknown>
-
 const MERGES: MergeDefinition[] = [
   {
     canonicalSlug: 'tardigrade',
@@ -25,18 +24,6 @@ const MERGES: MergeDefinition[] = [
     aliases: ['Water Bear'],
   },
 ]
-
-function parseMetadata(value: string | null | undefined): JsonObject {
-  if (!value) return {}
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as JsonObject)
-      : {}
-  } catch {
-    return {}
-  }
-}
 
 function mergedProfileMetadata(options: {
   canonicalMetadata?: string | null
@@ -52,13 +39,6 @@ function mergedProfileMetadata(options: {
     mergedDuplicateSlug: options.duplicateSlug,
     canonicalFacetId: options.canonicalId,
   })
-}
-
-function bestSourceRank(...values: Array<number | null | undefined>): number {
-  const ranks = values.filter(
-    (value): value is number => Number.isInteger(value) && Number(value) >= 0,
-  )
-  return ranks.length ? Math.min(...ranks) : 100
 }
 
 async function mergeDefinition(definition: MergeDefinition): Promise<object> {

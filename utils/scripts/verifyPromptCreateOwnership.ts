@@ -1,24 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { containsCode } from './lib/sourceText'
+import { forbidText, requireText } from './lib/sourceText'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 function read(path: string): string {
   return readFileSync(resolve(root, path), 'utf8')
-}
-
-function requireText(source: string, text: string, label: string): void {
-  if (!source.includes(text)) {
-    throw new Error(`${label}: expected to find ${JSON.stringify(text)}`)
-  }
-}
-
-function forbidText(source: string, text: string, label: string): void {
-  if (containsCode(source, text)) {
-    throw new Error(`${label}: forbidden text found ${JSON.stringify(text)}`)
-  }
 }
 
 const createRoute = read('server/api/prompts/index.post.ts')

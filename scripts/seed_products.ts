@@ -15,14 +15,8 @@
 
 import 'dotenv/config'
 import { fileURLToPath } from 'node:url'
-import { PrismaClient } from '../prisma/generated/prisma/client'
-import { createDatabaseAdapter } from '../server/utils/databaseAdapterConfig'
-
-function createSeedPrismaClient(): PrismaClient {
-  const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) throw new Error('DATABASE_URL is missing')
-  return new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) })
-}
+import type { PrismaClient } from '../prisma/generated/prisma/client'
+import { createSeedPrismaClient } from '../utils/scripts/lib/seedPrisma'
 
 type ProductSeed = {
   slug: string

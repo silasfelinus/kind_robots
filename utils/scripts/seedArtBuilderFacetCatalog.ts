@@ -11,6 +11,7 @@ import {
   prepareUniqueFacetAliases,
 } from './../facetAliases'
 import { imageSrcToMediaPath, mediaAssetExists } from './mediaContractSource'
+import { clean } from './lib/facetSeedTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -58,10 +59,6 @@ const FIELD_DEFINITIONS: Record<string, FieldDefinition> = {
     groupLabel: 'Art Moods',
     sourceRank: 8,
   },
-}
-
-function clean(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
 }
 
 function slugify(value: string): string {

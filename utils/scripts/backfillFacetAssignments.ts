@@ -31,6 +31,7 @@ import 'dotenv/config'
 import { PrismaClient } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
+import { splitScalar } from './lib/facetScriptTools'
 
 const databaseUrl: string = process.env.DATABASE_URL ?? ''
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -56,17 +57,6 @@ const BOT_FIELD_TAXONOMIES: Record<string, readonly string[]> = {
 // Narrative prose fields — never canonical concept references, excluded from
 // the scalar-assignment backfill (mirrors auditFacetCatalogData.ts).
 const PROSE_CHARACTER_FIELDS = new Set(['backstory', 'quirks'])
-
-function splitScalar(fieldKey: string, value: unknown): string[] {
-  if (typeof value !== 'string' || !value.trim()) return []
-  if (fieldKey === 'personality' || fieldKey === 'quirks' || fieldKey === 'genres') {
-    return value
-      .split(/\n---\n|\||\n|;|,/)
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-  }
-  return [value.trim()]
-}
 
 async function main(): Promise<void> {
   const [profiles, aliases, characterLinks, botLinks, scenarioLinks, characters, bots, scenarios] =

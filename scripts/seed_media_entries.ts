@@ -21,8 +21,8 @@ import 'dotenv/config'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, dirname } from 'node:path'
-import { PrismaClient, MediaType } from '../prisma/generated/prisma/client'
-import { createDatabaseAdapter } from '../server/utils/databaseAdapterConfig'
+import { MediaType } from '../prisma/generated/prisma/client'
+import { createSeedPrismaClient } from '../utils/scripts/lib/seedPrisma'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const DATA_PATH = join(SCRIPT_DIR, '..', 'data', 'media-entries.json')
@@ -100,12 +100,6 @@ function toCreateInput(entry: ImportedEntry) {
     notes: entry.notes,
     sourceFile: entry.sourceFile,
   }
-}
-
-function createSeedPrismaClient(): PrismaClient {
-  const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) throw new Error('DATABASE_URL is missing')
-  return new PrismaClient({ adapter: createDatabaseAdapter(databaseUrl) })
 }
 
 async function main() {

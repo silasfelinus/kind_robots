@@ -14,6 +14,7 @@ import {
   normalizeFacetLookupKey,
   prepareUniqueFacetAliases,
 } from './../facetAliases'
+import { clean, slugify } from './lib/facetSeedTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -37,21 +38,6 @@ type BotFacetCandidate = {
   sourceRank: number
   aliases: string[]
   metadata: Record<string, unknown>
-}
-
-function clean(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 220)
 }
 
 async function existingPublicImagePath(value: unknown): Promise<{

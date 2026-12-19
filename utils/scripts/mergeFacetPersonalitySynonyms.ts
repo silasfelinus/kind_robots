@@ -3,6 +3,7 @@ import 'dotenv/config'
 import { PrismaClient } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
+import { bestSourceRank, parseMetadata } from './lib/facetScriptTools'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -12,8 +13,6 @@ const prisma = new PrismaClient({
 })
 const apply = process.argv.includes('--apply')
 const BATCH_ID = '2026-08-01-personality-synonyms-04'
-
-type JsonObject = Record<string, unknown>
 
 type MergeDefinition = {
   canonicalSlug: string
@@ -48,25 +47,6 @@ const MERGES: readonly MergeDefinition[] = [
     aliases: ['Scattered'],
   },
 ]
-
-function parseMetadata(value: string | null | undefined): JsonObject {
-  if (!value) return {}
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as JsonObject)
-      : {}
-  } catch {
-    return {}
-  }
-}
-
-function bestSourceRank(...values: Array<number | null | undefined>): number {
-  const ranks = values.filter(
-    (value): value is number => Number.isInteger(value) && Number(value) >= 0,
-  )
-  return ranks.length ? Math.min(...ranks) : 100
-}
 
 function mergedMetadata(options: {
   canonicalMetadata?: string | null

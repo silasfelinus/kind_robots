@@ -8152,6 +8152,303 @@ export const WORLD_SEVEN: StageDef[] = [
   },
 ]
 
+/** Reservoir Assault (8-1) past the inherited basin and dam: a dam walk, a
+ * Gurgle lock climb, the intake grille midpoint with its pump gallery, a
+ * dam crest and the three-current crossing Test. */
+export const RESERVOIR_SPINE_END = 404
+export const RESERVOIR_BAY_WIDTH = 96
+export const RESERVOIR_DAM_WALK = [
+  [21, 19, 17, 19, 21],
+  [21, 18, 20, 17, 21],
+  [21, 19, 16, 18, 21],
+  [21, 20, 18, 16, 21],
+  [21, 17, 19, 17, 21],
+  [21, 19, 21, 18, 21],
+  [21, 18, 16, 19, 21],
+] as const
+export const RESERVOIR_DAM_CREST = [
+  [21, 19, 17, 18, 21],
+  [21, 18, 16, 18, 21],
+  [21, 17, 19, 16, 21],
+] as const
+const RESERVOIR_WALK_START = RESERVOIR_SPINE_END
+const RESERVOIR_LOCKS_START =
+  RESERVOIR_WALK_START + RESERVOIR_DAM_WALK.length * RESERVOIR_BAY_WIDTH
+
+/** The Gurgle locks, a Tideglass Marina remix: Gurgle waits in a rain
+ * barrel by a checkpoint, and three lock pools climb behind tall weirs
+ * against a westward current, so only a mounted launch from the waterline
+ * and a spout hop clear each one. A spillway steps back down. */
+const G = RESERVOIR_LOCKS_START
+export const RESERVOIR_GURGLE_LOCKS = {
+  barrel: { col: G + 3, row: 20 },
+  checkpoint: { col: G + 6, row: 20 },
+  pools: [
+    { from: G + 10, to: G + 21, surface: 21 },
+    { from: G + 25, to: G + 36, surface: 17 },
+    { from: G + 40, to: G + 51, surface: 13 },
+  ],
+  weirs: [
+    { from: G + 22, to: G + 24, floor: 17 },
+    { from: G + 37, to: G + 39, floor: 13 },
+    { from: G + 52, to: G + 54, floor: 9 },
+  ],
+  spillway: [
+    { to: G + 62, floor: 9 },
+    { to: G + 70, floor: 13 },
+    { to: G + 78, floor: 17 },
+  ],
+  /** The attract demo and clear-time pilot cannot ride Gurgle. */
+  pilotLedges: [
+    { row: 19, from: G + 13, to: G + 18 },
+    { row: 15, from: G + 28, to: G + 33 },
+    { row: 11, from: G + 43, to: G + 48 },
+  ],
+  push: -1,
+  end: G + 79,
+} as const
+const RESERVOIR_POOL_BED = 23
+
+/** Mid: the intake grille. Iron bars hang from a stone lintel over the dam
+ * yard and the midpoint flag stands beneath them. */
+const M = RESERVOIR_GURGLE_LOCKS.end
+export const RESERVOIR_INTAKE_GRILLE = {
+  from: M + 8,
+  to: M + 22,
+  lintel: 12,
+  bottom: 16,
+  checkpoint: { col: M + 15, row: 20 },
+  end: M + 32,
+} as const
+
+/** Sub: the pump gallery. A pipe in the grille yard drops into a sealed
+ * gallery of rising and falling pump plungers; tokens hang over each
+ * plunger's crest and a water heart waits on the far bracket. */
+const ROOM = M + 20
+export const RESERVOIR_PUMP_GALLERY = {
+  door: { col: M + 27, top: 19 },
+  left: ROOM,
+  right: ROOM + 46,
+  ceiling: 2,
+  floor: 10,
+  exit: { col: ROOM + 3, top: 8 },
+  plungers: [ROOM + 10, ROOM + 17, ROOM + 24, ROOM + 31, ROOM + 38],
+  plungerRow: 5,
+  bracket: { row: 5, from: ROOM + 42, to: ROOM + 45 },
+  heart: { col: ROOM + 44, row: 4 },
+} as const
+
+const RESERVOIR_CREST_START = RESERVOIR_INTAKE_GRILLE.end
+const RESERVOIR_BANK_START =
+  RESERVOIR_CREST_START + RESERVOIR_DAM_CREST.length * RESERVOIR_BAY_WIDTH
+
+/** Test: a crossing of three currents. A Tidecoat waits on the west bank by
+ * the last checkpoint; the flooded spillway channel beyond runs west, then
+ * east, then hard west. Cobalt stepping blocks rest the last current. */
+const B = RESERVOIR_BANK_START
+export const RESERVOIR_CROSSING = {
+  stair: [
+    { from: B + 6, to: B + 11, floor: 19 },
+    { from: B + 12, to: B + 17, floor: 17 },
+  ],
+  westBank: { from: B + 18, to: B + 29, floor: 15 },
+  checkpoint: { col: B + 20, row: 14 },
+  tidecoat: { col: B + 25, row: 14 },
+  from: B + 30,
+  to: B + 89,
+  surface: 15,
+  bands: [
+    { from: B + 30, to: B + 49, push: -1.6 },
+    { from: B + 50, to: B + 69, push: 1.2 },
+    { from: B + 70, to: B + 89, push: -2.2 },
+  ],
+  cobalt: [
+    { row: 15, from: B + 74, to: B + 76 },
+    { row: 15, from: B + 82, to: B + 84 },
+  ],
+  eastBank: { from: B + 90, to: B + 101, floor: 15 },
+  descent: [
+    { to: B + 107, floor: 17 },
+    { to: B + 113, floor: 19 },
+  ],
+  goal: { col: B + 126, row: 20 },
+  end: B + 132,
+} as const
+export const RESERVOIR_COLS = RESERVOIR_CROSSING.end
+
+function reservoirBayFloor(
+  bays: readonly (readonly number[])[],
+  start: number,
+  col: number,
+) {
+  const local = col - start
+  const bay = Math.floor(local / RESERVOIR_BAY_WIDTH)
+  const step = Math.min(4, Math.floor((local % RESERVOIR_BAY_WIDTH) / 20))
+  return bays[bay]?.[step] ?? 21
+}
+
+function reservoirBayCell(
+  bays: readonly (readonly number[])[],
+  start: number,
+  col: number,
+  row: number,
+  flags: readonly number[],
+): string {
+  const local = col - start
+  const bay = Math.floor(local / RESERVOIR_BAY_WIDTH)
+  const inBay = local % RESERVOIR_BAY_WIDTH
+  const floor = reservoirBayFloor(bays, start, col)
+  if (row === floor && bay % 3 === 2 && inBay >= 41 && inBay <= 54) return '<'
+  if (row >= floor) return '#'
+  if (row === floor - 1) {
+    if (flags.includes(bay) && inBay === 88) return 'K'
+    if (inBay % 20 === 6 || inBay % 20 === 9) return 'o'
+    if (bay % 3 === 0 && inBay === 52) return 'p'
+    if (bay % 3 === 1 && inBay === 46) return 'r'
+  }
+  if (inBay >= 25 && inBay <= 34) {
+    if (row === floor - 4) return '='
+    if (row === floor - 5 && inBay % 2 === 0) return 'o'
+  }
+  if (bay % 3 === 1 && inBay >= 65 && inBay <= 72) {
+    if (row === floor - 4) return 'B'
+    if (row === floor - 5 && inBay === 69) return 'j'
+  }
+  return '.'
+}
+
+function reservoirLocksColumn(col: number): {
+  floor: number
+  water?: number
+} {
+  const locks = RESERVOIR_GURGLE_LOCKS
+  const pool = locks.pools.find((p) => col >= p.from && col <= p.to)
+  if (pool) return { floor: RESERVOIR_POOL_BED, water: pool.surface }
+  const weir = locks.weirs.find((w) => col >= w.from && col <= w.to)
+  if (weir) return { floor: weir.floor }
+  const top = locks.weirs[locks.weirs.length - 1]!
+  const spill = locks.spillway.find((s) => col > top.to && col <= s.to)
+  if (spill) return { floor: spill.floor }
+  return { floor: 21 }
+}
+
+function reservoirLocksCell(col: number, row: number): string {
+  const locks = RESERVOIR_GURGLE_LOCKS
+  const { floor, water } = reservoirLocksColumn(col)
+  if (row >= floor) return '#'
+  if (water !== undefined && row >= water) return 'w'
+  if (col === locks.checkpoint.col && row === locks.checkpoint.row) return 'K'
+  for (const pool of locks.pools)
+    if (
+      row === pool.surface - 2 &&
+      [pool.from + 4, pool.from + 6, pool.from + 8].includes(col)
+    )
+      return 'o'
+  for (const weir of locks.weirs)
+    if (col === weir.from + 1 && row === weir.floor - 3) return 'o'
+  return '.'
+}
+
+function reservoirGalleryCell(col: number, row: number): string | undefined {
+  const g = RESERVOIR_PUMP_GALLERY
+  if (col < g.left || col > g.right || row < g.ceiling || row > g.floor)
+    return undefined
+  if (col === g.left || col === g.right || row === g.ceiling || row === g.floor)
+    return 'B'
+  if (col === g.exit.col && row >= g.exit.top) return 'E'
+  if (g.plungers.includes(col) && row === g.plungerRow) return 'P'
+  if (
+    row === g.plungerRow - 2 &&
+    g.plungers.some((p) => Math.abs(col - p) <= 1)
+  )
+    return 'o'
+  const b = g.bracket
+  if (row === b.row && col >= b.from && col <= b.to) return 'B'
+  if (col === g.heart.col && row === g.heart.row) return '+'
+  return '.'
+}
+
+function reservoirGrilleCell(col: number, row: number): string {
+  const g = RESERVOIR_INTAKE_GRILLE
+  const door = RESERVOIR_PUMP_GALLERY.door
+  if (row >= 21) return '#'
+  if (col === door.col && row >= door.top) return 'D'
+  if (col === g.checkpoint.col && row === g.checkpoint.row) return 'K'
+  if (row === g.lintel && col >= g.from && col <= g.to) return 'B'
+  if ((col === g.from || col === g.to) && row > g.lintel && row <= g.bottom)
+    return 'B'
+  if (row === g.lintel - 1 && col > g.from + 1 && col < g.to - 1 && col % 2)
+    return 'o'
+  return '.'
+}
+
+function reservoirCrossingCell(col: number, row: number): string {
+  const t = RESERVOIR_CROSSING
+  if (col === t.goal.col && row === t.goal.row) return 'G'
+  if (col === t.checkpoint.col && row === t.checkpoint.row) return 'K'
+  if (col === t.tidecoat.col && row === t.tidecoat.row) return '6'
+  let floor = 21
+  const stair = t.stair.find((s) => col >= s.from && col <= s.to)
+  if (stair) floor = stair.floor
+  else if (col >= t.westBank.from && col <= t.westBank.to)
+    floor = t.westBank.floor
+  else if (col >= t.from && col <= t.to) floor = RESERVOIR_POOL_BED
+  else if (col >= t.eastBank.from && col <= t.eastBank.to)
+    floor = t.eastBank.floor
+  else {
+    const step = t.descent.find(
+      (s, i) => col > (i ? t.descent[i - 1]!.to : t.eastBank.to) && col <= s.to,
+    )
+    if (step) floor = step.floor
+  }
+  if (row >= floor) return '#'
+  if (col >= t.from && col <= t.to) {
+    const band = t.bands.findIndex((b) => col >= b.from && col <= b.to)
+    if (row === t.surface + 2 && band === 0 && (col - t.from) % 4 === 2)
+      return 'o'
+    if (row === t.surface + 4 && band === 1 && (col - t.from) % 4 === 0)
+      return 'o'
+    return '.'
+  }
+  if (row === floor - 1 && col > t.eastBank.to && (col - t.from) % 5 === 0)
+    return 'o'
+  return '.'
+}
+
+function reservoirCell(col: number, row: number): string {
+  const gallery = reservoirGalleryCell(col, row)
+  if (gallery) return gallery
+  if (col < RESERVOIR_LOCKS_START)
+    return reservoirBayCell(
+      RESERVOIR_DAM_WALK,
+      RESERVOIR_WALK_START,
+      col,
+      row,
+      [3],
+    )
+  if (col < RESERVOIR_GURGLE_LOCKS.end) return reservoirLocksCell(col, row)
+  if (col < RESERVOIR_INTAKE_GRILLE.end) return reservoirGrilleCell(col, row)
+  if (col < RESERVOIR_BANK_START)
+    return reservoirBayCell(
+      RESERVOIR_DAM_CREST,
+      RESERVOIR_CREST_START,
+      col,
+      row,
+      [1],
+    )
+  return reservoirCrossingCell(col, row)
+}
+
+function reservoirAssaultRows(spine: string[]): string[] {
+  return spine.map(
+    (line, row) =>
+      line.replace('G', '.') +
+      Array.from({ length: RESERVOIR_COLS - RESERVOIR_SPINE_END }, (_, i) =>
+        reservoirCell(RESERVOIR_SPINE_END + i, row),
+      ).join(''),
+  )
+}
+
 export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-1',
@@ -8177,7 +8474,20 @@ export const WORLD_EIGHT: StageDef[] = [
       { from: 99, to: 105, top: 18, bottom: 22 },
       { from: 106, to: 119, top: 14, bottom: 22 },
       { from: 120, to: 131, top: 20, bottom: 22 },
+      {
+        from: RESERVOIR_CROSSING.from,
+        to: RESERVOIR_CROSSING.to,
+        top: RESERVOIR_CROSSING.surface,
+        bottom: RESERVOIR_POOL_BED - 1,
+      },
     ],
+    gurgleBarrel: { ...RESERVOIR_GURGLE_LOCKS.barrel },
+    pilotLedges: RESERVOIR_GURGLE_LOCKS.pilotLedges.map((ledge) => ({
+      ...ledge,
+    })),
+    pistonPhases: Object.fromEntries(
+      RESERVOIR_PUMP_GALLERY.plungers.map((col, i) => [col, i * 44]),
+    ),
     currents: [
       { from: 99, to: 105, top: 18, bottom: 22, push: -0.8 },
       { from: 106, to: 112, top: 14, bottom: 22, push: 1.1 },
@@ -8187,9 +8497,24 @@ export const WORLD_EIGHT: StageDef[] = [
       // a Tidecoat swimmer is carried in easily and must swim the stroke
       // (2.8) against the pull to get back out.
       { from: 120, to: 131, top: 20, bottom: 22, push: 2.2 },
+      ...RESERVOIR_GURGLE_LOCKS.pools.map((pool) => ({
+        from: pool.from,
+        to: pool.to,
+        top: pool.surface - 1,
+        bottom: RESERVOIR_POOL_BED - 1,
+        push: RESERVOIR_GURGLE_LOCKS.push,
+      })),
+      ...RESERVOIR_CROSSING.bands.map((band) => ({
+        ...band,
+        top: RESERVOIR_CROSSING.surface - 1,
+        bottom: RESERVOIR_POOL_BED - 1,
+      })),
     ],
-    switchBlocks: [{ chapel: '4-c', row: 17, from: 99, to: 105 }],
-    rows: [
+    switchBlocks: [
+      { chapel: '4-c', row: 17, from: 99, to: 105 },
+      ...RESERVOIR_CROSSING.cobalt.map((rest) => ({ chapel: '4-c', ...rest })),
+    ],
+    rows: reservoirAssaultRows([
       '....................................................................................................................................................................................................................................................................................................................................................................................................................',
       '.................................................................................................................................................................................................BBBBBBBBBBBBB......................................................................................................................................................................................................',
       '.................................................................................................................................................................................................B...........B...............................oooo.......................Q..................................................................Q...................................Q....................................',
@@ -8214,7 +8539,7 @@ export const WORLD_EIGHT: StageDef[] = [
       '###################################################################################################...............................*.################################################################################################################################################################################################################################################################################',
       '###################################################################################################.................................################################################################################################################################################################################################################################################################################',
       '####################################################################################################################################################################################################################################################################################################################################################################################################################',
-    ],
+    ]),
   },
   {
     code: '8-2',

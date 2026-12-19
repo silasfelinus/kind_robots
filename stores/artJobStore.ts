@@ -504,6 +504,25 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     }
   }
 
+  // Read a second page without changing the queue's active filter or pager.
+  async function fetchDonePage(page: number) {
+    const params = new URLSearchParams({
+      status: 'DONE',
+      page: String(page),
+      pageSize: '12',
+    })
+    if (state.jobMaturityFilter !== 'all')
+      params.set('maturity', state.jobMaturityFilter)
+
+    const res = await performFetch<{
+      jobs: ArtJobRecord[]
+      pagination: ArtJobPagination
+    }>(`/api/art/queue?${params.toString()}`)
+    if (!res.success || !res.data) throw new Error('Failed to load Done jobs.')
+    cachePublicImageUrls(res.data.jobs)
+    return res.data
+  }
+
   function loadQueuePanels(): void {
     if (!import.meta.client) return
     try {
@@ -880,6 +899,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     stopQueueBadgePolling,
     fetchUptime,
     fetchJobs,
+    fetchDonePage,
     fetchRunningJobs,
     loadQueuePanels,
     setQueuePanelOpen,

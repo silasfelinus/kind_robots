@@ -400,7 +400,7 @@
         <h3>{{ lab.team.name }}</h3>
         <button type="button" @click="powerDialog?.close()">CLOSE</button>
       </div>
-      <p>{{ lab.team.hook }}</p>
+      <p class="vs-power-blurb">{{ power.blurb }}</p>
       <section class="vs-power">
         <span class="vs-label">SIGNATURE POWER · ONCE PER MATCH</span>
         <SlimeCityArtwork
@@ -411,8 +411,7 @@
         />
         <h3>{{ power.name }}</h3>
         <p>{{ power.text }}</p>
-        <p>{{ powerAdvice[lab.activeTeam] }}</p>
-        <p>Use during your card-play phase. It does not spend a card play.</p>
+        <small>No card play spent.</small>
         <p><b>OVERCHARGED:</b> {{ power.overcharge }}</p>
         <small>{{ OVERCHARGE_RULE }}</small>
       </section>
@@ -579,19 +578,6 @@ const requested = ref<number[]>([])
 
 const power = computed(() => factionPower(lab.activeTeam))
 const powerImage = computed(() => slimeArtId('powers', lab.activeTeam))
-const powerAdvice: Record<TeamId, string> = {
-  catgirls:
-    'The lab never taught you to stay down. Build a wounded lineup, then heal it and let your newest recruits join the attack immediately.',
-  bloodfairies:
-    'Turn the whole street into a stage. Fill your alleys before the encore so every fighter benefits from the power boost.',
-  ironjaw:
-    'Clock in, lock shields. Raise the wall before a dangerous enemy round to keep your frontline alive.',
-  riot: 'The grand finale is never subtle. Save your fireworks for a crowded rival board to damage as many enemies as possible.',
-  undertow:
-    'One shot from the drainage tunnels can silence a dangerous rival. Aim at a key fighter whose armor would otherwise protect it.',
-  exchange:
-    'The ledger always balances in your favor. Collect when your boss is wounded to get both the healing and the rival life loss.',
-}
 const activeGames = computed(() =>
   pvp.games
     .filter((game) => game.stage === 'waiting' || game.stage === 'battle')
@@ -1702,5 +1688,10 @@ onMounted(() => {
     width: 4rem;
     height: 5.5rem;
   }
+}
+.vs-power-blurb {
+  color: #b9cfc6;
+  font-size: 0.72rem;
+  font-style: italic;
 }
 </style>

@@ -379,7 +379,8 @@
                   <b
                     class="is-attack"
                     :aria-label="unit(side, lane)!.power + ' attack'"
-                    >⚔ {{ unit(side, lane)!.power }}</b
+                    ><i aria-hidden="true">⚔</i
+                    ><span>{{ unit(side, lane)!.power }}</span></b
                   >
                   <i
                     class="scpvp-level"
@@ -395,7 +396,8 @@
                           unit(side, lane)!.hp * 3 <= unit(side, lane)!.maxHp,
                       }"
                       :aria-label="unit(side, lane)!.hp + ' life'"
-                      >♥ {{ unit(side, lane)!.hp }}</b
+                      ><i aria-hidden="true">♥</i
+                      ><span>{{ unit(side, lane)!.hp }}</span></b
                     >
                     <SlimeCityArmorStat
                       :armor="unit(side, lane)!.armor"
@@ -447,7 +449,10 @@
               >
             </button>
           </div>
-          <div class="scpvp-midline">
+          <div
+            class="scpvp-midline"
+            :class="{ essential: tickerWarn || !!powerArmed }"
+          >
             <p
               class="scpvp-ticker"
               :class="{ warn: tickerWarn }"
@@ -602,7 +607,14 @@
             data-testid="slime-pvp-takeback"
             @click="takeBack"
           >
-            ↶ <span>BACK</span>
+            <SlimeCityArtwork
+              :image-id="slimeArtId('ui', 'card-back')"
+              alt=""
+              class="sc-undo-art"
+              compact
+            />
+            <Icon name="kind-icon:undo" class="sc-undo-icon" />
+            <span>UNDO</span>
           </button>
           <div
             v-if="choiceStages && selectedCard"
@@ -1123,7 +1135,7 @@ const pinnedProwl = computed(() => {
     }))
 })
 function powerReady(team: TeamId): boolean {
-  if (!canPlay.value || !view.value) return false
+  if (!canAct.value || !view.value) return false
   return lanes.some((lane) =>
     canClashPower(view.value!, seat.value, lane, team),
   )
@@ -1302,8 +1314,7 @@ const ticker = computed(() => {
     return board.value.hand.length
       ? 'Rival’s turn. Your next hand is ready.'
       : 'Rival’s turn.'
-  if (sweeping.value || board.value.phase === 'attack')
-    return 'Each fighter strikes across its alley; an open alley hits the boss.'
+  if (sweeping.value || board.value.phase === 'attack') return ''
   if (powerArmed.value) return 'Tap a glowing alley to aim your faction power.'
   const id = selectedCard.value
   if (id) {
@@ -3258,6 +3269,80 @@ watch(
     width: 100%;
     height: 100%;
     aspect-ratio: auto;
+  }
+}
+.scpvp-stats b i {
+  font-style: normal;
+  margin-right: 0.15em;
+}
+.scpvp-takeback {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sc-undo-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+}
+.sc-undo-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  filter: drop-shadow(0 1px 2px #000);
+}
+@media (max-width: 690px) {
+  .scpvp-midline:not(.essential) {
+    display: none;
+  }
+  .scpvp-midline {
+    min-height: 0;
+  }
+  .scpvp-stats b {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-width: 1.3rem;
+    padding: 0.12rem 0.15rem;
+    font-size: clamp(0.74rem, 3vw, 1.1rem);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px #000;
+  }
+  .scpvp-stats b i {
+    position: absolute;
+    z-index: -1;
+    margin: 0;
+    font-size: 1.2em;
+    opacity: 0.35;
+  }
+  .scpvp-defense {
+    --sc-armor-size: 0.95rem;
+    gap: 0.08rem;
+  }
+  .scpvp-console {
+    align-items: center;
+    gap: 0.2rem;
+  }
+  .scpvp-takeback {
+    justify-content: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2rem;
+  }
+  .scpvp-fight {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.4rem;
+    border: 1px solid #e3ff9e;
+    border-radius: 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 -3px 0 #0003;
+  }
+  .scpvp-auto-advance {
+    font-size: 0.65rem;
+    white-space: nowrap;
   }
 }
 </style>

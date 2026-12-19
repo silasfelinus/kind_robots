@@ -9,7 +9,13 @@
     data-testid="slime-faction-power-button"
     @click="emit('open')"
   >
-    <span aria-hidden="true">{{ power.symbol }}</span>
+    <SlimeCityArtwork
+      :image-id="slimeArtId('powers', team)"
+      :fallback-image-id="slimeArtId('crews', team)"
+      :alt="power.name"
+      class="sc-faction-art"
+      compact
+    />
     <small>{{ spent ? 'USED' : charged ? 'CHARGED' : 'POWER' }}</small>
   </button>
 </template>
@@ -21,6 +27,7 @@ import {
   clashPowerSpent,
   type ClashState,
 } from '~/utils/slimeCity/clash'
+import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import type { Side } from '~/utils/slimeCity/prototypes'
 
@@ -50,9 +57,11 @@ const description = computed(
 <style scoped>
 .sc-faction-button {
   display: grid;
-  place-content: center;
+  position: relative;
+  overflow: hidden;
+  place-items: center;
   flex: 0 0 auto;
-  min-width: 2.75rem;
+  width: 3.1rem;
   min-height: 2.75rem;
   padding: 0.15rem 0.25rem;
   border: 1px solid #a6df78;
@@ -62,12 +71,20 @@ const description = computed(
   line-height: 1;
   cursor: pointer;
 }
-.sc-faction-button span {
-  font-size: 1.3rem;
+.sc-faction-art {
+  position: absolute;
+  inset: 0;
 }
 .sc-faction-button small {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  padding: 0.15rem 0;
+  background: #101a20d9;
+  color: #f4ffd0;
   font-size: 0.48rem;
   font-weight: 900;
+  text-align: center;
 }
 .sc-faction-button.charged {
   color: #fff7b0;

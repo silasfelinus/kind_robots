@@ -8,6 +8,7 @@ export type PowerTarget = 'own' | 'enemy' | 'none'
 export interface FactionPower {
   team: TeamId
   name: string
+  blurb: string
   /** Rules text: exactly what the code in clash.ts does. */
   text: string
   target: PowerTarget
@@ -26,9 +27,10 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   catgirls: {
     team: 'catgirls',
     name: 'NINE LIVES',
+    blurb: 'Escaped lab cats with claws and second chances.',
     // +2/+3 until slime-city/t-058 (2026-11-11 PT): Catgirls were the low crew
     // in the constructed field (0.433-0.463 on seed families 0-3).
-    text: 'Every fighter you have returns to full life, shakes off its stun, gains +3 power this round and may strike this turn, even if it just landed.',
+    text: 'Before the first strike, heal and unstun every fighter on your board, grant +3 power this round, and let new recruits strike. Play your fighters first.',
     target: 'none',
     symbol: '🐾',
     amount: [3, 4],
@@ -37,6 +39,7 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   bloodfairies: {
     team: 'bloodfairies',
     name: 'MOSH PIT',
+    blurb: 'Punk bloodfairies who turn chaos into music.',
     text: 'Every fighter you have gains +3 power until the round ends.',
     target: 'none',
     symbol: '🦇',
@@ -46,6 +49,7 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   ironjaw: {
     team: 'ironjaw',
     name: 'UNION WALL',
+    blurb: 'Chrome-jawed lizards who stand together.',
     text: 'Every fighter you have gains +2 armor until your next turn.',
     target: 'none',
     symbol: '🛡',
@@ -55,6 +59,7 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   riot: {
     team: 'riot',
     name: 'FUSE BOX',
+    blurb: 'Glam anarchists with an explosive finale.',
     text: 'Deal 3 damage to every rival fighter.',
     target: 'none',
     symbol: '💥',
@@ -64,6 +69,7 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   undertow: {
     team: 'undertow',
     name: 'SEWER SNIPE',
+    blurb: 'Silent hunters beneath the streets.',
     text: 'Deal 5 damage to a rival fighter, ignoring armor, and stun it.',
     target: 'enemy',
     symbol: '🎯',
@@ -73,6 +79,7 @@ export const FACTION_POWERS: Record<TeamId, FactionPower> = {
   exchange: {
     team: 'exchange',
     name: 'CALL IN THE DEBT',
+    blurb: 'Occult brokers who never forget a debt.',
     // 5/8 until slime-city/t-057 (2026-11-11 PT): Exchange scored 0.59-0.61
     // across the constructed field in five seed families. 4/7 holds it at
     // 0.55-0.57 on four held-out families, starters 47.5% -> 45.8%.

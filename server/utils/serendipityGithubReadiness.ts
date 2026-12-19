@@ -1,10 +1,5 @@
 export type PullReadiness =
-  | 'draft'
-  | 'conflict'
-  | 'pending'
-  | 'failed'
-  | 'ready'
-  | 'unknown'
+  'draft' | 'conflict' | 'pending' | 'failed' | 'ready' | 'unknown'
 
 export type HeadCheck = {
   name: string

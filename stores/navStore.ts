@@ -180,6 +180,22 @@ export const useNavStore = defineStore('navStore', () => {
     return registerPageBar(consoleTheme, false)
   }
 
+  const pageHomes = shallowRef<
+    { path: string; label: string; open: () => void }[]
+  >([])
+
+  function registerPageHome(path: string, label: string, open: () => void) {
+    const entry = { path, label, open }
+    pageHomes.value = [...pageHomes.value, entry]
+    return () => {
+      pageHomes.value = pageHomes.value.filter((home) => home !== entry)
+    }
+  }
+
+  function getPageHome(path: string) {
+    return pageHomes.value.findLast((home) => home.path === path)
+  }
+
   const pageHelps = shallowRef<
     { id: number; label: string; open: () => void }[]
   >([])
@@ -573,6 +589,8 @@ export const useNavStore = defineStore('navStore', () => {
     consoleTheme,
     registerPageBar,
     registerConsoleTheme,
+    registerPageHome,
+    getPageHome,
     pageHelpLabel,
     registerPageHelp,
     releasePageHelp,

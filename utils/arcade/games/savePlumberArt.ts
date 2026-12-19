@@ -3,6 +3,7 @@ import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
   COTTONGEAR_LOOP,
   LAUNDRY_LINE_LEAP,
+  BAZAAR_SPINE,
   LAUNDRY,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
@@ -90,6 +91,7 @@ import {
 import {
   BLUEBELL_GEN2_ART,
   LAUNDRY_DELIVERY_CANDIDATES,
+  BAZAAR_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
@@ -181,6 +183,24 @@ export function clockSpireHandSlot(
   const w = length / (1 - pivot)
   const h = Math.min(28, w / Math.max(1, aspect))
   return { angle: Math.atan2(dy, dx), x: -w * pivot, y: -h / 2, w, h }
+}
+
+export const BAZAAR_ART = {
+  lanternRow: BAZAAR_DELIVERY_CANDIDATES.bazaarLanternRow.path,
+  tradeStalls: BAZAAR_DELIVERY_CANDIDATES.bazaarTradeStalls.path,
+  drainGrate: BAZAAR_DELIVERY_CANDIDATES.bazaarDrainGrate.path,
+  foldedStall: BAZAAR_DELIVERY_CANDIDATES.bazaarFoldedStall.path,
+} as const
+
+export function bazaarArt(code: string) {
+  return code === '7-3' ? BAZAAR_ART : null
+}
+
+/** Only the Lantern Row approach receives the market skyline. */
+export function bazaarLanternFade(code: string, col: number) {
+  if (code !== '7-3') return null
+  const alpha = Math.max(0, Math.min(0.8, (BAZAAR_SPINE - col) / 12))
+  return alpha > 0 ? { over: BAZAAR_ART.lanternRow, alpha } : null
 }
 
 export const LAUNDRY_ART = {

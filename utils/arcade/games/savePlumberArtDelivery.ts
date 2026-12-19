@@ -1134,7 +1134,32 @@ export const LAUNDRY_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 7 Bazaar source keepers, visually reviewed in Conductor.
+export const BAZAAR_DELIVERY_CANDIDATES = {
+  bazaarLanternRow: {
+    path: `${ROOT}/props/bazaar-lantern-row.webp`,
+    job: 84098,
+    image: 290383,
+  },
+  bazaarTradeStalls: {
+    path: `${ROOT}/props/bazaar-trade-stalls.webp`,
+    job: 84067,
+    image: 290357,
+  },
+  bazaarDrainGrate: {
+    path: `${ROOT}/props/bazaar-drain-grate.webp`,
+    job: 84099,
+    image: 290416,
+  },
+  bazaarFoldedStall: {
+    path: `${ROOT}/props/bazaar-folded-stall.webp`,
+    job: 84069,
+    image: 290359,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...BAZAAR_DELIVERY_CANDIDATES,
   ...LAUNDRY_DELIVERY_CANDIDATES,
   ...CLOCK_SPIRE_DELIVERY_CANDIDATES,
   ...GEODE_FILTER_DELIVERY_CANDIDATES,

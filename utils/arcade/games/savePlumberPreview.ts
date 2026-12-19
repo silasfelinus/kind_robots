@@ -20,6 +20,8 @@ import {
   laundryArt,
   laundryBackdropArt,
   laundryLineSlots,
+  bazaarArt,
+  bazaarLanternFade,
   WINDFALL_ART,
   COTTONGEAR_ART,
   COTTONGEAR_CODE,
@@ -17583,6 +17585,7 @@ export class PlumberRun implements ArcadeGameInstance {
             echoAqueductFade(this.stage.code, fadeCol) ??
             neonRooftopsFade(this.stage.code, fadeCol) ??
             chimneyRooftopsFade(this.stage.code, fadeCol) ??
+            bazaarLanternFade(this.stage.code, fadeCol) ??
             teahouseGardenFade(this.stage.code, fadeCol))
           : null
     if (fade?.over && fade.alpha > 0) {
@@ -18155,6 +18158,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderPumpReadingRoom(g)
     this.renderPumpFinalBooths(g)
+    this.renderBazaarProps(g)
     this.renderThings(g)
     if (this.stage.code === '7-3') this.renderBazaarRoads(g)
     this.renderPresses(g)
@@ -18725,7 +18729,45 @@ export class PlumberRun implements ArcadeGameInstance {
       )
   }
 
-  /** A note on the hall's staff: a coloured head, set higher for a higher pitch. */
+  /** Separate the three stall silhouettes and draw behind pickups and labels. */
+  private renderBazaarProps(g: CanvasRenderingContext2D) {
+    if (this.customLevel || this.endless || this.highContrast) return
+    const art = bazaarArt(this.stage.code)
+    if (!art) return
+    const stalls = keyedSprite(art.tradeStalls)
+    if (stalls) {
+      const sourceWidth = stalls.width / BAZAAR_ROADS.length
+      const h = 2.5 * TILE
+      const w = Math.min(4 * TILE, (sourceWidth / stalls.height) * h)
+      BAZAAR_ROADS.forEach((road, index) => {
+        const x = (road.vendor + 0.5) * TILE
+        if (x + w < this.camera || x - w > this.camera + W) return
+        g.drawImage(
+          stalls.canvas,
+          sourceWidth * index,
+          0,
+          sourceWidth,
+          stalls.height,
+          x - w / 2,
+          BAZAAR_VENDOR_ROW * TILE - h,
+          w,
+          h,
+        )
+      })
+    }
+    // Never show an open drain after a route was paid for.
+    if (this.bazaarRoad === null) {
+      const { grate } = BAZAAR_DRAIN
+      drawSprite(
+        g,
+        art.drainGrate,
+        (grate.col + 0.5) * TILE,
+        grate.row * TILE,
+        TILE,
+      )
+    }
+  }
+
   private renderBazaarRoads(g: CanvasRenderingContext2D) {
     for (const road of BAZAAR_ROADS) {
       const label = (
@@ -23432,9 +23474,17 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = 'rgba(58, 30, 74, 0.55)'
       g.fillRect(fx, fy, fw, fh)
       const stripes = ['#ff6fb5', '#ffcf5a', '#5ee3d6']
+      const art =
+        !this.customLevel && !this.endless && !this.highContrast
+          ? bazaarArt(this.stage.code)
+          : null
+      const awning = art ? keyedSprite(art.foldedStall) : null
       for (const step of wild.steps) {
         const sx = step.from * TILE
         const sw = (step.to + 1 - step.from) * TILE
+        if (awning) {
+          g.drawImage(awning.canvas, sx, step.row * TILE, sw, TILE)
+        }
         for (let k = 0; k * 8 < sw; k++) {
           g.fillStyle = stripes[k % 3]!
           g.fillRect(sx + k * 8, step.row * TILE, Math.min(8, sw - k * 8), 5)

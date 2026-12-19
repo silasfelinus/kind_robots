@@ -16,10 +16,15 @@ on:
         type: choice
         options:
           - pump-archives
+          - lamplight
           - pagoda
           - bazaar
           - clock-spire
         default: pump-archives
+      review_only:
+        description: Read and draw the originals without installing them
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,6 +61,7 @@ jobs:
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/plumber-world7-originals
+          PLUMBER_ART_REVIEW_THUMBS: '1'
         run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
       - name: Verify original art at phone tablet and desktop widths
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -64,7 +70,7 @@ jobs:
           PLUMBER_ART_CAPTURES: test-results/plumber-world7/originals
         run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
       - name: Wait for deployed keeper registry (read-only preflight)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           PLUMBER_ART_MODE: preflight
@@ -78,7 +84,7 @@ jobs:
           exit 1
       # Existing keeper approval applies to the selected reviewed, non-overwriting batch.
       - name: Install and verify exact reviewed media
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           PLUMBER_ART_INSTALLED: ${{ runner.temp }}/plumber-world7-installed
@@ -86,7 +92,7 @@ jobs:
           DELIVERY_APPROVAL: APPROVED_CURATED_ART_DELIVERY
         run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
       - name: Verify installed art at phone tablet and desktop widths
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
         env:
           PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/plumber-world7-installed
           PLUMBER_ART_CAPTURES: test-results/plumber-world7/installed

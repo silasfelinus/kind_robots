@@ -21,6 +21,7 @@ assert.ok(
     'bazaar',
     'pagoda',
     'pump-archives',
+    'lamplight',
   ].includes(batch),
 )
 const root =
@@ -73,46 +74,53 @@ const pumpArchivesAssets = [
   ['pump-archives-exhibit-frame', 84461, 290641],
   ['pump-archives-reading-room', 84462, 290642],
 ]
+const lamplightAssets = [
+  ['lamplight-gantry', 82098, 288396],
+  ['lamplight-culvert', 82099, 288397],
+  ['lamplight-flume', 82100, 288398],
+]
 const assets =
-  batch === 'pump-archives'
-    ? pumpArchivesAssets
-    : batch === 'pagoda'
-      ? pagodaAssets
-      : batch === 'bazaar'
-        ? bazaarAssets
-        : batch === 'laundry'
-          ? laundryAssets
-          : batch === 'clock-spire'
-            ? clockAssets
-            : batch === 'teahouse'
-              ? teahouseAssets
-              : batch === 'chimney-chase'
-                ? chimneyAssets
-                : batch === 'neon-tiles'
-                  ? [
-                      ['neon-tiles-rooftops-backdrop', 83865, 290115],
-                      ['neon-tiles-attic-laundries-interior', 83866, 290116],
-                      ['neon-tiles-noodle-awning', 83867, 290117],
-                      ['neon-tiles-water-tank', 83868, 290118],
-                      ['neon-tiles-lantern-string', 83869, 290119],
-                    ]
-                  : batch === 'long-drop'
+  batch === 'lamplight'
+    ? lamplightAssets
+    : batch === 'pump-archives'
+      ? pumpArchivesAssets
+      : batch === 'pagoda'
+        ? pagodaAssets
+        : batch === 'bazaar'
+          ? bazaarAssets
+          : batch === 'laundry'
+            ? laundryAssets
+            : batch === 'clock-spire'
+              ? clockAssets
+              : batch === 'teahouse'
+                ? teahouseAssets
+                : batch === 'chimney-chase'
+                  ? chimneyAssets
+                  : batch === 'neon-tiles'
                     ? [
-                        ['long-drop-shaft', 83776, 290053],
-                        ['long-drop-side-cave', 83742, 289878],
-                        ['long-drop-crystal-floor', 83743, 289879],
-                        ['long-drop-wind-vent', 83744, 289880],
-                        ['long-drop-mid-ledge', 83745, 289881],
+                        ['neon-tiles-rooftops-backdrop', 83865, 290115],
+                        ['neon-tiles-attic-laundries-interior', 83866, 290116],
+                        ['neon-tiles-noodle-awning', 83867, 290117],
+                        ['neon-tiles-water-tank', 83868, 290118],
+                        ['neon-tiles-lantern-string', 83869, 290119],
                       ]
-                    : batch === 'long-drop-shaft-review'
-                      ? [['long-drop-shaft-c2', 83776, 290053]]
-                      : [
-                          ['quartz-keep-backdrop', 83736, 289844],
-                          ['quartz-keep-cutting-room', 83737, 289845],
-                          ['quartz-keep-warden', 83738, 289846],
-                          ['quartz-keep-ledge', 83739, 289847],
-                          ['quartz-keep-bell', 83740, 289848],
+                    : batch === 'long-drop'
+                      ? [
+                          ['long-drop-shaft', 83776, 290053],
+                          ['long-drop-side-cave', 83742, 289878],
+                          ['long-drop-crystal-floor', 83743, 289879],
+                          ['long-drop-wind-vent', 83744, 289880],
+                          ['long-drop-mid-ledge', 83745, 289881],
                         ]
+                      : batch === 'long-drop-shaft-review'
+                        ? [['long-drop-shaft-c2', 83776, 290053]]
+                        : [
+                            ['quartz-keep-backdrop', 83736, 289844],
+                            ['quartz-keep-cutting-room', 83737, 289845],
+                            ['quartz-keep-warden', 83738, 289846],
+                            ['quartz-keep-ledge', 83739, 289847],
+                            ['quartz-keep-bell', 83740, 289848],
+                          ]
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {
@@ -139,4 +147,15 @@ for (const [name, job, image] of assets) {
     { flag: 'wx' },
   )
   console.log(`Read original ${job}/${image}: ${meta.width}x${meta.height}`)
+  if (process.env.PLUMBER_ART_REVIEW_THUMBS) {
+    // Reviewers without media access read this JPEG preview from the log.
+    const preview = (
+      await sharp(bytes)
+        .resize({ width: 768, height: 768, fit: 'inside' })
+        .jpeg({ quality: 82 })
+        .toBuffer()
+    ).toString('base64')
+    for (let i = 0; i < preview.length; i += 4000)
+      console.log(`REVIEW ${name} ${i / 4000} ${preview.slice(i, i + 4000)}`)
+  }
 }

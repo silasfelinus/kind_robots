@@ -851,6 +851,121 @@ assert.throws(() =>
     3,
   ),
 )
+const sharedLibrary = {
+  id: 'folder-books',
+  label: 'Books',
+  kinds: ['image', 'video', 'audio', 'model', 'document', 'hologram'],
+  layout: 'files',
+  posters: false,
+}
+assert.deepEqual(
+  parseMediaLibraries(
+    {
+      actorId: 3,
+      libraries: [
+        mediaLibrary,
+        sharedLibrary,
+        { id: 'future', label: 'Future', kinds: ['hologram'] },
+      ],
+    },
+    3,
+  ),
+  [
+    mediaLibrary,
+    {
+      id: 'folder-books',
+      label: 'Books',
+      kinds: ['image', 'video', 'audio', 'model', 'document'],
+    },
+  ],
+)
+assert.throws(() =>
+  parseMediaLibraries(
+    { actorId: 3, libraries: [{ ...sharedLibrary, kinds: ['../audio'] }] },
+    3,
+  ),
+)
+const books = parseMediaLibraries(
+  { actorId: 3, libraries: [sharedLibrary] },
+  3,
+)[0]
+const comicItem = {
+  id: 'e'.repeat(64),
+  kind: 'document',
+  name: 'Issue 1.cbz',
+  folder: 'b'.repeat(64),
+  bytes: 4096,
+  document: { format: 'cbz', pages: 24 },
+}
+const modelItem = {
+  id: 'f'.repeat(64),
+  kind: 'model',
+  name: 'chair.glb',
+  folder: 'b'.repeat(64),
+  bytes: 2048,
+}
+assert.deepEqual(
+  parseMediaPage(
+    {
+      library: sharedLibrary,
+      revision: 'c'.repeat(64),
+      items: [comicItem, modelItem],
+      total: 2,
+      nextOffset: null,
+    },
+    books,
+    0,
+  ).items,
+  [comicItem, modelItem],
+)
+for (const bad of [
+  { ...comicItem, document: { format: 'docx' } },
+  { ...comicItem, document: { format: 'pdf', pages: 3 } },
+  { ...comicItem, document: { format: 'cbz', pages: 0 } },
+  { ...comicItem, document: { format: 'cbz', path: '/books' } },
+  { ...comicItem, document: undefined },
+  { ...modelItem, document: { format: 'pdf' } },
+  { ...comicItem, kind: 'hologram' },
+]) {
+  assert.throws(() =>
+    parseMediaPage(
+      {
+        library: sharedLibrary,
+        revision: 'c'.repeat(64),
+        items: [bad],
+        total: 1,
+        nextOffset: null,
+      },
+      books,
+      0,
+    ),
+  )
+}
+assert.throws(() =>
+  parseMediaPage(
+    {
+      library: sharedLibrary,
+      revision: 'c'.repeat(64),
+      items: [comicItem],
+      total: 1,
+      nextOffset: null,
+    },
+    mediaLibrary,
+    0,
+  ),
+)
+assert.deepEqual(mediaDiscovery('find comics Saga'), {
+  query: 'Saga',
+  kind: 'document',
+})
+assert.deepEqual(mediaDiscovery('Serendipity, find 3D models dragon'), {
+  query: 'dragon',
+  kind: 'model',
+})
+assert.deepEqual(mediaDiscovery('find books Moby Dick'), {
+  query: 'Moby Dick',
+  kind: 'document',
+})
 const mediaItem = {
   id: 'a'.repeat(64),
   kind: 'audio',

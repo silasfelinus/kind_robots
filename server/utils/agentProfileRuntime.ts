@@ -309,3 +309,12 @@ export function serializeAgentIdentity(context: BoundAgentContext) {
     capabilities: agentCapabilityFlags(scopes),
   }
 }
+
+/** The `:id` route parameter of an agent-profile route, or a 400. */
+export function parseAgentProfileId(value: string | undefined): number {
+  const id = Number(value)
+  if (!Number.isInteger(id) || id <= 0) {
+    throw createError({ statusCode: 400, message: 'Invalid agent profile id.' })
+  }
+  return id
+}

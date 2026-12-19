@@ -7,6 +7,7 @@ import { syncBotFacetsInTransaction } from '../../utils/botFacetSync'
 import type { Bot, Prisma } from '~/prisma/generated/prisma/client'
 import { assertBotRelationsAttachable } from './relations'
 import { userIsAdmin } from '../../utils/authUser'
+import { getBooleanOrUndefined, getPositiveIntegerOrUndefined, getStringOrUndefined, hasUpdateData } from '~/server/utils/requestValues'
 
 type BotBatchPatch = Partial<Omit<Bot, 'userId'>> &
   Record<string, unknown> & {
@@ -34,22 +35,6 @@ function assertOwnershipIsServerManaged(bots: BotBatchPatch[]) {
       message: `Unsupported Bot field: userId at batch indexes ${invalidIndexes.join(', ')}. Ownership is server-owned.`,
     })
   }
-}
-
-function getStringOrUndefined(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
-}
-
-function getBooleanOrUndefined(value: unknown): boolean | undefined {
-  return typeof value === 'boolean' ? value : undefined
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
 }
 
 function getDreamRelationUpdate(
@@ -90,10 +75,6 @@ function getDreamAttachIds(body: BotBatchPatch): number[] {
       : []
 
   return [...toIds(body.dreamIds), ...toIds(body.addDreamIds)]
-}
-
-function hasUpdateData(data: Record<string, unknown>): boolean {
-  return Object.values(data).some((value) => value !== undefined)
 }
 
 function getBatchPayload(body: BotBatchBody): {

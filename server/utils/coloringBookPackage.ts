@@ -5,6 +5,7 @@ import type {
   ColoringBookPackageStatus,
   ColoringBookSourceIssues,
 } from '~/types/coloringBookPackage'
+import { capture, yamlValue } from './coloringBookYaml'
 
 export const COLORING_BOOK_PRINT_PACKAGE_PATH =
   'projects/coloring-book/print-package.yaml'
@@ -26,21 +27,6 @@ const LAYOUT_FIELDS = [
 ] as const
 
 const EXPORT_FIELDS = ['interior_pdf', 'cover_wrap_pdf', 'source_archive'] as const
-
-function capture(text: string, pattern: RegExp, group = 1): string | undefined {
-  return pattern.exec(text)?.[group]
-}
-
-function yamlValue(value: string | undefined): string | null {
-  const clean = String(value ?? '').trim()
-  if (!clean || clean === 'null' || clean === '~') return null
-  if (clean.startsWith('"')) {
-    try {
-      return String(JSON.parse(clean))
-    } catch {}
-  }
-  return clean.replace(/^['"]|['"]$/g, '')
-}
 
 function scalar(block: string, key: string, spaces: number): string | null {
   return yamlValue(

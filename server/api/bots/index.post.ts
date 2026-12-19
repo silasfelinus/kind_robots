@@ -10,6 +10,7 @@ import { syncBotFacetsInTransaction } from '../../utils/botFacetSync'
 import type { Bot, Prisma } from '~/prisma/generated/prisma/client'
 import { botMutationSelect } from './selects'
 import { assertBotRelationsAttachable } from './relations'
+import { getPositiveIntegerOrUndefined } from '~/server/utils/requestValues'
 
 const botCreateFields = new Set<string>([
   'BotType',
@@ -101,14 +102,6 @@ function getDreamConnect(
     .filter((id) => Number.isInteger(id) && id > 0)
 
   return ids.length ? { connect: ids.map((id) => ({ id })) } : undefined
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
 }
 
 async function assertRelatedRecordsExist(options: {

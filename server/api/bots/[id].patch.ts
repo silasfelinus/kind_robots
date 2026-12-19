@@ -10,6 +10,12 @@ import type { Bot, Prisma } from '~/prisma/generated/prisma/client'
 import { botMutationSelect } from './selects'
 import { assertBotRelationsAttachable } from './relations'
 import { userIsAdmin } from '../../utils/authUser'
+import {
+  getBooleanOrUndefined,
+  getPositiveIntegerOrUndefined,
+  getStringOrUndefined,
+  hasUpdateData,
+} from '~/server/utils/requestValues'
 
 type BotPatchBody = Partial<Omit<Bot, 'userId'>> &
   Record<string, unknown> & {
@@ -25,10 +31,6 @@ function assertOwnershipIsServerManaged(body: Record<string, unknown>) {
       message: 'Unsupported Bot field: userId. Ownership is server-owned.',
     })
   }
-}
-
-function getStringOrUndefined(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined
 }
 
 function getDreamRelationUpdate(
@@ -69,22 +71,6 @@ function getDreamAttachIds(body: BotPatchBody): number[] {
       : []
 
   return [...toIds(body.dreamIds), ...toIds(body.addDreamIds)]
-}
-
-function getBooleanOrUndefined(value: unknown): boolean | undefined {
-  return typeof value === 'boolean' ? value : undefined
-}
-
-function getPositiveIntegerOrUndefined(value: unknown): number | undefined {
-  const numericValue = Number(value)
-
-  return Number.isInteger(numericValue) && numericValue > 0
-    ? numericValue
-    : undefined
-}
-
-function hasUpdateData(data: Record<string, unknown>): boolean {
-  return Object.values(data).some((value) => value !== undefined)
 }
 
 async function assertRelatedRecordsExist(options: {

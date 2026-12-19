@@ -16,6 +16,7 @@ import type { Prisma, Resource } from '~/prisma/generated/prisma/client'
 import { GrantLevel } from '~/prisma/generated/prisma/client'
 import { userIsAdmin } from '../../utils/authUser'
 import { existsActiveGrant } from '~/server/utils/contentAccess'
+import { hasUpdateData } from '~/server/utils/requestValues'
 
 type ResourcePatchBody = Partial<Omit<Resource, 'userId'>> &
   Record<string, unknown> & {
@@ -35,10 +36,6 @@ function normalizeIdArray(value: unknown): number[] {
         .filter((id) => Number.isInteger(id) && id > 0),
     ),
   ]
-}
-
-function hasUpdateData(data: Record<string, unknown>): boolean {
-  return Object.values(data).some((value) => value !== undefined)
 }
 
 export default defineEventHandler(async (event) => {

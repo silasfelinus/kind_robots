@@ -18,17 +18,12 @@ import {
   syncFolderCollection,
   type FolderSyncResult,
 } from '~/server/utils/syncFolderCollection'
+import { clampInt } from '~/server/utils/requestValues'
 
 // Folders processed per call. Kept modest so one page (its manifest fetches +
 // DB writes) finishes well inside the serverless time budget.
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 50
-
-function clampInt(value: unknown, fallback: number, min: number, max: number): number {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return fallback
-  return Math.min(max, Math.max(min, Math.trunc(n)))
-}
 
 export default defineEventHandler(async (event) => {
   try {

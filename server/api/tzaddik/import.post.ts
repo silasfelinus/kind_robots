@@ -23,6 +23,7 @@ import {
 } from '../../utils/tzaddikSourceRefresh'
 import { TzaddikEditorialTag } from '~/prisma/generated/prisma/client'
 import { findTzaddikBlacklistEntry } from '../../../utils/tzaddikBlacklist'
+import { toPositiveId } from '~/server/utils/requestValues'
 
 type ImportCandidate = {
   displayName?: unknown
@@ -54,11 +55,6 @@ function toOptionalTrimmedString(
 ): string | null {
   const trimmed = toTrimmedString(value, maxLength)
   return trimmed || null
-}
-
-function toPositiveId(value: unknown): number | undefined {
-  const parsed = Number(value)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
 }
 
 function isWikipediaUrl(value: string): boolean {

@@ -19,15 +19,10 @@ import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireMachineUser } from '~/server/utils/authGuard'
 import { folderPathFromImageUrl } from '~/server/utils/folderCollections'
+import { clampInt } from '~/server/utils/requestValues'
 
 const DEFAULT_LIMIT = 200
 const MAX_LIMIT = 1000
-
-function clampInt(value: unknown, fallback: number, min: number, max: number): number {
-  const n = Number(value)
-  if (!Number.isFinite(n)) return fallback
-  return Math.min(max, Math.max(min, Math.trunc(n)))
-}
 
 function labelFromSlug(slug: string): string {
   return slug

@@ -16,6 +16,7 @@ import {
   optionalString,
 } from '../../utils/chatApi'
 import { chatMutationSelect } from './selects'
+import { hasUpdateData } from '~/server/utils/requestValues'
 
 const CHAT_PATCH_FIELDS = new Set([
   'type',
@@ -49,10 +50,6 @@ function relationUpdate(
   if (typeof value === 'undefined') return undefined
   if (value === null) return { disconnect: true }
   return { connect: { id: value } }
-}
-
-function hasUpdateData(data: Record<string, unknown>): boolean {
-  return Object.values(data).some((value) => value !== undefined)
 }
 
 export default defineEventHandler(async (event) => {

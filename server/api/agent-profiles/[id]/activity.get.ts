@@ -2,20 +2,13 @@ import { createError, defineEventHandler, getRouterParam, setHeader } from 'h3'
 import { requireHumanOrDelegatedApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
-
-function parseId(value: string | undefined) {
-  const id = Number(value)
-  if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, message: 'Invalid agent profile id.' })
-  }
-  return id
-}
+import { parseAgentProfileId } from '~/server/utils/agentProfileRuntime'
 
 export default defineEventHandler(async (event) => {
   try {
     setHeader(event, 'Cache-Control', 'no-store')
     const auth = await requireHumanOrDelegatedApiUser(event)
-    const id = parseId(getRouterParam(event, 'id'))
+    const id = parseAgentProfileId(getRouterParam(event, 'id'))
     const profile = await prisma.agentProfile.findUnique({
       where: { id },
       select: { id: true, userId: true, name: true, isActive: true },

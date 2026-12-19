@@ -43,6 +43,7 @@ import {
   shouldDigest,
   type ChatMemoryRow,
 } from '@/utils/chatFriendMemory'
+import { jobText } from '~/server/utils/chatFriendService'
 
 type ChatAuth = Awaited<ReturnType<typeof requireChatFriendUser>>
 
@@ -87,16 +88,6 @@ export async function ensureBond(thread: ThreadRef) {
     },
     update: {},
   })
-}
-
-function jobText(result: string | null): string {
-  if (!result) return ''
-  try {
-    const parsed = JSON.parse(result) as { text?: unknown }
-    return typeof parsed.text === 'string' ? parsed.text : ''
-  } catch {
-    return ''
-  }
 }
 
 function activeMemoryWhere(thread: ThreadRef) {

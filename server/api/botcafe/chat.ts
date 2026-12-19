@@ -4,7 +4,6 @@ import type { Server } from '~/prisma/generated/prisma/client'
 import { errorHandler } from '@/server/utils/error'
 import { manaGate } from '@/server/utils/manaGate'
 import { estimateTextCostUsd } from '@/server/utils/manaCost'
-import { resolveServer } from '@/server/utils/serverResolver'
 import { createTextCompletion } from '@/server/utils/textServer'
 import { resolveGatedProviderKey } from '@/server/utils/textProviderService'
 import {
@@ -13,6 +12,7 @@ import {
   ServerStatus,
   ServerType,
 } from '~/prisma/generated/prisma/client'
+import { resolveOptionalTextServer } from '~/server/utils/textProviderService'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -166,21 +166,6 @@ function normalizeMessages(messages: unknown): ChatMessage[] {
       role: message.role,
       content: message.content,
     }))
-}
-
-async function resolveOptionalTextServer(input: {
-  userId: number
-  serverId?: number | null
-  serverName?: string | null
-}): Promise<Server | null> {
-  if (!input.serverId && !input.serverName) return null
-
-  return await resolveServer({
-    userId: input.userId,
-    serverId: input.serverId ?? null,
-    serverName: input.serverName ?? null,
-    capability: 'text',
-  })
 }
 
 function getRuntimeApiKey(options: {

@@ -13,6 +13,8 @@ import { normalizeFacetLookupKey } from '~/utils/facetAliases'
 import {
   assertLegacyFacetKindAbsent,
   buildFacetProfileCreateData,
+  normalizeAliases,
+  optionalText,
 } from '~/server/utils/facetProfileInput'
 import { assertFacetRelationsAttachable } from './relations'
 
@@ -58,10 +60,6 @@ const creationSources: CreationSource[] = [
   'UNKNOWN',
 ]
 
-function optionalText(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null
-}
-
 function positiveId(value: unknown): number | null {
   const parsed = Number(value)
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null
@@ -73,27 +71,6 @@ function facetSlug(value: unknown): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-}
-
-function normalizeAliases(value: unknown): string[] {
-  const entries = Array.isArray(value)
-    ? value
-    : typeof value === 'string'
-      ? value.split(',')
-      : []
-
-  const aliases = entries
-    .map((entry) => (typeof entry === 'string' ? entry.trim() : ''))
-    .filter(Boolean)
-
-  const byLookupKey = new Map<string, string>()
-  for (const alias of aliases) {
-    const lookupKey = normalizeFacetLookupKey(alias)
-    if (lookupKey && !byLookupKey.has(lookupKey))
-      byLookupKey.set(lookupKey, alias)
-  }
-
-  return Array.from(byLookupKey.values())
 }
 
 export default defineEventHandler(async (event) => {

@@ -10,6 +10,7 @@ import { errorHandler } from '~/server/utils/error'
 import { userIsAdmin } from '~/server/utils/authUser'
 import { challengeMutationSelect } from '~/server/utils/challengeResource'
 import { validateApiKey } from '~/server/utils/validateKey'
+import { optionalString } from '~/server/utils/requestValues'
 
 const challengeTypes = Object.values(ChallengeType)
 const challengeStatuses = Object.values(ChallengeStatus)
@@ -57,30 +58,6 @@ function requiredString(value: unknown, field: string, maxLength: number): strin
   }
 
   const normalized = value.trim()
-
-  if (normalized.length > maxLength) {
-    throw createError({
-      statusCode: 400,
-      message: `${field} must be ${maxLength} characters or fewer.`,
-    })
-  }
-
-  return normalized
-}
-
-function optionalString(
-  value: unknown,
-  field: string,
-  maxLength: number,
-): string | null {
-  if (value === undefined || value === null || value === '') return null
-
-  if (typeof value !== 'string') {
-    throw createError({ statusCode: 400, message: `${field} must be a string.` })
-  }
-
-  const normalized = value.trim()
-  if (!normalized) return null
 
   if (normalized.length > maxLength) {
     throw createError({

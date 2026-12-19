@@ -28,6 +28,7 @@ import {
   type CheckpointResourceRequestData,
 } from './utils/checkpointResource'
 import { withArtMana } from '../../utils/generationMana'
+import { stringifyServerError } from '~/server/utils/comfyClient'
 
 type ServerAwareRequestData = RequestData &
   CheckpointResourceRequestData & {
@@ -593,28 +594,6 @@ function normalizeNumber(value: unknown, fallback: number): number {
 function normalizeInteger(value: unknown, fallback: number): number {
   const parsed = normalizeNumber(value, fallback)
   return Number.isFinite(parsed) ? Math.floor(parsed) : fallback
-}
-
-function stringifyServerError(errorData: unknown): string {
-  if (!errorData) return ''
-
-  if (typeof errorData === 'string') return errorData
-
-  if (typeof errorData === 'object') {
-    const data = errorData as Record<string, unknown>
-
-    const message = data.message
-    const error = data.error
-    const detail = data.detail
-
-    if (typeof error === 'string') return error
-    if (typeof message === 'string') return message
-    if (typeof detail === 'string') return detail
-
-    return JSON.stringify(data)
-  }
-
-  return String(errorData)
 }
 
 function parseA1111Info(info: unknown): Record<string, unknown> {

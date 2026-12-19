@@ -12,6 +12,7 @@ import { enforceProjectCap } from '@/server/utils/projectCap'
 import { listInstallationRepositories } from '@/server/utils/appmakerGithub'
 import { userIsAdmin, userRoles } from '@/server/utils/authUser'
 import { SLUG_RE, slugify, isSlugTaken } from '@/server/utils/appmakerSlug'
+import { getWorkerUserId } from '~/server/utils/workerUser'
 
 type CreateAppBody = {
   installationId?: number
@@ -21,11 +22,6 @@ type CreateAppBody = {
   title?: string
   slug?: string
   description?: string
-}
-
-function getWorkerUserId(): number {
-  const raw = Number(process.env.BETA_ADMIN_USER_ID || 1)
-  return Number.isInteger(raw) && raw > 0 ? raw : 1
 }
 
 export default defineEventHandler(async (event) => {

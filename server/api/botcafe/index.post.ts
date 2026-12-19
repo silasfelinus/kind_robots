@@ -1,10 +1,10 @@
 // /server/api/botcafe/index.post.ts
 import { createError, defineEventHandler, readBody } from 'h3'
-import type { Server } from '~/prisma/generated/prisma/client'
 import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
-import { getServerEndpoint, resolveServer } from '../../utils/serverResolver'
+import { getOpenAiCompatibleApiKey, getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
+import { resolveOptionalTextServer } from '~/server/utils/textProviderService'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -174,41 +174,3 @@ function normalizeMessages(body: BotCafeProxyBody): ChatMessage[] {
   ]
 }
 
-async function resolveOptionalTextServer(input: {
-  userId: number
-  serverId?: number | null
-  serverName?: string | null
-}): Promise<Server | null> {
-  if (!input.serverId && !input.serverName) return null
-
-  return await resolveServer({
-    userId: input.userId,
-    serverId: input.serverId ?? null,
-    serverName: input.serverName ?? null,
-    capability: 'text',
-  })
-}
-
-function getOpenAiCompatibleEndpoint(server: Server): string {
-  const endpoint = getServerEndpoint(server).trim()
-
-  if (!endpoint) return 'https://api.openai.com/v1/chat/completions'
-
-  if (endpoint.endsWith('/chat/completions')) return endpoint
-  if (endpoint.endsWith('/v1')) return `${endpoint}/chat/completions`
-
-  return endpoint
-}
-
-function getOpenAiCompatibleApiKey(options: {
-  userApiKey?: string | null
-  serverApiKey?: string | null
-  runtimeApiKey?: string | null
-}): string {
-  return (
-    options.userApiKey?.trim() ||
-    options.serverApiKey?.trim() ||
-    options.runtimeApiKey?.trim() ||
-    ''
-  )
-}

@@ -30,17 +30,13 @@ import { errorHandler } from '@/server/utils/error'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { listInstallationRepositories } from '@/server/utils/appmakerGithub'
 import { conductorList } from '~/server/utils/conductor-github'
+import { getWorkerUserId } from '~/server/utils/workerUser'
 
 type GraduateRequestBody = {
   slug?: string
   installationId?: number
   owner?: string
   repo?: string
-}
-
-function getWorkerUserId(): number {
-  const raw = Number(process.env.BETA_ADMIN_USER_ID || 1)
-  return Number.isInteger(raw) && raw > 0 ? raw : 1
 }
 
 export default defineEventHandler(async (event) => {

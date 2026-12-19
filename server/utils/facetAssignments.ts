@@ -4,6 +4,7 @@ import type { Facet, Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import { resolveFacetAlias } from '~/server/utils/facetAliases'
 import type { FacetTaxonomy } from '~/server/utils/facetCatalog'
+import { parseMetadata } from '~/server/utils/facetCatalog'
 
 export type FacetSummary = Pick<
   Facet,
@@ -83,19 +84,6 @@ function normalizeKeys(value: unknown): string[] {
         .filter(Boolean),
     ),
   )
-}
-
-function parseMetadata(value: string | null): Record<string, unknown> | null {
-  if (!value) return null
-
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : null
-  } catch {
-    return null
-  }
 }
 
 function sortFacetSummaries(facets: FacetSummary[]): FacetSummary[] {
@@ -263,4 +251,12 @@ export function parseFacetSelectionBody(body: unknown): {
     facetIds: record.facetIds,
     facetKeys: record.facetKeys,
   }
+}
+
+export function normalizeSource(value: unknown): string {
+  const source = String(value ?? 'CURATED')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]+/g, '_')
+  return (source || 'CURATED').slice(0, 64)
 }

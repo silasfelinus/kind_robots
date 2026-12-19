@@ -26,6 +26,7 @@ import {
 } from './index'
 import { projectMutationSelect } from './selects'
 import { userRoles } from '~/server/utils/authUser'
+import { getWorkerUserId } from '~/server/utils/workerUser'
 
 type ProjectCreateBody = {
   title?: unknown
@@ -55,11 +56,6 @@ type ProjectCreateBody = {
   isPublic?: unknown
   isMature?: unknown
   isActive?: unknown
-}
-
-function getWorkerUserId(): number {
-  const raw = Number(process.env.BETA_ADMIN_USER_ID || 1)
-  return Number.isInteger(raw) && raw > 0 ? raw : 1
 }
 
 async function createProjectWithScaffoldTodo(

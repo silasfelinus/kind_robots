@@ -2,6 +2,7 @@ import { createError } from 'h3'
 import { coerceCardTheme } from '@/utils/entityTheme'
 import { Rarity, type Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '@/server/utils/prisma'
+import { assertFound } from '~/server/utils/requestValues'
 
 export const CHARACTER_RELATION_ID_LIMIT = 100
 export const CHARACTER_BATCH_LIMIT = 100
@@ -466,22 +467,6 @@ export function normalizeCharacterRelationIds(
   }
 
   return ids
-}
-
-function assertFound(
-  requestedIds: number[],
-  records: Array<{ id: number }>,
-  label: string,
-): void {
-  const found = new Set(records.map((record) => record.id))
-  const missing = requestedIds.filter((id) => !found.has(id))
-
-  if (missing.length) {
-    throw createError({
-      statusCode: 404,
-      message: `${label} IDs not found: ${missing.join(', ')}.`,
-    })
-  }
 }
 
 export async function assertCharacterRelationsExist(input: {

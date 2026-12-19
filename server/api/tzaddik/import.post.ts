@@ -16,7 +16,6 @@ import { requireAdminApiUser } from '../../utils/authGuard'
 import { errorHandler } from '../../utils/error'
 import { logAdminAction } from '../../utils/audit'
 import prisma from '../../utils/prisma'
-import { slugify } from '../../../utils/slugify'
 import {
   fetchTzaddikSource,
   TzaddikSourceFetchError,
@@ -24,6 +23,10 @@ import {
 import { TzaddikEditorialTag } from '~/prisma/generated/prisma/client'
 import { findTzaddikBlacklistEntry } from '../../../utils/tzaddikBlacklist'
 import { toPositiveId } from '~/server/utils/requestValues'
+import {
+  isWikipediaUrl,
+  reserveUniqueCandidateSlug,
+} from '~/server/utils/tzaddikCandidates'
 
 type ImportCandidate = {
   displayName?: unknown
@@ -57,18 +60,6 @@ function toOptionalTrimmedString(
   return trimmed || null
 }
 
-function isWikipediaUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return (
-      (url.protocol === 'http:' || url.protocol === 'https:') &&
-      /(^|\.)wikipedia\.org$/i.test(url.hostname)
-    )
-  } catch {
-    return false
-  }
-}
-
 function toTagList(value: unknown): TzaddikEditorialTag[] {
   if (!Array.isArray(value)) return []
   const valid = new Set(Object.values(TzaddikEditorialTag))
@@ -79,25 +70,6 @@ function toTagList(value: unknown): TzaddikEditorialTag[] {
     }
   }
   return [...tags]
-}
-
-async function reserveUniqueCandidateSlug(base: string): Promise<string> {
-  const seed = slugify(base) || 'candidate'
-  let slug = seed.slice(0, 255)
-  let suffix = 2
-
-  while (
-    await prisma.tzaddikCandidate.findUnique({
-      where: { slug },
-      select: { id: true },
-    })
-  ) {
-    const suffixText = `-${suffix}`
-    slug = `${seed.slice(0, 255 - suffixText.length)}${suffixText}`
-    suffix += 1
-  }
-
-  return slug
 }
 
 export default defineEventHandler(async (event) => {

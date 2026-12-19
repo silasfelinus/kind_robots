@@ -115,6 +115,38 @@
             does not start generation.
           </p>
         </div>
+        <div v-else-if="row.materializeExecutable" class="w-full space-y-1">
+          <progress
+            class="progress progress-primary h-2 w-full"
+            :value="row.materializedUnits"
+            :max="row.materializationUnits"
+            :aria-label="`Run ${row.id}: created resources`"
+          />
+          <p>
+            {{ row.materializedUnits }} /
+            {{ row.materializationUnits }} approved pitches created<span
+              v-if="viewState(row) === 'WAITING'"
+            >
+              · still being created by their own requests</span
+            >
+          </p>
+          <button
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
+            type="button"
+            class="btn btn-primary btn-xs"
+            :disabled="busy"
+            @click="advance(row)"
+          >
+            Check created resources
+          </button>
+          <p
+            v-if="['PREPARED', 'ACTIVE'].includes(row.status)"
+            class="opacity-70"
+          >
+            Each pitch is created once, by its own request. Checking only
+            records what has been delivered.
+          </p>
+        </div>
         <p v-else-if="row.status === 'PREPARED'" class="opacity-70">
           <template v-if="row.materializationUnits">
             {{ row.materializationUnits }} approved-pitch
@@ -128,7 +160,8 @@
         <button
           v-if="
             row.status === 'PREPARED' ||
-            (row.status === 'ACTIVE' && row.sheetExecutable)
+            (row.status === 'ACTIVE' &&
+              (row.sheetExecutable || row.materializeExecutable))
           "
           type="button"
           class="btn btn-ghost btn-xs"
@@ -138,7 +171,9 @@
           {{
             row.status === 'PREPARED'
               ? 'Cancel preparation'
-              : 'Cancel remaining views'
+              : row.materializeExecutable
+                ? 'Stop checking'
+                : 'Cancel remaining views'
           }}
         </button>
       </div>

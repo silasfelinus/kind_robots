@@ -229,6 +229,7 @@ export function planInitialDailyDreamMaterializeUnits(
       step.review
     )
       invalid()
+    const profileDigest = profile.digest
     return source.artifacts.flatMap((artifact) => {
       if (!positiveId(artifact.id) || !isDigest(artifact.digest)) invalid()
       return Array.from({ length: step.variants }, (_, index) => {
@@ -241,7 +242,7 @@ export function planInitialDailyDreamMaterializeUnits(
           ordinal: index + 1,
           kind: subject.kind,
           sourceDigest: artifact.digest,
-          profileDigest: profile.digest,
+          profileDigest,
         }
         return {
           ...identity,

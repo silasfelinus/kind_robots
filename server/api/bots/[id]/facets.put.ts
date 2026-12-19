@@ -15,9 +15,11 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
-import { resolveFacetSelection } from '~/server/utils/facetAssignments'
+import {
+  resolveFacetSelection,
+  normalizeSource,
+} from '~/server/utils/facetAssignments'
 import { loadBotFacetCatalog } from '~/server/utils/facetCatalog'
-import { normalizeSource } from '~/server/utils/facetAssignments'
 
 type BotFacetInput = {
   facetId?: unknown

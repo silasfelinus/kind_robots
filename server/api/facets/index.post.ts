@@ -13,12 +13,10 @@ import { normalizeFacetLookupKey } from '~/utils/facetAliases'
 import {
   assertLegacyFacetKindAbsent,
   buildFacetProfileCreateData,
-} from '~/server/utils/facetProfileInput'
-import { assertFacetRelationsAttachable } from './relations'
-import {
   normalizeAliases,
   optionalText,
 } from '~/server/utils/facetProfileInput'
+import { assertFacetRelationsAttachable } from './relations'
 
 type FacetCreateBody = {
   title?: unknown

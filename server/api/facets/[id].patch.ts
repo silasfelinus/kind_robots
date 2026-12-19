@@ -14,12 +14,10 @@ import {
   buildFacetProfileCreateData,
   buildFacetProfileUpdateData,
   normalizeFacetTaxonomy,
-} from '~/server/utils/facetProfileInput'
-import { assertFacetRelationsAttachable } from './relations'
-import {
   normalizeAliases,
   optionalText,
 } from '~/server/utils/facetProfileInput'
+import { assertFacetRelationsAttachable } from './relations'
 
 type FacetPatchBody = Record<string, unknown>
 

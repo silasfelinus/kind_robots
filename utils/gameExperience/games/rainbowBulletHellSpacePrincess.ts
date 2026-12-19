@@ -1,0 +1,38 @@
+import type { GameExperience } from '../types'
+
+export const RAINBOW_BULLET_HELL_SPACE_PRINCESS_EXPERIENCE: GameExperience = {
+  key: 'rainbow-bullet-hell-space-princess',
+  title: 'Rainbow Bullet Hell Space Princess',
+  routes: ['/play/rainbow-bullet-hell-space-princess'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Launching the starfighters...',
+    messages: [
+      'Buckling four cats into four starfighters...',
+      'Asking Butter to stop head-butting shields...',
+      'Charging Kitty Power. Purring detected...',
+      "Spelling everyone's pronouns right...",
+      "Zipping up Glitch's tiny leather jacket...",
+      'Plotting a route. Azure already did...',
+      "Humming Solenne's secret song. Shh...",
+      'Letting Comet navigate by whisker...',
+      'Shooting the collar, never the captive...',
+      'Asking the moonjellies to glow louder...',
+      "Calling for backup. It's allowed...",
+      'One more distress call. Maribel insists...',
+      'Sharing the credit. Vivi is learning...',
+      "Tuning Vivi's keytar for the Comet Parade...",
+      'Letting the dizzy dolphins sit down...',
+      'Grazing bullets for charge. Carefully...',
+      'Finding the tiny hitbox in focus mode...',
+      'Unhooking a pod from the Pearl Seahorse...',
+      'Painting the nebula pearlescent. Second coat...',
+      'Writing everyone saved into the credits...',
+      'Polishing the Petal Wing, all four blades...',
+      'Giving the shark cutters plenty of lane...',
+      'Making room in the hangar for a friend...',
+      'Adding one more color to the rainbow...',
+    ],
+  },
+}

@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const ZUZU_GHOST_TRAIL_EXPERIENCE: GameExperience = {
+  key: 'zuzu-ghost-trail',
+  title: 'Zuzu · Ghost Trail',
+  routes: ['/play/zuzu-ghost-trail'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Walking the Ghost Trail...',
+    messages: [
+      'Waking the dead of Silver Gulch. Sorry, everyone...',
+      'Asking the hotel very nicely to let us out...',
+      'Signing the guestbook. Someone already did...',
+      'Paying the Drowned Ferryman in exact change...',
+      "Wringing out Zuzu's poncho...",
+      "Telling the bell imps it's past their bedtime...",
+      'Taking the roofs. Or the street. Still deciding...',
+      'Hushing the ghost monks. They were already quiet...',
+      "Polishing the Grave Marshal's tin star...",
+      'Finding the Room 13 key. Upstairs, naturally...',
+      'Walking in at moonrise. Fashionably late...',
+      'Asking the Bone Bull to stampede somewhere else...',
+      'Leaving a light on for the restless dead...',
+      'Hiding relics where only the curious look...',
+      'Waiting for low tide at the Sunken Chapel...',
+      'Asking the wind wraiths for a tailwind...',
+      'Finding a saloon piano key. Just the one...',
+      'Counting bells. Lost count at the belfry...',
+      'Peeling a leech off the progress bar...',
+      'Asking the skeleton gunslingers to holster up...',
+      'Dusting Boot Hill. Mind the residents...',
+      'Lighting a lantern between worlds...',
+      'Knocking before entering the crypts...',
+    ],
+  },
+}

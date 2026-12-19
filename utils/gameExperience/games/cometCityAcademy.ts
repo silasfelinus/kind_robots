@@ -1,0 +1,36 @@
+import type { GameExperience } from '../types'
+
+export const COMET_CITY_ACADEMY_EXPERIENCE: GameExperience = {
+  key: 'comet-city-academy',
+  title: 'Prom of Doom',
+  routes: ['/play/comet-city-academy'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Enrolling at Comet City Academy...',
+    messages: [
+      'Pressing capes and starching tassels...',
+      'Finding Zuzu a locker within reach...',
+      'Fitting Backdraft for formal oven mitts...',
+      'Coaxing the moon out of detention...',
+      "Marking Captain Valcourt's cape present...",
+      'Waiting for Granny Mayhem to cast off...',
+      'Picking an origin. Picking an affinity. Panicking...',
+      'Thirty days to the Comet Ball. Still no date...',
+      'Rescuing the Rescue Quackers...',
+      'Letting Quillon Vey negotiate with homework...',
+      'Shushing a secret before it becomes weather...',
+      'Postponing hero or villain until after lunch...',
+      'Teaching Dr. Frog to take the stairs...',
+      'Raising Influence. Lowering Threat. Fixing hair...',
+      'Asking Oorin Faal not to call physics adorable...',
+      'Rerouting the Runaway Monorail around homeroom...',
+      'Asking the prom rehearsal to stay fictional...',
+      'Sending the Tadpole Interns on a coffee run...',
+      'Pinning on the Iron Corsage. Carefully...',
+      'Running the fire drill. Probably a drill...',
+      'Checking the yearbook for a second ending...',
+      'Saving after every decision. Even this one...',
+    ],
+  },
+}

@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const ZUZU_GAMEBOOK_EXPERIENCE: GameExperience = {
+  key: 'zuzu-gamebook',
+  title: 'Zuzu · The Bell That Never Rang',
+  routes: ['/play/zuzu-gamebook'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Opening The Bell That Never Rang...',
+    messages: [
+      'Licking a thumb. Turning to page one...',
+      'Keeping a thumb in the last page. Just in case...',
+      'Filling the canteen for someone thirstier...',
+      'Rolling 2d6 behind a cupped paw...',
+      'Writing the next chapter. Please read slowly...',
+      'Rolling for Sense. Sensibly...',
+      "Translating Zuzu's silences into prose...",
+      'Practicing the Quiet Draw. Very quietly...',
+      "Paying Hollis's toll. Fair, apparently...",
+      'Dog-earing the endings. Eight so far...',
+      'Adding a little Mercy to the dice...',
+      'Striking the flint. Again. Again. There...',
+      'Letting the one-eyed coyote drink first...',
+      'Sharpening the pencil for the character sheet...',
+      'Packing a dried apple to give away...',
+      'Listening for the bell that never rang...',
+      'Asking the dice for a seven. They have opinions...',
+      'Choosing the ground before the River Croc does...',
+      'Borrowing a lamp from Sister Wren...',
+      'Starting a new journey. Same road, new boots...',
+      'Marking the choice in pencil. Easier to erase...',
+      'Turning pages gently. The spine is old...',
+      'Reading ahead. Strictly for safety...',
+    ],
+  },
+}

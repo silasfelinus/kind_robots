@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const GAME_OF_CAPTAINS_EXPERIENCE: GameExperience = {
+  key: 'game-of-captains',
+  title: 'Space Couch',
+  routes: ['/play/game-of-captains'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Boarding the Space Couch...',
+    messages: [
+      'Fluffing the cushions for lightspeed...',
+      'Checking the invisible shield. Still invisible...',
+      'Letting the reactor finish its paid leave...',
+      'Unfolding the infirmary behind the backrest...',
+      "Asking Captain Quill's suit for a second opinion...",
+      'Investigating the noise. Not alone...',
+      "Paying back Captain Fluke's borrowed seconds...",
+      'Registering each cushion as a sovereign nation...',
+      "Learning which of Omi's bells means 'no'...",
+      "Planning Mox-9's birthday. Mox-9 picked today...",
+      'Squeezing a sixth crew member onto five seats...',
+      'Checking the cushions for change and aliens...',
+      'Ignoring the food dispenser running for mayor...',
+      'Lowering this loading screen by three degrees...',
+      'Asking Captain Rex to be brave off camera...',
+      'Picking a regulation shade of couch red...',
+      "Returning half of Captain Vale's prototypes...",
+      'Declining a casting call from The Showrunner...',
+      "Setting Captain Ro's fog machine to 'tasteful'...",
+      "Reading Rue Aster's eleven notarized apologies...",
+      "Polishing Dame Squish's vending-machine medal...",
+      'Following the alien clue. It followed us back...',
+      "Updating the captain's log. Nothing exploded...",
+    ],
+  },
+}

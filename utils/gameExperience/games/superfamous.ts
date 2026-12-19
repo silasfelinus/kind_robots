@@ -1,0 +1,37 @@
+import type { GameExperience } from '../types'
+
+export const SUPERFAMOUS_EXPERIENCE: GameExperience = {
+  key: 'superfamous',
+  title: 'Superfamous',
+  routes: ['/play/superfamous'],
+  introMode: 'none',
+  introVersion: 1,
+  loading: {
+    heading: 'Getting Superfamous...',
+    messages: [
+      'Practicing the heroic pose. Left side, please...',
+      'Using the other bathroom at The Last Call...',
+      'Applying Plot Armor in a thin, even coat...',
+      'Sealing the bids. No peeking, psychics...',
+      'Good or evil, checking our angles...',
+      'Packing the Backup Suit. And its backup...',
+      'Cueing the Training Montage music...',
+      'Laying out the front page. Room for scandal...',
+      'Saving the city first. Renown a close second...',
+      'Telling our reflection to wait its turn...',
+      "Paying someone's tab. They paid ours first...",
+      'Booking the Grand Villain for round eight...',
+      'Name-dropping at Social Networking...',
+      'Asking the walking buildings to stay put...',
+      'Researching gadgets. Patent pending...',
+      'Laminating the Press Credential...',
+      'Nominating everyone for Best Supporting Cast...',
+      'Feeding a pigeon that looks oddly familiar...',
+      'Signing autographs with both hands...',
+      'Rehearsing a humble acceptance speech...',
+      'Tying for first. Rereading the tiebreak rules...',
+      'Trying on the old costume. It fits. Mostly...',
+      'Calling the press. The press is already here...',
+    ],
+  },
+}

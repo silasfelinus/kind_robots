@@ -234,6 +234,9 @@ export const ModelName = {
   DailyDreamOutput: 'DailyDreamOutput',
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
+  GlobalOverridePreset: 'GlobalOverridePreset',
+  GlobalOverrideState: 'GlobalOverrideState',
+  GlobalOverrideAudit: 'GlobalOverrideAudit',
   DailyDreamArtSet: 'DailyDreamArtSet',
   DailyDreamFeedback: 'DailyDreamFeedback',
   DailyDreamPitchReaction: 'DailyDreamPitchReaction',
@@ -3706,6 +3709,57 @@ export const SerendipityCommandScalarFieldEnum = {
 export type SerendipityCommandScalarFieldEnum = (typeof SerendipityCommandScalarFieldEnum)[keyof typeof SerendipityCommandScalarFieldEnum]
 
 
+export const GlobalOverridePresetScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  audience: 'audience',
+  durationMinutes: 'durationMinutes',
+  message: 'message',
+  settings: 'settings',
+  revision: 'revision',
+  retiredAt: 'retiredAt',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GlobalOverridePresetScalarFieldEnum = (typeof GlobalOverridePresetScalarFieldEnum)[keyof typeof GlobalOverridePresetScalarFieldEnum]
+
+
+export const GlobalOverrideStateScalarFieldEnum = {
+  id: 'id',
+  revision: 'revision',
+  presetId: 'presetId',
+  name: 'name',
+  audience: 'audience',
+  message: 'message',
+  settings: 'settings',
+  durationMinutes: 'durationMinutes',
+  appliedById: 'appliedById',
+  appliedAt: 'appliedAt',
+  expiresAt: 'expiresAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GlobalOverrideStateScalarFieldEnum = (typeof GlobalOverrideStateScalarFieldEnum)[keyof typeof GlobalOverrideStateScalarFieldEnum]
+
+
+export const GlobalOverrideAuditScalarFieldEnum = {
+  id: 'id',
+  operation: 'operation',
+  actorId: 'actorId',
+  presetId: 'presetId',
+  previousRevision: 'previousRevision',
+  revision: 'revision',
+  expired: 'expired',
+  snapshot: 'snapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type GlobalOverrideAuditScalarFieldEnum = (typeof GlobalOverrideAuditScalarFieldEnum)[keyof typeof GlobalOverrideAuditScalarFieldEnum]
+
+
 export const DailyDreamArtSetScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -5983,6 +6037,31 @@ export const SerendipityCommandOrderByRelevanceFieldEnum = {
 } as const
 
 export type SerendipityCommandOrderByRelevanceFieldEnum = (typeof SerendipityCommandOrderByRelevanceFieldEnum)[keyof typeof SerendipityCommandOrderByRelevanceFieldEnum]
+
+
+export const GlobalOverridePresetOrderByRelevanceFieldEnum = {
+  name: 'name',
+  audience: 'audience',
+  message: 'message'
+} as const
+
+export type GlobalOverridePresetOrderByRelevanceFieldEnum = (typeof GlobalOverridePresetOrderByRelevanceFieldEnum)[keyof typeof GlobalOverridePresetOrderByRelevanceFieldEnum]
+
+
+export const GlobalOverrideStateOrderByRelevanceFieldEnum = {
+  name: 'name',
+  audience: 'audience',
+  message: 'message'
+} as const
+
+export type GlobalOverrideStateOrderByRelevanceFieldEnum = (typeof GlobalOverrideStateOrderByRelevanceFieldEnum)[keyof typeof GlobalOverrideStateOrderByRelevanceFieldEnum]
+
+
+export const GlobalOverrideAuditOrderByRelevanceFieldEnum = {
+  operation: 'operation'
+} as const
+
+export type GlobalOverrideAuditOrderByRelevanceFieldEnum = (typeof GlobalOverrideAuditOrderByRelevanceFieldEnum)[keyof typeof GlobalOverrideAuditOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamArtSetOrderByRelevanceFieldEnum = {

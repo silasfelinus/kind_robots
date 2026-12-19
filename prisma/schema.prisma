@@ -4226,6 +4226,55 @@ model SerendipityCommand {
   @@unique([userId, phrase])
 }
 
+/// Owner-authored God Button preset. Settings are an allowlisted, reduce-only map.
+model GlobalOverridePreset {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(80)
+  audience        String    @db.VarChar(24)
+  durationMinutes Int
+  message         String    @db.VarChar(240)
+  settings        Json
+  revision        Int       @default(0)
+  retiredAt       DateTime?
+  createdById     Int
+  updatedById     Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([retiredAt])
+}
+
+/// Single-row effective site override (id 1). Personal preferences are never stored here.
+model GlobalOverrideState {
+  id              Int       @id
+  revision        Int       @default(0)
+  presetId        Int?
+  name            String?   @db.VarChar(80)
+  audience        String?   @db.VarChar(24)
+  message         String?   @db.VarChar(240)
+  settings        Json?
+  durationMinutes Int?
+  appliedById     Int?
+  appliedAt       DateTime?
+  expiresAt       DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Append-only receipt for each God Button apply or restore.
+model GlobalOverrideAudit {
+  id               Int      @id @default(autoincrement())
+  operation        String   @db.VarChar(16)
+  actorId          Int
+  presetId         Int?
+  previousRevision Int
+  revision         Int
+  expired          Boolean  @default(false)
+  snapshot         Json?
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 /// Frozen owner-scoped plan, not a second render queue. ArtJob owns execution.
 model DailyDreamArtSet {
   id         Int      @id @default(autoincrement())

@@ -30,6 +30,7 @@ import { appendDailyDreamDerivative } from './dailyDreamDerivativeDelivery'
 import { AUDIO_RELAY_MAX_AGE_MS, listRelayAgents } from './relayAgentRegistry'
 import { DAILY_DREAM_RECIPE_TAXONOMIES } from '~/utils/dailyDreamRequest'
 import { isChainedSheetRecipe } from './dailyDreamMaterializeContract'
+import { isMeshRecipe } from './dailyDreamMeshContract'
 import {
   assertSheetPin,
   canCancelDailyDreamSheetJob,
@@ -82,7 +83,8 @@ async function revalidatePlan(snapshot: SheetSnapshot, auth: ModelAuth) {
   )
     invalidSheetRun()
   // Chained sheets carry no ingredients; the contract rejects a receipt.
-  if (isChainedSheetRecipe(snapshot.recipe)) return []
+  if (isChainedSheetRecipe(snapshot.recipe) || isMeshRecipe(snapshot.recipe))
+    return []
   const step = directSheetIngredientStep(snapshot.recipe)
   if (!step) invalidSheetRun()
   const receipt = readSheetIngredientReceipt(step, snapshot.sheetIngredients)
@@ -213,7 +215,9 @@ export async function advanceDailyDreamSheetRun(
           : unit,
       ),
     }
-    const complete = updated.units.length === units.length
+    // A 3D run's meshes are still to come after its last reference view.
+    const complete =
+      updated.units.length === units.length && !isMeshRecipe(snapshot.recipe)
     const won = await prisma.dailyDreamRecipeRun.updateMany({
       where: fence(row),
       data: {

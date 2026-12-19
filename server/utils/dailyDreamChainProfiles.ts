@@ -90,20 +90,26 @@ export async function resolveDailyDreamChainProfiles(
             model.checkpointId !== profile.checkpointId))
       )
         incompatible()
-      const workflow =
-        step.operation === 'character-sheet'
-          ? buildDailyDreamCharacterReferenceWorkflow(
-              model,
-              'Character reference',
-              42,
-              'reference.png',
-            )
-          : buildDailyDreamImageWorkflow(
-              model,
-              'Stone tower',
-              42,
-              artifact.kind === 'location' || artifact.kind === 'scenario',
-            )
+      // A character's reference image is rendered from its pinned art, the
+      // same way a sheet view is.
+      const fromReference =
+        step.operation === 'character-sheet' ||
+        (step.operation === 'reference-image' &&
+          artifact.kind === 'character' &&
+          model.engine === 'comfy')
+      const workflow = fromReference
+        ? buildDailyDreamCharacterReferenceWorkflow(
+            model,
+            'Character reference',
+            42,
+            'reference.png',
+          )
+        : buildDailyDreamImageWorkflow(
+            model,
+            'Stone tower',
+            42,
+            artifact.kind === 'location' || artifact.kind === 'scenario',
+          )
       const resolved = receipt(
         step,
         capability,
@@ -114,7 +120,7 @@ export async function resolveDailyDreamChainProfiles(
       if (model.engine === 'comfy' && dependencies.checkpointEvidence)
         resolved.rendererEvidence = dependencies.checkpointEvidence(
           model.checkpoint,
-          step.operation === 'character-sheet',
+          fromReference,
         )
       profiles.push(resolved)
     } else if (profile.lane === 'text') {

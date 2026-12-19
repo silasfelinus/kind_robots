@@ -28,6 +28,10 @@ export type DailyDreamPreparedRunSummary = {
   materializeExecutable: boolean
   materializedUnits: number
   deliveredViews: number
+  /** A 3D run whose reference views are in and whose meshes are next. */
+  meshExecutable: boolean
+  meshUnits: number
+  deliveredMeshes: number
   remainingRetries: number | null
   currentView?: DailyDreamCurrentView | null
 }
@@ -194,6 +198,37 @@ export function summarizeDailyDreamPreparedRun(
     maxArtifacts - materializationUnits <= 20 &&
     maxArtifacts - materializationUnits ===
       materializationUnits * count(sheet.variants, 1)
+  // Existing characters, one reference view each, then one static mesh each.
+  const meshStep = record(recipe.steps[1] ?? {})
+  const meshSubject = record(meshStep.subject ?? {})
+  const meshProfile = record(meshStep.profile ?? {})
+  const meshRecipe =
+    recipe.steps.length === 2 &&
+    Array.isArray(recipe.sources) &&
+    recipe.sources.length === 1 &&
+    step.operation === 'reference-image' &&
+    subject.from === 'source' &&
+    subject.key === source.key &&
+    source.kind === 'character' &&
+    source.mode !== 'approved-pitches' &&
+    profile.lane === 'image' &&
+    profile.engine === 'comfy' &&
+    Array.isArray(step.ingredients) &&
+    step.ingredients.length === 0 &&
+    Array.isArray(step.assets) &&
+    step.assets.length === 0 &&
+    !step.review &&
+    meshStep.operation === 'mesh' &&
+    meshSubject.from === 'step' &&
+    meshSubject.key === step.key &&
+    meshProfile.lane === 'mesh' &&
+    meshStep.variants === 1 &&
+    !meshStep.review &&
+    snapshot.sheetIngredients == null &&
+    sourceCount > 0 &&
+    sourceCount <= 5 &&
+    maxArtifacts % 2 === 0 &&
+    maxArtifacts <= 40
   let materializedUnits = 0
   if ((directMaterialize || chained) && snapshot.materialization != null) {
     const execution = record(snapshot.materialization)
@@ -207,13 +242,15 @@ export function summarizeDailyDreamPreparedRun(
   }
   const adopted = materializedUnits === materializationUnits
   const materializeExecutable = directMaterialize || (chained && !adopted)
-  const sheetExecutable = directSheet || (chained && adopted)
-  const sheetViews = chained
-    ? maxArtifacts - materializationUnits
-    : maxArtifacts
+  const sheetShape = directSheet || (chained && adopted) || meshRecipe
+  const sheetViews = meshRecipe
+    ? maxArtifacts / 2
+    : chained
+      ? maxArtifacts - materializationUnits
+      : maxArtifacts
   let deliveredViews = 0
   let remainingRetries: number | null = null
-  if (sheetExecutable && snapshot.sheetExecution != null) {
+  if (sheetShape && snapshot.sheetExecution != null) {
     const execution = record(snapshot.sheetExecution)
     if (
       execution.version !== 1 ||
@@ -239,6 +276,23 @@ export function summarizeDailyDreamPreparedRun(
       }
     }
   }
+  const referencesIn = meshRecipe && deliveredViews === sheetViews
+  const sheetExecutable = sheetShape && !referencesIn
+  const meshExecutable = referencesIn
+  let deliveredMeshes = 0
+  if (meshRecipe && snapshot.meshExecution != null) {
+    const execution = record(snapshot.meshExecution)
+    if (
+      !referencesIn ||
+      execution.version !== 1 ||
+      !Array.isArray(execution.units) ||
+      execution.units.length > sheetViews
+    )
+      throw new Error('Invalid mesh execution receipt.')
+    deliveredMeshes = execution.units.filter(
+      (unit) => record(unit).delivered != null,
+    ).length
+  }
   const createdAt =
     row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt
   if (typeof createdAt !== 'string' || !Number.isFinite(Date.parse(createdAt)))
@@ -260,6 +314,9 @@ export function summarizeDailyDreamPreparedRun(
     materializeExecutable,
     materializedUnits,
     deliveredViews,
+    meshExecutable,
+    meshUnits: meshRecipe ? sheetViews : 0,
+    deliveredMeshes,
     remainingRetries,
   }
 }
@@ -291,6 +348,7 @@ export type DailyDreamAdvanceState =
   | 'DELIVERED'
   | 'WAITING'
   | 'MATERIALIZED'
+  | 'MESH_DELIVERED'
 export function readDailyDreamAdvanceReceipt(
   value: unknown,
   requested: DailyDreamPreparedRunSummary,
@@ -301,7 +359,7 @@ export function readDailyDreamAdvanceReceipt(
     run.id !== requested.id ||
     run.requestKey !== requested.requestKey ||
     run.revision < requested.revision ||
-    !(run.sheetExecutable || run.materializeExecutable) ||
+    !(run.sheetExecutable || run.materializeExecutable || run.meshExecutable) ||
     ![
       'PENDING',
       'RUNNING',
@@ -311,6 +369,7 @@ export function readDailyDreamAdvanceReceipt(
       'DELIVERED',
       'WAITING',
       'MATERIALIZED',
+      'MESH_DELIVERED',
     ].includes(String(result.state))
   )
     throw new Error('Invalid recipe advance receipt.')

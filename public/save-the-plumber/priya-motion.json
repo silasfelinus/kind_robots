@@ -1,0 +1,72 @@
+{
+  "status": "reviewed",
+  "heroine": "priya",
+  "asset": "priya-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 8,
+  "pivot": [
+    80,
+    152
+  ],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [
+        290347
+      ]
+    },
+    "run": {
+      "first": 33,
+      "count": 32,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [
+        290433
+      ],
+      "sourceFrames": {
+        "290433": [
+          0,
+          31
+        ]
+      }
+    },
+    "jump": {
+      "first": 65,
+      "count": 11,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [
+        290373
+      ],
+      "sourceFrames": {
+        "290373": [
+          [
+            0,
+            1
+          ],
+          [
+            8,
+            16
+          ]
+        ]
+      }
+    },
+    "landing": {
+      "first": 76,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [
+        290375
+      ]
+    }
+  },
+  "review": {
+    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "omitted": []
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "status": "reviewed",
+  "heroine": "hodan",
+  "asset": "hodan-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 7,
+  "pivot": [
+    80,
+    152
+  ],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [
+        290338
+      ]
+    },
+    "jump": {
+      "first": 33,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [
+        290340
+      ]
+    },
+    "landing": {
+      "first": 50,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [
+        290342
+      ]
+    },
+    "hurt": {
+      "first": 67,
+      "count": 9,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [
+        290443
+      ],
+      "sourceFrames": {
+        "290443": [
+          8,
+          16
+        ]
+      }
+    }
+  },
+  "review": {
+    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "omitted": []
+  }
+}

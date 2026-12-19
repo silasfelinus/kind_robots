@@ -45,6 +45,30 @@ const HEROINE_SOURCES = {
     skid: [289094],
     hurt: [289095],
   },
+  jiwoo: {
+    idle: [290098],
+    jump: [290183],
+    landing: [290249],
+    skid: [290440],
+    hurt: [290316],
+  },
+  odette: {
+    idle: [290252],
+    jump: [290318],
+    hurt: [290324],
+  },
+  hodan: {
+    idle: [290338],
+    jump: [290340],
+    landing: [290342],
+    hurt: [290443],
+  },
+  priya: {
+    idle: [290347],
+    run: [290433],
+    jump: [290373],
+    landing: [290375],
+  },
 } as const satisfies Record<string, Sources>
 export type MotionHeroine = keyof typeof HEROINE_SOURCES
 // Only heroines whose reviewed atlas is committed under public/save-the-plumber
@@ -53,6 +77,10 @@ export const DELIVERED_MOTION_HEROINES: readonly MotionHeroine[] = [
   'pip',
   'marisol',
   'tala',
+  'jiwoo',
+  'odette',
+  'hodan',
+  'priya',
 ]
 
 export const isMotionHeroine = (key: string): key is MotionHeroine =>

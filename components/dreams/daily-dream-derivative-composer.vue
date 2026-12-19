@@ -37,6 +37,9 @@
           >
             <option value="random">Random eligible</option>
             <option value="selected">Choose existing</option>
+            <option v-if="preset === 'character-sheets'" value="pitches">
+              Approved pitches
+            </option>
           </select>
         </label>
         <label v-if="mode === 'random'" class="text-xs font-bold">
@@ -78,6 +81,52 @@
         :disabled="false"
         fixed-only
       />
+      <fieldset
+        v-if="mode === 'pitches'"
+        class="space-y-1 rounded-xl border border-base-300 p-2"
+        data-testid="dream-studio-approved-pitches"
+      >
+        <legend class="px-1 text-xs font-bold">
+          Approved character pitches ({{ pitchIds.length }} of 5)
+        </legend>
+        <p v-if="pitchesLoading" role="status" class="text-xs">
+          Loading pitches…
+        </p>
+        <p v-else-if="pitchesError" role="alert" class="text-xs text-error">
+          {{ pitchesError }}
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            @click="loadPitches"
+          >
+            Retry
+          </button>
+        </p>
+        <p v-else-if="!pitchChoices.length" class="text-xs opacity-70">
+          No approved character pitches in your recent requests for this scope.
+        </p>
+        <label
+          v-for="choice in pitchChoices"
+          :key="choice.id"
+          class="flex min-h-8 items-center gap-2 text-sm"
+        >
+          <input
+            v-model="pitchIds"
+            type="checkbox"
+            class="checkbox checkbox-sm"
+            :value="choice.id"
+            :disabled="pitchIds.length >= 5 && !pitchIds.includes(choice.id)"
+          />
+          <span class="min-w-0 flex-1 truncate">{{ choice.title }}</span>
+          <span class="badge badge-ghost badge-sm">{{
+            choice.created ? 'created' : 'in progress'
+          }}</span>
+        </label>
+        <p class="text-xs opacity-70">
+          Each pitch is created once, by its own request. The run waits for it,
+          then renders the views.
+        </p>
+      </fieldset>
       <p v-if="mode === 'selected'" class="text-xs opacity-70">
         Choose matching
         {{ activePreset.kind === 'character' ? 'characters' : 'locations' }} in
@@ -215,9 +264,15 @@ const preset = ref<DerivativePresetKey>('character-sheets')
 const activePreset = computed(() =>
   DAILY_DREAM_DERIVATIVE_PRESETS.find((item) => item.key === preset.value)!,
 )
-const mode = ref<'random' | 'selected'>('random')
+const mode = ref<'random' | 'selected' | 'pitches'>('random')
 const count = ref(5)
 const selected = ref<DailyDreamReference[]>([])
+type PitchChoice = { id: number; title: string; created: boolean }
+const pitchIds = ref<number[]>([])
+const pitchChoices = ref<PitchChoice[]>([])
+const pitchesLoading = ref(false)
+const pitchesError = ref('')
+let pitchEpoch = 0
 const variants = ref(4)
 const imageModel = ref<DailyDreamImageModelChoice>()
 const meshProfile = ref<'mv-turbo' | 'v2.1'>('mv-turbo')
@@ -243,6 +298,7 @@ const computedPlan = computed(() => {
           mode: mode.value,
           count: count.value,
           selected: selected.value,
+          pitchIds: pitchIds.value,
           variants: variants.value,
           imageModel: imageModel.value,
           provider: provider.value,
@@ -265,6 +321,9 @@ function choosePreset(key: DerivativePresetKey) {
   if (preset.value === key) return
   preset.value = key
   selected.value = []
+  pitchIds.value = []
+  if (key !== 'character-sheets' && mode.value === 'pitches')
+    mode.value = 'random'
   variants.value = activePreset.value.variants
 }
 function resetPreflight() {
@@ -280,10 +339,76 @@ watch(
     selected.value = []
     imageModel.value = undefined
     isMature.value = false
+    pitchIds.value = []
+    pitchChoices.value = []
     resetPreflight()
   },
   { flush: 'sync' },
 )
+type RequestRow = {
+  status: string
+  isPublic: boolean
+  isMature: boolean
+  Outputs?: {
+    kind: string
+    status: string
+    selectedPitchId: number | null
+    Pitches?: { id: number; title: string }[]
+  }[]
+}
+/** The owner's currently selected character pitches, in the composer's scope.
+ * Display only: the server re-checks approval when the run is prepared. */
+async function loadPitches() {
+  const request = ++pitchEpoch
+  pitchesLoading.value = true
+  pitchesError.value = ''
+  pitchIds.value = []
+  pitchChoices.value = []
+  try {
+    const result = await performFetch<{ items: RequestRow[] }>(
+      '/api/daily-dream-studio/requests',
+      { cache: 'no-store' },
+    )
+    if (request !== pitchEpoch) return
+    if (!result.success || !Array.isArray(result.data?.items))
+      throw new Error(result.message || 'Approved pitches unavailable.')
+    pitchChoices.value = result.data.items
+      .filter(
+        (row) =>
+          !['DRAFT', 'CANCELLED', 'FAILED'].includes(row.status) &&
+          row.isPublic === isPublic.value &&
+          row.isMature === isMature.value,
+      )
+      .flatMap((row) => row.Outputs ?? [])
+      .flatMap((output) => {
+        const pitch = output.Pitches?.find(
+          (item) => item.id === output.selectedPitchId,
+        )
+        return output.kind === 'Character' &&
+          pitch &&
+          ['READY', 'MATERIALIZING', 'RENDERING', 'DELIVERED'].includes(
+            output.status,
+          )
+          ? [
+              {
+                id: pitch.id,
+                title: pitch.title,
+                created: output.status === 'DELIVERED',
+              },
+            ]
+          : []
+      })
+  } catch (cause) {
+    if (request === pitchEpoch)
+      pitchesError.value =
+        cause instanceof Error ? cause.message : 'Approved pitches unavailable.'
+  } finally {
+    if (request === pitchEpoch) pitchesLoading.value = false
+  }
+}
+watch([mode, isPublic, isMature], () => {
+  if (mode.value === 'pitches') void loadPitches()
+})
 async function preflight() {
   if (
     !plan.value ||

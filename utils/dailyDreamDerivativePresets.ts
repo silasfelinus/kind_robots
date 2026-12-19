@@ -32,9 +32,11 @@ export type DerivativePresetKey =
 export function buildDailyDreamDerivativePlan(
   input: {
     preset: DerivativePresetKey
-    mode: 'random' | 'selected'
+    mode: 'random' | 'selected' | 'pitches'
     count: number
     selected: readonly DailyDreamReference[]
+    /** Approved pitch IDs, for mode 'pitches' (character sheets only). */
+    pitchIds?: readonly number[]
     variants: number
     imageModel?: DailyDreamImageModelChoice
     provider: 'agent' | 'local'
@@ -47,7 +49,7 @@ export function buildDailyDreamDerivativePlan(
   )
   if (
     !preset ||
-    !['random', 'selected'].includes(input.mode) ||
+    !['random', 'selected', 'pitches'].includes(input.mode) ||
     !Number.isInteger(input.count) ||
     input.count < 1 ||
     input.count > 100 ||
@@ -62,6 +64,42 @@ export function buildDailyDreamDerivativePlan(
     throw new Error(
       'Character sheets require a named reference-compatible checkpoint.',
     )
+  if (input.mode === 'pitches') {
+    const ids = input.pitchIds ?? []
+    if (preset.key !== 'character-sheets' || ids.length < 1 || ids.length > 5)
+      throw new Error('Choose one to five approved character pitches.')
+    // Each pitch's own request creates its character; the run adopts it and
+    // then renders the views.
+    return planDailyDreamRecipeChain(
+      {
+        version: 1,
+        sources: [
+          {
+            key: 'subjects',
+            mode: 'approved-pitches',
+            kind: 'character',
+            ids: [...ids],
+          },
+        ],
+        steps: [
+          {
+            key: 'create',
+            operation: 'materialize',
+            subject: { from: 'source', key: 'subjects' },
+            profile: { lane: 'text', provider: input.provider },
+          },
+          {
+            key: 'sheets',
+            operation: 'character-sheet',
+            subject: { from: 'step', key: 'create' },
+            profile: { lane: 'image', ...input.imageModel },
+            variants: input.variants,
+          },
+        ],
+      },
+      taxonomies,
+    )
+  }
   const selected = input.selected.map((reference) => {
     if (reference.mode !== 'fixed' || reference.kind !== preset.kind)
       throw new Error('Choose matching existing resources.')

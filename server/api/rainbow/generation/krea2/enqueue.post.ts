@@ -18,7 +18,12 @@ const ALLOWED_FIELDS = new Set([
   'isMature',
 ])
 
-function integerOrDefault(value: unknown, fallback: number, min: number, max: number) {
+function integerOrDefault(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number,
+) {
   if (value == null) return fallback
   const parsed = Number(value)
   if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
@@ -30,7 +35,12 @@ function integerOrDefault(value: unknown, fallback: number, min: number, max: nu
   return parsed
 }
 
-function finiteOrDefault(value: unknown, fallback: number, min: number, max: number) {
+function finiteOrDefault(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number,
+) {
   if (value == null) return fallback
   const parsed = Number(value)
   if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
@@ -68,8 +78,10 @@ export default defineEventHandler(async (event) => {
     const height = integerOrDefault(raw.height, 1024, 256, 2048)
     const steps = integerOrDefault(raw.steps, 8, 1, 8)
     const cfg = finiteOrDefault(raw.cfg, 1, 0, 1)
-    const seed = raw.seed == null ? null : integerOrDefault(raw.seed, 0, 0, 2_147_483_647)
-    const sampler = typeof raw.sampler === 'string' ? raw.sampler.trim() || null : null
+    const seed =
+      raw.seed == null ? null : integerOrDefault(raw.seed, 0, 0, 2_147_483_647)
+    const sampler =
+      typeof raw.sampler === 'string' ? raw.sampler.trim() || null : null
     const scheduler =
       typeof raw.scheduler === 'string' ? raw.scheduler.trim() || null : null
     const isPublic = raw.isPublic !== false
@@ -119,13 +131,15 @@ export default defineEventHandler(async (event) => {
 
     event.node.res.statusCode = 201
     const message =
-      outcome.quotaMode === 'DEFERRED_FREE'
-        ? 'Your free Krea 2 request is queued for the next available public-capacity slot. No tokens were charged.'
-        : outcome.quotaMode === 'PAID_TOKENS'
-          ? 'Your daily free Krea 2 allowance is used, so this generation was queued with paid-token priority.'
-          : outcome.quotaMode === 'FREE_QUOTA'
-            ? 'Krea 2 generation queued using today’s shared free allowance.'
-            : 'Krea 2 generation queued on free compute you control or may use.'
+      outcome.quotaMode === 'ADMIN_REFUNDED'
+        ? `Queued. As an admin you paid ${outcome.charged} tokens and got them back right away.`
+        : outcome.quotaMode === 'DEFERRED_FREE'
+          ? 'Your free Krea 2 request is queued for the next available public-capacity slot. No tokens were charged.'
+          : outcome.quotaMode === 'PAID_TOKENS'
+            ? 'Your daily free Krea 2 allowance is used, so this generation was queued with paid-token priority.'
+            : outcome.quotaMode === 'FREE_QUOTA'
+              ? 'Krea 2 generation queued using today’s shared free allowance.'
+              : 'Krea 2 generation queued on free compute you control or may use.'
 
     return {
       success: true,
@@ -135,7 +149,7 @@ export default defineEventHandler(async (event) => {
         status: outcome.job.status,
         quotaMode: outcome.quotaMode,
         quota: outcome.quota,
-        tokens: { charged: outcome.charged },
+        tokens: { charged: outcome.charged, refunded: outcome.refunded },
       },
       statusCode: 201,
     }

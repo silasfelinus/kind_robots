@@ -19,6 +19,7 @@ assert.ok(
     'laundry',
     'clock-spire',
     'bazaar',
+    'pagoda',
   ].includes(batch),
 )
 const root =
@@ -58,42 +59,51 @@ const bazaarAssets = [
   ['bazaar-drain-grate', 84099, 290416],
   ['bazaar-folded-stall', 84069, 290359],
 ]
+const pagodaAssets = [
+  ['pagoda-keep-tiers', 84100, 290417],
+  ['pagoda-kettle-vent', 84071, 290361],
+  ['pagoda-bell-loft', 84072, 290362],
+  ['pagoda-floating-teacup', 84073, 290363],
+  ['pagoda-sir-steepwell-idle', 84074, 290364],
+]
 const assets =
-  batch === 'bazaar'
-    ? bazaarAssets
-    : batch === 'laundry'
-      ? laundryAssets
-      : batch === 'clock-spire'
-        ? clockAssets
-        : batch === 'teahouse'
-          ? teahouseAssets
-          : batch === 'chimney-chase'
-            ? chimneyAssets
-            : batch === 'neon-tiles'
-              ? [
-                  ['neon-tiles-rooftops-backdrop', 83865, 290115],
-                  ['neon-tiles-attic-laundries-interior', 83866, 290116],
-                  ['neon-tiles-noodle-awning', 83867, 290117],
-                  ['neon-tiles-water-tank', 83868, 290118],
-                  ['neon-tiles-lantern-string', 83869, 290119],
-                ]
-              : batch === 'long-drop'
+  batch === 'pagoda'
+    ? pagodaAssets
+    : batch === 'bazaar'
+      ? bazaarAssets
+      : batch === 'laundry'
+        ? laundryAssets
+        : batch === 'clock-spire'
+          ? clockAssets
+          : batch === 'teahouse'
+            ? teahouseAssets
+            : batch === 'chimney-chase'
+              ? chimneyAssets
+              : batch === 'neon-tiles'
                 ? [
-                    ['long-drop-shaft', 83776, 290053],
-                    ['long-drop-side-cave', 83742, 289878],
-                    ['long-drop-crystal-floor', 83743, 289879],
-                    ['long-drop-wind-vent', 83744, 289880],
-                    ['long-drop-mid-ledge', 83745, 289881],
+                    ['neon-tiles-rooftops-backdrop', 83865, 290115],
+                    ['neon-tiles-attic-laundries-interior', 83866, 290116],
+                    ['neon-tiles-noodle-awning', 83867, 290117],
+                    ['neon-tiles-water-tank', 83868, 290118],
+                    ['neon-tiles-lantern-string', 83869, 290119],
                   ]
-                : batch === 'long-drop-shaft-review'
-                  ? [['long-drop-shaft-c2', 83776, 290053]]
-                  : [
-                      ['quartz-keep-backdrop', 83736, 289844],
-                      ['quartz-keep-cutting-room', 83737, 289845],
-                      ['quartz-keep-warden', 83738, 289846],
-                      ['quartz-keep-ledge', 83739, 289847],
-                      ['quartz-keep-bell', 83740, 289848],
+                : batch === 'long-drop'
+                  ? [
+                      ['long-drop-shaft', 83776, 290053],
+                      ['long-drop-side-cave', 83742, 289878],
+                      ['long-drop-crystal-floor', 83743, 289879],
+                      ['long-drop-wind-vent', 83744, 289880],
+                      ['long-drop-mid-ledge', 83745, 289881],
                     ]
+                  : batch === 'long-drop-shaft-review'
+                    ? [['long-drop-shaft-c2', 83776, 290053]]
+                    : [
+                        ['quartz-keep-backdrop', 83736, 289844],
+                        ['quartz-keep-cutting-room', 83737, 289845],
+                        ['quartz-keep-warden', 83738, 289846],
+                        ['quartz-keep-ledge', 83739, 289847],
+                        ['quartz-keep-bell', 83740, 289848],
+                      ]
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {

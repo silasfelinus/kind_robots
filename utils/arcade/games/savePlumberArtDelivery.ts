@@ -1158,7 +1158,37 @@ export const BAZAAR_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 7 Pagoda keepers, reviewed in Conductor. Rejected whistle poses omitted.
+export const PAGODA_DELIVERY_CANDIDATES = {
+  pagodaTiers: {
+    path: `${ROOT}/props/pagoda-keep-tiers.webp`,
+    job: 84100,
+    image: 290417,
+  },
+  pagodaKettleVent: {
+    path: `${ROOT}/props/pagoda-kettle-vent.webp`,
+    job: 84071,
+    image: 290361,
+  },
+  pagodaBellLoft: {
+    path: `${ROOT}/props/pagoda-bell-loft.webp`,
+    job: 84072,
+    image: 290362,
+  },
+  pagodaFloatingTeacup: {
+    path: `${ROOT}/props/pagoda-floating-teacup.webp`,
+    job: 84073,
+    image: 290363,
+  },
+  pagodaSteepwellIdle: {
+    path: `${ROOT}/props/pagoda-sir-steepwell-idle.webp`,
+    job: 84074,
+    image: 290364,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...PAGODA_DELIVERY_CANDIDATES,
   ...BAZAAR_DELIVERY_CANDIDATES,
   ...LAUNDRY_DELIVERY_CANDIDATES,
   ...CLOCK_SPIRE_DELIVERY_CANDIDATES,

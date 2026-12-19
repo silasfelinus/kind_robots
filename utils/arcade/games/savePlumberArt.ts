@@ -92,6 +92,7 @@ import {
   BLUEBELL_GEN2_ART,
   LAUNDRY_DELIVERY_CANDIDATES,
   BAZAAR_DELIVERY_CANDIDATES,
+  PAGODA_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   GONDOLA_DELIVERY_CANDIDATES,
@@ -183,6 +184,18 @@ export function clockSpireHandSlot(
   const w = length / (1 - pivot)
   const h = Math.min(28, w / Math.max(1, aspect))
   return { angle: Math.atan2(dy, dx), x: -w * pivot, y: -h / 2, w, h }
+}
+
+export const PAGODA_ART = {
+  tiers: PAGODA_DELIVERY_CANDIDATES.pagodaTiers.path,
+  vent: PAGODA_DELIVERY_CANDIDATES.pagodaKettleVent.path,
+  loft: PAGODA_DELIVERY_CANDIDATES.pagodaBellLoft.path,
+  cup: PAGODA_DELIVERY_CANDIDATES.pagodaFloatingTeacup.path,
+  steepwell: PAGODA_DELIVERY_CANDIDATES.pagodaSteepwellIdle.path,
+} as const
+
+export function pagodaArt(code: string) {
+  return code === '7-f' ? PAGODA_ART : null
 }
 
 export const BAZAAR_ART = {

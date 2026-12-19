@@ -1,18 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { useMemoryWorldStore } from '../memoryWorldStore'
-import {
-  chooseOverworldEvent,
-  eventNeighbors,
-  newOverworldEventProgress,
-  worldEvent,
-  worldEvents,
-} from '~/utils/memoryDungeon/overworldEventCatalog'
-import {
-  compactEarthJournal,
-  EARTH_JOURNAL_COMPACT_AT,
-  replayEarthJournal,
-  type EarthJournalAction,
-} from '~/utils/memoryDungeon/earthJournal'
+import { collisionJournal } from './collisionJournal'
 import {
   FINALE_CROSSING_SITE,
   FINALE_FRAGMENT_SITES,
@@ -32,28 +20,31 @@ import { coreEndingArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
 
 /** Shared setup for the e11 sea and e12 Hoshimori collision stores. */
 export function finaleCollisionSetup(finale: FinaleWorld) {
-  const STORAGE_KEY = `memory-dungeon-finale-collision-${finale}-v1`
   const world = useMemoryWorldStore()
-  const journal = ref<EarthJournalAction[]>([])
-  const hydrated = ref(false)
-  const notice = ref('')
   const verdict = ref<string | null>(null)
-
-  const replay = computed(
-    () =>
-      replayEarthJournal(finale, journal.value) ?? {
-        progress: newOverworldEventProgress(finale),
-        position: '1,1',
-      },
-  )
-  const progress = computed(() => replay.value.progress)
-  const position = computed(() => replay.value.position)
-  const current = computed(() => worldEvent(finale, position.value))
-  const chosen = computed(() =>
-    current.value?.choices.find(
-      (choice) => choice.id === progress.value.choices[position.value],
-    ),
-  )
+  const {
+    journal,
+    hydrated,
+    notice,
+    progress,
+    position,
+    current,
+    chosen,
+    tiles: baseTiles,
+    persist,
+    restore,
+    travel,
+    choose,
+  } = collisionJournal(finale, {
+    storageKey: `memory-dungeon-finale-collision-${finale}-v1`,
+    cannotSave: 'The route is playable, but this browser cannot save it.',
+    rejected:
+      'The crossing rejected an altered travel record. A fresh route is ready.',
+    unreadable: 'The crossing route could not be read.',
+    canTravel: () => unlocked.value && !completed.value,
+    canChoose: () => unlocked.value && !completed.value,
+    sync: (updated) => world.syncFinaleCollisionJournal(finale, updated),
+  })
   const completed = computed(() => world.campaign.completed.includes(finale))
   const unlocked = computed(() =>
     finaleCollisionUnlocked(world.campaign, finale),
@@ -113,55 +104,14 @@ export function finaleCollisionSetup(finale: FinaleWorld) {
       : [],
   )
   const tiles = computed(() =>
-    worldEvents(finale).map((event) => ({
-      key: event.key,
-      title: event.title,
-      kind: event.kind,
-      fragment: Boolean(FINALE_FRAGMENT_SITES[finale][event.key]),
-      current: event.key === position.value,
-      revealed: progress.value.revealed.includes(event.key),
-      resolved: Boolean(progress.value.choices[event.key]),
-      reachable:
-        event.key === position.value ||
-        eventNeighbors(position.value).includes(event.key),
+    baseTiles.value.map((tile) => ({
+      ...tile,
+      fragment: Boolean(FINALE_FRAGMENT_SITES[finale][tile.key]),
     })),
   )
 
-  function persist(): void {
-    if (!import.meta.client || !hydrated.value) return
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ version: 1, journal: journal.value }),
-      )
-    } catch {
-      notice.value = 'The route is playable, but this browser cannot save it.'
-    }
-  }
-
   function hydrate(): void {
-    if (hydrated.value) return
-    hydrated.value = true
-    if (!import.meta.client) return
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const candidate = JSON.parse(raw) as {
-          version?: number
-          journal?: unknown
-        }
-        const recovered =
-          candidate.version === 1
-            ? replayEarthJournal(finale, candidate.journal)
-            : null
-        if (recovered) journal.value = candidate.journal as EarthJournalAction[]
-        else
-          notice.value =
-            'The crossing rejected an altered travel record. A fresh route is ready.'
-      }
-    } catch {
-      notice.value = 'The crossing route could not be read.'
-    }
+    if (!restore()) return
     if (unlocked.value && journal.value.length && !completed.value)
       world.syncFinaleCollisionJournal(finale, journal.value)
   }
@@ -178,51 +128,6 @@ export function finaleCollisionSetup(finale: FinaleWorld) {
         world.syncFinaleCollisionJournal(finale, journal.value)
     },
   )
-
-  function ensureJournalRoom(): boolean {
-    if (journal.value.length < EARTH_JOURNAL_COMPACT_AT) return true
-    const compacted = compactEarthJournal(finale, journal.value)
-    if (!compacted || compacted.length >= EARTH_JOURNAL_COMPACT_AT) {
-      notice.value =
-        'Your decisions are safe, but this route cannot be shortened yet.'
-      return false
-    }
-    journal.value = compacted
-    return true
-  }
-
-  function travel(key: string): void {
-    if (!unlocked.value || completed.value) return
-    if (
-      key === position.value ||
-      !eventNeighbors(position.value).includes(key) ||
-      !worldEvent(finale, key) ||
-      !ensureJournalRoom()
-    )
-      return
-    journal.value = [...journal.value, { type: 'travel', key }]
-    notice.value = ''
-    persist()
-  }
-
-  function choose(choiceId: string): void {
-    if (!unlocked.value || completed.value) return
-    const next = chooseOverworldEvent(progress.value, position.value, choiceId)
-    if (next === progress.value || !ensureJournalRoom()) return
-    const updated: EarthJournalAction[] = [
-      ...journal.value,
-      { type: 'choose', key: position.value, choiceId },
-    ]
-    if (!world.syncFinaleCollisionJournal(finale, updated)) {
-      notice.value = 'The encounter could not be recorded safely.'
-      return
-    }
-    journal.value = updated
-    notice.value =
-      current.value?.choices.find((choice) => choice.id === choiceId)
-        ?.outcome ?? ''
-    persist()
-  }
 
   function chooseVerdict(choiceId: string): void {
     if (finale !== 'e12' || !atCrossing.value) return

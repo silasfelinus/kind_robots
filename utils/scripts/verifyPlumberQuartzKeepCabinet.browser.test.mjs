@@ -14,21 +14,24 @@ const tea = batch === 'teahouse'
 const laundry = batch === 'laundry'
 const clock = batch === 'clock-spire'
 const bazaar = batch === 'bazaar'
-const course = bazaar
-  ? 'Midnight Plumbing Bazaar'
-  : laundry
-    ? 'Laundry Line Leap'
-    : clock
-      ? 'Market Clock Spire'
-      : tea
-        ? 'Paper Lantern Teahouse'
-        : chimney
-          ? 'Chimney Lantern Chase'
-          : neon
-            ? 'Neon Tiles'
-            : longDrop
-              ? 'The Long Drop'
-              : 'Quartz Keep'
+const pagoda = batch === 'pagoda'
+const course = pagoda
+  ? 'Pagoda Keep'
+  : bazaar
+    ? 'Midnight Plumbing Bazaar'
+    : laundry
+      ? 'Laundry Line Leap'
+      : clock
+        ? 'Market Clock Spire'
+        : tea
+          ? 'Paper Lantern Teahouse'
+          : chimney
+            ? 'Chimney Lantern Chase'
+            : neon
+              ? 'Neon Tiles'
+              : longDrop
+                ? 'The Long Drop'
+                : 'Quartz Keep'
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -61,39 +64,48 @@ const bazaarNames = [
   'bazaar-drain-grate',
   'bazaar-folded-stall',
 ]
-const names = bazaar
-  ? bazaarNames
-  : laundry
-    ? laundryNames
-    : clock
-      ? clockNames
-      : tea
-        ? teaNames
-        : chimney
-          ? chimneyNames
-          : neon
-            ? [
-                'neon-tiles-rooftops-backdrop',
-                'neon-tiles-attic-laundries-interior',
-                'neon-tiles-noodle-awning',
-                'neon-tiles-water-tank',
-                'neon-tiles-lantern-string',
-              ]
-            : longDrop
+const pagodaNames = [
+  'pagoda-keep-tiers',
+  'pagoda-kettle-vent',
+  'pagoda-bell-loft',
+  'pagoda-floating-teacup',
+  'pagoda-sir-steepwell-idle',
+]
+const names = pagoda
+  ? pagodaNames
+  : bazaar
+    ? bazaarNames
+    : laundry
+      ? laundryNames
+      : clock
+        ? clockNames
+        : tea
+          ? teaNames
+          : chimney
+            ? chimneyNames
+            : neon
               ? [
-                  'long-drop-shaft',
-                  'long-drop-side-cave',
-                  'long-drop-crystal-floor',
-                  'long-drop-wind-vent',
-                  'long-drop-mid-ledge',
+                  'neon-tiles-rooftops-backdrop',
+                  'neon-tiles-attic-laundries-interior',
+                  'neon-tiles-noodle-awning',
+                  'neon-tiles-water-tank',
+                  'neon-tiles-lantern-string',
                 ]
-              : [
-                  'quartz-keep-backdrop',
-                  'quartz-keep-cutting-room',
-                  'quartz-keep-warden',
-                  'quartz-keep-ledge',
-                  'quartz-keep-bell',
-                ]
+              : longDrop
+                ? [
+                    'long-drop-shaft',
+                    'long-drop-side-cave',
+                    'long-drop-crystal-floor',
+                    'long-drop-wind-vent',
+                    'long-drop-mid-ledge',
+                  ]
+                : [
+                    'quartz-keep-backdrop',
+                    'quartz-keep-cutting-room',
+                    'quartz-keep-warden',
+                    'quartz-keep-ledge',
+                    'quartz-keep-bell',
+                  ]
 const shots = bazaar
   ? [
       { name: 'bazaar-lantern-row' },
@@ -101,7 +113,7 @@ const shots = bazaar
       { name: 'bazaar-drain-grate', label: 'REFUSED ALL' },
       { name: 'bazaar-folded-stall', label: 'MARKET FOLDS UP' },
     ]
-  : longDrop || neon || chimney || tea || laundry || clock
+  : longDrop || neon || chimney || tea || laundry || clock || pagoda
     ? names.map((name) => ({ name }))
     : [
         { name: 'quartz-keep-backdrop' },
@@ -164,7 +176,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/props\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -241,47 +253,87 @@ try {
           const laundry = name.startsWith('laundry-')
           const clock = name.startsWith('clock-spire-')
           const bazaar = name.startsWith('bazaar-')
-          game.mapNodeId = bazaar
-            ? '7-3'
-            : laundry
-              ? '7-4'
-              : clock
-                ? '7-castle'
-                : tea
-                  ? '7-h'
-                  : chimney
-                    ? '7-2'
-                    : neon
-                      ? '7-1'
-                      : drop
-                        ? '6-4'
-                        : '6-f'
+          const pagoda = name.startsWith('pagoda-')
+          game.mapNodeId = pagoda
+            ? '7-f'
+            : bazaar
+              ? '7-3'
+              : laundry
+                ? '7-4'
+                : clock
+                  ? '7-castle'
+                  : tea
+                    ? '7-h'
+                    : chimney
+                      ? '7-2'
+                      : neon
+                        ? '7-1'
+                        : drop
+                          ? '6-4'
+                          : '6-f'
           game.mapWalk = null
           game.mapRevealTimer = 0
           game.updateMap({ pressed: { a: true }, held: {} })
           if (
-            bazaar
-              ? game.stage?.code !== '7-3'
-              : laundry
-                ? game.stage?.code !== '7-laundry'
-                : clock
-                  ? game.stage?.code !== '7-4'
-                  : tea
-                    ? game.stage?.code !== '7-h'
-                    : chimney
-                      ? game.stage?.code !== '7-2'
-                      : neon
-                        ? game.stage?.code !== '7-1'
-                        : drop
-                          ? game.stage?.code !== '6-drop'
-                          : game.stage?.code !== '6-f' ||
-                            game.boss?.name !== 'The Echo Warden'
+            pagoda
+              ? game.stage?.code !== '7-f' ||
+                game.boss?.name !== 'Sir Steepwell'
+              : bazaar
+                ? game.stage?.code !== '7-3'
+                : laundry
+                  ? game.stage?.code !== '7-laundry'
+                  : clock
+                    ? game.stage?.code !== '7-4'
+                    : tea
+                      ? game.stage?.code !== '7-h'
+                      : chimney
+                        ? game.stage?.code !== '7-2'
+                        : neon
+                          ? game.stage?.code !== '7-1'
+                          : drop
+                            ? game.stage?.code !== '6-drop'
+                            : game.stage?.code !== '6-f' ||
+                              game.boss?.name !== 'The Echo Warden'
           )
             throw new Error('Incorrect course fixture')
           game.mode = 'play'
           game.update = () => {}
           game.highContrast = false
           game.foes = []
+          if (pagoda) {
+            // savePlumberPagoda.ts: five 112-column tiers (floors 21-13); the
+            // bell loft spans columns 467-476 above floor row 7.
+            const focus = (col, row) => {
+              game.hero.x = (col + 0.5) * 16
+              game.hero.y = row * 16 - 20
+            }
+            if (name === 'pagoda-kettle-vent') {
+              const vent = game.vents[0]
+              if (!vent) throw new Error('Missing kettle vent')
+              game.hero.x = vent.x + 24
+              game.hero.y = vent.y - 20
+            } else if (name === 'pagoda-bell-loft') {
+              focus(471, 7)
+            } else if (name === 'pagoda-floating-teacup') {
+              const tea = game.wildwater.steeping
+              if (!tea) throw new Error('Missing Steeping')
+              game.wildwaterActive = true
+              game.floatTeaCups(tea)
+              focus(tea.cups[0].col + 1, tea.bottom - 1)
+            } else if (name === 'pagoda-sir-steepwell-idle') {
+              if (!game.boss) throw new Error('Missing Sir Steepwell')
+              game.locked = true
+              game.hero.x = game.boss.home - 6 * 16
+              game.hero.y = game.boss.floor - 20
+            } else {
+              focus(30, 21)
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           if (bazaar) {
             // BAZAAR_SPINE = fourteen 96-column bays; vendor and drain
             // coordinates are relative to the retained Gen-1 street.

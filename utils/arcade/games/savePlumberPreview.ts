@@ -72,6 +72,10 @@ import {
   teahouseKettleSlot,
   TEAHOUSE_SCREEN_HEIGHT,
   chimneyChaseArt,
+  skySiphonArt,
+  skySiphonInteriorFade,
+  skySiphonValveSlot,
+  skySiphonWindowSlots,
   chimneyBellSlot,
   chimneyFlueSlot,
   CHIMNEY_SOOT_CREST_HEIGHT,
@@ -17749,6 +17753,7 @@ export class PlumberRun implements ArcadeGameInstance {
             echoAqueductFade(this.stage.code, fadeCol) ??
             neonRooftopsFade(this.stage.code, fadeCol) ??
             chimneyRooftopsFade(this.stage.code, fadeCol) ??
+            skySiphonInteriorFade(this.stage.code, fadeCol) ??
             bazaarLanternFade(this.stage.code, fadeCol) ??
             reservoirDamFade(this.stage.code, fadeCol) ??
             teahouseGardenFade(this.stage.code, fadeCol))
@@ -18231,6 +18236,15 @@ export class PlumberRun implements ArcadeGameInstance {
       // behind the respite flag. The bell pause stays code-owned.
       const slot = chimneyBellSlot()
       drawSprite(g, chimneyArt.bell, slot.x, slot.y, slot.h)
+    }
+    const siphonArt = painted ? skySiphonArt(this.stage.code) : null
+    if (siphonArt) {
+      // Sky Siphon: the halfway valve beside its flag and brass portholes
+      // round the ceiling window and the Stalls hatch; collision stays tiles.
+      const valve = skySiphonValveSlot()
+      drawSprite(g, siphonArt.valve, valve.x, valve.y, valve.h)
+      for (const ring of skySiphonWindowSlots())
+        drawSprite(g, siphonArt.window, ring.x, ring.y, ring.h)
     }
     const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
     const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null
@@ -22017,7 +22031,24 @@ export class PlumberRun implements ArcadeGameInstance {
         )
       }
       const piston = p.kind === 'piston' ? this.calliopeSprite('piston') : null
-      if (piston) {
+      const siphonPath =
+        p.kind === 'piston' &&
+        !this.highContrast &&
+        !this.customLevel &&
+        !this.endless
+          ? skySiphonArt(this.stage.code)?.piston
+          : undefined
+      const head = siphonPath ? keyedSprite(siphonPath) : null
+      if (head) {
+        // Sky Siphon: the painted head's level top is the standing line.
+        g.drawImage(
+          head.canvas,
+          p.x,
+          p.y,
+          p.w,
+          (p.w * head.height) / head.width,
+        )
+      } else if (piston) {
         // The painted striped deck is the standing line.
         const { x, y, w, h } = calliopePistonSprite(
           p,

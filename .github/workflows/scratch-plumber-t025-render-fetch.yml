@@ -1,0 +1,52 @@
+# Throwaway (t-025): copy Save the Plumber motion renders to a scratch branch for frame review.
+# Silas cleared these renders as public and approved this copy on 2026-12-19. Delete this branch after review.
+name: Scratch t-025 render fetch
+on:
+  push:
+    branches: [scratch/plumber-t025-render-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch renders (read only)
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          OUT: ${{ runner.temp }}/renders
+          IDS: >-
+            290433 290434 290435 290436 290437 290438 290439 290440 290441 290442 290443
+            290098 290183 290249 290316 290252 290318 290324 290338 290340 290342 290347 290373 290375
+            289981 289992 290229 290271 290230 290420 290272 290424 289993 290427 289982 290428 290421
+        run: |
+          mkdir -p "$OUT"
+          cat > /tmp/fetch.mjs <<'JS'
+          import { writeFile } from 'node:fs/promises'
+          import { fetchPinnedArtFile } from '${{ github.workspace }}/utils/scripts/fetchPinnedArtFile.mjs'
+          const ids = process.env.IDS.trim().split(/\s+/).map(Number)
+          for (const id of ids) {
+            const r = await fetchPinnedArtFile('https://kindrobots.org', id, process.env.KR_API_TOKEN)
+            if (!r.ok) { console.log(id, 'HTTP', r.status); continue }
+            const type = r.headers.get('content-type') || ''
+            const ext = type.includes('webp') ? 'webp' : type.includes('png') ? 'png' : type.includes('jpeg') ? 'jpg' : 'bin'
+            const buf = Buffer.from(await r.arrayBuffer())
+            await writeFile(`${process.env.OUT}/${id}.${ext}`, buf)
+            console.log(id, ext, buf.length)
+          }
+          JS
+          node /tmp/fetch.mjs
+      - name: Push to scratch output branch
+        env:
+          OUT: ${{ runner.temp }}/renders
+        run: |
+          cd "$OUT"
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "t-025 renders for review"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:scratch/plumber-t025-renders-out

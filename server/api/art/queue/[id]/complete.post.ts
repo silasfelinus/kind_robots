@@ -647,7 +647,11 @@ export default defineEventHandler(async (event) => {
 
     const offloaded: string[] = []
     for (const targetId of offloadTargets) {
-      const result = await offloadArtImageBytes(targetId)
+      // A derivative's output is re-hashed against its completion proof when
+      // the member attaches it, so it must reach the share byte-for-byte.
+      const result = await offloadArtImageBytes(targetId, {
+        verbatim: derivative && targetId === updated.artImageId,
+      })
       if (result.offloaded && result.imagePath) {
         offloaded.push(result.imagePath)
         console.log(

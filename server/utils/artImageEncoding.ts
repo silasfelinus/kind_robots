@@ -96,8 +96,18 @@ export type OffloadEncoding = {
 export async function resolveOffloadEncoding(
   storedType: string,
   original: Buffer,
+  options: { verbatim?: boolean } = {},
 ): Promise<OffloadEncoding> {
   const normalized = (storedType || 'png').toLowerCase()
+
+  // A still whose exact bytes are evidence. A Dream Studio sheet view is
+  // attached to its character only while the stored bytes still hash to the
+  // relay's completion proof, and a transcode changes every byte: the first
+  // production sheet run (2026-12-18) rendered, was offloaded as WebP within
+  // the same request, and could then never be attached.
+  if (options.verbatim) {
+    return { extension: normalized, bytes: original, keepVerbatim: true }
+  }
   const isVideo = VIDEO_TYPES.has(normalized)
   const isAudio = AUDIO_TYPES.has(normalized)
   const isAnimated =

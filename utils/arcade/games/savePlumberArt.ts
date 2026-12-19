@@ -84,6 +84,13 @@ import {
   chapelCourse,
 } from './savePlumberLevels'
 import {
+  SIPHON_CHAMBERS,
+  SIPHON_HALFWAY_VALVE,
+  SIPHON_STALLS,
+  SIPHON_SUMMIT,
+  SIPHON_WINDOW,
+} from './savePlumberSkySiphon'
+import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
   type Heroine,
@@ -93,6 +100,7 @@ import {
   LAUNDRY_DELIVERY_CANDIDATES,
   BAZAAR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
+  SKY_SIPHON_DELIVERY_CANDIDATES,
   PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -197,6 +205,54 @@ export const PAGODA_ART = {
 
 export function pagodaArt(code: string) {
   return code === '7-f' ? PAGODA_ART : null
+}
+
+export const SKY_SIPHON_ART = {
+  interior: SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonInterior.path,
+  valve: SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonHalfwayValve.path,
+  piston: SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonPistonHead.path,
+  window: SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonWindow.path,
+} as const
+
+export function skySiphonArt(code: string) {
+  return code === '8-3' ? SKY_SIPHON_ART : null
+}
+
+/** The siphon interior fades in over the twelve chambers and out at the
+ * open summit; the Gen-1 spine keeps the World 8 sky. Its riveted walls
+ * fill the frame, so it never fully covers the sky behind the play band. */
+export const SKY_SIPHON_INTERIOR_FADE = 12
+export const SKY_SIPHON_INTERIOR_ALPHA = 0.75
+
+export function skySiphonInteriorFade(code: string, col: number) {
+  if (code !== '8-3') return null
+  const rise = (col - SIPHON_CHAMBERS[0]!.from) / SKY_SIPHON_INTERIOR_FADE
+  const fall = (SIPHON_SUMMIT.from - col) / SKY_SIPHON_INTERIOR_FADE
+  const alpha = Math.max(0, Math.min(SKY_SIPHON_INTERIOR_ALPHA, rise, fall))
+  return alpha > 0 ? { over: SKY_SIPHON_ART.interior, alpha } : null
+}
+
+/** The halfway valve stands on the valve hall floor beside its flag. */
+export function skySiphonValveSlot() {
+  return {
+    x: (SIPHON_HALFWAY_VALVE.col + 2.5) * TILE,
+    y: SIPHON_HALFWAY_VALVE.row * TILE,
+    h: 2 * TILE,
+  }
+}
+
+/** Brass porthole frames ring the window in the ceiling and the Stalls hatch. */
+export function skySiphonWindowSlots() {
+  const ring = (from: number, to: number, row: number) => {
+    const h = (to - from + 1) * TILE
+    return { x: ((from + to + 1) / 2) * TILE, y: (row + 1) * TILE + h / 2, h }
+  }
+  const valve = SIPHON_CHAMBERS.find((room) => room.kind === 'valve')!
+  const window = SIPHON_CHAMBERS[SIPHON_WINDOW.room]!
+  return [
+    ring(SIPHON_WINDOW.from, SIPHON_WINDOW.to, window.floor - 21),
+    ring(SIPHON_STALLS.column.from, SIPHON_STALLS.column.to, valve.floor - 21),
+  ]
 }
 
 export const PUMP_ARCHIVES_ART = {
@@ -2575,6 +2631,10 @@ export function keyOutBackground(
 // spokes; the rest of the roster's backdrop touches the border everywhere.
 // The standing mirror's scrollwork seals small backdrop pockets too.
 const SEALED_BACKDROP_AREA = new Map<string, number>([
+  // The porthole's open centre and the valve wheel's spokes enclose keyed
+  // pockets.
+  [SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonWindow.path, 12],
+  [SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonHalfwayValve.path, 12],
   ...Object.values(FOREMAN_DELIVERY_CANDIDATES).map(
     (keeper) => [keeper.path, 12] as const,
   ),

@@ -1213,7 +1213,32 @@ export const PUMP_ARCHIVES_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 8 Sky Siphon keepers, reviewed in Conductor (SKY-SIPHON.yaml).
+export const SKY_SIPHON_DELIVERY_CANDIDATES = {
+  skySiphonInterior: {
+    path: `${ROOT}/props/sky-siphon-interior.webp`,
+    job: 84455,
+    image: 290635,
+  },
+  skySiphonHalfwayValve: {
+    path: `${ROOT}/props/sky-siphon-halfway-valve.webp`,
+    job: 84456,
+    image: 290636,
+  },
+  skySiphonPistonHead: {
+    path: `${ROOT}/props/sky-siphon-piston-head.webp`,
+    job: 84457,
+    image: 290637,
+  },
+  skySiphonWindow: {
+    path: `${ROOT}/props/sky-siphon-window.webp`,
+    job: 84458,
+    image: 290638,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...SKY_SIPHON_DELIVERY_CANDIDATES,
   ...PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   ...PAGODA_DELIVERY_CANDIDATES,
   ...BAZAAR_DELIVERY_CANDIDATES,

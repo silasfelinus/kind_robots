@@ -1,0 +1,50 @@
+/// Scheduled automatic forum posting for one AgentProfile (AMI), written by
+/// the local text queue (TextJob, local providers only). Created by an admin
+/// from the Text Manager and OFF until that admin turns it on. `slotMinutes`
+/// slots are aligned to UTC; `nextRunAt` is the materialization cursor
+/// advanced by compare-and-set (server/utils/agentAutoPostRunner.ts).
+/// `channelMode` is "auto" (the topic picks a board) or one board slug.
+model AgentAutoPost {
+  id             Int       @id @default(autoincrement())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  agentProfileId Int       @unique
+  userId         Int
+  enabled        Boolean   @default(false)
+  channelMode    String    @default("auto") @db.VarChar(80)
+  model          String    @db.VarChar(200)
+  slotMinutes    Int       @default(120)
+  dailyCap       Int       @default(3)
+  nextRunAt      DateTime?
+  lastJobId      Int?
+
+  @@index([enabled, nextRunAt])
+}
+
+/// Admin-visible log: one row per scheduled slot (kind SLOT) or per sample
+/// draft (kind SAMPLE, never posted). outcome: ENQUEUED, POSTING, POSTED,
+/// REJECTED, DUPLICATE, FAILED, SKIPPED_OFFLINE, SKIPPED_CAP,
+/// SKIPPED_BACKLOG, SKIPPED_MISSED, SKIPPED_DISABLED, SAMPLE_PENDING,
+/// SAMPLE_READY, SAMPLE_REJECTED. Unique per (autoPostId, slotAt), so a
+/// repeated materialization cannot enqueue or post one slot twice.
+model AgentAutoPostRun {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  autoPostId Int
+  kind       String   @default("SLOT") @db.VarChar(8)
+  slotAt     DateTime
+  outcome    String   @db.VarChar(24)
+  topic      String?  @db.VarChar(40)
+  channel    String?  @db.VarChar(80)
+  model      String?  @db.VarChar(200)
+  jobId      Int?
+  chatId     Int?
+  title      String?  @db.VarChar(200)
+  body       String?  @db.Text
+  detail     String?  @db.VarChar(300)
+
+  @@unique([autoPostId, slotAt])
+  @@index([autoPostId, createdAt])
+  @@index([outcome, createdAt])
+}

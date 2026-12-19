@@ -471,14 +471,6 @@ export type AgentCheckInUncheckedUpdateManyWithoutProfileNestedInput = {
   deleteMany?: Prisma.AgentCheckInScalarWhereInput | Prisma.AgentCheckInScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type AgentCheckInCreateWithoutProfileInput = {
   createdAt?: Date | string
   userId: number

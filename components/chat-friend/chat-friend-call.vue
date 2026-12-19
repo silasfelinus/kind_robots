@@ -64,6 +64,14 @@
           {{ partnerName }} is thinking…
         </span>
       </li>
+      <li v-if="call.opening" class="flex justify-end">
+        <p
+          class="max-w-[85%] rounded-2xl rounded-br-md bg-primary/50 px-3 py-1.5 text-sm text-primary-content"
+          data-testid="chat-friend-call-opening"
+        >
+          {{ call.opening }}
+        </p>
+      </li>
       <li v-if="call.heard" class="flex justify-end">
         <p
           class="max-w-[85%] rounded-2xl border border-dashed border-primary px-3 py-1.5 text-sm italic"
@@ -93,7 +101,7 @@
             {{ call.speaking ? 'Talk over' : 'Talk' }}
           </button>
           <button
-            v-else-if="call.mode === 'push'"
+            v-else-if="call.talkMode === 'push'"
             type="button"
             class="btn btn-success btn-lg gap-2 rounded-full"
             data-testid="chat-friend-call-send"
@@ -115,6 +123,13 @@
           Set up speech on this device
         </button>
       </div>
+      <p
+        v-if="call.conversation"
+        class="text-center text-xs text-base-content/70"
+        data-testid="chat-friend-call-conversation"
+      >
+        Keep talking, no wake word needed. Say goodbye to finish.
+      </p>
       <p
         v-if="!call.canListen && call.speechStatus !== 'checking'"
         class="text-center text-xs text-base-content/70"
@@ -150,7 +165,7 @@
             type="radio"
             class="radio radio-xs"
             name="chat-call-mode"
-            :checked="call.mode === 'push'"
+            :checked="call.talkMode === 'push'"
             @change="call.setMode('push')"
           />
           Tap to talk
@@ -160,7 +175,7 @@
             type="radio"
             class="radio radio-xs"
             name="chat-call-mode"
-            :checked="call.mode === 'hands-free'"
+            :checked="call.talkMode === 'hands-free'"
             @change="call.setMode('hands-free')"
           />
           Hands-free

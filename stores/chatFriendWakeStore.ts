@@ -8,7 +8,9 @@
 // device until a command sends a text. It steps aside during a call, which
 // uses the microphone itself, and when the Windows Serendipity app is
 // connected it holds that app's microphone lease so the two never listen at
-// the same time.
+// the same time. Conversation mode, also opt-in per account on each device,
+// turns "hey Serendipity, …" into a hands-free call instead of one text, so
+// the person keeps talking without the wake word until they say goodbye.
 import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
@@ -32,6 +34,7 @@ import {
   CHAT_WAKE_ACTION_SHOW_MS,
   CHAT_WAKE_FOLLOWUP_MS,
   CHAT_WAKE_LANG,
+  conversationSettingKey,
   matchPartnerName,
   readWake,
   splitRecipient,
@@ -56,6 +59,7 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
   const dock = useChatFriendDockStore()
   const call = useChatFriendCallStore()
   const wanted = ref(false)
+  const conversationMode = ref(false)
   const state = ref<WakeState>('off')
   const hearing = ref('')
   const armedVia = ref<WakeSource | null>(null)
@@ -80,6 +84,12 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
   const hint = computed(() => {
     if (state.value === 'resting') return 'Resting while the call uses the mic.'
     if (state.value !== 'listening') return ''
+    if (conversationMode.value)
+      return aliasName.value
+        ? 'Say “hey Serendipity” or “' +
+            aliasName.value +
+            '” to start a conversation.'
+        : 'Say “hey Serendipity” to start a conversation.'
     return aliasName.value
       ? 'Say “hey Serendipity” or “' + aliasName.value + '”.'
       : 'Say “hey Serendipity”.'
@@ -240,6 +250,26 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     await setWanted(!wanted.value)
   }
 
+  function setConversationMode(next: boolean) {
+    conversationMode.value = next
+    const key = accountId ? conversationSettingKey(accountId) : null
+    try {
+      if (key && next) storage()?.setItem(key, 'on')
+      else if (key) storage()?.removeItem(key)
+    } catch {
+      problem.value = 'This browser could not remember conversation mode.'
+    }
+    say(
+      next
+        ? 'Conversation mode on. Say goodbye to finish.'
+        : 'Conversation mode off. Each phrase sends one text.',
+    )
+  }
+
+  function toggleConversationMode() {
+    setConversationMode(!conversationMode.value)
+  }
+
   async function installSpeech() {
     if (installing.value) return
     installing.value = true
@@ -303,6 +333,8 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     if (id !== accountId && state.value !== 'off') await stop()
     accountId = id
     wanted.value = !!id && storage()?.getItem(wakeSettingKey(id)) === 'on'
+    conversationMode.value =
+      !!id && storage()?.getItem(conversationSettingKey(id)) === 'on'
     if (wanted.value && (await micAlreadyAllowed())) await start()
   }
 
@@ -396,14 +428,27 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     say(sent ? 'Texted ' + target.name + '.' : 'That text did not send.')
   }
 
-  async function callTarget(target: Target) {
+  async function callTarget(target: Target, opening = '') {
     const threadId = await show(target)
     if (!threadId) {
       problem.value = 'Could not open the chat with ' + target.name + '.'
       return
     }
-    say('Calling ' + target.name + '…')
-    await call.startCall(threadId)
+    const talking = conversationMode.value
+    say(
+      talking
+        ? 'Talking with ' + target.name + '. Say goodbye to finish.'
+        : 'Calling ' + target.name + '…',
+    )
+    const started = await call.startCall(threadId, {
+      conversation: talking,
+      opening,
+    })
+    if (started || !opening) return
+    const sent = await chat.send(opening)
+    say(
+      sent ? 'Texted ' + target.name + ' instead.' : 'That text did not send.',
+    )
   }
 
   async function deal(kind: EncounterKind) {
@@ -520,7 +565,8 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
           say('Nobody is ready to hear that yet.')
           return
         }
-        await textTo(target, command.message)
+        if (conversationMode.value) await callTarget(target, command.message)
+        else await textTo(target, command.message)
       }
     }
   }
@@ -551,6 +597,7 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
 
   return {
     wanted,
+    conversationMode,
     state,
     listening,
     hearing,
@@ -566,6 +613,8 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     stop,
     setWanted,
     toggle,
+    setConversationMode,
+    toggleConversationMode,
     installSpeech,
     run,
   }

@@ -39,6 +39,7 @@
             {{ dock.badge }} new
           </span>
           <chat-friend-wake-button />
+          <chat-friend-conversation-toggle />
           <button
             v-if="dock.view === 'home'"
             type="button"

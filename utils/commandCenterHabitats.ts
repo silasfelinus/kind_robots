@@ -79,8 +79,7 @@ export const HABITATS: readonly HabitatDef[] = [
     key: 'github',
     title: 'GitHub',
     icon: 'kind-icon:git-branch',
-    summary: 'Pull requests, issues and latest-head checks.',
-    pending: 'Repository adapter arrives in a later slice.',
+    summary: 'Pull requests, issues, guarded merges and agent fix requests.',
   },
   {
     key: 'media',

@@ -15,10 +15,11 @@ on:
         description: Reviewed course batch
         type: choice
         options:
+          - pump-archives
           - pagoda
           - bazaar
           - clock-spire
-        default: pagoda
+        default: pump-archives
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PLUMBER_ART_BATCH: ${{ inputs.batch || 'pagoda' }}
+      PLUMBER_ART_BATCH: ${{ inputs.batch || 'pump-archives' }}
     steps:
       - uses: actions/checkout@v4
         with:

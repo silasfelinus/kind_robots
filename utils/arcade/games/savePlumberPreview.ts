@@ -23,6 +23,7 @@ import {
   bazaarArt,
   bazaarLanternFade,
   pagodaArt,
+  pumpArchivesArt,
   WINDFALL_ART,
   COTTONGEAR_ART,
   COTTONGEAR_CODE,
@@ -17699,6 +17700,7 @@ export class PlumberRun implements ArcadeGameInstance {
             longDropArt(this.stage.code)?.shaft ??
             laundryBackdropArt(this.stage.code, !!this.activePipeRoom) ??
             pagodaArt(this.stage.code)?.tiers ??
+            pumpArchivesArt(this.stage.code)?.stacks ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
             gondolaBackdropArt(this.stage.code) ??
@@ -18337,6 +18339,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.weightless) this.renderSpaceFeatures(g)
     this.renderPumpReadingRoom(g)
     this.renderPumpExhibits(g)
+    this.renderPumpRouteBooths(g)
     this.renderPumpFinalBooths(g)
     this.renderBazaarProps(g)
     this.renderThings(g)
@@ -21497,6 +21500,13 @@ export class PlumberRun implements ArcadeGameInstance {
     const w = (room.to - room.from + 1) * TILE
     const floor = room.floor * TILE
     if (x + w < this.camera || x > this.camera + W) return
+    const art = this.pumpArt()
+    const plate = art ? stagePlate(art.reading) : null
+    if (plate) {
+      g.drawImage(plate, x, floor - 72, w, 72)
+      this.text(g, 'READING ROOM', x + w / 2, floor - 80, 11, '#fff0bb')
+      return
+    }
     g.save()
     g.fillStyle = this.highContrast ? '#182432' : '#59434e'
     g.fillRect(x, floor - 72, w, 72)
@@ -21518,6 +21528,29 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /** The Pump Archives' painted plates and props, when they are in play. */
+  private pumpArt() {
+    return !this.customLevel && !this.endless && !this.highContrast
+      ? pumpArchivesArt(this.stage.code)
+      : null
+  }
+
+  /** The painted cabinet behind each on-route power booth of 8-2. */
+  private renderPumpRouteBooths(g: CanvasRenderingContext2D) {
+    const art = this.pumpArt()
+    if (!art) return
+    for (const pickup of this.pickups) {
+      if (!pickup.booth || pickup.falling !== undefined) continue
+      const col = Math.floor(pickup.x / TILE)
+      if (PUMP_FINAL_BOOTHS.some((booth) => booth.col === col)) continue
+      if (pickup.x + TILE < this.camera || pickup.x - TILE > this.camera + W)
+        continue
+      const floor = pickup.y + 8
+      if (this.solidAt(col, Math.floor(floor / TILE)) === 0) continue
+      drawSprite(g, art.booth, pickup.x, floor, 40, { alpha: 0.9 })
+    }
+  }
+
   /** Gilded frames on the three exhibit doors and around each exhibit room. */
   private renderPumpExhibits(g: CanvasRenderingContext2D) {
     if (this.stage.code !== '8-2') return
@@ -21529,12 +21562,15 @@ export class PlumberRun implements ArcadeGameInstance {
         const top = 13 * TILE + 2
         const w = TILE * 3 - 6
         const h = 17 * TILE - top
-        g.strokeStyle = this.highContrast ? '#fff' : '#d9a845'
-        g.lineWidth = 4
-        g.strokeRect(left, top, w, h)
-        g.strokeStyle = '#7a4f1d'
-        g.lineWidth = 1
-        g.strokeRect(left + 4, top + 4, w - 8, h - 4)
+        const art = this.pumpArt()
+        if (!(art && drawSprite(g, art.frame, door + TILE / 2, 17 * TILE, h))) {
+          g.strokeStyle = this.highContrast ? '#fff' : '#d9a845'
+          g.lineWidth = 4
+          g.strokeRect(left, top, w, h)
+          g.strokeStyle = '#7a4f1d'
+          g.lineWidth = 1
+          g.strokeRect(left + 4, top + 4, w - 8, h - 4)
+        }
         this.text(g, exhibit.course, door + TILE / 2, top - 4, 9, '#fff0bb')
       }
       const room = exhibit.room * TILE
@@ -21564,8 +21600,11 @@ export class PlumberRun implements ArcadeGameInstance {
       const x = (booth.col + 0.5) * TILE
       if (x + TILE < this.camera || x - TILE > this.camera + W) continue
       const broken = booth.stock === null
-      g.fillStyle = this.highContrast ? '#111' : '#403648'
-      g.fillRect(x - 14, floor - 57, 28, 55)
+      const art = this.pumpArt()
+      if (!(art && drawSprite(g, art.booth, x, floor - 2, 55))) {
+        g.fillStyle = this.highContrast ? '#111' : '#403648'
+        g.fillRect(x - 14, floor - 57, 28, 55)
+      }
       g.strokeStyle = broken ? '#ff9b8d' : '#f4d17c'
       g.lineWidth = 2
       g.strokeRect(x - 14, floor - 57, 28, 55)

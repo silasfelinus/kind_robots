@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import {
   BAZAAR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
+  PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   CHIMNEY_CHASE_DELIVERY_CANDIDATES,
   CLOCK_SPIRE_DELIVERY_CANDIDATES,
   GEODE_FILTER_DELIVERY_CANDIDATES,
@@ -35,33 +36,36 @@ assert.ok(
     'clock-spire',
     'bazaar',
     'pagoda',
+    'pump-archives',
   ].includes(batch),
   'Pinned course only',
 )
 const keepers = Object.entries(
-  batch === 'pagoda'
-    ? PAGODA_DELIVERY_CANDIDATES
-    : batch === 'bazaar'
-      ? BAZAAR_DELIVERY_CANDIDATES
-      : batch === 'laundry'
-        ? LAUNDRY_DELIVERY_CANDIDATES
-        : batch === 'clock-spire'
-          ? CLOCK_SPIRE_DELIVERY_CANDIDATES
-          : batch === 'teahouse'
-            ? TEAHOUSE_DELIVERY_CANDIDATES
-            : batch === 'chimney-chase'
-              ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
-              : batch === 'neon-tiles'
-                ? NEON_TILES_DELIVERY_CANDIDATES
-                : batch === 'long-drop'
-                  ? LONG_DROP_DELIVERY_CANDIDATES
-                  : batch === 'geode-filter'
-                    ? GEODE_FILTER_DELIVERY_CANDIDATES
-                    : QUARTZ_KEEP_DELIVERY_CANDIDATES,
+  batch === 'pump-archives'
+    ? PUMP_ARCHIVES_DELIVERY_CANDIDATES
+    : batch === 'pagoda'
+      ? PAGODA_DELIVERY_CANDIDATES
+      : batch === 'bazaar'
+        ? BAZAAR_DELIVERY_CANDIDATES
+        : batch === 'laundry'
+          ? LAUNDRY_DELIVERY_CANDIDATES
+          : batch === 'clock-spire'
+            ? CLOCK_SPIRE_DELIVERY_CANDIDATES
+            : batch === 'teahouse'
+              ? TEAHOUSE_DELIVERY_CANDIDATES
+              : batch === 'chimney-chase'
+                ? CHIMNEY_CHASE_DELIVERY_CANDIDATES
+                : batch === 'neon-tiles'
+                  ? NEON_TILES_DELIVERY_CANDIDATES
+                  : batch === 'long-drop'
+                    ? LONG_DROP_DELIVERY_CANDIDATES
+                    : batch === 'geode-filter'
+                      ? GEODE_FILTER_DELIVERY_CANDIDATES
+                      : QUARTZ_KEEP_DELIVERY_CANDIDATES,
 )
 assert.equal(
   keepers.length,
-  ['laundry', 'clock-spire', 'bazaar'].includes(batch) ? 4 : 5,
+  ['laundry', 'clock-spire', 'bazaar', 'pump-archives'].includes(batch) ? 4 : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

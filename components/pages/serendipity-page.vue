@@ -213,6 +213,7 @@
       <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
         {{ voice.lastError }}
       </p>
+      <SerendipityMediaStage v-if="mediaPlayer.active" />
       <div
         v-if="activePanel === 'chat'"
         class="serendipity-stage-grid min-h-0 flex-1"
@@ -1545,7 +1546,9 @@ import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfil
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
+import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
 import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
+import { mediaCommand } from '@/utils/serendipityMediaReader'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
@@ -1578,6 +1581,7 @@ const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
 const chat = useSerendipityChatStore()
 const media = useSerendipityMediaStore()
+const mediaPlayer = useSerendipityMediaPlayerStore()
 const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
@@ -1706,6 +1710,15 @@ function discoverMedia(text: string) {
   return true
 }
 
+function controlMedia(text: string) {
+  const command = mediaCommand(text)
+  if (!command || !allowed.value) return false
+  if (command.action !== 'play') return mediaPlayer.command(command.action)
+  selectPanel('media')
+  void media.findAndPlay({ query: command.query, kind: command.kind })
+  return true
+}
+
 function openVideoDraft(text: string) {
   const prompt = videoDraftIntent(text)
   if (!prompt || !allowed.value) return false
@@ -1720,6 +1733,10 @@ async function submitChat() {
     return
   }
   if (!chat.accepted && !chat.pending && discoverMedia(chatQuestion.value)) {
+    chatQuestion.value = ''
+    return
+  }
+  if (!chat.accepted && !chat.pending && controlMedia(chatQuestion.value)) {
     chatQuestion.value = ''
     return
   }
@@ -2061,6 +2078,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
   if (!viaSpeech && openVideoDraft(text)) return
   if (!viaSpeech && discoverMedia(text)) return
+  if (controlMedia(text)) return
   const chatIntent = text
     .trim()
     .match(/^(?:serendipity\s*[:,]?\s*)?chat\s+(.+)$/is)
@@ -2165,6 +2183,7 @@ onBeforeUnmount(() => {
   adding.value = false
   friend.closeThread()
   media.clear()
+  mediaPlayer.close()
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   document.removeEventListener('visibilitychange', cancelHiddenReply)

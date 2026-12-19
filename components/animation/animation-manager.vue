@@ -37,6 +37,15 @@
         </div>
 
         <NuxtLink
+          v-if="userStore.isAdmin"
+          to="/admin/startup-manager"
+          class="kr-btn btn-outline shrink-0"
+          title="Per-game loading loops, messages and startup screensavers"
+        >
+          <Icon name="kind-icon:movie" class="kr-icon-4" />
+          <span class="sr-only @xl:not-sr-only">Startup Manager</span>
+        </NuxtLink>
+        <NuxtLink
           to="/conductor"
           class="kr-btn btn-outline shrink-0"
           title="Animation development work lives in Conductor"
@@ -129,6 +138,15 @@
               class="kr-badge-outline-sm badge-warning"
             >
               captures input
+            </span>
+            <span
+              v-if="
+                startupManager.loaded &&
+                !startupManager.startupEnabled(effect.id)
+              "
+              class="kr-badge-outline-sm badge-error"
+            >
+              off at startup
             </span>
           </div>
 
@@ -274,10 +292,17 @@
           </button>
         </div>
 
+        <animation-startup-controls
+          v-if="userStore.isAdmin && startupManager.loaded"
+          :effect-id="store.selectedItem.id"
+          :label="store.selectedItem.label"
+          :blocks-input="store.selectedItem.blocksInput === true"
+        />
+
         <p class="kr-text-dim-xs leading-relaxed">
           Build history lives in source control and Conductor. This page is the
           single runtime control room for previewing, layering, and startup
-          behavior.
+          behavior, beside the Startup Manager's per-game loading loops.
         </p>
       </aside>
     </div>
@@ -292,11 +317,15 @@ import {
   useAnimationPreferenceStore,
 } from '@/stores/animationPreferenceStore'
 import { isAnimationEffectId, type FxRegion } from '@/stores/animationCatalog'
+import { useStartupManagerStore } from '@/stores/startupManagerStore'
+import { useUserStore } from '@/stores/userStore'
 
 withDefaults(defineProps<{ showHeader?: boolean }>(), { showHeader: true })
 
 const store = useAnimationManagerStore()
 const preferenceStore = useAnimationPreferenceStore()
+const startupManager = useStartupManagerStore()
+const userStore = useUserStore()
 const route = useRoute()
 preferenceStore.initialize()
 
@@ -335,7 +364,13 @@ function applyDeepLink(): void {
   }
 }
 
-onMounted(applyDeepLink)
+onMounted(async () => {
+  applyDeepLink()
+  await userStore.initialize()
+  if (userStore.isAdmin && !startupManager.loaded) {
+    await startupManager.fetchSnapshot()
+  }
+})
 watch(() => [route.query.effect, route.query.preview], applyDeepLink)
 
 function toggleButterflies(): void {

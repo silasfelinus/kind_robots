@@ -590,6 +590,10 @@ export const ModelName = {
   CharacterVoiceSetting: 'CharacterVoiceSetting',
   HolodeckPlayerAvatar: 'HolodeckPlayerAvatar',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
+  StartupLoop: 'StartupLoop',
+  StartupLoopRequest: 'StartupLoopRequest',
+  LoadingMessage: 'LoadingMessage',
+  ScreenFxSetting: 'ScreenFxSetting',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -615,7 +619,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "dailyDreamRecipeRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -13357,6 +13361,270 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StartupLoop: {
+      payload: Prisma.$StartupLoopPayload<ExtArgs>
+      fields: Prisma.StartupLoopFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StartupLoopFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StartupLoopFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        findFirst: {
+          args: Prisma.StartupLoopFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StartupLoopFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        findMany: {
+          args: Prisma.StartupLoopFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>[]
+        }
+        create: {
+          args: Prisma.StartupLoopCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        createMany: {
+          args: Prisma.StartupLoopCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.StartupLoopDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        update: {
+          args: Prisma.StartupLoopUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        deleteMany: {
+          args: Prisma.StartupLoopDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StartupLoopUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.StartupLoopUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopPayload>
+        }
+        aggregate: {
+          args: Prisma.StartupLoopAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStartupLoop>
+        }
+        groupBy: {
+          args: Prisma.StartupLoopGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StartupLoopGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StartupLoopCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StartupLoopCountAggregateOutputType> | number
+        }
+      }
+    }
+    StartupLoopRequest: {
+      payload: Prisma.$StartupLoopRequestPayload<ExtArgs>
+      fields: Prisma.StartupLoopRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StartupLoopRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StartupLoopRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.StartupLoopRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StartupLoopRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        findMany: {
+          args: Prisma.StartupLoopRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>[]
+        }
+        create: {
+          args: Prisma.StartupLoopRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        createMany: {
+          args: Prisma.StartupLoopRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.StartupLoopRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        update: {
+          args: Prisma.StartupLoopRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.StartupLoopRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StartupLoopRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.StartupLoopRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StartupLoopRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.StartupLoopRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStartupLoopRequest>
+        }
+        groupBy: {
+          args: Prisma.StartupLoopRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StartupLoopRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StartupLoopRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StartupLoopRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoadingMessage: {
+      payload: Prisma.$LoadingMessagePayload<ExtArgs>
+      fields: Prisma.LoadingMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoadingMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoadingMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.LoadingMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoadingMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        findMany: {
+          args: Prisma.LoadingMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>[]
+        }
+        create: {
+          args: Prisma.LoadingMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        createMany: {
+          args: Prisma.LoadingMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LoadingMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        update: {
+          args: Prisma.LoadingMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.LoadingMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoadingMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LoadingMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoadingMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.LoadingMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoadingMessage>
+        }
+        groupBy: {
+          args: Prisma.LoadingMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoadingMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoadingMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoadingMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScreenFxSetting: {
+      payload: Prisma.$ScreenFxSettingPayload<ExtArgs>
+      fields: Prisma.ScreenFxSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScreenFxSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScreenFxSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.ScreenFxSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScreenFxSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        findMany: {
+          args: Prisma.ScreenFxSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>[]
+        }
+        create: {
+          args: Prisma.ScreenFxSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        createMany: {
+          args: Prisma.ScreenFxSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ScreenFxSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        update: {
+          args: Prisma.ScreenFxSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScreenFxSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScreenFxSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ScreenFxSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScreenFxSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.ScreenFxSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScreenFxSetting>
+        }
+        groupBy: {
+          args: Prisma.ScreenFxSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScreenFxSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScreenFxSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScreenFxSettingCountAggregateOutputType> | number
+        }
+      }
+    }
     SiteStatDaily: {
       payload: Prisma.$SiteStatDailyPayload<ExtArgs>
       fields: Prisma.SiteStatDailyFieldRefs
@@ -17633,6 +17901,68 @@ export const DailyDreamRecipeRunScalarFieldEnum = {
 export type DailyDreamRecipeRunScalarFieldEnum = (typeof DailyDreamRecipeRunScalarFieldEnum)[keyof typeof DailyDreamRecipeRunScalarFieldEnum]
 
 
+export const StartupLoopScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  sceneKey: 'sceneKey',
+  title: 'title',
+  status: 'status',
+  clipAbImageId: 'clipAbImageId',
+  clipBaImageId: 'clipBaImageId',
+  posterImageId: 'posterImageId',
+  clipAbJobId: 'clipAbJobId',
+  clipBaJobId: 'clipBaJobId',
+  src: 'src',
+  durationMs: 'durationMs',
+  comment: 'comment',
+  sourceNote: 'sourceNote',
+  sourceLedger: 'sourceLedger',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StartupLoopScalarFieldEnum = (typeof StartupLoopScalarFieldEnum)[keyof typeof StartupLoopScalarFieldEnum]
+
+
+export const StartupLoopRequestScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  note: 'note',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StartupLoopRequestScalarFieldEnum = (typeof StartupLoopRequestScalarFieldEnum)[keyof typeof StartupLoopRequestScalarFieldEnum]
+
+
+export const LoadingMessageScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  text: 'text',
+  enabled: 'enabled',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LoadingMessageScalarFieldEnum = (typeof LoadingMessageScalarFieldEnum)[keyof typeof LoadingMessageScalarFieldEnum]
+
+
+export const ScreenFxSettingScalarFieldEnum = {
+  effectId: 'effectId',
+  startupEnabled: 'startupEnabled',
+  comment: 'comment',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -19902,6 +20232,44 @@ export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {
 export type DailyDreamRecipeRunOrderByRelevanceFieldEnum = (typeof DailyDreamRecipeRunOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRecipeRunOrderByRelevanceFieldEnum]
 
 
+export const StartupLoopOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  sceneKey: 'sceneKey',
+  title: 'title',
+  src: 'src',
+  comment: 'comment',
+  sourceNote: 'sourceNote',
+  sourceLedger: 'sourceLedger'
+} as const
+
+export type StartupLoopOrderByRelevanceFieldEnum = (typeof StartupLoopOrderByRelevanceFieldEnum)[keyof typeof StartupLoopOrderByRelevanceFieldEnum]
+
+
+export const StartupLoopRequestOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  note: 'note',
+  status: 'status'
+} as const
+
+export type StartupLoopRequestOrderByRelevanceFieldEnum = (typeof StartupLoopRequestOrderByRelevanceFieldEnum)[keyof typeof StartupLoopRequestOrderByRelevanceFieldEnum]
+
+
+export const LoadingMessageOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  text: 'text'
+} as const
+
+export type LoadingMessageOrderByRelevanceFieldEnum = (typeof LoadingMessageOrderByRelevanceFieldEnum)[keyof typeof LoadingMessageOrderByRelevanceFieldEnum]
+
+
+export const ScreenFxSettingOrderByRelevanceFieldEnum = {
+  effectId: 'effectId',
+  comment: 'comment'
+} as const
+
+export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
+
+
 export const SiteStatDailyOrderByRelevanceFieldEnum = {
   kind: 'kind',
   key: 'key'
@@ -20598,6 +20966,13 @@ export type EnumMediaTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
+ * Reference to a field of type 'StartupLoopStatus'
+ */
+export type EnumStartupLoopStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StartupLoopStatus'>
+    
+
+
+/**
  * Reference to a field of type 'TzaddikLifeState'
  */
 export type EnumTzaddikLifeStateFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TzaddikLifeState'>
@@ -20968,6 +21343,10 @@ export type GlobalOmitConfig = {
   characterVoiceSetting?: Prisma.CharacterVoiceSettingOmit
   holodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarOmit
   dailyDreamRecipeRun?: Prisma.DailyDreamRecipeRunOmit
+  startupLoop?: Prisma.StartupLoopOmit
+  startupLoopRequest?: Prisma.StartupLoopRequestOmit
+  loadingMessage?: Prisma.LoadingMessageOmit
+  screenFxSetting?: Prisma.ScreenFxSettingOmit
   siteStatDaily?: Prisma.SiteStatDailyOmit
   slimeRadioEntry?: Prisma.SlimeRadioEntryOmit
   slimeRadioAudio?: Prisma.SlimeRadioAudioOmit

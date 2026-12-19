@@ -896,6 +896,15 @@ export const MediaType = {
 export type MediaType = (typeof MediaType)[keyof typeof MediaType]
 
 
+export const StartupLoopStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  RETIRED: 'RETIRED'
+} as const
+
+export type StartupLoopStatus = (typeof StartupLoopStatus)[keyof typeof StartupLoopStatus]
+
+
 export const TzaddikLifeState = {
   LIVING: 'LIVING',
   MEMORIAL: 'MEMORIAL',

@@ -244,6 +244,10 @@ export const ModelName = {
   CharacterVoiceSetting: 'CharacterVoiceSetting',
   HolodeckPlayerAvatar: 'HolodeckPlayerAvatar',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
+  StartupLoop: 'StartupLoop',
+  StartupLoopRequest: 'StartupLoopRequest',
+  LoadingMessage: 'LoadingMessage',
+  ScreenFxSetting: 'ScreenFxSetting',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3849,6 +3853,68 @@ export const DailyDreamRecipeRunScalarFieldEnum = {
 export type DailyDreamRecipeRunScalarFieldEnum = (typeof DailyDreamRecipeRunScalarFieldEnum)[keyof typeof DailyDreamRecipeRunScalarFieldEnum]
 
 
+export const StartupLoopScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  sceneKey: 'sceneKey',
+  title: 'title',
+  status: 'status',
+  clipAbImageId: 'clipAbImageId',
+  clipBaImageId: 'clipBaImageId',
+  posterImageId: 'posterImageId',
+  clipAbJobId: 'clipAbJobId',
+  clipBaJobId: 'clipBaJobId',
+  src: 'src',
+  durationMs: 'durationMs',
+  comment: 'comment',
+  sourceNote: 'sourceNote',
+  sourceLedger: 'sourceLedger',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StartupLoopScalarFieldEnum = (typeof StartupLoopScalarFieldEnum)[keyof typeof StartupLoopScalarFieldEnum]
+
+
+export const StartupLoopRequestScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  note: 'note',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StartupLoopRequestScalarFieldEnum = (typeof StartupLoopRequestScalarFieldEnum)[keyof typeof StartupLoopRequestScalarFieldEnum]
+
+
+export const LoadingMessageScalarFieldEnum = {
+  id: 'id',
+  gameKey: 'gameKey',
+  text: 'text',
+  enabled: 'enabled',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LoadingMessageScalarFieldEnum = (typeof LoadingMessageScalarFieldEnum)[keyof typeof LoadingMessageScalarFieldEnum]
+
+
+export const ScreenFxSettingScalarFieldEnum = {
+  effectId: 'effectId',
+  startupEnabled: 'startupEnabled',
+  comment: 'comment',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -6116,6 +6182,44 @@ export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyDreamRecipeRunOrderByRelevanceFieldEnum = (typeof DailyDreamRecipeRunOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRecipeRunOrderByRelevanceFieldEnum]
+
+
+export const StartupLoopOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  sceneKey: 'sceneKey',
+  title: 'title',
+  src: 'src',
+  comment: 'comment',
+  sourceNote: 'sourceNote',
+  sourceLedger: 'sourceLedger'
+} as const
+
+export type StartupLoopOrderByRelevanceFieldEnum = (typeof StartupLoopOrderByRelevanceFieldEnum)[keyof typeof StartupLoopOrderByRelevanceFieldEnum]
+
+
+export const StartupLoopRequestOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  note: 'note',
+  status: 'status'
+} as const
+
+export type StartupLoopRequestOrderByRelevanceFieldEnum = (typeof StartupLoopRequestOrderByRelevanceFieldEnum)[keyof typeof StartupLoopRequestOrderByRelevanceFieldEnum]
+
+
+export const LoadingMessageOrderByRelevanceFieldEnum = {
+  gameKey: 'gameKey',
+  text: 'text'
+} as const
+
+export type LoadingMessageOrderByRelevanceFieldEnum = (typeof LoadingMessageOrderByRelevanceFieldEnum)[keyof typeof LoadingMessageOrderByRelevanceFieldEnum]
+
+
+export const ScreenFxSettingOrderByRelevanceFieldEnum = {
+  effectId: 'effectId',
+  comment: 'comment'
+} as const
+
+export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

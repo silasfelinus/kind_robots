@@ -4375,3 +4375,76 @@ model DailyDreamRecipeRun {
   @@unique([userId, requestKey])
   @@index([userId, id])
 }
+
+enum StartupLoopStatus {
+  PENDING
+  APPROVED
+  RETIRED
+}
+
+/// One looping loading scene for a game's startup pool: an A-to-B clip and a
+/// B-to-A clip pinned to the same two stills. Approved loops are the pool the
+/// boot screen picks from at random; with none approved the code default plays.
+model StartupLoop {
+  id            Int               @id @default(autoincrement())
+  gameKey       String            @db.VarChar(64)
+  sceneKey      String            @db.VarChar(160)
+  title         String            @db.VarChar(200)
+  status        StartupLoopStatus @default(PENDING)
+  clipAbImageId Int?
+  clipBaImageId Int?
+  posterImageId Int?
+  clipAbJobId   Int?
+  clipBaJobId   Int?
+  src           String?           @db.VarChar(764)
+  durationMs    Int               @default(2000)
+  comment       String?           @db.Text
+  sourceNote    String?           @db.Text
+  sourceLedger  String?           @db.VarChar(255)
+  reviewedById  Int?
+  reviewedAt    DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([gameKey, sceneKey])
+  @@index([gameKey, status])
+}
+
+/// An administrator's request for more startup loops for one game. Each request
+/// is also posted to the Conductor inbox, where the art agents pick it up.
+model StartupLoopRequest {
+  id          Int      @id @default(autoincrement())
+  gameKey     String   @db.VarChar(64)
+  note        String   @db.Text
+  status      String   @default("OPEN") @db.VarChar(16)
+  createdById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([gameKey, status])
+}
+
+/// Administrator-edited loading message deck. A game with no rows here uses
+/// the deck written in its utils/gameExperience/games file; gameKey "" is the
+/// site-wide default deck.
+model LoadingMessage {
+  id        Int      @id @default(autoincrement())
+  gameKey   String   @db.VarChar(64)
+  text      String   @db.VarChar(512)
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([gameKey, sortOrder])
+}
+
+/// Administrator notes and the startup-pool switch for one Screen FX effect.
+/// An effect with no row stays in the startup screensaver pool.
+model ScreenFxSetting {
+  effectId       String   @id @db.VarChar(128)
+  startupEnabled Boolean  @default(true)
+  comment        String?  @db.Text
+  updatedById    Int?
+  updatedAt      DateTime @updatedAt
+}

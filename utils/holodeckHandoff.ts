@@ -1,0 +1,69 @@
+// Sign-in handoff from kindrobots.org to the private Holodeck client
+// (silasfelinus/holodeck apps/client). The Holodeck runs on its own tailnet
+// origin, so it cannot read this site's session; it opens /holodeck/connect
+// as a popup and asks for it by postMessage. The session goes only to an
+// exact HTTPS origin on a configured private host suffix (the owner's tailnet),
+// only to the window that opened the popup, and only for an admin.
+
+export const HOLODECK_HELLO = 'kr-holodeck:hello'
+export const HOLODECK_SESSION = 'kr-holodeck:session'
+export const HOLODECK_DENIED = 'kr-holodeck:denied'
+
+/** Owner's tailnet; override with NUXT_PUBLIC_HOLODECK_TRUSTED_HOSTS (comma list). */
+export const DEFAULT_HOLODECK_TRUSTED_HOSTS = 'foxhound-chicken.ts.net'
+
+export function trustedHostSuffixes(config: unknown): string[] {
+  const text =
+    typeof config === 'string' && config.trim()
+      ? config
+      : DEFAULT_HOLODECK_TRUSTED_HOSTS
+  return text
+    .split(',')
+    .map((part) => part.trim().toLowerCase().replace(/^\.+/, ''))
+    .filter((part) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(part))
+}
+
+/** True only for an exact origin (no path) on HTTPS under a trusted suffix. */
+export function isTrustedHolodeckOrigin(
+  origin: unknown,
+  suffixes: readonly string[],
+  allowLoopback = false,
+): boolean {
+  if (typeof origin !== 'string' || !origin) return false
+  let url: URL
+  try {
+    url = new URL(origin)
+  } catch {
+    return false
+  }
+  if (url.origin !== origin) return false
+  const host = url.hostname.toLowerCase()
+  if (
+    allowLoopback &&
+    url.protocol === 'http:' &&
+    ['localhost', '127.0.0.1'].includes(host)
+  )
+    return true
+  if (url.protocol !== 'https:') return false
+  return suffixes.some((suffix) => host.endsWith('.' + suffix))
+}
+
+export type HolodeckHello = { type: typeof HOLODECK_HELLO; nonce: string }
+
+export function readHolodeckHello(data: unknown): HolodeckHello | null {
+  const row = data as Record<string, unknown> | null
+  if (!row || typeof row !== 'object' || row.type !== HOLODECK_HELLO)
+    return null
+  const nonce = row.nonce
+  if (typeof nonce !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(nonce))
+    return null
+  return { type: HOLODECK_HELLO, nonce }
+}
+
+export function isSessionToken(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= 8192 &&
+    /^[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}$/.test(value)
+  )
+}

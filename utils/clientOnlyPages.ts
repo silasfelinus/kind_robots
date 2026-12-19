@@ -22,6 +22,10 @@ export const CLIENT_ONLY_PAGE_DIRS = ['pages/admin/'] as const
 
 export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
   {
+    file: 'pages/holodeck/connect.vue',
+    title: 'Holodeck sign-in | Kind Robots',
+  },
+  {
     file: 'pages/play/game-of-captains.vue',
     preview: 'game-of-captains',
     title: 'Space Couch | Kind Robots',

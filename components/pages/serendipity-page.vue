@@ -595,7 +595,11 @@
                 class="kr-input-sm w-full"
                 type="password"
                 autocomplete="off"
-                placeholder="Separate local credential"
+                :placeholder="
+                  user.isAdmin
+                    ? 'Optional: admins connect with their sign-in'
+                    : 'Separate local credential'
+                "
                 :disabled="voice.polling"
               />
             </label>
@@ -608,8 +612,19 @@
             >
               Connect with saved key
             </button>
+            <p
+              v-if="voice.accountSession"
+              class="kr-text-dim-xs w-full"
+              role="status"
+            >
+              {{
+                voice.connected
+                  ? 'Connected with your Kind Robots admin sign-in. No local key needed on this device.'
+                  : 'Connecting with your Kind Robots admin sign-in…'
+              }}
+            </p>
             <button
-              v-if="voice.connected"
+              v-if="voice.connected && !voice.accountSession"
               class="btn btn-outline btn-xs"
               type="button"
               :disabled="voice.credentialVaultBusy"
@@ -2027,6 +2042,7 @@ function connectSaved(): void {
 function toggleConnection(): void {
   if (!allowed.value) return
   if (voice.polling) voice.stop()
+  else if (!credential.value && voice.startWithAccount()) return
   else {
     voice.start(credential.value)
     credential.value = ''

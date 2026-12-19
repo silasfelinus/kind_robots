@@ -61,6 +61,15 @@
         class="size-4"
       />
     </button>
+    <button
+      type="button"
+      class="scs-how-to-play"
+      :disabled="leaving"
+      data-testid="slime-how-to-play"
+      @click="emit('openGuide')"
+    >
+      HOW TO PLAY
+    </button>
     <div class="scs-content">
       <header class="scs-head">
         <h1 id="slime-splash-title" class="scs-title">
@@ -223,6 +232,8 @@ import {
   type GutterScene,
 } from '~/utils/slimeCity/gutterGlam'
 
+const emit = defineEmits<{ openGuide: [] }>()
+
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
 const lab = useSlimeCityStore()
@@ -364,6 +375,30 @@ onBeforeUnmount(() => {
   transition:
     opacity 0.26s ease,
     transform 0.26s ease;
+}
+.scs-how-to-play {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: clamp(0.5rem, 2cqh, 1.25rem);
+  inset-inline-end: clamp(0.75rem, 2cqw, 1.5rem);
+  min-height: 44px;
+  padding: 0.45rem clamp(0.65rem, 2cqw, 1.2rem);
+  border: 2px solid #d5ff22;
+  color: #d5ff22;
+  background: #140e1b;
+  box-shadow: 3px 3px 0 #ff299e;
+  font-size: clamp(1rem, 2.5cqw, 1.55rem);
+  font-weight: 900;
+  cursor: pointer;
+}
+.scs-how-to-play:hover,
+.scs-how-to-play:focus-visible {
+  color: #140e1b;
+  background: #d5ff22;
+}
+.scs-how-to-play:focus-visible {
+  outline: 2px solid #fff4d9;
+  outline-offset: 3px;
 }
 .scs.leaving {
   opacity: 0;

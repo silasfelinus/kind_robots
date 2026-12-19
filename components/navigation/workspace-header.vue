@@ -8,8 +8,18 @@
     <div
       class="flex min-h-12 min-w-0 flex-wrap items-center gap-1.5 px-1.5 py-1.5 sm:gap-2 sm:px-2 xl:min-h-16 xl:gap-3 xl:px-3"
     >
+      <button
+        v-if="pageHome"
+        type="button"
+        class="kr-header-glyph"
+        :aria-label="pageHome.label"
+        :title="pageHome.label"
+        @click="pageHome.open()"
+      >
+        <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+      </button>
       <NuxtLink
-        v-if="!slimeCityStandalone"
+        v-else-if="!slimeCityStandalone"
         to="/"
         class="kr-header-glyph"
         :class="{ 'is-current': route.path === '/' }"
@@ -258,6 +268,7 @@ const slimePvpStore = useSlimeCityPvpStore()
 const pinia = useNuxtApp().$pinia
 const router = useRouter()
 const route = useRoute()
+const pageHome = computed(() => navStore.getPageHome(route.path))
 
 await channelContentStore.initialize()
 

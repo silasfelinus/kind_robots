@@ -105,14 +105,6 @@
               >
                 ADMIN
               </NuxtLink>
-              <button
-                v-if="lab.view !== 'home'"
-                type="button"
-                data-testid="slime-home-tab"
-                @click="goTitleScreen"
-              >
-                ◀ TITLE SCREEN
-              </button>
             </div>
             <div v-show="moreShown" ref="moreWrap" class="sc-more">
               <button
@@ -209,7 +201,11 @@
       </header-page-tools>
 
       <div class="sc-main">
-        <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
+        <SlimeCitySplash
+          v-if="lab.view === 'home'"
+          data-testid="slime-home"
+          @open-guide="coach.readRules()"
+        />
         <section
           v-else-if="lab.view === 'city'"
           class="sc-stage"
@@ -1392,7 +1388,15 @@ function pickOverflow(tab: HTMLElement): void {
 }
 function goTitleScreen(): void {
   closeMore()
-  lab.view = 'home'
+  if (lab.view !== 'home') {
+    coach.close()
+    lab.view = 'home'
+  }
+  if (route.query.vs !== undefined) {
+    const query = { ...route.query }
+    delete query.vs
+    void router.replace({ path: route.path, query, hash: route.hash })
+  }
 }
 function closeMoreOutside(event: PointerEvent): void {
   if (moreOpen.value && !moreWrap.value?.contains(event.target as Node))
@@ -1704,9 +1708,17 @@ const routeLabel = computed(() =>
 onMounted(() => lab.hydrateProgression())
 /** The two-player board links back here with ?vs=1. */
 const route = useRoute()
+const router = useRouter()
+let releasePageHome: (() => void) | undefined
 onMounted(() => {
+  releasePageHome = navStore.registerPageHome(
+    route.path,
+    'Slime City home',
+    goTitleScreen,
+  )
   if (route.query.vs) lab.showVs()
 })
+onBeforeUnmount(() => releasePageHome?.())
 watch(
   () => route.query.vs,
   (target) => {

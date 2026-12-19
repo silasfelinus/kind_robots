@@ -260,9 +260,12 @@ export function planInitialDailyDreamMaterializeUnits(
 /** Derive the initial independently resumable sheet work from a trusted
  * immutable snapshot. Step-produced subjects are not ready merely because
  * their upper bound exists; they require actual upstream receipts. */
-export function planInitialDailyDreamSheetUnits(snapshot: FrozenDailyDreamRun) {
+export function planInitialDailyDreamSheetUnits(
+  snapshot: FrozenDailyDreamRun,
+  operation: 'character-sheet' | 'reference-image' = 'character-sheet',
+) {
   return snapshot.recipe.steps.flatMap((step) => {
-    if (step.operation !== 'character-sheet' || step.subject.from !== 'source')
+    if (step.operation !== operation || step.subject.from !== 'source')
       return []
     const subject = snapshot.recipe.sources.find(
       (source) => source.key === step.subject.key,

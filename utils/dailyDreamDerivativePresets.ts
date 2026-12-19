@@ -60,9 +60,11 @@ export function buildDailyDreamDerivativePlan(
     !['mv-turbo', 'v2.1'].includes(input.meshProfile)
   )
     throw new Error('Choose valid source counts, variants and an image model.')
-  if (preset.key === 'character-sheets' && input.imageModel.engine !== 'comfy')
+  // Sheet views and 3D reference images are both rendered from the
+  // character's own art, which needs a reference-compatible checkpoint.
+  if (preset.kind === 'character' && input.imageModel.engine !== 'comfy')
     throw new Error(
-      'Character sheets require a named reference-compatible checkpoint.',
+      'Character sheets and 3D references require a named reference-compatible checkpoint.',
     )
   if (input.mode === 'pitches') {
     const ids = input.pitchIds ?? []

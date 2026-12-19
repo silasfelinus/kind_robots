@@ -12,6 +12,7 @@ import {
   readMaterializeSnapshot,
   type MaterializeExecution,
 } from './dailyDreamMaterializeContract'
+import { isMeshRecipe } from './dailyDreamMeshContract'
 import type { DreamDerivativeReceipt } from './dailyDreamDerivativeReceipt'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import {
@@ -61,6 +62,7 @@ const digest = (value: unknown) =>
  * review bypass or unimplemented ingredient/mesh/scene operations. */
 export function directSheetPlan(snapshot: SheetSnapshot) {
   if (isChainedSheetRecipe(snapshot.recipe)) return chainedSheetPlan(snapshot)
+  if (isMeshRecipe(snapshot.recipe)) return meshReferencePlan(snapshot)
   const step = snapshot.recipe.steps[0]
   const source = snapshot.recipe.sources[0]
   if (
@@ -84,6 +86,27 @@ export function directSheetPlan(snapshot: SheetSnapshot) {
   if (
     !units.length ||
     units.length !== snapshot.maxArtifacts ||
+    units.length > 20 ||
+    new Set(units.map((unit) => unit.characterId)).size > 5
+  )
+    invalidSheetRun()
+  return { step, units, checkpointId: step.profile.checkpointId, ready: true }
+}
+
+/** Reference views for a 3D run: the same pinned, proof-bound render as a
+ * sheet view, one mesh to follow per view. */
+function meshReferencePlan(snapshot: SheetSnapshot) {
+  const step = snapshot.recipe.steps[0]!
+  if (
+    step.profile.lane !== 'image' ||
+    step.profile.engine !== 'comfy' ||
+    snapshot.sheetIngredients !== undefined
+  )
+    invalidSheetRun()
+  const units = planInitialDailyDreamSheetUnits(snapshot, 'reference-image')
+  if (
+    !units.length ||
+    units.length * 2 !== snapshot.maxArtifacts ||
     units.length > 20 ||
     new Set(units.map((unit) => unit.characterId)).size > 5
   )
@@ -249,7 +272,13 @@ export function readSheetSnapshot(row: {
   const complete =
     execution.units.length === plan.units.length &&
     execution.units.every((unit) => unit.deliveredArtImageId !== null)
-  if ((row.status === 'DELIVERED') !== complete) invalidSheetRun()
+  // A 3D run stays ACTIVE after its last reference view: its meshes follow.
+  if (
+    isMeshRecipe(snapshot.recipe)
+      ? row.status === 'DELIVERED' && !complete
+      : (row.status === 'DELIVERED') !== complete
+  )
+    invalidSheetRun()
   return { snapshot, ...plan, execution }
 }
 

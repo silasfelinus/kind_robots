@@ -94,9 +94,11 @@
             @click="advance(row)"
           >
             {{
-              row.status === 'PREPARED'
-                ? 'Start character sheet'
-                : 'Check / advance one view'
+              row.status !== 'PREPARED'
+                ? 'Check / advance one view'
+                : row.meshUnits
+                  ? 'Start reference image'
+                  : 'Start character sheet'
             }}
           </button>
           <button
@@ -114,6 +116,36 @@
           >
             Each advance checks delivery or queues at most one view. Refresh
             does not start generation.
+          </p>
+        </div>
+        <div v-else-if="row.meshExecutable" class="w-full space-y-1">
+          <progress
+            class="progress progress-primary h-2 w-full"
+            :value="row.deliveredMeshes"
+            :max="row.meshUnits"
+            :aria-label="`Run ${row.id}: delivered 3D models`"
+          />
+          <p>
+            {{ row.deliveredViews }} reference
+            {{ row.deliveredViews === 1 ? 'image' : 'images' }} attached ·
+            {{ row.deliveredMeshes }} / {{ row.meshUnits }} 3D models
+            delivered<span v-if="viewState(row)">
+              · {{ viewState(row)?.replaceAll('_', ' ').toLowerCase() }}</span
+            >
+          </p>
+          <button
+            v-if="row.status === 'ACTIVE'"
+            type="button"
+            class="btn btn-primary btn-xs"
+            :disabled="busy"
+            @click="advance(row)"
+          >
+            Check / queue one 3D model
+          </button>
+          <p v-if="row.status === 'ACTIVE'" class="opacity-70">
+            Each check records a finished model or queues at most one. Models
+            are static meshes, not rigged; they wait for review in Admin before
+            joining the 3D catalog.
           </p>
         </div>
         <div v-else-if="row.materializeExecutable" class="w-full space-y-1">
@@ -162,7 +194,9 @@
           v-if="
             row.status === 'PREPARED' ||
             (row.status === 'ACTIVE' &&
-              (row.sheetExecutable || row.materializeExecutable))
+              (row.sheetExecutable ||
+                row.materializeExecutable ||
+                row.meshExecutable))
           "
           type="button"
           class="btn btn-ghost btn-xs"
@@ -174,7 +208,9 @@
               ? 'Cancel preparation'
               : row.materializeExecutable
                 ? 'Stop checking'
-                : 'Cancel remaining views'
+                : row.meshExecutable
+                  ? 'Cancel remaining 3D models'
+                  : 'Cancel remaining views'
           }}
         </button>
       </div>

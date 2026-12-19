@@ -1,3 +1,8 @@
+import {
+  advanceDailyDreamMeshRun,
+  cancelDailyDreamMeshRun,
+  meshPhaseReady,
+} from './dailyDreamMeshExecution'
 import { createError } from 'h3'
 import prisma from './prisma'
 import { canonicalJson, sha256 } from './artJobProvenance'
@@ -211,8 +216,10 @@ export async function advanceDailyDreamRecipeRun(
   id: number,
   revision: number,
 ) {
-  return (await isMaterializeRun(auth, id))
-    ? advanceDailyDreamMaterializeRun(auth, id, revision)
+  if (await isMaterializeRun(auth, id))
+    return advanceDailyDreamMaterializeRun(auth, id, revision)
+  return meshPhaseReady(await readDailyDreamRecipeRun(auth, id))
+    ? advanceDailyDreamMeshRun(auth, id, revision)
     : advanceDailyDreamSheetRun(auth, id, revision)
 }
 export async function cancelDailyDreamRecipeRun(
@@ -220,7 +227,9 @@ export async function cancelDailyDreamRecipeRun(
   id: number,
   revision: number,
 ) {
-  return (await isMaterializeRun(auth, id))
-    ? cancelDailyDreamMaterializeRun(auth, id, revision)
+  if (await isMaterializeRun(auth, id))
+    return cancelDailyDreamMaterializeRun(auth, id, revision)
+  return meshPhaseReady(await readDailyDreamRecipeRun(auth, id))
+    ? cancelDailyDreamMeshRun(auth, id, revision)
     : cancelDailyDreamSheetRun(auth, id, revision)
 }

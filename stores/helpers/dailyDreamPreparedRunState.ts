@@ -185,7 +185,7 @@ export function createDailyDreamPreparedRunState(
       !active ||
       !allowed.value ||
       busy.value ||
-      !row.sheetExecutable ||
+      !(row.sheetExecutable || (row.materializeExecutable && !retry)) ||
       !['PREPARED', 'ACTIVE'].includes(row.status) ||
       (retry && !dailyDreamRunCanRetry(row, observed.value[row.id])) ||
       !rows.value.some(
@@ -236,7 +236,8 @@ export function createDailyDreamPreparedRunState(
       busy.value ||
       !(
         row.status === 'PREPARED' ||
-        (row.status === 'ACTIVE' && row.sheetExecutable)
+        (row.status === 'ACTIVE' &&
+          (row.sheetExecutable || row.materializeExecutable))
       )
     )
       return

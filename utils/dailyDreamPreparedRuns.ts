@@ -23,9 +23,46 @@ export type DailyDreamPreparedRunSummary = {
   sourceCount: number
   maxArtifacts: number
   sheetExecutable: boolean
+  materializationUnits: number
+  materializeExecutable: boolean
+  materializedUnits: number
   deliveredViews: number
   remainingRetries: number | null
   currentView?: DailyDreamCurrentView | null
+}
+
+function initialMaterializationUnits(recipe: Record<string, unknown>) {
+  if (!Array.isArray(recipe.steps) || !Array.isArray(recipe.sources)) return 0
+  const sources = new Map(
+    recipe.sources.map((value) => {
+      const source = record(value)
+      return [source.key, source] as const
+    }),
+  )
+  return recipe.steps.reduce<number>((total, value) => {
+    const step = record(value)
+    const subject = record(step.subject ?? {})
+    const source = sources.get(subject.key)
+    if (
+      step.operation !== 'materialize' ||
+      subject.from !== 'source' ||
+      !source ||
+      source.mode !== 'approved-pitches'
+    )
+      return total
+    const ids = source.ids
+    const variants = step.variants
+    if (
+      !Array.isArray(ids) ||
+      !ids.length ||
+      ids.length > 100 ||
+      !Number.isSafeInteger(variants) ||
+      (variants as number) < 1 ||
+      (variants as number) > 20
+    )
+      throw new Error('Invalid approved-pitch materialization receipt.')
+    return total + ids.length * (variants as number)
+  }, 0)
 }
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -82,6 +119,7 @@ export function summarizeDailyDreamPreparedRun(
     0,
   )
   const maxArtifacts = count(snapshot.maxArtifacts, 1)
+  const materializationUnits = initialMaterializationUnits(recipe)
   const step = record(recipe.steps[0] ?? {})
   const source = Array.isArray(recipe.sources)
     ? record(recipe.sources[0] ?? {})
@@ -111,6 +149,36 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount > 0 &&
     sourceCount <= 5 &&
     maxArtifacts <= 20
+  // Same conservative gate for a run that only adopts approved pitches'
+  // delivered resources; the server revalidates every pitch on each advance.
+  const materializeExecutable =
+    recipe.steps.length === 1 &&
+    Array.isArray(recipe.sources) &&
+    recipe.sources.length === 1 &&
+    step.operation === 'materialize' &&
+    subject.from === 'source' &&
+    subject.key === source.key &&
+    source.mode === 'approved-pitches' &&
+    profile.lane === 'text' &&
+    step.variants === 1 &&
+    Array.isArray(step.ingredients) &&
+    step.ingredients.length === 0 &&
+    Array.isArray(step.assets) &&
+    step.assets.length === 0 &&
+    !step.review &&
+    materializationUnits > 0 &&
+    materializationUnits === maxArtifacts
+  let materializedUnits = 0
+  if (materializeExecutable && snapshot.materialization != null) {
+    const execution = record(snapshot.materialization)
+    if (
+      execution.version !== 1 ||
+      !Array.isArray(execution.units) ||
+      execution.units.length > materializationUnits
+    )
+      throw new Error('Invalid materialization receipt.')
+    materializedUnits = execution.units.length
+  }
   let deliveredViews = 0
   let remainingRetries: number | null = null
   if (sheetExecutable && snapshot.sheetExecution != null) {
@@ -155,6 +223,9 @@ export function summarizeDailyDreamPreparedRun(
     sourceCount,
     maxArtifacts,
     sheetExecutable,
+    materializationUnits,
+    materializeExecutable,
+    materializedUnits,
     deliveredViews,
     remainingRetries,
   }
@@ -185,6 +256,8 @@ export type DailyDreamAdvanceState =
   | 'CANCELLED'
   | 'VIEW_DELIVERED'
   | 'DELIVERED'
+  | 'WAITING'
+  | 'MATERIALIZED'
 export function readDailyDreamAdvanceReceipt(
   value: unknown,
   requested: DailyDreamPreparedRunSummary,
@@ -195,7 +268,7 @@ export function readDailyDreamAdvanceReceipt(
     run.id !== requested.id ||
     run.requestKey !== requested.requestKey ||
     run.revision < requested.revision ||
-    !run.sheetExecutable ||
+    !(run.sheetExecutable || run.materializeExecutable) ||
     ![
       'PENDING',
       'RUNNING',
@@ -203,6 +276,8 @@ export function readDailyDreamAdvanceReceipt(
       'CANCELLED',
       'VIEW_DELIVERED',
       'DELIVERED',
+      'WAITING',
+      'MATERIALIZED',
     ].includes(String(result.state))
   )
     throw new Error('Invalid recipe advance receipt.')

@@ -185,6 +185,78 @@ export type FrozenDailyDreamRun = ReturnType<
   typeof freezeDailyDreamRun
 >['snapshot']
 
+export type DailyDreamMaterializeUnit = {
+  version: 1
+  runKey: string
+  stepKey: string
+  sourceKey: string
+  pitchId: number
+  ordinal: number
+  kind: DailyDreamRecipeChain['sources'][number]['kind']
+  sourceDigest: string
+  profileDigest: string
+  requestKey: string
+}
+
+/** Plan the first independently resumable approved-pitch materializations.
+ * This is identity only: no catalog row, TextJob or ArtJob exists until an
+ * executor revalidates the frozen pitch/profile and appends a durable result.
+ * Step-produced subjects remain blocked on their upstream receipts. */
+export function planInitialDailyDreamMaterializeUnits(
+  snapshot: FrozenDailyDreamRun,
+): DailyDreamMaterializeUnit[] {
+  return snapshot.recipe.steps.flatMap((step) => {
+    if (step.operation !== 'materialize' || step.subject.from !== 'source')
+      return []
+    const subject = snapshot.recipe.sources.find(
+      (source) => source.key === step.subject.key,
+    )
+    const source = snapshot.sources.find(
+      (receipt) => receipt.key === step.subject.key,
+    )
+    const profile = snapshot.profiles.find(
+      (receipt) => receipt.stepKey === step.key,
+    )
+    if (
+      !subject ||
+      subject.mode !== 'approved-pitches' ||
+      !source ||
+      !profile ||
+      profile.capability !== 'catalog-creation' ||
+      !isDigest(profile.digest) ||
+      step.ingredients.length ||
+      step.assets.length ||
+      step.review
+    )
+      invalid()
+    const profileDigest = profile.digest
+    return source.artifacts.flatMap((artifact) => {
+      if (!positiveId(artifact.id) || !isDigest(artifact.digest)) invalid()
+      return Array.from({ length: step.variants }, (_, index) => {
+        const identity = {
+          version: 1 as const,
+          runKey: snapshot.requestKey,
+          stepKey: step.key,
+          sourceKey: source.key,
+          pitchId: artifact.id,
+          ordinal: index + 1,
+          kind: subject.kind,
+          sourceDigest: artifact.digest,
+          profileDigest,
+        }
+        return {
+          ...identity,
+          requestKey:
+            'ddmaterialize:' +
+            sha256(
+              canonicalJson({ userId: snapshot.scope.userId, ...identity }),
+            ),
+        }
+      })
+    })
+  })
+}
+
 /** Derive the initial independently resumable sheet work from a trusted
  * immutable snapshot. Step-produced subjects are not ready merely because
  * their upper bound exists; they require actual upstream receipts. */

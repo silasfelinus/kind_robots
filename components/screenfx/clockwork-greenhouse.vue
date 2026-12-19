@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type Phase = 'growing' | 'bloom' | 'seed' | 'reset'
 
@@ -44,16 +45,11 @@ interface PointerState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let groundY = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 let nextPlantId = 0
 
@@ -111,7 +107,7 @@ function createPlant(x: number, temporary: boolean): Plant {
   return {
     id: nextPlantId++,
     x,
-    maxHeight: randomBetween(reducedMotion ? 90 : 70, 150),
+    maxHeight: randomBetween(canvasFx.reducedMotion ? 90 : 70, 150),
     hue: randomBetween(95, 165),
     phase: 'growing',
     phaseStart: simTime - (temporary ? 0 : randomBetween(0, 6000)),
@@ -124,14 +120,14 @@ function createPlant(x: number, temporary: boolean): Plant {
 }
 
 function seedGarden(): void {
-  const targetCount = reducedMotion ? 4 : 6
+  const targetCount = canvasFx.reducedMotion ? 4 : 6
   const spacing = width / (targetCount + 1)
 
   plants = []
   for (let i = 0; i < targetCount; i += 1) {
     const x = spacing * (i + 1) + randomBetween(-spacing * 0.18, spacing * 0.18)
     const plant = createPlant(x, false)
-    if (reducedMotion) {
+    if (canvasFx.reducedMotion) {
       plant.phase = 'bloom'
       plant.phaseStart = simTime - plant.phaseDurations.bloom * 0.4
     }
@@ -139,7 +135,7 @@ function seedGarden(): void {
   }
 
   pollinators.length = 0
-  const pollinatorCount = reducedMotion ? 1 : 2
+  const pollinatorCount = canvasFx.reducedMotion ? 1 : 2
   for (let i = 0; i < pollinatorCount; i += 1) {
     pollinators.push({
       x: randomBetween(0, width),
@@ -153,40 +149,11 @@ function seedGarden(): void {
   sparks.length = 0
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  groundY = height * 0.86
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  seedGarden()
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -199,7 +166,10 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const temporaryPlants = plants.filter((plant) => plant.temporary)
@@ -223,7 +193,7 @@ function warmthMultiplier(plant: Plant): number {
 }
 
 function advancePlant(plant: Plant, delta: number): boolean {
-  if (reducedMotion) return true
+  if (canvasFx.reducedMotion) return true
 
   const multiplier = warmthMultiplier(plant)
   plant.phaseStart -= delta * (multiplier - 1)
@@ -250,7 +220,7 @@ function advancePlant(plant: Plant, delta: number): boolean {
 }
 
 function phaseProgress(plant: Plant): number {
-  if (reducedMotion) return 1
+  if (canvasFx.reducedMotion) return 1
   const elapsed = simTime - plant.phaseStart
   return Math.min(1, Math.max(0, elapsed / plant.phaseDurations[plant.phase]))
 }
@@ -362,7 +332,7 @@ function drawSeedPod(
 
 function drawPlant(plant: Plant): void {
   const progress = phaseProgress(plant)
-  const sway = reducedMotion
+  const sway = canvasFx.reducedMotion
     ? Math.sin(plant.swayPhase) * 3
     : Math.sin(plant.swayPhase + simTime * plant.swaySpeed) * 6
 
@@ -421,7 +391,8 @@ function updatePollinator(
   delta: number,
   now: number,
 ): void {
-  pollinator.angle += delta * pollinator.spinSpeed * (reducedMotion ? 0.3 : 1)
+  pollinator.angle +=
+    delta * pollinator.spinSpeed * (canvasFx.reducedMotion ? 0.3 : 1)
 
   const target =
     pollinator.targetId !== null
@@ -457,7 +428,7 @@ function updatePollinator(
     return
   }
 
-  const speed = (reducedMotion ? 0.02 : 0.05) * delta
+  const speed = (canvasFx.reducedMotion ? 0.02 : 0.05) * delta
   pollinator.x += (dx / distance) * speed
   pollinator.y += (dy / distance) * speed
 }
@@ -513,102 +484,79 @@ function drawSpark(spark: Spark, timestamp: number): boolean {
   return true
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    leafPath = buildLeafPath()
+    petalPath = buildPetalPath()
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    groundY = height * 0.86
+    seedGarden()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
 
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67)) * 16.67
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67)) * 16.67
 
-  simTime += delta
+    simTime += delta
 
-  context.clearRect(0, 0, width, height)
+    context.clearRect(0, 0, width, height)
 
-  const lightDrift = Math.sin(simTime * 0.00006) * 0.5 + 0.5
-  const skyGradient = context.createLinearGradient(0, 0, 0, height)
-  skyGradient.addColorStop(0, `hsla(150, ${30 + lightDrift * 12}%, 14%, 0.35)`)
-  skyGradient.addColorStop(1, `hsla(90, ${25 + lightDrift * 10}%, 10%, 0.35)`)
-  context.fillStyle = skyGradient
-  context.fillRect(0, 0, width, height)
+    const lightDrift = Math.sin(simTime * 0.00006) * 0.5 + 0.5
+    const skyGradient = context.createLinearGradient(0, 0, 0, height)
+    skyGradient.addColorStop(
+      0,
+      `hsla(150, ${30 + lightDrift * 12}%, 14%, 0.35)`,
+    )
+    skyGradient.addColorStop(1, `hsla(90, ${25 + lightDrift * 10}%, 10%, 0.35)`)
+    context.fillStyle = skyGradient
+    context.fillRect(0, 0, width, height)
 
-  context.strokeStyle = 'rgba(120, 96, 60, 0.4)'
-  context.lineWidth = 2
-  context.beginPath()
-  context.moveTo(0, groundY + 2)
-  context.lineTo(width, groundY + 2)
-  context.stroke()
+    context.strokeStyle = 'rgba(120, 96, 60, 0.4)'
+    context.lineWidth = 2
+    context.beginPath()
+    context.moveTo(0, groundY + 2)
+    context.lineTo(width, groundY + 2)
+    context.stroke()
 
-  for (let index = plants.length - 1; index >= 0; index -= 1) {
-    const plant = plants[index]
-    if (!plant) continue
-    if (!advancePlant(plant, delta)) {
-      plants.splice(index, 1)
-      continue
+    for (let index = plants.length - 1; index >= 0; index -= 1) {
+      const plant = plants[index]
+      if (!plant) continue
+      if (!advancePlant(plant, delta)) {
+        plants.splice(index, 1)
+        continue
+      }
+      drawPlant(plant)
     }
-    drawPlant(plant)
-  }
 
-  for (const pollinator of pollinators) {
-    updatePollinator(pollinator, delta, timestamp)
-    drawPollinator(pollinator)
-  }
+    for (const pollinator of pollinators) {
+      updatePollinator(pollinator, delta, timestamp)
+      drawPollinator(pollinator)
+    }
 
-  for (let index = sparks.length - 1; index >= 0; index -= 1) {
-    const spark = sparks[index]
-    if (!spark || !drawSpark(spark, timestamp)) sparks.splice(index, 1)
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  seedGarden()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  leafPath = buildLeafPath()
-  petalPath = buildPetalPath()
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  leafPath = null
-  petalPath = null
-  plants = []
-  pollinators.length = 0
-  sparks.length = 0
+    for (let index = sparks.length - 1; index >= 0; index -= 1) {
+      const spark = sparks[index]
+      if (!spark || !drawSpark(spark, timestamp)) sparks.splice(index, 1)
+    }
+  },
+  motionChange: seedGarden,
+  dispose() {
+    leafPath = null
+    petalPath = null
+    plants = []
+    pollinators.length = 0
+    sparks.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

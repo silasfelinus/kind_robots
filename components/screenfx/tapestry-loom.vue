@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type Motif = 'stripes' | 'chevron' | 'diamond'
 type AnchorSide = 'left' | 'right'
@@ -39,15 +40,10 @@ interface Pluck {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let simTime = 0
 
 // Deterministic pattern/palette rotation -- no randomness in state progression, per the
@@ -310,139 +306,16 @@ function hoveredRowAt(pointerY: number): number {
   return candidate >= 0 && candidate < ROWS_PER_MOTIF ? candidate : -1
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(48, Math.max(4, elapsed))
-  simTime += delta
-
-  context.clearRect(0, 0, width, height)
-
-  if (reducedMotion) {
-    if (!staticBuilt) buildStaticTapestry()
-    const hueShift = Math.sin(simTime * 0.00002) * 8
-    drawWarp(context)
-    drawBobbin(context, (PALETTES[0]?.[0] ?? 20) + hueShift)
-    for (const row of staticRows) {
-      drawRowSegments(context, row.segments, 1, 'left', false, hueShift)
-    }
-    animationFrameId = window.requestAnimationFrame(renderFrame)
-    return
-  }
-
-  if (bufferDirty && bufferContext) redrawBuffer()
-
-  drawWarp(context)
-  drawBobbin(context, paletteHues[0] ?? 20)
-  if (bufferCanvas) context.drawImage(bufferCanvas, 0, 0, width, height)
-
-  const hoveredRowIndex = hoveredRowAt(pointer.y)
-  if (hoveredRowIndex >= 0) {
-    const hoveredRow = bakedRows.find((row) => row.rowIndex === hoveredRowIndex)
-    if (hoveredRow)
-      drawRowSegments(context, hoveredRow.segments, 1, 'left', true)
-  }
-
-  if (phase === 'weaving') {
-    phaseElapsed += delta / (pointer.active ? HOVER_SLOWDOWN : 1)
-    const shuttleProgress = Math.min(1, phaseElapsed / SHUTTLE_ROW_DURATION)
-    const anchorSide: AnchorSide = currentRowIndex % 2 === 0 ? 'left' : 'right'
-    const rowSegments = buildRowSegments(motif, paletteHues, currentRowIndex)
-    const highlighted = hoveredRowIndex === currentRowIndex
-    drawRowSegments(
-      context,
-      rowSegments,
-      shuttleProgress,
-      anchorSide,
-      highlighted,
-    )
-
-    const visibleCount = Math.round(shuttleProgress * rowSegments.length)
-    const rowY = rowTopY + currentRowIndex * rowHeight
-    const shuttleX =
-      anchorSide === 'left'
-        ? (rowSegments[Math.min(rowSegments.length - 1, visibleCount)]?.x1 ??
-          warpX[warpX.length - 1] ??
-          0)
-        : (rowSegments[Math.max(0, rowSegments.length - 1 - visibleCount)]
-            ?.x2 ??
-          warpX[0] ??
-          0)
-    drawShuttle(context, shuttleX, rowY)
-
-    if (shuttleProgress >= 1) {
-      bakedRows.push({ rowIndex: currentRowIndex, segments: rowSegments })
-      bufferDirty = true
-      currentRowIndex += 1
-      phaseElapsed = 0
-      if (currentRowIndex >= ROWS_PER_MOTIF) phase = 'holding'
-    }
-  } else if (phase === 'holding') {
-    phaseElapsed += delta
-    if (phaseElapsed >= HOLD_DURATION) {
-      phase = 'unraveling'
-      phaseElapsed = 0
-    }
-  } else {
-    phaseElapsed += delta
-    const retractProgress = Math.min(1, phaseElapsed / RETRACT_ROW_DURATION)
-    const front = bakedRows[0]
-    if (front) {
-      const visibleFraction = 1 - retractProgress
-      const highlighted = hoveredRowIndex === front.rowIndex
-      drawRowSegments(
-        context,
-        front.segments,
-        visibleFraction,
-        'left',
-        highlighted,
-      )
-    }
-
-    if (retractProgress >= 1) {
-      bakedRows.shift()
-      bufferDirty = true
-      phaseElapsed = 0
-      if (bakedRows.length === 0) {
-        cycleCount += 1
-        motif = MOTIFS[cycleCount % MOTIFS.length] ?? 'stripes'
-        paletteHues = PALETTES[cycleCount % PALETTES.length] ??
-          PALETTES[0] ?? [30]
-        currentRowIndex = 0
-        phase = 'weaving'
-      }
-    }
-  }
-
-  drawPlucks(context, timestamp)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) {
+  if (canvasFx.reducedMotion) {
     pointer.active = false
     return
   }
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -454,9 +327,12 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const candidates: { rowIndex: number; y: number }[] = bakedRows.map(
@@ -499,39 +375,7 @@ function handlePointerDown(event: PointerEvent): void {
   })
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  if (!bufferCanvas) {
-    bufferCanvas = document.createElement('canvas')
-    bufferContext = bufferCanvas.getContext('2d')
-  }
-  if (bufferCanvas && bufferContext) {
-    bufferCanvas.width = canvas.width
-    bufferCanvas.height = canvas.height
-    bufferContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-  }
-
-  const usableWidth = Math.max(40, width - SIDE_MARGIN * 2)
-  warpX = []
-  for (let i = 0; i < WARP_COUNT; i += 1) {
-    warpX.push(SIDE_MARGIN + (usableWidth * i) / Math.max(1, WARP_COUNT - 1))
-  }
-
-  const usableHeight = Math.max(40, height - TOP_MARGIN - BOTTOM_MARGIN)
-  rowHeight = usableHeight / ROWS_PER_MOTIF
-  rowTopY = TOP_MARGIN
-
+function resetLoom(): void {
   bakedRows.length = 0
   plucks.length = 0
   currentRowIndex = 0
@@ -539,63 +383,159 @@ function resizeCanvas(): void {
   phaseElapsed = 0
   bufferDirty = true
   staticBuilt = false
-
-  if (reducedMotion) buildStaticTapestry()
+  if (canvasFx.reducedMotion) buildStaticTapestry()
 }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  bakedRows.length = 0
-  plucks.length = 0
-  currentRowIndex = 0
-  phase = 'weaving'
-  phaseElapsed = 0
-  bufferDirty = true
-  staticBuilt = false
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const canvas = canvasRef.value
+    if (!canvas) return
+    width = canvasWidth
+    height = canvasHeight
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+    if (!bufferCanvas) {
+      bufferCanvas = document.createElement('canvas')
+      bufferContext = bufferCanvas.getContext('2d')
+    }
+    if (bufferCanvas && bufferContext) {
+      bufferCanvas.width = canvas.width
+      bufferCanvas.height = canvas.height
+      bufferContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+    }
+    const usableWidth = Math.max(40, width - SIDE_MARGIN * 2)
+    warpX = []
+    for (let i = 0; i < WARP_COUNT; i += 1) {
+      warpX.push(SIDE_MARGIN + (usableWidth * i) / Math.max(1, WARP_COUNT - 1))
+    }
+    const usableHeight = Math.max(40, height - TOP_MARGIN - BOTTOM_MARGIN)
+    rowHeight = usableHeight / ROWS_PER_MOTIF
+    rowTopY = TOP_MARGIN
+    resetLoom()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
 
-  if (reducedMotion) buildStaticTapestry()
-}
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(48, Math.max(4, elapsed))
+    simTime += delta
 
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
+    context.clearRect(0, 0, width, height)
 
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
+    if (canvasFx.reducedMotion) {
+      if (!staticBuilt) buildStaticTapestry()
+      const hueShift = Math.sin(simTime * 0.00002) * 8
+      drawWarp(context)
+      drawBobbin(context, (PALETTES[0]?.[0] ?? 20) + hueShift)
+      for (const row of staticRows) {
+        drawRowSegments(context, row.segments, 1, 'left', false, hueShift)
+      }
+      return
+    }
 
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
+    if (bufferDirty && bufferContext) redrawBuffer()
 
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
+    drawWarp(context)
+    drawBobbin(context, paletteHues[0] ?? 20)
+    if (bufferCanvas) context.drawImage(bufferCanvas, 0, 0, width, height)
 
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
+    const hoveredRowIndex = hoveredRowAt(pointer.y)
+    if (hoveredRowIndex >= 0) {
+      const hoveredRow = bakedRows.find(
+        (row) => row.rowIndex === hoveredRowIndex,
+      )
+      if (hoveredRow)
+        drawRowSegments(context, hoveredRow.segments, 1, 'left', true)
+    }
 
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
+    if (phase === 'weaving') {
+      phaseElapsed += delta / (pointer.active ? HOVER_SLOWDOWN : 1)
+      const shuttleProgress = Math.min(1, phaseElapsed / SHUTTLE_ROW_DURATION)
+      const anchorSide: AnchorSide =
+        currentRowIndex % 2 === 0 ? 'left' : 'right'
+      const rowSegments = buildRowSegments(motif, paletteHues, currentRowIndex)
+      const highlighted = hoveredRowIndex === currentRowIndex
+      drawRowSegments(
+        context,
+        rowSegments,
+        shuttleProgress,
+        anchorSide,
+        highlighted,
+      )
 
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
+      const visibleCount = Math.round(shuttleProgress * rowSegments.length)
+      const rowY = rowTopY + currentRowIndex * rowHeight
+      const shuttleX =
+        anchorSide === 'left'
+          ? (rowSegments[Math.min(rowSegments.length - 1, visibleCount)]?.x1 ??
+            warpX[warpX.length - 1] ??
+            0)
+          : (rowSegments[Math.max(0, rowSegments.length - 1 - visibleCount)]
+              ?.x2 ??
+            warpX[0] ??
+            0)
+      drawShuttle(context, shuttleX, rowY)
 
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
+      if (shuttleProgress >= 1) {
+        bakedRows.push({ rowIndex: currentRowIndex, segments: rowSegments })
+        bufferDirty = true
+        currentRowIndex += 1
+        phaseElapsed = 0
+        if (currentRowIndex >= ROWS_PER_MOTIF) phase = 'holding'
+      }
+    } else if (phase === 'holding') {
+      phaseElapsed += delta
+      if (phaseElapsed >= HOLD_DURATION) {
+        phase = 'unraveling'
+        phaseElapsed = 0
+      }
+    } else {
+      phaseElapsed += delta
+      const retractProgress = Math.min(1, phaseElapsed / RETRACT_ROW_DURATION)
+      const front = bakedRows[0]
+      if (front) {
+        const visibleFraction = 1 - retractProgress
+        const highlighted = hoveredRowIndex === front.rowIndex
+        drawRowSegments(
+          context,
+          front.segments,
+          visibleFraction,
+          'left',
+          highlighted,
+        )
+      }
 
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  bufferCanvas = null
-  bufferContext = null
-  bakedRows.length = 0
-  plucks.length = 0
-  staticRows = []
+      if (retractProgress >= 1) {
+        bakedRows.shift()
+        bufferDirty = true
+        phaseElapsed = 0
+        if (bakedRows.length === 0) {
+          cycleCount += 1
+          motif = MOTIFS[cycleCount % MOTIFS.length] ?? 'stripes'
+          paletteHues = PALETTES[cycleCount % PALETTES.length] ??
+            PALETTES[0] ?? [30]
+          currentRowIndex = 0
+          phase = 'weaving'
+        }
+      }
+    }
+
+    drawPlucks(context, timestamp)
+  },
+  motionChange: resetLoom,
+  dispose() {
+    bufferCanvas = null
+    bufferContext = null
+    bakedRows.length = 0
+    plucks.length = 0
+    staticRows = []
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

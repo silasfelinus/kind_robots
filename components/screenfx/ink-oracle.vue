@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Vortex {
   cx: number // grid-space center, x
@@ -36,10 +37,6 @@ interface PointerState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let offscreen: HTMLCanvasElement | null = null
 let offscreenCtx: CanvasRenderingContext2D | null = null
@@ -48,7 +45,6 @@ let width = 1
 let height = 1
 let cols = 1
 let rows = 1
-let reducedMotion = false
 let previousTimestamp = 0
 let simAccumulator = 0
 let nextBloomAt = 0
@@ -70,16 +66,12 @@ const pointer: PointerState = {
 const SIM_STEP_MS = 38 // "update below display refresh" -- ~26 sim steps/sec, rendered every RAF
 const MAX_VOIDS = 4
 
-function hasWindow(): boolean {
-  return typeof window !== 'undefined'
-}
-
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min)
 }
 
 function gridDimensions(): { cols: number; rows: number } {
-  const cellSize = reducedMotion ? 22 : 15
+  const cellSize = canvasFx.reducedMotion ? 22 : 15
   const nextCols = Math.min(72, Math.max(20, Math.round(width / cellSize)))
   const nextRows = Math.min(44, Math.max(12, Math.round(height / cellSize)))
   return { cols: nextCols, rows: nextRows }
@@ -102,7 +94,7 @@ function createVortex(): Vortex {
 }
 
 function vortexCount(): number {
-  return reducedMotion ? 2 : 3
+  return canvasFx.reducedMotion ? 2 : 3
 }
 
 function seedVortices(): void {
@@ -112,13 +104,13 @@ function seedVortices(): void {
 }
 
 function bloomInterval(): [number, number] {
-  return reducedMotion ? [9000, 15000] : [2600, 5200]
+  return canvasFx.reducedMotion ? [9000, 15000] : [2600, 5200]
 }
 
 function seedBloom(now: number, atX?: number, atY?: number): void {
   const x = atX ?? randomBetween(cols * 0.25, cols * 0.75)
   const y = atY ?? randomBetween(rows * 0.25, rows * 0.75)
-  const radius = randomBetween(1.6, reducedMotion ? 3.2 : 2.6)
+  const radius = randomBetween(1.6, canvasFx.reducedMotion ? 3.2 : 2.6)
 
   for (
     let j = Math.max(0, Math.floor(y - radius));
@@ -161,7 +153,11 @@ function sampleFlow(
     vy += (dx / r2) * vortex.strength
   }
 
-  if (!reducedMotion && pointer.active && now - pointer.lastMoveAt < 900) {
+  if (
+    !canvasFx.reducedMotion &&
+    pointer.active &&
+    now - pointer.lastMoveAt < 900
+  ) {
     const dx = x - pointer.x
     const dy = y - pointer.y
     const radius = Math.max(4, Math.min(cols, rows) * 0.22)
@@ -202,8 +198,8 @@ function sampleBilinear(source: Float32Array, x: number, y: number): number {
 function stepSimulation(now: number, dtMs: number): void {
   const dtScale =
     Math.min(2.4, Math.max(0.4, dtMs / SIM_STEP_MS)) *
-    (reducedMotion ? 0.55 : 1)
-  const decay = reducedMotion ? 0.997 : 0.985
+    (canvasFx.reducedMotion ? 0.55 : 1)
+  const decay = canvasFx.reducedMotion ? 0.997 : 0.985
 
   for (let j = 0; j < rows; j += 1) {
     for (let i = 0; i < cols; i += 1) {
@@ -267,7 +263,7 @@ function stepSimulation(now: number, dtMs: number): void {
 }
 
 function driftVortices(dtMs: number): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
   for (const vortex of vortices) {
     vortex.driftPhaseX += vortex.driftSpeed * dtMs
     vortex.driftPhaseY += vortex.driftSpeed * dtMs * 1.3
@@ -300,22 +296,12 @@ function renderField(): void {
   context.drawImage(offscreen, 0, 0, cols, rows, 0, 0, width, height)
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) {
     pointer.active = false
     return
@@ -333,8 +319,11 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const gx = (point.x / width) * cols
@@ -351,102 +340,51 @@ function handlePointerDown(event: PointerEvent): void {
   })
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  const dims = gridDimensions()
-  cols = dims.cols
-  rows = dims.rows
-
-  field = new Float32Array(cols * rows)
-  scratch = new Float32Array(cols * rows)
-  imageBuffer = new Uint8ClampedArray(cols * rows * 4)
-
-  offscreen = document.createElement('canvas')
-  offscreen.width = cols
-  offscreen.height = rows
-  offscreenCtx = offscreen.getContext('2d', { alpha: true })
-
-  seedVortices()
-  seedBloom(performance.now(), cols / 2, rows / 2)
-  voids.length = 0
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  simAccumulator += elapsed
-
-  driftVortices(elapsed)
-
-  while (simAccumulator >= SIM_STEP_MS) {
-    stepSimulation(performance.now(), SIM_STEP_MS)
-    simAccumulator -= SIM_STEP_MS
-  }
-
-  renderField()
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resizeCanvas()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  if (hasWindow()) {
-    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reducedMotion = motionQuery.matches
-    motionQuery.addEventListener('change', handleMotionPreference)
-  }
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  offscreen = null
-  offscreenCtx = null
-  vortices.length = 0
-  voids.length = 0
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    const dims = gridDimensions()
+    cols = dims.cols
+    rows = dims.rows
+    field = new Float32Array(cols * rows)
+    scratch = new Float32Array(cols * rows)
+    imageBuffer = new Uint8ClampedArray(cols * rows * 4)
+    offscreen = document.createElement('canvas')
+    offscreen.width = cols
+    offscreen.height = rows
+    offscreenCtx = offscreen.getContext('2d', { alpha: true })
+    seedVortices()
+    seedBloom(performance.now(), cols / 2, rows / 2)
+    voids.length = 0
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    simAccumulator += elapsed
+    driftVortices(elapsed)
+    while (simAccumulator >= SIM_STEP_MS) {
+      stepSimulation(performance.now(), SIM_STEP_MS)
+      simAccumulator -= SIM_STEP_MS
+    }
+    renderField()
+  },
+  motionChange() {
+    canvasFx.resize()
+  },
+  dispose() {
+    offscreen = null
+    offscreenCtx = null
+    vortices.length = 0
+    voids.length = 0
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

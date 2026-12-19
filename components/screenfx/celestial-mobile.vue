@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 type LeafKind = 'moon' | 'robot' | 'key' | 'planet'
 
@@ -57,15 +58,10 @@ interface Star {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 
 let width = 1
 let height = 1
-let reducedMotion = false
 let previousTimestamp = 0
 let physAccumulator = 0
 let currentScale = 1
@@ -93,10 +89,6 @@ const ANCHOR_Y_FRACTION = 0.14
 const BAR_COLOR = '#b08d57'
 const JOINT_COLOR = '#8a6a3d'
 
-function hasWindow(): boolean {
-  return typeof window !== 'undefined'
-}
-
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min)
 }
@@ -110,15 +102,15 @@ function isLeaf(node: BarNode | LeafWeight): node is LeafWeight {
 }
 
 function springK(): number {
-  return reducedMotion ? 1.6 : 3.2
+  return canvasFx.reducedMotion ? 1.6 : 3.2
 }
 
 function damping(): number {
-  return reducedMotion ? 4.6 : 3.4
+  return canvasFx.reducedMotion ? 4.6 : 3.4
 }
 
 function maxAngularVelocity(): number {
-  return reducedMotion ? 1.4 : 3.2
+  return canvasFx.reducedMotion ? 1.4 : 3.2
 }
 
 function createLeaf(kind: LeafKind): LeafWeight {
@@ -126,7 +118,7 @@ function createLeaf(kind: LeafKind): LeafWeight {
     kind,
     massPhase: randomBetween(0, Math.PI * 2),
     massPhaseSpeed:
-      randomBetween(0.00028, 0.00052) * (reducedMotion ? 0.35 : 1),
+      randomBetween(0.00028, 0.00052) * (canvasFx.reducedMotion ? 0.35 : 1),
     bonusMass: 0,
     bonusUntil: 0,
   }
@@ -426,57 +418,12 @@ function render(): void {
   lastLeaves = leaves
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  currentScale = computeScale()
-  seedStars()
-}
-
-function renderFrame(timestamp: number): void {
-  if (!context || !root) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  physAccumulator += elapsed
-
-  const now = performance.now()
-  let steps = 0
-  while (physAccumulator >= PHYS_STEP_MS && steps < MAX_PHYS_STEPS) {
-    stepPhysics(root, now, PHYS_STEP_MS)
-    physAccumulator -= PHYS_STEP_MS
-    steps += 1
-  }
-  if (steps === MAX_PHYS_STEPS) physAccumulator = 0
-
-  render()
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function canvasPoint(clientX: number, clientY: number): Point | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   const now = performance.now()
@@ -513,8 +460,11 @@ function handlePointerMove(event: PointerEvent): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event.clientX, event.clientY)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point || lastLeaves.length === 0) return
 
   let nearest: LeafLayout | null = null
@@ -533,61 +483,55 @@ function handlePointerDown(event: PointerEvent): void {
   nearest.leaf.bonusUntil = now + randomBetween(4200, 6800)
 }
 
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  resizeCanvas()
-}
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  ready() {
+    buildShapes()
+    root = createTree()
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+    currentScale = computeScale()
+    seedStars()
+  },
+  frame(_dt, timestamp) {
+    if (!context || !root) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    physAccumulator += elapsed
 
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
+    const now = performance.now()
+    let steps = 0
+    while (physAccumulator >= PHYS_STEP_MS && steps < MAX_PHYS_STEPS) {
+      stepPhysics(root, now, PHYS_STEP_MS)
+      physAccumulator -= PHYS_STEP_MS
+      steps += 1
+    }
+    if (steps === MAX_PHYS_STEPS) physAccumulator = 0
 
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  if (hasWindow()) {
-    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reducedMotion = motionQuery.matches
-    motionQuery.addEventListener('change', handleMotionPreference)
-  }
-
-  buildShapes()
-  root = createTree()
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  root = null
-  stars = []
-  lastBars = []
-  lastLeaves = []
-  moonPath = null
-  robotBodyPath = null
-  robotDetailPath = null
-  keyPath = null
-  planetBodyPath = null
-  planetRingPath = null
+    render()
+  },
+  motionChange() {
+    canvasFx.resize()
+  },
+  dispose() {
+    root = null
+    stars = []
+    lastBars = []
+    lastLeaves = []
+    moonPath = null
+    robotBodyPath = null
+    robotDetailPath = null
+    keyPath = null
+    planetBodyPath = null
+    planetRingPath = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

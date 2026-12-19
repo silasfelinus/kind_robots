@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Seed {
   x: number
@@ -27,13 +28,9 @@ interface Pulse {
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 let context: CanvasRenderingContext2D | null = null
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 const seeds: Seed[] = []
 const pulses: Pulse[] = []
@@ -43,7 +40,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function seedCount(): number {
-  if (reducedMotion) return 18
+  if (canvasFx.reducedMotion) return 18
   return Math.round(Math.min(72, Math.max(30, (width * height) / 26000)))
 }
 
@@ -64,32 +61,6 @@ function syncSeeds(): void {
   const count = seedCount()
   while (seeds.length < count) seeds.push(createSeed())
   if (seeds.length > count) seeds.splice(count)
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  seeds.forEach((seed) => {
-    seed.x *= scaleX
-    seed.y *= scaleY
-  })
-
-  syncSeeds()
 }
 
 function addPulse(clientX: number, clientY: number): void {
@@ -121,7 +92,7 @@ function drawVines(timestamp: number): void {
   context.globalCompositeOperation = 'lighter'
   context.lineCap = 'round'
 
-  const vineCount = reducedMotion ? 3 : 6
+  const vineCount = canvasFx.reducedMotion ? 3 : 6
   for (let vine = 0; vine < vineCount; vine += 1) {
     const baseline = height * (0.14 + vine * 0.15)
     context.beginPath()
@@ -219,52 +190,34 @@ function drawPulses(delta: number): void {
   context.restore()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
-
-  context.clearRect(0, 0, width, height)
-  drawVines(timestamp)
-  seeds.forEach((seed) => drawSeed(seed, timestamp, delta))
-  drawPulses(delta)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  syncSeeds()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  window.addEventListener('pointerdown', (event) => addPulse(event.clientX, event.clientY), {
-    passive: true,
-  })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    seeds.forEach((seed) => {
+      seed.x *= scaleX
+      seed.y *= scaleY
+    })
+    syncSeeds()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    context.clearRect(0, 0, width, height)
+    drawVines(timestamp)
+    seeds.forEach((seed) => drawSeed(seed, timestamp, delta))
+    drawPulses(delta)
+  },
+  motionChange: syncSeeds,
+  pointerDown: (event) => addPulse(event.clientX, event.clientY),
 })
 </script>
 

@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Moth {
   x: number
@@ -36,15 +37,10 @@ interface PointerState {
 type Phase = 'wander' | 'gathering' | 'aligned' | 'scattering'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 
 const moths: Moth[] = []
 const pointer: PointerState = { x: 0, y: 0, active: false }
@@ -67,7 +63,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function mothCount(): number {
-  if (reducedMotion) return 8
+  if (canvasFx.reducedMotion) return 8
   return Math.round(Math.min(26, Math.max(10, (width * height) / 55000)))
 }
 
@@ -154,23 +150,11 @@ function seedMoths(): void {
   if (moths.length > count) moths.splice(count)
 }
 
-function canvasPoint(
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
 
   if (!point) {
     pointer.active = false
@@ -188,36 +172,13 @@ function handlePointerMove(event: PointerEvent): void {
 let extinguishPulse = 0
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({
+    clientX: event.clientX,
+    clientY: event.clientY,
+  })
   if (!point) return
 
   extinguishPulse = performance.now()
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  moths.forEach((moth) => {
-    moth.x *= scaleX
-    moth.y *= scaleY
-  })
-
-  seedMoths()
 }
 
 function scheduleNextEvent(now: number): void {
@@ -255,7 +216,7 @@ function beginScattering(now: number): void {
 }
 
 function updatePhase(now: number): void {
-  if (reducedMotion) return
+  if (canvasFx.reducedMotion) return
 
   if (phase === 'wander' && now >= nextEventAt) {
     beginGathering(now)
@@ -287,7 +248,7 @@ function steerWander(moth: Moth, delta: number): void {
   moth.vy +=
     Math.cos(performance.now() * 0.0005 + moth.personality * 7) * 0.02 * delta
 
-  if (pointer.active && !reducedMotion) {
+  if (pointer.active && !canvasFx.reducedMotion) {
     const distance = Math.hypot(pointer.x - moth.x, pointer.y - moth.y)
     const pullRadius = 150
     if (distance < pullRadius && distance > 4) {
@@ -441,7 +402,7 @@ function drawConstellationLines(now: number): void {
 }
 
 function drawPointerGlow(now: number): void {
-  if (!context || !pointer.active || reducedMotion) return
+  if (!context || !pointer.active || canvasFx.reducedMotion) return
 
   const pulse = extinguishPulse
     ? Math.max(0, 1 - (now - extinguishPulse) / 500)
@@ -467,75 +428,51 @@ function drawPointerGlow(now: number): void {
   context.restore()
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
-
-  context.clearRect(0, 0, width, height)
-
-  updatePhase(performance.now())
-  drawPointerGlow(performance.now())
-
-  for (const moth of moths) updateMoth(moth, delta)
-
-  drawConstellationLines(performance.now())
-  for (const moth of moths) drawMoth(moth)
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  if (reducedMotion) {
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    moths.forEach((moth) => {
+      moth.x *= scaleX
+      moth.y *= scaleY
+    })
+    seedMoths()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    context.clearRect(0, 0, width, height)
+    updatePhase(performance.now())
+    drawPointerGlow(performance.now())
+    for (const moth of moths) updateMoth(moth, delta)
+    drawConstellationLines(performance.now())
+    for (const moth of moths) drawMoth(moth)
+  },
+  start() {
+    seed = Math.floor(Math.random() * 0x7fffffff) || 1
+    scheduleNextEvent(performance.now())
+  },
+  motionChange() {
+    if (canvasFx.reducedMotion) {
+      phase = 'wander'
+      for (const moth of moths) moth.slotIndex = null
+    }
+  },
+  dispose() {
+    moths.length = 0
+    currentSlots = []
     phase = 'wander'
-    for (const moth of moths) moth.slotIndex = null
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  seed = Math.floor(Math.random() * 0x7fffffff) || 1
-  scheduleNextEvent(performance.now())
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  moths.length = 0
-  currentSlots = []
-  phase = 'wander'
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

@@ -3,7 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -219,13 +220,9 @@ const HINGE_DELAYS: number[] = (() => {
 const MAX_DELAY = Math.max(...HINGE_DELAYS)
 
 let context: CanvasRenderingContext2D | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
-let animationFrameId: number | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let stateIndex = 1
 let stateTimeMs = 0
 let fromAngles: number[] = [...(STATES[0] as FoldState).angles]
@@ -247,19 +244,9 @@ function smooth(value: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function canvasPoint(event: PointerEvent): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-  const rect = canvas.getBoundingClientRect()
-  const x = event.clientX - rect.left
-  const y = event.clientY - rect.top
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  if (reducedMotion) return
-  const point = canvasPoint(event)
+  if (canvasFx.reducedMotion) return
+  const point = canvasFx.point(event)
   pointerActive = Boolean(point)
   if (point) {
     pointerX = point.x
@@ -274,24 +261,12 @@ function beginTransition(next: number): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (reducedMotion) return
-  if (!canvasPoint(event)) return
+  if (canvasFx.reducedMotion) return
+  if (!canvasFx.point(event)) return
   const now = performance.now()
   if (now - lastClickTs < CLICK_COOLDOWN_MS) return
   lastClickTs = now
   beginTransition(stateIndex + 1)
-}
-
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-  const rect = canvas.getBoundingClientRect()
-  width = Math.max(1, rect.width)
-  height = Math.max(1, rect.height)
-  const ratio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
 function updateAngles(delta: number): void {
@@ -336,132 +311,114 @@ function updateNudges(): void {
   }
 }
 
-function renderFrame(timestamp: number): void {
-  const ctx = context
-  if (!ctx) return
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(50, Math.max(4, elapsed))
+const canvasFx = useCanvasEffect(canvasRef, {
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    width = canvasWidth
+    height = canvasHeight
+  },
+  frame(_dt, timestamp) {
+    const ctx = context
+    if (!ctx) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(50, Math.max(4, elapsed))
 
-  let angles: number[]
-  if (reducedMotion) {
-    angles = (STATES[REDUCED_STATE] as FoldState).angles
-  } else {
-    updateAngles(delta)
-    updateNudges()
-    angles = currentAngles.map((a, i) => a + (nudges[i] as number))
-  }
+    let angles: number[]
+    if (canvasFx.reducedMotion) {
+      angles = (STATES[REDUCED_STATE] as FoldState).angles
+    } else {
+      updateAngles(delta)
+      updateNudges()
+      angles = currentAngles.map((a, i) => a + (nudges[i] as number))
+    }
 
-  const background = ctx.createLinearGradient(0, 0, 0, height)
-  background.addColorStop(0, BACKGROUND_TOP)
-  background.addColorStop(1, BACKGROUND_BOTTOM)
-  ctx.fillStyle = background
-  ctx.fillRect(0, 0, width, height)
+    const background = ctx.createLinearGradient(0, 0, 0, height)
+    background.addColorStop(0, BACKGROUND_TOP)
+    background.addColorStop(1, BACKGROUND_BOTTOM)
+    ctx.fillStyle = background
+    ctx.fillRect(0, 0, width, height)
 
-  const panels = buildPanels(angles)
-  // Recentre the folded form so it never drifts off the surface.
-  const mean: Vec3 = [0, 0, 0]
-  for (const panel of panels) {
-    mean[0] += panel.center[0] / panels.length
-    mean[1] += panel.center[1] / panels.length
-    mean[2] += panel.center[2] / panels.length
-  }
-  const yaw = reducedMotion ? -0.5 : -0.5 + Math.sin(timestamp / 14000) * 0.35
-  const view = mul(rotX(VIEW_TILT), rotY(yaw))
-  const scale = Math.min((width * 0.9) / 9, (height * 0.8) / 6.5)
-  const camera = scale * 22
-  const cx = width / 2
-  const cy = height / 2
+    const panels = buildPanels(angles)
+    // Recentre the folded form so it never drifts off the surface.
+    const mean: Vec3 = [0, 0, 0]
+    for (const panel of panels) {
+      mean[0] += panel.center[0] / panels.length
+      mean[1] += panel.center[1] / panels.length
+      mean[2] += panel.center[2] / panels.length
+    }
+    const yaw = canvasFx.reducedMotion
+      ? -0.5
+      : -0.5 + Math.sin(timestamp / 14000) * 0.35
+    const view = mul(rotX(VIEW_TILT), rotY(yaw))
+    const scale = Math.min((width * 0.9) / 9, (height * 0.8) / 6.5)
+    const camera = scale * 22
+    const cx = width / 2
+    const cy = height / 2
 
-  const project = (p: Vec3): { x: number; y: number; z: number } => {
-    const v = apply(view, [p[0] - mean[0], p[1] - mean[1], p[2] - mean[2]])
-    const k = camera / (camera - v[2] * scale)
-    return { x: cx + v[0] * scale * k, y: cy - v[1] * scale * k, z: v[2] }
-  }
+    const project = (p: Vec3): { x: number; y: number; z: number } => {
+      const v = apply(view, [p[0] - mean[0], p[1] - mean[1], p[2] - mean[2]])
+      const k = camera / (camera - v[2] * scale)
+      return { x: cx + v[0] * scale * k, y: cy - v[1] * scale * k, z: v[2] }
+    }
 
-  const breathe = reducedMotion
-    ? Math.sin(
-        (2 * Math.PI * (timestamp % REDUCED_BREATHE_MS)) / REDUCED_BREATHE_MS,
-      ) * 0.04
-    : 0
-  const light: Vec3 = [-0.4, 0.7, 0.6]
+    const breathe = canvasFx.reducedMotion
+      ? Math.sin(
+          (2 * Math.PI * (timestamp % REDUCED_BREATHE_MS)) / REDUCED_BREATHE_MS,
+        ) * 0.04
+      : 0
+    const light: Vec3 = [-0.4, 0.7, 0.6]
 
-  const drawn = panels
-    .map((panel) => {
-      const centre = project(panel.center)
-      const normal = apply(view, panel.normal)
-      return { panel, centre, normal }
-    })
-    .sort((a, b) => a.centre.z - b.centre.z)
+    const drawn = panels
+      .map((panel) => {
+        const centre = project(panel.center)
+        const normal = apply(view, panel.normal)
+        return { panel, centre, normal }
+      })
+      .sort((a, b) => a.centre.z - b.centre.z)
 
-  lastScreenCenters = drawn.map((d) => ({
-    column: d.panel.column,
-    row: d.panel.row,
-    x: d.centre.x,
-    y: d.centre.y,
-  }))
+    lastScreenCenters = drawn.map((d) => ({
+      column: d.panel.column,
+      row: d.panel.row,
+      x: d.centre.x,
+      y: d.centre.y,
+    }))
 
-  for (const { panel, normal } of drawn) {
-    const facing = normal[2] >= 0
-    const sign = facing ? 1 : -1
-    const lit = Math.abs(
-      sign *
-        (normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]),
-    )
-    const hue = facing ? 38 : 205
-    const saturation = facing ? 55 : 35
-    const lightness = 34 + lit * 36 + breathe * 100
-    ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`
-    ctx.strokeStyle = 'rgba(20, 16, 30, 0.55)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    panel.corners.forEach((corner, i) => {
-      const p = project(corner)
-      if (i === 0) ctx.moveTo(p.x, p.y)
-      else ctx.lineTo(p.x, p.y)
-    })
-    ctx.closePath()
-    ctx.fill()
-    ctx.stroke()
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionChange(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  nudges = new Array<number>(HINGE_COUNT).fill(0)
-  if (!reducedMotion) {
-    fromAngles = [...currentAngles]
-    stateTimeMs = 0
-  }
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  context = canvas.getContext('2d')
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionChange)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-  resizeCanvas()
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) window.cancelAnimationFrame(animationFrameId)
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionChange)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-  context = null
+    for (const { panel, normal } of drawn) {
+      const facing = normal[2] >= 0
+      const sign = facing ? 1 : -1
+      const lit = Math.abs(
+        sign *
+          (normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]),
+      )
+      const hue = facing ? 38 : 205
+      const saturation = facing ? 55 : 35
+      const lightness = 34 + lit * 36 + breathe * 100
+      ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`
+      ctx.strokeStyle = 'rgba(20, 16, 30, 0.55)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      panel.corners.forEach((corner, i) => {
+        const p = project(corner)
+        if (i === 0) ctx.moveTo(p.x, p.y)
+        else ctx.lineTo(p.x, p.y)
+      })
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    }
+  },
+  motionChange() {
+    nudges = new Array<number>(HINGE_COUNT).fill(0)
+    if (!canvasFx.reducedMotion) {
+      fromAngles = [...currentAngles]
+      stateTimeMs = 0
+    }
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

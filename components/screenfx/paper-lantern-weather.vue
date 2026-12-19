@@ -4,7 +4,8 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useCanvasEffect } from '~/utils/screenfx/canvasEffect'
 
 interface Lantern {
   x: number
@@ -43,15 +44,10 @@ interface GustState {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
-
-let animationFrameId: number | null = null
-let resizeObserver: ResizeObserver | null = null
-let motionQuery: MediaQueryList | null = null
 let context: CanvasRenderingContext2D | null = null
 let width = 1
 let height = 1
 let previousTimestamp = 0
-let reducedMotion = false
 let nextGustAt = 0
 let activeGust: GustState | null = null
 
@@ -65,7 +61,7 @@ function randomBetween(min: number, max: number): number {
 }
 
 function lanternCount(): number {
-  if (reducedMotion) return 10
+  if (canvasFx.reducedMotion) return 10
   return Math.round(Math.min(38, Math.max(16, (width * height) / 46000)))
 }
 
@@ -120,20 +116,8 @@ function seedLanterns(): void {
   if (lanterns.length > count) lanterns.splice(count)
 }
 
-function canvasPoint(clientX: number, clientY: number): { x: number; y: number } | null {
-  const canvas = canvasRef.value
-  if (!canvas) return null
-
-  const rect = canvas.getBoundingClientRect()
-  const x = clientX - rect.left
-  const y = clientY - rect.top
-
-  if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null
-  return { x, y }
-}
-
 function handlePointerMove(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({ clientX: event.clientX, clientY: event.clientY })
 
   if (!point) {
     pointer.active = false
@@ -162,40 +146,14 @@ function releaseBird(x: number, y: number): void {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  const point = canvasPoint(event.clientX, event.clientY)
+  const point = canvasFx.point({ clientX: event.clientX, clientY: event.clientY })
   if (!point) return
 
   releaseBird(point.x, point.y)
 }
 
-function resizeCanvas(): void {
-  const canvas = canvasRef.value
-  if (!canvas || !context) return
-
-  const rect = canvas.getBoundingClientRect()
-  const nextWidth = Math.max(1, rect.width)
-  const nextHeight = Math.max(1, rect.height)
-  const scaleX = nextWidth / width
-  const scaleY = nextHeight / height
-
-  width = nextWidth
-  height = nextHeight
-
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * pixelRatio)
-  canvas.height = Math.round(height * pixelRatio)
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-  lanterns.forEach((lantern) => {
-    lantern.x *= scaleX
-    lantern.y *= scaleY
-  })
-
-  seedLanterns()
-}
-
 function maybeStartGust(timestamp: number): void {
-  if (reducedMotion || activeGust) return
+  if (canvasFx.reducedMotion || activeGust) return
   if (timestamp < nextGustAt) return
 
   activeGust = {
@@ -243,7 +201,7 @@ function updateGust(timestamp: number, delta: number): void {
 }
 
 function updateLantern(lantern: Lantern, delta: number, timestamp: number): void {
-  const driftScale = reducedMotion ? 0.18 : 1
+  const driftScale = canvasFx.reducedMotion ? 0.18 : 1
   const creaseFlex = Math.sin(timestamp * 0.0014 + lantern.phase)
 
   lantern.vx += Math.sin(timestamp * 0.0002 + lantern.phase) * 0.0006 * delta
@@ -272,8 +230,8 @@ function updateLantern(lantern: Lantern, delta: number, timestamp: number): void
 function drawLantern(lantern: Lantern, creaseFlex: number): void {
   if (!context) return
 
-  const breathe = reducedMotion ? Math.sin(performance.now() * 0.0004 + lantern.phase) * 0.5 + 0.5 : 1
-  const alpha = (0.32 + lantern.depth * 0.32) * lantern.dim * (reducedMotion ? 0.55 + breathe * 0.25 : 1)
+  const breathe = canvasFx.reducedMotion ? Math.sin(performance.now() * 0.0004 + lantern.phase) * 0.5 + 0.5 : 1
+  const alpha = (0.32 + lantern.depth * 0.32) * lantern.dim * (canvasFx.reducedMotion ? 0.55 + breathe * 0.25 : 1)
   const glowRadius = lantern.radius * 3.4
 
   context.save()
@@ -333,74 +291,51 @@ function updateBird(bird: Bird, delta: number): boolean {
   return true
 }
 
-function renderFrame(timestamp: number): void {
-  if (!context) return
-
-  const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
-  previousTimestamp = timestamp
-  const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
-
-  context.clearRect(0, 0, width, height)
-
-  maybeStartGust(timestamp)
-  updateGust(timestamp, delta)
-  lanterns.forEach((lantern) => updateLantern(lantern, delta, timestamp))
-
-  for (let index = birds.length - 1; index >= 0; index -= 1) {
-    const bird = birds[index]
-    if (!bird || !updateBird(bird, delta)) birds.splice(index, 1)
-  }
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-}
-
-function handleMotionPreference(event: MediaQueryListEvent): void {
-  reducedMotion = event.matches
-  activeGust = null
-  seedLanterns()
-}
-
-onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-
-  context = canvas.getContext('2d', { alpha: true })
-  if (!context) return
-
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  reducedMotion = motionQuery.matches
-  motionQuery.addEventListener('change', handleMotionPreference)
-
-  resizeObserver = new ResizeObserver(resizeCanvas)
-  resizeObserver.observe(canvas)
-  resizeCanvas()
-
-  nextGustAt = performance.now() + randomBetween(6000, 12000)
-
-  window.addEventListener('pointermove', handlePointerMove, { passive: true })
-  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-
-  animationFrameId = window.requestAnimationFrame(renderFrame)
-})
-
-onBeforeUnmount(() => {
-  if (animationFrameId !== null) {
-    window.cancelAnimationFrame(animationFrameId)
-  }
-
-  resizeObserver?.disconnect()
-  motionQuery?.removeEventListener('change', handleMotionPreference)
-  window.removeEventListener('pointermove', handlePointerMove)
-  window.removeEventListener('pointerdown', handlePointerDown)
-
-  animationFrameId = null
-  resizeObserver = null
-  motionQuery = null
-  context = null
-  lanternShapes.clear()
-  lanterns.length = 0
-  birds.length = 0
-  activeGust = null
+const canvasFx = useCanvasEffect(canvasRef, {
+  contextSettings: { alpha: true },
+  context: (value) => {
+    context = value
+  },
+  resize(canvasWidth, canvasHeight) {
+    const scaleX = canvasWidth / width
+    const scaleY = canvasHeight / height
+    width = canvasWidth
+    height = canvasHeight
+    lanterns.forEach((lantern) => {
+      lantern.x *= scaleX
+      lantern.y *= scaleY
+    })
+    seedLanterns()
+  },
+  frame(_dt, timestamp) {
+    if (!context) return
+    const elapsed = previousTimestamp ? timestamp - previousTimestamp : 16.67
+    previousTimestamp = timestamp
+    const delta = Math.min(2.2, Math.max(0.35, elapsed / 16.67))
+    context.clearRect(0, 0, width, height)
+    maybeStartGust(timestamp)
+    updateGust(timestamp, delta)
+    lanterns.forEach((lantern) => updateLantern(lantern, delta, timestamp))
+    for (let index = birds.length - 1; index >= 0; index -= 1) {
+      const bird = birds[index]
+      if (!bird || !updateBird(bird, delta)) birds.splice(index, 1)
+    }
+  },
+  start() {
+    nextGustAt = performance.now() + randomBetween(6000, 12000)
+  },
+  motionChange() {
+    activeGust = null
+    seedLanterns()
+  },
+  dispose() {
+    lanternShapes.clear()
+    lanterns.length = 0
+    birds.length = 0
+    activeGust = null
+  },
+  pointerMove: handlePointerMove,
+  pointerDown: handlePointerDown,
 })
 </script>
 

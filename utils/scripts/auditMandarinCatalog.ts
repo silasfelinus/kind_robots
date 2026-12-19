@@ -26,46 +26,18 @@
 // follows the same "plain HTTPS against kindrobots.org is a normal, working
 // verification path from this sandbox" precedent documented in this repo's
 // AGENTS.md for other post-deploy checks.
-import {
-  BUILT_IN_SET_TERMS,
-  CURATED_MANDARIN_CARDS,
-  type MandarinCard,
-  type MandarinCatalogPayload,
-  type MandarinStudySet,
-} from '../mandarin'
+import { BUILT_IN_SET_TERMS, CURATED_MANDARIN_CARDS, type MandarinCard, type MandarinStudySet } from '../mandarin'
 import {
   auditMandarinCatalog,
   type MandarinAuditReport,
 } from '../mandarinContentAudit'
+import { fetchLiveCatalog, fixtureCard } from './lib/mandarinAudit'
 
 const selfTest = process.argv.includes('--self-test')
 const strict = process.argv.includes('--strict')
-const baseUrlArg = process.argv.find((arg) => arg.startsWith('--base-url='))
-const baseUrl = baseUrlArg
-  ? baseUrlArg.slice('--base-url='.length)
-  : (process.env.MANDARIN_AUDIT_BASE_URL ?? 'https://kindrobots.org')
-
 /* -------------------------------------------------------------------------- */
 /* self-test -- the check logic, provable without a database or the network   */
 /* -------------------------------------------------------------------------- */
-
-function fixtureCard(overrides: Partial<MandarinCard>): MandarinCard {
-  return {
-    key: 'fixture:x',
-    simplified: 'x',
-    pinyin: 'xiè',
-    meaning: 'placeholder',
-    meanings: ['placeholder'],
-    kind: 'character',
-    partsOfSpeech: [],
-    classifiers: [],
-    categories: [],
-    components: [],
-    historyStatus: 'pending',
-    source: { label: 'fixture', version: 'fixture' },
-    ...overrides,
-  }
-}
 
 if (selfTest) {
   const failures: string[] = []
@@ -211,25 +183,6 @@ if (selfTest) {
 /* -------------------------------------------------------------------------- */
 /* live report                                                                */
 /* -------------------------------------------------------------------------- */
-
-type CatalogResponse = {
-  success: boolean
-  message?: string
-  data: MandarinCatalogPayload | null
-}
-
-async function fetchLiveCatalog(): Promise<MandarinCatalogPayload> {
-  const url = `${baseUrl.replace(/\/$/, '')}/api/mandarin`
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`GET ${url} -> HTTP ${response.status}`)
-  }
-  const body = (await response.json()) as CatalogResponse
-  if (!body.success || !body.data) {
-    throw new Error(`GET ${url} responded without a usable catalog: ${body.message ?? 'no message'}`)
-  }
-  return body.data
-}
 
 function printReport(report: MandarinAuditReport): void {
   const output = {

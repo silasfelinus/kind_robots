@@ -857,7 +857,7 @@ const soundScene = computed(() => {
   if (lastRoadMode.value || lateDungeon.value) return 'finale'
   return world.activeReality === 'e02' ? 'shadow' : 'briar'
 })
-watch(soundScene, (scene) => sound.setScene(scene), { immediate: true })
+watch(soundScene, (scene) => sound.setMood(scene), { immediate: true })
 watch(
   () => displaySettings.display,
   (prefs) => sound.setPrefs(prefs),
@@ -868,11 +868,12 @@ watch(
   (fight, previous) => {
     if (!fight || !previous || fight.turn <= previous.turn) return
     const events = fight.log.slice(previous.log.length)
-    if (fight.outcome === 'victory') sound.play('victory')
-    else if (fight.outcome === 'defeat') sound.play('miss')
-    else if (events.some((event) => event.type === 'match')) sound.play('match')
-    else if (events.some((event) => event.type === 'miss')) sound.play('miss')
-    else sound.play('turn')
+    if (fight.outcome === 'victory') sound.play(['victory'])
+    else if (fight.outcome === 'defeat') sound.play(['miss'])
+    else if (events.some((event) => event.type === 'match'))
+      sound.play(['match'])
+    else if (events.some((event) => event.type === 'miss')) sound.play(['miss'])
+    else sound.play(['turn'])
   },
 )
 function syncSoundVisibility() {
@@ -1117,7 +1118,7 @@ watch(
   () => memoryStore.gameWon,
   (won) => {
     if (!won) return
-    sound.play('victory')
+    sound.play(['victory'])
     void checkForLevelComplete()
   },
 )
@@ -1254,7 +1255,7 @@ function handleCardClick(card: DungeonCard) {
 
 function onMatch(matchedName: string) {
   if (!gameStarted.value || gameOver.value || levelTransitioning.value) return
-  sound.play('match')
+  sound.play(['match'])
   quests.record('memory-dungeon', 'classic-pair')
 
   streak.value++
@@ -1328,7 +1329,7 @@ function onMatch(matchedName: string) {
 
 function onMismatch() {
   if (!gameStarted.value || gameOver.value || levelTransitioning.value) return
-  sound.play('miss')
+  sound.play(['miss'])
 
   streak.value = 0
 

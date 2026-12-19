@@ -1,3 +1,5 @@
+import { MoodScoreSound } from '../moodScoreSound'
+
 export type RoyalTheme = 'title' | 'lake' | 'night' | 'court' | 'ending'
 export type RoyalCue =
   'cast' | 'catch' | 'escape' | 'petition' | 'decree' | 'finale'
@@ -167,149 +169,80 @@ export function royalThemeFor(
   return night ? 'night' : 'lake'
 }
 
-export class RoyalSound {
-  private context: AudioContext | null = null
-  private music: GainNode | null = null
-  private effects: GainNode | null = null
-  private timer: ReturnType<typeof setInterval> | null = null
-  private theme: RoyalTheme = 'title'
+/** Ruler Is Hooked's score on the shared mood-score engine. */
+export class RoyalSound extends MoodScoreSound<RoyalTheme, RoyalCue> {
   private prefs = ROYAL_AUDIO_DEFAULTS
   private quiet = false
-  private hidden = false
-  private step = 0
+  private index = 0
   private beats = 0
-  private nextAt = 0
+  private held = 0
 
-  async unlock(): Promise<boolean> {
-    try {
-      if (this.context?.state === 'closed') this.dispose()
-      if (!this.context) {
-        if (typeof AudioContext === 'undefined') return false
-        const ctx = new AudioContext()
-        this.context = ctx
-        this.music = ctx.createGain()
-        this.effects = ctx.createGain()
-        this.music.connect(ctx.destination)
-        this.effects.connect(ctx.destination)
-        this.applyLevels()
-      }
-      const ctx = this.context
-      if (ctx.state !== 'running') await ctx.resume()
-      if (ctx !== this.context || ctx.state !== 'running') return false
-      if (this.timer === null) {
-        this.nextAt = ctx.currentTime
-        this.timer = setInterval(() => this.tick(), 80)
-      }
-      return true
-    } catch {
-      return false
-    }
+  constructor() {
+    super({ master: 1, ...ROYAL_AUDIO_DEFAULTS }, 'title', 0)
   }
 
   setPrefs(prefs: RoyalAudioPrefs) {
     this.prefs = cleanRoyalAudioPrefs(prefs)
-    this.applyLevels()
+    this.applyPrefs()
   }
 
   setScene(theme: RoyalTheme, quiet: boolean) {
-    if (theme !== this.theme) {
-      this.theme = theme
-      this.step = 0
-      this.beats = 0
-    }
+    if (theme !== this.mood) this.rewind()
+    this.setMood(theme)
     this.quiet = quiet
-    this.applyLevels()
+    this.applyPrefs()
   }
 
-  setHidden(hidden: boolean) {
-    this.hidden = hidden
-    this.applyLevels()
+  private applyPrefs() {
+    this.setMix({
+      master: 1,
+      music: this.quiet ? 0 : this.prefs.music,
+      effects: this.prefs.effects,
+      muted: this.prefs.muted,
+    })
   }
 
-  private applyLevels() {
-    if (!this.context || !this.music || !this.effects) return
-    const silent = this.hidden || this.prefs.muted
-    this.music.gain.value = silent || this.quiet ? 0 : this.prefs.music
-    this.effects.gain.value = silent ? 0 : this.prefs.effects
+  private rewind() {
+    this.index = 0
+    this.beats = 0
+    this.held = 0
   }
 
-  private note(
-    destination: GainNode,
-    midi: number,
+  protected bpm(): number {
+    return 15 / ROYAL_THEMES[this.mood].beat
+  }
+
+  protected scheduleStep(
     at: number,
-    duration: number,
-    peak: number,
-    wave: OscillatorType,
-  ) {
-    const ctx = this.context
-    if (!ctx) return
-    const voice = ctx.createOscillator()
-    const envelope = ctx.createGain()
-    voice.type = wave
-    voice.frequency.value = royalFrequency(midi)
-    envelope.gain.setValueAtTime(0, at)
-    envelope.gain.linearRampToValueAtTime(peak, at + 0.02)
-    envelope.gain.linearRampToValueAtTime(0, at + duration)
-    voice.connect(envelope)
-    envelope.connect(destination)
-    voice.onended = () => {
-      voice.disconnect()
-      envelope.disconnect()
-    }
-    voice.start(at)
-    voice.stop(at + duration + 0.01)
-  }
-
-  private tick() {
-    const ctx = this.context
-    if (!ctx || !this.music || ctx.state !== 'running') return
-    if (this.hidden || this.quiet || this.prefs.muted || !this.prefs.music) {
-      this.nextAt = ctx.currentTime
+    _step: number,
+    _stepSeconds: number,
+    music: GainNode,
+  ): void {
+    if (this.held > 0) {
+      this.held--
       return
     }
-    this.nextAt = Math.max(this.nextAt, ctx.currentTime)
-    if (this.nextAt > ctx.currentTime + 0.12) return
-    const theme = ROYAL_THEMES[this.theme]
-    const note = theme.melody[this.step]
+    const theme = ROYAL_THEMES[this.mood]
+    const note = theme.melody[this.index]
     if (!note) return
     const [midi, beats] = note
-    const duration = beats * theme.beat
-    this.note(this.music, midi, this.nextAt, duration * 0.9, 0.11, 'triangle')
+    this.softNote(midi, at, beats * theme.beat * 0.9, 0.11, music, 'triangle')
     if (this.beats % 4 === 0) {
       const bass = theme.bass[Math.floor(this.beats / 4) % theme.bass.length]
       if (bass !== undefined)
-        this.note(this.music, bass, this.nextAt, theme.beat * 3.6, 0.08, 'sine')
+        this.softNote(bass, at, theme.beat * 3.6, 0.08, music, 'sine')
     }
     this.beats = (this.beats + beats) % 16
-    this.step = (this.step + 1) % theme.melody.length
-    this.nextAt += duration
+    this.index = (this.index + 1) % theme.melody.length
+    this.held = beats - 1
   }
 
-  play(cue: RoyalCue) {
-    const ctx = this.context
-    if (
-      !ctx ||
-      !this.effects ||
-      ctx.state !== 'running' ||
-      this.hidden ||
-      this.prefs.muted ||
-      !this.prefs.effects
-    )
-      return
-    for (const [midi, at, seconds] of ROYAL_CHIMES[cue]) {
-      this.note(this.effects, midi, ctx.currentTime + at, seconds, 0.15, 'sine')
-    }
+  protected playCue(cue: RoyalCue, at: number, effects: GainNode): void {
+    for (const [midi, offset, seconds] of ROYAL_CHIMES[cue])
+      this.softNote(midi, at + offset, seconds, 0.15, effects, 'sine')
   }
 
-  dispose() {
-    if (this.timer !== null) clearInterval(this.timer)
-    this.timer = null
-    const ctx = this.context
-    this.context = null
-    this.music = null
-    this.effects = null
-    this.step = 0
-    this.beats = 0
-    if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {})
+  protected override onDispose(): void {
+    this.rewind()
   }
 }

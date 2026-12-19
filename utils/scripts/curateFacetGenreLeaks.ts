@@ -5,8 +5,8 @@ import {
   type FacetTaxonomy,
 } from './../../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
-import { normalizeFacetLookupKey } from './../facetAliases'
-import { parseMetadata, slugify } from './lib/facetScriptTools'
+import { parseMetadata } from './lib/facetScriptTools'
+import { facetLookups } from './lib/facetLookups'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -14,6 +14,7 @@ if (!databaseUrl) throw new Error('DATABASE_URL is missing')
 const prisma = new PrismaClient({
   adapter: createDatabaseAdapter(databaseUrl),
 })
+const { findFacet, hasArtwork, profileFor } = facetLookups(prisma)
 const apply = process.argv.includes('--apply')
 const BATCH_ID = '2026-08-01-genre-leaks-06'
 const CURATION_SOURCE_RANK = 1
@@ -155,49 +156,6 @@ function curatedMetadata(options: {
       },
     ],
   })
-}
-
-async function findFacet(lookups: readonly string[]): Promise<FacetRow | null> {
-  for (const lookup of lookups) {
-    const direct = await prisma.facet.findUnique({
-      where: { slug: slugify(lookup) },
-    })
-    if (direct) return direct
-
-    const lookupKey = normalizeFacetLookupKey(lookup)
-    if (!lookupKey) continue
-    const alias = await prisma.facetAlias.findUnique({
-      where: { lookupKey },
-      select: { facetId: true },
-    })
-    if (!alias) continue
-    const aliased = await prisma.facet.findUnique({
-      where: { id: alias.facetId },
-    })
-    if (aliased) return aliased
-  }
-  return null
-}
-
-async function profileFor(facetId: number): Promise<ProfileRow | null> {
-  return prisma.facetProfile.findUnique({ where: { facetId } })
-}
-
-async function hasArtwork(facet: FacetRow): Promise<boolean> {
-  if (
-    facet.imagePath ||
-    facet.icon ||
-    facet.artImageId !== null ||
-    facet.artCollectionId !== null
-  ) {
-    return true
-  }
-
-  const [imageLinks, collectionLinks] = await Promise.all([
-    prisma.facetArtImage.count({ where: { facetId: facet.id } }),
-    prisma.facetArtCollection.count({ where: { facetId: facet.id } }),
-  ])
-  return imageLinks > 0 || collectionLinks > 0
 }
 
 async function writeProfile(options: {

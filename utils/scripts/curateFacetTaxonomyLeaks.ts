@@ -7,6 +7,7 @@ import {
 import { createDatabaseAdapter } from './../../server/utils/databaseAdapterConfig'
 import { normalizeFacetLookupKey } from './../facetAliases'
 import { parseMetadata, slugify } from './lib/facetScriptTools'
+import { facetLookups } from './lib/facetLookups'
 
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is missing')
@@ -14,6 +15,7 @@ if (!databaseUrl) throw new Error('DATABASE_URL is missing')
 const prisma = new PrismaClient({
   adapter: createDatabaseAdapter(databaseUrl),
 })
+const { hasArtwork } = facetLookups(prisma)
 const apply = process.argv.includes('--apply')
 const BATCH_ID = '2026-08-01-taxonomy-leaks-05'
 const CURATION_SOURCE_RANK = 1
@@ -199,23 +201,6 @@ async function findFacet(lookups: readonly string[]): Promise<FacetRow | null> {
 
 async function getProfile(facetId: number): Promise<ProfileRow | null> {
   return prisma.facetProfile.findUnique({ where: { facetId } })
-}
-
-async function hasArtwork(facet: FacetRow): Promise<boolean> {
-  if (
-    facet.imagePath ||
-    facet.icon ||
-    facet.artImageId !== null ||
-    facet.artCollectionId !== null
-  ) {
-    return true
-  }
-
-  const [imageLinks, collectionLinks] = await Promise.all([
-    prisma.facetArtImage.count({ where: { facetId: facet.id } }),
-    prisma.facetArtCollection.count({ where: { facetId: facet.id } }),
-  ])
-  return imageLinks > 0 || collectionLinks > 0
 }
 
 async function writeProfile(options: {

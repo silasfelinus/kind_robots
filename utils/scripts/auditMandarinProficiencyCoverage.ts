@@ -20,7 +20,7 @@
 //   npm run test:mandarin-proficiency-coverage-selftest
 //     --self-test: a fixed in-memory fixture, no network, no database --
 //     this is the one CI runs.
-import type { MandarinCard, MandarinCatalogPayload } from '../mandarin'
+import type { MandarinCard } from '../mandarin'
 import {
   computeMandarinProficiencyCoverage,
   type MandarinProficiencyCoverageReport,
@@ -29,14 +29,10 @@ import {
   DEFAULT_MANDARIN_PROFICIENCY_STANDARD,
   type MandarinProficiencyStandard,
 } from '../mandarinProficiencyStandards'
+import { fetchLiveCatalog } from './lib/mandarinAudit'
 
 const selfTest = process.argv.includes('--self-test')
 const strict = process.argv.includes('--strict')
-const baseUrlArg = process.argv.find((arg) => arg.startsWith('--base-url='))
-const baseUrl = baseUrlArg
-  ? baseUrlArg.slice('--base-url='.length)
-  : (process.env.MANDARIN_AUDIT_BASE_URL ?? 'https://kindrobots.org')
-
 /* -------------------------------------------------------------------------- */
 /* self-test -- the check logic, provable without a database or the network   */
 /* -------------------------------------------------------------------------- */
@@ -146,27 +142,6 @@ if (selfTest) {
 /* -------------------------------------------------------------------------- */
 /* live report                                                                */
 /* -------------------------------------------------------------------------- */
-
-type CatalogResponse = {
-  success: boolean
-  message?: string
-  data: MandarinCatalogPayload | null
-}
-
-async function fetchLiveCatalog(): Promise<MandarinCatalogPayload> {
-  const url = `${baseUrl.replace(/\/$/, '')}/api/mandarin`
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error(`GET ${url} -> HTTP ${response.status}`)
-  }
-  const body = (await response.json()) as CatalogResponse
-  if (!body.success || !body.data) {
-    throw new Error(
-      `GET ${url} responded without a usable catalog: ${body.message ?? 'no message'}`,
-    )
-  }
-  return body.data
-}
 
 // The upstream source's per-level files are plain static JSON served over
 // HTTPS -- reachable directly, same as server/utils/mandarinCatalog.ts's own

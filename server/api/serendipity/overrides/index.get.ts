@@ -6,6 +6,7 @@ import {
   readOverrideState,
   requireOverrideAdmin,
 } from '../../../utils/globalOverrides'
+import { overrideDelivery } from '../../../utils/globalOverrideDelivery'
 import {
   OVERRIDE_AUDIENCES,
   OVERRIDE_MAX_MINUTES,
@@ -51,6 +52,7 @@ export default defineEventHandler(async (event) => {
         lapsed:
           state.active && !activeOverride(state, now) ? state.active : null,
         presets: presets.map(presetView).filter((row) => row !== null),
+        delivery: overrideDelivery.report(state.revision),
         audit: audit.map((row) => ({
           ...row,
           createdAt: row.createdAt.toISOString(),

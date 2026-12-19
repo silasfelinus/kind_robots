@@ -30,16 +30,15 @@
 import { computed, onMounted, ref, type Component } from 'vue'
 import { getAnimationEffectComponent } from '@/components/screenfx/effect-component-registry'
 import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
-import {
-  useAnimationStore,
-  type FxPlacement,
-} from '@/stores/animationStore'
+import { useAnimationStore, type FxPlacement } from '@/stores/animationStore'
+import { useGlobalOverrideStore } from '@/stores/globalOverrideStore'
 
 const props = defineProps<{
   region: FxRegion
 }>()
 
 const animationStore = useAnimationStore()
+const overrides = useGlobalOverrideStore()
 
 const isMounted = ref(false)
 
@@ -54,6 +53,7 @@ interface SurfaceEntry {
 }
 
 function entriesForPlacement(placement: FxPlacement): SurfaceEntry[] {
+  if (overrides.imposed.pauseScreenEffects) return []
   if (!animationStore.screenSurfaces[props.region][placement]) return []
 
   const entries: SurfaceEntry[] = []

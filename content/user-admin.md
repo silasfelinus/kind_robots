@@ -4,4 +4,4 @@ redirect: /admin/user-admin
 requiredRole: ADMIN
 ---
 
-The User Manager moved into Admin.
+Open [User Manager in Admin](/admin/user-admin).

@@ -2,18 +2,17 @@
 contentType: tab
 channelKey: admin
 tabKey: user-admin
-label: Users & Moderation
-title: User Administration & Moderation
+label: User Manager
+title: User Manager
 subtitle: Accounts, roles, and the forum flag queue
 description: Create users, change roles, reset passwords, restrict accounts, log in as a user, and review hidden forum posts.
 icon: kind-icon:users
 titleArt: /title-art/admin-user-admin.webp
-route: /user-admin
+route: /admin/user-admin
 sort: 50
-navigation: false
 requiredRole: ADMIN
 tutorial:
-  title: Users & Moderation
+  title: User Manager
   body: >-
     The User Admin table lists every account with its role, email, mature
     setting, and restricted status, and you can search it or filter by role.

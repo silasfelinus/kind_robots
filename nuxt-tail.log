@@ -1,0 +1,60 @@
+[warn] Duplicated imports "optionalString", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/chatApi.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/requestValues.ts" is used
+[warn] Duplicated imports "matureHiddenFrom", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artImageAccess.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/matureBarrier.ts" is used
+[warn] Duplicated imports "MissingArchiveEntry", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveReconciliationPlan", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveReconciliationAction", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveLedgerEntry", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "planArchiveReconciliation", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "resolveScenePrompt", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptResolve.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptStore.ts" is used
+[warn] Duplicated imports "normalizePromptInput", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptResolve.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptStore.ts" is used
+[warn] Duplicated imports "SCENE_ANIMATOR_PROMPT_MAX", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptResolve.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/sceneAnimatorPromptStore.ts" is used
+[warn] Duplicated imports "bibleEnqueueBodies", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/monstriqueBible.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/monstriqueBibleArt.ts" is used
+[warn] Duplicated imports "mandarinCardToken", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/mandarinIllustrationManifest.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/mandarinIllustrationStyle.ts" is used
+[warn] Duplicated imports "buildMandarinIllustrationPrompt", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/mandarinIllustrationManifest.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/mandarinIllustrationStyle.ts" is used
+[warn] Duplicated imports "optionalString", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/chatApi.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/requestValues.ts" is used
+[warn] Duplicated imports "matureHiddenFrom", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artImageAccess.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/matureBarrier.ts" is used
+[warn] Duplicated imports "MissingArchiveEntry", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveReconciliationPlan", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveReconciliationAction", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "ArchiveLedgerEntry", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] Duplicated imports "planArchiveReconciliation", the one from "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconciler.ts" has been ignored and "/home/runner/work/kind_robots/kind_robots/server/utils/artArchiveReconcilerPlan.ts" is used
+[warn] [plugin node-resolve] Could not resolve import "nuxt/server" in /home/runner/work/kind_robots/kind_robots/node_modules/@nuxt/image/dist/runtime/server/utils/image.js using exports defined in /home/runner/work/kind_robots/kind_robots/node_modules/nuxt/package.json.
+[warn] [plugin node-resolve] Could not resolve import "nuxt/server" in /home/runner/work/kind_robots/kind_robots/node_modules/@nuxt/image/dist/runtime/server/utils/image.js using exports defined in /home/runner/work/kind_robots/kind_robots/node_modules/nuxt/package.json.
+[warn] [plugin node-resolve] Could not resolve import "nuxt/server" in /home/runner/work/kind_robots/kind_robots/node_modules/@nuxt/image/dist/runtime/server/utils/image.js using exports defined in /home/runner/work/kind_robots/kind_robots/node_modules/nuxt/package.json.
+[warn] [plugin node-resolve] Could not resolve import "nuxt/server" in /home/runner/work/kind_robots/kind_robots/node_modules/@nuxt/image/dist/runtime/server/utils/image.js using exports defined in /home/runner/work/kind_robots/kind_robots/node_modules/nuxt/package.json.
+[warn] [plugin node-resolve] Could not resolve import "nuxt/server" in /home/runner/work/kind_robots/kind_robots/node_modules/@nuxt/image/dist/runtime/server/utils/image.js using exports defined in /home/runner/work/kind_robots/kind_robots/node_modules/nuxt/package.json.
+[warn] "nuxt/server" is imported by "node_modules/@nuxt/image/dist/runtime/server/utils/image.js", but could not be resolved – treating it as an external dependency.
+[success] [nitro] Nuxt Nitro server built in 52232ms
+[info] Vite server warmed up in 1ms
+[info] Vite client warmed up in 3ms
+[log] [prisma] MariaDB adapter ready {
+  mode: 'text-query',
+  poolLifecycle: 'singleton-per-runtime',
+  poolProfile: 'long-lived'
+}
+[log] [warn] [migration-drift] could not read _prisma_migrations; skipping the check (fresh database, or the database is unreachable). 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Raw query failed. Code: `45028`. Message: `pool failed to retrieve a connection from pool
+    (pool connections: active=0 idle=0 limit=10)`
+  at vn.handleRequestError (.nuxt/dev/index.mjs:12459:7924)
+  at vn.handleAndLogRequestError (.nuxt/dev/index.mjs:12459:7211)
+  at vn.request (.nuxt/dev/index.mjs:12459:6917)
+  at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+  at async Array.$allOperations (.nuxt/dev/index.mjs:13112:28)
+  at async a (.nuxt/dev/index.mjs:12493:6933)
+  at async .nuxt/dev/index.mjs:14025:17
+[log] [warn] [achievement-catalog-drift] could not read the Achievement table; skipping the check (fresh database, or the database is unreachable). 
+Invalid `prisma.achievement.findMany()` invocation:
+
+
+Database error. Code: `45028`. Message: `pool failed to retrieve a connection from pool
+    (pool connections: active=0 idle=0 limit=10)`
+  at vn.handleRequestError (.nuxt/dev/index.mjs:12459:7924)
+  at vn.handleAndLogRequestError (.nuxt/dev/index.mjs:12459:7211)
+  at vn.request (.nuxt/dev/index.mjs:12459:6917)
+  at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+  at async Array.$allOperations (.nuxt/dev/index.mjs:13112:28)
+  at async a (.nuxt/dev/index.mjs:12493:6933)
+  at async .nuxt/dev/index.mjs:29393:16

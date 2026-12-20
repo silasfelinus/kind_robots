@@ -2663,6 +2663,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
     (keeper) => [keeper.path, 12] as const,
   ),
   [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+  // The exhibit frame's open centre is sealed backdrop.
+  [PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesExhibitFrame.path, 12],
   // The tower's balcony rail and the sail's lattice enclose keyed gaps only
   // a few keyed pixels each.
   [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 1],
@@ -2756,6 +2758,10 @@ const KEY_TOLERANCE = new Map<string, number>([
   // canopy's plum stripes start to key out.
   [CLOCKTOP_DELIVERY_CANDIDATES.clocktopGondola.path, 80],
   [CLOCKTOP_DELIVERY_CANDIDATES.clocktopClockFace.path, 80],
+  // The power booth's brass trim and the exhibit frame's gilt hold a
+  // magenta fringe round their outlines.
+  [PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesPowerBooth.path, 110],
+  [PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesExhibitFrame.path, 110],
 ])
 
 /** How far from the backdrop colour a sprite's background is keyed. */

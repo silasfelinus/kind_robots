@@ -9,7 +9,11 @@ import {
   sameImportedReview,
 } from '~/server/utils/meshImportReceipt'
 import { errorHandler } from '~/server/utils/error'
-import { MESH_SHOWCASE_SELECT, meshShowcaseItem, isPublicMesh } from '~/server/utils/meshShowcase'
+import {
+  MESH_SHOWCASE_SELECT,
+  meshShowcaseItem,
+  isPublicMesh,
+} from '~/server/utils/meshShowcase'
 import { readMeshRuntimeCandidate } from '~/server/utils/meshRuntime'
 
 // Public headset-budget version of a public catalog mesh, served only once an
@@ -28,9 +32,19 @@ export default defineEventHandler(async (event) => {
       await requireAdminApiUser(event)
       const item = importedMeshEntry(job.payload)
       const storage = importedMeshStorage()
-      if (!item || !storage || job.status !== 'DONE' || job.engine !== 'CUSTOM' || job.projectSlug !== 'holodeck')
+      if (
+        !item ||
+        !storage ||
+        job.status !== 'DONE' ||
+        job.engine !== 'CUSTOM' ||
+        job.projectSlug !== 'holodeck'
+      )
         throw createError({ statusCode: 404, message: 'Mesh not found.' })
-      const checked = await readImportedMesh(storage, item.sourceSha256, 'runtime').catch(() => null)
+      const checked = await readImportedMesh(
+        storage,
+        item.sourceSha256,
+        'runtime',
+      ).catch(() => null)
       if (!checked?.data || !sameImportedReview(item, checked.review))
         throw createError({ statusCode: 404, message: 'Mesh not found.' })
       setHeader(event, 'Content-Type', 'model/gltf-binary')
@@ -65,4 +79,3 @@ export default defineEventHandler(async (event) => {
     return handled
   }
 })
-

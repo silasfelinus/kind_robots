@@ -24,7 +24,9 @@ function check(condition: unknown, message: string): asserts condition {
 }
 
 function count(value: unknown, limit: number): value is number {
-  return Number.isSafeInteger(value) && Number(value) > 0 && Number(value) <= limit
+  return (
+    Number.isSafeInteger(value) && Number(value) > 0 && Number(value) <= limit
+  )
 }
 
 async function receipt(path: string, limit = MAX_RECEIPT_BYTES) {
@@ -62,9 +64,13 @@ export function importedMeshFingerprint(sourceSha256: string) {
   return (MESH_IMPORT_PREFIX + sourceSha256).slice(0, 64)
 }
 
-export function importedMeshEntry(payload: unknown): ImportedMeshCatalogEntry | null {
+export function importedMeshEntry(
+  payload: unknown,
+): ImportedMeshCatalogEntry | null {
   try {
-    const row = record(typeof payload === 'string' ? JSON.parse(payload) : payload)
+    const row = record(
+      typeof payload === 'string' ? JSON.parse(payload) : payload,
+    )
     if (row.media !== 'mesh-import') return null
     const item = record(row.meshImport)
     if (
@@ -82,7 +88,8 @@ export function importedMeshEntry(payload: unknown): ImportedMeshCatalogEntry | 
       !count(item.approvedBy, 2_147_483_647) ||
       typeof item.approvedAt !== 'string' ||
       item.isPublic !== false
-    ) return null
+    )
+      return null
     return {
       sourceSha256: item.sourceSha256,
       sourceReceiptSha256: item.sourceReceiptSha256,
@@ -100,7 +107,10 @@ export function importedMeshEntry(payload: unknown): ImportedMeshCatalogEntry | 
   }
 }
 
-export function sameImportedReview(a: ImportedMeshReview, b: ImportedMeshReview) {
+export function sameImportedReview(
+  a: ImportedMeshReview,
+  b: ImportedMeshReview,
+) {
   return (
     a.sourceSha256 === b.sourceSha256 &&
     a.sourceReceiptSha256 === b.sourceReceiptSha256 &&
@@ -136,20 +146,31 @@ async function currentEntitlement(
   request: Record<string, unknown>,
 ) {
   const ledger = (await receipt(resolve(storage.ledger), MAX_LEDGER_BYTES)).row
-  check(ledger.schemaVersion === 1 && Array.isArray(ledger.packs), 'Invalid import entitlement ledger.')
+  check(
+    ledger.schemaVersion === 1 && Array.isArray(ledger.packs),
+    'Invalid import entitlement ledger.',
+  )
   const key = pathKey(source.source)
   check(key !== null, 'Invalid source provenance.')
-  const rows = ledger.packs.map((row: unknown) => record(row)).filter((row) => pathKey(row.sourcePath) === key)
+  const rows = ledger.packs
+    .map((row: unknown) => record(row))
+    .filter((row) => pathKey(row.sourcePath) === key)
   check(rows.length === 1, 'Current import entitlement missing.')
   const row = rows[0]!
   const proof = record(row.entitlement)
   const original = record(request.entitlement)
   check(
-    ['fab-standard-personal', 'fab-standard-professional'].includes(String(row.license)) &&
+    ['fab-standard-personal', 'fab-standard-professional'].includes(
+      String(row.license),
+    ) &&
       row.ueOnly === false &&
       row.privateProjectUse === true &&
       row.registryPilot === true &&
-      ['fab-library-record', 'purchase-receipt', 'owner-reviewed-record'].includes(String(proof.kind)) &&
+      [
+        'fab-library-record',
+        'purchase-receipt',
+        'owner-reviewed-record',
+      ].includes(String(proof.kind)) &&
       typeof proof.reference === 'string' &&
       proof.reference.trim().length >= 12 &&
       proof.reference.length <= 800 &&
@@ -190,7 +211,10 @@ export async function readImportedMesh(
   const sourceFiles = (await readdir(folder)).filter((name) =>
     /^source-[a-f0-9]{64}\.json$/.test(name),
   )
-  check(sourceFiles.length > 0 && sourceFiles.length <= 1000, 'Invalid source receipt count.')
+  check(
+    sourceFiles.length > 0 && sourceFiles.length <= 1000,
+    'Invalid source receipt count.',
+  )
   let found = false
   for (const name of sourceFiles) {
     const marker = await receipt(join(folder, name))
@@ -236,8 +260,11 @@ export async function readImportedMesh(
       typeof metrics.blenderVersion === 'string' &&
       /^[0-9.]{1,30}$/.test(metrics.blenderVersion) &&
       (metrics.optimization === 'none'
-        ? metrics.sourceTriangles === metrics.triangles && artifact.sha256 === sourceSha256
-        : metrics.optimization === 'blender-decimate-collapse' && metrics.sourceTriangles > 10_000 && artifact.sha256 !== sourceSha256) &&
+        ? metrics.sourceTriangles === metrics.triangles &&
+          artifact.sha256 === sourceSha256
+        : metrics.optimization === 'blender-decimate-collapse' &&
+          metrics.sourceTriangles > 10_000 &&
+          artifact.sha256 !== sourceSha256) &&
       artifact.filename === 'model.glb' &&
       meshDigest(artifact.sha256) &&
       count(artifact.bytes, MAX_RUNTIME_BYTES) &&
@@ -255,8 +282,14 @@ export async function readImportedMesh(
   }
   if (mode === 'metadata') return { review }
   if (mode === 'approval') {
-    const original = await readBounded(join(folder, 'model.glb'), MAX_SOURCE_BYTES)
-    check(meshSha256(original) === sourceSha256, 'Original import bytes changed.')
+    const original = await readBounded(
+      join(folder, 'model.glb'),
+      MAX_SOURCE_BYTES,
+    )
+    check(
+      meshSha256(original) === sourceSha256,
+      'Original import bytes changed.',
+    )
   }
   const data = await readBounded(join(runtime, 'model.glb'), review.bytes)
   check(

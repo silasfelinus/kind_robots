@@ -15,7 +15,10 @@
           type="button"
           class="btn btn-ghost btn-xs"
           :aria-pressed="showInventory"
-          @click="showInventory = !showInventory; showImports = false"
+          @click="
+            showInventory = !showInventory
+            showImports = false
+          "
         >
           {{ showInventory ? 'Rooms' : 'Inventory' }}
         </button>
@@ -24,7 +27,10 @@
           type="button"
           class="btn btn-ghost btn-xs"
           :aria-pressed="showImports"
-          @click="showImports = !showImports; showInventory = false"
+          @click="
+            showImports = !showImports
+            showInventory = false
+          "
         >
           {{ showImports ? 'Rooms' : 'Imported assets' }}
         </button>
@@ -442,4 +448,3 @@ onBeforeUnmount(() => store.clear())
   }
 }
 </style>
-

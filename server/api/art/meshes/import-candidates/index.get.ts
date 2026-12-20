@@ -17,11 +17,17 @@ export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     const storage = importedMeshStorage()
-    if (!storage) throw createError({ statusCode: 503, message: 'Import storage is not configured.' })
+    if (!storage)
+      throw createError({
+        statusCode: 503,
+        message: 'Import storage is not configured.',
+      })
     const cursor = getQuery(event).cursor
     if (cursor !== undefined && !meshDigest(cursor))
       throw createError({ statusCode: 400, message: 'Invalid import cursor.' })
-    const ids = (await listImportedMeshIds(storage)).filter((id) => !cursor || id > cursor)
+    const ids = (await listImportedMeshIds(storage)).filter(
+      (id) => !cursor || id > cursor,
+    )
     const page = ids.slice(0, 32)
     const registered = await prisma.artJob.findMany({
       where: {
@@ -40,13 +46,22 @@ export default defineEventHandler(async (event) => {
           const item = importedMeshEntry(job.payload)
           return item && sameImportedReview(item, review)
         })
-        data.push({ id, status: existing ? 'registered' : 'ready-for-review', review,
-          catalogId: existing?.id ?? null })
+        data.push({
+          id,
+          status: existing ? 'registered' : 'ready-for-review',
+          review,
+          catalogId: existing?.id ?? null,
+        })
       } catch {
         data.push({ id, status: 'held', review: null, catalogId: null })
       }
     }
-    return { success: true, data, nextCursor: ids.length > page.length ? page.at(-1) : null, statusCode: 200 }
+    return {
+      success: true,
+      data,
+      nextCursor: ids.length > page.length ? page.at(-1) : null,
+      statusCode: 200,
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

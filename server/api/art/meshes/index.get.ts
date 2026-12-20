@@ -30,7 +30,14 @@ export default defineEventHandler(async (event) => {
         artImageId: null,
         OR: [
           { attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX } },
-          ...(admin ? [{ engine: 'CUSTOM' as const, attemptFingerprint: { startsWith: MESH_IMPORT_PREFIX } }] : []),
+          ...(admin
+            ? [
+                {
+                  engine: 'CUSTOM' as const,
+                  attemptFingerprint: { startsWith: MESH_IMPORT_PREFIX },
+                },
+              ]
+            : []),
         ],
       },
       orderBy: { updatedAt: 'desc' },
@@ -72,7 +79,10 @@ export default defineEventHandler(async (event) => {
           if (!job.attemptFingerprint?.startsWith(MESH_IMPORT_PREFIX)) continue
           const item = importedMeshEntry(job.payload)
           if (!item) continue
-          const checked = await readImportedMesh(storage, item.sourceSha256).catch(() => null)
+          const checked = await readImportedMesh(
+            storage,
+            item.sourceSha256,
+          ).catch(() => null)
           if (!checked || !sameImportedReview(item, checked.review)) continue
           data.push({
             id: job.id,
@@ -97,4 +107,3 @@ export default defineEventHandler(async (event) => {
     return handled
   }
 })
-

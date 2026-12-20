@@ -292,33 +292,15 @@
     </div>
     <div v-else-if="battle && position" class="online-layout min-h-0 flex-1">
       <div class="board-wrap">
-        <div
-          class="board"
-          :style="settings.style"
-          aria-label="Online chess board"
-        >
-          <button
-            v-for="square in squares"
-            :key="square"
-            type="button"
-            class="square"
-            :class="{
-              dark: ((square >> 4) + (square & 7)) % 2 === 1,
-              selected: origin === square,
-              target: destinations.includes(square),
-            }"
-            :aria-label="squareName(square) + ' ' + (position.b[square] ?? '.')"
-            :disabled="!canAct"
-            @click="selectSquare(square)"
-          >
-            <span :style="settings.pieceArt(position.b[square] ?? '.')">{{
-              settings.piece(position.b[square] ?? '.', glyphs)
-            }}</span
-            ><small v-if="settings.preferences.coordinates">{{
-              squareName(square)
-            }}</small>
-          </button>
-        </div>
+        <CheckmateChaosBoard
+          :squares="squares"
+          :cells="position.b"
+          :selected="origin"
+          :targets="destinations"
+          :locked="!canAct"
+          label="Online chess board"
+          @select="selectSquare"
+        />
       </div>
       <aside class="battle-console">
         <p class="shrink-0 text-sm font-bold" role="status">
@@ -515,7 +497,6 @@
 </template>
 
 <script setup lang="ts">
-import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
@@ -546,7 +527,6 @@ const props = defineProps<{
   initialMatchId?: string
 }>()
 const user = useUserStore()
-const settings = useCheckmateChaosSettingsStore()
 const sound = useCheckmateChaosSoundStore()
 const art = useCheckmateChaosArtStore()
 const account = computed(() =>
@@ -872,21 +852,6 @@ const finalChoices = computed(() =>
       }
     }),
 )
-const glyphs: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-  '.': '',
-}
 watch(pageCount, (count) => {
   page.value = Math.min(page.value, count - 1)
 })
@@ -939,41 +904,6 @@ onMounted(async () => {
   min-width: 0;
   place-items: center;
   container-type: size;
-}
-.board {
-  display: grid;
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid var(--chaos-edge, #b68f53);
-}
-.square {
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: var(--chaos-ink, #171221);
-  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
-  font-size: min(
-    calc(var(--chaos-piece-size, 9) * 1cqw),
-    calc(var(--chaos-piece-size, 9) * 1cqh)
-  );
-  line-height: 1;
-}
-.square.dark {
-  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
-}
-.square.selected {
-  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
-}
-.square.target {
-  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
-}
-.square small {
-  position: absolute;
-  bottom: 2px;
-  left: 2px;
-  font-size: 8px;
 }
 @media (orientation: portrait) {
   .online-layout {

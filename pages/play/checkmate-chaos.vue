@@ -255,39 +255,15 @@
             Ready
           </button>
         </div>
-        <div
+        <CheckmateChaosBoard
           v-else
-          class="chaos-board"
-          :style="settings.style"
-          aria-label="Chess board"
-        >
-          <button
-            v-for="square in preview.squares"
-            :key="square"
-            type="button"
-            class="chaos-square"
-            :class="{
-              'chaos-dark': ((square >> 4) + (square & 7)) % 2 === 1,
-              'chaos-selected': preview.selected === square,
-              'chaos-target': preview.targets.some(
-                (move) => move.to === square,
-              ),
-            }"
-            :aria-label="squareLabel(square)"
-            :disabled="preview.cpuTurn || Boolean(preview.game.result)"
-            @click="preview.select(square)"
-          >
-            <span
-              :style="settings.pieceArt(preview.game.position.b[square] ?? '.')"
-              >{{
-                settings.piece(preview.game.position.b[square] ?? '.', glyphs)
-              }}</span
-            >
-            <small v-if="settings.preferences.coordinates">{{
-              squareName(square)
-            }}</small>
-          </button>
-        </div>
+          :squares="preview.squares"
+          :cells="preview.game.position.b"
+          :selected="preview.selected"
+          :targets="preview.targets.map((move) => move.to)"
+          :locked="preview.cpuTurn || Boolean(preview.game.result)"
+          @select="preview.select"
+        />
       </div>
       <aside class="chaos-controls kr-scroll">
         <p class="text-xs uppercase tracking-widest opacity-70">
@@ -733,7 +709,6 @@ import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { moveKey } from '~/utils/checkmateChaos/chess'
-import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const user = useUserStore()
 const settings = useCheckmateChaosSettingsStore()
@@ -1073,21 +1048,6 @@ const modeChoices = computed(() =>
       image: [art.source(artPath), artPath, fallback],
     })),
 )
-const glyphs: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-  '.': '',
-}
 const side = computed(() =>
   preview.game?.position.t === 1 ? 'White' : 'Black',
 )
@@ -1134,10 +1094,6 @@ function startClassic() {
     preview.seed = 518
   preview.start(setupMode.value)
   view.value = 'board'
-}
-
-function squareLabel(square: number) {
-  return squareName(square) + ' ' + (preview.game?.position.b[square] ?? '.')
 }
 </script>
 
@@ -1207,51 +1163,14 @@ function squareLabel(square: number) {
   place-items: center;
   container-type: size;
 }
-.chaos-board,
 .chaos-handoff {
+  display: grid;
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
-}
-.chaos-board {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid var(--chaos-edge, #b68f53);
-  box-shadow: 0 0 30px #0008;
-}
-.chaos-handoff {
-  display: grid;
   place-content: center;
   gap: 1rem;
+  border-radius: 1rem;
   background: #242033;
-}
-.chaos-square {
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: var(--chaos-ink, #171221);
-  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
-  font-family: 'Arial Unicode MS', serif;
-  font-size: min(
-    calc(var(--chaos-piece-size, 9) * 1cqw),
-    calc(var(--chaos-piece-size, 9) * 1cqh)
-  );
-  line-height: 1;
-}
-.chaos-square.chaos-dark {
-  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
-}
-.chaos-square.chaos-selected {
-  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
-}
-.chaos-square.chaos-target {
-  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
-}
-.chaos-square small {
-  position: absolute;
-  bottom: 2px;
-  left: 2px;
-  font-size: 8px;
 }
 .chaos-controls {
   display: flex;

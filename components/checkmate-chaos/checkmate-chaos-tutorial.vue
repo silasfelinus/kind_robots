@@ -50,34 +50,12 @@
     </div>
     <div v-else-if="step < total" class="tutorial-layout min-h-0 flex-1">
       <div class="tutorial-board-wrap">
-        <div
-          class="tutorial-board"
-          :style="settings.style"
-          aria-label="Tutorial practice board"
-        >
-          <span
-            v-for="square in squares"
-            :key="square"
-            :class="{ dark: ((square >> 4) + (square & 7)) % 2 === 1 }"
-            :aria-label="
-              squareName(square) +
-              ' ' +
-              (practiceState.board.position.b[square] ?? '.')
-            "
-          >
-            <span
-              :style="
-                settings.pieceArt(practiceState.board.position.b[square] ?? '.')
-              "
-              >{{
-                settings.piece(
-                  practiceState.board.position.b[square] ?? '.',
-                  glyphs,
-                )
-              }}</span
-            >
-          </span>
-        </div>
+        <CheckmateChaosBoard
+          :squares="squares"
+          :cells="practiceState.board.position.b"
+          label="Tutorial practice board"
+          display
+        />
       </div>
       <div class="kr-scroll min-h-0 space-y-2 overflow-y-auto">
         <h2 class="text-xl font-bold">Try a real card turn</h2>
@@ -156,7 +134,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
-import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import { applyChallengeTurn } from '~/utils/checkmateChaos/challengePlay'
 import {
@@ -165,11 +142,9 @@ import {
   tutorialTurnLabel,
 } from '~/utils/checkmateChaos/tutorial'
 import type { VariantTurn } from '~/utils/checkmateChaos/variantTurns'
-import { squareName } from '~/utils/chessweeper/chessEngine'
 
 defineEmits<{ done: [] }>()
 const art = useCheckmateChaosArtStore()
-const settings = useCheckmateChaosSettingsStore()
 const step = ref(0)
 const correct = ref(false)
 const feedback = ref('')
@@ -183,21 +158,6 @@ const cardRules = card.rules
 const squares = Array.from({ length: 128 }, (_, index) => index).filter(
   (square) => !(square & 0x88),
 )
-const glyphs: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-  '.': '',
-}
 function answer(index: number) {
   if (!lesson.value) return
   correct.value = index === lesson.value.answer
@@ -245,24 +205,6 @@ function restart() {
   min-height: 0;
   place-items: center;
   container-type: size;
-}
-.tutorial-board {
-  display: grid;
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-}
-.tutorial-board > span {
-  display: grid;
-  place-items: center;
-  color: var(--chaos-ink, #171221);
-  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
-  font-family: 'Arial Unicode MS', serif;
-  font-size: min(9cqw, 9cqh);
-}
-.tutorial-board > span.dark {
-  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 @media (orientation: portrait) {
   .tutorial-layout {

@@ -58,7 +58,7 @@ tutorial:
     - key: people
       title: Accounts and the forum
       body: >-
-        Users & Moderation lists every account, where you change roles, reset
+        User Manager lists every account, where you change roles, reset
         passwords, shadow-restrict an account, or log in as a user to see what they
         see. Forum Moderation holds posts that were hidden automatically after two
         people flagged them, and you restore each one or confirm its removal.

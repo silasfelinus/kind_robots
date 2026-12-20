@@ -10,7 +10,7 @@
     :style="{
       ...trayStyle,
       '--fan-count': handSlots,
-      '--inline-total': handSlots + (inlineSelected === null ? 0 : 1.25),
+      '--visible-count': Math.max(1, cards.length),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
     }"
     data-testid="clash-hand"
@@ -204,7 +204,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cardById, type Side } from '~/utils/slimeCity/prototypes'
-import { portraitHandSlot } from '~/utils/slimeCity/handLayout'
 import {
   CLASH_HAND_SIZE,
   CLASH_MAX_LEVEL,
@@ -393,12 +392,9 @@ function playable(id: string): boolean {
 function fanStyle(index: number): Record<string, string> {
   const n = cards.value.length
   const offset = index - (n - 1) / 2
-  const slot = portraitHandSlot(n, index, inlineSelected.value)
   return {
     '--i': String(index),
     '--o': offset.toFixed(2),
-    '--inline-x': `calc(${slot.center} * var(--inline-unit) + ${offset} * var(--hand-gap))`,
-    '--inline-width': `calc(${slot.weight} * var(--inline-unit))`,
   }
 }
 
@@ -458,11 +454,11 @@ const portraitTabsStyle = computed(() => {
   if (big.value === null || drag.value?.moved) return undefined
   return {
     ...fanStyle(big.value),
-    left: 'calc(var(--tray-center) + var(--inline-x))',
+    left: 'calc(var(--tray-center) + var(--o) * var(--fan-step))',
     right: 'auto',
     top: 'calc(100% - var(--tray-bottom) - var(--hand-h) + min(6rem, var(--hand-h) * 0.25))',
     bottom: 'auto',
-    width: 'var(--inline-width)',
+    width: 'var(--fan-W)',
     transform: 'translateX(-50%)',
   }
 })
@@ -587,8 +583,11 @@ function tap(index: number): void {
   inset: 0;
   clip-path: inset(-100cqh -100cqw 0 -100cqw);
 }
-.cxh-slot {
+.cxh-slot,
+.cxh-levels {
   --fan-step: calc(var(--fan-W) * var(--rest) + var(--hand-gap));
+}
+.cxh-slot {
   --icon-x: calc(50cqw + var(--shift, 0rem));
   position: absolute;
   left: calc(50% - var(--shift, 0rem));
@@ -1048,7 +1047,7 @@ function tap(index: number): void {
   --peek: 1;
   --hand-h: var(--tray-height, 0px);
   --fan-W: min(
-    max(9rem, calc(var(--hand-h) * 0.8)),
+    calc(var(--hand-h) * 2 / 3),
     calc(
       (var(--tray-width, 0px) - (var(--fan-count) - 1) * var(--hand-gap)) /
         var(--fan-count)
@@ -1081,25 +1080,32 @@ function tap(index: number): void {
 .cxh.persistent .cxh-slot > .cxh-card:not(.big) :deep(.ccf-rules small) {
   font-size: clamp(0.55rem, 5.2cqw, 0.8rem);
 }
-.cxh.inline-hand {
-  --inline-unit: calc(
-    (var(--tray-width, 0px) - (var(--fan-count) - 1) * var(--hand-gap)) /
-      var(--inline-total)
-  );
+@media (max-width: 690px), (orientation: portrait) {
+  .cxh.persistent {
+    --fan-W: min(
+      calc(var(--hand-h) * 2 / 3),
+      calc(
+        (
+            var(--tray-width, 0px) - (var(--visible-count) - 1) *
+              var(--hand-gap)
+          ) /
+          var(--visible-count)
+      )
+    );
+  }
 }
 .cxh.inline-hand .cxh-slot > .cxh-card {
-  --x: var(--inline-x);
+  --x: calc(var(--o) * var(--fan-step));
   --y: 0px;
 }
 .cxh.inline-hand .cxh-slot > .cxh-card:not(.dragging) {
   --rules-open: 1;
   --s: 1;
-  width: var(--inline-width);
+  width: var(--fan-W);
   height: var(--hand-h);
   aspect-ratio: auto;
   transition:
     transform 0.2s ease,
-    width 0.2s ease,
     filter 0.2s ease;
   transition-delay: 0ms;
 }

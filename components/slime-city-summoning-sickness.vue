@@ -41,6 +41,20 @@
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+@media (max-width: 690px) {
+  .sc-sick-banner {
+    width: 88%;
+    padding: 0.13rem 0;
+    gap: 0;
+    border-block-width: 1px;
+  }
+  .sc-sick-banner strong {
+    font-size: 0.48rem;
+  }
+  .sc-sick-banner small {
+    font-size: 0.37rem;
+  }
+}
 @keyframes sc-sick-glow {
   to {
     box-shadow: 0 0 1.25rem #ffaf39bb;

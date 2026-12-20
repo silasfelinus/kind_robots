@@ -75,3 +75,28 @@ export function isSessionToken(value: unknown): value is string {
     /^[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}$/.test(value)
   )
 }
+
+/**
+ * Return mode: where to send the session back. Only an exact trusted HTTPS
+ * origin (no path) and a well-formed state nonce are accepted; the session and
+ * state travel in the fragment, which browsers never send to a server.
+ */
+export function holodeckReturnUrl(
+  returnTo: unknown,
+  state: unknown,
+  suffixes: readonly string[],
+  allowLoopback = false,
+): { origin: string; withSession: (token: string) => string } | null {
+  if (typeof returnTo !== 'string' || typeof state !== 'string') return null
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(state)) return null
+  if (!isTrustedHolodeckOrigin(returnTo, suffixes, allowLoopback)) return null
+  return {
+    origin: returnTo,
+    withSession: (token: string) =>
+      returnTo +
+      '/#kr-session=' +
+      encodeURIComponent(token) +
+      '&state=' +
+      encodeURIComponent(state),
+  }
+}

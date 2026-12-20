@@ -1,6 +1,7 @@
 // npx tsx utils/scripts/verifyHolodeckHandoff.test.ts
 import assert from 'node:assert/strict'
 import {
+  holodeckReturnUrl,
   isSessionToken,
   isTrustedHolodeckOrigin,
   readHolodeckHello,
@@ -46,4 +47,28 @@ assert.equal(readHolodeckHello(null), null)
 
 assert.equal(isSessionToken('aaaaaaaa.bbbbbbbb.cccccccc'), true)
 assert.equal(isSessionToken('not a token'), false)
+const state = 'b'.repeat(22)
+const back = holodeckReturnUrl(
+  'https://holodeck.kindrobots.org',
+  state,
+  suffixes,
+)
+assert.equal(
+  back?.withSession('aaaaaaaa.bbbbbbbb.cccccccc'),
+  'https://holodeck.kindrobots.org/#kr-session=aaaaaaaa.bbbbbbbb.cccccccc&state=' +
+    state,
+)
+assert.equal(holodeckReturnUrl('https://evil.example', state, suffixes), null)
+assert.equal(
+  holodeckReturnUrl('https://holodeck.kindrobots.org/path', state, suffixes),
+  null,
+)
+assert.equal(
+  holodeckReturnUrl('https://holodeck.kindrobots.org', 'short', suffixes),
+  null,
+)
+assert.equal(
+  holodeckReturnUrl('https://holodeck.kindrobots.org', undefined, suffixes),
+  null,
+)
 console.log('holodeck handoff checks passed')

@@ -1,0 +1,157 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
+
+type ArtStatus = { paused: boolean; running: number; pending: number }
+type Counts = { queueDepth?: Partial<Record<'PENDING' | 'RUNNING', number>> }
+
+export const useSerendipityArtStatusStore = defineStore(
+  'serendipity-art-status',
+  () => {
+    const user = useUserStore()
+    const status = ref<ArtStatus | null>(null)
+    const busy = ref(false)
+    const unavailable = ref(false)
+    const error = ref('')
+    const ready = ref(false)
+    let generation = 0
+    let reader = 0
+    let timer: ReturnType<typeof setInterval> | undefined
+    let account: number | null = null
+    let waiting = false
+    let idleSince: number | null = null
+    let reading = false
+
+    function active(id: number | null) {
+      return (
+        id !== null &&
+        account === id &&
+        user.isAdmin &&
+        user.isLoggedIn &&
+        user.user?.id === id
+      )
+    }
+
+    function resetReading() {
+      reader++
+      status.value = null
+      ready.value = false
+      idleSince = null
+      reading = false
+    }
+
+    async function refresh() {
+      const id = account
+      if (!active(id) || document.hidden || busy.value || reading) return
+      reading = true
+      const read = ++reader
+      const options = { method: 'GET', cache: 'no-store' } as const
+      const [control, stats] = await Promise.all([
+        performFetch<{ paused: boolean }>('/api/art/queue/control', options),
+        performFetch<Counts>('/api/art/queue/stats?summary=true', options),
+      ])
+      if (!active(id) || read !== reader || document.hidden) return
+      reading = false
+      const depth = stats.data?.queueDepth
+      const paused = control.data?.paused
+      const running = depth?.RUNNING ?? 0
+      const pending = depth?.PENDING ?? 0
+      if (
+        !control.success ||
+        !stats.success ||
+        !depth ||
+        typeof depth !== 'object' ||
+        typeof paused !== 'boolean' ||
+        !Number.isSafeInteger(running) ||
+        running < 0 ||
+        !Number.isSafeInteger(pending) ||
+        pending < 0
+      ) {
+        resetReading()
+        unavailable.value = true
+        return
+      }
+      unavailable.value = false
+      status.value = { paused, running, pending }
+      if (!paused) waiting = false
+      const now = Date.now()
+      if (paused && running === 0) idleSince ??= now
+      else idleSince = null
+      ready.value = waiting && idleSince !== null && now - idleSince >= 10_000
+    }
+
+    async function toggle() {
+      const id = account
+      const current = status.value
+      if (!active(id) || !current || busy.value || document.hidden) return
+      const operation = generation
+      const paused = !current.paused
+      busy.value = true
+      error.value = ''
+      resetReading()
+      waiting = false
+      try {
+        const result = await performFetch<{ paused: boolean }>(
+          '/api/art/queue/control',
+          {
+            method: 'POST',
+            body: JSON.stringify({ paused }),
+          },
+        )
+        if (!active(id) || generation !== operation) return
+        if (!result.success || result.data?.paused !== paused) {
+          error.value =
+            'Queue change not confirmed. Check the status before trying again.'
+          return
+        }
+        waiting = paused
+      } finally {
+        if (active(id) && generation === operation) {
+          busy.value = false
+          void refresh()
+        }
+      }
+    }
+
+    function visibilityChanged() {
+      if (document.hidden) resetReading()
+      else void refresh()
+    }
+
+    function stop() {
+      generation++
+      account = null
+      waiting = false
+      resetReading()
+      busy.value = false
+      unavailable.value = false
+      error.value = ''
+      if (timer !== undefined) clearInterval(timer)
+      timer = undefined
+      if (typeof document !== 'undefined')
+        document.removeEventListener('visibilitychange', visibilityChanged)
+    }
+
+    function start() {
+      const id = user.user?.id
+      if (
+        typeof document === 'undefined' ||
+        !user.isLoggedIn ||
+        !user.isAdmin ||
+        !id
+      ) {
+        stop()
+        return
+      }
+      if (id === account) return
+      stop()
+      account = id
+      document.addEventListener('visibilitychange', visibilityChanged)
+      timer = setInterval(() => void refresh(), 12000)
+      void refresh()
+    }
+
+    return { status, busy, unavailable, error, ready, start, stop, toggle }
+  },
+)

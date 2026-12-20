@@ -1,24 +1,34 @@
 <template>
   <section
     v-if="allowed"
-    class="kr-surface flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-2 md:p-3"
+    class="kr-surface flex h-full min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-2 md:p-3"
     data-animation-surface
   >
-    <header-page-tools v-if="listener.enabled">
+    <header-page-bar compact>
+      <div
+        class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3"
+      >
+        <h1 class="text-2xl font-black tracking-tight md:text-3xl">
+          {{ companionName }}
+        </h1>
+        <span
+          class="text-base font-bold"
+          :class="voice.connected ? 'text-success' : 'text-base-content/75'"
+          role="status"
+          >{{
+            voice.connected ? 'Voice relay online' : 'Voice relay offline'
+          }}</span
+        >
+      </div>
+    </header-page-bar>
+    <div class="serendipity-quick flex shrink-0 flex-wrap items-center gap-2">
       <button
         type="button"
-        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
-        :class="
-          listener.state === 'listening'
-            ? 'border-warning bg-warning/15 text-warning'
-            : 'bg-base-100'
-        "
-        :title="microphoneLabel"
-        :aria-label="microphoneLabel"
+        class="serendipity-mic serendipity-main-button btn"
+        :style="stageArtStyle"
+        :class="listener.state === 'listening' ? 'btn-warning' : 'btn-primary'"
         :aria-pressed="listener.state === 'listening'"
-        :disabled="
-          microphoneBusy || (!voice.connected && listener.state === 'off')
-        "
+        :disabled="microphoneBusy"
         data-testid="serendipity-header-mic"
         @click="toggleMicrophone"
       >
@@ -28,95 +38,105 @@
               ? 'kind-icon:pause'
               : 'kind-icon:microphone'
           "
-          class="kr-icon-5 xl:size-6"
+          class="size-6"
+          aria-hidden="true"
         />
+        {{
+          !voice.connected && listener.state === 'off' && !voice.playbackBusy
+            ? 'Connect microphone'
+            : microphoneLabel
+        }}
       </button>
-    </header-page-tools>
-    <header-page-bar compact>
-      <div
-        class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2"
+      <button
+        v-if="activePanel !== 'chat'"
+        type="button"
+        class="serendipity-main-button btn btn-outline"
+        @click="selectPanel('chat')"
       >
-        <div class="flex items-center gap-3">
-          <span
-            class="kr-icon-primary-12 grid place-items-center rounded-2xl bg-primary/15"
-          >
-            <Icon name="kind-icon:butterfly" class="kr-icon-7" />
-          </span>
-          <div>
-            <p class="text-2xl font-black tracking-tight">Serendipity</p>
-            <p class="kr-text-dim-sm">
-              Signed in as {{ user.username }}. Direct your AI agents.
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+        Back to chat
+      </button>
+      <button
+        type="button"
+        class="serendipity-main-button btn btn-outline"
+        :aria-pressed="activePanel === 'settings'"
+        @click="selectPanel(activePanel === 'settings' ? 'chat' : 'settings')"
+      >
+        Settings
+      </button>
+      <details ref="moreTools" class="relative">
+        <summary class="serendipity-main-button btn btn-outline list-none">
+          {{ activeToolLabel || 'More tools' }}
+        </summary>
+        <div
+          class="serendipity-tool-menu absolute z-30 grid gap-2 rounded-2xl border border-base-300 bg-base-100 p-3 shadow-xl"
+          aria-label="More tools"
+          role="group"
+        >
           <button
-            class="btn btn-xs"
-            :class="
-              voice.conversationState === 'requested'
-                ? 'btn-primary'
-                : 'btn-outline'
-            "
+            v-for="panel in visiblePanels"
+            :key="panel.key"
             type="button"
-            :disabled="
-              !voice.connected ||
-              voice.conversationState === 'requesting' ||
-              voice.conversationState === 'releasing'
-            "
-            :aria-pressed="voice.conversationState === 'requested'"
-            data-testid="serendipity-dedicated-conversation"
-            @click="voice.toggleConversation()"
+            class="serendipity-main-button btn justify-start"
+            :class="activePanel === panel.key ? 'btn-primary' : 'btn-ghost'"
+            :aria-pressed="activePanel === panel.key"
+            @click="selectPanel(panel.key)"
           >
-            {{
-              voice.conversationState === 'requested'
-                ? 'Return to shared GPU'
-                : voice.conversationState === 'requesting'
-                  ? 'Requesting…'
-                  : voice.conversationState === 'releasing'
-                    ? 'Releasing…'
-                    : 'Dedicated conversation'
-            }}
-          </button>
-          <span class="kr-text-dim-xs" role="status">
-            {{
-              voice.conversationState === 'requested'
-                ? 'Requested · awaiting safe GPU handoff'
-                : voice.conversationState === 'unconfirmed'
-                  ? 'Reservation unconfirmed · expires automatically'
-                  : voice.conversationState === 'shared'
-                    ? voice.conversationPreferred
-                      ? 'Dedicated preferred · click to activate'
-                      : 'Shared GPU'
-                    : ''
-            }}
-          </span>
-          <span
-            class="kr-text-eyebrow-bold inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs tracking-wide"
-            :class="
-              voice.connected
-                ? 'bg-success/20 text-success'
-                : 'bg-error/15 text-error'
-            "
-          >
-            <span
-              class="h-2 w-2 rounded-full"
-              :class="voice.connected ? 'bg-success' : 'bg-error'"
-            />
-            {{ voice.connected ? 'Relay connected' : 'Relay offline' }}
-          </span>
-          <button
-            class="kr-btn-plain"
-            :class="voice.polling ? 'btn-warning' : 'btn-primary'"
-            type="button"
-            :disabled="voice.credentialVaultBusy && !voice.polling"
-            @click="toggleConnection"
-          >
-            {{ voice.polling ? 'Disconnect' : 'Connect' }}
+            {{ panel.label }}
           </button>
         </div>
+      </details>
+      <p
+        v-if="
+          listener.enabled &&
+          (listener.message || listener.interimHeard || listener.lastHeard)
+        "
+        class="min-w-0 basis-full break-words text-base font-semibold"
+        role="status"
+      >
+        {{ listener.interimHeard || listener.message || listener.lastHeard }}
+      </p>
+    </div>
+    <section
+      v-if="user.isAdmin"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-base-300 bg-base-100 px-3 py-2"
+      aria-label="Art Queue controls"
+    >
+      <div class="min-w-0" role="status" aria-atomic="true">
+        <p
+          class="text-lg font-extrabold"
+          :class="{ 'text-success': artStatus.ready }"
+        >
+          {{ artQueueLabel }}
+        </p>
+        <p v-if="artStatus.status?.paused" class="text-sm">
+          {{ artStatus.status.pending }} waiting. Resume when you’re done.
+        </p>
+        <p v-if="artStatus.ready" class="text-sm">
+          No Art Queue jobs are running. Other GPU activity isn’t measured here.
+        </p>
       </div>
-    </header-page-bar>
+      <button
+        class="serendipity-main-button btn btn-outline"
+        type="button"
+        :disabled="artStatus.busy || !artStatus.status"
+        @click="artStatus.toggle()"
+      >
+        {{
+          artStatus.busy
+            ? 'Updating queue…'
+            : artStatus.status?.paused
+              ? 'Resume Art Queue'
+              : 'Pause Art Queue for chat'
+        }}
+      </button>
+      <p
+        v-if="artStatus.error"
+        class="basis-full text-base text-error"
+        role="alert"
+      >
+        {{ artStatus.error }}
+      </p>
+    </section>
 
     <div
       v-if="walkthrough.following"
@@ -144,7 +164,7 @@
     >
       <div
         v-if="chat.canUseMature"
-        class="join"
+        class="flex flex-wrap gap-2"
         role="group"
         aria-label="Conversation preset"
       >
@@ -152,7 +172,7 @@
           v-for="choice in chatModes"
           :key="choice.mode"
           type="button"
-          class="btn btn-xs join-item"
+          class="serendipity-main-button btn"
           :class="chat.mode === choice.mode ? 'btn-primary' : 'btn-outline'"
           :aria-pressed="chat.mode === choice.mode"
           :disabled="
@@ -163,7 +183,7 @@
           {{ choice.label }}
         </button>
       </div>
-      <span class="kr-text-dim-xs" role="status">
+      <span class="text-base font-semibold" role="status">
         Chat model:
         {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
       </span>
@@ -210,33 +230,13 @@
     <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />
 
     <div class="flex min-h-0 flex-1 flex-col gap-2">
-      <div
-        class="flex shrink-0 flex-wrap gap-2"
-        role="group"
-        aria-label="Voice console panel"
-      >
-        <button
-          v-for="panel in visiblePanels"
-          :key="panel.key"
-          type="button"
-          class="btn btn-xs"
-          :class="activePanel === panel.key ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="activePanel === panel.key"
-          @click="selectPanel(panel.key)"
-        >
-          {{ panel.label }}
-          <span v-if="panel.key === 'art'"
-            >({{ voice.artRequests.length }})</span
-          >
-        </button>
-      </div>
       <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
         {{ voice.lastError }}
       </p>
       <SerendipityMediaStage v-if="mediaPlayer.active" />
       <div
         v-if="activePanel === 'chat'"
-        class="serendipity-stage-grid min-h-0 flex-1"
+        class="serendipity-stage-grid min-h-[26rem] flex-1"
         data-testid="serendipity-private-chat"
         :style="stageArtStyle"
       >
@@ -268,7 +268,7 @@
               >
               <button
                 v-if="!friend.active"
-                class="btn btn-ghost btn-xs bg-base-100/90"
+                class="serendipity-main-button btn btn-ghost bg-base-100/90"
                 type="button"
                 :aria-label="'Choose ' + companionShortName + '\'s voice'"
                 data-testid="serendipity-stage-voice"
@@ -440,14 +440,14 @@
               v-if="!lastQuestion && !chat.reply"
               class="rounded-xl bg-base-100/90 p-3 text-sm"
             >
-              Private conversation via the local text queue.
+              Say hello or type a message.
             </p>
             <div
               v-if="lastQuestion"
               class="ml-auto max-w-[90%] rounded-xl bg-primary px-3 py-2 text-primary-content"
             >
               <p class="text-xs font-bold">You</p>
-              <p class="text-sm whitespace-pre-wrap break-words">
+              <p class="text-lg whitespace-pre-wrap break-words">
                 {{ lastQuestion }}
               </p>
             </div>
@@ -456,11 +456,13 @@
               class="mr-auto max-w-[95%] rounded-xl bg-base-100/95 p-3"
             >
               <p class="text-xs font-bold text-primary">{{ companionName }}</p>
-              <p class="whitespace-pre-wrap break-words">{{ chat.reply }}</p>
+              <p class="text-lg whitespace-pre-wrap break-words">
+                {{ chat.reply }}
+              </p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  class="btn btn-ghost btn-xs"
+                  class="serendipity-main-button btn btn-ghost"
                   :disabled="replySpeech.preparing || voice.playbackBusy"
                   @click="speakChatReply(false)"
                 >
@@ -473,7 +475,7 @@
                     replySpeech.rearming
                   "
                   type="button"
-                  class="btn btn-ghost btn-xs"
+                  class="serendipity-main-button btn btn-ghost"
                   @click="replySpeech.cancel()"
                 >
                   {{
@@ -528,66 +530,17 @@
             </p>
           </div>
           <div class="serendipity-deck flex shrink-0 flex-col gap-2 p-3">
-            <div
-              v-if="listener.enabled"
-              class="flex min-w-0 items-center gap-2 rounded-xl bg-base-100/90 p-2"
-            >
-              <button
-                type="button"
-                class="serendipity-mic btn btn-circle btn-sm shrink-0"
-                :class="
-                  listener.state === 'listening' ? 'btn-warning' : 'btn-primary'
-                "
-                :title="microphoneLabel"
-                :aria-label="microphoneLabel"
-                :aria-pressed="listener.state === 'listening'"
-                :disabled="
-                  microphoneBusy ||
-                  (listener.state === 'off' && !voice.connected)
-                "
-                @click="toggleMicrophone"
-              >
-                <Icon
-                  :name="
-                    listener.state === 'listening'
-                      ? 'kind-icon:pause'
-                      : 'kind-icon:microphone'
-                  "
-                  class="size-5"
-                />
-              </button>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs font-bold">{{ microphoneLabel }}</p>
-                <p class="truncate text-xs" role="status">
-                  {{
-                    listener.interimHeard ||
-                    listener.lastHeard ||
-                    listener.message ||
-                    'Microphone paused'
-                  }}
-                </p>
-              </div>
-            </div>
-            <button
-              v-else
-              type="button"
-              class="btn btn-ghost btn-xs self-start bg-base-100/90"
-              @click="selectPanel('settings')"
-            >
-              <Icon name="kind-icon:microphone" class="size-4" />
-              Microphone settings
-            </button>
             <form class="flex shrink-0 gap-2" @submit.prevent="submitChat">
               <input
                 v-model="chatQuestion"
-                class="kr-input-sm min-w-0 flex-1"
+                class="kr-input-sm serendipity-main-button min-w-0 flex-1"
                 aria-label="Chat message"
                 :placeholder="'Talk to ' + companionName + '…'"
                 maxlength="2000"
                 :disabled="chat.busy || !!chat.pending || !!chat.accepted"
               />
               <button
-                class="btn btn-primary btn-sm"
+                class="serendipity-main-button btn btn-primary"
                 type="submit"
                 :disabled="
                   chat.loading ||
@@ -603,7 +556,7 @@
                     ? 'Resume reply'
                     : chat.pending
                       ? 'Retry same request'
-                      : 'Chat'
+                      : 'Send'
                 }}
               </button>
             </form>
@@ -637,6 +590,56 @@
           <summary class="cursor-pointer text-xs font-semibold">
             Connection settings
           </summary>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              class="serendipity-main-button btn btn-outline"
+              type="button"
+              :disabled="voice.credentialVaultBusy && !voice.polling"
+              @click="toggleConnection"
+            >
+              {{ voice.polling ? 'Disconnect relay' : 'Connect relay' }}
+            </button>
+            <button
+              class="btn btn-xs"
+              :class="
+                voice.conversationState === 'requested'
+                  ? 'btn-primary'
+                  : 'btn-outline'
+              "
+              type="button"
+              :disabled="
+                !voice.connected ||
+                voice.conversationState === 'requesting' ||
+                voice.conversationState === 'releasing'
+              "
+              :aria-pressed="voice.conversationState === 'requested'"
+              data-testid="serendipity-dedicated-conversation"
+              @click="voice.toggleConversation()"
+            >
+              {{
+                voice.conversationState === 'requested'
+                  ? 'Release dedicated GPU'
+                  : voice.conversationState === 'requesting'
+                    ? 'Requesting…'
+                    : voice.conversationState === 'releasing'
+                      ? 'Releasing…'
+                      : 'Request dedicated GPU'
+              }}
+            </button>
+            <span class="kr-text-dim-xs" role="status">
+              {{
+                voice.conversationState === 'requested'
+                  ? 'Requested · awaiting safe GPU handoff'
+                  : voice.conversationState === 'unconfirmed'
+                    ? 'Reservation unconfirmed · expires automatically'
+                    : voice.conversationState === 'shared'
+                      ? voice.conversationPreferred
+                        ? 'Dedicated preferred · click to activate'
+                        : 'Shared GPU'
+                      : ''
+              }}
+            </span>
+          </div>
           <div class="flex flex-wrap items-end gap-3 mt-2">
             <label class="flex-1">
               <span class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-1 block">
@@ -906,7 +909,7 @@
                   )
                 "
               />
-              Desktop microphone button (this account, this browser)
+              Enable on-device microphone for this browser
             </label>
             <label class="mt-2 flex items-center gap-2 text-xs">
               <input
@@ -992,28 +995,6 @@
                 {{ listener.micScanMessage }}
               </p>
             </div>
-            <button
-              class="btn btn-sm"
-              :class="
-                listener.state === 'listening' ? 'btn-warning' : 'btn-primary'
-              "
-              type="button"
-              :aria-pressed="listener.state === 'listening'"
-              :disabled="
-                microphoneBusy || (listener.state === 'off' && !voice.connected)
-              "
-              @click="toggleMicrophone"
-            >
-              <Icon
-                :name="
-                  listener.state === 'listening'
-                    ? 'kind-icon:pause'
-                    : 'kind-icon:microphone'
-                "
-                class="kr-icon-4"
-              />
-              {{ microphoneLabel }}
-            </button>
             <button
               v-if="
                 listener.speech === 'downloadable' && listener.state === 'off'
@@ -1585,6 +1566,7 @@ import { useAnimationStore } from '@/stores/animationStore'
 import { useThemeStore } from '@/stores/themeStore'
 import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityArtStatusStore } from '@/stores/serendipityArtStatusStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import type { AgentDraft } from '@/utils/serendipitySubmission'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
@@ -1626,6 +1608,7 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
+const artStatus = useSerendipityArtStatusStore()
 const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
 const voiceProfiles = useSerendipityVoiceProfileStore()
@@ -1823,7 +1806,7 @@ async function submitChat() {
 const microphoneLabel = computed(() => {
   if (replySpeech.rearming) return 'Cancel microphone resume'
   if (replySpeech.preparing || voice.playbackBusy) return 'Stop reply'
-  if (listener.wakeArmed) return 'Wake armed · say command or pause'
+  if (listener.wakeArmed) return 'Pause microphone'
   if (listener.state === 'listening') return 'Pause microphone'
   if (listener.state === 'checking') return 'Checking speech…'
   if (listener.state === 'acquiring') return 'Requesting microphone…'
@@ -1843,7 +1826,14 @@ function toggleMicrophone() {
     return
   }
   if (listener.state === 'listening') void listener.pause()
-  else if (listener.state === 'off') void listener.start()
+  else if (listener.state === 'off') {
+    if (!voice.connected) {
+      selectPanel('settings')
+      return
+    }
+    if (!listener.enabled) listener.setEnabled(true)
+    void listener.start()
+  }
 }
 // Relay-bound local commands. Recognized speech goes only through the leased
 // speech route; typed input keeps the existing typed route.
@@ -1947,8 +1937,41 @@ const panels = [
   { key: 'operations', label: 'Operations' },
 ] as const
 const activePanel = ref<(typeof panels)[number]['key']>('chat')
+const moreTools = ref<HTMLDetailsElement | null>(null)
 const visiblePanels = computed(() =>
-  panels.filter((panel) => panel.key !== 'operations' || user.isAdmin),
+  panels.filter(
+    (panel) =>
+      panel.key !== 'chat' &&
+      panel.key !== 'settings' &&
+      (panel.key !== 'operations' || user.isAdmin),
+  ),
+)
+const activeToolLabel = computed(
+  () =>
+    visiblePanels.value.find((panel) => panel.key === activePanel.value)?.label,
+)
+const artQueueLabel = computed(() => {
+  const queue = artStatus.status
+  if (!queue)
+    return artStatus.unavailable
+      ? 'Art Queue status unavailable'
+      : 'Checking Art Queue…'
+  if (artStatus.ready) return 'Ready to chat · Art Queue paused'
+  if (queue.paused && queue.running)
+    return `Art Queue paused · finishing ${queue.running}`
+  if (queue.paused) return 'Art Queue paused'
+  if (queue.running) return `Art Queue processing · ${queue.running} running`
+  return queue.pending
+    ? `Art Queue idle · ${queue.pending} waiting`
+    : 'Art Queue idle'
+})
+
+watch(
+  () => [user.user?.id, user.isAdmin, user.isLoggedIn],
+  () => {
+    if (import.meta.client) artStatus.start()
+  },
+  { immediate: true, flush: 'sync' },
 )
 
 watch(
@@ -1962,6 +1985,11 @@ watch(
 function selectPanel(key: (typeof panels)[number]['key']) {
   if (key === 'operations' && !user.isAdmin) return
   activePanel.value = key
+  if (moreTools.value?.open) {
+    if (moreTools.value.contains(document.activeElement))
+      moreTools.value.querySelector('summary')?.focus()
+    moreTools.value.open = false
+  }
   if (key !== 'video') videoDraftPrompt.value = ''
   if (key === 'queue') void agents.refresh()
   if (key === 'commands') void registry.refresh()
@@ -2290,6 +2318,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 }
 
 onBeforeUnmount(() => {
+  artStatus.stop()
   adding.value = false
   walkthrough.stop()
   friend.closeThread()
@@ -2316,6 +2345,28 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.serendipity-main-button {
+  min-height: 3.25rem;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+.serendipity-quick > button {
+  flex: 0 1 auto;
+}
+.serendipity-tool-menu {
+  inset-inline-start: 0;
+  top: calc(100% + 0.5rem);
+  width: min(18rem, 78vw);
+  max-height: min(55dvh, 28rem);
+  overflow-y: auto;
+}
+@media (max-width: 600px) {
+  .serendipity-tool-menu {
+    position: fixed;
+    inset: auto 1rem 1rem;
+    width: auto;
+  }
+}
+
 .serendipity-stage-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -24127,11 +24127,16 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.stage.code === '8-2' && pickup.kind !== 'heart') {
         const x = pickup.x - 13
         const y = pickup.y - 23
-        g.fillStyle = this.highContrast ? '#000' : '#59483d'
-        g.fillRect(x, y, 26, 32)
-        g.strokeStyle = this.highContrast ? '#fff' : '#d5b77b'
-        g.lineWidth = 2
-        g.strokeRect(x, y, 26, 32)
+        // The painted booth stands behind a delivered 8-2 pickup; the boxed
+        // stand is only the fallback, since it would hide the painting.
+        const art = this.pumpArt()
+        if (!(art && keyedSprite(art.booth))) {
+          g.fillStyle = this.highContrast ? '#000' : '#59483d'
+          g.fillRect(x, y, 26, 32)
+          g.strokeStyle = this.highContrast ? '#fff' : '#d5b77b'
+          g.lineWidth = 2
+          g.strokeRect(x, y, 26, 32)
+        }
         g.fillStyle = pickup.taken ? '#837f78' : '#9bf4ba'
         g.fillRect(x + 3, y + 3, 5, 3)
         this.text(g, 'POWER', pickup.x, y - 3, 8, '#f5dd9e')

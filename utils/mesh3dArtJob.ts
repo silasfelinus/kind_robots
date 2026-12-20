@@ -222,3 +222,43 @@ export function isMeshProgressStage(
 ): value is MeshProgressStage {
   return MESH_PROGRESS_STAGES.some((stage) => stage === value)
 }
+
+export const MESH_REJECTION_REASONS = [
+  'import-failed',
+  'nonfinite-geometry',
+  'not-static',
+  'empty-mesh',
+  'degenerate-triangle',
+  'over-budget',
+  'missing-geometry',
+  'simplify-failed',
+  'surface-torn',
+  'export-failed',
+] as const
+
+export type MeshRejectionReason = (typeof MESH_REJECTION_REASONS)[number]
+
+export function isMeshRejectionReason(
+  value: unknown,
+): value is MeshRejectionReason {
+  return MESH_REJECTION_REASONS.some((reason) => reason === value)
+}
+
+export type MeshFailure = {
+  attempt: number
+  agentId: string
+  reason: MeshRejectionReason
+}
+
+export function sameMeshFailure(
+  stored: unknown,
+  failure: MeshFailure,
+): boolean {
+  const row = record(stored)
+  return (
+    row !== null &&
+    row.attempt === failure.attempt &&
+    row.agentId === failure.agentId &&
+    row.reason === failure.reason
+  )
+}

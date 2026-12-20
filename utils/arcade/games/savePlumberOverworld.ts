@@ -34,6 +34,7 @@ import {
 } from './savePlumberLevels'
 import { MAP_CLIP_WORLDS } from './savePlumberMapClips'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
+import { CURATORS_GALLERY_NODE_ID } from './savePlumberCuratorsGallery'
 import { PROSPECTORS_CABIN_NODE } from './savePlumberChimes'
 import { UPSTREAM_SKY_DELIVERY_ART } from './savePlumberArtDelivery'
 
@@ -264,6 +265,7 @@ export const SECRET_EXITS_READY: ReadonlySet<string> = new Set([
   HALL_OF_HUMS.code,
   LIGHTHOUSE_HUSH.code,
   ORCHARD_UPDRAFT.code,
+  CURATORS_GALLERY_NODE_ID,
 ])
 
 export function mapNode(id: string | undefined): MapNode | undefined {

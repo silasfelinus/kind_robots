@@ -1,6 +1,6 @@
 <!-- /components/art/artjob-queue-browser.vue -->
 <template>
-  <section class="kr-surface gap-0">
+  <section ref="surface" class="kr-surface gap-0" :class="{ split: showDone }">
     <!--
       Hold the admin gate until after hydration. The server cannot see the
       localStorage login, so it always renders the "admin-only" notice; when
@@ -32,7 +32,7 @@
 
       Keep the toolbar, cards and pager in one explicit grid column.
     -->
-    <div v-else class="grid kr-scroll content-start gap-2 p-2">
+    <div v-else class="grid kr-scroll min-w-0 content-start gap-2 p-2">
       <div
         v-if="artJobStore.focusedJobId !== null"
         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-base-100 px-3 py-2 text-xs"
@@ -484,6 +484,49 @@
       </div>
     </div>
 
+    <aside
+      v-if="showDone"
+      aria-label="Completed art jobs"
+      class="flex min-h-0 w-2/5 min-w-0 flex-col gap-2 border-l border-base-300 p-2"
+    >
+      <div class="flex items-center gap-2">
+        <strong class="mr-auto">Done · {{ statusCount('DONE') }}</strong>
+        <button
+          class="btn btn-sm"
+          :disabled="doneBusy || donePage <= 1"
+          @click="donePage--"
+        >
+          Previous
+        </button>
+        <span class="text-xs">{{ donePage }} / {{ donePages }}</span>
+        <button
+          class="btn btn-sm"
+          :disabled="doneBusy || donePage >= donePages"
+          @click="donePage++"
+        >
+          Next
+        </button>
+      </div>
+      <button v-if="doneError" class="btn btn-sm" @click="retryDone++">
+        Couldn’t load finished jobs. Retry
+      </button>
+      <div
+        ref="doneList"
+        class="done-list grid min-h-0 content-start gap-2 overflow-y-auto"
+        :aria-busy="doneBusy"
+      >
+        <artjob-queue-card
+          v-for="job in doneJobs"
+          :key="job.id"
+          :job="job"
+          @edit="openEditor"
+        />
+        <p v-if="!doneJobs.length && !doneError" class="p-4 text-center">
+          {{ doneBusy ? 'Loading…' : 'No completed jobs for this filter.' }}
+        </p>
+      </div>
+    </aside>
+
     <artjob-slideshow v-if="slideshowOpen" @close="slideshowOpen = false" />
 
     <Teleport to="body">
@@ -498,7 +541,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   useArtJobStore,
   type ArtJobRecord,
@@ -540,6 +583,72 @@ const statusFilters: Array<ArtJobStatus | 'ALL'> = [
   ...concreteStatusFilters,
   'ALL',
 ]
+const stats = computed(() => artJobStore.stats)
+const surface = ref<HTMLElement | null>(null)
+const doneList = ref<HTMLElement | null>(null)
+const wide = ref(false)
+const showDone = computed(
+  () =>
+    wide.value &&
+    userStore.isAdmin &&
+    artJobStore.focusedJobId === null &&
+    artJobStore.jobStatusFilter !== 'DONE',
+)
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  observer = new ResizeObserver(([entry]) => {
+    if (!entry) return
+    wide.value = entry.contentRect.width >= 1280
+  })
+  if (surface.value) observer.observe(surface.value)
+})
+onUnmounted(() => observer?.disconnect())
+
+const donePage = ref(1)
+const donePages = ref(1)
+const doneJobs = ref<ArtJobRecord[]>([])
+const doneBusy = ref(false)
+const doneError = ref(false)
+const retryDone = ref(0)
+
+watch([showDone, () => artJobStore.jobMaturityFilter], () => {
+  donePage.value = donePages.value = 1
+  doneJobs.value = []
+})
+watch(donePage, () => {
+  doneJobs.value = []
+  doneList.value?.scrollTo(0, 0)
+})
+watch(
+  [
+    showDone,
+    donePage,
+    () => artJobStore.jobMaturityFilter,
+    () => statusCount('DONE'),
+    retryDone,
+  ],
+  async ([visible, page], _, onCleanup) => {
+    if (!visible) return
+    let current = true
+    onCleanup(() => {
+      current = false
+    })
+    doneBusy.value = true
+    doneError.value = false
+    try {
+      const result = await artJobStore.fetchDonePage(page)
+      if (!current) return
+      donePages.value = Math.max(1, result.pagination.pageCount)
+      if (page > donePages.value) donePage.value = donePages.value
+      else doneJobs.value = result.jobs
+    } catch {
+      if (current) doneError.value = true
+    } finally {
+      if (current) doneBusy.value = false
+    }
+  },
+)
+
 const runningJobs = computed(() =>
   artJobStore.focusedJobId === null ? artJobStore.runningJobs : [],
 )
@@ -547,7 +656,6 @@ const listedJobs = computed(() => {
   const pinned = new Set(runningJobs.value.map((job) => job.id))
   return artJobStore.jobs.filter((job) => !pinned.has(job.id))
 })
-const stats = computed(() => artJobStore.stats)
 const uptime = computed(() => artJobStore.uptime)
 const privateArtServers = computed<Server[]>(() =>
   serverStore.artServers.filter(
@@ -715,6 +823,7 @@ function onWindowChange(): void {
 }
 
 async function refresh(): Promise<void> {
+  retryDone.value++
   queueLoadMessage.value = loadStore.randomLoadMessage()
   await artJobStore.refreshAll()
 }
@@ -779,6 +888,14 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.kr-surface.split {
+  flex-direction: row;
+}
+
+.done-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+}
+
 .kr-scroll {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

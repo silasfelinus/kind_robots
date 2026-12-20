@@ -7,11 +7,13 @@ import {
   type MeshShowcaseJob,
 } from '~/server/utils/meshShowcase'
 import {
+  isCostumeSlot,
   readCostumeSelection,
   suggestCostumeSlot,
   type CostumeCandidate,
 } from '~/utils/holodeck/costumeCatalog'
 import source from './eidoverseCostumeSources.json'
+import starter from './starterCostumeSources.json'
 
 export async function requireCostumeAdmin(event: H3Event) {
   const auth = await requireAdminApiUser(event)
@@ -54,5 +56,16 @@ export const eidoverseCostumeSources = {
       entry.kind === 'glb'
         ? suggestCostumeSlot(entry.path.split('/').at(-1) || '')
         : null,
+  })),
+}
+
+// Metadata-only view of the CC0 starter pack, not runtime admission.
+export const starterCostumeSources = {
+  ...starter,
+  entries: starter.entries.map((entry) => ({
+    ...entry,
+    suggestedSlot: isCostumeSlot(entry.suggestedSlot)
+      ? entry.suggestedSlot
+      : null,
   })),
 }

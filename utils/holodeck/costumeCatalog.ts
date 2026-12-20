@@ -102,14 +102,24 @@ export type EidoverseCostumeSource = {
   bytes: number
   status: string
   suggestedSlot: CostumeSlot | null
+  node?: string
+  file?: string
+  sourceUrl?: string
+  fileSha256?: string
+  rigCompatibilityKey?: string
+  license?: string
+}
+
+export type CostumeSourceCatalog = {
+  repository: string
+  treeSha: string
+  archive?: string
+  entries: EidoverseCostumeSource[]
 }
 
 export type CostumeCatalog = {
   candidates: CostumeCandidate[]
   nextCursor: number | null
-  eidoverse: {
-    repository: string
-    treeSha: string
-    entries: EidoverseCostumeSource[]
-  }
+  eidoverse: CostumeSourceCatalog
+  starter: CostumeSourceCatalog
 }

@@ -27,6 +27,13 @@
       >
         Eidoverse
       </button>
+      <button
+        class="btn flex-1"
+        :class="source === 'starter' ? 'btn-primary' : 'btn-outline'"
+        @click="source = 'starter'"
+      >
+        CC0 starter pieces
+      </button>
     </div>
     <div class="flex flex-wrap gap-2">
       <input
@@ -147,7 +154,7 @@
       <div v-else class="grid gap-2">
         <p class="text-sm text-base-content/70">
           Pinned source inventory ·
-          {{ catalog.source?.entries.length ?? 0 }} entries · import and fit
+          {{ activeSource?.entries.length ?? 0 }} entries · import and fit
           required
         </p>
         <article
@@ -158,8 +165,14 @@
           <div class="min-w-0">
             <h3 class="break-words font-bold">{{ title(entry.path) }}</h3>
             <p class="text-sm text-base-content/70">
-              {{ entry.kind.toUpperCase() }} ·
-              {{ (entry.bytes / 1048576).toFixed(1) }} MB
+              {{
+                entry.node
+                  ? 'CC0 modular mesh · ' + entry.node
+                  : entry.kind.toUpperCase()
+              }}
+              · {{ (entry.bytes / 1048576).toFixed(1) }} MB{{
+                entry.node ? ' source GLB' : ''
+              }}
             </p>
             <p class="text-sm">
               {{
@@ -219,19 +232,27 @@ import {
 
 const catalog = useSerendipityCostumeStore()
 const user = useUserStore()
-const source = ref<'ours' | 'eidoverse'>('ours')
+const source = ref<'ours' | 'eidoverse' | 'starter'>('ours')
+const activeSource = computed(() =>
+  source.value === 'starter' ? catalog.starter : catalog.source,
+)
 const search = ref('')
 const wearablesOnly = ref(false)
 const slots = reactive<Record<string, string>>({})
 const title = (path: string) =>
-  (path.split('/').at(-1) || path).replace(/\.[^.]+$/, '').replaceAll('_', ' ')
+  (path.includes('#')
+    ? path.replace('Quaternius-modular/', '').replace('#', ' · ')
+    : path.split('/').at(-1) || path
+  )
+    .replace(/\.[^.]+$/, '')
+    .replaceAll('_', ' ')
 const matches = (value: string) =>
   value.toLowerCase().includes(search.value.trim().toLowerCase())
 const ownRows = computed(() =>
   catalog.candidates.filter((row) => matches(row.title)),
 )
 const sourceRows = computed(() =>
-  (catalog.source?.entries ?? []).filter(
+  (activeSource.value?.entries ?? []).filter(
     (row) =>
       matches(title(row.path)) &&
       (!wearablesOnly.value || row.suggestedSlot !== null),
@@ -247,7 +268,7 @@ watch(
   { immediate: true },
 )
 watch(
-  () => catalog.source,
+  () => activeSource.value,
   (value) => {
     for (const row of value?.entries ?? [])
       slots[row.path] = row.suggestedSlot ?? ''
@@ -269,7 +290,12 @@ function assign(row: CostumeCandidate) {
 }
 function queue(row: EidoverseCostumeSource) {
   const slot = slots[row.path]
-  if (isCostumeSlot(slot)) void catalog.queueImport(row, slot)
+  if (isCostumeSlot(slot))
+    void catalog.queueImport(
+      row,
+      slot,
+      source.value === 'starter' ? 'starter' : 'eidoverse',
+    )
 }
 onMounted(() => {
   void catalog.load()

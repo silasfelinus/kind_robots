@@ -11,6 +11,7 @@ import { MESH3D_FINGERPRINT_PREFIX } from '~/utils/mesh3dArtJob'
 import {
   costumeCandidate,
   eidoverseCostumeSources,
+  starterCostumeSources,
   requireCostumeAdmin,
 } from '~/server/utils/costumeCatalog'
 
@@ -49,6 +50,7 @@ export default defineEventHandler(async (event) => {
         }),
         nextCursor: jobs.length > PAGE_SIZE ? page.at(-1)!.id : null,
         eidoverse: eidoverseCostumeSources,
+        starter: starterCostumeSources,
       },
       statusCode: 200,
     }

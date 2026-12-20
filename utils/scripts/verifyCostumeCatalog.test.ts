@@ -47,3 +47,33 @@ test('old palettes still parse; only known independent starter pieces persist', 
     }),
   )
 })
+
+test('starter inventory exposes only the exact named CC0 clothing nodes', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = JSON.parse(
+    readFileSync(
+      new URL('../../server/utils/starterCostumeSources.json', import.meta.url),
+      'utf8',
+    ),
+  )
+  assert.equal(source.entries.length, 64)
+  assert.equal(
+    new Set(source.entries.map((row: { path: string }) => row.path)).size,
+    64,
+  )
+  for (const slot of ['top', 'bottom', 'footwear'])
+    assert.equal(
+      source.entries.filter(
+        (row: { suggestedSlot: string }) => row.suggestedSlot === slot,
+      ).length,
+      21,
+    )
+  for (const entry of source.entries) {
+    assert.equal(entry.license, 'CC0-1.0')
+    assert.equal(entry.status, 'curation-candidate')
+    assert.match(entry.fileSha256, /^[a-f0-9]{64}$/)
+    assert.match(entry.rigCompatibilityKey, /^[a-f0-9]{64}$/)
+    assert.equal(entry.path.endsWith('#' + entry.node), true)
+    assert.ok(!/sword|pistol|head/i.test(entry.node))
+  }
+})

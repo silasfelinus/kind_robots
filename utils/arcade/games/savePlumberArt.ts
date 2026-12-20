@@ -92,6 +92,21 @@ import {
   SIPHON_WINDOW,
 } from './savePlumberSkySiphon'
 import {
+  CURATORS_GALLERY_NODE_ID,
+  CURATORS_GALLERY_ROOMS,
+  GALLERY,
+  GALLERY_FLOOR,
+} from './savePlumberCuratorsGallery'
+import {
+  BASTION_GATEHOUSE,
+  SPILLWAY_BASTION_NODE_ID,
+} from './savePlumberSpillwayBastion'
+import {
+  ORCHARD_LOWEST_CLOUD,
+  ORCHARD_MOONS,
+  ORCHARD_UPDRAFT_NODE_ID,
+} from './savePlumberOrchardUpdraft'
+import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
   type Heroine,
@@ -103,6 +118,10 @@ import {
   RESERVOIR_DELIVERY_CANDIDATES,
   PAGODA_DELIVERY_CANDIDATES,
   SKY_SIPHON_DELIVERY_CANDIDATES,
+  CURATORS_GALLERY_DELIVERY_CANDIDATES,
+  SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  SPILLWAY_EWER_DELIVERY_CANDIDATES,
+  ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
   PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -256,6 +275,131 @@ export function skySiphonWindowSlots() {
     ring(SIPHON_STALLS.column.from, SIPHON_STALLS.column.to, valve.floor - 21),
   ]
 }
+
+export const CURATORS_GALLERY_ART = {
+  halls: CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryHalls.path,
+  frame: CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryDoorFrame.path,
+  plinth: CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth.path,
+  studio: CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryStudio.path,
+} as const
+
+export function curatorsGalleryArt(code: string) {
+  return code === CURATORS_GALLERY_NODE_ID ? CURATORS_GALLERY_ART : null
+}
+
+/** The gilt frame's opening, as fractions of its keyed sprite. */
+export const CURATORS_FRAME_OPENING = {
+  left: 0.214,
+  top: 0.192,
+  right: 0.214,
+  bottom: 0.188,
+} as const
+
+/** The restoration studio fades in over the gallery halls; its painted
+ * ladder and easels stay a backdrop behind the authored ledges. */
+export const CURATORS_STUDIO_ALPHA = 0.7
+
+export function curatorsStudioFade(code: string, col: number) {
+  if (code !== CURATORS_GALLERY_NODE_ID) return null
+  const alpha = Math.max(
+    0,
+    Math.min(CURATORS_STUDIO_ALPHA, (col - GALLERY.studio.left) / 6),
+  )
+  return alpha > 0 ? { over: CURATORS_GALLERY_ART.studio, alpha } : null
+}
+
+/** Two exhibit plinths flank the sculpture hall's pennant, behind play. */
+export function curatorsPlinthSlots() {
+  const hall = CURATORS_GALLERY_ROOMS.find(
+    (room) => room.name === 'Sculpture Hall',
+  )!
+  const pennant = hall.col + (hall.entry ?? 0)
+  return [pennant - 8, pennant + 8].map((col) => ({
+    x: (col + 0.5) * TILE,
+    y: GALLERY_FLOOR * TILE,
+    h: 2.6 * TILE,
+  }))
+}
+
+export const SPILLWAY_BASTION_ART = {
+  interior: SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionInterior.path,
+  gatehouse: SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse.path,
+  curtain: SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionCurtain.path,
+  ewerBow: SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path,
+  /** Ewer's idle pose awaits its redraw (conductor SPILLWAY-BASTION-FIXES-1). */
+  ewerIdle: null as string | null,
+} as const
+
+export function spillwayBastionArt(code: string) {
+  return code === SPILLWAY_BASTION_NODE_ID ? SPILLWAY_BASTION_ART : null
+}
+
+/** The bastion interior draws faded over the World 8 sky so its painted
+ * ledge and weir steps never read as platforms. */
+export const SPILLWAY_INTERIOR_ALPHA = 0.7
+
+export function spillwayInteriorFade(code: string) {
+  return code === SPILLWAY_BASTION_NODE_ID
+    ? { over: SPILLWAY_BASTION_ART.interior, alpha: SPILLWAY_INTERIOR_ALPHA }
+    : null
+}
+
+/** The gatehouse arch stands over the Mid pennant on the crest floor. */
+export function spillwayGatehouseSlot() {
+  return {
+    x: (BASTION_GATEHOUSE.checkpoint + 0.5) * TILE,
+    y: BASTION_GATEHOUSE.floor * TILE,
+    h: 6 * TILE,
+  }
+}
+
+export const ORCHARD_UPDRAFT_ART = {
+  backdrop: ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBackdrop.path,
+  springfruit:
+    ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftSpringfruit.path,
+  cloud: ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftCloudIsland.path,
+  valve: ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBypassValve.path,
+} as const
+
+export function orchardUpdraftArt(code: string) {
+  return code === ORCHARD_UPDRAFT_NODE_ID ? ORCHARD_UPDRAFT_ART : null
+}
+
+/** The sky orchard draws faded over the host world plate, so its distant
+ * cloud islands stay scenery behind the authored ones. */
+export const ORCHARD_BACKDROP_ALPHA = 0.75
+
+export function orchardBackdropFade(code: string) {
+  return code === ORCHARD_UPDRAFT_NODE_ID
+    ? { over: ORCHARD_UPDRAFT_ART.backdrop, alpha: ORCHARD_BACKDROP_ALPHA }
+    : null
+}
+
+/**
+ * Painted cloud caps: the lowest cloud's slab over the Bypass Valve and the
+ * top of the moon field's hanging pillar. Each is the slab's top edge in
+ * pixels, with the painted grass spanning exactly its columns.
+ */
+export function orchardCloudSlots() {
+  const slab = ORCHARD_LOWEST_CLOUD.slab
+  const pillar = ORCHARD_MOONS.pillar
+  return [
+    { from: slab.from, to: slab.to, row: slab.top, h: 2.9 * TILE },
+    { from: pillar.from, to: pillar.to, row: pillar.top, h: 2.4 * TILE },
+  ].map(({ from, to, row, h }) => {
+    const grass = (to - from + 1) * TILE
+    const w = grass / ORCHARD_CLOUD_GRASS.width
+    return {
+      x: from * TILE - ORCHARD_CLOUD_GRASS.left * w,
+      y: row * TILE,
+      w,
+      h,
+    }
+  })
+}
+
+/** The painted cloud island's grass top, as fractions of its keyed sprite. */
+export const ORCHARD_CLOUD_GRASS = { left: 0.086, width: 0.85 } as const
 
 export const PUMP_ARCHIVES_ART = {
   stacks: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesStacks.path,
@@ -2655,6 +2799,13 @@ export function keyOutBackground(
 // spokes; the rest of the roster's backdrop touches the border everywhere.
 // The standing mirror's scrollwork seals small backdrop pockets too.
 const SEALED_BACKDROP_AREA = new Map<string, number>([
+  // The gilt frame's opening, the jug's handle, the portcullis grid and the
+  // Ewer's handle loop enclose keyed pockets.
+  [CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryDoorFrame.path, 12],
+  [CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth.path, 12],
+  [SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse.path, 12],
+  [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path, 12],
+  [ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBypassValve.path, 12],
   // The porthole's open centre and the valve wheel's spokes enclose keyed
   // pockets.
   [SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonWindow.path, 12],
@@ -2714,6 +2865,16 @@ export function plumberSpritePocketArea(src: string): number {
 // cloud island carry a wide purple halo round their outlines, so they key a
 // little further from the backdrop colour.
 const KEY_TOLERANCE = new Map<string, number>([
+  // The World 8 gallery, bastion and sky orchard props carry a soft key
+  // fringe; 80 clears it without touching their gilt, glaze or fruit.
+  ...[
+    CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryDoorFrame,
+    CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth,
+    SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse,
+    SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionCurtain,
+    SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow,
+    ...Object.values(ORCHARD_UPDRAFT_DELIVERY_CANDIDATES).slice(1),
+  ].map((keeper) => [keeper.path, 80] as const),
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],

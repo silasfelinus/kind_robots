@@ -1269,7 +1269,90 @@ export const SKY_SIPHON_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 8 The Curator's Gallery keepers, reviewed in Conductor (CURATORS-GALLERY.yaml).
+export const CURATORS_GALLERY_DELIVERY_CANDIDATES = {
+  curatorsGalleryHalls: {
+    path: `${ROOT}/props/curators-gallery-halls.webp`,
+    job: 84525,
+    image: 290666,
+  },
+  curatorsGalleryDoorFrame: {
+    path: `${ROOT}/props/curators-gallery-door-frame.webp`,
+    job: 84526,
+    image: 290667,
+  },
+  curatorsGalleryPlinth: {
+    path: `${ROOT}/props/curators-gallery-plinth.webp`,
+    job: 84527,
+    image: 290668,
+  },
+  curatorsGalleryStudio: {
+    path: `${ROOT}/props/curators-gallery-restoration-studio.webp`,
+    job: 84528,
+    image: 290669,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// World 8 Spillway Bastion keepers, reviewed in Conductor (SPILLWAY-BASTION.yaml).
+// Undercurator Ewer's idle pose was rejected and is redrawn in
+// SPILLWAY-BASTION-FIXES-1.yaml; until it is reviewed he stays code-drawn.
+export const SPILLWAY_BASTION_DELIVERY_CANDIDATES = {
+  spillwayBastionInterior: {
+    path: `${ROOT}/props/spillway-bastion-interior.webp`,
+    job: 84529,
+    image: 290670,
+  },
+  spillwayBastionGatehouse: {
+    path: `${ROOT}/props/spillway-bastion-gatehouse.webp`,
+    job: 84530,
+    image: 290671,
+  },
+  spillwayBastionCurtain: {
+    path: `${ROOT}/props/spillway-bastion-curtain.webp`,
+    job: 84531,
+    image: 290672,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// Undercurator Ewer's reviewed bow tell. It installs with his redrawn idle
+// pose, so the painted Ewer only appears once both poses are delivered.
+export const SPILLWAY_EWER_DELIVERY_CANDIDATES = {
+  spillwayBastionEwerBow: {
+    path: `${ROOT}/props/spillway-bastion-ewer-bow.webp`,
+    job: 84533,
+    image: 290674,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// Upstream Sky Orchard Updraft keepers, reviewed in Conductor (ORCHARD-UPDRAFT.yaml).
+export const ORCHARD_UPDRAFT_DELIVERY_CANDIDATES = {
+  orchardUpdraftBackdrop: {
+    path: `${ROOT}/props/orchard-updraft-backdrop.webp`,
+    job: 84534,
+    image: 290675,
+  },
+  orchardUpdraftSpringfruit: {
+    path: `${ROOT}/props/orchard-updraft-springfruit.webp`,
+    job: 84535,
+    image: 290676,
+  },
+  orchardUpdraftCloudIsland: {
+    path: `${ROOT}/props/orchard-updraft-cloud-island.webp`,
+    job: 84536,
+    image: 290677,
+  },
+  orchardUpdraftBypassValve: {
+    path: `${ROOT}/props/orchard-updraft-bypass-valve.webp`,
+    job: 84537,
+    image: 290678,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...CURATORS_GALLERY_DELIVERY_CANDIDATES,
+  ...SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  ...SPILLWAY_EWER_DELIVERY_CANDIDATES,
+  ...ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
   ...SKY_SIPHON_DELIVERY_CANDIDATES,
   ...RESERVOIR_DELIVERY_CANDIDATES,
   ...PUMP_ARCHIVES_DELIVERY_CANDIDATES,

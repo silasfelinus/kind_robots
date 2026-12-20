@@ -19,6 +19,9 @@ on:
           - lamplight
           - reservoir
           - siphon
+          - curators-gallery
+          - spillway-bastion
+          - orchard-updraft
           - pagoda
           - bazaar
           - clock-spire

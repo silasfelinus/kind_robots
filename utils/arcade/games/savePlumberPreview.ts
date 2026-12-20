@@ -74,6 +74,16 @@ import {
   chimneyChaseArt,
   skySiphonArt,
   skySiphonInteriorFade,
+  curatorsGalleryArt,
+  curatorsStudioFade,
+  curatorsPlinthSlots,
+  CURATORS_FRAME_OPENING,
+  spillwayBastionArt,
+  spillwayInteriorFade,
+  spillwayGatehouseSlot,
+  orchardUpdraftArt,
+  orchardBackdropFade,
+  orchardCloudSlots,
   skySiphonValveSlot,
   skySiphonWindowSlots,
   chimneyBellSlot,
@@ -200,6 +210,7 @@ import {
 import { drawHeroine } from './savePlumberHeroineArt'
 import { PAGODA_BELL_LOFT, STEEPWELL_ARENA } from './savePlumberPagoda'
 import {
+  BASTION_FOOT,
   EWER_BOW,
   EWER_DIZZY,
   EWER_DRIP_REACH,
@@ -14929,6 +14940,23 @@ export class PlumberRun implements ArcadeGameInstance {
     this.ewerContact(boss, prevBottom, boss.y - (low ? 30 : 60))
   }
 
+  /** A springfruit: Orchard Updraft's painted fruit, else the shared prop. */
+  private drawSpringfruitArt(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    squash: number,
+  ) {
+    const orchard =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? orchardUpdraftArt(this.stage.code)?.springfruit
+        : undefined
+    return (
+      (!!orchard && drawSprite(g, orchard, x, y, 18, { squash })) ||
+      drawSprite(g, PLUMBER_ART.prop('springfruit'), x, y, 18, { squash })
+    )
+  }
+
   /** The reversing spillway's warning chevrons and the curtain at its foot. */
   private renderBastion(g: CanvasRenderingContext2D) {
     const flow = this.spillwayFlowDef
@@ -14938,7 +14966,29 @@ export class PlumberRun implements ArcadeGameInstance {
         const now = s === SOLID_BELT_RIGHT ? 1 : -1
         drawFlowWarning(g, span, -now, TILE, this.tick)
       }
-    drawSpillwayCurtain(g, TILE, this.tick)
+    const art =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? spillwayBastionArt(this.stage.code)
+        : null
+    const sheet = art ? keyedSprite(art.curtain) : null
+    if (sheet) {
+      // The painted water sheet covers the curtain's tiles, hiding the Gear
+      // ledge behind it; streaks keep it falling.
+      const c = BASTION_FOOT.curtain
+      const x = c.from * TILE
+      const w = (c.to - c.from + 1) * TILE
+      const top = c.top * TILE
+      const h = (c.bottom - c.top + 1) * TILE
+      g.save()
+      g.globalAlpha *= 0.85
+      g.drawImage(sheet.canvas, x - 4, top, w + 8, h + 4)
+      g.restore()
+      g.fillStyle = 'rgba(232, 248, 255, 0.4)'
+      for (let i = 0; i < w; i += 9) {
+        const fall = (this.tick * 3 + i * 11) % h
+        g.fillRect(x + i + 2, top + fall, 2, 16)
+      }
+    } else drawSpillwayCurtain(g, TILE, this.tick)
   }
 
   /** Undercurator Ewer, his drips, notes, echoes and the trick he plays. */
@@ -14951,18 +15001,34 @@ export class PlumberRun implements ArcadeGameInstance {
         : telling && !trick
           ? Math.sin(((EWER_BOW - boss.timer) / EWER_BOW) * Math.PI)
           : 0
-    drawEwer(g, {
-      x: boss.x,
-      y: boss.y,
-      dir: boss.dir,
-      bow,
-      low:
-        boss.state === 'burst' &&
-        (trick?.trick === 'lunge' || trick?.trick === 'clack'),
-      flash: boss.state === 'hurt' && this.tick % 6 < 3,
-      dizzy: boss.state === 'recover' && this.ewerTrick >= 0,
-      tick: this.tick,
-    })
+    const low =
+      boss.state === 'burst' &&
+      (trick?.trick === 'lunge' || trick?.trick === 'clack')
+    const flash = boss.state === 'hurt' && this.tick % 6 < 3
+    const art =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? spillwayBastionArt(this.stage.code)
+        : null
+    // The painted Ewer needs both delivered poses; until then he is drawn.
+    const idle = art?.ewerIdle ? keyedSprite(art.ewerIdle) : null
+    const bowing = art && idle ? keyedSprite(art.ewerBow) : null
+    if (art && idle && bowing && !flash) {
+      const pose = bow > 0.35 ? art.ewerBow : art.ewerIdle!
+      drawSprite(g, pose, boss.x, boss.y, 66, {
+        flipX: boss.dir < 0,
+        squash: low ? 0.6 : 1,
+      })
+    } else
+      drawEwer(g, {
+        x: boss.x,
+        y: boss.y,
+        dir: boss.dir,
+        bow,
+        low,
+        flash,
+        dizzy: boss.state === 'recover' && this.ewerTrick >= 0,
+        tick: this.tick,
+      })
     if (trick?.trick === 'drip' && this.ewerMarks.length) {
       const x = this.ewerMarks[0]!
       g.fillStyle = telling ? 'rgba(170, 120, 210, 0.8)' : '#b27ad6'
@@ -18289,6 +18355,7 @@ export class PlumberRun implements ArcadeGameInstance {
               (this.camera + W / 2) / TILE,
               this.locked && !!this.boss,
             ) ??
+            curatorsGalleryArt(this.stage.code)?.halls ??
             teahouseArt(this.stage.code)?.halls ??
             bluebellInteriorArt(this.stage.code) ??
             windmillBackdropArt(this.stage.code) ??
@@ -18319,6 +18386,9 @@ export class PlumberRun implements ArcadeGameInstance {
             neonRooftopsFade(this.stage.code, fadeCol) ??
             chimneyRooftopsFade(this.stage.code, fadeCol) ??
             skySiphonInteriorFade(this.stage.code, fadeCol) ??
+            curatorsStudioFade(this.stage.code, fadeCol) ??
+            spillwayInteriorFade(this.stage.code) ??
+            orchardBackdropFade(this.stage.code) ??
             bazaarLanternFade(this.stage.code, fadeCol) ??
             reservoirDamFade(this.stage.code, fadeCol) ??
             teahouseGardenFade(this.stage.code, fadeCol))
@@ -18810,6 +18880,29 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, siphonArt.valve, valve.x, valve.y, valve.h)
       for (const ring of skySiphonWindowSlots())
         drawSprite(g, siphonArt.window, ring.x, ring.y, ring.h)
+    }
+    const galleryArt = painted ? curatorsGalleryArt(this.stage.code) : null
+    if (galleryArt) {
+      // Curator's Gallery: exhibit plinths flank the sculpture hall's
+      // pennant, behind play; the hops and pumpbug cages stay tiles.
+      for (const slot of curatorsPlinthSlots())
+        drawSprite(g, galleryArt.plinth, slot.x, slot.y, slot.h, {
+          alpha: 0.8,
+        })
+    }
+    const bastionArt = painted ? spillwayBastionArt(this.stage.code) : null
+    if (bastionArt) {
+      // Spillway Bastion: the gatehouse arch over the Mid pennant.
+      const arch = spillwayGatehouseSlot()
+      drawSprite(g, bastionArt.gatehouse, arch.x, arch.y, arch.h)
+    }
+    const cloudArt = painted ? orchardUpdraftArt(this.stage.code) : null
+    const cloud = cloudArt ? keyedSprite(cloudArt.cloud) : null
+    if (cloud) {
+      // Orchard Updraft: painted cloud caps on the lowest cloud's slab and
+      // the moon field's pillar; their grass spans the authored tiles.
+      for (const slot of orchardCloudSlots())
+        g.drawImage(cloud.canvas, slot.x, slot.y, slot.w, slot.h)
     }
     const echoPlates = painted ? echoSluiceArt(this.stage.code) : null
     const floodedPlate = echoPlates ? stagePlate(echoPlates.gallery) : null
@@ -19522,12 +19615,18 @@ export class PlumberRun implements ArcadeGameInstance {
     const w = 60
     const h = 44
     const left = x - w / 2
-    const top = y - h - 4
+    const frame =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? keyedSprite(curatorsGalleryArt(this.stage.code)?.frame ?? '')
+        : null
+    const top = y - h - (frame ? 8 : 4)
     g.save()
-    g.fillStyle = '#8a5a22'
-    g.fillRect(left - 5, top - 5, w + 10, h + 10)
-    g.fillStyle = '#e0b04f'
-    g.fillRect(left - 3, top - 3, w + 6, h + 6)
+    if (!frame) {
+      g.fillStyle = '#8a5a22'
+      g.fillRect(left - 5, top - 5, w + 10, h + 10)
+      g.fillStyle = '#e0b04f'
+      g.fillRect(left - 3, top - 3, w + 6, h + 6)
+    }
     const plate = stagePlate(`/save-the-plumber/maps/world-${world}.webp`)
     if (plate && !this.highContrast) g.drawImage(plate, left, top, w, h)
     else {
@@ -19551,6 +19650,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.stroke()
     }
     g.restore()
+    if (frame) this.drawGiltFrame(g, frame, left, top, w, h)
     this.text(
       g,
       downhill ? 'RIVER RUNS DOWN ↓' : 'RIVER RUNS UP ↑',
@@ -19559,6 +19659,41 @@ export class PlumberRun implements ArcadeGameInstance {
       9,
       downhill ? '#b6f1ff' : '#ffb98a',
     )
+  }
+
+  /**
+   * The painted gilt frame round a gallery painting, drawn in nine slices so
+   * its carved corners keep their shape at any painting size.
+   */
+  private drawGiltFrame(
+    g: CanvasRenderingContext2D,
+    frame: { canvas: HTMLCanvasElement; width: number; height: number },
+    left: number,
+    top: number,
+    w: number,
+    h: number,
+  ) {
+    const o = CURATORS_FRAME_OPENING
+    const sx = [0, o.left, 1 - o.right, 1].map((f) => f * frame.width)
+    const sy = [0, o.top, 1 - o.bottom, 1].map((f) => f * frame.height)
+    const edge = 7
+    const dx = [left - edge, left, left + w, left + w + edge]
+    const dy = [top - edge, top, top + h, top + h + edge]
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        if (i === 1 && j === 1) continue
+        g.drawImage(
+          frame.canvas,
+          sx[i]!,
+          sy[j]!,
+          sx[i + 1]! - sx[i]!,
+          sy[j + 1]! - sy[j]!,
+          dx[i]!,
+          dy[j]!,
+          dx[i + 1]! - dx[i]!,
+          dy[j + 1]! - dy[j]!,
+        )
+      }
   }
 
   /** Paint Runs: the flooding paint, its current and the drips off the frames. */
@@ -22935,18 +23070,7 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (spring.harvest !== undefined) {
-        if (
-          !drawSprite(
-            g,
-            PLUMBER_ART.prop('springfruit'),
-            spring.x,
-            spring.y,
-            18,
-            {
-              squash,
-            },
-          )
-        )
+        if (!this.drawSpringfruitArt(g, spring.x, spring.y, squash))
           drawSpringfruit(g, spring.x, spring.y, squash)
         continue
       }
@@ -22961,11 +23085,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const moon of this.fruitMoonPositions()) {
       const squash = moon.squash ? 0.7 : 1
-      if (
-        !drawSprite(g, PLUMBER_ART.prop('springfruit'), moon.x, moon.y, 18, {
-          squash,
-        })
-      )
+      if (!this.drawSpringfruitArt(g, moon.x, moon.y, squash))
         drawSpringfruit(g, moon.x, moon.y, squash)
     }
     const pagoda =
@@ -23329,8 +23449,13 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.secretGoal && this.stormPanelOpen && this.secretExitShown) {
       const { x, y } = this.secretGoal
+      const orchardValve =
+        !this.highContrast && !this.customLevel && !this.endless
+          ? orchardUpdraftArt(this.stage.code)?.valve
+          : undefined
       if (this.galleryWorlds) this.drawServiceLiftPainting(g, x, y)
-      else drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
+      else if (!orchardValve || !drawSprite(g, orchardValve, x, y, 30))
+        drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
       const label = this.secretWheelRequired
         ? this.heldKey?.wheel
           ? '↓ FIT WHEEL'
@@ -25022,11 +25147,7 @@ export class PlumberRun implements ArcadeGameInstance {
         )
         g.stroke()
       }
-      if (
-        !drawSprite(g, PLUMBER_ART.prop('springfruit'), fruit.x, fruit.y, 18, {
-          squash,
-        })
-      )
+      if (!this.drawSpringfruitArt(g, fruit.x, fruit.y, squash))
         drawSpringfruit(g, fruit.x, fruit.y, squash)
     }
     if (this.carrying && this.mode === 'play') {

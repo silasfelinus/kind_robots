@@ -1,0 +1,49 @@
+# Throwaway (checkmate-chaos t-028): screenshots of the new board at three sizes. Never merged; delete after review.
+name: Scratch checkmate board shots
+on:
+  push:
+    branches: [scratch/checkmate-board-shots]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+      NUXT_TELEMETRY_DISABLED: '1'
+      DATABASE_URL: mysql://nobody:nothing@127.0.0.1:3306/none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start the app
+        run: |
+          nohup npx nuxt dev --port 3311 > "$RUNNER_TEMP/nuxt.log" 2>&1 &
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 http://127.0.0.1:3311/play/checkmate-chaos || true)
+            [ "$code" = "200" ] && break
+            sleep 4
+          done
+          echo "page status $code"
+      - name: Capture the board
+        env:
+          OUT: ${{ runner.temp }}/shots
+        run: node utils/scripts/scratchChaosBoardShots.mjs
+      - name: Push captures to scratch output branch
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/shots
+        run: |
+          mkdir -p "$OUT"
+          tail -60 "$RUNNER_TEMP/nuxt.log" > "$OUT/nuxt-tail.log" || true
+          cd "$OUT"
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "checkmate board captures"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:scratch/checkmate-board-shots-out

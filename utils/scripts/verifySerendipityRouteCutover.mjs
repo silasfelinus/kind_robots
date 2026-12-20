@@ -124,10 +124,7 @@ assert.match(channel, /^route: \/admin\/serendipity$/m)
 assert.match(channel, /^requiredRole: ADMIN$/m)
 assert.doesNotMatch(channel, /^route: \/serendipity-voice$/m)
 
-assert.match(
-  component,
-  /<[a-z][a-z0-9]*[^>]*class="text-2xl font-black tracking-tight"[^>]*>Serendipity<\/[a-z][a-z0-9]*>/,
-)
+assert.match(component, /<h1\b[^>]*>\s*\{\{ companionName \}\}\s*<\/h1>/)
 assert.doesNotMatch(component, /components\/pages\/serendipity-voice-page\.vue/)
 
 assert.doesNotMatch(dashboard, /key: 'serendipity'/)

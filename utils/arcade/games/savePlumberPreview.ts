@@ -1138,6 +1138,14 @@ type Waterspout = {
   timer: number
 }
 const GUST = 0.9
+/** Fruit Becomes Moons (sky-2): the moons' orbit and the bounce off one. */
+const MOON_PERIOD = 96
+const MOON_RX = 22
+const MOON_RY = 24
+const MOON_CENTER = 14
+const MOON_REACH = 12
+const MOON_BOUNCE = -8
+const MOON_EASE = 4
 /**
  * The Weathercock (5-f Gondola Keep mid-boss): its tail rattles for
  * WEATHERCOCK_RATTLE ticks (a rattle every WEATHERCOCK_RATTLE_STEP), then it
@@ -2235,6 +2243,11 @@ export class PlumberRun implements ArcadeGameInstance {
   private harvestStartedAt = 0
   private ciderStartedAt = 0
   harvestBounces = 0
+  /** Fruit Becomes Moons: the orbit's height, its target and the bounces. */
+  private moonAnchor = 0
+  private moonTarget = 0
+  private moonSquash = 0
+  moonBounces = 0
   tokensOnMap: Token[] = []
   checkpoints: Checkpoint[] = []
   goal: { x: number; y: number } | null = null
@@ -3833,6 +3846,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.fleetTick = -1
     this.fleetRail = false
     this.harvestBounces = 0
+    this.moonBounces = 0
+    this.moonSquash = 0
     this.ceilingLoopComplete = false
     this.wildwaterCells.clear()
     this.drainedCells.clear()
@@ -7076,6 +7091,7 @@ export class PlumberRun implements ArcadeGameInstance {
           hero.vy +
             GRAVITY *
               this.heroGravity *
+              this.moonGravity *
               (floating || sailing ? FLOAT : 1) *
               (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
@@ -7181,6 +7197,7 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (this.landed) this.landed--
       if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
+      this.updateFruitMoons(prevBottom)
       if (this.ground && !wasGround && this.jumpBuffer) this.startBufferedJump()
     }
     if (this.weightless) {
@@ -8712,6 +8729,73 @@ export class PlumberRun implements ArcadeGameInstance {
         ? Math.max(0, this.midArenaEnd * TILE - W)
         : max
     return Math.max(0, Math.min(max, this.hero.x - W * 0.5 + this.cameraLead))
+  }
+
+  /** Fruit Becomes Moons is on and she is over its field (sky-2). */
+  get fruitMoonsActive(): boolean {
+    const moons = this.wildwaterActive && this.wildwater?.fruitMoons
+    if (!moons) return false
+    const col = Math.floor(this.hero.x / TILE)
+    return col >= moons.from && col <= moons.to
+  }
+
+  /** Low gravity over the moon field while Fruit Becomes Moons lasts. */
+  get moonGravity(): number {
+    return this.fruitMoonsActive ? this.wildwater!.fruitMoons!.gravity : 1
+  }
+
+  /**
+   * The moons, each a springfruit circling her on one orbit. The orbit's
+   * centre rides at her waist over the height she last stood or bounced at,
+   * easing up after a bounce, so a falling heroine meets the moons there.
+   */
+  fruitMoonPositions(): {
+    x: number
+    top: number
+    y: number
+    squash: number
+  }[] {
+    if (!this.fruitMoonsActive) return []
+    const count = this.wildwater!.fruitMoons!.count
+    const turn = (this.tick / MOON_PERIOD) * Math.PI * 2
+    const centre = this.moonAnchor - MOON_CENTER
+    return Array.from({ length: count }, (_, i) => {
+      const angle = turn + (i / count) * Math.PI * 2
+      const y = centre + MOON_RY * Math.sin(angle)
+      return {
+        x: this.hero.x + MOON_RX * Math.cos(angle),
+        y,
+        top: y - 10,
+        squash: this.moonSquash,
+      }
+    })
+  }
+
+  private updateFruitMoons(prevBottom: number) {
+    if (this.moonSquash) this.moonSquash--
+    const hero = this.hero
+    const feet = hero.y + TALL
+    if (!this.fruitMoonsActive) {
+      this.moonAnchor = this.moonTarget = feet
+      return
+    }
+    if (this.ground) this.moonTarget = feet
+    const gap = this.moonTarget - this.moonAnchor
+    this.moonAnchor += Math.max(-MOON_EASE, Math.min(MOON_EASE, gap))
+    if (this.ground || hero.vy <= 0) return
+    for (const moon of this.fruitMoonPositions()) {
+      if (Math.abs(moon.x - hero.x) > MOON_REACH) continue
+      if (prevBottom > moon.top + 1 || feet < moon.top) continue
+      hero.y = moon.top - TALL
+      hero.vy = MOON_BOUNCE
+      this.sprung = true
+      this.riding = null
+      this.moonTarget = moon.top
+      this.moonSquash = 10
+      this.moonBounces++
+      playPlumberCue(this.sound, 'spring')
+      return
+    }
   }
 
   private updateSprings(prevBottom: number) {
@@ -22875,6 +22959,15 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = '#d9a441'
       g.fillRect(spring.x - 9, spring.y - 10 * squash, 18, 10 * squash)
     }
+    for (const moon of this.fruitMoonPositions()) {
+      const squash = moon.squash ? 0.7 : 1
+      if (
+        !drawSprite(g, PLUMBER_ART.prop('springfruit'), moon.x, moon.y, 18, {
+          squash,
+        })
+      )
+        drawSpringfruit(g, moon.x, moon.y, squash)
+    }
     const pagoda =
       !this.customLevel && !this.endless && !this.highContrast
         ? pagodaArt(this.stage.code)
@@ -24408,6 +24501,25 @@ export class PlumberRun implements ArcadeGameInstance {
         (bottom - 3) * TILE,
         10,
         '#99f5ff',
+      )
+    }
+    if (wild.fruitMoons) {
+      const { from, to } = wild.fruitMoons
+      const left = from * TILE
+      const width = (to + 1 - from) * TILE
+      g.fillStyle = 'rgba(255, 240, 200, 0.5)'
+      for (let k = 0; k < 14; k++) {
+        const drift = (k * 71 + this.tick * 0.35) % width
+        const twinkle = (this.tick + k * 9) % 40 < 20 ? 2 : 1
+        g.fillRect(left + drift, 24 + ((k * 37) % 150), twinkle, twinkle)
+      }
+      this.text(
+        g,
+        'FALL ONTO A MOON TO BOUNCE',
+        left + width / 2,
+        9 * TILE,
+        10,
+        '#ffe7a8',
       )
     }
     const tea = this.teaSurface()

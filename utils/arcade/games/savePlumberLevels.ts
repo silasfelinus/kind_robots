@@ -51,6 +51,7 @@
 
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
 import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
 import {
   SIPHON_ROSE_RAILS,
@@ -494,6 +495,13 @@ export type WildwaterDef = {
     rise: number
     cups: { col: number; width: number }[]
   }
+  /**
+   * Fruit Becomes Moons (GEN2-WORLDS.md sky-2 Orchard Updraft): over columns
+   * `from`..`to` gravity drops to `gravity` of normal and `count` springfruit
+   * moons orbit her, circling the height she last stood or bounced at.
+   * Falling onto a moon bounces her, so moon by moon she climbs.
+   */
+  fruitMoons?: { from: number; to: number; gravity: number; count: number }
 }
 
 /**
@@ -15830,6 +15838,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
+  if (code === ORCHARD_UPDRAFT.code) return ORCHARD_UPDRAFT
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15878,6 +15887,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
+  ORCHARD_UPDRAFT.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -15908,6 +15918,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
+  ORCHARD_UPDRAFT.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

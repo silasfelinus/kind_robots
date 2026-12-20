@@ -136,7 +136,11 @@
             </span>
 
             <span class="kr-text-dim-xs-60 block truncate">
-              {{ userStore.isLoggedIn ? userStore.role : 'Not logged in' }}
+              {{
+                userStore.isLoggedIn
+                  ? userStore.roles.join(' + ') || userStore.role
+                  : 'Not logged in'
+              }}
             </span>
           </span>
 
@@ -179,10 +183,11 @@
 
             <span class="min-w-0 flex-1">
               <span class="kr-text-black-xs block truncate">
-                {{ account.label || account.username }}
+                {{ account.username }}
               </span>
 
               <span class="block truncate text-[0.65rem] text-base-content/60">
+                {{ account.label ? `${account.label} · ` : '' }}
                 {{ account.relationship }} ·
                 {{
                   (account.roles?.length ? account.roles : [account.role]).join(

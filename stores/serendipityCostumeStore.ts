@@ -2,11 +2,11 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
-import {
-  type CostumeCandidate,
-  type CostumeCatalog,
-  type CostumeSlot,
-  type EidoverseCostumeSource,
+import type {
+  CostumeCandidate,
+  CostumeCatalog,
+  CostumeSlot,
+  EidoverseCostumeSource,
 } from '@/utils/holodeck/costumeCatalog'
 import {
   createAgentBatch,

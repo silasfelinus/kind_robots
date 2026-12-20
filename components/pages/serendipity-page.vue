@@ -1439,8 +1439,8 @@
       />
       <SerendipityCostumeCatalog
         v-else-if="activePanel === 'costumes' && user.isAdmin"
-        class="min-h-0 flex-1"
         :key="user.user?.id"
+        class="min-h-0 flex-1"
       />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"

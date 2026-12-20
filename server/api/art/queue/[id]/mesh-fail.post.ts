@@ -43,6 +43,8 @@ export default defineEventHandler(async (event) => {
 
     const job = await prisma.artJob.findUnique({ where: { id } })
     const payload = parseArtJobPayload(job?.payload)
+    const storedFailure = payload.meshFailure
+    const storedDelivery = payload.meshDelivery
     if (
       !job ||
       !job.attemptFingerprint?.startsWith(MESH3D_FINGERPRINT_PREFIX) ||
@@ -57,10 +59,10 @@ export default defineEventHandler(async (event) => {
     const repeated =
       job.status === 'FAILED' &&
       job.attempts === attempt &&
-      sameMeshFailure(payload.meshFailure, failure)
+      sameMeshFailure(storedFailure, failure)
     if (!repeated) {
       if (
-        payload.meshDelivery !== undefined ||
+        storedDelivery !== undefined ||
         !meshLeaseOwnerMatches(job, agentId, attempt, Date.now())
       )
         throw createError({

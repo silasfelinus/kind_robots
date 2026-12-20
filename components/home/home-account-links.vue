@@ -47,7 +47,7 @@
 
       <NuxtLink
         v-if="userStore.isAdmin"
-        to="/user-admin"
+        to="/admin/user-admin"
         class="kr-panel flex min-h-32 flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
       >
         <Icon name="kind-icon:users" class="kr-icon-primary-7" />

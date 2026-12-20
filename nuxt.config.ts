@@ -380,6 +380,7 @@ const websiteConfig = defineNuxtConfig({
     '/tzaddikim': { redirect: { to: '/tzaddik-gallery', statusCode: 302 } },
     '/memory': { redirect: { to: '/play/memory', statusCode: 301 } },
     '/wonderlab': { redirect: { to: '/plan', statusCode: 301 } },
+    '/user-admin': { redirect: { to: '/admin/user-admin', statusCode: 302 } },
     '/storymaker': { redirect: { to: '/storybook', statusCode: 301 } },
     '/play/davinci': { redirect: { to: '/storybook', statusCode: 301 } },
     '/taskmaster': { redirect: { to: '/storybook', statusCode: 301 } },

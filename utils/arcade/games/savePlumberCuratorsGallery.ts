@@ -10,6 +10,8 @@ import type { MazeRoom, StageDef } from './savePlumberLevels'
 // visit. The Test is the Long Gallery: four rooms in a row where the
 // curator's velvet ropes rehang the pair as she passes them.
 const FLOOR = 21
+/** The gallery rooms' floor row (the restoration studio's is its own). */
+export const GALLERY_FLOOR = FLOOR
 const CEILING = 7
 
 export const CURATORS_GALLERY_NODE_ID = '8-h'

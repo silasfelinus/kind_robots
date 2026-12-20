@@ -24,6 +24,9 @@ assert.ok(
     'lamplight',
     'reservoir',
     'siphon',
+    'curators-gallery',
+    'spillway-bastion',
+    'orchard-updraft',
   ].includes(batch),
 )
 const root =
@@ -92,7 +95,29 @@ const reservoirAssets = [
   ['reservoir-pump-gallery', 84453, 290633],
   ['reservoir-beached-machinery', 84454, 290634],
 ]
-const assets =
+// World 8 gallery and bastion, and the Upstream Sky orchard (t-084, t-085,
+// t-090): reviewed in conductor CURATORS-GALLERY, SPILLWAY-BASTION and
+// ORCHARD-UPDRAFT.yaml.
+const courseAssets = {
+  'curators-gallery': [
+    ['curators-gallery-halls', 84525, 290666],
+    ['curators-gallery-door-frame', 84526, 290667],
+    ['curators-gallery-plinth', 84527, 290668],
+    ['curators-gallery-restoration-studio', 84528, 290669],
+  ],
+  'spillway-bastion': [
+    ['spillway-bastion-interior', 84529, 290670],
+    ['spillway-bastion-gatehouse', 84530, 290671],
+    ['spillway-bastion-curtain', 84531, 290672],
+  ],
+  'orchard-updraft': [
+    ['orchard-updraft-backdrop', 84534, 290675],
+    ['orchard-updraft-springfruit', 84535, 290676],
+    ['orchard-updraft-cloud-island', 84536, 290677],
+    ['orchard-updraft-bypass-valve', 84537, 290678],
+  ],
+}
+const legacyAssets =
   batch === 'siphon'
     ? siphonAssets
     : batch === 'reservoir'
@@ -142,6 +167,7 @@ const assets =
                                 ['quartz-keep-ledge', 83739, 289847],
                                 ['quartz-keep-bell', 83740, 289848],
                               ]
+const assets = courseAssets[batch] ?? legacyAssets
 await mkdir(root, { recursive: true })
 for (const [name, job, image] of assets) {
   const response = await fetch(origin + '/api/art/queue/' + job, {

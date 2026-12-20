@@ -13,6 +13,9 @@ import {
   LAMPLIGHT_KEEPERS,
   RESERVOIR_DELIVERY_CANDIDATES,
   SKY_SIPHON_DELIVERY_CANDIDATES,
+  CURATORS_GALLERY_DELIVERY_CANDIDATES,
+  SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
@@ -43,10 +46,18 @@ assert.ok(
     'lamplight',
     'reservoir',
     'siphon',
+    'curators-gallery',
+    'spillway-bastion',
+    'orchard-updraft',
   ].includes(batch),
   'Pinned course only',
 )
-const keepers = Object.entries(
+const courseKeepers = {
+  'curators-gallery': CURATORS_GALLERY_DELIVERY_CANDIDATES,
+  'spillway-bastion': SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  'orchard-updraft': ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
+}[batch]
+const legacyKeepers =
   batch === 'siphon'
     ? SKY_SIPHON_DELIVERY_CANDIDATES
     : batch === 'reservoir'
@@ -73,22 +84,26 @@ const keepers = Object.entries(
                           ? LONG_DROP_DELIVERY_CANDIDATES
                           : batch === 'geode-filter'
                             ? GEODE_FILTER_DELIVERY_CANDIDATES
-                            : QUARTZ_KEEP_DELIVERY_CANDIDATES,
-)
+                            : QUARTZ_KEEP_DELIVERY_CANDIDATES
+const keepers = Object.entries(courseKeepers ?? legacyKeepers)
 assert.equal(
   keepers.length,
-  batch === 'lamplight'
-    ? 2
-    : [
-          'laundry',
-          'clock-spire',
-          'bazaar',
-          'pump-archives',
-          'reservoir',
-          'siphon',
-        ].includes(batch)
+  batch === 'spillway-bastion'
+    ? 3
+    : courseKeepers
       ? 4
-      : 5,
+      : batch === 'lamplight'
+        ? 2
+        : [
+              'laundry',
+              'clock-spire',
+              'bazaar',
+              'pump-archives',
+              'reservoir',
+              'siphon',
+            ].includes(batch)
+          ? 4
+          : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

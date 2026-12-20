@@ -19,7 +19,37 @@ const pump = batch === 'pump-archives'
 const lamplight = batch === 'lamplight'
 const reservoir = batch === 'reservoir'
 const siphon = batch === 'siphon'
-const course = siphon
+// t-084, t-085, t-090: the World 8 gallery and bastion and the sky orchard.
+const courseBatches = {
+  'curators-gallery': {
+    course: "The Curator's Gallery",
+    names: [
+      'curators-gallery-halls',
+      'curators-gallery-door-frame',
+      'curators-gallery-plinth',
+      'curators-gallery-restoration-studio',
+    ],
+  },
+  'spillway-bastion': {
+    course: 'Spillway Bastion',
+    names: [
+      'spillway-bastion-interior',
+      'spillway-bastion-gatehouse',
+      'spillway-bastion-curtain',
+    ],
+  },
+  'orchard-updraft': {
+    course: 'Orchard Updraft',
+    names: [
+      'orchard-updraft-backdrop',
+      'orchard-updraft-springfruit',
+      'orchard-updraft-cloud-island',
+      'orchard-updraft-bypass-valve',
+    ],
+  },
+}
+const courseBatch = courseBatches[batch]
+const legacyCourse = siphon
   ? 'The Sky Siphon'
   : reservoir
     ? 'Reservoir Assault'
@@ -44,6 +74,7 @@ const course = siphon
                       : longDrop
                         ? 'The Long Drop'
                         : 'Quartz Keep'
+const course = courseBatch?.course ?? legacyCourse
 const chimneyNames = [
   'chimney-chase-rooftop-backdrop',
   'chimney-chase-bell-roof',
@@ -102,7 +133,7 @@ const reservoirNames = [
   'reservoir-pump-gallery',
   'reservoir-beached-machinery',
 ]
-const names = siphon
+const legacyNames = siphon
   ? siphonNames
   : reservoir
     ? reservoirNames
@@ -145,33 +176,36 @@ const names = siphon
                             'quartz-keep-ledge',
                             'quartz-keep-bell',
                           ]
-const shots = bazaar
-  ? [
-      { name: 'bazaar-lantern-row' },
-      { name: 'bazaar-trade-stalls', label: 'MID · GURGLE' },
-      { name: 'bazaar-drain-grate', label: 'REFUSED ALL' },
-      { name: 'bazaar-folded-stall', label: 'MARKET FOLDS UP' },
-    ]
-  : longDrop ||
-      neon ||
-      chimney ||
-      tea ||
-      laundry ||
-      clock ||
-      pagoda ||
-      pump ||
-      lamplight ||
-      reservoir ||
-      siphon
-    ? names.map((name) => ({ name }))
-    : [
-        { name: 'quartz-keep-backdrop' },
-        { name: 'quartz-keep-cutting-room' },
-        { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
-        { name: 'quartz-keep-ledge' },
-        { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
-        { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
+const names = courseBatch?.names ?? legacyNames
+const shots = courseBatch
+  ? names.map((name) => ({ name }))
+  : bazaar
+    ? [
+        { name: 'bazaar-lantern-row' },
+        { name: 'bazaar-trade-stalls', label: 'MID · GURGLE' },
+        { name: 'bazaar-drain-grate', label: 'REFUSED ALL' },
+        { name: 'bazaar-folded-stall', label: 'MARKET FOLDS UP' },
       ]
+    : longDrop ||
+        neon ||
+        chimney ||
+        tea ||
+        laundry ||
+        clock ||
+        pagoda ||
+        pump ||
+        lamplight ||
+        reservoir ||
+        siphon
+      ? names.map((name) => ({ name }))
+      : [
+          { name: 'quartz-keep-backdrop' },
+          { name: 'quartz-keep-cutting-room' },
+          { name: 'quartz-keep-warden', cue: 'TILT · ECHO COMING' },
+          { name: 'quartz-keep-ledge' },
+          { name: 'quartz-keep-bell', peal: 'low', cue: 'LOW RING · JUMP' },
+          { name: 'quartz-keep-bell', peal: 'high', cue: 'HIGH RING · DUCK' },
+        ]
 const sourceDir =
   process.env.PLUMBER_ART_ORIGINALS ?? process.env.PLUMBER_QUARTZ_KEEP_ORIGINALS
 const output =
@@ -225,7 +259,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -314,6 +348,54 @@ try {
             .filter((entry) => !entry.demo)
             .at(-1).game
           game.mode = 'map'
+          const node = name.startsWith('curators-gallery-')
+            ? '8-h'
+            : name.startsWith('spillway-bastion-')
+              ? '8-f'
+              : name.startsWith('orchard-updraft-')
+                ? 'sky-2'
+                : null
+          if (node) {
+            // savePlumberCuratorsGallery.ts: 224-column rooms on floor row 21
+            // with the left door painting at column 5, the sculpture hall's
+            // pennant at 1008 and the restoration studio from 2688 (floor 20).
+            // savePlumberSpillwayBastion.ts: the start floor (row 21), the
+            // gatehouse pennant (175, floor 11) and the curtain over 287-292
+            // at the foot (floor 19). savePlumberOrchardUpdraft.ts: the start
+            // bank (row 17), the Gear springfruit's island (row 17), the
+            // lowest cloud's slab (380-394, top 17) and the Bypass Valve on
+            // the ledge beneath it (386, row 22).
+            game.mapNodeId = node
+            game.mapWalk = null
+            game.mapRevealTimer = 0
+            game.updateMap({ pressed: { a: true }, held: {} })
+            if (game.stage?.code !== node)
+              throw new Error('Incorrect course fixture')
+            game.mode = 'play'
+            game.update = () => {}
+            game.highContrast = false
+            game.foes = []
+            const [col, row] = {
+              'curators-gallery-halls': [112, 21],
+              'curators-gallery-door-frame': [12, 21],
+              'curators-gallery-plinth': [1008, 21],
+              'curators-gallery-restoration-studio': [2698, 20],
+              'spillway-bastion-interior': [12, 21],
+              'spillway-bastion-gatehouse': [175, 11],
+              'spillway-bastion-curtain': [296, 19],
+              'orchard-updraft-backdrop': [20, 17],
+              'orchard-updraft-springfruit': [540, 17],
+              'orchard-updraft-cloud-island': [387, 17],
+              'orchard-updraft-bypass-valve': [383, 22],
+            }[name]
+            game.hero.x = (col + 0.5) * 16
+            game.hero.y = row * 16 - 20
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__quartzDraws = {}
+            window.__quartzLabels.clear()
+            return
+          }
           const drop = name.startsWith('long-drop-')
           const neon = name.startsWith('neon-tiles-')
           const chimney = name.startsWith('chimney-chase-')

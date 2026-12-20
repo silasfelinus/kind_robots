@@ -62,29 +62,29 @@
 
     <ul
       v-else-if="summary?.groups.length"
-      class="grid h-[clamp(12rem,30dvh,20rem)] min-w-0 snap-x auto-cols-max grid-flow-col gap-2 overflow-x-auto overflow-y-hidden pb-1"
+      class="flex min-w-0 snap-x items-stretch gap-2 overflow-x-auto pb-1"
     >
       <li
         v-for="group in summary?.groups ?? []"
         :key="group.name"
-        class="flex h-full w-[calc(100vw-5rem)] min-w-0 snap-start overflow-hidden rounded-2xl border border-base-300 bg-base-200/30 sm:w-auto"
+        class="flex w-full max-w-md shrink-0 snap-start overflow-hidden rounded-2xl border border-base-300 bg-base-200/30"
       >
         <div
-          class="relative aspect-square h-full max-w-[50%] shrink-0 overflow-hidden bg-base-200 sm:max-w-none"
+          class="relative w-1/3 shrink-0 overflow-hidden bg-base-200 sm:w-2/5"
         >
           <img
             v-if="previewSrc(group)"
             :key="group.preview?.version"
             :src="previewSrc(group)"
             :alt="`Latest completed image for ${group.name}`"
-            class="h-full w-full object-contain"
+            class="absolute inset-0 h-full w-full object-contain"
             loading="lazy"
             data-missing-image-report="false"
             @error="markPreviewFailed(group)"
           />
           <div
             v-else
-            class="flex h-full flex-col items-center justify-center gap-1 p-2 text-center text-xs text-base-content/60"
+            class="absolute inset-0 flex flex-col items-center justify-center gap-1 p-2 text-center text-xs text-base-content/60"
           >
             <icon name="kind-icon:image" class="text-3xl" />
             {{
@@ -99,9 +99,7 @@
           </span>
         </div>
 
-        <div
-          class="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5 sm:w-48 sm:flex-none"
-        >
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5 p-2.5">
           <span
             class="line-clamp-2 break-words text-sm font-black"
             :title="group.name"
@@ -124,7 +122,7 @@
               v-for="preset in presets"
               :key="preset.label"
               type="button"
-              class="kr-btn-xs-2xl justify-between"
+              class="btn btn-sm min-h-9 justify-between rounded-2xl"
               :class="preset.className"
               :disabled="isBusy(group.name) || isAt(group, preset.priority)"
               :title="`Set all ${group.count} pending ${group.name} jobs to priority ${preset.priority}`"
@@ -174,8 +172,6 @@ import { useArtJobStore } from '@/stores/artJobStore'
 import { useUserStore } from '@/stores/userStore'
 import { useArtJobPriorityStore } from '@/stores/artJobPriorityStore'
 import {
-  BACK_OF_QUEUE_PRIORITY,
-  FRONT_OF_QUEUE_PRIORITY,
   MAX_ART_JOB_PRIORITY,
   MIN_ART_JOB_PRIORITY,
   NORMAL_QUEUE_PRIORITY,
@@ -196,13 +192,13 @@ const drafts = reactive<Record<string, string | number>>({})
 const presets = [
   {
     label: 'Highest',
-    priority: FRONT_OF_QUEUE_PRIORITY,
+    priority: MAX_ART_JOB_PRIORITY,
     className: 'btn-success',
   },
   { label: 'Normal', priority: NORMAL_QUEUE_PRIORITY, className: 'btn-ghost' },
   {
     label: 'Lowest',
-    priority: BACK_OF_QUEUE_PRIORITY,
+    priority: MIN_ART_JOB_PRIORITY,
     className: 'btn-warning',
   },
 ]

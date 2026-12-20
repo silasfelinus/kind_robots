@@ -18,6 +18,7 @@ export default defineEventHandler(async (event) => {
         name: true,
         email: true,
         Role: true,
+        UserRoles: { select: { role: true } },
         emailVerified: true,
         showMature: true,
         isPublic: true,
@@ -34,7 +35,19 @@ export default defineEventHandler(async (event) => {
       },
     })
 
-    return { success: true, message: 'Roster loaded.', data: users }
+    return {
+      success: true,
+      message: 'Roster loaded.',
+      data: users.map(({ UserRoles, ...user }) => ({
+        ...user,
+        roles: [
+          user.Role,
+          ...UserRoles.map((entry) => entry.role).filter(
+            (role) => role !== user.Role,
+          ),
+        ],
+      })),
+    }
   } catch (err) {
     const handled = errorHandler(err)
     event.node.res.statusCode = handled.statusCode || 500

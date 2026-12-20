@@ -55,7 +55,7 @@ function parseAccounts(value: string | null): ManagedLogin[] {
       return []
     }
 
-    return parsed.filter((account): account is ManagedLogin => {
+    const accounts = parsed.filter((account): account is ManagedLogin => {
       return (
         typeof account === 'object' &&
         account !== null &&
@@ -66,6 +66,10 @@ function parseAccounts(value: string | null): ManagedLogin[] {
         account.token.trim().length > 0
       )
     })
+    for (const account of accounts) {
+      if (account.label === 'admin login-as') delete account.label
+    }
+    return accounts
   } catch {
     return []
   }

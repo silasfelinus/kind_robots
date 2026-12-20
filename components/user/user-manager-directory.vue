@@ -49,7 +49,7 @@
         <thead>
           <tr>
             <th>User</th>
-            <th>Role</th>
+            <th>Roles</th>
             <th>Email</th>
             <th class="text-center">Mature</th>
             <th class="text-center">Restricted</th>
@@ -81,14 +81,14 @@
               </div>
             </td>
             <td>
-              <select
-                class="select select-bordered select-xs rounded-lg bg-base-200"
-                :value="u.Role"
+              <button
+                class="btn btn-outline btn-sm h-auto min-h-9 whitespace-normal rounded-lg"
                 :disabled="store.isSaving"
-                @change="onRole(u.id, $event)"
+                :aria-label="`Edit roles for ${u.username}`"
+                @click="openRoles(u)"
               >
-                <option v-for="r in ROLES" :key="r" :value="r">{{ r }}</option>
-              </select>
+                {{ (u.roles ?? [u.Role]).join(' + ') }}
+              </button>
             </td>
             <td>
               <div class="flex items-center gap-1 text-sm">
@@ -181,13 +181,8 @@
             placeholder="password (optional, min 8)"
             class="kr-input-rounded-xl bg-base-200"
           />
+          <user-role-picker v-model="createForm.roles" :options="ROLES" />
           <div class="flex items-center gap-3">
-            <select
-              v-model="createForm.Role"
-              class="select select-bordered rounded-xl bg-base-200"
-            >
-              <option v-for="r in ROLES" :key="r" :value="r">{{ r }}</option>
-            </select>
             <label class="label cursor-pointer gap-2">
               <span class="label-text">Mature</span>
               <input
@@ -207,6 +202,27 @@
             @click="onCreate"
           >
             Create
+          </button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <dialog ref="rolesDialog" class="modal">
+      <div class="modal-box rounded-2xl">
+        <h3 class="kr-text-black-lg mb-3">
+          Edit roles for {{ roleTarget?.username }}
+        </h3>
+        <user-role-picker v-model="roleDraft" :options="ROLES" />
+        <p v-if="roleError" class="kr-text-error-sm mt-2">{{ roleError }}</p>
+        <div class="modal-action">
+          <button class="kr-btn-ghost-md" @click="closeRoles">Cancel</button>
+          <button
+            class="kr-btn-primary-md"
+            :disabled="store.isSaving || !roleDraft.length"
+            @click="saveRoles"
+          >
+            Save roles
           </button>
         </div>
       </div>
@@ -264,12 +280,16 @@ const store = useUserAdminStore()
 
 const createDialog = ref<HTMLDialogElement>()
 const passwordDialog = ref<HTMLDialogElement>()
+const rolesDialog = ref<HTMLDialogElement>()
+const roleTarget = ref<AdminUser | null>(null)
+const roleDraft = ref<string[]>([])
+const roleError = ref('')
 
 const createForm = reactive({
   username: '',
   email: '',
   password: '',
-  Role: 'USER',
+  roles: ['USER'],
   showMature: false,
 })
 const createError = ref('')
@@ -280,8 +300,25 @@ const pwError = ref('')
 
 onMounted(() => store.loadRoster())
 
-function onRole(userId: number, evt: Event) {
-  store.updateAdmin(userId, { Role: (evt.target as HTMLSelectElement).value })
+function openRoles(user: AdminUser) {
+  roleTarget.value = user
+  roleDraft.value = [...new Set([user.Role, ...(user.roles ?? [])])]
+  roleError.value = ''
+  rolesDialog.value?.showModal()
+}
+
+function closeRoles() {
+  rolesDialog.value?.close()
+}
+
+async function saveRoles() {
+  if (!roleTarget.value || !roleDraft.value.length) return
+  roleError.value = ''
+  const res = await store.updateAdmin(roleTarget.value.id, {
+    roles: roleDraft.value,
+  })
+  if (res.success) closeRoles()
+  else roleError.value = res.message
 }
 function onMature(userId: number, evt: Event) {
   store.updateAdmin(userId, {
@@ -313,7 +350,7 @@ function openCreate() {
     username: '',
     email: '',
     password: '',
-    Role: 'USER',
+    roles: ['USER'],
     showMature: false,
   })
   createDialog.value?.showModal()
@@ -327,7 +364,7 @@ async function onCreate() {
     username: createForm.username.trim(),
     email: createForm.email.trim() || undefined,
     password: createForm.password || undefined,
-    Role: createForm.Role,
+    roles: createForm.roles,
     showMature: createForm.showMature,
   })
   if (res.success) closeCreate()

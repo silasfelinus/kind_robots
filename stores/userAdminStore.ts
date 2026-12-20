@@ -24,6 +24,7 @@ export type AdminUser = {
   name?: string | null
   email?: string | null
   Role: string
+  roles: string[]
   emailVerified?: string | Date | null
   showMature: boolean
   isPublic: boolean
@@ -55,7 +56,10 @@ export const useUserAdminStore = defineStore('userAdminStore', () => {
   const filtered = computed(() => {
     const q = search.value.trim().toLowerCase()
     return roster.value.filter((u) => {
-      if (roleFilter.value !== 'ALL' && u.Role !== roleFilter.value)
+      if (
+        roleFilter.value !== 'ALL' &&
+        !(u.roles ?? [u.Role]).includes(roleFilter.value)
+      )
         return false
       if (!q) return true
       return (
@@ -124,7 +128,7 @@ export const useUserAdminStore = defineStore('userAdminStore', () => {
     username: string
     email?: string
     password?: string
-    Role?: string
+    roles?: string[]
     showMature?: boolean
   }): Promise<Result> {
     const res = await act<AdminUser>(
@@ -211,7 +215,6 @@ export const useUserAdminStore = defineStore('userAdminStore', () => {
       avatarImage: res.data.user.avatarImage,
       artImageId: res.data.user.artImageId,
       relationship: 'testing',
-      label: 'admin login-as',
     })
 
     const switched = await loginManager.switchToAccount(res.data.user.id)

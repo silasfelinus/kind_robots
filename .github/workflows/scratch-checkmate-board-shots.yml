@@ -23,13 +23,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Start the app
         run: |
-          nohup npx nuxt dev --port 3311 > "$RUNNER_TEMP/nuxt.log" 2>&1 &
+          NODE_OPTIONS=--max-old-space-size=10240 nohup npx nuxt dev --port 3311 > "$RUNNER_TEMP/nuxt.log" 2>&1 &
           for i in $(seq 1 90); do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 http://127.0.0.1:3311/play/checkmate-chaos || true)
             [ "$code" = "200" ] && break
             sleep 4
           done
           echo "page status $code"
+          [ "$code" = "200" ]
       - name: Capture the board
         env:
           OUT: ${{ runner.temp }}/shots

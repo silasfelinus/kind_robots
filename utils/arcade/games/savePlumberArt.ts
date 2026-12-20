@@ -297,7 +297,7 @@ export const CURATORS_FRAME_OPENING = {
 
 /** The restoration studio fades in over the gallery halls; its painted
  * ladder and easels stay a backdrop behind the authored ledges. */
-export const CURATORS_STUDIO_ALPHA = 0.7
+export const CURATORS_STUDIO_ALPHA = 0.55
 
 export function curatorsStudioFade(code: string, col: number) {
   if (code !== CURATORS_GALLERY_NODE_ID) return null
@@ -336,7 +336,7 @@ export function spillwayBastionArt(code: string) {
 
 /** The bastion interior draws faded over the World 8 sky so its painted
  * ledge and weir steps never read as platforms. */
-export const SPILLWAY_INTERIOR_ALPHA = 0.7
+export const SPILLWAY_INTERIOR_ALPHA = 0.6
 
 export function spillwayInteriorFade(code: string) {
   return code === SPILLWAY_BASTION_NODE_ID
@@ -2871,10 +2871,12 @@ const KEY_TOLERANCE = new Map<string, number>([
     CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryDoorFrame,
     CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth,
     SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse,
-    SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionCurtain,
     SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow,
     ...Object.values(ORCHARD_UPDRAFT_DELIVERY_CANDIDATES).slice(1),
   ].map((keeper) => [keeper.path, 80] as const),
+  // The curtain's foam spray is blended into the key colour; 160 clears the
+  // purple haze and keeps the pale water.
+  [SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionCurtain.path, 160],
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],

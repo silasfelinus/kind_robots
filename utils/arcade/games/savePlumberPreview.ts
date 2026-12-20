@@ -19481,7 +19481,9 @@ export class PlumberRun implements ArcadeGameInstance {
           this.drawGalleryPainting(g, x, y, index, side)
         else drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
-        this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
+        // A gallery painting stands taller, so its door cue sits above it.
+        const cue = ceiling ? 58 : this.galleryWorlds ? -86 : -52
+        this.text(g, '↓ DOOR', x, y + cue, 11)
         if (this.innWindows.length)
           this.renderInnVane(g, x, y - 70, this.innVaneNow(index))
         if (this.humHall) this.renderHumDoor(g, x, y - 70, index, side)
@@ -19655,7 +19657,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g,
       downhill ? 'RIVER RUNS DOWN ↓' : 'RIVER RUNS UP ↑',
       x,
-      top - 10,
+      top - 14,
       9,
       downhill ? '#b6f1ff' : '#ffb98a',
     )

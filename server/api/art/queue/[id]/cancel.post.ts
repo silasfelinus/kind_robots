@@ -9,6 +9,7 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
 import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
+import { parseArtJobPayload } from '~/server/utils/artJobPayload'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
 
@@ -46,6 +47,50 @@ export default defineEventHandler(async (event) => {
     }
 
     if (isMesh3dArtJobPayload(job.payload)) {
+      // A mesh whose relay gave up ("blocked") holds the only GPU slot and
+      // stops every other art job. It has no delivery to reconcile, so an
+      // admin may fail it to free the queue. The relay keeps its own local
+      // reservation until that file is removed and the relay restarted.
+      const progress = (
+        parseArtJobPayload(job.payload) as {
+          meshProgress?: { stage?: unknown; attempt?: unknown }
+        }
+      ).meshProgress
+      if (
+        job.status === 'RUNNING' &&
+        progress?.stage === 'blocked' &&
+        progress.attempt === job.attempts
+      ) {
+        const failed = await prisma.artJob.updateMany({
+          where: {
+            id,
+            status: 'RUNNING',
+            attempts: job.attempts,
+            payload: job.payload,
+            artImageId: null,
+          },
+          data: {
+            status: 'FAILED',
+            claimedAt: null,
+            claimedBy: null,
+            error: `Blocked mesh attempt released by admin. ${reason}`.slice(
+              0,
+              4000,
+            ),
+          },
+        })
+        if (failed.count !== 1)
+          throw createError({
+            statusCode: 409,
+            message: 'Mesh job changed; refresh.',
+          })
+        return {
+          success: true,
+          message: 'Blocked mesh attempt failed; the art queue is free.',
+          data: { job: await prisma.artJob.findUnique({ where: { id } }) },
+          statusCode: 200,
+        }
+      }
       if (job.status !== 'PENDING')
         throw createError({
           statusCode: 409,

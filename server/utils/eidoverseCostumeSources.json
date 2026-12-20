@@ -1,0 +1,664 @@
+{
+  "repository": "https://github.com/anima-research/eidoverse-video",
+  "treeSha": "8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5",
+  "entries": [
+    {
+      "path": "eidoverse/assets/animations/cheer.vrma",
+      "sha": "3c9f7fe8ca9f8157eeceb2d83040c2802ca9819d",
+      "kind": "vrma",
+      "bytes": 1980240,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/climbLadder.vrma",
+      "sha": "9e7cd6d147408be3bb2c547d6031735339eca53a",
+      "kind": "vrma",
+      "bytes": 1937728,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/climbLedge.vrma",
+      "sha": "de86e17b67bc7f88bfa94a77dc3f94610348984b",
+      "kind": "vrma",
+      "bytes": 2001124,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/climbWallDown.vrma",
+      "sha": "093893c0ddaa3a39b786ae25490eb50f8560a73d",
+      "kind": "vrma",
+      "bytes": 1962704,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/climbWallUp.vrma",
+      "sha": "0b728be695834d188eaa292727dbbebc6926b3f9",
+      "kind": "vrma",
+      "bytes": 1962704,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/crazy.vrma",
+      "sha": "772e7111dee04d80adbbe8119cc80fa92c86de39",
+      "kind": "vrma",
+      "bytes": 2024892,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/dance.vrma",
+      "sha": "e4e9b460fad2b46f45395a245f6b7b65107d18e5",
+      "kind": "vrma",
+      "bytes": 2187752,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/fallIdle.vrma",
+      "sha": "2db3a52128222f3cf2885877275745eaca27ddfb",
+      "kind": "vrma",
+      "bytes": 1936084,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/fallLand.vrma",
+      "sha": "e8ae019d3a5f645053cc8ceead52b36ed6a7aec8",
+      "kind": "vrma",
+      "bytes": 1943584,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/fist.vrma",
+      "sha": "c625e40c878f8ee62fa091016cfd2e6a1e8bbfdc",
+      "kind": "vrma",
+      "bytes": 1972232,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/idle.vrma",
+      "sha": "536a797510bb32f3eb1c8f344dd214ac0acbe737",
+      "kind": "vrma",
+      "bytes": 2042700,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/jump.vrma",
+      "sha": "e4f71c129aa765de2ff1ad73f055c99f209d010b",
+      "kind": "vrma",
+      "bytes": 1960216,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/raise.vrma",
+      "sha": "79fc831a2ca62c1e3859b62904fcd1b21bd8d39f",
+      "kind": "vrma",
+      "bytes": 2005364,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/reach.vrma",
+      "sha": "11ed97eb7dc7225f19a08a51c4a23fdcb6a75dc1",
+      "kind": "vrma",
+      "bytes": 2004484,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/run.vrma",
+      "sha": "564c7328b3705a3cf98dab75a7ada3131ebff937",
+      "kind": "vrma",
+      "bytes": 1936564,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/salute.vrma",
+      "sha": "691a805d10118adde1e1859c4864987e4fdf144e",
+      "kind": "vrma",
+      "bytes": 1980764,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/sit_laying_on_ground.vrma",
+      "sha": "1d04b0a40aa824214163f10702be047a08ed2366",
+      "kind": "vrma",
+      "bytes": 1582408,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/sit_to_stand.vrma",
+      "sha": "3d283298326ac0562b5d1e2124f5ea0c1cfd1036",
+      "kind": "vrma",
+      "bytes": 1419432,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/sitting_nervous_arm_rub_chair.vrma",
+      "sha": "4d54190858ea2aedf02f5b6eb1f5c68af7098ceb",
+      "kind": "vrma",
+      "bytes": 2081848,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/sitting_normal_chair.vrma",
+      "sha": "55960d2e40f35b3de1fbff197153596f4bc727a1",
+      "kind": "vrma",
+      "bytes": 1516244,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/sitting_on_ground.vrma",
+      "sha": "a6d20e2320e3ad33256e2b21793decb46ebba4d1",
+      "kind": "vrma",
+      "bytes": 1594308,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/stairsDown.vrma",
+      "sha": "cd955d5285fefcbdebf2cf069e08359d3a70b1dc",
+      "kind": "vrma",
+      "bytes": 2293164,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/stairsRunDown.vrma",
+      "sha": "cc30d3eb41edc65e4475315521412df62a1709e5",
+      "kind": "vrma",
+      "bytes": 1930608,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/stairsRunUp.vrma",
+      "sha": "0d0021c25f663494a167791fbb94ae7c8023829d",
+      "kind": "vrma",
+      "bytes": 1934884,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/stairsUp.vrma",
+      "sha": "492ab38484d97aff5122256d76ccd388842f8867",
+      "kind": "vrma",
+      "bytes": 1950176,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/stand_to_sit.vrma",
+      "sha": "09e55f3cc985c2c32e0564149f01b5d0cade8263",
+      "kind": "vrma",
+      "bytes": 1418608,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/talk.vrma",
+      "sha": "c3b261848a805e8623e8d4006f7ce80b8e0c43e1",
+      "kind": "vrma",
+      "bytes": 2131780,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/turnLeft.vrma",
+      "sha": "f55aeb7a8c3cac457806f690c9af031c6952c3e5",
+      "kind": "vrma",
+      "bytes": 1941664,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/turnRight.vrma",
+      "sha": "9b285ef87ad8d9bf983d55cd1e9566d324fb12b5",
+      "kind": "vrma",
+      "bytes": 1943332,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/vault.vrma",
+      "sha": "5783fe2c95ce6876b2daaba33736d6bfdaafd111",
+      "kind": "vrma",
+      "bytes": 1992720,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/animations/walk.vrma",
+      "sha": "d7c63ef5a3004f43e67920898790a21e8eed99e6",
+      "kind": "vrma",
+      "bytes": 1942512,
+      "status": "review-before-import"
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_concrete_rebar_chunk.glb",
+      "sha": "a5cf83d9015e8e5b66b729e8e4551116dc328497",
+      "kind": "glb",
+      "bytes": 7579452,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_building_collapse.glb",
+      "sha": "39d6dbe70ebe4c24404d3041e4a1da5f80ee7c36",
+      "kind": "glb",
+      "bytes": 16595132,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_ruins.glb",
+      "sha": "012b4ec06046242c112202a4af4cda25e4f5773f",
+      "kind": "glb",
+      "bytes": 24796616,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_streetlight_lamp_light_street.glb",
+      "sha": "ab968df38a1b4c507c2843a430295298c7160325",
+      "kind": "glb",
+      "bytes": 10615500,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_scifi_cyberpunk_destroyed_rubble_debris_pile.glb",
+      "sha": "e372905cc95a759e79448106e6a2bdc46b4a1b81",
+      "kind": "glb",
+      "bytes": 12594560,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/bagger_288_bucketwheel_excavator_mining_extraction.glb",
+      "sha": "17bf24f95790a21b398bd820bd7a643ce2dee6c3",
+      "kind": "glb",
+      "bytes": 26475984,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/cactus_wren_bird_animated_desert_songbird_calling_hopping_walking.glb",
+      "sha": "4409730a3d863c26f946a3baaf1e87516eef6fe7",
+      "kind": "glb",
+      "bytes": 12167256,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_row_of_four_4_columns.glb",
+      "sha": "0c919e395a99a5cd9472833485abbfb489657bc8",
+      "kind": "glb",
+      "bytes": 93821508,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_single_column.glb",
+      "sha": "b06c022093602c9754b1953fa191822e6db93dcc",
+      "kind": "glb",
+      "bytes": 56491092,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/corn_cob_low.glb",
+      "sha": "ab2606e4cd438712dbc54c396016e72bf350e5b7",
+      "kind": "glb",
+      "bytes": 7956,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_blue.glb",
+      "sha": "a7656d382483526a6164156cd616f65ac2c7b801",
+      "kind": "glb",
+      "bytes": 7399928,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_green.glb",
+      "sha": "ffa3ca2f374a5cd428143571dc24ec6687be2cbf",
+      "kind": "glb",
+      "bytes": 7440940,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_red.glb",
+      "sha": "3475f4c946b0d319411755755a4c13f137c8abc2",
+      "kind": "glb",
+      "bytes": 7444404,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_yellow.glb",
+      "sha": "25f5c0b1c0192ad2bee00fc19b97543c1e00dbbe",
+      "kind": "glb",
+      "bytes": 7404344,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/crow_bird_animated_corvid_raven_black_cawing_flying_walking.glb",
+      "sha": "66a9bb5814c855a907c999db90999268d018d7bb",
+      "kind": "glb",
+      "bytes": 2949752,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/cult_shoes_nike_sneakers_heavens_gate_creepy_footwear_cultism_dark_sad.glb",
+      "sha": "878ea31d1a15a73361ed83f4d89fcee2485e148e",
+      "kind": "glb",
+      "bytes": 12499572,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/cyberpunk_scifi_apocalyptic_burnt_destroyed_damaged_car.glb",
+      "sha": "a2be3aca5b359ee1db36e8312c98b451171f6788",
+      "kind": "glb",
+      "bytes": 16608348,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_brain_cybernetic_implant_neuralink_cyberbrain_organ.glb",
+      "sha": "2635f6d8e1a04601c888f506a96c837911df060c",
+      "kind": "glb",
+      "bytes": 49890344,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_heart_cybernetic_implant_cyberheart_organ.glb",
+      "sha": "d1910529b26267bd2d2fcefb058aa2b6024ab8c5",
+      "kind": "glb",
+      "bytes": 46520376,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/destroyed_apocalptic_burnt_derelict_damaged_car.glb",
+      "sha": "cdfac21ff9eef8e75e17a82163c69aadb71b8f99",
+      "kind": "glb",
+      "bytes": 17212456,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sphere_orb.glb",
+      "sha": "906e9f499abcec331e0d854840aa7937742a59bc",
+      "kind": "glb",
+      "bytes": 4596764,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_dark.glb",
+      "sha": "4db2db5d9a1fea568e6b9a9d575f5f30ad7689a2",
+      "kind": "glb",
+      "bytes": 33047592,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_light.glb",
+      "sha": "d6c70d707cba1951ccb566f5547a1b782e87de34",
+      "kind": "glb",
+      "bytes": 34564896,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_blue_vehicle_generic.glb",
+      "sha": "d70ff8341ab0d30e9162645a57f0f0f09c1d96e2",
+      "kind": "glb",
+      "bytes": 8505256,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_green_vehicle_generic.glb",
+      "sha": "077bb39b06193c7ad9a864f78fbabccc1bae0f9f",
+      "kind": "glb",
+      "bytes": 8314844,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_grey_vehicle_generic.glb",
+      "sha": "d6b40e742b225117e1078b83f74a62f6c66830b3",
+      "kind": "glb",
+      "bytes": 8527516,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_red_vehicle_generic.glb",
+      "sha": "45b16d2e09794010821b10ab63ad6d70d6aad350",
+      "kind": "glb",
+      "bytes": 7880464,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/oil_fluid_drilling_rig_excavator_mining_extraction_industrial_platform.glb",
+      "sha": "cda64163c30d8d6f43d0ac01a60d4e3ae157b8b2",
+      "kind": "glb",
+      "bytes": 55052284,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/palm_date_tree_tropical_deseert_oasis_plant.glb",
+      "sha": "53a905e31f176cdf0676c1a3509187ebbf5acd06",
+      "kind": "glb",
+      "bytes": 10412516,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/parking_meter_electronic_street_blade_runner_cyberpunk.glb",
+      "sha": "15fde9447ef3d13ceca96ec5f2eded0ed98247d6",
+      "kind": "glb",
+      "bytes": 5539736,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scif_cyberpunk_crt_retro_computer_monitor_screen_keyboard_tower.glb",
+      "sha": "482ffe197f4803cc7fd6265641be5b1d0f810403",
+      "kind": "glb",
+      "bytes": 40291124,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_art_deco_office_desk.glb",
+      "sha": "04b512f14b2f576d85f21ba9dc8c87e8adc0c8be",
+      "kind": "glb",
+      "bytes": 15113400,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_group_of_four.glb",
+      "sha": "da261c5b8e8ffa1e1946dee811b6f64c58937e60",
+      "kind": "glb",
+      "bytes": 10076704,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_single.glb",
+      "sha": "dc80e261da58806f4397200c8dccaa0c11be0177",
+      "kind": "glb",
+      "bytes": 9674536,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet.glb",
+      "sha": "5ca91437bd96fc93087b4e9f7aacd05e156fa20d",
+      "kind": "glb",
+      "bytes": 10183816,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_with_plastic_wrap_on_top.glb",
+      "sha": "ff0c7bd75685e44ff62bdd93aced0038281ec591",
+      "kind": "glb",
+      "bytes": 11387636,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_intermodal_shipping_container_crate_blue.glb",
+      "sha": "fee80463bff0b061b6738fb9b07d5b6b1b5d7362",
+      "kind": "glb",
+      "bytes": 5372516,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_tank_military_artillery_apc_gun_weapon_animated.glb",
+      "sha": "76b9c5865312dca56a3892849d81028febf92c4a",
+      "kind": "glb",
+      "bytes": 48753620,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_gate.glb",
+      "sha": "aa9e015b10cd6fcb49470dacaa72bc3d3f70c8db",
+      "kind": "glb",
+      "bytes": 11661860,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_middle_use_between_two_pillars.glb",
+      "sha": "720ab163c20fcf3578203385ac1aa24d4166ee1e",
+      "kind": "glb",
+      "bytes": 11627392,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_pillar.glb",
+      "sha": "2af507a28631fc7ce5b1e8ef55c4cc8201a9123c",
+      "kind": "glb",
+      "bytes": 11608592,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_watchtower_standalone_or_with_wall_middle_four_way.glb",
+      "sha": "9c8c8fb4c557fc71f111ed96e77320928da58af5",
+      "kind": "glb",
+      "bytes": 11654068,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_blue.glb",
+      "sha": "b394db8e1e0ded92f7f49d80b6fb360eeda7c11b",
+      "kind": "glb",
+      "bytes": 10346520,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_green.glb",
+      "sha": "da838990c11e9e8d90a264db20bd5e9405ab45b4",
+      "kind": "glb",
+      "bytes": 10356216,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_orange.glb",
+      "sha": "e39d235e799d8eed40bffe2cebd983b31b6790d0",
+      "kind": "glb",
+      "bytes": 10358956,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_purple.glb",
+      "sha": "73325acfa5ca33d561af572fa358b8bea69859bf",
+      "kind": "glb",
+      "bytes": 10358120,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_red.glb",
+      "sha": "a5d2c8f1dff114c55b235ef3e997aa015109dff7",
+      "kind": "glb",
+      "bytes": 10356076,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_single_pallet.glb",
+      "sha": "dad80e59bc3415514cd8bdd0de8030ef0442b975",
+      "kind": "glb",
+      "bytes": 9599780,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets.glb",
+      "sha": "27c8425a44e452fb397cd2b76bde8a919692cc4f",
+      "kind": "glb",
+      "bytes": 10054808,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets_with_one_leaning_on_side.glb",
+      "sha": "208cc76e4ff88cb19a2c0b262e8f85757d70c1a2",
+      "kind": "glb",
+      "bytes": 10123764,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_blue_no_interior.glb",
+      "sha": "9dd971dacd27af19058a6be853193d922e28f015",
+      "kind": "glb",
+      "bytes": 20172116,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_green_no_interior.glb",
+      "sha": "e9d0f334d747786ec2c8667a6dad204cb77a7262",
+      "kind": "glb",
+      "bytes": 20106888,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_purple_no_interior.glb",
+      "sha": "8d17c57b0ec33aa1713ceb9831d285c286fc4efd",
+      "kind": "glb",
+      "bytes": 20134204,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_red.glb",
+      "sha": "60c6f32106194daa520cd1dbec795ac27d4a2df7",
+      "kind": "glb",
+      "bytes": 20197748,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_yellow_no_interior.glb",
+      "sha": "484bae87bfa23d5bfaad767f0450ff9a623b2714",
+      "kind": "glb",
+      "bytes": 20045240,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/single_loose_computer_server.glb",
+      "sha": "66ca9c9ff45082880d9b1c287e7ceabe3f8e5b05",
+      "kind": "glb",
+      "bytes": 4339352,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/streetlight_lamp_light_street_blade_runner_cyberpunk.glb",
+      "sha": "1dd3bb2af59e849c8cd93f4feeccf56af163e297",
+      "kind": "glb",
+      "bytes": 6726644,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/stylized_yucca_joshua_tree_desert_cactus_plant.glb",
+      "sha": "ba66f4915ed5257ccc3bb6652a3383ebb6f0f5bc",
+      "kind": "glb",
+      "bytes": 19370112,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/models/tiger_shark_swimming_animated_ocean_sea_predator_fish.glb",
+      "sha": "a20447abc2a95483e07a246106f90810858f01c1",
+      "kind": "glb",
+      "bytes": 12834468,
+      "status": "curation-candidate"
+    },
+    {
+      "path": "eidoverse/assets/vrms/aletheia.vrm",
+      "sha": "9b1432f788fe98ab4a71b39fb10a25715a4b2030",
+      "kind": "vrm",
+      "bytes": 30976184,
+      "status": "persona-specific-not-default-wardrobe"
+    },
+    {
+      "path": "eidoverse/assets/vrms/aporia.vrm",
+      "sha": "a5199fdcb8c0a246936f3a5d9aa84a872e9fd421",
+      "kind": "vrm",
+      "bytes": 29971076,
+      "status": "persona-specific-not-default-wardrobe"
+    },
+    {
+      "path": "eidoverse/assets/vrms/claude.vrm",
+      "sha": "225c341225c2f610a87480f331622245dcb6627f",
+      "kind": "vrm",
+      "bytes": 848636,
+      "status": "persona-specific-not-default-wardrobe"
+    },
+    {
+      "path": "eidoverse/assets/vrms/claude_suit.vrm",
+      "sha": "b5de6ae8d3b45956c86d7903d9a20340ad789a5b",
+      "kind": "vrm",
+      "bytes": 10594744,
+      "status": "persona-specific-not-default-wardrobe"
+    }
+  ]
+}

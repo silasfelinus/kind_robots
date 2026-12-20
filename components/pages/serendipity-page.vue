@@ -63,6 +63,15 @@
       >
         Settings
       </button>
+      <button
+        v-if="user.isAdmin"
+        type="button"
+        class="serendipity-main-button btn btn-outline"
+        :aria-pressed="activePanel === 'costumes'"
+        @click="selectPanel(activePanel === 'costumes' ? 'chat' : 'costumes')"
+      >
+        Costumes
+      </button>
       <details ref="moreTools" class="relative">
         <summary class="serendipity-main-button btn btn-outline list-none">
           {{ activeToolLabel || 'More tools' }}
@@ -1428,6 +1437,11 @@
         :key="user.user?.id"
         :initial-prompt="videoDraftPrompt"
       />
+      <SerendipityCostumeCatalog
+        v-else-if="activePanel === 'costumes' && user.isAdmin"
+        class="min-h-0 flex-1"
+        :key="user.user?.id"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -1935,6 +1949,7 @@ const panels = [
   { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
   { key: 'operations', label: 'Operations' },
+  { key: 'costumes', label: 'Costume catalogue' },
 ] as const
 const activePanel = ref<(typeof panels)[number]['key']>('chat')
 const moreTools = ref<HTMLDetailsElement | null>(null)
@@ -1943,6 +1958,7 @@ const visiblePanels = computed(() =>
     (panel) =>
       panel.key !== 'chat' &&
       panel.key !== 'settings' &&
+      panel.key !== 'costumes' &&
       (panel.key !== 'operations' || user.isAdmin),
   ),
 )
@@ -1977,13 +1993,14 @@ watch(
 watch(
   () => [user.user?.id, user.isAdmin],
   () => {
-    if (activePanel.value === 'operations') activePanel.value = 'chat'
+    if (activePanel.value === 'operations' || activePanel.value === 'costumes')
+      activePanel.value = 'chat'
   },
   { flush: 'sync' },
 )
 
 function selectPanel(key: (typeof panels)[number]['key']) {
-  if (key === 'operations' && !user.isAdmin) return
+  if ((key === 'operations' || key === 'costumes') && !user.isAdmin) return
   activePanel.value = key
   if (moreTools.value?.open) {
     if (moreTools.value.contains(document.activeElement))

@@ -597,6 +597,7 @@ const showDone = computed(
 let observer: ResizeObserver | undefined
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
+    if (!entry) return
     wide.value = entry.contentRect.width >= 1280
   })
   if (surface.value) observer.observe(surface.value)

@@ -1557,6 +1557,19 @@ export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
  */
 export type HolodeckCompanionAvatar = Prisma.HolodeckCompanionAvatarModel
 /**
+ * Model HolodeckWalkthroughAnswer
+ * The owner's answers to the Holodeck test walkthrough: an append-only log,
+ * one row per tap. The Holodeck owns the script; the title is stored with
+ * each answer so a report reads on its own. The latest row per step counts.
+ */
+export type HolodeckWalkthroughAnswer = Prisma.HolodeckWalkthroughAnswerModel
+/**
+ * Model HolodeckWalkthroughStage
+ * The walkthrough step the owner is on right now, one row per account, so
+ * the Serendipity page can show the panel and companion that step needs.
+ */
+export type HolodeckWalkthroughStage = Prisma.HolodeckWalkthroughStageModel
+/**
  * Model DailyDreamRecipeRun
  * Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
  * and ArtJob queues remain the sole worker admission paths.

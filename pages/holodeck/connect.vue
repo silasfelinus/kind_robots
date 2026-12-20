@@ -7,14 +7,22 @@
       Holodeck sign-in
     </h1>
     <p class="max-w-md text-sm" role="status">{{ message }}</p>
-    <button
+    <div
       v-if="state === 'signed-out'"
-      class="btn btn-primary btn-sm"
-      type="button"
-      @click="signIn"
+      class="flex flex-wrap justify-center gap-2"
     >
-      Sign in to Kind Robots
-    </button>
+      <button
+        v-if="returnMode"
+        class="btn btn-primary btn-sm"
+        type="button"
+        @click="signInWithGoogle"
+      >
+        Sign in with Google
+      </button>
+      <button class="btn btn-ghost btn-sm" type="button" @click="signIn">
+        Sign in with username
+      </button>
+    </div>
     <button
       v-if="state === 'sent' || state === 'denied' || state === 'no-opener'"
       class="btn btn-ghost btn-sm"
@@ -27,16 +35,20 @@
 </template>
 
 <script setup lang="ts">
-// Popup opened by the private Holodeck client's "Sign in with Kind Robots"
-// button (silasfelinus/holodeck). Answers its postMessage hello with this
-// browser's session so the owner never pastes a token. Rules in
-// utils/holodeckHandoff.ts: trusted tailnet origin, the opener window only,
-// admins only. Nothing is stored or put in a URL.
+// Sign-in for the private Holodeck client (silasfelinus/holodeck), two ways:
+// - popup: answers the opener's postMessage hello with this browser's session.
+// - return: /holodeck/connect?return=<origin>&state=<nonce>[&via=google] sends
+//   the session back by redirecting this window to <origin>/#kr-session=…, so
+//   Google sign-in works (Google's pages cut the popup's link to its opener).
+// Rules in utils/holodeckHandoff.ts: an exact trusted HTTPS origin only, admin
+// and family accounts only. Nothing is stored here.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from '#app'
 import { useUserStore } from '@/stores/userStore'
 import {
   HOLODECK_DENIED,
   HOLODECK_SESSION,
+  holodeckReturnUrl,
   isSessionToken,
   isTrustedHolodeckOrigin,
   readHolodeckHello,
@@ -44,6 +56,10 @@ import {
 } from '@/utils/holodeckHandoff'
 
 const user = useUserStore()
+const route = useRoute()
+// Google's pages cut a popup's link to its opener, so Google sign-in is
+// offered only when the Holodeck sent this window here to be redirected back.
+const returnMode = computed(() => route.query.return !== undefined)
 const config = useRuntimeConfig()
 const suffixes = trustedHostSuffixes(config.public.holodeckTrustedHosts)
 const state = ref<
@@ -60,9 +76,9 @@ const message = computed(() => {
     case 'sent':
       return `Signed in to the Holodeck at ${target.value} as ${user.user?.username ?? 'you'}. You can close this window.`
     case 'denied':
-      return 'Holodeck sign-in from Kind Robots is for admin accounts. Paste a session token in the Holodeck instead.'
+      return 'Holodeck is for admin and family accounts. Ask an admin to add yours.'
     case 'no-opener':
-      return 'Open this from the Holodeck’s “Sign in with Kind Robots” button.'
+      return 'Open this from the Holodeck’s sign-in buttons.'
     case 'untrusted':
       return `${target.value} is not a trusted Holodeck host, so no sign-in was sent.`
     default:
@@ -77,18 +93,51 @@ function closeWindow() {
 // The login page lands on /dashboard, which resumes this stored return path
 // (middleware/navigation-access.global.ts); the popup keeps its opener.
 function signIn() {
+  rememberHere()
+  void navigateTo({
+    path: '/login',
+    query: { redirect: route.fullPath },
+  })
+}
+
+function rememberHere() {
   try {
-    sessionStorage.setItem(
-      'kindrobots:navigation-return-to',
-      '/holodeck/connect',
-    )
+    sessionStorage.setItem('kindrobots:navigation-return-to', route.fullPath)
   } catch {
     // No session storage: sign in, then press the Holodeck button again.
   }
-  void navigateTo({
-    path: '/login',
-    query: { redirect: '/holodeck/connect' },
-  })
+}
+
+function signInWithGoogle() {
+  rememberHere()
+  window.location.href = '/api/auth/google'
+}
+
+const holodeckAccount = () => user.isAdmin || user.isFamily
+
+// Return mode: send the session back to the Holodeck page by redirect.
+function returnSession(): boolean {
+  const back = holodeckReturnUrl(
+    route.query.return,
+    route.query.state,
+    suffixes,
+    import.meta.dev,
+  )
+  if (!back) return false
+  target.value = back.origin
+  if (!user.isLoggedIn) {
+    state.value = 'signed-out'
+    if (route.query.via === 'google') signInWithGoogle()
+    return true
+  }
+  const token = user.token || user.user?.token
+  if (!holodeckAccount() || !isSessionToken(token)) {
+    state.value = 'denied'
+    return true
+  }
+  state.value = 'sent'
+  window.location.replace(back.withSession(token))
+  return true
 }
 
 function onMessage(event: MessageEvent) {
@@ -107,7 +156,7 @@ function onMessage(event: MessageEvent) {
     return
   }
   const token = user.token || user.user?.token
-  if (!user.isAdmin || !isSessionToken(token)) {
+  if (!holodeckAccount() || !isSessionToken(token)) {
     state.value = 'denied'
     opener.postMessage(
       { type: HOLODECK_DENIED, nonce: hello.nonce },
@@ -130,6 +179,14 @@ function onMessage(event: MessageEvent) {
 }
 
 onMounted(async () => {
+  if (route.query.return !== undefined) {
+    await user.initialize()
+    if (!returnSession()) {
+      target.value = String(route.query.return ?? '').slice(0, 200)
+      state.value = 'untrusted'
+    }
+    return
+  }
   window.addEventListener('message', onMessage)
   if (!window.opener) {
     state.value = 'no-opener'

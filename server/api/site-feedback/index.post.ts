@@ -11,8 +11,11 @@ import {
   conductorGet,
   conductorGithubToken,
 } from '~/server/utils/conductor-github'
+import {
+  ensureProjectLabel,
+  kindRobotsGithub,
+} from '~/server/utils/kindRobotsIssues'
 
-const REPO = 'silasfelinus/kind_robots'
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 16 * 1024
 const PROJECT_SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/
@@ -47,64 +50,6 @@ function validImage(data: Buffer, mime: string): boolean {
       data.toString('ascii', 8, 12) === 'WEBP'
     )
   return false
-}
-
-async function github(
-  path: string,
-  token: string,
-  method: string = 'GET',
-  body?: unknown,
-): Promise<Response> {
-  return fetch('https://api.github.com/repos/' + REPO + path, {
-    method,
-    headers: {
-      Authorization: 'Bearer ' + token,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-}
-
-async function ensureProjectLabel(
-  token: string,
-  project: string,
-): Promise<string[]> {
-  if (project === 'kind-robots') return []
-  const name = 'project:' + project
-  const found = await github('/labels/' + encodeURIComponent(name), token)
-  if (found.status === 404) {
-    const created = await github('/labels', token, 'POST', {
-      name,
-      color: '277da1',
-      description: 'Route GitHub issue to the Conductor project roadmap.',
-    })
-    if (!created.ok) {
-      const existing =
-        created.status === 422
-          ? await github('/labels/' + encodeURIComponent(name), token)
-          : null
-      if (!existing?.ok) {
-        throw createError({
-          statusCode: 502,
-          message:
-            'Could not create the Conductor project label (' +
-            created.status +
-            ').',
-        })
-      }
-    }
-  } else if (!found.ok) {
-    throw createError({
-      statusCode: 502,
-      message:
-        'Could not validate the Conductor project label (' +
-        found.status +
-        ').',
-    })
-  }
-  return [name]
 }
 
 export default defineEventHandler(async (event) => {
@@ -209,7 +154,7 @@ export default defineEventHandler(async (event) => {
     '',
     'Conductor: this is an admin-authored feedback issue. Import via the issue bridge, inspect the screenshot, and route implementation to the owning roadmap. Close the issue from the implementing PR.',
   ].join('\n')
-  const response = await github('/issues', token, 'POST', {
+  const response = await kindRobotsGithub('/issues', token, 'POST', {
     title: '[Screenshot] ' + title,
     body: content,
     labels,

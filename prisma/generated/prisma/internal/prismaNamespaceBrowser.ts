@@ -244,6 +244,8 @@ export const ModelName = {
   CharacterVoiceSetting: 'CharacterVoiceSetting',
   HolodeckPlayerAvatar: 'HolodeckPlayerAvatar',
   HolodeckCompanionAvatar: 'HolodeckCompanionAvatar',
+  HolodeckWalkthroughAnswer: 'HolodeckWalkthroughAnswer',
+  HolodeckWalkthroughStage: 'HolodeckWalkthroughStage',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
   StartupLoop: 'StartupLoop',
   StartupLoopRequest: 'StartupLoopRequest',
@@ -3848,6 +3850,34 @@ export const HolodeckCompanionAvatarScalarFieldEnum = {
 export type HolodeckCompanionAvatarScalarFieldEnum = (typeof HolodeckCompanionAvatarScalarFieldEnum)[keyof typeof HolodeckCompanionAvatarScalarFieldEnum]
 
 
+export const HolodeckWalkthroughAnswerScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walkthrough: 'walkthrough',
+  scriptVersion: 'scriptVersion',
+  stepId: 'stepId',
+  title: 'title',
+  verdict: 'verdict',
+  choice: 'choice',
+  note: 'note',
+  device: 'device',
+  build: 'build',
+  createdAt: 'createdAt'
+} as const
+
+export type HolodeckWalkthroughAnswerScalarFieldEnum = (typeof HolodeckWalkthroughAnswerScalarFieldEnum)[keyof typeof HolodeckWalkthroughAnswerScalarFieldEnum]
+
+
+export const HolodeckWalkthroughStageScalarFieldEnum = {
+  userId: 'userId',
+  walkthrough: 'walkthrough',
+  payload: 'payload',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HolodeckWalkthroughStageScalarFieldEnum = (typeof HolodeckWalkthroughStageScalarFieldEnum)[keyof typeof HolodeckWalkthroughStageScalarFieldEnum]
+
+
 export const DailyDreamRecipeRunScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -6193,6 +6223,28 @@ export const HolodeckCompanionAvatarOrderByRelevanceFieldEnum = {
 } as const
 
 export type HolodeckCompanionAvatarOrderByRelevanceFieldEnum = (typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum)[keyof typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum]
+
+
+export const HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum = {
+  walkthrough: 'walkthrough',
+  stepId: 'stepId',
+  title: 'title',
+  verdict: 'verdict',
+  choice: 'choice',
+  note: 'note',
+  device: 'device',
+  build: 'build'
+} as const
+
+export type HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum]
+
+
+export const HolodeckWalkthroughStageOrderByRelevanceFieldEnum = {
+  walkthrough: 'walkthrough',
+  payload: 'payload'
+} as const
+
+export type HolodeckWalkthroughStageOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {

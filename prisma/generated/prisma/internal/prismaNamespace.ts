@@ -590,6 +590,8 @@ export const ModelName = {
   CharacterVoiceSetting: 'CharacterVoiceSetting',
   HolodeckPlayerAvatar: 'HolodeckPlayerAvatar',
   HolodeckCompanionAvatar: 'HolodeckCompanionAvatar',
+  HolodeckWalkthroughAnswer: 'HolodeckWalkthroughAnswer',
+  HolodeckWalkthroughStage: 'HolodeckWalkthroughStage',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
   StartupLoop: 'StartupLoop',
   StartupLoopRequest: 'StartupLoopRequest',
@@ -620,7 +622,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -13362,6 +13364,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HolodeckWalkthroughAnswer: {
+      payload: Prisma.$HolodeckWalkthroughAnswerPayload<ExtArgs>
+      fields: Prisma.HolodeckWalkthroughAnswerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HolodeckWalkthroughAnswerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HolodeckWalkthroughAnswerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        findFirst: {
+          args: Prisma.HolodeckWalkthroughAnswerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HolodeckWalkthroughAnswerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        findMany: {
+          args: Prisma.HolodeckWalkthroughAnswerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>[]
+        }
+        create: {
+          args: Prisma.HolodeckWalkthroughAnswerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        createMany: {
+          args: Prisma.HolodeckWalkthroughAnswerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.HolodeckWalkthroughAnswerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        update: {
+          args: Prisma.HolodeckWalkthroughAnswerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        deleteMany: {
+          args: Prisma.HolodeckWalkthroughAnswerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HolodeckWalkthroughAnswerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.HolodeckWalkthroughAnswerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughAnswerPayload>
+        }
+        aggregate: {
+          args: Prisma.HolodeckWalkthroughAnswerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHolodeckWalkthroughAnswer>
+        }
+        groupBy: {
+          args: Prisma.HolodeckWalkthroughAnswerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolodeckWalkthroughAnswerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HolodeckWalkthroughAnswerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolodeckWalkthroughAnswerCountAggregateOutputType> | number
+        }
+      }
+    }
+    HolodeckWalkthroughStage: {
+      payload: Prisma.$HolodeckWalkthroughStagePayload<ExtArgs>
+      fields: Prisma.HolodeckWalkthroughStageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HolodeckWalkthroughStageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HolodeckWalkthroughStageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        findFirst: {
+          args: Prisma.HolodeckWalkthroughStageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HolodeckWalkthroughStageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        findMany: {
+          args: Prisma.HolodeckWalkthroughStageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>[]
+        }
+        create: {
+          args: Prisma.HolodeckWalkthroughStageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        createMany: {
+          args: Prisma.HolodeckWalkthroughStageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.HolodeckWalkthroughStageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        update: {
+          args: Prisma.HolodeckWalkthroughStageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        deleteMany: {
+          args: Prisma.HolodeckWalkthroughStageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HolodeckWalkthroughStageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.HolodeckWalkthroughStageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolodeckWalkthroughStagePayload>
+        }
+        aggregate: {
+          args: Prisma.HolodeckWalkthroughStageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHolodeckWalkthroughStage>
+        }
+        groupBy: {
+          args: Prisma.HolodeckWalkthroughStageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolodeckWalkthroughStageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HolodeckWalkthroughStageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolodeckWalkthroughStageCountAggregateOutputType> | number
+        }
+      }
+    }
     DailyDreamRecipeRun: {
       payload: Prisma.$DailyDreamRecipeRunPayload<ExtArgs>
       fields: Prisma.DailyDreamRecipeRunFieldRefs
@@ -17962,6 +18096,34 @@ export const HolodeckCompanionAvatarScalarFieldEnum = {
 export type HolodeckCompanionAvatarScalarFieldEnum = (typeof HolodeckCompanionAvatarScalarFieldEnum)[keyof typeof HolodeckCompanionAvatarScalarFieldEnum]
 
 
+export const HolodeckWalkthroughAnswerScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  walkthrough: 'walkthrough',
+  scriptVersion: 'scriptVersion',
+  stepId: 'stepId',
+  title: 'title',
+  verdict: 'verdict',
+  choice: 'choice',
+  note: 'note',
+  device: 'device',
+  build: 'build',
+  createdAt: 'createdAt'
+} as const
+
+export type HolodeckWalkthroughAnswerScalarFieldEnum = (typeof HolodeckWalkthroughAnswerScalarFieldEnum)[keyof typeof HolodeckWalkthroughAnswerScalarFieldEnum]
+
+
+export const HolodeckWalkthroughStageScalarFieldEnum = {
+  userId: 'userId',
+  walkthrough: 'walkthrough',
+  payload: 'payload',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HolodeckWalkthroughStageScalarFieldEnum = (typeof HolodeckWalkthroughStageScalarFieldEnum)[keyof typeof HolodeckWalkthroughStageScalarFieldEnum]
+
+
 export const DailyDreamRecipeRunScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -20309,6 +20471,28 @@ export const HolodeckCompanionAvatarOrderByRelevanceFieldEnum = {
 export type HolodeckCompanionAvatarOrderByRelevanceFieldEnum = (typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum)[keyof typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum]
 
 
+export const HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum = {
+  walkthrough: 'walkthrough',
+  stepId: 'stepId',
+  title: 'title',
+  verdict: 'verdict',
+  choice: 'choice',
+  note: 'note',
+  device: 'device',
+  build: 'build'
+} as const
+
+export type HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum]
+
+
+export const HolodeckWalkthroughStageOrderByRelevanceFieldEnum = {
+  walkthrough: 'walkthrough',
+  payload: 'payload'
+} as const
+
+export type HolodeckWalkthroughStageOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum]
+
+
 export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {
   requestKey: 'requestKey',
   requestDigest: 'requestDigest',
@@ -21430,6 +21614,8 @@ export type GlobalOmitConfig = {
   characterVoiceSetting?: Prisma.CharacterVoiceSettingOmit
   holodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarOmit
   holodeckCompanionAvatar?: Prisma.HolodeckCompanionAvatarOmit
+  holodeckWalkthroughAnswer?: Prisma.HolodeckWalkthroughAnswerOmit
+  holodeckWalkthroughStage?: Prisma.HolodeckWalkthroughStageOmit
   dailyDreamRecipeRun?: Prisma.DailyDreamRecipeRunOmit
   startupLoop?: Prisma.StartupLoopOmit
   startupLoopRequest?: Prisma.StartupLoopRequestOmit

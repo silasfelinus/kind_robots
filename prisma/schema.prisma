@@ -4367,6 +4367,35 @@ model HolodeckCompanionAvatar {
   updatedAt   DateTime @updatedAt
 }
 
+/// The owner's answers to the Holodeck test walkthrough: an append-only log,
+/// one row per tap. The Holodeck owns the script; the title is stored with
+/// each answer so a report reads on its own. The latest row per step counts.
+model HolodeckWalkthroughAnswer {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  walkthrough   String   @db.VarChar(64)
+  scriptVersion Int
+  stepId        String   @db.VarChar(64)
+  title         String   @db.VarChar(160)
+  verdict       String   @db.VarChar(16)
+  choice        String?  @db.VarChar(120)
+  note          String?  @db.Text
+  device        String   @db.VarChar(16)
+  build         String   @db.VarChar(64)
+  createdAt     DateTime @default(now())
+
+  @@index([userId, walkthrough, stepId, id])
+}
+
+/// The walkthrough step the owner is on right now, one row per account, so
+/// the Serendipity page can show the panel and companion that step needs.
+model HolodeckWalkthroughStage {
+  userId      Int      @id
+  walkthrough String   @db.VarChar(64)
+  payload     String   @db.Text
+  updatedAt   DateTime @updatedAt
+}
+
 /// Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
 /// and ArtJob queues remain the sole worker admission paths.
 model DailyDreamRecipeRun {

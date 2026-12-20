@@ -119,6 +119,26 @@
     </header-page-bar>
 
     <div
+      v-if="walkthrough.following"
+      class="flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border border-info/40 bg-info/10 px-3 py-2"
+      role="status"
+      data-testid="serendipity-holodeck-walkthrough"
+    >
+      <span class="kr-text-eyebrow-bold text-xs">Holodeck walkthrough</span>
+      <span class="text-sm font-bold">{{ walkthrough.following.title }}</span>
+      <span class="min-w-0 flex-1 text-sm">
+        {{ walkthrough.following.instruction }}
+      </span>
+      <button
+        class="btn btn-ghost btn-xs"
+        type="button"
+        @click="walkthrough.dismiss()"
+      >
+        Stop following
+      </button>
+    </div>
+
+    <div
       class="flex shrink-0 flex-wrap items-center gap-2"
       data-testid="serendipity-chat-mode"
     >
@@ -1578,6 +1598,7 @@ import { mediaCommand } from '@/utils/serendipityMediaReader'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
 import { useSerendipityReplySpeechStore } from '@/stores/serendipityReplySpeechStore'
 import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
+import { useHolodeckWalkthroughStore } from '@/stores/holodeckWalkthroughStore'
 import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import { mouthOpenness } from '@/utils/serendipityAudioVisemes'
 import { useSerendipityMouthArtStore } from '@/stores/serendipityMouthArtStore'
@@ -1613,6 +1634,7 @@ const media = useSerendipityMediaStore()
 const mediaPlayer = useSerendipityMediaPlayerStore()
 const replySpeech = useSerendipityReplySpeechStore()
 const stageArt = useSerendipityStageArtStore()
+const walkthrough = useHolodeckWalkthroughStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
 const videoDraftPrompt = ref('')
@@ -1945,6 +1967,39 @@ function selectPanel(key: (typeof panels)[number]['key']) {
   if (key === 'commands') void registry.refresh()
 }
 
+const followedWalkthrough = ref('')
+
+function followWalkthrough() {
+  const stage = walkthrough.following
+  if (!stage || !user.isAdmin || followedWalkthrough.value === walkthrough.key)
+    return
+  if (chat.loading) return
+  if (
+    stage.mode &&
+    stage.mode !== chat.mode &&
+    (stage.mode === 'standard' || chat.canUseMature)
+  ) {
+    if (chat.busy || chat.pending || chat.accepted) return
+    chooseChatMode(stage.mode)
+    if (chat.mode !== stage.mode) return
+  }
+  if (stage.voice) openCompanionVoice()
+  else if (stage.panel) selectPanel(stage.panel)
+  followedWalkthrough.value = walkthrough.key
+}
+
+watch(
+  () => [user.user?.id, user.isAdmin, allowed.value],
+  () => {
+    followedWalkthrough.value = ''
+    if (import.meta.client && allowed.value && user.isAdmin) walkthrough.start()
+    else walkthrough.stop()
+  },
+  { immediate: true },
+)
+
+watch(() => [walkthrough.key, walkthrough.polls], followWalkthrough)
+
 watch(
   () => [user.user?.id, allowed.value],
   () => {
@@ -2236,6 +2291,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 
 onBeforeUnmount(() => {
   adding.value = false
+  walkthrough.stop()
   friend.closeThread()
   media.clear()
   mediaPlayer.close()

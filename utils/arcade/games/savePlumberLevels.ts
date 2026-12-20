@@ -50,6 +50,7 @@
  */
 
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
 import {
   SIPHON_ROSE_RAILS,
   SIPHON_STALLS,
@@ -325,6 +326,20 @@ export type WildwaterDef = {
    * on the Pearl or a death.
    */
   siphonStalls?: { from: number; to: number; top: number; bottom: number }
+  /**
+   * Backflow (GEN2-WORLDS.md 8-f Spillway Bastion): the spillway runs uphill
+   * as a moving staircase. `count` water steps, each `width` tiles wide,
+   * ride evenly spaced from cell `from` (top-left, bottom of the spillway) to
+   * cell `to` every `period` ticks while Wildwater lasts, then start again at
+   * the bottom. They drain away on the Pearl or a death.
+   */
+  backflow?: {
+    from: { col: number; row: number }
+    to: { col: number; row: number }
+    count: number
+    period: number
+    width: number
+  }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
   /**
@@ -825,6 +840,23 @@ export type StageDef = {
     storm: number
   }
   echoWarden?: { gate: number; end: number }
+  /**
+   * Undercurator Ewer (GEN2-WORLDS.md 8-f mid-boss): his arena from the gate
+   * column to its east wall `end`. He bows before each pour; struck once, he
+   * plays the seven earlier fortress mid-bosses' tricks in miniature, in
+   * order, and the medley ends in a dizzy bow where the last strike lands.
+   */
+  ewer?: { gate: number; end: number }
+  /**
+   * A reversing spillway (8-f): its belt spans run as authored for `every`
+   * ticks, then the other way for `every` ticks, and so on; for the last
+   * `warn` ticks before each reversal amber chevrons point the coming way.
+   */
+  spillwayFlow?: {
+    every: number
+    warn: number
+    spans: { row: number; from: number; to: number }[]
+  }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
   presses?: FruitPress[]
@@ -15779,6 +15811,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
   if (code === PAGODA_STEEPWELL.code) return PAGODA_STEEPWELL
+  if (code === SPILLWAY_BASTION.code) return SPILLWAY_BASTION
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -15832,6 +15865,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   TEAHOUSE.code,
   PAGODA_STEEPWELL.code,
   LAUNDRY_LINE_LEAP.code,
+  SPILLWAY_BASTION.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -15860,6 +15894,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LONG_DROP_COURSE.code,
   PAGODA_STEEPWELL.code,
   LAUNDRY_LINE_LEAP.code,
+  SPILLWAY_BASTION.code,
 ]
 
 export function stageWorld(code: string): number {

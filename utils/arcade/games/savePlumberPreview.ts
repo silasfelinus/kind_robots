@@ -200,6 +200,24 @@ import {
 import { drawHeroine } from './savePlumberHeroineArt'
 import { PAGODA_BELL_LOFT, STEEPWELL_ARENA } from './savePlumberPagoda'
 import {
+  EWER_BOW,
+  EWER_DIZZY,
+  EWER_DRIP_REACH,
+  EWER_ECHO_BEAT,
+  EWER_ECHO_DELAY,
+  EWER_ECHO_REACH,
+  EWER_GALE,
+  EWER_MEDLEY,
+  EWER_OPEN,
+  EWER_POUR,
+  EWER_REST,
+  SPILLWAY_BASTION_NODE_ID,
+  drawBackflowStep,
+  drawEwer,
+  drawFlowWarning,
+  drawSpillwayCurtain,
+} from './savePlumberSpillwayBastion'
+import {
   PLUMBER_GRAVITY_SCALE,
   PLUMBER_MODS_OFF,
   plumberModsActive,
@@ -743,6 +761,7 @@ type Platform = {
     | 'echo'
     | 'cup'
     | 'clock-hand'
+    | 'stair'
   x: number
   y: number
   w: number
@@ -762,6 +781,8 @@ type Platform = {
   echo?: { x: number; y: number; born: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
   innFlight?: InnFlight
+  /** Backflow: a water step riding up the spillway (StageDef backflow). */
+  stair?: { index: number; started: number }
   /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
   mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
@@ -2361,6 +2382,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.calliopeArena?.end ??
       this.weathercockDef?.end ??
       this.echoWardenDef?.end ??
+      this.ewerDef?.end ??
       (this.stage?.code === '7-f' ? STEEPWELL_ARENA.end : null)
     )
   }
@@ -2393,6 +2415,22 @@ export class PlumberRun implements ArcadeGameInstance {
   calliopeOpen = false
   /** The beaten Sir Steepwell has opened his east wall onto the steam Test. */
   steepwellOpen = false
+  private ewerDef: StageDef['ewer']
+  private spillwayFlowDef: StageDef['spillwayFlow']
+  /** The reversing spillway runs against its authored belts. */
+  spillwayReversed = false
+  spillwayReversals = 0
+  private spillwayStart = 0
+  /** Undercurator Ewer: -1 in phase one, else the medley trick under way. */
+  ewerTrick = -1
+  /** The medley tricks he has played and the pours of phase one, in order. */
+  ewerPlayed: string[] = []
+  ewerPours = 0
+  /** Old Pulpjaw's drip target, or the Echo Warden's three echoed spots. */
+  ewerMarks: number[] = []
+  ewerNotes: { x: number; y: number; dir: number }[] = []
+  ewerSlam = 0
+  ewerRings = 0
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -4096,6 +4134,18 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeNotes = []
     this.calliopeOpen = false
     this.steepwellOpen = false
+    this.ewerDef = def.ewer
+    this.spillwayFlowDef = def.spillwayFlow
+    this.spillwayReversed = false
+    this.spillwayReversals = 0
+    this.spillwayStart = this.tick
+    this.ewerTrick = -1
+    this.ewerPlayed = []
+    this.ewerPours = 0
+    this.ewerMarks = []
+    this.ewerNotes = []
+    this.ewerSlam = 0
+    this.ewerRings = 0
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -4577,10 +4627,12 @@ export class PlumberRun implements ArcadeGameInstance {
           const calliope = !!def.calliope
           const weathercock = !!def.weathercock
           const echoWarden = !!def.echoWarden
+          const ewer = stage.code === SPILLWAY_BASTION_NODE_ID
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
-            name:
-              stage.code === '7-f'
+            name: ewer
+              ? 'Undercurator Ewer'
+              : stage.code === '7-f'
                 ? 'Sir Steepwell'
                 : echoWarden
                   ? 'The Echo Warden'
@@ -4595,8 +4647,17 @@ export class PlumberRun implements ArcadeGameInstance {
                           : bosun
                             ? 'Bosun Brine'
                             : PLUMBER_WORLDS[world - 1]!.boss.name,
-            taunts:
-              stage.code === '7-f'
+            taunts: ewer
+              ? {
+                  enter:
+                    'Welcome, plumber. I bow before each pour; strike when I straighten.',
+                  hit: [
+                    'Oh my! Then allow me a medley of my colleagues.',
+                    'Then allow me a medley of my colleagues!',
+                  ],
+                  defeat: 'Bravo. The bastion is yours; her ladyship awaits.',
+                }
+              : stage.code === '7-f'
                 ? {
                     enter:
                       'Hear the whistle! Jump the lunge, then strike when the steam stops.',
@@ -4655,7 +4716,7 @@ export class PlumberRun implements ArcadeGameInstance {
             y: bottom,
             vy: 0,
             dir: -1,
-            hp: 3,
+            hp: ewer ? 2 : 3,
             state: 'wait',
             timer: 0,
             speed: 0.8,
@@ -6167,6 +6228,14 @@ export class PlumberRun implements ArcadeGameInstance {
       p.y = at.y
       p.dx = p.x - ox
       p.dy = p.y - oy
+      if (p.stair && Math.abs(p.dx) > 2 * TILE) {
+        // A Backflow step that reached the crest starts again at the foot.
+        if (this.riding === p) {
+          this.riding = null
+          this.ground = false
+        }
+        p.dx = p.dy = 0
+      }
     }
     this.positionPendulumGear()
     this.positionBalloonGear()
@@ -6832,6 +6901,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateRingWave()
     this.growCrystals()
     this.updatePlatforms()
+    this.updateSpillwayFlow()
     if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
     this.updateLowTide()
@@ -10932,6 +11002,20 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vy = 0
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
+    if (wild.backflow)
+      for (let index = 0; index < wild.backflow.count; index++)
+        this.platforms.push({
+          kind: 'stair',
+          x: 0,
+          y: 0,
+          w: wild.backflow.width * TILE,
+          baseX: 0,
+          baseY: 0,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+          stair: { index, started: this.tick },
+        })
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.hushBreaks) this.breakHush(wild.hushBreaks)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
@@ -11439,6 +11523,14 @@ export class PlumberRun implements ArcadeGameInstance {
       this.platforms = this.platforms.filter((p) => p.kind !== 'cup')
     }
     this.settleInnFurniture()
+    if (this.platforms.some((p) => p.stair)) {
+      // Backflow: the uphill steps drain back into the spillway.
+      if (this.riding?.stair) {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((p) => !p.stair)
+    }
     this.settleHush()
     if (this.wokenHares.length) {
       const hares = new Set(this.wokenHares)
@@ -13678,6 +13770,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.calliopeArena) return this.updateCalliope(boss, prevBottom)
     if (this.weathercockDef) return this.updateWeathercock(boss, prevBottom)
     if (this.echoWardenDef) return this.updateEchoWarden(boss)
+    if (this.ewerDef) return this.updateEwer(boss, prevBottom)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = ((this.midArenaEnd ?? this.stage.cols) - 2) * TILE
     if (
@@ -14460,6 +14553,321 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('extra')
         break
     }
+  }
+
+  /**
+   * The reversing spillway (8-f): every `every` ticks each of its belt spans
+   * turns round, so the water runs the other way.
+   */
+  private updateSpillwayFlow() {
+    const flow = this.spillwayFlowDef
+    if (!flow) return
+    const reversed =
+      Math.floor((this.tick - this.spillwayStart) / flow.every) % 2 === 1
+    if (reversed === this.spillwayReversed) return
+    this.spillwayReversed = reversed
+    this.spillwayReversals++
+    for (const span of flow.spans)
+      for (let col = span.from; col <= span.to; col++) {
+        const s = this.solidAt(col, span.row)
+        if (s === SOLID_BELT_LEFT)
+          this.setSolid(col, span.row, SOLID_BELT_RIGHT)
+        else if (s === SOLID_BELT_RIGHT)
+          this.setSolid(col, span.row, SOLID_BELT_LEFT)
+      }
+    if (Math.abs(this.hero.x / TILE - flow.spans[0]!.from) < 160)
+      this.sound.play('blip')
+  }
+
+  /** True while the spillway's next reversal is being warned. */
+  get spillwayWarning(): boolean {
+    const flow = this.spillwayFlowDef
+    return (
+      !!flow &&
+      (this.tick - this.spillwayStart) % flow.every >= flow.every - flow.warn
+    )
+  }
+
+  /** A stomp on Ewer, or his body against her, this tick (`top` px). */
+  private ewerContact(boss: Boss, prevBottom: number, top: number) {
+    const hero = this.hero
+    const close =
+      Math.abs(boss.x - hero.x) < HALF + 16 &&
+      hero.y + TALL > top &&
+      hero.y < boss.y
+    if (!close) return
+    const stomp = hero.vy > 0.5 && prevBottom <= top + 12
+    if (stomp && boss.state === 'recover') {
+      hero.vy = -7.2
+      this.hitBoss()
+    } else if (stomp) {
+      hero.vy = -6
+      hero.vx = hero.x < boss.x ? -3 : 3
+    } else if (boss.state !== 'recover') this.hurt(hero.x < boss.x ? -1 : 1)
+  }
+
+  /**
+   * Undercurator Ewer (GEN2-WORLDS.md 8-f mid-boss). Phase one: he bows
+   * before each pour, which sends a wave each way along the floor, and
+   * straightens open to a stomp. Phase two: the medley, the seven earlier
+   * fortress mid-bosses' tricks in miniature with their own tells, in order;
+   * after the last he is dizzy in a deep bow, open to the final stomp. If she
+   * lets the bow pass, the medley plays again from the start.
+   */
+  private updateEwer(boss: Boss, prevBottom: number) {
+    const arena = this.ewerDef!
+    const hero = this.hero
+    const left = (arena.gate + 2) * TILE
+    const right = (arena.end - 1) * TILE
+    const trick = this.ewerTrick >= 0 ? EWER_MEDLEY[this.ewerTrick] : null
+    const toward = hero.x < boss.x ? -1 : 1
+    switch (boss.state) {
+      case 'wait':
+        return
+      case 'walk': {
+        // He walks back to the middle of his arena between pours and tricks.
+        const step = Math.max(-2, Math.min(2, boss.home - boss.x))
+        boss.x += step
+        boss.dir = toward
+        if (boss.timer > 0) break
+        boss.state = 'tell'
+        if (!trick) {
+          boss.timer = EWER_BOW
+          this.sound.play('blip')
+          break
+        }
+        boss.timer = trick.tell
+        this.taunt(trick.taunt)
+        this.sound.play('warn')
+        if (trick.trick === 'drip') this.ewerMarks = [hero.x]
+        if (trick.trick === 'echo') this.ewerMarks = []
+        if (trick.trick === 'notes') this.ewerNotes = []
+        break
+      }
+      case 'tell':
+        if (!trick) {
+          if (boss.timer === EWER_BOW / 2) this.sound.play('blip')
+        } else if (trick.trick === 'roller' || trick.trick === 'lunge') {
+          if (boss.timer === 30) this.sound.play('blip')
+        } else if (trick.trick === 'clack') {
+          if (boss.timer === 40 || boss.timer === 20) this.sound.play('blip')
+        } else if (trick.trick === 'notes') {
+          if (boss.timer % 24 === 0 && boss.timer > 0) this.sound.play('blip')
+        } else if (trick.trick === 'gale') {
+          if (boss.timer % 10 === 0 && boss.timer > 0) this.sound.play('blip')
+        } else if (trick.trick === 'echo') {
+          if (boss.timer % 20 === 0 && boss.timer > 0) this.sound.play('warn')
+        }
+        if (boss.timer > 0) break
+        boss.state = 'burst'
+        if (!trick) {
+          boss.timer = EWER_POUR
+          this.ewerPours++
+          this.waves.push(
+            { x: boss.x - 26, y: boss.floor, dir: -1 },
+            { x: boss.x + 26, y: boss.floor, dir: 1 },
+          )
+          this.sound.play('boom')
+          break
+        }
+        boss.timer = trick.burst
+        this.ewerPlayed.push(trick.trick)
+        boss.dir = toward
+        if (trick.trick === 'roller')
+          this.waves.push({
+            x: boss.x + toward * 30,
+            y: boss.floor,
+            dir: toward,
+          })
+        if (trick.trick === 'drip') {
+          this.ewerSlam = trick.burst
+          this.sound.play('boom')
+        }
+        if (trick.trick === 'clack' || trick.trick === 'lunge')
+          boss.vx = toward * (trick.trick === 'lunge' ? 4 : 3)
+        break
+      case 'burst':
+        if (trick?.trick === 'clack' || trick?.trick === 'lunge') {
+          boss.x = Math.max(left, Math.min(right, boss.x + boss.vx))
+          if (trick.trick === 'lunge' && (boss.x <= left || boss.x >= right)) {
+            boss.timer = 0
+            this.sound.play('boom')
+          }
+        }
+        if (trick?.trick === 'notes' && boss.timer % 36 === 0)
+          this.ewerNotes.push({
+            x: boss.x + boss.dir * 22,
+            y: boss.floor - 10,
+            dir: boss.dir,
+          })
+        if (trick?.trick === 'gale' && this.power !== 'ballast')
+          this.moveX(hero, HALF, TALL, (boss.x < hero.x ? -1 : 1) * EWER_GALE)
+        if (trick?.trick === 'echo') {
+          // He marks where she stands on three beats; each mark rings later.
+          const elapsed = trick.burst - boss.timer - 1
+          if (elapsed % EWER_ECHO_BEAT === 0 && elapsed <= 2 * EWER_ECHO_BEAT) {
+            this.ewerMarks.push(hero.x)
+            this.sound.play('blip')
+          }
+          const ring = elapsed - EWER_ECHO_DELAY
+          if (
+            ring >= 0 &&
+            ring % EWER_ECHO_BEAT === 0 &&
+            ring <= 2 * EWER_ECHO_BEAT &&
+            this.ewerMarks.length
+          ) {
+            const x = this.ewerMarks.shift()!
+            this.ewerRings++
+            this.sound.play('boom')
+            if (
+              Math.abs(hero.x - x) < EWER_ECHO_REACH + HALF &&
+              hero.y + TALL > boss.floor - 30
+            )
+              this.hurt(hero.x < x ? -1 : 1)
+          }
+        }
+        if (boss.timer > 0) break
+        boss.vx = 0
+        this.ewerNotes = []
+        this.ewerMarks = []
+        if (!trick) {
+          boss.state = 'recover'
+          boss.timer = EWER_OPEN
+        } else if (this.ewerTrick === EWER_MEDLEY.length - 1) {
+          boss.state = 'recover'
+          boss.timer = EWER_DIZZY
+          this.taunt('Oh dear, my head! One last bow...')
+        } else {
+          this.ewerTrick++
+          boss.state = 'walk'
+          boss.timer = EWER_REST
+        }
+        break
+      case 'recover':
+        if (boss.timer > 0) break
+        boss.state = 'walk'
+        boss.timer = EWER_REST
+        if (this.ewerTrick >= 0) this.ewerTrick = 0
+        break
+      case 'hurt':
+        if (boss.timer > 0) return
+        boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+        boss.timer = boss.hp > 0 ? EWER_REST * 2 : 170
+        if (boss.hp > 0) this.ewerTrick = 0
+        return
+      case 'defeat':
+        if (boss.timer > 0) return
+        this.waves = []
+        return this.stageClear()
+    }
+    if (this.ewerSlam > 0) {
+      this.ewerSlam--
+      const x = this.ewerMarks[0]
+      if (
+        x !== undefined &&
+        Math.abs(hero.x - x) < EWER_DRIP_REACH + HALF &&
+        hero.y + TALL > boss.floor - 40
+      )
+        this.hurt(hero.x < x ? -1 : 1)
+    }
+    for (const note of this.ewerNotes) {
+      note.x += note.dir * 2.2
+      if (
+        Math.abs(note.x - hero.x) < HALF + 5 &&
+        note.y > hero.y &&
+        note.y < hero.y + TALL
+      )
+        this.hurt(note.dir)
+    }
+    this.ewerNotes = this.ewerNotes.filter(
+      (note) => note.x > left - TILE && note.x < right + TILE,
+    )
+    const low =
+      boss.state === 'burst' &&
+      (trick?.trick === 'lunge' || trick?.trick === 'clack')
+    this.ewerContact(boss, prevBottom, boss.y - (low ? 30 : 60))
+  }
+
+  /** The reversing spillway's warning chevrons and the curtain at its foot. */
+  private renderBastion(g: CanvasRenderingContext2D) {
+    const flow = this.spillwayFlowDef
+    if (flow && this.spillwayWarning)
+      for (const span of flow.spans) {
+        const s = this.solidAt(span.from, span.row)
+        const now = s === SOLID_BELT_RIGHT ? 1 : -1
+        drawFlowWarning(g, span, -now, TILE, this.tick)
+      }
+    drawSpillwayCurtain(g, TILE, this.tick)
+  }
+
+  /** Undercurator Ewer, his drips, notes, echoes and the trick he plays. */
+  private renderEwer(g: CanvasRenderingContext2D, boss: Boss) {
+    const trick = this.ewerTrick >= 0 ? EWER_MEDLEY[this.ewerTrick] : null
+    const telling = boss.state === 'tell'
+    const bow =
+      boss.state === 'recover'
+        ? 1
+        : telling && !trick
+          ? Math.sin(((EWER_BOW - boss.timer) / EWER_BOW) * Math.PI)
+          : 0
+    drawEwer(g, {
+      x: boss.x,
+      y: boss.y,
+      dir: boss.dir,
+      bow,
+      low:
+        boss.state === 'burst' &&
+        (trick?.trick === 'lunge' || trick?.trick === 'clack'),
+      flash: boss.state === 'hurt' && this.tick % 6 < 3,
+      dizzy: boss.state === 'recover' && this.ewerTrick >= 0,
+      tick: this.tick,
+    })
+    if (trick?.trick === 'drip' && this.ewerMarks.length) {
+      const x = this.ewerMarks[0]!
+      g.fillStyle = telling ? 'rgba(170, 120, 210, 0.8)' : '#b27ad6'
+      if (telling)
+        for (let i = 0; i < 3; i++)
+          g.fillRect(
+            x - 8 + i * 7,
+            boss.floor - 120 + ((this.tick * 2 + i * 13) % 90),
+            3,
+            6,
+          )
+      else
+        g.fillRect(
+          x - EWER_DRIP_REACH,
+          boss.floor - 120,
+          EWER_DRIP_REACH * 2,
+          120,
+        )
+    }
+    if (trick?.trick === 'echo')
+      for (const x of this.ewerMarks) {
+        g.strokeStyle = '#e4d5ff'
+        g.lineWidth = 2
+        g.beginPath()
+        g.ellipse(x, boss.floor - 2, EWER_ECHO_REACH, 4, 0, 0, Math.PI * 2)
+        g.stroke()
+      }
+    for (const note of this.ewerNotes) {
+      g.fillStyle = '#ffd36e'
+      g.beginPath()
+      g.arc(note.x, note.y, 5, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(note.x + 3, note.y - 12, 2, 12)
+    }
+    const label = trick
+      ? telling || boss.state === 'burst'
+        ? trick.from.toUpperCase()
+        : 'MEDLEY'
+      : boss.state === 'recover'
+        ? 'STRIKE NOW'
+        : telling
+          ? 'BOW · POUR COMING'
+          : ''
+    if (boss.state === 'recover' && trick) {
+      this.text(g, 'DIZZY · STRIKE NOW', boss.x, boss.floor - 84, 9, '#ffe08a')
+    } else if (label) this.text(g, label, boss.x, boss.floor - 84, 9, '#cfeaf5')
   }
 
   /** The beaten Sir Steepwell opens the arena's east wall onto the steam Test. */
@@ -15374,6 +15782,21 @@ export class PlumberRun implements ArcadeGameInstance {
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
     if (p.echo) return this.ringWaveAt(p, t)
+    const backflow = p.stair && this.wildwater?.backflow
+    if (backflow) {
+      const f =
+        ((t - p.stair!.started) / backflow.period +
+          p.stair!.index / backflow.count) %
+        1
+      return {
+        x:
+          (backflow.from.col + (backflow.to.col - backflow.from.col) * f) *
+          TILE,
+        y:
+          (backflow.from.row + (backflow.to.row - backflow.from.row) * f) *
+          TILE,
+      }
+    }
     if (p.clockHand) {
       const { radius, period, phase, started } = p.clockHand
       const angle = (2 * Math.PI * (t - started)) / period + phase
@@ -18419,6 +18842,7 @@ export class PlumberRun implements ArcadeGameInstance {
       )
     }
     this.renderZiplines(g)
+    if (this.stage.code === SPILLWAY_BASTION_NODE_ID) this.renderBastion(g)
     if (this.boss) this.renderBoss(g)
     this.renderSpecial(g, false)
     const blink = this.immune && Math.floor(this.tick / 5) % 2
@@ -21757,6 +22181,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.drawRingWave(g, p)
         continue
       }
+      if (p.stair) {
+        drawBackflowStep(g, p.x, p.y, p.w, this.tick)
+        continue
+      }
       if (p.kind === 'frozen') {
         g.fillStyle = '#b3f1ff'
         g.fillRect(p.x, p.y, p.w, 4)
@@ -24729,6 +25157,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
+    if (this.ewerDef) return this.renderEwer(g, boss)
     if (this.stage.code === '7-4' && boss.hp > 0 && this.locked) {
       if (boss.hp === 1) {
         const left = Math.max(

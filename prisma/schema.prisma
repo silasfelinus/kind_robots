@@ -4355,6 +4355,18 @@ model HolodeckPlayerAvatar {
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+/// Shared Holodeck look of one companion sister (Serendipity or Sabrina
+/// Casanova), dressed by the owner in the Holodeck avatar maker. One row per
+/// sister, not per viewer; same v1 procedural appearance as a player avatar.
+model HolodeckCompanionAvatar {
+  slug        String   @id @db.VarChar(32)
+  revision    Int
+  payload     String   @db.Text
+  updatedById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 /// Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
 /// and ArtJob queues remain the sole worker admission paths.
 model DailyDreamRecipeRun {

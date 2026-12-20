@@ -1574,6 +1574,13 @@ export type CharacterVoiceSetting = Prisma.CharacterVoiceSettingModel
  */
 export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
 /**
+ * Model HolodeckCompanionAvatar
+ * Shared Holodeck look of one companion sister (Serendipity or Sabrina
+ * Casanova), dressed by the owner in the Holodeck avatar maker. One row per
+ * sister, not per viewer; same v1 procedural appearance as a player avatar.
+ */
+export type HolodeckCompanionAvatar = Prisma.HolodeckCompanionAvatarModel
+/**
  * Model DailyDreamRecipeRun
  * Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
  * and ArtJob queues remain the sole worker admission paths.

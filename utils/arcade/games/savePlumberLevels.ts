@@ -49,6 +49,7 @@
  *   (  teacup haunt: floats in formation toward the nearest open valve (tap)
  */
 
+import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
 import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
 import {
@@ -339,6 +340,21 @@ export type WildwaterDef = {
     count: number
     period: number
     width: number
+  }
+  /**
+   * Paint Runs (GEN2-WORLDS.md 8-h The Curator's Gallery): the paintings run,
+   * flooding columns `from`..`to` with paint from row `bottom` up to row
+   * `top` over `rise` ticks. She floats at its surface and can hop from it,
+   * and its current carries her `flow` pixels a tick (east +, west -). It
+   * drains on the Pearl or a death.
+   */
+  paintRuns?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+    flow: number
   }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
@@ -1006,6 +1022,13 @@ export type StageDef = {
   mazeRooms?: readonly MazeRoom[]
   /** Cider House doors ferment whenever a teacup haunt passes through one. */
   fermentDoors?: true
+  /**
+   * The Curator's Gallery (8-h): the world painted over each maze room's two
+   * doors. The room's `drip` side hangs it with its river running downhill;
+   * the door that leads on is the painting that matches her save, downhill
+   * once she has cleared that world's castle and uphill before.
+   */
+  galleryWorlds?: readonly number[]
   /**
    * The chipped haunt's one detour per life (3-h Gear): in maze room `room`
    * it first drifts down the pipe hatch at column `hatch`, which only carries
@@ -15812,6 +15835,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
   if (code === PAGODA_STEEPWELL.code) return PAGODA_STEEPWELL
   if (code === SPILLWAY_BASTION.code) return SPILLWAY_BASTION
+  if (code === CURATORS_GALLERY.code) return CURATORS_GALLERY
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -15866,6 +15890,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   PAGODA_STEEPWELL.code,
   LAUNDRY_LINE_LEAP.code,
   SPILLWAY_BASTION.code,
+  CURATORS_GALLERY.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -15895,6 +15920,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   PAGODA_STEEPWELL.code,
   LAUNDRY_LINE_LEAP.code,
   SPILLWAY_BASTION.code,
+  CURATORS_GALLERY.code,
 ]
 
 export function stageWorld(code: string): number {

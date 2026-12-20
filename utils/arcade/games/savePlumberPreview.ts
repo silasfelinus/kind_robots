@@ -459,6 +459,8 @@ const GRAVITY = 0.43
 const ESCALATOR_RISE = 2.4
 /** Bubbling Over: her feet float this far below the cider's surface. */
 const CIDER_FLOAT = 10
+/** Paint Runs: her feet float this far below the paint's surface. */
+const PAINT_FLOAT = 8
 /** Steeping: a floating cup's rim stands this many pixels above the tea. */
 const TEA_CUP_RIM = 4
 /** How far from her floating line a jump still counts as from the surface. */
@@ -2119,6 +2121,9 @@ export class PlumberRun implements ArcadeGameInstance {
   cameraY = 0
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
+  /** 8-h: the world painted over each maze room's doors (StageDef.galleryWorlds). */
+  galleryWorlds: readonly number[] | undefined
+  private paintStartedAt = 0
   private beatPlatforms: StageDef['beatPlatforms']
   private musicBoxPausedTicks = 0
   private clockStoppedTicks = 0
@@ -3747,6 +3752,7 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.galleryWorlds = def.galleryWorlds
     this.beatPlatforms = def.beatPlatforms
     this.musicBoxPausedTicks = 0
     this.clockStoppedTicks = 0
@@ -7006,7 +7012,9 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.ground) this.stride += Math.abs(hero.vx) * 0.17
       const juice = this.inJuice()
       if (juice) hero.vx = Math.max(-JUICE_WALK, Math.min(JUICE_WALK, hero.vx))
-      const blocked = this.heroMoveX(hero.vx)
+      const current =
+        this.paintUnderHero() !== null ? this.wildwater!.paintRuns!.flow : 0
+      const blocked = this.heroMoveX(hero.vx + current)
       if (blocked) hero.vx = 0
       if (blocked && move) this.bigTopSmash(move > 0 ? 1 : -1)
       // Juice Flood: pressing into a wall while wading in juice clings to it.
@@ -7088,6 +7096,15 @@ export class PlumberRun implements ArcadeGameInstance {
             hero.vy = Math.max(-CIDER_RISE, hero.vy * CIDER_DRAG - CIDER_BUOY)
           if (!move) hero.vx *= CIDER_DRAG
         }
+      }
+      const paint = this.paintUnderHero()
+      if (paint !== null) {
+        const sink = hero.y + TALL - paint - PAINT_FLOAT
+        if (jumpDown && Math.abs(sink) <= CIDER_BAND) {
+          hero.vy = JUMP
+          this.jumpBuffer = 0
+        } else if (sink > 0)
+          hero.vy = Math.max(-CIDER_RISE, hero.vy * CIDER_DRAG - CIDER_BUOY)
       }
       if (this.onEscalator()) {
         hero.vy = Math.min(hero.vy, -ESCALATOR_RISE)
@@ -9324,7 +9341,27 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.lighthouseLens)
       return hushDrip(room, index === this.hushRoom ? this.lensTurns + 1 : 1)
-    return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
+    const drip = hushDrip(
+      room,
+      index === this.hushRoom ? this.hushCrossed.size : 0,
+    )
+    const world = this.galleryWorlds?.[index]
+    if (world === undefined || this.worldFreed(world)) return drip
+    return drip === 'left' ? 'right' : 'left'
+  }
+
+  /** 8-h: a world's river is freed once she has cleared its castle. */
+  worldFreed(world: number): boolean {
+    return this.done.has(`${world}-castle`)
+  }
+
+  /**
+   * 8-h: whether the painting over a gallery door shows its river running
+   * downhill. The door that leads on matches her save; the other does not.
+   */
+  galleryDownhill(index: number, side: 'left' | 'right'): boolean {
+    const world = this.galleryWorlds?.[index] ?? 0
+    return (side === this.hushDripNow(index)) === this.worldFreed(world)
   }
 
   /** The Cider House cue in a room: the live door and the haunts' doings. */
@@ -11023,6 +11060,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.deadCalm) playPlumberCue(this.sound, 'deadCalm')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
+    if (wild.paintRuns) this.paintStartedAt = this.tick
     if (wild.steeping) this.floatTeaCups(wild.steeping)
     if (wild.clockHands) this.startClockHands(wild.clockHands)
     if (wild.tilt) {
@@ -11312,6 +11350,25 @@ export class PlumberRun implements ArcadeGameInstance {
     const { x, y } = this.hero
     if (x < cider.from * TILE || x >= (cider.to + 1) * TILE) return null
     return y + TALL >= surface + CIDER_FLOAT - CIDER_BAND ? surface : null
+  }
+
+  /** Paint Runs: the paint's current surface in pixels, while it lasts. */
+  paintSurface(): number | null {
+    const paint = this.wildwaterActive ? this.wildwater?.paintRuns : undefined
+    if (!paint) return null
+    const filled = Math.min(1, (this.tick - this.paintStartedAt) / paint.rise)
+    const floor = (paint.bottom + 1) * TILE
+    return floor - (floor - paint.top * TILE) * filled
+  }
+
+  /** The paint surface when she is in or just above it, otherwise null. */
+  private paintUnderHero(): number | null {
+    const surface = this.paintSurface()
+    const paint = this.wildwater?.paintRuns
+    if (surface === null || !paint) return null
+    const { x, y } = this.hero
+    if (x < paint.from * TILE || x >= (paint.to + 1) * TILE) return null
+    return y + TALL >= surface + PAINT_FLOAT - CIDER_BAND ? surface : null
   }
 
   /** Juice Flood: the juice's current surface in pixels, while it lasts. */
@@ -19207,6 +19264,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderInnCue(g, index, center)
       } else if (this.fermentDoors) {
         this.renderCiderCue(g, index, center)
+      } else if (this.galleryWorlds) {
+        this.renderGalleryCue(g, index, center)
       } else
         this.text(
           g,
@@ -19241,6 +19300,8 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         if (this.humHall)
           this.drawHumDoorProp(g, x, y, this.humDoorNote(index, side))
+        else if (this.galleryWorlds)
+          this.drawGalleryPainting(g, x, y, index, side)
         else drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
@@ -19323,6 +19384,179 @@ export class PlumberRun implements ArcadeGameInstance {
         10,
         '#ffc88b',
       )
+  }
+
+  // --- 8-h Curator's Gallery drawing (t-084) ----------------------------------
+
+  /** A gallery room's world and the reminder of what leads on. */
+  private renderGalleryCue(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
+    const world = this.galleryWorlds![index]!
+    this.text(
+      g,
+      `WORLD ${world} · ${worldMap(world).name.toUpperCase()}`,
+      center,
+      10.2 * TILE,
+      10,
+      '#f6d59f',
+    )
+    this.text(
+      g,
+      'THE PAINTING THAT MATCHES YOUR SAVE LEADS ON',
+      center,
+      11.4 * TILE,
+      11,
+      '#ffe2b8',
+    )
+    if (this.mazeRooms![index]!.flips?.length)
+      this.text(
+        g,
+        'PASSING A ROPE REHANGS THE PAIR',
+        center,
+        12.6 * TILE,
+        10,
+        '#b6f1ff',
+      )
+  }
+
+  /**
+   * A gallery door: a gilt frame round the world's painted map plate, its
+   * river streaming downhill or still running uphill.
+   */
+  private drawGalleryPainting(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    index: number,
+    side: 'left' | 'right',
+  ) {
+    const world = this.galleryWorlds![index]!
+    const downhill = this.galleryDownhill(index, side)
+    const w = 60
+    const h = 44
+    const left = x - w / 2
+    const top = y - h - 4
+    g.save()
+    g.fillStyle = '#8a5a22'
+    g.fillRect(left - 5, top - 5, w + 10, h + 10)
+    g.fillStyle = '#e0b04f'
+    g.fillRect(left - 3, top - 3, w + 6, h + 6)
+    const plate = stagePlate(`/save-the-plumber/maps/world-${world}.webp`)
+    if (plate && !this.highContrast) g.drawImage(plate, left, top, w, h)
+    else {
+      g.fillStyle = '#3d5b73'
+      g.fillRect(left, top, w, h)
+    }
+    g.beginPath()
+    g.rect(left, top, w, h)
+    g.clip()
+    g.strokeStyle = downhill
+      ? 'rgba(150, 226, 255, 0.95)'
+      : 'rgba(255, 170, 120, 0.95)'
+    g.lineWidth = 3
+    for (let k = 0; k < 3; k++) {
+      const lane = left + 12 + k * 18
+      const phase = ((this.tick * 0.8 + k * 9) % (h + 16)) - 8
+      const head = downhill ? top + phase : top + h - phase
+      g.beginPath()
+      g.moveTo(lane, head - (downhill ? 10 : -10))
+      g.lineTo(lane + 3, head)
+      g.stroke()
+    }
+    g.restore()
+    this.text(
+      g,
+      downhill ? 'RIVER RUNS DOWN ↓' : 'RIVER RUNS UP ↑',
+      x,
+      top - 10,
+      9,
+      downhill ? '#b6f1ff' : '#ffb98a',
+    )
+  }
+
+  /** Paint Runs: the flooding paint, its current and the drips off the frames. */
+  private renderPaintRuns(g: CanvasRenderingContext2D) {
+    const paint = this.wildwater?.paintRuns
+    const surface = this.paintSurface()
+    if (!paint || surface === null) return
+    const left = paint.from * TILE
+    const right = (paint.to + 1) * TILE
+    const floor = (paint.bottom + 1) * TILE
+    const bands = ['#d9486a', '#f0a63a', '#3f8fd8', '#6cc46a']
+    const band = Math.max(1, (floor - surface) / bands.length)
+    bands.forEach((color, i) => {
+      g.fillStyle = color
+      g.globalAlpha = 0.5
+      g.fillRect(left, surface + i * band, right - left, band + 1)
+    })
+    g.globalAlpha = 1
+    g.strokeStyle = 'rgba(255, 244, 220, 0.85)'
+    g.lineWidth = 2
+    const drift = (this.tick * paint.flow) % 24
+    for (let x = left + drift; x < right; x += 24) {
+      if (x < left) continue
+      g.beginPath()
+      g.moveTo(x, surface + 6)
+      g.lineTo(x + 10 * Math.sign(paint.flow), surface + 6)
+      g.stroke()
+    }
+    g.beginPath()
+    for (let x = left; x <= right; x += 4) {
+      const wave = surface + Math.sin(x / 7 + this.tick / 6) * 1.5
+      if (x === left) g.moveTo(x, wave)
+      else g.lineTo(x, wave)
+    }
+    g.stroke()
+    for (let k = 0; k < 10; k++) {
+      const x = left + ((k * 197) % (right - left))
+      const fall = (this.tick * 2.2 + k * 31) % Math.max(1, surface - 8 * TILE)
+      g.fillStyle = bands[k % bands.length]!
+      g.fillRect(x, 8 * TILE + fall, 3, 6)
+    }
+    this.text(
+      g,
+      paint.flow < 0 ? '← PAINT RUNS · FLOAT UP' : 'PAINT RUNS → · FLOAT UP',
+      (left + right) / 2,
+      surface + 18,
+      10,
+      '#fff4dc',
+    )
+  }
+
+  /** The restoration studio's easel: Valveheart's service lift, half restored. */
+  private drawServiceLiftPainting(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+  ) {
+    g.save()
+    g.strokeStyle = '#6b4a2a'
+    g.lineWidth = 3
+    g.beginPath()
+    g.moveTo(x - 14, y)
+    g.lineTo(x - 4, y - 46)
+    g.moveTo(x + 14, y)
+    g.lineTo(x + 4, y - 46)
+    g.stroke()
+    g.fillStyle = '#e0b04f'
+    g.fillRect(x - 17, y - 50, 34, 30)
+    g.fillStyle = '#2b2440'
+    g.fillRect(x - 14, y - 47, 28, 24)
+    g.fillStyle = '#9a8fb5'
+    g.fillRect(x - 6, y - 45, 12, 20)
+    g.strokeStyle = '#ffe2b8'
+    g.lineWidth = 1
+    g.strokeRect(x - 6, y - 45, 12, 20)
+    g.beginPath()
+    g.moveTo(x, y - 45)
+    g.lineTo(x, y - 25)
+    g.stroke()
+    g.fillStyle = 'rgba(240, 232, 214, 0.85)'
+    g.fillRect(x + 2, y - 47, 12, 24)
+    g.restore()
   }
 
   // --- 6-h Hall of Hums drawing (t-068) ---------------------------------------
@@ -23002,13 +23236,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.secretGoal && this.stormPanelOpen && this.secretExitShown) {
       const { x, y } = this.secretGoal
-      drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
+      if (this.galleryWorlds) this.drawServiceLiftPainting(g, x, y)
+      else drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
       const label = this.secretWheelRequired
         ? this.heldKey?.wheel
           ? '↓ FIT WHEEL'
           : 'FIND VALVE WHEEL'
         : '↓ SECRET EXIT'
-      this.text(g, label, x, y - 34, 10, '#ff9fd6')
+      this.text(g, label, x, y - (this.galleryWorlds ? 58 : 34), 10, '#ff9fd6')
     }
     if (
       this.goal &&
@@ -24207,6 +24442,7 @@ export class PlumberRun implements ArcadeGameInstance {
         '#ffe0a2',
       )
     }
+    this.renderPaintRuns(g)
     const surface = this.ciderSurface()
     if (wild.bubbling && surface !== null) {
       const { from, to, bottom } = wild.bubbling

@@ -244,10 +244,65 @@ export function isMeshRejectionReason(
   return MESH_REJECTION_REASONS.some((reason) => reason === value)
 }
 
+// Which geometry the size check measured when it refused a mesh: the raw
+// generated model, or the copy Blender simplified to fit the runtime budget.
+export const MESH_REJECTION_STAGES = ['source', 'simplified'] as const
+export type MeshRejectionStage = (typeof MESH_REJECTION_STAGES)[number]
+
+export type MeshRejectionDetail = {
+  stage: MeshRejectionStage
+  triangles: number
+  meshObjects: number
+}
+
+const MAX_DETAIL_COUNT = 2 ** 31 - 1
+
+function count(value: unknown): value is number {
+  return (
+    Number.isSafeInteger(value) &&
+    (value as number) >= 0 &&
+    (value as number) <= MAX_DETAIL_COUNT
+  )
+}
+
+// undefined when the relay sent none; null when what it sent is malformed.
+export function parseMeshRejectionDetail(
+  value: unknown,
+): MeshRejectionDetail | null | undefined {
+  if (value === undefined) return undefined
+  const row = record(value)
+  if (
+    !row ||
+    Object.keys(row).length !== 3 ||
+    !MESH_REJECTION_STAGES.some((stage) => stage === row.stage) ||
+    !count(row.triangles) ||
+    !count(row.meshObjects)
+  )
+    return null
+  return {
+    stage: row.stage as MeshRejectionStage,
+    triangles: row.triangles as number,
+    meshObjects: row.meshObjects as number,
+  }
+}
+
+export function describeMeshRejection(
+  reason: MeshRejectionReason,
+  detail?: MeshRejectionDetail,
+): string {
+  const base = `Mesh rejected by validation: ${reason}`
+  if (!detail) return base
+  const where =
+    detail.stage === 'source' ? 'generated model' : 'simplified copy'
+  const parts = detail.meshObjects === 1 ? 'part' : 'parts'
+  return `${base} (${where}: ${detail.triangles.toLocaleString('en-US')} triangles in ${detail.meshObjects.toLocaleString('en-US')} ${parts})`
+}
+
 export type MeshFailure = {
   attempt: number
   agentId: string
   reason: MeshRejectionReason
+  detail?: MeshRejectionDetail
 }
 
 export function sameMeshFailure(
@@ -255,10 +310,20 @@ export function sameMeshFailure(
   failure: MeshFailure,
 ): boolean {
   const row = record(stored)
+  if (
+    row === null ||
+    row.attempt !== failure.attempt ||
+    row.agentId !== failure.agentId ||
+    row.reason !== failure.reason
+  )
+    return false
+  const kept = parseMeshRejectionDetail(row.detail)
+  const sent = failure.detail
+  if (kept === null) return false
+  if (kept === undefined || sent === undefined) return kept === sent
   return (
-    row !== null &&
-    row.attempt === failure.attempt &&
-    row.agentId === failure.agentId &&
-    row.reason === failure.reason
+    kept.stage === sent.stage &&
+    kept.triangles === sent.triangles &&
+    kept.meshObjects === sent.meshObjects
   )
 }

@@ -7,8 +7,10 @@ import {
   serializeArtJobPayload,
 } from '~/server/utils/artJobPayload'
 import {
+  describeMeshRejection,
   isMesh3dRequest,
   isMeshRejectionReason,
+  parseMeshRejectionDetail,
   meshLeaseOwnerMatches,
   sameMeshFailure,
   MESH3D_FINGERPRINT_PREFIX,
@@ -25,16 +27,19 @@ export default defineEventHandler(async (event) => {
       agentId?: unknown
       attempt?: unknown
       reason?: unknown
+      detail?: unknown
     }>(event)
     const agentId = body?.agentId
     const attempt = body?.attempt
     const reason = body?.reason
+    const detail = parseMeshRejectionDetail(body?.detail)
     if (
       !Number.isSafeInteger(id) ||
       id <= 0 ||
       typeof agentId !== 'string' ||
       typeof attempt !== 'number' ||
-      !isMeshRejectionReason(reason)
+      !isMeshRejectionReason(reason) ||
+      detail === null
     )
       throw createError({
         statusCode: 400,
@@ -53,7 +58,12 @@ export default defineEventHandler(async (event) => {
     )
       throw createError({ statusCode: 409, message: 'Mesh attempt not owned.' })
 
-    const failure = { attempt, agentId, reason }
+    const failure = {
+      attempt,
+      agentId,
+      reason,
+      ...(detail ? { detail } : {}),
+    }
     // A lost response must not strand the relay: the same relay may ask
     // again and read back the outcome it already recorded.
     const repeated =
@@ -85,7 +95,7 @@ export default defineEventHandler(async (event) => {
           status: 'FAILED',
           claimedAt: null,
           claimedBy: null,
-          error: `Mesh rejected by validation: ${reason}`,
+          error: describeMeshRejection(reason, detail),
           payload: serializeArtJobPayload({
             ...payload,
             meshFailure: failure,

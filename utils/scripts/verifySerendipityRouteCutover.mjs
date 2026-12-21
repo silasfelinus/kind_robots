@@ -191,7 +191,7 @@ assert.match(projectStore, /async function restoreSerendipityPlacement\(/)
 assert.match(projectStore, /project\.conductorSlug !== 'serendipity'/)
 assert.match(component, /projects\.restoreSerendipityPlacement\(\)/)
 assert.match(component, /activePanel === 'feed'/)
-assert.match(component, /activePanel === 'effects'/)
+assert.match(component, /popup === 'effects'/)
 assert.match(component, /min-h-0 flex-1 overflow-y-auto/)
 
 const todoRead = fs.readFileSync('server/api/serendipity/todos.get.ts', 'utf8')
@@ -560,7 +560,10 @@ assert.match(
   /!eligible\s*&&\s*job\.idempotencyKey\?\.startsWith\(\s*SERENDIPITY_MATURE_CHAT_PREFIX\s*\)/,
 )
 assert.match(chatStore, /user.showMature && !user.isMaturityRestricted/)
-assert.match(component, /v-if="chat.canUseMature"/)
+assert.match(
+  component,
+  /chat\.canUseMature\s*\? chatModes\s*: chatModes\.slice\(0, 1\)/,
+)
 assert.match(component, /data-testid="serendipity-chat-mode"/)
 assert.match(component, /chatIntent/)
 
@@ -585,7 +588,6 @@ for (const asset of [
   'edgingRail',
   'conversationInlay',
   'controlDeck',
-  'microphoneMedallion',
 ]) {
   assert.ok(stageManifest.includes(asset + ':'))
   assert.ok(component.includes("artBackground('" + asset + "')"))

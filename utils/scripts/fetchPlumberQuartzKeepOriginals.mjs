@@ -28,6 +28,7 @@ assert.ok(
     'spillway-bastion',
     'spillway-ewer',
     'orchard-updraft',
+    'valveheart',
   ].includes(batch),
 )
 const root =
@@ -98,7 +99,7 @@ const reservoirAssets = [
 ]
 // World 8 gallery and bastion, and the Upstream Sky orchard (t-084, t-085,
 // t-090): reviewed in conductor CURATORS-GALLERY, SPILLWAY-BASTION and
-// ORCHARD-UPDRAFT.yaml.
+// ORCHARD-UPDRAFT.yaml; the World 8 castle (t-087) in VALVEHEART.yaml.
 const courseAssets = {
   'curators-gallery': [
     ['curators-gallery-halls', 84525, 290666],
@@ -120,6 +121,14 @@ const courseAssets = {
     ['orchard-updraft-springfruit', 84535, 290676],
     ['orchard-updraft-cloud-island', 84536, 290677],
     ['orchard-updraft-bypass-valve', 84537, 290678],
+  ],
+  valveheart: [
+    ['valveheart-interior', 84723, 290879],
+    ['valveheart-gate-frame', 84724, 290880],
+    ['valveheart-gate-door', 84725, 290881],
+    ['valveheart-valve', 84726, 290882],
+    ['valveheart-teo-cell', 84727, 290883],
+    ['valveheart-outflow', 84728, 290884],
   ],
 }
 const legacyAssets =

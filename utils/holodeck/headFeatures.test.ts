@@ -37,7 +37,10 @@ test('head choices round trip through the existing revisioned avatar store', asy
   const update = parseAvatarUpdate({ baseRevision: 0, appearance })
   await savePlayerAvatar(storage, 1, update)
   deepEqual((await loadPlayerAvatar(storage, 1)).appearance, appearance)
-  deepEqual((await loadPlayerAvatar(storage, 2)).appearance, defaultAppearance())
+  deepEqual(
+    (await loadPlayerAvatar(storage, 2)).appearance,
+    defaultAppearance(),
+  )
   await rejects(savePlayerAvatar(storage, 1, update), AvatarConflict)
   const reset = parseAvatarUpdate({ baseRevision: 1, appearance: null })
   deepEqual(
@@ -63,7 +66,10 @@ test('head slots are optional, exact and allowlisted', () => {
     { hairstyle: 'curls' },
   ]) {
     throws(() =>
-      parseAvatarUpdate({ baseRevision: 0, appearance: { ...appearance, head } }),
+      parseAvatarUpdate({
+        baseRevision: 0,
+        appearance: { ...appearance, head },
+      }),
     )
   }
 })

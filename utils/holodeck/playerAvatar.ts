@@ -71,7 +71,9 @@ export function parseAppearance(value: unknown): PlayerAppearance {
     ...(Object.hasOwn(row, 'pieces')
       ? { pieces: parseStarterPieces(row.pieces) }
       : {}),
-    ...(Object.hasOwn(row, 'head') ? { head: parseHeadFeatures(row.head) } : {}),
+    ...(Object.hasOwn(row, 'head')
+      ? { head: parseHeadFeatures(row.head) }
+      : {}),
   }
 }
 

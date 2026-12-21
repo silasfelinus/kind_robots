@@ -1,7 +1,15 @@
 // Public-safe IDs for original head geometry on the shared Holodeck rig.
 // Older appearances omit head, retaining the character's signature hairstyle.
 export const HEAD_FEATURES = {
-  hairstyle: ['signature', 'bald', 'buzz', 'bob', 'curls', 'ponytail', 'mohawk'],
+  hairstyle: [
+    'signature',
+    'bald',
+    'buzz',
+    'bob',
+    'curls',
+    'ponytail',
+    'mohawk',
+  ],
   eyes: ['classic', 'round', 'narrow'],
   brows: ['classic', 'bold', 'arched'],
   nose: ['classic', 'button', 'long'],

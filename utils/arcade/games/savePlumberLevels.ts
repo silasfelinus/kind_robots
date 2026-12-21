@@ -52,6 +52,7 @@
 import { CLOUDWELL } from './savePlumberCloudwell'
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+import { LANTERN_COMET } from './savePlumberLanternComet'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
 import { PRISM_RAIN } from './savePlumberPrismRain'
 import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
@@ -530,6 +531,17 @@ export type WildwaterDef = {
     gap: number
     speed: number
   }
+  /**
+   * Tail Catches (GEN2-WORLDS.md sky-5 Lantern Comet): a comet `width` tiles
+   * wide waits at the first cell of `path` (its left column and the row she
+   * stands on). Once she steps on, it flies the path at `speed` pixels a tick
+   * and rests at the last cell. It leaves on the Pearl or a death.
+   */
+  cometRide?: {
+    path: readonly { col: number; row: number }[]
+    speed: number
+    width: number
+  }
 }
 
 /**
@@ -673,6 +685,24 @@ export type StageDef = {
       current: { from: number; to: number; push: number }
     }[]
   }
+  /**
+   * Comet tails (GEN2-WORLDS.md sky-5 Lantern Comet): crystal-bridge signs in
+   * columns `from`..`to` stand only under a comet's tail. Its head runs east
+   * at `speed` pixels a tick, one every `spacing` pixels, and a sign stays lit
+   * for `length` pixels behind it.
+   */
+  cometTails?: {
+    from: number
+    to: number
+    speed: number
+    length: number
+    spacing: number
+  }[]
+  /**
+   * Signs in these columns stay lit with the `autoScroll` view: they go out as
+   * its trailing edge nears them.
+   */
+  cometScroll?: { from: number; to: number }
   /**
    * Rectangles (inclusive tile bounds) whose empty cells are seawater, so an
    * item may sit underwater and an air bell may stay dry inside the sea.
@@ -15870,6 +15900,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === ORCHARD_UPDRAFT.code) return ORCHARD_UPDRAFT
   if (code === CLOUDWELL.code) return CLOUDWELL
   if (code === PRISM_RAIN.code) return PRISM_RAIN
+  if (code === LANTERN_COMET.code) return LANTERN_COMET
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15921,6 +15952,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
   PRISM_RAIN.code,
+  LANTERN_COMET.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -15954,6 +15986,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
   PRISM_RAIN.code,
+  LANTERN_COMET.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

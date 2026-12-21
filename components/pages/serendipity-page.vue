@@ -346,8 +346,8 @@
           </div>
           <div class="relative z-10 flex shrink-0 px-3 pb-3">
             <button
-              type="button"
               ref="partnerPicker"
+              type="button"
               class="serendipity-partner-button"
               aria-haspopup="dialog"
               :aria-label="'Change chat partner: ' + stageName"

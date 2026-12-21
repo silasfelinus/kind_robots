@@ -195,7 +195,8 @@
                     : entry.kind === 'vrma'
                       ? 'Animation—not a costume piece'
                       : entry.suggestedSlot
-                        ? 'Suggested: ' + COSTUME_SLOT_LABELS[entry.suggestedSlot]
+                        ? 'Suggested: ' +
+                          COSTUME_SLOT_LABELS[entry.suggestedSlot]
                         : 'No reliable slot suggestion'
                 }}
               </p>

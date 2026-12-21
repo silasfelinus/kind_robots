@@ -33,20 +33,26 @@ export type CostumeThumbnailTarget =
     }
 
 const THUMBNAIL_CACHE = 'kr-mesh-thumbnails-v1'
-const RAW_REPOSITORY = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/
-const RAW_SOURCE = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[^?#]+$/
+const RAW_REPOSITORY =
+  /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/
+const RAW_SOURCE =
+  /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[^?#]+$/
 
 export function costumeThumbnailKey(target: CostumeThumbnailTarget) {
   if (target.kind === 'ours') return 'kr:' + target.row.runtimeSha256
   return (
-    'src:' + target.entry.sha + (target.entry.node ? '#' + target.entry.node : '')
+    'src:' +
+    target.entry.sha +
+    (target.entry.node ? '#' + target.entry.node : '')
   )
 }
 
 async function cachedThumbnail(key: string) {
   try {
     const cache = await caches.open(THUMBNAIL_CACHE)
-    const hit = await cache.match('/__mesh-thumbnail/' + encodeURIComponent(key))
+    const hit = await cache.match(
+      '/__mesh-thumbnail/' + encodeURIComponent(key),
+    )
     return hit ? await hit.blob() : null
   } catch {
     return null

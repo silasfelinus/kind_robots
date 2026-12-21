@@ -476,6 +476,7 @@ import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useUserStore } from '@/stores/userStore'
 import { usePageStore } from '@/stores/pageStore'
 import { isAdminOnlyTab } from '@/utils/channelTabGroups'
+import { personalDashboardTitle } from '@/utils/personalDashboardTitle'
 import { tabSharesRoute } from '@/utils/tabNavigation'
 import { resolveNavigationArtwork } from '@/utils/navigationArtworkFallback'
 import {
@@ -667,11 +668,22 @@ const liveHeadline = computed(() =>
 )
 /** A page's stylized wordmark (frontmatter `titleArt`) stands in for the icon,
  * title and subtitle; a live headline (MONSTRIQUE) still shows as text. */
+const dashboardPageTitle = computed(() =>
+  personalDashboardTitle(
+    route.path,
+    pageStoreLive.value && userStore.isLoggedIn && !userStore.loading
+      ? userStore.user
+      : null,
+  ),
+)
 const titleArt = computed(() =>
-  liveHeadline.value ? '' : routeLocation.value?.tab?.titleArt || '',
+  liveHeadline.value || dashboardPageTitle.value
+    ? ''
+    : routeLocation.value?.tab?.titleArt || '',
 )
 const currentPageTitle = computed(
   () =>
+    dashboardPageTitle.value ??
     liveHeadline.value?.title ??
     (pageDescribesRoute.value
       ? pageStore.title ||

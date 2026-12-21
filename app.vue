@@ -247,6 +247,7 @@ import {
   sharePreviewImageUrl,
 } from '@/utils/sharePreview'
 import { gameLinkPreviewMeta } from '@/utils/gameLinkPreview'
+import { personalDashboardTitle } from '@/utils/personalDashboardTitle'
 import {
   isSlimeCityAppLaunch,
   isSlimeCityInstallRoute,
@@ -525,6 +526,14 @@ const sharePreview = computed(() => findSharePreview(route.path))
 const routePageTitle = computed(() =>
   pageStore.describesPath(route.path) ? pageStore.title : '',
 )
+const dashboardPageTitle = computed(() =>
+  personalDashboardTitle(
+    route.path,
+    shellMounted.value && userStore.isLoggedIn && !userStore.loading
+      ? userStore.user
+      : null,
+  ),
+)
 const routePageDescription = computed(() =>
   pageStore.describesPath(route.path) ? pageStore.description : '',
 )
@@ -571,7 +580,7 @@ useHead({
 })
 
 useSeoMeta({
-  title: () => routePageTitle.value || SITE_NAME,
+  title: () => dashboardPageTitle.value ?? (routePageTitle.value || SITE_NAME),
   description: () => shareDescription.value,
   ogType: 'website',
   ogSiteName: SITE_NAME,

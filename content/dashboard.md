@@ -1,5 +1,5 @@
 ---
-title: 'Human'
+title: Dashboard
 room: 'Dashboard Room'
 subtitle: 'Your Private Page'
 description: Your private page for your profile, art sharing settings and galleries. Sign in free to open it.

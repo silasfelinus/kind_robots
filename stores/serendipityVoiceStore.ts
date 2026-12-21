@@ -111,6 +111,7 @@ export const useSerendipityVoiceStore = defineStore(
     const characterWaiting = ref(false)
     let replyTimer: ReturnType<typeof setTimeout> | null = null
     const connected = ref(false)
+    const relayAbsent = ref(false)
     const conversationState = ref<ConversationState>('shared')
     let conversation: ConversationWindow | null = null
     const preferenceRevision = ref(0)
@@ -1016,14 +1017,14 @@ export const useSerendipityVoiceStore = defineStore(
         artRequests.value = artRequests.value.slice(-100)
 
         connected.value = true
+        relayAbsent.value = false
         accountProbe = false
         if (!pending) lastError.value = null
       } catch (error) {
         if (session !== generation) return
         if (accountProbe && !connected.value) {
           stop()
-          lastError.value =
-            'No Serendipity relay answered on this device. Press Connect once it is running.'
+          relayAbsent.value = true
           return
         }
         connected.value = false
@@ -1359,6 +1360,7 @@ export const useSerendipityVoiceStore = defineStore(
 
     return {
       relayBaseUrl,
+      relayAbsent,
       connected,
       conversationState,
       conversationPreferred,

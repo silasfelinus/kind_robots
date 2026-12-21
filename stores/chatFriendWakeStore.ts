@@ -30,6 +30,7 @@ import {
 import { isHostPartner } from '@/utils/chatFriendDock'
 import type { ChatPartnerCard } from '@/utils/chatFriend'
 import type { EncounterKind } from '@/utils/chatFriendEncounter'
+import { portableSpeechSupported } from '@/stores/helpers/portableRecognizer'
 import {
   CHAT_WAKE_ACTION_SHOW_MS,
   CHAT_WAKE_FOLLOWUP_MS,
@@ -67,6 +68,7 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
   const problem = ref('')
   const canInstall = ref(false)
   const installing = ref(false)
+  const tapToTalk = ref(false)
   const ears = shallowRef<WakeEars | null>(null)
   let lease: BrowserListenerLease | null = null
   let accountId: number | null = null
@@ -83,6 +85,8 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
   const listening = computed(() => state.value === 'listening')
   const hint = computed(() => {
     if (state.value === 'resting') return 'Resting while the call uses the mic.'
+    if (tapToTalk.value && state.value === 'off')
+      return 'On this device, tap Talk instead of saying “hey Serendipity”.'
     if (state.value !== 'listening') return ''
     if (conversationMode.value)
       return aliasName.value
@@ -181,12 +185,19 @@ export const useChatFriendWakeStore = defineStore('chatFriendWake', () => {
     if (status !== 'available') {
       state.value = 'off'
       canInstall.value = status === 'downloadable'
+      tapToTalk.value =
+        status !== 'downloadable' &&
+        status !== 'downloading' &&
+        portableSpeechSupported()
       problem.value =
         status === 'downloadable' || status === 'downloading'
           ? 'On-device English speech needs installing first.'
-          : 'This browser cannot recognize speech on the device.'
+          : tapToTalk.value
+            ? ''
+            : 'This browser cannot recognize speech on the device.'
       return false
     }
+    tapToTalk.value = false
     if (!(await shareWithWindowsApp(session))) {
       if (session === generation) state.value = 'off'
       return false

@@ -15,9 +15,7 @@
           class="text-base font-bold"
           :class="voice.connected ? 'text-success' : 'text-base-content/75'"
           role="status"
-          >{{
-            voice.connected ? 'Voice relay online' : 'Voice relay offline'
-          }}</span
+          >{{ relayLabel }}</span
         >
       </div>
     </header-page-bar>
@@ -25,26 +23,18 @@
       <button
         type="button"
         class="serendipity-main-button btn"
-        :class="listener.state === 'listening' ? 'btn-warning' : 'btn-primary'"
-        :aria-pressed="listener.state === 'listening'"
-        :disabled="microphoneBusy"
+        :class="micListening ? 'btn-warning' : 'btn-primary'"
+        :aria-pressed="micListening"
+        :disabled="portableMode ? portable.busy || chat.busy : microphoneBusy"
         data-testid="serendipity-header-mic"
-        @click="toggleMicrophone"
+        @click="portableMode ? togglePortable() : toggleMicrophone()"
       >
         <Icon
-          :name="
-            listener.state === 'listening'
-              ? 'kind-icon:pause'
-              : 'kind-icon:microphone'
-          "
+          :name="micListening ? 'kind-icon:pause' : 'kind-icon:microphone'"
           class="size-6"
           aria-hidden="true"
         />
-        {{
-          !voice.connected && listener.state === 'off' && !voice.playbackBusy
-            ? 'Connect microphone'
-            : microphoneLabel
-        }}
+        {{ mainMicLabel }}
       </button>
       <button
         v-if="activePanel !== 'chat'"
@@ -110,6 +100,14 @@
         role="status"
       >
         {{ listener.interimHeard || listener.message || listener.lastHeard }}
+      </p>
+      <p
+        v-if="portableMode && portable.message"
+        class="min-w-0 basis-full break-words text-base font-semibold"
+        role="status"
+        data-testid="serendipity-portable-voice"
+      >
+        {{ portable.message }}
       </p>
     </div>
     <section
@@ -1719,7 +1717,11 @@ import { mouthMaskStyle } from '@/utils/serendipityMouthArt'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
-import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
+import {
+  assistantVoiceSubject,
+  profileCallVoice,
+} from '@/utils/characterVoiceProfile'
+import { useSerendipityPortableVoiceStore } from '@/stores/serendipityPortableVoiceStore'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
 import {
   SERENDIPITY_CHAT_PRESETS,
@@ -1774,6 +1776,73 @@ function openCompanionVoice() {
   )
   void openPopup('voices')
 }
+const portable = useSerendipityPortableVoiceStore()
+const portableMode = computed(
+  () =>
+    !voice.connected &&
+    portable.supported &&
+    listener.state === 'off' &&
+    !voice.playbackBusy,
+)
+const relayLabel = computed(() => {
+  if (voice.connected) return 'Voice relay online'
+  return portable.supported ? 'Voice on this device' : 'Voice relay offline'
+})
+const micListening = computed(() =>
+  portableMode.value
+    ? portable.state === 'listening' || portable.state === 'hearing'
+    : listener.state === 'listening',
+)
+const portableLabel = computed(() => {
+  if (portable.state === 'loading')
+    return portable.progress > 0 && portable.progress < 100
+      ? 'Loading speech ' + portable.progress + '%'
+      : 'Getting ready…'
+  if (portable.state === 'listening') return 'Listening · tap to send'
+  if (portable.state === 'hearing') return 'Tap when you’re done'
+  if (portable.state === 'transcribing') return 'Writing it down…'
+  if (portable.speaking) return 'Stop reply'
+  if (chat.busy) return companionShortName.value + ' is thinking…'
+  return 'Talk to ' + companionShortName.value
+})
+const mainMicLabel = computed(() => {
+  if (portableMode.value) return portableLabel.value
+  return !voice.connected && listener.state === 'off' && !voice.playbackBusy
+    ? 'Connect microphone'
+    : microphoneLabel.value
+})
+const companionKokoroVoice = computed(
+  () =>
+    profileCallVoice(
+      voiceProfiles.profileFor(
+        assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
+      ),
+    ) ?? 'af_heart',
+)
+let spokenTurn = false
+function togglePortable() {
+  if (!allowed.value) return
+  if (portable.speaking) {
+    portable.stopSpeaking()
+    return
+  }
+  void portable.toggle()
+}
+async function talkFromDevice(text: string) {
+  if (!allowed.value || chat.busy || chat.pending || chat.accepted) return
+  if (!voiceProfiles.loaded && !voiceProfiles.busy) void voiceProfiles.refresh()
+  selectPanel('chat')
+  chatQuestion.value = text
+  spokenTurn = true
+  try {
+    await submitChat()
+  } finally {
+    spokenTurn = false
+  }
+}
+portable.onHeard((text) => {
+  void talkFromDevice(text)
+})
 const friend = useChatFriendStore()
 const friendDock = useChatFriendDockStore()
 const friendWake = useChatFriendWakeStore()
@@ -1933,6 +2002,15 @@ function chooseChatMode(mode: SerendipityChatMode) {
 }
 
 function speakChatReply(automatic = true) {
+  if (!voice.connected && portable.supported) {
+    if (
+      (!automatic || spokenTurn) &&
+      chat.reply &&
+      activePanel.value === 'chat'
+    )
+      void portable.speak(chat.reply, companionKokoroVoice.value)
+    return
+  }
   const id = chat.replyId
   const account = user.user?.id
   const mode = chat.mode
@@ -2085,6 +2163,8 @@ watch(
   () => {
     closePopup()
     friend.closeThread()
+    portable.cancel()
+    if (import.meta.client) portable.init()
     if (import.meta.client && allowed.value) void startFriend()
   },
   { immediate: true },
@@ -2523,6 +2603,7 @@ onBeforeUnmount(() => {
   replySpeech.clear()
   document.removeEventListener('visibilitychange', syncPortraitPlayback)
   document.removeEventListener('visibilitychange', cancelHiddenReply)
+  portable.dispose()
   portraitPlayback.clear()
   mouthArt.clear()
   stageArt.clear()

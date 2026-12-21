@@ -498,10 +498,10 @@
         >
           Previous
         </button>
-        <span class="text-xs">{{ donePage }} / {{ donePages }}</span>
+        <span class="text-xs">Page {{ donePage }}</span>
         <button
           class="btn btn-sm"
-          :disabled="doneBusy || donePage >= donePages"
+          :disabled="doneBusy || !doneHasNext"
           @click="donePage++"
         >
           Next
@@ -605,14 +605,15 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 const donePage = ref(1)
-const donePages = ref(1)
+const doneHasNext = ref(false)
 const doneJobs = ref<ArtJobRecord[]>([])
 const doneBusy = ref(false)
 const doneError = ref(false)
 const retryDone = ref(0)
 
 watch([showDone, () => artJobStore.jobMaturityFilter], () => {
-  donePage.value = donePages.value = 1
+  donePage.value = 1
+  doneHasNext.value = false
   doneJobs.value = []
 })
 watch(donePage, () => {
@@ -624,7 +625,7 @@ watch(
     showDone,
     donePage,
     () => artJobStore.jobMaturityFilter,
-    () => statusCount('DONE'),
+    () => (donePage.value === 1 ? statusCount('DONE') : null),
     retryDone,
   ],
   async ([visible, page], _, onCleanup) => {
@@ -638,9 +639,8 @@ watch(
     try {
       const result = await artJobStore.fetchDonePage(page)
       if (!current) return
-      donePages.value = Math.max(1, result.pagination.pageCount)
-      if (page > donePages.value) donePage.value = donePages.value
-      else doneJobs.value = result.jobs
+      doneHasNext.value = result.hasNextPage
+      doneJobs.value = result.jobs
     } catch {
       if (current) doneError.value = true
     } finally {

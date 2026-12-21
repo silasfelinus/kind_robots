@@ -51,10 +51,10 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useKindBandStore } from '~/stores/kindBandStore'
 import type { KindBandGame } from '~/utils/kindBand/game'
-import type { UiButton } from '~/utils/kindBand/ui/layout'
+import type { Screen, UiButton } from '~/utils/kindBand/ui/layout'
 
 const store = useKindBandStore()
 const root = ref<HTMLElement | null>(null)
@@ -85,6 +85,7 @@ function measure() {
   )
 }
 function touch(event: PointerEvent) {
+  typing = false
   if (event.button > 0 || !root.value) return
   event.preventDefault()
   game.value?.touch(
@@ -92,8 +93,24 @@ function touch(event: PointerEvent) {
     event.timeStamp,
   )
 }
+let typing = false
+let shownScreen = ''
+/** A new screen keeps a keyboard player's place: on its main button. */
+function show(next: readonly UiButton[], screen: Screen) {
+  buttons.value = next
+  if (screen === shownScreen) return
+  shownScreen = screen
+  if (!typing || screen === 'play') return
+  void nextTick(() => {
+    const main = next.find((button) => button.kind === 'primary') ?? next[0]
+    root.value
+      ?.querySelector<HTMLElement>(`[data-testid="kind-band-${main?.id}"]`)
+      ?.focus({ preventScroll: true })
+  })
+}
 let pressed = ''
 function early(id: string) {
+  typing = false
   pressed = ''
   if (!ON_PRESS.has(id)) return
   pressed = id
@@ -107,6 +124,7 @@ function key(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null
   if (target && target !== document.body && !root.value?.contains(target))
     return
+  typing = true
   if (game.value?.key(event)) event.preventDefault()
 }
 function opened(event: Event) {
@@ -127,29 +145,27 @@ onMounted(async () => {
     ...FACES.map((face) => document.fonts.load(face).catch(() => [])),
   ])
   if (gone || !stage.value || !overlay.value) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    saved.settings.still = true
-  const show = new KindBandGame({
+  const running = new KindBandGame({
     stage: stage.value,
     overlay: overlay.value,
     saved,
-    onButtons: (next) => (buttons.value = next),
+    onButtons: show,
     onSave: (next) => store.keep(next),
     pickFile: () => picker.value?.click(),
     keepRecording: (recording) => void store.keepRecording(recording),
     forgetRecording: () => void store.forgetRecording(),
     announce: (text) => (spoken.value = text),
   })
-  game.value = show
+  game.value = running
   measure()
   observer = new ResizeObserver(measure)
   observer.observe(root.value!)
   window.addEventListener('keydown', key)
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', hidden)
-  await show.open()
+  await running.open()
   const kept = await store.loadRecording()
-  if (kept && !gone) await show.openRecording(kept.file, kept.name, kept)
+  if (kept && !gone) await running.openRecording(kept.file, kept.name, kept)
 })
 
 onBeforeUnmount(() => {

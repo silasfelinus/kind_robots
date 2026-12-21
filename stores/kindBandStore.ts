@@ -60,7 +60,11 @@ export const useKindBandStore = defineStore('kindBand', () => {
     save.value = {
       ...structuredClone(DEFAULT_SAVE),
       ...stored,
-      settings: { ...DEFAULT_SAVE.settings, ...stored.settings },
+      settings: {
+        ...DEFAULT_SAVE.settings,
+        still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        ...stored.settings,
+      },
       best: { ...stored.best },
     }
     return structuredClone(toRaw(save.value))

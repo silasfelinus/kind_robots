@@ -775,7 +775,15 @@ export class KindBandGame {
       if (!event.repeat) this.tap(event.timeStamp)
       return true
     }
-    if (screen !== 'play') return false
+    if (screen !== 'play') {
+      // With nothing focused, Enter does the obvious thing.
+      if (event.code !== 'Enter' || event.target !== document.body) return false
+      const main = this.layout.buttons.find(
+        (button) => button.kind === 'primary',
+      )
+      if (main && !event.repeat) this.press(main.id)
+      return !!main
+    }
     const lane = LANE_KEYS[event.code]
     if (lane !== undefined) {
       if (!event.repeat) this.hit(lane, event.timeStamp)

@@ -62,7 +62,9 @@ const requestedProject = computed(() => {
     : ''
 })
 
-const requestedHumanTasks = computed(() => route.query.view === 'human-tasks')
+const requestedHumanTasks = computed(
+  () => !requestedProject.value && route.query.view === 'human-tasks',
+)
 
 watch(
   [

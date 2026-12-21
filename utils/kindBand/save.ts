@@ -1,0 +1,36 @@
+// What Kind Band remembers between visits.
+import type { HeroInstrumentId, HeroLevel } from './hero/instruments'
+import type { FoundBeats } from './hero/beats'
+import type { SettingsView } from './ui/layout'
+
+export type KindBandSave = {
+  instrument: HeroInstrumentId
+  songId: string
+  level: HeroLevel
+  speed: number
+  settings: SettingsView
+  best: Record<string, { stars: number; score: number }>
+}
+
+export const DEFAULT_SAVE: KindBandSave = {
+  instrument: 'triangle',
+  songId: 'mountain-king',
+  level: 'easy',
+  speed: 1,
+  settings: {
+    music: 0.8,
+    instrument: 1,
+    crowd: 0.7,
+    nudge: 0,
+    still: false,
+    picture: 'auto',
+  },
+  best: {},
+}
+
+export type KeptRecording = {
+  file: Blob
+  name: string
+  grid: FoundBeats
+  nudge: number
+}

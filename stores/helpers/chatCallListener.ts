@@ -11,10 +11,17 @@ import {
   installLocalSpeech,
   localSpeechStatus,
   type LocalRecognizer,
+  type LocalRecognizerHandlers,
   type LocalSpeechStatus,
 } from '@/utils/serendipityLocalSpeech'
+import {
+  createPortableRecognizer,
+  portableSpeechSupported,
+  type PortableRecognizer,
+} from '@/stores/helpers/portableRecognizer'
 
 export const CALL_TURN_PAUSE_MS = 1300
+const PORTABLE_TURN_PAUSE_MS = 400
 const FINAL_GRACE_MS = 700
 
 export function callLanguage(): string {
@@ -31,7 +38,8 @@ export function createCallListener(handlers: {
 }) {
   const lang = callLanguage()
   let stream: MediaStream | null = null
-  let recognizer: LocalRecognizer | null = null
+  let recognizer: LocalRecognizer | PortableRecognizer | null = null
+  let sendOnEnd = false
   let finals: string[] = []
   let interim = ''
   let handsFree = false
@@ -39,7 +47,18 @@ export function createCallListener(handlers: {
   let listening = false
 
   async function status(): Promise<LocalSpeechStatus> {
-    return localSpeechStatus(lang)
+    const local = await localSpeechStatus(lang)
+    if (
+      local === 'available' ||
+      local === 'downloadable' ||
+      local === 'downloading'
+    )
+      return local
+    return portableSpeechSupported() ? 'available' : local
+  }
+
+  function portable(active: typeof recognizer): active is PortableRecognizer {
+    return !!active && 'segmentsTurns' in active
   }
 
   async function install(): Promise<boolean> {
@@ -86,7 +105,10 @@ export function createCallListener(handlers: {
   function armPause() {
     if (!handsFree) return
     clearPause()
-    pauseTimer = setTimeout(finishTurn, CALL_TURN_PAUSE_MS)
+    pauseTimer = setTimeout(
+      finishTurn,
+      portable(recognizer) ? PORTABLE_TURN_PAUSE_MS : CALL_TURN_PAUSE_MS,
+    )
   }
 
   function stopRecognizer() {
@@ -106,7 +128,9 @@ export function createCallListener(handlers: {
     if (!track) return false
     finals = []
     interim = ''
-    const next = createLocalRecognizer(lang, {
+    sendOnEnd = false
+    let next: LocalRecognizer | PortableRecognizer | null = null
+    const events: LocalRecognizerHandlers = {
       onFinal: (transcript) => {
         finals.push(transcript.trim())
         interim = ''
@@ -144,9 +168,15 @@ export function createCallListener(handlers: {
           listening = false
           handlers.onListening(false)
         }
-        if (handsFree && heard()) finishTurn()
+        if (sendOnEnd || (handsFree && heard())) {
+          sendOnEnd = false
+          finishTurn()
+        }
       },
-    })
+    }
+    next =
+      createLocalRecognizer(lang, events) ??
+      createPortableRecognizer(events, { silenceMs: handsFree ? 800 : 1600 })
     if (!next) {
       handlers.onProblem(
         'This browser cannot recognize speech on the device. Typing works.',
@@ -168,11 +198,18 @@ export function createCallListener(handlers: {
 
   function send() {
     clearPause()
+    const active = recognizer
+    if (portable(active)) {
+      sendOnEnd = true
+      active.finish()
+      return
+    }
     setTimeout(finishTurn, FINAL_GRACE_MS)
   }
 
   function cancel() {
     clearPause()
+    sendOnEnd = false
     finals = []
     interim = ''
     handlers.onHeard('')

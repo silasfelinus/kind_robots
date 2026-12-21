@@ -49,8 +49,6 @@ export const useCheckmateChaosSettingsStore = defineStore(
       ...boardStyle(preferences.value),
       ...(readyBoard.value
         ? {
-            backgroundImage: `url("${readyBoard.value}")`,
-            backgroundSize: '100% 100%',
             '--chaos-tile-light':
               'color-mix(in srgb, var(--chaos-light) 58%, transparent)',
             '--chaos-tile-dark':
@@ -58,6 +56,14 @@ export const useCheckmateChaosSettingsStore = defineStore(
           }
         : {}),
     }))
+    const surface = computed<CSSProperties | undefined>(() =>
+      readyBoard.value
+        ? {
+            backgroundImage: `url("${readyBoard.value}")`,
+            backgroundSize: '100% 100%',
+          }
+        : undefined,
+    )
     function pieceArt(value: string): CSSProperties | undefined {
       const position = atlasPosition(value)
       if (!position || !readyAtlas.value) return undefined
@@ -98,11 +104,11 @@ export const useCheckmateChaosSettingsStore = defineStore(
         /* current settings still apply */
       }
     }
-    function piece(value: string, glyphs: Record<string, string>) {
-      return pieceLabel(value, glyphs, preferences.value)
+    function piece(value: string) {
+      return pieceLabel(value, preferences.value)
     }
     watch(() => user.authenticatedUserId, load, { flush: 'sync' })
     load()
-    return { preferences, style, load, save, piece, pieceArt }
+    return { preferences, style, surface, load, save, piece, pieceArt }
   },
 )

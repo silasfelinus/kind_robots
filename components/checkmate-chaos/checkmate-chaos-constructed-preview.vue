@@ -430,39 +430,15 @@
     </div>
     <div v-else class="constructed-layout min-h-0 flex-1">
       <div class="constructed-board-wrap">
-        <div
+        <CheckmateChaosBoard
           v-if="preview.position"
-          class="constructed-board"
-          :style="settings.style"
-          aria-label="Chess board"
-        >
-          <button
-            v-for="square in preview.squares"
-            :key="square"
-            type="button"
-            class="constructed-square"
-            :class="{
-              'dark-square': ((square >> 4) + (square & 7)) % 2 === 1,
-              'selected-square': preview.origin === square,
-              'target-square': preview.targets.includes(square),
-            }"
-            :aria-label="
-              squareName(square) + ' ' + (preview.position.b[square] ?? '.')
-            "
-            :disabled="preview.cpuTurn || Boolean(preview.match.result)"
-            @click="preview.selectSquare(square)"
-          >
-            <span
-              :style="settings.pieceArt(preview.position.b[square] ?? '.')"
-              >{{
-                settings.piece(preview.position.b[square] ?? '.', glyphs)
-              }}</span
-            >
-            <small v-if="settings.preferences.coordinates">{{
-              squareName(square)
-            }}</small>
-          </button>
-        </div>
+          :squares="preview.squares"
+          :cells="preview.position.b"
+          :selected="preview.origin"
+          :targets="preview.targets"
+          :locked="preview.cpuTurn || Boolean(preview.match.result)"
+          @select="preview.selectSquare"
+        />
       </div>
       <div class="battle-console">
         <div
@@ -708,7 +684,6 @@
 </template>
 
 <script setup lang="ts">
-import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, reactive, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
@@ -718,14 +693,12 @@ import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollect
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
-import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const emit = defineEmits<{
   online: [mode: 'shared' | 'constructed' | 'standard' | 'compact']
 }>()
 
 const preview = useCheckmateChaosConstructedPreviewStore()
-const settings = useCheckmateChaosSettingsStore()
 const handoffReady = ref<HTMLButtonElement | null>(null)
 watch(handoffReady, (button) => button?.focus(), { flush: 'post' })
 const art = useCheckmateChaosArtStore()
@@ -777,21 +750,6 @@ const resultLabel = computed(() => {
         ' wins' +
         (result.kind === 'resignation' ? ' · resignation' : '')
 })
-const glyphs: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-  '.': '',
-}
 function resignLocal() {
   if (window.confirm('Resign this match?')) preview.resignLocalMatch()
 }
@@ -842,42 +800,6 @@ function selectOption(event: Event) {
   min-width: 0;
   place-items: center;
   container-type: size;
-}
-.constructed-board {
-  display: grid;
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid var(--chaos-edge, #b68f53);
-}
-.constructed-square {
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: var(--chaos-ink, #171221);
-  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
-  font-family: 'Arial Unicode MS', serif;
-  font-size: min(
-    calc(var(--chaos-piece-size, 9) * 1cqw),
-    calc(var(--chaos-piece-size, 9) * 1cqh)
-  );
-  line-height: 1;
-}
-.constructed-square.dark-square {
-  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
-}
-.constructed-square.selected-square {
-  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
-}
-.constructed-square.target-square {
-  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
-}
-.constructed-square small {
-  position: absolute;
-  bottom: 2px;
-  left: 2px;
-  font-size: 8px;
 }
 @media (orientation: portrait) {
   .constructed-layout {

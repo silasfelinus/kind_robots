@@ -7,6 +7,12 @@ export const BOARD_SKINS = {
     edge: '#b68f53',
     selected: '#f3c44d',
     target: '#288b70',
+    frame: '#2b1d2c',
+    glow: '#e0863a',
+    ivory: '#fbf1da',
+    ivoryEdge: '#3a262c',
+    ebony: '#241a2d',
+    ebonyEdge: '#f0d6a2',
   },
   sugarbomb: {
     light: '#fff0f8',
@@ -15,6 +21,12 @@ export const BOARD_SKINS = {
     edge: '#ae3f8b',
     selected: '#ffe100',
     target: '#155b4c',
+    frame: '#7c2a66',
+    glow: '#ff9fd6',
+    ivory: '#fffdf6',
+    ivoryEdge: '#7c2a66',
+    ebony: '#4b1741',
+    ebonyEdge: '#ffd9ef',
   },
   jackpot: {
     light: '#d6e9d7',
@@ -23,6 +35,12 @@ export const BOARD_SKINS = {
     edge: '#e6bb58',
     selected: '#ffe184',
     target: '#204a8f',
+    frame: '#0f2b25',
+    glow: '#57d9a3',
+    ivory: '#fbf5e2',
+    ivoryEdge: '#3b2b0f',
+    ebony: '#10241f',
+    ebonyEdge: '#f1cd72',
   },
   contrast: {
     light: '#ffffff',
@@ -31,6 +49,12 @@ export const BOARD_SKINS = {
     edge: '#000000',
     selected: '#804000',
     target: '#003cff',
+    frame: '#000000',
+    glow: '#000000',
+    ivory: '#ffffff',
+    ivoryEdge: '#000000',
+    ebony: '#000000',
+    ebonyEdge: '#ffffff',
   },
 } as const
 export type BoardSkin = keyof typeof BOARD_SKINS
@@ -118,14 +142,42 @@ export function boardStyle(settings: ChaosSettings) {
     '--chaos-edge': colors.edge,
     '--chaos-selected': colors.selected,
     '--chaos-target': colors.target,
+    '--chaos-frame': colors.frame,
+    '--chaos-glow': colors.glow,
+    '--chaos-ivory': colors.ivory,
+    '--chaos-ivory-edge': colors.ivoryEdge,
+    '--chaos-ebony': colors.ebony,
+    '--chaos-ebony-edge': colors.ebonyEdge,
     '--chaos-piece-size': settings.largePieces ? '11' : '9',
   }
 }
-export function pieceLabel(
-  piece: string,
-  glyphs: Record<string, string>,
-  settings: ChaosSettings,
-) {
+// Both sides share the solid silhouettes; the board colours each side.
+// The text selector keeps phones from swapping in an emoji pawn.
+const PIECE_SILHOUETTES: Record<string, string> = {
+  k: '\u265A\uFE0E',
+  q: '\u265B\uFE0E',
+  r: '\u265C\uFE0E',
+  b: '\u265D\uFE0E',
+  n: '\u265E\uFE0E',
+  p: '\u265F\uFE0E',
+}
+export function pieceLabel(piece: string, settings: ChaosSettings) {
   if (piece === '.') return ''
-  return settings.pieces === 'letters' ? piece : (glyphs[piece] ?? '')
+  if (settings.pieces === 'letters') return piece
+  return PIECE_SILHOUETTES[piece.toLowerCase()] ?? ''
+}
+export function pieceSide(piece: string): 'white' | 'black' | null {
+  if (!/^[A-Za-z]$/.test(piece)) return null
+  return piece === piece.toUpperCase() ? 'white' : 'black'
+}
+export function boardRimLabels(squares: readonly number[]) {
+  return {
+    ranks: Array.from({ length: 8 }, (_, row) =>
+      String(8 - ((squares[row * 8] ?? 0) >> 4)),
+    ),
+    files: Array.from(
+      { length: 8 },
+      (_, column) => 'abcdefgh'[(squares[56 + column] ?? 0) & 7] ?? '',
+    ),
+  }
 }

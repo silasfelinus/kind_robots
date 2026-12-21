@@ -85,35 +85,15 @@
       class="story-layout min-h-0 flex-1"
     >
       <div class="story-board-wrap">
-        <div
-          class="story-board"
-          :style="settings.style"
-          aria-label="Chess challenge board"
-        >
-          <button
-            v-for="square in play.squares"
-            :key="square"
-            type="button"
-            class="story-square"
-            :class="{
-              'story-dark': ((square >> 4) + (square & 7)) % 2 === 1,
-              'story-selected': play.origin === square,
-              'story-target': play.targets.includes(square),
-            }"
-            :aria-label="
-              squareName(square) + ' ' + (play.position.b[square] ?? '.')
-            "
-            :disabled="play.cpuTurn || Boolean(play.current.result)"
-            @click="play.selectSquare(square)"
-          >
-            <span :style="settings.pieceArt(play.position.b[square] ?? '.')">{{
-              settings.piece(play.position.b[square] ?? '.', glyphs)
-            }}</span>
-            <small v-if="settings.preferences.coordinates">{{
-              squareName(square)
-            }}</small>
-          </button>
-        </div>
+        <CheckmateChaosBoard
+          :squares="play.squares"
+          :cells="play.position.b"
+          :selected="play.origin"
+          :targets="play.targets"
+          :locked="play.cpuTurn || Boolean(play.current.result)"
+          label="Chess challenge board"
+          @select="play.selectSquare"
+        />
       </div>
       <aside class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
         <div
@@ -284,7 +264,6 @@
 </template>
 
 <script setup lang="ts">
-import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
@@ -294,10 +273,8 @@ import { encounterPlatePath } from '~/utils/checkmateChaos/artPaths'
 import { campaignPortraits } from '~/utils/checkmateChaos/portraitArt'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
-import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const play = useCheckmateChaosStoryStore()
-const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
 const encounterArt = (id: string) => art.source(encounterPlatePath(id))
 const cast = computed(() => campaignPortraits(play.world?.id ?? ''))
@@ -401,21 +378,6 @@ const remainingPlies = computed(() => {
   if (!state || state.challenge.kind !== 'story') return 0
   return Math.max(0, state.challenge.encounter.maxPlies - state.board.ply)
 })
-const glyphs: Record<string, string> = {
-  K: '♔',
-  Q: '♕',
-  R: '♖',
-  B: '♗',
-  N: '♘',
-  P: '♙',
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-  '.': '',
-}
 
 function chooseStory(choice: { id: string }) {
   if (play.stage === 'pacts') play.pickPact(choice.id)
@@ -456,42 +418,6 @@ onBeforeUnmount(() => play.cancelCpu())
   min-height: 0;
   place-items: center;
   container-type: size;
-}
-.story-board {
-  display: grid;
-  width: min(100cqw, 100cqh);
-  aspect-ratio: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid var(--chaos-edge, #b68f53);
-}
-.story-square {
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: var(--chaos-ink, #171221);
-  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
-  font-family: 'Arial Unicode MS', serif;
-  font-size: min(
-    calc(var(--chaos-piece-size, 9) * 1cqw),
-    calc(var(--chaos-piece-size, 9) * 1cqh)
-  );
-  line-height: 1;
-}
-.story-dark {
-  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
-}
-.story-selected {
-  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
-}
-.story-target {
-  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
-}
-.story-square small {
-  position: absolute;
-  bottom: 2px;
-  left: 2px;
-  font-size: 8px;
 }
 @media (orientation: portrait) {
   .story-layout {

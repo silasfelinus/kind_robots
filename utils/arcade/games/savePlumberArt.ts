@@ -326,8 +326,7 @@ export const SPILLWAY_BASTION_ART = {
   gatehouse: SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse.path,
   curtain: SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionCurtain.path,
   ewerBow: SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path,
-  /** Ewer's idle pose awaits its redraw (conductor SPILLWAY-BASTION-FIXES-1). */
-  ewerIdle: null as string | null,
+  ewerIdle: SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle.path,
 } as const
 
 export function spillwayBastionArt(code: string) {
@@ -2805,6 +2804,7 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth.path, 12],
   [SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse.path, 12],
   [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path, 12],
+  [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle.path, 12],
   [ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBypassValve.path, 12],
   // The porthole's open centre and the valve wheel's spokes enclose keyed
   // pockets.
@@ -2872,6 +2872,7 @@ const KEY_TOLERANCE = new Map<string, number>([
     CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth,
     SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse,
     SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow,
+    SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle,
     ...Object.values(ORCHARD_UPDRAFT_DELIVERY_CANDIDATES).slice(1),
   ].map((keeper) => [keeper.path, 80] as const),
   // The curtain's foam spray is blended into the key colour; 160 clears the

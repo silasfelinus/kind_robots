@@ -21,6 +21,7 @@ on:
           - siphon
           - curators-gallery
           - spillway-bastion
+          - spillway-ewer
           - orchard-updraft
           - pagoda
           - bazaar

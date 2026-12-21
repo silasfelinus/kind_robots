@@ -38,6 +38,10 @@ const courseBatches = {
       'spillway-bastion-curtain',
     ],
   },
+  'spillway-ewer': {
+    course: 'Spillway Bastion',
+    names: ['spillway-bastion-ewer-idle', 'spillway-bastion-ewer-bow'],
+  },
   'orchard-updraft': {
     course: 'Orchard Updraft',
     names: [
@@ -375,6 +379,22 @@ try {
             game.update = () => {}
             game.highContrast = false
             game.foes = []
+            if (name.startsWith('spillway-bastion-ewer-')) {
+              // Undercurator Ewer stands in his arena at the keep's end; a
+              // recovering Ewer shows the bow, a waiting one the idle pose.
+              if (game.boss?.name !== 'Undercurator Ewer')
+                throw new Error('Missing Undercurator Ewer')
+              game.locked = true
+              game.ewerTrick = -1
+              game.boss.state = name.endsWith('-bow') ? 'recover' : 'wait'
+              game.hero.x = game.boss.home - 6 * 16
+              game.hero.y = game.boss.floor - 20
+              game.camera = game.cameraTarget()
+              game.cameraY = game.cameraTargetY()
+              window.__quartzDraws = {}
+              window.__quartzLabels.clear()
+              return
+            }
             const [col, row] = {
               'curators-gallery-halls': [112, 21],
               'curators-gallery-door-frame': [12, 21],

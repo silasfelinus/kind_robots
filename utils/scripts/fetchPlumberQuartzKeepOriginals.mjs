@@ -26,6 +26,7 @@ assert.ok(
     'siphon',
     'curators-gallery',
     'spillway-bastion',
+    'spillway-ewer',
     'orchard-updraft',
   ].includes(batch),
 )
@@ -109,6 +110,10 @@ const courseAssets = {
     ['spillway-bastion-interior', 84529, 290670],
     ['spillway-bastion-gatehouse', 84530, 290671],
     ['spillway-bastion-curtain', 84531, 290672],
+  ],
+  'spillway-ewer': [
+    ['spillway-bastion-ewer-idle', 84617, 290714],
+    ['spillway-bastion-ewer-bow', 84533, 290674],
   ],
   'orchard-updraft': [
     ['orchard-updraft-backdrop', 84534, 290675],

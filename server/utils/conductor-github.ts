@@ -53,6 +53,34 @@ export async function conductorGet(
   }
 }
 
+export async function conductorIsPublic(): Promise<boolean> {
+  const token = conductorGithubToken()
+  if (!token) return false
+  const response = await fetch(
+    `https://api.github.com/repos/${CONDUCTOR_REPO}`,
+    {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(5_000),
+    },
+  )
+  if (!response.ok) return false
+  const repository = (await response.json()) as {
+    full_name?: string
+    visibility?: string
+    private?: boolean
+  }
+  return (
+    repository.full_name?.toLowerCase() === CONDUCTOR_REPO &&
+    repository.visibility === 'public' &&
+    repository.private === false
+  )
+}
+
 export async function conductorPut(
   path: string,
   content: string | Buffer,

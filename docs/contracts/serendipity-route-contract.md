@@ -75,6 +75,24 @@ Tagged work orders are archived instead of hard-deleted so retry receipts remain
 
 An explicit `delegate <instruction>` command prepares a work-order draft for review. It does not dispatch automatically. Additional commands and reusable mappings are a separate implementation step.
 
+## Project and task proposals (t-059)
+
+In Serendipity's Agent queue, **Plan a project or task** opens an unsent draft.
+The command box accepts `propose project: <title>` or
+`propose task for <project-slug>: <title>`. These commands only start drafts.
+The review shows the exact fields and offers a private copy before submission.
+A new project uses target `new`; an existing project must have a matching
+canonical Conductor roadmap. A human owner is a suggestion, not an assignment.
+
+`POST /api/serendipity/project-proposals` requires a current administrator JWT
+and explicit public-destination confirmation. It rechecks the exact Conductor
+repository's visibility before creating the pitch, never approves it or writes a
+roadmap, and returns the committed pitch path. Service or agent credentials are
+not permitted. The same dated, account-scoped request recovers the recorded pitch
+without overwriting later review decisions. Private previews are not transmitted
+and drafts are cleared on account or role change. AI tasks continue through the
+existing work-order queue; no one is contacted or assigned by this proposal flow.
+
 ## Reusable commands
 
 The private account registry stores normalized exact phrases and a small allowlist

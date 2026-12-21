@@ -15,6 +15,7 @@ import {
   SKY_SIPHON_DELIVERY_CANDIDATES,
   CURATORS_GALLERY_DELIVERY_CANDIDATES,
   SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  SPILLWAY_EWER_DELIVERY_CANDIDATES,
   ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
@@ -48,6 +49,7 @@ assert.ok(
     'siphon',
     'curators-gallery',
     'spillway-bastion',
+    'spillway-ewer',
     'orchard-updraft',
   ].includes(batch),
   'Pinned course only',
@@ -55,6 +57,7 @@ assert.ok(
 const courseKeepers = {
   'curators-gallery': CURATORS_GALLERY_DELIVERY_CANDIDATES,
   'spillway-bastion': SPILLWAY_BASTION_DELIVERY_CANDIDATES,
+  'spillway-ewer': SPILLWAY_EWER_DELIVERY_CANDIDATES,
   'orchard-updraft': ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
 }[batch]
 const legacyKeepers =
@@ -90,20 +93,22 @@ assert.equal(
   keepers.length,
   batch === 'spillway-bastion'
     ? 3
-    : courseKeepers
-      ? 4
-      : batch === 'lamplight'
-        ? 2
-        : [
-              'laundry',
-              'clock-spire',
-              'bazaar',
-              'pump-archives',
-              'reservoir',
-              'siphon',
-            ].includes(batch)
-          ? 4
-          : 5,
+    : batch === 'spillway-ewer'
+      ? 2
+      : courseKeepers
+        ? 4
+        : batch === 'lamplight'
+          ? 2
+          : [
+                'laundry',
+                'clock-spire',
+                'bazaar',
+                'pump-archives',
+                'reservoir',
+                'siphon',
+              ].includes(batch)
+            ? 4
+            : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

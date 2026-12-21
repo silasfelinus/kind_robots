@@ -1294,8 +1294,7 @@ export const CURATORS_GALLERY_DELIVERY_CANDIDATES = {
 } as const satisfies Record<string, PlumberKeeper>
 
 // World 8 Spillway Bastion keepers, reviewed in Conductor (SPILLWAY-BASTION.yaml).
-// Undercurator Ewer's idle pose was rejected and is redrawn in
-// SPILLWAY-BASTION-FIXES-1.yaml; until it is reviewed he stays code-drawn.
+// Undercurator Ewer's two poses install together in their own batch.
 export const SPILLWAY_BASTION_DELIVERY_CANDIDATES = {
   spillwayBastionInterior: {
     path: `${ROOT}/props/spillway-bastion-interior.webp`,
@@ -1314,9 +1313,15 @@ export const SPILLWAY_BASTION_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// Undercurator Ewer's reviewed bow tell. It installs with his redrawn idle
-// pose, so the painted Ewer only appears once both poses are delivered.
+// Undercurator Ewer's reviewed bow tell and his redrawn idle pose
+// (SPILLWAY-BASTION-FIXES-1.yaml). The painted Ewer only appears once both
+// poses are delivered.
 export const SPILLWAY_EWER_DELIVERY_CANDIDATES = {
+  spillwayBastionEwerIdle: {
+    path: `${ROOT}/props/spillway-bastion-ewer-idle.webp`,
+    job: 84617,
+    image: 290714,
+  },
   spillwayBastionEwerBow: {
     path: `${ROOT}/props/spillway-bastion-ewer-bow.webp`,
     job: 84533,

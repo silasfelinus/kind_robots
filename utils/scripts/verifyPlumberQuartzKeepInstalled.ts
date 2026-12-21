@@ -20,6 +20,7 @@ import {
   CLOUDWELL_DELIVERY_CANDIDATES,
   PRISM_RAIN_DELIVERY_CANDIDATES,
   LANTERN_COMET_DELIVERY_CANDIDATES,
+  VALVEHEART_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
@@ -57,6 +58,7 @@ assert.ok(
     'cloudwell',
     'prism-rain',
     'lantern-comet',
+    'valveheart',
   ].includes(batch),
   'Pinned course only',
 )
@@ -68,6 +70,7 @@ const courseKeepers = {
   cloudwell: CLOUDWELL_DELIVERY_CANDIDATES,
   'prism-rain': PRISM_RAIN_DELIVERY_CANDIDATES,
   'lantern-comet': LANTERN_COMET_DELIVERY_CANDIDATES,
+  valveheart: VALVEHEART_DELIVERY_CANDIDATES,
 }[batch]
 const legacyKeepers =
   batch === 'siphon'
@@ -104,20 +107,22 @@ assert.equal(
     ? 3
     : batch === 'spillway-ewer'
       ? 2
-      : courseKeepers
-        ? 4
-        : batch === 'lamplight'
-          ? 2
-          : [
-                'laundry',
-                'clock-spire',
-                'bazaar',
-                'pump-archives',
-                'reservoir',
-                'siphon',
-              ].includes(batch)
-            ? 4
-            : 5,
+      : batch === 'valveheart'
+        ? 6
+        : courseKeepers
+          ? 4
+          : batch === 'lamplight'
+            ? 2
+            : [
+                  'laundry',
+                  'clock-spire',
+                  'bazaar',
+                  'pump-archives',
+                  'reservoir',
+                  'siphon',
+                ].includes(batch)
+              ? 4
+              : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

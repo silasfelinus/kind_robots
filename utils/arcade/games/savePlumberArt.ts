@@ -102,6 +102,11 @@ import {
   SPILLWAY_BASTION_NODE_ID,
 } from './savePlumberSpillwayBastion'
 import {
+  HEART_ESCAPE,
+  HEART_GATE,
+  VALVEHEART_CODE,
+} from './savePlumberValveheart'
+import {
   ORCHARD_LOWEST_CLOUD,
   ORCHARD_MOONS,
   ORCHARD_UPDRAFT_NODE_ID,
@@ -134,6 +139,7 @@ import {
   CURATORS_GALLERY_DELIVERY_CANDIDATES,
   SPILLWAY_BASTION_DELIVERY_CANDIDATES,
   SPILLWAY_EWER_DELIVERY_CANDIDATES,
+  VALVEHEART_DELIVERY_CANDIDATES,
   ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
   CLOUDWELL_DELIVERY_CANDIDATES,
   PRISM_RAIN_DELIVERY_CANDIDATES,
@@ -366,6 +372,41 @@ export function spillwayGatehouseSlot() {
     y: BASTION_GATEHOUSE.floor * TILE,
     h: 6 * TILE,
   }
+}
+
+export const VALVEHEART_ART = {
+  interior: VALVEHEART_DELIVERY_CANDIDATES.valveheartInterior.path,
+  gateFrame: VALVEHEART_DELIVERY_CANDIDATES.valveheartGateFrame.path,
+  gateDoor: VALVEHEART_DELIVERY_CANDIDATES.valveheartGateDoor.path,
+  valve: VALVEHEART_DELIVERY_CANDIDATES.valveheartValve.path,
+  cell: VALVEHEART_DELIVERY_CANDIDATES.valveheartTeoCell.path,
+  outflow: VALVEHEART_DELIVERY_CANDIDATES.valveheartOutflow.path,
+} as const
+
+export function valveheartArt(code: string) {
+  return code === VALVEHEART_CODE ? VALVEHEART_ART : null
+}
+
+/** The heart's interior fades in at the gate and gives way to the dawn over
+ * the last terraces; Teo's cell has its own room. */
+export const VALVEHEART_INTERIOR_ALPHA = 0.75
+const VALVEHEART_FADE = 14
+
+export function valveheartFade(code: string, col: number, inCell: boolean) {
+  if (code !== VALVEHEART_CODE) return null
+  if (inCell) return { over: VALVEHEART_ART.cell, alpha: 0.75 }
+  const dawn = HEART_ESCAPE.terraces.at(-2)!.from
+  if (col >= dawn)
+    return {
+      over: VALVEHEART_ART.outflow,
+      alpha: Math.min(1, (col - dawn) / VALVEHEART_FADE),
+    }
+  const alpha = Math.min(
+    VALVEHEART_INTERIOR_ALPHA,
+    (col - HEART_GATE.from) / VALVEHEART_FADE,
+    (dawn - col) / VALVEHEART_FADE,
+  )
+  return alpha > 0 ? { over: VALVEHEART_ART.interior, alpha } : null
 }
 
 export const ORCHARD_UPDRAFT_ART = {
@@ -2933,6 +2974,10 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [CURATORS_GALLERY_DELIVERY_CANDIDATES.curatorsGalleryPlinth.path, 12],
   [SPILLWAY_BASTION_DELIVERY_CANDIDATES.spillwayBastionGatehouse.path, 12],
   [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path, 12],
+  // The heart gate's round opening and the wheels' spokes.
+  [VALVEHEART_DELIVERY_CANDIDATES.valveheartGateFrame.path, 12],
+  [VALVEHEART_DELIVERY_CANDIDATES.valveheartGateDoor.path, 12],
+  [VALVEHEART_DELIVERY_CANDIDATES.valveheartValve.path, 1],
   [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle.path, 12],
   [ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBypassValve.path, 12],
   [CLOUDWELL_DELIVERY_CANDIDATES.cloudwellDraughtVent.path, 12],
@@ -3009,6 +3054,9 @@ const KEY_TOLERANCE = new Map<string, number>([
     ...Object.values(CLOUDWELL_DELIVERY_CANDIDATES).slice(1),
     ...Object.values(PRISM_RAIN_DELIVERY_CANDIDATES).slice(1),
     ...Object.values(LANTERN_COMET_DELIVERY_CANDIDATES).slice(1),
+    VALVEHEART_DELIVERY_CANDIDATES.valveheartGateFrame,
+    VALVEHEART_DELIVERY_CANDIDATES.valveheartGateDoor,
+    VALVEHEART_DELIVERY_CANDIDATES.valveheartValve,
   ].map((keeper) => [keeper.path, 80] as const),
   // The curtain's foam spray is blended into the key colour; 160 clears the
   // purple haze and keeps the pale water.

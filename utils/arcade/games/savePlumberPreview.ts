@@ -80,6 +80,8 @@ import {
   CURATORS_FRAME_OPENING,
   spillwayBastionArt,
   spillwayInteriorFade,
+  valveheartArt,
+  valveheartFade,
   spillwayGatehouseSlot,
   orchardUpdraftArt,
   upperSkyBackdropFade,
@@ -15450,13 +15452,31 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  private heartArt() {
+    return this.highContrast || this.customLevel || this.endless
+      ? null
+      : valveheartArt(this.stage.code)
+  }
+
   /** The heart gate stands behind its pennant and swings open at her touch. */
   private renderHeartGate(g: CanvasRenderingContext2D) {
     const x = (HEART_GATE.door + 0.5) * TILE
     if (Math.abs(x - this.camera - W / 2) > W) return
     const near = (this.hero.x - (HEART_GATE.checkpoint - 1) * TILE) / 90
     const open = Math.max(0, Math.min(1, near))
-    drawHeartGate(g, x, HEART_GATE.floor * TILE, open)
+    const floor = HEART_GATE.floor * TILE
+    const art = this.heartArt()
+    const frame = art ? keyedSprite(art.gateFrame) : null
+    const door = art ? keyedSprite(art.gateDoor) : null
+    if (art && frame && door) {
+      drawSprite(g, art.gateFrame, x, floor, 140)
+      g.save()
+      g.translate(x - 50, 0)
+      g.scale(1 - open * 0.8, 1)
+      // Mirrored, so its painted hinge stands on the side it swings from.
+      drawSprite(g, art.gateDoor, 50, floor - 18, 100, { flipX: true })
+      g.restore()
+    } else drawHeartGate(g, x, floor, open)
     this.text(
       g,
       'THE HEART GATE',
@@ -15498,8 +15518,11 @@ export class PlumberRun implements ArcadeGameInstance {
     const left = (this.stage.gate! + 1) * TILE
     g.fillStyle = '#4d5f78'
     g.fillRect(left, floor - SPIGOT_RAIL, this.spigotDef!.end * TILE - left, 6)
+    const art = this.heartArt()
+    const painted = !!art && !!keyedSprite(art.valve)
     VALVE_HALL.valves.forEach((_, index) => {
       const x = this.spigotValveX(index)
+      if (painted) drawSprite(g, art!.valve, x, floor, 50)
       const quiet = index === this.spigotQuiet
       const on = this.spigotValves.includes(index)
       const cued = quiet && boss.state === 'recover' && this.spigotCues > 0
@@ -15515,6 +15538,7 @@ export class PlumberRun implements ArcadeGameInstance {
               ? 'open'
               : 'shut',
         this.tick,
+        painted,
       )
       if (on && pouring) drawHeartGeyser(g, x, floor, act.reach, this.tick)
       if (on && telling) {
@@ -19018,6 +19042,11 @@ export class PlumberRun implements ArcadeGameInstance {
             skySiphonInteriorFade(this.stage.code, fadeCol) ??
             curatorsStudioFade(this.stage.code, fadeCol) ??
             spillwayInteriorFade(this.stage.code) ??
+            valveheartFade(
+              this.stage.code,
+              fadeCol,
+              !!this.activePipeRoom && this.hero.x > TEO_CELL.left * TILE,
+            ) ??
             orchardBackdropFade(this.stage.code) ??
             upperSkyBackdropFade(this.stage.code) ??
             bazaarLanternFade(this.stage.code, fadeCol) ??

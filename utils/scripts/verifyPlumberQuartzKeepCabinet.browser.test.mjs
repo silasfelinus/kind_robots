@@ -19,7 +19,8 @@ const pump = batch === 'pump-archives'
 const lamplight = batch === 'lamplight'
 const reservoir = batch === 'reservoir'
 const siphon = batch === 'siphon'
-// t-084, t-085, t-090: the World 8 gallery and bastion and the sky orchard.
+// t-084, t-085, t-090: the World 8 gallery and bastion and the sky orchard;
+// t-087: the World 8 castle.
 const courseBatches = {
   'curators-gallery': {
     course: "The Curator's Gallery",
@@ -77,6 +78,17 @@ const courseBatches = {
       'lantern-comet-comet',
       'lantern-comet-barge',
       'lantern-comet-block',
+    ],
+  },
+  valveheart: {
+    course: 'Valveheart',
+    names: [
+      'valveheart-interior',
+      'valveheart-gate-frame',
+      'valveheart-gate-door',
+      'valveheart-valve',
+      'valveheart-teo-cell',
+      'valveheart-outflow',
     ],
   },
 }
@@ -291,7 +303,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|valveheart)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -392,7 +404,9 @@ try {
                     ? 'sky-4'
                     : name.startsWith('lantern-comet-')
                       ? 'sky-5'
-                      : null
+                      : name.startsWith('valveheart-')
+                        ? '8-castle'
+                        : null
           if (node) {
             // savePlumberCuratorsGallery.ts: 224-column rooms on floor row 21
             // with the left door painting at column 5, the sculpture hall's
@@ -412,7 +426,11 @@ try {
             game.mapWalk = null
             game.mapRevealTimer = 0
             game.updateMap({ pressed: { a: true }, held: {} })
-            if (game.stage?.code !== node)
+            // savePlumberValveheart.ts keeps the castle's stage code, 8-4: the
+            // first artery (540, row 57), the heart gate's pennant (486, row
+            // 57), the valve hall (1047, row 21), Teo's cell beneath it (1046,
+            // row 42) and the outflow (1417, row 57).
+            if (game.stage?.code !== (node === '8-castle' ? '8-4' : node))
               throw new Error('Incorrect course fixture')
             game.mode = 'play'
             game.update = () => {}
@@ -433,6 +451,10 @@ try {
               window.__quartzDraws = {}
               window.__quartzLabels.clear()
               return
+            }
+            if (name === 'valveheart-valve') {
+              if (!game.boss) throw new Error('Missing Lady Spigot')
+              game.locked = true
             }
             const [col, row] = {
               'curators-gallery-halls': [112, 21],
@@ -458,6 +480,12 @@ try {
               'lantern-comet-comet': [135, 16],
               'lantern-comet-barge': [135, 16],
               'lantern-comet-block': [835, 20],
+              'valveheart-interior': [540, 57],
+              'valveheart-gate-frame': [486, 57],
+              'valveheart-gate-door': [486, 57],
+              'valveheart-valve': [1047, 21],
+              'valveheart-teo-cell': [1046, 42],
+              'valveheart-outflow': [1417, 57],
             }[name]
             if (name === 'prism-rain-drop') {
               game.wildwaterActive = true

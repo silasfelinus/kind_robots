@@ -547,8 +547,21 @@ export function drawHeartValve(
   floor: number,
   state: 'shut' | 'hiss' | 'open' | 'teo',
   tick: number,
+  painted = false,
 ) {
   const y = floor - 34
+  if (painted) {
+    // The painted standpipe stands still; a lit ring says which valve moves.
+    if (state === 'hiss' || state === 'teo') {
+      g.strokeStyle = state === 'teo' ? '#8dffc4' : '#ff8a6b'
+      g.lineWidth = 3
+      g.beginPath()
+      g.arc(x, y, 14 + Math.sin(tick / 4) * 1.5, 0, Math.PI * 2)
+      g.stroke()
+    }
+    if (state === 'hiss') drawValveHiss(g, x, floor, tick)
+    return
+  }
   g.fillStyle = '#5c6f86'
   g.fillRect(x - 5, y, 10, 34)
   g.fillStyle = '#8fa5bb'
@@ -570,7 +583,10 @@ export function drawHeartValve(
     g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12)
     g.stroke()
   }
-  if (state !== 'hiss') return
+  if (state === 'hiss') drawValveHiss(g, x, floor, tick)
+}
+
+function drawValveHiss(g: Ink, x: number, floor: number, tick: number) {
   for (let puff = 0; puff < 5; puff++) {
     const rise = (tick * 1.8 + puff * 11) % 54
     g.fillStyle = `rgba(255, 255, 255, ${0.8 - rise / 70})`

@@ -37,23 +37,19 @@ import {
   memoriesToPrune,
   memoryPrompt,
   nextAffinity,
+  ownedPartnerMemoryScope,
   parseDigest,
   rankMemories,
   recallQuery,
   shouldDigest,
   type ChatMemoryRow,
+  type PartnerMemoryThreadIdentity,
 } from '@/utils/chatFriendMemory'
 import { jobText } from '~/server/utils/chatFriendService'
 
 type ChatAuth = Awaited<ReturnType<typeof requireChatFriendUser>>
 
-type ThreadRef = {
-  id: number
-  userId: number
-  partnerKey: string
-  botId: number | null
-  characterId: number | null
-}
+type ThreadRef = PartnerMemoryThreadIdentity
 
 type PartnerThread = ThreadRef & { partnerKind: string }
 
@@ -374,7 +370,7 @@ const memorySelect = {
 } as const
 
 async function fullTextMatches(
-  thread: ThreadRef,
+  scope: Pick<ThreadRef, 'userId' | 'partnerKey'>,
   query: string,
 ): Promise<Map<number, number>> {
   const matches = new Map<number, number>()
@@ -383,8 +379,8 @@ async function fullTextMatches(
     const rows = await prisma.$queryRaw<{ id: number; score: number }[]>`
       SELECT id, MATCH(content) AGAINST (${query} IN NATURAL LANGUAGE MODE) AS score
       FROM PartnerMemory
-      WHERE userId = ${thread.userId}
-        AND partnerKey = ${thread.partnerKey}
+      WHERE userId = ${scope.userId}
+        AND partnerKey = ${scope.partnerKey}
         AND isActive = 1
         AND MATCH(content) AGAINST (${query} IN NATURAL LANGUAGE MODE)
       ORDER BY score DESC
@@ -407,36 +403,36 @@ export async function recallForPrompt(
   thread: ThreadRef,
   texts: readonly string[],
 ): Promise<string> {
+  const scope = ownedPartnerMemoryScope(auth.user.id, thread)
+  if (!scope) return ''
+  const active = { ...scope, isActive: true }
   try {
     const bond = await prisma.partnerBond.findUnique({
       where: {
-        userId_partnerKey: {
-          userId: thread.userId,
-          partnerKey: thread.partnerKey,
-        },
+        userId_partnerKey: scope,
       },
     })
     const [pinned, strongest, matches] = await Promise.all([
       prisma.partnerMemory.findMany({
-        where: { ...activeMemoryWhere(thread), pinned: true },
+        where: { ...active, pinned: true },
         orderBy: [{ importance: 'desc' }, { id: 'desc' }],
         take: CHAT_MEMORY_PINNED_RECALL,
         select: memorySelect,
       }),
       prisma.partnerMemory.findMany({
-        where: { ...activeMemoryWhere(thread), pinned: false },
+        where: { ...active, pinned: false },
         orderBy: [{ importance: 'desc' }, { updatedAt: 'desc' }],
         take: 30,
         select: memorySelect,
       }),
-      fullTextMatches(thread, recallQuery(texts)),
+      fullTextMatches(scope, recallQuery(texts)),
     ])
     const missing = [...matches.keys()].filter(
       (id) => !strongest.some((row) => row.id === id),
     )
     const matched = missing.length
       ? await prisma.partnerMemory.findMany({
-          where: { id: { in: missing }, pinned: false, isActive: true },
+          where: { ...active, id: { in: missing }, pinned: false },
           select: memorySelect,
         })
       : []
@@ -450,7 +446,7 @@ export async function recallForPrompt(
     const used = recalled.filter((row) => matches.has(row.id))
     if (used.length)
       await prisma.partnerMemory.updateMany({
-        where: { id: { in: used.map((row) => row.id) } },
+        where: { ...active, id: { in: used.map((row) => row.id) } },
         data: { recallCount: { increment: 1 }, lastRecalledAt: now },
       })
     return memoryPrompt({

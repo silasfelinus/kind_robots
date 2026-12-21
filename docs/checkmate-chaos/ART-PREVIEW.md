@@ -29,3 +29,15 @@ now the published gameplay art allowlist, limited to active, non-mature rows.
 Other achievement artwork still requires public visibility for non-admins.
 No gallery visibility flags are changed, and no arbitrary image ID can be
 signed through this endpoint. Card review remains administrator-only.
+
+## Sculpted world pieces and board surfaces (2026-12-21)
+
+`public/checkmate-chaos/pieces/<world>/<side>-<piece>.webp` and
+`public/checkmate-chaos/boards/<world>/<light-tile|dark-tile|frame>.webp`
+come from the Conductor ledgers `projects/checkmate-chaos/art/BOARD-PIECES-ROUND-1.yaml`
+(Krea 2 lane kept for all 36 pieces) and `BOARD-SURFACES-ROUND-1.yaml`. The pieces
+were cut out of their grey ground with rembg `isnet-general-use`, trimmed and placed
+bottom-centred on a 288x384 canvas, scaled by piece type (king tallest, pawn
+shortest). Surfaces are resized to 768 px. The board shows them under the default
+piece setting ("Sculpted world pieces") and falls back to solid silhouettes while
+they load or if one fails. High contrast keeps flat colours and silhouettes.

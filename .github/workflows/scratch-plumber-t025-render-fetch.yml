@@ -22,7 +22,7 @@ jobs:
           IDS: >-
             290827
           JOBS: >-
-            84480 84485 84489 84490 84496 84497 84500 84510 84516 84517 84700 84701
+            84480 84497 84517 84700 84348
         run: |
           mkdir -p "$OUT"
           cat > /tmp/fetch.mjs <<'JS'
@@ -42,7 +42,7 @@ jobs:
           for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
             const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
             const j = r.ok ? (await r.json()).data?.job ?? {} : {}
-            jobs.push({ id, http: r.status, status: j.status, createdAt: j.createdAt, updatedAt: j.updatedAt, startedAt: j.startedAt, error: j.error ?? j.errorMessage ?? null, attempts: j.attempts, model: j.model ?? j.engine })
+            jobs.push({ id, http: r.status, status: j.status, createdAt: j.createdAt, updatedAt: j.updatedAt, startedAt: j.startedAt, error: j.error ?? j.errorMessage ?? null, attempts: j.attempts, priority: j.priority, keys: Object.keys(j).join(',') })
           }
           const st = await fetch('https://kindrobots.org/api/art/queue/stats', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
           await writeFile(`${process.env.OUT}/jobs.json`, JSON.stringify({ jobs, stats: st.ok ? await st.json() : st.status }, null, 2))

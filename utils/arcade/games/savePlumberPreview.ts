@@ -229,6 +229,11 @@ import {
   drawSpillwayCurtain,
 } from './savePlumberSpillwayBastion'
 import {
+  drawPrismDrop,
+  prismDropAt,
+  prismDropsPerLane,
+} from './savePlumberPrismRain'
+import {
   PLUMBER_GRAVITY_SCALE,
   PLUMBER_MODS_OFF,
   plumberModsActive,
@@ -775,6 +780,7 @@ type Platform = {
     | 'cup'
     | 'clock-hand'
     | 'stair'
+    | 'raindrop'
   x: number
   y: number
   w: number
@@ -796,6 +802,8 @@ type Platform = {
   innFlight?: InnFlight
   /** Backflow: a water step riding up the spillway (StageDef backflow). */
   stair?: { index: number; started: number }
+  /** Rain Splits Light: a coloured raindrop sinking down its lane (sky-4). */
+  drop?: { lane: number; index: number; started: number }
   /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
   mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
@@ -2268,6 +2276,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private secretWheelRequired = false
   /** The secret exit waits in the dark until a moss lantern lights it. */
   private lanternValve = false
+  private prismValve = false
   /** Glowpipe Caverns: the glowpipes, the still pools, and glowstones. */
   glowpipes: NonNullable<StageDef['glowpipes']> = []
   glowPools: NonNullable<StageDef['glowPools']> = []
@@ -4299,6 +4308,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.goal = null
     this.secretWheelRequired = !!def.secretWheel
     this.lanternValve = def.lanternValve === true
+    this.prismValve = def.prismValve === true
     this.bypassValveSeen = false
     this.glowpipes = def.glowpipes ?? []
     this.glowPools = def.glowPools ?? []
@@ -6262,8 +6272,12 @@ export class PlumberRun implements ArcadeGameInstance {
       p.y = at.y
       p.dx = p.x - ox
       p.dy = p.y - oy
-      if (p.stair && Math.abs(p.dx) > 2 * TILE) {
-        // A Backflow step that reached the crest starts again at the foot.
+      if (
+        (p.stair && Math.abs(p.dx) > 2 * TILE) ||
+        (p.drop && p.dy < -2 * TILE)
+      ) {
+        // A Backflow step that reached the crest starts again at the foot;
+        // a raindrop that reached the bank falls again from the sky.
         if (this.riding === p) {
           this.riding = null
           this.ground = false
@@ -10660,6 +10674,7 @@ export class PlumberRun implements ArcadeGameInstance {
     return (
       !!this.secretGoal &&
       (!this.lanternValve || this.bypassValveSeen) &&
+      (!this.prismValve || this.prismLocks.every((lock) => lock.open)) &&
       (!this.mirrorHall || this.stage.code !== '4-3' || this.mirrorCracked)
     )
   }
@@ -11151,6 +11166,7 @@ export class PlumberRun implements ArcadeGameInstance {
           dy: 0,
           stair: { index, started: this.tick },
         })
+    if (wild.rainSplits) this.splitRain(wild.rainSplits)
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.hushBreaks) this.breakHush(wild.hushBreaks)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
@@ -11559,6 +11575,28 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('shoot')
   }
 
+  /** Rain Splits Light: every lane's raindrops swell into platforms. */
+  private splitRain(
+    rain: NonNullable<NonNullable<StageDef['wildwater']>['rainSplits']>,
+  ) {
+    rain.lanes.forEach((_, lane) => {
+      for (let index = 0; index < prismDropsPerLane(rain); index++) {
+        const at = prismDropAt(rain, lane, index, 0, TILE)
+        this.platforms.push({
+          kind: 'raindrop',
+          ...at,
+          w: rain.width * TILE,
+          baseX: at.x,
+          baseY: at.y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+          drop: { lane, index, started: this.tick },
+        })
+      }
+    })
+  }
+
   /** Well Fills: the row its cloud water has risen to, or null while dry. */
   get wellSurfaceRow(): number | null {
     const well = this.wildwaterActive ? this.wildwater?.wellFills : undefined
@@ -11696,13 +11734,14 @@ export class PlumberRun implements ArcadeGameInstance {
       this.platforms = this.platforms.filter((p) => p.kind !== 'cup')
     }
     this.settleInnFurniture()
-    if (this.platforms.some((p) => p.stair)) {
-      // Backflow: the uphill steps drain back into the spillway.
-      if (this.riding?.stair) {
+    if (this.platforms.some((p) => p.stair || p.drop)) {
+      // Backflow: the uphill steps drain back into the spillway. Rain Splits
+      // Light: the coloured drops are rain again.
+      if (this.riding?.stair || this.riding?.drop) {
         this.riding = null
         this.ground = false
       }
-      this.platforms = this.platforms.filter((p) => !p.stair)
+      this.platforms = this.platforms.filter((p) => !p.stair && !p.drop)
     }
     this.settleHush()
     if (this.wokenHares.length) {
@@ -16024,6 +16063,11 @@ export class PlumberRun implements ArcadeGameInstance {
           (backflow.from.row + (backflow.to.row - backflow.from.row) * f) *
           TILE,
       }
+    }
+    const split = p.drop && this.wildwater?.rainSplits
+    if (split) {
+      const { lane, index, started } = p.drop!
+      return prismDropAt(split, lane, index, t - started, TILE)
     }
     if (p.clockHand) {
       const { radius, period, phase, started } = p.clockHand
@@ -22659,6 +22703,12 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.stair) {
         drawBackflowStep(g, p.x, p.y, p.w, this.tick)
+        continue
+      }
+      if (p.drop) {
+        // A drop is spent once it reaches the bank.
+        if (p.y < (this.wildwater?.rainSplits?.bottom ?? 0) * TILE)
+          drawPrismDrop(g, p.x, p.y, p.w, p.drop.lane)
         continue
       }
       if (p.kind === 'frozen') {

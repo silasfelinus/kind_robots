@@ -129,7 +129,7 @@ function pieceClass(piece: string) {
     0 min(1.4cqw, 1.4cqh) min(3.2cqw, 3.2cqh) #000000a6;
 }
 .chaos-board-rimmed {
-  --chaos-rim: min(4.2cqw, 4.2cqh);
+  --chaos-rim: min(4.8cqw, 4.8cqh);
 }
 .chaos-grid {
   display: grid;
@@ -150,9 +150,10 @@ function pieceClass(piece: string) {
   display: grid;
   place-items: center;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: calc(var(--chaos-rim) * 0.58);
+  font-size: max(9px, calc(var(--chaos-rim) * 0.62));
   font-weight: 700;
   line-height: 1;
+  color: color-mix(in srgb, var(--chaos-edge, #b68f53) 45%, white);
   text-transform: uppercase;
   text-shadow: 0 1px 1px #000000b3;
   pointer-events: none;
@@ -251,7 +252,7 @@ button.chaos-square:focus-visible {
 }
 .chaos-piece-white {
   color: var(--chaos-ivory, #fbf1da);
-  -webkit-text-stroke: 0.28cqmin var(--chaos-ivory-edge, #3a262c);
+  -webkit-text-stroke: 0.38cqmin var(--chaos-ivory-edge, #3a262c);
   paint-order: stroke fill;
   filter: drop-shadow(0 0.5cqmin 0.3cqmin #0000008c);
 }
@@ -296,7 +297,7 @@ button.chaos-square:focus-visible {
 }
 .chaos-world-sugarbomb .chaos-square {
   background-image:
-    radial-gradient(circle at 28% 24%, #ffffff73, transparent 42%),
+    radial-gradient(circle at 26% 22%, #ffffff47, transparent 30%),
     linear-gradient(160deg, #ffffff2e, #ffffff00 50%, #6b104a1f);
 }
 .chaos-world-jackpot .chaos-grid {
@@ -321,6 +322,7 @@ button.chaos-square:focus-visible {
   color: #ffffff;
 }
 .chaos-world-contrast .chaos-rim {
+  color: #ffffff;
   text-shadow: none;
 }
 .chaos-world-contrast .chaos-square {

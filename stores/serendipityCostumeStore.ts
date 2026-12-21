@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import type {
@@ -13,6 +13,57 @@ import {
   validateAgentReceipt,
   type AgentReceipt,
 } from '@/utils/serendipitySubmission'
+import {
+  gitBlobSha,
+  MESH_THUMBNAIL_AUTO_BYTES,
+  renderMeshThumbnail,
+  sha256Hex,
+} from '@/utils/holodeck/meshThumbnail'
+
+export type CostumeThumbnail = {
+  state: 'queued' | 'loading' | 'ready' | 'large' | 'failed'
+  url?: string
+  bytes?: number
+}
+export type CostumeThumbnailTarget =
+  | { kind: 'ours'; row: CostumeCandidate }
+  | {
+      kind: 'eidoverse' | 'starter'
+      entry: EidoverseCostumeSource
+    }
+
+const THUMBNAIL_CACHE = 'kr-mesh-thumbnails-v1'
+const RAW_REPOSITORY = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/
+const RAW_SOURCE = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[^?#]+$/
+
+export function costumeThumbnailKey(target: CostumeThumbnailTarget) {
+  if (target.kind === 'ours') return 'kr:' + target.row.runtimeSha256
+  return (
+    'src:' + target.entry.sha + (target.entry.node ? '#' + target.entry.node : '')
+  )
+}
+
+async function cachedThumbnail(key: string) {
+  try {
+    const cache = await caches.open(THUMBNAIL_CACHE)
+    const hit = await cache.match('/__mesh-thumbnail/' + encodeURIComponent(key))
+    return hit ? await hit.blob() : null
+  } catch {
+    return null
+  }
+}
+
+async function keepThumbnail(key: string, blob: Blob) {
+  try {
+    const cache = await caches.open(THUMBNAIL_CACHE)
+    await cache.put(
+      '/__mesh-thumbnail/' + encodeURIComponent(key),
+      new Response(blob, { headers: { 'Content-Type': blob.type } }),
+    )
+  } catch {
+    return
+  }
+}
 
 export const useSerendipityCostumeStore = defineStore(
   'serendipityCostumes',
@@ -29,6 +80,10 @@ export const useSerendipityCostumeStore = defineStore(
     const previewTitle = ref('')
     let previewVersion = 0
     let generation = 0
+    const thumbnails = reactive<Record<string, CostumeThumbnail>>({})
+    const thumbnailQueue: CostumeThumbnailTarget[] = []
+    let thumbnailRunning = false
+    let lastSource: { url: string; bytes: ArrayBuffer } | null = null
     const allowed = () => user.isLoggedIn && user.isAdmin && !!user.user?.id
 
     function closePreview() {
@@ -38,29 +93,150 @@ export const useSerendipityCostumeStore = defineStore(
       previewTitle.value = ''
     }
 
+    async function runtimeBytes(row: CostumeCandidate) {
+      const response = await fetch('/api/art/meshes/' + row.id + '/runtime', {
+        signal: AbortSignal.timeout(60000),
+      })
+      if (
+        !response.ok ||
+        !/^model\/gltf-binary(;|$)/i.test(
+          response.headers.get('content-type') || '',
+        )
+      )
+        throw new Error('Unavailable')
+      const bytes = await response.arrayBuffer()
+      if (bytes.byteLength !== row.bytes) throw new Error('Size mismatch')
+      if ((await sha256Hex(bytes)) !== row.runtimeSha256)
+        throw new Error('Digest mismatch')
+      return bytes
+    }
+
+    function sourceUrls(
+      entry: EidoverseCostumeSource,
+      catalog: CostumeCatalog['eidoverse'],
+    ) {
+      if (entry.sourceUrl)
+        return RAW_SOURCE.test(entry.sourceUrl) ? [entry.sourceUrl] : []
+      const repository = RAW_REPOSITORY.exec(catalog.repository)?.[1]
+      if (!repository || !/^[a-f0-9]{40}$/.test(catalog.treeSha)) return []
+      const path = entry.path
+        .split('/')
+        .map((part) => encodeURIComponent(part))
+        .join('/')
+      return [catalog.treeSha, 'main'].map(
+        (ref) =>
+          'https://raw.githubusercontent.com/' +
+          repository +
+          '/' +
+          ref +
+          '/' +
+          path,
+      )
+    }
+
+    async function sourceBytes(
+      entry: EidoverseCostumeSource,
+      catalog: CostumeCatalog['eidoverse'],
+    ) {
+      for (const url of sourceUrls(entry, catalog)) {
+        if (lastSource?.url === url) return lastSource.bytes
+        try {
+          const response = await fetch(url, {
+            credentials: 'omit',
+            redirect: 'error',
+            signal: AbortSignal.timeout(180000),
+          })
+          if (!response.ok) continue
+          const bytes = await response.arrayBuffer()
+          const verified = entry.fileSha256
+            ? (await sha256Hex(bytes)) === entry.fileSha256
+            : bytes.byteLength === entry.bytes &&
+              (await gitBlobSha(bytes)) === entry.sha
+          if (!verified) continue
+          lastSource = { url, bytes }
+          return bytes
+        } catch {
+          continue
+        }
+      }
+      throw new Error('Source unavailable')
+    }
+
+    function thumbnailBytes(target: CostumeThumbnailTarget) {
+      if (target.kind === 'ours') return target.row.bytes
+      return target.entry.bytes
+    }
+
+    function requestThumbnail(target: CostumeThumbnailTarget, force = false) {
+      if (!allowed() || typeof document === 'undefined') return
+      if (target.kind === 'ours' && !target.row.previewable) return
+      if (target.kind !== 'ours' && !['glb', 'vrm'].includes(target.entry.kind))
+        return
+      const key = costumeThumbnailKey(target)
+      const known = thumbnails[key]
+      if (known && known.state !== 'large' && known.state !== 'failed') return
+      if ((known?.state === 'failed' || known?.state === 'large') && !force)
+        return
+      if (!force && thumbnailBytes(target) > MESH_THUMBNAIL_AUTO_BYTES) {
+        thumbnails[key] = { state: 'large', bytes: thumbnailBytes(target) }
+        void cachedThumbnail(key).then((blob) => {
+          if (blob && thumbnails[key]?.state === 'large')
+            thumbnails[key] = { state: 'ready', url: URL.createObjectURL(blob) }
+        })
+        return
+      }
+      thumbnails[key] = { state: 'queued' }
+      thumbnailQueue.push(target)
+      void drainThumbnails()
+    }
+
+    async function drainThumbnails() {
+      if (thumbnailRunning) return
+      thumbnailRunning = true
+      const session = generation
+      try {
+        while (thumbnailQueue.length && session === generation) {
+          const target = thumbnailQueue.shift()!
+          const key = costumeThumbnailKey(target)
+          thumbnails[key] = { state: 'loading' }
+          try {
+            let blob = await cachedThumbnail(key)
+            if (!blob) {
+              const catalog =
+                target.kind === 'starter' ? starter.value : source.value
+              const bytes =
+                target.kind === 'ours'
+                  ? await runtimeBytes(target.row)
+                  : catalog
+                    ? await sourceBytes(target.entry, catalog)
+                    : null
+              if (!bytes) throw new Error('Catalogue not loaded')
+              blob = await renderMeshThumbnail(
+                bytes,
+                target.kind === 'ours' ? undefined : target.entry.node,
+              )
+              await keepThumbnail(key, blob)
+            }
+            if (session !== generation) return
+            thumbnails[key] = { state: 'ready', url: URL.createObjectURL(blob) }
+          } catch {
+            if (session === generation) thumbnails[key] = { state: 'failed' }
+          }
+        }
+      } finally {
+        if (session === generation) lastSource = null
+        thumbnailRunning = false
+        if (thumbnailQueue.length) void drainThumbnails()
+      }
+    }
+
     async function preview(row: CostumeCandidate) {
       if (!allowed() || !row.previewable) return
       closePreview()
       const version = previewVersion
       previewTitle.value = row.title
       try {
-        const response = await fetch('/api/art/meshes/' + row.id + '/runtime', {
-          signal: AbortSignal.timeout(60000),
-        })
-        if (
-          !response.ok ||
-          !/^model\/gltf-binary(;|$)/i.test(
-            response.headers.get('content-type') || '',
-          )
-        )
-          throw new Error('Unavailable')
-        const bytes = await response.arrayBuffer()
-        if (bytes.byteLength !== row.bytes) throw new Error('Size mismatch')
-        const digest = Array.from(
-          new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
-          (byte) => byte.toString(16).padStart(2, '0'),
-        ).join('')
-        if (digest !== row.runtimeSha256) throw new Error('Digest mismatch')
+        const bytes = await runtimeBytes(row)
         if (previewVersion !== version || !allowed()) return
         previewUrl.value = URL.createObjectURL(
           new Blob([bytes], { type: 'model/gltf-binary' }),
@@ -76,6 +252,13 @@ export const useSerendipityCostumeStore = defineStore(
     function clear() {
       closePreview()
       generation++
+      thumbnailQueue.length = 0
+      lastSource = null
+      for (const key of Object.keys(thumbnails)) {
+        const url = thumbnails[key]?.url
+        if (url) URL.revokeObjectURL(url)
+        delete thumbnails[key]
+      }
       candidates.value = []
       source.value = null
       starter.value = null
@@ -280,6 +463,8 @@ export const useSerendipityCostumeStore = defineStore(
       load,
       select,
       queueImport,
+      thumbnails,
+      requestThumbnail,
       clear,
     }
   },

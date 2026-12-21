@@ -1353,6 +1353,78 @@ export const ORCHARD_UPDRAFT_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Upstream Sky Cloudwell keepers, reviewed in Conductor (CLOUDWELL.yaml).
+export const CLOUDWELL_DELIVERY_CANDIDATES = {
+  cloudwellBackdrop: {
+    path: `${ROOT}/props/cloudwell-backdrop.webp`,
+    job: 84711,
+    image: 290867,
+  },
+  cloudwellCloudBank: {
+    path: `${ROOT}/props/cloudwell-cloud-bank.webp`,
+    job: 84712,
+    image: 290868,
+  },
+  cloudwellDraughtVent: {
+    path: `${ROOT}/props/cloudwell-draught-vent.webp`,
+    job: 84713,
+    image: 290869,
+  },
+  cloudwellWellRim: {
+    path: `${ROOT}/props/cloudwell-well-rim.webp`,
+    job: 84714,
+    image: 290870,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// Upstream Sky Prism Rain keepers, reviewed in Conductor (PRISM-RAIN.yaml).
+export const PRISM_RAIN_DELIVERY_CANDIDATES = {
+  prismRainBackdrop: {
+    path: `${ROOT}/props/prism-rain-backdrop.webp`,
+    job: 84719,
+    image: 290875,
+  },
+  prismRainDrop: {
+    path: `${ROOT}/props/prism-rain-drop.webp`,
+    job: 84720,
+    image: 290876,
+  },
+  prismRainCrystalFace: {
+    path: `${ROOT}/props/prism-rain-crystal-face.webp`,
+    job: 84721,
+    image: 290877,
+  },
+  prismRainBypassValve: {
+    path: `${ROOT}/props/prism-rain-bypass-valve.webp`,
+    job: 84722,
+    image: 290878,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+// Upstream Sky Lantern Comet keepers, reviewed in Conductor (LANTERN-COMET.yaml).
+export const LANTERN_COMET_DELIVERY_CANDIDATES = {
+  lanternCometBackdrop: {
+    path: `${ROOT}/props/lantern-comet-backdrop.webp`,
+    job: 84715,
+    image: 290871,
+  },
+  lanternCometComet: {
+    path: `${ROOT}/props/lantern-comet-comet.webp`,
+    job: 84716,
+    image: 290872,
+  },
+  lanternCometBarge: {
+    path: `${ROOT}/props/lantern-comet-barge.webp`,
+    job: 84717,
+    image: 290873,
+  },
+  lanternCometBlock: {
+    path: `${ROOT}/props/lantern-comet-block.webp`,
+    job: 84718,
+    image: 290874,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // World 8 Valveheart keepers, reviewed in Conductor (VALVEHEART.yaml).
 export const VALVEHEART_DELIVERY_CANDIDATES = {
   valveheartInterior: {
@@ -1388,6 +1460,9 @@ export const VALVEHEART_DELIVERY_CANDIDATES = {
 } as const satisfies Record<string, PlumberKeeper>
 
 export const PLUMBER_DELIVERY_ART = {
+  ...CLOUDWELL_DELIVERY_CANDIDATES,
+  ...PRISM_RAIN_DELIVERY_CANDIDATES,
+  ...LANTERN_COMET_DELIVERY_CANDIDATES,
   ...VALVEHEART_DELIVERY_CANDIDATES,
   ...CURATORS_GALLERY_DELIVERY_CANDIDATES,
   ...SPILLWAY_BASTION_DELIVERY_CANDIDATES,

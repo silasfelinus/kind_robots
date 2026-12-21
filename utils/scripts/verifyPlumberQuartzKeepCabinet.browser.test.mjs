@@ -52,6 +52,34 @@ const courseBatches = {
       'orchard-updraft-bypass-valve',
     ],
   },
+  // t-091, t-092, t-093: the upper sky.
+  cloudwell: {
+    course: 'Cloudwell',
+    names: [
+      'cloudwell-backdrop',
+      'cloudwell-cloud-bank',
+      'cloudwell-draught-vent',
+      'cloudwell-well-rim',
+    ],
+  },
+  'prism-rain': {
+    course: 'Prism Rain',
+    names: [
+      'prism-rain-backdrop',
+      'prism-rain-drop',
+      'prism-rain-crystal-face',
+      'prism-rain-bypass-valve',
+    ],
+  },
+  'lantern-comet': {
+    course: 'Lantern Comet',
+    names: [
+      'lantern-comet-backdrop',
+      'lantern-comet-comet',
+      'lantern-comet-barge',
+      'lantern-comet-block',
+    ],
+  },
   valveheart: {
     course: 'Valveheart',
     names: [
@@ -275,7 +303,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|valveheart)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|valveheart)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -370,9 +398,15 @@ try {
               ? '8-f'
               : name.startsWith('orchard-updraft-')
                 ? 'sky-2'
-                : name.startsWith('valveheart-')
-                  ? '8-castle'
-                  : null
+                : name.startsWith('cloudwell-')
+                  ? 'sky-3'
+                  : name.startsWith('prism-rain-')
+                    ? 'sky-4'
+                    : name.startsWith('lantern-comet-')
+                      ? 'sky-5'
+                      : name.startsWith('valveheart-')
+                        ? '8-castle'
+                        : null
           if (node) {
             // savePlumberCuratorsGallery.ts: 224-column rooms on floor row 21
             // with the left door painting at column 5, the sculpture hall's
@@ -382,7 +416,12 @@ try {
             // at the foot (floor 19). savePlumberOrchardUpdraft.ts: the start
             // bank (row 17), the Gear springfruit's island (row 17), the
             // lowest cloud's slab (380-394, top 17) and the Bypass Valve on
-            // the ledge beneath it (386, row 22).
+            // the ledge beneath it (386, row 22). savePlumberCloudwell.ts:
+            // the first well's floor (row 104) with its vent at 53, the first
+            // baffle (row 61) and the tap (272, row 72). savePlumberPrismRain.ts:
+            // the start bank, the rain lanes from 484 and the crystal cave
+            // (floor 29). savePlumberLanternComet.ts: the chase's first barge
+            // (135, row 16) and the Test's crate (838, row 19).
             game.mapNodeId = node
             game.mapWalk = null
             game.mapRevealTimer = 0
@@ -429,6 +468,18 @@ try {
               'orchard-updraft-springfruit': [540, 17],
               'orchard-updraft-cloud-island': [387, 17],
               'orchard-updraft-bypass-valve': [383, 22],
+              'cloudwell-backdrop': [12, 104],
+              'cloudwell-cloud-bank': [160, 61],
+              'cloudwell-draught-vent': [50, 104],
+              'cloudwell-well-rim': [268, 72],
+              'prism-rain-backdrop': [12, 26],
+              'prism-rain-drop': [494, 18],
+              'prism-rain-crystal-face': [408, 29],
+              'prism-rain-bypass-valve': [420, 29],
+              'lantern-comet-backdrop': [12, 20],
+              'lantern-comet-comet': [135, 16],
+              'lantern-comet-barge': [135, 16],
+              'lantern-comet-block': [835, 20],
               'valveheart-interior': [540, 57],
               'valveheart-gate-frame': [486, 57],
               'valveheart-gate-door': [486, 57],
@@ -436,6 +487,15 @@ try {
               'valveheart-teo-cell': [1046, 42],
               'valveheart-outflow': [1417, 57],
             }[name]
+            if (name === 'prism-rain-drop') {
+              game.wildwaterActive = true
+              game.splitRain(game.wildwater.rainSplits)
+            }
+            // The cave's lit prism opens its door and shows the valve.
+            if (name === 'prism-rain-bypass-valve')
+              for (const lock of game.prismLocks) lock.open = true
+            // A comet of the chase passes over the barge at this tick.
+            if (name === 'lantern-comet-comet') game.tick = 700
             game.hero.x = (col + 0.5) * 16
             game.hero.y = row * 16 - 20
             game.camera = game.cameraTarget()

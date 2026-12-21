@@ -84,6 +84,16 @@ import {
   valveheartFade,
   spillwayGatehouseSlot,
   orchardUpdraftArt,
+  upperSkyBackdropFade,
+  cloudwellArt,
+  cloudwellBankSlots,
+  cloudwellVentSlots,
+  cloudwellRimSlot,
+  prismRainArt,
+  lanternCometArt,
+  lanternBargeSlots,
+  lanternCrateSlots,
+  LANTERN_COMET_HEAD,
   orchardBackdropFade,
   orchardCloudSlots,
   skySiphonValveSlot,
@@ -19038,6 +19048,7 @@ export class PlumberRun implements ArcadeGameInstance {
               !!this.activePipeRoom && this.hero.x > TEO_CELL.left * TILE,
             ) ??
             orchardBackdropFade(this.stage.code) ??
+            upperSkyBackdropFade(this.stage.code) ??
             bazaarLanternFade(this.stage.code, fadeCol) ??
             reservoirDamFade(this.stage.code, fadeCol) ??
             teahouseGardenFade(this.stage.code, fadeCol))
@@ -19067,7 +19078,9 @@ export class PlumberRun implements ArcadeGameInstance {
     wash.addColorStop(1, 'rgba(255, 236, 214, 0.22)')
     g.fillStyle = wash
     g.fillRect(0, 0, W, H)
-    if (this.cometScroll) drawCometNight(g, W, H, this.camera, this.tick)
+    const night = painted ? lanternCometArt(this.stage.code) : null
+    if (this.cometScroll && !(night && stagePlate(night.backdrop)))
+      drawCometNight(g, W, H, this.camera, this.tick)
     if (this.highContrast) {
       g.fillStyle = 'rgba(0, 0, 0, 0.65)'
       g.fillRect(0, 0, W, H)
@@ -21572,7 +21585,10 @@ export class PlumberRun implements ArcadeGameInstance {
    * the cave the colour of the water.
    */
   private renderSilicaCrystals(g: CanvasRenderingContext2D) {
-    const paintedFace = this.silicaSprite('face')
+    const rain = prismRainArt(this.paintedCode)
+    const paintedFace = rain
+      ? keyedSprite(rain.face)
+      : this.silicaSprite('face')
     const paintedPrism = this.silicaSprite('prism')
     for (const [cell, face] of this.crystalFaces) {
       const x = (cell % this.stage.cols) * TILE
@@ -21581,11 +21597,13 @@ export class PlumberRun implements ArcadeGameInstance {
       if (paintedFace) {
         // The painted slab leans like `/`; a `\` face is drawn mirrored. A
         // thin bright edge keeps the turning angle readable over it.
-        const h = SILICA_FACE_HEIGHT
+        // Prism Rain's shard is painted upright, so it is tipped over first.
+        const h = rain ? 26 : SILICA_FACE_HEIGHT
         const w = (paintedFace.width / paintedFace.height) * h
         g.save()
         g.translate(x + TILE / 2, y + TILE / 2)
         if (face === '\\') g.scale(-1, 1)
+        if (rain) g.rotate(Math.PI / 4)
         g.drawImage(paintedFace.canvas, -w / 2, -h / 2, w, h)
         g.restore()
       }
@@ -22629,6 +22647,62 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /** The code of the course when its painted props may draw, else ''. */
+  private get paintedCode(): string {
+    return this.highContrast || this.customLevel || this.endless
+      ? ''
+      : this.stage.code
+  }
+
+  /** The upper sky's painted props, over the terrain and behind play. */
+  private renderUpperSkyArt(g: CanvasRenderingContext2D) {
+    const code = this.paintedCode
+    const cloudwell = cloudwellArt(code)
+    if (cloudwell) {
+      const bank = keyedSprite(cloudwell.bank)
+      if (bank)
+        for (const { x, y, w, h } of cloudwellBankSlots())
+          g.drawImage(bank.canvas, x, y, w, h)
+      for (const { x, y } of cloudwellVentSlots())
+        drawSprite(g, cloudwell.vent, x - 8, y, 54)
+      const rim = cloudwellRimSlot()
+      drawSprite(g, cloudwell.rim, rim.x, rim.y, 44)
+    }
+    const comet = lanternCometArt(code)
+    if (comet) {
+      const barge = keyedSprite(comet.barge)
+      if (barge)
+        for (const { x, y, w, h } of lanternBargeSlots())
+          g.drawImage(barge.canvas, x, y, w, h)
+      const crate = keyedSprite(comet.block)
+      if (crate)
+        for (const { x, y, w, h } of lanternCrateSlots())
+          g.drawImage(crate.canvas, x, y, w, h)
+    }
+  }
+
+  /** A comet with its lantern head at (`x`, `y`): painted, or drawn in code. */
+  private drawComet(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    length: number,
+  ) {
+    const art = lanternCometArt(this.paintedCode)
+    const sprite = art ? keyedSprite(art.comet) : null
+    if (!sprite) return drawLanternComet(g, x, y, length, this.tick)
+    const w = Math.min(length, 190) / LANTERN_COMET_HEAD.x
+    const h = (sprite.height / sprite.width) * w
+    const flicker = 1 + Math.sin(this.tick / 5) * 0.015
+    g.drawImage(
+      sprite.canvas,
+      x - LANTERN_COMET_HEAD.x * w * flicker,
+      y - LANTERN_COMET_HEAD.y * h,
+      w * flicker,
+      h,
+    )
+  }
+
   /** Lantern Comet: each pass over the signs, and the one that leads the Test. */
   private renderComets(g: CanvasRenderingContext2D) {
     const y = this.cameraY + 64
@@ -22641,12 +22715,23 @@ export class PlumberRun implements ArcadeGameInstance {
         head += tail.spacing
       )
         if (head > this.camera - 30 && head < this.camera + W + tail.length)
-          drawLanternComet(g, head, y, tail.length, this.tick)
+          this.drawComet(g, head, y, tail.length)
     }
     if (this.cometScroll && this.scrollRail !== null) {
       const { head, from } = COMET_SCROLL_LIT
-      drawLanternComet(g, this.scrollRail + head, y, head - from, this.tick)
+      this.drawComet(g, this.scrollRail + head, y, head - from)
     }
+  }
+
+  /** A raindrop platform: the painted lens, tinted and lit in its lane's colour. */
+  private drawRaindrop(g: CanvasRenderingContext2D, p: Platform) {
+    const art = prismRainArt(this.paintedCode)
+    const drop = art ? keyedSprite(art.drop) : null
+    if (drop) {
+      const h = (drop.height / drop.width) * p.w
+      g.drawImage(drop.canvas, p.x, p.y, p.w, h)
+    }
+    drawPrismDrop(g, p.x, p.y, p.w, p.drop!.lane)
   }
 
   /** Updrafts: pale streaks rising through the column of air. */
@@ -23247,6 +23332,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderOrchardTrack(g)
     if (this.spigotDef) this.renderHeartGate(g)
     this.renderMillWheels(g)
+    this.renderUpperSkyArt(g)
     this.renderComets(g)
     this.renderLightningRods(g)
     this.renderEchoBells(g)
@@ -23322,7 +23408,7 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.comet) {
-        drawLanternComet(g, p.x + p.w - 8, p.y + 10, p.w + 60, this.tick)
+        this.drawComet(g, p.x + p.w - 8, p.y + 12, p.w + 60)
         g.fillStyle = '#fff3c4'
         g.fillRect(p.x, p.y, p.w, 3)
         continue
@@ -23330,7 +23416,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (p.drop) {
         // A drop is spent once it reaches the bank.
         if (p.y < (this.wildwater?.rainSplits?.bottom ?? 0) * TILE)
-          drawPrismDrop(g, p.x, p.y, p.w, p.drop.lane)
+          this.drawRaindrop(g, p)
         continue
       }
       if (p.kind === 'frozen') {
@@ -24144,12 +24230,11 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.secretGoal && this.stormPanelOpen && this.secretExitShown) {
       const { x, y } = this.secretGoal
-      const orchardValve =
-        !this.highContrast && !this.customLevel && !this.endless
-          ? orchardUpdraftArt(this.stage.code)?.valve
-          : undefined
+      const skyValve =
+        orchardUpdraftArt(this.paintedCode)?.valve ??
+        prismRainArt(this.paintedCode)?.valve
       if (this.galleryWorlds) this.drawServiceLiftPainting(g, x, y)
-      else if (!orchardValve || !drawSprite(g, orchardValve, x, y, 30))
+      else if (!skyValve || !drawSprite(g, skyValve, x, y, 30))
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
       const label = this.secretWheelRequired
         ? this.heldKey?.wheel

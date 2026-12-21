@@ -28,6 +28,9 @@ assert.ok(
     'spillway-bastion',
     'spillway-ewer',
     'orchard-updraft',
+    'cloudwell',
+    'prism-rain',
+    'lantern-comet',
     'valveheart',
   ].includes(batch),
 )
@@ -121,6 +124,26 @@ const courseAssets = {
     ['orchard-updraft-springfruit', 84535, 290676],
     ['orchard-updraft-cloud-island', 84536, 290677],
     ['orchard-updraft-bypass-valve', 84537, 290678],
+  ],
+  // Upstream Sky (t-091, t-092, t-093): CLOUDWELL, PRISM-RAIN and
+  // LANTERN-COMET.yaml.
+  cloudwell: [
+    ['cloudwell-backdrop', 84711, 290867],
+    ['cloudwell-cloud-bank', 84712, 290868],
+    ['cloudwell-draught-vent', 84713, 290869],
+    ['cloudwell-well-rim', 84714, 290870],
+  ],
+  'prism-rain': [
+    ['prism-rain-backdrop', 84719, 290875],
+    ['prism-rain-drop', 84720, 290876],
+    ['prism-rain-crystal-face', 84721, 290877],
+    ['prism-rain-bypass-valve', 84722, 290878],
+  ],
+  'lantern-comet': [
+    ['lantern-comet-backdrop', 84715, 290871],
+    ['lantern-comet-comet', 84716, 290872],
+    ['lantern-comet-barge', 84717, 290873],
+    ['lantern-comet-block', 84718, 290874],
   ],
   valveheart: [
     ['valveheart-interior', 84723, 290879],

@@ -13,11 +13,7 @@ import {
 } from '~/utils/artJobFields'
 
 export type ArtJobStatus =
-  | 'PENDING'
-  | 'RUNNING'
-  | 'DONE'
-  | 'FAILED'
-  | 'CANCELLED'
+  'PENDING' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED'
 
 export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 

@@ -4,7 +4,7 @@
     aria-label="Add a chat partner"
     data-testid="chat-friend-add-partner"
   >
-    <div class="flex shrink-0 items-center gap-2">
+    <div v-if="!embedded" class="flex shrink-0 items-center gap-2">
       <p class="min-w-0 flex-1 truncate font-bold">
         Add someone to text with {{ companionName }}
       </p>
@@ -18,13 +18,17 @@
       </button>
     </div>
 
-    <div class="join w-full shrink-0" role="tablist" aria-label="Partner kind">
+    <div
+      class="flex w-full shrink-0 flex-wrap gap-1"
+      role="tablist"
+      aria-label="Partner kind"
+    >
       <button
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
         role="tab"
-        class="btn join-item btn-xs flex-1"
+        class="btn min-h-11 flex-1"
         :class="pane === tab.key ? 'btn-primary' : 'btn-ghost'"
         :aria-selected="pane === tab.key"
         :data-testid="`chat-friend-add-${tab.key}`"
@@ -36,26 +40,28 @@
 
     <template v-if="pane !== 'fresh'">
       <label
-        class="input input-sm input-bordered flex shrink-0 items-center gap-2"
+        class="input input-bordered flex min-h-11 shrink-0 items-center gap-2"
       >
         <icon name="kind-icon:search" class="size-4 opacity-60" />
         <input
           v-model="search"
           type="search"
-          class="grow"
+          class="min-w-0 grow"
           :placeholder="'Find ' + activeTab.single"
           :aria-label="'Find ' + activeTab.single"
           @input="onSearch"
         />
       </label>
-      <div class="kr-scroll min-h-0 flex-1">
+      <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
         <p
           v-if="!chat.browseResults.length && !chat.browsing"
           class="p-3 text-sm text-base-content/60"
         >
           Nobody matches yet.
         </p>
-        <div class="grid grid-cols-3 gap-2">
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2"
+        >
           <button
             v-for="card in chat.browseResults"
             :key="card.key"
@@ -85,7 +91,7 @@
 
     <form
       v-else
-      class="kr-scroll flex min-h-0 flex-1 flex-col gap-2"
+      class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
       data-testid="chat-friend-fresh-form"
       @submit.prevent="saveFresh"
     >
@@ -189,6 +195,7 @@ import {
 const props = defineProps<{
   mode: ChatCompanionMode
   companionName: string
+  embedded?: boolean
 }>()
 
 const emit = defineEmits<{ close: []; opened: [] }>()
@@ -239,7 +246,7 @@ function onSearch() {
 
 async function pick(card: ChatPartnerCard) {
   await chat.openPartner(card)
-  if (chat.active) emit('opened')
+  if (chat.active && !chat.error) emit('opened')
 }
 
 async function saveFresh() {

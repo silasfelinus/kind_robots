@@ -24,8 +24,7 @@
     <div class="serendipity-quick flex shrink-0 flex-wrap items-center gap-2">
       <button
         type="button"
-        class="serendipity-mic serendipity-main-button btn"
-        :style="stageArtStyle"
+        class="serendipity-main-button btn"
         :class="listener.state === 'listening' ? 'btn-warning' : 'btn-primary'"
         :aria-pressed="listener.state === 'listening'"
         :disabled="microphoneBusy"
@@ -82,6 +81,14 @@
             @click="selectPanel(panel.key)"
           >
             {{ panel.label }}
+          </button>
+          <button
+            type="button"
+            class="serendipity-main-button btn btn-ghost justify-start"
+            aria-haspopup="dialog"
+            @click="openPopup('effects')"
+          >
+            Effects
           </button>
         </div>
       </details>
@@ -162,27 +169,6 @@
       class="flex shrink-0 flex-wrap items-center gap-2"
       data-testid="serendipity-chat-mode"
     >
-      <div
-        v-if="chat.canUseMature"
-        class="flex flex-wrap gap-2"
-        role="group"
-        aria-label="Conversation preset"
-      >
-        <button
-          v-for="choice in chatModes"
-          :key="choice.mode"
-          type="button"
-          class="serendipity-main-button btn"
-          :class="chat.mode === choice.mode ? 'btn-primary' : 'btn-outline'"
-          :aria-pressed="chat.mode === choice.mode"
-          :disabled="
-            chat.busy || !!chat.pending || !!chat.accepted || chat.loading
-          "
-          @click="chooseChatMode(choice.mode)"
-        >
-          {{ choice.label }}
-        </button>
-      </div>
       <span class="text-base font-semibold" role="status">
         Chat model:
         {{ chat.loading ? 'Checking…' : chat.activeModel || 'Unavailable' }}
@@ -223,8 +209,6 @@
             @change="setTexting"
           />
         </label>
-        <chat-friend-wake-button v-if="friend.enabled" />
-        <chat-friend-conversation-toggle v-if="friend.enabled" />
       </template>
     </div>
     <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />
@@ -261,23 +245,10 @@
           <div
             class="relative z-10 flex shrink-0 items-center justify-between gap-2 px-4 pt-4"
           >
-            <div class="flex min-w-0 items-center gap-1">
-              <span
-                class="truncate rounded-xl bg-base-100/90 px-3 py-2 font-bold"
-                >{{ stageName }}</span
-              >
-              <button
-                v-if="!friend.active"
-                class="serendipity-main-button btn btn-ghost bg-base-100/90"
-                type="button"
-                :aria-label="'Choose ' + companionShortName + '\'s voice'"
-                data-testid="serendipity-stage-voice"
-                @click="openCompanionVoice"
-              >
-                <Icon name="kind-icon:microphone" class="size-4" />
-                Voice
-              </button>
-            </div>
+            <span
+              class="truncate rounded-xl bg-base-100/90 px-3 py-2 font-bold"
+              >{{ stageName }}</span
+            >
             <button
               v-if="friend.active?.canDrawAvatar"
               class="btn btn-ghost btn-xs bg-base-100/90"
@@ -341,7 +312,7 @@
                 companionPortrait &&
                 portraitPlayback.preference.mode !== 'static'
               "
-              class="absolute bottom-3 left-3 z-10 rounded-lg bg-base-100/90 px-2 py-1 text-xs"
+              class="absolute bottom-3 right-3 z-10 rounded-lg bg-base-100/90 px-2 py-1 text-xs"
               role="status"
             >
               {{
@@ -354,7 +325,7 @@
             </p>
             <p
               v-if="friend.avatarNotice"
-              class="absolute bottom-3 left-3 z-10 max-w-[80%] rounded-lg bg-base-100/90 px-2 py-1 text-xs"
+              class="absolute bottom-3 right-3 z-10 max-w-[80%] rounded-lg bg-base-100/90 px-2 py-1 text-xs"
               role="status"
             >
               {{ friend.avatarNotice }}
@@ -373,39 +344,35 @@
               }}
             </div>
           </div>
-          <chat-friend-partner-rail
-            v-if="friend.allowed"
-            class="relative z-10"
-            :mode="friendMode"
-            :companion-name="companionName"
-            :companion-portrait="companionPortrait || null"
-            :adding="adding"
-            @companion="showCompanion"
-            @open="openFriendThread"
-            @add="showAdd"
-            @encounter="dealEncounter"
-          />
+          <div class="relative z-10 flex shrink-0 px-3 pb-3">
+            <button
+              type="button"
+              ref="partnerPicker"
+              class="serendipity-partner-button"
+              aria-haspopup="dialog"
+              :aria-label="'Change chat partner: ' + stageName"
+              data-testid="serendipity-partner-picker"
+              @click="openPopup('partners')"
+            >
+              <chat-friend-avatar
+                :src="pickerPortrait"
+                :name="stageName"
+                size="lg"
+              />
+            </button>
+          </div>
           <div
             class="serendipity-rail pointer-events-none absolute inset-x-0 bottom-0 h-3"
             aria-hidden="true"
           />
         </section>
         <div
-          v-if="friend.allowed && (adding || friend.active)"
+          v-if="friend.allowed && friend.active"
           class="serendipity-conversation flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
           data-testid="serendipity-chat-friend"
         >
           <div class="flex min-h-0 flex-1 flex-col bg-base-100/85 p-1">
-            <chat-friend-add-partner
-              v-if="adding"
-              class="min-h-0 flex-1"
-              :mode="friendMode"
-              :companion-name="companionName"
-              @close="adding = false"
-              @opened="adding = false"
-            />
             <chat-friend-conversation
-              v-else
               class="min-h-0 flex-1"
               :mode="friendMode"
             />
@@ -924,6 +891,31 @@
               />
               Pause microphone when minimized or tab hidden
             </label>
+            <template v-if="friend.allowed && friend.enabled">
+              <label class="mt-2 flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  class="toggle toggle-sm"
+                  :checked="friendWake.wanted"
+                  data-testid="chat-friend-wake-button"
+                  @change="friendWake.toggle()"
+                />
+                Use the “hey Serendipity” wake phrase for texting
+              </label>
+              <label
+                v-if="friendWake.wanted"
+                class="mt-2 flex items-center gap-2 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  class="toggle toggle-sm"
+                  :checked="friendWake.conversationMode"
+                  data-testid="chat-friend-conversation-mode"
+                  @change="friendWake.toggleConversationMode()"
+                />
+                Keep texting after the wake phrase
+              </label>
+            </template>
             <p v-if="!listener.pauseWhenHidden" class="kr-text-dim-xs">
               Background listening requested. Browser suspension or lease expiry
               can still stop capture.
@@ -1434,12 +1426,6 @@
         data-testid="serendipity-operations"
       />
       <div
-        v-else-if="activePanel === 'voices'"
-        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
-      >
-        <SerendipityVoiceProfiles :key="user.user?.id" />
-      </div>
-      <div
         v-else-if="activePanel === 'feed'"
         class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100"
       >
@@ -1471,47 +1457,6 @@
         </div>
       </div>
 
-      <aside
-        v-else-if="activePanel === 'effects'"
-        class="kr-scroll kr-panel-tint-compact flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
-      >
-        <div>
-          <p class="kr-text-eyebrow-bold kr-text-dim-xs-60">
-            Active animations
-          </p>
-          <p v-if="activeEffects.length === 0" class="kr-text-dim-sm-50 mt-1">
-            None running.
-          </p>
-          <ul v-else class="mt-1 space-y-1">
-            <li
-              v-for="effect in activeEffects"
-              :key="effect.id"
-              class="flex items-center gap-2 text-sm font-semibold"
-            >
-              <Icon
-                :name="effect.icon"
-                class="kr-icon-4"
-                :style="{ color: effect.color }"
-              />
-              {{ effect.label }}
-            </li>
-          </ul>
-        </div>
-
-        <div class="border-t border-base-300 pt-2">
-          <p class="kr-text-eyebrow-bold kr-text-dim-xs-60">Theme</p>
-          <p class="mt-1 text-sm font-semibold">{{ currentTheme }}</p>
-        </div>
-
-        <div v-if="voice.lastAppliedText" class="text-xs text-success">
-          Last applied: {{ voice.lastAppliedText }}
-        </div>
-
-        <p class="mt-auto text-[0.7rem] leading-snug text-base-content/50">
-          Effects render app-wide through fx-region, so butterflies appear over
-          this page the moment the command lands.
-        </p>
-      </aside>
       <div
         v-else
         class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
@@ -1541,6 +1486,178 @@
         </p>
       </div>
     </div>
+    <dialog
+      ref="popupDialog"
+      class="serendipity-popup rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-2xl"
+      :class="{ 'serendipity-popup-gallery': popup === 'gallery' }"
+      aria-labelledby="serendipity-popup-title"
+      @close="resetPopup"
+    >
+      <div v-if="popup" class="serendipity-popup-deck">
+        <header
+          class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <button
+              v-if="popup === 'gallery' || popup === 'voices'"
+              type="button"
+              class="serendipity-main-button btn btn-ghost"
+              @click="openPopup('partners')"
+            >
+              Back
+            </button>
+            <h2 id="serendipity-popup-title" class="text-lg font-extrabold">
+              {{ popupTitles[popup] }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="serendipity-main-button btn btn-ghost"
+            data-popup-close
+            @click="closePopup"
+          >
+            Close
+          </button>
+        </header>
+        <div
+          v-if="popup === 'partners'"
+          class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3"
+        >
+          <div class="serendipity-presets">
+            <button
+              v-for="choice in chat.canUseMature
+                ? chatModes
+                : chatModes.slice(0, 1)"
+              :key="choice.mode"
+              type="button"
+              class="serendipity-preset"
+              :aria-pressed="!friend.active && chat.mode === choice.mode"
+              :disabled="
+                chat.mode !== choice.mode &&
+                (chat.busy || !!chat.pending || !!chat.accepted || chat.loading)
+              "
+              @click="pickCompanion(choice.mode)"
+            >
+              <chat-friend-avatar
+                :src="
+                  choice.mode === chat.mode
+                    ? companionPortrait
+                    : choice.mode === 'mature'
+                      ? stageArt.images.sabrina || null
+                      : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
+                "
+                :name="choice.label"
+                size="lg"
+              />
+              <span>{{ choice.label }}</span>
+            </button>
+            <button
+              v-for="row in recentPartners"
+              :key="row.id"
+              type="button"
+              class="serendipity-preset"
+              :aria-pressed="friend.active?.thread.id === row.id"
+              :data-testid="'chat-friend-preset-' + row.id"
+              @click="pickRecent(row.id)"
+            >
+              <chat-friend-avatar
+                :src="row.partner.imagePath"
+                :name="row.partner.name"
+                size="lg"
+              />
+              <span>{{ row.partner.name }}</span>
+              <span v-if="row.unreadCount" class="badge badge-secondary"
+                >{{ row.unreadCount }} new</span
+              >
+            </button>
+            <button
+              v-if="friend.allowed"
+              type="button"
+              class="serendipity-preset serendipity-preset-add"
+              data-testid="serendipity-open-gallery"
+              @click="openPopup('gallery')"
+            >
+              <Icon name="kind-icon:add" class="size-9" aria-hidden="true" />
+              <span>Browse gallery</span>
+            </button>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button
+              v-for="deal in partnerEncounters"
+              v-show="friend.allowed"
+              :key="deal.kind"
+              type="button"
+              class="serendipity-main-button btn btn-outline"
+              :disabled="!friend.enabled || !!friend.dealing"
+              @click="dealEncounter(deal.kind)"
+            >
+              {{ deal.label }}
+            </button>
+            <button
+              type="button"
+              class="serendipity-main-button btn btn-ghost"
+              @click="openCompanionVoice"
+            >
+              Voice settings
+            </button>
+          </div>
+          <p v-if="friend.error" role="alert" class="mt-2 text-sm text-error">
+            {{ friend.error }}
+          </p>
+        </div>
+        <chat-friend-add-partner
+          v-else-if="popup === 'gallery' && friend.allowed"
+          class="min-h-0 flex-1 rounded-none border-0"
+          :mode="friendMode"
+          :companion-name="companionName"
+          embedded
+          @close="closePopup"
+          @opened="closePopup"
+        />
+        <div
+          v-else-if="popup === 'voices'"
+          class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3"
+        >
+          <SerendipityVoiceProfiles :key="user.user?.id" />
+        </div>
+        <div
+          v-else-if="popup === 'effects'"
+          class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
+        >
+          <div>
+            <p class="kr-text-eyebrow-bold kr-text-dim-xs-60">
+              Active animations
+            </p>
+            <p v-if="activeEffects.length === 0" class="kr-text-dim-sm-50 mt-1">
+              None running.
+            </p>
+            <ul v-else class="mt-1 space-y-1">
+              <li
+                v-for="effect in activeEffects"
+                :key="effect.id"
+                class="flex items-center gap-2 text-sm font-semibold"
+              >
+                <Icon
+                  :name="effect.icon"
+                  class="kr-icon-4"
+                  :style="{ color: effect.color }"
+                />
+                {{ effect.label }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="border-t border-base-300 pt-2">
+            <p class="kr-text-eyebrow-bold kr-text-dim-xs-60">Theme</p>
+            <p class="mt-1 text-sm font-semibold">{{ currentTheme }}</p>
+          </div>
+
+          <div v-if="voice.lastAppliedText" class="text-xs text-success">
+            Last applied: {{ voice.lastAppliedText }}
+          </div>
+        </div>
+      </div>
+    </dialog>
   </section>
   <section v-else class="kr-surface p-4">
     <p>Serendipity requires a signed-in Family or administrator account.</p>
@@ -1548,7 +1665,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
@@ -1641,13 +1758,64 @@ function openCompanionVoice() {
   voiceProfiles.focusSubject(
     assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
   )
-  selectPanel('voices')
+  void openPopup('voices')
 }
 const friend = useChatFriendStore()
 const friendDock = useChatFriendDockStore()
 const friendWake = useChatFriendWakeStore()
 const route = useRoute()
-const adding = ref(false)
+const popupTitles = {
+  partners: 'Chat partners',
+  gallery: 'Partner gallery',
+  voices: 'Voice settings',
+  effects: 'Effects',
+} as const
+type Popup = keyof typeof popupTitles
+const popup = ref<Popup | null>(null)
+const popupDialog = ref<HTMLDialogElement | null>(null)
+const partnerPicker = ref<HTMLButtonElement | null>(null)
+let returnToPartnerPicker = false
+const partnerEncounters = [
+  { kind: 'chance', label: 'Chance encounter' },
+  { kind: 'crossover', label: 'Crossover' },
+] as const
+const recentPartners = computed(() =>
+  friend.allowed
+    ? friend.sortedThreads.filter((row) =>
+        partnerFitsMode(row.partner, friendMode.value),
+      )
+    : [],
+)
+
+async function openPopup(next: Popup) {
+  if (!allowed.value || (next === 'gallery' && !friend.allowed)) return
+  if (moreTools.value?.open) {
+    moreTools.value.querySelector('summary')?.focus()
+    moreTools.value.open = false
+  }
+  if (!popupDialog.value?.open) returnToPartnerPicker = next === 'partners'
+  popup.value = next
+  await nextTick()
+  const dialog = popupDialog.value
+  if (!dialog || popup.value !== next || !allowed.value) return
+  if (!dialog.open) dialog.showModal()
+  dialog.querySelector<HTMLButtonElement>('[data-popup-close]')?.focus()
+}
+
+function resetPopup() {
+  if (popupDialog.value?.open) return
+  popup.value = null
+  if (!returnToPartnerPicker) return
+  returnToPartnerPicker = false
+  void nextTick(() => {
+    if (!popup.value) partnerPicker.value?.focus()
+  })
+}
+
+function closePopup() {
+  popupDialog.value?.close()
+  resetPopup()
+}
 const friendMode = computed<ChatCompanionMode>(() =>
   isSabrina.value ? 'mature' : 'standard',
 )
@@ -1677,24 +1845,37 @@ const mouthFrame = computed(() => {
   return mouthArt.frame(mouth.pose)
 })
 
-function showCompanion() {
-  adding.value = false
+const pickerPortrait = computed(() =>
+  friend.active
+    ? friend.activeSpeaker?.imagePath || friend.active.partner.imagePath || null
+    : companionPortrait.value || null,
+)
+
+function pickCompanion(mode: SerendipityChatMode) {
+  if (chat.mode !== mode) {
+    if (chat.busy || chat.loading || chat.pending || chat.accepted) return
+    chooseChatMode(mode)
+    if (chat.mode !== mode) return
+  }
   friend.closeThread()
+  closePopup()
 }
 
-function showAdd() {
-  friend.closeThread()
-  adding.value = true
-}
-
-async function openFriendThread(id: number) {
-  adding.value = false
+async function pickRecent(id: number) {
+  if (!recentPartners.value.some((row) => row.id === id)) return
   await friend.openThread(id)
+  if (
+    friend.active?.thread.id === id &&
+    !friend.error &&
+    popup.value === 'partners'
+  )
+    closePopup()
 }
 
 async function dealEncounter(kind: EncounterKind) {
-  adding.value = false
-  await friend.startEncounter(kind, friendMode.value)
+  const id = await friend.startEncounter(kind, friendMode.value)
+  if (id && friend.active?.thread.id === id && popup.value === 'partners')
+    closePopup()
 }
 
 async function setTexting(event: Event) {
@@ -1709,7 +1890,7 @@ async function startFriend() {
   if (!Number.isSafeInteger(wanted) || wanted <= 0) return
   const row = friend.threads.find((item) => item.id === wanted)
   if (row && partnerFitsMode(row.partner, friendMode.value))
-    await openFriendThread(wanted)
+    await friend.openThread(wanted)
 }
 
 const artBackground = (slot: SerendipityStageSlot) => {
@@ -1724,7 +1905,6 @@ const stageArtStyle = computed(() => ({
   '--sr-rail': artBackground('edgingRail'),
   '--sr-inlay': artBackground('conversationInlay'),
   '--sr-deck': artBackground('controlDeck'),
-  '--sr-medallion': artBackground('microphoneMedallion'),
 }))
 const chatModes = [
   { mode: 'standard', label: 'Serendipity' },
@@ -1889,7 +2069,7 @@ const allowed = computed(
 watch(
   () => [user.user?.id, allowed.value],
   () => {
-    adding.value = false
+    closePopup()
     friend.closeThread()
     if (import.meta.client && allowed.value) void startFriend()
   },
@@ -1925,14 +2105,12 @@ const repairingPlacement = ref(false)
 const placementMessage = ref('')
 const panels = [
   { key: 'chat', label: 'Companion' },
-  { key: 'voices', label: 'Voices' },
   { key: 'media', label: 'Media' },
   { key: 'video', label: 'Create video' },
   { key: 'settings', label: 'Connection & mic' },
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
   { key: 'feed', label: 'Messages' },
-  { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
   { key: 'operations', label: 'Operations' },
 ] as const
@@ -2011,7 +2189,8 @@ function followWalkthrough() {
     chooseChatMode(stage.mode)
     if (chat.mode !== stage.mode) return
   }
-  if (stage.voice) openCompanionVoice()
+  if (stage.voice || stage.panel === 'voices') openCompanionVoice()
+  else if (stage.panel === 'effects') void openPopup('effects')
   else if (stage.panel) selectPanel(stage.panel)
   followedWalkthrough.value = walkthrough.key
 }
@@ -2319,7 +2498,7 @@ async function send(text: string, viaSpeech = false): Promise<void> {
 
 onBeforeUnmount(() => {
   artStatus.stop()
-  adding.value = false
+  closePopup()
   walkthrough.stop()
   friend.closeThread()
   media.clear()
@@ -2438,10 +2617,74 @@ onBeforeUnmount(() => {
   background-size: cover;
   background-position: center;
 }
-.serendipity-mic {
-  background-image: var(--sr-medallion);
-  background-size: cover;
-  background-position: center;
+.serendipity-partner-button {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border-radius: 1rem;
+  border: 2px solid var(--color-primary);
+  background: var(--color-base-100);
+}
+.serendipity-partner-button :deep(img) {
+  width: 4rem;
+  height: 4rem;
+}
+.serendipity-popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(45rem, calc(100% - 1rem));
+  max-height: min(82dvh, 46rem);
+  overflow: hidden;
+  padding: 0;
+}
+.serendipity-popup::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.serendipity-popup-deck {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.serendipity-popup-gallery .serendipity-popup-deck {
+  height: min(82dvh, 46rem);
+}
+.serendipity-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+  gap: 0.5rem;
+}
+.serendipity-preset {
+  display: flex;
+  min-height: 6.5rem;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: 1rem;
+  background: var(--color-base-200);
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.serendipity-preset[aria-pressed='true'],
+.serendipity-preset:hover {
+  border-color: var(--color-primary);
+}
+.serendipity-preset:disabled {
+  opacity: 0.5;
+}
+.serendipity-preset-add {
+  border-style: dashed;
+}
+.serendipity-partner-button:focus-visible,
+.serendipity-preset:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 @media (min-width: 768px) {
   .serendipity-stage-grid {

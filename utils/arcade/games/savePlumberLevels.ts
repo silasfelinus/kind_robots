@@ -49,6 +49,7 @@
  *   (  teacup haunt: floats in formation toward the nearest open valve (tap)
  */
 
+import { CLOUDWELL } from './savePlumberCloudwell'
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
@@ -509,6 +510,18 @@ export type WildwaterDef = {
    * Falling onto a moon bounces her, so moon by moon she climbs.
    */
   fruitMoons?: { from: number; to: number; gravity: number; count: number }
+  /**
+   * Well Fills (GEN2-WORLDS.md sky-3 Cloudwell): cloud water wells up through
+   * columns `from`..`to` from row `bottom` to row `top` over `rise` ticks.
+   * Any heroine swims in it. It drains on the Pearl or a death.
+   */
+  wellFills?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+  }
 }
 
 /**
@@ -15853,6 +15866,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === ORCHARD_UPDRAFT.code) return ORCHARD_UPDRAFT
+  if (code === CLOUDWELL.code) return CLOUDWELL
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15902,6 +15916,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
+  CLOUDWELL.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -15933,6 +15948,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
+  CLOUDWELL.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

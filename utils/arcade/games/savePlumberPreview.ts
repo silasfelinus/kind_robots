@@ -2169,6 +2169,8 @@ export class PlumberRun implements ArcadeGameInstance {
   /** 8-h: the world painted over each maze room's doors (StageDef.galleryWorlds). */
   galleryWorlds: readonly number[] | undefined
   private paintStartedAt = 0
+  /** The tick Well Fills' tap was turned. */
+  private wellFilledAt = 0
   private beatPlatforms: StageDef['beatPlatforms']
   private musicBoxPausedTicks = 0
   private clockStoppedTicks = 0
@@ -6837,10 +6839,10 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
-  /** Siphon Stalls: she is inside the hanging column while Wildwater lasts. */
+  /** The water any heroine swims in: Siphon Stalls' column, or Well Fills'. */
   private get inSiphonStalls(): boolean {
     const column = this.wildwaterActive
-      ? this.wildwater?.siphonStalls
+      ? (this.wildwater?.siphonStalls ?? this.wildwater?.wellFills)
       : undefined
     if (!column) return false
     const col = Math.floor(this.hero.x / TILE)
@@ -6985,6 +6987,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.growCrystals()
     this.updatePlatforms()
     this.updateSpillwayFlow()
+    this.fillCloudwell()
     if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
     this.updateLowTide()
@@ -11216,6 +11219,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.paintRuns) this.paintStartedAt = this.tick
+    if (wild.wellFills) this.wellFilledAt = this.tick
     if (wild.steeping) this.floatTeaCups(wild.steeping)
     if (wild.clockHands) this.startClockHands(wild.clockHands)
     if (wild.tilt) {
@@ -11613,6 +11617,23 @@ export class PlumberRun implements ArcadeGameInstance {
     fruit.vx = dir * Math.max(4.5, (half + 20) / 12)
     fruit.vy = -2.6
     this.sound.play('shoot')
+  }
+
+  /** Well Fills: the row its cloud water has risen to, or null while dry. */
+  get wellSurfaceRow(): number | null {
+    const well = this.wildwaterActive ? this.wildwater?.wellFills : undefined
+    if (!well) return null
+    const rows = well.bottom + 1 - well.top
+    const risen = ((this.tick - this.wellFilledAt) / well.rise) * rows
+    return well.bottom + 1 - Math.min(rows, Math.floor(risen))
+  }
+
+  private fillCloudwell() {
+    const well = this.wildwater?.wellFills
+    const surface = this.wellSurfaceRow
+    if (!well || surface === null || surface > well.bottom) return
+    for (let col = well.from; col <= well.to; col++)
+      this.addWildwaterTile(col, surface, SOLID_WATER)
   }
 
   private addWildwaterTile(col: number, row: number, solid: number) {
@@ -25092,14 +25113,20 @@ export class PlumberRun implements ArcadeGameInstance {
         '#99f5ff',
       )
     }
-    if (wild.siphonStalls) {
-      const { from, to, top, bottom } = wild.siphonStalls
+    const swimmable =
+      wild.siphonStalls ??
+      (wild.wellFills && {
+        ...wild.wellFills,
+        top: this.wellSurfaceRow ?? wild.wellFills.bottom,
+      })
+    if (swimmable) {
+      const { from, to, top, bottom } = swimmable
       const left = from * TILE
       const width = (to + 1 - from) * TILE
       const height = (bottom + 1 - top) * TILE
       g.fillStyle = 'rgba(150, 230, 255, 0.35)'
       for (let k = 0; k < 8; k++) {
-        const rise = (k * 53 + this.tick * 1.3) % height
+        const rise = (k * 53 + this.tick * 1.3) % Math.max(1, height)
         g.fillRect(left + ((k * 19) % width), (bottom + 1) * TILE - rise, 3, 3)
       }
       g.strokeStyle = '#a2eeff'

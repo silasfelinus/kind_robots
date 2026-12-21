@@ -10,6 +10,7 @@
 // call ends on its own after it goes quiet or the caller's tab stops polling.
 import { createError } from 'h3'
 import prisma from './prisma'
+import { userHasRole, userIsAdmin } from './authUser'
 import type { requireVoiceSettingUser } from './characterVoiceSettings'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
@@ -17,7 +18,6 @@ import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
 import { historyMessages } from '@/utils/chatFriend'
 import {
   CHAT_CALL_HISTORY,
-  CHAT_CALL_JOB_PREFIX,
   CHAT_CALL_SUMMARY_KIND,
   CHAT_CALL_TURN_DEADLINE_MS,
   CHAT_CALL_TURN_KIND,
@@ -536,17 +536,36 @@ export async function endLiveCallForArt(by: string) {
 export async function callConversationHint() {
   try {
     const call = await liveCall()
-    if (!call || call.status !== 'CONNECTED') return null
-    const job = await prisma.textJob.findFirst({
-      where: {
-        idempotencyKey: {
-          startsWith: CHAT_CALL_JOB_PREFIX + call.threadId + ':',
+    if (!call) return null
+    const [user, thread] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: call.userId },
+        select: {
+          id: true,
+          isActive: true,
+          Role: true,
+          showMature: true,
+          UserRoles: { select: { role: true } },
         },
-      },
-      orderBy: { id: 'desc' },
-      select: { model: true },
-    })
-    return conversationHint(job?.model ?? null, call.heartbeatAt)
+      }),
+      prisma.chatThread.findFirst({
+        where: {
+          id: call.threadId,
+          userId: call.userId,
+          partnerKey: call.partnerKey,
+        },
+        select: { botId: true, characterId: true },
+      }),
+    ])
+    if (
+      !user ||
+      !user.isActive ||
+      (!userIsAdmin(user) && !userHasRole(user, 'FAMILY')) ||
+      !thread
+    )
+      return null
+    const model = await chatFriendModel({ user }, thread)
+    return conversationHint(model, call.heartbeatAt)
   } catch {
     return null
   }

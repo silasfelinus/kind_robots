@@ -23,6 +23,7 @@ on:
           - spillway-bastion
           - spillway-ewer
           - orchard-updraft
+          - valveheart
           - pagoda
           - bazaar
           - clock-spire

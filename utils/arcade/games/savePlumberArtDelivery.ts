@@ -1353,7 +1353,42 @@ export const ORCHARD_UPDRAFT_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// World 8 Valveheart keepers, reviewed in Conductor (VALVEHEART.yaml).
+export const VALVEHEART_DELIVERY_CANDIDATES = {
+  valveheartInterior: {
+    path: `${ROOT}/props/valveheart-interior.webp`,
+    job: 84723,
+    image: 290879,
+  },
+  valveheartGateFrame: {
+    path: `${ROOT}/props/valveheart-gate-frame.webp`,
+    job: 84724,
+    image: 290880,
+  },
+  valveheartGateDoor: {
+    path: `${ROOT}/props/valveheart-gate-door.webp`,
+    job: 84725,
+    image: 290881,
+  },
+  valveheartValve: {
+    path: `${ROOT}/props/valveheart-valve.webp`,
+    job: 84726,
+    image: 290882,
+  },
+  valveheartTeoCell: {
+    path: `${ROOT}/props/valveheart-teo-cell.webp`,
+    job: 84727,
+    image: 290883,
+  },
+  valveheartOutflow: {
+    path: `${ROOT}/props/valveheart-outflow.webp`,
+    job: 84728,
+    image: 290884,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
+  ...VALVEHEART_DELIVERY_CANDIDATES,
   ...CURATORS_GALLERY_DELIVERY_CANDIDATES,
   ...SPILLWAY_BASTION_DELIVERY_CANDIDATES,
   ...SPILLWAY_EWER_DELIVERY_CANDIDATES,

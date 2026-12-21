@@ -6,16 +6,35 @@ import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireAdminApiUser } from '../../utils/authGuard'
 import { getAgentForumChannels } from '../../utils/agentForumPolicy'
+import { getForumChannels } from '../../utils/forumApi'
 import { listTextWorkers } from '../../utils/textWorkerRegistry'
 import { maybeMaterializeTextSchedules } from '../../utils/textScheduleRunner'
 import { agentAutoPostKillSwitch } from '../../utils/agentAutoPostRunner'
 import {
+  AGENT_AUTOPOST_AUTO_CHANNELS,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_MODEL,
+  AGENT_AUTOPOST_DEFAULT_READ_TOKENS,
   AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
+  AGENT_AUTOPOST_READ_ONLY_BOARDS,
   AGENT_AUTOPOST_TOPICS,
+  agentAutoPostBoards,
+  parseAgentAutoPostBoards,
   rainbowForumThreadUrl,
+  type AgentAutoPostReadThread,
 } from '~/utils/agentAutoPostRules'
+
+function readThreads(raw: string | null) {
+  if (!raw) return []
+  try {
+    return (JSON.parse(raw) as AgentAutoPostReadThread[]).map((thread) => ({
+      ...thread,
+      url: rainbowForumThreadUrl(thread.id),
+    }))
+  } catch {
+    return []
+  }
+}
 
 export default defineEventHandler(async (event) => {
   try {
@@ -43,7 +62,7 @@ export default defineEventHandler(async (event) => {
       ? await prisma.agentAutoPostRun.findMany({
           where: { autoPostId: config.id },
           orderBy: { id: 'desc' },
-          take: 40,
+          take: 80,
         })
       : []
     const postedLast24h = config
@@ -56,6 +75,13 @@ export default defineEventHandler(async (event) => {
           },
         })
       : 0
+    const boards = getForumChannels().map(({ slug, label, description }) => ({
+      slug,
+      label,
+      description,
+      readOnly: AGENT_AUTOPOST_READ_ONLY_BOARDS.includes(slug),
+    }))
+    const everyBoard = boards.map((board) => board.slug)
     const workers = listTextWorkers(now)
     const liveModels = [
       ...new Set(
@@ -74,19 +100,24 @@ export default defineEventHandler(async (event) => {
           model: AGENT_AUTOPOST_DEFAULT_MODEL,
           slotMinutes: AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
           dailyCap: AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
+          readTokens: AGENT_AUTOPOST_DEFAULT_READ_TOKENS,
+          postBoards: AGENT_AUTOPOST_AUTO_CHANNELS,
+          readBoards: everyBoard,
         },
-        topics: AGENT_AUTOPOST_TOPICS.map(({ key, label, channel }) => ({
-          key,
-          label,
-          channel,
-        })),
+        topics: AGENT_AUTOPOST_TOPICS.map(({ key, label }) => ({ key, label })),
+        boards,
         profiles: withChannels,
-        config,
+        config: config && {
+          ...config,
+          postBoards: agentAutoPostBoards(config),
+          readBoards: parseAgentAutoPostBoards(config.readBoards) ?? everyBoard,
+        },
         postedLast24h,
         liveWorkers: workers.filter((worker) => worker.live).length,
         liveModels,
         runs: runs.map((run) => ({
           ...run,
+          readThreads: readThreads(run.readThreads),
           url: run.chatId ? rainbowForumThreadUrl(run.chatId) : null,
         })),
       },

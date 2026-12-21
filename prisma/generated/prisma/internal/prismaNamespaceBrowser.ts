@@ -291,7 +291,10 @@ export const AgentAutoPostScalarFieldEnum = {
   slotMinutes: 'slotMinutes',
   dailyCap: 'dailyCap',
   nextRunAt: 'nextRunAt',
-  lastJobId: 'lastJobId'
+  lastJobId: 'lastJobId',
+  postBoards: 'postBoards',
+  readBoards: 'readBoards',
+  readTokens: 'readTokens'
 } as const
 
 export type AgentAutoPostScalarFieldEnum = (typeof AgentAutoPostScalarFieldEnum)[keyof typeof AgentAutoPostScalarFieldEnum]
@@ -312,7 +315,14 @@ export const AgentAutoPostRunScalarFieldEnum = {
   chatId: 'chatId',
   title: 'title',
   body: 'body',
-  detail: 'detail'
+  detail: 'detail',
+  readThreads: 'readThreads',
+  readTokens: 'readTokens',
+  sourceChatId: 'sourceChatId',
+  why: 'why',
+  promptTokens: 'promptTokens',
+  completionTokens: 'completionTokens',
+  durationMs: 'durationMs'
 } as const
 
 export type AgentAutoPostRunScalarFieldEnum = (typeof AgentAutoPostRunScalarFieldEnum)[keyof typeof AgentAutoPostRunScalarFieldEnum]
@@ -4196,7 +4206,9 @@ export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 export const AgentAutoPostOrderByRelevanceFieldEnum = {
   channelMode: 'channelMode',
-  model: 'model'
+  model: 'model',
+  postBoards: 'postBoards',
+  readBoards: 'readBoards'
 } as const
 
 export type AgentAutoPostOrderByRelevanceFieldEnum = (typeof AgentAutoPostOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostOrderByRelevanceFieldEnum]
@@ -4210,7 +4222,9 @@ export const AgentAutoPostRunOrderByRelevanceFieldEnum = {
   model: 'model',
   title: 'title',
   body: 'body',
-  detail: 'detail'
+  detail: 'detail',
+  readThreads: 'readThreads',
+  why: 'why'
 } as const
 
 export type AgentAutoPostRunOrderByRelevanceFieldEnum = (typeof AgentAutoPostRunOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostRunOrderByRelevanceFieldEnum]

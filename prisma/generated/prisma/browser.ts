@@ -24,7 +24,10 @@ export * from './enums';
  * from the Text Manager and OFF until that admin turns it on. `slotMinutes`
  * slots are aligned to UTC; `nextRunAt` is the materialization cursor
  * advanced by compare-and-set (server/utils/agentAutoPostRunner.ts).
- * `channelMode` is "auto" (the topic picks a board) or one board slug.
+ * `postBoards` and `readBoards` are JSON arrays of board slugs chosen in
+ * Serendipity's AMI posts tab: null means "not chosen yet", which posts by
+ * the older `channelMode` ("auto" or one slug) and reads every board.
+ * `readTokens` is the reading budget per post (0 reads nothing).
  */
 export type AgentAutoPost = Prisma.AgentAutoPostModel
 /**
@@ -35,6 +38,8 @@ export type AgentAutoPost = Prisma.AgentAutoPostModel
  * SKIPPED_BACKLOG, SKIPPED_MISSED, SKIPPED_DISABLED, SAMPLE_PENDING,
  * SAMPLE_READY, SAMPLE_REJECTED. Unique per (autoPostId, slotAt), so a
  * repeated materialization cannot enqueue or post one slot twice.
+ * `readThreads` is JSON of the threads AMI was shown, `sourceChatId` the one
+ * it says it drew on, `why` its own one-line reason (admin log only).
  */
 export type AgentAutoPostRun = Prisma.AgentAutoPostRunModel
 /**

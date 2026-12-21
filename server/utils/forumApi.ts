@@ -390,7 +390,7 @@ export async function assertForumWriteAllowed(
 
 // --- Health-claim flag escalation -------------------------------------------
 
-const FORUM_FLAG_REACTION_MARKER = '"kind":"forum-flag"'
+export const FORUM_FLAG_REACTION_MARKER = '"kind":"forum-flag"'
 
 /**
  * Called after a flag is recorded (posts/[id]/flag.post.ts). When a post has

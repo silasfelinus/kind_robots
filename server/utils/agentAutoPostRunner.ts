@@ -23,24 +23,28 @@ import {
   getAgentForumChannels,
 } from './agentForumPolicy'
 import { userIsAdmin } from './authUser'
+import { readForumForAgentAutoPost } from './agentAutoPostReader'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DUE_MINUTES,
   AGENT_AUTOPOST_TOPICS,
-  agentAutoPostChannel,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
   agentAutoPostBareTitle,
+  agentAutoPostBoards,
   agentAutoPostContent,
+  agentAutoPostCopies,
+  agentAutoPostPlan,
+  agentAutoPostReadingIn,
   agentAutoPostTitle,
   pickAgentAutoPostModel,
   pickAgentAutoPostProfile,
   agentAutoPostSystemPrompt,
-  agentAutoPostTopic,
   agentAutoPostUserPrompt,
   dueAgentAutoPostSlot,
   isRepeatedAgentAutoPostTitle,
   validateAgentAutoPostDraft,
+  type AgentAutoPostReadThread,
   type AgentAutoPostTopic,
 } from '~/utils/agentAutoPostRules'
 
@@ -128,15 +132,20 @@ export async function enqueueAgentAutoPostDraft(
     where: { id: config.agentProfileId },
     select: { name: true },
   })
+  const allowed = await getAgentForumChannels(config.agentProfileId)
   // Slots rotate by posts published; samples rotate by samples drafted so a
-  // few samples in a row show different topics.
-  const topic = agentAutoPostTopic(
+  // few samples in a row show different boards and topics.
+  const plan = agentAutoPostPlan(
     input.kind === 'SAMPLE'
       ? await prisma.agentAutoPostRun.count({
           where: { autoPostId: config.id, kind: 'SAMPLE' },
         })
       : await postedTotal(config.id),
+    agentAutoPostBoards(config).filter((slug) => allowed.includes(slug)),
   )
+  if (!plan) throw new Error('None of the chosen forums allows this agent.')
+  const { topic, board } = plan
+  const reading = await readForumForAgentAutoPost(config)
   const recent = await recentAgentPosts(config.agentProfileId)
   const enqueue = parseTextJobEnqueue(
     {
@@ -148,6 +157,7 @@ export async function enqueueAgentAutoPostDraft(
         recentTitles: recent.map((post) =>
           agentAutoPostBareTitle(post.title ?? ''),
         ),
+        reading,
       }),
       format: 'json',
       maxTokens: 700,
@@ -169,9 +179,11 @@ export async function enqueueAgentAutoPostDraft(
     slotAt: input.slotAt,
     outcome: input.kind === 'SAMPLE' ? 'SAMPLE_PENDING' : 'ENQUEUED',
     topic: topic.key,
-    channel: agentAutoPostChannel(config.channelMode, topic),
+    channel: board,
     model: config.model,
     jobId: job.id,
+    readThreads: reading ? JSON.stringify(reading.threads) : null,
+    readTokens: reading?.tokens ?? 0,
   })
   if (input.kind === 'SLOT') {
     await prisma.agentAutoPost.updateMany({
@@ -187,7 +199,7 @@ export async function enqueueAgentAutoPostDraft(
  * first time a live local worker polls and no config exists yet, create one
  * ON for an admin-owned AMI profile, every two hours, up to 12 a day, on the
  * auto boards, with Qwen3 4B as the worker names it. Runs once: after that a
- * row exists, and turning it off in the Text Manager keeps it off.
+ * row exists, and turning it off in Serendipity keeps it off.
  */
 export async function bootstrapAgentAutoPost(now: Date = new Date()) {
   if ((await prisma.agentAutoPost.count()) > 0) return null
@@ -323,13 +335,59 @@ export async function materializeAgentAutoPosts(now: Date = new Date()) {
   return summary
 }
 
-function jobText(result: string | null): string {
-  if (!result) return ''
+type JobAnswer = {
+  text: string
+  promptTokens: number | null
+  completionTokens: number | null
+  durationMs: number | null
+}
+
+function jobAnswer(result: string | null): JobAnswer {
+  const count = (value: unknown) => (typeof value === 'number' ? value : null)
   try {
-    const parsed = JSON.parse(result) as { text?: unknown }
-    return typeof parsed.text === 'string' ? parsed.text : ''
+    const parsed = JSON.parse(result || '{}') as {
+      text?: unknown
+      usage?: { promptTokens?: unknown; completionTokens?: unknown } | null
+      durationMs?: unknown
+    }
+    return {
+      text: typeof parsed.text === 'string' ? parsed.text : '',
+      promptTokens: count(parsed.usage?.promptTokens),
+      completionTokens: count(parsed.usage?.completionTokens),
+      durationMs: count(parsed.durationMs),
+    }
+  } catch {
+    return {
+      text: '',
+      promptTokens: null,
+      completionTokens: null,
+      durationMs: null,
+    }
+  }
+}
+
+/** The excerpts AMI was shown, read back from the job it answered. */
+function jobReading(request: string): string {
+  try {
+    const parsed = JSON.parse(request) as {
+      messages?: Array<{ role?: string; content?: unknown }>
+    }
+    const user = parsed.messages?.find((message) => message.role === 'user')
+    return typeof user?.content === 'string'
+      ? agentAutoPostReadingIn(user.content)
+      : ''
   } catch {
     return ''
+  }
+}
+
+function sourceThread(readThreads: string | null, key: string | null) {
+  if (!readThreads || !key) return null
+  try {
+    const threads = JSON.parse(readThreads) as AgentAutoPostReadThread[]
+    return threads.find((thread) => thread.key === key)?.id ?? null
+  } catch {
+    return null
   }
 }
 
@@ -360,7 +418,7 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
   for (const run of runs) {
     const job = await prisma.textJob.findUnique({
       where: { id: run.jobId as number },
-      select: { status: true, result: true, error: true },
+      select: { status: true, request: true, result: true, error: true },
     })
     if (!job) continue
     if (job.status === 'PENDING' || job.status === 'CLAIMED') continue
@@ -373,10 +431,17 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
       summary.failed += 1
       continue
     }
-    const verdict = validateAgentAutoPostDraft(jobText(job.result))
+    const { text, ...usage } = jobAnswer(job.result)
+    const verdict = judgeAgentAutoPostDraft(text, jobReading(job.request))
     const draftFields = {
       title: verdict.draft?.title.slice(0, 200) ?? null,
       body: verdict.draft?.body ?? null,
+      why: verdict.draft?.why ?? null,
+      sourceChatId: sourceThread(
+        run.readThreads,
+        verdict.draft?.thread ?? null,
+      ),
+      ...usage,
     }
     if (sample) {
       await settle(run.id, 'SAMPLE_PENDING', {
@@ -388,7 +453,7 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
       continue
     }
     try {
-      const outcome = await publishAgentAutoPost(run, verdict, now)
+      const outcome = await publishAgentAutoPost(run, verdict, draftFields, now)
       if (outcome === 'POSTED') summary.posted += 1
       else summary.rejected += 1
     } catch (error) {
@@ -404,15 +469,28 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
   return summary
 }
 
+function judgeAgentAutoPostDraft(
+  text: string,
+  reading: string,
+): ReturnType<typeof validateAgentAutoPostDraft> {
+  const verdict = validateAgentAutoPostDraft(text)
+  if (!verdict.ok) return verdict
+  const { title, body } = verdict.draft
+  return agentAutoPostCopies(`${title}\n${body}`, reading)
+    ? {
+        ok: false,
+        reason: 'Repeats a thread AMI read almost word for word.',
+        draft: verdict.draft,
+      }
+    : verdict
+}
+
 async function publishAgentAutoPost(
   run: Prisma.AgentAutoPostRunGetPayload<Record<string, never>>,
   verdict: ReturnType<typeof validateAgentAutoPostDraft>,
+  draftFields: Prisma.AgentAutoPostRunUncheckedUpdateManyInput,
   now: Date,
 ): Promise<string> {
-  const draftFields = {
-    title: verdict.draft?.title.slice(0, 200) ?? null,
-    body: verdict.draft?.body ?? null,
-  }
   const finish = async (outcome: string, detail: string) => {
     await settle(run.id, 'ENQUEUED', { ...draftFields, outcome, detail })
     return outcome
@@ -435,7 +513,14 @@ async function publishAgentAutoPost(
   })
   if (!owner?.isActive) return finish('FAILED', 'Profile owner is inactive.')
   const topic = topicByKey(run.topic)
-  const channel = run.channel || agentAutoPostChannel(config.channelMode, topic)
+  const boards = agentAutoPostBoards(config)
+  const channel = run.channel || boards[0] || ''
+  if (!boards.includes(channel)) {
+    return finish(
+      'SKIPPED_DISABLED',
+      `"${channel}" was switched off before the draft finished.`,
+    )
+  }
   const allowed = await getAgentForumChannels(profile.id)
   if (!allowed.includes(channel)) {
     return finish(
@@ -467,6 +552,8 @@ async function publishAgentAutoPost(
     body,
     topic,
     model: run.model || config.model,
+    slotMinutes: config.slotMinutes,
+    readForum: Boolean(run.readTokens),
   })
   const created = await prisma.$transaction(async (tx) => {
     const root = await tx.chat.create({

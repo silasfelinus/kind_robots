@@ -60,6 +60,16 @@
       >
         Costumes
       </button>
+      <button
+        v-if="user.isAdmin"
+        type="button"
+        class="serendipity-main-button btn btn-outline"
+        :aria-pressed="activePanel === 'ami'"
+        data-testid="serendipity-ami-tab"
+        @click="selectPanel(activePanel === 'ami' ? 'chat' : 'ami')"
+      >
+        AMI posts
+      </button>
       <details ref="moreTools" class="relative">
         <summary class="serendipity-main-button btn btn-outline list-none">
           {{ activeToolLabel || 'More tools' }}
@@ -118,7 +128,7 @@
       </p>
     </div>
     <section
-      v-if="user.isAdmin"
+      v-if="user.isAdmin && activePanel !== 'ami'"
       class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-base-300 bg-base-100 px-3 py-2"
       aria-label="Art Queue controls"
     >
@@ -180,6 +190,7 @@
     </div>
 
     <div
+      v-if="activePanel !== 'ami'"
       class="flex shrink-0 flex-wrap items-center gap-2"
       data-testid="serendipity-chat-mode"
     >
@@ -225,7 +236,10 @@
         </label>
       </template>
     </div>
-    <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />
+    <chat-friend-wake-status
+      v-if="friend.allowed && activePanel !== 'ami'"
+      class="shrink-0"
+    />
 
     <div class="flex min-h-0 flex-1 flex-col gap-2">
       <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
@@ -1501,6 +1515,9 @@
         :key="user.user?.id"
         class="min-h-0 flex-1"
       />
+      <serendipity-ami-posts
+        v-else-if="activePanel === 'ami' && user.isAdmin"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -2441,8 +2458,12 @@ const panels = [
   { key: 'art', label: 'Art drafts' },
   { key: 'operations', label: 'Operations' },
   { key: 'costumes', label: 'Costume catalogue' },
+  { key: 'ami', label: 'AMI posts' },
 ] as const
-const activePanel = ref<(typeof panels)[number]['key']>('front')
+const adminPanels: readonly string[] = ['operations', 'costumes', 'ami']
+const activePanel = ref<(typeof panels)[number]['key']>(
+  route.query.panel === 'ami' && user.isAdmin ? 'ami' : 'front',
+)
 const moreTools = ref<HTMLDetailsElement | null>(null)
 const visiblePanels = computed(() =>
   panels.filter(
@@ -2451,6 +2472,7 @@ const visiblePanels = computed(() =>
       panel.key !== 'chat' &&
       panel.key !== 'settings' &&
       panel.key !== 'costumes' &&
+      panel.key !== 'ami' &&
       (panel.key !== 'operations' || user.isAdmin),
   ),
 )
@@ -2485,14 +2507,14 @@ watch(
 watch(
   () => [user.user?.id, user.isAdmin],
   () => {
-    if (activePanel.value === 'operations' || activePanel.value === 'costumes')
-      activePanel.value = 'chat'
+    if (adminPanels.includes(activePanel.value)) activePanel.value = 'chat'
+    if (route.query.panel === 'ami' && user.isAdmin) activePanel.value = 'ami'
   },
   { flush: 'sync' },
 )
 
 function selectPanel(key: (typeof panels)[number]['key']) {
-  if ((key === 'operations' || key === 'costumes') && !user.isAdmin) return
+  if (adminPanels.includes(key) && !user.isAdmin) return
   activePanel.value = key
   if (moreTools.value?.open) {
     if (moreTools.value.contains(document.activeElement))

@@ -19,7 +19,10 @@ import type * as Prisma from "../internal/prismaNamespace"
  * from the Text Manager and OFF until that admin turns it on. `slotMinutes`
  * slots are aligned to UTC; `nextRunAt` is the materialization cursor
  * advanced by compare-and-set (server/utils/agentAutoPostRunner.ts).
- * `channelMode` is "auto" (the topic picks a board) or one board slug.
+ * `postBoards` and `readBoards` are JSON arrays of board slugs chosen in
+ * Serendipity's AMI posts tab: null means "not chosen yet", which posts by
+ * the older `channelMode` ("auto" or one slug) and reads every board.
+ * `readTokens` is the reading budget per post (0 reads nothing).
  */
 export type AgentAutoPostModel = runtime.Types.Result.DefaultSelection<Prisma.$AgentAutoPostPayload>
 
@@ -38,6 +41,7 @@ export type AgentAutoPostAvgAggregateOutputType = {
   slotMinutes: number | null
   dailyCap: number | null
   lastJobId: number | null
+  readTokens: number | null
 }
 
 export type AgentAutoPostSumAggregateOutputType = {
@@ -47,6 +51,7 @@ export type AgentAutoPostSumAggregateOutputType = {
   slotMinutes: number | null
   dailyCap: number | null
   lastJobId: number | null
+  readTokens: number | null
 }
 
 export type AgentAutoPostMinAggregateOutputType = {
@@ -62,6 +67,9 @@ export type AgentAutoPostMinAggregateOutputType = {
   dailyCap: number | null
   nextRunAt: Date | null
   lastJobId: number | null
+  postBoards: string | null
+  readBoards: string | null
+  readTokens: number | null
 }
 
 export type AgentAutoPostMaxAggregateOutputType = {
@@ -77,6 +85,9 @@ export type AgentAutoPostMaxAggregateOutputType = {
   dailyCap: number | null
   nextRunAt: Date | null
   lastJobId: number | null
+  postBoards: string | null
+  readBoards: string | null
+  readTokens: number | null
 }
 
 export type AgentAutoPostCountAggregateOutputType = {
@@ -92,6 +103,9 @@ export type AgentAutoPostCountAggregateOutputType = {
   dailyCap: number
   nextRunAt: number
   lastJobId: number
+  postBoards: number
+  readBoards: number
+  readTokens: number
   _all: number
 }
 
@@ -103,6 +117,7 @@ export type AgentAutoPostAvgAggregateInputType = {
   slotMinutes?: true
   dailyCap?: true
   lastJobId?: true
+  readTokens?: true
 }
 
 export type AgentAutoPostSumAggregateInputType = {
@@ -112,6 +127,7 @@ export type AgentAutoPostSumAggregateInputType = {
   slotMinutes?: true
   dailyCap?: true
   lastJobId?: true
+  readTokens?: true
 }
 
 export type AgentAutoPostMinAggregateInputType = {
@@ -127,6 +143,9 @@ export type AgentAutoPostMinAggregateInputType = {
   dailyCap?: true
   nextRunAt?: true
   lastJobId?: true
+  postBoards?: true
+  readBoards?: true
+  readTokens?: true
 }
 
 export type AgentAutoPostMaxAggregateInputType = {
@@ -142,6 +161,9 @@ export type AgentAutoPostMaxAggregateInputType = {
   dailyCap?: true
   nextRunAt?: true
   lastJobId?: true
+  postBoards?: true
+  readBoards?: true
+  readTokens?: true
 }
 
 export type AgentAutoPostCountAggregateInputType = {
@@ -157,6 +179,9 @@ export type AgentAutoPostCountAggregateInputType = {
   dailyCap?: true
   nextRunAt?: true
   lastJobId?: true
+  postBoards?: true
+  readBoards?: true
+  readTokens?: true
   _all?: true
 }
 
@@ -259,6 +284,9 @@ export type AgentAutoPostGroupByOutputType = {
   dailyCap: number
   nextRunAt: Date | null
   lastJobId: number | null
+  postBoards: string | null
+  readBoards: string | null
+  readTokens: number
   _count: AgentAutoPostCountAggregateOutputType | null
   _avg: AgentAutoPostAvgAggregateOutputType | null
   _sum: AgentAutoPostSumAggregateOutputType | null
@@ -297,6 +325,9 @@ export type AgentAutoPostWhereInput = {
   dailyCap?: Prisma.IntFilter<"AgentAutoPost"> | number
   nextRunAt?: Prisma.DateTimeNullableFilter<"AgentAutoPost"> | Date | string | null
   lastJobId?: Prisma.IntNullableFilter<"AgentAutoPost"> | number | null
+  postBoards?: Prisma.StringNullableFilter<"AgentAutoPost"> | string | null
+  readBoards?: Prisma.StringNullableFilter<"AgentAutoPost"> | string | null
+  readTokens?: Prisma.IntFilter<"AgentAutoPost"> | number
 }
 
 export type AgentAutoPostOrderByWithRelationInput = {
@@ -312,6 +343,9 @@ export type AgentAutoPostOrderByWithRelationInput = {
   dailyCap?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  postBoards?: Prisma.SortOrderInput | Prisma.SortOrder
+  readBoards?: Prisma.SortOrderInput | Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
   _relevance?: Prisma.AgentAutoPostOrderByRelevanceInput
 }
 
@@ -331,6 +365,9 @@ export type AgentAutoPostWhereUniqueInput = Prisma.AtLeast<{
   dailyCap?: Prisma.IntFilter<"AgentAutoPost"> | number
   nextRunAt?: Prisma.DateTimeNullableFilter<"AgentAutoPost"> | Date | string | null
   lastJobId?: Prisma.IntNullableFilter<"AgentAutoPost"> | number | null
+  postBoards?: Prisma.StringNullableFilter<"AgentAutoPost"> | string | null
+  readBoards?: Prisma.StringNullableFilter<"AgentAutoPost"> | string | null
+  readTokens?: Prisma.IntFilter<"AgentAutoPost"> | number
 }, "id" | "agentProfileId">
 
 export type AgentAutoPostOrderByWithAggregationInput = {
@@ -346,6 +383,9 @@ export type AgentAutoPostOrderByWithAggregationInput = {
   dailyCap?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  postBoards?: Prisma.SortOrderInput | Prisma.SortOrder
+  readBoards?: Prisma.SortOrderInput | Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
   _count?: Prisma.AgentAutoPostCountOrderByAggregateInput
   _avg?: Prisma.AgentAutoPostAvgOrderByAggregateInput
   _max?: Prisma.AgentAutoPostMaxOrderByAggregateInput
@@ -369,6 +409,9 @@ export type AgentAutoPostScalarWhereWithAggregatesInput = {
   dailyCap?: Prisma.IntWithAggregatesFilter<"AgentAutoPost"> | number
   nextRunAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AgentAutoPost"> | Date | string | null
   lastJobId?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPost"> | number | null
+  postBoards?: Prisma.StringNullableWithAggregatesFilter<"AgentAutoPost"> | string | null
+  readBoards?: Prisma.StringNullableWithAggregatesFilter<"AgentAutoPost"> | string | null
+  readTokens?: Prisma.IntWithAggregatesFilter<"AgentAutoPost"> | number
 }
 
 export type AgentAutoPostCreateInput = {
@@ -383,6 +426,9 @@ export type AgentAutoPostCreateInput = {
   dailyCap?: number
   nextRunAt?: Date | string | null
   lastJobId?: number | null
+  postBoards?: string | null
+  readBoards?: string | null
+  readTokens?: number
 }
 
 export type AgentAutoPostUncheckedCreateInput = {
@@ -398,6 +444,9 @@ export type AgentAutoPostUncheckedCreateInput = {
   dailyCap?: number
   nextRunAt?: Date | string | null
   lastJobId?: number | null
+  postBoards?: string | null
+  readBoards?: string | null
+  readTokens?: number
 }
 
 export type AgentAutoPostUpdateInput = {
@@ -412,6 +461,9 @@ export type AgentAutoPostUpdateInput = {
   dailyCap?: Prisma.IntFieldUpdateOperationsInput | number
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  postBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readTokens?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AgentAutoPostUncheckedUpdateInput = {
@@ -427,6 +479,9 @@ export type AgentAutoPostUncheckedUpdateInput = {
   dailyCap?: Prisma.IntFieldUpdateOperationsInput | number
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  postBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readTokens?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AgentAutoPostCreateManyInput = {
@@ -442,6 +497,9 @@ export type AgentAutoPostCreateManyInput = {
   dailyCap?: number
   nextRunAt?: Date | string | null
   lastJobId?: number | null
+  postBoards?: string | null
+  readBoards?: string | null
+  readTokens?: number
 }
 
 export type AgentAutoPostUpdateManyMutationInput = {
@@ -456,6 +514,9 @@ export type AgentAutoPostUpdateManyMutationInput = {
   dailyCap?: Prisma.IntFieldUpdateOperationsInput | number
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  postBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readTokens?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AgentAutoPostUncheckedUpdateManyInput = {
@@ -471,6 +532,9 @@ export type AgentAutoPostUncheckedUpdateManyInput = {
   dailyCap?: Prisma.IntFieldUpdateOperationsInput | number
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  postBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readBoards?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  readTokens?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AgentAutoPostOrderByRelevanceInput = {
@@ -492,6 +556,9 @@ export type AgentAutoPostCountOrderByAggregateInput = {
   dailyCap?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  postBoards?: Prisma.SortOrder
+  readBoards?: Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
 }
 
 export type AgentAutoPostAvgOrderByAggregateInput = {
@@ -501,6 +568,7 @@ export type AgentAutoPostAvgOrderByAggregateInput = {
   slotMinutes?: Prisma.SortOrder
   dailyCap?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
 }
 
 export type AgentAutoPostMaxOrderByAggregateInput = {
@@ -516,6 +584,9 @@ export type AgentAutoPostMaxOrderByAggregateInput = {
   dailyCap?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  postBoards?: Prisma.SortOrder
+  readBoards?: Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
 }
 
 export type AgentAutoPostMinOrderByAggregateInput = {
@@ -531,6 +602,9 @@ export type AgentAutoPostMinOrderByAggregateInput = {
   dailyCap?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  postBoards?: Prisma.SortOrder
+  readBoards?: Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
 }
 
 export type AgentAutoPostSumOrderByAggregateInput = {
@@ -540,6 +614,7 @@ export type AgentAutoPostSumOrderByAggregateInput = {
   slotMinutes?: Prisma.SortOrder
   dailyCap?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  readTokens?: Prisma.SortOrder
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -574,6 +649,10 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 
 
 export type AgentAutoPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -589,6 +668,9 @@ export type AgentAutoPostSelect<ExtArgs extends runtime.Types.Extensions.Interna
   dailyCap?: boolean
   nextRunAt?: boolean
   lastJobId?: boolean
+  postBoards?: boolean
+  readBoards?: boolean
+  readTokens?: boolean
 }, ExtArgs["result"]["agentAutoPost"]>
 
 
@@ -606,9 +688,12 @@ export type AgentAutoPostSelectScalar = {
   dailyCap?: boolean
   nextRunAt?: boolean
   lastJobId?: boolean
+  postBoards?: boolean
+  readBoards?: boolean
+  readTokens?: boolean
 }
 
-export type AgentAutoPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "agentProfileId" | "userId" | "enabled" | "channelMode" | "model" | "slotMinutes" | "dailyCap" | "nextRunAt" | "lastJobId", ExtArgs["result"]["agentAutoPost"]>
+export type AgentAutoPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "agentProfileId" | "userId" | "enabled" | "channelMode" | "model" | "slotMinutes" | "dailyCap" | "nextRunAt" | "lastJobId" | "postBoards" | "readBoards" | "readTokens", ExtArgs["result"]["agentAutoPost"]>
 
 export type $AgentAutoPostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AgentAutoPost"
@@ -626,6 +711,9 @@ export type $AgentAutoPostPayload<ExtArgs extends runtime.Types.Extensions.Inter
     dailyCap: number
     nextRunAt: Date | null
     lastJobId: number | null
+    postBoards: string | null
+    readBoards: string | null
+    readTokens: number
   }, ExtArgs["result"]["agentAutoPost"]>
   composites: {}
 }
@@ -1007,6 +1095,9 @@ export interface AgentAutoPostFieldRefs {
   readonly dailyCap: Prisma.FieldRef<"AgentAutoPost", 'Int'>
   readonly nextRunAt: Prisma.FieldRef<"AgentAutoPost", 'DateTime'>
   readonly lastJobId: Prisma.FieldRef<"AgentAutoPost", 'Int'>
+  readonly postBoards: Prisma.FieldRef<"AgentAutoPost", 'String'>
+  readonly readBoards: Prisma.FieldRef<"AgentAutoPost", 'String'>
+  readonly readTokens: Prisma.FieldRef<"AgentAutoPost", 'Int'>
 }
     
 

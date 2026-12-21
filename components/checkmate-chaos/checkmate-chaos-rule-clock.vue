@@ -1,6 +1,7 @@
 <template>
   <section
     v-if="clock"
+    ref="panel"
     aria-label="Chaos rules"
     class="shrink-0 space-y-1 rounded-2xl border border-primary/50 bg-base-200 p-2 text-xs"
     data-testid="chaos-rule-clock"
@@ -22,13 +23,13 @@
     <TransitionGroup
       tag="ul"
       name="chaos-rule"
-      class="space-y-1"
+      class="grid grid-cols-2 gap-1"
       aria-live="polite"
     >
       <li
         v-for="rule in rules"
         :key="rule.id"
-        class="rounded-lg border-l-4 bg-base-300 px-2 py-1"
+        class="min-w-0 rounded-lg border-l-4 bg-base-300 px-2 py-1 leading-tight"
         :class="rule.owner === 1 ? 'border-base-content' : 'border-primary'"
         :data-testid="'chaos-rule-' + (rule.owner === 1 ? 'white' : 'black')"
       >
@@ -40,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   chaosRuleView,
   type ChaosCountdown,
@@ -52,6 +53,12 @@ const props = defineProps<{
   clock?: ChaosCountdown
   board: Pick<VariantState, 'slots'>
 }>()
+const panel = ref<HTMLElement | null>(null)
+watch(
+  () => props.clock?.left,
+  () => panel.value?.scrollIntoView({ block: 'nearest' }),
+  { flush: 'post' },
+)
 const sideName = (side: Color) => (side === 1 ? 'White' : 'Black')
 const countdown = computed(() =>
   props.clock?.left === 1
@@ -61,6 +68,7 @@ const countdown = computed(() =>
 const rules = computed(() =>
   props.board.slots
     .filter((slot) => slot.source === 'chaos')
+    .sort((a, b) => b.owner - a.owner)
     .map((slot) => ({
       id: slot.instanceId,
       owner: slot.owner,

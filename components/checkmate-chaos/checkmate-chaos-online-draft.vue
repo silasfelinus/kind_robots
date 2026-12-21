@@ -913,4 +913,13 @@ onMounted(async () => {
     grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
   }
 }
+@media (orientation: portrait), (max-height: 480px) {
+  .battle-console {
+    overflow-y: auto;
+  }
+  .battle-detail {
+    flex: none;
+    overflow: visible;
+  }
+}
 </style>

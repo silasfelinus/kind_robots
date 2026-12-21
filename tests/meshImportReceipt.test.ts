@@ -1,0 +1,163 @@
+import { test, type TestContext } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import {
+  importedMeshEntry,
+  readImportedMesh,
+  listImportedMeshIds,
+  sameImportedReview,
+} from '../server/utils/meshImportReceipt'
+
+const hash = (value: Buffer | string) =>
+  createHash('sha256').update(value).digest('hex')
+
+async function fixture(t: TestContext) {
+  const root = await mkdtemp(join(tmpdir(), 'mesh-import-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  // Synthetic binary header; production relies on the shared Blender receipt.
+  const data = Buffer.alloc(20)
+  data.write('glTF')
+  data.writeUInt32LE(2, 4)
+  data.writeUInt32LE(data.length, 8)
+  const id = hash(data)
+  const folder = join(root, 'unreal-candidates', id)
+  const runtime = join(folder, 'runtime-v1')
+  await mkdir(runtime, { recursive: true })
+  const source = 'E:\\Fab\\Sample'
+  const proof = {
+    kind: 'owner-reviewed-record',
+    reference: 'synthetic fixture acquisition',
+  }
+  const entitlement = {
+    sourcePath: source,
+    license: 'fab-standard-personal',
+    ueOnly: false,
+    privateProjectUse: true,
+    registryPilot: true,
+    mount: 'Sample',
+    entitlement: proof,
+  }
+  const ledger = join(root, 'ledger.json')
+  const writeLedger = () =>
+    writeFile(
+      ledger,
+      JSON.stringify({ schemaVersion: 1, packs: [entitlement] }),
+    )
+  await writeLedger()
+  const request = {
+    objectPath: '/Game/Sample/Meshes/Chair.Chair',
+    approvalMode: 'pack-ledger-private-candidate',
+    generativeAI: 'not-authorized',
+    inventorySha256: 'a'.repeat(64),
+    entitlement: {
+      license: entitlement.license,
+      mount: entitlement.mount,
+      ...proof,
+    },
+  }
+  const provenance = { source, request }
+  const sourceReceipt = JSON.stringify({
+    schemaVersion: 1,
+    status: 'private-candidate-delivered',
+    artifact: 'model.glb',
+    metrics: { sha256: id },
+    provenance,
+    validationApproved: false,
+    catalogApproved: false,
+  })
+  const runtimeReceipt = JSON.stringify({
+    schemaVersion: 1,
+    status: 'runtime-candidate',
+    approval: 'not-reviewed',
+    sourceSha256: id,
+    triangleBudget: 10000,
+    metrics: {
+      schemaVersion: 1,
+      triangles: 1,
+      sourceTriangles: 1,
+      meshObjects: 1,
+      blenderVersion: '5.2.5',
+      optimization: 'none',
+    },
+    artifact: { filename: 'model.glb', bytes: data.length, sha256: id },
+  })
+  await Promise.all([
+    writeFile(join(folder, 'model.glb'), data),
+    writeFile(
+      join(folder, 'source-' + hash(JSON.stringify(provenance)) + '.json'),
+      sourceReceipt,
+    ),
+    writeFile(join(runtime, 'model.glb'), data),
+    writeFile(join(runtime, 'receipt.json'), runtimeReceipt),
+    writeFile(
+      join(runtime, 'import-review.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        status: 'ready-for-visual-review',
+        catalogApproved: false,
+        publicDistribution: false,
+        sourceSha256: id,
+        sourceReceiptSha256: hash(sourceReceipt),
+        runtimeReceiptSha256: hash(runtimeReceipt),
+        objectPath: request.objectPath,
+      }),
+    ),
+  ])
+  return {
+    storage: { root, ledger },
+    id,
+    folder,
+    runtime,
+    entitlement,
+    writeLedger,
+    data,
+  }
+}
+
+test('prepared import has a private, digest-bound catalog record', async (t) => {
+  const f = await fixture(t)
+  assert.deepEqual(await listImportedMeshIds(f.storage), [f.id])
+  const { review, data } = await readImportedMesh(f.storage, f.id, 'approval')
+  assert.deepEqual(data, f.data)
+  const entry = importedMeshEntry({
+    media: 'mesh-import',
+    meshImport: {
+      ...review,
+      title: 'Chair',
+      approvedBy: 1,
+      approvedAt: '2026-12-20',
+      isPublic: false,
+    },
+  })
+  assert.ok(entry && sameImportedReview(entry, review))
+  assert.equal(
+    importedMeshEntry({
+      media: 'mesh-import',
+      meshImport: { ...entry, isPublic: true },
+    }),
+    null,
+  )
+})
+test('revoked entitlement and altered bytes fail closed', async (t) => {
+  const f = await fixture(t)
+  f.entitlement.ueOnly = true
+  await f.writeLedger()
+  await assert.rejects(
+    readImportedMesh(f.storage, f.id, 'runtime'),
+    /entitlement/,
+  )
+  f.entitlement.ueOnly = false
+  await f.writeLedger()
+  await writeFile(join(f.runtime, 'model.glb'), Buffer.alloc(f.data.length))
+  await assert.rejects(
+    readImportedMesh(f.storage, f.id, 'runtime'),
+    /bytes changed/,
+  )
+  await assert.rejects(
+    readImportedMesh(f.storage, '../sibling'),
+    /Invalid source/,
+  )
+})

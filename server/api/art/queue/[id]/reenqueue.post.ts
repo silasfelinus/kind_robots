@@ -95,6 +95,11 @@ export default defineEventHandler(async (event) => {
       })
 
     const original = parseArtJobPayload(source.payload)
+    if (original.media === 'mesh-import')
+      throw createError({
+        statusCode: 409,
+        message: 'Imported meshes cannot be re-enqueued as art generation.',
+      })
     if (
       isDreamCreationArtKey(original.requestKey) ||
       original.dreamStudioCreation != null ||

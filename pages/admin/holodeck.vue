@@ -15,12 +15,21 @@
           type="button"
           class="btn btn-ghost btn-xs"
           :aria-pressed="showInventory"
-          @click="showInventory = !showInventory"
+          @click="toggleInventory"
         >
           {{ showInventory ? 'Rooms' : 'Inventory' }}
         </button>
         <button
-          v-if="ready && userStore.isAdmin && !showInventory"
+          v-if="ready && userStore.isAdmin"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :aria-pressed="showImports"
+          @click="toggleImports"
+        >
+          {{ showImports ? 'Rooms' : 'Imported assets' }}
+        </button>
+        <button
+          v-if="ready && userStore.isAdmin && !showInventory && !showImports"
           type="button"
           class="btn btn-ghost btn-xs"
           :disabled="store.loading"
@@ -40,6 +49,7 @@
     </div>
 
     <HolodeckSpatialAudit v-else-if="showInventory" />
+    <HolodeckImportedAssets v-else-if="showImports" />
     <div v-else class="holodeck-console min-h-0 flex-1 gap-3 p-3">
       <section
         class="relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
@@ -294,6 +304,17 @@ const userStore = useUserStore()
 const store = useHolodeckStore()
 const ready = ref(false)
 const showInventory = ref(false)
+const showImports = ref(false)
+
+function toggleInventory() {
+  showInventory.value = !showInventory.value
+  showImports.value = false
+}
+
+function toggleImports() {
+  showImports.value = !showImports.value
+  showInventory.value = false
+}
 const failedArt = ref('')
 const loadedArt = ref('')
 const loadedPickerArt = ref('')
@@ -404,6 +425,7 @@ watch(
     loadedPickerArt.value = ''
     store.clear()
     showInventory.value = false
+    showImports.value = false
     if (ready.value && userStore.isAdmin) void store.refresh()
   },
 )

@@ -529,7 +529,9 @@ const routePageTitle = computed(() =>
 const dashboardPageTitle = computed(() =>
   personalDashboardTitle(
     route.path,
-    shellMounted.value && userStore.isLoggedIn ? userStore.user : null,
+    shellMounted.value && userStore.isLoggedIn && !userStore.loading
+      ? userStore.user
+      : null,
   ),
 )
 const routePageDescription = computed(() =>

@@ -671,7 +671,9 @@ const liveHeadline = computed(() =>
 const dashboardPageTitle = computed(() =>
   personalDashboardTitle(
     route.path,
-    pageStoreLive.value && userStore.isLoggedIn ? userStore.user : null,
+    pageStoreLive.value && userStore.isLoggedIn && !userStore.loading
+      ? userStore.user
+      : null,
   ),
 )
 const titleArt = computed(() =>

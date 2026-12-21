@@ -1175,6 +1175,7 @@
         <p v-else class="kr-text-dim-xs">
           Refresh to load the queue for your signed-in account.
         </p>
+        <serendipity-project-proposal />
         <div class="mt-3 border-t border-base-300 pt-3">
           <p class="font-semibold">Delegate to Conductor</p>
           <p class="kr-text-dim-xs">
@@ -1698,6 +1699,8 @@ import { useUserStore } from '@/stores/userStore'
 import { useSerendipityArtStatusStore } from '@/stores/serendipityArtStatusStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import type { AgentDraft } from '@/utils/serendipitySubmission'
+import { useSerendipityProjectProposalStore } from '@/stores/serendipityProjectProposalStore'
+import { projectProposalIntent } from '@/utils/serendipityProjectProposal'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
 import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
@@ -1741,6 +1744,7 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
+const projectProposal = useSerendipityProjectProposalStore()
 const artStatus = useSerendipityArtStatusStore()
 const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
@@ -2566,6 +2570,12 @@ async function send(text: string, viaSpeech = false): Promise<void> {
     return
   }
   const instruction = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
+  const proposal = projectProposalIntent(instruction)
+  if (proposal && projectProposal.start(proposal)) {
+    utterance.value = ''
+    selectPanel('queue')
+    return
+  }
   const delegated = instruction.match(
     /^delegate(?: to conductor)?\s*[:,]?\s+(.+)$/i,
   )

@@ -231,6 +231,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'zuzu-shifting-lands',
     route: '/play/zuzu-shifting-lands',
   },
+  'kind-band': {
+    channelKey: 'arcade',
+    tabKey: 'kind-band',
+    route: '/play/kind-band',
+  },
   'zuzu-pinball': {
     channelKey: 'arcade',
     tabKey: 'zuzu-pinball',

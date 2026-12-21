@@ -301,6 +301,7 @@ export const NAV_SHARE_PREVIEWS: readonly SharePreview[] = [
  * list, search engines were never told they exist.
  */
 export const STANDALONE_GAME_PATHS: readonly string[] = [
+  '/play/kind-band',
   '/play/zuzu-ghost-trail',
   '/play/sliding-tile-gallery',
   // 2026-11-21 PT: three public arcade games had a page, an arcade tab and a

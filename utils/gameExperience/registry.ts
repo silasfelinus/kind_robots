@@ -10,6 +10,7 @@ import { ECOTONE_EXPERIENCE } from './games/ecotone'
 import { EMPEROR_OF_DUST_EXPERIENCE } from './games/emperorOfDust'
 import { GAME_OF_CAPTAINS_EXPERIENCE } from './games/gameOfCaptains'
 import { HOPEFUL_HUES_EXPERIENCE } from './games/hopefulHues'
+import { KIND_BAND_EXPERIENCE } from './games/kindBand'
 import { MEMORY_DUNGEON_EXPERIENCE } from './games/memoryDungeon'
 import { MONSTRIQUE_EXPERIENCE } from './games/monstrique'
 import { RAINBOW_BULLET_HELL_SPACE_PRINCESS_EXPERIENCE } from './games/rainbowBulletHellSpacePrincess'
@@ -30,6 +31,7 @@ export const SKIP_GAME_STARTUP_COOKIE = 'kr-skip-startup-games-v1'
 
 export const GAME_EXPERIENCES: readonly GameExperience[] = [
   SLIME_CITY_EXPERIENCE,
+  KIND_BAND_EXPERIENCE,
   MEMORY_DUNGEON_EXPERIENCE,
   CHECKMATE_CHAOS_EXPERIENCE,
   CHESSWEEPER_EXPERIENCE,

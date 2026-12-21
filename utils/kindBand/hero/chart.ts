@@ -1,0 +1,164 @@
+// Charts: what the player is asked to strike, in seconds, for one song, one
+// level and one practice speed. Songs carry full-instrument strikes; easier
+// levels keep the strong beats and fold the lanes together. A recording the
+// player brings gets a chart from its own beats. Pure and deterministic.
+import { lanesInPlay } from './instruments'
+import type { HeroLevel } from './instruments'
+import type { HeroSong } from './songs'
+import type { SongStrike } from './notation'
+import { beatTime } from './tempo'
+
+export type HeroNote = {
+  /** Seconds from the start of the song. */
+  time: number
+  lane: number
+  /** Seconds of roll; 0 is a single strike. */
+  roll: number
+  /** The golden passage this note belongs to, or -1. */
+  golden: number
+}
+
+export type HeroChart = {
+  notes: HeroNote[]
+  duration: number
+  lanes: readonly number[]
+  goldenCount: number
+  longRest: boolean
+}
+
+/** Shortest wait between two strikes at each level, in beats. */
+const SPACING: Record<HeroLevel, number> = { easy: 2, medium: 1, hard: 0 }
+
+/** How strong a beat position is: the bar line first, then beats, then offbeats. */
+function weight(beat: number, beatsPerBar: number): number {
+  const inBar = beat - Math.floor(beat / beatsPerBar) * beatsPerBar
+  if (inBar < 0.01) return 4
+  if (Math.abs(inBar - Math.round(inBar)) > 0.01) return 0
+  return Math.round(inBar) % 2 === 0 ? 3 : 2
+}
+
+/** Keeps the stronger of any two strikes that sit closer than the level allows. */
+function thin(
+  strikes: readonly SongStrike[],
+  level: HeroLevel,
+  beatsPerBar: number,
+): SongStrike[] {
+  const gap = SPACING[level]
+  const kept: SongStrike[] = []
+  for (const strike of strikes) {
+    if (level !== 'hard' && weight(strike.beat, beatsPerBar) === 0) continue
+    const last = kept[kept.length - 1]
+    if (last && strike.beat - (last.beat + last.length) < gap - 0.01) {
+      const stronger =
+        weight(strike.beat, beatsPerBar) > weight(last.beat, beatsPerBar)
+      if (stronger && last.length === 0) kept[kept.length - 1] = strike
+      continue
+    }
+    kept.push(strike)
+  }
+  return kept
+}
+
+function foldLane(lane: number, level: HeroLevel, index: number): number {
+  if (level === 'easy') return 1
+  if (level === 'medium') return lane === 1 ? (index % 2 === 0 ? 0 : 2) : lane
+  return lane
+}
+
+export function chartForSong(
+  song: HeroSong,
+  level: HeroLevel,
+  speed = 1,
+): HeroChart {
+  const seconds = (beat: number) => beatTime(song.tempo, beat) / speed
+  const ordered = song.strikes.slice().sort((a, b) => a.beat - b.beat)
+  const notes = thin(ordered, level, song.beatsPerBar).map((strike, i) => ({
+    time: seconds(strike.beat),
+    lane: foldLane(strike.lane, level, i),
+    roll: strike.length
+      ? seconds(strike.beat + strike.length) - seconds(strike.beat)
+      : 0,
+    golden: song.golden.findIndex(
+      ([from, to]) => strike.beat >= from - 0.01 && strike.beat < to - 0.01,
+    ),
+  }))
+  return {
+    notes,
+    duration: seconds(song.beats),
+    lanes: lanesInPlay(level),
+    goldenCount: song.golden.length,
+    longRest: !!song.longRest,
+  }
+}
+
+export type BeatGrid = {
+  /** Beat times in seconds, as heard in the recording. */
+  beats: readonly number[]
+  /** How strong the sound is halfway to the next beat, 0 to 1. */
+  offbeats: readonly number[]
+  duration: number
+}
+
+/** Beats in one golden passage, and how far apart they come. */
+const GOLDEN_BEATS = 16
+const GOLDEN_EVERY = 64
+
+/**
+ * A steady cowbell part for a recording: every other beat on easy, every beat
+ * on medium, and on hard the offbeats the recording itself leans on. It is
+ * worked out from the beat alone and knows nothing about the tune.
+ */
+export function chartForBeats(
+  grid: BeatGrid,
+  level: HeroLevel,
+  options: { nudge?: number; from?: number } = {},
+): HeroChart {
+  const { nudge = 0, from = 0 } = options
+  const notes: HeroNote[] = []
+  let golden = -1
+  grid.beats.forEach((time, i) => {
+    const start = time + nudge
+    if (start < from || start < 0 || start > grid.duration - 0.3) return
+    const inBar = i % 4
+    const passage = i % GOLDEN_EVERY
+    const isGolden = passage >= GOLDEN_EVERY - GOLDEN_BEATS
+    if (isGolden && passage === GOLDEN_EVERY - GOLDEN_BEATS) golden++
+    const tag = isGolden && golden >= 0 ? golden : -1
+    if (level === 'easy') {
+      if (inBar % 2 === 0)
+        notes.push({ time: start, lane: 1, roll: 0, golden: tag })
+      return
+    }
+    const lane =
+      level === 'medium'
+        ? inBar < 2
+          ? 0
+          : 2
+        : inBar === 0 && i % 16 === 0
+          ? 2
+          : inBar === 3 && i % 8 === 7
+            ? 0
+            : 1
+    notes.push({ time: start, lane, roll: 0, golden: tag })
+    const next = grid.beats[i + 1]
+    if (
+      level === 'hard' &&
+      next !== undefined &&
+      (grid.offbeats[i] ?? 0) > 0.72 &&
+      i % 2 === 1
+    )
+      notes.push({
+        time: (time + next) / 2 + nudge,
+        lane: 0,
+        roll: 0,
+        golden: tag,
+      })
+  })
+  return {
+    notes,
+    duration: grid.duration,
+    lanes: lanesInPlay(level),
+    goldenCount: golden + 1,
+    longRest: false,
+  }
+}

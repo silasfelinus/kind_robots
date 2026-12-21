@@ -144,6 +144,18 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     ),
   },
   {
+    key: 'kind-band',
+    title: 'Kind Band: Triangle Hero',
+    shortTitle: 'Triangle Hero',
+    route: '/play/kind-band',
+    conductorSlug: 'kind-band',
+    image: '/kind-band/link-preview.webp',
+    titleArt: '/title-art/arcade-kind-band.webp',
+    icon: 'kind-icon:music',
+    tagline: 'Music game',
+    roles: roles(['soloist', 'Soloist']),
+  },
+  {
     key: 'zuzu-pinball',
     title: 'Zuzu · The Last Bell',
     shortTitle: 'Pinball',
@@ -457,6 +469,7 @@ export const GAME_CAST_SOURCES: Readonly<Record<string, readonly string[]>> = {
   'zuzu-ghost-trail': ['utils/arcade/ghostTrail/'],
   'zuzu-gamebook': ['utils/zuzuGamebook/cast.ts'],
   'zuzu-shifting-lands': ['utils/shiftingLands/'],
+  'kind-band': ['utils/kindBand/stage/'],
   'zuzu-pinball': ['utils/arcade/games/zuzuPinball3d.ts'],
   'emperor-of-dust': [
     'utils/emperorOfDust/fortress/followers.ts',

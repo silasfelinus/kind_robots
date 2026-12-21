@@ -72,6 +72,11 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
   { file: 'pages/play/monstrique.vue', preview: 'monstrique' },
   { file: 'pages/play/zuzu-pinball.vue', preview: 'zuzu-pinball' },
   {
+    file: 'pages/play/kind-band.vue',
+    preview: 'kind-band',
+    title: 'Kind Band: Triangle Hero',
+  },
+  {
     file: 'pages/play/zuzu-ghost-trail.vue',
     preview: 'zuzu-ghost-trail',
     title: 'Zuzu · Ghost Trail',

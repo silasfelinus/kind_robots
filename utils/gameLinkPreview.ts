@@ -103,6 +103,12 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
       'Draw a card, shape the land and see what the road asks of you. A free card journey in your browser.',
     image: '/zuzu-shifting-lands/link-preview.webp',
   },
+  'kind-band': {
+    title: 'Triangle Hero | Kind Robots',
+    description:
+      'Three sides. One destiny. Play lead triangle, or cowbell, for a packed opera house. Free in your browser.',
+    image: '/kind-band/link-preview.webp',
+  },
   'zuzu-ghost-trail': {
     title: 'Zuzu Ghost Trail | Kind Robots',
     description:

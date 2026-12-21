@@ -2571,9 +2571,12 @@ async function send(text: string, viaSpeech = false): Promise<void> {
   }
   const instruction = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
   const proposal = projectProposalIntent(instruction)
-  if (proposal && projectProposal.start(proposal)) {
-    utterance.value = ''
-    selectPanel('queue')
+  if (proposal) {
+    if (projectProposal.start(proposal)) {
+      utterance.value = ''
+      selectPanel('queue')
+    } else
+      voice.lastError = 'Project proposals require an administrator session.'
     return
   }
   const delegated = instruction.match(

@@ -1,5 +1,6 @@
 import type { MatchRules } from '../multiplayer/match'
 import { CATALOG_VERSION, type DeckFormat } from './cards'
+import { CHAOS_SCHEDULE } from './chaosClock'
 import { initialPosition, toFen } from './chess'
 import {
   applyConstructedTurn,
@@ -99,6 +100,7 @@ function rulesFor(
             seed: config.seed,
             scenario: null,
             decks: config.checkmateDecks,
+            chaos: CHAOS_SCHEDULE,
           }),
         }
       }

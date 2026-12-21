@@ -1,6 +1,6 @@
 import { CATALOG_VERSION } from './cards'
 import {
-  RUN_VERSION,
+  isRunVersion,
   replaySoloRun,
   type SoloRun,
   type SoloRunCommand,
@@ -37,7 +37,7 @@ export function decodeRunSave(text: string): SoloRun {
   const config = raw.config
   if (
     !config ||
-    (config.version !== 1 && config.version !== RUN_VERSION) ||
+    !isRunVersion(config.version) ||
     config.catalogVersion !== CATALOG_VERSION ||
     typeof config.worldId !== 'string' ||
     !Number.isSafeInteger(config.seed) ||

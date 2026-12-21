@@ -79,6 +79,17 @@ export const TUTORIAL_LESSONS: readonly TutorialLesson[] = [
       'Two active slots keep the board readable and the rules manageable.',
   },
   {
+    id: 'chaos-clock',
+    title: 'Every third move, a new rule',
+    explanation:
+      'In every card battle, a chaos rule lands after each third move, counting both players. The first goes to White, the next to Black, and they keep taking turns. Your new rule replaces your last one and takes no card slot. The counter beside the board shows when the next lands and who gets it.',
+    art: '/images/checkmate-chaos/encounters/royal-shelter.webp',
+    question: 'White just got a chaos rule. Who gets the next one?',
+    choices: ['White again', 'Whoever captures first', 'Black'],
+    answer: 2,
+    feedback: 'Rules trade sides, so watch the counter and plan around it.',
+  },
+  {
     id: 'local',
     title: 'Pass the device',
     explanation:

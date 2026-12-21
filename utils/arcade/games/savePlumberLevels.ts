@@ -52,8 +52,11 @@
 import { CLOUDWELL } from './savePlumberCloudwell'
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+import { LANTERN_COMET } from './savePlumberLanternComet'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
+import { PRISM_RAIN } from './savePlumberPrismRain'
 import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
+import { VALVEHEART_DEF, valveheartRows } from './savePlumberValveheart'
 import {
   SIPHON_ROSE_RAILS,
   SIPHON_STALLS,
@@ -358,6 +361,12 @@ export type WildwaterDef = {
     rise: number
     flow: number
   }
+  /**
+   * Teo's Tap (GEN2-WORLDS.md 8-castle Valveheart): the tap is out of her
+   * reach. Teo turns it from inside once Lady Spigot falls, and again if she
+   * loses a life on the way out.
+   */
+  teosTap?: true
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
   /**
@@ -515,6 +524,31 @@ export type WildwaterDef = {
     bottom: number
     rise: number
   }
+  /**
+   * Rain Splits Light (GEN2-WORLDS.md sky-4 Prism Rain): in each of `lanes`
+   * (left tile columns) raindrops become coloured platforms `width` tiles
+   * wide, `gap` rows apart, that sink `speed` pixels a tick from row `top` to
+   * row `bottom` while Wildwater lasts.
+   */
+  rainSplits?: {
+    lanes: readonly number[]
+    top: number
+    bottom: number
+    width: number
+    gap: number
+    speed: number
+  }
+  /**
+   * Tail Catches (GEN2-WORLDS.md sky-5 Lantern Comet): a comet `width` tiles
+   * wide waits at the first cell of `path` (its left column and the row she
+   * stands on). Once she steps on, it flies the path at `speed` pixels a tick
+   * and rests at the last cell. It leaves on the Pearl or a death.
+   */
+  cometRide?: {
+    path: readonly { col: number; row: number }[]
+    speed: number
+    width: number
+  }
 }
 
 /**
@@ -567,6 +601,8 @@ export type StageDef = {
    * reaches it, then shown for the rest of the visit.
    */
   lanternValve?: true
+  /** The secret exit is hidden and unusable until every prism lock is open. */
+  prismValve?: true
   /**
    * Glowpipes (GEN2-WORLDS.md 6-2 Glowpipe Caverns): pipes from `top` to
    * `bottom` at column `col` that pulse with the crystal bridges. The `dead`
@@ -656,6 +692,24 @@ export type StageDef = {
       current: { from: number; to: number; push: number }
     }[]
   }
+  /**
+   * Comet tails (GEN2-WORLDS.md sky-5 Lantern Comet): crystal-bridge signs in
+   * columns `from`..`to` stand only under a comet's tail. Its head runs east
+   * at `speed` pixels a tick, one every `spacing` pixels, and a sign stays lit
+   * for `length` pixels behind it.
+   */
+  cometTails?: {
+    from: number
+    to: number
+    speed: number
+    length: number
+    spacing: number
+  }[]
+  /**
+   * Signs in these columns stay lit with the `autoScroll` view: they go out as
+   * its trailing edge nears them.
+   */
+  cometScroll?: { from: number; to: number }
   /**
    * Rectangles (inclusive tile bounds) whose empty cells are seawater, so an
    * item may sit underwater and an air bell may stay dry inside the sea.
@@ -884,6 +938,12 @@ export type StageDef = {
    * order, and the medley ends in a dizzy bow where the last strike lands.
    */
   ewer?: { gate: number; end: number }
+  /**
+   * Lady Spigot's valve hall (GEN2-WORLDS.md 8-castle): from the gate column
+   * to its east wall `end`, on floor row `floor`. Whichever valve hisses is
+   * the one she opens; beaten, the wall opens onto the escape.
+   */
+  spigot?: { gate: number; end: number; floor: number }
   /**
    * A reversing spillway (8-f): its belt spans run as authored for `every`
    * ticks, then the other way for `every` ticks, and so on; for the last
@@ -7028,9 +7088,8 @@ export const ECHO_GATES: NonNullable<StageDef['echoGates']> = [
 export const ROSE_CHAPEL_CODE = '6-c'
 
 /**
- * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
- * declare them with `roseRails`; sky-4 is still to be built and must add
- * its own, reading the saved clear through `roseRailsPowered`.
+ * The map nodes whose courses GEN2-WORLDS.md gives Rose rails, declared as
+ * `switchBlocks` and powered by the saved clear (`roseRailsPowered`).
  */
 export const ROSE_RAIL_NODES = [
   '6-2',
@@ -8803,7 +8862,8 @@ export const WORLD_EIGHT: StageDef[] = [
   {
     code: '8-4',
     name: 'Valveheart',
-    rows: [
+    ...VALVEHEART_DEF,
+    rows: valveheartRows([
       '....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '....................................................................................................................................................................................................................................BBBBBBBBBBBBB..........................................................................................................g........................................................................................................................................................................',
       '....................................................................................................................................................................................................................................B...........B..........................................................................................................g........................................................................................................................................................................',
@@ -8828,7 +8888,7 @@ export const WORLD_EIGHT: StageDef[] = [
       '################:::::#########################################################################################..P...P..##############################################......................###############################################################################################################.....###############...........##############################...........########################################################################...........###############################################################',
       '################.....#########################################################################################.........##############################################......................###############################################################################################################.....###############...........##############################...........########################################################################...........###############################################################',
       '################.....#########################################################################################.........##############################################......................###############################################################################################################.....###############...........##############################...........########################################################################...........###############################################################',
-    ],
+    ]),
   },
 ]
 
@@ -15853,6 +15913,8 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === ORCHARD_UPDRAFT.code) return ORCHARD_UPDRAFT
   if (code === CLOUDWELL.code) return CLOUDWELL
+  if (code === PRISM_RAIN.code) return PRISM_RAIN
+  if (code === LANTERN_COMET.code) return LANTERN_COMET
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15903,6 +15965,8 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
+  PRISM_RAIN.code,
+  LANTERN_COMET.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -15935,6 +15999,8 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
+  PRISM_RAIN.code,
+  LANTERN_COMET.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

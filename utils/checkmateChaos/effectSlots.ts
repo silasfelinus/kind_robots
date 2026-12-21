@@ -8,6 +8,7 @@ export type ActiveEffect = {
   owner: Color
   installedPly: number
   expiresPly: number | null
+  source?: 'chaos'
 }
 
 export const ACTIVE_LIMIT = 2
@@ -38,6 +39,63 @@ export function effectsFor(
     .map((slot) => ongoingCard(slot.cardId).effect)
 }
 
+// Rules that land on the chaos clock sit beside played cards: they take no
+// card slot and a card cannot replace them.
+export function playedEffects(
+  slots: readonly ActiveEffect[],
+  owner: Color,
+): ActiveEffect[] {
+  return slots.filter((slot) => slot.owner === owner && slot.source !== 'chaos')
+}
+
+function scenarioHasRule(scenario: Scenario | null, card: OngoingCard) {
+  return (
+    (scenario === 'pawn-after-move' &&
+      card.effect.kind === 'spawn-after-move') ||
+    (scenario === 'alternate-destination' &&
+      card.effect.kind === 'alternate-destination')
+  )
+}
+
+export function installChaosEffect(
+  slots: readonly ActiveEffect[],
+  owner: Color,
+  ply: number,
+  instanceId: string,
+  cardId: string,
+  scenario: Scenario | null,
+  keep: number,
+): ActiveEffect[] | null {
+  const card = ongoingCard(cardId)
+  const affected = card.effect.scope === 'self' ? owner : -owner
+  const held = slots.filter(
+    (slot) => slot.owner === owner && slot.source === 'chaos',
+  )
+  const leaving = held.slice(0, Math.max(0, held.length - keep + 1))
+  const staying = slots.filter((slot) => !leaving.includes(slot))
+  if (
+    scenarioHasRule(scenario, card) ||
+    leaving.some((slot) => slot.cardId === cardId) ||
+    staying.some(
+      (slot) =>
+        affectedColor(slot) === affected &&
+        ongoingCard(slot.cardId).ruleKey === card.ruleKey,
+    )
+  )
+    return null
+  return [
+    ...staying,
+    {
+      instanceId,
+      cardId,
+      owner,
+      installedPly: ply,
+      expiresPly: null,
+      source: 'chaos',
+    },
+  ]
+}
+
 export function installEffect(
   slots: readonly ActiveEffect[],
   owner: Color,
@@ -52,12 +110,7 @@ export function installEffect(
     throw new Error('Duplicate active instance')
   }
   const affected = card.effect.scope === 'self' ? owner : -owner
-  if (
-    (scenario === 'pawn-after-move' &&
-      card.effect.kind === 'spawn-after-move') ||
-    (scenario === 'alternate-destination' &&
-      card.effect.kind === 'alternate-destination')
-  ) {
+  if (scenarioHasRule(scenario, card)) {
     throw new Error('Scenario already applies this rule')
   }
   const duplicate = slots.find(
@@ -65,7 +118,7 @@ export function installEffect(
       affectedColor(slot) === affected &&
       ongoingCard(slot.cardId).ruleKey === card.ruleKey,
   )
-  const owned = slots.filter((slot) => slot.owner === owner)
+  const owned = playedEffects(slots, owner)
   const replacement = owned.find((slot) => slot.instanceId === replaceId)
   if (
     (replaceId !== undefined && !replacement) ||

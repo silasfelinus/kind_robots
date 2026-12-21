@@ -8,6 +8,7 @@ import {
   isLegalDeck,
 } from './cards'
 import { createPile } from './cardZones'
+import { CHAOS_SCHEDULE } from './chaosClock'
 import type { Color } from './effectSlots'
 import type { CardInstance } from './legalTurns'
 import type { ConstructedConfig } from './constructedMatch'
@@ -187,5 +188,6 @@ export function draftedMatchConfig(
     scenario: null,
     decks,
     deckFormat: draft.format,
+    chaos: CHAOS_SCHEDULE,
   }
 }

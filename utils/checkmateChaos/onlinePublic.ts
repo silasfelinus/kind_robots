@@ -1,6 +1,7 @@
 import type { PublicMove } from './publicMoveLog'
 import type { MatchRules } from '../multiplayer/match'
 import { CATALOG_VERSION } from './cards'
+import { CHAOS_SCHEDULE, type ChaosCountdown } from './chaosClock'
 import {
   canClaimDraw,
   claimDraw,
@@ -50,6 +51,7 @@ export type OnlinePublicBattleView = {
     hand: CardInstance[]
     counts: Record<Color, { hand: number; deck: number }>
     result: PublicResult | null
+    chaos?: ChaosCountdown
   }
 }
 export type OnlineCheckmateView = OnlineDraftView | OnlinePublicBattleView
@@ -98,6 +100,7 @@ function publicRulesFor(
             initialFen: toFen(initialPosition('classic')),
             seed: config.seed,
             scenario: null,
+            chaos: CHAOS_SCHEDULE,
           }),
         }
       return { mode, chess: createGame(initialPosition(mode, config.seed)) }
@@ -170,6 +173,7 @@ function publicRulesFor(
               : (state.chess.publicMoves ?? []).map((move) => ({ ...move })),
           hand,
           counts: { 1: { ...count }, [-1]: { ...count } },
+          chaos: shared?.chaos,
           result:
             state.mode === 'shared' ? state.shared.result : state.chess.result,
         },
@@ -190,6 +194,7 @@ function publicRulesFor(
                 discard: [],
                 revision: view.match.board.ply,
                 publicMoves: view.match.publicMoves ?? [],
+                chaos: view.match.chaos,
               },
               'normal',
             )

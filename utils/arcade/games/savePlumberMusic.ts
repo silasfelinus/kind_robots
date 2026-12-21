@@ -487,6 +487,34 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 1320, dur: 0.24, type: 'sine', vol: 0.05, at: 0.22 },
     ],
   },
+  /** Valveheart: the valve Lady Spigot is about to open hisses. */
+  valveHiss: {
+    fallback: 'warn',
+    notes: [
+      { freq: 5200, to: 3400, dur: 0.13, noise: true, vol: 0.035 },
+      { freq: 340, to: 410, dur: 0.1, type: 'triangle', vol: 0.02 },
+    ],
+  },
+  /** Valveheart: Teo raps twice on the pipe behind the quiet valve. */
+  teoKnock: {
+    fallback: 'blip',
+    notes: [
+      { freq: 392, to: 330, dur: 0.06, type: 'triangle', vol: 0.06 },
+      { freq: 392, to: 330, dur: 0.06, type: 'triangle', vol: 0.06, at: 0.13 },
+      { freq: 784, dur: 0.05, type: 'sine', vol: 0.025, at: 0.13 },
+    ],
+  },
+  /** Teo's Tap: the heart lets go and every river turns downstream. */
+  teosTap: {
+    fallback: 'extra',
+    notes: [
+      { freq: 110, to: 55, dur: 0.6, noise: true, vol: 0.05 },
+      { freq: 262, dur: 0.12, type: 'triangle', vol: 0.05, at: 0.1 },
+      { freq: 392, dur: 0.12, type: 'triangle', vol: 0.05, at: 0.22 },
+      { freq: 523, dur: 0.14, type: 'triangle', vol: 0.05, at: 0.34 },
+      { freq: 784, dur: 0.34, type: 'sine', vol: 0.05, at: 0.48 },
+    ],
+  },
   /** Ropeway Home: a station bell as a nearby cable car is about to leave. */
   cableBell: {
     fallback: 'blip',

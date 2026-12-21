@@ -20,7 +20,7 @@
             · {{ owned(seat).length }}/{{ ACTIVE_LIMIT }}</span
           >
         </p>
-        <p v-if="!owned(seat).length" class="opacity-70">No active effects</p>
+        <p v-if="!owned(seat).length" class="opacity-70">No active cards</p>
         <div v-for="slot in owned(seat)" :key="slot.instanceId" class="mt-1">
           <p class="font-semibold">{{ cardById(slot.cardId)?.title }}</p>
           <p>
@@ -39,7 +39,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ACTIVE_LIMIT, type Color } from '~/utils/checkmateChaos/effectSlots'
+import {
+  ACTIVE_LIMIT,
+  playedEffects,
+  type Color,
+} from '~/utils/checkmateChaos/effectSlots'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import type { VariantState } from '~/utils/checkmateChaos/variantTurns'
 
@@ -55,8 +59,7 @@ const props = withDefaults(
   },
 )
 const seats = [1, -1] as const
-const owned = (seat: Color) =>
-  props.board.slots.filter((slot) => slot.owner === seat)
+const owned = (seat: Color) => playedEffects(props.board.slots, seat)
 const scenarioLabel = computed(() =>
   props.board.scenario === 'alternate-destination'
     ? 'Alternate destination square colors.'

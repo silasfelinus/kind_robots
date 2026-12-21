@@ -35,8 +35,7 @@ import {
 
 export type OnlinePublicMode = 'classic' | '960' | 'shared'
 export type OnlineCheckmateCommand =
-  | OnlineDraftCommand
-  | { kind: 'claim-draw'; intendedMove?: Move }
+  OnlineDraftCommand | { kind: 'claim-draw'; intendedMove?: Move }
 
 type PublicState =
   | { mode: 'classic' | '960'; chess: Game }

@@ -251,8 +251,7 @@ export function constructedView(match: ConstructedMatch, seat: Color) {
   return {
     board: structuredClone(match.board),
     publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
-      | PublicMove[]
-      | undefined,
+      PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
     chaos: chaosCountdown(match.chaos, match.board.ply),
     hand: match.zones[seat].hand.map((card) => ({ ...card })),

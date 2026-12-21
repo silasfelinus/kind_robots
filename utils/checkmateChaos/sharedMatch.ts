@@ -246,8 +246,7 @@ export function sharedView(match: SharedMatch) {
   return {
     board: structuredClone(match.board),
     publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
-      | PublicMove[]
-      | undefined,
+      PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
     chaos: chaosCountdown(match.chaos, match.board.ply),
     row: match.row.map((card) => (card ? { ...card } : null)),

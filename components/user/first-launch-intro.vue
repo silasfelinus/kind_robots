@@ -1,114 +1,127 @@
-<!-- /components/content/user/first-launch-intro.vue -->
 <template>
-  <step-dialog :open="introStore.isOpen" :steps="steps" @close="dismiss">
-    <template #step="{ step: current, close }">
+  <step-dialog
+    :open="introStore.isOpen"
+    :steps="steps"
+    eyebrow="Kind Robots"
+    finish-label="Done"
+    @close="dismiss"
+  >
+    <template #step="{ step, close }">
       <ul
-        v-if="itemsFor(current.key)"
-        class="mx-auto mt-4 grid max-w-md grid-cols-2 gap-2 sm:grid-cols-3"
+        v-if="step.key === 'games'"
+        class="mx-auto mt-4 grid max-w-xl grid-cols-3 gap-2 sm:gap-3"
       >
-        <li
-          v-for="item in itemsFor(current.key)"
-          :key="item.label"
-          class="flex flex-col items-center gap-1 kr-panel-muted-compact-xs text-center"
-        >
-          <Icon :name="item.icon" class="kr-icon-5 text-secondary" />
-          <span class="kr-text-bold-xs">{{ item.label }}</span>
+        <li v-for="game in games" :key="game.to" class="min-w-0">
+          <NuxtLink
+            :to="game.to"
+            class="group flex h-full flex-col overflow-hidden rounded-xl border border-base-300 bg-base-200 text-base-content hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            @click="close('completed')"
+          >
+            <img
+              :src="game.image"
+              alt=""
+              class="aspect-square w-full object-cover sm:aspect-[4/3]"
+              decoding="async"
+            />
+            <span
+              class="flex grow items-center justify-center px-1 py-2 text-center text-sm leading-tight font-bold sm:text-base"
+            >
+              {{ game.title }}
+            </span>
+          </NuxtLink>
         </li>
       </ul>
 
-      <div
-        v-if="linksFor(current.key)"
-        class="mx-auto mt-5 flex max-w-md flex-col gap-2"
-      >
-        <NuxtLink
-          v-for="link in linksFor(current.key)"
-          :key="link.to"
-          :to="link.to"
-          class="btn btn-outline btn-sm justify-start rounded-xl"
-          @click="close('completed')"
+      <div v-else-if="step.key === 'holodeck'" class="mt-4 flex justify-center">
+        <a
+          href="https://holodeck.kindrobots.org"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <Icon :name="link.icon" class="kr-icon-4" />
-          {{ link.label }}
-        </NuxtLink>
+          Open Holodeck
+        </a>
+      </div>
+
+      <div
+        v-else-if="step.key === 'support'"
+        class="mt-4 flex flex-wrap justify-center gap-2"
+      >
+        <a
+          :href="FUNDRAISER_URL"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          See the fundraiser
+        </a>
+        <a
+          href="https://www.linkedin.com/in/silas-knight/"
+          class="btn btn-outline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Silas on LinkedIn
+        </a>
       </div>
     </template>
   </step-dialog>
 </template>
 
 <script setup lang="ts">
-// /components/content/user/first-launch-intro.vue
-//
-// Dismissible, re-openable first-launch walkthrough (interface-vision/t-014):
-// what Kind Robots is, karma vs mana, the seven object types, and where to
-// start. Dismissal persists on the User record via accountStore so it
-// follows the account across devices; useIntroStore.open() re-opens it from
-// the user dashboard at any time.
 import { useAccountStore } from '@/stores/accountStore'
 import { useIntroStore } from '@/stores/introStore'
-
-type IntroLink = { to: string; label: string; icon: string }
-type IntroItem = { label: string; icon: string }
-
-type IntroStep = {
-  key: string
-  title: string
-  icon: string
-  body: string
-  items?: IntroItem[]
-  links?: IntroLink[]
-}
+import { FUNDRAISER_URL } from '@/utils/supportShare'
 
 const introStore = useIntroStore()
 const accountStore = useAccountStore()
 
-const steps: IntroStep[] = [
+const games = [
   {
-    key: 'welcome',
-    title: 'Welcome to Kind Robots',
-    icon: 'kind-icon:sparkles',
-    body: 'A socially conscious suite of AI-supported creativity tools. Build dreams, characters, and stories with AI, and a share of everything Kind Robots earns goes to our anti-malaria fundraiser — creativity that turns into good in the world.',
+    title: 'Slime City',
+    to: '/play/slime-city',
+    image: '/welcome-tour/slime-city.webp',
   },
   {
-    key: 'karma',
-    title: 'Karma and mana',
-    icon: 'kind-icon:jellybean',
-    body: 'Karma is your standing on the site — it only ever grows, earned by creating, sharing, and discovering. Mana is your usage budget for AI generation — it refills on its own schedule and has a cap, so it can run low and recover. Karma is a record; mana is a resource.',
+    title: 'Memory Dungeon',
+    to: '/play/memory',
+    image: '/memory-dungeon/front/hero.webp',
   },
   {
-    key: 'kinds',
-    title: 'Seven kinds of things to build',
-    icon: 'kind-icon:bot',
-    body: 'Everything you make on Kind Robots is one of seven object types:',
-    items: [
-      { label: 'Bots', icon: 'kind-icon:bot' },
-      { label: 'Dreams', icon: 'kind-icon:sparkles' },
-      { label: 'Characters', icon: 'kind-icon:users' },
-      { label: 'Scenarios', icon: 'kind-icon:map' },
-      { label: 'Rewards', icon: 'kind-icon:gift' },
-      { label: 'Facets', icon: 'kind-icon:tag' },
-      { label: 'Projects', icon: 'kind-icon:folder' },
-    ],
-  },
-  {
-    key: 'start',
-    title: 'Where to start',
-    icon: 'kind-icon:compass',
-    body: "Your dashboard is home base for karma, mana, achievements, and everything you've made. From there, jump into whichever of these calls to you first:",
-    links: [
-      { to: '/dreams', label: 'Start a Dream', icon: 'kind-icon:sparkles' },
-      { to: '/art', label: 'Generate art', icon: 'kind-icon:palette' },
-      { to: '/dashboard', label: 'Your dashboard', icon: 'kind-icon:settings' },
-    ],
+    title: 'Checkmate Chaos',
+    to: '/play/checkmate-chaos',
+    image: '/welcome-tour/checkmate-chaos.webp',
   },
 ]
 
-function itemsFor(key: string): IntroItem[] | undefined {
-  return steps.find((entry) => entry.key === key)?.items
-}
-
-function linksFor(key: string): IntroLink[] | undefined {
-  return steps.find((entry) => entry.key === key)?.links
-}
+const steps = [
+  {
+    key: 'welcome',
+    title: 'Play, make, do good',
+    image: '/welcome-tour/kind-robots.webp',
+    imageAlt: 'Two colorful robots share a table beneath a rainbow',
+    body: 'Kind Robots makes free games and creative tools with AI. Our mission is to turn imagination into real-world good by helping protect families from malaria.',
+  },
+  {
+    key: 'games',
+    title: 'Pick a game',
+    body: 'Build a slime deck, brave a memory dungeon, or play chess with a twist.',
+  },
+  {
+    key: 'holodeck',
+    title: 'Step into Holodeck',
+    image: '/welcome-tour/holodeck.webp',
+    imageAlt: 'The 3D Holodeck launch hub',
+    body: 'Explore the Kind Robots 3D world in your browser or step inside with a VR headset.',
+  },
+  {
+    key: 'support',
+    title: 'Help fight malaria',
+    image: '/welcome-tour/fundraiser.webp',
+    imageAlt: 'A rainbow butterfly above a field of wildflowers',
+    body: 'Playing is free. If you want to help, donations go directly to the Against Malaria Foundation to fund mosquito nets.',
+  },
+]
 
 function dismiss(): void {
   introStore.close()

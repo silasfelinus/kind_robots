@@ -58,9 +58,8 @@ assert.equal(
 
 // Boards take turns, topics suit the board, one post in ten is the ask.
 const everyone = ['introductions', 'creativity', 'memes', 'just-because']
-const plans = Array.from(
-  { length: 40 },
-  (_, n) => agentAutoPostPlan(n, everyone)!,
+const plans = Array.from({ length: 40 }, (_, n) =>
+  agentAutoPostPlan(n, everyone)!,
 )
 assert.deepEqual(new Set(plans.map((plan) => plan.board)), new Set(everyone))
 assert.ok(plans.every((plan) => plan.topic.boards.includes(plan.board)))

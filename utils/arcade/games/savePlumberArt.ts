@@ -511,11 +511,20 @@ export function lanternBargeSlots(): Slot[] {
   )
 }
 
-/** The single lantern crates she hops on the ride and in the Test. */
-export const LANTERN_CRATES = [
-  ...LANTERN_COMET_RIDE.hops,
-  ...LANTERN_COMET_TEST.blocks,
-]
+/** The single lantern crates she hops on the ride and in the Test. The
+ * painted lid sits on the tile's top edge and the rope loop rises over it. */
+export function lanternCrateSlots(): Slot[] {
+  const h = TILE / (1 - CRATE_ROPE)
+  return [...LANTERN_COMET_RIDE.hops, ...LANTERN_COMET_TEST.blocks].map(
+    ({ col, row }) => ({
+      x: col * TILE - 1,
+      y: row * TILE - h * CRATE_ROPE,
+      w: TILE + 2,
+      h,
+    }),
+  )
+}
+const CRATE_ROPE = 0.2
 
 /** The comet's lantern head, as fractions of its keyed sprite. */
 export const LANTERN_COMET_HEAD = { x: 0.865, y: 0.506 } as const

@@ -1382,22 +1382,22 @@ export const PRISM_RAIN_DELIVERY_CANDIDATES = {
   prismRainBackdrop: {
     path: `${ROOT}/props/prism-rain-backdrop.webp`,
     job: 84719,
-    image: 0,
+    image: 290875,
   },
   prismRainDrop: {
     path: `${ROOT}/props/prism-rain-drop.webp`,
     job: 84720,
-    image: 0,
+    image: 290876,
   },
   prismRainCrystalFace: {
     path: `${ROOT}/props/prism-rain-crystal-face.webp`,
     job: 84721,
-    image: 0,
+    image: 290877,
   },
   prismRainBypassValve: {
     path: `${ROOT}/props/prism-rain-bypass-valve.webp`,
     job: 84722,
-    image: 0,
+    image: 290878,
   },
 } as const satisfies Record<string, PlumberKeeper>
 
@@ -1421,7 +1421,7 @@ export const LANTERN_COMET_DELIVERY_CANDIDATES = {
   lanternCometBlock: {
     path: `${ROOT}/props/lantern-comet-block.webp`,
     job: 84718,
-    image: 0,
+    image: 290874,
   },
 } as const satisfies Record<string, PlumberKeeper>
 

@@ -90,7 +90,7 @@ import {
   prismRainArt,
   lanternCometArt,
   lanternBargeSlots,
-  LANTERN_CRATES,
+  lanternCrateSlots,
   LANTERN_COMET_HEAD,
   orchardBackdropFade,
   orchardCloudSlots,
@@ -21568,11 +21568,13 @@ export class PlumberRun implements ArcadeGameInstance {
       if (paintedFace) {
         // The painted slab leans like `/`; a `\` face is drawn mirrored. A
         // thin bright edge keeps the turning angle readable over it.
-        const h = SILICA_FACE_HEIGHT
+        // Prism Rain's shard is painted upright, so it is tipped over first.
+        const h = rain ? 26 : SILICA_FACE_HEIGHT
         const w = (paintedFace.width / paintedFace.height) * h
         g.save()
         g.translate(x + TILE / 2, y + TILE / 2)
         if (face === '\\') g.scale(-1, 1)
+        if (rain) g.rotate(Math.PI / 4)
         g.drawImage(paintedFace.canvas, -w / 2, -h / 2, w, h)
         g.restore()
       }
@@ -22645,8 +22647,8 @@ export class PlumberRun implements ArcadeGameInstance {
           g.drawImage(barge.canvas, x, y, w, h)
       const crate = keyedSprite(comet.block)
       if (crate)
-        for (const { col, row } of LANTERN_CRATES)
-          g.drawImage(crate.canvas, col * TILE, row * TILE, TILE, TILE)
+        for (const { x, y, w, h } of lanternCrateSlots())
+          g.drawImage(crate.canvas, x, y, w, h)
     }
   }
 
@@ -22692,14 +22694,15 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
-  /** A raindrop platform: the painted lens under its lane's lit top edge. */
+  /** A raindrop platform: the painted lens, tinted and lit in its lane's colour. */
   private drawRaindrop(g: CanvasRenderingContext2D, p: Platform) {
     const art = prismRainArt(this.paintedCode)
     const drop = art ? keyedSprite(art.drop) : null
+    if (drop) {
+      const h = (drop.height / drop.width) * p.w
+      g.drawImage(drop.canvas, p.x, p.y, p.w, h)
+    }
     drawPrismDrop(g, p.x, p.y, p.w, p.drop!.lane)
-    if (!drop) return
-    const h = (drop.height / drop.width) * p.w
-    g.drawImage(drop.canvas, p.x, p.y, p.w, h)
   }
 
   /** Updrafts: pale streaks rising through the column of air. */

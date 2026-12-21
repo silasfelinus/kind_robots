@@ -41,3 +41,8 @@ bottom-centred on a 288x384 canvas, scaled by piece type (king tallest, pawn
 shortest). Surfaces are resized to 768 px. The board shows them under the default
 piece setting ("Sculpted world pieces") and falls back to solid silhouettes while
 they load or if one fails. High contrast keeps flat colours and silhouettes.
+
+Second takes (2026-12-21): the Sugarbomb black king (ArtImage 290833) and the Jackpot
+white pawn (ArtImage 290835) come from `BOARD-PIECES-ROUND-2.yaml`, replacing round-1
+pieces that read as the wrong side (a striped light-looking king, an all-gold pawn).
+Cut out the same way.

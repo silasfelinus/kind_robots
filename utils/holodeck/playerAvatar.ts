@@ -1,3 +1,4 @@
+import { parseHeadFeatures, type HeadFeatures } from './headFeatures'
 import { parseStarterPieces, type StarterPieces } from './starterCostume'
 
 export type PlayerAppearance = {
@@ -7,6 +8,7 @@ export type PlayerAppearance = {
   outfit: string
   gloves: string
   pieces?: StarterPieces
+  head?: HeadFeatures
 }
 
 export type PlayerAvatar = {
@@ -56,6 +58,8 @@ export function parseAppearance(value: unknown): PlayerAppearance {
   const keys = ['body', 'skin', 'hair', 'outfit', 'gloves']
   if (value && typeof value === 'object' && Object.hasOwn(value, 'pieces'))
     keys.push('pieces')
+  if (value && typeof value === 'object' && Object.hasOwn(value, 'head'))
+    keys.push('head')
   const row = exact(value, keys)
   if (row.body !== 'default') throw new Error('Unsupported avatar body.')
   return {
@@ -66,6 +70,9 @@ export function parseAppearance(value: unknown): PlayerAppearance {
     gloves: color(row.gloves),
     ...(Object.hasOwn(row, 'pieces')
       ? { pieces: parseStarterPieces(row.pieces) }
+      : {}),
+    ...(Object.hasOwn(row, 'head')
+      ? { head: parseHeadFeatures(row.head) }
       : {}),
   }
 }

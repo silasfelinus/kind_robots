@@ -4,9 +4,10 @@
 // thread. Reads what the partner remembers, and lets the viewer add, edit,
 // pin or forget memories, rename themselves, rewrite the summary, clear
 // everything, and mute the partner's first texts.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
 import { closenessLabel, type ChatMemoryKind } from '@/utils/chatFriendMemory'
 
 export type ChatFriendMemory = {
@@ -33,6 +34,7 @@ export type ChatFriendBond = {
 }
 
 export const useChatFriendMemoryStore = defineStore('chatFriendMemory', () => {
+  const user = useUserStore()
   const open = ref(false)
   const threadId = ref<number | null>(null)
   const bond = ref<ChatFriendBond | null>(null)
@@ -41,6 +43,7 @@ export const useChatFriendMemoryStore = defineStore('chatFriendMemory', () => {
   const saving = ref(false)
   const error = ref('')
   let generation = 0
+  let workReadGeneration = 0
 
   const closeness = computed(() => closenessLabel(bond.value?.affinity ?? 0))
   const openThreads = computed(() =>
@@ -53,18 +56,54 @@ export const useChatFriendMemoryStore = defineStore('chatFriendMemory', () => {
     error.value = ''
   }
 
+  watch(
+    () => [user.user?.id, user.isLoggedIn, user.isAdmin, user.isFamily],
+    () => {
+      workReadGeneration++
+      forThread(null)
+    },
+    { flush: 'sync' },
+  )
+
+  function readThreadMemories(id: number) {
+    return performFetch<{
+      threadId: number
+      bond: ChatFriendBond
+      memories: ChatFriendMemory[]
+    }>('/api/partner-memories?threadId=' + id, { cache: 'no-store' })
+  }
+
+  async function readWorkMemories(thread: number, accountId: number) {
+    if (
+      !Number.isSafeInteger(thread) ||
+      thread <= 0 ||
+      !user.isLoggedIn ||
+      user.user?.id !== accountId ||
+      !(user.isAdmin || user.isFamily)
+    )
+      return null
+    const session = workReadGeneration
+    const response = await readThreadMemories(thread)
+    if (
+      session !== workReadGeneration ||
+      user.user?.id !== accountId ||
+      !response.success ||
+      response.data?.threadId !== thread ||
+      !Array.isArray(response.data?.memories) ||
+      response.data.memories.length > 200
+    )
+      return null
+    return response.data.memories
+  }
+
   async function load(id: number) {
     const current = ++generation
     loading.value = true
     error.value = ''
     try {
-      const response = await performFetch<{
-        threadId: number
-        bond: ChatFriendBond
-        memories: ChatFriendMemory[]
-      }>('/api/partner-memories?threadId=' + id, { cache: 'no-store' })
+      const response = await readThreadMemories(id)
       if (current !== generation) return false
-      if (!response.success || !response.data) {
+      if (!response.success || response.data?.threadId !== id) {
         error.value = response.message || 'Could not load the memories.'
         return false
       }
@@ -231,6 +270,7 @@ export const useChatFriendMemoryStore = defineStore('chatFriendMemory', () => {
     toggle,
     forThread,
     load,
+    readWorkMemories,
     add,
     update,
     forget,

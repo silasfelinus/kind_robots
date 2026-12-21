@@ -1216,7 +1216,9 @@
               v-for="(draft, index) in displayedDrafts"
               :key="index"
               class="flex flex-col gap-2 rounded-xl border border-base-300 p-2"
-              :disabled="agents.submitting || !!agents.pending"
+              :disabled="
+                agents.submitting || checkingWorkMemory || !!agents.pending
+              "
             >
               <legend class="kr-text-dim-xs">Work order {{ index + 1 }}</legend>
               <label class="text-xs font-semibold">
@@ -1237,6 +1239,12 @@
                   required
                 />
               </label>
+              <serendipity-work-memory
+                v-if="workMemorySource && !agents.pending"
+                v-model="draft.memory"
+                :source="workMemorySource"
+                @manage="manageWorkMemory"
+              />
               <div class="flex items-center justify-between gap-2">
                 <label class="text-xs font-semibold">
                   Priority
@@ -1262,6 +1270,7 @@
             <div class="flex flex-wrap gap-2">
               <button
                 v-if="!agents.pending && workDrafts.length < 5"
+                :disabled="checkingWorkMemory"
                 class="btn btn-outline btn-sm"
                 type="button"
                 @click="workDrafts.push(emptyDraft())"
@@ -1273,16 +1282,19 @@
                 type="submit"
                 :disabled="
                   agents.submitting ||
+                  checkingWorkMemory ||
                   (!agents.pending &&
                     (!validDrafts || agents.queue?.dispatchEnabled !== true))
                 "
               >
                 {{
-                  agents.submitting
-                    ? 'Submitting…'
-                    : agents.pending
-                      ? 'Retry same submission'
-                      : 'Confirm and queue work'
+                  checkingWorkMemory
+                    ? 'Checking selected notes…'
+                    : agents.submitting
+                      ? 'Submitting…'
+                      : agents.pending
+                        ? 'Retry same submission'
+                        : 'Confirm and queue work'
                 }}
               </button>
             </div>
@@ -1297,6 +1309,9 @@
           >
             Dispatch is unavailable on this server. Your instructions are drafts
             only.
+          </p>
+          <p v-if="workMemoryError" class="kr-text-error-xs mt-2" role="alert">
+            {{ workMemoryError }}
           </p>
           <p
             v-if="agents.submissionError"
@@ -1727,7 +1742,13 @@ import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityArtStatusStore } from '@/stores/serendipityArtStatusStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
-import type { AgentDraft } from '@/utils/serendipitySubmission'
+import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
+import {
+  materializeWorkMemory,
+  workMemoryScope,
+  type WorkMemoryDraft,
+  type WorkMemorySource,
+} from '@/utils/serendipityWorkMemory'
 import { useSerendipityProjectProposalStore } from '@/stores/serendipityProjectProposalStore'
 import { projectProposalIntent } from '@/utils/serendipityProjectProposal'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
@@ -1773,6 +1794,7 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
+const partnerMemory = useChatFriendMemoryStore()
 const projectProposal = useSerendipityProjectProposalStore()
 const artStatus = useSerendipityArtStatusStore()
 const registry = useSerendipityCommandStore()
@@ -2235,15 +2257,15 @@ watch(friendMode, (mode) => {
   if (friend.active && !partnerFitsMode(friend.active.partner, mode))
     friend.closeThread()
 })
-const emptyDraft = (): AgentDraft => ({
+const emptyDraft = (): WorkMemoryDraft => ({
   title: '',
   description: '',
   priority: 'NORMAL',
 })
 const credential = ref('')
 const utterance = ref('')
-const workDrafts = ref<AgentDraft[]>([emptyDraft()])
-const displayedDrafts = computed(
+const workDrafts = ref<WorkMemoryDraft[]>([emptyDraft()])
+const displayedDrafts = computed<WorkMemoryDraft[]>(
   () => agents.pending?.orders ?? workDrafts.value,
 )
 const validDrafts = computed(() =>
@@ -2252,9 +2274,87 @@ const validDrafts = computed(() =>
   ),
 )
 
+const checkingWorkMemory = ref(false)
+const workMemoryError = ref('')
+const workMemorySource = computed<WorkMemorySource | null>(() => {
+  const accountId = user.user?.id
+  const thread = friend.active
+  if (!allowed.value || !accountId || !friend.allowed || !thread) return null
+  return {
+    accountId,
+    threadId: thread.thread.id,
+    partnerKey: thread.partner.key,
+    partnerName: thread.partner.name,
+  }
+})
+const workMemoryScopeKey = computed(() =>
+  workMemorySource.value ? workMemoryScope(workMemorySource.value) : '',
+)
+watch(
+  workMemoryScopeKey,
+  () => {
+    if (workDrafts.value.some((draft) => draft.memory)) {
+      for (const draft of workDrafts.value) delete draft.memory
+      workMemoryError.value =
+        'The chat partner changed. Unsaved work notes were detached.'
+    }
+  },
+  { flush: 'sync' },
+)
+
+async function manageWorkMemory() {
+  const source = workMemorySource.value
+  if (!source) return
+  selectPanel('chat')
+  await partnerMemory.show(source.threadId)
+}
+
 async function submitOrders() {
-  if (!allowed.value) return
-  if (await agents.submit(workDrafts.value)) workDrafts.value = [emptyDraft()]
+  if (!allowed.value || checkingWorkMemory.value) return
+  const account = user.user?.id
+  workMemoryError.value = ''
+  if (agents.pending || !workDrafts.value.some((draft) => draft.memory)) {
+    if (await agents.submit(workDrafts.value)) workDrafts.value = [emptyDraft()]
+    return
+  }
+
+  const source = workMemorySource.value
+  if (!source) return
+  const scope = workMemoryScope(source)
+  const reviewed = workDrafts.value.map((draft) => ({ ...draft }))
+  checkingWorkMemory.value = true
+  try {
+    const current = await partnerMemory.readWorkMemories(
+      source.threadId,
+      source.accountId,
+    )
+    if (
+      !allowed.value ||
+      user.user?.id !== account ||
+      workMemoryScopeKey.value !== scope
+    )
+      return
+    if (!current)
+      throw new Error(
+        'The selected memories could not be checked. Nothing was queued.',
+      )
+    if (JSON.stringify(reviewed) !== JSON.stringify(workDrafts.value))
+      throw new Error(
+        'The work draft changed during review. Confirm the updated draft again.',
+      )
+    const send = reviewed.map((draft) =>
+      materializeWorkMemory(draft, source, current),
+    )
+    if (await agents.submit(send)) workDrafts.value = [emptyDraft()]
+  } catch (failure) {
+    if (allowed.value && user.user?.id === account)
+      workMemoryError.value =
+        failure instanceof Error
+          ? failure.message
+          : 'The work notes could not be checked.'
+  } finally {
+    checkingWorkMemory.value = false
+  }
 }
 const repairingPlacement = ref(false)
 const placementMessage = ref('')

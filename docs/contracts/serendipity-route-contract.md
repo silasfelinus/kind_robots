@@ -93,6 +93,24 @@ without overwriting later review decisions. Private previews are not transmitted
 and drafts are cleared on account or role change. AI tasks continue through the
 existing work-order queue; no one is contacted or assigned by this proposal flow.
 
+## Reviewed memory for private work (t-060)
+
+An AI work order starts without conversation memory. **Choose a saved memory**
+loads only the open account-owned partner thread; nothing is copied from
+transcripts, other partners, or other accounts. The selected note is displayed
+with partner, saved-memory ID and last-edited date. **Manage memories** uses the
+existing inspect, edit and forget controls. Switching account or partner detaches
+any unsent selection.
+
+Before the usual **Confirm and queue work** action dispatches a selected note,
+the page refetches that same thread using the existing authorized PartnerMemory
+API and checks that the exact note and its revision still exist. The authorized
+Conductor worker reads only the reviewed snapshot in the private work order,
+as labelled context. It is never permission or an instruction. Editing or
+forgetting a saved note prevents a stale selection from being sent, but does not
+rewrite a work order already individually confirmed and submitted. Public pitch
+drafts don't read, attach, or receive memory.
+
 ## Reusable commands
 
 The private account registry stores normalized exact phrases and a small allowlist

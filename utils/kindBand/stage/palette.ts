@@ -9,6 +9,8 @@ export type ShowPalette = {
   inner: number
   outer: number
   haze: number
+  /** Hang a moon in the backdrop. */
+  moon?: boolean
 }
 
 const OPERA: ShowPalette = {
@@ -52,6 +54,23 @@ const PALETTES: Record<string, ShowPalette> = {
     inner: 0xb14dff,
     outer: 0x14104a,
     haze: 0x0c0820,
+  },
+  'spoonlight-sonata': {
+    a: 0x8fb6ff,
+    b: 0xffc98a,
+    key: 0xffeed6,
+    inner: 0x6f9bff,
+    outer: 0x0a1236,
+    haze: 0x070b1c,
+    moon: true,
+  },
+  'rakes-of-marshmallow': {
+    a: 0xffa94d,
+    b: 0x4fe0b4,
+    key: 0xffe4bd,
+    inner: 0xffa63d,
+    outer: 0x0f3a34,
+    haze: 0x0a120f,
   },
   'the-long-rest': {
     a: 0x9fc4ff,

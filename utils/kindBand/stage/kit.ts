@@ -188,6 +188,11 @@ export function createKit() {
       metalness: 1,
       roughness: 0.24,
     }),
+    silver: new THREE.MeshStandardMaterial({
+      color: 0xe9edf4,
+      metalness: 1,
+      roughness: 0.15,
+    }),
     lamp: new THREE.MeshBasicMaterial({
       color: new THREE.Color(0xffc777).multiplyScalar(2.2),
     }),

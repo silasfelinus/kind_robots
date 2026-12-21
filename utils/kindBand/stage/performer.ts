@@ -5,11 +5,38 @@ import * as THREE from 'three'
 import type { HeroInstrumentId } from '../hero/instruments'
 import { Sculptor, cowbellGeometry, triangleGeometry, tube } from './kit'
 import type { Kit } from './kit'
+import { decorations, KNEE, kneeUp, openHand, spoonPair, toque } from './spoons'
 
 const damp = (from: number, to: number, rate: number, delta: number) =>
   from + (to - from) * (1 - Math.exp(-rate * delta))
 
-type Arm = { shoulder: THREE.Group; elbow: THREE.Group; wrist: THREE.Group }
+type Arm = {
+  shoulder: THREE.Group
+  elbow: THREE.Group
+  wrist: THREE.Group
+  fist: THREE.Group
+}
+
+/** Shoulder to elbow, and elbow to wrist. */
+const UPPER = 0.64
+const LOWER = 0.7
+const DOWN = new THREE.Vector3(0, -1, 0)
+const UP = new THREE.Vector3(0, 1, 0)
+const TORSO_Y = 1.3
+
+// Where the spoons go, in the torso's own space: between bounces, down on the
+// knee, up into the palm, and along the fingers.
+const RESTING = new THREE.Vector3(KNEE[0] + 0.09, 0.62, 0.8)
+const ON_KNEE = new THREE.Vector3(
+  KNEE[0] + 0.03,
+  KNEE[1] - TORSO_Y + 0.23,
+  KNEE[2] + 0.03,
+)
+const PALM = new THREE.Vector3(-0.1, 1.02, 0.7)
+const ON_PALM = new THREE.Vector3(PALM.x - 0.1, PALM.y - 0.12, PALM.z + 0.08)
+const ON_FINGERS = new THREE.Vector3(PALM.x - 0.24, PALM.y - 0.1, PALM.z + 0.26)
+/** From the grip to the bowls. */
+const SPOON_REACH = 0.8
 
 export class Performer {
   readonly group = new THREE.Group()
@@ -29,6 +56,24 @@ export class Performer {
   private glory = 0
   private ring = 0
   private readonly owned: THREE.Material[] = []
+  private readonly standing: THREE.Group
+  private readonly beater: THREE.Group
+  private readonly palm: THREE.Group
+  private instrument: HeroInstrumentId = 'triangle'
+  private raking = 0
+  private readonly bowls = RESTING.clone()
+  private readonly work = {
+    to: new THREE.Vector3(),
+    grip: new THREE.Vector3(),
+    bend: new THREE.Vector3(),
+    along: new THREE.Vector3(),
+    elbow: new THREE.Vector3(),
+    turn: new THREE.Quaternion(),
+    undo: new THREE.Quaternion(),
+    whole: new THREE.Quaternion(),
+    aim: new THREE.Vector3(),
+    euler: new THREE.Euler(),
+  }
 
   constructor(kit: Kit) {
     const { materials } = kit
@@ -51,7 +96,8 @@ export class Performer {
         turn: [0, 0, side * 0.1],
       })
     }
-    this.group.add(legs.cast(kit, { shadow: true }))
+    this.standing = legs.cast(kit, { shadow: true })
+    this.group.add(this.standing)
 
     // ---- torso: a tailcoat with a shirt front and far too many buttons
     const coat = new Sculptor()
@@ -317,6 +363,15 @@ export class Performer {
     this.torso.add(buckle)
     this.outfits.set('cowbell', [hat, buckle])
 
+    // ---- the sovereign of the knee: kitchen whites and one leg up
+    const hatted = toque(kit)
+    this.head.add(hatted)
+    const medals = decorations(kit)
+    this.torso.add(medals)
+    const seated = kneeUp(kit)
+    this.group.add(seated)
+    this.outfits.set('spoons', [hatted, medals, seated])
+
     // ---- arms
     this.left = this.arm(kit, -1)
     this.right = this.arm(kit, 1)
@@ -330,6 +385,9 @@ export class Performer {
     })
     const stick = beater.cast(kit, { shadow: true })
     this.right.wrist.add(stick)
+    this.beater = stick
+    this.palm = openHand(kit, 1)
+    this.right.wrist.add(this.palm)
 
     const triangle = new THREE.Group()
     const steel = new THREE.Mesh(
@@ -356,6 +414,11 @@ export class Performer {
     bell.add(shell)
     this.left.wrist.add(bell)
     this.held.set('cowbell', bell)
+
+    const spoons = new THREE.Group()
+    spoons.add(spoonPair(kit, 1.12))
+    this.left.wrist.add(spoons)
+    this.held.set('spoons', spoons)
 
     // ---- the cape
     const cloth = new THREE.PlaneGeometry(1.9, 2.5, 22, 18)
@@ -406,22 +469,31 @@ export class Performer {
       at: [side * -0.11, 0.05, 0.05],
       turn: [0.5, 0, side * 0.7],
     })
-    wrist.add(hand.cast(kit, { shadow: true }))
+    const fist = hand.cast(kit, { shadow: true })
+    wrist.add(fist)
     elbow.position.y = -0.64
     wrist.position.y = -0.7
     shoulder.position.set(side * 0.62, 1.16, 0.02)
     elbow.add(wrist)
     shoulder.add(elbow)
     this.torso.add(shoulder)
-    return { shoulder, elbow, wrist }
+    return { shoulder, elbow, wrist, fist }
   }
 
   setInstrument(id: HeroInstrumentId) {
     for (const [key, parts] of this.outfits)
       for (const part of parts) part.visible = key === id
     for (const [key, object] of this.held) object.visible = key === id
+    const spoons = id === 'spoons'
+    this.instrument = id
+    this.standing.visible = !spoons
+    this.beater.visible = !spoons
+    this.right.fist.visible = !spoons
+    this.palm.visible = spoons
   }
   strike(lane: number) {
+    if (lane === 1 && this.strikeLane === 1 && this.strikeAge < 0.16)
+      this.raking = 1
     this.strikeAge = 0
     this.strikeLane = lane
     this.ring = 1
@@ -472,34 +544,43 @@ export class Performer {
       sway * 0.05,
     )
     const { left, right } = this
-    const breathe = Math.sin(time * 1.7) * 0.03 * move
-    // Left hand: the instrument, held out for all to behold.
-    left.shoulder.rotation.set(
-      -1.42 - glory * 1.2 + breathe + this.slump * 0.45,
-      0,
-      -0.32 - glory * 0.25,
-    )
-    left.elbow.rotation.set(-0.62 + glory * 0.5, 0, 0.12)
-    left.wrist.rotation.set(
-      2.04 + glory * 0.7 - this.slump * 0.45 - breathe,
-      0.12,
-      0.3 + glory * 0.2,
-    )
-    // Right hand: poised, striking, then away as if it burned.
-    const ready = 1 - hit
-    right.shoulder.rotation.set(
-      -1.12 - ready * 0.2 - flourish * 0.7 - glory * 0.4 + this.slump * 0.5,
-      0,
-      0.42 * ready + flourish * 0.5 + glory * 0.35 - hit * 0.35,
-    )
-    right.elbow.rotation.set(
-      -1.25 * ready - 0.75 * hit + flourish * 0.6,
-      0,
-      -0.5 - hit * 0.45 + flourish * 0.3,
-    )
-    right.wrist.rotation.set(0.5 + flourish * 0.4, 0, 0.55 * ready + hit * 1.1)
-    for (const object of this.held.values())
-      object.rotation.z = Math.sin(time * 34) * this.ring * 0.05 * move
+    if (this.instrument === 'spoons')
+      this.playSpoons(time, delta, move, hit, flourish)
+    else {
+      const breathe = Math.sin(time * 1.7) * 0.03 * move
+      // Left hand: the instrument, held out for all to behold.
+      left.shoulder.rotation.set(
+        -1.42 - glory * 1.2 + breathe + this.slump * 0.45,
+        0,
+        -0.32 - glory * 0.25,
+      )
+      left.elbow.rotation.set(-0.62 + glory * 0.5, 0, 0.12)
+      left.wrist.rotation.set(
+        2.04 + glory * 0.7 - this.slump * 0.45 - breathe,
+        0.12,
+        0.3 + glory * 0.2,
+      )
+      // Right hand: poised, striking, then away as if it burned.
+      const ready = 1 - hit
+      right.shoulder.rotation.set(
+        -1.12 - ready * 0.2 - flourish * 0.7 - glory * 0.4 + this.slump * 0.5,
+        0,
+        0.42 * ready + flourish * 0.5 + glory * 0.35 - hit * 0.35,
+      )
+      right.elbow.rotation.set(
+        -1.25 * ready - 0.75 * hit + flourish * 0.6,
+        0,
+        -0.5 - hit * 0.45 + flourish * 0.3,
+      )
+      right.wrist.rotation.set(
+        0.5 + flourish * 0.4,
+        0,
+        0.55 * ready + hit * 1.1,
+      )
+    }
+    if (this.instrument !== 'spoons')
+      for (const object of this.held.values())
+        object.rotation.z = Math.sin(time * 34) * this.ring * 0.05 * move
 
     for (const brow of this.brows) {
       const s = brow.userData.side as number
@@ -518,6 +599,83 @@ export class Performer {
       )
 
     this.swirlCape(time * move, show.energy, glory)
+  }
+
+  /** Bends an arm so the wrist arrives at a place in the torso's space. */
+  private reach(arm: Arm, to: THREE.Vector3, bend: THREE.Vector3) {
+    const { along, elbow, undo, whole, aim } = this.work
+    const from = arm.shoulder.position
+    along.copy(to).sub(from)
+    const span = Math.min(along.length(), (UPPER + LOWER) * 0.995)
+    along.normalize()
+    const forward = (UPPER ** 2 - LOWER ** 2 + span ** 2) / (2 * span)
+    const aside = Math.sqrt(Math.max(0, UPPER ** 2 - forward ** 2))
+    // The elbow swings out on the side it was asked to.
+    elbow.copy(bend).addScaledVector(along, -bend.dot(along)).normalize()
+    elbow.multiplyScalar(aside).addScaledVector(along, forward)
+    arm.shoulder.quaternion.setFromUnitVectors(
+      DOWN,
+      aim.copy(elbow).normalize(),
+    )
+    aim.copy(along).multiplyScalar(span).sub(elbow).normalize()
+    aim.applyQuaternion(undo.copy(arm.shoulder.quaternion).invert())
+    arm.elbow.quaternion.setFromUnitVectors(DOWN, aim)
+    return whole
+      .copy(arm.shoulder.quaternion)
+      .multiply(arm.elbow.quaternion)
+      .invert()
+  }
+
+  /** Knee, palm, knee, palm, and now and then the whole hand. */
+  private playSpoons(
+    time: number,
+    delta: number,
+    move: number,
+    hit: number,
+    flourish: number,
+  ) {
+    const { to, grip, bend, euler, turn } = this.work
+    const { glory, slump } = this
+    this.raking = damp(this.raking, 0, 5, delta)
+    const target =
+      this.strikeLane === 0
+        ? ON_KNEE
+        : this.strikeLane === 2
+          ? ON_PALM
+          : ON_FINGERS
+    to.copy(RESTING).lerp(target, Math.min(1, hit * 1.25))
+    if (this.strikeLane === 1) {
+      // A rake runs down the fingers rather than knocking on them.
+      const sweep = this.raking
+        ? 0.5 + 0.5 * Math.sin(time * 37)
+        : Math.min(1, this.strikeAge * 7)
+      to.lerp(target, this.raking * 0.9)
+      to.x -= sweep * 0.12 * (hit + this.raking)
+      to.y -= sweep * 0.24 * (hit + this.raking)
+      to.z += sweep * 0.1 * (hit + this.raking)
+    }
+    to.x -= flourish * 0.16
+    to.y += flourish * 0.05 + Math.sin(time * 1.7) * 0.012 * move - slump * 0.14
+    this.bowls.lerp(to, 1 - Math.exp(-delta * 46))
+    // The grip hangs back from the bowls, wherever they are.
+    const lean = (this.bowls.y - RESTING.y) * 0.75
+    bend.set(0.86, lean + 0.1, 0.38).normalize()
+    grip.copy(this.bowls).addScaledVector(bend, -SPOON_REACH)
+    grip.y -= glory * 0.02
+    turn.setFromUnitVectors(UP, bend)
+    this.left.wrist.quaternion
+      .copy(this.reach(this.left, grip, to.set(-0.75, -0.55, -0.35)))
+      .multiply(turn)
+    // The other hand waits above, open, and gives a little when it is hit.
+    const struck = this.strikeLane === 0 ? 0 : hit
+    to.copy(PALM)
+    to.y += struck * 0.035 + glory * 0.05 - slump * 0.1
+    euler.set(0.12 - struck * 0.1, -0.7, 0.05 + slump * 0.2)
+    turn.setFromEuler(euler)
+    grip.copy(to)
+    this.right.wrist.quaternion
+      .copy(this.reach(this.right, grip, bend.set(0.8, -0.3, 0.25)))
+      .multiply(turn)
   }
 
   private swirlCape(time: number, energy: number, glory: number) {

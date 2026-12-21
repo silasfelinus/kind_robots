@@ -6,6 +6,7 @@ import type { HeroInstrumentId } from '../hero/instruments'
 import { Sculptor, cowbellGeometry, seeded, triangleGeometry } from './kit'
 import type { Kit } from './kit'
 import type { ShowPalette } from './palette'
+import { banquet, spoonGeometry } from './spoons'
 
 export const STAGE_Z = -16
 export const STAGE_Y = 0.35
@@ -66,6 +67,7 @@ const BACKDROP = {
     uniform float beat;
     uniform float energy;
     uniform float glory;
+    uniform float moon;
     float ray(float angle, float count, float soft) {
       float s = abs(fract(angle / 6.2831853 * count) - 0.5) * 2.0;
       return smoothstep(0.5 - soft, 0.5 + soft, s);
@@ -89,6 +91,13 @@ const BACKDROP = {
       color += (inner * 0.8 + vec3(0.3, 0.2, 0.06)) * edge * (0.08 + 0.17 * energy + 0.12 * beat * energy) * (1.0 - smoothstep(0.5, 1.4, r));
       float heart = exp(-r * r * 5.0);
       color += inner * heart * (0.06 + 0.13 * energy + 0.12 * beat * energy + 0.22 * glory);
+      // Some nights there is a moon instead of a sun.
+      vec2 m = (vUv - vec2(0.5, 0.6)) * vec2(2.0, 1.235);
+      float disc = length(m) / 0.42;
+      float seas = sin(m.x * 17.0 + sin(m.y * 13.0) * 1.7) * sin(m.y * 15.0 - m.x * 6.0);
+      vec3 silver = vec3(0.62, 0.7, 0.86) * (0.62 + 0.16 * smoothstep(-0.2, 0.8, seas)) * (1.0 - 0.45 * disc * disc);
+      vec3 night = color * 0.34 + vec3(0.3, 0.42, 0.75) * (exp(-max(0.0, disc - 1.0) * 2.6) * 0.3 + 0.03);
+      color = mix(color, mix(silver * (0.75 + 0.35 * energy + 0.2 * beat * energy), night, smoothstep(0.985, 1.015, disc)), moon);
       color *= 1.0 - 0.6 * smoothstep(0.5, 1.3, r);
       gl_FragColor = vec4(color, 1.0);
     }`,
@@ -102,6 +111,7 @@ export class Theatre {
   private readonly monuments = new Map<HeroInstrumentId, Monument>()
   private readonly kit: Kit
   private monument: Monument | null = null
+  private tables: THREE.Group | null = null
   private readonly color = new THREE.Color()
 
   constructor(kit: Kit) {
@@ -117,6 +127,7 @@ export class Theatre {
         beat: { value: 0 },
         energy: { value: 0.3 },
         glory: { value: 0 },
+        moon: { value: 0 },
       },
     })
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(34, 21), this.backdrop)
@@ -150,10 +161,17 @@ export class Theatre {
     for (const monument of this.monuments.values())
       monument.group.visible = monument === next
     this.monument = next
+    if (id === 'spoons' && !this.tables) {
+      this.tables = banquet(this.kit)
+      this.tables.position.set(0, STAGE_Y, STAGE_Z)
+      this.group.add(this.tables)
+    }
+    if (this.tables) this.tables.visible = id === 'spoons'
   }
   setPalette(palette: ShowPalette, lanes: readonly string[]) {
     this.backdrop.uniforms.inner!.value.set(palette.inner)
     this.backdrop.uniforms.outer!.value.set(palette.outer)
+    this.backdrop.uniforms.moon!.value = palette.moon ? 1 : 0
     this.monument?.setColors(lanes)
   }
   hit(lane: number, strength: number) {
@@ -475,6 +493,10 @@ export class Theatre {
   }
 }
 
+/** How long the hanging spoons are, and how far each leans from upright. */
+const SPOON_SIZE = 9.4
+const SPOON_LEAN = 0.76
+
 /** The instrument itself, eight metres tall, hung in the arch like a planet. */
 class Monument {
   readonly group = new THREE.Group()
@@ -487,11 +509,13 @@ class Monument {
   private readonly heat = [0, 0, 0]
   private readonly body = new THREE.Group()
   private readonly owned: THREE.BufferGeometry[] = []
+  private plate: THREE.Material | null = null
   private swing = 0
   private swingSpeed = 0
 
   constructor(id: HeroInstrumentId, kit: Kit) {
     const bell = id === 'cowbell'
+    const spoons = id === 'spoons'
     const add = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
       const mesh = new THREE.Mesh(geometry, material)
       this.owned.push(geometry)
@@ -514,6 +538,26 @@ class Monument {
       seam.position.y = -2.7
       seam.rotation.x = Math.PI / 2
       seam.scale.set(3.2, 1.85, 2)
+    } else if (spoons) {
+      // Hung facing a dark house, silver needs a little light of its own.
+      const plate = kit.materials.silver.clone()
+      plate.roughness = 0.3
+      plate.envMapIntensity = 2.4
+      plate.emissive.set(0x4a5368)
+      plate.emissiveIntensity = 0.85
+      plate.metalness = 0.82
+      this.plate = plate
+      for (const side of [-1, 1]) {
+        const spoon = add(spoonGeometry('whole', 1.7), plate)
+        spoon.scale.setScalar(SPOON_SIZE)
+        spoon.rotation.set(0, 0, Math.PI + side * SPOON_LEAN)
+        spoon.position.z = side * 0.22
+      }
+      const clasp = add(
+        new THREE.TorusGeometry(0.62, 0.17, 12, 40),
+        kit.materials.gold,
+      )
+      clasp.position.set(0, -0.35, 0.3)
     } else {
       this.body.scale.setScalar(0.86)
       add(triangleGeometry(7.6, 0.3, 220), kit.materials.gold)
@@ -533,6 +577,24 @@ class Monument {
         ring.rotation.x = Math.PI / 2
         ring.scale.set(wide, wide * 0.6, 2.2)
         ring.position.y = y
+      } else if (spoons) {
+        if (lane === 1) {
+          const jewel = add(
+            new THREE.TorusGeometry(0.62, 0.06, 8, 60),
+            material,
+          )
+          jewel.position.set(0, -0.35, 0.52)
+        } else {
+          // A line of light round each bowl.
+          const side = lane - 1
+          const rim = add(new THREE.TorusGeometry(1, 0.05, 8, 90), material)
+          rim.scale.set(0.147 * SPOON_SIZE, 0.21 * SPOON_SIZE, 1.4)
+          rim.position
+            .set(0, 0.315 * SPOON_SIZE, 0)
+            .applyAxisAngle(new THREE.Vector3(0, 0, 1), -side * SPOON_LEAN)
+          rim.position.z = 0.5
+          rim.rotation.z = -side * SPOON_LEAN
+        }
       } else {
         const r = 7.6 / Math.sqrt(3)
         const corners = [Math.PI / 2, -Math.PI / 6, (-Math.PI * 5) / 6].map(
@@ -565,7 +627,7 @@ class Monument {
     cable.position.y = bell ? 8 : 8.4
     this.body.position.y = -7
     this.group.add(this.body)
-    this.group.position.set(0, bell ? 16.6 : 15.6, -23.4)
+    this.group.position.set(0, bell ? 16.6 : spoons ? 15.2 : 15.6, -23.4)
   }
   setColors(lanes: readonly string[]) {
     lanes.forEach((hex, i) => this.colors[i]?.set(hex))
@@ -602,5 +664,6 @@ class Monument {
   dispose() {
     for (const geometry of this.owned) geometry.dispose()
     for (const material of this.glow) material.dispose()
+    this.plate?.dispose()
   }
 }

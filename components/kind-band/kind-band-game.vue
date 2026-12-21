@@ -2,9 +2,12 @@
   <section
     ref="root"
     class="kind-band-stage relative min-h-0 overflow-hidden bg-black"
-    aria-label="Triangle Hero"
+    aria-label="Kind Band hero games"
     data-testid="kind-band-stage"
     @pointerdown="touch"
+    @pointerup="lift"
+    @pointercancel="lift"
+    @pointerleave="lift"
   >
     <canvas
       ref="stage"
@@ -54,7 +57,13 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useKindBandStore } from '~/stores/kindBandStore'
 import type { KindBandGame } from '~/utils/kindBand/game'
+import type { HeroInstrumentId } from '~/utils/kindBand/hero/instruments'
 import type { Screen, UiButton } from '~/utils/kindBand/ui/layout'
+
+const { instrument = undefined } = defineProps<{
+  /** Opens with this instrument in hand instead of the last one played. */
+  instrument?: HeroInstrumentId
+}>()
 
 const store = useKindBandStore()
 const root = ref<HTMLElement | null>(null)
@@ -91,8 +100,12 @@ function touch(event: PointerEvent) {
   game.value?.touch(
     event.clientX - root.value.getBoundingClientRect().left,
     event.timeStamp,
+    `finger${event.pointerId}`,
   )
 }
+const lift = (event: PointerEvent) =>
+  game.value?.release(`finger${event.pointerId}`)
+const keyUp = (event: KeyboardEvent) => game.value?.release(event.code)
 let typing = false
 let shownScreen = ''
 /** A new screen keeps a keyboard player's place: on its main button. */
@@ -133,7 +146,10 @@ function opened(event: Event) {
   if (file) void game.value?.openRecording(file, file.name)
   input.value = ''
 }
-const pause = () => game.value?.pause()
+const pause = () => {
+  game.value?.releaseAll()
+  game.value?.pause()
+}
 const hidden = () => {
   if (document.hidden) pause()
 }
@@ -156,11 +172,13 @@ onMounted(async () => {
     forgetRecording: () => void store.forgetRecording(),
     announce: (text) => (spoken.value = text),
   })
+  if (instrument) running.choose(instrument)
   game.value = running
   measure()
   observer = new ResizeObserver(measure)
   observer.observe(root.value!)
   window.addEventListener('keydown', key)
+  window.addEventListener('keyup', keyUp)
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', hidden)
   await running.open()
@@ -172,6 +190,7 @@ onBeforeUnmount(() => {
   gone = true
   observer?.disconnect()
   window.removeEventListener('keydown', key)
+  window.removeEventListener('keyup', keyUp)
   window.removeEventListener('blur', pause)
   document.removeEventListener('visibilitychange', hidden)
   game.value?.dispose()

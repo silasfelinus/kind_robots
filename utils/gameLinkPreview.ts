@@ -104,9 +104,9 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
     image: '/zuzu-shifting-lands/link-preview.webp',
   },
   'kind-band': {
-    title: 'Triangle Hero | Kind Robots',
+    title: 'Kind Band | Kind Robots',
     description:
-      'Three sides. One destiny. Play lead triangle, or cowbell, for a packed opera house. Free in your browser.',
+      'Play lead triangle, cowbell or spoons for a packed opera house. Free in your browser.',
     image: '/kind-band/link-preview.webp',
   },
   'zuzu-ghost-trail': {

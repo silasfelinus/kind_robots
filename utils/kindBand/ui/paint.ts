@@ -45,6 +45,8 @@ export type HudView = {
   rest: { seconds: number; words: readonly [string, string] } | null
   hints: readonly { x: number; y: number; key: string; name: string }[]
   hintFade: number
+  /** Where to say that a roll is held, while one is near. */
+  hold: { x: number; y: number; held: boolean } | null
   count: number
 }
 
@@ -286,13 +288,15 @@ export function instrumentMark(
   } else if (id === 'spoons') {
     for (const side of [-1, 1]) {
       c.save()
-      c.rotate(side * 0.32)
+      c.translate(0, r * 0.3)
+      c.rotate(side * 0.5)
       c.beginPath()
-      c.ellipse(0, -r * 0.5, r * 0.26, r * 0.38, 0, 0, Math.PI * 2)
+      c.ellipse(0, -r * 0.88, r * 0.25, r * 0.36, 0, 0, Math.PI * 2)
       c.fill()
+      c.lineWidth = r * 0.16
       c.beginPath()
-      c.moveTo(0, -r * 0.15)
-      c.lineTo(0, r * 0.85)
+      c.moveTo(0, -r * 0.5)
+      c.lineTo(0, r * 0.7)
       c.stroke()
       c.restore()
     }
@@ -543,7 +547,7 @@ function drawTitle(c: Ctx, input: PaintInput) {
     y += size * 0.74
   }
   rule(c, cx, y, Math.min(width * 0.7, unit * 26), unit)
-  const cta = input.layout.buttons[0]
+  const cta = input.layout.buttons.find((button) => button.kind === 'primary')
   if (cta)
     outlined(
       c,
@@ -658,7 +662,7 @@ function drawRecording(c: Ctx, input: PaintInput) {
     })
     say(
       c,
-      `${Math.round(recording.bpm)} beats a minute · cowbell ${recording.nudge === 0 ? 'on the beat' : `${Math.abs(recording.nudge)} ms ${recording.nudge > 0 ? 'later' : 'earlier'}`}`,
+      `${Math.round(recording.bpm)} beats a minute · ${state.instrument} ${recording.nudge === 0 ? 'on the beat' : `${Math.abs(recording.nudge)} ms ${recording.nudge > 0 ? 'later' : 'earlier'}`}`,
       cx,
       d.y + unit * 2.5,
       unit * 0.98,
@@ -667,7 +671,7 @@ function drawRecording(c: Ctx, input: PaintInput) {
     paragraph(
       c,
       recording.message ||
-        'Press Hear it. If the clonk sits off the beat, move it earlier or later until it feels right.',
+        'Press Hear it. If your part sits off the beat, move it earlier or later until it feels right.',
       cx,
       d.y + unit * 3.8,
       unit * 0.98,
@@ -684,13 +688,13 @@ function drawRecording(c: Ctx, input: PaintInput) {
         ? ['That one would not open', recording.message]
         : [
             'Somebody asked for more cowbell',
-            'Open a song you own and I will find its beat and write you a cowbell part. Yes, that song. You know the one.',
+            `Open a song you own and I will find its beat and write you a ${state.instrument} part. Yes, that song. You know the one.`,
             'The file stays on this device. Nothing is uploaded.',
           ]
   y += unit
   instrumentMark(
     c,
-    'cowbell',
+    state.instrument,
     cx,
     y + unit * 1.6,
     unit * 1.9,
@@ -815,7 +819,7 @@ function drawTiming(c: Ctx, input: PaintInput) {
       ? 'Wireless headphones run late. Tap along with the click and I will learn by how much.'
       : timing.taps < 8
         ? `${8 - timing.taps} more`
-        : 'Set. Your ting now lands when you mean it to.'
+        : `Set. Your ${{ triangle: 'ting', cowbell: 'clonk', spoons: 'clack', harmonica: 'wail' }[state.instrument]} now lands when you mean it to.`
   paragraph(c, line, cx, d.y + unit * 3.6, unit * 1.05, d.w * 0.92, {
     align: 'center',
     lines: 3,
@@ -876,9 +880,9 @@ function drawResults(c: Ctx, input: PaintInput) {
   y += r + unit * 2
   marquee(
     c,
-    state.instrument === 'triangle' || state.instrument === 'cowbell'
-      ? titleFor(state.instrument, result.stars)
-      : '',
+    state.instrument === 'harmonica'
+      ? ''
+      : titleFor(state.instrument, result.stars),
     cx,
     y,
     unit * (tall ? 2.1 : 2.4),
@@ -945,10 +949,33 @@ function drawGauge(c: Ctx, button: UiButton, hud: HudView, input: PaintInput) {
   const cx = x + w / 2
   const cy = y + h * 0.47
   const r = w * 0.36
-  const bell = input.state.instrument === 'cowbell'
+  const { instrument } = input.state
   const shape = (scale: number) => {
     c.beginPath()
-    if (bell) {
+    if (instrument === 'spoons') {
+      // The bowl of a spoon, tip down, filling like one.
+      const wide = r * 0.98 * scale
+      const foot = cy + r * 0.92 * scale
+      const brim = cy - r * 0.92 * scale
+      c.moveTo(cx, foot)
+      c.bezierCurveTo(
+        cx + wide * 0.85,
+        foot,
+        cx + wide * 1.32,
+        brim + r * 0.25 * scale,
+        cx + r * 0.13,
+        brim,
+      )
+      c.lineTo(cx - r * 0.13, brim)
+      c.bezierCurveTo(
+        cx - wide * 1.32,
+        brim + r * 0.25 * scale,
+        cx - wide * 0.85,
+        foot,
+        cx,
+        foot,
+      )
+    } else if (instrument === 'cowbell') {
       c.moveTo(cx - r * 0.52 * scale, cy - r * 0.8 * scale)
       c.lineTo(cx + r * 0.52 * scale, cy - r * 0.8 * scale)
       c.lineTo(cx + r * scale, cy + r * 0.82 * scale)
@@ -1185,6 +1212,21 @@ function drawHud(c: Ctx, input: PaintInput) {
       )
     }
     c.restore()
+  }
+
+  if (hud.hold) {
+    const { x: hx, y: hy, held } = hud.hold
+    outlined(
+      c,
+      held ? 'Hold' : 'Hold on',
+      hx,
+      hy,
+      unit * 1.15,
+      held ? '#fff6d8' : GOLD,
+      'center',
+      TEXT,
+      '700',
+    )
   }
 
   for (const pop of hud.pops) {

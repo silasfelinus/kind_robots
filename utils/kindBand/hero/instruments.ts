@@ -1,7 +1,7 @@
 // The instruments a hero game can be played on. One definition is everything
 // the shared game needs: its lanes, what they are called, how each is played
-// and which sound a strike makes. Spoons and harmonica are here so the song
-// charts, the menus and both front ends already have a place for them.
+// and which sound a strike makes. The harmonica is here so the song charts,
+// the menus and both front ends already have a place for it.
 
 export const HERO_LEVELS = ['easy', 'medium', 'hard'] as const
 export type HeroLevel = (typeof HERO_LEVELS)[number]
@@ -29,6 +29,8 @@ export type HeroInstrument = {
   ready: boolean
   /** Left to right as the player faces the instrument. */
   lanes: readonly HeroLane[]
+  /** A roll goes on for as long as the player holds on, not strike by strike. */
+  holdRolls?: boolean
 }
 
 export const HERO_INSTRUMENTS: Record<HeroInstrumentId, HeroInstrument> = {
@@ -60,13 +62,16 @@ export const HERO_INSTRUMENTS: Record<HeroInstrumentId, HeroInstrument> = {
     id: 'spoons',
     label: 'Spoons',
     game: 'Spoons Hero',
-    tagline: 'In rehearsal. Mind the soup.',
-    ready: false,
+    tagline: 'Dinner was only the beginning.',
+    ready: true,
+    // The fingers stand between knee and palm, so two lanes are the plain
+    // bounce every spoons player starts with, and the third is the rake.
     lanes: [
-      { id: 'knee', label: 'Knee', color: '#9ad7ff' },
-      { id: 'palm', label: 'Palm', color: '#ffe08a' },
-      { id: 'rake', label: 'Finger rake', color: '#ffa3c7' },
+      { id: 'knee', label: 'Knee', color: '#5aa2ff' },
+      { id: 'fingers', label: 'Fingers', color: '#ffd95a' },
+      { id: 'palm', label: 'Palm', color: '#ff7d5c' },
     ],
+    holdRolls: true,
   },
   harmonica: {
     id: 'harmonica',
@@ -94,4 +99,18 @@ export function lanesInPlay(level: HeroLevel): readonly number[] {
   if (level === 'easy') return [1]
   if (level === 'medium') return [0, 2]
   return [0, 1, 2]
+}
+
+/**
+ * The part of the instrument that sounds when a lane is struck. With one lane
+ * in play the spoons still bounce: knee, palm, knee, palm.
+ */
+export function soundingLane(
+  instrument: HeroInstrumentId,
+  lanes: readonly number[],
+  lane: number,
+  strikes: number,
+): number {
+  if (instrument !== 'spoons' || lanes.length !== 1) return lane
+  return strikes % 2 ? 2 : 0
 }

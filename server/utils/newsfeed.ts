@@ -15,7 +15,8 @@ import type {
   FeedSourceDefinition,
   NewsFeedItem,
 } from '../../stores/helpers/newsfeed'
-import { getFeedSources } from '../../stores/helpers/newsfeed'
+import { FEED_SOURCES, getFeedSources } from '../../stores/helpers/newsfeed'
+import type { ResearchSnapshot } from '../../utils/serendipityNewsResearch'
 
 const MAX_SUMMARY_LENGTH = 280
 const MAX_TITLE_LENGTH = 200
@@ -35,6 +36,13 @@ interface SourceCacheEntry {
 }
 
 const lastGoodSourceItems = new Map<string, SourceCacheEntry>()
+
+export function readCachedNewsResearchSources(): ResearchSnapshot[] {
+  return FEED_SOURCES.flatMap((source) => {
+    const cached = lastGoodSourceItems.get(source.id)
+    return source.verified && cached ? [{ source, ...cached }] : []
+  })
+}
 
 interface RawFeedEntry {
   title?: string

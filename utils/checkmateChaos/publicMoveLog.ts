@@ -1,6 +1,7 @@
 import { squareName } from '../chessweeper/chessEngine'
 import type { Move } from './chess'
 import type { Color } from './effectSlots'
+import type { ChaosLanding } from './chaosClock'
 
 export type PublicMove = {
   ply: number
@@ -8,6 +9,7 @@ export type PublicMove = {
   notation: string
   cardId?: string
   pawnSquare?: string
+  chaosRule?: ChaosLanding
 }
 
 // Deliberately whitelist public facts. No private discard instance IDs,
@@ -17,6 +19,7 @@ export function appendPublicMove(
   ply: number,
   side: Color,
   turn: { move: Move; card?: { cardId: string }; pawnSquare?: number },
+  chaosRule: ChaosLanding | null = null,
 ): PublicMove[] {
   const move = turn.move
   const notation = move.castle
@@ -37,6 +40,7 @@ export function appendPublicMove(
       ...(turn.pawnSquare !== undefined
         ? { pawnSquare: squareName(turn.pawnSquare) }
         : {}),
+      ...(chaosRule ? { chaosRule } : {}),
     },
   ].slice(-200)
 }

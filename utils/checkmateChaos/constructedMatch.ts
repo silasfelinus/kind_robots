@@ -1,5 +1,13 @@
 import { appendPublicMove, type PublicMove } from './publicMoveLog'
 import {
+  chaosCountdown,
+  chaosPhase,
+  createChaosClock,
+  landChaosRule,
+  type ChaosClock,
+  type ChaosSchedule,
+} from './chaosClock'
+import {
   CATALOG_VERSION,
   cardById,
   deckCost,
@@ -31,6 +39,7 @@ export type ConstructedConfig = {
   scenario: Scenario | null
   decks: Record<Color, readonly string[]>
   deckFormat?: DeckFormat
+  chaos?: ChaosSchedule
 }
 
 export type ConstructedCommand = VariantTurn & {
@@ -51,12 +60,13 @@ export type ConstructedMatch = {
   history: string[]
   publicMoves?: PublicMove[]
   result: ConstructedOutcome | null
+  chaos?: ChaosClock
 }
 
 // The history is server-only. Clocks and absolute ply are excluded because
 // neither affects card-mode repetition; temporary expiry is relative.
 export function repetitionKey(
-  match: Pick<ConstructedMatch, 'board' | 'zones'>,
+  match: Pick<ConstructedMatch, 'board' | 'zones' | 'chaos'>,
 ): string {
   const { board, zones } = match
   return JSON.stringify([
@@ -66,7 +76,7 @@ export function repetitionKey(
     board.lastDestination[1],
     board.lastDestination[-1],
     board.slots.map((slot) => [
-      slot.instanceId,
+      slot.source === 'chaos' ? 'chaos' : slot.instanceId,
       slot.cardId,
       slot.owner,
       slot.expiresPly === null ? null : slot.expiresPly - board.ply,
@@ -77,6 +87,7 @@ export function repetitionKey(
       zones[color].discard.map((card) => card.instanceId),
       zones[color].rng,
     ]),
+    ...(match.chaos ? [chaosPhase(match.chaos, board.ply)] : []),
   ])
 }
 
@@ -114,11 +125,12 @@ export function createConstructedMatch(
 
 type BattleSetup = Pick<
   ConstructedConfig,
-  'initialFen' | 'seed' | 'scenario' | 'decks'
+  'initialFen' | 'seed' | 'scenario' | 'decks' | 'chaos'
 >
 
 function initializeBattle(config: BattleSetup): ConstructedMatch {
   const board = createVariantState(parseFen(config.initialFen), config.scenario)
+  const chaos = createChaosClock(config.chaos, config.seed)
   return adjudicate({
     board,
     zones: {
@@ -132,6 +144,7 @@ function initializeBattle(config: BattleSetup): ConstructedMatch {
     history: [],
     publicMoves: [],
     result: null,
+    ...(chaos ? { chaos } : {}),
   })
 }
 
@@ -207,21 +220,27 @@ export function applyConstructedTurn(
     zones[actor].discard.push(played)
   }
   for (const slot of resolved.retired) {
+    if (slot.source === 'chaos') continue
     zones[slot.owner].discard.push({
       instanceId: slot.instanceId,
       cardId: slot.cardId,
     })
   }
   zones[actor] = refillHand(zones[actor])
+  const landed = match.chaos
+    ? landChaosRule(resolved.state, match.chaos, zones[-actor as Color].hand)
+    : null
   return adjudicate({
     ...match,
-    board: resolved.state,
+    board: landed?.board ?? resolved.state,
+    ...(landed ? { chaos: landed.clock } : {}),
     zones,
     publicMoves: appendPublicMove(
       match.publicMoves,
       resolved.state.ply,
       actor,
       command,
+      landed?.landing,
     ),
   })
 }
@@ -232,8 +251,10 @@ export function constructedView(match: ConstructedMatch, seat: Color) {
   return {
     board: structuredClone(match.board),
     publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
-      PublicMove[] | undefined,
+      | PublicMove[]
+      | undefined,
     result: match.result ? { ...match.result } : null,
+    chaos: chaosCountdown(match.chaos, match.board.ply),
     hand: match.zones[seat].hand.map((card) => ({ ...card })),
     counts: {
       1: { hand: match.zones[1].hand.length, deck: match.zones[1].deck.length },

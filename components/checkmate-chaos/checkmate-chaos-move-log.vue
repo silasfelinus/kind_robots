@@ -21,6 +21,10 @@
           · {{ cardById(move.cardId)?.title ?? move.cardId }}</span
         >
         <span v-if="move.pawnSquare"> · Pawn at {{ move.pawnSquare }}</span>
+        <span v-if="move.chaosRule" class="block font-semibold text-primary">
+          Chaos rule for {{ move.chaosRule.owner === 1 ? 'White' : 'Black' }}:
+          {{ chaosRuleView(move.chaosRule).title }}
+        </span>
       </li>
     </ol>
   </details>
@@ -29,6 +33,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PublicMove } from '~/utils/checkmateChaos/publicMoveLog'
+import { chaosRuleView } from '~/utils/checkmateChaos/chaosClock'
 import { cardById } from '~/utils/checkmateChaos/cards'
 const props = withDefaults(defineProps<{ moves?: readonly PublicMove[] }>(), {
   moves: () => [],

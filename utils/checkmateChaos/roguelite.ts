@@ -1,6 +1,7 @@
 import { CATALOG_VERSION, STARTER_DECKS, CARDS, cardById } from './cards'
 import { CAMPAIGNS, type Encounter } from './campaigns'
 import { createPile } from './cardZones'
+import { CHAOS_TIMINGS } from './chaosClock'
 import {
   applyConstructedTurn,
   constructedView,
@@ -11,8 +12,13 @@ import {
 } from './constructedMatch'
 import type { CpuDifficulty } from './cpu'
 
-export const RUN_VERSION = 2
-export type RunVersion = 1 | typeof RUN_VERSION
+export const RUN_VERSION = 3
+export type RunVersion = 1 | 2 | typeof RUN_VERSION
+
+export function isRunVersion(value: unknown): value is RunVersion {
+  return value === 1 || value === 2 || value === RUN_VERSION
+}
+
 export const RUN_STARTER = [
   'pawn-parade',
   'horse-trade',
@@ -56,7 +62,7 @@ function world(config: SoloRunConfig) {
   const chosen = CAMPAIGNS.find((entry) => entry.id === config.worldId)
   if (
     !chosen ||
-    (config.version !== 1 && config.version !== RUN_VERSION) ||
+    !isRunVersion(config.version) ||
     config.catalogVersion !== CATALOG_VERSION ||
     !Number.isSafeInteger(config.seed)
   )
@@ -168,6 +174,7 @@ function beginBattle(run: SoloRun): SoloRun {
     initialFen: encounter.fen,
     scenario: encounter.scenario ?? null,
     seed: roundSeed(run),
+    ...(run.config.version >= 3 ? { chaos: CHAOS_TIMINGS.turns } : {}),
     decks: {
       1: run.deck,
       [-1]: enemy,

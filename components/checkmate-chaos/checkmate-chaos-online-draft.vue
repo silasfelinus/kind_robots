@@ -306,6 +306,7 @@
         <p class="shrink-0 text-sm font-bold" role="status">
           {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
         </p>
+        <CheckmateChaosRuleClock :clock="battle.chaos" :board="battle.board" />
         <div
           v-if="!orthodox"
           class="battle-hand grid shrink-0 grid-cols-3 gap-1"
@@ -500,6 +501,7 @@
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
+import CheckmateChaosRuleClock from './checkmate-chaos-rule-clock.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'

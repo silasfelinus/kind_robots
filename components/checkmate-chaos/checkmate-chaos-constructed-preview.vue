@@ -464,6 +464,11 @@
             Auto-rotate</label
           >
         </div>
+        <CheckmateChaosRuleClock
+          v-if="!preview.match.result"
+          :clock="preview.chaosClock"
+          :board="preview.match.board"
+        />
         <template v-if="!preview.match.result">
           <div
             class="battle-hand grid shrink-0 grid-cols-3 gap-1"
@@ -686,6 +691,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
+import CheckmateChaosRuleClock from './checkmate-chaos-rule-clock.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'

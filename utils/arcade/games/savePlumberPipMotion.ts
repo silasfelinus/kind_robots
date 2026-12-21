@@ -69,6 +69,9 @@ const HEROINE_SOURCES = {
     jump: [290373],
     landing: [290375],
   },
+  nova: {
+    idle: [290827],
+  },
 } as const satisfies Record<string, Sources>
 export type MotionHeroine = keyof typeof HEROINE_SOURCES
 // Only heroines whose reviewed atlas is committed under public/save-the-plumber
@@ -81,6 +84,7 @@ export const DELIVERED_MOTION_HEROINES: readonly MotionHeroine[] = [
   'odette',
   'hodan',
   'priya',
+  'nova',
 ]
 
 export const isMotionHeroine = (key: string): key is MotionHeroine =>

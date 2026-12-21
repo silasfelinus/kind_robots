@@ -1,4 +1,4 @@
-import { parseStarterPieces, type StarterPieces } from './starterCostume.ts'
+import { parseStarterPieces, type StarterPieces } from './starterCostume'
 
 export type PlayerAppearance = {
   body: 'default'

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {
   suggestCostumeSlot,
   readCostumeSelection,
-} from '../holodeck/costumeCatalog.ts'
-import { parseAppearance, defaultAppearance } from '../holodeck/playerAvatar.ts'
-import { DEFAULT_STARTER_PIECES } from '../holodeck/starterCostume.ts'
+} from '../holodeck/costumeCatalog'
+import { parseAppearance, defaultAppearance } from '../holodeck/playerAvatar'
+import { DEFAULT_STARTER_PIECES } from '../holodeck/starterCostume'
 
 test('suggests unambiguous wearable slots and does not classify scenery', () => {
   assert.equal(suggestCostumeSlot('cult_shoes_nike_sneakers'), 'footwear')

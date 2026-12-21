@@ -53,6 +53,7 @@ import { CLOUDWELL } from './savePlumberCloudwell'
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
+import { PRISM_RAIN } from './savePlumberPrismRain'
 import { SPILLWAY_BASTION } from './savePlumberSpillwayBastion'
 import {
   SIPHON_ROSE_RAILS,
@@ -515,6 +516,20 @@ export type WildwaterDef = {
     bottom: number
     rise: number
   }
+  /**
+   * Rain Splits Light (GEN2-WORLDS.md sky-4 Prism Rain): in each of `lanes`
+   * (left tile columns) raindrops become coloured platforms `width` tiles
+   * wide, `gap` rows apart, that sink `speed` pixels a tick from row `top` to
+   * row `bottom` while Wildwater lasts.
+   */
+  rainSplits?: {
+    lanes: readonly number[]
+    top: number
+    bottom: number
+    width: number
+    gap: number
+    speed: number
+  }
 }
 
 /**
@@ -567,6 +582,8 @@ export type StageDef = {
    * reaches it, then shown for the rest of the visit.
    */
   lanternValve?: true
+  /** The secret exit is hidden and unusable until every prism lock is open. */
+  prismValve?: true
   /**
    * Glowpipes (GEN2-WORLDS.md 6-2 Glowpipe Caverns): pipes from `top` to
    * `bottom` at column `col` that pulse with the crystal bridges. The `dead`
@@ -7028,9 +7045,8 @@ export const ECHO_GATES: NonNullable<StageDef['echoGates']> = [
 export const ROSE_CHAPEL_CODE = '6-c'
 
 /**
- * The map nodes whose courses GEN2-WORLDS.md gives Rose rails. Built courses
- * declare them with `roseRails`; sky-4 is still to be built and must add
- * its own, reading the saved clear through `roseRailsPowered`.
+ * The map nodes whose courses GEN2-WORLDS.md gives Rose rails, declared as
+ * `switchBlocks` and powered by the saved clear (`roseRailsPowered`).
  */
 export const ROSE_RAIL_NODES = [
   '6-2',
@@ -15853,6 +15869,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   if (code === ORCHARD_UPDRAFT.code) return ORCHARD_UPDRAFT
   if (code === CLOUDWELL.code) return CLOUDWELL
+  if (code === PRISM_RAIN.code) return PRISM_RAIN
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15903,6 +15920,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
+  PRISM_RAIN.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -15935,6 +15953,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LAMPLIGHT_RAPIDS.code,
   ORCHARD_UPDRAFT.code,
   CLOUDWELL.code,
+  PRISM_RAIN.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

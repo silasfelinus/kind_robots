@@ -574,7 +574,7 @@ const features: FeaturedExperience[] = [
     tag: 'Music game',
     category: 'play',
     route: '/play/kind-band',
-    image: '/kind-band/tab-card.webp',
+    image: '/images/kind-band/kind-band-highlight.webp',
     description:
       'Play lead triangle, or cowbell, for a packed opera house. Mind the rests.',
   },

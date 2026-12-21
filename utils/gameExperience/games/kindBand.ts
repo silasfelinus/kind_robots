@@ -7,6 +7,7 @@ export const KIND_BAND_EXPERIENCE: GameExperience = {
   introMode: 'none',
   introVersion: 1,
   loading: {
+    poster: '/images/kind-band/kind-band-splash.webp',
     heading: 'Tuning up the triangle...',
     messages: [
       'Polishing all three sides...',

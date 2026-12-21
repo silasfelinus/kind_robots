@@ -15,10 +15,7 @@
           type="button"
           class="btn btn-ghost btn-xs"
           :aria-pressed="showInventory"
-          @click="
-            showInventory = !showInventory
-            showImports = false
-          "
+          @click="toggleInventory"
         >
           {{ showInventory ? 'Rooms' : 'Inventory' }}
         </button>
@@ -27,10 +24,7 @@
           type="button"
           class="btn btn-ghost btn-xs"
           :aria-pressed="showImports"
-          @click="
-            showImports = !showImports
-            showInventory = false
-          "
+          @click="toggleImports"
         >
           {{ showImports ? 'Rooms' : 'Imported assets' }}
         </button>
@@ -311,6 +305,16 @@ const store = useHolodeckStore()
 const ready = ref(false)
 const showInventory = ref(false)
 const showImports = ref(false)
+
+function toggleInventory() {
+  showInventory.value = !showInventory.value
+  showImports.value = false
+}
+
+function toggleImports() {
+  showImports.value = !showImports.value
+  showInventory.value = false
+}
 const failedArt = ref('')
 const loadedArt = ref('')
 const loadedPickerArt = ref('')

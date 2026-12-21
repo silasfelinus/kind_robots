@@ -229,6 +229,15 @@ import {
   drawSpillwayCurtain,
 } from './savePlumberSpillwayBastion'
 import {
+  COMET_SCROLL_LIT,
+  LANTERN_COMET_NODE_ID,
+  cometBehind,
+  cometRideAt,
+  drawCometNight,
+  drawLanternComet,
+  lanternCometLetter,
+} from './savePlumberLanternComet'
+import {
   drawPrismDrop,
   prismDropAt,
   prismDropsPerLane,
@@ -781,6 +790,7 @@ type Platform = {
     | 'clock-hand'
     | 'stair'
     | 'raindrop'
+    | 'comet'
   x: number
   y: number
   w: number
@@ -804,6 +814,8 @@ type Platform = {
   stair?: { index: number; started: number }
   /** Rain Splits Light: a coloured raindrop sinking down its lane (sky-4). */
   drop?: { lane: number; index: number; started: number }
+  /** Tail Catches: how far (px) the comet has flown, once boarded (sky-5). */
+  comet?: { gone: number; launched: boolean }
   /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
   mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
@@ -2239,6 +2251,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private zipRegrab = 0
   private wokenHares: Foe[] = []
   private autoScroll: StageDef['autoScroll']
+  private cometTails: NonNullable<StageDef['cometTails']> = []
+  private cometScroll: StageDef['cometScroll']
   laundryDive: { x: number; ticks: number } | null = null
   laundryDives = 0
   laundryDodges = 0
@@ -3835,6 +3849,8 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.autoScroll = def.autoScroll
+    this.cometTails = def.cometTails ?? []
+    this.cometScroll = def.cometScroll
     this.laundryDive = null
     this.laundryDives = 0
     this.laundryDodges = 0
@@ -4879,8 +4895,31 @@ export class PlumberRun implements ArcadeGameInstance {
     return !!rush && this.neonRushActive && col >= rush.from && col <= rush.to
   }
 
+  /** The comet tail that lights the signs in column `col`, if any (sky-5). */
+  private cometTailAt(col: number) {
+    return this.cometTails.find((tail) => col >= tail.from && col <= tail.to)
+  }
+
+  /**
+   * How far (px) column `col` is from going dark behind the Test's view, or
+   * null outside its signs. The signs wait lit until the run starts.
+   */
+  private cometScrollLeft(col: number): number | null {
+    const signs = this.cometScroll
+    if (!signs || col < signs.from || col > signs.to) return null
+    if (this.scrollRail === null) return COMET_SCROLL_LIT.to
+    const at = col * TILE + TILE / 2 - this.scrollRail
+    return at > COMET_SCROLL_LIT.to
+      ? 0
+      : Math.max(0, at - COMET_SCROLL_LIT.from)
+  }
+
   /** Whether the crystal bridge in column `col` stands at tick `t`. */
   bridgeLitAt(col: number, t: number): boolean {
+    const tail = this.cometTailAt(col)
+    if (tail) return cometBehind(tail, col, t, TILE) < tail.length
+    const scroll = this.cometScrollLeft(col)
+    if (scroll !== null) return scroll > 0
     if (this.inNeonRush(col)) return this.neonRushLit(col, t)
     const beat = this.wildwater?.blackoutBeat
     if (beat && this.blackoutActive && col >= beat.from && col <= beat.to)
@@ -4917,6 +4956,14 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Ticks of light left for the bridge in column `col` (Blackout Beat aware). */
   private bridgeLeftAt(col: number): number {
+    const tail = this.cometTailAt(col)
+    if (tail) {
+      const behind = cometBehind(tail, col, this.tick, TILE)
+      return Math.max(0, Math.ceil((tail.length - behind) / tail.speed))
+    }
+    const scroll = this.cometScrollLeft(col)
+    if (scroll !== null)
+      return Math.ceil(scroll / (this.autoScroll?.speed ?? 1))
     if (this.inNeonRush(col)) {
       const behind = this.neonRushBehind(col, this.tick)
       return behind < NEON_RUSH_LIT
@@ -6234,6 +6281,14 @@ export class PlumberRun implements ArcadeGameInstance {
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
+      if (p.comet) {
+        if (!p.comet.launched && this.riding === p) {
+          p.comet.launched = true
+          playPlumberCue(this.sound, 'tailwind')
+        }
+        if (p.comet.launched)
+          p.comet.gone += this.wildwater?.cometRide?.speed ?? 0
+      }
       if (p.kind === 'cup') {
         const surface = this.teaSurface()
         if (surface !== null) p.y = surface - TEA_CUP_RIM
@@ -6966,7 +7021,9 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.specialCooldown) this.specialCooldown--
     const hero = this.hero
     if (this.riding) {
-      this.moveX(hero, HALF, TALL, this.riding.dx)
+      // The comet carries her under its beams at her ducking height.
+      if (this.riding.comet) this.heroMoveX(this.riding.dx)
+      else this.moveX(hero, HALF, TALL, this.riding.dx)
       hero.y += this.riding.dy
     }
     const usedMount = this.updateGurgle(keys)
@@ -11167,6 +11224,20 @@ export class PlumberRun implements ArcadeGameInstance {
           stair: { index, started: this.tick },
         })
     if (wild.rainSplits) this.splitRain(wild.rainSplits)
+    if (wild.cometRide) {
+      const at = cometRideAt(wild.cometRide.path, 0, TILE)
+      this.platforms.push({
+        kind: 'comet',
+        ...at,
+        w: wild.cometRide.width * TILE,
+        baseX: at.x,
+        baseY: at.y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+        comet: { gone: 0, launched: false },
+      })
+    }
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.hushBreaks) this.breakHush(wild.hushBreaks)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
@@ -11734,14 +11805,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.platforms = this.platforms.filter((p) => p.kind !== 'cup')
     }
     this.settleInnFurniture()
-    if (this.platforms.some((p) => p.stair || p.drop)) {
+    if (this.platforms.some((p) => p.stair || p.drop || p.comet)) {
       // Backflow: the uphill steps drain back into the spillway. Rain Splits
-      // Light: the coloured drops are rain again.
-      if (this.riding?.stair || this.riding?.drop) {
+      // Light: the coloured drops are rain again. Tail Catches: the comet goes.
+      if (this.riding?.stair || this.riding?.drop || this.riding?.comet) {
         this.riding = null
         this.ground = false
       }
-      this.platforms = this.platforms.filter((p) => !p.stair && !p.drop)
+      this.platforms = this.platforms.filter(
+        (p) => !p.stair && !p.drop && !p.comet,
+      )
     }
     this.settleHush()
     if (this.wokenHares.length) {
@@ -16064,6 +16137,8 @@ export class PlumberRun implements ArcadeGameInstance {
           TILE,
       }
     }
+    const comet = p.comet && this.wildwater?.cometRide
+    if (comet) return cometRideAt(comet.path, p.comet!.gone, TILE)
     const split = p.drop && this.wildwater?.rainSplits
     if (split) {
       const { lane, index, started } = p.drop!
@@ -18483,6 +18558,7 @@ export class PlumberRun implements ArcadeGameInstance {
     wash.addColorStop(1, 'rgba(255, 236, 214, 0.22)')
     g.fillStyle = wash
     g.fillRect(0, 0, W, H)
+    if (this.cometScroll) drawCometNight(g, W, H, this.camera, this.tick)
     if (this.highContrast) {
       g.fillStyle = 'rgba(0, 0, 0, 0.65)'
       g.fillRect(0, 0, W, H)
@@ -21481,10 +21557,13 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = '#f3e4a2'
           g.fillRect(x + 3, y + 1, 3, 2)
         } else if (s === SOLID_BRIDGE) {
-          const letter =
-            this.stage.code === '7-1' && !this.customLevel
+          const letter = this.customLevel
+            ? undefined
+            : this.stage.code === '7-1'
               ? neonSignLetter(col, row)
-              : undefined
+              : this.stage.code === LANTERN_COMET_NODE_ID
+                ? lanternCometLetter(col, row)
+                : undefined
           if (letter) {
             // The sign's lit and dark appearances share the actual collision
             // clock; a dim outline is never drawn as a solid standing surface.
@@ -22032,6 +22111,26 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(endX, endY)
         g.stroke()
       }
+    }
+  }
+
+  /** Lantern Comet: each pass over the signs, and the one that leads the Test. */
+  private renderComets(g: CanvasRenderingContext2D) {
+    const y = this.cameraY + 64
+    for (const tail of this.cometTails) {
+      const left = tail.from * TILE
+      const right = (tail.to + 1) * TILE
+      for (
+        let head = left + ((tail.speed * this.tick) % tail.spacing);
+        head < right + tail.length;
+        head += tail.spacing
+      )
+        if (head > this.camera - 30 && head < this.camera + W + tail.length)
+          drawLanternComet(g, head, y, tail.length, this.tick)
+    }
+    if (this.cometScroll && this.scrollRail !== null) {
+      const { head, from } = COMET_SCROLL_LIT
+      drawLanternComet(g, this.scrollRail + head, y, head - from, this.tick)
     }
   }
 
@@ -22632,6 +22731,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     this.renderOrchardTrack(g)
     this.renderMillWheels(g)
+    this.renderComets(g)
     this.renderLightningRods(g)
     this.renderEchoBells(g)
     this.renderSkipRopes(g)
@@ -22703,6 +22803,12 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.stair) {
         drawBackflowStep(g, p.x, p.y, p.w, this.tick)
+        continue
+      }
+      if (p.comet) {
+        drawLanternComet(g, p.x + p.w - 8, p.y + 10, p.w + 60, this.tick)
+        g.fillStyle = '#fff3c4'
+        g.fillRect(p.x, p.y, p.w, 3)
         continue
       }
       if (p.drop) {

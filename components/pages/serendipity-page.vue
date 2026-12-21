@@ -85,6 +85,14 @@
             type="button"
             class="serendipity-main-button btn btn-ghost justify-start"
             aria-haspopup="dialog"
+            @click="openPopup('research')"
+          >
+            Search news sources
+          </button>
+          <button
+            type="button"
+            class="serendipity-main-button btn btn-ghost justify-start"
+            aria-haspopup="dialog"
             @click="openPopup('effects')"
           >
             Effects
@@ -1662,6 +1670,11 @@
         >
           <SerendipityVoiceProfiles :key="user.user?.id" />
         </div>
+        <SerendipityNewsResearch
+          v-else-if="popup === 'research'"
+          :key="user.user?.id"
+          class="min-h-0 flex-1"
+        />
         <div
           v-else-if="popup === 'effects'"
           class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
@@ -1886,6 +1899,7 @@ const popupTitles = {
   gallery: 'Partner gallery',
   voices: 'Voice settings',
   effects: 'Effects',
+  research: 'Search news sources',
 } as const
 type Popup = keyof typeof popupTitles
 const popup = ref<Popup | null>(null)

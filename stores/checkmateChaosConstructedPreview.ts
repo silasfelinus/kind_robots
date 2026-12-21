@@ -52,6 +52,10 @@ import {
   type DeckFormat,
 } from '~/utils/checkmateChaos/cards'
 import {
+  CHAOS_SCHEDULE,
+  chaosCountdown,
+} from '~/utils/checkmateChaos/chaosClock'
+import {
   initialPosition,
   moveKey,
   toFen,
@@ -143,6 +147,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         opponent.value === 'cpu' &&
         match.value.board.position.t === -1,
       ),
+    )
+    const chaosClock = computed(() =>
+      chaosCountdown(match.value?.chaos, match.value?.board.ply ?? 0),
     )
     const handoff = ref(false)
     const localResigned = ref<Color | undefined>(undefined)
@@ -422,11 +429,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       const seed = Math.floor(Math.random() * 0x100000000)
       reset()
       if (journal.mode === 'constructed') {
-        const config = { ...journal.config, seed }
+        const config = { ...journal.config, seed, chaos: CHAOS_SCHEDULE }
         match.value = createConstructedMatch(config)
         localJournal = { ...journal, config, commands: [] }
       } else {
-        const config = { ...journal.config, seed }
+        const config = { ...journal.config, seed, chaos: CHAOS_SCHEDULE }
         match.value = createSharedMatch(config)
         localJournal = { ...journal, config, commands: [] }
       }
@@ -758,6 +765,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         initialFen: toFen(initialPosition('classic')),
         seed: Math.floor(Math.random() * 0x100000000),
         scenario: null,
+        chaos: CHAOS_SCHEDULE,
       }
       if (mode.value === 'shared') {
         const sharedConfig = {
@@ -1005,6 +1013,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       opponent,
       difficulty,
       cpuTurn,
+      chaosClock,
       cpuBusy,
       handSlots,
       runCpu,

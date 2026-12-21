@@ -16,7 +16,7 @@ import { chooseConstructedCpuTurn } from './cpu'
 import {
   applySoloRunCommand,
   runDifficulty,
-  RUN_VERSION,
+  isRunVersion,
   startSoloRun,
   type SoloRun,
   type SoloRunCommand,
@@ -201,7 +201,7 @@ export function verifyRunJournal(text: unknown): VerifiedPlay {
   const config = raw.config as Record<string, unknown> | undefined
   if (
     !config ||
-    (config.version !== 1 && config.version !== RUN_VERSION) ||
+    !isRunVersion(config.version) ||
     config.catalogVersion !== CATALOG_VERSION ||
     typeof config.worldId !== 'string' ||
     !Number.isSafeInteger(config.seed) ||
@@ -210,7 +210,7 @@ export function verifyRunJournal(text: unknown): VerifiedPlay {
   )
     throw new Error('Incompatible run journal')
   let run: SoloRun = startSoloRun({
-    version: config.version as SoloRun['config']['version'],
+    version: config.version,
     catalogVersion: CATALOG_VERSION,
     worldId: config.worldId,
     seed: config.seed as number,

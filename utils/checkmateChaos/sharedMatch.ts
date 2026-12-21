@@ -1,4 +1,12 @@
 import { appendPublicMove, type PublicMove } from './publicMoveLog'
+import {
+  chaosCountdown,
+  chaosPhase,
+  createChaosClock,
+  landChaosRule,
+  type ChaosClock,
+  type ChaosSchedule,
+} from './chaosClock'
 import { CATALOG_VERSION, cardById } from './cards'
 import { appendDiscard, createPile, drawOne, type CardPile } from './cardZones'
 import { parseFen, toFen } from './chess'
@@ -67,6 +75,7 @@ export type SharedConfig = {
   initialFen: string
   seed: number
   scenario: Scenario | null
+  chaos?: ChaosSchedule
 }
 
 export type SharedRow = [
@@ -89,6 +98,7 @@ export type SharedMatch = {
   history: string[]
   publicMoves?: PublicMove[]
   result: SharedOutcome | null
+  chaos?: ChaosClock
 }
 
 function visibleCards(row: SharedRow): CardInstance[] {
@@ -96,7 +106,7 @@ function visibleCards(row: SharedRow): CardInstance[] {
 }
 
 export function sharedRepetitionKey(
-  match: Pick<SharedMatch, 'board' | 'row' | 'pile'>,
+  match: Pick<SharedMatch, 'board' | 'row' | 'pile' | 'chaos'>,
 ): string {
   const { board, row, pile } = match
   return JSON.stringify([
@@ -106,7 +116,7 @@ export function sharedRepetitionKey(
     board.lastDestination[1],
     board.lastDestination[-1],
     board.slots.map((slot) => [
-      slot.instanceId,
+      slot.source === 'chaos' ? 'chaos' : slot.instanceId,
       slot.cardId,
       slot.owner,
       slot.expiresPly === null ? null : slot.expiresPly - board.ply,
@@ -115,6 +125,7 @@ export function sharedRepetitionKey(
     pile.deck.map((card) => card.instanceId),
     pile.discard.map((card) => card.instanceId),
     pile.rng,
+    ...(match.chaos ? [chaosPhase(match.chaos, board.ply)] : []),
   ])
 }
 
@@ -152,6 +163,7 @@ export function createSharedMatch(config: SharedConfig): SharedMatch {
     row[index] = drawn.card
     pile = drawn.pile
   }
+  const chaos = createChaosClock(config.chaos, config.seed)
   return adjudicate({
     board: createVariantState(parseFen(config.initialFen), config.scenario),
     row,
@@ -159,6 +171,7 @@ export function createSharedMatch(config: SharedConfig): SharedMatch {
     history: [],
     publicMoves: [],
     result: null,
+    ...(chaos ? { chaos } : {}),
   })
 }
 
@@ -188,7 +201,9 @@ export function applySharedTurn(
   const resolved = resolveVariantTurn(match.board, command)
   let pile = appendDiscard(
     match.pile,
-    resolved.retired.map(({ instanceId, cardId }) => ({ instanceId, cardId })),
+    resolved.retired
+      .filter((slot) => slot.source !== 'chaos')
+      .map(({ instanceId, cardId }) => ({ instanceId, cardId })),
   )
   const row: SharedRow = [...match.row]
   if (instance) {
@@ -199,9 +214,13 @@ export function applySharedTurn(
     row[index] = drawn.card
     pile = drawn.pile
   }
+  const landed = match.chaos
+    ? landChaosRule(resolved.state, match.chaos, visibleCards(row))
+    : null
   return adjudicate({
     ...match,
-    board: resolved.state,
+    board: landed?.board ?? resolved.state,
+    ...(landed ? { chaos: landed.clock } : {}),
     row,
     pile,
     publicMoves: appendPublicMove(
@@ -209,6 +228,7 @@ export function applySharedTurn(
       resolved.state.ply,
       match.board.position.t as 1 | -1,
       command,
+      landed?.landing,
     ),
   })
 }
@@ -228,6 +248,7 @@ export function sharedView(match: SharedMatch) {
     publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
       PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
+    chaos: chaosCountdown(match.chaos, match.board.ply),
     row: match.row.map((card) => (card ? { ...card } : null)),
     deckCount: match.pile.deck.length,
     discard: match.pile.discard.map((card) => ({ ...card })),

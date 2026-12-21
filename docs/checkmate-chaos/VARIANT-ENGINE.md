@@ -55,6 +55,24 @@ individual card fixtures remain to be integrated; this is not the final
 match-state adapter. Structural target generation shares the board resolver's
 requirements; changes to targeting arity must update the generator and tests.
 
+## Chaos clock
+
+Constructed, Shared, draft and solo-run battles freeze a chaos schedule in
+their config: `every` (plies between landings), `swapEvery` (landings before
+the other player receives them, White first) and `keep` (landed rules held per
+player). `CHAOS_SCHEDULE` in chaosClock.ts is the live default; matches without
+one, including any started before the clock existed, never land rules. Solo
+runs use it from run version 3.
+
+The match adapter lands a rule once, after a complete legal turn, so a landing
+never changes which turns are legal. A seeded order picks the first rule that
+affects a piece in play, duplicates no active rule key, leaves the player who
+just moved out of check and does not end the game; otherwise nothing lands.
+Landed rules live in `board.slots` with `source: 'chaos'`: movement, checks,
+CPU scoring and retirement cards see them, but they use no card slot, cannot
+be replaced by a card and never enter a discard pile. Player views expose only
+the countdown and next owner, never the seed or upcoming rule.
+
 ## Constructed match state and replay
 
 The pure constructed-match adapter freezes initial FEN, scenario, catalog

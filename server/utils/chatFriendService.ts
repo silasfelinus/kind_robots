@@ -9,7 +9,11 @@
 import type { H3Event } from 'h3'
 import prisma from './prisma'
 import { requireVoiceSettingUser } from './characterVoiceSettings'
-import { visibilityWhere, viewerShowsMature } from './contentAccess'
+import {
+  visibilityWhere,
+  viewerShowsMature,
+  type MaturityUser,
+} from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
 import { recallForPrompt } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
@@ -579,7 +583,7 @@ export async function syncThreadReplies(threadId: number) {
  * content; everyone else uses the standard model.
  */
 export async function chatFriendModel(
-  auth: ChatAuth,
+  auth: { user: MaturityUser },
   ref: { botId: number | null; characterId: number | null },
 ): Promise<string | null> {
   const eligible = viewerShowsMature(auth.user)

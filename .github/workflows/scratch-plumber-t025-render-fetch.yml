@@ -20,7 +20,9 @@ jobs:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           OUT: ${{ runner.temp }}/renders
           IDS: >-
-            290827 290828 290829 290830 290831
+            290827
+          JOBS: >-
+            84480 84485 84489 84490 84496 84497 84500 84510 84516 84517 84700 84701
         run: |
           mkdir -p "$OUT"
           cat > /tmp/fetch.mjs <<'JS'
@@ -36,6 +38,14 @@ jobs:
             await writeFile(`${process.env.OUT}/${id}.${ext}`, buf)
             console.log(id, ext, buf.length)
           }
+          const jobs = []
+          for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
+            const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
+            const j = r.ok ? (await r.json()).data?.job ?? {} : {}
+            jobs.push({ id, http: r.status, status: j.status, createdAt: j.createdAt, updatedAt: j.updatedAt, startedAt: j.startedAt, error: j.error ?? j.errorMessage ?? null, attempts: j.attempts, model: j.model ?? j.engine })
+          }
+          const st = await fetch('https://kindrobots.org/api/art/queue/stats', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
+          await writeFile(`${process.env.OUT}/jobs.json`, JSON.stringify({ jobs, stats: st.ok ? await st.json() : st.status }, null, 2))
           JS
           node /tmp/fetch.mjs
       - name: Push to scratch output branch

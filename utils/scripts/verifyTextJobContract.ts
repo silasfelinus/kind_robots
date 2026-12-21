@@ -1,6 +1,13 @@
 // Contract test for the durable private TextJob contract (text-generation/t-016).
 // Pure: no DATABASE_URL, no network. Run: npm run test:text-job-contract
 import assert from 'node:assert/strict'
+import {
+  belongsToCompanionThread,
+  companionProgressResult,
+  readCompanionProgress,
+  streamsCompanionText,
+} from '../../server/utils/companionTextProgress'
+import { partnerActivity } from '../chatFriend'
 import { readFileSync } from 'node:fs'
 import {
   TEXT_JOB_LEASE_MS,
@@ -493,7 +500,7 @@ rejects(
 )
 
 // Public view never exposes the lease token and parses stored JSON.
-const view = publicTextJob({
+const storedJob = {
   id: 1,
   createdAt: now,
   updatedAt: now,
@@ -516,11 +523,65 @@ const view = publicTextJob({
   error: null,
   finishedAt: now,
   ...({ leaseToken: token, request: '{}' } as object),
-} as Parameters<typeof publicTextJob>[0])
+} as Parameters<typeof publicTextJob>[0]
+const view = publicTextJob(storedJob)
 assert.equal('leaseToken' in view, false)
 assert.equal('request' in view, false)
 assert.deepEqual(view.result, done.result)
 assert.equal(view.provenance, null)
+
+// Live companion progress is never a result and exists only on a current lease.
+const progressJob = {
+  ...storedJob,
+  status: 'CLAIMED',
+  idempotencyKey: 'chat-friend:21:46:1766020000',
+  leaseExpiresAt: new Date(now.getTime() + 1000),
+  result: null,
+}
+const progressResult = companionProgressResult(
+  progressJob,
+  '<think>private reasoning</think>Just a few words',
+)
+assert.equal(streamsCompanionText(progressJob), true)
+assert.equal(streamsCompanionText({ ...progressJob, provider: 'comfy' }), false)
+assert.equal(
+  streamsCompanionText({ ...progressJob, idempotencyKey: 'batch:test' }),
+  false,
+)
+assert.equal(companionProgressResult(progressJob, 'x'.repeat(8193)), null)
+assert.equal(
+  companionProgressResult(progressJob, '<think>incomplete'),
+  '{"companionText":""}',
+)
+assert.equal(
+  companionProgressResult(progressJob, 'first<thi'),
+  '{"companionText":"first"}',
+)
+const streamingJob = { ...progressJob, result: progressResult }
+assert.equal(readCompanionProgress(streamingJob, now), 'Just a few words')
+assert.equal(
+  readCompanionProgress({ ...streamingJob, leaseExpiresAt: now }, now),
+  null,
+)
+assert.equal(
+  readCompanionProgress({ ...streamingJob, status: 'PENDING' }, now),
+  null,
+)
+assert.equal(
+  readCompanionProgress({ ...streamingJob, cancelRequestedAt: now }, now),
+  null,
+)
+assert.equal(
+  readCompanionProgress({ ...streamingJob, deadlineAt: now }, now),
+  null,
+)
+assert.equal(publicTextJob(streamingJob).result, null)
+assert.equal(belongsToCompanionThread(streamingJob, 21, 3), true)
+assert.equal(belongsToCompanionThread(streamingJob, 21, 4), false)
+assert.equal(belongsToCompanionThread(streamingJob, 2, 3), false)
+assert.equal(partnerActivity('READ', false), 'seen')
+assert.equal(partnerActivity('READ', false, true), 'typing')
+assert.equal(partnerActivity('DELIVERED', false, true), 'delivered')
 
 // Ollama adapter reuses the shared payload/parse dialect.
 const ollamaRequest = buildOllamaTextJobRequest({

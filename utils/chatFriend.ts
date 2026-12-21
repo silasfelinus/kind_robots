@@ -48,7 +48,7 @@ export const CHAT_EXPRESSIONS = [
 ] as const
 export type ChatExpression = (typeof CHAT_EXPRESSIONS)[number]
 
-export type PartnerActivity = 'idle' | 'delivered' | 'busy' | 'typing'
+export type PartnerActivity = 'idle' | 'delivered' | 'busy' | 'seen' | 'typing'
 
 export type ChatPartnerCard = {
   kind: ChatPartnerKind
@@ -106,8 +106,9 @@ export function receiptFromJob(jobStatus: string): ChatMessageStatus {
 export function partnerActivity(
   waiting: ChatMessageStatus | null,
   artBusy: boolean,
+  writing = false,
 ): PartnerActivity {
-  if (waiting === 'READ') return 'typing'
+  if (waiting === 'READ') return writing ? 'typing' : 'seen'
   if (waiting === 'DELIVERED') return artBusy ? 'busy' : 'delivered'
   return 'idle'
 }

@@ -611,7 +611,7 @@ export function publicTextJob(job: {
     leaseExpiresAt: job.leaseExpiresAt,
     heartbeatAt: job.heartbeatAt,
     cancelRequestedAt: job.cancelRequestedAt,
-    result: parse(job.result),
+    result: job.status === 'DONE' ? parse(job.result) : null,
     provenance: parse(job.provenance),
     error: job.error,
     finishedAt: job.finishedAt,

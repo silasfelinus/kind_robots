@@ -8,7 +8,7 @@
 // Serendipity encounters: deal a chance encounter or a crossover, pass on
 // one for the next ("Next"), keep one, and follow a drifting chat when
 // someone new walks in.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
@@ -62,6 +62,8 @@ type PartnerShelves = {
   bots: ChatPartnerCard[]
   narrators: ChatPartnerCard[]
   characters: ChatPartnerCard[]
+  page: number
+  hasNext: boolean
 }
 
 type ThreadDetail = {
@@ -86,6 +88,7 @@ type ThreadDetail = {
   messages: ChatFriendMessage[]
   activity: PartnerActivity
   awayLine: string | null
+  previewText?: string
   canEditAwayLines: boolean
   awayLines: string[]
   canDrawAvatar?: boolean
@@ -99,7 +102,8 @@ type ThreadDetail = {
   }
 }
 
-const FAST_POLL_MS = 2500
+const FAST_POLL_MS = 2000
+const STREAM_POLL_MS = 1000
 const SLOW_POLL_MS = 9000
 
 export const useChatFriendStore = defineStore('chatFriend', () => {
@@ -116,6 +120,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const browseSource = ref<ChatPartnerSource>('character')
   const browseSearch = ref('')
   const browseResults = ref<ChatPartnerCard[]>([])
+  const browsePage = ref(1)
+  const browseHasNext = ref(false)
   const browsing = ref(false)
   const savingFresh = ref(false)
   const avatarBusy = ref(false)
@@ -262,18 +268,30 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  function resetBrowse() {
+    browseGeneration++
+    browseResults.value = []
+    browsePage.value = 1
+    browseHasNext.value = false
+    browsing.value = false
+  }
+
   async function browsePartners(
     source: ChatPartnerSource,
     search: string,
     mode: ChatCompanionMode,
+    page = 1,
   ) {
-    if (!allowed.value) return
+    if (!allowed.value || page < 1) return
+    const changed =
+      browseSource.value !== source || browseSearch.value !== search
+    if (changed) resetBrowse()
     const generation = ++browseGeneration
     browseSource.value = source
     browseSearch.value = search
     browsing.value = true
     try {
-      const params = new URLSearchParams({ source, mode })
+      const params = new URLSearchParams({ source, mode, page: String(page) })
       if (search.trim()) params.set('q', search.trim())
       const response = await performFetch<PartnerShelves>(
         '/api/chat-threads/partners?' + params.toString(),
@@ -290,7 +308,14 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
           : source === 'narrator'
             ? 'narrators'
             : 'characters'
-      browseResults.value = response.data[shelf]
+      if (response.data.page !== page) return
+      browseResults.value = [
+        ...new Map(
+          response.data[shelf].map((card) => [card.key, card]),
+        ).values(),
+      ]
+      browsePage.value = response.data.page
+      browseHasNext.value = response.data.hasNext
     } finally {
       if (generation === browseGeneration) browsing.value = false
     }
@@ -401,7 +426,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       () => {
         void refreshActive()
       },
-      waiting ? FAST_POLL_MS : SLOW_POLL_MS,
+      active.value.activity === 'typing'
+        ? STREAM_POLL_MS
+        : waiting
+          ? FAST_POLL_MS
+          : SLOW_POLL_MS,
     )
   }
 
@@ -689,6 +718,23 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return true
   }
 
+  watch(
+    () => [
+      user.user?.id,
+      allowed.value,
+      user.showMature,
+      user.isMaturityRestricted,
+    ],
+    () => {
+      resetBrowse()
+      closeThread()
+      threads.value = []
+      presets.value = []
+      characters.value = []
+    },
+    { flush: 'sync' },
+  )
+
   return {
     allowed,
     enabled,
@@ -701,6 +747,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     browseSource,
     browseSearch,
     browseResults,
+    browsePage,
+    browseHasNext,
     browsing,
     savingFresh,
     avatarBusy,
@@ -724,6 +772,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     setEnabled,
     fetchThreads,
     fetchPartners,
+    resetBrowse,
     browsePartners,
     createFreshPartner,
     requestAvatar,

@@ -87,6 +87,29 @@
           </button>
         </div>
       </div>
+      <nav
+        v-if="chat.browsePage > 1 || chat.browseHasNext"
+        class="flex shrink-0 items-center justify-between gap-2"
+        aria-label="Partner pages"
+      >
+        <button
+          type="button"
+          class="btn min-h-11"
+          :disabled="chat.browsing || chat.browsePage <= 1"
+          @click="load(chat.browsePage - 1)"
+        >
+          Previous
+        </button>
+        <span class="text-sm" role="status">Page {{ chat.browsePage }}</span>
+        <button
+          type="button"
+          class="btn min-h-11"
+          :disabled="chat.browsing || !chat.browseHasNext"
+          @click="load(chat.browsePage + 1)"
+        >
+          Next
+        </button>
+      </nav>
     </template>
 
     <form
@@ -179,7 +202,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import type { ChatPartnerCard } from '@/utils/chatFriend'
 import {
@@ -223,16 +246,23 @@ const fresh = reactive({
 })
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
+onBeforeUnmount(() => {
+  if (searchTimer) clearTimeout(searchTimer)
+  chat.resetBrowse()
+})
+
 const activeTab = computed(
   () => tabs.find((tab) => tab.key === pane.value) ?? tabs[0]!,
 )
 
-function load() {
+function load(page = 1) {
   if (pane.value === 'fresh') return
-  void chat.browsePartners(pane.value, search.value, props.mode)
+  void chat.browsePartners(pane.value, search.value, props.mode, page)
 }
 
 function choose(next: Pane) {
+  if (searchTimer) clearTimeout(searchTimer)
+  chat.resetBrowse()
   pane.value = next
   search.value = ''
   chat.error = ''
@@ -241,7 +271,8 @@ function choose(next: Pane) {
 
 function onSearch() {
   if (searchTimer) clearTimeout(searchTimer)
-  searchTimer = setTimeout(load, 300)
+  chat.resetBrowse()
+  searchTimer = setTimeout(() => load(), 300)
 }
 
 async function pick(card: ChatPartnerCard) {
@@ -268,6 +299,7 @@ watch(
   () => props.mode,
   (mode) => {
     fresh.mature = mode === 'mature'
+    chat.resetBrowse()
     load()
   },
 )

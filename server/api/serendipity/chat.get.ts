@@ -9,6 +9,7 @@ import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
+import { readCompanionProgress } from '@/server/utils/companionTextProgress'
 import { publicTextJob } from '@/server/utils/textJobContract'
 import {
   SERENDIPITY_CHAT_PREFIX,
@@ -46,7 +47,12 @@ export default defineEventHandler(async (event) => {
         job.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX))
     )
       throw createError({ statusCode: 404, message: 'Chat receipt not found.' })
-    return { success: true, data: { job: publicTextJob(job) } }
+    return {
+      success: true,
+      data: {
+        job: { ...publicTextJob(job), preview: readCompanionProgress(job) },
+      },
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

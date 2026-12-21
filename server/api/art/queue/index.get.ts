@@ -64,6 +64,36 @@ export default defineEventHandler(async (event) => {
       where.projectSlug = projectSlug
     }
 
+    if (status === 'DONE' && query.view === 'gallery') {
+      const pageSize = 100
+      const page = Math.min(positiveInteger(query.page, 1), 100000)
+      const rows = await prisma.artJob.findMany({
+        where,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize + 1,
+        select: { id: true },
+      })
+      const ids = rows.slice(0, pageSize).map((row) => row.id)
+      const records = ids.length
+        ? await prisma.artJob.findMany({
+            where: { AND: [where, { id: { in: ids } }] },
+          })
+        : []
+      const byId = new Map(records.map((record) => [record.id, record]))
+      const jobs = await applyCurrentArtImageState(
+        ids.flatMap((id) => {
+          const record = byId.get(id)
+          return record ? [decodeArtJobPayload(record)] : []
+        }),
+      )
+      return {
+        success: true,
+        data: { jobs, hasNextPage: rows.length > pageSize },
+        statusCode: 200,
+      }
+    }
+
     const requestedPageSize = positiveInteger(
       query.pageSize ?? query.limit,
       DEFAULT_PAGE_SIZE,

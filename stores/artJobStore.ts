@@ -13,7 +13,11 @@ import {
 } from '~/utils/artJobFields'
 
 export type ArtJobStatus =
-  'PENDING' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED'
+  | 'PENDING'
+  | 'RUNNING'
+  | 'DONE'
+  | 'FAILED'
+  | 'CANCELLED'
 
 export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 
@@ -509,14 +513,14 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     const params = new URLSearchParams({
       status: 'DONE',
       page: String(page),
-      pageSize: '12',
+      view: 'gallery',
     })
     if (state.jobMaturityFilter !== 'all')
       params.set('maturity', state.jobMaturityFilter)
 
     const res = await performFetch<{
       jobs: ArtJobRecord[]
-      pagination: ArtJobPagination
+      hasNextPage: boolean
     }>(`/api/art/queue?${params.toString()}`)
     if (!res.success || !res.data) throw new Error('Failed to load Done jobs.')
     cachePublicImageUrls(res.data.jobs)

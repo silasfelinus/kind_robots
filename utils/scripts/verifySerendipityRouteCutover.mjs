@@ -199,7 +199,7 @@ assert.match(todoRead, /await requireApiUser\(event\)/)
 assert.match(todoRead, /auth\.kind !== 'jwt'/)
 assert.match(
   todoRead,
-  /where = \{ userId: auth\.user\.id, status: 'OPEN' as const \}/,
+  /where = \{\s*userId: auth\.user\.id,\s*status: 'OPEN' as const,\s*category: personalTaskCategory\(kind\),/,
 )
 assert.match(todoRead, /private, no-store/)
 assert.match(todoRead, /take: 20/)
@@ -209,7 +209,7 @@ assert.match(todoRead, /prisma\.todo\.count\(\{ where \}\)/)
 assert.match(todoRead, /!auth\.isAdmin && !userHasRole\(auth\.user, 'FAMILY'\)/)
 assert.doesNotMatch(
   todoRead,
-  /getQuery|readBody|\$queryRaw|\.create\(|\.update\(|\.delete\(/,
+  /readBody|\$queryRaw|\.create\(|\.update\(|\.delete\(/,
 )
 
 assert.match(
@@ -252,7 +252,7 @@ assert.match(workerDone, /status: 'OPEN'/)
 
 assert.match(
   todoRead,
-  /dispatchEnabled:\s*process\.env\.SERENDIPITY_AGENT_DISPATCH_ENABLED === 'true'/,
+  /dispatchEnabled:\s*kind === 'agent' &&\s*process\.env\.SERENDIPITY_AGENT_DISPATCH_ENABLED === 'true'/,
 )
 assert.match(
   agentStore,
@@ -578,7 +578,7 @@ const stageRoute = fs.readFileSync(
 const stageStore = fs.readFileSync('stores/serendipityStageArtStore.ts', 'utf8')
 assert.match(component, /serendipity-stage-grid/)
 assert.match(component, /activePanel === 'settings'/)
-assert.match(component, /const activePanel = ref<[^\n]+>\('chat'\)/)
+assert.match(component, /const activePanel = ref<[^\n]+>\('front'\)/)
 assert.match(component, /chat\.canUseMature && chat\.mode === 'mature'/)
 for (const asset of [
   'observatoryWide',

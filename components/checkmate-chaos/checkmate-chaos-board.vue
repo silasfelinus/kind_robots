@@ -3,7 +3,10 @@
     class="chaos-board"
     :class="[
       'chaos-world-' + settings.preferences.board,
-      { 'chaos-board-rimmed': settings.preferences.coordinates },
+      {
+        'chaos-board-rimmed': settings.preferences.coordinates,
+        'chaos-board-textured': settings.textured,
+      },
     ]"
     :style="settings.style"
     role="group"
@@ -31,9 +34,14 @@
     <div class="chaos-grid" :style="settings.surface">
       <component
         :is="display ? 'span' : 'button'"
-        v-for="square in squares"
+        v-for="(square, index) in squares"
         :key="square"
         :type="display ? undefined : 'button'"
+        :style="{
+          '--chaos-col': index % 8,
+          '--chaos-row': index >> 3,
+          zIndex: (index >> 3) + 1,
+        }"
         class="chaos-square"
         :class="{
           'chaos-square-dark': ((square >> 4) + (square & 7)) % 2 === 1,
@@ -138,7 +146,6 @@ function pieceClass(piece: string) {
   container-type: size;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
-  overflow: hidden;
   border-radius: 0.6cqmin;
   box-shadow:
     0 0 0 0.45cqmin var(--chaos-edge, #b68f53),
@@ -200,9 +207,21 @@ button.chaos-square:not(:disabled) {
   cursor: pointer;
 }
 button.chaos-square:focus-visible {
-  z-index: 2;
+  z-index: 10 !important;
   outline: 0.5cqmin solid var(--chaos-selected, #f3c44d);
   outline-offset: -0.5cqmin;
+}
+.chaos-square:nth-child(1) {
+  border-top-left-radius: 0.6cqmin;
+}
+.chaos-square:nth-child(8) {
+  border-top-right-radius: 0.6cqmin;
+}
+.chaos-square:nth-child(57) {
+  border-bottom-left-radius: 0.6cqmin;
+}
+.chaos-square:nth-child(64) {
+  border-bottom-right-radius: 0.6cqmin;
 }
 .chaos-square::before,
 .chaos-square::after {
@@ -344,6 +363,52 @@ button.chaos-square:focus-visible {
 }
 .chaos-world-contrast .chaos-piece {
   filter: none;
+}
+.chaos-board-textured {
+  background:
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--chaos-frame) 30%, transparent),
+      color-mix(in srgb, var(--chaos-frame) 70%, black)
+    ),
+    var(--chaos-frame-art) center / cover;
+}
+.chaos-board-textured {
+  --chaos-tint: 18%;
+}
+.chaos-board-textured.chaos-world-sugarbomb {
+  --chaos-tint: 50%;
+}
+.chaos-board-textured .chaos-square {
+  --chaos-veil: color-mix(
+    in srgb,
+    var(--chaos-light) var(--chaos-tint),
+    transparent
+  );
+  background-color: var(--chaos-light);
+  background-image:
+    linear-gradient(135deg, #ffffff26, #ffffff00 45%, #0000001a),
+    linear-gradient(var(--chaos-veil), var(--chaos-veil)),
+    var(--chaos-light-art);
+  background-size:
+    100% 100%,
+    100% 100%,
+    800% 800%;
+  background-position:
+    0 0,
+    0 0,
+    calc(var(--chaos-col) * 100% / 7) calc(var(--chaos-row) * 100% / 7);
+}
+.chaos-board-textured .chaos-square-dark {
+  --chaos-veil: color-mix(
+    in srgb,
+    var(--chaos-dark) var(--chaos-tint),
+    transparent
+  );
+  background-color: var(--chaos-dark);
+  background-image:
+    linear-gradient(135deg, #ffffff1a, #ffffff00 45%, #00000026),
+    linear-gradient(var(--chaos-veil), var(--chaos-veil)), var(--chaos-dark-art);
 }
 @media (prefers-reduced-motion: reduce) {
   .chaos-piece {

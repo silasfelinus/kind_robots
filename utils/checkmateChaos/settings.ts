@@ -69,7 +69,7 @@ export const DEFAULT_CHAOS_VOLUME = 80
 export type ChaosSettings = {
   version: 1
   board: BoardSkin
-  pieces: 'classic' | 'letters' | 'painted'
+  pieces: 'classic' | 'symbols' | 'letters' | 'painted'
   coordinates: boolean
   largePieces: boolean
   music: boolean
@@ -114,7 +114,9 @@ export function parseChaosSettings(raw: unknown): ChaosSettings {
         ? value.board
         : 'ashen',
     pieces:
-      value.pieces === 'letters' || value.pieces === 'painted'
+      value.pieces === 'letters' ||
+      value.pieces === 'painted' ||
+      value.pieces === 'symbols'
         ? value.pieces
         : 'classic',
     coordinates: value.coordinates !== false,

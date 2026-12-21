@@ -484,8 +484,9 @@
             class="select select-sm"
             @change="settings.save()"
           >
-            <option value="classic">Chess symbols</option>
-            <option value="painted">Painted board and pieces</option>
+            <option value="classic">Sculpted world pieces</option>
+            <option value="symbols">Chess symbols</option>
+            <option value="painted">Chessweeper painted atlas</option>
             <option value="letters">
               Letter notation (uppercase White, lowercase Black)
             </option>

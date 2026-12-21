@@ -38,3 +38,34 @@ export function atlasPosition(piece: string): string | undefined {
 export function paintedPieceOverride(skin: BoardSkin, piece: string) {
   return skin === 'ashen' && piece === 'r' ? ASHEN_BLACK_ROOK_ART : undefined
 }
+
+const worldRoot = '/checkmate-chaos/'
+const pieceNames = {
+  k: 'king',
+  q: 'queen',
+  r: 'rook',
+  b: 'bishop',
+  n: 'knight',
+  p: 'pawn',
+} as const
+
+export function worldHasArt(skin: BoardSkin) {
+  return skin !== 'contrast'
+}
+
+export function worldPieceArt(skin: BoardSkin, piece: string) {
+  if (!worldHasArt(skin) || !/^[KQRBNPkqrbnp]$/.test(piece)) return undefined
+  const side = piece === piece.toUpperCase() ? 'white' : 'black'
+  const name = pieceNames[piece.toLowerCase() as keyof typeof pieceNames]
+  return `${worldRoot}pieces/${skin}/${side}-${name}.webp`
+}
+
+export function worldSurfaceArt(skin: BoardSkin) {
+  if (!worldHasArt(skin)) return null
+  const board = `${worldRoot}boards/${skin}/`
+  return {
+    light: board + 'light-tile.webp',
+    dark: board + 'dark-tile.webp',
+    frame: board + 'frame.webp',
+  }
+}

@@ -30,6 +30,25 @@ Echo is optional output only. Remote browser access is not a relay tunnel.
 
 The Kind Robots placement registry maps the `serendipity` Project to Admin / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.
 
+## Command center (t-066)
+
+The Serendipity landing view lists the signed-in viewer's existing Chat Friend
+threads directly. Opening one still goes through the owned-thread API; the
+`?chat=<id>` deep link remains supported. A stale thread-list response from
+another account, role or maturity setting is discarded. The gallery remains
+available for a new conversation. Existing threads have no canonical Project
+association yet and this view does not infer one.
+
+An admin sees active first-tier Conductor project cards and their canonical
+claimed/in-review tasks from the existing read projection. Open individual
+projects at `/conductor?project=<slug>`. The personal Agent and Human lanes are
+separate: `GET /api/serendipity/todos` lists open AGENT rows, and
+`GET /api/serendipity/todos?kind=human` lists open HONEYDO rows, both from the
+current authorized account. An open order is not labelled running. The existing
+agent confirmation flow still queues work; the human-task action links to
+`/conductor?view=human-tasks` for the existing editable Honey Do view. It does
+not notify another person or turn an agent order into a human assignment.
+
 ## Private agent work orders (t-019)
 
 `GET /api/serendipity/todos` requires a validated signed-in Family or administrator JWT.

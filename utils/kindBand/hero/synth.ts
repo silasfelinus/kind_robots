@@ -5,12 +5,15 @@
 import {
   DRUM_SAMPLES,
   applauseSamples,
+  banjoSamples,
   cheerSamples,
   coughSamples,
   cowbellSamples,
   gaspSamples,
   hallSamples,
   pizzSamples,
+  rattleSamples,
+  spoonsSamples,
   timpaniSamples,
   triangleSamples,
   waveSamples,
@@ -52,7 +55,7 @@ type Part = {
   }
 }
 
-const PARTS: Record<Exclude<SongVoice, 'timpani' | 'pizz'>, Part> = {
+const PARTS: Record<Exclude<SongVoice, 'timpani' | 'pizz' | 'banjo'>, Part> = {
   strings: {
     wave: 'ensemble',
     level: 0.13,
@@ -128,6 +131,18 @@ const PARTS: Record<Exclude<SongVoice, 'timpani' | 'pizz'>, Part> = {
     pan: -0.15,
     tone: { type: 'lowpass', q: 2, sweep: () => [3400, 3400, 1] },
   },
+  squeeze: {
+    wave: 'squeeze',
+    level: 0.11,
+    attack: 0.018,
+    release: 0.07,
+    pan: 0.28,
+    tone: {
+      type: 'lowpass',
+      q: 0.8,
+      sweep: (hz, v) => [1500 + 1700 * v + hz, 1500 + 1700 * v + hz, 1],
+    },
+  },
 }
 
 export type CrowdSound = 'applause' | 'cheer' | 'gasp' | 'cough'
@@ -144,6 +159,7 @@ export class HeroSynth {
   private readonly buffers = new Map<string, AudioBuffer>()
   private readonly seats = new Map<string, AudioNode>()
   private ringing: GainNode | null = null
+  private rattles = 0
   private bed: { source: AudioBufferSourceNode; gain: GainNode }[] = []
   /** Taps the finished mix, for lights that follow the music. */
   readonly meter: AnalyserNode
@@ -245,7 +261,14 @@ export class HeroSynth {
       jobs.push(() =>
         this.buffer(`cowbell-${lane}`, () => cowbellSamples(rate, lane)),
       )
+      jobs.push(() =>
+        this.buffer(`spoons-${lane}`, () => spoonsSamples(rate, lane)),
+      )
     }
+    jobs.push(() =>
+      this.buffer('spoons-muted', () => spoonsSamples(rate, 0, true)),
+    )
+    jobs.push(() => this.buffer('rattle', () => rattleSamples(rate)))
     jobs.push(() =>
       this.buffer('triangle-muted', () => triangleSamples(rate, 1, true)),
     )
@@ -312,6 +335,15 @@ export class HeroSynth {
       ).gain
       return
     }
+    if (instrument === 'spoons') {
+      const buffer = muted
+        ? this.buffer('spoons-muted', () => spoonsSamples(rate, 0, true))
+        : this.buffer(`spoons-${lane}`, () => spoonsSamples(rate, lane))
+      // No two bounces land quite alike.
+      const wobble = 1 + 0.025 * Math.sin(this.rattles++ * 2.4)
+      this.replay(buffer, at, 0.82 * velocity, this.hands, wobble, pan)
+      return
+    }
     this.replay(
       this.buffer(`cowbell-${lane}`, () => cowbellSamples(rate, lane)),
       at,
@@ -319,6 +351,18 @@ export class HeroSynth {
       this.hands,
       1,
       pan,
+    )
+  }
+  /** One bounce of a rake the player is holding on to. */
+  rattle(velocity = 1, at = this.context.currentTime) {
+    const n = this.rattles++
+    this.replay(
+      this.buffer('rattle', () => rattleSamples(this.context.sampleRate)),
+      at,
+      (n % 2 ? 0.46 : 0.58) * velocity,
+      this.hands,
+      0.95 + (n % 4) * 0.04,
+      ((n % 4) - 1.5) * 0.08,
     )
   }
   /** A stick click for the count-in. */
@@ -484,6 +528,20 @@ export class HeroSynth {
         this.seat('pizz', 0.15),
         hz / base,
       )
+      return
+    }
+    if (voice === 'banjo') {
+      const buffer = this.buffer(`banjo-${base}`, () =>
+        banjoSamples(rate, base),
+      )
+      const { gain } = this.replay(
+        buffer,
+        at,
+        0.26 * velocity,
+        this.seat('banjo', -0.35),
+        hz / base,
+      )
+      gain.gain.setTargetAtTime(SILENT, at + Math.max(0.09, seconds), 0.04)
       return
     }
     const part = PARTS[voice]

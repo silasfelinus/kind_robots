@@ -1,12 +1,13 @@
 // The runway: a sheet of black glass from the soloist's feet to the player's,
 // with the notes sliding down it. Three-sided gems for a triangle, small
-// brass bells for a cowbell; golden passages burn white. The notes hang a
+// brass bells for a cowbell, soup spoons for spoons; golden passages burn white. The notes hang a
 // little above the glass and are drawn again beneath it, so it reflects.
 import * as THREE from 'three'
 import type { HeroInstrumentId } from '../hero/instruments'
 import type { HeroRun } from '../hero/run'
 import { cowbellGeometry } from './kit'
 import type { Kit } from './kit'
+import { spoonGeometry } from './spoons'
 
 export const LANE_WIDTH = 1.16
 export const RUNWAY_LENGTH = 14.6
@@ -104,6 +105,22 @@ function settingGeometry(): THREE.BufferGeometry {
   geometry.rotateX(-Math.PI / 2)
   geometry.rotateY(Math.PI)
   geometry.translate(0, -0.16, 0)
+  return geometry
+}
+
+/** A spoon lying on the glass, bowl to the player: bigger in the bowl than any real one. */
+function spoonNote(part: 'bowl' | 'handle'): THREE.BufferGeometry {
+  const geometry = spoonGeometry(part, 0.6)
+  if (part === 'bowl') {
+    geometry.translate(0, 0.31, 0.02)
+    geometry.scale(7.4, 5.4, 6)
+  } else {
+    geometry.translate(0, 0.15, 0)
+    geometry.scale(8.5, 2.3, 5)
+    geometry.translate(0, 0.98, 0.1)
+  }
+  geometry.rotateX(-Math.PI / 2 + 0.3)
+  geometry.computeVertexNormals()
   return geometry
 }
 
@@ -331,10 +348,17 @@ export class Runway {
     let set = this.gems.get(id)
     if (!set) {
       const bell = id === 'cowbell'
-      const core = bell ? cowbellGeometry(false) : gemGeometry()
+      const spoons = id === 'spoons'
+      const core = bell
+        ? cowbellGeometry(false)
+        : spoons
+          ? spoonNote('bowl')
+          : gemGeometry()
       const frame = bell
         ? new THREE.TorusGeometry(0.3, 0.09, 8, 24, Math.PI)
-        : settingGeometry()
+        : spoons
+          ? spoonNote('handle')
+          : settingGeometry()
       if (bell) {
         // Lying back on the glass, mouth toward the player.
         core.scale(1.75, 1.5, 1.5)

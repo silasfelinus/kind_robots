@@ -1,9 +1,9 @@
-// Triangle Hero in the browser: screens, input, the audio clock and the show,
+// The hero games in the browser: screens, input, the audio clock and the show,
 // tied together. The page hands it two canvases and somewhere to save; the
 // buttons it lists are real ones the page lays over the painted ones.
-import { HERO_INSTRUMENTS } from './hero/instruments'
+import { HERO_INSTRUMENTS, soundingLane } from './hero/instruments'
 import type { HeroInstrumentId, HeroLevel } from './hero/instruments'
-import { heroSong } from './hero/songs'
+import { heroSong, setlistFor } from './hero/songs'
 import type { HeroSong } from './hero/songs'
 import { chartForBeats, chartForSong } from './hero/chart'
 import type { HeroChart } from './hero/chart'
@@ -15,7 +15,7 @@ import { HeroSynth } from './hero/synth'
 import { StageClock } from './hero/stage-clock'
 import { ShowView } from './stage/view'
 import type { PictureQuality } from './stage/view'
-import { bestKey, uiLayout } from './ui/layout'
+import { bestKey, RECORDING_ID, uiLayout } from './ui/layout'
 import type {
   Screen,
   SettingsView,
@@ -33,6 +33,7 @@ import {
   reviewFor,
   strayWord,
   streakBanner,
+  unleashWords,
 } from './ui/words'
 import { WebGLRenderer } from 'three'
 import { DEFAULT_SAVE } from './save'
@@ -76,6 +77,8 @@ const PAD_LANES: Record<number, number> = {
 }
 const TAP_BPM = 100
 const FINALE_SECONDS = 3
+/** Between two bounces of a held rake. */
+const RATTLE_SECONDS = 0.085
 
 type Show = {
   chart: HeroChart
@@ -125,6 +128,9 @@ export class KindBandGame {
   private slow = 0
   private tier: PictureQuality = 'high'
   private padHeld = new Set<number>()
+  /** Keys, fingers and buttons still down, and the lane each is on. */
+  private readonly holding = new Map<string, number>()
+  private rattleAt = 0
   private taps: number[] = []
   private clickFrom = 0
   private clicks = 0
@@ -158,6 +164,7 @@ export class KindBandGame {
       },
       best: { ...saved.best },
       grandeurReady: false,
+      page: -1,
     }
     this.paint = host.overlay.getContext('2d')!
     this.context = new AudioContext({ latencyHint: 'interactive' })
@@ -230,6 +237,8 @@ export class KindBandGame {
   private go(screen: Screen) {
     if (this.state.recording.auditioning) this.stopAudition()
     this.state.screen = screen
+    this.state.page = -1
+    this.holding.clear()
     this.focus = ''
     this.hover = ''
     this.relayout()
@@ -342,8 +351,10 @@ export class KindBandGame {
         this.taps = []
         break
       case 'instrument':
-        state.instrument = value as HeroInstrumentId
-        this.dress()
+        this.choose(value as HeroInstrumentId)
+        break
+      case 'more-songs':
+        state.page = this.layout.page + 1
         break
       case 'song':
         state.songId = value
@@ -418,6 +429,21 @@ export class KindBandGame {
     this.save()
     this.relayout()
   }
+  /** Hands the soloist an instrument, and a song that was written for it. */
+  choose(instrument: HeroInstrumentId) {
+    const { state } = this
+    if (!HERO_INSTRUMENTS[instrument]?.ready) return
+    const changed = state.instrument !== instrument
+    state.instrument = instrument
+    state.page = -1
+    if (
+      changed &&
+      state.songId !== RECORDING_ID &&
+      heroSong(state.songId)?.bestOn !== instrument
+    )
+      state.songId = setlistFor(instrument)[0]!.id
+    this.dress()
+  }
   private step(value: number, way: string) {
     return clamp(
       Math.round((value + (way === 'up' ? 0.1 : -0.1)) * 10) / 10,
@@ -475,7 +501,7 @@ export class KindBandGame {
         bpm: grid.bpm,
         message:
           grid.confidence < 0.25
-            ? 'The beat was shy in this one. Press Hear it, and shift or nudge it if the clonk is off.'
+            ? 'The beat was shy in this one. Press Hear it, and shift or nudge it if your part is off.'
             : '',
       })
       if (!kept) this.keep()
@@ -484,7 +510,7 @@ export class KindBandGame {
       Object.assign(recording, {
         state: 'failed',
         message: long
-          ? 'It is longer than fifteen minutes. Even the cowbell has limits.'
+          ? `It is longer than fifteen minutes. Even the ${this.state.instrument} must rest.`
           : 'I could not find sound or a beat in that file. MP3, M4A, OGG and WAV usually work.',
       })
     }
@@ -540,7 +566,7 @@ export class KindBandGame {
       if (at >= time - 0.03) {
         this.synth.strike(
           this.state.instrument,
-          1,
+          soundingLane(this.state.instrument, [1], 1, this.auditionBeat),
           0.9,
           this.context.currentTime + Math.max(0, at - time),
         )
@@ -562,7 +588,7 @@ export class KindBandGame {
     let bars: number[]
     let lead = 2.8
     if (song) {
-      chart = chartForSong(song, state.level, state.speed)
+      chart = chartForSong(song, state.level, state.speed, state.instrument)
       bars = Array.from(
         { length: Math.ceil(song.beats / 2) },
         (_, i) => beatTime(song.tempo, i * 2) / state.speed,
@@ -572,6 +598,7 @@ export class KindBandGame {
       const { grid } = this.recording!
       chart = chartForBeats(grid, state.level, {
         nudge: state.recording.nudge / 1000,
+        instrument: state.instrument,
       })
       bars = grid.beats.filter((_, i) => i % 2 === 0)
     }
@@ -630,7 +657,7 @@ export class KindBandGame {
     this.synth.crowd('cheer', 1, 4)
     this.view?.celebrate('glory')
     this.banner = {
-      text: this.state.instrument === 'cowbell' ? 'More cowbell!' : 'Grandeur!',
+      text: unleashWords(this.state.instrument),
       detail: 'Double points',
       age: 0,
     }
@@ -649,6 +676,8 @@ export class KindBandGame {
     const played = lanes.length === 1 ? lanes[0]! : lane
     if (!lanes.includes(played)) return
     const outcome = show.run.strike(played, this.at(stamp))
+    const sounding = soundingLane(state.instrument, lanes, played, show.hits)
+    const { holdRolls } = HERO_INSTRUMENTS[state.instrument]
     const pop = (text: string, tone: HudPop['tone']) => {
       if (!text || !this.view) return
       const point = this.view.lanePoint(played)
@@ -669,23 +698,25 @@ export class KindBandGame {
     if (outcome.kind === 'stray') {
       this.synth.strike(
         state.instrument,
-        played,
+        sounding,
         0.7,
         undefined,
         !outcome.duringRest,
       )
-      this.view?.strike(played, 'stray')
+      this.view?.strike(played, 'stray', sounding)
       if (outcome.duringRest && this.songTime > 0) this.synth.crowd('gasp', 1)
       pop(strayWord(outcome.duringRest), 'miss')
       return
     }
-    this.synth.strike(
-      state.instrument,
-      played,
-      outcome.kind === 'roll' ? 0.75 : 1,
-    )
-    if (outcome.kind === 'roll') return this.view?.strike(played, 'roll')
-    this.view?.strike(played, outcome.judgement as 'perfect' | 'good')
+    if (outcome.kind === 'roll') {
+      if (holdRolls) this.synth.rattle()
+      else this.synth.strike(state.instrument, played, 0.75)
+      this.view?.strike(played, 'roll', holdRolls ? 1 : played)
+      return
+    }
+    this.synth.strike(state.instrument, sounding)
+    this.view?.strike(played, outcome.judgement as 'perfect' | 'good', sounding)
+    this.rattleAt = this.age + RATTLE_SECONDS
     show.hits++
     if (outcome.goldenDone) pop('Golden!', 'gold')
     else
@@ -705,6 +736,25 @@ export class KindBandGame {
       this.synth.crowd('applause', 1.2, 8)
     }
     this.relayout()
+  }
+
+  /** Holding on through a roll keeps the spoons going. */
+  private rake(show: Show) {
+    const { run, chart } = show
+    if (!HERO_INSTRUMENTS[this.state.instrument].holdRolls) return
+    const rolling = run.rollingNote(this.songTime)
+    if (rolling < 0 || this.age < this.rattleAt) return
+    const { lane } = chart.notes[rolling]!
+    if (!this.isHeld(lane, chart)) return
+    this.rattleAt = this.age + RATTLE_SECONDS
+    if (!run.rattle(this.songTime)) return
+    this.synth.rattle()
+    this.view?.strike(lane, 'roll', 1)
+  }
+  private isHeld(lane: number, chart: HeroChart) {
+    if (chart.lanes.length === 1) return this.holding.size > 0
+    for (const held of this.holding.values()) if (held === lane) return true
+    return false
   }
 
   private finish(show: Show) {
@@ -786,7 +836,10 @@ export class KindBandGame {
     }
     const lane = LANE_KEYS[event.code]
     if (lane !== undefined) {
-      if (!event.repeat) this.hit(lane, event.timeStamp)
+      if (!event.repeat) {
+        this.holding.set(event.code, lane)
+        this.hit(lane, event.timeStamp)
+      }
       return true
     }
     if (event.code === 'Space' || event.code === 'Enter') {
@@ -799,8 +852,15 @@ export class KindBandGame {
     }
     return false
   }
+  /** A key, finger or button let go. */
+  release(id: string) {
+    this.holding.delete(id)
+  }
+  releaseAll() {
+    this.holding.clear()
+  }
   /** A finger or mouse on the stage itself, in the picture's own pixels. */
-  touch(x: number, stamp: number) {
+  touch(x: number, stamp: number, id = 'mouse') {
     this.wake()
     if (this.state.screen !== 'play' || !this.show || !this.view) return
     let nearest = 1
@@ -812,6 +872,7 @@ export class KindBandGame {
         nearest = lane
       }
     }
+    this.holding.set(id, nearest)
     this.hit(nearest, stamp)
   }
   private pad(now: number) {
@@ -824,15 +885,20 @@ export class KindBandGame {
       if (button.pressed && !held) {
         this.padHeld.add(i)
         this.padPress(i, now)
-      } else if (!button.pressed && held) this.padHeld.delete(i)
+      } else if (!button.pressed && held) {
+        this.padHeld.delete(i)
+        this.release(`pad${i}`)
+      }
     })
   }
   private padPress(i: number, now: number) {
     const { screen } = this.state
     if (screen === 'play') {
       const lane = PAD_LANES[i]
-      if (lane !== undefined) this.hit(lane, now)
-      else if (i === 9) this.pause()
+      if (lane !== undefined) {
+        this.holding.set(`pad${i}`, lane)
+        this.hit(lane, now)
+      } else if (i === 9) this.pause()
       else if (i === 3 || i === 12 || (i >= 4 && i <= 7)) this.unleash()
       return
     }
@@ -1005,6 +1071,7 @@ export class KindBandGame {
       this.relayout()
     }
     if (wasUnleashed && !run.unleashed) this.relayout()
+    if (!show.ended) this.rake(show)
     for (const pop of this.pops) pop.age += delta
     if (this.banner && (this.banner.age += delta) > 2.1) this.banner = null
     this.shownScore +=
@@ -1057,6 +1124,25 @@ export class KindBandGame {
     return this.loud
   }
 
+  /** Says "hold on" at the first few rolls, until the idea has landed. */
+  private holdCue(show: Show): HudView['hold'] {
+    if (!HERO_INSTRUMENTS[this.state.instrument].holdRolls) return null
+    const { run, chart } = show
+    const time = this.songTime
+    const rolls = chart.notes.filter((note) => note.roll > 0).slice(0, 4)
+    const note = rolls.find(
+      (roll) => time > roll.time - 1.1 && time < roll.time + roll.roll,
+    )
+    if (!note || (time > note.time + 0.2 && run.rollingNote(time) < 0))
+      return null
+    const point = this.view!.lanePoint(note.lane)
+    return {
+      x: point.x * this.size.width,
+      y: point.y * this.size.height,
+      held: this.isHeld(note.lane, chart),
+    }
+  }
+
   private hud(show: Show): HudView {
     const { run, chart } = show
     const time = this.songTime
@@ -1084,7 +1170,12 @@ export class KindBandGame {
       rest: resting
         ? {
             seconds: next,
-            words: restWords(next, chart.longRest, Math.max(0.1, time)),
+            words: restWords(
+              next,
+              chart.longRest,
+              Math.max(0.1, time),
+              this.state.instrument,
+            ),
           }
         : null,
       hints:
@@ -1100,11 +1191,15 @@ export class KindBandGame {
                   ? chart.lanes.length === 1
                     ? 'Tap anywhere'
                     : 'Tap'
-                  : HERO_INSTRUMENTS[this.state.instrument].lanes[lane]!.label,
+                  : chart.lanes.length === 1
+                    ? HERO_INSTRUMENTS[this.state.instrument].label
+                    : HERO_INSTRUMENTS[this.state.instrument].lanes[lane]!
+                        .label,
               }
             })
           : [],
       hintFade: shown,
+      hold: this.holdCue(show),
       count: this.resuming > 0 ? Math.ceil(this.resuming / 0.8) : 0,
     }
   }

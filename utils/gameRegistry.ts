@@ -145,8 +145,8 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
   },
   {
     key: 'kind-band',
-    title: 'Kind Band: Triangle Hero',
-    shortTitle: 'Triangle Hero',
+    title: 'Kind Band: Triangle, Cowbell and Spoons Hero',
+    shortTitle: 'Kind Band',
     route: '/play/kind-band',
     conductorSlug: 'kind-band',
     image: '/kind-band/link-preview.webp',

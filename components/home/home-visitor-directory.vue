@@ -570,13 +570,13 @@ const features: FeaturedExperience[] = [
       'Discover original arcade games, chase high scores and master quick-fire challenges.',
   },
   {
-    title: 'Triangle Hero',
+    title: 'Kind Band',
     tag: 'Music game',
     category: 'play',
     route: '/play/kind-band',
     image: '/images/kind-band/kind-band-highlight.webp',
     description:
-      'Play lead triangle, or cowbell, for a packed opera house. Mind the rests.',
+      'Play lead triangle, cowbell or spoons for a packed opera house. Mind the rests.',
   },
   {
     title: 'Hopeful Hues',

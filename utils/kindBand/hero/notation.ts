@@ -18,6 +18,8 @@ export type SongVoice =
   | 'clav'
   | 'guitar'
   | 'lead'
+  | 'banjo'
+  | 'squeeze'
   | 'timpani'
 
 export type DrumVoiceId = 'kick' | 'snare' | 'hat' | 'crash' | 'tom' | 'clap'

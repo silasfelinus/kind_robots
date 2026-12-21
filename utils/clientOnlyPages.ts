@@ -74,7 +74,7 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
   {
     file: 'pages/play/kind-band.vue',
     preview: 'kind-band',
-    title: 'Kind Band: Triangle Hero',
+    title: 'Kind Band',
   },
   {
     file: 'pages/play/zuzu-ghost-trail.vue',

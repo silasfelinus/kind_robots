@@ -1,5 +1,6 @@
-// The setlist. Every song is note data written here: two arrangements of
-// public-domain pieces (Grieg, 1875; Offenbach, 1858) and three originals. No
+// The setlist. Every song is note data written here: four arrangements of
+// public-domain pieces (Beethoven, 1801; Offenbach, 1858; Grieg, 1875; two
+// Irish reels in print by 1733 and 1858) and three originals. No
 // audio is shipped or fetched; synth.ts plays the notes. Strikes are written
 // for the full instrument (hard); chart.ts thins them for the other levels.
 import { beat, strikes, tune } from './notation'
@@ -14,7 +15,7 @@ export type HeroSong = {
   credit: string
   blurb: string
   /** The instrument it was written to flatter; every song plays on each. */
-  bestOn: 'triangle' | 'cowbell'
+  bestOn: 'triangle' | 'cowbell' | 'spoons'
   hall: HallId
   beats: number
   beatsPerBar: number
@@ -709,13 +710,552 @@ function longRest(): HeroSong {
   }
 }
 
+// ----------------------------------------------------- Written for spoons
+
+/** One bar of the famous three-against-one, softly, with its octave below. */
+const moonBar = (bass: string, first: string, second = first) =>
+  [first, first, second, second].join(' ') + `|${bass}`
+
+// The opening of the "Moonlight" sonata: bass and right hand for each bar.
+const MOON_BARS = [
+  moonBar('C#2+C#3:12', 'G#3 C#4 E4'),
+  moonBar('A1+A2:6 F#1+F#2:6', 'A3 C#4 E4', 'A3 D4 F#4'),
+  'G#3 C4 F#4 G#3 C#4 E4 G#3 C#4 D#4 F#3 C4 D#4|G#1+G#2:12',
+  'E3 G#3 C#4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4|C#2+C#3:12',
+  moonBar('C2+C3:12', 'G#3 D#4 F#4'),
+  moonBar('C#2+C#3:6 F#1+F#2:6', 'G#3 C#4 E4', 'A3 C#4 F#4'),
+  'G#3 B3 E4 G#3 B3 E4 A3 B3 D#4 A3 B3 D#4|B1+B2:12',
+  moonBar('E2+E3:12', 'G#3 B3 E4'),
+] as const
+// Its melody, in quarters of a beat, from the fourth bar's last beat.
+const MOON_TUNE =
+  'r:12 G#4:3 G#4 | G#4:12 G#4:3 G#4 | G#4:8 A4:8 | G#4:8 F#4:4 B4:4 | E4:12 r:4'
+
+/** The storm from the last movement: three waves up a chord and two blows at the top. */
+const STORM: readonly (readonly [string, string])[] = [
+  [
+    'C#2',
+    'G#3 C#4 E4 G#4 C#4 E4 G#4 C#5 E4 G#4 C#5 E5 C#5+E5+G#5:2 C#5+E5+G#5:2',
+  ],
+  [
+    'C2',
+    'G#3 C4 D#4 G#4 C4 D#4 G#4 C5 D#4 G#4 C5 D#5 C5+D#5+G#5:2 C5+D#5+G#5:2',
+  ],
+  ['B1', 'G#3 C#4 F4 G#4 C#4 F4 G#4 B4 F4 G#4 B4 C#5 B4+C#5+F5:2 B4+C#5+F5:2'],
+  [
+    'A1',
+    'A3 C#4 F#4 A4 C#4 F#4 A4 C#5 F#4 A4 C#5 F#5 C#5+F#5+A5:2 C#5+F#5+A5:2',
+  ],
+  ['F#1', 'A3 D4 F#4 A4 D4 F#4 A4 D5 F#4 A4 D5 F#5 D5+F#5+A5:2 D5+F#5+A5:2'],
+  [
+    'G#1',
+    'G#3 C#4 E4 G#4 C#4 E4 G#4 C#5 E4 G#4 C#5 E5 C#5+E5+G#5:2 C#5+E5+G#5:2',
+  ],
+  [
+    'G#1',
+    'G#3 C4 F#4 G#4 C4 F#4 G#4 C5 F#4 G#4 C5 D#5 C5+D#5+F#5:2 C5+D#5+F#5:2',
+  ],
+  [
+    'G#1',
+    'D#5 C5 G#4 F#4 C5 G#4 F#4 D#4 G#4 F#4 D#4 C4 G#3+C4+F#4:2 G#3+C4+F#4:2',
+  ],
+]
+/** The chords under the tune when it comes back dancing. */
+const MOON_DANCE: readonly (readonly [string, string, string])[] = [
+  ['C#2', 'G#2', 'E4+G#4+C#5'],
+  ['C2', 'G#1', 'D#4+F#4+C5'],
+  ['C#2', 'F#1', 'E4+A4+C#5'],
+  ['B1', 'F#1', 'D#4+F#4+B4'],
+  ['E2', 'B1', 'E4+G#4+B4'],
+  ['A1', 'E2', 'E4+A4+C#5'],
+  ['F#1', 'A1', 'D4+F#4+A4'],
+  ['G#1', 'D#2', 'D#4+F#4+C5'],
+]
+const MOON_DANCE_TUNE =
+  'G#4:12 G#4:3 G#4 | G#4:12 G#4:3 G#4 | G#4:8 A4:8 | G#4:8 F#4:4 B4:4 | E4:12 G#4:3 G#4 | A4:12 A4:3 A4 | A4:4 F#4:4 D5:4 A4:4 | G#4:16'
+
+function spoonlight(): HeroSong {
+  const events: SongEvent[] = []
+  MOON_BARS.forEach((text, bar) => {
+    const [hand, bass] = text.split('|') as [string, string]
+    const quiet = 0.62 + bar * 0.02
+    const thirds = { unit: 1 / 3 }
+    events.push(
+      ...tune('pizz', at(bar), hand, { ...thirds, velocity: quiet + 0.15 }),
+      ...tune('strings', at(bar), hand, {
+        ...thirds,
+        velocity: quiet - 0.12,
+        gate: 1,
+      }),
+      ...tune('strings', at(bar), bass, { ...thirds, velocity: quiet }),
+    )
+  })
+  events.push(
+    ...tune('flute', at(3), MOON_TUNE, { velocity: 0.62, unit: 0.25 }),
+    ...tune('strings', at(3), MOON_TUNE, { velocity: 0.5, unit: 0.25 }),
+    // Somebody opens the cutlery drawer.
+    ...tune('strings', at(8), 'G#2+D#3+F#3+C4:8', { velocity: 0.6 }),
+    ...tune('brass', at(8), 'r:4 G#2+D#3+F#3+C4:4', { velocity: 0.5 }),
+    ...beat('timpani', 8, 1, 'ooooooooxxxxxxxx', 0.75, 4, 44),
+  )
+  const storm = (bar: number, count: number, size: 1 | 2) => {
+    for (let i = 0; i < count; i++) {
+      const [root, wave] = STORM[i % 8]!
+      const b = at(bar + i)
+      const fast = { unit: 0.25 }
+      const up = root.replace(/\d/, (n) => String(Number(n) + 1))
+      const walk = `${root} ${up} ${root} ${up} ${root} ${up} ${root} ${root}`
+      const top = wave.slice(wave.lastIndexOf(' ') + 1).replace(':2', '')
+      const blows = `r:6 ${top} ${top}`
+      events.push(
+        ...tune('banjo', b, wave, { ...fast, velocity: 0.8 }),
+        ...tune('strings', b, wave, { ...fast, velocity: 0.62, gate: 0.7 }),
+        ...tune('bass', b, walk, { velocity: 0.8, gate: 0.7 }),
+        ...tune('squeeze', b, blows, { velocity: 0.75, gate: 0.7 }),
+      )
+      if (size === 2)
+        events.push(
+          ...tune('guitar', b, walk, { velocity: 0.7, gate: 0.65 }),
+          ...tune('brass', b, blows, {
+            velocity: 0.8,
+            gate: 0.7,
+            transpose: -12,
+          }),
+        )
+    }
+    events.push(
+      ...beat('kick', bar, count, 'x.x.x.xx', 0.9),
+      ...beat('snare', bar, count, '..x...xx', size === 2 ? 0.85 : 0.65),
+      ...beat('hat', bar, count, 'xoxoxoxo', 0.4),
+      ...beat('crash', bar, 1, 'x.......', 0.85),
+    )
+  }
+  const dance = (bar: number, big: boolean) => {
+    const b = at(bar)
+    MOON_DANCE.forEach(([low, fifth, chord], i) => {
+      const c = at(bar + i)
+      events.push(
+        ...tune('bass', c, `${low}:2 ${fifth}:2 ${low}:2 ${fifth}:2`, {
+          velocity: 0.85,
+          gate: 0.7,
+        }),
+        ...tune('banjo', c, `r ${chord} r ${chord} r ${chord} r ${chord}`, {
+          velocity: 0.55,
+        }),
+      )
+      if (big)
+        events.push(
+          ...tune('choir', c, `${chord}:8`, { velocity: 0.55 }),
+          ...tune('guitar', c, `${low}:2 ${fifth}:2 ${low}:2 ${fifth}:2`, {
+            velocity: 0.7,
+            gate: 0.7,
+          }),
+        )
+    })
+    events.push(
+      ...tune('squeeze', b, MOON_DANCE_TUNE, { velocity: 0.8, unit: 0.25 }),
+      ...tune('strings', b, MOON_DANCE_TUNE, {
+        velocity: 0.7,
+        unit: 0.25,
+        transpose: 12,
+      }),
+      ...beat('kick', bar, 8, 'x...x...', 0.9),
+      ...beat('snare', bar, 8, '.o.o.o.o', 0.55),
+      ...beat('clap', bar, 8, '..x...x.', big ? 0.75 : 0.5),
+      ...beat('hat', bar, 8, '.x.x.x.x', 0.4),
+      ...beat('crash', bar, 1, 'x.......', 0.7),
+    )
+    if (big)
+      events.push(
+        ...tune('brass', b, MOON_DANCE_TUNE, { velocity: 0.7, unit: 0.25 }),
+      )
+  }
+  storm(9, 8, 1)
+  dance(17, false)
+  storm(25, 8, 2)
+  // Stop time: the orchestra asks, the spoons answer.
+  ;['C#', 'A', 'F#', 'G#'].forEach((root, i) => {
+    const chord = ['E3+G#3+C#4', 'E3+A3+C#4', 'D3+F#3+A3', 'D#3+F#3+C4'][i]!
+    events.push(
+      ...tune('brass', at(33 + i), `${chord} r:7`, { velocity: 0.9 }),
+      ...tune('strings', at(33 + i), `${chord} r:7`, {
+        velocity: 0.9,
+        transpose: 12,
+      }),
+      ...tune('guitar', at(33 + i), `${root}2 r:7`, { velocity: 0.9 }),
+      ...tune('bass', at(33 + i), `${root}${i ? 1 : 2} r:7`, { velocity: 1 }),
+      ...beat('kick', 33 + i, 1, 'x.......', 1),
+      ...beat('crash', 33 + i, 1, 'x.......', 0.6),
+    )
+  })
+  events.push(...beat('tom', 36, 1, '....xxxx', 0.9))
+  dance(37, true)
+  storm(45, 8, 2)
+  for (const [bar, chord, root] of [
+    [53, 'E4+G#4+C#5', 'C#2'],
+    [54, 'D#4+F#4+C5', 'G#1'],
+  ] as const)
+    for (const b of [0, 1.5, 3])
+      events.push(
+        ...tune('brass', at(bar) + b, chord, { velocity: 1 }),
+        ...tune('strings', at(bar) + b, chord, { velocity: 1, transpose: 12 }),
+        ...tune('guitar', at(bar) + b, root, { velocity: 1 }),
+        ...tune('bass', at(bar) + b, root, { velocity: 1 }),
+        {
+          beat: at(bar) + b,
+          voice: 'kick',
+          midi: 36,
+          length: 0.5,
+          velocity: 1,
+        },
+        {
+          beat: at(bar) + b,
+          voice: 'crash',
+          midi: 49,
+          length: 1,
+          velocity: 0.8,
+        },
+      )
+  events.push(
+    ...tune('strings', at(55), 'C#4+E4+G#4+C#5:7', { velocity: 1 }),
+    ...tune('brass', at(55), 'C#3+G#3+C#4+E4:7', { velocity: 1 }),
+    ...tune('choir', at(55), 'C#4+E4+G#4+C#5:7', { velocity: 1 }),
+    ...tune('guitar', at(55), 'C#2+G#2+C#3:7', { velocity: 1 }),
+    ...beat('crash', 55, 1, 'x.......', 1),
+    ...beat('timpani', 55, 1, 'xxxxxxxxxxxxxxxx', 0.7, 4, 37),
+    // And the moon, which has been waiting.
+    ...tune('pizz', at(56), 'G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4', {
+      unit: 1 / 3,
+      velocity: 0.55,
+    }),
+    ...tune('strings', at(56), 'C#2+C#3:12', { unit: 1 / 3, velocity: 0.45 }),
+    ...tune('strings', at(57), 'C#2+C#3+G#3+E4:7', { velocity: 0.4 }),
+  )
+  return {
+    id: 'spoonlight-sonata',
+    title: 'Spoonlight Sonata',
+    credit: 'After Ludwig van Beethoven, 1801',
+    blurb: 'A quiet night. Then somebody opens the cutlery drawer.',
+    bestOn: 'spoons',
+    hall: 'opera',
+    beats: at(59),
+    beatsPerBar: 4,
+    tempo: [
+      { beat: 0, bpm: 69 },
+      { beat: at(8), bpm: 69 },
+      { beat: at(8) + 3.99, bpm: 72 },
+      { beat: at(9), bpm: 148 },
+      { beat: at(37), bpm: 154 },
+      { beat: at(55), bpm: 158 },
+      { beat: at(55) + 3.99, bpm: 150 },
+      { beat: at(56), bpm: 69 },
+    ],
+    events,
+    strikes: [
+      // One solemn knock at a time.
+      ...strikes(0, 'l... l... l.r. l... l.r. l.r. lr.r l.r. b~~~'),
+      ...strikes(
+        9,
+        'l.r.l.rr l.r.l.rr l.r.l.rr l.r.b~~~ l.r.l.rr l.r.l.rr lrl.lrl. b~~~l.r.',
+      ),
+      ...strikes(
+        17,
+        'l.rrl.rr l.rrl.r. l.rrl.rr l.r.b~~~ l.rrl.rr l.rrl.r. l.b.l.b. l.r.b~~~',
+      ),
+      ...strikes(
+        25,
+        'lrlrl.rr lrlrl.rr lrlrl.rr l.b.b~~~ lrlrl.rr lrlrl.rr l.b.r.b. b~~~~~~~',
+      ),
+      ...strikes(33, '..lrlrl. ..rrb.l. ..lrlrb. ..b~~~~~'),
+      ...strikes(
+        37,
+        'l.rrlbr. l.rrlbr. l.rrlbr. l.r.b~~~ l.rrlbr. l.rrlbr. lbr.lbr. l.r.b~~~',
+      ),
+      ...strikes(
+        45,
+        'lrlrl.rr lrlrl.rr lrlrlrlr l.b.b~~~ lrlrl.rr lrlrl.rr lrlrlrlr b~~~~~~~',
+      ),
+      ...strikes(53, 'l..r..b. l..r..b. b~~~~~~~ .... l...'),
+    ],
+    golden: [
+      [at(13), at(17)],
+      [at(21), at(25)],
+      [at(29), at(33)],
+      [at(41), at(45)],
+    ],
+    scenes: [
+      { beat: 0, energy: 0.1 },
+      { beat: at(4), energy: 0.2 },
+      { beat: at(8), energy: 0.4 },
+      { beat: at(9), energy: 0.85 },
+      { beat: at(17), energy: 0.7 },
+      { beat: at(25), energy: 0.95 },
+      { beat: at(33), energy: 0.45 },
+      { beat: at(37), energy: 1 },
+      { beat: at(56), energy: 0.08 },
+    ],
+  }
+}
+
+// "The Rakes of Mallow", in print by 1733, and "Drowsy Maggie", in print by
+// 1858. In quarters of a beat: a four-beat bar here is two bars of the tune.
+const RAKES_A =
+  'G4:2 B4:2 G4:2 B4:2 G4:2 B4:2 C5 B4 A4 G4 | F#4:2 A4:2 F#4:2 A4:2 F#4:2 A4:2 D5 C5 B4 A4 | G4:2 B4:2 G4:2 B4:2 G4:2 B4:2 D5:3 B4 | C5 B4 A4 G4 F#4 G4 A4 C5 B4:2 G4:2 G4:4'
+const RAKES_B =
+  'G5:2 F#5 E5 D5:2 C5:2 B4:2 C5:2 D5:4 | G5:2 F#5 E5 D5:2 C5:2 B4:2 D5:2 A4:4 | G5:2 F#5 E5 D5:2 C5:2 B4:2 C5:2 D5:4 | C5 B4 A4 G4 F#4 G4 A4 C5 B4:2 G4:2 G4:4'
+const RAKES_A_CHORDS = ['G', 'G', 'D', 'D', 'G', 'G', 'D', 'G'] as const
+const RAKES_B_CHORDS = ['G', 'G', 'C', 'D', 'G', 'G', 'D', 'G'] as const
+const MAGGIE_A =
+  'E4:2 B4 E4 D5 E4 B4 E4 E4:2 B4 E4 A4 F#4 D4 F#4 | E4:2 B4 E4 D5 E4 B4 E4 B4 A4 B4 C#5 D5 A4 F#4 D4'
+const MAGGIE_B =
+  'D5:2 F#5 D5 C#5:2 E5 C#5 D5 E5 F#5 G5 A5 F#5 G5 E5 | D5:2 F#5 D5 C#5:2 E5 C#5 B4 A4 B4 C#5 D5 A4 F#4 A4 | D5:2 F#5 D5 C#5:2 E5 C#5 D5 E5 F#5 G5 A5 F#5 G5 E5 | A5 F#5 G5 E5 F#5 D5 E5 C#5 B4 A4 B4 C#5 D5 A4 F#4 D4'
+const MAGGIE_A_CHORDS = ['Em', 'D', 'Em', 'D'] as const
+const MAGGIE_B_CHORDS = ['D', 'D', 'D', 'D', 'D', 'D', 'D', 'D'] as const
+/** Bass note, its fifth and the chip on the offbeat, for half a bar. */
+const REEL_CHORDS = {
+  G: ['G2', 'D2', 'G3+B3+D4'],
+  C: ['C2', 'G2', 'G3+C4+E4'],
+  D: ['D2', 'A2', 'F#3+A3+D4'],
+  Em: ['E2', 'B1', 'G3+B3+E4'],
+} as const
+
+function rakes(): HeroSong {
+  const events: SongEvent[] = []
+  const quick = { unit: 0.25 }
+  const backing = (
+    bar: number,
+    chords: readonly (keyof typeof REEL_CHORDS)[],
+    transpose: number,
+    velocity: number,
+  ) =>
+    chords.forEach((name, i) => {
+      const [root, fifth, chip] = REEL_CHORDS[name]
+      const b = at(bar) + i * 2
+      events.push(
+        ...tune('bass', b, `${root}:2 ${fifth}:2`, {
+          velocity,
+          transpose,
+          gate: 0.6,
+        }),
+        ...tune('banjo', b, `r ${chip} r ${chip}`, {
+          velocity: velocity * 0.7,
+          transpose,
+        }),
+      )
+    })
+  const stomp = (bar: number, count: number, size: 0 | 1 | 2) => {
+    events.push(
+      ...beat('kick', bar, count, 'x...x...', 0.75 + size * 0.1),
+      ...beat('tom', bar, count, 'x.oxx.ox', 0.4 + size * 0.1),
+    )
+    if (size) events.push(...beat('clap', bar, count, '..x...x.', 0.55))
+    if (size === 2)
+      events.push(
+        ...beat('snare', bar, count, '.oxo.oxo', 0.55),
+        ...beat('hat', bar, count, 'xoxoxoxo', 0.35),
+        ...beat('crash', bar, 1, 'x.......', 0.7),
+      )
+  }
+  /** Four bars of tune: who carries it depends on how late the evening is. */
+  const melody = (
+    bar: number,
+    text: string,
+    size: 0 | 1 | 2,
+    transpose = 0,
+  ) => {
+    const b = at(bar)
+    events.push(
+      ...tune('strings', b, text, {
+        ...quick,
+        velocity: 0.68 + size * 0.08,
+        gate: 0.8,
+        transpose,
+      }),
+    )
+    if (size)
+      events.push(
+        ...tune('squeeze', b, text, {
+          ...quick,
+          velocity: 0.7,
+          gate: 0.85,
+          transpose,
+        }),
+        ...tune('flute', b, text, {
+          ...quick,
+          velocity: 0.45,
+          transpose: transpose + 12,
+        }),
+      )
+    if (size === 2)
+      events.push(
+        ...tune('banjo', b, text, { ...quick, velocity: 0.75, transpose }),
+      )
+  }
+  // Feet first.
+  stomp(0, 4, 0)
+  events.push(
+    ...tune('squeeze', at(2), 'G2+D3+G3:16', { velocity: 0.45 }),
+    ...beat('clap', 2, 2, '..x...x.', 0.45),
+  )
+  const mallow = (bar: number, size: 0 | 1 | 2, transpose = 0) => {
+    melody(bar, RAKES_A, size, transpose)
+    backing(bar, RAKES_A_CHORDS, transpose, 0.75)
+    melody(bar + 4, RAKES_B, size, transpose)
+    backing(bar + 4, RAKES_B_CHORDS, transpose, 0.8)
+    stomp(bar, 8, size)
+  }
+  mallow(4, 0)
+  mallow(12, 1)
+  // The room makes a circle.
+  for (const [i, chord] of ['G', 'C', 'D', 'G'].entries()) {
+    const [root, , chip] = REEL_CHORDS[chord as 'G' | 'C' | 'D']
+    events.push(
+      ...tune('squeeze', at(20 + i), `${chip} r:7`, { velocity: 0.9 }),
+      ...tune('bass', at(20 + i), `${root} r:7`, { velocity: 0.95 }),
+      ...beat('kick', 20 + i, 1, 'x.......', 0.95),
+      ...beat('clap', 20 + i, 1, 'x.......', 0.7),
+    )
+  }
+  const maggie = (bar: number, size: 1 | 2) => {
+    for (const again of [0, 2]) {
+      melody(bar + again, MAGGIE_A, size)
+      backing(bar + again, MAGGIE_A_CHORDS, 0, 0.8)
+    }
+    melody(bar + 4, MAGGIE_B, size)
+    backing(bar + 4, MAGGIE_B_CHORDS, 0, 0.85)
+    stomp(bar, 8, size)
+  }
+  maggie(24, 1)
+  maggie(32, 2)
+  // Home again, a tone higher and rather faster than is wise.
+  events.push(...tune('brass', at(39), 'r:4 E3+B3+E4+G#4:4', { velocity: 0.6 }))
+  mallow(40, 2, 2)
+  mallow(48, 2, 2)
+  for (const bar of [48, 52])
+    events.push(
+      ...tune('brass', at(bar), bar === 48 ? RAKES_A : RAKES_B, {
+        ...quick,
+        velocity: 0.55,
+        gate: 0.7,
+        transpose: 2,
+      }),
+      ...tune(
+        'guitar',
+        at(bar),
+        'A2+E3:8 | E2+B2:8 | A2+E3:8 | E2+B2:4 A2+E3:4',
+        {
+          velocity: 0.6,
+        },
+      ),
+    )
+  // The oldest joke in music, and the spoons get the last word.
+  const knock = 'A4:2 E4 E4 F#4:2 E4:2'
+  for (const [voice, shift] of [
+    ['strings', 12],
+    ['squeeze', 0],
+    ['banjo', 0],
+    ['bass', -24],
+  ] as const)
+    events.push(
+      ...tune(voice, at(56), knock, {
+        velocity: 0.95,
+        gate: 0.6,
+        transpose: shift,
+      }),
+    )
+  events.push(
+    ...beat('kick', 56, 1, 'x.xxx.x.', 0.95),
+    ...beat('snare', 56, 1, 'x.xxx.x.', 0.7),
+    ...tune('squeeze', at(57) + 2, 'A3+C#4+E4+A4:4', { velocity: 0.95 }),
+    ...tune('strings', at(57) + 2, 'A3+E4+A4+C#5:4', { velocity: 1 }),
+    ...tune('brass', at(57) + 2, 'A2+E3+A3+C#4:4', { velocity: 0.9 }),
+    ...tune('bass', at(57) + 2, 'A1:4', { velocity: 1 }),
+    ...beat('crash', 57, 1, '....x...', 0.9),
+    ...beat('kick', 57, 1, '....x...', 1),
+  )
+  return {
+    id: 'rakes-of-marshmallow',
+    title: 'The Rakes of Marshmallow',
+    credit: 'Traditional Irish reels, by 1733 and 1858',
+    blurb: 'A kitchen, a fiddle, and a knee that will never be the same.',
+    bestOn: 'spoons',
+    hall: 'arena',
+    beats: at(59),
+    beatsPerBar: 4,
+    tempo: [
+      { beat: 0, bpm: 112 },
+      { beat: at(12), bpm: 118 },
+      { beat: at(24), bpm: 122 },
+      { beat: at(40), bpm: 132 },
+      { beat: at(56), bpm: 138 },
+      { beat: at(56) + 0.01, bpm: 116 },
+    ],
+    events,
+    strikes: [
+      ...strikes(0, 'l...l... l...l... l.r.l.r. l.r.l.rr'),
+      ...strikes(
+        4,
+        'l.r.l.r. l.r.l.r. l.r.l.r. l.r.b... l.r.l.r. l.r.b... l.r.l.r. l.r.b~~~',
+      ),
+      ...strikes(
+        12,
+        'l.rrl.r. l.rrl.r. l.rrl.r. lrlrb... l.rrl.r. l.r.b~~~ l.rrl.r. lrlrb~~~',
+      ),
+      ...strikes(20, '..lrlrb. ..rrl.b. ..lrlrlr ..b~~~~~'),
+      ...strikes(
+        24,
+        'l.rrl.rr l.r.b... l.rrl.rr l.r.b... lrlrl.r. lrlrl.b. lrlrl.r. l.r.b~~~',
+      ),
+      ...strikes(
+        32,
+        'l.rrlbr. l.r.b.b. l.rrlbr. l.r.b~~~ lrlrlbr. lrlrlbr. lrlrlbr. b~~~l.r.',
+      ),
+      ...strikes(
+        40,
+        'l.rrl.rr l.rrl.rr l.rrl.rr lrlrb.b. lrlrl.b. lrlrb~~~ lrlrl.b. lrlrb~~~',
+      ),
+      ...strikes(
+        48,
+        'lbr.lbr. lbr.lbr. lbr.lbr. lrlrb~~~ lrlrlbr. lrlrb~~~ lrlrlrlr b~~~~~~~',
+      ),
+      // Two bits.
+      ...strikes(57, '..l.b...'),
+    ],
+    golden: [
+      [at(8), at(12)],
+      [at(20), at(24)],
+      [at(32), at(36)],
+      [at(44), at(48)],
+    ],
+    scenes: [
+      { beat: 0, energy: 0.3 },
+      { beat: at(4), energy: 0.5 },
+      { beat: at(12), energy: 0.7 },
+      { beat: at(20), energy: 0.4 },
+      { beat: at(24), energy: 0.75 },
+      { beat: at(32), energy: 0.9 },
+      { beat: at(40), energy: 1 },
+      { beat: at(56), energy: 0.6 },
+      { beat: at(57) + 2, energy: 1 },
+    ],
+  }
+}
+
 export const HERO_SONGS: readonly HeroSong[] = [
   mountainKing(),
   bovine(),
+  spoonlight(),
   galop(),
   discoHeifer(),
+  rakes(),
   longRest(),
 ]
 
 export const heroSong = (id: string): HeroSong | undefined =>
   HERO_SONGS.find((song) => song.id === id)
+
+/** The setlist for one instrument: the songs written to flatter it come first. */
+export const setlistFor = (instrument: string): readonly HeroSong[] => [
+  ...HERO_SONGS.filter((song) => song.bestOn === instrument),
+  ...HERO_SONGS.filter((song) => song.bestOn !== instrument),
+]

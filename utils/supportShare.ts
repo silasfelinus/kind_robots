@@ -98,7 +98,7 @@ const PLAY_TITLES: Record<string, string> = {
   'emperor-of-dust': 'Emperor of Dust',
   'save-the-plumber': 'Save the Plumber',
   'rainbow-bullet-hell-space-princess': 'Rainbow Bullet Hell Space Princess',
-  'kind-band': 'Triangle Hero',
+  'kind-band': 'Kind Band',
   'zuzu-pinball': 'Zuzu Pinball',
   'zuzu-shifting-lands': 'Zuzu: Shifting Lands',
   'zuzu-gamebook': 'the Zuzu Gamebook',

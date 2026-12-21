@@ -7,7 +7,7 @@
     <header-page-bar compact>
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <Icon name="kind-icon:music" class="size-4 shrink-0 text-primary" />
-        <span class="truncate">Kind Band: Triangle Hero</span>
+        <span class="truncate">Kind Band</span>
         <button
           v-if="canFill"
           type="button"
@@ -18,15 +18,22 @@
         </button>
       </div>
     </header-page-bar>
-    <KindBandGame class="w-full flex-1" />
+    <KindBandGame class="w-full flex-1" :instrument="asked" />
   </main>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { HERO_INSTRUMENTS } from '~/utils/kindBand/hero/instruments'
+import type { HeroInstrumentId } from '~/utils/kindBand/hero/instruments'
 
 const hall = ref<HTMLElement | null>(null)
 const canFill = ref(false)
+const route = useRoute()
+const asked = computed(() => {
+  const id = String(route.query.hero ?? '') as HeroInstrumentId
+  return HERO_INSTRUMENTS[id]?.ready ? id : undefined
+})
 
 async function fill() {
   try {
@@ -44,5 +51,5 @@ onMounted(() => {
 useSeoMeta(
   gameLinkPreviewMeta('kind-band', useRuntimeConfig().public.appBaseUrl) ?? {},
 )
-useHead({ title: 'Kind Band: Triangle Hero' })
+useHead({ title: 'Kind Band' })
 </script>

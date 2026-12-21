@@ -247,23 +247,28 @@ export class ShowView {
     this.scene.background = new THREE.Color(this.palette.haze)
   }
   private dressEffects() {
-    this.effects.setShape(this.instrument === 'cowbell')
+    this.effects.setShape(this.instrument !== 'triangle')
     this.effects.setPalette(this.palette)
     this.crowd.setColors(this.palette.a, this.palette.b, this.palette.haze)
   }
 
   // ------------------------------------------------------------- moments
-  strike(lane: number, judgement: 'perfect' | 'good' | 'roll' | 'stray') {
+  /** `sounding` is the part of the instrument the soloist reaches for. */
+  strike(
+    lane: number,
+    judgement: 'perfect' | 'good' | 'roll' | 'stray',
+    sounding = lane,
+  ) {
     const good = judgement !== 'stray'
     this.runway.strike(lane, good)
-    this.performer.strike(lane)
+    this.performer.strike(sounding)
     if (!good) return
     const strength =
       judgement === 'perfect' ? 1 : judgement === 'good' ? 0.62 : 0.4
     const hex =
       HERO_INSTRUMENTS[this.instrument].lanes[lane]?.color ?? '#ffffff'
     this.effects.hit(lane, hex, strength, this.glory)
-    this.theatre.hit(lane, strength)
+    this.theatre.hit(sounding, strength)
     if (strength > 0.9) this.effects.toll(hex, 0.45 + this.energy * 0.5)
     this.kick = Math.min(1, this.kick + 0.35 * strength)
     this.strikeLight.color.set(hex)

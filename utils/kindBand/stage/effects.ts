@@ -73,7 +73,7 @@ export class Effects {
   private readonly triangle: THREE.BufferGeometry
   private readonly circle: THREE.BufferGeometry
   private ringNext = 0
-  private bell = false
+  private round = false
   private readonly sparks: THREE.Points
   private readonly spark: {
     x: Float32Array
@@ -284,8 +284,8 @@ export class Effects {
     this.owned.push(dustGeometry, dustMaterial)
   }
 
-  setShape(bell: boolean) {
-    this.bell = bell
+  setShape(round: boolean) {
+    this.round = round
   }
   setPalette(palette: ShowPalette) {
     this.beams.forEach((beam, i) =>
@@ -302,12 +302,12 @@ export class Effects {
   ) {
     const ring = this.rings[this.ringNext]!
     this.ringNext = (this.ringNext + 1) % this.rings.length
-    ring.mesh.geometry = this.bell ? this.circle : this.triangle
+    ring.mesh.geometry = this.round ? this.circle : this.triangle
     ring.mesh.position.copy(at)
     ring.mesh.rotation.set(
       options.flat ? -Math.PI / 2 : 0,
       0,
-      options.flat && !this.bell ? Math.PI : 0,
+      options.flat && !this.round ? Math.PI : 0,
     )
     ring.material.color.set(color)
     ring.mesh.userData.color = new THREE.Color(color)

@@ -4,7 +4,7 @@
 // all agree.
 import { HERO_INSTRUMENTS, HERO_INSTRUMENT_IDS } from '../hero/instruments'
 import type { HeroInstrumentId, HeroLevel } from '../hero/instruments'
-import { HERO_SONGS } from '../hero/songs'
+import { setlistFor } from '../hero/songs'
 
 export const RECORDING_ID = 'recording'
 export const SPEEDS = [0.5, 0.75, 1] as const
@@ -65,6 +65,8 @@ export type UiState = {
   recording: RecordingView
   best: Record<string, { stars: number; score: number }>
   grandeurReady: boolean
+  /** Which page of the setlist shows; -1 finds the chosen song's own. */
+  page: number
 }
 
 export type UiLayout = {
@@ -78,6 +80,8 @@ export type UiLayout = {
   /** Where the chosen song is described. */
   detail: Rect | null
   buttons: UiButton[]
+  /** The setlist page on show, when it runs to more than one. */
+  page: number
 }
 
 export const bestKey = (songId: string, instrument: string, level: string) =>
@@ -137,15 +141,17 @@ export function uiLayout(
     panel: null,
     detail: null,
     buttons: [],
+    page: 0,
   }
   const add = (button: UiButton) => layout.buttons.push(button)
   const edge = Math.max(10, unit)
 
   if (state.screen === 'title') {
-    const w = Math.min(width * 0.78, unit * 19)
+    const w = Math.min(width * 0.86, unit * 24)
     const h = Math.max(48, unit * 3.6)
     const x = (width - w) / 2
-    const y = height - edge * 2 - h * 2 - gap
+    const low = Math.max(48, unit * 3.4)
+    const y = height - edge * 1.6 - h - low - gap
     add({
       id: 'to-setlist',
       label: 'Take the stage',
@@ -155,14 +161,32 @@ export function uiLayout(
       w,
       h,
     })
+    // The heroes themselves, then the settings.
+    const ready = HERO_INSTRUMENT_IDS.filter((id) => HERO_INSTRUMENTS[id].ready)
+    const dial = low
+    row(
+      { x, y: y + h + gap, w: w - dial - gap, h: low },
+      ready.length,
+      gap,
+    ).forEach((rect, i) => {
+      const instrument = HERO_INSTRUMENTS[ready[i]!]
+      add({
+        ...rect,
+        id: `instrument:${instrument.id}`,
+        label: instrument.label,
+        aria: instrument.game,
+        kind: 'instrument',
+        active: state.instrument === instrument.id,
+      })
+    })
     add({
       id: 'to-settings',
       label: 'Settings',
-      kind: 'plain',
-      x: x + w * 0.18,
+      kind: 'icon',
+      x: x + w - dial,
       y: y + h + gap,
-      w: w * 0.64,
-      h: h * 0.8,
+      w: dial,
+      h: low,
     })
   } else if (state.screen === 'setlist') {
     const panel = centred(
@@ -221,7 +245,10 @@ export function uiLayout(
     const top = instruments[0]!.y + instruments[0]!.h + gap * 1.4
     const bottom = inner.y + inner.h
     const songs = [
-      ...HERO_SONGS.map((song) => ({ id: song.id, title: song.title })),
+      ...setlistFor(state.instrument).map((song) => ({
+        id: song.id,
+        title: song.title,
+      })),
       { id: RECORDING_ID, title: 'Bring your own recording' },
     ]
     const recording = state.songId === RECORDING_ID
@@ -250,22 +277,48 @@ export function uiLayout(
       controls = { x, y: bottom - need, w, h: need }
       layout.detail = { x, y: top, w, h: bottom - top - need - gap }
     }
-    const each = (list.h - gap * 0.55 * (songs.length - 1)) / songs.length
-    songs.forEach((song, i) => {
-      const best = state.best[bestKey(song.id, state.instrument, state.level)]
+    const between = gap * 0.55
+    const least = tall ? 36 : 30
+    const fits = Math.max(3, Math.floor((list.h + between) / (least + between)))
+    const paged = songs.length > fits
+    const size = paged ? fits - 1 : songs.length
+    const pages = Math.ceil(songs.length / size)
+    const chosen = songs.findIndex((song) => song.id === state.songId)
+    layout.page = paged
+      ? state.page < 0
+        ? Math.floor(Math.max(0, chosen) / size)
+        : state.page % pages
+      : 0
+    const rows = paged ? fits : songs.length
+    const each = (list.h - between * (rows - 1)) / rows
+    if (paged)
       add({
-        id: `song:${song.id}`,
-        label: song.title,
-        detail: best ? '★'.repeat(best.stars) : '',
-        aria: `${song.title}${best ? `, best ${best.stars} stars` : ''}`,
-        kind: 'song',
-        active: state.songId === song.id,
+        id: 'more-songs',
+        label: `More songs (${layout.page + 1} of ${pages})`,
+        aria: `More songs, page ${layout.page + 1} of ${pages}`,
+        kind: 'plain',
         x: list.x,
-        y: list.y + i * (each + gap * 0.55),
+        y: list.y + (rows - 1) * (each + between),
         w: list.w,
         h: each,
       })
-    })
+    songs
+      .slice(layout.page * size, (layout.page + 1) * size)
+      .forEach((song, i) => {
+        const best = state.best[bestKey(song.id, state.instrument, state.level)]
+        add({
+          id: `song:${song.id}`,
+          label: song.title,
+          detail: best ? '★'.repeat(best.stars) : '',
+          aria: `${song.title}${best ? `, best ${best.stars} stars` : ''}`,
+          kind: 'song',
+          active: state.songId === song.id,
+          x: list.x,
+          y: list.y + i * (each + between),
+          w: list.w,
+          h: each,
+        })
+      })
     row({ ...controls, h: choices }, 3, gap).forEach((rect, i) => {
       const level = (['easy', 'medium', 'hard'] as const)[i]!
       add({
@@ -338,13 +391,13 @@ export function uiLayout(
           {
             id: 'nudge:-10',
             label: 'Earlier',
-            aria: 'Cowbell ten milliseconds earlier',
+            aria: 'Your part ten milliseconds earlier',
           },
           { id: 'audition', label: recording.auditioning ? 'Stop' : 'Hear it' },
           {
             id: 'nudge:10',
             label: 'Later',
-            aria: 'Cowbell ten milliseconds later',
+            aria: 'Your part ten milliseconds later',
           },
         ],
       ]

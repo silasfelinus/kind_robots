@@ -98,6 +98,21 @@ export class HeroRun {
     return this.rolling && at <= this.rolling.until ? this.rolling.index : -1
   }
 
+  /** Whether a note in this lane is close enough to be struck now. */
+  awaits(lane: number, at: number): boolean {
+    for (let i = this.cursor; i < this.chart.notes.length; i++) {
+      const note = this.chart.notes[i]!
+      if (note.time - at > WINDOWS.good) return false
+      if (
+        !this.judged[i] &&
+        (this.oneLane || note.lane === lane) &&
+        Math.abs(note.time - at) <= WINDOWS.good
+      )
+        return true
+    }
+    return false
+  }
+
   private settle(index: number, judgement: Judgement): boolean {
     this.judged[index] = judgement
     this.tally = applyJudgement(this.tally, judgement, this.unleashed ? 2 : 1)
@@ -162,6 +177,20 @@ export class HeroRun {
     return { kind: 'stray', duringRest }
   }
 
+  /**
+   * One more rattle of the roll the player is holding on to. It never reaches
+   * for the next note; false once the roll is over or was never caught.
+   */
+  rattle(at: number): boolean {
+    const rolling = this.rolling
+    if (!rolling || at > rolling.until) return false
+    if (at - rolling.last < ROLL_GAP) return true
+    rolling.last = at
+    const points = ROLL_POINTS * this.multiplier
+    this.tally = { ...this.tally, score: this.tally.score + points }
+    return true
+  }
+
   /** Moves time on: unplayed notes behind the line become misses. Returns them. */
   tick(at: number): number[] {
     const missed: number[] = []
@@ -219,7 +248,9 @@ export function starsFor(accuracy: number): HeroStars {
 export const topPoints = (note: HeroNote) =>
   POINTS.perfect * (note.golden >= 0 ? 2 : 1)
 
-const TITLES: Record<'triangle' | 'cowbell', readonly string[]> = {
+export type TitledInstrument = 'triangle' | 'cowbell' | 'spoons'
+
+const TITLES: Record<TitledInstrument, readonly string[]> = {
   triangle: [
     'Holder of the Triangle',
     'Page Turner',
@@ -236,9 +267,17 @@ const TITLES: Record<'triangle' | 'cowbell', readonly string[]> = {
     'Legend of the Pasture',
     'The One They Asked For',
   ],
+  spoons: [
+    'Setter of the Table',
+    'Soup Adjacent',
+    'Second Helping',
+    'Keeper of the Good Cutlery',
+    'Sovereign of the Knee',
+    'The Sterling Thunder',
+  ],
 }
 
 export const titleFor = (
-  instrument: 'triangle' | 'cowbell',
+  instrument: TitledInstrument,
   stars: HeroStars,
 ): string => TITLES[instrument][stars]!

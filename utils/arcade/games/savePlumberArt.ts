@@ -107,6 +107,19 @@ import {
   ORCHARD_UPDRAFT_NODE_ID,
 } from './savePlumberOrchardUpdraft'
 import {
+  CLOUDWELL_BAFFLES,
+  CLOUDWELL_FILL,
+  CLOUDWELL_NODE_ID,
+  CLOUDWELL_UPDRAFTS,
+} from './savePlumberCloudwell'
+import { PRISM_RAIN_NODE_ID } from './savePlumberPrismRain'
+import {
+  LANTERN_COMET_BANKS,
+  LANTERN_COMET_NODE_ID,
+  LANTERN_COMET_RIDE,
+  LANTERN_COMET_TEST,
+} from './savePlumberLanternComet'
+import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
   type Heroine,
@@ -122,6 +135,9 @@ import {
   SPILLWAY_BASTION_DELIVERY_CANDIDATES,
   SPILLWAY_EWER_DELIVERY_CANDIDATES,
   ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
+  CLOUDWELL_DELIVERY_CANDIDATES,
+  PRISM_RAIN_DELIVERY_CANDIDATES,
+  LANTERN_COMET_DELIVERY_CANDIDATES,
   PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -399,6 +415,110 @@ export function orchardCloudSlots() {
 
 /** The painted cloud island's grass top, as fractions of its keyed sprite. */
 export const ORCHARD_CLOUD_GRASS = { left: 0.086, width: 0.85 } as const
+
+export const CLOUDWELL_ART = {
+  backdrop: CLOUDWELL_DELIVERY_CANDIDATES.cloudwellBackdrop.path,
+  bank: CLOUDWELL_DELIVERY_CANDIDATES.cloudwellCloudBank.path,
+  vent: CLOUDWELL_DELIVERY_CANDIDATES.cloudwellDraughtVent.path,
+  rim: CLOUDWELL_DELIVERY_CANDIDATES.cloudwellWellRim.path,
+} as const
+
+export const PRISM_RAIN_ART = {
+  backdrop: PRISM_RAIN_DELIVERY_CANDIDATES.prismRainBackdrop.path,
+  drop: PRISM_RAIN_DELIVERY_CANDIDATES.prismRainDrop.path,
+  face: PRISM_RAIN_DELIVERY_CANDIDATES.prismRainCrystalFace.path,
+  valve: PRISM_RAIN_DELIVERY_CANDIDATES.prismRainBypassValve.path,
+} as const
+
+export const LANTERN_COMET_ART = {
+  backdrop: LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometBackdrop.path,
+  comet: LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometComet.path,
+  barge: LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometBarge.path,
+  block: LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometBlock.path,
+} as const
+
+export function cloudwellArt(code: string) {
+  return code === CLOUDWELL_NODE_ID ? CLOUDWELL_ART : null
+}
+
+export function prismRainArt(code: string) {
+  return code === PRISM_RAIN_NODE_ID ? PRISM_RAIN_ART : null
+}
+
+export function lanternCometArt(code: string) {
+  return code === LANTERN_COMET_NODE_ID ? LANTERN_COMET_ART : null
+}
+
+/** Cloudwell and Prism Rain draw faded over the host world plate; Lantern
+ * Comet's night replaces it. */
+export function upperSkyBackdropFade(code: string) {
+  const over =
+    cloudwellArt(code)?.backdrop ??
+    prismRainArt(code)?.backdrop ??
+    lanternCometArt(code)?.backdrop
+  return over ? { over, alpha: code === LANTERN_COMET_NODE_ID ? 1 : 0.8 } : null
+}
+
+type Slot = { x: number; y: number; w: number; h: number }
+
+/** A keyed sprite whose flat top, `left` and `width` of its own width, spans
+ * columns `from` to `to` with its top edge on `row`. */
+function deckSlot(
+  span: { from: number; to: number; row: number },
+  flat: { left: number; width: number },
+  h: number,
+): Slot {
+  const w = ((span.to - span.from + 1) * TILE) / flat.width
+  return { x: span.from * TILE - flat.left * w, y: span.row * TILE, w, h }
+}
+
+/** Painted clouds over the baffles of the wells and of the dry chimney. */
+export function cloudwellBankSlots(): Slot[] {
+  return [...CLOUDWELL_BAFFLES, ...CLOUDWELL_FILL.baffles].map(
+    ({ from, to, top }) =>
+      deckSlot({ from, to, row: top }, { left: 0.035, width: 0.925 }, 40),
+  )
+}
+
+/** A brass vent at the foot of every draught that rises from solid floor. */
+export function cloudwellVentSlots() {
+  const drafts = CLOUDWELL_UPDRAFTS
+  return [
+    drafts.first[0],
+    drafts.baffles[0],
+    drafts.cloud[0],
+    drafts.gear[0],
+    drafts.cross[0],
+  ].map(({ from, to, bottom }) => ({
+    x: ((from + to + 1) / 2) * TILE,
+    y: (bottom + 1) * TILE,
+  }))
+}
+
+/** The stone rim behind the tap at the foot of the Cloudwell. */
+export function cloudwellRimSlot() {
+  const { col, row } = CLOUDWELL_FILL.tap
+  return { x: (col + 0.5) * TILE, y: row * TILE }
+}
+
+/** Short barges take the painted hull; the long islands keep their tiles. */
+export function lanternBargeSlots(): Slot[] {
+  return LANTERN_COMET_BANKS.filter(({ from, to }) => to - from < 14).map(
+    (bank) => {
+      const slot = deckSlot(bank, { left: 0.05, width: 0.9 }, 0)
+      return { ...slot, h: slot.w * 0.37 }
+    },
+  )
+}
+
+/** The single lantern crates she hops on the ride and in the Test. */
+export const LANTERN_CRATES = [
+  ...LANTERN_COMET_RIDE.hops,
+  ...LANTERN_COMET_TEST.blocks,
+]
+
+/** The comet's lantern head, as fractions of its keyed sprite. */
+export const LANTERN_COMET_HEAD = { x: 0.865, y: 0.506 } as const
 
 export const PUMP_ARCHIVES_ART = {
   stacks: PUMP_ARCHIVES_DELIVERY_CANDIDATES.pumpArchivesStacks.path,
@@ -2806,6 +2926,9 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow.path, 12],
   [SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle.path, 12],
   [ORCHARD_UPDRAFT_DELIVERY_CANDIDATES.orchardUpdraftBypassValve.path, 12],
+  [CLOUDWELL_DELIVERY_CANDIDATES.cloudwellDraughtVent.path, 12],
+  [PRISM_RAIN_DELIVERY_CANDIDATES.prismRainBypassValve.path, 12],
+  [LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometComet.path, 12],
   // The porthole's open centre and the valve wheel's spokes enclose keyed
   // pockets.
   [SKY_SIPHON_DELIVERY_CANDIDATES.skySiphonWindow.path, 12],
@@ -2874,6 +2997,9 @@ const KEY_TOLERANCE = new Map<string, number>([
     SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerBow,
     SPILLWAY_EWER_DELIVERY_CANDIDATES.spillwayBastionEwerIdle,
     ...Object.values(ORCHARD_UPDRAFT_DELIVERY_CANDIDATES).slice(1),
+    ...Object.values(CLOUDWELL_DELIVERY_CANDIDATES).slice(1),
+    ...Object.values(PRISM_RAIN_DELIVERY_CANDIDATES).slice(1),
+    ...Object.values(LANTERN_COMET_DELIVERY_CANDIDATES).slice(1),
   ].map((keeper) => [keeper.path, 80] as const),
   // The curtain's foam spray is blended into the key colour; 160 clears the
   // purple haze and keeps the pale water.

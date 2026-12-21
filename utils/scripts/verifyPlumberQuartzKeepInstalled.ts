@@ -17,6 +17,9 @@ import {
   SPILLWAY_BASTION_DELIVERY_CANDIDATES,
   SPILLWAY_EWER_DELIVERY_CANDIDATES,
   ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
+  CLOUDWELL_DELIVERY_CANDIDATES,
+  PRISM_RAIN_DELIVERY_CANDIDATES,
+  LANTERN_COMET_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
@@ -51,6 +54,9 @@ assert.ok(
     'spillway-bastion',
     'spillway-ewer',
     'orchard-updraft',
+    'cloudwell',
+    'prism-rain',
+    'lantern-comet',
   ].includes(batch),
   'Pinned course only',
 )
@@ -59,6 +65,9 @@ const courseKeepers = {
   'spillway-bastion': SPILLWAY_BASTION_DELIVERY_CANDIDATES,
   'spillway-ewer': SPILLWAY_EWER_DELIVERY_CANDIDATES,
   'orchard-updraft': ORCHARD_UPDRAFT_DELIVERY_CANDIDATES,
+  cloudwell: CLOUDWELL_DELIVERY_CANDIDATES,
+  'prism-rain': PRISM_RAIN_DELIVERY_CANDIDATES,
+  'lantern-comet': LANTERN_COMET_DELIVERY_CANDIDATES,
 }[batch]
 const legacyKeepers =
   batch === 'siphon'

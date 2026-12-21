@@ -23,6 +23,9 @@ on:
           - spillway-bastion
           - spillway-ewer
           - orchard-updraft
+          - cloudwell
+          - prism-rain
+          - lantern-comet
           - pagoda
           - bazaar
           - clock-spire

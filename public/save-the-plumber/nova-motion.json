@@ -1,0 +1,25 @@
+{
+  "status": "reviewed",
+  "heroine": "nova",
+  "asset": "nova-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 3,
+  "pivot": [80, 152],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 32,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [290827],
+      "sourceFrames": {
+        "290827": [0, 31]
+      }
+    }
+  },
+  "review": {
+    "note": "2026-12-21 PT Claude t-025 thread: idle 290827 frames 0-31 KEEP (one blade, one boot, steady loop); jump and hurt rejected, painted art kept",
+    "omitted": []
+  }
+}

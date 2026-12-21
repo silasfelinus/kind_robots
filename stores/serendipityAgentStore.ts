@@ -20,6 +20,7 @@ type AgentOrder = {
 
 type AgentQueue = {
   userId: number
+  kind: 'agent' | 'human'
   count: number
   dispatchEnabled?: boolean
   todos: AgentOrder[]
@@ -30,8 +31,12 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
   const queue = ref<AgentQueue | null>(null)
   const loading = ref(false)
   const error = ref('')
+  const humanQueue = ref<AgentQueue | null>(null)
+  const humanLoading = ref(false)
+  const humanError = ref('')
   let generation = 0
   let readGeneration = 0
+  let humanReadGeneration = 0
   const pending = ref<AgentBatch | null>(null)
   const submitting = ref(false)
   const receipt = ref<AgentReceipt | null>(null)
@@ -41,6 +46,7 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
   function clear() {
     generation++
     readGeneration++
+    humanReadGeneration++
     pending.value = null
     pendingOwner = null
     receipt.value = null
@@ -49,6 +55,9 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
     queue.value = null
     loading.value = false
     error.value = ''
+    humanQueue.value = null
+    humanLoading.value = false
+    humanError.value = ''
   }
 
   async function refresh() {
@@ -82,6 +91,7 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
         !response.success ||
         !data ||
         data.userId !== accountId ||
+        data.kind !== 'agent' ||
         !Number.isSafeInteger(data.count) ||
         data.count < 0 ||
         !Array.isArray(data.todos) ||
@@ -96,6 +106,49 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
     } finally {
       if (session === generation && readSession === readGeneration)
         loading.value = false
+    }
+  }
+
+  async function refreshHuman() {
+    const request = ++humanReadGeneration
+    const account = user.user?.id
+    humanQueue.value = null
+    humanError.value = ''
+    humanLoading.value = false
+    if (!user.isLoggedIn || !account || !(user.isAdmin || user.isFamily)) return
+    const session = generation
+    const current = () =>
+      session === generation &&
+      request === humanReadGeneration &&
+      user.user?.id === account &&
+      user.isLoggedIn &&
+      (user.isAdmin || user.isFamily)
+    humanLoading.value = true
+    try {
+      const response = await performFetch<AgentQueue>(
+        '/api/serendipity/todos?kind=human',
+        {
+          cache: 'no-store',
+          redirect: 'error',
+        },
+      )
+      if (!current()) return
+      const data = response.data
+      if (
+        !response.success ||
+        data?.userId !== account ||
+        data.kind !== 'human' ||
+        !Number.isSafeInteger(data.count) ||
+        data.count < 0 ||
+        !Array.isArray(data.todos) ||
+        data.todos.length > 20
+      )
+        throw new Error('Human queue unavailable.')
+      humanQueue.value = data
+    } catch {
+      if (current()) humanError.value = 'Could not load your human tasks.'
+    } finally {
+      if (current()) humanLoading.value = false
     }
   }
 
@@ -177,6 +230,10 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
     loading,
     error,
     refresh,
+    humanQueue,
+    humanLoading,
+    humanError,
+    refreshHuman,
     clear,
     pending,
     submitting,

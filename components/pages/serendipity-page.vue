@@ -37,12 +37,11 @@
         {{ mainMicLabel }}
       </button>
       <button
-        v-if="activePanel !== 'chat'"
         type="button"
         class="serendipity-main-button btn btn-outline"
-        @click="selectPanel('chat')"
+        @click="selectPanel(activePanel === 'front' ? 'chat' : 'front')"
       >
-        Back to chat
+        {{ activePanel === 'front' ? 'Chat' : 'Command center' }}
       </button>
       <button
         type="button"
@@ -233,8 +232,21 @@
         {{ voice.lastError }}
       </p>
       <SerendipityMediaStage v-if="mediaPlayer.active" />
+      <serendipity-command-center
+        v-if="activePanel === 'front'"
+        :key="user.user?.id"
+        :threads="recentPartners"
+        :thread-loading="friend.threadListLoading"
+        :thread-opening="openingFromCenter || friend.loading"
+        :thread-error="friend.threadListError || centerThreadError"
+        :is-admin="user.isAdmin"
+        @open-thread="openFromCenter"
+        @new-chat="openPopup('gallery')"
+        @assign-agent="assignFromCenter"
+        @plan-project="planFromCenter"
+      />
       <div
-        v-if="activePanel === 'chat'"
+        v-else-if="activePanel === 'chat'"
         class="serendipity-stage-grid min-h-[26rem] flex-1"
         data-testid="serendipity-private-chat"
         :style="stageArtStyle"
@@ -1219,7 +1231,11 @@
             Prepare up to five work orders. Include the project name and
             expected result in each instruction.
           </p>
-          <form class="mt-2 flex flex-col gap-2" @submit.prevent="submitOrders">
+          <form
+            ref="agentWorkForm"
+            class="mt-2 flex flex-col gap-2"
+            @submit.prevent="submitOrders"
+          >
             <fieldset
               v-for="(draft, index) in displayedDrafts"
               :key="index"
@@ -1677,7 +1693,7 @@
           :companion-name="companionName"
           embedded
           @close="closePopup"
-          @opened="closePopup"
+          @opened="onGalleryThreadOpened"
         />
         <div
           v-else-if="popup === 'voices'"
@@ -1738,6 +1754,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useConductorStore } from '@/stores/conductorStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
 import {
@@ -1807,6 +1824,10 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
+const conductor = useConductorStore()
+const agentWorkForm = ref<HTMLFormElement | null>(null)
+const centerThreadError = ref('')
+const openingFromCenter = ref(false)
 const partnerMemory = useChatFriendMemoryStore()
 const projectProposal = useSerendipityProjectProposalStore()
 const artStatus = useSerendipityArtStatusStore()
@@ -2015,20 +2036,56 @@ function pickCompanion(mode: SerendipityChatMode) {
 }
 
 async function pickRecent(id: number) {
-  if (!recentPartners.value.some((row) => row.id === id)) return
+  const account = user.user?.id
+  if (!account || !recentPartners.value.some((row) => row.id === id))
+    return false
   await friend.openThread(id)
   if (
-    friend.active?.thread.id === id &&
-    !friend.error &&
-    popup.value === 'partners'
+    !allowed.value ||
+    account !== user.user?.id ||
+    friend.active?.thread.id !== id ||
+    friend.error
   )
-    closePopup()
+    return false
+  selectPanel('chat')
+  if (popup.value === 'partners') closePopup()
+  return true
+}
+
+async function openFromCenter(id: number) {
+  if (openingFromCenter.value || !allowed.value) return
+  const account = user.user?.id
+  openingFromCenter.value = true
+  centerThreadError.value = ''
+  try {
+    if (!(await pickRecent(id)) && account === user.user?.id && allowed.value)
+      centerThreadError.value = 'Could not open that conversation.'
+  } finally {
+    openingFromCenter.value = false
+  }
+}
+
+function onGalleryThreadOpened() {
+  if (friend.active) selectPanel('chat')
+  closePopup()
+}
+
+async function assignFromCenter() {
+  selectPanel('queue')
+  await nextTick()
+  agentWorkForm.value?.querySelector<HTMLInputElement>('input')?.focus()
+}
+
+function planFromCenter() {
+  if (projectProposal.start()) selectPanel('queue')
 }
 
 async function dealEncounter(kind: EncounterKind) {
   const id = await friend.startEncounter(kind, friendMode.value)
-  if (id && friend.active?.thread.id === id && popup.value === 'partners')
-    closePopup()
+  if (id && friend.active?.thread.id === id) {
+    selectPanel('chat')
+    if (popup.value === 'partners') closePopup()
+  }
 }
 
 async function setTexting(event: Event) {
@@ -2043,7 +2100,7 @@ async function startFriend() {
   if (!Number.isSafeInteger(wanted) || wanted <= 0) return
   const row = friend.threads.find((item) => item.id === wanted)
   if (row && partnerFitsMode(row.partner, friendMode.value))
-    await friend.openThread(wanted)
+    await pickRecent(wanted)
 }
 
 const artBackground = (slot: SerendipityStageSlot) => {
@@ -2373,6 +2430,7 @@ async function submitOrders() {
 const repairingPlacement = ref(false)
 const placementMessage = ref('')
 const panels = [
+  { key: 'front', label: 'Command center' },
   { key: 'chat', label: 'Companion' },
   { key: 'media', label: 'Media' },
   { key: 'video', label: 'Create video' },
@@ -2384,11 +2442,12 @@ const panels = [
   { key: 'operations', label: 'Operations' },
   { key: 'costumes', label: 'Costume catalogue' },
 ] as const
-const activePanel = ref<(typeof panels)[number]['key']>('chat')
+const activePanel = ref<(typeof panels)[number]['key']>('front')
 const moreTools = ref<HTMLDetailsElement | null>(null)
 const visiblePanels = computed(() =>
   panels.filter(
     (panel) =>
+      panel.key !== 'front' &&
       panel.key !== 'chat' &&
       panel.key !== 'settings' &&
       panel.key !== 'costumes' &&
@@ -2444,6 +2503,27 @@ function selectPanel(key: (typeof panels)[number]['key']) {
   if (key === 'queue') void agents.refresh()
   if (key === 'commands') void registry.refresh()
 }
+
+watch(
+  () => [activePanel.value, user.user?.id, allowed.value, user.isAdmin],
+  async () => {
+    if (!import.meta.client || !allowed.value || activePanel.value !== 'front')
+      return
+    const account = user.user?.id
+    await nextTick()
+    if (
+      !allowed.value ||
+      account !== user.user?.id ||
+      activePanel.value !== 'front'
+    )
+      return
+    centerThreadError.value = ''
+    void agents.refresh()
+    void agents.refreshHuman()
+    if (user.isAdmin) void conductor.fetchProjects(true)
+  },
+  { immediate: true },
+)
 
 const followedWalkthrough = ref('')
 

@@ -402,7 +402,15 @@ check(
 check(
   'admins deep-link to the manage screen via ?project=',
   conductorManager.includes('route.query.project') &&
-    conductorManager.includes('pageStore.setWorkspaceCardKey(slug)'),
+    conductorManager.includes('slug && !utilityKeys.has(slug)') &&
+    conductorManager.includes('pageStore.setWorkspaceCardKey(target)'),
+)
+check(
+  'Honey Do deep link activates only when no project is requested',
+  conductorManager.includes(
+    "!requestedProject.value && route.query.view === 'human-tasks'",
+  ) &&
+    conductorManager.includes(':start-with-human-tasks="requestedHumanTasks"'),
 )
 check(
   'home strip and gallery route admins to manage, visitors to the project',

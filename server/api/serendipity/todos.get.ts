@@ -1,8 +1,17 @@
-import { createError, defineEventHandler, setResponseHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  setResponseHeader,
+} from 'h3'
 import prisma from '@/server/utils/prisma'
 import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import { userHasRole } from '@/server/utils/authUser'
+import {
+  personalTaskCategory,
+  personalTaskQueueKind,
+} from '@/utils/serendipityCommandCenter'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -17,7 +26,17 @@ export default defineEventHandler(async (event) => {
     if (!auth.isAdmin && !userHasRole(auth.user, 'FAMILY')) {
       throw createError({ statusCode: 403, message: 'Family access required.' })
     }
-    const where = { userId: auth.user.id, status: 'OPEN' as const }
+    const kind = personalTaskQueueKind(getQuery(event).kind)
+    if (!kind)
+      throw createError({
+        statusCode: 400,
+        message: 'Unknown personal task queue.',
+      })
+    const where = {
+      userId: auth.user.id,
+      status: 'OPEN' as const,
+      category: personalTaskCategory(kind),
+    }
     const [groups, count] = await Promise.all([
       Promise.all(
         (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
@@ -41,9 +60,11 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         userId: auth.user.id,
+        kind,
         todos: groups.flat().slice(0, 20),
         count,
         dispatchEnabled:
+          kind === 'agent' &&
           process.env.SERENDIPITY_AGENT_DISPATCH_ENABLED === 'true',
       },
     }

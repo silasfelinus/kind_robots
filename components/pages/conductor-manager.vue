@@ -12,13 +12,13 @@
     <TabScrollRegion v-else-if="projectSlug">
       <ProjectDetail :slug="projectSlug" />
     </TabScrollRegion>
-    <ConductorPage v-else />
+    <ConductorPage v-else :start-with-human-tasks="requestedHumanTasks" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppmakerPage from '@/components/pages/appmaker-page.vue'
 import ProjectDetail from '@/components/conductor/project-detail.vue'
 import ConductorProjectGalleryPage from '@/components/pages/conductor-project-gallery-page.vue'
@@ -33,6 +33,7 @@ import ConductorPublicProjects from '@/components/pages/conductor-public-project
 const pageStore = usePageStore()
 const userStore = useUserStore()
 const route = useRoute()
+const router = useRouter()
 const utilityKeys = new Set([
   'overview',
   'tasks',
@@ -61,12 +62,41 @@ const requestedProject = computed(() => {
     : ''
 })
 
+const requestedHumanTasks = computed(
+  () => !requestedProject.value && route.query.view === 'human-tasks',
+)
+
 watch(
-  [requestedProject, () => pageStore.page, () => userStore.isAdmin],
-  ([slug, , isAdmin]) => {
-    if (!isAdmin || !slug || utilityKeys.has(slug)) return
-    if (pageStore.workspaceCardKey !== slug) pageStore.setWorkspaceCardKey(slug)
+  [
+    requestedProject,
+    requestedHumanTasks,
+    () => pageStore.page,
+    () => userStore.isAdmin,
+  ],
+  ([slug, humanTasks, , isAdmin]) => {
+    if (!isAdmin) return
+    const target = humanTasks
+      ? 'tasks'
+      : slug && !utilityKeys.has(slug)
+        ? slug
+        : ''
+    if (target && pageStore.workspaceCardKey !== target)
+      pageStore.setWorkspaceCardKey(target)
   },
   { immediate: true },
+)
+watch(
+  () => pageStore.workspaceCardKey,
+  (next, previous) => {
+    if (
+      !requestedHumanTasks.value ||
+      previous !== 'tasks' ||
+      next !== 'overview'
+    )
+      return
+    const query = { ...route.query }
+    delete query.view
+    void router.replace({ query })
+  },
 )
 </script>

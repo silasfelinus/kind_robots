@@ -1202,6 +1202,7 @@ const projectSaving = ref(false)
 const projectSaveMessage = ref('')
 const projectSaveError = ref(false)
 
+const props = defineProps<{ startWithHumanTasks?: boolean }>()
 const newTodoTitle = ref('')
 const newTodoDescription = ref('')
 const newTodoPriority = ref<ProjectPriorityLevel>('NORMAL')
@@ -1209,6 +1210,17 @@ const newTodoCategory = ref<TodoCategory>('AGENT')
 const todoFilter = ref<'OPEN' | 'DONE' | 'ARCHIVED'>('OPEN')
 const todoFilterOptions = ['OPEN', 'DONE', 'ARCHIVED'] as const
 const taskTab = ref<'AGENT' | 'SERENDIPITY' | 'HONEYDO'>('AGENT')
+
+watch(
+  () => props.startWithHumanTasks,
+  (active) => {
+    if (!active) return
+    taskTab.value = 'HONEYDO'
+    newTodoCategory.value = 'HONEYDO'
+    todoFilter.value = 'OPEN'
+  },
+  { immediate: true },
+)
 
 let saveMessageTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -1288,7 +1300,9 @@ function projectIconPath(slug: string | null): string {
 const activeProjects = computed(() =>
   projects.value.filter((project) => {
     if (project.conductorStatus) {
-      return ['active', 'continuous', 'playtest'].includes(project.conductorStatus)
+      return ['active', 'continuous', 'playtest'].includes(
+        project.conductorStatus,
+      )
     }
     // Database-only projects have no Conductor lifecycle yet. Treat only the
     // live runtime ACTIVE state as workspace-active; DONE/PAUSED/ARCHIVED stay out.

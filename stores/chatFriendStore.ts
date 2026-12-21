@@ -11,6 +11,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
+import { sameCommandCenterVisit } from '@/utils/serendipityCommandCenter'
 import { performFetch } from '@/stores/utils'
 import {
   CHAT_FRIEND_MAX_TEXT,
@@ -137,6 +138,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const notice = ref('')
   let pollTimer: ReturnType<typeof setTimeout> | null = null
   let openGeneration = 0
+  let threadListGeneration = 0
+  const threadListLoading = ref(false)
+  const threadListError = ref('')
 
   const unreadTotal = computed(() =>
     threads.value.reduce((sum, row) => sum + row.unreadCount, 0),
@@ -231,17 +235,36 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   async function fetchThreads() {
-    if (!allowed.value) return
-    const response = await performFetch<{
-      enabled: boolean
-      threads: ChatFriendThreadSummary[]
-    }>('/api/chat-threads', { cache: 'no-store' })
-    if (!response.success || !response.data) {
-      error.value = response.message || 'Could not load chats.'
-      return
+    const account = user.user?.id
+    if (!allowed.value || !account) return
+    const request = ++threadListGeneration
+    const current = () =>
+      sameCommandCenterVisit(
+        account,
+        user.user?.id,
+        request,
+        threadListGeneration,
+        allowed.value,
+      )
+    threadListLoading.value = true
+    threadListError.value = ''
+    try {
+      const response = await performFetch<{
+        enabled: boolean
+        threads: ChatFriendThreadSummary[]
+      }>('/api/chat-threads', { cache: 'no-store' })
+      if (!current()) return
+      if (!response.success || !Array.isArray(response.data?.threads)) {
+        threadListError.value = response.message || 'Could not load chats.'
+        return
+      }
+      enabled.value = response.data.enabled
+      threads.value = response.data.threads
+    } catch {
+      if (current()) threadListError.value = 'Could not load chats.'
+    } finally {
+      if (current()) threadListLoading.value = false
     }
-    enabled.value = response.data.enabled
-    threads.value = response.data.threads
   }
 
   async function fetchPartners(search = partnerSearch.value) {
@@ -726,6 +749,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       user.isMaturityRestricted,
     ],
     () => {
+      threadListGeneration++
+      threadListLoading.value = false
+      threadListError.value = ''
       resetBrowse()
       closeThread()
       threads.value = []
@@ -741,6 +767,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     canSwitch,
     threads,
     sortedThreads,
+    threadListLoading,
+    threadListError,
     presets,
     characters,
     partnerSearch,

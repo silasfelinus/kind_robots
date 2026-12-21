@@ -114,18 +114,16 @@
       />
 
       <section
-        v-else-if="view === 'ami'"
-        class="kr-scroll min-h-0 flex-1"
-        data-testid="text-manager-ami-view"
-      >
-        <text-manager-ami />
-      </section>
-
-      <section
         v-else
         class="kr-scroll min-h-0 flex-1"
         data-testid="text-manager-duties"
       >
+        <p class="mb-2 text-sm">
+          AMI’s forum posts have their own schedule in
+          <NuxtLink :to="AMI_POSTS" class="link link-primary font-semibold"
+            >Serendipity</NuxtLink
+          >.
+        </p>
         <textjob-schedules open />
       </section>
     </div>
@@ -143,6 +141,7 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const textJobStore = useTextJobStore()
+const AMI_POSTS = '/admin/serendipity?panel=ami'
 const ready = ref(false)
 const view = ref<TextManagerView>(textManagerView(route.query.view))
 let timer: ReturnType<typeof setInterval> | null = null
@@ -151,7 +150,6 @@ const tabs: Array<{ value: TextManagerView; label: string; icon: string }> = [
   { value: 'compose', label: 'Compose', icon: 'kind-icon:pen' },
   { value: 'queue', label: 'Queue', icon: 'kind-icon:layers' },
   { value: 'duties', label: 'Duties', icon: 'kind-icon:calendar' },
-  { value: 'ami', label: 'AMI', icon: 'kind-icon:butterfly' },
 ]
 
 const activeCount = computed(
@@ -184,6 +182,10 @@ async function refresh() {
 }
 
 onMounted(async () => {
+  if (route.query.view === 'ami') {
+    await router.replace(AMI_POSTS)
+    return
+  }
   await userStore.initialize()
   if (userStore.isAdmin) {
     await Promise.all([refresh(), textJobStore.fetchSchedules()])

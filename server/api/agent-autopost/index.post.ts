@@ -1,4 +1,5 @@
 // POST /api/agent-autopost — save AMI's automatic forum posting config.
+// Edited from Serendipity's AMI posts tab. Fields left out keep their value.
 // Admin only, and only for an agent profile the admin owns. A new config is
 // saved OFF; `enabled: true` is an explicit admin act. Turning it off also
 // cancels a draft that has not been posted yet.
@@ -12,20 +13,33 @@ import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireAdminApiUser } from '../../utils/authGuard'
 import { getAgentForumChannels } from '../../utils/agentForumPolicy'
+import { getForumChannels } from '../../utils/forumApi'
 import { cancelTextJob } from '../../utils/textJobQueue'
 import {
   AGENT_AUTOPOST_AUTO_CHANNELS,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_MODEL,
+  AGENT_AUTOPOST_DEFAULT_READ_TOKENS,
   AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
   AGENT_AUTOPOST_MAX_DAILY_CAP,
+  AGENT_AUTOPOST_READ_ONLY_BOARDS,
   AGENT_AUTOPOST_SLOT_CHOICES,
+  agentAutoPostBoards,
   isAgentAutoPostModel,
+  isAgentAutoPostReadTokens,
   nextAgentAutoPostSlot,
 } from '~/utils/agentAutoPostRules'
 
 function bad(message: string): never {
   throw createError({ statusCode: 400, message })
+}
+
+function boardList(value: unknown, known: readonly string[]): string[] {
+  if (!Array.isArray(value)) bad('Forums must be a list.')
+  const wanted = new Set(value.map(String))
+  const unknown = [...wanted].filter((slug) => !known.includes(slug))
+  if (unknown.length) bad(`Unknown forum: ${unknown.join(', ').slice(0, 120)}.`)
+  return known.filter((slug) => wanted.has(slug))
 }
 
 export default defineEventHandler(async (event) => {
@@ -72,25 +86,46 @@ export default defineEventHandler(async (event) => {
         `Interval must be one of ${AGENT_AUTOPOST_SLOT_CHOICES.join(', ')} minutes.`,
       )
     }
+    const maxCap = Math.max(
+      AGENT_AUTOPOST_MAX_DAILY_CAP,
+      existing?.dailyCap ?? 0,
+    )
     const dailyCap = Number(
       body.dailyCap ?? existing?.dailyCap ?? AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
     )
-    if (
-      !Number.isSafeInteger(dailyCap) ||
-      dailyCap < 1 ||
-      dailyCap > AGENT_AUTOPOST_MAX_DAILY_CAP
-    ) {
-      bad(`Daily cap must be between 1 and ${AGENT_AUTOPOST_MAX_DAILY_CAP}.`)
+    if (!Number.isSafeInteger(dailyCap) || dailyCap < 1 || dailyCap > maxCap) {
+      bad(`Daily cap must be between 1 and ${maxCap}.`)
     }
 
-    const channelMode =
-      typeof body.channelMode === 'string' && body.channelMode.trim()
-        ? body.channelMode.trim()
-        : (existing?.channelMode ?? 'auto')
+    const readTokens = Number(
+      body.readTokens ??
+        existing?.readTokens ??
+        AGENT_AUTOPOST_DEFAULT_READ_TOKENS,
+    )
+    if (!isAgentAutoPostReadTokens(readTokens)) {
+      bad('Pick one of the reading budgets.')
+    }
+
+    const known = getForumChannels().map((channel) => channel.slug)
+    const postBoards =
+      body.postBoards == null
+        ? existing
+          ? agentAutoPostBoards(existing)
+          : AGENT_AUTOPOST_AUTO_CHANNELS
+        : boardList(body.postBoards, known)
+    if (!postBoards.length) bad('Pick at least one forum for AMI to post in.')
+    const readOnly = postBoards.filter((slug) =>
+      AGENT_AUTOPOST_READ_ONLY_BOARDS.includes(slug),
+    )
+    if (readOnly.length) {
+      bad(`AMI can read ${readOnly.join(', ')} but not post there.`)
+    }
+    const readBoards =
+      body.readBoards == null
+        ? undefined
+        : JSON.stringify(boardList(body.readBoards, known))
     const allowed = await getAgentForumChannels(profile.id)
-    const needed =
-      channelMode === 'auto' ? AGENT_AUTOPOST_AUTO_CHANNELS : [channelMode]
-    const missing = needed.filter((slug) => !allowed.includes(slug))
+    const missing = postBoards.filter((slug) => !allowed.includes(slug))
     if (missing.length) {
       bad(
         `${profile.name} is not allowed to post in: ${missing.join(', ')}. Change its forum boards on the agent page first.`,
@@ -102,19 +137,25 @@ export default defineEventHandler(async (event) => {
         ? body.enabled
         : (existing?.enabled ?? false)
     const now = new Date()
-    const turningOn = enabled && !existing?.enabled
+    const restart =
+      !existing?.enabled ||
+      !existing.nextRunAt ||
+      existing.slotMinutes !== slotMinutes
     const data = {
       agentProfileId: profile.id,
       model,
       slotMinutes,
       dailyCap,
-      channelMode,
+      channelMode: postBoards.length === 1 ? postBoards[0]! : 'auto',
+      postBoards: JSON.stringify(postBoards),
+      ...(readBoards === undefined ? {} : { readBoards }),
+      readTokens,
       enabled,
-      nextRunAt: enabled
-        ? turningOn || existing?.slotMinutes !== slotMinutes
-          ? nextAgentAutoPostSlot(now, slotMinutes)
-          : existing?.nextRunAt
-        : null,
+      ...(enabled
+        ? restart
+          ? { nextRunAt: nextAgentAutoPostSlot(now, slotMinutes) }
+          : {}
+        : { nextRunAt: null }),
     }
     const saved = existing
       ? await prisma.agentAutoPost.update({ where: { id: existing.id }, data })
@@ -127,7 +168,7 @@ export default defineEventHandler(async (event) => {
       // anyway the reconcile step sees the config is off and never posts it.
       await cancelTextJob(existing.lastJobId).catch(() => null)
     }
-    return { success: true, data: { config: saved }, statusCode: 200 }
+    return { success: true, data: { id: saved.id }, statusCode: 200 }
   } catch (error) {
     const handled = errorHandler(error)
     const statusCode = handled.statusCode || 500

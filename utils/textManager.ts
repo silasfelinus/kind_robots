@@ -7,7 +7,7 @@
  * projects/text-generation/text-manager-art.yaml). */
 export const TEXT_MANAGER_SPLASH = '/images/admin/text-manager/splash-a.webp'
 
-export const TEXT_MANAGER_VIEWS = ['compose', 'queue', 'duties', 'ami'] as const
+export const TEXT_MANAGER_VIEWS = ['compose', 'queue', 'duties'] as const
 export type TextManagerView = (typeof TEXT_MANAGER_VIEWS)[number]
 
 export function textManagerView(value: unknown): TextManagerView {

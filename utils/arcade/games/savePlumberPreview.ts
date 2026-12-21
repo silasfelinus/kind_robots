@@ -238,6 +238,30 @@ import {
   lanternCometLetter,
 } from './savePlumberLanternComet'
 import {
+  HEART_ESCAPE,
+  HEART_GATE,
+  SPIGOT_BEAT,
+  SPIGOT_FRUIT_SPEED,
+  SPIGOT_GALE,
+  SPIGOT_OPEN,
+  SPIGOT_PHASES,
+  SPIGOT_REELING,
+  SPIGOT_REST,
+  SPIGOT_RING_DELAY,
+  SPIGOT_RING_REACH,
+  TEO_CELL,
+  VALVEHEART_BACK_GATE,
+  VALVEHEART_CODE,
+  VALVEHEART_NODE_ID,
+  VALVE_HALL,
+  drawCellBars,
+  drawHeartFlood,
+  drawHeartGate,
+  drawHeartGeyser,
+  drawHeartValve,
+  drawTeoKnock,
+} from './savePlumberValveheart'
+import {
   drawPrismDrop,
   prismDropAt,
   prismDropsPerLane,
@@ -1066,6 +1090,8 @@ const BOSS_KINDS: BossKind[] = [
   'spigot',
 ]
 
+/** Lady Spigot's pipe rail over the valve hall floor, in pixels. */
+const SPIGOT_RAIL = 100
 /** How far Lady Spigot's water jet reaches from her side. */
 const JET = 140
 /** A hanging planter's chain, from its anchor down to its deck. */
@@ -2437,6 +2463,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.weathercockDef?.end ??
       this.echoWardenDef?.end ??
       this.ewerDef?.end ??
+      this.spigotDef?.end ??
       (this.stage?.code === '7-f' ? STEEPWELL_ARENA.end : null)
     )
   }
@@ -2470,6 +2497,19 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The beaten Sir Steepwell has opened his east wall onto the steam Test. */
   steepwellOpen = false
   private ewerDef: StageDef['ewer']
+  private spigotDef: StageDef['spigot']
+  /** Lady Spigot has fallen: Teo's Tap runs and the way out is open. */
+  heartFreed = false
+  /** Which act of her phase Lady Spigot is on. */
+  spigotAct = 0
+  /** The valves that hiss now, and Teo's quiet one in her last act. */
+  spigotValves: number[] = []
+  spigotQuiet: number | null = null
+  spigotCues = 0
+  private spigotFruits: { x: number; y: number }[] = []
+  private spigotMarks: number[] = []
+  /** The map node she last walked to Valveheart from. */
+  private heartApproach: string | null = null
   private spillwayFlowDef: StageDef['spillwayFlow']
   /** The reversing spillway runs against its authored belts. */
   spillwayReversed = false
@@ -3231,6 +3271,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vx = 1
       if (walk.t >= MAP_WALK) {
         this.mapNodeId = walk.to
+        if (walk.to === VALVEHEART_NODE_ID) this.heartApproach = walk.from
         this.mapWalk = null
         this.hero.vx = 0
         this.enterMap()
@@ -3657,6 +3698,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private beginStage(index: number) {
     this.stageIndex = index
     this.loadStage(index)
+    if (this.entersHeartGate) this.arriveAtHeartGate()
     this.applySpareHeart()
     this.watchStage()
     const node = stageNode(this.stage.code)
@@ -3693,7 +3735,8 @@ export class PlumberRun implements ArcadeGameInstance {
       node?.id ?? this.stage.code,
     )
     const opened = newlyOpened(before, this.progress)
-    const worldBoss = this.boss && !this.stage.code.endsWith('-f')
+    const worldBoss =
+      this.heartFreed || (this.boss && !this.stage.code.endsWith('-f'))
     if (worldBoss) {
       const world = this.world
       const bossFeat = PLUMBER_BOSS_FEATS[world]
@@ -4194,6 +4237,14 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeOpen = false
     this.steepwellOpen = false
     this.ewerDef = def.ewer
+    this.spigotDef = def.spigot
+    this.heartFreed = false
+    this.spigotAct = 0
+    this.spigotValves = []
+    this.spigotQuiet = null
+    this.spigotCues = 0
+    this.spigotFruits = []
+    this.spigotMarks = []
     this.spillwayFlowDef = def.spillwayFlow
     this.spillwayReversed = false
     this.spillwayReversals = 0
@@ -7314,7 +7365,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const usedTap =
       keys.pressed.x &&
-      (this.turnWildTap() ||
+      (this.cueTeo() ||
+        this.turnWildTap() ||
         this.slideTeaScreen() ||
         this.openInnWindow() ||
         this.lockAssemblyCrate() ||
@@ -7423,6 +7475,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.stage.gate !== null &&
       !this.locked &&
+      !this.heartFreed &&
       (this.midArenaEnd === null ||
         (!this.activePipeRoom && hero.x < this.midArenaEnd * TILE))
     ) {
@@ -7436,7 +7489,7 @@ export class PlumberRun implements ArcadeGameInstance {
         )
           this.stopWildwater()
         this.locked = true
-        for (let row = 1; row < this.groundRow; row++)
+        for (let row = 1; row < this.arenaFloor; row++)
           this.setSolid(this.stage.gate, row, SOLID_BLOCK)
         // The arena is the boss's: strays that rolled or wandered in are cleared,
         // dropping any lantern step or stolen tokens they held.
@@ -8755,6 +8808,11 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.stage.rows - 3
   }
 
+  /** The boss arena's floor row: the stage's own ground unless it is raised. */
+  private get arenaFloor(): number {
+    return this.spigotDef?.floor ?? this.groundRow
+  }
+
   /** A room is selected by physical presence, including after a checkpoint reload. */
   get activePipeRoom(): PipeRoom | undefined {
     const { x, y } = this.hero
@@ -8789,6 +8847,7 @@ export class PlumberRun implements ArcadeGameInstance {
         H,
       )
     const max = Math.max(0, this.stage.rows * TILE - H)
+    if (this.locked && this.spigotDef) return (this.arenaFloor + 3) * TILE - H
     if (this.locked && !this.pulpjawDef) return max
     const anchor = this.descent ? 0.3 : 0.55
     return Math.max(0, Math.min(max, this.hero.y + TALL / 2 - H * anchor))
@@ -11005,6 +11064,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const wild = this.wildwater
     if (!wild || this.wildwaterActive || this.wildwaterSpent || !this.ground)
       return false
+    if (wild.teosTap) return false
     const x = wild.tap.col * TILE + TILE / 2
     const y = wild.tap.row * TILE
     if (Math.abs(this.hero.x - x) > 12 || Math.abs(this.hero.y + TALL - y) > 3)
@@ -14056,6 +14116,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.weathercockDef) return this.updateWeathercock(boss, prevBottom)
     if (this.echoWardenDef) return this.updateEchoWarden(boss)
     if (this.ewerDef) return this.updateEwer(boss, prevBottom)
+    if (this.spigotDef) return this.updateSpigot(boss, prevBottom)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = ((this.midArenaEnd ?? this.stage.cols) - 2) * TILE
     if (
@@ -15073,6 +15134,417 @@ export class PlumberRun implements ArcadeGameInstance {
     this.ewerContact(boss, prevBottom, boss.y - (low ? 30 : 60))
   }
 
+  private spigotValveX(index: number): number {
+    return (VALVE_HALL.valves[index]! + 0.5) * TILE
+  }
+
+  private spigotActNow(boss: Boss) {
+    const acts = SPIGOT_PHASES[Math.max(0, Math.min(2, 3 - boss.hp))]!
+    return acts[Math.min(this.spigotAct, acts.length - 1)]!
+  }
+
+  /** Pick the valves that hiss: one, two for rain, all but Teo's at the last. */
+  private hissValves(trick: string) {
+    const count = VALVE_HALL.valves.length
+    const last = this.spigotValves[0] ?? this.spigotQuiet ?? -1
+    const pick = (last + 1 + Math.floor(this.rng() * (count - 1))) % count
+    this.spigotQuiet = trick === 'stardrain' ? pick : null
+    if (trick === 'stardrain')
+      this.spigotValves = VALVE_HALL.valves
+        .map((_, index) => index)
+        .filter((index) => index !== pick)
+    else
+      this.spigotValves = trick === 'rain' ? [pick, (pick + 2) % count] : [pick]
+  }
+
+  /**
+   * Lady Spigot (GEN2-WORLDS.md 8-castle). She rides a pipe rail out of
+   * reach and opens whichever valve hisses; each phase plays its worlds'
+   * acts in order, then she drops to the floor winded, open to a stomp. In
+   * the last act three valves hiss and Teo knocks behind the quiet one: X
+   * there cues him to open it, which knocks her down. Missed, the phase
+   * plays again.
+   */
+  private updateSpigot(boss: Boss, prevBottom: number) {
+    const hall = this.spigotDef!
+    const hero = this.hero
+    const act = this.spigotActNow(boss)
+    const down = ['recover', 'hurt', 'defeat'].includes(boss.state)
+    const rail = down ? boss.floor : boss.floor - SPIGOT_RAIL
+    if (boss.state !== 'wait')
+      boss.y += Math.max(-5, Math.min(7, rail - boss.y))
+    switch (boss.state) {
+      case 'wait':
+        return
+      case 'walk':
+        boss.dir = hero.x < boss.x ? -1 : 1
+        if (boss.timer > 0) break
+        this.hissValves(act.trick)
+        boss.state = 'tell'
+        boss.timer = act.tell
+        if (act.trick === 'stardrain') this.taunt('Every valve! All at once!')
+        break
+      case 'tell': {
+        const to =
+          act.trick === 'stardrain'
+            ? boss.home
+            : this.spigotValveX(this.spigotValves[0]!)
+        boss.x += Math.max(-7, Math.min(7, to - boss.x))
+        if (boss.timer % 16 === 0) playPlumberCue(this.sound, 'valveHiss')
+        if (this.spigotQuiet !== null && boss.timer % 40 === 0)
+          playPlumberCue(this.sound, 'teoKnock')
+        if (boss.timer > 0) break
+        boss.state = 'burst'
+        boss.timer = act.burst
+        this.spigotFruits = []
+        this.spigotMarks = []
+        this.sound.play('boom')
+        break
+      }
+      case 'burst':
+        this.playSpigotAct(boss, act.trick, act.burst - boss.timer - 1)
+        for (const index of this.spigotValves) {
+          const x = this.spigotValveX(index)
+          if (Math.abs(hero.x - x) < act.reach + HALF - 3)
+            this.hurt(hero.x < x ? -1 : 1)
+        }
+        if (boss.timer > 0) break
+        this.spigotMarks = []
+        if (act.trick !== 'stardrain' && this.spigotActLast(boss)) {
+          boss.state = 'recover'
+          boss.timer = SPIGOT_OPEN
+          break
+        }
+        this.spigotAct = act.trick === 'stardrain' ? 0 : this.spigotAct + 1
+        boss.state = 'walk'
+        boss.timer = SPIGOT_REST
+        break
+      case 'recover':
+        if (boss.timer > 0) break
+        this.spigotAct = 0
+        boss.state = 'walk'
+        boss.timer = SPIGOT_REST
+        break
+      case 'hurt':
+        this.spigotFruits = []
+        if (boss.timer > 0) return
+        this.spigotAct = 0
+        boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+        boss.timer = boss.hp > 0 ? SPIGOT_REST * 2 : 170
+        return
+      case 'defeat':
+        if (boss.timer > 0) return
+        this.checkpoint = {
+          x: (hall.end + 2.5) * TILE,
+          y: HEART_ESCAPE.terraces[0]!.floor * TILE - TALL,
+        }
+        return this.freeHeart()
+    }
+    for (const fruit of this.spigotFruits) {
+      fruit.y += SPIGOT_FRUIT_SPEED
+      if (
+        Math.abs(fruit.x - hero.x) < HALF + 5 &&
+        fruit.y > hero.y &&
+        fruit.y < hero.y + TALL
+      )
+        this.hurt(hero.x < fruit.x ? -1 : 1)
+    }
+    this.spigotFruits = this.spigotFruits.filter((f) => f.y < boss.floor - 4)
+    if (boss.state !== 'recover' || boss.y < boss.floor) return
+    const top = boss.y - 66
+    const stomped =
+      Math.abs(boss.x - hero.x) < HALF + 18 &&
+      hero.y + TALL > top &&
+      hero.y < boss.y &&
+      hero.vy > 0.5 &&
+      prevBottom <= top + 12
+    if (!stomped) return
+    hero.vy = -7.2
+    this.hitBoss()
+  }
+
+  private spigotActLast(boss: Boss): boolean {
+    const acts = SPIGOT_PHASES[Math.max(0, Math.min(2, 3 - boss.hp))]!
+    return this.spigotAct >= acts.length - 1
+  }
+
+  /** What an open valve brings with it, `t` ticks into the act. */
+  private playSpigotAct(boss: Boss, trick: string, t: number) {
+    const hero = this.hero
+    const x = this.spigotValveX(this.spigotValves[0]!)
+    if (
+      (trick === 'tide' && t === 0) ||
+      (trick === 'chime' && (t === 0 || t === 42))
+    ) {
+      this.waves.push(
+        { x: x - 26, y: boss.floor, dir: -1 },
+        { x: x + 26, y: boss.floor, dir: 1 },
+      )
+      this.sound.play('boom')
+    }
+    if (trick === 'orchard' && t % 18 === 0 && t <= 54)
+      this.spigotFruits.push({ x: hero.x, y: boss.floor - 214 })
+    if (trick === 'gale' && this.power !== 'ballast')
+      this.moveX(hero, HALF, TALL, hero.x < x ? SPIGOT_GALE : -SPIGOT_GALE)
+    if (trick !== 'crystal') return
+    if (t % SPIGOT_BEAT === 0 && t <= 2 * SPIGOT_BEAT) {
+      this.spigotMarks.push(hero.x)
+      this.sound.play('blip')
+    }
+    const ring = t - SPIGOT_RING_DELAY
+    if (
+      ring < 0 ||
+      ring % SPIGOT_BEAT ||
+      ring > 2 * SPIGOT_BEAT ||
+      !this.spigotMarks.length
+    )
+      return
+    const mark = this.spigotMarks.shift()!
+    this.sound.play('boom')
+    if (
+      Math.abs(hero.x - mark) < SPIGOT_RING_REACH + HALF &&
+      hero.y + TALL > boss.floor - 30
+    )
+      this.hurt(hero.x < mark ? -1 : 1)
+  }
+
+  /** X at the quiet valve: Teo opens it from inside and knocks her down. */
+  private cueTeo(): boolean {
+    const boss = this.boss
+    if (this.spigotQuiet === null || !this.ground || boss?.state !== 'tell')
+      return false
+    if (Math.abs(this.hero.x - this.spigotValveX(this.spigotQuiet)) > 16)
+      return false
+    this.spigotCues++
+    this.spigotValves = []
+    boss.state = 'recover'
+    boss.timer = SPIGOT_REELING
+    this.taunt('Who is in my pipes?')
+    playPlumberCue(this.sound, 'teoKnock')
+    this.sound.play('boom')
+    return true
+  }
+
+  /** The hall's east wall opens and Teo turns his tap: run for the outflow. */
+  private freeHeart() {
+    const col = this.spigotDef!.end
+    for (let row = 0; row < this.arenaFloor; row++)
+      if (this.solidAt(col, row) === SOLID_BLOCK) this.setSolid(col, row, 0)
+    this.heartFreed = true
+    this.locked = false
+    this.boss = null
+    this.waves = []
+    if (this.wildwater?.teosTap && !this.wildwaterSpent)
+      this.wildwaterActive = true
+    playPlumberCue(this.sound, 'teosTap')
+  }
+
+  /**
+   * The gallery's back gate: she starts at the heart gate when she walked in
+   * from 8-h, or when that is the only road she has opened.
+   */
+  private get entersHeartGate(): boolean {
+    if (this.stage.code !== VALVEHEART_CODE || this.autopilot) return false
+    const { from, front } = VALVEHEART_BACK_GATE
+    if (!this.secrets.has(from)) return false
+    return this.heartApproach
+      ? this.heartApproach === from
+      : !this.done.has(front)
+  }
+
+  private arriveAtHeartGate() {
+    const x = (HEART_GATE.checkpoint + 0.5) * TILE
+    const flag = this.checkpoints.find((each) => each.x === x)
+    if (!flag) return
+    flag.reached = true
+    this.checkpoint = { x: flag.x, y: flag.y - TALL }
+    this.placeHero()
+  }
+
+  private pilotSpigot(
+    input: InputFrame,
+    boss: Boss,
+    wave: boolean,
+  ): InputFrame {
+    const hero = this.hero
+    const act = this.spigotActNow(boss)
+    const jump = () => {
+      if (this.ground) input.pressed.a = true
+      input.held.a = true
+    }
+    let to = hero.x
+    if (boss.state === 'recover') {
+      to = boss.x
+      if (boss.y >= boss.floor && Math.abs(boss.x - hero.x) < 52) jump()
+    } else if (this.spigotQuiet !== null && boss.state === 'tell') {
+      to = this.spigotValveX(this.spigotQuiet)
+      if (Math.abs(to - hero.x) < 10 && this.ground) input.pressed.x = true
+    } else if (boss.state === 'tell' || boss.state === 'burst') {
+      const clear = act.reach + HALF + 26
+      const shut = (x: number) =>
+        this.spigotValves.some(
+          (index) => Math.abs(this.spigotValveX(index) - x) < clear,
+        ) ||
+        this.spigotMarks.some((x2) => Math.abs(x2 - x) < 34) ||
+        this.spigotFruits.some((fruit) => Math.abs(fruit.x - x) < 24)
+      const left = (this.stage.gate! + 2) * TILE
+      const right = (this.spigotDef!.end - 1) * TILE
+      const spots = Array.from(
+        { length: Math.floor((right - left) / 8) },
+        (_, i) => left + i * 8,
+      ).filter((x) => !shut(x))
+      if (shut(hero.x) && spots.length)
+        to = spots.reduce((best, x) =>
+          Math.abs(x - hero.x) < Math.abs(best - hero.x) ? x : best,
+        )
+    }
+    if (to > hero.x + 4) input.held.right = true
+    else if (to < hero.x - 4) input.held.left = true
+    if (wave) jump()
+    if (!this.ground && hero.vy < 0) input.held.a = true
+    return input
+  }
+
+  /** The heart gate, Teo's cell and the flood behind her on the way out. */
+  private renderHeart(g: CanvasRenderingContext2D) {
+    this.renderFlowWarning(g)
+    const cell = TEO_CELL
+    if (this.activePipeRoom && this.hero.x > cell.left * TILE) {
+      const x = (cell.teo + 0.5) * TILE
+      const floor = cell.floor * TILE
+      drawSprite(g, PLUMBER_ART.cast('teo-helping'), x, floor, 46)
+      drawCellBars(g, cell.bars * TILE, (cell.top + 1) * TILE, floor)
+      const middle = ((cell.left + cell.right + 1) / 2) * TILE
+      const y = (cell.top + 2) * TILE
+      this.text(g, 'TEO: I kept a Gear for you, top shelf!', middle, y, 10)
+      this.text(
+        g,
+        'She opens the valve that hisses. The quiet one is me: X!',
+        middle,
+        y + 14,
+        10,
+        '#8dffc4',
+      )
+    }
+    if (!this.heartFreed) return
+    if (this.scrollRail !== null)
+      drawHeartFlood(g, this.scrollRail + 16, this.cameraY, H, this.tick)
+    const door = HEART_ESCAPE.terraces[0]!
+    this.text(
+      g,
+      'TEO: Tap is open! Ride it down!',
+      (door.from + 9) * TILE,
+      (door.floor - 6) * TILE,
+      12,
+      '#8dffc4',
+    )
+  }
+
+  /** The heart gate stands behind its pennant and swings open at her touch. */
+  private renderHeartGate(g: CanvasRenderingContext2D) {
+    const x = (HEART_GATE.door + 0.5) * TILE
+    if (Math.abs(x - this.camera - W / 2) > W) return
+    const near = (this.hero.x - (HEART_GATE.checkpoint - 1) * TILE) / 90
+    const open = Math.max(0, Math.min(1, near))
+    drawHeartGate(g, x, HEART_GATE.floor * TILE, open)
+    this.text(
+      g,
+      'THE HEART GATE',
+      x,
+      HEART_GATE.floor * TILE - 140,
+      10,
+      '#ffcf82',
+    )
+  }
+
+  /** Teo at the outflow, waiting for her. */
+  private renderTeoWaiting(
+    g: CanvasRenderingContext2D,
+    goal: { x: number; y: number },
+  ) {
+    const hop =
+      this.mode === 'clear' && !this.stillCamera
+        ? Math.abs(Math.sin(this.tick / 7)) * 5
+        : 0
+    drawSprite(g, PLUMBER_ART.cast('teo-helping'), goal.x, goal.y - hop, 46, {
+      flipX: true,
+    })
+    this.text(
+      g,
+      this.mode === 'clear' ? 'You found me!' : 'TEO',
+      goal.x,
+      this.mode === 'clear' ? goal.y + 18 : goal.y - 54,
+      11,
+      '#8dffc4',
+    )
+  }
+
+  /** The four valves, what they pour and who is behind the quiet one. */
+  private renderSpigotActs(g: CanvasRenderingContext2D, boss: Boss) {
+    const act = this.spigotActNow(boss)
+    const floor = boss.floor
+    const telling = boss.state === 'tell'
+    const pouring = boss.state === 'burst'
+    const left = (this.stage.gate! + 1) * TILE
+    g.fillStyle = '#4d5f78'
+    g.fillRect(left, floor - SPIGOT_RAIL, this.spigotDef!.end * TILE - left, 6)
+    VALVE_HALL.valves.forEach((_, index) => {
+      const x = this.spigotValveX(index)
+      const quiet = index === this.spigotQuiet
+      const on = this.spigotValves.includes(index)
+      const cued = quiet && boss.state === 'recover' && this.spigotCues > 0
+      drawHeartValve(
+        g,
+        x,
+        floor,
+        quiet && (telling || cued)
+          ? 'teo'
+          : on && telling
+            ? 'hiss'
+            : on && pouring
+              ? 'open'
+              : 'shut',
+        this.tick,
+      )
+      if (on && pouring) drawHeartGeyser(g, x, floor, act.reach, this.tick)
+      if (on && telling) {
+        g.fillStyle = 'rgba(255, 138, 107, 0.22)'
+        g.fillRect(x - act.reach, floor - 4, act.reach * 2, 4)
+        this.text(g, 'HISS', x, floor - 56, 10, '#ffb49c')
+      }
+      if (quiet && telling) {
+        drawTeoKnock(g, x, floor, this.tick)
+        this.text(g, 'TAP TAP · X', x, floor - 60, 11, '#8dffc4')
+      }
+      if (cued && boss.timer > SPIGOT_REELING - 50)
+        drawHeartGeyser(g, x, floor, 12, this.tick)
+    })
+    for (const fruit of this.spigotFruits) {
+      g.fillStyle = 'rgba(20, 20, 40, 0.35)'
+      g.fillRect(fruit.x - 8, floor - 2, 16, 2)
+      this.drawSpringfruitArt(g, fruit.x, fruit.y, 1)
+    }
+    for (const x of this.spigotMarks) {
+      g.strokeStyle = '#e4d5ff'
+      g.lineWidth = 2
+      g.beginPath()
+      g.ellipse(x, floor - 2, SPIGOT_RING_REACH, 4, 0, 0, Math.PI * 2)
+      g.stroke()
+    }
+    if (!this.locked) return
+    const label =
+      boss.state === 'recover'
+        ? 'WINDED · STRIKE'
+        : telling || pouring
+          ? act.world
+          : ''
+    if (label) {
+      // On the rail her label hangs under it, clear of the heads-up bar.
+      const y = boss.state === 'recover' ? boss.y - 92 : boss.y + 20
+      this.text(g, label, boss.x, y, 10, '#ffe08a')
+    }
+  }
+
   /** A springfruit: Orchard Updraft's painted fruit, else the shared prop. */
   private drawSpringfruitArt(
     g: CanvasRenderingContext2D,
@@ -15090,15 +15562,20 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /** Warning chevrons on belt spans that are about to turn their flow. */
+  private renderFlowWarning(g: CanvasRenderingContext2D) {
+    const flow = this.spillwayFlowDef
+    if (!flow || !this.spillwayWarning) return
+    for (const span of flow.spans) {
+      const s = this.solidAt(span.from, span.row)
+      const now = s === SOLID_BELT_RIGHT ? 1 : -1
+      drawFlowWarning(g, span, -now, TILE, this.tick)
+    }
+  }
+
   /** The reversing spillway's warning chevrons and the curtain at its foot. */
   private renderBastion(g: CanvasRenderingContext2D) {
-    const flow = this.spillwayFlowDef
-    if (flow && this.spillwayWarning)
-      for (const span of flow.spans) {
-        const s = this.solidAt(span.from, span.row)
-        const now = s === SOLID_BELT_RIGHT ? 1 : -1
-        drawFlowWarning(g, span, -now, TILE, this.tick)
-      }
+    this.renderFlowWarning(g)
     const art =
       !this.highContrast && !this.customLevel && !this.endless
         ? spillwayBastionArt(this.stage.code)
@@ -15362,6 +15839,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const paradeCheckpoint = this.paradeCheckpoint
     const paradeInteriorLoot = this.paradeInteriorLoot
     const bazaarRoad = this.bazaarRoad
+    const heartFreed = this.heartFreed
     // An unhatched Gurgle waits in its barrel; she does not gain a companion
     // for the first half by dying before the fish market.
     const hatched = this.rainBarrel?.hatched ?? true
@@ -15381,6 +15859,7 @@ export class PlumberRun implements ArcadeGameInstance {
       f.reached = flags[i] ?? false
     })
     this.checkpoint = stageCheckpoint
+    if (heartFreed) this.freeHeart()
     this.paradeInteriorLoot = paradeInteriorLoot
     if (paradeCheckpoint !== null && this.bandstandFloat) {
       this.paradeCheckpoint = paradeCheckpoint
@@ -16391,6 +16870,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const wave = this.waves.find(
       (w) => Math.abs(w.x - hero.x) < 56 && Math.sign(hero.x - w.x) === w.dir,
     )
+    if (this.spigotDef) return this.pilotSpigot(input, boss, !!wave)
     if (this.pressureCastle && boss.hp === 1) {
       const powered = this.power === 'bottled-storm'
       const valve = this.pressureValveXs()[this.pressureRelief]
@@ -19218,6 +19698,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.renderZiplines(g)
     if (this.stage.code === SPILLWAY_BASTION_NODE_ID) this.renderBastion(g)
+    if (this.spigotDef) this.renderHeart(g)
     if (this.boss) this.renderBoss(g)
     this.renderSpecial(g, false)
     const blink = this.immune && Math.floor(this.tick / 5) % 2
@@ -19391,6 +19872,11 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderScrollHazard(g: CanvasRenderingContext2D) {
     if (this.scrollRail === null || this.mode !== 'play') return
+    if (this.heartFreed) {
+      if (this.scrollWarned && this.tick % 20 < 13)
+        this.text(g, 'RUN! »', 76, H - 18, 18, '#ffcf82')
+      return
+    }
     g.fillStyle = this.scrollWarned
       ? 'rgba(167, 38, 40, 0.92)'
       : 'rgba(28, 63, 82, 0.82)'
@@ -22730,6 +23216,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
+    if (this.spigotDef) this.renderHeartGate(g)
     this.renderMillWheels(g)
     this.renderComets(g)
     this.renderLightningRods(g)
@@ -23642,7 +24129,9 @@ export class PlumberRun implements ArcadeGameInstance {
         : '↓ SECRET EXIT'
       this.text(g, label, x, y - (this.galleryWorlds ? 58 : 34), 10, '#ff9fd6')
     }
-    if (
+    if (this.goal && this.stage.code === VALVEHEART_CODE && !this.customLevel)
+      this.renderTeoWaiting(g, this.goal)
+    else if (
       this.goal &&
       !this.mirrorHall &&
       !drawSprite(
@@ -23664,7 +24153,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g,
         '/images/arcade/save-the-plumber/props/boss-gate.webp',
         x,
-        this.groundRow * TILE,
+        this.arenaFloor * TILE,
         this.locked ? 60 : 44,
         {
           alpha: this.locked ? 1 : 0.85,
@@ -24580,6 +25069,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const wild = this.wildwater
     if (!wild || this.wildwaterSpent) return
     if (!this.wildwaterActive) {
+      if (wild.teosTap) return
       const x = wild.tap.col * TILE + TILE / 2
       const y = wild.tap.row * TILE
       // Thunder Station's tap is its painted storm gauge.
@@ -25812,6 +26302,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.weathercockDef) return this.renderWeathercock(g, boss)
     if (this.echoWardenDef) return this.renderEchoWarden(g, boss)
     if (this.ewerDef) return this.renderEwer(g, boss)
+    if (this.spigotDef) this.renderSpigotActs(g, boss)
     if (this.stage.code === '7-4' && boss.hp > 0 && this.locked) {
       if (boss.hp === 1) {
         const left = Math.max(
@@ -26180,7 +26671,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(boss.x - 15 + i * 8, boss.y - 92, 5, 5)
       }
     }
-    if (boss.kind === 'spigot' && boss.state === 'tell') {
+    if (boss.kind === 'spigot' && !this.spigotDef && boss.state === 'tell') {
       for (let k = 0; k < 4; k++) {
         const rise = (this.tick * 1.5 + k * 9) % 30
         g.fillStyle = `rgba(255, 255, 255, ${0.7 - rise / 50})`
@@ -26195,7 +26686,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fill()
       }
     }
-    if (boss.kind === 'spigot' && boss.state === 'burst') {
+    if (boss.kind === 'spigot' && !this.spigotDef && boss.state === 'burst') {
       const from = boss.x + boss.dir * 16
       const wobble = Math.sin(this.tick / 2) * 3
       g.fillStyle = 'rgba(120, 214, 255, 0.55)'

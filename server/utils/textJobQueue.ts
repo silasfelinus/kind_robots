@@ -5,6 +5,10 @@
 // holds, so two workers can never both finish a job and a stale worker cannot
 // overwrite a reclaimed one. Pure validation lives in textJobContract.ts.
 import prisma from './prisma'
+import {
+  companionProgressResult,
+  streamsCompanionText,
+} from './companionTextProgress'
 import { checkDailyDreamPitchClaim } from './dailyDreamPitchClaimGuard'
 import {
   TEXT_JOB_CLAIM_ORDER,
@@ -85,6 +89,7 @@ export async function reapTextJobs(now: Date = new Date()) {
     },
     data: {
       status: 'CANCELLED',
+      result: null,
       leaseToken: null,
       leaseExpiresAt: null,
       finishedAt: now,
@@ -98,6 +103,7 @@ export async function reapTextJobs(now: Date = new Date()) {
     },
     data: {
       status: 'FAILED',
+      result: null,
       error: 'TextJob lease expired on its final attempt.',
       leaseToken: null,
       leaseExpiresAt: null,
@@ -114,6 +120,7 @@ export async function reapTextJobs(now: Date = new Date()) {
     },
     data: {
       status: 'FAILED',
+      result: null,
       error: 'TextJob deadline passed before completion.',
       leaseToken: null,
       leaseExpiresAt: null,
@@ -202,6 +209,7 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       where: candidateWhere,
       data: {
         status: 'CLAIMED',
+        result: null,
         attempts: { increment: 1 },
         leaseToken,
         leaseOwner: filter.workerId,
@@ -221,6 +229,9 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
         attempt: candidate.attempts + 1,
         maxAttempts: candidate.maxAttempts,
         request,
+        ...(request.format === 'text' && streamsCompanionText(candidate)
+          ? { streamCompanionText: true }
+          : {}),
         leaseToken,
         leaseExpiresAt: textJobLeaseExpiry(now),
       }
@@ -230,7 +241,11 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
 }
 
 /** Renews the lease and tells the worker whether cancellation was asked. */
-export async function heartbeatTextJob(id: number, leaseToken: string) {
+export async function heartbeatTextJob(
+  id: number,
+  leaseToken: string,
+  preview?: unknown,
+) {
   const job = await prisma.textJob.findFirst({
     where: textJobLeaseWhere(id, leaseToken, new Date()),
   })
@@ -239,15 +254,34 @@ export async function heartbeatTextJob(id: number, leaseToken: string) {
     !job.cancelRequestedAt && (await checkDailyDreamPitchClaim(job)) !== 'allow'
   const now = new Date()
   const leaseExpiresAt = textJobLeaseExpiry(now)
+  const progress =
+    !revoked &&
+    !job.cancelRequestedAt &&
+    (!job.deadlineAt || job.deadlineAt > now)
+      ? companionProgressResult(job, preview)
+      : null
+  const where = textJobLeaseWhere(id, leaseToken, now)
   const renewed = await prisma.textJob.updateMany({
-    where: textJobLeaseWhere(id, leaseToken, now),
+    where: {
+      ...where,
+      ...(progress !== null ? { cancelRequestedAt: null } : {}),
+    },
     data: {
       heartbeatAt: now,
       leaseExpiresAt,
       ...(revoked ? { cancelRequestedAt: now } : {}),
+      ...(progress !== null ? { result: progress } : {}),
     },
   })
-  if (renewed.count !== 1) leaseLost()
+  if (renewed.count !== 1) {
+    const current = await prisma.textJob.findFirst({
+      where,
+      select: { cancelRequestedAt: true },
+    })
+    if (progress !== null && current?.cancelRequestedAt)
+      return { leaseExpiresAt: job.leaseExpiresAt, cancelRequested: true }
+    leaseLost()
+  }
   const current = await prisma.textJob.findFirst({
     where: textJobLeaseWhere(id, leaseToken, new Date()),
     select: { cancelRequestedAt: true },
@@ -323,6 +357,7 @@ export async function failTextJob(
       where,
       data: {
         status: 'CANCELLED',
+        result: null,
         leaseToken: null,
         leaseExpiresAt: null,
         finishedAt: now,
@@ -342,6 +377,7 @@ export async function failTextJob(
     where,
     data: {
       status: decision.status,
+      result: null,
       nextAttemptAt: decision.nextAttemptAt,
       error,
       leaseToken: null,

@@ -298,15 +298,29 @@
                 : 'text-base-content/60'
             "
           >
-            {{ receipt(message) }}
+            {{ receipt(message) === 'Seen' ? '✓ Seen' : receipt(message) }}
           </span>
         </li>
         <li
-          v-if="detail.activity === 'typing' || detail.thread.opening"
+          v-if="detail.previewText"
           class="flex items-start"
+          data-testid="chat-friend-streaming-reply"
+        >
+          <p
+            class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-base-300 px-3 py-2 text-sm"
+          >
+            {{ detail.previewText }}
+          </p>
+        </li>
+        <li
+          v-else-if="detail.activity === 'typing'"
+          class="flex items-start"
+          aria-hidden="true"
         >
           <span class="rounded-2xl rounded-bl-md bg-base-300 px-3 py-2">
-            <span class="loading loading-dots loading-sm" />
+            <span
+              class="loading loading-dots loading-sm motion-reduce:animate-none"
+            />
           </span>
         </li>
       </ol>
@@ -456,6 +470,7 @@ const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
   if (!detail.value?.enabled) return 'Chat is resting'
   if (detail.value.activity === 'typing') return name + ' is typing…'
+  if (detail.value.activity === 'seen') return 'Seen by ' + name
   if (detail.value.thread.opening) return name + ' is about to say something…'
   if (detail.value.activity === 'busy')
     return detail.value.awayLine || name + ' is busy, will text back soon'
@@ -468,7 +483,7 @@ function receipt(message: ChatFriendMessage) {
   if (message.status === 'FAILED') return message.error || 'Not delivered'
   if (message.id !== chat.lastUserTextId) return ''
   if (message.status === 'DELIVERED') return 'Delivered'
-  return 'Read'
+  return 'Seen'
 }
 
 async function submit() {
@@ -489,11 +504,22 @@ watch(
 )
 
 watch(
-  () => chat.activeMessages.length + (detail.value?.activity ?? ''),
-  async () => {
-    await nextTick()
+  () => [
+    detail.value?.thread.id,
+    chat.activeMessages.length,
+    detail.value?.activity,
+    detail.value?.previewText,
+  ],
+  async ([threadId, count], previous) => {
     const el = scroller.value
-    if (el) el.scrollTop = el.scrollHeight
+    const follow =
+      !el ||
+      threadId !== previous?.[0] ||
+      count !== previous?.[1] ||
+      el.scrollHeight - el.scrollTop - el.clientHeight < 64
+    if (!follow) return
+    await nextTick()
+    if (scroller.value) scroller.value.scrollTop = scroller.value.scrollHeight
   },
 )
 </script>

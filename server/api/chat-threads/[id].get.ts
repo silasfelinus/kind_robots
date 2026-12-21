@@ -90,10 +90,11 @@ export default defineEventHandler(async (event) => {
       take: 120,
     })
     const [live, protect] = await Promise.all([liveCall(), protectArtState()])
-    const { activity, awayLine } = await threadActivity(
+    const { activity, awayLine, previewText } = await threadActivity(
       thread.id,
       partner.card.name,
       partner.awayLines,
+      { userId: auth.user.id, origin: shape.origin, scene: shape.scene },
     )
     return {
       success: true,
@@ -120,6 +121,7 @@ export default defineEventHandler(async (event) => {
         messages: messages.reverse().map(publicChatMessage),
         activity,
         awayLine,
+        previewText,
         canEditAwayLines: auth.isAdmin,
         canDrawAvatar: !!partner.fresh?.canDraw,
         avatarLook: partner.fresh?.canDraw ? partner.fresh.look : '',

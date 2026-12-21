@@ -31,6 +31,7 @@ type ChatJob = {
   model: string
   status: string
   result?: { text?: unknown } | null
+  preview?: unknown
 }
 
 export const useSerendipityChatStore = defineStore('serendipityChat', () => {
@@ -49,6 +50,10 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const pending = ref<ChatRequest | null>(null)
   const accepted = ref<AcceptedChatReceipt | null>(null)
   const reply = ref('')
+  const preview = ref('')
+  const phase = ref<
+    'idle' | 'sending' | 'delivered' | 'seen' | 'typing' | 'replied'
+  >('idle')
   const replyId = ref<number | null>(null)
   const status = ref('')
   const error = ref('')
@@ -79,6 +84,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     pending.value = null
     accepted.value = null
     reply.value = ''
+    preview.value = ''
+    phase.value = 'idle'
     replyId.value = null
     status.value = ''
     error.value = ''
@@ -143,6 +150,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     mode.value = next
     preference(next)
     reply.value = ''
+    preview.value = ''
+    phase.value = 'idle'
     replyId.value = null
     error.value = ''
     status.value = ''
@@ -225,6 +234,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     const isCurrent = () => current(turn, accountId, requestedMode)
     busy.value = true
     reply.value = ''
+    preview.value = ''
+    phase.value = receipt ? 'delivered' : 'sending'
     replyId.value = null
     error.value = ''
     status.value = receipt
@@ -271,7 +282,17 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       const path = chatReceiptReadPath(active)
       const deadline = Date.now() + 135_000
       while (isCurrent()) {
-        if (job?.status === 'CLAIMED') observeTiming(job.id, 'workerObserved')
+        if (job?.status === 'CLAIMED') {
+          observeTiming(job.id, 'workerObserved')
+          preview.value =
+            typeof job.preview === 'string' && job.preview.length <= 8192
+              ? job.preview
+              : ''
+          phase.value = typeof job.preview === 'string' ? 'typing' : 'seen'
+        } else if (job?.status === 'PENDING') {
+          preview.value = ''
+          phase.value = 'delivered'
+        }
         if (job?.status === 'DONE') {
           accepted.value = null
           if (typeof job.result?.text !== 'string' || !job.result.text.trim()) {
@@ -281,6 +302,7 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           observeTiming(job.id, 'text')
           reply.value = job.result.text
           replyId.value = job.id
+          phase.value = 'replied'
           status.value = 'Reply received.'
           return true
         }
@@ -291,7 +313,9 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         }
         status.value =
           job?.status === 'CLAIMED'
-            ? 'Generating reply…'
+            ? phase.value === 'typing'
+              ? 'Generating reply…'
+              : 'Worker picked up your text.'
             : job
               ? 'Waiting for local text worker…'
               : 'Recovering accepted reply…'
@@ -335,7 +359,11 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           : 'Submission unconfirmed. Retry the same request.'
       return false
     } finally {
-      if (isCurrent()) busy.value = false
+      if (isCurrent()) {
+        busy.value = false
+        preview.value = ''
+        if (phase.value === 'typing') phase.value = 'seen'
+      }
     }
   }
 
@@ -343,6 +371,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     if (timing.value) timing.value = interruptChatTiming(timing.value)
     generation++
     busy.value = false
+    preview.value = ''
+    if (phase.value === 'typing') phase.value = 'seen'
     status.value = accepted.value
       ? 'Stopped following. Resume the same receipt when ready.'
       : 'Stopped following. An unconfirmed request can be retried safely.'
@@ -351,6 +381,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   function discardPending() {
     if (busy.value || accepted.value) return
     pending.value = null
+    preview.value = ''
+    phase.value = 'idle'
     timing.value = null
     error.value = ''
     status.value =
@@ -371,6 +403,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     pending,
     accepted,
     reply,
+    preview,
+    phase,
     replyId,
     status,
     error,

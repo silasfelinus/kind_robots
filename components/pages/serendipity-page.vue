@@ -407,8 +407,8 @@
             </div>
           </div>
           <div
+            ref="textScroller"
             class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
-            aria-live="polite"
           >
             <p
               v-if="!lastQuestion && !chat.reply"
@@ -416,14 +416,41 @@
             >
               Say hello or type a message.
             </p>
+            <div v-if="lastQuestion" class="flex flex-col items-end">
+              <div
+                class="max-w-[90%] rounded-xl bg-primary px-3 py-2 text-primary-content"
+              >
+                <p class="text-xs font-bold">You</p>
+                <p class="text-lg whitespace-pre-wrap break-words">
+                  {{ lastQuestion }}
+                </p>
+              </div>
+              <span
+                v-if="textReceipt"
+                class="mt-1 rounded-full bg-base-100/90 px-2 py-0.5 text-xs"
+                data-testid="serendipity-text-receipt"
+                >{{ textReceipt === 'Seen' ? '✓ ' : '' }}{{ textReceipt }}</span
+              >
+            </div>
             <div
-              v-if="lastQuestion"
-              class="ml-auto max-w-[90%] rounded-xl bg-primary px-3 py-2 text-primary-content"
+              v-if="chat.phase === 'typing' && !chat.reply"
+              class="mr-auto max-w-[95%] rounded-xl bg-base-100/95 px-3 py-2"
+              data-testid="serendipity-streaming-reply"
             >
-              <p class="text-xs font-bold">You</p>
-              <p class="text-lg whitespace-pre-wrap break-words">
-                {{ lastQuestion }}
+              <p class="text-xs font-bold text-primary">
+                {{ companionName }} is typing…
               </p>
+              <p
+                v-if="chat.preview"
+                class="text-lg whitespace-pre-wrap break-words"
+              >
+                {{ chat.preview }}
+              </p>
+              <span
+                v-else
+                class="loading loading-dots loading-sm motion-reduce:animate-none"
+                aria-hidden="true"
+              />
             </div>
             <div
               v-if="chat.reply"
@@ -467,10 +494,12 @@
                 </span>
               </div>
             </div>
+            <p class="sr-only" role="status">
+              {{ textStatus }}
+            </p>
             <p
-              v-if="chat.status"
+              v-if="chat.status && !chat.busy && !chat.reply && !chat.error"
               class="rounded-lg bg-base-100/90 px-2 py-1 text-xs"
-              role="status"
             >
               {{ chat.status }}
             </p>
@@ -1755,6 +1784,7 @@ const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
 const videoDraftPrompt = ref('')
 const lastQuestion = ref('')
+const textScroller = ref<HTMLElement | null>(null)
 const isSabrina = computed(() => chat.canUseMature && chat.mode === 'mature')
 const companionName = computed(() =>
   isSabrina.value ? 'Sabrina Casanova' : 'Serendipity',
@@ -2053,6 +2083,33 @@ function openVideoDraft(text: string) {
   selectPanel('video')
   return true
 }
+
+const textReceipt = computed(() => {
+  if (chat.phase === 'sending') return 'Sending…'
+  if (chat.phase === 'delivered') return 'Delivered'
+  if (['seen', 'typing', 'replied'].includes(chat.phase)) return 'Seen'
+  return ''
+})
+const textStatus = computed(() => {
+  if (chat.phase === 'typing') return companionName.value + ' is typing.'
+  if (chat.phase === 'replied')
+    return 'Reply from ' + companionName.value + ' received.'
+  return textReceipt.value
+})
+watch(
+  () => [lastQuestion.value, chat.phase, chat.preview, chat.reply],
+  async ([question], previous) => {
+    const scroller = textScroller.value
+    const follow =
+      question !== previous?.[0] ||
+      !scroller ||
+      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 64
+    if (!follow) return
+    await nextTick()
+    if (textScroller.value)
+      textScroller.value.scrollTop = textScroller.value.scrollHeight
+  },
+)
 
 async function submitChat() {
   if (!chat.accepted && !chat.pending && openVideoDraft(chatQuestion.value)) {

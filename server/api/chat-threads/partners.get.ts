@@ -24,6 +24,10 @@ export default defineEventHandler(async (event) => {
       {
         source: parsePartnerSource(query.source),
         mode: query.mode ? parseCompanionMode(query.mode) : undefined,
+        page:
+          typeof query.page === 'string' && /^[1-9]\d{0,3}$/.test(query.page)
+            ? Number(query.page)
+            : 1,
       },
     )
     return { success: true, data, statusCode: 200 }

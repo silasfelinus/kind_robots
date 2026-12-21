@@ -111,7 +111,7 @@ export default defineEventHandler(async (event) => {
     }
     let data: unknown
     if (body.operation === 'heartbeat') {
-      data = await heartbeatTextJob(id, token)
+      data = await heartbeatTextJob(id, token, body.preview)
     } else if (body.operation === 'complete') {
       data = await completeTextJob(id, token, body)
     } else if (body.operation === 'fail') {

@@ -16,6 +16,10 @@ import {
 } from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
 import { recallForPrompt } from './chatFriendMemoryService'
+import {
+  belongsToCompanionThread,
+  readCompanionProgress,
+} from './companionTextProgress'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
   buildBotPersonaPrompt,
@@ -254,10 +258,17 @@ export function ensureChatPresets(): Promise<void> {
 export async function listChatPartners(
   auth: ChatAuth,
   search: string,
-  options: { source?: ChatPartnerSource | null; mode?: ChatCompanionMode } = {},
+  options: {
+    source?: ChatPartnerSource | null
+    mode?: ChatCompanionMode
+    page?: number
+  } = {},
 ) {
   const query = search.trim().slice(0, 80)
   const source = options.source ?? null
+  const pageSize = 36
+  const page = source ? Math.max(1, Math.min(9999, options.page ?? 1)) : 1
+  const skip = (page - 1) * pageSize
   const maturity =
     options.mode === 'standard' ? [{ isMature: false as const }] : []
   const named = query ? [{ name: { contains: query } }] : []
@@ -278,8 +289,9 @@ export async function listChatPartners(
         ],
       },
       select: botSelect,
-      orderBy: { name: 'asc' },
-      take: 60,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      skip,
+      take: source ? pageSize + 1 : 60,
     })
   const presetBots =
     !source && !query
@@ -296,8 +308,9 @@ export async function listChatPartners(
             AND: [characterVisible, { isActive: true }, ...maturity, ...named],
           },
           select: characterSelect,
-          orderBy: [{ imagePath: 'desc' }, { name: 'asc' }],
-          take: 120,
+          orderBy: [{ name: 'asc' }, { id: 'asc' }],
+          skip,
+          take: pageSize + (source ? 1 : 0),
         })
       : Promise.resolve([])
   const [presetRows, botRows, narratorRows, characterRows] = await Promise.all([
@@ -312,9 +325,13 @@ export async function listChatPartners(
   ]
   return {
     presets: presetsFirst(presetRows).map(botCard),
-    bots: presetsFirst(botRows).map(botCard),
-    narrators: narratorRows.map(botCard),
-    characters: characterRows.map(characterCard),
+    bots: botRows.slice(0, pageSize).map(botCard),
+    narrators: narratorRows.slice(0, pageSize).map(botCard),
+    characters: characterRows.slice(0, pageSize).map(characterCard),
+    page,
+    hasNext: [botRows, narratorRows, characterRows].some(
+      (rows) => rows.length > pageSize,
+    ),
   }
 }
 
@@ -743,6 +760,7 @@ export async function threadActivity(
   threadId: number,
   name: string,
   lines: readonly string[] = [],
+  viewer?: { userId: number; origin: string; scene: string | null },
 ) {
   const waiting = await prisma.chatMessage.findMany({
     where: {
@@ -751,7 +769,7 @@ export async function threadActivity(
       status: { in: ['DELIVERED', 'READ'] },
     },
     orderBy: { id: 'desc' },
-    select: { id: true, status: true },
+    select: { id: true, status: true, kind: true, textJobId: true },
     take: 20,
   })
   const reading = waiting.find((row) => row.status === 'READ')
@@ -760,12 +778,29 @@ export async function threadActivity(
     : waiting.length
       ? 'DELIVERED'
       : null
+  const job =
+    viewer && reading?.kind === 'TEXT' && reading.textJobId
+      ? await prisma.textJob.findFirst({
+          where: { id: reading.textJobId, userId: viewer.userId },
+        })
+      : null
+  const preview =
+    job && viewer && belongsToCompanionThread(job, threadId, viewer.userId)
+      ? readCompanionProgress(job)
+      : null
   const activity = partnerActivity(
     status,
     status === 'DELIVERED' ? await artIsBusy() : false,
+    preview !== null,
   )
+  const previewText =
+    preview && viewer && viewer.origin !== 'CROSSOVER'
+      ? (replyParts(preview.replace(/\[[^\]\n]*$/, ''), viewer).parts[0]
+          ?.content ?? '')
+      : ''
   return {
     activity,
+    previewText,
     awayLine:
       activity === 'busy' ? awayLine(name, waiting[0]?.id ?? 0, lines) : null,
   }

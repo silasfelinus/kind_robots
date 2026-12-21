@@ -93,19 +93,25 @@
           :key="row.id"
           class="grid gap-2 rounded-xl border border-base-300 p-3 sm:grid-cols-[1fr_auto] sm:items-center"
         >
-          <div class="min-w-0">
-            <h3 class="break-words font-bold">{{ row.title }}</h3>
-            <p class="text-sm text-base-content/70">
-              #{{ row.id }} · {{ row.triangles.toLocaleString() }} triangles ·
-              {{ row.isMature ? 'Mature' : 'General' }}
-            </p>
-            <p class="text-sm">
-              {{
-                row.selection
-                  ? 'Rotation candidate · fit review needed'
-                  : 'Not selected'
-              }}
-            </p>
+          <div class="flex min-w-0 items-center gap-3">
+            <SerendipityCostumeThumbnail
+              :target="{ kind: 'ours', row }"
+              :label="row.title"
+            />
+            <div class="min-w-0">
+              <h3 class="break-words font-bold">{{ row.title }}</h3>
+              <p class="text-sm text-base-content/70">
+                #{{ row.id }} · {{ row.triangles.toLocaleString() }} triangles ·
+                {{ row.isMature ? 'Mature' : 'General' }}
+              </p>
+              <p class="text-sm">
+                {{
+                  row.selection
+                    ? 'Rotation candidate · fit review needed'
+                    : 'Not selected'
+                }}
+              </p>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button
@@ -162,29 +168,39 @@
           :key="entry.path"
           class="grid gap-2 rounded-xl border border-base-300 p-3 sm:grid-cols-[1fr_auto] sm:items-center"
         >
-          <div class="min-w-0">
-            <h3 class="break-words font-bold">{{ title(entry.path) }}</h3>
-            <p class="text-sm text-base-content/70">
-              {{
-                entry.node
-                  ? 'CC0 modular mesh · ' + entry.node
-                  : entry.kind.toUpperCase()
-              }}
-              · {{ (entry.bytes / 1048576).toFixed(1) }} MB{{
-                entry.node ? ' source GLB' : ''
-              }}
-            </p>
-            <p class="text-sm">
-              {{
-                entry.kind === 'vrm'
-                  ? 'Complete persona—not a costume piece'
-                  : entry.kind === 'vrma'
-                    ? 'Animation—not a costume piece'
-                    : entry.suggestedSlot
-                      ? 'Suggested: ' + COSTUME_SLOT_LABELS[entry.suggestedSlot]
-                      : 'No reliable slot suggestion'
-              }}
-            </p>
+          <div class="flex min-w-0 items-center gap-3">
+            <SerendipityCostumeThumbnail
+              :target="{
+                kind: source === 'starter' ? 'starter' : 'eidoverse',
+                entry,
+              }"
+              :label="title(entry.path)"
+            />
+            <div class="min-w-0">
+              <h3 class="break-words font-bold">{{ title(entry.path) }}</h3>
+              <p class="text-sm text-base-content/70">
+                {{
+                  entry.node
+                    ? 'CC0 modular mesh · ' + entry.node
+                    : entry.kind.toUpperCase()
+                }}
+                · {{ (entry.bytes / 1048576).toFixed(1) }} MB{{
+                  entry.node ? ' source GLB' : ''
+                }}
+              </p>
+              <p class="text-sm">
+                {{
+                  entry.kind === 'vrm'
+                    ? 'Complete persona—not a costume piece'
+                    : entry.kind === 'vrma'
+                      ? 'Animation—not a costume piece'
+                      : entry.suggestedSlot
+                        ? 'Suggested: ' +
+                          COSTUME_SLOT_LABELS[entry.suggestedSlot]
+                        : 'No reliable slot suggestion'
+                }}
+              </p>
+            </div>
           </div>
           <div v-if="entry.kind === 'glb'" class="flex flex-wrap gap-2">
             <select

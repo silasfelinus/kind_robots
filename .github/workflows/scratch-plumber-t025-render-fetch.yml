@@ -20,7 +20,7 @@ jobs:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           OUT: ${{ runner.temp }}/renders
           IDS: >-
-            290712 290713 290261
+            290715 290716 290717 290718 290719 290720 290721 290803
         run: |
           mkdir -p "$OUT"
           cat > /tmp/fetch.mjs <<'JS'

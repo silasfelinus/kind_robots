@@ -16,6 +16,7 @@ type AgentOrder = {
   priority: 'HIGH' | 'NORMAL' | 'LOW'
   dueDate: string | null
   projectId: number | null
+  destination?: 'conductor' | null
 }
 
 type AgentQueue = {
@@ -24,6 +25,7 @@ type AgentQueue = {
   count: number
   dispatchEnabled?: boolean
   todos: AgentOrder[]
+  recentDone?: { id: number; title: string; updatedAt: string | null }[]
 }
 
 export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
@@ -95,7 +97,9 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
         !Number.isSafeInteger(data.count) ||
         data.count < 0 ||
         !Array.isArray(data.todos) ||
-        data.todos.length > 20
+        data.todos.length > 20 ||
+        (data.recentDone !== undefined &&
+          (!Array.isArray(data.recentDone) || data.recentDone.length > 5))
       ) {
         throw new Error('Agent queue unavailable.')
       }

@@ -34,7 +34,7 @@
       :aria-pressed="button.active === undefined ? undefined : button.active"
       :disabled="button.disabled"
       :data-testid="`kind-band-${button.id}`"
-      @pointerdown.stop="early(button.id)"
+      @pointerdown.stop="early(button.id, $event)"
       @pointerenter="game?.setHover(button.id)"
       @pointerleave="game?.setHover('')"
       @focus="game?.setHover(button.id)"
@@ -56,14 +56,18 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useKindBandStore } from '~/stores/kindBandStore'
-import type { KindBandGame } from '~/utils/kindBand/game'
+import type { KindBandGame, KindBandShow } from '~/utils/kindBand/game'
 import type { HeroInstrumentId } from '~/utils/kindBand/hero/instruments'
-import type { Screen, UiButton } from '~/utils/kindBand/ui/layout'
+import type { NamGame } from '~/utils/kindBand/nam/game'
+import type { UiButton } from '~/utils/kindBand/ui/layout'
 
-const { instrument = undefined } = defineProps<{
+const { instrument = undefined, show = 'hero' } = defineProps<{
   /** Opens with this instrument in hand instead of the last one played. */
   instrument?: HeroInstrumentId
+  /** Which show is on. Give the component a key, so another starts afresh. */
+  show?: KindBandShow
 }>()
+const emit = defineEmits<{ visit: [show: KindBandShow] }>()
 
 const store = useKindBandStore()
 const root = ref<HTMLElement | null>(null)
@@ -71,7 +75,7 @@ const stage = ref<HTMLCanvasElement | null>(null)
 const overlay = ref<HTMLCanvasElement | null>(null)
 const picker = ref<HTMLInputElement | null>(null)
 const buttons = shallowRef<readonly UiButton[]>([])
-const game = shallowRef<KindBandGame | null>(null)
+const game = shallowRef<KindBandGame | NamGame | null>(null)
 const spoken = ref('')
 let observer: ResizeObserver | undefined
 let gone = false
@@ -82,7 +86,7 @@ const FACES = [
   '700 20px "Josefin Sans"',
 ]
 // A tap that has to land on time cannot wait for the click that follows it.
-const ON_PRESS = new Set(['timing-tap', 'unleash'])
+const ON_PRESS = new Set(['timing-tap', 'unleash', 'breathe'])
 
 function measure() {
   if (!root.value) return
@@ -109,7 +113,7 @@ const keyUp = (event: KeyboardEvent) => game.value?.release(event.code)
 let typing = false
 let shownScreen = ''
 /** A new screen keeps a keyboard player's place: on its main button. */
-function show(next: readonly UiButton[], screen: Screen) {
+function lay(next: readonly UiButton[], screen: string) {
   buttons.value = next
   if (screen === shownScreen) return
   shownScreen = screen
@@ -122,9 +126,14 @@ function show(next: readonly UiButton[], screen: Screen) {
   })
 }
 let pressed = ''
-function early(id: string) {
+const isHeld = (id: string) => id.startsWith('body:')
+function early(id: string, event: PointerEvent) {
   typing = false
   pressed = ''
+  if (isHeld(id) && game.value && 'hold' in game.value) {
+    event.preventDefault()
+    game.value.hold(id, `finger${event.pointerId}`)
+  }
   if (!ON_PRESS.has(id)) return
   pressed = id
   game.value?.press(id)
@@ -143,7 +152,8 @@ function key(event: KeyboardEvent) {
 function opened(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
-  if (file) void game.value?.openRecording(file, file.name)
+  if (file && game.value && 'openRecording' in game.value)
+    void game.value.openRecording(file, file.name)
   input.value = ''
 }
 const pause = () => {
@@ -156,23 +166,26 @@ const hidden = () => {
 
 onMounted(async () => {
   const saved = store.load()
-  const [{ KindBandGame }] = await Promise.all([
-    import('~/utils/kindBand/game'),
+  const [Game] = await Promise.all([
+    show === 'nam'
+      ? import('~/utils/kindBand/nam/game').then((m) => m.NamGame)
+      : import('~/utils/kindBand/game').then((m) => m.KindBandGame),
     ...FACES.map((face) => document.fonts.load(face).catch(() => [])),
   ])
   if (gone || !stage.value || !overlay.value) return
-  const running = new KindBandGame({
+  const running = new Game({
     stage: stage.value,
     overlay: overlay.value,
     saved,
-    onButtons: show,
+    onButtons: lay,
     onSave: (next) => store.keep(next),
     pickFile: () => picker.value?.click(),
     keepRecording: (recording) => void store.keepRecording(recording),
     forgetRecording: () => void store.forgetRecording(),
     announce: (text) => (spoken.value = text),
+    visit: (next) => emit('visit', next),
   })
-  if (instrument) running.choose(instrument)
+  if (instrument && 'choose' in running) running.choose(instrument)
   game.value = running
   measure()
   observer = new ResizeObserver(measure)
@@ -182,6 +195,7 @@ onMounted(async () => {
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', hidden)
   await running.open()
+  if (!('openRecording' in running)) return
   const kept = await store.loadRecording()
   if (kept && !gone) await running.openRecording(kept.file, kept.name, kept)
 })

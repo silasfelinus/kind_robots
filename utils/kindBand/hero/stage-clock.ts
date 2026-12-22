@@ -21,6 +21,8 @@ export type StageMusic =
       speed: number
       /** Leave out doubled and accompanying parts, for a headset's processor. */
       light?: boolean
+      /** No stick clicks before the first bar. */
+      hushed?: boolean
     }
   | { kind: 'recording'; buffer: AudioBuffer; from: number; to: number }
 
@@ -92,7 +94,7 @@ export class StageClock {
         seconds: seconds(event.beat + event.length) - seconds(event.beat),
       }))
       .sort((a, b) => a.time - b.time)
-    if (song.longRest) return
+    if (song.longRest || music.hushed) return
     const step = seconds(1)
     for (let i = 1; i <= 4 && i * step <= lead; i++)
       this.synth.click(this.origin - i * step, i === 4)

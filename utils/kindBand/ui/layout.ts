@@ -151,7 +151,21 @@ export function uiLayout(
     const h = Math.max(48, unit * 3.6)
     const x = (width - w) / 2
     const low = Math.max(48, unit * 3.4)
-    const y = height - edge * 1.6 - h - low - gap
+    const nam = state.instrument === 'triangle'
+    const y =
+      height - edge * 1.6 - h - low - gap - (nam ? Math.max(40, low) + gap : 0)
+    if (nam)
+      add({
+        id: 'visit:nam',
+        label: 'Nam Edition',
+        aria: 'Triangle Hero: Nam Edition, one night at Carnegie Hall',
+        kind: 'plain',
+        x,
+        y: y + h + gap,
+        w,
+        h: Math.max(40, low),
+      })
+    const foot = height - edge * 1.6 - low
     add({
       id: 'to-setlist',
       label: 'Take the stage',
@@ -164,27 +178,25 @@ export function uiLayout(
     // The heroes themselves, then the settings.
     const ready = HERO_INSTRUMENT_IDS.filter((id) => HERO_INSTRUMENTS[id].ready)
     const dial = low
-    row(
-      { x, y: y + h + gap, w: w - dial - gap, h: low },
-      ready.length,
-      gap,
-    ).forEach((rect, i) => {
-      const instrument = HERO_INSTRUMENTS[ready[i]!]
-      add({
-        ...rect,
-        id: `instrument:${instrument.id}`,
-        label: instrument.label,
-        aria: instrument.game,
-        kind: 'instrument',
-        active: state.instrument === instrument.id,
-      })
-    })
+    row({ x, y: foot, w: w - dial - gap, h: low }, ready.length, gap).forEach(
+      (rect, i) => {
+        const instrument = HERO_INSTRUMENTS[ready[i]!]
+        add({
+          ...rect,
+          id: `instrument:${instrument.id}`,
+          label: instrument.label,
+          aria: instrument.game,
+          kind: 'instrument',
+          active: state.instrument === instrument.id,
+        })
+      },
+    )
     add({
       id: 'to-settings',
       label: 'Settings',
       kind: 'icon',
       x: x + w - dial,
-      y: y + h + gap,
+      y: foot,
       w: dial,
       h: low,
     })

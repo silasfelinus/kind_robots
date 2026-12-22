@@ -10,6 +10,16 @@ export type KindBandSave = {
   speed: number
   settings: SettingsView
   best: Record<string, { stars: number; score: number }>
+  /** Triangle Hero: Nam Edition. */
+  nam?: NamSave
+}
+
+export type NamSave = {
+  best: Record<string, { stars: number; score: number }>
+  soft: boolean
+  voice: 'full' | 'device' | 'captions'
+  /** The note before the first night has been read. */
+  read: boolean
 }
 
 export const DEFAULT_SAVE: KindBandSave = {

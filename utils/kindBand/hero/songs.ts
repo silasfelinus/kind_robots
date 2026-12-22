@@ -30,6 +30,8 @@ export type HeroSong = {
   spoonsRest?: readonly (readonly [number, number])[]
   /** One note, and everybody knows it. */
   longRest?: boolean
+  /** Easier levels keep more of its strikes: it should feel like too many. */
+  rush?: boolean
 }
 
 const at = (bar: number) => bar * 4
@@ -48,6 +50,12 @@ const KING_A_STABS =
   'r D4+F#4 r D4+F#4 r D4+F#4 r D4+F#4 | r C#4+F4 r C#4+F4 r C4+E4 r C4+E4 | r D4+F#4 r D4+F#4 r D4+F#4 r D4+F#4 | r D4+F#4 r D4+F#4 r D4+F#4 r D4+F#4'
 const KING_B_STABS =
   'r A#3+C#4 r A#3+C#4 r A#3+C#4 r A#3+C#4 | r A#3+D4 r A#3+D4 r A#3+C#4 r A#3+C#4 | r A#3+C#4 r A#3+C#4 r A#3+C#4 r A#3+C#4 | r A#3+D4 r A#3+D4 r A#3+C#4 r A#3+C#4'
+
+/** Grieg's two phrases, for anyone else who has to creep past the king. */
+export const KING = {
+  A: { melody: KING_A, bass: KING_A_BASS, stabs: KING_A_STABS },
+  B: { melody: KING_B, bass: KING_B_BASS, stabs: KING_B_STABS },
+} as const
 
 function mountainKing(): HeroSong {
   const events: SongEvent[] = []

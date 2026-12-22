@@ -1,0 +1,689 @@
+// Triangle Hero: Nam Edition in the browser. The night runs itself
+// (hero/nam/show.ts); this gives it a screen, keys, fingers and somewhere to
+// keep the best one.
+import { WebGLRenderer } from 'three'
+import type { KindBandHost } from '../game'
+import type { HeroLevel } from '../hero/instruments'
+import { GRANDEUR_READY } from '../hero/run'
+import { StageClock } from '../hero/stage-clock'
+import { MOVEMENTS } from '../hero/nam/night'
+import type { BodyMove, Movement, Pose } from '../hero/nam/night'
+import { NightShow } from '../hero/nam/show'
+import type { NightHost, PopTone } from '../hero/nam/show'
+import { NamSynth } from '../hero/nam/sound'
+import { nightReview } from '../hero/nam/words'
+import { DEFAULT_SAVE } from '../save'
+import type { NamSave } from '../save'
+import type { PictureQuality } from '../stage/view'
+import type { HudPop } from '../ui/paint'
+import { NIGHT, namLayout, nightKey, paintNam } from './ui'
+import type {
+  NamHud,
+  NamLayout,
+  NamResults,
+  NamScreen,
+  NamUi,
+  VoiceChoice,
+} from './ui'
+import { NamView } from './view'
+import { SullyVoice } from './voice'
+
+export type NamHost = Omit<KindBandHost, 'onButtons'> & {
+  onButtons(buttons: NamLayout['buttons'], screen: NamScreen): void
+}
+
+const LEAD: Record<HeroLevel, number> = { easy: 2.4, medium: 2.1, hard: 1.8 }
+const STRIKE_KEYS: Record<string, number> = {
+  KeyJ: 0,
+  KeyK: 1,
+  KeyL: 2,
+  Space: 1,
+}
+const BODY_KEYS: Record<string, BodyMove> = {
+  KeyA: 'left',
+  ArrowLeft: 'left',
+  KeyD: 'right',
+  ArrowRight: 'right',
+  KeyS: 'duck',
+  ArrowDown: 'duck',
+}
+const MOVE_KEYS: Record<BodyMove, string> = {
+  left: 'A',
+  right: 'D',
+  duck: 'S',
+  under: 'S',
+}
+const HINT_KEYS = ['J', 'K', 'L']
+const PAD_LANES: Record<number, number> = { 2: 0, 0: 1, 1: 2 }
+const PAD_BODY: Record<number, BodyMove> = {
+  14: 'left',
+  15: 'right',
+  13: 'duck',
+}
+const WARN = 1.5
+const COLORS = ['#ffd9a0', '#ffe9b8', '#c8f0e4']
+const LOADING = [
+  'Lighting the hall',
+  'Growing the jungle',
+  'Filling the marsh',
+  'Setting a small fire',
+  'Tuning the cannon',
+  'Polishing the triangle',
+]
+const DEFAULT_NAM: NamSave = {
+  best: {},
+  soft: false,
+  voice: 'full',
+  read: false,
+}
+
+const clamp = (value: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, value))
+
+export class NamGame {
+  private readonly host: NamHost
+  private readonly context: AudioContext
+  private readonly synth: NamSynth
+  private readonly clock: StageClock
+  private readonly voice: SullyVoice
+  private readonly paint: CanvasRenderingContext2D
+  private view: NamView | null = null
+  private readonly ui: NamUi
+  private readonly kept: NamSave
+  private layout: NamLayout
+  private size = { width: 1, height: 1, ratio: 1 }
+  private show: NightShow | null = null
+  private whole = true
+  private results: NamResults | null = null
+  private pops: HudPop[] = []
+  /** Body keys, fingers and buttons that are down. */
+  private readonly body = new Map<string, BodyMove>()
+  private noteFrom: 'title' | 'programme' | 'paused' = 'title'
+  private hover = ''
+  private focus = ''
+  private failure = ''
+  private progress = 0
+  private frameId = 0
+  private last = 0
+  private age = 0
+  private shownScore = 0
+  private resuming = 0
+  private slow = 0
+  private tier: PictureQuality = 'high'
+  private padHeld = new Set<number>()
+  private wanderAt = 6
+  private uiKey = ''
+  private closed = false
+
+  constructor(host: NamHost) {
+    this.host = host
+    const { saved } = host
+    this.kept = { ...DEFAULT_NAM, ...saved.nam }
+    this.ui = {
+      screen: 'loading',
+      level: saved.level,
+      chosen: -1,
+      best: { ...this.kept.best },
+      soft: saved.nam ? this.kept.soft : saved.settings.still,
+      voice: this.kept.voice,
+      touch: window.matchMedia('(pointer: coarse)').matches,
+      breathReady: false,
+      goingOn: false,
+    }
+    this.paint = host.overlay.getContext('2d')!
+    this.context = new AudioContext({ latencyHint: 'interactive' })
+    this.synth = new NamSynth(this.context)
+    this.clock = new StageClock(this.context, this.synth)
+    this.voice = new SullyVoice(this.synth)
+    this.layout = namLayout(this.ui, 1, 1)
+    const { settings } = saved
+    this.synth.setLevels(settings.music, settings.instrument, settings.crowd)
+    this.clock.nudge = settings.nudge / 1000
+  }
+  private get settings() {
+    return { ...DEFAULT_SAVE.settings, ...this.host.saved.settings }
+  }
+
+  // ------------------------------------------------------------- opening
+  async open() {
+    this.last = performance.now()
+    this.frameId = requestAnimationFrame(this.frame)
+    const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+    await breathe()
+    try {
+      const { picture } = this.settings
+      this.tier =
+        picture !== 'auto' ? picture : this.ui.touch ? 'medium' : 'high'
+      const renderer = new WebGLRenderer({
+        canvas: this.host.stage,
+        antialias: false,
+        powerPreference: 'high-performance',
+      })
+      if (this.closed) return renderer.dispose()
+      this.view = new NamView(renderer, this.tier)
+      const { width, height, ratio } = this.size
+      this.view.resize(width, height, ratio)
+    } catch {
+      this.failure =
+        'This browser could not open the stage. It needs WebGL 2 graphics.'
+      this.host.announce(this.failure)
+      return
+    }
+    for (const done of this.view.prepare()) {
+      this.progress = done * 0.6
+      await breathe()
+      if (this.closed) return
+    }
+    for (const done of this.synth.prepareNight()) {
+      this.progress = 0.6 + done * 0.4
+      await breathe()
+      if (this.closed) return
+    }
+    this.go('title')
+  }
+  resize(width: number, height: number, ratio: number) {
+    if (width < 1 || height < 1) return
+    this.size = { width, height, ratio }
+    const { overlay } = this.host
+    const dense = Math.min(2, ratio)
+    overlay.width = Math.round(width * dense)
+    overlay.height = Math.round(height * dense)
+    this.paint.setTransform(dense, 0, 0, dense, 0, 0)
+    this.view?.resize(width, height, ratio)
+    this.relayout()
+  }
+  dispose() {
+    this.closed = true
+    cancelAnimationFrame(this.frameId)
+    this.show?.stop()
+    this.voice.dispose()
+    this.view?.dispose()
+    this.view?.renderer.dispose()
+    this.view = null
+    void this.context.close()
+  }
+
+  // ------------------------------------------------------------- screens
+  private go(screen: NamScreen) {
+    this.ui.screen = screen
+    this.body.clear()
+    this.focus = ''
+    this.hover = ''
+    this.relayout()
+  }
+  private relayout() {
+    this.ui.breathReady =
+      !!this.show &&
+      !this.show.breathing &&
+      this.show.night.run.grandeur >= GRANDEUR_READY
+    this.layout = namLayout(this.ui, this.size.width, this.size.height)
+    const key = this.ui.screen + JSON.stringify(this.layout.buttons)
+    if (key === this.uiKey) return
+    this.uiKey = key
+    this.host.onButtons(this.layout.buttons, this.ui.screen)
+  }
+  private save() {
+    const { best, soft, voice, level } = this.ui
+    const { saved } = this.host
+    saved.level = level
+    saved.nam = { best: { ...best }, soft, voice, read: this.kept.read }
+    this.host.onSave({ ...saved })
+  }
+  setHover(id: string) {
+    this.hover = id
+  }
+  private wake() {
+    if (
+      this.context.state === 'suspended' &&
+      this.ui.screen !== 'paused' &&
+      !this.resuming
+    )
+      void this.context.resume()
+  }
+
+  press(id: string) {
+    const button = this.layout.buttons.find((b) => b.id === id)
+    if (!button || button.disabled) return
+    this.wake()
+    const { ui } = this
+    const [verb = '', value = ''] = id.split(':')
+    if (
+      ui.screen !== 'play' &&
+      ui.screen !== 'paused' &&
+      verb !== 'start' &&
+      this.context.state === 'running'
+    )
+      this.synth.strike('triangle', 1, 0.4)
+    switch (verb) {
+      case 'leave':
+        return this.host.visit('hero')
+      case 'body':
+        return
+      case 'to-title':
+        this.leaveShow()
+        return this.go('title')
+      case 'to-programme':
+        return this.go('programme')
+      case 'to-note':
+        this.noteFrom = ui.screen === 'paused' ? 'paused' : 'title'
+        ui.goingOn = false
+        return this.go('note')
+      case 'close-note':
+        return this.go(this.noteFrom)
+      case 'go-on':
+        if (ui.screen === 'title') ui.chosen = -1
+        if (this.kept.read) return this.start()
+        this.noteFrom = ui.screen === 'programme' ? 'programme' : 'title'
+        ui.goingOn = true
+        return this.go('note')
+      case 'level':
+        ui.level = value as HeroLevel
+        break
+      case 'soft':
+        ui.soft = value === 'on'
+        break
+      case 'voice':
+        ui.voice = value as VoiceChoice
+        if (this.noteFrom === 'paused') this.voice.prepare(ui.voice)
+        break
+      case 'movement':
+        ui.chosen = Number(value)
+        break
+      case 'start':
+        this.kept.read = true
+        this.save()
+        return this.start()
+      case 'again':
+        return this.start()
+      case 'pause':
+        return this.pause()
+      case 'resume':
+        this.go('play')
+        this.resuming = 2.4
+        return
+      case 'restart':
+        void this.context.resume()
+        this.show?.again()
+        this.resuming = 0
+        return this.go('play')
+      case 'quit':
+        this.leaveShow()
+        void this.context.resume()
+        return this.go('title')
+      case 'breathe':
+        return this.breathe()
+    }
+    this.save()
+    this.relayout()
+  }
+
+  // ------------------------------------------------------------ the night
+  private start() {
+    const { ui } = this
+    this.leaveShow()
+    void this.context.resume()
+    this.voice.prepare(ui.voice)
+    this.whole = ui.chosen < 0
+    this.shownScore = 0
+    this.pops = []
+    this.resuming = 0
+    // On stage before the show begins: its first act is to set the scene.
+    this.view?.goTo('hall', 'now')
+    const order = this.whole ? MOVEMENTS : [MOVEMENTS[ui.chosen]!]
+    this.show = new NightShow(this.nightHost(), ui.level, order)
+    this.go('play')
+  }
+  private nightHost(): NightHost {
+    const { synth, clock, voice } = this
+    return {
+      synth,
+      clock,
+      say: (line) => {
+        this.host.announce(`Sully: ${line.text}`)
+        return voice.say(line)
+      },
+      hush: () => voice.hush(),
+      place: (place) => this.view?.goTo(place, 'cut'),
+      glimpse: (place) => this.view?.glimpse(place),
+      blast: (side, near) => this.view?.blast(side, near),
+      flinch: () => this.view?.flinch(),
+      struck: (lane, look) => this.view?.strike(lane, look),
+      pop: (text, tone, lane) => this.pop(text, tone, lane),
+      scene: (movement: Movement) => {
+        this.age = 0
+        this.host.announce(
+          `${movement.song.title}. ${movement.place}. ${this.ui.level}.`,
+        )
+      },
+    }
+  }
+  private pop(text: string, tone: PopTone, lane: number) {
+    if (!this.view) return
+    const { width, height } = this.size
+    const { unit } = this.layout
+    const point = this.view.sidePoint(lane)
+    this.pops = this.pops.filter((p) => p.age < 0.6).slice(-4)
+    const wide = Math.min(width * 0.45, unit * (2 + text.length * 0.34))
+    this.pops.push({
+      text,
+      tone,
+      age: 0,
+      color: COLORS[lane]!,
+      x: clamp(point.x * width, wide, width - wide),
+      y: point.y * height - unit * 3.4,
+    })
+  }
+  private leaveShow() {
+    this.show?.stop()
+    this.show = null
+    this.results = null
+    this.resuming = 0
+    this.view?.goTo('hall', 'now')
+  }
+  pause() {
+    if (this.ui.screen !== 'play' || !this.show || this.show.done) return
+    this.resuming = 0
+    this.voice.hush()
+    void this.clock.pause()
+    this.go('paused')
+  }
+  private breathe() {
+    if (this.show?.breathe()) this.relayout()
+  }
+  private finish(show: NightShow) {
+    const { ui } = this
+    const { result } = show
+    const id = this.whole ? NIGHT : show.movement.id
+    const key = nightKey(id, ui.level)
+    const before = ui.best[key]
+    const record = result.score > 0 && (!before || result.score > before.score)
+    ui.best[key] = {
+      score: Math.max(result.score, before?.score ?? 0),
+      stars: Math.max(result.stars, before?.stars ?? 0),
+    }
+    this.save()
+    const level = ui.level[0]!.toUpperCase() + ui.level.slice(1)
+    const review = nightReview(result.stars)
+    const name = this.whole ? 'The whole night' : show.movement.song.title
+    show.stop()
+    this.show = null
+    this.results = {
+      result,
+      title: `${name} · ${level}`,
+      review,
+      record,
+      whole: this.whole,
+      age: 0,
+    }
+    this.host.announce(
+      `${result.stars} stars. ${result.score} points. ${review.join(' ')}`,
+    )
+    this.go('results')
+  }
+
+  // --------------------------------------------------------------- hands
+  private hit(lane: number, stamp: number) {
+    const { show, ui } = this
+    if (!show || ui.screen !== 'play' || this.resuming > 0) return
+    show.strike(lane, show.time + clamp((stamp - this.last) / 1000, -0.05, 0.1))
+    this.relayout()
+  }
+  private get pose(): Pose {
+    let lean = 0
+    let low = false
+    for (const move of this.body.values()) {
+      if (move === 'left') lean = -1
+      else if (move === 'right') lean = 1
+      else low = true
+    }
+    return { lean: lean as Pose['lean'], low }
+  }
+  key(event: KeyboardEvent): boolean {
+    if (event.metaKey || event.ctrlKey || event.altKey) return false
+    const { screen } = this.ui
+    if (event.code === 'Escape') {
+      if (event.repeat) return true
+      const back: Partial<Record<NamScreen, string>> = {
+        play: 'pause',
+        paused: 'resume',
+        note: 'close-note',
+        programme: 'to-title',
+        results: 'to-title',
+        title: 'leave',
+      }
+      const id = back[screen]
+      if (id) this.press(id)
+      return !!id
+    }
+    if (screen !== 'play') {
+      if (event.code !== 'Enter' || event.target !== document.body) return false
+      const main = this.layout.buttons.find((b) => b.kind === 'primary')
+      if (main && !event.repeat) this.press(main.id)
+      return !!main
+    }
+    const move = BODY_KEYS[event.code]
+    if (move) {
+      this.body.set(event.code, move)
+      return true
+    }
+    const lane = STRIKE_KEYS[event.code]
+    if (lane !== undefined) {
+      if (!event.repeat) this.hit(lane, event.timeStamp)
+      return true
+    }
+    if (event.code === 'Enter') {
+      if (!event.repeat) this.breathe()
+      return true
+    }
+    if (event.code === 'KeyP') {
+      this.pause()
+      return true
+    }
+    return false
+  }
+  /** A painted button that works for as long as it is held. */
+  hold(id: string, finger: string) {
+    const move = id.split(':')[1] as BodyMove
+    if (this.ui.screen === 'play') this.body.set(finger, move)
+  }
+  release(id: string) {
+    this.body.delete(id)
+  }
+  releaseAll() {
+    this.body.clear()
+  }
+  touch(x: number, stamp: number) {
+    this.wake()
+    const { show, view } = this
+    if (this.ui.screen !== 'play' || !show || !view) return
+    let nearest = 1
+    let least = Infinity
+    for (const lane of show.night.chart.lanes) {
+      const away = Math.abs(view.sidePoint(lane).x * this.size.width - x)
+      if (away < least) {
+        least = away
+        nearest = lane
+      }
+    }
+    this.hit(nearest, stamp)
+  }
+
+  private pad(now: number) {
+    const pad = navigator
+      .getGamepads?.()
+      .find((p) => p?.connected && p.mapping === 'standard')
+    if (!pad) return
+    const [x = 0, y = 0] = pad.axes
+    if (x < -0.5) this.body.set('stick', 'left')
+    else if (x > 0.5) this.body.set('stick', 'right')
+    else this.body.delete('stick')
+    if (y > 0.5) this.body.set('stick-down', 'duck')
+    else this.body.delete('stick-down')
+    pad.buttons.forEach((button, i) => {
+      const held = this.padHeld.has(i)
+      if (button.pressed && !held) {
+        this.padHeld.add(i)
+        this.padPress(i, now)
+      } else if (!button.pressed && held) {
+        this.padHeld.delete(i)
+        this.release(`pad${i}`)
+      }
+    })
+  }
+  private padPress(i: number, now: number) {
+    if (this.ui.screen === 'play') {
+      const lane = PAD_LANES[i]
+      const move = PAD_BODY[i]
+      if (lane !== undefined) this.hit(lane, now)
+      else if (move) this.body.set(`pad${i}`, move)
+      else if (i === 9) this.pause()
+      else if (i === 3 || (i >= 4 && i <= 7)) this.breathe()
+      return
+    }
+    const open = this.layout.buttons.filter((button) => !button.disabled)
+    const main = open.findIndex((button) => button.kind === 'primary')
+    if (i >= 12 && i <= 15 && open.length) {
+      const from = open.findIndex((button) => button.id === this.focus)
+      const way = i === 12 || i === 14 ? -1 : 1
+      this.focus =
+        open[
+          from < 0
+            ? Math.max(0, main)
+            : (from + way + open.length) % open.length
+        ]!.id
+      this.hover = this.focus
+    } else if (i === 0) this.press(this.focus || (open[main]?.id ?? ''))
+    else if (i === 1) this.key({ code: 'Escape' } as KeyboardEvent)
+    else if (i === 9 && this.ui.screen === 'paused') this.press('resume')
+  }
+
+  // --------------------------------------------------------------- frames
+  private readonly frame = (now: number) => {
+    if (this.closed) return
+    this.frameId = requestAnimationFrame(this.frame)
+    const raw = Math.max(0, (now - this.last) / 1000)
+    this.last = now
+    this.pad(now)
+    this.draw(Math.min(0.1, raw), now / 1000)
+    this.watchSpeed(raw)
+  }
+  private watchSpeed(raw: number) {
+    if (
+      this.settings.picture !== 'auto' ||
+      this.ui.screen === 'loading' ||
+      raw > 0.25
+    )
+      return
+    this.slow = clamp(this.slow + (raw > 1 / 45 ? raw : -raw * 0.7), 0, 3)
+    if (this.slow < 2.4 || this.tier === 'low') return
+    this.tier = this.tier === 'high' ? 'medium' : 'low'
+    this.view?.setQuality(this.tier)
+    this.slow = 0
+  }
+
+  private draw(delta: number, clock: number) {
+    const { ui } = this
+    this.age += delta
+    if (this.resuming > 0) {
+      this.resuming -= delta
+      if (this.resuming <= 0) {
+        this.resuming = 0
+        void this.clock.resume()
+      }
+    }
+    const running = this.context.state === 'running'
+    if (this.show && running && ui.screen === 'play') {
+      const { show } = this
+      show.tick(delta, this.pose)
+      for (const pop of this.pops) pop.age += delta
+      this.shownScore +=
+        (show.score - this.shownScore) * (1 - Math.exp(-delta * 14))
+      if (show.done) this.finish(show)
+      else this.relayout()
+    }
+    const { show } = this
+    if (this.results) this.results.age += delta
+    if (ui.screen === 'title' && !ui.soft && this.age > this.wanderAt) {
+      this.wanderAt = this.age + 8
+      const all = ['quiet', 'village', 'marsh', 'dark'] as const
+      this.view?.glimpse(all[Math.floor(clock / 8) % all.length]!)
+    }
+    const frozen = !!show && (ui.screen !== 'play' || this.resuming > 0)
+    if (ui.screen !== 'loading')
+      this.view?.draw({
+        clock,
+        delta: frozen ? 0 : delta,
+        time: show?.time ?? 0,
+        beat: show?.beat ?? clock * 1.2,
+        lead: LEAD[ui.level],
+        night: show?.night ?? null,
+        energy: show?.energy ?? 0.35,
+        nerve: show?.night.nerve ?? 0.8,
+        breath: show?.breathing ? 1 : 0,
+        pose: show ? this.pose : { lean: 0, low: false },
+        still: this.settings.still,
+        soft: ui.soft ? 0.35 : 1,
+      })
+    paintNam(this.paint, {
+      ui,
+      layout: this.layout,
+      time: clock,
+      hover: this.hover,
+      progress: this.progress,
+      loading: LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
+      failure: this.failure,
+      hud: show && ui.screen === 'play' ? this.hud(show) : null,
+      results: this.results,
+    })
+  }
+
+  private hud(show: NightShow): NamHud {
+    const { night, movement, time } = show
+    const { run, chart } = night
+    const { width, height } = this.size
+    const { touch } = this.ui
+    const coming = night.next(time, WARN)
+    const early = show.runs.length === 1
+    const shown = early
+      ? clamp((show.age - 3.6) * 2, 0, 1) * clamp((14 - show.age) * 1.2, 0, 1)
+      : 0
+    return {
+      score: Math.round(this.shownScore),
+      combo: run.tally.combo,
+      multiplier: run.multiplier,
+      grandeur: run.grandeur,
+      breathing: show.breathing,
+      ready: this.ui.breathReady,
+      nerve: night.nerve,
+      progress: time / show.length,
+      elapsed: show.age,
+      title: movement.song.title,
+      credit: movement.song.credit,
+      place: movement.place,
+      pops: this.pops,
+      caption: show.caption,
+      thought: show.thought,
+      move: coming && {
+        move: coming.move,
+        wait: clamp((coming.time - time) / WARN, 0, 1),
+        held: coming.state === 'held',
+        key: touch ? '' : MOVE_KEYS[coming.move],
+      },
+      hints:
+        shown > 0
+          ? chart.lanes.map((lane) => {
+              const point = this.view!.sidePoint(lane)
+              return {
+                x: point.x * width,
+                y: Math.min(height * 0.86, point.y * height),
+                key: touch ? '' : HINT_KEYS[lane]!,
+                name: chart.lanes.length === 1 ? 'Tap anywhere' : 'Tap',
+              }
+            })
+          : [],
+      hintFade: shown,
+      count: this.resuming > 0 ? Math.ceil(this.resuming / 0.8) : 0,
+      still: this.settings.still,
+    }
+  }
+}

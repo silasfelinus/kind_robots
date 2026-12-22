@@ -1,0 +1,1074 @@
+// Herman's screens: where each button is and how it is painted. The same
+// lacquer and gold as the rest of the band, with the lights turned down.
+import type { HeroLevel } from '../hero/instruments'
+import { MOVEMENTS } from '../hero/nam/night'
+import type { BodyMove, NightResult } from '../hero/nam/night'
+import type { Rect, UiButton } from '../ui/layout'
+import {
+  CREAM,
+  DISPLAY,
+  GOLD,
+  SOFT,
+  TEXT,
+  bar,
+  drawButton,
+  gold,
+  instrumentMark,
+  marquee,
+  outlined,
+  panel,
+  paragraph,
+  plate,
+  rule,
+  say,
+  starPath,
+} from '../ui/paint'
+import type { Ctx, HudPop } from '../ui/paint'
+
+export type NamScreen =
+  'loading' | 'title' | 'note' | 'programme' | 'play' | 'paused' | 'results'
+
+export type VoiceChoice = 'full' | 'device' | 'captions'
+
+export type NamUi = {
+  screen: NamScreen
+  level: HeroLevel
+  /** The movement chosen on the programme. */
+  chosen: number
+  best: Record<string, { stars: number; score: number }>
+  soft: boolean
+  voice: VoiceChoice
+  touch: boolean
+  breathReady: boolean
+  /** The note is being read on the way to the stage, not from a menu. */
+  goingOn: boolean
+}
+
+export type NamLayout = {
+  width: number
+  height: number
+  tall: boolean
+  unit: number
+  panel: Rect | null
+  detail: Rect | null
+  buttons: UiButton[]
+}
+
+export const NIGHT = 'night'
+export const nightKey = (id: string, level: HeroLevel) => `${id}:${level}`
+
+function row(rect: Rect, count: number, gap: number): Rect[] {
+  const w = (rect.w - gap * (count - 1)) / count
+  return Array.from({ length: count }, (_, i) => ({
+    x: rect.x + i * (w + gap),
+    y: rect.y,
+    w,
+    h: rect.h,
+  }))
+}
+
+const LEVELS = ['easy', 'medium', 'hard'] as const
+const LEVEL_WORDS = {
+  easy: ['Easy', 'Easy: one lane, fewer things to duck'],
+  medium: ['Medium', 'Medium: two sides of the triangle'],
+  hard: ['Hard', 'Hard: all three sides'],
+} as const
+
+export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
+  const tall = width < height * 0.95
+  const unit = Math.max(
+    11,
+    Math.min(
+      22,
+      tall
+        ? Math.min(width / 26, height / 46)
+        : Math.min(width / 62, height / 36),
+    ),
+  )
+  const gap = unit * 0.6
+  const tap = Math.max(tall ? 40 : 34, unit * 2.6)
+  const edge = Math.max(10, unit)
+  const layout: NamLayout = {
+    width,
+    height,
+    tall,
+    unit,
+    panel: null,
+    detail: null,
+    buttons: [],
+  }
+  const add = (button: UiButton) => layout.buttons.push(button)
+  const levels = (rect: Rect) =>
+    row(rect, 3, gap).forEach((place, i) => {
+      const level = LEVELS[i]!
+      add({
+        ...place,
+        id: `level:${level}`,
+        label: LEVEL_WORDS[level][0],
+        aria: LEVEL_WORDS[level][1],
+        kind: 'choice',
+        active: ui.level === level,
+      })
+    })
+  const centred = (w: number, h: number): Rect => {
+    const rect = {
+      x: (width - Math.min(width - edge * 2, w)) / 2,
+      y: (height - Math.min(height - edge * 2, h)) / 2,
+      w: Math.min(width - edge * 2, w),
+      h: Math.min(height - edge * 2, h),
+    }
+    layout.panel = rect
+    const by = unit * 1.4
+    return {
+      x: rect.x + by,
+      y: rect.y + by,
+      w: rect.w - by * 2,
+      h: rect.h - by * 2,
+    }
+  }
+  const start = Math.max(46, unit * 3.4)
+
+  if (ui.screen === 'title') {
+    const w = Math.min(width * 0.86, unit * 25)
+    const x = (width - w) / 2
+    const y = height - edge * 1.6 - tap * 2 - gap * 2 - start
+    add({
+      id: 'leave',
+      label: 'Back',
+      aria: 'Back to Kind Band',
+      kind: 'icon',
+      x: edge,
+      y: edge,
+      w: tap,
+      h: tap,
+    })
+    add({
+      id: 'go-on',
+      label: 'Take the stage',
+      kind: 'primary',
+      x,
+      y,
+      w,
+      h: start,
+    })
+    levels({ x, y: y + start + gap, w, h: tap })
+    row({ x, y: y + start + tap + gap * 2, w, h: tap }, 2, gap).forEach(
+      (rect, i) =>
+        add({
+          ...rect,
+          id: i ? 'to-note' : 'to-programme',
+          label: i ? 'Before you go on' : 'The programme',
+          kind: 'plain',
+        }),
+    )
+  } else if (ui.screen === 'note') {
+    const inner = centred(unit * 44, unit * (tall ? 43 : 33))
+    const bottom = inner.y + inner.h
+    const top = bottom - start - gap * 3 - unit * 1.1 - tap * 2
+    const label = inner.w * (tall ? 0.24 : 0.2)
+    const wide = { x: inner.x + label, w: inner.w - label, h: tap }
+    row({ ...wide, y: top }, 2, gap).forEach((rect, i) =>
+      add({
+        ...rect,
+        id: i ? 'soft:on' : 'soft:off',
+        label: i ? 'Gentle' : 'Full',
+        aria: i
+          ? 'Gentle flashes and slow fades'
+          : 'Full flashes and hard cuts',
+        kind: 'choice',
+        active: ui.soft === !!i,
+      }),
+    )
+    row({ ...wide, y: top + tap + gap }, 3, gap).forEach((rect, i) => {
+      const voice = (['full', 'device', 'captions'] as const)[i]!
+      add({
+        ...rect,
+        id: `voice:${voice}`,
+        label: ['Acted', 'Quick', 'Captions'][i]!,
+        aria: [
+          'Sully acted, a one-time download of about 90 megabytes',
+          "Sully in this device's own voice",
+          'Sully in captions only',
+        ][i]!,
+        kind: 'choice',
+        active: ui.voice === voice,
+      })
+    })
+    if (ui.goingOn)
+      row(
+        { x: inner.x, y: bottom - start, w: inner.w, h: start },
+        2,
+        gap,
+      ).forEach((rect, i) =>
+        add({
+          ...rect,
+          id: i ? 'start' : 'close-note',
+          label: i ? 'Go on' : 'Not tonight',
+          kind: i ? 'primary' : 'plain',
+        }),
+      )
+    else
+      add({
+        id: 'close-note',
+        label: 'Back',
+        kind: 'primary',
+        x: inner.x,
+        y: bottom - start,
+        w: inner.w,
+        h: start,
+      })
+    layout.detail = {
+      x: inner.x,
+      y: inner.y,
+      w: inner.w,
+      h: top - inner.y - gap,
+    }
+  } else if (ui.screen === 'programme') {
+    const inner = centred(unit * 56, unit * (tall ? 45 : 32))
+    add({
+      id: 'to-title',
+      label: 'Back',
+      kind: 'icon',
+      x: inner.x,
+      y: inner.y,
+      w: tap,
+      h: tap,
+    })
+    const top = inner.y + tap + gap * 1.4
+    const bottom = inner.y + inner.h
+    const list: Rect = {
+      x: inner.x,
+      y: top,
+      w: tall ? inner.w : inner.w * 0.5 - gap,
+      h: tall ? (bottom - top) * 0.56 : bottom - top,
+    }
+    const count = MOVEMENTS.length + 1
+    const between = gap * 0.55
+    const each = (list.h - between * (count - 1)) / count
+    const songs = [
+      { id: NIGHT, title: 'The whole night' },
+      ...MOVEMENTS.map(({ id, song }) => ({ id, title: song.title })),
+    ]
+    songs.forEach((song, i) => {
+      const best = ui.best[nightKey(song.id, ui.level)]
+      add({
+        id: `movement:${i - 1}`,
+        label: song.title,
+        detail: best ? '★'.repeat(best.stars) : '',
+        aria: `${song.title}${best ? `, best ${best.stars} stars` : ''}`,
+        kind: 'song',
+        active: ui.chosen === i - 1,
+        x: list.x,
+        y: list.y + i * (each + between),
+        w: list.w,
+        h: each,
+      })
+    })
+    const right: Rect = tall
+      ? {
+          x: inner.x,
+          y: list.y + list.h + gap,
+          w: inner.w,
+          h: bottom - list.y - list.h - gap,
+        }
+      : {
+          x: inner.x + inner.w * 0.5 + gap,
+          y: top,
+          w: inner.w * 0.5 - gap,
+          h: bottom - top,
+        }
+    add({
+      id: 'go-on',
+      label: ui.chosen < 0 ? 'Take the stage' : 'Play this one',
+      kind: 'primary',
+      x: right.x,
+      y: bottom - start,
+      w: right.w,
+      h: start,
+    })
+    levels({ x: right.x, y: bottom - start - gap - tap, w: right.w, h: tap })
+    layout.detail = { ...right, h: right.h - start - tap - gap * 2 }
+  } else if (ui.screen === 'play') {
+    const size = Math.max(40, unit * 2.6)
+    add({
+      id: 'pause',
+      label: 'Pause',
+      kind: 'icon',
+      x: width - edge - size,
+      y: edge,
+      w: size,
+      h: size,
+    })
+    const gauge = unit * (tall ? 6 : 6.6)
+    const pads = ui.touch
+    const pad = Math.min(unit * 7, (width - edge * 4) / 3.1)
+    add({
+      id: 'breathe',
+      label: 'Breathe',
+      aria: ui.breathReady ? 'Breathe' : 'Breathe, not ready yet',
+      kind: 'gauge',
+      disabled: !ui.breathReady,
+      x: edge,
+      y: pads
+        ? height * (tall ? 0.66 : 0.4) - gauge / 2
+        : height - edge - gauge,
+      w: gauge,
+      h: gauge,
+    })
+    if (pads) {
+      const y = height - edge - pad * 0.8
+      const from = tall ? (width - pad * 3 - gap * 2) / 2 : edge
+      ;(
+        [
+          ['body:left', 'Left', 'Lean left'],
+          ['body:duck', 'Down', 'Get down'],
+          ['body:right', 'Right', 'Lean right'],
+        ] as const
+      ).forEach(([id, label, aria], i) =>
+        add({
+          id,
+          label,
+          aria,
+          kind: 'choice',
+          x: from + i * (pad + gap),
+          y,
+          w: pad,
+          h: pad * 0.8,
+        }),
+      )
+    }
+  } else if (ui.screen === 'paused') {
+    const h = Math.max(46, unit * 3.2)
+    const inner = centred(unit * 27, unit * 9 + (h + gap) * 4)
+    ;(
+      [
+        ['resume', 'Go on', 'primary'],
+        ['restart', 'This part again', 'plain'],
+        ['to-note', 'Flashes and voice', 'plain'],
+        ['quit', 'Leave the stage', 'plain'],
+      ] as const
+    ).forEach(([id, label, kind], i) =>
+      add({
+        id,
+        label,
+        kind,
+        x: inner.x,
+        y: inner.y + inner.h - (4 - i) * (h + gap) + gap,
+        w: inner.w,
+        h,
+      }),
+    )
+  } else if (ui.screen === 'results') {
+    const inner = centred(unit * (tall ? 30 : 46), unit * (tall ? 37 : 32))
+    const h = Math.max(46, unit * 3.2)
+    row(
+      { x: inner.x, y: inner.y + inner.h - h, w: inner.w, h },
+      2,
+      gap,
+    ).forEach((rect, i) =>
+      add({
+        ...rect,
+        id: i ? 'to-title' : 'again',
+        label: i ? 'Go home' : 'Again',
+        kind: i ? 'plain' : 'primary',
+      }),
+    )
+    layout.detail = { ...inner, h: inner.h - h - gap * 1.5 }
+  }
+  return layout
+}
+
+// ----------------------------------------------------------------- painting
+
+export type NamHud = {
+  score: number
+  combo: number
+  multiplier: number
+  grandeur: number
+  breathing: boolean
+  ready: boolean
+  nerve: number
+  progress: number
+  elapsed: number
+  title: string
+  credit: string
+  place: string
+  pops: readonly HudPop[]
+  /** What his friend is saying. */
+  caption: { text: string; age: number; loud: boolean } | null
+  /** Under his breath, in the middle of the picture. */
+  thought: { text: string; age: number } | null
+  move: {
+    move: BodyMove
+    /** 1 when it is first asked for, 0 when it has to be done. */
+    wait: number
+    held: boolean
+    key: string
+  } | null
+  hints: readonly { x: number; y: number; key: string; name: string }[]
+  hintFade: number
+  count: number
+  still: boolean
+}
+
+export type NamResults = {
+  result: NightResult
+  title: string
+  review: readonly [string, string]
+  record: boolean
+  whole: boolean
+  age: number
+}
+
+export type NamPaint = {
+  ui: NamUi
+  layout: NamLayout
+  time: number
+  hover: string
+  progress: number
+  loading: string
+  failure: string
+  hud: NamHud | null
+  results: NamResults | null
+}
+
+const NOTE = [
+  'This is one man’s night. Herman is playing the triangle at Carnegie Hall, and part of him is still in Vietnam.',
+  'There is gunfire, shellfire and a village burning. You will see no people, and nobody is killed. You can lean, duck, hide and play. The worst he can do is flinch.',
+] as const
+export const HELP_LINE =
+  'If this is close to home: in the US, veterans and anyone who loves one can call 988 and press 1, at any hour.'
+
+function drawTitle(c: Ctx, input: NamPaint) {
+  const { width, height, unit, tall, buttons } = input.layout
+  const cx = width / 2
+  const shade = c.createLinearGradient(0, 0, 0, height)
+  shade.addColorStop(0, 'rgba(4,3,4,0.8)')
+  shade.addColorStop(0.4, 'rgba(4,3,4,0.12)')
+  shade.addColorStop(0.66, 'rgba(4,3,4,0.14)')
+  shade.addColorStop(1, 'rgba(4,3,4,0.86)')
+  c.fillStyle = shade
+  c.fillRect(0, 0, width, height)
+  let y = unit * (tall ? 7 : 3)
+  say(c, 'T R I A N G L E   H E R O', cx, y, unit * 1.3, {
+    align: 'center',
+    color: SOFT,
+    width: width * 0.7,
+  })
+  y += unit * (tall ? 4.2 : 4.4)
+  const size = marquee(
+    c,
+    'Nam Edition',
+    cx,
+    y,
+    unit * (tall ? 4.9 : 6.6),
+    width * 0.92,
+  )
+  y += size * 0.8
+  rule(c, cx, y, Math.min(width * 0.7, unit * 26), unit)
+  const main = buttons.find((button) => button.kind === 'primary')
+  const foot = main ? main.y - unit * 1.8 : height - unit * 8
+  outlined(
+    c,
+    'One night at Carnegie Hall. Some of it in 1968.',
+    cx,
+    foot,
+    Math.min(unit * 1.4, (width * 0.9) / 22),
+    CREAM,
+    'center',
+    TEXT,
+    '700',
+  )
+}
+
+function drawNote(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { unit, buttons } = layout
+  const d = layout.detail!
+  const cx = d.x + d.w / 2
+  marquee(c, 'Before you go on', cx, d.y + unit * 1.2, unit * 2.2, d.w * 0.94)
+  let y = d.y + unit * 3.4
+  for (const line of NOTE)
+    y +=
+      paragraph(c, line, d.x, y, unit * 1.08, d.w, { color: CREAM, lines: 7 }) +
+      unit * 0.7
+  paragraph(c, HELP_LINE, d.x, y, unit * 0.96, d.w, { lines: 4 })
+  for (const [id, text] of [
+    ['soft:off', 'Flashes'],
+    ['voice:full', 'Sully'],
+  ] as const) {
+    const at = buttons.find((button) => button.id === id)!
+    say(c, text, d.x, at.y + at.h / 2, unit * 1.08, {
+      width: at.x - d.x - unit * 0.5,
+    })
+  }
+  if (ui.voice === 'full') {
+    const at = buttons.find((button) => button.id === 'voice:full')!
+    say(
+      c,
+      'Acted needs one download, about 90 MB, kept on this device.',
+      d.x + d.w,
+      at.y + at.h + unit * 0.75,
+      unit * 0.8,
+      { align: 'right', color: GOLD, width: d.w },
+    )
+  }
+}
+
+function drawProgramme(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { unit } = layout
+  const p = layout.panel!
+  const back = layout.buttons[0]!
+  marquee(
+    c,
+    "Tonight's programme",
+    p.x + p.w / 2,
+    back.y + back.h / 2,
+    unit * 2.1,
+    p.w - back.w * 2 - unit * 4,
+  )
+  const d = layout.detail!
+  const movement = MOVEMENTS[ui.chosen]
+  plate(c, d, unit * 0.5)
+  c.fillStyle = 'rgba(0,0,0,0.32)'
+  c.fill()
+  const pad = unit * 0.9
+  let y = d.y + pad + unit * 0.7
+  say(c, movement?.song.title ?? 'The whole night', d.x + pad, y, unit * 1.6, {
+    family: DISPLAY,
+    width: d.w - pad * 2,
+  })
+  y += unit * 1.6
+  say(
+    c,
+    movement?.place ?? 'Six pieces, played straight through',
+    d.x + pad,
+    y,
+    unit * 0.95,
+    { color: GOLD, width: d.w - pad * 2 },
+  )
+  y += unit * 1.1
+  y += paragraph(
+    c,
+    movement?.song.blurb ??
+      'From the first polite ting to the last cannon, with everything he remembers in between.',
+    d.x + pad,
+    y,
+    unit * 1.02,
+    d.w - pad * 2,
+    { color: SOFT, lines: 4 },
+  )
+  if (movement && y + unit * 1.6 < d.y + d.h)
+    say(c, movement.song.credit, d.x + pad, d.y + d.h - pad, unit * 0.86, {
+      color: SOFT,
+      width: d.w - pad * 2,
+    })
+}
+
+const ARROWS: Record<BodyMove, number> = {
+  left: Math.PI,
+  right: 0,
+  duck: Math.PI / 2,
+  under: Math.PI / 2,
+}
+const MOVE_WORDS: Record<BodyMove, string> = {
+  left: 'Lean left',
+  right: 'Lean right',
+  duck: 'Get down',
+  under: 'Go under',
+}
+
+function drawMove(c: Ctx, hud: NamHud, input: NamPaint) {
+  const { move } = hud
+  if (!move) return
+  const { width, height, unit, tall } = input.layout
+  const side = move.move === 'left' ? -1 : move.move === 'right' ? 1 : 0
+  const x = width / 2 + side * Math.min(width * 0.34, unit * 19)
+  const y = side
+    ? height * 0.42
+    : height * (tall ? 0.72 : input.ui.touch ? 0.66 : 0.83)
+  const r = unit * 2.3
+  const near = 1 - move.wait
+  const color = move.held ? '#9ff5b4' : near > 0.7 ? '#ff5a3c' : '#ffc04a'
+  c.save()
+  c.globalAlpha = Math.min(1, near * 4)
+  c.beginPath()
+  c.arc(x, y, r, 0, Math.PI * 2)
+  c.fillStyle = 'rgba(10,5,5,0.72)'
+  c.fill()
+  c.lineWidth = unit * 0.2
+  c.strokeStyle = color
+  c.stroke()
+  // The ring closes on the moment.
+  if (!move.held) {
+    c.beginPath()
+    c.arc(x, y, r * (1 + move.wait * 1.5), 0, Math.PI * 2)
+    c.lineWidth = unit * 0.13
+    c.stroke()
+  }
+  c.translate(x, y)
+  c.rotate(ARROWS[move.move])
+  c.beginPath()
+  c.moveTo(-r * 0.5, -r * 0.18)
+  c.lineTo(r * 0.02, -r * 0.18)
+  c.lineTo(r * 0.02, -r * 0.5)
+  c.lineTo(r * 0.62, 0)
+  c.lineTo(r * 0.02, r * 0.5)
+  c.lineTo(r * 0.02, r * 0.18)
+  c.lineTo(-r * 0.5, r * 0.18)
+  c.closePath()
+  c.fillStyle = color
+  c.fill()
+  c.restore()
+  c.save()
+  c.globalAlpha = Math.min(1, near * 4)
+  outlined(
+    c,
+    move.held ? 'Stay there' : MOVE_WORDS[move.move],
+    x,
+    y - r * 1.55,
+    unit * 1.5,
+    color,
+    'center',
+    TEXT,
+    '700',
+  )
+  if (move.key && !move.held)
+    outlined(
+      c,
+      `Hold ${move.key}`,
+      x,
+      y + r * 1.45,
+      unit * 0.95,
+      CREAM,
+      'center',
+      TEXT,
+      '700',
+    )
+  c.restore()
+}
+
+function drawBreath(c: Ctx, button: UiButton, hud: NamHud, time: number) {
+  const { x, y, w, h } = button
+  const cx = x + w / 2
+  const cy = y + h * 0.42
+  const r = w * 0.33
+  const lit = hud.ready || hud.breathing
+  const swell = lit && !hud.still ? 1 + 0.05 * Math.sin(time * 2.4) : 1
+  c.save()
+  c.beginPath()
+  c.arc(cx, cy, r * 1.16 * swell, 0, Math.PI * 2)
+  c.fillStyle = 'rgba(10,6,6,0.7)'
+  c.fill()
+  c.lineWidth = w * 0.04
+  c.strokeStyle = lit ? '#ffe2a0' : 'rgba(242,192,99,0.5)'
+  if (lit) {
+    c.shadowColor = 'rgba(255,214,130,0.9)'
+    c.shadowBlur = w * 0.18
+  }
+  c.stroke()
+  c.shadowBlur = 0
+  c.beginPath()
+  c.arc(cx, cy, r * swell, 0, Math.PI * 2)
+  c.clip()
+  const level = Math.min(1, hud.grandeur)
+  const fill = c.createLinearGradient(0, cy - r, 0, cy + r)
+  fill.addColorStop(0, '#fff2cc')
+  fill.addColorStop(1, '#c9812a')
+  c.fillStyle = fill
+  c.fillRect(cx - r * 1.2, cy + r * 1.1 - r * 2.2 * level, r * 2.4, r * 2.4)
+  c.fillStyle = 'rgba(255,255,255,0.45)'
+  c.fillRect(cx - r * 1.2, cy - 0.75, r * 2.4, 1.5)
+  c.restore()
+  say(c, 'Breathe', cx, y + h * 0.92, w * (lit ? 0.17 : 0.14), {
+    align: 'center',
+    weight: '700',
+    color: lit ? '#ffe9b8' : SOFT,
+    width: w,
+  })
+}
+
+function drawHud(c: Ctx, input: NamPaint) {
+  const { hud, layout, ui } = input
+  if (!hud) return
+  const { width, height, unit, tall, buttons } = layout
+  const edge = Math.max(10, unit)
+  const pause = buttons.find((button) => button.id === 'pause')!
+  outlined(
+    c,
+    hud.score.toLocaleString('en-US'),
+    edge,
+    edge + unit * 1.1,
+    unit * 2.3,
+    gold(c, edge, unit * 2.2),
+    'left',
+  )
+  if (hud.multiplier > 1 || hud.combo > 1)
+    outlined(
+      c,
+      `${hud.multiplier}×   ${hud.combo} in a row`,
+      edge,
+      edge + unit * 3.2,
+      unit * 1.1,
+      hud.breathing ? '#ffe9b8' : CREAM,
+      'left',
+      TEXT,
+      '700',
+    )
+
+  const wide = Math.min(unit * 14, width * 0.3)
+  const right = pause.x - unit * 0.8
+  const g = c.createLinearGradient(right - wide, 0, right, 0)
+  g.addColorStop(0, '#6d2a24')
+  g.addColorStop(0.5, '#c9812a')
+  g.addColorStop(1, '#ffe9b8')
+  bar(
+    c,
+    { x: right - wide, y: pause.y + unit * 0.1, w: wide, h: unit * 0.7 },
+    hud.nerve,
+    g,
+  )
+  outlined(
+    c,
+    hud.nerve < 0.25
+      ? 'Shaking'
+      : hud.nerve < 0.5
+        ? 'Holding on'
+        : hud.nerve < 0.8
+          ? 'Steady'
+          : 'Steady as steel',
+    right,
+    pause.y + unit * 1.7,
+    unit * 0.95,
+    CREAM,
+    'right',
+    TEXT,
+    '700',
+  )
+  c.fillStyle = 'rgba(255,240,215,0.2)'
+  c.fillRect(right - wide, pause.y + unit * 0.95, wide, 2)
+  c.fillStyle = CREAM
+  c.fillRect(
+    right - wide,
+    pause.y + unit * 0.95,
+    wide * Math.min(1, Math.max(0, hud.progress)),
+    2,
+  )
+
+  const breath = buttons.find((button) => button.id === 'breathe')
+  if (breath) drawBreath(c, breath, hud, input.time)
+  drawMove(c, hud, input)
+
+  if (hud.hintFade > 0.01) {
+    c.save()
+    c.globalAlpha = hud.hintFade
+    for (const hint of hud.hints) {
+      const size = unit * 1.5
+      if (hint.key) {
+        plate(
+          c,
+          {
+            x: hint.x - size * 0.85,
+            y: hint.y - size * 0.75,
+            w: size * 1.7 * Math.max(1, hint.key.length * 0.42),
+            h: size * 1.5,
+          },
+          size * 0.24,
+        )
+        c.fillStyle = 'rgba(12,7,8,0.86)'
+        c.fill()
+        c.lineWidth = 1.4
+        c.strokeStyle = GOLD
+        c.stroke()
+        say(
+          c,
+          hint.key,
+          hint.x -
+            size * 0.85 +
+            size * 0.85 * Math.max(1, hint.key.length * 0.42),
+          hint.y,
+          size * 0.8,
+          { align: 'center', weight: '700' },
+        )
+      } else
+        outlined(
+          c,
+          hint.name,
+          hint.x,
+          hint.y,
+          size * 0.75,
+          CREAM,
+          'center',
+          TEXT,
+          '700',
+        )
+    }
+    c.restore()
+  }
+
+  for (const pop of hud.pops) {
+    const life = pop.age / 0.8
+    if (life >= 1) continue
+    c.save()
+    c.globalAlpha = Math.min(1, (1 - life) * 2.2)
+    outlined(
+      c,
+      pop.text,
+      pop.x,
+      pop.y - life * unit * 2,
+      unit *
+        (pop.tone === 'perfect' ? 1.5 : 1.25) *
+        (1 + 0.4 * Math.exp(-pop.age * 18)),
+      pop.tone === 'miss'
+        ? '#b9aaa6'
+        : pop.tone === 'gold'
+          ? '#ffe08a'
+          : pop.tone === 'perfect'
+            ? '#fffaf0'
+            : pop.color,
+      'center',
+    )
+    c.restore()
+  }
+
+  if (hud.elapsed < 4) {
+    c.save()
+    c.globalAlpha =
+      Math.min(1, hud.elapsed * 2) *
+      Math.min(1, Math.max(0, (4 - hud.elapsed) * 1.4))
+    const y = height * (tall ? 0.2 : 0.17)
+    const size = marquee(
+      c,
+      hud.title,
+      width / 2,
+      y,
+      unit * (tall ? 2.6 : 3.2),
+      width * 0.8,
+    )
+    outlined(
+      c,
+      hud.place,
+      width / 2,
+      y + size * 1.05,
+      unit * 1.15,
+      CREAM,
+      'center',
+      TEXT,
+      '700',
+    )
+    outlined(
+      c,
+      hud.credit,
+      width / 2,
+      y + size * 1.05 + unit * 1.6,
+      unit * 0.95,
+      SOFT,
+      'center',
+      TEXT,
+    )
+    c.restore()
+  }
+
+  if (hud.caption) {
+    const { text, age, loud } = hud.caption
+    const pads = ui.touch ? buttons.find((b) => b.id === 'body:right') : null
+    // Beside the pads on a phone held sideways, above them on one held up.
+    const from = pads && !tall ? pads.x + pads.w : 0
+    const middle = (from + width) / 2
+    const size = unit * (loud ? 1.6 : 1.32)
+    const y =
+      (pads && tall ? pads.y : height) - unit * (pads && tall ? 2.2 : 2.6)
+    c.save()
+    c.globalAlpha = Math.min(1, age * 8)
+    c.font = `700 ${size}px ${TEXT}`
+    const long = Math.min(
+      (width - from) * 0.94,
+      c.measureText(text).width + unit * 6.4,
+    )
+    plate(
+      c,
+      { x: middle - long / 2, y: y - size * 0.95, w: long, h: size * 1.9 },
+      unit * 0.3,
+    )
+    c.fillStyle = 'rgba(6,5,6,0.74)'
+    c.fill()
+    const left = middle - long / 2 + unit * 0.9
+    say(c, 'Sully', left, y, unit * 0.98, { color: GOLD, weight: '700' })
+    say(c, text, left + unit * 3.9, y, size, {
+      weight: '700',
+      color: loud ? '#fff6e2' : CREAM,
+      width: long - unit * 5.6,
+    })
+    c.restore()
+  }
+  if (hud.thought) {
+    const { text, age } = hud.thought
+    c.save()
+    c.globalAlpha =
+      Math.min(1, age * 1.6) *
+      Math.min(1, Math.max(0, (4.2 - age) * 1.2)) *
+      0.95
+    c.font = `italic 400 ${unit * 1.5}px Georgia, serif`
+    outlined(
+      c,
+      text,
+      width / 2,
+      height * (tall ? 0.3 : 0.27),
+      Math.min(unit * 1.4, (width * 0.9) / (text.length * 0.46)),
+      '#ffeccb',
+      'center',
+      'Georgia, "Times New Roman", serif',
+      'italic 400',
+    )
+    c.restore()
+  }
+  if (hud.count > 0)
+    marquee(c, String(hud.count), width / 2, height * 0.42, unit * 6, width)
+}
+
+function drawResults(c: Ctx, input: NamPaint) {
+  const { layout, results } = input
+  if (!results) return
+  const { unit, tall } = layout
+  const d = layout.detail!
+  const { result, age } = results
+  const cx = d.x + d.w / 2
+  let y = d.y + unit * 0.9
+  say(c, results.title, cx, y, unit * 1.1, {
+    align: 'center',
+    color: SOFT,
+    width: d.w,
+  })
+  y += unit * 2.7
+  const r = unit * 1.6
+  for (let i = 0; i < 5; i++) {
+    const born = Math.min(1, Math.max(0, (age - 0.35 - i * 0.28) / 0.3))
+    const x = cx + (i - 2) * r * 2.35
+    starPath(c, x, y, r)
+    c.fillStyle = 'rgba(255,236,205,0.1)'
+    c.fill()
+    c.lineWidth = 1.2
+    c.strokeStyle = 'rgba(242,192,99,0.4)'
+    c.stroke()
+    if (i >= result.stars || born <= 0) continue
+    starPath(c, x, y, r * born * (1 + Math.sin(born * Math.PI) * 0.45))
+    c.fillStyle = gold(c, y - r, r * 2)
+    c.fill()
+  }
+  y += r + unit * 1.9
+  const shown = Math.round(
+    result.score * Math.min(1, Math.max(0, (age - 0.4) / 1.3)),
+  )
+  say(c, shown.toLocaleString('en-US'), cx, y, unit * 2.4, {
+    align: 'center',
+    weight: '700',
+  })
+  if (results.record && age > 1.8)
+    say(c, 'His best night yet', cx, y + unit * 2, unit * 0.95, {
+      align: 'center',
+      color: GOLD,
+    })
+  y += unit * (results.record ? 3.8 : 2.6)
+  const stats = [
+    ['Accuracy', `${Math.round(result.accuracy * 100)}%`],
+    ['Best run', String(result.bestCombo)],
+    ['Got clear', String(result.clears)],
+    ['Flinched', String(result.flinches)],
+  ] as const
+  const each = d.w / 4
+  stats.forEach(([name, value], i) => {
+    const x = d.x + each * (i + 0.5)
+    say(c, value, x, y, unit * 1.3, { align: 'center', weight: '700' })
+    say(c, name, x, y + unit * 1.3, unit * 0.82, {
+      align: 'center',
+      color: SOFT,
+      width: each * 0.94,
+    })
+  })
+  y += unit * 2.6
+  rule(c, cx, y, d.w * 0.8, unit * 0.8)
+  y += unit * 0.9
+  y += paragraph(
+    c,
+    results.review[0],
+    cx,
+    y,
+    unit * (tall ? 1.05 : 1.15),
+    d.w * 0.94,
+    { align: 'center', color: CREAM, lines: 4 },
+  )
+  say(c, results.review[1], cx, y + unit * 0.6, unit * 0.86, {
+    align: 'center',
+    color: GOLD,
+    width: d.w,
+  })
+  if (results.whole && y + unit * 3.6 < d.y + d.h + unit)
+    paragraph(c, HELP_LINE, cx, y + unit * 1.7, unit * 0.82, d.w * 0.94, {
+      align: 'center',
+      lines: 3,
+    })
+}
+
+export function paintNam(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { width, height, unit } = layout
+  c.clearRect(0, 0, width, height)
+  c.save()
+  if (ui.screen === 'play') drawHud(c, input)
+  else {
+    if (ui.screen !== 'title' && ui.screen !== 'loading') {
+      c.fillStyle = 'rgba(5,3,4,0.5)'
+      c.fillRect(0, 0, width, height)
+    }
+    if (layout.panel) panel(c, layout.panel, unit)
+    if (ui.screen === 'title') drawTitle(c, input)
+    else if (ui.screen === 'loading') {
+      c.fillStyle = '#070405'
+      c.fillRect(0, 0, width, height)
+      drawTitle(c, input)
+      instrumentMark(
+        c,
+        'triangle',
+        width / 2,
+        height * 0.5,
+        unit * 3,
+        gold(c, height * 0.5 - unit * 3, unit * 6),
+      )
+      const w = Math.min(width * 0.7, unit * 22)
+      bar(
+        c,
+        { x: (width - w) / 2, y: height - unit * 4.6, w, h: unit * 0.8 },
+        input.progress,
+      )
+      say(
+        c,
+        input.failure || input.loading,
+        width / 2,
+        height - unit * 2.6,
+        unit * 1.05,
+        { align: 'center', width: width * 0.88 },
+      )
+    } else if (ui.screen === 'note') drawNote(c, input)
+    else if (ui.screen === 'programme') drawProgramme(c, input)
+    else if (ui.screen === 'paused') {
+      const p = layout.panel!
+      marquee(
+        c,
+        'A breath',
+        p.x + p.w / 2,
+        p.y + unit * 2.8,
+        unit * 2.5,
+        p.w - unit * 3,
+      )
+      say(c, 'The hall will wait.', p.x + p.w / 2, p.y + unit * 5, unit, {
+        align: 'center',
+        color: SOFT,
+        width: p.w - unit * 3,
+      })
+    } else if (ui.screen === 'results') drawResults(c, input)
+  }
+  for (const button of layout.buttons)
+    if (button.kind !== 'gauge') drawButton(c, button, input)
+  c.restore()
+}

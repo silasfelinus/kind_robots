@@ -18,7 +18,13 @@
         </button>
       </div>
     </header-page-bar>
-    <KindBandGame class="w-full flex-1" :instrument="asked" />
+    <KindBandGame
+      :key="show"
+      class="w-full flex-1"
+      :instrument="asked"
+      :show="show"
+      @visit="visit"
+    />
   </main>
 </template>
 
@@ -26,6 +32,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { HERO_INSTRUMENTS } from '~/utils/kindBand/hero/instruments'
 import type { HeroInstrumentId } from '~/utils/kindBand/hero/instruments'
+import type { KindBandShow } from '~/utils/kindBand/game'
 
 const hall = ref<HTMLElement | null>(null)
 const canFill = ref(false)
@@ -34,6 +41,14 @@ const asked = computed(() => {
   const id = String(route.query.hero ?? '') as HeroInstrumentId
   return HERO_INSTRUMENTS[id]?.ready ? id : undefined
 })
+
+const show = computed<KindBandShow>(() =>
+  route.query.show === 'nam' ? 'nam' : 'hero',
+)
+const visit = (next: KindBandShow) =>
+  navigateTo({
+    query: next === 'nam' ? { show: 'nam' } : { hero: 'triangle' },
+  })
 
 async function fill() {
   try {

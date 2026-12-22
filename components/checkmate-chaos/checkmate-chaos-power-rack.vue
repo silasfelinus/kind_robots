@@ -57,7 +57,7 @@
         data-testid="chaos-power-detail"
       >
         <strong>{{ heading(stack) }}</strong>
-        <span class="block">
+        <span class="chaos-power-text">
           {{ stack.text }}
           {{ stack.expires === null ? '' : 'Ends next turn.' }}
         </span>
@@ -153,7 +153,10 @@ function label(stack: PowerStack) {
 
 <style scoped>
 .chaos-rack {
-  max-height: 11.5rem;
+  max-height: clamp(11.5rem, 30vh, 18rem);
+}
+.chaos-power-text {
+  display: block;
 }
 .medals {
   display: grid;
@@ -260,6 +263,10 @@ function label(stack: PowerStack) {
     overflow-x: auto;
     padding: 0.3rem 0.4rem 0.35rem;
     scrollbar-width: none;
+  }
+  .chaos-power-text {
+    display: inline;
+    margin-left: 0.35rem;
   }
   .medal {
     width: 2.15rem;

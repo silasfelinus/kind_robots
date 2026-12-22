@@ -828,7 +828,7 @@ function selectOption(event: Event) {
 @media (orientation: portrait) {
   .constructed-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
+    grid-template-rows: min(58%, calc(100vw - 1rem)) minmax(0, 1fr);
   }
 }
 @media (orientation: portrait), (max-height: 480px) {

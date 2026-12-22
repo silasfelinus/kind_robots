@@ -6,7 +6,7 @@ import {
   type VariantBoard,
 } from './boardEffects'
 import type { Move, Position } from './chess'
-import type { PowerEvent } from './powerTriggers'
+import { PAWN_CROWD, pawnOf, type PowerEvent } from './powerTriggers'
 import {
   compileRules,
   expireEffects,
@@ -136,6 +136,12 @@ export function pawnTargets(state: VariantState, actor: Color): number[] {
     !compileRules(state.slots)[actor].effects.some(
       ({ effect }) => effect.kind === 'spawn-after-move',
     )
+  )
+    return []
+  if (
+    state.stacking &&
+    state.position.b.filter((piece) => piece === pawnOf(actor)).length >=
+      PAWN_CROWD
   )
     return []
   const squares: number[] = []

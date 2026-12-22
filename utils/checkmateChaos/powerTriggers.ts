@@ -21,6 +21,9 @@ const canStand = (piece: string, square: number) =>
 export const ownRank = (square: number, color: Color) =>
   color === 1 ? 8 - (square >> 4) : 1 + (square >> 4)
 
+// Effects that hand out free pawns stop once a side has this many.
+export const PAWN_CROWD = 8
+
 export function pawnOf(color: Color) {
   return color === 1 ? 'P' : 'p'
 }

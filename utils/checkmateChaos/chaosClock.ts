@@ -11,7 +11,12 @@ import {
 } from './effectSlots'
 import { variantOutcome, type CardInstance } from './legalTurns'
 import { variantCheck } from './variantMoves'
-import { homeSquare, pawnOf, type PowerEvent } from './powerTriggers'
+import {
+  homeSquare,
+  PAWN_CROWD,
+  pawnOf,
+  type PowerEvent,
+} from './powerTriggers'
 import { POWER_CARDS, powerCarriers, powerText } from './powers'
 import type { VariantState } from './variantTurns'
 
@@ -174,7 +179,7 @@ function crashParties(
     const guests = compileRules(board.slots)[color].power('party-crashers')
     for (let guest = 0; guest < guests; guest++) {
       const pawns = next.position.b.filter((cell) => cell === pawnOf(color))
-      if (pawns.length >= 8) break
+      if (pawns.length >= PAWN_CROWD) break
       const king = next.position.b.indexOf(color === 1 ? 'K' : 'k')
       const square = homeSquare(next.position.b, color, king & 7)
       if (square === null) break
@@ -257,12 +262,17 @@ const pieceNames = {
 
 const straight = ['one square', 'up to two squares', 'up to three squares']
 
-function effectText(effect: OngoingEffect, side: string, level = 1): string {
+function effectText(effect: OngoingEffect, side: string, stack?: number) {
+  const level = stack ?? 1
   switch (effect.kind) {
     case 'power':
       return powerText(effect.power, level)
     case 'spawn-after-move':
-      return side + ' places a free pawn after every move.'
+      return (
+        side +
+        ' places a free pawn after every move' +
+        (stack ? ', up to ' + PAWN_CROWD + ' pawns.' : '.')
+      )
     case 'alternate-destination':
       return side + ' must alternate between light and dark squares.'
     case 'capture-guard':
@@ -308,11 +318,12 @@ function effectText(effect: OngoingEffect, side: string, level = 1): string {
   }
 }
 
-export function chaosRuleView({ cardId, owner }: ChaosLanding, level = 1) {
+// `stack` is the level of a stacked effect; matches without stacking omit it.
+export function chaosRuleView({ cardId, owner }: ChaosLanding, stack?: number) {
   const effect = ongoingCard(cardId).effect
   const affected = effect.scope === 'self' ? owner : -owner
   return {
     title: slotTitle(cardId),
-    text: effectText(effect, affected === 1 ? 'White' : 'Black', level),
+    text: effectText(effect, affected === 1 ? 'White' : 'Black', stack),
   }
 }

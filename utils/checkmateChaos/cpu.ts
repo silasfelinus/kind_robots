@@ -124,9 +124,10 @@ function sampledTurns(
   board: VariantState,
   cards: readonly CardInstance[],
   limits: Limits,
+  powerReach = 3,
 ): VariantTurn[] {
   // Stacked powers add moves after the ordinary ones; look at those as well.
-  const ordinary = limits.ordinary * (board.stacking ? 3 : 1)
+  const ordinary = limits.ordinary * (board.stacking ? powerReach : 1)
   const result = take(turnsAfterCard(board), ordinary)
   for (const instance of cards) {
     let count = 0
@@ -221,13 +222,14 @@ export function chooseVariantCpuTurn(
     const perCard = known.length
       ? Math.floor(limits.replies / (known.length * 2))
       : 0
-    const replies = sampledTurns(candidate.board, known, {
+    const replyLimits = {
       ...limits,
       ordinary: limits.replies - perCard * known.length,
       perCard,
       perPlan: Math.min(limits.perPlan, perCard),
       plans: Math.min(limits.plans, 64),
-    })
+    }
+    const replies = sampledTurns(candidate.board, known, replyLimits, 2)
     // Prefer the strongest visible reply rather than claiming hidden draws.
     const worst = replies.length
       ? Math.min(

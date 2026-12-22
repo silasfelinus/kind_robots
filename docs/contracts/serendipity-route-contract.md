@@ -307,8 +307,9 @@ remains authoritative for model-backed acting and audio LoRA.
 
 Serendipity's Media pane uses the existing Holodeck HTTPS room-service catalog,
 not a second index or filesystem crawler. The operator may set
-`NUXT_PUBLIC_HOLODECK_MEDIA_ORIGIN` to the exact approved HTTPS origin; the
-default is disabled. Browser requests use the authenticated human KR JWT only
+`NUXT_PUBLIC_HOLODECK_MEDIA_ORIGIN` to another exact approved HTTPS origin; the
+default is `https://holodeck.kindrobots.org`, whose room service trusts
+`https://kindrobots.org` for `/media/` only. Browser requests use the authenticated human KR JWT only
 at this configured origin, no redirects or cookies, and require the existing
 service's trusted Origin and per-library authorization. Each search first
 checks the catalog's actor ID and current library grants; pages are bounded
@@ -382,8 +383,8 @@ parent IDs, stale revisions, labels and page continuations fail closed.
 ## GitHub habitat: guarded merges, fix requests and issues (t-039, t-040, t-041)
 
 The Operations GitHub habitat reads through the t-038 adapter and the existing
-server GITHUB_TOKEN and SERENDIPITY_GITHUB_REPOSITORIES allowlist; no new
-secret. Every write route requires a signed-in administrator JWT (no service
+server GITHUB_TOKEN and SERENDIPITY_GITHUB_REPOSITORIES allowlist (default: the
+owner's kind_robots, conductor and holodeck repositories); no new secret. Every write route requires a signed-in administrator JWT (no service
 keys or delegated credentials), an allowlisted repository and an explicit
 `confirmed: true` body after an in-page confirmation step.
 

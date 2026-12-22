@@ -19,6 +19,7 @@ export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 
 export type ArtCallHold = {
   protectArt: { protected: boolean; by: string | null; at: string | null }
+  chat?: { held: boolean; by: string | null; until: string | null }
   call: {
     id: number
     status: string

@@ -71,6 +71,9 @@
               : ''
           }}
         </p>
+        <p v-if="mouthArt.drawings" role="status">
+          Drawings: {{ mouthArt.drawings }}.
+        </p>
         <div
           v-if="placementFrame"
           class="relative w-32 self-start overflow-hidden rounded"

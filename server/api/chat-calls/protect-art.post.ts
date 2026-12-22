@@ -8,6 +8,7 @@ import {
   setResponseHeader,
 } from 'h3'
 import { errorHandler } from '@/server/utils/error'
+import { setChatArtHold } from '@/server/utils/chatArtHold'
 import { requireChatFriendUser } from '@/server/utils/chatFriendService'
 import {
   artHoldSummary,
@@ -30,6 +31,7 @@ export default defineEventHandler(async (event) => {
       body.protected,
       auth.user.username || String(auth.user.id),
     )
+    if (body.protected) await setChatArtHold(false, '')
     return {
       success: true,
       data: { ...(await artHoldSummary()), canProtect: true },

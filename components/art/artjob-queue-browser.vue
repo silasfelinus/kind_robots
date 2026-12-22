@@ -307,6 +307,24 @@
             </button>
           </span>
 
+          <span
+            v-if="artJobStore.callHold?.chat?.held"
+            class="badge badge-warning h-6 gap-1 text-[10px]"
+            data-testid="artjob-chat-hold"
+          >
+            {{ artJobStore.callHold.chat.by || 'Someone' }} is holding art for
+            chat
+            <button
+              v-if="artJobStore.callHold.canProtect"
+              type="button"
+              class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
+              :disabled="artJobStore.updatingCallHold"
+              @click="artJobStore.endVoiceCall()"
+            >
+              Unpause art
+            </button>
+          </span>
+
           <maturity-filter-toggle
             :model-value="artJobStore.jobMaturityFilter"
             aria-label="ArtJob maturity filter"

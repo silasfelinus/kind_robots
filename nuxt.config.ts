@@ -333,7 +333,10 @@ const websiteConfig = defineNuxtConfig({
     brevoNewsletterListId: process.env.BREVO_NEWSLETTER_LIST_ID || '',
     public: {
       appBaseUrl: process.env.APP_BASE_URL || 'https://kindrobots.org',
-      holodeckMediaOrigin: '',
+      // Holodeck's private media service, read with the viewer's own sign-in
+      // (stores/serendipityMediaStore.ts). NUXT_PUBLIC_HOLODECK_MEDIA_ORIGIN
+      // overrides it.
+      holodeckMediaOrigin: 'https://holodeck.kindrobots.org',
       // Hosts (and their subdomains) the Holodeck sign-in popup may answer
       // (utils/holodeckHandoff.ts). NUXT_PUBLIC_HOLODECK_TRUSTED_HOSTS overrides.
       holodeckTrustedHosts: 'foxhound-chicken.ts.net,holodeck.kindrobots.org',

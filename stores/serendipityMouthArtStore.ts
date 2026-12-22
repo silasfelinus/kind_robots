@@ -2,7 +2,13 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { VISEMES, type Viseme } from '@/utils/serendipityViseme'
-import { mouthSlot, type MouthNarrator } from '@/utils/serendipityMouthArt'
+import {
+  mouthDrawingLine,
+  mouthSlot,
+  type MouthDrawingState,
+  type MouthNarrator,
+} from '@/utils/serendipityMouthArt'
+import { performFetch } from '@/stores/utils'
 
 type MouthScope = {
   account: number
@@ -22,6 +28,8 @@ export const useSerendipityMouthArtStore = defineStore(
     // Admin-only, this session only: show shapes that are not reviewed yet.
     const preview = ref(false)
     const narrator = ref<MouthNarrator>('serendipity')
+    // Admin review only: where the eight drawings are in the art queue.
+    const drawings = ref('')
     let scope: MouthScope | null = null
     let generation = 0
     let controller: AbortController | null = null
@@ -48,6 +56,7 @@ export const useSerendipityMouthArtStore = defineStore(
       for (const url of Object.values(frames.value))
         if (url) URL.revokeObjectURL(url)
       frames.value = {}
+      drawings.value = ''
       loading.value = false
     }
 
@@ -67,8 +76,23 @@ export const useSerendipityMouthArtStore = defineStore(
       )
     }
 
+    async function loadDrawings(expected: MouthScope, version: number) {
+      const response = await performFetch<{
+        shapes: { state: MouthDrawingState }[]
+      }>(
+        '/api/serendipity/mouth-art?narrator=' + expected.narrator,
+        { cache: 'no-store', redirect: 'error' },
+        1,
+      )
+      if (current(expected, version) && response.success && response.data)
+        drawings.value = mouthDrawingLine(
+          response.data.shapes.map((shape) => shape.state),
+        )
+    }
+
     async function load(expected: MouthScope) {
       const version = generation
+      if (expected.candidate) void loadDrawings(expected, version)
       const abort = new AbortController()
       controller = abort
       loading.value = true
@@ -159,6 +183,7 @@ export const useSerendipityMouthArtStore = defineStore(
     return {
       frames,
       loading,
+      drawings,
       preview,
       narrator,
       count,

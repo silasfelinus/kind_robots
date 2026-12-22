@@ -3,7 +3,12 @@ import { ref } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 
-type ArtStatus = { paused: boolean; running: number; pending: number }
+type ArtStatus = {
+  paused: boolean
+  held: boolean
+  running: number
+  pending: number
+}
 type Counts = { queueDepth?: Partial<Record<'PENDING' | 'RUNNING', number>> }
 
 export const useSerendipityArtStatusStore = defineStore(
@@ -47,18 +52,22 @@ export const useSerendipityArtStatusStore = defineStore(
       reading = true
       const read = ++reader
       const options = { method: 'GET', cache: 'no-store' } as const
-      const [control, stats] = await Promise.all([
+      const [control, hold, stats] = await Promise.all([
         performFetch<{ paused: boolean }>('/api/art/queue/control', options),
+        performFetch<{ held: boolean }>('/api/serendipity/art-hold', options),
         performFetch<Counts>('/api/art/queue/stats?summary=true', options),
       ])
       if (!active(id) || read !== reader || document.hidden) return
       reading = false
       const depth = stats.data?.queueDepth
       const paused = control.data?.paused
+      const held = hold.data?.held
       const running = depth?.RUNNING ?? 0
       const pending = depth?.PENDING ?? 0
       if (
         !control.success ||
+        !hold.success ||
+        typeof held !== 'boolean' ||
         !stats.success ||
         !depth ||
         typeof depth !== 'object' ||
@@ -73,39 +82,54 @@ export const useSerendipityArtStatusStore = defineStore(
         return
       }
       unavailable.value = false
-      status.value = { paused, running, pending }
-      if (!paused) waiting = false
+      status.value = { paused, held, running, pending }
+      if (!held) waiting = false
       const now = Date.now()
-      if (paused && running === 0) idleSince ??= now
+      if (held && !paused && running === 0) idleSince ??= now
       else idleSince = null
       ready.value = waiting && idleSince !== null && now - idleSince >= 10_000
     }
 
+    // Chat runs on the same GPU between pictures, and the queue's own pause
+    // stops chat too, so this holds new art instead of pausing the queue.
     async function toggle() {
       const id = account
       const current = status.value
       if (!active(id) || !current || busy.value || document.hidden) return
       const operation = generation
-      const paused = !current.paused
+      const resumeQueue = current.paused
+      const held = !current.paused && !current.held
       busy.value = true
       error.value = ''
       resetReading()
       waiting = false
       try {
-        const result = await performFetch<{ paused: boolean }>(
-          '/api/art/queue/control',
-          {
-            method: 'POST',
-            body: JSON.stringify({ paused }),
-          },
+        if (resumeQueue) {
+          const resumed = await performFetch<{ paused: boolean }>(
+            '/api/art/queue/control',
+            { method: 'POST', body: JSON.stringify({ paused: false }) },
+          )
+          if (!active(id) || generation !== operation) return
+          if (!resumed.success || resumed.data?.paused !== false) {
+            error.value =
+              'Queue change not confirmed. Check the status before trying again.'
+            return
+          }
+          if (!current.held) return
+        }
+        const result = await performFetch<{ held: boolean }>(
+          '/api/serendipity/art-hold',
+          { method: 'POST', body: JSON.stringify({ held }) },
         )
         if (!active(id) || generation !== operation) return
-        if (!result.success || result.data?.paused !== paused) {
+        if (!result.success || result.data?.held !== held) {
           error.value =
-            'Queue change not confirmed. Check the status before trying again.'
+            result.status === 409 && result.message
+              ? result.message
+              : 'Queue change not confirmed. Check the status before trying again.'
           return
         }
-        waiting = paused
+        waiting = held
       } finally {
         if (active(id) && generation === operation) {
           busy.value = false

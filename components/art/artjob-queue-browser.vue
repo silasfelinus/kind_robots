@@ -1,6 +1,10 @@
 <!-- /components/art/artjob-queue-browser.vue -->
 <template>
-  <section ref="surface" class="kr-surface gap-0" :class="{ split: showDone }">
+  <section
+    ref="surface"
+    class="kr-surface gap-0"
+    :class="{ split: showDone && !doneOnly }"
+  >
     <!--
       Hold the admin gate until after hydration. The server cannot see the
       localStorage login, so it always renders the "admin-only" notice; when
@@ -32,7 +36,11 @@
 
       Keep the toolbar, cards and pager in one explicit grid column.
     -->
-    <div v-else class="grid kr-scroll min-w-0 content-start gap-2 p-2">
+    <div
+      v-else
+      ref="queueList"
+      class="grid kr-scroll min-w-0 content-start gap-2 p-2"
+    >
       <div
         v-if="artJobStore.focusedJobId !== null"
         class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-base-100 px-3 py-2 text-xs"
@@ -333,6 +341,7 @@
           />
 
           <button
+            v-if="!doneOnly"
             type="button"
             class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
             :class="groupsOpen ? 'btn-accent' : 'btn-accent btn-outline'"
@@ -361,6 +370,7 @@
           </button>
 
           <select
+            v-if="!doneOnly"
             v-model="pageSizeInput"
             class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
             aria-label="Jobs per page"
@@ -373,6 +383,7 @@
           </select>
 
           <button
+            v-if="!doneOnly"
             type="button"
             class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
             :disabled="
@@ -383,7 +394,10 @@
           >
             ‹
           </button>
-          <label class="flex h-6 items-center gap-1 text-[10px]">
+          <label
+            v-if="!doneOnly"
+            class="flex h-6 items-center gap-1 text-[10px]"
+          >
             <span class="sr-only">Queue page</span>
             <input
               v-model="pageInput"
@@ -398,6 +412,7 @@
             >
           </label>
           <button
+            v-if="!doneOnly"
             type="button"
             class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
             :disabled="!artJobStore.jobHasNextPage || artJobStore.loadingJobs"
@@ -410,6 +425,7 @@
       </div>
 
       <section
+        v-if="!doneOnly"
         class="grid gap-1"
         aria-label="Now rendering"
         data-testid="artjob-now-rendering"
@@ -440,7 +456,7 @@
         </p>
       </section>
 
-      <artjob-queue-groups v-if="groupsOpen" />
+      <artjob-queue-groups v-if="groupsOpen && !doneOnly" />
 
       <div
         v-if="artJobStore.error"
@@ -450,7 +466,7 @@
       </div>
 
       <div
-        v-if="artJobStore.loadingJobs && !artJobStore.jobs.length"
+        v-if="!doneOnly && artJobStore.loadingJobs && !artJobStore.jobs.length"
         class="flex min-h-40 flex-col items-center justify-center gap-3 kr-panel-dashed-plain text-center"
       >
         <span class="kr-loading-primary-md" />
@@ -458,7 +474,7 @@
       </div>
 
       <div
-        v-else
+        v-else-if="!doneOnly"
         class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,34rem),1fr))] gap-2"
       >
         <artjob-queue-card
@@ -477,7 +493,7 @@
       </div>
 
       <div
-        v-if="artJobStore.jobPageCount > 1"
+        v-if="!doneOnly && artJobStore.jobPageCount > 1"
         class="flex items-center justify-center gap-2 border-t border-base-200 pt-2"
       >
         <button
@@ -500,47 +516,57 @@
           Next
         </button>
       </div>
+      <div v-if="doneOnly" ref="doneInline" />
     </div>
 
-    <aside
-      v-if="showDone"
-      aria-label="Completed art jobs"
-      class="flex min-h-0 w-2/5 min-w-0 flex-col gap-2 border-l border-base-300 p-2"
+    <Teleport
+      v-if="showDone && (!doneOnly || doneInline)"
+      :to="doneInline ?? 'body'"
+      :disabled="!doneOnly"
     >
-      <strong>Done · {{ statusCount('DONE') }}</strong>
-      <div
-        ref="doneList"
-        class="min-h-0 flex-1 overflow-y-auto"
-        :aria-busy="doneBusy"
+      <aside
+        aria-label="Completed art jobs"
+        :class="
+          doneOnly
+            ? 'min-w-0'
+            : 'flex min-h-0 w-2/5 min-w-0 flex-col gap-2 border-l border-base-300 p-2'
+        "
       >
-        <div class="done-grid grid gap-2">
-          <artjob-queue-card
-            v-for="job in doneJobs"
-            :key="job.id"
-            :job="job"
-            @edit="openEditor"
-          />
-        </div>
-        <p v-if="doneBusy" class="p-4 text-center" role="status">
-          Loading finished jobs…
-        </p>
-        <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
-          Couldn’t load finished jobs. Retry
-        </button>
-        <p v-else-if="!doneJobs.length" class="p-4 text-center">
-          No completed jobs for this filter.
-        </p>
-        <button
-          v-else-if="doneHasNext"
-          :key="donePage"
-          ref="doneSentinel"
-          class="btn btn-sm my-2"
-          @click="loadDone"
+        <strong>Done · {{ statusCount('DONE') }}</strong>
+        <div
+          ref="doneList"
+          :class="doneOnly ? 'mt-2' : 'min-h-0 flex-1 overflow-y-auto'"
+          :aria-busy="doneBusy"
         >
-          Load more finished jobs
-        </button>
-      </div>
-    </aside>
+          <div class="done-grid grid gap-2">
+            <artjob-queue-card
+              v-for="job in doneJobs"
+              :key="job.id"
+              :job="job"
+              @edit="openEditor"
+            />
+          </div>
+          <p v-if="doneBusy" class="p-4 text-center" role="status">
+            Loading finished jobs…
+          </p>
+          <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+            Couldn’t load finished jobs. Retry
+          </button>
+          <p v-else-if="!doneJobs.length" class="p-4 text-center">
+            No completed jobs for this filter.
+          </p>
+          <button
+            v-else-if="doneHasNext"
+            :key="donePage"
+            ref="doneSentinel"
+            class="btn btn-sm my-2"
+            @click="loadDone"
+          >
+            Load more finished jobs
+          </button>
+        </div>
+      </aside>
+    </Teleport>
 
     <artjob-slideshow v-if="slideshowOpen" @close="slideshowOpen = false" />
 
@@ -601,13 +627,21 @@ const statusFilters: Array<ArtJobStatus | 'ALL'> = [
 const stats = computed(() => artJobStore.stats)
 const surface = ref<HTMLElement | null>(null)
 const doneList = ref<HTMLElement | null>(null)
+const queueList = ref<HTMLElement | null>(null)
+const doneInline = ref<HTMLElement | null>(null)
+const doneOnly = computed(
+  () =>
+    artJobStore.focusedJobId === null && artJobStore.jobStatusFilter === 'DONE',
+)
+const galleryScrollRoot = computed(() =>
+  doneOnly.value ? queueList.value : doneList.value,
+)
 const wide = ref(false)
 const showDone = computed(
   () =>
-    wide.value &&
     userStore.isAdmin &&
     artJobStore.focusedJobId === null &&
-    artJobStore.jobStatusFilter !== 'DONE',
+    (wide.value || doneOnly.value),
 )
 let observer: ResizeObserver | undefined
 onMounted(() => {
@@ -656,7 +690,7 @@ function resetDone(): void {
   doneJobs.value = []
   doneBusy.value = false
   doneError.value = false
-  doneList.value?.scrollTo(0, 0)
+  galleryScrollRoot.value?.scrollTo(0, 0)
   void loadDone()
 }
 
@@ -665,7 +699,7 @@ watch(
   resetDone,
   { flush: 'sync' },
 )
-watch([doneList, doneSentinel], ([root, target], _, onCleanup) => {
+watch([galleryScrollRoot, doneSentinel], ([root, target], _, onCleanup) => {
   if (!root || !target || typeof IntersectionObserver === 'undefined') return
   const observer = new IntersectionObserver(
     (entries) => {

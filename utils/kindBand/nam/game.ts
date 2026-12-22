@@ -8,6 +8,7 @@ import { GRANDEUR_READY } from '../hero/run'
 import { StageClock } from '../hero/stage-clock'
 import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, Movement, Pose } from '../hero/nam/night'
+import { SPEAKER_NAMES } from '../hero/nam/line'
 import { NightShow } from '../hero/nam/show'
 import type { NightHost, PopTone } from '../hero/nam/show'
 import { NamSynth } from '../hero/nam/sound'
@@ -75,6 +76,7 @@ const DEFAULT_NAM: NamSave = {
   soft: false,
   voice: 'full',
   read: false,
+  heard: [],
 }
 
 const clamp = (value: number, low: number, high: number) =>
@@ -94,6 +96,8 @@ export class NamGame {
   private size = { width: 1, height: 1, ratio: 1 }
   private show: NightShow | null = null
   private whole = true
+  /** The bulb stays on behind the results of a whole night. */
+  private leftOn = false
   private results: NamResults | null = null
   private pops: HudPop[] = []
   /** Body keys, fingers and buttons that are down. */
@@ -128,6 +132,7 @@ export class NamGame {
       voice: this.kept.voice,
       touch: window.matchMedia('(pointer: coarse)').matches,
       breathReady: false,
+      between: false,
       goingOn: false,
     }
     this.paint = host.overlay.getContext('2d')!
@@ -212,10 +217,13 @@ export class NamGame {
     this.relayout()
   }
   private relayout() {
-    this.ui.breathReady =
-      !!this.show &&
-      !this.show.breathing &&
-      this.show.night.run.grandeur >= GRANDEUR_READY
+    const { show, ui } = this
+    ui.between = !!show?.scene
+    ui.breathReady =
+      !!show &&
+      (show.scene
+        ? show.canSkip
+        : !show.breathing && show.night.run.grandeur >= GRANDEUR_READY)
     this.layout = namLayout(this.ui, this.size.width, this.size.height)
     const key = this.ui.screen + JSON.stringify(this.layout.buttons)
     if (key === this.uiKey) return
@@ -226,7 +234,8 @@ export class NamGame {
     const { best, soft, voice, level } = this.ui
     const { saved } = this.host
     saved.level = level
-    saved.nam = { best: { ...best }, soft, voice, read: this.kept.read }
+    const { read, heard } = this.kept
+    saved.nam = { best: { ...best }, soft, voice, read, heard }
     this.host.onSave({ ...saved })
   }
   setHover(id: string) {
@@ -281,6 +290,7 @@ export class NamGame {
         break
       case 'soft':
         ui.soft = value === 'on'
+        if (this.show) this.show.gentle = ui.soft
         break
       case 'voice':
         ui.voice = value as VoiceChoice
@@ -330,7 +340,10 @@ export class NamGame {
     // On stage before the show begins: its first act is to set the scene.
     this.view?.goTo('hall', 'now')
     const order = this.whole ? MOVEMENTS : [MOVEMENTS[ui.chosen]!]
-    this.show = new NightShow(this.nightHost(), ui.level, order)
+    this.show = new NightShow(this.nightHost(), ui.level, order, {
+      gentle: ui.soft,
+      heard: this.kept.heard,
+    })
     this.go('play')
   }
   private nightHost(): NightHost {
@@ -339,15 +352,20 @@ export class NamGame {
       synth,
       clock,
       say: (line) => {
-        this.host.announce(`Sully: ${line.text}`)
+        this.host.announce(`${SPEAKER_NAMES[line.who]}: ${line.text}`)
         return voice.say(line)
       },
       hush: () => voice.hush(),
-      place: (place) => this.view?.goTo(place, 'cut'),
-      glimpse: (place) => this.view?.glimpse(place),
-      blast: (side, near) => this.view?.blast(side, near),
+      place: (place, steps) => this.view?.goTo(place, steps),
+      glimpse: (place, steps) => this.view?.glimpse(place, steps),
+      blast: (side, near, glow) => this.view?.blast(side, near, glow),
+      flare: (glow) => this.view?.flare(glow),
       flinch: () => this.view?.flinch(),
-      struck: (lane, look) => this.view?.strike(lane, look),
+      struck: (lane, look, glow) => this.view?.strike(lane, look, glow),
+      heard: (scene) => {
+        this.kept.heard = [...(this.kept.heard ?? []), scene]
+        this.save()
+      },
       pop: (text, tone, lane) => this.pop(text, tone, lane),
       scene: (movement: Movement) => {
         this.age = 0
@@ -378,6 +396,7 @@ export class NamGame {
     this.show = null
     this.results = null
     this.resuming = 0
+    this.leftOn = false
     this.view?.goTo('hall', 'now')
   }
   pause() {
@@ -407,6 +426,7 @@ export class NamGame {
     const name = this.whole ? 'The whole night' : show.movement.song.title
     show.stop()
     this.show = null
+    this.leftOn = this.whole
     this.results = {
       result,
       title: `${name} · ${level}`,
@@ -623,6 +643,7 @@ export class NamGame {
         pose: show ? this.pose : { lean: 0, low: false },
         still: this.settings.still,
         soft: ui.soft ? 0.35 : 1,
+        house: show?.house ?? (this.leftOn ? 0.2 : 1),
       })
     paintNam(this.paint, {
       ui,
@@ -633,6 +654,7 @@ export class NamGame {
       loading: LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
       failure: this.failure,
       hud: show && ui.screen === 'play' ? this.hud(show) : null,
+      lamp: show?.lamp ?? (this.leftOn ? 'bulb' : null),
       results: this.results,
     })
   }
@@ -643,7 +665,7 @@ export class NamGame {
     const { width, height } = this.size
     const { touch } = this.ui
     const coming = night.next(time, WARN)
-    const early = show.runs.length === 1
+    const early = show.runs.length === 1 && !show.scene
     const shown = early
       ? clamp((show.age - 3.6) * 2, 0, 1) * clamp((14 - show.age) * 1.2, 0, 1)
       : 0

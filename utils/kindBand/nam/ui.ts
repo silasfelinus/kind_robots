@@ -1,8 +1,11 @@
 // Herman's screens: where each button is and how it is painted. The same
 // lacquer and gold as the rest of the band, with the lights turned down.
 import type { HeroLevel } from '../hero/instruments'
+import { SPEAKER_NAMES } from '../hero/nam/line'
 import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, NightResult } from '../hero/nam/night'
+import type { Lamp } from '../hero/nam/scenes'
+import type { Caption } from '../hero/nam/talk'
 import type { Rect, UiButton } from '../ui/layout'
 import {
   CREAM,
@@ -22,6 +25,7 @@ import {
   rule,
   say,
   starPath,
+  wrap,
 } from '../ui/paint'
 import type { Ctx, HudPop } from '../ui/paint'
 
@@ -40,6 +44,8 @@ export type NamUi = {
   voice: VoiceChoice
   touch: boolean
   breathReady: boolean
+  /** Between two acts: nothing to dodge, and that press moves him on. */
+  between: boolean
   /** The note is being read on the way to the stage, not from a menu. */
   goingOn: boolean
 }
@@ -301,6 +307,21 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
     })
     const gauge = unit * (tall ? 6 : 6.6)
     const pads = ui.touch
+    if (ui.between) {
+      const high = Math.max(44, unit * 2.8)
+      if (ui.breathReady)
+        add({
+          id: 'breathe',
+          label: 'Go on',
+          aria: 'Go on to the next part',
+          kind: 'plain',
+          x: width - edge - unit * 7,
+          y: edge + size + gap,
+          w: unit * 7,
+          h: high,
+        })
+      return layout
+    }
     const pad = Math.min(unit * 7, (width - edge * 4) / 3.1)
     add({
       id: 'breathe',
@@ -394,10 +415,10 @@ export type NamHud = {
   credit: string
   place: string
   pops: readonly HudPop[]
-  /** What his friend is saying. */
-  caption: { text: string; age: number; loud: boolean } | null
+  /** What somebody is saying. */
+  caption: Caption | null
   /** Under his breath, in the middle of the picture. */
-  thought: { text: string; age: number } | null
+  thought: Caption | null
   move: {
     move: BodyMove
     /** 1 when it is first asked for, 0 when it has to be done. */
@@ -429,6 +450,8 @@ export type NamPaint = {
   loading: string
   failure: string
   hud: NamHud | null
+  /** The one small light when the rest are down. */
+  lamp: Lamp | null
   results: NamResults | null
 }
 
@@ -689,9 +712,52 @@ function drawBreath(c: Ctx, button: UiButton, hud: NamHud, time: number) {
   })
 }
 
-function drawHud(c: Ctx, input: NamPaint) {
-  const { hud, layout, ui } = input
-  if (!hud) return
+/** Where each is hung, across and down. The exit sign becomes the moon. */
+const LAMPS: Record<Lamp, { x: number; y: number; r: number; color: string }> =
+  {
+    standby: { x: 0.24, y: 0.36, r: 0.35, color: '#ff4a36' },
+    exit: { x: 0.68, y: 0.24, r: 1.3, color: '#5dff9b' },
+    moon: { x: 0.68, y: 0.24, r: 1.3, color: '#e6f0ff' },
+    road: { x: 0.57, y: 0.52, r: 0.5, color: '#ff9a3c' },
+    bulb: { x: 0.66, y: 0.36, r: 0.5, color: '#ffe2ae' },
+  }
+
+function drawLamp(c: Ctx, input: NamPaint) {
+  const { lamp, layout, time, hud } = input
+  if (!lamp) return
+  const { width, height, unit } = layout
+  const { color, ...at } = LAMPS[lamp]
+  const x = at.x * width
+  const y = at.y * height
+  const r = at.r * unit
+  c.save()
+  if (lamp === 'road' && !hud?.still)
+    c.globalAlpha = 0.8 + 0.2 * Math.sin(time * 11) * Math.sin(time * 27)
+  const wide = unit * 7
+  const glow = c.createRadialGradient(x, y, r * 0.5, x, y, wide)
+  glow.addColorStop(0, `${color}88`)
+  glow.addColorStop(0.3, `${color}2a`)
+  glow.addColorStop(1, `${color}00`)
+  c.fillStyle = glow
+  c.fillRect(x - wide, y - wide, wide * 2, wide * 2)
+  if (lamp === 'bulb') {
+    c.fillStyle = 'rgba(120,96,66,0.7)'
+    c.fillRect(x - unit * 0.07, y + r, unit * 0.14, height * 0.34)
+  }
+  c.fillStyle = color
+  if (lamp === 'exit')
+    say(c, 'EXIT', x, y, unit * 1.3, { align: 'center', weight: '700', color })
+  else {
+    c.beginPath()
+    c.arc(x, y, r, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.restore()
+}
+
+/** What an act needs to be seen, and a scene between two of them does not. */
+function drawStanding(c: Ctx, input: NamPaint, hud: NamHud) {
+  const { layout } = input
   const { width, height, unit, tall, buttons } = layout
   const edge = Math.max(10, unit)
   const pause = buttons.find((button) => button.id === 'pause')!
@@ -869,41 +935,61 @@ function drawHud(c: Ctx, input: NamPaint) {
     )
     c.restore()
   }
+}
 
+function drawHud(c: Ctx, input: NamPaint) {
+  const { hud, layout, ui } = input
+  if (!hud) return
+  const { width, height, unit, tall, buttons } = layout
+  if (!ui.between) drawStanding(c, input, hud)
   if (hud.caption) {
-    const { text, age, loud } = hud.caption
+    const { who, text, age, loud } = hud.caption
+    const name = SPEAKER_NAMES[who]
     const pads = ui.touch ? buttons.find((b) => b.id === 'body:right') : null
     // Beside the pads on a phone held sideways, above them on one held up.
     const from = pads && !tall ? pads.x + pads.w : 0
     const middle = (from + width) / 2
-    const size = unit * (loud ? 1.6 : 1.32)
+    const size = unit * (text.length > 48 && tall ? 1.2 : loud ? 1.6 : 1.32)
     const y =
       (pads && tall ? pads.y : height) - unit * (pads && tall ? 2.2 : 2.6)
     c.save()
     c.globalAlpha = Math.min(1, age * 8)
+    c.font = `700 ${unit * 0.98}px ${TEXT}`
+    const before = c.measureText(name).width + unit * 1.8
     c.font = `700 ${size}px ${TEXT}`
     const long = Math.min(
       (width - from) * 0.94,
-      c.measureText(text).width + unit * 6.4,
+      c.measureText(text).width + before + unit,
     )
+    // Too long for a phone held up: it goes on another line.
+    const rows = wrap(c, text, long - before - unit * 0.5)
+    const top = y - (rows.length - 1) * size * 1.25
     plate(
       c,
-      { x: middle - long / 2, y: y - size * 0.95, w: long, h: size * 1.9 },
+      {
+        x: middle - long / 2,
+        y: top - size * 0.95,
+        w: long,
+        h: y - top + size * 1.9,
+      },
       unit * 0.3,
     )
     c.fillStyle = 'rgba(6,5,6,0.74)'
     c.fill()
     const left = middle - long / 2 + unit * 0.9
-    say(c, 'Sully', left, y, unit * 0.98, { color: GOLD, weight: '700' })
-    say(c, text, left + unit * 3.9, y, size, {
-      weight: '700',
-      color: loud ? '#fff6e2' : CREAM,
-      width: long - unit * 5.6,
-    })
+    say(c, name, left, top, unit * 0.98, { color: GOLD, weight: '700' })
+    rows.forEach((row, i) =>
+      say(c, row, middle - long / 2 + before, top + i * size * 1.25, size, {
+        weight: '700',
+        color: loud ? '#fff6e2' : CREAM,
+        width: long - before - unit * 0.5,
+      }),
+    )
     c.restore()
   }
   if (hud.thought) {
-    const { text, age } = hud.thought
+    const { who, text, age } = hud.thought
+    const y = height * (tall ? 0.3 : 0.27)
     c.save()
     c.globalAlpha =
       Math.min(1, age * 1.6) *
@@ -914,13 +1000,18 @@ function drawHud(c: Ctx, input: NamPaint) {
       c,
       text,
       width / 2,
-      height * (tall ? 0.3 : 0.27),
+      y,
       Math.min(unit * 1.4, (width * 0.9) / (text.length * 0.46)),
       '#ffeccb',
       'center',
       'Georgia, "Times New Roman", serif',
       'italic 400',
     )
+    say(c, SPEAKER_NAMES[who], width / 2, y - unit * 1.7, unit * 0.86, {
+      align: 'center',
+      color: GOLD,
+      weight: '700',
+    })
     c.restore()
   }
   if (hud.count > 0)
@@ -1015,6 +1106,7 @@ export function paintNam(c: Ctx, input: NamPaint) {
   const { width, height, unit } = layout
   c.clearRect(0, 0, width, height)
   c.save()
+  if (ui.screen === 'play' || ui.screen === 'results') drawLamp(c, input)
   if (ui.screen === 'play') drawHud(c, input)
   else {
     if (ui.screen !== 'title' && ui.screen !== 'loading') {

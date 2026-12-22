@@ -5,7 +5,7 @@ import type {
   CallVoiceReply,
   CallVoiceRequest,
 } from '~/stores/helpers/chatCallVoiceTypes'
-import { ALL_LINES, spokenSeconds } from '../hero/nam/friend'
+import { SULLY_LINES, spokenSeconds } from '../hero/nam/friend'
 import type { FriendLine } from '../hero/nam/friend'
 import type { NamSynth } from '../hero/nam/sound'
 import { whisper } from '../hero/nam/sounds'
@@ -48,7 +48,7 @@ export class SullyVoice {
   prepare(choice: VoiceChoice) {
     this.choice = choice
     if (choice !== 'full' || this.worker || this.failed) return
-    if (this.takes.size === ALL_LINES.length) return
+    if (this.takes.size === SULLY_LINES.length) return
     try {
       this.worker = new Worker(
         new URL(
@@ -66,7 +66,7 @@ export class SullyVoice {
       if (data.kind === 'progress') return
       if (data.kind === 'error' && data.id === 0) return this.giveUp()
       if (data.kind === 'audio') {
-        const line = ALL_LINES[data.id - 1]!
+        const line = SULLY_LINES[data.id - 1]!
         const { sampleRate: rate } = data
         this.takes.set(line.id, {
           samples: tidy(
@@ -84,7 +84,7 @@ export class SullyVoice {
     this.worker?.postMessage(request)
   }
   private ask() {
-    const line = ALL_LINES[this.asked]
+    const line = SULLY_LINES[this.asked]
     if (!line) {
       this.worker?.terminate()
       this.worker = null
@@ -108,7 +108,8 @@ export class SullyVoice {
   /** Says it, and returns how long that will take. */
   say(line: FriendLine): number {
     const seconds = spokenSeconds(line.text, line.speed)
-    if (this.choice === 'captions') return seconds
+    // One actor, and he is Sully; the others are read until theirs arrive.
+    if (this.choice === 'captions' || line.who !== 'sully') return seconds
     const take = this.choice === 'full' ? this.takes.get(line.id) : undefined
     if (take)
       // Breath carries less than voice does.

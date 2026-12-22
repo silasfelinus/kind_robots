@@ -49,8 +49,10 @@ export interface Place {
   update(frame: PlaceFrame): void
   /** Where a shell lands. */
   landing(side: number, near: number): { at: THREE.Vector3; size: number }
-  struck?(lane: number, strength: number): void
+  struck?(lane: number, strength: number, glow: boolean): void
   lightUp?(strength: number): void
+  /** One goes up; a `glow` comes up slowly and not as far. */
+  sendUp?(glow: boolean): void
   dispose(): void
 }
 
@@ -2262,6 +2264,7 @@ class Perimeter extends Owned implements Place {
     age: number
     x: number
     z: number
+    glow: boolean
   }[] = []
   private readonly walls: THREE.MeshBasicMaterial[] = []
   private readonly rounds: THREE.InstancedMesh
@@ -2273,7 +2276,6 @@ class Perimeter extends Owned implements Place {
   private shotNext = 0
   private fall = 0
   private flash = 0
-  private nextFlare = 0
   private readonly dummy = new THREE.Object3D()
   private readonly random = seeded(71)
 
@@ -2392,7 +2394,7 @@ class Perimeter extends Owned implements Place {
         ),
       )
       this.group.add(light, star)
-      this.flares.push({ light, star, age: 99, x: 0, z: -20 })
+      this.flares.push({ light, star, age: 99, x: 0, z: -20, glow: false })
     }
     const round = this.keep(new THREE.CylinderGeometry(0.012, 0.035, 2.6, 6))
     round.rotateX(-Math.PI / 2)
@@ -2415,15 +2417,21 @@ class Perimeter extends Owned implements Place {
   }
   enter() {
     this.fall = 0
-    this.nextFlare = 0
     for (const flare of this.flares) flare.age = 99
   }
   lightUp(strength: number) {
     this.fall = Math.max(this.fall, strength)
   }
+  sendUp(glow: boolean) {
+    const flare = this.flares.reduce((a, b) => (b.age > a.age ? b : a))
+    flare.age = 0
+    flare.glow = glow
+    flare.x = (this.random() - 0.5) * 24
+    flare.z = -17 - this.random() * 8
+  }
   /** Every ting goes off into the dark and finds nobody. */
-  struck(lane: number, strength: number) {
-    this.flash = Math.max(this.flash, strength)
+  struck(lane: number, strength: number, glow: boolean) {
+    this.flash = Math.max(this.flash, strength * (glow ? 0.15 : 1))
     const aim = (this.random() - 0.5) * 0.7 + (lane - 1) * 0.22
     for (let i = 0; i < 3; i++) {
       const shot = this.shots[this.shotNext]!
@@ -2446,22 +2454,12 @@ class Perimeter extends Owned implements Place {
     const flash = this.flash * frame.soft
     this.muzzle.intensity = flash * 16
     this.far.intensity = flash * 60
-    this.nextFlare -= frame.delta
-    if (this.nextFlare <= 0 && frame.energy > 0.2) {
-      this.nextFlare = 7.5
-      const flare = this.flares.find((f) => f.age > 12)
-      if (flare) {
-        flare.age = 0
-        flare.x = (this.random() - 0.5) * 24
-        flare.z = -17 - this.random() * 8
-      }
-    }
     let lit = 0
     for (const flare of this.flares) {
       flare.age += frame.delta
-      const up = Math.min(1, flare.age * 1.4)
+      const up = Math.min(1, flare.age * (flare.glow ? 0.5 : 1.4))
       const out = Math.max(0, 1 - Math.max(0, flare.age - 9) / 3)
-      const power = up * out
+      const power = up * out * (flare.glow ? 0.6 : 1)
       lit += power
       const swing = frame.still ? 0 : Math.sin(flare.age * 1.6) * 1.1
       const y = 13.5 - flare.age * 0.7
@@ -2510,6 +2508,8 @@ class Perimeter extends Owned implements Place {
 export type PlaceId = 'hall' | 'jungle' | 'marsh' | 'village' | 'perimeter'
 export const SET_FOR: Record<NamPlace, PlaceId> = {
   hall: 'hall',
+  wing: 'hall',
+  bare: 'hall',
   finale: 'hall',
   quiet: 'jungle',
   treeline: 'jungle',

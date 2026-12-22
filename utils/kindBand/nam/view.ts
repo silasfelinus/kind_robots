@@ -131,6 +131,8 @@ export type NightFrame = {
   pose: Pose
   still: boolean
   soft: number
+  /** How far up the lights of the place are. The triangle is always lit. */
+  house: number
 }
 
 export class NamView {
@@ -147,6 +149,11 @@ export class NamView {
   private blasts: Blasts | null = null
   private readonly frame: Frame
   private readonly rain: THREE.Mesh
+  /** Hangs between the place and the triangle, and is only ever dark. */
+  private readonly shade: THREE.Mesh<
+    THREE.PlaneGeometry,
+    THREE.MeshBasicMaterial
+  >
   private readonly rainTone: THREE.ShaderMaterial
   private composer: EffectComposer | null = null
   private target: THREE.WebGLRenderTarget | null = null
@@ -159,8 +166,9 @@ export class NamView {
   private seen: NamPlace | null = null
   private cut: {
     to: NamPlace
-    back: NamPlace | null
+    back: NamPlace
     age: number
+    /** When the picture changes; with no times it is one slow fade. */
     steps: readonly number[]
   } | null = null
   private travel = 0
@@ -189,6 +197,20 @@ export class NamView {
     this.scene.fog = new THREE.FogExp2(0x000000, 0.02)
     this.scene.background = new THREE.Color(0x000000)
     this.frame = new Frame(this.reflections)
+    this.shade = new THREE.Mesh(
+      new THREE.PlaneGeometry(400, 400),
+      new THREE.MeshBasicMaterial({
+        color: 0x000000,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        fog: false,
+      }),
+    )
+    this.shade.position.z = -80
+    this.shade.renderOrder = -1
+    this.shade.visible = false
+    this.frame.scene.add(this.shade)
 
     const drop = new THREE.InstancedBufferGeometry()
     const card = new THREE.PlaneGeometry(1, 1)
@@ -280,46 +302,36 @@ export class NamView {
   }
 
   /** Memory does not dissolve, it cuts: there, back, there again, and gone. */
-  goTo(place: NamPlace, how: 'cut' | 'now' = 'cut') {
-    if (how === 'now' || !this.seen) {
+  goTo(place: NamPlace, steps: readonly number[] | 'now') {
+    if (steps === 'now' || !this.seen) {
       this.cut = null
       this.at = place
       this.show(place)
       return
     }
     if (place === this.at) return
-    this.cut = {
-      to: place,
-      back: this.at,
-      age: 0,
-      steps: [0.02, 0.15, 0.5, 0.68, 1.02],
-    }
+    this.cut = { to: place, back: this.at, age: 0, steps }
     this.at = place
   }
   /** A single blink of somewhere else. */
-  glimpse(place: NamPlace) {
+  glimpse(place: NamPlace, steps: readonly number[] = [0.02, 0.2]) {
     if (this.cut) return
-    this.cut = { to: place, back: this.at, age: 0, steps: [0.02, 0.2] }
+    this.cut = { to: place, back: this.at, age: 0, steps }
   }
-  private stepCut(delta: number, soft: number) {
+  private stepCut(delta: number) {
     const { cut } = this
     if (!cut) return { slip: 0, shut: 0 }
     cut.age += delta
-    const stays = cut.steps.length % 2 === 1
-    if (soft < 0.6) {
+    if (!cut.steps.length) {
       // The gentle way: the lights go down, and come up somewhere else.
       const t = cut.age / 1.1
-      if (!stays) {
-        this.cut = null
-        return { slip: 0, shut: 0 }
-      }
       if (t > 0.5) this.show(cut.to)
       if (t >= 1) this.cut = null
       return { slip: 0, shut: Math.max(0, 1 - Math.abs(t - 0.5) * 2.2) }
     }
     const passed = cut.steps.filter((step) => cut.age >= step).length
     const there = passed % 2 === 1
-    this.show(there ? cut.to : cut.back!)
+    this.show(there ? cut.to : cut.back)
     const last = cut.steps[Math.max(0, passed - 1)]!
     const slip = Math.exp(-(cut.age - last) * 9)
     if (passed === cut.steps.length && cut.age > last + 0.4) this.cut = null
@@ -327,23 +339,30 @@ export class NamView {
   }
 
   // ------------------------------------------------------------- moments
-  strike(lane: number, kind: 'perfect' | 'good' | 'roll' | 'stray') {
+  strike(
+    lane: number,
+    kind: 'perfect' | 'good' | 'roll' | 'stray',
+    glow = false,
+  ) {
     this.frame.strike(lane, kind)
     if (kind === 'stray') return
     const strength = kind === 'perfect' ? 1 : kind === 'good' ? 0.7 : 0.5
     this.kick = Math.min(1, this.kick + 0.3 * strength)
-    this.here?.struck?.(lane, strength)
+    this.here?.struck?.(lane, strength, glow)
   }
   flinch() {
     this.jolt = 1
   }
-  blast(side: number, near: number) {
+  flare(glow: boolean) {
+    this.here?.sendUp?.(glow)
+  }
+  blast(side: number, near: number, glow = false) {
     const { here } = this
     if (!here || !this.blasts) return
     const { at, size } = here.landing(side, near)
     const finale = this.seen === 'finale'
-    this.blasts.go(at, size, finale ? 1 : 0, 0.5 + near)
-    here.lightUp?.(0.3 + near * 0.7)
+    this.blasts.go(at, size, finale ? 1 : 0, 0.5 + near, glow)
+    here.lightUp?.((0.3 + near * 0.7) * (glow ? 0.15 : 1))
     this.shake = Math.max(this.shake, 0.25 + near * 0.75)
   }
   sidePoint(lane: number) {
@@ -421,7 +440,7 @@ export class NamView {
   draw(frame: NightFrame) {
     const { delta, still, soft, clock } = frame
     const ease = (rate: number) => 1 - Math.exp(-rate * delta)
-    const { slip, shut } = this.stepCut(delta, soft)
+    const { slip, shut } = this.stepCut(delta)
     const { here } = this
     if (!here || !this.composer) return
     const { look } = here
@@ -499,6 +518,8 @@ export class NamView {
       still,
       offset: new THREE.Vector3(this.lean * 0.92, -down, 0),
     })
+    this.shade.visible = frame.house < 0.999
+    this.shade.material.opacity = 1 - frame.house
     this.flora!.wind.value = still ? 0 : clock
     this.flora!.gust.value =
       0.7 + this.energy * 0.8 + this.shake * 2.2 * (still ? 0 : 1)
@@ -536,6 +557,8 @@ export class NamView {
     this.flora?.dispose()
     this.flame?.texture.dispose()
     this.burst?.texture.dispose()
+    this.shade.geometry.dispose()
+    this.shade.material.dispose()
     this.frame.dispose()
     this.rain.geometry.dispose()
     this.rainTone.dispose()

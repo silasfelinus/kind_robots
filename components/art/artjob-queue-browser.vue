@@ -549,7 +549,11 @@
           <p v-if="doneBusy" class="p-4 text-center" role="status">
             Loading finished jobs…
           </p>
-          <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+          <button
+            v-else-if="doneError"
+            class="btn btn-sm my-2"
+            @click="loadDone"
+          >
             Couldn’t load finished jobs. Retry
           </button>
           <p v-else-if="!doneJobs.length" class="p-4 text-center">

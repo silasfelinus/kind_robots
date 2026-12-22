@@ -6,7 +6,7 @@ import type { HeroInstrumentId } from '../hero/instruments'
 import { HERO_SONGS } from '../hero/songs'
 import { titleFor } from '../hero/run'
 import type { HeroResult } from '../hero/run'
-import { songCover } from './covers'
+import { songCover, titlePoster } from './covers'
 import { bestKey } from './layout'
 import type { Rect, UiButton, UiLayout, UiState } from './layout'
 import { reviewFor } from './words'
@@ -71,6 +71,8 @@ export type PaintInput = {
   results: ResultView | null
   timing: { taps: number; pulse: number; suggestion: number | null }
   failure: string
+  /** How much of the title poster covers the stage, 0 to 1. */
+  poster?: number
 }
 
 export function starPath(c: Ctx, x: number, y: number, r: number, points = 5) {
@@ -568,6 +570,37 @@ export function rule(c: Ctx, x: number, y: number, w: number, unit: number) {
   c.lineTo(x - unit * 0.42, y)
   c.fillStyle = GOLD
   c.fill()
+}
+
+/** The instrument's poster, filling the stage. On a tall screen it stands below the name, soloist and spoons in view. */
+function drawPoster(c: Ctx, input: PaintInput, alpha: number) {
+  const { width, height, tall } = input.layout
+  const image = titlePoster(input.state.instrument)
+  if (!image) return
+  const room = tall ? height * 0.64 : height * 1.03
+  const zoom = Math.max(width / image.naturalWidth, room / image.naturalHeight)
+  const w = image.naturalWidth * zoom
+  const h = image.naturalHeight * zoom
+  const x = tall ? Math.min(0, width / 2 - w * 0.41) : (width - w) / 2
+  const y = tall ? height * 0.2 : (height - h) * 0.4
+  c.save()
+  c.globalAlpha = Math.min(1, alpha)
+  c.fillStyle = '#0c0508'
+  c.fillRect(0, 0, width, height)
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(image, x, y, w, h)
+  if (tall)
+    for (const [from, to] of [
+      [y, y + height * 0.12],
+      [y + h, y + h - height * 0.2],
+    ] as const) {
+      const veil = c.createLinearGradient(0, from, 0, to)
+      veil.addColorStop(0, '#0c0508')
+      veil.addColorStop(1, 'rgba(12,5,8,0)')
+      c.fillStyle = veil
+      c.fillRect(0, Math.min(from, to) - 1, width, Math.abs(to - from) + 2)
+    }
+  c.restore()
 }
 
 function drawTitle(c: Ctx, input: PaintInput) {
@@ -1419,6 +1452,7 @@ export function paintUi(c: Ctx, input: PaintInput) {
   const { width, height, unit } = layout
   c.clearRect(0, 0, width, height)
   c.save()
+  if (input.poster) drawPoster(c, input, input.poster)
   if (state.screen === 'play') drawHud(c, input)
   else {
     if (state.screen !== 'title') {

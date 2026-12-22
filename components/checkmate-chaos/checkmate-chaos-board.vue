@@ -61,7 +61,11 @@
           :style="settings.pieceArt(pieceAt(square))"
           >{{ settings.piece(pieceAt(square)) }}</span
         >
-        <slot name="square" :square="square" :piece="pieceAt(square)" />
+        <CheckmateChaosPiecePowers
+          v-if="auras.has(square) || bursts.has(square)"
+          :aura="auras.get(square)"
+          :burst="bursts.get(square)"
+        />
       </component>
     </div>
   </div>
@@ -69,9 +73,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import CheckmateChaosPiecePowers from './checkmate-chaos-piece-powers.vue'
+import { pieceAuras, powerStacks } from '~/utils/checkmateChaos/powerStacks'
+import type { PublicMove } from '~/utils/checkmateChaos/publicMoveLog'
+import type { VariantState } from '~/utils/checkmateChaos/variantTurns'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { boardRimLabels, pieceSide } from '~/utils/checkmateChaos/settings'
-import { squareName } from '~/utils/chessweeper/chessEngine'
+import { squareIdx, squareName } from '~/utils/chessweeper/chessEngine'
 
 const props = withDefaults(
   defineProps<{
@@ -82,6 +90,8 @@ const props = withDefaults(
     locked?: boolean
     display?: boolean
     label?: string
+    rules?: Pick<VariantState, 'slots' | 'ply' | 'stacking'>
+    lastMove?: PublicMove
   }>(),
   {
     selected: null,
@@ -89,10 +99,28 @@ const props = withDefaults(
     locked: false,
     display: false,
     label: 'Chess board',
+    rules: undefined,
+    lastMove: undefined,
   },
 )
 const emit = defineEmits<{ select: [square: number] }>()
 const settings = useCheckmateChaosSettingsStore()
+const auras = computed(() =>
+  props.rules?.stacking
+    ? pieceAuras(powerStacks(props.rules), props.cells)
+    : new Map<number, never>(),
+)
+const bursts = computed(
+  () =>
+    new Map(
+      (props.lastMove?.powers ?? []).flatMap((power) =>
+        power.squares.map((name) => [
+          squareIdx(name),
+          props.lastMove!.ply + power.cardId,
+        ]),
+      ),
+    ),
+)
 const rim = computed(() => boardRimLabels(props.squares))
 
 function pieceAt(square: number) {

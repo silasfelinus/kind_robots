@@ -1,4 +1,5 @@
 import { EXPANSION_CARDS } from './expansionCards'
+import type { PowerId } from './powers'
 
 export type PieceTarget = 'any' | 'minor' | 'p' | 'n' | 'b' | 'r' | 'q'
 
@@ -79,6 +80,7 @@ export type OngoingEffect =
       scope: 'opponent'
       restriction: 'castle' | 'double-step' | 'center'
     }
+  | { kind: 'power'; scope: 'self' | 'opponent'; power: PowerId }
 
 type CardBase = {
   id: string
@@ -474,8 +476,10 @@ export const CARDS: readonly CardDefinition[] = [
   ...EXPANSION_CARDS,
 ]
 
+const cardIndex = new Map(CARDS.map((card) => [card.id, card]))
+
 export function cardById(id: string): CardDefinition | undefined {
-  return CARDS.find((card) => card.id === id)
+  return cardIndex.get(id)
 }
 
 export function deckCost(ids: readonly string[]): number | null {

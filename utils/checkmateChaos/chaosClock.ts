@@ -1,24 +1,45 @@
-import { cardById, type OngoingEffect } from './cards'
-import { createPile } from './cardZones'
-import { installChaosEffect, ongoingCard, type Color } from './effectSlots'
+import type { OngoingEffect } from './cards'
+import { createPile, shuffle } from './cardZones'
+import {
+  compileRules,
+  installChaosEffect,
+  ongoingCard,
+  slotTitle,
+  stackLevel,
+  stackLimit,
+  type Color,
+} from './effectSlots'
 import { variantOutcome, type CardInstance } from './legalTurns'
 import { variantCheck } from './variantMoves'
+import {
+  homeSquare,
+  PAWN_CROWD,
+  pawnOf,
+  type PowerEvent,
+} from './powerTriggers'
+import { POWER_CARDS, powerCarriers, powerText } from './powers'
 import type { VariantState } from './variantTurns'
 
 // One ply is one player's turn. `swapEvery` counts landings before the other
-// player starts receiving them; `keep` is how many landed rules a player holds.
+// player starts receiving them; `keep` is how many landed rules a player
+// holds, or 'all' when they pile up as stacking powers.
 export type ChaosSchedule = {
   every: number
   swapEvery: number
-  keep: number
+  keep: number | 'all'
 }
 
 export const CHAOS_TIMINGS = {
   turns: { every: 3, swapEvery: 1, keep: 1 },
   rounds: { every: 6, swapEvery: 1, keep: 1 },
+  stacking: { every: 3, swapEvery: 1, keep: 'all' },
 } as const satisfies Record<string, ChaosSchedule>
 
-export const CHAOS_SCHEDULE: ChaosSchedule = CHAOS_TIMINGS.turns
+export const CHAOS_SCHEDULE: ChaosSchedule = CHAOS_TIMINGS.stacking
+
+export function chaosStacks(schedule: ChaosSchedule | undefined): boolean {
+  return schedule?.keep === 'all'
+}
 
 export type ChaosClock = {
   schedule: ChaosSchedule
@@ -53,6 +74,17 @@ export const CHAOS_POOL = [
   'central-curtain',
 ] as const
 
+// What lands in a stacking match: every power, plus the movement cards, which
+// stay for good here and reach further with each copy.
+export const STACKING_POOL: readonly string[] = [
+  ...POWER_CARDS.map((card) => card.id),
+  'pawn-skates',
+  'knight-s-boots',
+  'bishop-s-compass',
+  'rook-s-ballet',
+  'queen-s-wings',
+]
+
 export function createChaosClock(
   schedule: ChaosSchedule | undefined,
   seed: number,
@@ -60,7 +92,7 @@ export function createChaosClock(
   if (!schedule) return undefined
   const { every, swapEvery, keep } = schedule
   if (
-    [every, swapEvery, keep].some(
+    [every, swapEvery, keep === 'all' ? 1 : keep].some(
       (value) => !Number.isInteger(value) || value < 1 || value > 40,
     )
   )
@@ -96,11 +128,73 @@ export function chaosPhase(clock: ChaosClock, ply: number): number {
 }
 
 function matters(board: VariantState, cardId: string, owner: Color): boolean {
-  const effect = ongoingCard(cardId).effect
+  const { effect, ruleKey } = ongoingCard(cardId)
+  const color = (effect.scope === 'self' ? owner : -owner) as Color
+  if (effect.kind === 'power') {
+    const level = stackLevel(board.slots, color, ruleKey) + 1
+    return [...powerCarriers(effect.power, level)].some((kind) =>
+      board.position.b.includes(color === 1 ? kind.toUpperCase() : kind),
+    )
+  }
   if (!('piece' in effect)) return true
-  const color = effect.scope === 'self' ? owner : -owner
   const piece = color === 1 ? effect.piece.toUpperCase() : effect.piece
   return board.position.b.includes(piece)
+}
+
+// Two landings in five double down on something that side already has, so
+// stacks grow tall as well as wide. The rest bring something new.
+function stackingOrder(
+  board: VariantState,
+  clock: ChaosClock,
+  owner: Color,
+  index: number,
+): string[] {
+  const { cards, rng } = shuffle(
+    STACKING_POOL.map((cardId) => ({ cardId, instanceId: cardId })),
+    clock.seed + index,
+  )
+  const pool = cards.map((card) => card.cardId)
+  const held = pool.filter((cardId) =>
+    board.slots.some(
+      (slot) =>
+        slot.source === 'chaos' &&
+        slot.owner === owner &&
+        slot.cardId === cardId &&
+        stackLevel(board.slots, slot.owner, ongoingCard(cardId).ruleKey) <
+          stackLimit(ongoingCard(cardId).effect),
+    ),
+  )
+  const fresh = pool.filter((cardId) => !held.includes(cardId))
+  return (rng >>> 8) % 5 < 2 ? [...held, ...fresh] : [...fresh, ...held]
+}
+
+// Party Crashers: pawns that arrive whenever a power lands for either side.
+function crashParties(
+  board: VariantState,
+  acceptable: (board: VariantState) => boolean,
+): { board: VariantState; events: PowerEvent[] } {
+  const squares: number[] = []
+  let next = board
+  for (const color of [1, -1] as const) {
+    const guests = compileRules(board.slots)[color].power('party-crashers')
+    for (let guest = 0; guest < guests; guest++) {
+      const pawns = next.position.b.filter((cell) => cell === pawnOf(color))
+      if (pawns.length >= PAWN_CROWD) break
+      const king = next.position.b.indexOf(color === 1 ? 'K' : 'k')
+      const square = homeSquare(next.position.b, color, king & 7)
+      if (square === null) break
+      const b = next.position.b.slice()
+      b[square] = pawnOf(color)
+      const crowded = { ...next, position: { ...next.position, b } }
+      if (!acceptable(crowded)) break
+      next = crowded
+      squares.push(square)
+    }
+  }
+  return {
+    board: next,
+    events: squares.length ? [{ cardId: 'party-crashers', squares }] : [],
+  }
 }
 
 // A landing follows a finished legal turn. It may give check to the player
@@ -110,7 +204,12 @@ export function landChaosRule(
   board: VariantState,
   clock: ChaosClock,
   hand: readonly CardInstance[],
-): { board: VariantState; clock: ChaosClock; landing: ChaosLanding | null } {
+): {
+  board: VariantState
+  clock: ChaosClock
+  landing: ChaosLanding | null
+  events?: PowerEvent[]
+} {
   const { every, keep } = clock.schedule
   const unchanged = { board, clock, landing: null }
   if (board.ply === 0 || board.ply % every !== 0) return unchanged
@@ -119,11 +218,18 @@ export function landChaosRule(
   const owner = landingOwner(clock.schedule, index)
   const mover = -board.position.t as Color
   const seen = (id: string) => clock.landed.filter((item) => item === id).length
-  const order = createPile(CHAOS_POOL, clock.seed + index, 'chaos')
-    .deck.map((card) => card.cardId)
-    .sort((a, b) => seen(a) - seen(b))
+  const order =
+    keep === 'all'
+      ? stackingOrder(board, clock, owner, index)
+      : createPile(CHAOS_POOL, clock.seed + index, 'chaos')
+          .deck.map((card) => card.cardId)
+          .sort((a, b) => seen(a) - seen(b))
+  const acceptable = (next: VariantState) =>
+    !variantCheck(next.position, mover, next) && !variantOutcome(next, hand)
+  const party =
+    keep === 'all' ? crashParties(board, acceptable) : { board, events: [] }
   for (const cardId of order) {
-    if (!matters(board, cardId, owner)) continue
+    if (!matters(party.board, cardId, owner)) continue
     const slots = installChaosEffect(
       board.slots,
       owner,
@@ -134,13 +240,13 @@ export function landChaosRule(
       keep,
     )
     if (!slots) continue
-    const next = { ...board, slots }
-    if (variantCheck(next.position, mover, next) || variantOutcome(next, hand))
-      continue
+    const next = { ...party.board, slots }
+    if (!acceptable(next)) continue
     return {
       board: next,
       clock: { ...clock, landed: [...clock.landed, cardId] },
       landing: { cardId, owner },
+      events: party.events,
     }
   }
   return unchanged
@@ -154,10 +260,23 @@ const pieceNames = {
   q: 'queens',
 }
 
-function effectText(effect: OngoingEffect, side: string): string {
+const straight = ['one square', 'up to two squares', 'up to three squares']
+
+const otherSide = (side: string) => (side === 'White' ? 'Black' : 'White')
+
+function effectText(effect: OngoingEffect, side: string, stack?: number) {
+  const level = stack ?? 1
   switch (effect.kind) {
+    case 'power':
+      return effect.scope === 'self'
+        ? powerText(effect.power, level, side, otherSide(side))
+        : powerText(effect.power, level, otherSide(side), side)
     case 'spawn-after-move':
-      return side + ' places a free pawn after every move.'
+      return (
+        side +
+        ' places a free pawn after every move' +
+        (stack ? ', up to ' + PAWN_CROWD + ' pawns.' : '.')
+      )
     case 'alternate-destination':
       return side + ' must alternate between light and dark squares.'
     case 'capture-guard':
@@ -172,18 +291,27 @@ function effectText(effect: OngoingEffect, side: string): string {
         center: who + ' cannot enter the four central squares.',
       }[effect.restriction]
     }
-    case 'grant-movement':
+    case 'grant-movement': {
+      const reach = straight[Math.min(level, straight.length) - 1]
       return (
         side +
         "'s " +
         pieceNames[effect.piece] +
         {
-          'sideways-noncapture': ' can also slide one square sideways.',
-          'orthogonal-step': ' can also step or capture one square straight.',
-          'diagonal-step': ' can also step or capture one square diagonally.',
-          'knight-leap': ' can also leap and capture like knights.',
+          'sideways-noncapture': ' can also slide ' + reach + ' sideways.',
+          'orthogonal-step':
+            ' can also step or capture ' + reach + ' straight.',
+          'diagonal-step':
+            ' can also step or capture ' + reach + ' diagonally.',
+          'knight-leap':
+            level > 1
+              ? ' can also leap and capture like knights, and ' +
+                (level > 2 ? 'much ' : '') +
+                'further.'
+              : ' can also leap and capture like knights.',
         }[effect.pattern]
       )
+    }
     case 'restrict-global':
       return {
         castle: side + ' cannot castle.',
@@ -194,11 +322,12 @@ function effectText(effect: OngoingEffect, side: string): string {
   }
 }
 
-export function chaosRuleView({ cardId, owner }: ChaosLanding) {
+// `stack` is the level of a stacked effect; matches without stacking omit it.
+export function chaosRuleView({ cardId, owner }: ChaosLanding, stack?: number) {
   const effect = ongoingCard(cardId).effect
   const affected = effect.scope === 'self' ? owner : -owner
   return {
-    title: cardById(cardId)?.title ?? cardId,
-    text: effectText(effect, affected === 1 ? 'White' : 'Black'),
+    title: slotTitle(cardId),
+    text: effectText(effect, affected === 1 ? 'White' : 'Black', stack),
   }
 }

@@ -11,7 +11,8 @@ const COVERS = new Set([
 ])
 const kept = new Map<string, HTMLImageElement>()
 
-function picture(path: string): HTMLImageElement | null {
+/** A file under public/kind-band, or null while it is still on its way. */
+export function picture(path: string): HTMLImageElement | null {
   let image = kept.get(path)
   if (!image) {
     image = new Image()

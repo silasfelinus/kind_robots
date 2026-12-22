@@ -22,7 +22,7 @@ function randomBelow(seed: number, bound: number): [number, number] {
   return [rng % bound, rng]
 }
 
-function shuffle(
+export function shuffle(
   cards: readonly CardInstance[],
   seed: number,
 ): { cards: CardInstance[]; rng: number } {

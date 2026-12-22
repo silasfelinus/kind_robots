@@ -82,11 +82,15 @@ export function chartForSong(
   instrument: HeroInstrumentId = 'triangle',
 ): HeroChart {
   const seconds = (beat: number) => beatTime(song.tempo, beat) / speed
-  const ordered = song.strikes.slice().sort((a, b) => a.beat - b.beat)
+  const byBeat = (a: SongStrike, b: SongStrike) => a.beat - b.beat
+  const ordered = song.strikes.slice().sort(byBeat)
+  const written = level === 'hard' ? undefined : song.charts?.[level]
   const spoons = instrument === 'spoons' && !song.longRest
   const played = spoons
     ? spoonsPart(song, level)
-    : thin(ordered, level, song.beatsPerBar, song.rush)
+    : written
+      ? written.slice().sort(byBeat)
+      : thin(ordered, level, song.beatsPerBar, song.rush)
   const lanes = spoons
     ? played.map((strike) => strike.lane)
     : played.map((strike, i) => foldLane(strike.lane, level, i))

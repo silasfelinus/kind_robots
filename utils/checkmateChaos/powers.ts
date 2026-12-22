@@ -328,8 +328,8 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'Whenever another power lands, a pawn turns up on your second row.',
-      'Whenever another power lands, two pawns turn up on your second row.',
+      'Whenever another power lands, a pawn joins your second row, up to eight pawns.',
+      'Whenever another power lands, two pawns join your second row, up to eight pawns.',
     ),
     artPrompt:
       'cheerful chess pawns in party hats bursting through a paper banner with streamers, one carrying a cake, one blowing a party horn',
@@ -338,9 +338,7 @@ const SEEDS: readonly PowerSeed[] = [
 
 export const POWER_ART_ROOT = '/images/checkmate-chaos/powers/'
 
-type PowerCard = Extract<CardDefinition, { timing: 'continuous' }> & {
-  timing: 'continuous'
-}
+type PowerCard = Extract<CardDefinition, { ruleKey: string }>
 
 export const POWER_CARDS: readonly PowerCard[] = SEEDS.map((seed) => ({
   id: seed.id,

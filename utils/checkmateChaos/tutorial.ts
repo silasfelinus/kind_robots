@@ -82,7 +82,7 @@ export const TUTORIAL_LESSONS: readonly TutorialLesson[] = [
     id: 'chaos-clock',
     title: 'Every third move, a new power',
     explanation:
-      'In every card battle, a power lands after each third move, counting both players. The first goes to White, the next to Black, and they keep taking turns. Powers stay for the whole battle and stack: a second copy makes the first one stronger. The number on a piece is how many powers it carries. Tap a piece or a medal to read them.',
+      'In every card battle, a power lands after each third move, counting both players. The first goes to White, the next to Black, and they keep taking turns. Powers stay for the whole battle and stack: a second copy makes the first one stronger. A glowing piece carries powers, and its number counts them. Tap a piece or a medal to read them.',
     art: '/images/checkmate-chaos/encounters/royal-shelter.webp',
     question: 'White just got a power. Who gets the next one?',
     choices: ['White again', 'Whoever captures first', 'Black'],

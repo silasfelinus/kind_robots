@@ -7,7 +7,7 @@
     ></span>
     <span v-if="aura.frozen" class="chaos-frost"></span>
     <span
-      v-if="aura.boons"
+      v-if="aura.boons > 1"
       class="chaos-count chaos-count-boon"
       :class="{ 'chaos-count-high': tier === 3 }"
       data-testid="chaos-piece-power-count"

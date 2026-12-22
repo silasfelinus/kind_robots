@@ -28,15 +28,13 @@
               @click="picked = picked === stack.id ? null : stack.id"
             >
               <span class="medal-face">
+                <span class="medal-initials">{{ initials(stack.title) }}</span>
                 <img
                   v-if="!missing.has(stack.art)"
                   :src="source(stack.art)"
                   alt=""
                   @error="missing.add(stack.art)"
                 />
-                <span v-else class="medal-initials">{{
-                  initials(stack.title)
-                }}</span>
               </span>
               <span
                 v-if="stack.level > 1"
@@ -58,10 +56,7 @@
         class="rounded-lg bg-base-100 px-2 py-1"
         data-testid="chaos-power-detail"
       >
-        <strong
-          >{{ focusName ? '' : sideName(stack.owner) + ' · ' }}{{ stack.title
-          }}{{ stack.level > 1 ? ' ×' + stack.level : '' }}</strong
-        >
+        <strong>{{ heading(stack) }}</strong>
         <span class="block">
           {{ stack.text }}
           {{ stack.expires === null ? '' : 'Ends next turn.' }}
@@ -132,6 +127,13 @@ const shown = computed(() => {
   if (focusName.value) return stacksOnPiece(stacks.value, props.piece)
   return [...stacks.value].sort((a, b) => b.latestPly - a.latestPly).slice(0, 1)
 })
+function heading(stack: PowerStack) {
+  const name = stack.title + (stack.level > 1 ? ' ×' + stack.level : '')
+  if (!focusName.value) return sideName(stack.owner) + ' · ' + name
+  return stack.owner === stack.affected
+    ? name
+    : name + ' · cast by ' + sideName(stack.owner)
+}
 function initials(title: string) {
   return title
     .split(/[\s-]+/)
@@ -155,8 +157,9 @@ function label(stack: PowerStack) {
 }
 .medals {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr));
-  gap: 0.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.4rem 0;
+  padding: 0.2rem 0;
 }
 .medal {
   position: relative;
@@ -166,6 +169,7 @@ function label(stack: PowerStack) {
   margin: 0 auto;
 }
 .medal-face {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -179,6 +183,8 @@ function label(stack: PowerStack) {
     0 2px 4px #00000080;
 }
 .medal-face img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -232,6 +238,32 @@ function label(stack: PowerStack) {
 @keyframes medal-level {
   from {
     transform: scale(2.4);
+  }
+}
+@media (max-width: 640px) {
+  .chaos-rack {
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chaos-rack > section {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    align-items: center;
+    padding-block: 0;
+  }
+  .chaos-rack > section > p {
+    margin: 0;
+  }
+  .medals {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding: 0.3rem 0.4rem 0.35rem;
+    scrollbar-width: none;
+  }
+  .medal {
+    width: 2.15rem;
+    height: 2.15rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

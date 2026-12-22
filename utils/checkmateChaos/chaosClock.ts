@@ -173,6 +173,8 @@ function crashParties(
   for (const color of [1, -1] as const) {
     const guests = compileRules(board.slots)[color].power('party-crashers')
     for (let guest = 0; guest < guests; guest++) {
+      const pawns = next.position.b.filter((cell) => cell === pawnOf(color))
+      if (pawns.length >= 8) break
       const king = next.position.b.indexOf(color === 1 ? 'K' : 'k')
       const square = homeSquare(next.position.b, color, king & 7)
       if (square === null) break

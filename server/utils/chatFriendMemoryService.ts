@@ -12,6 +12,7 @@ import prisma from './prisma'
 import { viewerShowsMature } from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import type { requireChatFriendUser } from './chatFriendService'
 import { cleanReply } from '@/utils/chatFriend'
 import {
@@ -115,7 +116,10 @@ async function queueLocalJob(
       model,
       messages: input.messages,
       format: input.format,
-      maxTokens: input.maxTokens,
+      maxTokens:
+        input.format === 'text'
+          ? replyTokenBudget(model, input.maxTokens)
+          : input.maxTokens,
       maxAttempts: 2,
       priority: input.priority,
       deadlineAt: new Date(now.getTime() + input.deadlineMs).toISOString(),

@@ -9,6 +9,7 @@
 import { CHAT_EXPRESSIONS, partnerKey } from './chatFriend'
 import { CROSSOVER_KEY_PREFIX, crossoverKey } from './chatFriendEncounter'
 import { namedChatThreadMatches } from './chatThreadProject'
+import { stripThinkTags } from './replyReasoning'
 
 export const CHAT_MEMORY_JOB_PREFIX = 'chat-friend:mem:'
 export const CHAT_FIRST_TEXT_JOB_PREFIX = 'chat-friend:first:'
@@ -252,9 +253,7 @@ export function digestMessages(input: {
 }
 
 function stripFences(raw: string): string {
-  return raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/^[\s\S]*<\/think>/i, '')
+  return stripThinkTags(raw)
     .replace(/^\s*```(?:json)?/i, '')
     .replace(/```\s*$/, '')
     .trim()

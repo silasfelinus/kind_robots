@@ -318,7 +318,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         if (job?.status === 'DONE') {
           accepted.value = null
           if (typeof job.result?.text !== 'string' || !job.result.text.trim()) {
-            error.value = 'Chat job returned no text.'
+            error.value =
+              'The model got stuck thinking and never answered. Send it again.'
             return false
           }
           observeTiming(job.id, 'text')

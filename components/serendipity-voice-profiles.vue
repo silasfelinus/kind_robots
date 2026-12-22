@@ -47,14 +47,11 @@
         class="aspect-[3/4] max-h-48 w-full max-w-48 overflow-hidden rounded-xl bg-base-200 sm:max-h-none"
       >
         <img
-          v-if="
-            selectedChoice?.portrait &&
-            !failedPortraits.has(selectedChoice.portrait)
-          "
-          :src="selectedChoice.portrait"
+          v-if="selectedPortrait && !failedPortraits.has(selectedPortrait)"
+          :src="selectedPortrait"
           :alt="draft.displayName"
-          class="size-full object-cover"
-          @error="portraitFailed(selectedChoice?.portrait)"
+          class="size-full object-cover object-top"
+          @error="failedPortraits.add(selectedPortrait)"
         />
         <span v-else class="grid size-full place-items-center"
           ><Icon name="kind-icon:butterfly" class="size-16 opacity-40"
@@ -62,7 +59,7 @@
       </div>
       <fieldset
         class="flex flex-col gap-3"
-        :disabled="settings.busy || !settings.loaded"
+        :disabled="settings.saving || !settings.loaded"
       >
         <p class="text-sm font-bold">
           {{ draft.displayName }} ·
@@ -138,8 +135,11 @@
             </select>
           </label>
           <p class="kr-text-dim-xs">
-            Also used for calls with this character in Chat Friend unless that
-            chat picks its own voice.
+            {{
+              draft.subject.kind === 'assistant'
+                ? 'Reads replies aloud in chat, on any device.'
+                : 'Also used for calls with this character in Chat Friend unless that chat picks its own voice.'
+            }}
           </p>
         </div>
         <template v-else-if="draft.engine.kind === 'qwen-custom'">
@@ -352,17 +352,17 @@
             : 'border-base-300'
         "
         :aria-pressed="selectedKey === characterVoiceKey(item)"
-        :disabled="settings.busy || !settings.loaded"
+        :disabled="settings.saving || !settings.loaded"
         @click="choose(characterVoiceKey(item))"
       >
         <span class="relative block aspect-[3/4] overflow-hidden">
           <img
-            v-if="item.portrait && !failedPortraits.has(item.portrait)"
-            :src="item.portrait"
+            v-if="portraitOf(item) && !failedPortraits.has(portraitOf(item))"
+            :src="portraitOf(item)"
             :alt="item.name"
-            class="size-full object-cover"
+            class="size-full object-cover object-top"
             loading="lazy"
-            @error="failedPortraits.add(item.portrait)"
+            @error="failedPortraits.add(portraitOf(item))"
           />
           <span
             v-else
@@ -451,7 +451,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
-import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
+import {
+  useSerendipityVoiceProfileStore,
+  type VoiceCatalogChoice,
+} from '@/stores/serendipityVoiceProfileStore'
+import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import { CHAT_CALL_VOICES } from '@/utils/chatFriendCall'
 import {
@@ -462,23 +466,33 @@ import {
   type VoicePreset,
 } from '@/utils/characterVoiceProfile'
 import { DEFAULT_SERENDIPITY_KEY } from '@/utils/serendipityPortrait'
+import { DEFAULT_REPLY_VOICE } from '@/utils/serendipityReplySpeech'
 import { parseVoiceSettingSave } from '@/utils/characterVoiceStorage'
 import { radioVoiceProfile, voiceCard } from '@/utils/slimeCity/radio/voices'
 
 const settings = useSerendipityVoiceProfileStore()
+const stageArt = useSerendipityStageArtStore()
 const voice = useSerendipityVoiceStore()
 const callVoice = useChatFriendCallStore()
 const query = ref('')
 const selectedKey = ref('')
 const gallery = ref<HTMLElement | null>(null)
 const failedPortraits = ref(new Set<string>())
-function portraitFailed(path?: string) {
-  if (path) failedPortraits.value.add(path)
+function portraitOf(item: VoiceCatalogChoice) {
+  if (item.kind !== 'assistant') return item.portrait
+  return (
+    (item.id === 'sabrina'
+      ? stageArt.images.sabrina
+      : stageArt.images.serendipity) || ''
+  )
 }
 const selectedChoice = computed(() =>
   settings.choices.find(
     (item) => characterVoiceKey(item) === selectedKey.value,
   ),
+)
+const selectedPortrait = computed(() =>
+  selectedChoice.value ? portraitOf(selectedChoice.value) : '',
 )
 function slide(direction: number) {
   const el = gallery.value
@@ -562,11 +576,14 @@ async function search() {
   selectedKey.value = ''
   draft.value = null
   message.value = ''
-  if (await settings.refresh(query.value)) {
-    selectedKey.value = startingKey()
-    select()
-  }
+  if (await settings.refresh(query.value)) selectStarting()
 }
+function selectStarting() {
+  if (selectedKey.value || !settings.loaded) return
+  selectedKey.value = startingKey()
+  select()
+}
+watch(() => settings.loaded, selectStarting)
 function select() {
   voice.cancelCharacterReply()
   question.value = ''
@@ -592,10 +609,13 @@ function select() {
           revision: 1,
           subject: { kind: choice.kind, id: choice.id },
           displayName: choice.name,
-          engine: {
-            kind: 'device',
-            voiceId: settings.deviceVoices[0]?.id ?? '',
-          },
+          engine:
+            choice.kind === 'assistant'
+              ? { kind: 'kokoro', voiceId: DEFAULT_REPLY_VOICE }
+              : {
+                  kind: 'device',
+                  voiceId: settings.deviceVoices[0]?.id ?? '',
+                },
           instructions: '',
           language: 'en',
           rate: 1,
@@ -699,6 +719,7 @@ onMounted(() => {
     settings.scanDeviceVoices,
   )
   settings.scanDeviceVoices()
-  void search()
+  void settings.open()
+  selectStarting()
 })
 </script>

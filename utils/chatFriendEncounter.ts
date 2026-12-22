@@ -9,6 +9,7 @@
 // handoff of what was said.
 
 import { cleanReply, type ChatExpression } from './chatFriend'
+import { withoutReasoning } from './replyReasoning'
 
 export const CHAT_ORIGINS = [
   'DIRECT',
@@ -341,10 +342,7 @@ export function splitCrossoverReply(
   host: string,
   guest: string,
 ): ReplyPart[] {
-  const text = raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/^[\s\S]*<\/think>/i, '')
-    .trim()
+  const text = withoutReasoning(raw).trim()
   const parts: { speaker: 'host' | 'guest'; lines: string[] }[] = []
   for (const line of text.split('\n')) {
     const match = /^\s*\**([^:*\n]{1,40})\**\s*:\s*(.*)$/.exec(line)
@@ -378,11 +376,7 @@ export function replyParts(
   raw: string,
   thread: { origin: string; scene: string | null },
 ): { parts: LandedPart[]; driftTopic: string | null } {
-  const { text, topic } = takeDriftTag(
-    raw
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/^[\s\S]*<\/think>/i, ''),
-  )
+  const { text, topic } = takeDriftTag(withoutReasoning(raw))
   const scene = thread.origin === 'CROSSOVER' ? parseScene(thread.scene) : null
   if (scene?.host && scene.guest) {
     const guest = scene.guest

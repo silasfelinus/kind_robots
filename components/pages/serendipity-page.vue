@@ -428,6 +428,8 @@
             <chat-friend-conversation
               class="min-h-0 flex-1"
               :mode="friendMode"
+              voice-button
+              @voice="openVoiceSettings"
             />
           </div>
         </div>
@@ -451,6 +453,21 @@
                 {{ SERENDIPITY_CHAT_PRESETS[chat.mode].label }}
               </p>
             </div>
+            <button
+              type="button"
+              class="btn btn-outline shrink-0 bg-base-100"
+              aria-haspopup="dialog"
+              :aria-label="'Voice settings for ' + companionName"
+              data-testid="serendipity-voice-button"
+              @click="openVoiceSettings"
+            >
+              <Icon
+                name="kind-icon:volume-high"
+                class="size-5"
+                aria-hidden="true"
+              />
+              Voice
+            </button>
           </div>
           <div
             ref="textScroller"
@@ -532,11 +549,7 @@
                   }}
                 </button>
                 <span class="kr-text-dim-xs" role="status">
-                  {{
-                    replySpeech.preparing
-                      ? 'Preparing speech…'
-                      : replySpeech.message
-                  }}
+                  {{ replySpeech.status }}
                 </span>
               </div>
             </div>
@@ -800,20 +813,24 @@
           </summary>
           <div class="mt-2 flex flex-wrap items-end gap-2">
             <label class="min-w-32 flex-1 text-xs">
-              Local output voice
+              Voice for spoken replies
               <select
                 class="select select-sm mt-1 w-full"
-                :value="replySpeech.preference.voiceId"
+                :value="
+                  replySpeech.preference.override
+                    ? replySpeech.preference.voiceId
+                    : ''
+                "
                 @change="
                   replySpeech.selectVoice(
                     ($event.target as HTMLSelectElement).value,
                   )
                 "
               >
-                <option value="" disabled>Choose a local voice</option>
+                <option value="">{{ companionShortName }}'s saved voice</option>
                 <option
                   v-if="
-                    replySpeech.preference.voiceId &&
+                    replySpeech.preference.override &&
                     !replySpeech.devices.some(
                       (entry) => entry.id === replySpeech.preference.voiceId,
                     )
@@ -842,25 +859,16 @@
             <button
               type="button"
               class="btn btn-outline btn-xs"
-              :disabled="
-                replySpeech.loadingProfile ||
-                replySpeech.preparing ||
-                voice.playbackBusy
-              "
-              @click="replySpeech.applySavedAssistantVoice()"
+              aria-haspopup="dialog"
+              @click="openVoiceSettings"
             >
-              {{
-                replySpeech.loadingProfile
-                  ? 'Loading profile…'
-                  : 'Use saved ' + companionShortName + ' voice'
-              }}
+              Voice settings
             </button>
-            <p v-if="replySpeech.preference.voiceId" class="text-xs w-full">
-              Rate {{ replySpeech.preference.rate }} · Pitch
-              {{ replySpeech.preference.pitch }}
+            <p v-if="replySpeech.voiceName" class="w-full text-xs">
+              Speaks with {{ replySpeech.voiceName }}
             </p>
-            <p v-if="replySpeech.message" class="text-xs w-full" role="status">
-              {{ replySpeech.message }}
+            <p v-if="replySpeech.status" class="w-full text-xs" role="status">
+              {{ replySpeech.status }}
             </p>
             <label class="flex w-full items-center gap-2 text-xs">
               <input
@@ -889,8 +897,9 @@
               Resume listening after a spoken reply
             </label>
             <p class="kr-text-dim-xs w-full">
-              Local device speech only. Resume applies only if your microphone
-              was already listening and playback finishes successfully.
+              Speech is made on this device. Resume applies only if your
+              microphone was already listening and playback finishes
+              successfully.
             </p>
           </div>
         </details>
@@ -1621,7 +1630,7 @@
             <button
               v-if="
                 (popup === 'gallery' && !namedConversation) ||
-                popup === 'voices'
+                (popup === 'voices' && voicesFromPartners)
               "
               type="button"
               class="serendipity-main-button btn btn-ghost"
@@ -1652,31 +1661,20 @@
         >
           <div class="serendipity-presets">
             <button
-              v-for="choice in chat.canUseMature
-                ? chatModes
-                : chatModes.slice(0, 1)"
+              v-for="choice in companions"
               :key="choice.mode"
               type="button"
               class="serendipity-preset"
               :aria-pressed="!friend.active && chat.mode === choice.mode"
-              :disabled="
-                chat.mode !== choice.mode &&
-                (chat.busy || !!chat.pending || !!chat.accepted || chat.loading)
-              "
+              :disabled="choice.disabled"
               @click="pickCompanion(choice.mode)"
             >
               <chat-friend-avatar
-                :src="
-                  choice.mode === chat.mode
-                    ? companionPortrait
-                    : choice.mode === 'mature'
-                      ? stageArt.images.sabrina || null
-                      : stageArt.images.serendipity || SERENDIPITY_PORTRAIT
-                "
-                :name="choice.label"
+                :src="choice.imagePath"
+                :name="choice.name"
                 size="lg"
               />
-              <span>{{ choice.label }}</span>
+              <span>{{ choice.name }}</span>
             </button>
             <button
               v-for="row in recentPartners"
@@ -1723,7 +1721,7 @@
             <button
               type="button"
               class="serendipity-main-button btn btn-ghost"
-              @click="openCompanionVoice"
+              @click="openVoiceSettings"
             >
               Voice settings
             </button>
@@ -1738,7 +1736,9 @@
           :mode="friendMode"
           :companion-name="companionName"
           :named-scope="namedConversation"
+          :companions="companions"
           embedded
+          @companion="pickCompanion"
           @close="closePopup"
           @opened="onGalleryThreadOpened"
         />
@@ -1805,6 +1805,8 @@ import { useConductorStore } from '@/stores/conductorStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
 import {
+  companionCards,
+  parseCompanionMode,
   partnerFitsMode,
   type ChatCompanionMode,
 } from '@/utils/chatFriendPartners'
@@ -1848,10 +1850,7 @@ import { mouthMaskStyle } from '@/utils/serendipityMouthArt'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
-import {
-  assistantVoiceSubject,
-  profileCallVoice,
-} from '@/utils/characterVoiceProfile'
+import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
 import { useSerendipityPortableVoiceStore } from '@/stores/serendipityPortableVoiceStore'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
 import {
@@ -1908,10 +1907,17 @@ const companionPortrait = computed(() => {
 const companionShortName = computed(() =>
   isSabrina.value ? 'Sabrina' : 'Serendipity',
 )
-function openCompanionVoice() {
-  voiceProfiles.focusSubject(
-    assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
-  )
+function openVoiceSettings() {
+  const partner = friend.active
+  if (partner?.voiceSubject)
+    voiceProfiles.focusSubject(partner.voiceSubject, {
+      name: partner.partner.name,
+      portrait: partner.partner.imagePath ?? '',
+    })
+  else
+    voiceProfiles.focusSubject(
+      assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
+    )
   void openPopup('voices')
 }
 const portable = useSerendipityPortableVoiceStore()
@@ -1939,7 +1945,6 @@ const portableLabel = computed(() => {
   if (portable.state === 'listening') return 'Listening · tap to send'
   if (portable.state === 'hearing') return 'Tap when you’re done'
   if (portable.state === 'transcribing') return 'Writing it down…'
-  if (portable.speaking) return 'Stop reply'
   if (chat.busy) return companionShortName.value + ' is thinking…'
   return 'Talk to ' + companionShortName.value
 })
@@ -1949,26 +1954,12 @@ const mainMicLabel = computed(() => {
     ? 'Connect microphone'
     : microphoneLabel.value
 })
-const companionKokoroVoice = computed(
-  () =>
-    profileCallVoice(
-      voiceProfiles.profileFor(
-        assistantVoiceSubject(isSabrina.value ? 'mature' : 'standard'),
-      ),
-    ) ?? 'af_heart',
-)
 let spokenTurn = false
 function togglePortable() {
-  if (!allowed.value) return
-  if (portable.speaking) {
-    portable.stopSpeaking()
-    return
-  }
-  void portable.toggle()
+  if (allowed.value) void portable.toggle()
 }
 async function talkFromDevice(text: string) {
   if (!allowed.value || chat.busy || chat.pending || chat.accepted) return
-  if (!voiceProfiles.loaded && !voiceProfiles.busy) void voiceProfiles.refresh()
   selectPanel('chat')
   chatQuestion.value = text
   spokenTurn = true
@@ -1994,6 +1985,7 @@ const popupTitles = {
 } as const
 type Popup = keyof typeof popupTitles
 const popup = ref<Popup | null>(null)
+const voicesFromPartners = ref(false)
 const namedConversation = ref<{
   projectSlug: string | null
   projectName: string | null
@@ -2020,6 +2012,7 @@ async function openPopup(next: Popup) {
     moreTools.value.open = false
   }
   if (!popupDialog.value?.open) returnToPartnerPicker = next === 'partners'
+  if (next === 'voices') voicesFromPartners.value = popup.value === 'partners'
   popup.value = next
   await nextTick()
   const dialog = popupDialog.value
@@ -2085,6 +2078,7 @@ function pickCompanion(mode: SerendipityChatMode) {
     if (chat.mode !== mode) return
   }
   friend.closeThread()
+  selectPanel('chat')
   closePopup()
 }
 
@@ -2178,10 +2172,14 @@ const stageArtStyle = computed(() => ({
   '--sr-inlay': artBackground('conversationInlay'),
   '--sr-deck': artBackground('controlDeck'),
 }))
-const chatModes = [
-  { mode: 'standard', label: 'Serendipity' },
-  { mode: 'mature', label: 'Sabrina Casanova' },
-] as const
+const companions = computed(() =>
+  companionCards(stageArt.images, chat.canUseMature).map((companion) => ({
+    ...companion,
+    disabled:
+      chat.mode !== companion.mode &&
+      (chat.busy || !!chat.pending || !!chat.accepted || chat.loading),
+  })),
+)
 
 function chooseChatMode(mode: SerendipityChatMode) {
   chat.selectMode(mode)
@@ -2191,15 +2189,6 @@ function chooseChatMode(mode: SerendipityChatMode) {
 }
 
 function speakChatReply(automatic = true) {
-  if (!voice.connected && portable.supported) {
-    if (
-      (!automatic || spokenTurn || replySpeech.preference.enabled) &&
-      chat.reply &&
-      activePanel.value === 'chat'
-    )
-      void portable.speak(chat.reply, companionKokoroVoice.value)
-    return
-  }
   const id = chat.replyId
   const account = user.user?.id
   const mode = chat.mode
@@ -2215,6 +2204,7 @@ function speakChatReply(automatic = true) {
       chat.replyId === id &&
       activePanel.value === 'chat',
     automatic,
+    spokenTurn,
   )
 }
 
@@ -2300,6 +2290,7 @@ async function submitChat() {
   const message =
     chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
   if (message) lastQuestion.value = message
+  if (spokenTurn || replySpeech.preference.enabled) replySpeech.prepareVoice()
   if (await chat.submit(chatQuestion.value)) {
     chatQuestion.value = ''
     speakChatReply()
@@ -2623,7 +2614,7 @@ function followWalkthrough() {
     chooseChatMode(stage.mode)
     if (chat.mode !== stage.mode) return
   }
-  if (stage.voice || stage.panel === 'voices') openCompanionVoice()
+  if (stage.voice || stage.panel === 'voices') openVoiceSettings()
   else if (stage.panel === 'effects') void openPopup('effects')
   else if (stage.panel) selectPanel(stage.panel)
   followedWalkthrough.value = walkthrough.key
@@ -2782,12 +2773,22 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 watch(
-  () => [activePanel.value, chat.replyId, voice.connected],
+  () => [activePanel.value, chat.replyId],
   () => {
-    if (activePanel.value !== 'chat' || !chat.replyId || !voice.connected)
-      replySpeech.cancel()
+    if (activePanel.value !== 'chat' || !chat.replyId) replySpeech.cancel()
   },
   { flush: 'sync' },
+)
+
+watch(
+  () => [route.query.companion, chat.loading, allowed.value],
+  () => {
+    const wanted = route.query.companion
+    if (!import.meta.client || !wanted || !allowed.value || chat.loading) return
+    pickCompanion(parseCompanionMode(wanted))
+    void navigateTo({ query: {} }, { replace: true })
+  },
+  { immediate: true },
 )
 
 const quickPhrases = [

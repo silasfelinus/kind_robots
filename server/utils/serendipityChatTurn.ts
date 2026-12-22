@@ -1,14 +1,28 @@
 import prisma from './prisma'
 import { getQueueControl, getTextLaneControl } from './queueControl'
-import { parseStoredTextJobRequest } from './textJobContract'
+import { parseStoredTextJobRequest, publicTextJob } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { chatWorkerWait } from '@/utils/serendipityWorkerWait'
 import type { ChatWait } from '@/utils/serendipityChatReceipt'
+import { withoutReasoning } from '@/utils/replyReasoning'
 import {
   SERENDIPITY_CHAT_PREFIX,
   SERENDIPITY_MATURE_CHAT_PREFIX,
   type SerendipityChatMode,
 } from '@/utils/serendipityChatPreset'
+
+/** A chat turn as the page sees it: the finished text holds the answer only,
+ * never the model's reasoning. */
+export function publicChatTurn(job: Parameters<typeof publicTextJob>[0]) {
+  const turn = publicTextJob(job)
+  const result = turn.result as { text?: unknown } | null
+  return typeof result?.text === 'string'
+    ? {
+        ...turn,
+        result: { ...result, text: withoutReasoning(result.text).trim() },
+      }
+    : turn
+}
 
 /** What the home computer's own reports say keeps it from answering chat. A
  * picture explains a quiet job loop, but not a computer that is away. */

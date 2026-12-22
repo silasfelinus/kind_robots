@@ -12,9 +12,9 @@ import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
 import {
   activeChatTurn,
   chatWaitReason,
+  publicChatTurn,
 } from '@/server/utils/serendipityChatTurn'
 import { readCompanionProgress } from '@/server/utils/companionTextProgress'
-import { publicTextJob } from '@/server/utils/textJobContract'
 import {
   SERENDIPITY_CHAT_PREFIX,
   SERENDIPITY_MATURE_CHAT_PREFIX,
@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       data: {
-        job: { ...publicTextJob(job), preview: readCompanionProgress(job) },
+        job: { ...publicChatTurn(job), preview: readCompanionProgress(job) },
         waitingOn: await chatWaitReason(job.status, job.model),
       },
     }

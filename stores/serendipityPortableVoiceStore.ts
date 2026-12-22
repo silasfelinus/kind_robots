@@ -11,6 +11,7 @@ import { useSerendipityMouthStore } from '@/stores/serendipityMouthStore'
 import {
   createCallSpeaker,
   type CallSpeaker,
+  type CallSpeakerState,
 } from '@/stores/helpers/chatCallSpeaker'
 import {
   createPortableRecognizer,
@@ -31,6 +32,8 @@ export const useSerendipityPortableVoiceStore = defineStore(
     const progress = ref(0)
     const message = ref('')
     const speaking = ref(false)
+    const voiceState = ref<CallSpeakerState>('idle')
+    const voiceProgress = ref(0)
     const speaker = shallowRef<CallSpeaker | null>(null)
     let recognizer: PortableRecognizer | null = null
     let stream: MediaStream | null = null
@@ -57,8 +60,12 @@ export const useSerendipityPortableVoiceStore = defineStore(
     function ensureSpeaker() {
       if (speaker.value) return speaker.value
       speaker.value = createCallSpeaker({
-        onState: () => {},
-        onProgress: () => {},
+        onState: (next) => {
+          voiceState.value = next
+        },
+        onProgress: (percent) => {
+          voiceProgress.value = percent
+        },
         onSpeaking: (next) => {
           speaking.value = next
         },
@@ -178,10 +185,23 @@ export const useSerendipityPortableVoiceStore = defineStore(
       else if (state.value === 'idle') await start()
     }
 
-    async function speak(text: string, voiceId: string) {
+    function unlockVoice() {
+      ensureSpeaker().unlock()
+    }
+
+    function prepareVoice() {
+      return ensureSpeaker().prepare()
+    }
+
+    async function speak(
+      text: string,
+      voiceId: string,
+      rate = 1,
+      onStarted?: () => void,
+    ) {
       const line = text.trim()
       if (!line) return
-      await ensureSpeaker().speak(line, voiceId)
+      await ensureSpeaker().speak(line, voiceId, rate, onStarted)
     }
 
     function stopSpeaking() {
@@ -200,11 +220,15 @@ export const useSerendipityPortableVoiceStore = defineStore(
       progress,
       message,
       speaking,
+      voiceState,
+      voiceProgress,
       busy,
       init,
       onHeard,
       toggle,
       cancel,
+      unlockVoice,
+      prepareVoice,
       speak,
       stopSpeaking,
       dispose,

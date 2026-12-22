@@ -15,6 +15,7 @@ import type { requireVoiceSettingUser } from './characterVoiceSettings'
 import { chatArtHold } from './chatArtHold'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
 import { historyMessages } from '@/utils/chatFriend'
 import {
@@ -35,7 +36,10 @@ import {
   pickupLine,
   type ChatCallEndReason,
 } from '@/utils/chatFriendCall'
-import { profileCallVoice } from '@/utils/characterVoiceProfile'
+import {
+  characterVoiceKey,
+  profileCallVoice,
+} from '@/utils/characterVoiceProfile'
 import { decodeVoiceSetting } from '@/utils/characterVoiceStorage'
 
 type ChatAuth = Awaited<ReturnType<typeof requireVoiceSettingUser>>
@@ -388,7 +392,7 @@ export async function ensureCallReplyJob(
         ...turns,
       ],
       format: 'text',
-      maxTokens: CHAT_CALL_TURN_TOKENS,
+      maxTokens: replyTokenBudget(model, CHAT_CALL_TURN_TOKENS),
       maxAttempts: 1,
       priority: CHAT_CALL_TURN_PRIORITY,
       deadlineAt: new Date(
@@ -467,8 +471,10 @@ export async function setCallVoice(thread: CallThread, voice: string) {
   return callVoiceFor(thread.partnerKey, voice)
 }
 
-/** The Kokoro voice saved on the partner's shared character voice profile. */
-export async function sharedCallVoice(thread: CallThread) {
+/** Whose voice settings a chat uses, or null for a partner without a slug. */
+export async function partnerVoiceSubject(
+  thread: Pick<CallThread, 'botId' | 'characterId'>,
+): Promise<{ kind: 'bot' | 'character'; id: string } | null> {
   const row = thread.botId
     ? await prisma.bot.findUnique({
         where: { id: thread.botId },
@@ -480,12 +486,20 @@ export async function sharedCallVoice(thread: CallThread) {
           select: { slug: true },
         })
       : null
-  if (!row?.slug) return null
+  return row?.slug
+    ? { kind: thread.botId ? 'bot' : 'character', id: row.slug }
+    : null
+}
+
+/** The Kokoro voice saved on the partner's shared character voice profile. */
+export async function sharedCallVoice(thread: CallThread) {
+  const subject = await partnerVoiceSubject(thread)
+  if (!subject) return null
   const setting = await prisma.characterVoiceSetting.findUnique({
     where: {
       userId_subjectKey: {
         userId: thread.userId,
-        subjectKey: (thread.botId ? 'bot:' : 'character:') + row.slug,
+        subjectKey: characterVoiceKey(subject),
       },
     },
     select: { subjectKey: true, revision: true, profileJson: true },

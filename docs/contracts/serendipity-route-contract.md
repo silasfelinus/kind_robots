@@ -242,9 +242,12 @@ A per-account browser preference stores only the mode; revoking eligibility or
 changing account clears the visible reply and stops following its receipt.
 
 Private chat uses the existing durable Ollama TextJob lane, not an arbitrary
-browser-selected model or a direct GPU call. Standard selects the exact
-verified active non-mature registered model configured by
-SERENDIPITY_STANDARD_MODEL, then TEXT_JOB_DEFAULT_OLLAMA_MODEL, then qwen3:4b.
+browser-selected model or a direct GPU call. Standard selects the first
+verified active non-mature registered model among SERENDIPITY_STANDARD_MODEL,
+TEXT_JOB_DEFAULT_OLLAMA_MODEL, qwen3:8b and qwen3:4b. The qwen3:4b tag is a
+thinking-only build that writes its reasoning into the reply, so it is used only
+when none of the others is registered. Reasoning is removed before a reply is
+shown, spoken or saved to partner memory.
 Mature selects the exact registered mature Ollama model configured by
 SERENDIPITY_MATURE_MODEL or the sole verified mature Ollama model if unambiguous.
 An absent, ambiguous, unregistered or misclassified model is unavailable;

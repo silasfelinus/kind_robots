@@ -34,7 +34,9 @@ export const useSerendipityStageArtStore = defineStore(
       loading.value = false
     }
 
-    async function load() {
+    async function load(
+      slots: readonly SerendipityStageSlot[] = SERENDIPITY_STAGE_SLOTS,
+    ) {
       clear()
       const actor = user.user?.id
       const token = user.token || user.user?.token
@@ -46,7 +48,7 @@ export const useSerendipityStageArtStore = defineStore(
       const current = () =>
         version === generation && user.user?.id === actor && allowed()
       try {
-        for (const slot of SERENDIPITY_STAGE_SLOTS) {
+        for (const slot of slots) {
           if (!current()) return
           if (slot === 'sabrina' && !mature()) continue
           try {

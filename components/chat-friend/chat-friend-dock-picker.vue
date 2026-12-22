@@ -20,17 +20,26 @@
       companion-name="Serendipity"
       :named-scope="named ? { projectSlug: null, projectName: null } : null"
       include-presets
+      :companions="companions"
       embedded
+      @companion="openCompanion"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
+import { useSerendipityStageArtStore } from '@/stores/serendipityStageArtStore'
 import { useUserStore } from '@/stores/userStore'
-import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
+import {
+  companionCards,
+  type ChatCompanionMode,
+} from '@/utils/chatFriendPartners'
 
 const user = useUserStore()
+const dock = useChatFriendDockStore()
+const stageArt = useSerendipityStageArtStore()
 const canUseMature = computed(
   () => user.showMature && !user.isMaturityRestricted,
 )
@@ -42,5 +51,19 @@ const mode = computed<ChatCompanionMode>(() =>
 
 watch(canUseMature, (allowed) => {
   if (!allowed) mature.value = false
+})
+
+const companions = computed(() =>
+  user.isAdmin ? companionCards(stageArt.images, canUseMature.value) : [],
+)
+
+async function openCompanion(companion: ChatCompanionMode) {
+  dock.close()
+  await navigateTo({ path: '/admin/serendipity', query: { companion } })
+}
+
+onMounted(() => {
+  if (user.isAdmin && !stageArt.images.serendipity && !stageArt.loading)
+    void stageArt.load(['serendipity', 'sabrina'])
 })
 </script>

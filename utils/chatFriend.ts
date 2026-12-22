@@ -5,6 +5,7 @@
 // statuses read from a reply's TextJob, the texting prompt, reply cleanup
 // with its expression tag, and the in-character "busy" lines shown while art
 // holds the GPU.
+import { withoutReasoning } from './replyReasoning'
 
 export const CHAT_FRIEND_JOB_PREFIX = 'chat-friend:'
 export const CHAT_FRIEND_MAX_TEXT = 1200
@@ -204,10 +205,7 @@ export function cleanReply(raw: string): {
   content: string
   expression: ChatExpression | null
 } {
-  let text = raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/^[\s\S]*<\/think>/i, '')
-    .trim()
+  let text = withoutReasoning(raw).trim()
   let expression: ChatExpression | null = null
   const tags = [...text.matchAll(/\[([A-Za-z_]{3,16})\]/g)]
   for (const tag of tags) {

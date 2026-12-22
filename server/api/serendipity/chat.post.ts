@@ -9,14 +9,15 @@ import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
+import { publicChatTurn } from '@/server/utils/serendipityChatTurn'
 import { SERENDIPITY_CHAT_WAIT_MS } from '@/utils/serendipityChatReceipt'
 import {
   parseTextJobEnqueue,
-  publicTextJob,
   textJobDefaultsFromEnv,
 } from '@/server/utils/textJobContract'
 import {
   chatPresetRequest,
+  replyTokenBudget,
   SERENDIPITY_CHAT_PREFIX,
   SERENDIPITY_CHAT_PRESETS,
 } from '@/utils/serendipityChatPreset'
@@ -55,7 +56,7 @@ export default defineEventHandler(async (event) => {
           { role: 'user', content: input.message },
         ],
         format: 'text',
-        maxTokens: 256,
+        maxTokens: replyTokenBudget(model, 256),
         maxAttempts: 1,
         priority: 100,
         deadlineAt: new Date(
@@ -118,7 +119,7 @@ export default defineEventHandler(async (event) => {
       { isolationLevel: 'Serializable' },
     )
     event.node.res.statusCode = created ? 201 : 200
-    return { success: true, data: { job: publicTextJob(job), created } }
+    return { success: true, data: { job: publicChatTurn(job), created } }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

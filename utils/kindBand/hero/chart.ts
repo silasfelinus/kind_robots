@@ -34,6 +34,8 @@ const GHOSTS: Record<HeroLevel, number> = { easy: 1, medium: 0.6, hard: 0.2 }
 
 /** Shortest wait between two strikes at each level, in beats. */
 const SPACING: Record<HeroLevel, number> = { easy: 2, medium: 1, hard: 0 }
+/** The same in a song that is meant to feel like too many. */
+const RUSH: Record<HeroLevel, number> = { easy: 1, medium: 0.5, hard: 0 }
 
 /** How strong a beat position is: the bar line first, then beats, then offbeats. */
 function weight(beat: number, beatsPerBar: number): number {
@@ -48,11 +50,13 @@ function thin(
   strikes: readonly SongStrike[],
   level: HeroLevel,
   beatsPerBar: number,
+  rush = false,
 ): SongStrike[] {
-  const gap = SPACING[level]
+  const gap = (rush ? RUSH : SPACING)[level]
   const kept: SongStrike[] = []
   for (const strike of strikes) {
-    if (level !== 'hard' && weight(strike.beat, beatsPerBar) === 0) continue
+    const offbeats = level === 'hard' || (rush && level === 'medium')
+    if (!offbeats && weight(strike.beat, beatsPerBar) === 0) continue
     const last = kept[kept.length - 1]
     if (last && strike.beat - (last.beat + last.length) < gap - 0.01) {
       const stronger =
@@ -82,7 +86,7 @@ export function chartForSong(
   const spoons = instrument === 'spoons' && !song.longRest
   const played = spoons
     ? spoonsPart(song, level)
-    : thin(ordered, level, song.beatsPerBar)
+    : thin(ordered, level, song.beatsPerBar, song.rush)
   const lanes = spoons
     ? played.map((strike) => strike.lane)
     : played.map((strike, i) => foldLane(strike.lane, level, i))

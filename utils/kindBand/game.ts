@@ -39,6 +39,8 @@ import { WebGLRenderer } from 'three'
 import { DEFAULT_SAVE } from './save'
 import type { KeptRecording, KindBandSave } from './save'
 
+export type KindBandShow = 'hero' | 'nam'
+
 export type KindBandHost = {
   stage: HTMLCanvasElement
   overlay: HTMLCanvasElement
@@ -49,6 +51,8 @@ export type KindBandHost = {
   pickFile(): void
   keepRecording(recording: KeptRecording): void
   forgetRecording(): void
+  /** Off to another show, or back to this one. */
+  visit(show: KindBandShow): void
   /** Read out by screen readers. */
   announce(text: string): void
 }
@@ -263,6 +267,7 @@ export class KindBandGame {
       speed,
       settings: { ...settings },
       best: { ...best },
+      nam: this.host.saved.nam,
     })
   }
   private lanes() {
@@ -320,6 +325,8 @@ export class KindBandGame {
     switch (verb) {
       case 'to-title':
         return this.go('title')
+      case 'visit':
+        return this.host.visit(value as KindBandShow)
       case 'to-setlist':
         this.leaveShow()
         return this.go('setlist')

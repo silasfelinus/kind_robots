@@ -10,14 +10,14 @@ import { bestKey } from './layout'
 import type { Rect, UiButton, UiLayout, UiState } from './layout'
 import { reviewFor } from './words'
 
-type Ctx = CanvasRenderingContext2D
+export type Ctx = CanvasRenderingContext2D
 
-const DISPLAY = 'Limelight, "Limelight Fallback", Georgia, serif'
-const TEXT =
+export const DISPLAY = 'Limelight, "Limelight Fallback", Georgia, serif'
+export const TEXT =
   '"Josefin Sans", "Avenir Next", Futura, "Century Gothic", sans-serif'
-const CREAM = '#fff3dc'
-const SOFT = 'rgba(255, 236, 205, 0.74)'
-const GOLD = '#f2c063'
+export const CREAM = '#fff3dc'
+export const SOFT = 'rgba(255, 236, 205, 0.74)'
+export const GOLD = '#f2c063'
 
 export type HudPop = {
   text: string
@@ -82,7 +82,7 @@ export function starPath(c: Ctx, x: number, y: number, r: number, points = 5) {
   c.closePath()
 }
 
-function gold(c: Ctx, y: number, h: number, bright = 1): CanvasGradient {
+export function gold(c: Ctx, y: number, h: number, bright = 1): CanvasGradient {
   const g = c.createLinearGradient(0, y, 0, y + h)
   g.addColorStop(0, '#fff6d8')
   g.addColorStop(0.42, bright > 0.5 ? '#f6c866' : '#d9a548')
@@ -93,7 +93,7 @@ function gold(c: Ctx, y: number, h: number, bright = 1): CanvasGradient {
 }
 
 /** Sets the largest size up to `size` that fits `width`; returns it. */
-function fit(
+export function fit(
   c: Ctx,
   text: string,
   family: string,
@@ -109,7 +109,7 @@ function fit(
   return next
 }
 
-function say(
+export function say(
   c: Ctx,
   text: string,
   x: number,
@@ -145,7 +145,7 @@ function say(
   return used
 }
 
-function wrap(c: Ctx, text: string, width: number): string[] {
+export function wrap(c: Ctx, text: string, width: number): string[] {
   const lines: string[] = []
   let line = ''
   for (const word of text.split(' ')) {
@@ -159,7 +159,7 @@ function wrap(c: Ctx, text: string, width: number): string[] {
   return lines
 }
 
-function paragraph(
+export function paragraph(
   c: Ctx,
   text: string,
   x: number,
@@ -191,7 +191,7 @@ function paragraph(
 }
 
 /** A box with deco corners cut in. */
-function plate(c: Ctx, { x, y, w, h }: Rect, cut: number) {
+export function plate(c: Ctx, { x, y, w, h }: Rect, cut: number) {
   c.beginPath()
   c.moveTo(x + cut, y)
   c.lineTo(x + w - cut, y)
@@ -204,7 +204,7 @@ function plate(c: Ctx, { x, y, w, h }: Rect, cut: number) {
   c.closePath()
 }
 
-function panel(c: Ctx, rect: Rect, unit: number) {
+export function panel(c: Ctx, rect: Rect, unit: number) {
   c.save()
   c.shadowColor = 'rgba(0,0,0,0.75)'
   c.shadowBlur = unit * 2.4
@@ -344,7 +344,13 @@ function iconFor(c: Ctx, button: UiButton, color: string) {
   }
 }
 
-function drawButton(c: Ctx, button: UiButton, input: PaintInput) {
+export type ButtonLight = {
+  layout: Pick<UiLayout, 'unit'>
+  time: number
+  hover: string
+}
+
+export function drawButton(c: Ctx, button: UiButton, input: ButtonLight) {
   const { unit } = input.layout
   const hot = input.hover === button.id && !button.disabled
   const cut = unit * 0.42
@@ -501,7 +507,7 @@ export function marquee(
   return used
 }
 
-function rule(c: Ctx, x: number, y: number, w: number, unit: number) {
+export function rule(c: Ctx, x: number, y: number, w: number, unit: number) {
   const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0)
   g.addColorStop(0, 'rgba(242,192,99,0)')
   g.addColorStop(0.5, GOLD)
@@ -722,7 +728,7 @@ function drawRecording(c: Ctx, input: PaintInput) {
     )
 }
 
-function bar(
+export function bar(
   c: Ctx,
   rect: Rect,
   value: number,

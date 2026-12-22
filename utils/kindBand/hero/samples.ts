@@ -276,7 +276,42 @@ export const DRUM_SAMPLES = {
       }),
     )
   },
+  /** The big drum at the back, struck with something like regret. */
+  gran: (rate: number) => {
+    const skin = noise(15)
+    const soft = lowpass(rate, 240)
+    let phase = 0
+    return normalise(
+      make(rate, 1.5, (t) => {
+        phase += (2 * Math.PI * (39 + 30 * Math.exp(-t * 22))) / rate
+        return Math.tanh(
+          1.6 * Math.sin(phase) * Math.exp(-t * 3.6) * Math.min(1, t * 400) +
+            soft(skin()) * 2.4 * Math.exp(-t * 26),
+        )
+      }),
+    )
+  },
+  /** One cannon, outdoors, for people who ask for cannon. */
+  cannon: (rate: number) => {
+    const powder = noise(19)
+    const roll = lowpass(rate, 130)
+    const mouth = lowpass(rate, 1500)
+    let phase = 0
+    return normalise(
+      make(rate, 2.8, (t) => {
+        const n = powder()
+        phase += (2 * Math.PI * (30 + 74 * Math.exp(-t * 11))) / rate
+        return Math.tanh(
+          2.1 * Math.sin(phase) * Math.exp(-t * 3) * Math.min(1, t * 500) +
+            mouth(n) * 2.6 * Math.exp(-t * 11) +
+            roll(n) * 5 * Math.exp(-t * 1.35),
+        )
+      }),
+    )
+  },
 } as const
+
+export const BELL_HZ = 311.13
 
 /** Kettledrum tuned to 110 Hz; the player shifts it. */
 export function timpaniSamples(rate: number): Float32Array {
@@ -298,6 +333,31 @@ export function timpaniSamples(rate: number): Float32Array {
           Math.sin(2 * Math.PI * 110 * ratio * t) *
           Math.exp(-t / (decay / 2.4))
       return sum * Math.min(1, t * 500)
+    }),
+  )
+}
+
+/** A tower bell tuned to E flat; the player shifts it. The minor third is what makes it a bell. */
+export function bellSamples(rate: number): Float32Array {
+  const partials = [
+    [0.5, 0.45, 4],
+    [1, 1, 3],
+    [1.19, 0.55, 2.2],
+    [1.5, 0.3, 1.5],
+    [2, 0.7, 1.7],
+    [2.52, 0.3, 0.9],
+    [3.01, 0.24, 0.7],
+    [4.1, 0.18, 0.4],
+  ] as const
+  return normalise(
+    make(rate, 4, (t) => {
+      let sum = 0
+      for (const [ratio, level, decay] of partials)
+        sum +=
+          level *
+          Math.sin(2 * Math.PI * BELL_HZ * ratio * t) *
+          Math.exp(-t / (decay * 0.5))
+      return sum * Math.min(1, t * 900)
     }),
   )
 }

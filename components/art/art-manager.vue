@@ -133,92 +133,69 @@
           class="flex min-h-0 flex-1 flex-col gap-2 p-2"
           data-testid="combined-queue-view"
         >
-          <section
-            class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
-            :class="queuePanels.text ? 'min-h-0 flex-[2]' : 'shrink-0'"
-            aria-label="Text queue"
-            data-testid="text-queue-panel"
+          <div
+            v-if="hasMounted && userStore.isAdmin"
+            class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-base-300 bg-base-100 p-2"
           >
-            <header
-              class="flex shrink-0 items-center gap-2 px-3 py-2"
-              :class="{ 'border-b border-base-300': queuePanels.text }"
+            <div
+              class="flex flex-wrap items-center gap-1"
+              role="group"
+              aria-label="Visible queue panels"
             >
               <button
+                v-for="panel in QUEUE_VIEW_PANELS"
+                :key="panel.key"
                 type="button"
-                class="flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left"
-                :aria-expanded="queuePanels.text"
-                aria-controls="text-queue-body"
-                data-testid="text-queue-toggle"
-                @click="toggleQueuePanel('text')"
+                class="btn btn-xs min-h-8 rounded-full px-3"
+                :class="queuePanels[panel.key] ? 'btn-primary' : 'btn-outline'"
+                :aria-pressed="queuePanels[panel.key]"
+                :data-testid="`${panel.key}-queue-toggle`"
+                @click="toggleQueuePanel(panel.key)"
               >
-                <icon
-                  name="kind-icon:chevron-down"
-                  class="kr-icon-4 shrink-0 transition-transform"
-                  :class="{ '-rotate-90': !queuePanels.text }"
-                />
-                <icon name="kind-icon:chat" class="kr-icon-4 shrink-0" />
-                <h2 class="text-sm font-bold">Text queue</h2>
-                <span
-                  v-for="chip in textQueueChips"
-                  :key="chip.label"
-                  class="badge badge-sm gap-1"
-                  :class="chip.class"
-                >
-                  {{ chip.value }} {{ chip.label }}
-                </span>
+                {{ panel.label }}
               </button>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              role="group"
+              aria-label="Queue panel sizes"
+            >
+              <label
+                v-for="size in queueSizeControls"
+                :key="size.key"
+                class="flex items-center gap-1.5 text-xs font-medium"
+              >
+                {{ size.label }}
+                <input
+                  type="range"
+                  class="range range-primary range-xs w-16 sm:w-20"
+                  :min="QUEUE_PANEL_SIZES[size.key].min"
+                  :max="QUEUE_PANEL_SIZES[size.key].max"
+                  :value="queuePanelSizes[size.key]"
+                  :disabled="size.disabled"
+                  :aria-valuetext="`${queuePanelSizes[size.key]} percent`"
+                  @input="setPanelSize(size.key, $event)"
+                />
+                <span aria-hidden="true" class="w-8 tabular-nums"
+                  >{{ queuePanelSizes[size.key] }}%</span
+                >
+              </label>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs min-h-8"
+                @click="artJobStore.resetQueueLayout()"
+              >
+                Reset layout
+              </button>
+            </div>
+            <div class="ml-auto flex flex-wrap items-center gap-1">
               <NuxtLink
                 to="/admin/text-manager"
                 class="btn btn-ghost btn-xs shrink-0 rounded-xl"
                 data-testid="open-text-manager"
               >
-                <icon name="kind-icon:pen" class="kr-icon-3" />
                 Text Manager
               </NuxtLink>
-            </header>
-            <div
-              v-show="queuePanels.text"
-              id="text-queue-body"
-              class="flex min-h-0 flex-1 flex-col"
-            >
-              <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-            </div>
-          </section>
-
-          <section
-            class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
-            :class="queuePanels.art ? 'min-h-0 flex-[3]' : 'shrink-0'"
-            aria-label="Art queue"
-            data-testid="art-queue-panel"
-          >
-            <header
-              class="flex shrink-0 items-center gap-2 px-3 py-2"
-              :class="{ 'border-b border-base-300': queuePanels.art }"
-            >
-              <button
-                type="button"
-                class="flex min-w-0 flex-1 items-center gap-2 rounded-xl text-left"
-                :aria-expanded="queuePanels.art"
-                aria-controls="art-queue-body"
-                data-testid="art-queue-toggle"
-                @click="toggleQueuePanel('art')"
-              >
-                <icon
-                  name="kind-icon:chevron-down"
-                  class="kr-icon-4 shrink-0 transition-transform"
-                  :class="{ '-rotate-90': !queuePanels.art }"
-                />
-                <icon name="kind-icon:image" class="kr-icon-4 shrink-0" />
-                <h2 class="text-sm font-bold">Art queue</h2>
-                <span
-                  v-for="chip in artQueueChips"
-                  :key="chip.label"
-                  class="badge badge-sm gap-1"
-                  :class="chip.class"
-                >
-                  {{ chip.value }} {{ chip.label }}
-                </span>
-              </button>
               <NuxtLink
                 to="/art"
                 class="btn btn-primary btn-xs shrink-0 rounded-xl"
@@ -226,16 +203,69 @@
               >
                 New art job
               </NuxtLink>
-            </header>
-            <div
-              v-show="queuePanels.art"
-              id="art-queue-body"
-              class="flex min-h-0 flex-1 flex-col"
-            >
-              <artjob-failed-page-requeue class="shrink-0" />
-              <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
             </div>
+          </div>
+
+          <section
+            v-show="queuePanels.text"
+            class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
+            :style="{ flex: `${queuePanelSizes.textHeight} 1 0%` }"
+            aria-label="Text queue"
+            data-testid="text-queue-panel"
+          >
+            <h2
+              class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-sm font-bold"
+            >
+              Text queue
+              <span
+                v-for="chip in textQueueChips"
+                :key="chip.label"
+                class="badge badge-sm gap-1"
+                :class="chip.class"
+              >
+                {{ chip.value }} {{ chip.label }}
+              </span>
+            </h2>
+            <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
           </section>
+
+          <section
+            v-show="showArtWorkspace || !userStore.isAdmin"
+            class="art-queue-workspace flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
+            :style="{ flex: `${100 - queuePanelSizes.textHeight} 1 0%` }"
+            aria-label="Art queue"
+            data-testid="art-queue-panel"
+          >
+            <h2
+              class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-sm font-bold"
+            >
+              Art queue
+              <span
+                v-for="chip in artQueueChips"
+                :key="chip.label"
+                class="badge badge-sm gap-1"
+                :class="chip.class"
+              >
+                {{ chip.value }} {{ chip.label }}
+              </span>
+            </h2>
+            <artjob-failed-page-requeue v-show="showArt" class="shrink-0" />
+            <artjob-queue-browser
+              v-if="hasMounted"
+              class="min-h-0 flex-1 overflow-hidden"
+            />
+          </section>
+          <p
+            v-if="
+              hasMounted &&
+              userStore.isAdmin &&
+              !queuePanels.text &&
+              !showArtWorkspace
+            "
+            class="kr-note p-3 text-sm"
+          >
+            All panels are hidden. Pick a panel above to show it again.
+          </p>
         </div>
 
         <div
@@ -301,6 +331,7 @@ import { useNavStore } from '@/stores/navStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useTextJobStore } from '@/stores/textJobStore'
 import { useUserStore } from '@/stores/userStore'
+import { QUEUE_PANEL_SIZES, type QueuePanelSize } from '@/utils/artQueueLayout'
 import { querySelectionId } from '@/utils/routeSelection'
 
 type ArtTab =
@@ -331,7 +362,45 @@ const textJobStore = useTextJobStore()
 const userStore = useUserStore()
 const route = useRoute()
 const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>('images')
+const QUEUE_VIEW_PANELS = [
+  { key: 'text', label: 'Text' },
+  { key: 'art', label: 'Art' },
+  { key: 'active', label: 'Active' },
+  { key: 'groups', label: 'Groups' },
+  { key: 'finished', label: 'Finished' },
+] as const satisfies Array<{ key: QueuePanel; label: string }>
 const queuePanels = computed(() => artJobStore.queuePanels)
+const queuePanelSizes = computed(() => artJobStore.queuePanelSizes)
+const showArt = computed(
+  () => queuePanels.value.art || artJobStore.focusedJobId !== null,
+)
+const hasArtRows = computed(
+  () => showArt.value || queuePanels.value.active || queuePanels.value.groups,
+)
+const showArtWorkspace = computed(
+  () => hasArtRows.value || queuePanels.value.finished,
+)
+const queueSizeControls = computed<
+  Array<{ key: QueuePanelSize; label: string; disabled: boolean }>
+>(() => [
+  {
+    key: 'textHeight',
+    label: 'Text height',
+    disabled: !queuePanels.value.text || !showArtWorkspace.value,
+  },
+  {
+    key: 'finishedWidth',
+    label: 'Finished width (wide screens)',
+    disabled: !queuePanels.value.finished || !hasArtRows.value,
+  },
+])
+
+function setPanelSize(key: QueuePanelSize, event: Event): void {
+  artJobStore.setQueuePanelSize(
+    key,
+    Number((event.target as HTMLInputElement).value),
+  )
+}
 
 function toggleQueuePanel(panel: QueuePanel): void {
   artJobStore.setQueuePanelOpen(panel, !artJobStore.queuePanels[panel])
@@ -555,18 +624,26 @@ async function syncArtFromRoute(): Promise<void> {
   await artStore.selectArtImage(id)
 }
 
-onMounted(async () => {
-  hasMounted.value = true
-  artJobStore.loadQueuePanels()
+function openLinkedQueuePanel(): void {
   if (route.query.lane === 'text') {
     artJobStore.setQueuePanelOpen('text', true, { persist: false })
   }
+  if (String(route.query.status).toUpperCase() === 'DONE') {
+    artJobStore.setQueuePanelOpen('finished', true, { persist: false })
+  }
+}
+
+onMounted(async () => {
+  artJobStore.loadQueuePanels()
+  openLinkedQueuePanel()
+  hasMounted.value = true
   document.addEventListener('visibilitychange', handleVisibilityChange)
   if (shouldLoadManagerData.value) {
     await loadManagerData()
   }
   await syncArtFromRoute()
 
+  watch(() => [route.query.lane, route.query.status], openLinkedQueuePanel)
   watch(
     () => [route.query.artId, route.query.art],
     () => {
@@ -584,6 +661,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.art-queue-workspace {
+  container-type: inline-size;
+}
+
 .art-bar {
   display: flex;
   flex: 1 1 auto;

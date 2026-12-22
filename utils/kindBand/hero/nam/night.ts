@@ -8,13 +8,22 @@ import { HeroRun } from '../run'
 import type { StrikeOutcome } from '../run'
 import { WINDOWS } from '../scoring'
 import type { HeroSong } from '../songs'
-import { beatTime } from '../tempo'
-import { mark } from './landmarks'
-import type { Landmark } from './landmarks'
+import type { HallCues } from './hall'
+import { Timing, mark } from './landmarks'
+import type { Landmark, Marks, NamAct } from './landmarks'
 import { NAM_SONGS } from './music'
 
 export type NamPlace =
-  'hall' | 'quiet' | 'treeline' | 'marsh' | 'village' | 'dark' | 'finale'
+  | 'hall'
+  | 'quiet'
+  | 'treeline'
+  | 'marsh'
+  | 'village'
+  | 'dark'
+  | 'finale'
+  /** Backstage, before; and the empty hall, after. */
+  | 'backstage'
+  | 'afterwards'
 
 export type BodyMove = 'duck' | 'left' | 'right' | 'under'
 
@@ -28,7 +37,7 @@ export type BodyCue = {
 }
 
 export type Movement = {
-  id: string
+  id: NamAct
   song: HeroSong
   /** Said on the programme and as the scene opens. */
   place: string
@@ -38,9 +47,30 @@ export type Movement = {
   glimpses: readonly { beat: number; place: NamPlace }[]
   /** Where something lands: beat, how far left or right, how near, 0 to 1. */
   blasts: readonly { beat: number; side: number; near: number }[]
+  /** Lights that go up and hang there. */
+  flares?: readonly number[]
+  /**
+   * The lights of the place itself: how far up, or what the hall is to do, and
+   * how many beats it takes over it.
+   */
+  lights?: readonly {
+    beat: number
+    beats: number
+    house?: number
+    hall?: HallCues
+  }[]
 }
 
-const song = (id: string) => NAM_SONGS.find((s) => s.id === id)!
+/** What is known about a recording that does not keep the written time. */
+export type Reading = {
+  /** Seconds from its start to each landmark. */
+  marks?: Marks
+  /** Seconds until it is over. */
+  length?: number
+  chart?: HeroChart
+}
+
+const song = (id: NamAct) => NAM_SONGS.find((s) => s.id === `nam-${id}`)!
 const cue = (
   beat: number,
   move: BodyMove,
@@ -65,7 +95,7 @@ const last = (name: Landmark<'finale'>, bars = 0, beats = 0) =>
 export const MOVEMENTS: readonly Movement[] = [
   {
     id: 'debut',
-    song: song('nam-debut'),
+    song: song('debut'),
     place: 'Carnegie Hall, tonight',
     places: [{ beat: 0, place: 'hall' }],
     cues: [],
@@ -75,10 +105,15 @@ export const MOVEMENTS: readonly Movement[] = [
       { beat: mark('debut', 'wrong-drum', 1), place: 'quiet' },
     ],
     blasts: [],
+    lights: [
+      { beat: mark('debut', 'hymn-2'), hall: { ring: 1 }, beats: 4 },
+      { beat: mark('debut', 'hymn-4'), hall: { mist: 1 }, beats: 16 },
+      { beat: mark('debut', 'wrong-drum'), hall: { house: 1 }, beats: 8 },
+    ],
   },
   {
     id: 'quiet',
-    song: song('nam-quiet'),
+    song: song('quiet'),
     place: 'Somewhere in 1968',
     places: [
       { beat: 0, place: 'quiet' },
@@ -130,7 +165,7 @@ export const MOVEMENTS: readonly Movement[] = [
   },
   {
     id: 'marsh',
-    song: song('nam-marsh'),
+    song: song('marsh'),
     place: 'The marsh, later that night',
     places: [{ beat: 0, place: 'marsh' }],
     cues: [
@@ -151,15 +186,16 @@ export const MOVEMENTS: readonly Movement[] = [
       { beat: lake('turn'), place: 'hall' },
       { beat: lake('turn-b'), place: 'hall' },
     ],
+    // All of them only light on the clouds; at the end nothing moves at all.
     blasts: [
       blast(lake('flood-1'), -0.7, 0.1),
+      blast(lake('flood-1', 2), 0.6, 0.15),
       blast(lake('climb-2b'), 0.8, 0.12),
-      blast(lake('still'), 0.6, 0.15),
     ],
   },
   {
     id: 'village',
-    song: song('nam-village'),
+    song: song('village'),
     place: 'The village',
     places: [{ beat: 0, place: 'village' }],
     cues: [
@@ -198,9 +234,11 @@ export const MOVEMENTS: readonly Movement[] = [
       { beat: fire('verdict-2'), place: 'hall' },
     ],
     blasts: [
+      // Four blows, four roofs.
       blast(fire('hammer-1'), 0.7, 0.7),
       blast(fire('hammer-1', 1), -0.8, 0.6),
       blast(fire('hammer-1', 2), 0.9, 0.5),
+      blast(fire('hammer-1', 3), -0.4, 0.45),
       blast(fire('wrath-1b'), -0.9, 0.5),
       blast(fire('wrath-1b', 4), 0.8, 0.55),
       blast(fire('verdict-1'), -0.7, 0.6),
@@ -213,10 +251,11 @@ export const MOVEMENTS: readonly Movement[] = [
       blast(fire('hammer-3', 1), -0.5, 0.9),
       blast(fire('hammer-3', 2), 0.6, 1),
     ],
+    lights: [{ beat: fire('last-chord'), house: 0, beats: 1 }],
   },
   {
     id: 'perimeter',
-    song: song('nam-perimeter'),
+    song: song('perimeter'),
     place: 'The edge of the light',
     places: [{ beat: 0, place: 'dark' }],
     cues: [
@@ -245,10 +284,23 @@ export const MOVEMENTS: readonly Movement[] = [
       blast(dark('ride-2b', 4), -0.5, 0.3),
       blast(dark('press'), 0.3, 0.35),
     ],
+    // One to a phrase, and the last goes out over nothing.
+    flares: [
+      dark('gallop', 1),
+      dark('ride-1', 1),
+      dark('ride-1', 4),
+      dark('gallop-b', 1),
+      dark('ride-2', 1),
+      dark('ride-2', 5),
+      dark('ride-2b', 1),
+      dark('ride-2b', 5),
+      dark('press', 1),
+    ],
+    lights: [{ beat: dark('stop'), house: 0.5, beats: 6 }],
   },
   {
     id: 'finale',
-    song: song('nam-finale'),
+    song: song('finale'),
     place: 'Carnegie Hall, and everywhere else',
     places: [
       { beat: 0, place: 'finale' },
@@ -281,11 +333,17 @@ export const MOVEMENTS: readonly Movement[] = [
       ...[0, 1, 2, 3, 4, 5, 6, 7].map((bar, i) =>
         blast(last('charge-2', bar), i % 2 ? 0.9 : -0.9, 0.6),
       ),
-      ...[0, 1, 2, 3, 4, 5].map((i) =>
-        blast(last('cannons', 0, i * 2), i % 2 ? 0.7 : -0.7, 0.9),
+      // Spaced, and then the quick last four.
+      ...[0, 2, 4, 6, 8, 10, 12, 13, 14, 15].map((beats, i) =>
+        blast(last('cannons', 0, beats), i % 2 ? 0.7 : -0.7, 0.9),
       ),
       blast(last('final-1'), -0.4, 1),
       blast(last('final-2'), 0.4, 1),
+    ],
+    // The hall comes up through the village, and its fires are chandeliers.
+    lights: [
+      { beat: last('stair'), hall: { rise: 1 }, beats: 30 },
+      { beat: last('bells-2b'), hall: { gold: 1 }, beats: 20 },
     ],
   },
 ]
@@ -334,7 +392,10 @@ const suits = (move: BodyMove, pose: Pose) =>
 /** One movement being played: the notes, the body and the nerve. */
 export class NightRun {
   readonly movement: Movement
+  readonly timing: Timing
   readonly chart: HeroChart
+  /** Seconds the music lasts. */
+  readonly length: number
   readonly run: HeroRun
   readonly cues: TimedCue[]
   /** How steady he is, 0 to 1. It never ends the song; it only gets darker. */
@@ -346,13 +407,21 @@ export class NightRun {
   played = false
   private lastExtra = Number.NEGATIVE_INFINITY
   private readonly rings: number[]
+  private readonly last: number
 
-  constructor(movement: Movement, level: HeroLevel, speed = 1) {
+  constructor(
+    movement: Movement,
+    level: HeroLevel,
+    speed = 1,
+    { marks, length, chart }: Reading = {},
+  ) {
+    const { song } = movement
     this.movement = movement
-    this.chart = chartForSong(movement.song, level, speed, 'triangle')
+    this.timing = new Timing(song, movement.id, marks)
+    const seconds = (beat: number) => this.timing.at(beat) / speed
+    this.length = length ?? seconds(song.beats)
+    this.chart = chart ?? this.written(level, speed)
     this.run = new HeroRun(this.chart)
-    const seconds = (beat: number) =>
-      beatTime(movement.song.tempo, beat) / speed
     this.cues = movement.cues
       .filter((c) => RANK[c.from ?? 'easy'] <= RANK[level])
       .map((c) => ({
@@ -364,6 +433,36 @@ export class NightRun {
     this.rings = movement.blasts
       .filter((blast) => blast.near >= RINGS_IT)
       .map((blast) => seconds(blast.beat))
+    this.last = movement.id === 'finale' ? this.chart.notes.length - 1 : -1
+  }
+  /** The written part, wherever the recording has put its beats. */
+  private written(level: HeroLevel, speed: number): HeroChart {
+    const chart = chartForSong(this.movement.song, level, speed, 'triangle')
+    const heard = (time: number) => this.timing.heard(time * speed) / speed
+    return {
+      ...chart,
+      duration: this.length,
+      notes: chart.notes.map((note) => ({
+        ...note,
+        time: heard(note.time),
+        roll: note.roll && heard(note.time + note.roll) - heard(note.time),
+      })),
+    }
+  }
+
+  /** The very last ting of the night waits for him: when it is due, if it does. */
+  get waits(): number | null {
+    return this.last < 0 || this.run.judged[this.last]
+      ? null
+      : this.chart.notes[this.last]!.time
+  }
+  /** He never struck it, so it settles on its stand and rings by itself. */
+  ringLast(): NightEvent | null {
+    const { waits } = this
+    if (waits === null) return null
+    const { lane } = this.chart.notes[this.last]!
+    this.run.strike(lane, waits)
+    return { kind: 'helped', lane }
   }
 
   /** Whether tings nobody wrote down are worth having here. */
@@ -380,8 +479,9 @@ export class NightRun {
     return null
   }
 
-  tick(at: number, pose: Pose): { missed: number[]; events: NightEvent[] } {
+  tick(now: number, pose: Pose): { missed: number[]; events: NightEvent[] } {
     const events: NightEvent[] = []
+    const at = Math.min(now, this.waits ?? now)
     while (this.rings.length && at > this.rings[0]! + WINDOWS.perfect) {
       const time = this.rings.shift()!
       const note = this.chart.notes.findIndex(
@@ -419,8 +519,13 @@ export class NightRun {
     return { missed, events }
   }
 
-  strike(lane: number, at: number): NightStrike {
+  strike(side: number, now: number): NightStrike {
     this.played = true
+    const { waits } = this
+    // Any side will do for the last one, whenever he is ready.
+    const ready = waits !== null && now >= waits - WINDOWS.good
+    const lane = ready ? this.chart.notes[this.last]!.lane : side
+    const at = ready ? Math.min(now, waits) : now
     const { combo } = this.run.tally
     const outcome = this.run.strike(lane, at)
     if (outcome.kind === 'stray' && this.wild) {

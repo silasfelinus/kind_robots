@@ -28,6 +28,8 @@ const SIDES = [
 const GOLDEN = new THREE.Color(1.6, 1.1, 0.35)
 const ROUND_TONE: Record<NamPlace, number> = {
   hall: 0xffd27a,
+  backstage: 0xffd27a,
+  afterwards: 0xffd27a,
   quiet: 0x9dffb0,
   treeline: 0x8dffa6,
   marsh: 0x9dffb0,

@@ -1,6 +1,7 @@
 // What Kind Band remembers between visits.
 import type { HeroInstrumentId, HeroLevel } from './hero/instruments'
 import type { FoundBeats } from './hero/beats'
+import type { SceneId } from './hero/nam/scenes'
 import type { SettingsView } from './ui/layout'
 
 export type KindBandSave = {
@@ -20,6 +21,8 @@ export type NamSave = {
   voice: 'full' | 'device' | 'captions'
   /** The note before the first night has been read. */
   read: boolean
+  /** Scenes between the acts seen to the end, which may be skipped now. */
+  heard?: SceneId[]
   /** How many times it has been started, for lines with more than one take. */
   nights?: number
 }

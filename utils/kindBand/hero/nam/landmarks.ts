@@ -1,6 +1,9 @@
 // The named moments of the night. The score is laid out on them, and scenes,
 // words, blows and lights hang from them by name, so an act can grow a passage
-// without anything else having to count bars. Pure.
+// without anything else having to count bars, and a recording that keeps its
+// own time only has to say when each one comes. Pure.
+import type { HeroSong } from '../songs'
+import { beatTime, timeBeat } from '../tempo'
 
 /** Beats in a bar; everything but the Valkyries is in four. */
 const METRE = { perimeter: 3 } as Record<string, number | undefined>
@@ -103,4 +106,78 @@ export function mark<A extends NamAct>(
 ): number {
   const bar = (LANDMARK_BARS[act] as Record<Landmark<A>, number>)[name]
   return (bar + bars) * (METRE[act] ?? 4) + beats
+}
+
+/** Seconds from the start of a recording, by landmark. */
+export type Marks = Readonly<Record<string, number>>
+
+type Stretch = {
+  /** Seconds as written, and as they come in the recording. */
+  written: number
+  real: number
+  /** Recorded seconds for each written one, until the next landmark. */
+  rate: number
+}
+
+/**
+ * When each written beat is heard. Without marks that is the tempo map; with
+ * them, each passage is drawn out or in between the landmarks that bound it.
+ * A landmark the recording has no time for is placed from the one before.
+ */
+export class Timing {
+  readonly song: HeroSong
+  /** Landmarks the recording did not give a time for. */
+  readonly missing: readonly string[]
+  private readonly stretches: Stretch[]
+
+  constructor(song: HeroSong, act: NamAct, marks?: Marks) {
+    this.song = song
+    const bars: Readonly<Record<string, number>> = LANDMARK_BARS[act]
+    const names = Object.keys(bars)
+    const written = (name: string) =>
+      beatTime(song.tempo, bars[name]! * (METRE[act] ?? 4))
+    const known = marks ? names.filter((name) => name in marks) : []
+    this.missing = marks ? names.filter((name) => !(name in marks)) : []
+    this.stretches = known.map((name, i) => {
+      const from = written(name)
+      const real = marks![name]!
+      const next = known[i + 1]
+      const rate =
+        next === undefined ? 1 : (marks![next]! - real) / (written(next) - from)
+      if (!(rate > 0))
+        throw new Error(`${song.id}: ${name} is not before what follows it`)
+      return { written: from, real, rate }
+    })
+  }
+
+  /** From seconds as written to seconds as heard. */
+  heard(seconds: number): number {
+    const { stretches } = this
+    if (!stretches.length) return seconds
+    let at = stretches[0]!
+    for (const stretch of stretches)
+      if (seconds >= stretch.written) at = stretch
+    const past = seconds - at.written
+    return at.real + past * (past < 0 ? 1 : at.rate)
+  }
+  /** The second a written beat is heard. */
+  at(beat: number): number {
+    return this.heard(beatTime(this.song.tempo, beat))
+  }
+  /** The written beat sounding at `time`. */
+  beat(time: number): number {
+    const { stretches } = this
+    let seconds = time
+    if (stretches.length) {
+      let i = 0
+      while (stretches[i + 1] && time >= stretches[i + 1]!.real) i++
+      const at = stretches[i]!
+      const past = time - at.real
+      seconds = Math.min(
+        at.written + past / (past < 0 ? 1 : at.rate),
+        stretches[i + 1]?.written ?? Infinity,
+      )
+    }
+    return timeBeat(this.song.tempo, seconds)
+  }
 }

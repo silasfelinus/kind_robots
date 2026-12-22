@@ -119,9 +119,16 @@ export const RISE_GLSL = /* glsl */ `
   }`
 
 /** The older hall, made in code, has no curtain and no bare bulb: it is only darker. */
-export const plainLight = (place: string, cues: HallCues) =>
-  place === 'backstage'
-    ? 0.04 + 0.96 * (cues.curtain ?? 0)
-    : place === 'afterwards'
-      ? 0.12
-      : 1
+export const plainLight = (place: string, cues: HallCues) => {
+  const { curtain = 0, gap = 0, ring = 0, house = 0, bulb = 1 } = cues
+  if (place === 'backstage')
+    return 0.04 + 0.08 * gap * (1 - curtain) + 0.96 * curtain
+  if (place === 'afterwards') return 0.16 * bulb
+  return place === 'hall' ? (1 - 0.14 * ring) * (1 - 0.55 * house) : 1
+}
+/** How each place is found, before the show has called anything. */
+export const HALL_OPENS: Partial<Record<string, HallCues>> = {
+  backstage: { lamp: 0, gap: 0, curtain: 0 },
+  finale: { rise: 0, gold: 0 },
+  afterwards: { bulb: 0 },
+}

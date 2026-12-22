@@ -222,6 +222,7 @@ type Puff = {
   life: number
   delay: number
   grow: number
+  faint: number
 }
 
 /** A pool of explosions, with sparks and thrown earth. */
@@ -282,7 +283,15 @@ export class Blasts {
       mesh.frustumCulled = false
       mesh.renderOrder = 5
       this.group.add(mesh)
-      this.puffs.push({ mesh, material, age: 0, life: 1, delay: 0, grow: 1 })
+      this.puffs.push({
+        mesh,
+        material,
+        age: 0,
+        life: 1,
+        delay: 0,
+        grow: 1,
+        faint: 1,
+      })
     }
     this.light = new THREE.PointLight(0xff8a3a, 0, 60, 1.5)
     this.group.add(this.light)
@@ -339,8 +348,11 @@ export class Blasts {
     }
   }
 
-  /** `golden` 1 is what a cannon looks like once it is only music. */
-  go(at: THREE.Vector3, size: number, golden = 0, strength = 1) {
+  /**
+   * `golden` 1 is what a cannon looks like once it is only music. A `glow` is
+   * seen from further off: no white heart, and no light thrown on anything.
+   */
+  go(at: THREE.Vector3, size: number, golden = 0, strength = 1, glow = false) {
     for (let i = 0; i < 4; i++) {
       const puff = this.puffs[this.next]!
       this.next = (this.next + 1) % this.puffs.length
@@ -351,6 +363,7 @@ export class Blasts {
         at.z + (this.random() - 0.5) * spread,
       )
       puff.age = 0
+      puff.faint = glow ? 0.4 : 1
       puff.delay = i * 0.045
       puff.life = 1.7 + this.random() * 0.6 + size * 0.05
       puff.grow = size * (i ? 0.5 + this.random() * 0.35 : 1)
@@ -364,10 +377,11 @@ export class Blasts {
     this.light.position.copy(at).add(new THREE.Vector3(0, size * 0.3, 2))
     this.light.color.set(golden > 0.5 ? 0xffc35a : 0xff8038)
     // Indoors there is plenty of gilt to catch it.
-    this.light.userData.kick = size * size * 5 * strength * (1 - golden * 0.74)
+    this.light.userData.kick =
+      size * size * 5 * strength * (1 - golden * 0.74) * (glow ? 0.1 : 1)
     const ring = this.rings[this.ringNext]!
     this.ringNext = (this.ringNext + 1) % this.rings.length
-    ring.age = 0
+    ring.age = glow ? 9 : 0
     ring.size = size * 2.4
     ring.mesh.position.set(at.x, Math.max(0.06, at.y + 0.05), at.z)
     const { bits } = this
@@ -414,7 +428,7 @@ export class Blasts {
         t ** 0.72 * (this.sheet.frames - 1),
       )
       u.size!.value = puff.grow * (1.1 + t * 0.7)
-      u.fade!.value = Math.min(1, (1 - t) * 2.6)
+      u.fade!.value = Math.min(1, (1 - t) * 2.6) * puff.faint
     }
     for (const ring of this.rings) {
       ring.age += delta

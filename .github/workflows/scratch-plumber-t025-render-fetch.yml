@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Fetch renders and reset t-025 clip priority
+      - name: Fetch renders (read only)
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           OUT: ${{ runner.temp }}/renders
@@ -38,13 +38,6 @@ jobs:
             await writeFile(`${process.env.OUT}/${id}.${ext}`, buf)
             console.log(id, ext, buf.length)
           }
-          // Silas 2026-12-21: move these t-025 heroine clips from -1000 back to normal priority (0).
-          const moved = []
-          for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
-            const r = await fetch('https://kindrobots.org/api/art/queue/' + id + '/priority', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ priority: 0 }) })
-            moved.push({ id, http: r.status, message: (await r.json().catch(() => ({}))).message })
-          }
-          await writeFile(`${process.env.OUT}/moved.json`, JSON.stringify(moved, null, 2))
           const jobs = []
           for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
             const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })

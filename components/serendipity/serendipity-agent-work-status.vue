@@ -40,7 +40,7 @@
         </li>
       </ul>
       <template v-if="agents.queue.recentDone?.length">
-        <h3 class="text-sm font-semibold">Recently marked done</h3>
+        <h3 class="text-sm font-semibold">Marked done</h3>
         <ul class="space-y-2 text-sm">
           <li v-for="row in agents.queue.recentDone" :key="row.id">
             <span class="break-words">{{ row.title }}</span>

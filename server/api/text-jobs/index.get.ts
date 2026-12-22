@@ -51,10 +51,18 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       data: {
-        jobs: jobs.map((job) => ({
-          ...publicTextJob(job),
-          request: adminTextJobRequest(job.request),
-        })),
+        jobs: jobs.map((job) => {
+          const request = adminTextJobRequest(job.request)
+          return {
+            ...publicTextJob(job),
+            request,
+            canRestart:
+              job.userId === auth.user.id &&
+              job.idempotencyKey === null &&
+              (job.status === 'FAILED' || job.status === 'CANCELLED') &&
+              Boolean(request?.prompt.trim()),
+          }
+        }),
       },
       statusCode: 200,
     }

@@ -23,6 +23,7 @@ export const TEXT_JOB_STATUS_FILTERS: TextJobStatus[] = [
 
 export type TextJobView = {
   id: number
+  userId?: number
   createdAt: string
   status: TextJobStatus
   provider: string
@@ -50,6 +51,7 @@ export type TextJobView = {
     attempt?: number
   } | null
   request?: TextJobRequestSummary | null
+  canRestart?: boolean
 }
 
 export type TextJobRequestSummary = {

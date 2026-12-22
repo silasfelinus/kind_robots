@@ -110,18 +110,27 @@
       <!-- Enqueue -->
       <details
         v-if="!managed"
+        ref="composer"
         class="rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
         :open="composerOpen"
         @toggle="composerOpen = ($event.target as HTMLDetailsElement).open"
       >
         <summary class="cursor-pointer text-sm font-semibold">
-          New local text job
+          {{
+            restartSource
+              ? `Restart text job #${restartSource}`
+              : 'New local text job'
+          }}
         </summary>
         <form
           class="@container mt-3 grid gap-2"
           data-testid="text-job-form"
           @submit.prevent="submit"
         >
+          <p v-if="restartSource" class="text-xs" role="status">
+            Review the request and its new deadline. Queuing makes a new job and
+            keeps the original.
+          </p>
           <div class="grid gap-2 @md:grid-cols-2">
             <label class="form-control">
               <span class="label-text text-xs"
@@ -224,7 +233,7 @@
               :disabled="!canSubmit"
             >
               <span v-if="textJobStore.submitting" class="kr-spinner-xs" />
-              Queue text job
+              {{ restartSource ? 'Queue new attempt' : 'Queue text job' }}
             </button>
           </div>
         </form>
@@ -306,24 +315,40 @@
           <button
             v-if="job.status === 'PENDING' || job.status === 'CLAIMED'"
             type="button"
-            class="kr-btn-outline-xs ml-auto"
-            :disabled="!!job.cancelRequestedAt"
-            @click="textJobStore.cancel(job.id)"
+            class="btn btn-outline btn-error btn-sm ml-auto"
+            :data-testid="`text-job-cancel-${job.id}`"
+            :disabled="!!job.cancelRequestedAt || cancelling.has(job.id)"
+            @click="cancelJob(job.id)"
           >
-            {{ job.cancelRequestedAt ? 'Cancelling…' : 'Cancel' }}
+            {{
+              job.cancelRequestedAt || cancelling.has(job.id)
+                ? 'Cancelling…'
+                : 'Cancel job'
+            }}
           </button>
           <div
-            v-if="job.status === 'FAILED'"
+            v-if="job.status === 'FAILED' || job.status === 'CANCELLED'"
             class="ml-auto flex flex-wrap items-center gap-2"
           >
+            <button
+              v-if="!managed && canRestart(job)"
+              type="button"
+              class="btn btn-outline btn-sm"
+              :data-testid="`text-job-restart-${job.id}`"
+              :disabled="textJobStore.submitting"
+              @click="prepareRestart(job)"
+            >
+              Restart…
+            </button>
             <NuxtLink
-              v-if="!managed"
+              v-else-if="!managed && job.status === 'FAILED'"
               to="/admin/text-manager?view=queue"
               class="kr-btn-outline-xs"
             >
               Review in Text Manager
             </NuxtLink>
             <button
+              v-if="job.status === 'FAILED'"
               type="button"
               class="kr-btn-outline-xs"
               title="Hide from this view without deleting the job"
@@ -378,7 +403,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import {
   TEXT_JOB_STATUS_FILTERS,
@@ -398,11 +431,10 @@ const textJobStore = useTextJobStore()
 const managed = computed(() => props.managed)
 const hasMounted = ref(false)
 const composerOpen = ref(false)
+const composer = ref<HTMLDetailsElement | null>(null)
+const restartSource = ref<number | null>(null)
+const cancelling = reactive(new Set<number>())
 const hiddenFailures = reactive(new Set<number>())
-watch(
-  () => [userStore.user?.id, userStore.isAdmin] as const,
-  () => hiddenFailures.clear(),
-)
 const copiedId = ref<number | null>(null)
 const draftModelKey = ref('')
 const draft = reactive({
@@ -412,7 +444,21 @@ const draft = reactive({
   maxTokens: 512,
   priority: 0,
   dueMinutes: 60,
+  temperature: null as number | null,
 })
+watch(
+  () => [userStore.user?.id, userStore.isAdmin] as const,
+  () => {
+    hiddenFailures.clear()
+    cancelling.clear()
+    restartSource.value = null
+    composerOpen.value = false
+    draft.prompt = ''
+    draft.system = ''
+    draft.temperature = null
+  },
+  { flush: 'sync' },
+)
 let timer: ReturnType<typeof setInterval> | null = null
 
 const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
@@ -473,6 +519,7 @@ async function submit() {
     (m) => `${m.provider}:${m.model}` === draftModelKey.value,
   )
   if (!choice || !choice.served) return
+  const ownerId = userStore.user?.id
   const id = await textJobStore.enqueue({
     provider: choice.provider,
     model: choice.model,
@@ -482,13 +529,55 @@ async function submit() {
     maxTokens: draft.maxTokens,
     priority: draft.priority,
     dueMinutes: draft.dueMinutes,
+    temperature: draft.temperature,
   })
-  if (id !== null) {
+  if (id !== null && ownerId === userStore.user?.id && userStore.isAdmin) {
+    restartSource.value = null
+    draft.temperature = null
     draft.prompt = ''
     if (textJobStore.statusFilter !== 'PENDING') {
       await textJobStore.setStatusFilter('PENDING')
     }
   }
+}
+
+async function cancelJob(id: number) {
+  if (cancelling.has(id)) return
+  cancelling.add(id)
+  try {
+    await textJobStore.cancel(id)
+  } finally {
+    cancelling.delete(id)
+  }
+}
+
+function canRestart(job: TextJobView) {
+  return (
+    userStore.isAdmin &&
+    job.userId === userStore.user?.id &&
+    job.canRestart === true &&
+    !!job.request
+  )
+}
+
+async function prepareRestart(job: TextJobView) {
+  if (!canRestart(job) || !job.request || textJobStore.submitting) return
+  const { prompt, system, format, maxTokens, temperature } = job.request
+  Object.assign(draft, {
+    prompt,
+    system: system ?? '',
+    format,
+    maxTokens,
+    temperature,
+    priority: job.priority,
+    dueMinutes: 60,
+  })
+  draftModelKey.value = `${job.provider}:${job.model}`
+  restartSource.value = job.id
+  composerOpen.value = true
+  await nextTick()
+  composer.value?.scrollIntoView({ block: 'nearest' })
+  composer.value?.querySelector('select')?.focus({ preventScroll: true })
 }
 
 function reuse(job: TextJobView) {

@@ -24,12 +24,51 @@ const earlier = [
   ),
 ]
 const road = ['8-1', '8-2', '8-h', '8-f', '8-3']
-const valves = ['1-3', '1-h', '2-h', '3-2', '3-3', '4-h', '5-2', '6-2', '6-h', '7-3', '8-h', 'sky-2', 'sky-4']
+const valves = [
+  '1-3',
+  '1-h',
+  '2-h',
+  '3-2',
+  '3-3',
+  '4-h',
+  '5-2',
+  '6-2',
+  '6-h',
+  '7-3',
+  '8-h',
+  'sky-2',
+  'sky-4',
+]
 const shots = [
-  { name: 'map-before-castle', node: '8-3', secrets: [], castle: false, map: true },
-  { name: 'tap-room-before-castle', node: '8-s', secrets: ['1-3', '7-3'], castle: false, label: 'Tapkeeper' },
-  { name: 'tap-room-after-castle', node: '8-s', secrets: valves, castle: true, label: 'Lady Spigot', host: true },
-  { name: 'map-world-8-clear', node: '8-castle', secrets: valves, castle: true, map: true },
+  {
+    name: 'map-before-castle',
+    node: '8-3',
+    secrets: [],
+    castle: false,
+    map: true,
+  },
+  {
+    name: 'tap-room-before-castle',
+    node: '8-s',
+    secrets: ['1-3', '7-3'],
+    castle: false,
+    label: 'Tapkeeper',
+  },
+  {
+    name: 'tap-room-after-castle',
+    node: '8-s',
+    secrets: valves,
+    castle: true,
+    label: 'Lady Spigot',
+    host: true,
+  },
+  {
+    name: 'map-world-8-clear',
+    node: '8-castle',
+    secrets: valves,
+    castle: true,
+    map: true,
+  },
   { name: 'finale', node: '8-castle', secrets: [], castle: true, finale: true },
 ]
 try {
@@ -125,10 +164,15 @@ try {
           path: path.join(output, `${width}x${height}-${shot.name}.png`),
         })
         const thumb = (
-          await sharp(png).resize({ width: 640, height: 640, fit: 'inside' }).jpeg({ quality: 80 }).toBuffer()
+          await sharp(png)
+            .resize({ width: 640, height: 640, fit: 'inside' })
+            .jpeg({ quality: 80 })
+            .toBuffer()
         ).toString('base64')
         for (let i = 0; i < thumb.length; i += 4000)
-          console.log(`REVIEW ${width}x${height}-${shot.name} ${i / 4000} ${thumb.slice(i, i + 4000)}`)
+          console.log(
+            `REVIEW ${width}x${height}-${shot.name} ${i / 4000} ${thumb.slice(i, i + 4000)}`,
+          )
         const sha = createHash('sha256').update(png).digest('hex')
         console.log(
           `World 8 ${width}x${height} ${shot.name} canvas sha256=${sha} labels=${JSON.stringify(labels.filter((l) => /TAP|Tapkeeper|Spigot|SPIGOT|TEO|RIVERS|STAGES/.test(l)))}`,

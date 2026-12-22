@@ -21,6 +21,7 @@ import {
   readCompanionProgress,
 } from './companionTextProgress'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import {
   buildBotPersonaPrompt,
   buildCharacterPersonaPrompt,
@@ -713,7 +714,7 @@ export async function ensureReplyJob(
         ...turns,
       ],
       format: 'text',
-      maxTokens: CHAT_FRIEND_REPLY_TOKENS,
+      maxTokens: replyTokenBudget(model, CHAT_FRIEND_REPLY_TOKENS),
       maxAttempts: 2,
       priority: CHAT_FRIEND_REPLY_PRIORITY,
       deadlineAt: new Date(
@@ -943,7 +944,7 @@ export async function queueOpener(
         },
       ],
       format: 'text',
-      maxTokens: ENCOUNTER_OPENER_TOKENS,
+      maxTokens: replyTokenBudget(model, ENCOUNTER_OPENER_TOKENS),
       maxAttempts: 2,
       priority: ENCOUNTER_OPENER_PRIORITY,
       deadlineAt: new Date(

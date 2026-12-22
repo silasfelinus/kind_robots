@@ -52,9 +52,12 @@ export async function serendipityChatModels(eligible: boolean) {
   return chatModelChoices(
     models,
     eligible,
-    process.env.SERENDIPITY_STANDARD_MODEL?.trim() ||
-      process.env.TEXT_JOB_DEFAULT_OLLAMA_MODEL?.trim() ||
+    [
+      process.env.SERENDIPITY_STANDARD_MODEL?.trim(),
+      process.env.TEXT_JOB_DEFAULT_OLLAMA_MODEL?.trim(),
+      'qwen3:8b',
       'qwen3:4b',
+    ],
     process.env.SERENDIPITY_MATURE_MODEL?.trim() || undefined,
   )
 }

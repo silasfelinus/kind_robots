@@ -1,4 +1,5 @@
 import { CHAT_FRIEND_JOB_PREFIX } from '@/utils/chatFriend'
+import { withoutReasoning } from '@/utils/replyReasoning'
 import { SERENDIPITY_CHAT_PREFIX } from '@/utils/serendipityChatPreset'
 
 const MAX_PROGRESS_CHARS = 8_192
@@ -28,10 +29,10 @@ export function companionProgressResult(job: ProgressJob, value: unknown) {
   if (!streamsCompanionText(job)) return null
   if (typeof value !== 'string' || value.length > MAX_PROGRESS_CHARS)
     return null
-  const clean = value
-    .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '')
-    .replace(/^[\s\S]*<\/think>/i, '')
-    .replace(/<\/?(?:t(?:h(?:i(?:n(?:k)?)?)?)?)?$/i, '')
+  const clean = withoutReasoning(value).replace(
+    /<\/?(?:t(?:h(?:i(?:n(?:k)?)?)?)?)?$/i,
+    '',
+  )
   return JSON.stringify({ companionText: clean })
 }
 

@@ -1,18 +1,23 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { performFetch } from '@/stores/utils'
 import {
   assistantVoiceSubject,
+  characterVoiceKey,
   parseCharacterVoiceProfile,
+  type CharacterVoiceProfile,
 } from '@/utils/characterVoiceProfile'
+import { CHAT_CALL_VOICES } from '@/utils/chatFriendCall'
+import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
+import { useSerendipityPortableVoiceStore } from '@/stores/serendipityPortableVoiceStore'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import {
+  replyVoiceFor,
   replyVoiceKey,
   replyVoicePreference,
-  savedAssistantDeviceVoice,
 } from '@/utils/serendipityReplySpeech'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 
@@ -27,11 +32,43 @@ export const useSerendipityReplySpeechStore = defineStore(
     const devices = ref<{ id: string; name: string }[]>([])
     const message = ref('')
     const preparing = ref(false)
-    const loadingProfile = ref(false)
+    const profiles = useSerendipityVoiceProfileStore()
+    const portable = useSerendipityPortableVoiceStore()
+    const savedProfile = ref<CharacterVoiceProfile | null>(null)
+    let savedLoad: Promise<boolean> | null = null
     const rearmEnabled = ref(false)
     const rearming = ref(false)
     let rearmTimer: ReturnType<typeof setTimeout> | null = null
     let scope: { account: number; mode: SerendipityChatMode } | null = null
+    const scopedMode = ref<SerendipityChatMode>('standard')
+    const replyVoice = computed(() =>
+      replyVoiceFor(
+        preference.value,
+        savedProfile.value,
+        voice.connected ? devices.value : [],
+        assistantVoiceSubject(scopedMode.value).id,
+      ),
+    )
+    const voiceName = computed(() => {
+      const chosen = replyVoice.value
+      return chosen.kind === 'kokoro'
+        ? (CHAT_CALL_VOICES.find((entry) => entry.id === chosen.voiceId)
+            ?.label ?? '')
+        : (devices.value.find((entry) => entry.id === chosen.voiceId)?.name ??
+            '')
+    })
+    const status = computed(() => {
+      if (!preparing.value) return message.value
+      if (
+        replyVoice.value.kind === 'kokoro' &&
+        portable.voiceState === 'loading'
+      )
+        return (
+          'Loading the voice' +
+          (portable.voiceProgress ? ' ' + portable.voiceProgress + '%' : '…')
+        )
+      return 'Preparing speech…'
+    })
     let generation = 0
     let ownsPlayback = false
     const spoken = new Set<number>()
@@ -54,7 +91,6 @@ export const useSerendipityReplySpeechStore = defineStore(
       clearRearm()
       generation++
       preparing.value = false
-      loadingProfile.value = false
       if (ownsPlayback) voice.stopPlayback()
       ownsPlayback = false
     }
@@ -62,6 +98,10 @@ export const useSerendipityReplySpeechStore = defineStore(
     function clear() {
       cancel()
       scope = null
+      savedProfile.value = null
+      savedLoad = null
+      if (import.meta.client)
+        window.speechSynthesis?.removeEventListener('voiceschanged', scan)
       preference.value = replyVoicePreference(null)
       rearmEnabled.value = false
       devices.value = []
@@ -89,6 +129,7 @@ export const useSerendipityReplySpeechStore = defineStore(
       if (scope?.account === account && scope.mode === mode) return
       clear()
       scope = { account, mode }
+      scopedMode.value = mode
       try {
         preference.value = replyVoicePreference(
           JSON.parse(
@@ -104,6 +145,18 @@ export const useSerendipityReplySpeechStore = defineStore(
         rearmEnabled.value = false
       }
       scan()
+      window.speechSynthesis?.addEventListener('voiceschanged', scan)
+      void loadSavedVoice()
+    }
+
+    function loadSavedVoice() {
+      if (savedLoad) return savedLoad
+      const loading = fetchSavedVoice().then((loaded) => {
+        if (!loaded && savedLoad === loading) savedLoad = null
+        return loaded
+      })
+      savedLoad = loading
+      return loading
     }
 
     function save() {
@@ -119,82 +172,54 @@ export const useSerendipityReplySpeechStore = defineStore(
     }
 
     function selectVoice(id: string) {
-      if (!scope || !devices.value.some((entry) => entry.id === id)) return
+      if (!scope || (id && !devices.value.some((entry) => entry.id === id)))
+        return
       cancel()
       preference.value = replyVoicePreference({
         ...preference.value,
         voiceId: id,
         rate: 1,
         pitch: 1,
+        override: !!id,
       })
       save()
     }
 
-    async function applySavedAssistantVoice() {
-      if (
-        !scope ||
-        !authorized(scope.mode) ||
-        loadingProfile.value ||
-        preparing.value ||
-        voice.playbackBusy
-      )
-        return
+    async function fetchSavedVoice() {
       const expected = scope
-      const assistant = assistantVoiceSubject(expected.mode).id
-      const name = expected.mode === 'mature' ? 'Sabrina' : 'Serendipity'
-      const turn = ++generation
-      loadingProfile.value = true
-      message.value = ''
-      const current = () =>
-        scope === expected &&
-        generation === turn &&
-        user.user?.id === expected.account &&
-        authorized(expected.mode)
+      if (!expected || !authorized(expected.mode)) return false
+      const subject = assistantVoiceSubject(expected.mode)
+      const response = await performFetch<{
+        userId: number
+        profiles: unknown[]
+      }>(
+        '/api/serendipity/voice-profiles?q=' + subject.id + '&page=0',
+        { cache: 'no-store', redirect: 'error' },
+        1,
+      ).catch(() => null)
+      if (scope !== expected || user.user?.id !== expected.account) return false
+      if (
+        !response?.success ||
+        response.data?.userId !== expected.account ||
+        !Array.isArray(response.data.profiles)
+      )
+        return false
       try {
-        const response = await performFetch<{
-          userId: number
-          profiles: unknown[]
-        }>(
-          '/api/serendipity/voice-profiles?q=' + assistant + '&page=0',
-          { cache: 'no-store', redirect: 'error' },
-          1,
-        )
-        if (!current()) return
-        if (
-          !response.success ||
-          response.data?.userId !== expected.account ||
-          !Array.isArray(response.data.profiles)
-        )
-          throw new Error('Profile unavailable')
-        const profile = response.data.profiles
-          .map(parseCharacterVoiceProfile)
-          .find(
-            (entry) =>
-              entry.subject.kind === 'assistant' &&
-              entry.subject.id === assistant,
-          )
-        const tuning = savedAssistantDeviceVoice(
-          profile,
-          devices.value,
-          assistant,
-        )
-        if (!tuning) {
-          message.value =
-            'Save a local device voice for ' + name + ' in Voices first.'
-          return
-        }
-        preference.value = replyVoicePreference({
-          ...preference.value,
-          ...tuning,
-        })
-        message.value = 'Saved voice and tuning applied to ' + name + '.'
-        save()
+        savedProfile.value =
+          response.data.profiles
+            .map(parseCharacterVoiceProfile)
+            .find(
+              (entry) =>
+                characterVoiceKey(entry.subject) === characterVoiceKey(subject),
+            ) ?? null
+        return true
       } catch {
-        if (current())
-          message.value = 'Could not load your saved voice profile.'
-      } finally {
-        if (current()) loadingProfile.value = false
+        return false
       }
+    }
+
+    function prepareVoice() {
+      if (replyVoice.value.kind === 'kokoro') void portable.prepareVoice()
     }
 
     function setEnabled(enabled: boolean) {
@@ -202,8 +227,7 @@ export const useSerendipityReplySpeechStore = defineStore(
       if (!enabled) cancel()
       preference.value = replyVoicePreference({ ...preference.value, enabled })
       save()
-      if (enabled && !preference.value.enabled)
-        message.value = 'Select a local device voice first.'
+      if (enabled) prepareVoice()
     }
 
     function setRearmEnabled(enabled: boolean) {
@@ -225,28 +249,18 @@ export const useSerendipityReplySpeechStore = defineStore(
       mode: SerendipityChatMode,
       isCurrent: () => boolean,
       automatic = true,
+      asked = false,
     ) {
       if (!import.meta.client || !scope || scope.mode !== mode) return
-      if (automatic && (!preference.value.enabled || spoken.has(jobId))) return
+      const wanted = () => !automatic || asked || preference.value.enabled
+      if (!wanted() || (automatic && spoken.has(jobId))) return
       if (!isCurrent() || !authorized(mode) || document.hidden) return
       if (!Number.isSafeInteger(jobId) || jobId <= 0 || !text.trim()) return
-      if (loadingProfile.value || preparing.value || voice.playbackBusy) {
+      if (preparing.value || voice.playbackBusy) {
         message.value = 'Voice busy; reply retained as text.'
         return
       }
-      const selected = preference.value.voiceId
-      if (!selected || !devices.value.some((entry) => entry.id === selected)) {
-        message.value = 'Select an available local device voice.'
-        return
-      }
-      if (!voice.connected) {
-        message.value = 'Local relay not connected; reply retained as text.'
-        return
-      }
-      if (text.trim().length > 2000) {
-        message.value = 'Long reply retained as text.'
-        return
-      }
+      portable.unlockVoice()
       clearRearm()
       const expected = scope
       const turn = ++generation
@@ -257,7 +271,7 @@ export const useSerendipityReplySpeechStore = defineStore(
         authorized(mode) &&
         !document.hidden &&
         isCurrent() &&
-        (!automatic || preference.value.enabled)
+        wanted()
       if (automatic) {
         spoken.add(jobId)
         if (spoken.size > 128) {
@@ -268,6 +282,13 @@ export const useSerendipityReplySpeechStore = defineStore(
       preparing.value = true
       message.value = ''
       try {
+        await loadSavedVoice()
+        if (!current()) return
+        const selected = replyVoice.value
+        if (selected.kind === 'device' && text.trim().length > 2000) {
+          message.value = 'Long reply retained as text.'
+          return
+        }
         const resume =
           automatic && rearmEnabled.value && listener.state === 'listening'
             ? await listener.pauseForReply()
@@ -285,16 +306,35 @@ export const useSerendipityReplySpeechStore = defineStore(
             void resume()
           }, 500)
         }
-        await voice.playLocalReply(
-          selected,
-          text,
-          current,
-          completed,
-          () => {
-            if (current()) chat.recordSpeechStart(jobId, automatic)
-          },
-          { rate: preference.value.rate, pitch: preference.value.pitch },
-        )
+        const started = () => {
+          if (current()) chat.recordSpeechStart(jobId, automatic)
+        }
+        if (selected.kind === 'kokoro')
+          await voice.playSpokenReply(
+            {
+              prepare: portable.prepareVoice,
+              speak: (onStarted) =>
+                portable.speak(
+                  text,
+                  selected.voiceId,
+                  selected.rate,
+                  onStarted,
+                ),
+              stop: portable.stopSpeaking,
+            },
+            current,
+            completed,
+            started,
+          )
+        else
+          await voice.playLocalReply(
+            selected.voiceId,
+            text,
+            current,
+            completed,
+            started,
+            { rate: selected.rate, pitch: selected.pitch },
+          )
         if (current()) message.value = voice.playbackMessage
       } finally {
         if (turn === generation) preparing.value = false
@@ -305,18 +345,31 @@ export const useSerendipityReplySpeechStore = defineStore(
     watch(
       () => voice.playbackBusy,
       (busy) => {
-        if (!busy) ownsPlayback = false
+        if (busy) return
+        if (ownsPlayback) message.value = voice.playbackMessage
+        ownsPlayback = false
       },
       { flush: 'sync' },
+    )
+
+    watch(
+      () => profiles.profiles,
+      () => {
+        if (!scope || !profiles.loaded) return
+        savedProfile.value =
+          profiles.profileFor(assistantVoiceSubject(scope.mode)) ?? null
+        savedLoad = Promise.resolve(true)
+      },
     )
 
     return {
       preference,
       devices,
       message,
+      status,
+      voiceName,
       preparing,
-      loadingProfile,
-      applySavedAssistantVoice,
+      prepareVoice,
       rearmEnabled,
       rearming,
       setRearmEnabled,

@@ -11,6 +11,32 @@ export type ChatPartnerSource = (typeof CHAT_PARTNER_SOURCES)[number]
 
 export type ChatCompanionMode = 'standard' | 'mature'
 
+export const CHAT_COMPANIONS = [
+  { mode: 'standard', name: 'Serendipity', slot: 'serendipity' },
+  { mode: 'mature', name: 'Sabrina Casanova', slot: 'sabrina' },
+] as const
+
+export type ChatCompanionCard = {
+  mode: ChatCompanionMode
+  name: string
+  imagePath: string | null
+  disabled?: boolean
+}
+
+/** The sisters a viewer may pick. Sabrina needs the mature setting. */
+export function companionCards(
+  images: { serendipity?: string; sabrina?: string },
+  canUseMature: boolean,
+): ChatCompanionCard[] {
+  return CHAT_COMPANIONS.filter(
+    (companion) => companion.mode === 'standard' || canUseMature,
+  ).map((companion) => ({
+    mode: companion.mode,
+    name: companion.name,
+    imagePath: images[companion.slot] || null,
+  }))
+}
+
 export const FRESH_PARTNER_MODULE = 'ChatFriendFresh'
 export const FRESH_PARTNER_LIMIT = 30
 export const FRESH_NAME_MAX = 60

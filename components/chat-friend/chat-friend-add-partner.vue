@@ -71,26 +71,51 @@
         <p v-if="loading" class="p-3 text-sm" role="status">
           Loading partners…
         </p>
-        <p v-else-if="!cards.length" class="p-3 text-sm text-base-content/60">
+        <p
+          v-else-if="!cards.length && !shownCompanions.length"
+          class="p-3 text-sm text-base-content/60"
+        >
           Nobody matches yet.
         </p>
         <div
           class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2"
         >
           <button
+            v-for="companion in shownCompanions"
+            :key="companion.mode"
+            type="button"
+            class="flex flex-col items-center gap-1 self-start rounded-2xl p-1 hover:bg-base-300 disabled:opacity-50"
+            :data-testid="`chat-friend-add-companion-${companion.mode}`"
+            :disabled="companion.disabled"
+            @click="emit('companion', companion.mode)"
+          >
+            <span class="block aspect-square w-full">
+              <chat-friend-avatar
+                :src="companion.imagePath"
+                :name="companion.name"
+                size="lg"
+              />
+            </span>
+            <span class="w-full truncate text-center text-xs font-bold">
+              {{ companion.name }}
+            </span>
+          </button>
+          <button
             v-for="card in cards"
             :key="card.key"
             type="button"
-            class="flex flex-col items-center gap-1 rounded-2xl p-1 hover:bg-base-300"
+            class="flex flex-col items-center gap-1 self-start rounded-2xl p-1 hover:bg-base-300"
             :data-testid="`chat-friend-add-card-${card.key}`"
             :disabled="!!namedScope && (!validTitle || creatingNamed)"
             @click="pick(card)"
           >
-            <chat-friend-avatar
-              :src="card.imagePath"
-              :name="card.name"
-              size="lg"
-            />
+            <span class="block aspect-square w-full">
+              <chat-friend-avatar
+                :src="card.imagePath"
+                :name="card.name"
+                size="lg"
+              />
+            </span>
             <span class="w-full truncate text-center text-xs font-bold">
               {{ card.name }}
             </span>
@@ -228,6 +253,7 @@ import {
   FRESH_PERSONALITY_MAX,
   FRESH_TALK_MAX,
   filterChatPresets,
+  type ChatCompanionCard,
   type ChatCompanionMode,
   type ChatPartnerSource,
 } from '@/utils/chatFriendPartners'
@@ -242,10 +268,15 @@ const props = defineProps<{
   companionName: string
   embedded?: boolean
   includePresets?: boolean
+  companions?: ChatCompanionCard[]
   namedScope?: { projectSlug: string | null; projectName: string | null } | null
 }>()
 
-const emit = defineEmits<{ close: []; opened: [] }>()
+const emit = defineEmits<{
+  close: []
+  opened: []
+  companion: [mode: ChatCompanionMode]
+}>()
 
 type Pane = ChatPartnerSource | 'fresh' | 'presets'
 
@@ -298,6 +329,13 @@ const cards = computed(() =>
     ? filterChatPresets(chat.presets, search.value, props.mode)
     : chat.browseResults,
 )
+const shownCompanions = computed(() => {
+  if (props.namedScope || pane.value === 'bot' || chat.browsePage > 1) return []
+  const query = search.value.trim().toLowerCase()
+  return (props.companions ?? []).filter((companion) =>
+    companion.name.toLowerCase().includes(query),
+  )
+})
 const loading = computed(() =>
   pane.value === 'presets' ? chat.loadingPartners : chat.browsing,
 )

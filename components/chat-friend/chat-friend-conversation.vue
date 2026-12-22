@@ -111,6 +111,18 @@
         />
       </button>
       <button
+        v-if="voiceButton && detail.voiceSubject"
+        type="button"
+        class="btn btn-ghost btn-sm btn-square"
+        :aria-label="'Voice settings for ' + detail.partner.name"
+        title="Voice settings"
+        aria-haspopup="dialog"
+        data-testid="chat-friend-voice-button"
+        @click="emit('voice')"
+      >
+        <icon name="kind-icon:volume-high" class="size-5" />
+      </button>
+      <button
         type="button"
         class="btn btn-ghost btn-sm btn-square"
         :aria-label="
@@ -392,9 +404,11 @@ import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
 
-const props = withDefaults(defineProps<{ mode?: ChatCompanionMode }>(), {
-  mode: 'standard',
-})
+const props = withDefaults(
+  defineProps<{ mode?: ChatCompanionMode; voiceButton?: boolean }>(),
+  { mode: 'standard' },
+)
+const emit = defineEmits<{ voice: [] }>()
 const mode = computed(() => props.mode)
 
 const chat = useChatFriendStore()

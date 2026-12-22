@@ -141,6 +141,7 @@ export function createCallSpeaker(handlers: {
     samples: Float32Array,
     sampleRate: number,
     turn: number,
+    audible: () => void,
   ): Promise<void> {
     return new Promise((resolve) => {
       if (turn !== generation) return resolve()
@@ -160,6 +161,7 @@ export function createCallSpeaker(handlers: {
       const startedAt = ctx.currentTime
       const durationMs = buffer.duration * 1000
       node.start()
+      audible()
       handlers.mouth?.markAudible(latency)
       handlers.mouth?.playSamples(samples, sampleRate, () => {
         if (source !== node || turn !== generation) return null
@@ -179,7 +181,11 @@ export function createCallSpeaker(handlers: {
     )
   }
 
-  function speakDevice(line: string, turn: number): Promise<void> {
+  function speakDevice(
+    line: string,
+    turn: number,
+    audible: () => void,
+  ): Promise<void> {
     return new Promise((resolve) => {
       if (turn !== generation) return resolve()
       const utterance = new SpeechSynthesisUtterance(line)
@@ -190,8 +196,9 @@ export function createCallSpeaker(handlers: {
         resolve()
       }
       utterance.onstart = () => {
-        if (turn === generation)
-          handlers.mouth?.startDevice(line, utterance.rate)
+        if (turn !== generation) return
+        audible()
+        handlers.mouth?.startDevice(line, utterance.rate)
       }
       utterance.onboundary = (event) => {
         if (turn === generation && event.name === 'word')
@@ -203,8 +210,19 @@ export function createCallSpeaker(handlers: {
     })
   }
 
-  async function speak(text: string, voice: string, speed = 1) {
+  async function speak(
+    text: string,
+    voice: string,
+    speed = 1,
+    onAudible?: () => void,
+  ) {
     const turn = ++generation
+    let announced = false
+    const audible = () => {
+      if (announced) return
+      announced = true
+      onAudible?.()
+    }
     const sentences = splitSentences(text)
     if (!sentences.length) return
     const requestedAt = performance.now()
@@ -221,7 +239,7 @@ export function createCallSpeaker(handlers: {
       if (engine === 'device') {
         for (const line of sentences) {
           if (turn !== generation) return
-          await speakDevice(line, turn)
+          await speakDevice(line, turn, audible)
         }
         return
       }
@@ -231,8 +249,9 @@ export function createCallSpeaker(handlers: {
         if (index + 1 < sentences.length)
           next = synthesize(sentences[index + 1]!, voice, speed)
         if (turn !== generation) return
-        if (audio) await playSamples(audio.samples, audio.sampleRate, turn)
-        else await speakDeviceIfAvailable(sentences[index]!, turn)
+        if (audio)
+          await playSamples(audio.samples, audio.sampleRate, turn, audible)
+        else await speakDeviceIfAvailable(sentences[index]!, turn, audible)
       }
     } finally {
       if (turn === generation) {
@@ -242,9 +261,13 @@ export function createCallSpeaker(handlers: {
     }
   }
 
-  function speakDeviceIfAvailable(line: string, turn: number) {
+  function speakDeviceIfAvailable(
+    line: string,
+    turn: number,
+    audible: () => void,
+  ) {
     if (typeof speechSynthesis === 'undefined') return Promise.resolve()
-    return speakDevice(line, turn)
+    return speakDevice(line, turn, audible)
   }
 
   function stop() {

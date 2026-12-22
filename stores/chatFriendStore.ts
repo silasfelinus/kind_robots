@@ -95,6 +95,7 @@ type ThreadDetail = {
   host?: ChatPartnerCard | null
   guest?: SceneGuest | null
   walkedIn?: { threadId: number; name: string } | null
+  voiceSubject?: { kind: 'bot' | 'character'; id: string } | null
   expressionArt: Record<string, string>
   messages: ChatFriendMessage[]
   activity: PartnerActivity

@@ -74,6 +74,14 @@ const DEFAULT_RELAY_URL = 'http://127.0.0.1:4173'
 const POLL_INTERVAL_MS = 1200
 const FX_REGIONS: FxRegion[] = ['header', 'sheet', 'page', 'hand']
 
+class PlaybackHeldError extends Error {}
+
+type SpokenReply = {
+  stop: () => void
+  lease: { credential: string; clientId: string; leaseId: string } | null
+  timer: ReturnType<typeof setTimeout> | null
+}
+
 export const useSerendipityVoiceStore = defineStore(
   'serendipityVoiceStore',
   () => {
@@ -147,6 +155,7 @@ export const useSerendipityVoiceStore = defineStore(
       leaseId: string
       timer: ReturnType<typeof setTimeout>
     } | null = null
+    let spokenReply: SpokenReply | null = null
 
     async function playbackRequest(
       credential: string,
@@ -170,11 +179,13 @@ export const useSerendipityVoiceStore = defineStore(
           keepalive: action === 'release',
         },
       )
+      if (response.status === 409)
+        throw new PlaybackHeldError(
+          'Pause microphone listening or other playback before previewing.',
+        )
       if (!response.ok)
         throw new Error(
-          response.status === 409
-            ? 'Pause microphone listening or other playback before previewing.'
-            : 'Playback reservation unavailable. Connect an updated local relay.',
+          'Playback reservation unavailable. Connect an updated local relay.',
         )
       return response.json()
     }
@@ -211,8 +222,113 @@ export const useSerendipityVoiceStore = defineStore(
             onReleased?.()
         })
       }
-      playbackBusy.value = playbackInFlight
+      const reply = spokenReply
+      spokenReply = null
+      if (reply) {
+        if (reply.timer) clearTimeout(reply.timer)
+        reply.stop()
+        void (
+          reply.lease ? releasePlayback(reply.lease) : Promise.resolve(true)
+        ).then((released) => {
+          if (released && stopped === playbackGeneration && !playbackBusy.value)
+            onReleased?.()
+        })
+      }
       playbackMessage.value = message
+      playbackBusy.value = playbackInFlight
+    }
+
+    // The Windows app must not hear a reply spoken in the browser, so while it
+    // is connected a reply holds its playback lease, renewed for a long reply.
+    async function holdSpokenReply(reply: SpokenReply) {
+      const credential = localCredential
+      if (!connected.value || !polling.value || !credential) return
+      const clientId = crypto.randomUUID()
+      const asked = performance.now()
+      const grant = parsePlaybackGrant(
+        await playbackRequest(credential, 'acquire', { clientId }),
+        performance.now() - asked,
+      )
+      const lease = { credential, clientId, leaseId: grant.leaseId }
+      if (spokenReply !== reply) {
+        void releasePlayback(lease)
+        return
+      }
+      reply.lease = lease
+      reply.timer = setTimeout(
+        async () => {
+          reply.lease = null
+          await releasePlayback(lease)
+          if (spokenReply === reply)
+            await holdSpokenReply(reply).catch(() => undefined)
+        },
+        Math.max(1000, grant.durationMs),
+      )
+    }
+
+    /** Speaks a reply with a voice that runs in this page. Resolves once it is
+     * heard, or once it is clear that it will not be. */
+    async function playSpokenReply(
+      speech: {
+        prepare: () => Promise<unknown>
+        speak: (onStarted: () => void) => Promise<void>
+        stop: () => void
+      },
+      current: () => boolean,
+      onCompleted?: () => void,
+      onStarted?: () => void,
+    ) {
+      if (
+        !current() ||
+        !isClient() ||
+        document.hidden ||
+        playbackBusy.value ||
+        playbackInFlight
+      )
+        return
+      playbackGeneration++
+      const reply: SpokenReply = { stop: speech.stop, lease: null, timer: null }
+      spokenReply = reply
+      playbackBusy.value = true
+      playbackMessage.value = ''
+      document.addEventListener('visibilitychange', hiddenPlayback)
+      window.addEventListener('pagehide', stopOnPageHide)
+      try {
+        await speech.prepare()
+        if (spokenReply !== reply) return
+        await holdSpokenReply(reply).catch((error: unknown) => {
+          if (error instanceof PlaybackHeldError) throw error
+        })
+        if (spokenReply !== reply) return
+        if (!current()) {
+          stopPlayback()
+          return
+        }
+        let heard = false
+        await new Promise<void>((resolve) => {
+          speech
+            .speak(() => {
+              if (spokenReply !== reply) return
+              heard = true
+              onStarted?.()
+              resolve()
+            })
+            .catch(() => undefined)
+            .then(() => {
+              if (spokenReply === reply)
+                stopPlayback(
+                  heard ? '' : 'This reply could not be spoken here.',
+                  heard ? onCompleted : undefined,
+                )
+              resolve()
+            })
+        })
+      } catch (error) {
+        if (spokenReply === reply)
+          stopPlayback(
+            error instanceof Error ? error.message : 'Playback unavailable.',
+          )
+      }
     }
     function stopOnPageHide() {
       stopPlayback()
@@ -369,7 +485,7 @@ export const useSerendipityVoiceStore = defineStore(
     watch(
       connected,
       (value) => {
-        if (!value) stopPlayback()
+        if (!value && !spokenReply) stopPlayback()
       },
       { flush: 'sync' },
     )
@@ -1397,6 +1513,7 @@ export const useSerendipityVoiceStore = defineStore(
       playbackMessage,
       playDeviceVoice,
       playLocalReply,
+      playSpokenReply,
       stopPlayback,
       applyCommand,
     }

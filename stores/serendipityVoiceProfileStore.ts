@@ -34,7 +34,13 @@ export const useSerendipityVoiceProfileStore = defineStore(
     const loaded = ref(false)
     const error = ref('')
     const deviceVoices = ref<{ id: string; name: string }[]>([])
-    let focus: { account: number; key: string } | null = null
+    const saving = ref(false)
+    const savedHere = new Map<string, CharacterVoiceProfile>()
+    let focus: {
+      account: number
+      key: string
+      choice: VoiceCatalogChoice | null
+    } | null = null
     let generation = 0
     let catalogQuery = ''
     let nextPage = 0
@@ -43,11 +49,27 @@ export const useSerendipityVoiceProfileStore = defineStore(
         ? user.user?.id
         : null
     }
-    function focusSubject(subject: VoiceSubject) {
+    function focusSubject(
+      subject: VoiceSubject,
+      card?: { name: string; portrait: string },
+    ) {
       const accountId = owner()
       focus = accountId
-        ? { account: accountId, key: characterVoiceKey(subject) }
+        ? {
+            account: accountId,
+            key: characterVoiceKey(subject),
+            choice: card
+              ? { ...subject, name: card.name, portrait: card.portrait }
+              : null,
+          }
         : null
+      if (focus?.choice && loaded.value)
+        choices.value = mergeVoiceCatalogChoices([focus.choice], choices.value)
+    }
+    /** Opens on what is already loaded, and loads the rest or a fresh list. */
+    function open() {
+      if (!loaded.value || catalogQuery) return refresh()
+      return more.value ? refresh('', true) : Promise.resolve(true)
     }
     function takeFocus() {
       const next = focus && focus.account === owner() ? focus.key : null
@@ -56,6 +78,8 @@ export const useSerendipityVoiceProfileStore = defineStore(
     }
     function clear() {
       focus = null
+      savedHere.clear()
+      saving.value = false
       generation++
       catalogQuery = ''
       nextPage = 0
@@ -85,6 +109,7 @@ export const useSerendipityVoiceProfileStore = defineStore(
         catalogQuery = query.trim().slice(0, 100)
         nextPage = 0
         choices.value = []
+        savedHere.clear()
         loaded.value = false
         more.value = true
       }
@@ -143,8 +168,24 @@ export const useSerendipityVoiceProfileStore = defineStore(
                   typeof choice.portrait === 'string' ? choice.portrait : null,
                 ),
               }))
-            profiles.value = saved
-            choices.value = mergeVoiceCatalogChoices(choices.value, incoming)
+            profiles.value = [
+              ...saved.filter((profile) => {
+                const mine = savedHere.get(characterVoiceKey(profile.subject))
+                return !mine || mine.revision < profile.revision
+              }),
+              ...[...savedHere].flatMap(([key, mine]) => {
+                const theirs = saved.find(
+                  (profile) => characterVoiceKey(profile.subject) === key,
+                )
+                return theirs && theirs.revision > mine.revision ? [] : [mine]
+              }),
+            ]
+            const focused =
+              page === 0 && focus?.account === accountId ? focus.choice : null
+            choices.value = mergeVoiceCatalogChoices(
+              focused ? [...choices.value, focused] : choices.value,
+              incoming,
+            )
             nextPage = page + 1
             more.value = data.more
             loaded.value = true
@@ -174,9 +215,9 @@ export const useSerendipityVoiceProfileStore = defineStore(
       expectedRevision: number,
     ) {
       const accountId = owner()
-      if (!accountId || busy.value || !loaded.value) return false
+      if (!accountId || saving.value || !loaded.value) return false
       const session = generation
-      busy.value = true
+      saving.value = true
       error.value = ''
       try {
         const parsed = parseVoiceSettingSave({ profile, expectedRevision })
@@ -213,13 +254,14 @@ export const useSerendipityVoiceProfileStore = defineStore(
           ),
           parsed.profile,
         ]
+        savedHere.set(parsed.subjectKey, parsed.profile)
         return true
       } catch {
         if (session === generation)
           error.value = 'Invalid voice settings or save not confirmed.'
         return false
       } finally {
-        if (session === generation) busy.value = false
+        if (session === generation) saving.value = false
       }
     }
     return {
@@ -228,9 +270,11 @@ export const useSerendipityVoiceProfileStore = defineStore(
       more,
       loaded,
       busy,
+      saving,
       error,
       deviceVoices,
       clear,
+      open,
       refresh,
       loadRemaining,
       save,

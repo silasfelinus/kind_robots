@@ -30,6 +30,7 @@ import {
 } from '@/server/utils/chatFriendMemoryService'
 import {
   liveCall,
+  partnerVoiceSubject,
   protectArtState,
   threadCallVoice,
 } from '@/server/utils/chatFriendCallService'
@@ -122,6 +123,7 @@ export default defineEventHandler(async (event) => {
         host: crossover ? partner.card : null,
         guest: crossover ? scene!.guest : null,
         walkedIn,
+        voiceSubject: crossover ? null : await partnerVoiceSubject(thread),
         expressionArt: await expressionArt(ref.kind, ref.id),
         messages: messages.reverse().map(publicChatMessage),
         activity,

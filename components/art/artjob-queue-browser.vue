@@ -507,41 +507,38 @@
       aria-label="Completed art jobs"
       class="flex min-h-0 w-2/5 min-w-0 flex-col gap-2 border-l border-base-300 p-2"
     >
-      <div class="flex items-center gap-2">
-        <strong class="mr-auto">Done · {{ statusCount('DONE') }}</strong>
-        <button
-          class="btn btn-sm"
-          :disabled="doneBusy || donePage <= 1"
-          @click="donePage--"
-        >
-          Previous
-        </button>
-        <span class="text-xs">Page {{ donePage }}</span>
-        <button
-          class="btn btn-sm"
-          :disabled="doneBusy || !doneHasNext"
-          @click="donePage++"
-        >
-          Next
-        </button>
-      </div>
-      <button v-if="doneError" class="btn btn-sm" @click="retryDone++">
-        Couldn’t load finished jobs. Retry
-      </button>
+      <strong>Done · {{ statusCount('DONE') }}</strong>
       <div
         ref="doneList"
-        class="done-list grid min-h-0 content-start gap-2 overflow-y-auto"
+        class="min-h-0 flex-1 overflow-y-auto"
         :aria-busy="doneBusy"
       >
-        <artjob-queue-card
-          v-for="job in doneJobs"
-          :key="job.id"
-          :job="job"
-          @edit="openEditor"
-        />
-        <p v-if="!doneJobs.length && !doneError" class="p-4 text-center">
-          {{ doneBusy ? 'Loading…' : 'No completed jobs for this filter.' }}
+        <div class="done-grid grid gap-2">
+          <artjob-queue-card
+            v-for="job in doneJobs"
+            :key="job.id"
+            :job="job"
+            @edit="openEditor"
+          />
+        </div>
+        <p v-if="doneBusy" class="p-4 text-center" role="status">
+          Loading finished jobs…
         </p>
+        <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+          Couldn’t load finished jobs. Retry
+        </button>
+        <p v-else-if="!doneJobs.length" class="p-4 text-center">
+          No completed jobs for this filter.
+        </p>
+        <button
+          v-else-if="doneHasNext"
+          :key="donePage"
+          ref="doneSentinel"
+          class="btn btn-sm my-2"
+          @click="loadDone"
+        >
+          Load more finished jobs
+        </button>
       </div>
     </aside>
 
@@ -623,49 +620,65 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 const donePage = ref(1)
-const doneHasNext = ref(false)
+const doneHasNext = ref(true)
 const doneJobs = ref<ArtJobRecord[]>([])
 const doneBusy = ref(false)
 const doneError = ref(false)
-const retryDone = ref(0)
+const doneSentinel = ref<HTMLButtonElement | null>(null)
+let doneGeneration = 0
 
-watch([showDone, () => artJobStore.jobMaturityFilter], () => {
+async function loadDone(): Promise<void> {
+  if (!showDone.value || doneBusy.value || !doneHasNext.value) return
+  const generation = doneGeneration
+  doneBusy.value = true
+  doneError.value = false
+  try {
+    const result = await artJobStore.fetchDonePage(donePage.value)
+    if (generation !== doneGeneration) return
+    const seen = new Set(doneJobs.value.map((job) => job.id))
+    doneJobs.value = [
+      ...doneJobs.value,
+      ...result.jobs.filter((job) => !seen.has(job.id)),
+    ]
+    doneHasNext.value = result.hasNextPage
+    donePage.value++
+  } catch {
+    if (generation === doneGeneration) doneError.value = true
+  } finally {
+    if (generation === doneGeneration) doneBusy.value = false
+  }
+}
+
+function resetDone(): void {
+  doneGeneration++
   donePage.value = 1
-  doneHasNext.value = false
+  doneHasNext.value = true
   doneJobs.value = []
-})
-watch(donePage, () => {
-  doneJobs.value = []
+  doneBusy.value = false
+  doneError.value = false
   doneList.value?.scrollTo(0, 0)
-})
+  void loadDone()
+}
+
 watch(
-  [
-    showDone,
-    donePage,
-    () => artJobStore.jobMaturityFilter,
-    () => (donePage.value === 1 ? statusCount('DONE') : null),
-    retryDone,
-  ],
-  async ([visible, page], _, onCleanup) => {
-    if (!visible) return
-    let current = true
-    onCleanup(() => {
-      current = false
-    })
-    doneBusy.value = true
-    doneError.value = false
-    try {
-      const result = await artJobStore.fetchDonePage(page)
-      if (!current) return
-      doneHasNext.value = result.hasNextPage
-      doneJobs.value = result.jobs
-    } catch {
-      if (current) doneError.value = true
-    } finally {
-      if (current) doneBusy.value = false
-    }
-  },
+  [showDone, () => artJobStore.jobMaturityFilter, () => userStore.user?.id],
+  resetDone,
+  { flush: 'sync' },
 )
+watch([doneList, doneSentinel], ([root, target], _, onCleanup) => {
+  if (!root || !target || typeof IntersectionObserver === 'undefined') return
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void loadDone()
+    },
+    { root, rootMargin: '160px 0px' },
+  )
+  observer.observe(target)
+  onCleanup(() => observer.disconnect())
+})
+onUnmounted(() => {
+  doneGeneration++
+})
 
 const runningJobs = computed(() =>
   artJobStore.focusedJobId === null ? artJobStore.runningJobs : [],
@@ -841,7 +854,7 @@ function onWindowChange(): void {
 }
 
 async function refresh(): Promise<void> {
-  retryDone.value++
+  resetDone()
   queueLoadMessage.value = loadStore.randomLoadMessage()
   await artJobStore.refreshAll()
 }
@@ -910,7 +923,7 @@ onMounted(async () => {
   flex-direction: row;
 }
 
-.done-list {
+.done-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
 }
 

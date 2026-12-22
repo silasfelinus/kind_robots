@@ -91,24 +91,34 @@ export default defineEventHandler(async (event) => {
           statusCode: 200,
         }
       }
-      if (job.status !== 'PENDING')
+      if (
+        job.status !== 'PENDING' &&
+        (job.status !== 'FAILED' ||
+          job.claimedAt !== null ||
+          job.claimedBy !== null ||
+          job.artImageId !== null ||
+          parseArtJobPayload(job.payload).meshDelivery != null)
+      )
         throw createError({
           statusCode: 409,
           message:
-            'Only pending mesh jobs can be cancelled without reconciliation.',
+            'Only pending or fully reconciled failed mesh jobs can be dismissed.',
         })
       const cancelled = await prisma.artJob.updateMany({
         where: {
           id,
-          status: 'PENDING',
+          status: job.status,
           attempts: job.attempts,
           payload: job.payload,
+          ...(job.status === 'FAILED'
+            ? { artImageId: null, claimedAt: null, claimedBy: null }
+            : {}),
         },
         data: {
           status: 'CANCELLED',
           claimedAt: null,
           claimedBy: null,
-          error: reason,
+          ...(job.status === 'FAILED' ? {} : { error: reason }),
         },
       })
       if (cancelled.count !== 1)
@@ -118,7 +128,10 @@ export default defineEventHandler(async (event) => {
         })
       return {
         success: true,
-        message: 'Pending mesh job cancelled.',
+        message:
+          job.status === 'FAILED'
+            ? 'Failed mesh dismissed; its receipt was retained.'
+            : 'Pending mesh job cancelled.',
         data: { job: await prisma.artJob.findUnique({ where: { id } }) },
         statusCode: 200,
       }
@@ -131,15 +144,24 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const updated = await prisma.artJob.update({
-      where: { id },
+    const cancelled = await prisma.artJob.updateMany({
+      where: {
+        id,
+        status: job.status,
+        attempts: job.attempts,
+        claimedAt: job.claimedAt,
+        claimedBy: job.claimedBy,
+      },
       data: {
         status: 'CANCELLED',
         claimedAt: null,
         claimedBy: null,
-        error: reason,
+        ...(job.status === 'FAILED' ? {} : { error: reason }),
       },
     })
+    if (cancelled.count !== 1)
+      throw createError({ statusCode: 409, message: 'Job changed; refresh.' })
+    const updated = await prisma.artJob.findUnique({ where: { id } })
 
     return {
       success: true,

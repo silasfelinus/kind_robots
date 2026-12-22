@@ -8,7 +8,8 @@
   >
     <div class="flex items-center justify-between gap-2">
       <p class="font-bold">
-        {{ sideName(clock.owner) }} gets the next chaos rule
+        {{ sideName(clock.owner) }} gets the next
+        {{ board.stacking ? 'power' : 'chaos rule' }}
         <span class="font-normal">{{ countdown }}</span>
       </p>
       <span class="flex shrink-0 gap-1" aria-hidden="true">
@@ -20,7 +21,14 @@
         />
       </span>
     </div>
+    <CheckmateChaosPowerRack
+      v-if="board.stacking"
+      :board="board"
+      :source="source"
+      :piece="piece"
+    />
     <TransitionGroup
+      v-else
       tag="ul"
       name="chaos-rule"
       class="grid grid-cols-2 gap-1"
@@ -46,13 +54,19 @@ import {
   chaosRuleView,
   type ChaosCountdown,
 } from '~/utils/checkmateChaos/chaosClock'
+import CheckmateChaosPowerRack from './checkmate-chaos-power-rack.vue'
 import type { Color } from '~/utils/checkmateChaos/effectSlots'
 import type { VariantState } from '~/utils/checkmateChaos/variantTurns'
 
-const props = defineProps<{
-  clock?: ChaosCountdown
-  board: Pick<VariantState, 'slots'>
-}>()
+const props = withDefaults(
+  defineProps<{
+    clock?: ChaosCountdown
+    board: Pick<VariantState, 'slots' | 'ply' | 'stacking'>
+    piece?: string
+    source?: (path: string) => string
+  }>(),
+  { clock: undefined, piece: '.', source: (path: string) => path },
+)
 const panel = ref<HTMLElement | null>(null)
 watch(
   () => props.clock?.left,

@@ -12,11 +12,11 @@ import {
 } from './constructedMatch'
 import type { CpuDifficulty } from './cpu'
 
-export const RUN_VERSION = 3
-export type RunVersion = 1 | 2 | typeof RUN_VERSION
+export const RUN_VERSION = 4
+export type RunVersion = 1 | 2 | 3 | typeof RUN_VERSION
 
 export function isRunVersion(value: unknown): value is RunVersion {
-  return value === 1 || value === 2 || value === RUN_VERSION
+  return [1, 2, 3, RUN_VERSION].includes(value as number)
 }
 
 export const RUN_STARTER = [
@@ -174,7 +174,8 @@ function beginBattle(run: SoloRun): SoloRun {
     initialFen: encounter.fen,
     scenario: encounter.scenario ?? null,
     seed: roundSeed(run),
-    ...(run.config.version >= 3 ? { chaos: CHAOS_TIMINGS.turns } : {}),
+    ...(run.config.version === 3 ? { chaos: CHAOS_TIMINGS.turns } : {}),
+    ...(run.config.version >= 4 ? { chaos: CHAOS_TIMINGS.stacking } : {}),
     decks: {
       1: run.deck,
       [-1]: enemy,

@@ -437,7 +437,9 @@
           :selected="preview.origin"
           :targets="preview.targets"
           :locked="preview.cpuTurn || Boolean(preview.match.result)"
-          @select="preview.selectSquare"
+          :rules="preview.match.board"
+          :last-move="preview.match.publicMoves?.at(-1)"
+          @select="selectSquare"
         />
       </div>
       <div class="battle-console">
@@ -468,6 +470,8 @@
           v-if="!preview.match.result"
           :clock="preview.chaosClock"
           :board="preview.match.board"
+          :piece="inspectedPiece"
+          :source="art.source"
         />
         <template v-if="!preview.match.result">
           <div
@@ -756,6 +760,20 @@ const resultLabel = computed(() => {
         ' wins' +
         (result.kind === 'resignation' ? ' · resignation' : '')
 })
+const inspected = ref<number | null>(null)
+const inspectedPiece = computed(() =>
+  inspected.value === null ? undefined : preview.position?.b[inspected.value],
+)
+watch(
+  () => preview.match?.board.ply,
+  () => {
+    inspected.value = null
+  },
+)
+function selectSquare(square: number) {
+  inspected.value = square
+  preview.selectSquare(square)
+}
 function resignLocal() {
   if (window.confirm('Resign this match?')) preview.resignLocalMatch()
 }

@@ -25,6 +25,9 @@
           Chaos rule for {{ move.chaosRule.owner === 1 ? 'White' : 'Black' }}:
           {{ chaosRuleView(move.chaosRule).title }}
         </span>
+        <span v-for="power in move.powers" :key="power.cardId" class="block">
+          {{ slotTitle(power.cardId) }} at {{ power.squares.join(', ') }}
+        </span>
       </li>
     </ol>
   </details>
@@ -35,6 +38,7 @@ import { computed } from 'vue'
 import type { PublicMove } from '~/utils/checkmateChaos/publicMoveLog'
 import { chaosRuleView } from '~/utils/checkmateChaos/chaosClock'
 import { cardById } from '~/utils/checkmateChaos/cards'
+import { slotTitle } from '~/utils/checkmateChaos/effectSlots'
 const props = withDefaults(defineProps<{ moves?: readonly PublicMove[] }>(), {
   moves: () => [],
 })

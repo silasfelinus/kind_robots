@@ -14,8 +14,9 @@ tutorial:
   body: >-
     Choose Battles for Classic, Chess960, Constructed or Shared, then choose
     computer or local opposition. Constructed uses a private three-card hand;
-    Shared offers a public row. In card battles a new chaos rule lands after
-    every third move, for White and Black in turn. Each battle setup has a Play a friend online
+    Shared offers a public row. In card battles a new power lands after every
+    third move, for White and Black in turn, and powers stack for the whole
+    battle. The number on a piece is how many powers it carries. Each battle setup has a Play a friend online
     shortcut to its matching private lobby, including Standard or Compact draft
     choices. Online Battles also opens any of these lobbies directly. Choose
     Adventures for branching campaigns, twelve tactical puzzles, and seeded

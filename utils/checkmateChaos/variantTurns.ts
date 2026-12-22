@@ -6,8 +6,9 @@ import {
   type VariantBoard,
 } from './boardEffects'
 import type { Move, Position } from './chess'
+import type { PowerEvent } from './powerTriggers'
 import {
-  effectsFor,
+  compileRules,
   expireEffects,
   installEffect,
   retireEffect,
@@ -16,13 +17,16 @@ import {
   type Scenario,
 } from './effectSlots'
 import {
-  applyVariantMove,
+  findVariantMove,
+  playVariantMove,
   squareColor,
   variantCheck,
   type RuleState,
 } from './variantMoves'
 
-export type VariantState = VariantBoard & RuleState & { ply: number }
+// `stacking` matches let ongoing effects pile up without a cap.
+export type VariantState = VariantBoard &
+  RuleState & { ply: number; stacking?: true }
 
 export type CardPlay = {
   instanceId: string
@@ -41,6 +45,7 @@ export type VariantTurn = {
 export function createVariantState(
   position: Position,
   scenario: Scenario | null = null,
+  stacking = false,
 ): VariantState {
   return {
     ...createVariantBoard(position),
@@ -48,17 +53,28 @@ export function createVariantState(
     scenario,
     lastDestination: { 1: null, [-1]: null },
     ply: 0,
+    ...(stacking ? { stacking } : {}),
   }
 }
 
-export function prepareCard(
-  state: VariantState,
-  play?: CardPlay,
-): {
-  state: VariantState
-  retired: ActiveEffect[]
-} {
+type Prepared = { state: VariantState; retired: ActiveEffect[] }
+
+// One card play is tried with many moves; the card itself resolves once.
+const preparedPlays = new WeakMap<
+  CardPlay,
+  { from: VariantState; result: Prepared }
+>()
+
+export function prepareCard(state: VariantState, play?: CardPlay): Prepared {
   if (!play) return { state, retired: [] }
+  const known = preparedPlays.get(play)
+  if (known?.from === state) return known.result
+  const result = resolveCard(state, play)
+  preparedPlays.set(play, { from: state, result })
+  return result
+}
+
+function resolveCard(state: VariantState, play: CardPlay): Prepared {
   const card = cardById(play.cardId)
   if (!card || !play.instanceId) throw new Error('Unknown card play')
   const actor = state.position.t as Color
@@ -76,6 +92,7 @@ export function prepareCard(
       play.cardId,
       state.scenario,
       play.replaceId,
+      state.stacking,
     )
     next = { ...state, slots: result.slots }
     retired = result.retired
@@ -116,8 +133,8 @@ export function prepareCard(
 export function pawnTargets(state: VariantState, actor: Color): number[] {
   if (
     state.scenario !== 'pawn-after-move' &&
-    !effectsFor(state.slots, actor).some(
-      (effect) => effect.kind === 'spawn-after-move',
+    !compileRules(state.slots)[actor].effects.some(
+      ({ effect }) => effect.kind === 'spawn-after-move',
     )
   )
     return []
@@ -144,12 +161,18 @@ export function resolveVariantTurn(
 ): {
   state: VariantState
   retired: ActiveEffect[]
+  events: PowerEvent[]
 } {
   const actor = state.position.t as Color
   const prepared = prepareCard(state, turn.card)
+  const moved = playVariantMove(
+    prepared.state,
+    prepared.state,
+    findVariantMove(prepared.state, prepared.state, turn.move),
+  )
   let next: VariantState = {
     ...prepared.state,
-    ...applyVariantMove(prepared.state, prepared.state, turn.move),
+    ...moved.board,
     lastDestination: {
       ...state.lastDestination,
       [actor]: squareColor(turn.move.to),
@@ -179,5 +202,9 @@ export function resolveVariantTurn(
   next = { ...next, ply: state.ply + 1, slots: expiry.slots }
   if (variantCheck(next.position, actor, next))
     throw new Error('King exposed at expiry')
-  return { state: next, retired: [...prepared.retired, ...expiry.retired] }
+  return {
+    state: next,
+    retired: [...prepared.retired, ...expiry.retired],
+    events: moved.events,
+  }
 }

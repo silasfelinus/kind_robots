@@ -9,7 +9,7 @@ import {
   type Color,
 } from './effectSlots'
 import { FROZEN, kindOf, neighbours } from './powerMoves'
-import { powerCarriers } from './powers'
+import { powerArtZoom, powerCarriers } from './powers'
 import type { VariantState } from './variantTurns'
 
 export type PowerStack = {
@@ -18,6 +18,7 @@ export type PowerStack = {
   title: string
   text: string
   art: string
+  artZoom: number
   owner: Color
   affected: Color
   level: number
@@ -32,6 +33,11 @@ function carriersOf(cardId: string, level: number): string {
   const { effect } = ongoingCard(cardId)
   if (effect.kind === 'power') return powerCarriers(effect.power, level)
   return 'piece' in effect ? effect.piece : ''
+}
+
+function artZoomOf(cardId: string): number {
+  const { effect } = ongoingCard(cardId)
+  return effect.kind === 'power' ? powerArtZoom(effect.power) : 1.12
 }
 
 /** Every active effect, grouped so copies of one power read as one stack. */
@@ -56,6 +62,7 @@ export function powerStacks(
       title: slotTitle(slot.cardId),
       text: chaosRuleView(slot, level).text,
       art: ongoingCard(slot.cardId).artPath,
+      artZoom: artZoomOf(slot.cardId),
       owner: slot.owner,
       affected: affectedColor(slot),
       level,

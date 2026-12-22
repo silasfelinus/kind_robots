@@ -710,6 +710,9 @@ watch([galleryScrollRoot, doneSentinel], ([root, target], _, onCleanup) => {
   observer.observe(target)
   onCleanup(() => observer.disconnect())
 })
+onMounted(() => {
+  void loadDone()
+})
 onUnmounted(() => {
   doneGeneration++
 })

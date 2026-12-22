@@ -18833,6 +18833,7 @@ export class PlumberRun implements ArcadeGameInstance {
     title: string,
     line: string,
   ) {
+    if (this.trialBest !== null && this.mode !== 'play') return
     g.fillStyle = 'rgba(12, 40, 52, 0.66)'
     g.fillRect(0, 96, W, 78)
     this.text(g, title, W / 2, 136, 30, '#ffd98a')

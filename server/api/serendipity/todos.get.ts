@@ -70,24 +70,22 @@ export default defineEventHandler(async (event) => {
           })
         : [],
     ])
+    const openOrders = groups.flat().slice(0, 20)
     return {
       success: true,
       data: {
         userId: auth.user.id,
         kind,
-        todos: groups
-          .flat()
-          .slice(0, 20)
-          .map(({ serendipityRequestKey, ...row }) =>
-            kind === 'agent'
-              ? {
-                  ...row,
-                  destination: serendipityRequestKey?.startsWith(dispatchPrefix)
-                    ? 'conductor'
-                    : null,
-                }
-              : row,
-          ),
+        todos: openOrders.map(({ serendipityRequestKey, ...row }) =>
+          kind === 'agent'
+            ? {
+                ...row,
+                destination: serendipityRequestKey?.startsWith(dispatchPrefix)
+                  ? 'conductor'
+                  : null,
+              }
+            : row,
+        ),
         ...(kind === 'agent' ? { recentDone } : {}),
         count,
         dispatchEnabled:

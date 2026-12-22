@@ -72,8 +72,6 @@ async function shot(page, name) {
   shots++
 }
 const sizes = {
-  phone: [390, 844, true],
-  tablet: [768, 1024, true],
   desktop: [1440, 900, false],
   landscape: [844, 390, true],
 }

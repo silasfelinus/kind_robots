@@ -6,6 +6,7 @@ import type { HeroInstrumentId } from '../hero/instruments'
 import { HERO_SONGS } from '../hero/songs'
 import { titleFor } from '../hero/run'
 import type { HeroResult } from '../hero/run'
+import { songCover } from './covers'
 import { bestKey } from './layout'
 import type { Rect, UiButton, UiLayout, UiState } from './layout'
 import { reviewFor } from './words'
@@ -348,6 +349,28 @@ export type ButtonLight = {
   layout: Pick<UiLayout, 'unit'>
   time: number
   hover: string
+  state?: Pick<UiState, 'instrument'>
+}
+
+/** A song's cover in a cut-cornered frame. */
+function drawCover(
+  c: Ctx,
+  image: HTMLImageElement,
+  rect: Rect,
+  cut: number,
+  line: number,
+  edge: string | CanvasGradient,
+) {
+  c.save()
+  plate(c, rect, cut)
+  c.clip()
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(image, rect.x, rect.y, rect.w, rect.h)
+  c.restore()
+  plate(c, rect, cut)
+  c.lineWidth = line
+  c.strokeStyle = edge
+  c.stroke()
 }
 
 export function drawButton(c: Ctx, button: UiButton, input: ButtonLight) {
@@ -455,10 +478,34 @@ export function drawButton(c: Ctx, button: UiButton, input: ButtonLight) {
       c.fillStyle = GOLD
       c.fillRect(x + unit * 0.5, y + h * 0.24, unit * 0.16, h * 0.52)
     }
-    say(c, button.label, x + unit * 1.15, cy, size, {
+    const id = button.id.slice('song:'.length)
+    const side = h - Math.max(6, h * 0.16)
+    const sleeve = { x: x + unit, y: cy - side / 2, w: side, h: side }
+    const cover = songCover(id)
+    const edge = `rgba(242,192,99,${active ? 0.95 : cover ? 0.55 : 0.28})`
+    if (cover) drawCover(c, cover, sleeve, side * 0.1, 1, edge)
+    else {
+      plate(c, sleeve, side * 0.1)
+      c.fillStyle = 'rgba(8,3,6,0.5)'
+      c.fill()
+      c.lineWidth = 1
+      c.strokeStyle = edge
+      c.stroke()
+      if (input.state)
+        instrumentMark(
+          c,
+          input.state.instrument,
+          sleeve.x + side / 2,
+          cy,
+          side * 0.24,
+          active ? GOLD : SOFT,
+        )
+    }
+    const text = sleeve.x + side + unit * 0.7
+    say(c, button.label, text, cy, size, {
       color,
       weight: active ? '700' : '400',
-      width: w - unit * 2 - room,
+      width: x + w - unit * 0.85 - room - text,
     })
     if (stars)
       for (let i = 0; i < 5; i++) {
@@ -594,42 +641,59 @@ function drawSetlist(c: Ctx, input: PaintInput) {
   c.fillStyle = 'rgba(0,0,0,0.32)'
   c.fill()
   const pad = unit * 0.9
+  const cover = songCover(state.songId)
+  const side = cover ? Math.min(d.h - pad * 1.4, d.w * 0.39) : 0
+  if (cover)
+    drawCover(
+      c,
+      cover,
+      {
+        x: d.x + d.w - side - pad * 0.7,
+        y: d.y + (d.h - side) / 2,
+        w: side,
+        h: side,
+      },
+      unit * 0.4,
+      Math.max(1.4, unit * 0.1),
+      gold(c, d.y, d.h),
+    )
+  const room = d.w - pad * 2 - (cover ? side + unit * 0.45 : 0)
   if (tall) {
     say(c, credit, d.x + pad, d.y + pad + unit * 0.2, unit * 0.86, {
       color: GOLD,
-      width: d.w - pad * 2,
+      width: room,
     })
-    paragraph(
-      c,
-      blurb,
-      d.x + pad,
-      d.y + pad + unit * 1.1,
-      unit * 0.98,
-      d.w - pad * 2,
-      { color: CREAM, lines: 3 },
-    )
+    paragraph(c, blurb, d.x + pad, d.y + pad + unit * 1.1, unit * 0.98, room, {
+      color: CREAM,
+      lines: 3,
+    })
   } else {
     let y = d.y + pad
-    c.font = `400 ${unit * 1.7}px ${DISPLAY}`
-    const lines = wrap(c, title, d.w - pad * 2)
+    const face = (size: number) => (c.font = `400 ${size}px ${DISPLAY}`)
+    face(unit * 1.7)
+    // A name that nearly fits goes on one line; two lines sit closer, so the best score keeps its place.
+    const size = unit * 1.7 * Math.min(1, room / c.measureText(title).width)
+    const single = size > unit * 1.34
+    face(single ? size : unit * 1.55)
+    const lines = single ? [title] : wrap(c, title, room)
     c.fillStyle = CREAM
     c.textBaseline = 'top'
     c.textAlign = 'left'
     lines.slice(0, 2).forEach((line) => {
       c.fillText(line, d.x + pad, y)
-      y += unit * 1.95
+      y += unit * (single ? 1.95 : 1.7)
     })
     say(c, credit, d.x + pad, y + unit * 0.6, unit * 0.92, {
       color: GOLD,
-      width: d.w - pad * 2,
+      width: room,
     })
     y += unit * 1.5
-    y += paragraph(c, blurb, d.x + pad, y, unit * 1.05, d.w - pad * 2, {
+    y += paragraph(c, blurb, d.x + pad, y, unit * 1.05, room, {
       color: SOFT,
       lines: 3,
     })
     const foot = d.y + d.h - pad - unit * 0.4
-    if (foot > y + unit * 0.5) {
+    if (foot > y + unit * 0.3) {
       const line = best
         ? `Best: ${best.score.toLocaleString('en-US')}`
         : song
@@ -637,7 +701,7 @@ function drawSetlist(c: Ctx, input: PaintInput) {
           : 'Your file is never uploaded'
       say(c, line, d.x + pad, foot, unit * 0.92, {
         color: best ? '#ffe2a0' : SOFT,
-        width: d.w - pad * 2,
+        width: room,
       })
     }
   }

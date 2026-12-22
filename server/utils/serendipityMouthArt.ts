@@ -2,8 +2,8 @@ import type { Viseme } from '@/utils/serendipityViseme'
 import type { MouthNarrator } from '@/utils/serendipityMouthArt'
 
 type MouthPack = {
-  // Set true only after Silas reviews the delivered shapes for mouth
-  // placement and identity. Until then only admins see them, on request.
+  // True once Silas has approved the shapes for everyone (2026-12-22 PT).
+  // While false, only admins see them, on request.
   reviewed: boolean
   // ArtJob ids picked after agent review of every take (Conductor
   // projects/serendipity/art/*-MOUTH-VISEMES-2..5.yaml review notes).
@@ -13,7 +13,7 @@ type MouthPack = {
 
 export const SERENDIPITY_MOUTH_ART: Record<MouthNarrator, MouthPack> = {
   serendipity: {
-    reviewed: false,
+    reviewed: true,
     jobs: {
       closed: 84848,
       teeth: 84851,
@@ -25,7 +25,7 @@ export const SERENDIPITY_MOUTH_ART: Record<MouthNarrator, MouthPack> = {
     },
   },
   sabrina: {
-    reviewed: false,
+    reviewed: true,
     jobs: {
       closed: 84770,
       // No tongue take passed review (every one left marks on the lip),

@@ -1,8 +1,9 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
-import { VISEMES, type Viseme } from '@/utils/serendipityViseme'
+import type { Viseme } from '@/utils/serendipityViseme'
 import {
+  MOUTH_ART_POSES,
   mouthDrawingLine,
   mouthSlot,
   type MouthDrawingState,
@@ -17,7 +18,7 @@ type MouthScope = {
   candidate: boolean
 }
 
-// Loads the eight lip-sync mouth shapes for one narrator once, as private
+// Loads the seven speaking mouth shapes for one narrator once, as private
 // object URLs, so the stage can swap them on every animation frame.
 export const useSerendipityMouthArtStore = defineStore(
   'serendipityMouthArt',
@@ -28,16 +29,17 @@ export const useSerendipityMouthArtStore = defineStore(
     // Admin-only, this session only: show shapes that are not reviewed yet.
     const preview = ref(false)
     const narrator = ref<MouthNarrator>('serendipity')
-    // Admin review only: where the eight drawings are in the art queue.
+    // Admin review only: where the seven drawings are in the art queue.
     const drawings = ref('')
     let scope: MouthScope | null = null
     let generation = 0
     let controller: AbortController | null = null
 
     const count = computed(() => Object.keys(frames.value).length)
-    // Every pose needs a frame, or speech would flash between art and portrait.
+    // Every speaking pose needs a frame, or speech would flash between art and
+    // portrait. Rest has none: the stage shows the original portrait.
     const complete = computed(() =>
-      VISEMES.every((pose) => !!frames.value[pose]),
+      MOUTH_ART_POSES.every((pose) => !!frames.value[pose]),
     )
 
     function authorized(subject: MouthNarrator) {
@@ -98,7 +100,7 @@ export const useSerendipityMouthArtStore = defineStore(
       loading.value = true
       const query = expected.candidate ? '?candidate=1' : ''
       try {
-        for (const pose of VISEMES) {
+        for (const pose of MOUTH_ART_POSES) {
           if (!current(expected, version)) return
           let url = ''
           try {
@@ -177,7 +179,8 @@ export const useSerendipityMouthArtStore = defineStore(
     }
 
     function frame(pose: Viseme) {
-      return complete.value ? frames.value[pose] || '' : ''
+      if (pose === 'rest' || !complete.value) return ''
+      return frames.value[pose] || ''
     }
 
     return {

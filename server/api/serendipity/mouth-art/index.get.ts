@@ -1,5 +1,5 @@
 // GET /api/serendipity/mouth-art?narrator=serendipity — where each of the
-// eight mouth drawings is in the art queue, for the admin review panel.
+// seven mouth drawings is in the art queue, for the admin review panel.
 import {
   createError,
   defineEventHandler,
@@ -11,8 +11,11 @@ import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { SERENDIPITY_MOUTH_ART } from '@/server/utils/serendipityMouthArt'
 import { errorHandler } from '@/server/utils/error'
-import { mouthDrawingState, MOUTH_NARRATORS } from '@/utils/serendipityMouthArt'
-import { VISEMES } from '@/utils/serendipityViseme'
+import {
+  mouthDrawingState,
+  MOUTH_ART_POSES,
+  MOUTH_NARRATORS,
+} from '@/utils/serendipityMouthArt'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -34,7 +37,7 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       data: {
-        shapes: VISEMES.map((pose) => ({
+        shapes: MOUTH_ART_POSES.map((pose) => ({
           pose,
           state: mouthDrawingState(rows.find((row) => row.id === jobs[pose])),
         })),

@@ -2053,7 +2053,9 @@ const stagePortrait = computed(() =>
   friend.active ? friend.activeExpression || '' : companionPortrait.value,
 )
 const mouthArt = useSerendipityMouthArtStore()
-const mouthMask = mouthMaskStyle()
+const mouthMask = computed(() =>
+  mouthMaskStyle(isSabrina.value ? 'sabrina' : 'serendipity'),
+)
 // Mouth shapes are edits of the original narrator portrait, so they only line
 // up over that exact image, not a cached expression or a chat partner.
 const mouthFrame = computed(() => {

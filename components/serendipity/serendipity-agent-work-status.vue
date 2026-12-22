@@ -91,9 +91,7 @@ defineEmits<{ assign: [] }>()
 
 const agents = useSerendipityAgentStore()
 const tracked = computed(() =>
-  (agents.queue?.activeRuns ?? []).filter(
-    (row) => row.run && row.run.state !== 'DONE',
-  ),
+  (agents.queue?.activeRuns ?? []).filter((row) => row.run),
 )
 const untracked = computed(() => {
   const ids = new Set(tracked.value.map((row) => row.id))
@@ -103,6 +101,7 @@ const untracked = computed(() => {
 })
 function runLabel(state?: string) {
   if (state === 'STARTED') return 'Worker started'
+  if (state === 'DONE') return 'Worker finished earlier'
   if (state === 'FAILED') return 'Worker reported failure'
   return 'No finish reported'
 }

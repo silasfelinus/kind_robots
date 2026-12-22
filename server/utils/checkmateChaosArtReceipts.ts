@@ -1079,6 +1079,86 @@ export const CHAOS_ART_RECEIPTS: readonly ChaosArtReceipt[] = [
     imageId: 287130,
     jobId: 81593,
   },
+  {
+    path: '/images/checkmate-chaos/powers/moonwalk.webp',
+    imageId: 291016,
+    jobId: 84876,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/full-gallop.webp',
+    imageId: 291017,
+    jobId: 84877,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/secret-passage.webp',
+    imageId: 291018,
+    jobId: 84878,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/haunted-bishops.webp',
+    imageId: 291019,
+    jobId: 84879,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/revolving-door.webp',
+    imageId: 291020,
+    jobId: 84880,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/battering-rams.webp',
+    imageId: 291021,
+    jobId: 84881,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/running-shoes.webp',
+    imageId: 291022,
+    jobId: 84882,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/battlefield-promotion.webp',
+    imageId: 291023,
+    jobId: 84883,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/powder-keg.webp',
+    imageId: 291024,
+    jobId: 84884,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/dress-up-box.webp',
+    imageId: 291025,
+    jobId: 84885,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/breadcrumbs.webp',
+    imageId: 291026,
+    jobId: 84886,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/booby-traps.webp',
+    imageId: 291027,
+    jobId: 84887,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/nine-lives.webp',
+    imageId: 291028,
+    jobId: 84888,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/marching-orders.webp',
+    imageId: 291029,
+    jobId: 84889,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/magnetic-rooks.webp',
+    imageId: 291030,
+    jobId: 84890,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/heavy-landing.webp',
+    imageId: 291031,
+    jobId: 84891,
+  },
 ]
 
 export function previewArtSources(

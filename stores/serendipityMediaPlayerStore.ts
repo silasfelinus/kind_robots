@@ -29,6 +29,7 @@ export type MediaPlayerView =
   | 'comic'
   | 'epub'
   | 'text'
+  | 'model'
   | 'unsupported'
 type QueueEntry = { libraryId: string; item: MediaItem }
 type Grant = { path: string; renewAt: number }
@@ -54,13 +55,16 @@ const contentTypes: Record<string, RegExp> = {
   comic: /^application\/vnd\.comicbook\+zip$/,
   epub: /^application\/epub\+zip$/,
   text: /^text\/(?:plain|markdown)(?:;|$)/,
+  model: /^model\/gltf-binary$/,
 }
+const MODEL_LIMIT = 64 * 1024 * 1024
 
 class PlayerError extends Error {}
 
 export function mediaPlayerView(item: MediaItem): MediaPlayerView {
   if (item.kind === 'audio' || item.kind === 'video' || item.kind === 'image')
     return item.kind
+  if (item.kind === 'model') return 'model'
   if (item.kind !== 'document' || !item.document) return 'unsupported'
   if (item.document.format === 'pdf') return 'pdf'
   if (item.document.format === 'cbz') return 'comic'
@@ -119,7 +123,10 @@ export const useSerendipityMediaPlayerStore = defineStore(
     const message = ref('')
     const collapsed = ref(false)
     const sourceUrl = ref('')
-    const sourceMode = ref<'' | 'stream' | 'local' | 'converted'>('')
+    const sourceMode = ref<'' | 'stream' | 'local' | 'converted' | 'picture'>(
+      '',
+    )
+    let picture = ''
     const compatibleOffer = ref<'' | 'compatible' | 'converted'>('')
     const convertedDuration = ref(0)
     const convertedStart = ref(0)
@@ -604,6 +611,32 @@ export const useSerendipityMediaPlayerStore = defineStore(
           if (!turn.current()) return
           sourceMode.value = 'local'
           sourceUrl.value = remember(blob)
+        } else if (view.value === 'model') {
+          if (
+            /\.glb$/i.test(entry.item.name) &&
+            entry.item.bytes <= MODEL_LIMIT
+          ) {
+            const blob = await download(
+              entry,
+              turn,
+              contentTypes.model!,
+              MODEL_LIMIT,
+              'model/gltf-binary',
+            )
+            if (!turn.current()) return
+            sourceMode.value = 'local'
+            sourceUrl.value = remember(blob)
+          } else {
+            if (picture) {
+              const blob = await fetch(picture).then((response) =>
+                response.blob(),
+              )
+              if (!turn.current()) return
+              sourceMode.value = 'picture'
+              sourceUrl.value = remember(blob)
+            }
+            message.value = 'Place it in a room from the Holodeck tablet.'
+          }
         } else if (view.value === 'text') {
           const blob = await download(
             entry,
@@ -651,9 +684,7 @@ export const useSerendipityMediaPlayerStore = defineStore(
           message.value =
             entry.item.document?.format === 'cbr'
               ? "CBR comics can't open in the browser yet. CBZ, PDF and EPUB can."
-              : entry.item.kind === 'model'
-                ? '3D models open in a Holodeck room.'
-                : "This file can't open here."
+              : "This file can't open here."
         }
         if (!turn.current()) return
         status.value = 'ready'
@@ -669,9 +700,15 @@ export const useSerendipityMediaPlayerStore = defineStore(
       }
     }
 
-    function play(libraryId: string, items: MediaItem[], itemId: string) {
+    function play(
+      libraryId: string,
+      items: MediaItem[],
+      itemId: string,
+      pictureUrl = '',
+    ) {
       const chosen = items.find((item) => item.id === itemId)
       if (!chosen || !actor()) return false
+      picture = pictureUrl.startsWith('blob:') ? pictureUrl : ''
       const family = mediaPlayerView(chosen)
       const peers =
         family === 'audio' || family === 'video' || family === 'image'

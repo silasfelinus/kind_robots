@@ -9,6 +9,10 @@ import {
   readZipEntry,
   resolveMemberPath,
 } from '../serendipityMediaReader.ts'
+import {
+  parseGalleryPage,
+  parseMediaLibraries,
+} from '../serendipityMediaDiscovery.ts'
 
 function zip(entries) {
   const locals = []
@@ -165,4 +169,82 @@ for (const phrase of [
 ]) {
   assert.equal(mediaCommand(phrase), null, phrase)
 }
+const id = (n) => String(n).repeat(64).slice(0, 64)
+const libraryRow = {
+  id: 'models',
+  label: '3D assets',
+  kinds: ['model', 'image'],
+  layout: 'files',
+  posters: false,
+  category: 'models',
+}
+const [models] = parseMediaLibraries({ actorId: 1, libraries: [libraryRow] }, 1)
+assert.equal(models.category, 'models')
+assert.equal(
+  parseMediaLibraries(
+    { actorId: 1, libraries: [{ ...libraryRow, mature: true }] },
+    1,
+  )[0].category,
+  'mature',
+)
+const page = parseGalleryPage(
+  {
+    library: libraryRow,
+    revision: id('a'),
+    folder: { id: id('b'), name: '3D assets' },
+    trail: [{ id: id('b'), name: '3D assets' }],
+    total: 3,
+    tiles: [
+      {
+        type: 'item',
+        item: {
+          id: id(1),
+          kind: 'model',
+          name: 'fern_02.glb',
+          folder: id(2),
+          bytes: 900,
+        },
+        art: { source: 'model', id: id(1), name: 'fern_02.glb', bytes: 900 },
+      },
+      {
+        type: 'folder',
+        id: id(3),
+        name: 'Chairs',
+        count: 4,
+        art: { source: 'poster', of: 'folders', id: id(3) },
+      },
+    ],
+  },
+  models,
+  0,
+)
+assert.equal(page.shape, 'square')
+assert.equal(page.tiles[0].title, 'fern 02')
+assert.equal(page.tiles[0].art.source, 'model')
+assert.equal(page.tiles[1].type, 'folder')
+assert.throws(() =>
+  parseGalleryPage(
+    {
+      library: libraryRow,
+      revision: id('a'),
+      folder: { id: id('b'), name: 'x' },
+      trail: [],
+      total: 1,
+      tiles: [
+        {
+          type: 'item',
+          item: {
+            id: id(4),
+            kind: 'video',
+            name: 'a.mp4',
+            folder: id(2),
+            bytes: 9,
+          },
+        },
+      ],
+    },
+    models,
+    0,
+  ),
+)
 console.log('serendipity media reader: ok')

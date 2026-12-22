@@ -7,7 +7,7 @@ import { DEEDS, LINE_CUES } from './cues'
 import { Flashes } from './flashes'
 import { PRAISE, Protest, spokenSeconds } from './friend'
 import type { FriendLine } from './friend'
-import { beatOf } from './landmarks'
+import { mark } from './landmarks'
 import { NightRun, placeAt, sumNight } from './night'
 import type { Movement, NamPlace, NightEvent, Pose, Reading } from './night'
 import type { Performance } from './recordings'
@@ -424,10 +424,10 @@ export class NightShow {
       add(time, (late) => !late && this.talk.tell(line))
     }
     if (movement.id === 'quiet') {
-      const found = timing.at(beatOf('quiet', 'found'))
+      const found = timing.at(mark('quiet', 'found'))
       this.due.push(found)
       add(found, () => this.talk.tell(protest.found(), true))
-      add(timing.at(beatOf('quiet', 'creep-4')), () => {
+      add(timing.at(mark('quiet', 'creep-4')), () => {
         const { good, miss, perfect } = night.run.tally.counts
         if (perfect && !good && !miss && !night.run.strays)
           this.talk.tell(PRAISE[2]!, true)
@@ -479,7 +479,7 @@ export class NightShow {
     }
     if (movement.id === 'quiet')
       sounds.push({
-        time: timing.at(beatOf('quiet', 'found')) - 0.9,
+        time: timing.at(mark('quiet', 'found')) - 0.9,
         play: (at) => synth.once('flare', 0.6, { at }),
       })
     return sounds.sort((a, b) => a.time - b.time)

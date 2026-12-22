@@ -8,8 +8,8 @@ import { HeroRun } from '../run'
 import type { StrikeOutcome } from '../run'
 import { WINDOWS } from '../scoring'
 import type { HeroSong } from '../songs'
-import { Timing, beatOf } from './landmarks'
-import type { ActId, Landmark, Marks } from './landmarks'
+import { Timing, mark } from './landmarks'
+import type { Landmark, Marks, NamAct } from './landmarks'
 import { NAM_SONGS } from './music'
 
 export type NamPlace =
@@ -36,7 +36,7 @@ export type BodyCue = {
 }
 
 export type Movement = {
-  id: ActId
+  id: NamAct
   song: HeroSong
   /** Said on the programme and as the scene opens. */
   place: string
@@ -61,25 +61,27 @@ export type Reading = {
   chart?: HeroChart
 }
 
-const song = (id: ActId) => NAM_SONGS.find((s) => s.id === `nam-${id}`)!
+const song = (id: NamAct) => NAM_SONGS.find((s) => s.id === `nam-${id}`)!
 const cue = (
   beat: number,
   move: BodyMove,
   length = 2,
   from: HeroLevel = 'easy',
 ): BodyCue => ({ beat, move, length, from })
-/** So many bars and beats after a landmark. */
-const after =
-  <A extends ActId>(act: A) =>
-  (mark: Landmark<A>, bars = 0, beats = 0) =>
-    beatOf(act, mark, bars * (act === 'perimeter' ? 3 : 4) + beats)
+const blast = (beat: number, side: number, near: number) => ({
+  beat,
+  side,
+  near,
+})
 
-const debut = after('debut')
-const quiet = after('quiet')
-const marsh = after('marsh')
-const village = after('village')
-const dark = after('perimeter')
-const finale = after('finale')
+const run = (bars: number, beats = 0) => mark('quiet', 'found', bars, beats)
+const lake = (name: Landmark<'marsh'>, bars = 0) => mark('marsh', name, bars)
+const fire = (name: Landmark<'village'>, bars = 0, beats = 0) =>
+  mark('village', name, bars, beats)
+const dark = (name: Landmark<'perimeter'>, bars = 0) =>
+  mark('perimeter', name, bars)
+const last = (name: Landmark<'finale'>, bars = 0, beats = 0) =>
+  mark('finale', name, bars, beats)
 
 export const MOVEMENTS: readonly Movement[] = [
   {
@@ -89,14 +91,14 @@ export const MOVEMENTS: readonly Movement[] = [
     places: [{ beat: 0, place: 'hall' }],
     cues: [],
     glimpses: [
-      { beat: debut('hymn-3'), place: 'quiet' },
-      { beat: debut('wrong-drum'), place: 'village' },
-      { beat: debut('wrong-drum', 1), place: 'quiet' },
+      { beat: mark('debut', 'hymn-3'), place: 'quiet' },
+      { beat: mark('debut', 'wrong-drum'), place: 'village' },
+      { beat: mark('debut', 'wrong-drum', 1), place: 'quiet' },
     ],
     blasts: [],
     lights: [
-      { beat: debut('hymn-2'), house: 0.86, beats: 4 },
-      { beat: debut('wrong-drum'), house: 0.45, beats: 8 },
+      { beat: mark('debut', 'hymn-2'), house: 0.86, beats: 4 },
+      { beat: mark('debut', 'wrong-drum'), house: 0.45, beats: 8 },
     ],
   },
   {
@@ -105,35 +107,50 @@ export const MOVEMENTS: readonly Movement[] = [
     place: 'Somewhere in 1968',
     places: [
       { beat: 0, place: 'quiet' },
-      { beat: quiet('found'), place: 'treeline' },
+      { beat: run(0), place: 'treeline' },
     ],
     cues: [
-      cue(quiet('found', 2), 'duck'),
-      cue(quiet('run-2'), 'left'),
-      cue(quiet('run-2', 2), 'right'),
-      cue(quiet('run-2', 3, 2), 'duck', 2, 'medium'),
-      cue(quiet('run-3', 1), 'left', 2, 'medium'),
-      cue(quiet('run-3', 2), 'duck'),
-      cue(quiet('run-3', 3), 'right', 2, 'hard'),
-      cue(quiet('run-4'), 'right'),
-      cue(quiet('run-4', 1), 'left', 2, 'medium'),
-      cue(quiet('run-4', 2), 'duck', 2),
-      cue(quiet('run-4', 3), 'left', 2, 'hard'),
-      cue(quiet('run-5'), 'left'),
-      cue(quiet('run-5', 1), 'right', 2, 'medium'),
-      cue(quiet('run-5', 2), 'duck', 4),
-      cue(quiet('run-5', 3, 2), 'left', 2, 'medium'),
+      cue(run(2), 'duck'),
+      cue(run(5), 'left'),
+      cue(run(7), 'right', 2, 'hard'),
+      cue(run(8), 'right'),
+      cue(run(11), 'duck', 2, 'medium'),
+      cue(run(13), 'left'),
+      cue(run(15), 'right', 2, 'hard'),
+      cue(run(16), 'duck'),
+      cue(run(18), 'left', 2, 'medium'),
+      cue(run(20), 'right'),
+      cue(run(22), 'left', 2, 'hard'),
+      cue(run(23), 'duck', 4),
+      cue(run(25), 'right', 2, 'medium'),
+      cue(run(27), 'left'),
+      cue(run(29), 'duck', 2, 'hard'),
+      cue(run(30), 'duck'),
+      cue(run(32), 'right'),
+      cue(run(34), 'left', 2, 'medium'),
+      cue(run(36), 'duck'),
+      cue(run(38), 'left', 2, 'hard'),
+      cue(run(39), 'left', 4),
+      cue(run(41), 'right', 2, 'medium'),
+      cue(run(43), 'duck', 4),
+      cue(run(45), 'left'),
+      cue(run(47), 'right', 4, 'medium'),
     ],
-    glimpses: [{ beat: quiet('run-4'), place: 'hall' }],
+    glimpses: [{ beat: mark('quiet', 'run-4'), place: 'hall' }],
     blasts: [
-      { beat: quiet('found'), side: 0.5, near: 0.3 },
-      { beat: quiet('run-2'), side: -0.8, near: 0.45 },
-      { beat: quiet('run-3'), side: 0.7, near: 0.6 },
-      { beat: quiet('run-4'), side: -0.6, near: 0.65 },
-      { beat: quiet('run-5'), side: 0.8, near: 0.8 },
-      { beat: quiet('chords'), side: -0.5, near: 0.7 },
-      { beat: quiet('chords', 1), side: 0.6, near: 0.85 },
-      { beat: quiet('last-chord'), side: 0, near: 1 },
+      blast(run(0), 0.5, 0.3),
+      blast(run(4), -0.8, 0.4),
+      blast(run(8), 0.7, 0.45),
+      blast(run(16), -0.6, 0.55),
+      blast(run(20), 0.9, 0.5),
+      blast(run(24), 0.7, 0.6),
+      blast(run(32), -0.8, 0.65),
+      blast(run(36), 0.6, 0.6),
+      blast(run(40), 0.8, 0.8),
+      blast(run(44), -0.7, 0.7),
+      blast(mark('quiet', 'chords'), -0.5, 0.7),
+      blast(mark('quiet', 'chords', 1), 0.6, 0.85),
+      blast(mark('quiet', 'last-chord'), 0, 1),
     ],
   },
   {
@@ -142,21 +159,28 @@ export const MOVEMENTS: readonly Movement[] = [
     place: 'The marsh, later that night',
     places: [{ beat: 0, place: 'marsh' }],
     cues: [
-      cue(marsh('theme-1', 3), 'under', 3),
-      cue(marsh('theme-2', 2), 'under', 3, 'medium'),
-      cue(marsh('theme-2', 3), 'under', 3),
-      cue(marsh('climb-1', 2), 'under', 4),
-      cue(marsh('climb-2', 1), 'under', 3, 'medium'),
-      cue(marsh('climb-2', 3), 'under', 4),
-      cue(marsh('flood-1', 2), 'under', 4),
-      cue(marsh('flood-2'), 'under', 3, 'medium'),
-      cue(marsh('flood-2', 2), 'under', 6),
+      cue(lake('theme-1', 3), 'under', 3),
+      cue(lake('theme-2', 2), 'under', 3, 'medium'),
+      cue(lake('theme-2', 3), 'under', 3),
+      cue(lake('climb-1', 2), 'under', 4),
+      cue(lake('climb-2', 1), 'under', 3, 'medium'),
+      cue(lake('climb-2', 3), 'under', 4),
+      cue(lake('flood-1', 2), 'under', 4),
+      cue(lake('flood-2'), 'under', 3, 'medium'),
+      cue(lake('flood-2', 2), 'under', 6),
+      cue(lake('climb-2b', 1), 'under', 3, 'medium'),
+      cue(lake('climb-2b', 3), 'under', 4),
+      cue(lake('flood-2b', 1), 'under', 4),
     ],
-    glimpses: [{ beat: marsh('turn'), place: 'hall' }],
-    // Both are only light on the clouds; at the end nothing moves at all.
+    glimpses: [
+      { beat: lake('turn'), place: 'hall' },
+      { beat: lake('turn-b'), place: 'hall' },
+    ],
+    // All of them only light on the clouds; at the end nothing moves at all.
     blasts: [
-      { beat: marsh('flood-1'), side: -0.7, near: 0.1 },
-      { beat: marsh('flood-1', 2), side: 0.6, near: 0.15 },
+      blast(lake('flood-1'), -0.7, 0.1),
+      blast(lake('flood-1', 2), 0.6, 0.15),
+      blast(lake('climb-2b'), 0.8, 0.12),
     ],
   },
   {
@@ -165,48 +189,59 @@ export const MOVEMENTS: readonly Movement[] = [
     place: 'The village',
     places: [{ beat: 0, place: 'village' }],
     cues: [
-      cue(village('wrath-1', 1), 'left'),
-      cue(village('wrath-1', 3), 'duck'),
-      cue(village('wrath-1', 5), 'right'),
-      cue(village('wrath-1', 7), 'duck', 4, 'medium'),
-      cue(village('verdict-1', 1), 'left'),
-      cue(village('verdict-1', 3), 'right', 2, 'medium'),
-      cue(village('verdict-1', 5), 'duck'),
-      cue(village('verdict-1', 6, 2), 'left', 2, 'hard'),
-      cue(village('wrath-2'), 'right'),
-      cue(village('wrath-2', 1), 'left', 2, 'medium'),
-      cue(village('wrath-2', 2, 2), 'duck'),
-      cue(village('wrath-2', 4), 'left', 2, 'hard'),
-      cue(village('wrath-2', 5), 'right'),
-      cue(village('wrath-2', 6, 2), 'duck', 2, 'medium'),
-      cue(village('verdict-2', 1), 'left'),
-      cue(village('verdict-2', 2), 'duck', 2, 'hard'),
-      cue(village('verdict-2', 3), 'right'),
-      cue(village('verdict-2', 4), 'left', 2, 'medium'),
-      cue(village('verdict-2', 5), 'duck'),
-      cue(village('verdict-2', 6, 2), 'right', 2, 'medium'),
-      cue(village('verdict-2', 7, 2), 'duck', 2),
+      cue(fire('wrath-1', 1), 'left'),
+      cue(fire('wrath-1', 3), 'duck'),
+      cue(fire('wrath-1', 5), 'right'),
+      cue(fire('wrath-1', 7), 'duck', 4, 'medium'),
+      cue(fire('wrath-1b', 1), 'right'),
+      cue(fire('wrath-1b', 3), 'left', 2, 'medium'),
+      cue(fire('wrath-1b', 5), 'duck'),
+      cue(fire('wrath-1b', 7), 'right', 4, 'hard'),
+      cue(fire('verdict-1', 1), 'left'),
+      cue(fire('verdict-1', 3), 'right', 2, 'medium'),
+      cue(fire('verdict-1', 5), 'duck'),
+      cue(fire('verdict-1', 6, 2), 'left', 2, 'hard'),
+      cue(fire('wrath-2'), 'right'),
+      cue(fire('wrath-2', 1), 'left', 2, 'medium'),
+      cue(fire('wrath-2', 2, 2), 'duck'),
+      cue(fire('wrath-2', 4), 'left', 2, 'hard'),
+      cue(fire('wrath-2', 5), 'right'),
+      cue(fire('wrath-2', 6, 2), 'duck', 2, 'medium'),
+      cue(fire('verdict-2', 1), 'left'),
+      cue(fire('verdict-2', 2), 'duck', 2, 'hard'),
+      cue(fire('verdict-2', 3), 'right'),
+      cue(fire('verdict-2', 4), 'left', 2, 'medium'),
+      cue(fire('verdict-2', 5), 'duck'),
+      cue(fire('verdict-2', 6, 2), 'right', 2, 'medium'),
+      // Under the smoke, for as long as the voices are down.
+      cue(fire('tremor', 1), 'duck', 6),
+      cue(fire('tremor', 4), 'duck', 6, 'medium'),
+      cue(fire('hammer-3', 1, 2), 'left', 2, 'hard'),
+      cue(fire('hammer-3', 2, 2), 'right'),
     ],
     glimpses: [
-      { beat: village('verdict-1'), place: 'hall' },
-      { beat: village('verdict-2'), place: 'hall' },
+      { beat: fire('verdict-1'), place: 'hall' },
+      { beat: fire('verdict-2'), place: 'hall' },
     ],
     blasts: [
       // Four blows, four roofs.
-      { beat: village('hammer-1'), side: 0.7, near: 0.7 },
-      { beat: village('hammer-1', 1), side: -0.8, near: 0.6 },
-      { beat: village('hammer-1', 2), side: 0.9, near: 0.5 },
-      { beat: village('hammer-1', 3), side: -0.4, near: 0.45 },
-      { beat: village('verdict-1'), side: -0.7, near: 0.6 },
-      { beat: village('hammer-2'), side: 0.8, near: 0.9 },
-      { beat: village('hammer-2', 1), side: -0.6, near: 0.8 },
-      { beat: village('wrath-2', 4), side: 0.7, near: 0.6 },
-      { beat: village('verdict-2'), side: -0.9, near: 0.8 },
-      { beat: village('verdict-2', 4), side: 0.8, near: 0.7 },
-      { beat: village('hammer-3'), side: -0.5, near: 0.9 },
-      { beat: village('hammer-3', 1), side: 0.6, near: 1 },
+      blast(fire('hammer-1'), 0.7, 0.7),
+      blast(fire('hammer-1', 1), -0.8, 0.6),
+      blast(fire('hammer-1', 2), 0.9, 0.5),
+      blast(fire('hammer-1', 3), -0.4, 0.45),
+      blast(fire('wrath-1b'), -0.9, 0.5),
+      blast(fire('wrath-1b', 4), 0.8, 0.55),
+      blast(fire('verdict-1'), -0.7, 0.6),
+      blast(fire('hammer-2'), 0.8, 0.9),
+      blast(fire('hammer-2', 1), -0.6, 0.8),
+      blast(fire('wrath-2', 4), 0.7, 0.6),
+      blast(fire('verdict-2'), -0.9, 0.8),
+      blast(fire('verdict-2', 4), 0.8, 0.7),
+      blast(fire('hammer-3'), 0.7, 0.8),
+      blast(fire('hammer-3', 1), -0.5, 0.9),
+      blast(fire('hammer-3', 2), 0.6, 1),
     ],
-    lights: [{ beat: village('last-chord'), house: 0, beats: 1 }],
+    lights: [{ beat: fire('last-chord'), house: 0, beats: 1 }],
   },
   {
     id: 'perimeter',
@@ -214,29 +249,41 @@ export const MOVEMENTS: readonly Movement[] = [
     place: 'The edge of the light',
     places: [{ beat: 0, place: 'dark' }],
     cues: [
-      cue(dark('ride-1', 2), 'duck', 2),
+      cue(dark('ride-1', 2), 'duck'),
       cue(dark('ride-1', 4), 'left', 2, 'medium'),
-      cue(dark('ride-1', 6), 'right', 2),
-      cue(dark('ride-2', 1), 'duck', 2),
-      cue(dark('ride-2', 3), 'left', 2),
+      cue(dark('ride-1', 6), 'right'),
+      cue(dark('gallop-b', 1), 'duck'),
+      cue(dark('gallop-b', 3), 'left', 2, 'hard'),
+      cue(dark('ride-2', 1), 'duck'),
+      cue(dark('ride-2', 3), 'left'),
       cue(dark('ride-2', 5), 'right', 2, 'medium'),
-      cue(dark('ride-2', 6), 'duck', 2),
+      cue(dark('ride-2', 6), 'duck'),
+      cue(dark('ride-2b', 1), 'left'),
+      cue(dark('ride-2b', 3), 'right', 2, 'medium'),
+      cue(dark('ride-2b', 5), 'duck'),
+      cue(dark('ride-2b', 7), 'left', 2, 'hard'),
       cue(dark('press', 1), 'left', 2, 'medium'),
-      cue(dark('press', 2), 'duck', 2),
+      cue(dark('press', 3), 'duck'),
     ],
     glimpses: [{ beat: dark('ride-2'), place: 'hall' }],
     blasts: [
-      { beat: dark('ride-2'), side: 0.8, near: 0.2 },
-      { beat: dark('ride-2', 4), side: -0.8, near: 0.25 },
-      { beat: dark('press'), side: 0.3, near: 0.35 },
+      blast(dark('ride-1'), -0.6, 0.15),
+      blast(dark('ride-2'), 0.8, 0.2),
+      blast(dark('ride-2', 4), -0.8, 0.25),
+      blast(dark('ride-2b'), 0.7, 0.3),
+      blast(dark('ride-2b', 4), -0.5, 0.3),
+      blast(dark('press'), 0.3, 0.35),
     ],
     // One to a phrase, and the last goes out over nothing.
     flares: [
       dark('gallop', 1),
-      dark('ride-1'),
+      dark('ride-1', 1),
       dark('ride-1', 4),
+      dark('gallop-b', 1),
       dark('ride-2', 1),
       dark('ride-2', 5),
+      dark('ride-2b', 1),
+      dark('ride-2b', 5),
       dark('press', 1),
     ],
     lights: [{ beat: dark('stop'), house: 0.5, beats: 6 }],
@@ -247,43 +294,41 @@ export const MOVEMENTS: readonly Movement[] = [
     place: 'Carnegie Hall, and everywhere else',
     places: [
       { beat: 0, place: 'finale' },
-      { beat: finale('silence'), place: 'hall' },
+      { beat: last('silence'), place: 'hall' },
     ],
     cues: [
-      cue(finale('stair', 2), 'duck'),
-      cue(finale('charge-1', 2), 'left', 2, 'medium'),
-      cue(finale('charge-1', 3), 'right'),
-      cue(finale('charge-2', 2), 'duck'),
-      cue(finale('charge-2', 3), 'left'),
-      cue(finale('charge-3', 1), 'right', 2, 'medium'),
-      cue(finale('charge-3', 2), 'duck'),
+      cue(last('stair', 2), 'left', 2, 'medium'),
+      cue(last('stair-b', 2), 'duck'),
+      cue(last('bells-1b', 2), 'left', 2, 'medium'),
+      cue(last('bells-2', 2), 'right', 2, 'medium'),
+      cue(last('charge-1', 2), 'left', 2, 'medium'),
+      cue(last('charge-1', 3), 'right'),
+      cue(last('charge-2', 2), 'duck'),
+      cue(last('charge-2', 3), 'left'),
+      cue(last('charge-3', 1), 'right', 2, 'medium'),
+      cue(last('charge-3', 2), 'duck'),
     ],
     glimpses: [
-      { beat: finale('stair', 3, 2), place: 'village' },
-      { beat: finale('charge-2'), place: 'treeline' },
-      { beat: finale('charge-3'), place: 'marsh' },
+      { beat: last('bells-1', 0, -2), place: 'village' },
+      { beat: last('charge-2'), place: 'treeline' },
+      { beat: last('charge-3'), place: 'marsh' },
     ],
     blasts: [
-      ...[0, 2, 4, 6, 8, 10, 12, 14].map((beat, i) => ({
-        beat: finale('stair', 0, beat),
-        side: i % 2 ? 0.8 : -0.8,
-        near: 0.4 + i * 0.06,
-      })),
-      ...(['charge-2', 'charge-3'] as const).flatMap((mark) =>
-        [0, 1, 2, 3].map((bar) => ({
-          beat: finale(mark, bar),
-          side: bar % 2 ? 0.9 : -0.9,
-          near: 0.6,
-        })),
+      ...[0, 1, 2, 3].map((bar, i) =>
+        blast(last('stair', bar), i % 2 ? 0.8 : -0.8, 0.35 + i * 0.04),
       ),
-      // Sixteen cannon: spaced, and then the quick last four.
-      ...[0, 2, 4, 6, 8, 10, 12, 13, 14, 15].map((beat, i) => ({
-        beat: finale('cannons', 0, beat),
-        side: i % 2 ? 0.7 : -0.7,
-        near: 0.9,
-      })),
-      { beat: finale('final-1'), side: -0.4, near: 1 },
-      { beat: finale('final-2'), side: 0.4, near: 1 },
+      ...[0, 2, 4, 6, 8, 10, 12, 14].map((beats, i) =>
+        blast(last('stair-b', 0, beats), i % 2 ? 0.8 : -0.8, 0.4 + i * 0.06),
+      ),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((bar, i) =>
+        blast(last('charge-2', bar), i % 2 ? 0.9 : -0.9, 0.6),
+      ),
+      // Spaced, and then the quick last four.
+      ...[0, 2, 4, 6, 8, 10, 12, 13, 14, 15].map((beats, i) =>
+        blast(last('cannons', 0, beats), i % 2 ? 0.7 : -0.7, 0.9),
+      ),
+      blast(last('final-1'), -0.4, 1),
+      blast(last('final-2'), 0.4, 1),
     ],
   },
 ]

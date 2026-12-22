@@ -1,31 +1,46 @@
-// The named moments of the music. Everything that happens in Herman's night is
-// hung on one of these and never on a number of seconds, so a new recording
-// moves the whole show with it: it only has to say when each moment comes.
+// The named moments of the night. The score is laid out on them, and scenes,
+// words, blows and lights hang from them by name, so an act can grow a passage
+// without anything else having to count bars, and a recording that keeps its
+// own time only has to say when each one comes. Pure.
 import type { HeroSong } from '../songs'
 import { beatTime, timeBeat } from '../tempo'
 
-/** Landmark: the bar it falls on in music.ts, counted from 0. */
-export const LANDMARKS = {
+/** Beats in a bar; everything but the Valkyries is in four. */
+const METRE = { perimeter: 3 } as Record<string, number | undefined>
+
+/** The bar each moment begins on. A passage heard again keeps its name, with a letter. */
+export const LANDMARK_BARS = {
   debut: {
     'hymn-1': 1,
-    'hymn-2': 5,
-    'hymn-3': 9,
-    'hymn-4': 13,
-    'wrong-drum': 15,
-    'last-chord': 17,
+    'hymn-1b': 5,
+    'hymn-2': 9,
+    'hymn-3': 13,
+    'hymn-4': 17,
+    'hymn-4b': 21,
+    'wrong-drum': 23,
+    'last-chord': 25,
   },
   quiet: {
     'creep-1': 1,
     'creep-2': 5,
     'creep-3': 9,
-    'creep-4': 13,
-    found: 17,
-    'run-2': 21,
-    'run-3': 25,
-    'run-4': 29,
-    'run-5': 33,
-    chords: 37,
-    'last-chord': 40,
+    'creep-3b': 13,
+    'creep-4': 17,
+    'creep-4b': 21,
+    found: 25,
+    'run-2': 29,
+    'run-3': 33,
+    'run-3b': 37,
+    'run-4': 41,
+    'run-4b': 45,
+    'run-5': 49,
+    'run-5b': 53,
+    'run-6': 57,
+    'run-6b': 61,
+    'run-7': 65,
+    'run-7b': 69,
+    chords: 73,
+    'last-chord': 76,
   },
   marsh: {
     'theme-1': 1,
@@ -35,48 +50,66 @@ export const LANDMARKS = {
     turn: 17,
     'flood-1': 18,
     'flood-2': 22,
-    still: 26,
+    'climb-2b': 26,
+    'turn-b': 30,
+    'flood-2b': 31,
+    still: 35,
   },
   village: {
     'hammer-1': 0,
     'wrath-1': 4,
-    'verdict-1': 12,
-    'hammer-2': 20,
-    'wrath-2': 22,
-    'verdict-2': 30,
-    'hammer-3': 38,
-    'last-chord': 40,
+    'wrath-1b': 12,
+    'verdict-1': 20,
+    'hammer-2': 28,
+    'wrath-2': 30,
+    'verdict-2': 38,
+    tremor: 46,
+    'hammer-3': 54,
+    'last-chord': 58,
   },
-  perimeter: { gallop: 0, 'ride-1': 4, 'ride-2': 12, press: 20, stop: 24 },
+  perimeter: {
+    gallop: 0,
+    'ride-1': 6,
+    'gallop-b': 14,
+    'ride-2': 18,
+    'ride-2b': 26,
+    press: 34,
+    stop: 40,
+  },
   finale: {
     stair: 0,
-    'bells-1': 4,
-    'bells-2': 8,
-    'charge-1': 12,
-    'charge-2': 16,
-    'charge-3': 20,
-    cannons: 24,
-    'final-1': 28,
-    'final-2': 29,
-    silence: 30,
-    ting: 32,
+    'stair-b': 4,
+    'bells-1': 8,
+    'bells-1b': 12,
+    'bells-2': 16,
+    'bells-2b': 20,
+    'charge-1': 24,
+    'charge-2': 28,
+    'charge-3': 32,
+    cannons: 36,
+    'final-1': 40,
+    'final-2': 41,
+    silence: 42,
+    ting: 44,
   },
 } as const
 
-export type ActId = keyof typeof LANDMARKS
-export type Landmark<A extends ActId> = keyof (typeof LANDMARKS)[A] & string
+export type NamAct = keyof typeof LANDMARK_BARS
+export type Landmark<A extends NamAct> = keyof (typeof LANDMARK_BARS)[A]
+
+/** The beat a moment falls on, or so many bars and beats after it. */
+export function mark<A extends NamAct>(
+  act: A,
+  name: Landmark<A>,
+  bars = 0,
+  beats = 0,
+): number {
+  const bar = (LANDMARK_BARS[act] as Record<Landmark<A>, number>)[name]
+  return (bar + bars) * (METRE[act] ?? 4) + beats
+}
+
 /** Seconds from the start of a recording, by landmark. */
 export type Marks = Readonly<Record<string, number>>
-
-const barsOf = (act: ActId): Readonly<Record<string, number>> => LANDMARKS[act]
-const beatsPerBar = (act: ActId) => (act === 'perimeter' ? 3 : 4)
-
-/** The written beat of a landmark, or so many beats after it. */
-export const beatOf = <A extends ActId>(
-  act: A,
-  mark: Landmark<A>,
-  beats = 0,
-): number => barsOf(act)[mark]! * beatsPerBar(act) + beats
 
 type Stretch = {
   /** Seconds as written, and as they come in the recording. */
@@ -97,25 +130,20 @@ export class Timing {
   readonly missing: readonly string[]
   private readonly stretches: Stretch[]
 
-  constructor(song: HeroSong, act: ActId, marks?: Marks) {
+  constructor(song: HeroSong, act: NamAct, marks?: Marks) {
     this.song = song
-    const names = Object.keys(barsOf(act))
+    const bars: Readonly<Record<string, number>> = LANDMARK_BARS[act]
+    const names = Object.keys(bars)
     const written = (name: string) =>
-      beatTime(song.tempo, barsOf(act)[name]! * beatsPerBar(act))
+      beatTime(song.tempo, bars[name]! * (METRE[act] ?? 4))
     const known = marks ? names.filter((name) => name in marks) : []
     this.missing = marks ? names.filter((name) => !(name in marks)) : []
     this.stretches = known.map((name, i) => {
       const from = written(name)
       const real = marks![name]!
-      // `creep-2b` is creep-2 played again: the passage is over by then.
-      const repeat = marks![`${name}b`]
-      const next =
-        repeat === undefined ? known[i + 1] : names[names.indexOf(name) + 1]
-      const end = repeat ?? (next === undefined ? undefined : marks![next])
+      const next = known[i + 1]
       const rate =
-        next === undefined || end === undefined
-          ? 1
-          : (end - real) / (written(next) - from)
+        next === undefined ? 1 : (marks![next]! - real) / (written(next) - from)
       if (!(rate > 0))
         throw new Error(`${song.id}: ${name} is not before what follows it`)
       return { written: from, real, rate }

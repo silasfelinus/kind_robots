@@ -3,7 +3,7 @@
 // score of its own in seconds; show.ts plays them. None needs a recording.
 import type { SongEvent } from '../notation'
 import { SULLY, WARNING } from './friend'
-import type { ActId } from './landmarks'
+import type { NamAct } from './landmarks'
 import type { FriendLine } from './line'
 import type { NamPlace } from './night'
 import type { Air, NamSynth } from './sound'
@@ -32,7 +32,7 @@ export type SoFar = {
   played: boolean
   /** More than half of it went by unplayed. */
   missedMost: boolean
-  act: ActId
+  act: NamAct
   /** Where that act begins. */
   place: NamPlace
 }
@@ -286,7 +286,7 @@ export const sceneFor = (id: SceneId, so: SoFar): Scene => ({
 })
 
 /** The way into each act, when the whole night is played. */
-export const BEFORE: Record<ActId, SceneId> = {
+export const BEFORE: Record<NamAct, SceneId> = {
   debut: 'backstage',
   quiet: 'lights',
   marsh: 'water',

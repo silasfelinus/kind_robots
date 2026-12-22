@@ -38,9 +38,9 @@ const scope = globalThis as unknown as {
 
 let model: Promise<KokoroModel> | null = null
 
-function load(small = false): Promise<KokoroModel> {
+function load(): Promise<KokoroModel> {
   if (model) return model
-  const webgpu = !small && !!scope.navigator?.gpu
+  const webgpu = !!scope.navigator?.gpu
   model = (async () => {
     const kokoro = (await import(
       /* @vite-ignore */ KOKORO_MODULE_URL
@@ -74,7 +74,7 @@ function load(small = false): Promise<KokoroModel> {
 scope.onmessage = async ({ data }) => {
   if (data.kind === 'load') {
     try {
-      await load(data.small)
+      await load()
       scope.postMessage({ kind: 'ready' })
     } catch {
       scope.postMessage({

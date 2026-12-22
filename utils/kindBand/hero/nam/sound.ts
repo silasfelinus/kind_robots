@@ -121,8 +121,13 @@ export class NamSynth extends HeroSynth {
     )
   }
 
-  /** Plays a spoken line close to the left ear. Returns its length in seconds. */
-  speak(samples: Float32Array, rate: number, level: number): number {
+  /** Plays a spoken line, by itself close to the left ear. Returns its length in seconds. */
+  speak(
+    samples: Float32Array,
+    rate: number,
+    level: number,
+    pan = -0.35,
+  ): number {
     this.hush()
     const buffer = this.context.createBuffer(1, samples.length, rate)
     buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
@@ -132,7 +137,7 @@ export class NamSynth extends HeroSynth {
       level,
       this.voice,
       1,
-      -0.35,
+      pan,
     )
     const until = this.context.currentTime + buffer.duration
     this.duckMusic(true)

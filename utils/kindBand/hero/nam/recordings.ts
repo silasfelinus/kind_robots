@@ -204,7 +204,7 @@ export class NightOrchestra {
 
 const CUPBOARD = 'kind-band-soundtrack'
 /** Every take has its own name, so a file that is kept never goes stale. */
-const takeOf = (name: string) => /([a-z]+)-[0-9a-f]{8}\.mp3$/.exec(name)?.[1]
+const takeOf = (name: string) => /([^/]+)-[0-9a-f]{8}\.mp3$/.exec(name)?.[1]
 
 /**
  * Fetches recordings from the first of these places that has them and keeps

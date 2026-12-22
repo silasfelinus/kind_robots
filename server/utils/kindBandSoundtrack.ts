@@ -1,15 +1,17 @@
-// The Nam Edition recordings are delivered with the app and live on the media
+// The Nam Edition recordings, the orchestra and the voices, are delivered with the app and live on the media
 // share, beside the rest of the audio (Silas, 2026-12-12). Each file is named
 // for its own contents, so one that is already there never needs replacing.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { NAM_RECORDINGS } from '~/utils/kindBand/hero/nam/recorded'
+import { NAM_VOICES } from '~/utils/kindBand/hero/nam/voice-pack'
 import {
   readContentFile,
   storeContentFile,
 } from '~/server/utils/contentFileStore'
 
 const SHELF = 'audio/kind-band/nam'
+const SOUNDS = [...NAM_RECORDINGS, ...NAM_VOICES.flatMap(({ takes }) => takes)]
 const DELIVERED = ['.output/public', 'public'].map((root) =>
   path.resolve(root, 'kind-band/nam'),
 )
@@ -26,7 +28,7 @@ async function delivered(file: string): Promise<Buffer | null> {
 export async function shelveSoundtrack(): Promise<string[]> {
   if (!process.env.IMAGES_PATH?.trim()) return []
   const stored: string[] = []
-  for (const { file, bytes: size } of NAM_RECORDINGS) {
+  for (const { file, bytes: size } of SOUNDS) {
     const kept = await readContentFile(`/images/${SHELF}/${file}`)
     if (kept?.length === size) continue
     const bytes = await delivered(file)

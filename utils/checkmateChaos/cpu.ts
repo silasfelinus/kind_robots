@@ -88,10 +88,14 @@ function positionScore(position: Position, seat: Color): number {
   return score
 }
 
+// Rough worth of one stacked power, so the computer spends removal on them.
+const POWER_WORTH = 60
+
 function variantScore(board: VariantState, seat: Color): number {
   let score = positionScore(board.position, seat)
   for (const slot of board.slots) {
     const card = cardById(slot.cardId)
+    if (!card) score += slot.owner * seat * POWER_WORTH
     if (!card || card.timing === 'instant') continue
     const strength =
       card.effect.kind === 'spawn-after-move'
@@ -120,8 +124,11 @@ function sampledTurns(
   board: VariantState,
   cards: readonly CardInstance[],
   limits: Limits,
+  powerReach = 3,
 ): VariantTurn[] {
-  const result = take(turnsAfterCard(board), limits.ordinary)
+  // Stacked powers add moves after the ordinary ones; look at those as well.
+  const ordinary = limits.ordinary * (board.stacking ? powerReach : 1)
+  const result = take(turnsAfterCard(board), ordinary)
   for (const instance of cards) {
     let count = 0
     for (const play of take(
@@ -215,13 +222,14 @@ export function chooseVariantCpuTurn(
     const perCard = known.length
       ? Math.floor(limits.replies / (known.length * 2))
       : 0
-    const replies = sampledTurns(candidate.board, known, {
+    const replyLimits = {
       ...limits,
       ordinary: limits.replies - perCard * known.length,
       perCard,
       perPlan: Math.min(limits.perPlan, perCard),
       plans: Math.min(limits.plans, 64),
-    })
+    }
+    const replies = sampledTurns(candidate.board, known, replyLimits, 2)
     // Prefer the strongest visible reply rather than claiming hidden draws.
     const worst = replies.length
       ? Math.min(

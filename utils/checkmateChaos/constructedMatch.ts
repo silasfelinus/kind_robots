@@ -2,6 +2,7 @@ import { appendPublicMove, type PublicMove } from './publicMoveLog'
 import {
   chaosCountdown,
   chaosPhase,
+  chaosStacks,
   createChaosClock,
   landChaosRule,
   type ChaosClock,
@@ -129,7 +130,11 @@ type BattleSetup = Pick<
 >
 
 function initializeBattle(config: BattleSetup): ConstructedMatch {
-  const board = createVariantState(parseFen(config.initialFen), config.scenario)
+  const board = createVariantState(
+    parseFen(config.initialFen),
+    config.scenario,
+    chaosStacks(config.chaos),
+  )
   const chaos = createChaosClock(config.chaos, config.seed)
   return adjudicate({
     board,
@@ -241,6 +246,7 @@ export function applyConstructedTurn(
       actor,
       command,
       landed?.landing,
+      [...resolved.events, ...(landed?.events ?? [])],
     ),
   })
 }

@@ -1106,7 +1106,9 @@ export async function authorizedMatchCardReceipts(
   const match = await readMemberMatch(matchId, userId)
   if (match.id !== matchId || !isCheckmateOnlineGame(match.game))
     throw createError({ statusCode: 404, message: 'Match unavailable' })
-  return CHAOS_ART_RECEIPTS.filter((receipt) =>
-    receipt.path.startsWith('/images/checkmate-chaos/cards/'),
+  return CHAOS_ART_RECEIPTS.filter(
+    (receipt) =>
+      receipt.path.startsWith('/images/checkmate-chaos/cards/') ||
+      receipt.path.startsWith('/images/checkmate-chaos/powers/'),
   )
 }

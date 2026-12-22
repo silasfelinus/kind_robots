@@ -1,5 +1,5 @@
 import { squareName } from '../chessweeper/chessEngine'
-import { cardById } from './cards'
+import { slotTitle } from './effectSlots'
 import { legalVariantTurns, type CardInstance } from './legalTurns'
 import type { CardPlay, VariantState, VariantTurn } from './variantTurns'
 
@@ -16,7 +16,7 @@ function describe(play: CardPlay, state: VariantState): string {
     )
     return (
       (play.retireId ? 'Retire ' : 'Replace ') +
-      (slot ? (cardById(slot.cardId)?.title ?? slot.cardId) : 'effect')
+      (slot ? slotTitle(slot.cardId) : 'effect')
     )
   }
   if (!play.targets) return 'Activate effect'

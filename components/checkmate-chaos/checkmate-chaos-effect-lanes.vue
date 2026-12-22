@@ -1,5 +1,6 @@
 <template>
   <section
+    v-if="board.scenario || !board.stacking"
     aria-label="Active effects"
     class="space-y-1 text-xs"
     data-testid="chaos-effect-lanes"
@@ -7,7 +8,7 @@
     <p v-if="board.scenario" class="rounded border border-primary/50 p-1">
       <strong>Scenario:</strong> {{ scenarioLabel }}
     </p>
-    <div class="grid grid-cols-2 gap-1">
+    <div v-if="!board.stacking" class="grid grid-cols-2 gap-1">
       <section
         v-for="seat in seats"
         :key="seat"
@@ -49,7 +50,7 @@ import type { VariantState } from '~/utils/checkmateChaos/variantTurns'
 
 const props = withDefaults(
   defineProps<{
-    board: Pick<VariantState, 'slots' | 'scenario' | 'ply'>
+    board: Pick<VariantState, 'slots' | 'scenario' | 'ply' | 'stacking'>
     whiteLabel?: string
     blackLabel?: string
   }>(),

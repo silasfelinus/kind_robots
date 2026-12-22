@@ -4,6 +4,7 @@
 *.jpg binary
 *.jpeg binary
 *.webp binary
+*.glb binary
 *.gif binary
 *.ico binary
 *.pdf binary

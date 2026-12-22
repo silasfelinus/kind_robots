@@ -23,3 +23,7 @@ utils/scripts/*-ratchet-baseline.json
 # The API docs catalog is machine-written by utils/scripts/generateApiCatalog.ts
 # (also on every production build); regenerate it rather than formatting it.
 utils/apiCatalog.generated.json
+
+# Where the pieces of a Nam Edition set stand, written by holodeck tools/nam-set
+# and checked against its digest when loaded: formatting it would break it.
+public/kind-band/nam/set/*-layout.json

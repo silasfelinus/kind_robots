@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "sets": {
+    "hall": [
+      {
+        "file": "frieze-color.webp",
+        "bytes": 50892,
+        "sha256": "3e8617215973328b12980f90a7b3e96595d6ec95805a62f3b7cd7649794ffdcc"
+      },
+      {
+        "file": "frieze-relief.webp",
+        "bytes": 55662,
+        "sha256": "a0b9070804caaaef77c9e53ccba7db1ad610453d3a066eee9b2d68b89c0fbc30"
+      },
+      {
+        "file": "fringe-color.webp",
+        "bytes": 14402,
+        "sha256": "e05722c9cbf78fec8c2d344b2e258c9a8b514a50658d6cab3f0fbdb1aa04f526"
+      },
+      {
+        "file": "fringe-relief.webp",
+        "bytes": 12396,
+        "sha256": "1e3cbb2b112a8e0cdc630e131fb0e5f796b62fdca373264e53d66ea70ff4e82d"
+      },
+      {
+        "file": "gilt-color.webp",
+        "bytes": 22698,
+        "sha256": "5397ce855b1c47a392d82c3841ad313b6244187afe18cacfb996e9038201c084"
+      },
+      {
+        "file": "gilt-relief.webp",
+        "bytes": 49750,
+        "sha256": "7d2b6c75bacdae263f840a35897d087e6b97ca68d28b2a4824e9ee8d9880cdc4"
+      },
+      {
+        "file": "hall-arch.glb",
+        "bytes": 509728,
+        "sha256": "12855b521cf85d43048343b51384a693b60215f9ecaca9cb173191272f05901f",
+        "core": true
+      },
+      {
+        "file": "hall-bass.glb",
+        "bytes": 41532,
+        "sha256": "167681745837cbc4d144248a0c666bd42593189dff1c2b3309dc1104f2df33f8"
+      },
+      {
+        "file": "hall-brass.glb",
+        "bytes": 63260,
+        "sha256": "be5dfa75845d08a4a0c0d21835588544322c3a269536da69f9f9c461ad0b21f6"
+      },
+      {
+        "file": "hall-bulb.glb",
+        "bytes": 16976,
+        "sha256": "9341cf8105cdb4352bddceb46adc8d004c677e83e2b1c6f240a21f44d6ec1e92"
+      },
+      {
+        "file": "hall-chandelier.glb",
+        "bytes": 334728,
+        "sha256": "78a7a276090aa2e09d56d0f4a814e4319ae022657365d1e61becaf791d62abce"
+      },
+      {
+        "file": "hall-curtain.glb",
+        "bytes": 210676,
+        "sha256": "a2a84a9de4fb5dabb302797226ad11578f06a53feb32bc9bf30239b90c18e033"
+      },
+      {
+        "file": "hall-exit.glb",
+        "bytes": 3332,
+        "sha256": "e7d1e9514449c1ad573bc9c883d82fa2f1fd3fefa687704402c584adc66ba2af"
+      },
+      {
+        "file": "hall-harp.glb",
+        "bytes": 41672,
+        "sha256": "22b01cc738adb7be0bf5c336a81e16e414cfac9d38d8371575ac33270fdf19a4"
+      },
+      {
+        "file": "hall-house.glb",
+        "bytes": 401156,
+        "sha256": "bc04aec0fc4a88f068f03c095fe595948b9c2eab751856b157463cc943e7d64c",
+        "core": true
+      },
+      {
+        "file": "hall-layout.json",
+        "bytes": 44216,
+        "sha256": "4b1ea01e9bde83cfca0b7ee3bea578cc1bd20fff5a44bf0e5d59bbd8f7c2c86b",
+        "core": true
+      },
+      {
+        "file": "hall-podium.glb",
+        "bytes": 33584,
+        "sha256": "6569d6b1d07f04af9e084827301c545fa92f88deac39b60cd79cee200a8c552b"
+      },
+      {
+        "file": "hall-roses.glb",
+        "bytes": 10668,
+        "sha256": "f13376626324e696b318ebaaf933fa2ef35e9b505c85d559366cf4bbb9ba83a0"
+      },
+      {
+        "file": "hall-row-f.glb",
+        "bytes": 2756,
+        "sha256": "45cd50ce9ef56144a0ae867cb4282f8e21804b77de04ffb55394a3e7e3905449"
+      },
+      {
+        "file": "hall-seat.glb",
+        "bytes": 22504,
+        "sha256": "04f7b58c7601f653e9bfdd56df8b295da519bcca6d9421de0625fbc5a730b278",
+        "core": true
+      },
+      {
+        "file": "hall-stand.glb",
+        "bytes": 32232,
+        "sha256": "791220d7b8ad9d784c095f7a9efaab89bfd1a3bfcda0509f9d2a10cc6c8051bb"
+      },
+      {
+        "file": "hall-strings.glb",
+        "bytes": 94740,
+        "sha256": "433c5a0cd45e542a5fe17e93934f925e2bd2dc397067bfb0f1554c18989287f3"
+      },
+      {
+        "file": "hall-tier.glb",
+        "bytes": 721436,
+        "sha256": "d8fd8f3b46fa9b017040ddb309848765d965c66aee5711e48b76989c8f34fdc5",
+        "core": true
+      },
+      {
+        "file": "hall-timpani.glb",
+        "bytes": 53384,
+        "sha256": "348394ac9fe9159eb15d4cbb341848f59137523ad4dea8eae2ba50c40a4c720e"
+      },
+      {
+        "file": "hall-wing.glb",
+        "bytes": 114568,
+        "sha256": "a545d6936a3cd970ed522999aa21072c15457ff7e240dc10149a7cd34d8cb570"
+      },
+      {
+        "file": "parquet-color.webp",
+        "bytes": 49676,
+        "sha256": "b807c7d1eb1e510453e89bb1140c5fd2448b11ec27b2cd42160b6cd020fa64ea"
+      },
+      {
+        "file": "parquet-relief.webp",
+        "bytes": 40446,
+        "sha256": "de0f70cda9c1afd5b503ac9a1408bcb75ba15350bc77e5a5b9d4a83d44922bd9"
+      },
+      {
+        "file": "plaster-color.webp",
+        "bytes": 9612,
+        "sha256": "fc31b8e1b43a6f7e8e98094db49f1a493853401b08910a51b8aed34886825cf8"
+      },
+      {
+        "file": "plaster-relief.webp",
+        "bytes": 99768,
+        "sha256": "6279d3534cec7cfb147e893dfd6d4c16f8440e64a3b01a37c575b872d1f6ae90"
+      },
+      {
+        "file": "varnish-color.webp",
+        "bytes": 13832,
+        "sha256": "6636d81da51b87a126b3a7cf4e5b41076dd68618c6bbbadcfff93d8fdfaf44c0"
+      },
+      {
+        "file": "varnish-relief.webp",
+        "bytes": 4432,
+        "sha256": "47b294158790a6241e1b675dffdb843d6c4be624d4bd6cdf0423d0cb84882310"
+      },
+      {
+        "file": "velvet-color.webp",
+        "bytes": 84776,
+        "sha256": "1eeeb51274015de65f240fb8c8e20c0681091e0d421bed3ab81fe93d30757a48"
+      },
+      {
+        "file": "velvet-relief.webp",
+        "bytes": 348746,
+        "sha256": "f529eb47e4065b3e5c417c0e30f1cd2dea3129b1a26eb5ffea8619c5298def82"
+      }
+    ]
+  }
+}

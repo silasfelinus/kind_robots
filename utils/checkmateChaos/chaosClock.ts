@@ -262,11 +262,15 @@ const pieceNames = {
 
 const straight = ['one square', 'up to two squares', 'up to three squares']
 
+const otherSide = (side: string) => (side === 'White' ? 'Black' : 'White')
+
 function effectText(effect: OngoingEffect, side: string, stack?: number) {
   const level = stack ?? 1
   switch (effect.kind) {
     case 'power':
-      return powerText(effect.power, level)
+      return effect.scope === 'self'
+        ? powerText(effect.power, level, side, otherSide(side))
+        : powerText(effect.power, level, otherSide(side), side)
     case 'spawn-after-move':
       return (
         side +

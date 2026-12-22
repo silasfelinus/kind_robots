@@ -45,9 +45,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'Pawns can also glide one square straight back.',
-      'Pawns can also glide up to two squares straight back.',
-      'Pawns can also glide up to three squares straight back.',
+      "{side}'s pawns can also glide one square straight back.",
+      "{side}'s pawns can also glide up to two squares straight back.",
+      "{side}'s pawns can also glide up to three squares straight back.",
     ),
     artPrompt:
       'a round little chess pawn in a glittering jacket gliding backwards across a glowing dance floor of chess squares under a huge pale moon',
@@ -58,9 +58,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'n',
-      'Knights can take a second leap in the same direction if the first square is empty.',
-      'Knights can take up to three leaps in the same direction over empty squares.',
-      'Knights can keep leaping in the same direction, up to four times.',
+      "{side}'s knights can take a second leap in the same direction if the first square is empty.",
+      "{side}'s knights can take up to three leaps in the same direction over empty squares.",
+      "{side}'s knights can keep leaping in the same direction, up to four times.",
     ),
     artPrompt:
       'a horse-headed chess knight at full gallop leaving three glowing hoof-print rings behind it in a straight line, mane streaming with sparks',
@@ -71,9 +71,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'r',
-      'Rooks can slip through one of your own pieces.',
-      'Rooks can slip through two of your own pieces.',
-      'Rooks can slip through three of your own pieces.',
+      "{side}'s rooks can slip through one friendly piece.",
+      "{side}'s rooks can slip through two friendly pieces.",
+      "{side}'s rooks can slip through three friendly pieces.",
     ),
     artPrompt:
       'a stone castle tower chess rook with a hidden door swung open at its base, warm lantern light spilling from a secret stairway inside',
@@ -84,9 +84,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'b',
-      'Bishops can drift through one pawn, yours or theirs.',
-      'Bishops can drift through two pawns, yours or theirs.',
-      'Bishops can drift through three pawns, yours or theirs.',
+      "{side}'s bishops can drift through one pawn, friend or foe.",
+      "{side}'s bishops can drift through two pawns, friend or foe.",
+      "{side}'s bishops can drift through three pawns, friend or foe.",
     ),
     artPrompt:
       'a translucent ghostly chess bishop with a wispy trailing hem floating straight through a startled small wooden chess pawn, pale teal glow',
@@ -97,15 +97,15 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: [
       {
-        text: 'Rooks can slide off one side of the board and come back on the other.',
+        text: "{side}'s rooks can slide off one side of the board and come back on the other.",
         carriers: 'r',
       },
       {
-        text: 'Rooks and queens can slide off one side of the board and come back on the other.',
+        text: "{side}'s rooks and queens can slide off one side of the board and come back on the other.",
         carriers: 'rq',
       },
       {
-        text: 'Rooks, queens and bishops can slide off one side of the board and come back on the other.',
+        text: "{side}'s rooks, queens and bishops can slide off one side of the board and come back on the other.",
         carriers: 'rqb',
       },
     ],
@@ -118,8 +118,8 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'Pawns can also capture straight ahead.',
-      'Pawns can also capture up to two squares straight ahead.',
+      "{side}'s pawns can also capture straight ahead.",
+      "{side}'s pawns can also capture up to two squares straight ahead.",
     ),
     artPrompt:
       'three small chess pawns in iron helmets charging forward together carrying a huge ram-headed battering log, splinters flying',
@@ -130,9 +130,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'k',
-      'Your king can dash two squares in a straight line without capturing.',
-      'Your king can dash up to three squares in a straight line without capturing.',
-      'Your king can dash up to four squares in a straight line without capturing.',
+      "{side}'s king can dash two squares in a straight line without capturing.",
+      "{side}'s king can dash up to three squares in a straight line without capturing.",
+      "{side}'s king can dash up to four squares in a straight line without capturing.",
     ),
     artPrompt:
       'a chess king holding his crown on with one hand and sprinting in bright winged running shoes, speed lines and dust behind him',
@@ -143,9 +143,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'A pawn that captures becomes a knight.',
-      'A pawn that captures becomes a rook.',
-      'A pawn that captures becomes a queen.',
+      'A {side} pawn that captures becomes a knight.',
+      'A {side} pawn that captures becomes a rook.',
+      'A {side} pawn that captures becomes a queen.',
     ),
     artPrompt:
       'a muddy proud chess pawn receiving an enormous shining medal and a horse-headed helmet far too big for it, confetti falling',
@@ -156,9 +156,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'b',
-      'When a bishop captures, the blast destroys enemy pawns next to it.',
-      'When a bishop captures, the blast destroys enemy pawns, knights and bishops next to it.',
-      'When a bishop captures, the blast destroys every enemy next to it except the king and queen.',
+      'When a {side} bishop captures, the blast destroys {rival} pawns next to it.',
+      'When a {side} bishop captures, the blast destroys {rival} pawns, knights and bishops next to it.',
+      'When a {side} bishop captures, the blast destroys every {rival} piece next to it except the king and queen.',
     ),
     artPrompt:
       'a chess bishop calmly standing in the middle of a big starburst firework explosion with a small powder barrel at its feet, tiny pawns flung outward',
@@ -169,15 +169,15 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: [
       {
-        text: 'A knight that captures a rook or queen turns into it.',
+        text: 'A {side} knight that captures a rook or queen turns into it.',
         carriers: 'n',
       },
       {
-        text: 'A knight or bishop that captures a rook or queen turns into it.',
+        text: 'A {side} knight or bishop that captures a rook or queen turns into it.',
         carriers: 'nb',
       },
       {
-        text: 'Any piece but the king that captures something fancier turns into it.',
+        text: 'Any {side} piece but the king that captures something fancier turns into it.',
         carriers: 'pnbr',
       },
     ],
@@ -190,15 +190,15 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: [
       {
-        text: 'When your queen captures, a pawn appears on the square she left.',
+        text: "When {side}'s queen captures, a pawn appears on the square she left.",
         carriers: 'q',
       },
       {
-        text: 'When a queen or rook captures, a pawn appears on the square it left.',
+        text: 'When a {side} queen or rook captures, a pawn appears on the square it left.',
         carriers: 'qr',
       },
       {
-        text: 'When any piece but a pawn or king captures, a pawn appears on the square it left.',
+        text: 'When any {side} piece but a pawn or king captures, a pawn appears on the square it left.',
         carriers: 'qrbn',
       },
     ],
@@ -211,9 +211,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'A pawn, knight or bishop that captures one of your pawns goes down with it.',
-      'Anything but a queen or king that captures one of your pawns goes down with it.',
-      'Anything but a king that captures one of your pawns goes down with it.',
+      "A pawn, knight or bishop that captures one of {side}'s pawns goes down with it.",
+      "Anything but a queen or king that captures one of {side}'s pawns goes down with it.",
+      "Anything but a king that captures one of {side}'s pawns goes down with it.",
     ),
     artPrompt:
       'an innocent smiling chess pawn standing on a spring-loaded trapdoor surrounded by coiled springs, ropes and a boxing glove, seen from the front',
@@ -224,19 +224,19 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: [
       {
-        text: 'A captured knight crawls home as a pawn.',
+        text: 'A captured {side} knight crawls home as a pawn.',
         carriers: 'n',
       },
       {
-        text: 'A captured knight or bishop crawls home as a pawn.',
+        text: 'A captured {side} knight or bishop crawls home as a pawn.',
         carriers: 'nb',
       },
       {
-        text: 'A captured knight, bishop or rook crawls home as a pawn.',
+        text: 'A captured {side} knight, bishop or rook crawls home as a pawn.',
         carriers: 'nbr',
       },
       {
-        text: 'Any captured piece but a pawn crawls home as a pawn.',
+        text: 'Any captured {side} piece but a pawn crawls home as a pawn.',
         carriers: 'nbrq',
       },
     ],
@@ -249,9 +249,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'After each of your turns, your rearmost pawn marches one square by itself.',
-      'After each of your turns, your two rearmost pawns march one square by themselves.',
-      'After each of your turns, your three rearmost pawns march one square by themselves.',
+      "After each of {side}'s turns, {side}'s rearmost pawn marches one square by itself.",
+      "After each of {side}'s turns, {side}'s two rearmost pawns march one square by themselves.",
+      "After each of {side}'s turns, {side}'s three rearmost pawns march one square by themselves.",
     ),
     artPrompt:
       'a row of wooden toy-soldier chess pawns with big wind-up keys in their backs marching in step behind a tiny brass drum',
@@ -262,9 +262,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'r',
-      'When a rook moves, it pulls the nearest enemy in each line one square closer.',
-      'When a rook moves, it pulls the nearest enemy in each line up to two squares closer.',
-      'When a rook moves, it pulls the nearest enemy in each line up to three squares closer.',
+      'When a {side} rook moves, it pulls the nearest {rival} piece in each line one square closer.',
+      'When a {side} rook moves, it pulls the nearest {rival} piece in each line up to two squares closer.',
+      'When a {side} rook moves, it pulls the nearest {rival} piece in each line up to three squares closer.',
     ),
     artPrompt:
       'a castle tower chess rook shaped with a giant red horseshoe magnet on top, curved lines of force dragging small metal chess pieces towards it',
@@ -275,9 +275,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'n',
-      'When a knight lands, enemy pawns next to it are shoved one square away.',
-      'When a knight lands, enemy pawns, knights and bishops next to it are shoved one square away.',
-      'When a knight lands, every enemy next to it but the king is shoved one square away.',
+      'When a {side} knight lands, {rival} pawns next to it are shoved one square away.',
+      'When a {side} knight lands, {rival} pawns, knights and bishops next to it are shoved one square away.',
+      'When a {side} knight lands, every {rival} piece next to it but the king is shoved one square away.',
     ),
     artPrompt:
       'a massive armoured horse-headed chess knight slamming down onto a chessboard, a circular shockwave cracking the tiles and tossing small pawns aside',
@@ -288,9 +288,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'q',
-      'Enemy pawns next to your queen freeze and cannot move.',
-      'Enemy pawns, knights and bishops next to your queen freeze and cannot move.',
-      'Every enemy next to your queen but the king freezes and cannot move.',
+      "{rival}'s pawns next to {side}'s queen freeze and cannot move.",
+      "{rival}'s pawns, knights and bishops next to {side}'s queen freeze and cannot move.",
+      "Every {rival} piece next to {side}'s queen but the king freezes and cannot move.",
     ),
     artPrompt:
       'a dazzling chess queen in a theatre spotlight on a red-curtained stage while small nervous chess pawns around her are frozen in blue ice',
@@ -301,9 +301,9 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'k',
-      'Pieces next to your king cannot be captured by pawns.',
-      'Pieces next to your king cannot be captured by pawns, knights or bishops.',
-      'Pieces next to your king can only be captured by a queen or king.',
+      "Pieces next to {side}'s king cannot be captured by pawns.",
+      "Pieces next to {side}'s king cannot be captured by pawns, knights or bishops.",
+      "Pieces next to {side}'s king can only be captured by a queen or king.",
     ),
     artPrompt:
       'a kind chess king holding a giant striped umbrella over three small huddled chess pieces while arrows bounce off the top like rain',
@@ -314,10 +314,10 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'opponent',
     levels: each(
       'brq',
-      'Enemy rooks, bishops and queens can slide at most five squares.',
-      'Enemy rooks, bishops and queens can slide at most four squares.',
-      'Enemy rooks, bishops and queens can slide at most three squares.',
-      'Enemy rooks, bishops and queens can slide at most two squares.',
+      "{rival}'s rooks, bishops and queens can slide at most five squares.",
+      "{rival}'s rooks, bishops and queens can slide at most four squares.",
+      "{rival}'s rooks, bishops and queens can slide at most three squares.",
+      "{rival}'s rooks, bishops and queens can slide at most two squares.",
     ),
     artPrompt:
       'a haughty chess queen straining forward against a short taut jewelled leash that is tied to a heavy iron peg in the chessboard',
@@ -328,8 +328,8 @@ const SEEDS: readonly PowerSeed[] = [
     scope: 'self',
     levels: each(
       'p',
-      'Whenever another power lands, a pawn joins your second row, up to eight pawns.',
-      'Whenever another power lands, two pawns join your second row, up to eight pawns.',
+      "Whenever another power lands, a pawn joins {side}'s second row, up to eight pawns.",
+      "Whenever another power lands, two pawns join {side}'s second row, up to eight pawns.",
     ),
     artPrompt:
       'cheerful chess pawns in party hats bursting through a paper banner with streamers, one carrying a cake, one blowing a party horn',
@@ -338,13 +338,17 @@ const SEEDS: readonly PowerSeed[] = [
 
 export const POWER_ART_ROOT = '/images/checkmate-chaos/powers/'
 
+function fillNames(text: string, side: string, rival: string): string {
+  return text.replaceAll('{side}', side).replaceAll('{rival}', rival)
+}
+
 type PowerCard = Extract<CardDefinition, { ruleKey: string }>
 
 export const POWER_CARDS: readonly PowerCard[] = SEEDS.map((seed) => ({
   id: seed.id,
   title: seed.title,
   points: 0,
-  rules: seed.levels[0]!.text,
+  rules: fillNames(seed.levels[0]!.text, 'White', 'Black'),
   artPrompt: seed.artPrompt,
   artPath: POWER_ART_ROOT + seed.id + '.webp',
   timing: 'continuous',
@@ -364,8 +368,14 @@ function levelOf(id: PowerId, level: number) {
   return levels[Math.min(level, levels.length) - 1]!
 }
 
-export function powerText(id: PowerId, level: number): string {
-  return levelOf(id, level).text
+// `side` holds the power; `rival` is the other colour.
+export function powerText(
+  id: PowerId,
+  level: number,
+  side: string,
+  rival: string,
+): string {
+  return fillNames(levelOf(id, level).text, side, rival)
 }
 
 export function powerCarriers(id: PowerId, level: number): string {

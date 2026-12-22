@@ -32,6 +32,7 @@
                 <img
                   v-if="delivered(stack.art)"
                   :src="source(stack.art)"
+                  :style="{ transform: `scale(${stack.artZoom})` }"
                   alt=""
                   @error="missing.add(stack.art)"
                 />
@@ -196,7 +197,6 @@ function label(stack: PowerStack) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.12);
 }
 .medal-initials {
   font-size: 0.85rem;

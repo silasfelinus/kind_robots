@@ -22,6 +22,8 @@ export type HeroSong = {
   tempo: TempoMap
   events: SongEvent[]
   strikes: SongStrike[]
+  /** Parts written out for the easier levels; without one, `strikes` is thinned. */
+  charts?: { readonly [level in 'easy' | 'medium']?: readonly SongStrike[] }
   /** Golden passages, in beats: play every note of one to earn Grandeur. */
   golden: readonly (readonly [number, number])[]
   /** Where the show changes, in beats, for lighting and staging. */

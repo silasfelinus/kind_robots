@@ -3,6 +3,8 @@
 // be funny because he was, and to be missed because he is. Pure: it decides
 // what is said and when; something else gives it a voice.
 
+import { mark } from './landmarks'
+
 export type FriendLine = {
   id: string
   text: string
@@ -80,13 +82,16 @@ export const CUES: Record<
   readonly { beat: number; line: FriendLine }[]
 > = {
   marsh: [
-    { beat: 2, line: line('marsh-1', 'Breathe, Herman. Slow.', 1, 0.75, 0.9) },
     {
-      beat: 13,
+      beat: mark('marsh', 'theme-1', 0, -2),
+      line: line('marsh-1', 'Breathe, Herman. Slow.', 1, 0.75, 0.9),
+    },
+    {
+      beat: mark('marsh', 'theme-1', 2, 1),
       line: line('marsh-2', 'Light coming. Go under. Triangle stays up.', 1),
     },
     {
-      beat: 38,
+      beat: mark('marsh', 'climb-1', 0, 2),
       line: line(
         'marsh-3',
         "Keep it out of the water. If it rusts, I'll never hear the end of it.",
@@ -95,11 +100,14 @@ export const CUES: Record<
         1.1,
       ),
     },
-    { beat: 107, line: line('marsh-4', 'Still with me? Good.', 1, 0.75, 0.95) },
+    {
+      beat: mark('marsh', 'still', 0, 3),
+      line: line('marsh-4', 'Still with me? Good.', 1, 0.75, 0.95),
+    },
   ],
   village: [
     {
-      beat: 13,
+      beat: mark('village', 'wrath-1', -1, 1),
       line: line(
         'village-1',
         'Everybody got out, Herman. Keep moving.',
@@ -109,15 +117,21 @@ export const CUES: Record<
       ),
     },
     {
-      beat: 78,
+      beat: mark('village', 'hammer-2', 0, -2),
       line: line('village-2', "Don't look back. Just play.", 0.1, 1, 1.05),
     },
   ],
   perimeter: [
-    { beat: 1, line: line('dark-1', 'Can you see anybody?', 0.9, 0.8) },
-    { beat: 34, line: line('dark-2', "I can't see anybody!", 0.2, 1, 1.05) },
     {
-      beat: 74,
+      beat: mark('perimeter', 'gallop', 0, 1),
+      line: line('dark-1', 'Can you see anybody?', 0.9, 0.8),
+    },
+    {
+      beat: mark('perimeter', 'ride-2', 0, -2),
+      line: line('dark-2', "I can't see anybody!", 0.2, 1, 1.05),
+    },
+    {
+      beat: mark('perimeter', 'stop', 0, 2),
       line: line(
         'dark-3',
         "Hold it. Hold it. There's nobody out there, Herman.",
@@ -129,7 +143,7 @@ export const CUES: Record<
   ],
   finale: [
     {
-      beat: 15,
+      beat: mark('finale', 'bells-1', 0, -1),
       line: line(
         'end-1',
         "That's only the music, Herman. It's only the cannon in the music.",
@@ -139,11 +153,17 @@ export const CUES: Record<
       ),
     },
     {
-      beat: 47,
+      beat: mark('finale', 'charge-1', 0, -1),
       line: line('end-2', "You don't have to be quiet any more.", 0, 1, 0.95),
     },
-    { beat: 94, line: line('end-3', 'Loud as you want!', 0, 1.1, 1.05) },
-    { beat: 123, line: line('end-4', 'Go on. One more.', 0.9, 0.8, 0.9) },
+    {
+      beat: mark('finale', 'charge-3', 3, 2),
+      line: line('end-3', 'Loud as you want!', 0, 1.1, 1.05),
+    },
+    {
+      beat: mark('finale', 'silence', 0, 3),
+      line: line('end-4', 'Go on. One more.', 0.9, 0.8, 0.9),
+    },
   ],
 }
 

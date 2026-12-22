@@ -2013,6 +2013,8 @@ model ArtJob {
   User    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, priority, id])
+  @@index([status, updatedAt, id])
+  @@index([userId, status, updatedAt, id])
   @@index([userId])
   @@index([projectSlug])
   @@index([projectId])

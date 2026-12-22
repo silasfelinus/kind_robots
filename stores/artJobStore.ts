@@ -511,6 +511,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
       status: 'DONE',
       page: String(page),
       view: 'gallery',
+      pageSize: '40',
     })
     if (state.jobMaturityFilter !== 'all')
       params.set('maturity', state.jobMaturityFilter)

@@ -411,3 +411,24 @@ keys or delegated credentials), an allowlisted repository and an explicit
   (`[ROADMAP]` title, `roadmap` or `conductor:skip` label) are read-only here,
   and these labels cannot be added. Closing an issue never marks a Conductor
   task complete; Conductor's roadmap stays authoritative.
+
+### Fenced Worker run reporting
+
+The trusted Worker may explicitly select a private command-center order with
+PATCH `/api/serendipity/worker/todos/:id/run` using its existing administrator
+session, the exact requester ID, and one private random UUIDv4 attempt.
+Ordinary Todos, Rainbow requests and Dream Studio jobs use their existing
+contracts. Listing the dispatch queue does not start work. The Todo row is
+locked while its one execution receipt changes; the same attempt can replay
+the same start or outcome, but another attempt cannot finish or take over.
+The old Worker completion route refuses tracked orders. The ordinary owner
+editor still owns manual Todo state; it never creates Worker finish receipts.
+
+New starts are off unless `SERENDIPITY_WORKER_TRACKING_ENABLED=true`. First
+deploy the additive schema and endpoint, update Worker instructions and CLI,
+and drain any already selected legacy orders before separately enabling
+tracking. No automatic stale takeover: after 90 minutes the UI says no finish
+was reported, and a failed run is shown without implicitly queueing it again.
+After checking the outcome, the owner may explicitly submit a new order. A
+matching started attempt can report its outcome even if new starts are paused.
+Private digests and Worker IDs never appear in owner status reads.

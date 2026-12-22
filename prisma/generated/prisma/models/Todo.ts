@@ -330,6 +330,7 @@ export type TodoWhereInput = {
   serendipityRequestHash?: Prisma.StringNullableFilter<"Todo"> | string | null
   Dream?: Prisma.XOR<Prisma.DreamNullableScalarRelationFilter, Prisma.DreamWhereInput> | null
   Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  serendipityWorkerRun?: Prisma.XOR<Prisma.SerendipityWorkerRunNullableScalarRelationFilter, Prisma.SerendipityWorkerRunWhereInput> | null
 }
 
 export type TodoOrderByWithRelationInput = {
@@ -352,6 +353,7 @@ export type TodoOrderByWithRelationInput = {
   serendipityRequestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   Dream?: Prisma.DreamOrderByWithRelationInput
   Project?: Prisma.ProjectOrderByWithRelationInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunOrderByWithRelationInput
   _relevance?: Prisma.TodoOrderByRelevanceInput
 }
 
@@ -378,6 +380,7 @@ export type TodoWhereUniqueInput = Prisma.AtLeast<{
   serendipityRequestHash?: Prisma.StringNullableFilter<"Todo"> | string | null
   Dream?: Prisma.XOR<Prisma.DreamNullableScalarRelationFilter, Prisma.DreamWhereInput> | null
   Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
+  serendipityWorkerRun?: Prisma.XOR<Prisma.SerendipityWorkerRunNullableScalarRelationFilter, Prisma.SerendipityWorkerRunWhereInput> | null
 }, "id" | "serendipityRequestKey">
 
 export type TodoOrderByWithAggregationInput = {
@@ -445,6 +448,7 @@ export type TodoCreateInput = {
   serendipityRequestHash?: string | null
   Dream?: Prisma.DreamCreateNestedOneWithoutTodosInput
   Project?: Prisma.ProjectCreateNestedOneWithoutTodosInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunCreateNestedOneWithoutTodoInput
 }
 
 export type TodoUncheckedCreateInput = {
@@ -465,6 +469,7 @@ export type TodoUncheckedCreateInput = {
   projectId?: number | null
   serendipityRequestKey?: string | null
   serendipityRequestHash?: string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedCreateNestedOneWithoutTodoInput
 }
 
 export type TodoUpdateInput = {
@@ -484,6 +489,7 @@ export type TodoUpdateInput = {
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Dream?: Prisma.DreamUpdateOneWithoutTodosNestedInput
   Project?: Prisma.ProjectUpdateOneWithoutTodosNestedInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoUncheckedUpdateInput = {
@@ -504,6 +510,7 @@ export type TodoUncheckedUpdateInput = {
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoCreateManyInput = {
@@ -655,6 +662,11 @@ export type TodoSumOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
 }
 
+export type TodoScalarRelationFilter = {
+  is?: Prisma.TodoWhereInput
+  isNot?: Prisma.TodoWhereInput
+}
+
 export type TodoCreateNestedManyWithoutDreamInput = {
   create?: Prisma.XOR<Prisma.TodoCreateWithoutDreamInput, Prisma.TodoUncheckedCreateWithoutDreamInput> | Prisma.TodoCreateWithoutDreamInput[] | Prisma.TodoUncheckedCreateWithoutDreamInput[]
   connectOrCreate?: Prisma.TodoCreateOrConnectWithoutDreamInput | Prisma.TodoCreateOrConnectWithoutDreamInput[]
@@ -751,6 +763,20 @@ export type EnumTodoCategoryFieldUpdateOperationsInput = {
   set?: $Enums.TodoCategory
 }
 
+export type TodoCreateNestedOneWithoutSerendipityWorkerRunInput = {
+  create?: Prisma.XOR<Prisma.TodoCreateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedCreateWithoutSerendipityWorkerRunInput>
+  connectOrCreate?: Prisma.TodoCreateOrConnectWithoutSerendipityWorkerRunInput
+  connect?: Prisma.TodoWhereUniqueInput
+}
+
+export type TodoUpdateOneRequiredWithoutSerendipityWorkerRunNestedInput = {
+  create?: Prisma.XOR<Prisma.TodoCreateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedCreateWithoutSerendipityWorkerRunInput>
+  connectOrCreate?: Prisma.TodoCreateOrConnectWithoutSerendipityWorkerRunInput
+  upsert?: Prisma.TodoUpsertWithoutSerendipityWorkerRunInput
+  connect?: Prisma.TodoWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TodoUpdateToOneWithWhereWithoutSerendipityWorkerRunInput, Prisma.TodoUpdateWithoutSerendipityWorkerRunInput>, Prisma.TodoUncheckedUpdateWithoutSerendipityWorkerRunInput>
+}
+
 export type TodoCreateWithoutDreamInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
@@ -767,6 +793,7 @@ export type TodoCreateWithoutDreamInput = {
   serendipityRequestKey?: string | null
   serendipityRequestHash?: string | null
   Project?: Prisma.ProjectCreateNestedOneWithoutTodosInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunCreateNestedOneWithoutTodoInput
 }
 
 export type TodoUncheckedCreateWithoutDreamInput = {
@@ -786,6 +813,7 @@ export type TodoUncheckedCreateWithoutDreamInput = {
   projectId?: number | null
   serendipityRequestKey?: string | null
   serendipityRequestHash?: string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedCreateNestedOneWithoutTodoInput
 }
 
 export type TodoCreateOrConnectWithoutDreamInput = {
@@ -853,6 +881,7 @@ export type TodoCreateWithoutProjectInput = {
   serendipityRequestKey?: string | null
   serendipityRequestHash?: string | null
   Dream?: Prisma.DreamCreateNestedOneWithoutTodosInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunCreateNestedOneWithoutTodoInput
 }
 
 export type TodoUncheckedCreateWithoutProjectInput = {
@@ -872,6 +901,7 @@ export type TodoUncheckedCreateWithoutProjectInput = {
   order?: number | null
   serendipityRequestKey?: string | null
   serendipityRequestHash?: string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedCreateNestedOneWithoutTodoInput
 }
 
 export type TodoCreateOrConnectWithoutProjectInput = {
@@ -898,6 +928,100 @@ export type TodoUpdateWithWhereUniqueWithoutProjectInput = {
 export type TodoUpdateManyWithWhereWithoutProjectInput = {
   where: Prisma.TodoScalarWhereInput
   data: Prisma.XOR<Prisma.TodoUpdateManyMutationInput, Prisma.TodoUncheckedUpdateManyWithoutProjectInput>
+}
+
+export type TodoCreateWithoutSerendipityWorkerRunInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  title: string
+  description?: string | null
+  status?: $Enums.TodoStatus
+  priority?: $Enums.TodoPriority
+  category?: $Enums.TodoCategory
+  dueDate?: Date | string | null
+  icon?: string | null
+  imagePath?: string | null
+  userId?: number | null
+  order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
+  Dream?: Prisma.DreamCreateNestedOneWithoutTodosInput
+  Project?: Prisma.ProjectCreateNestedOneWithoutTodosInput
+}
+
+export type TodoUncheckedCreateWithoutSerendipityWorkerRunInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  title: string
+  description?: string | null
+  status?: $Enums.TodoStatus
+  priority?: $Enums.TodoPriority
+  category?: $Enums.TodoCategory
+  dueDate?: Date | string | null
+  icon?: string | null
+  imagePath?: string | null
+  userId?: number | null
+  dreamId?: number | null
+  order?: number | null
+  projectId?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
+}
+
+export type TodoCreateOrConnectWithoutSerendipityWorkerRunInput = {
+  where: Prisma.TodoWhereUniqueInput
+  create: Prisma.XOR<Prisma.TodoCreateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedCreateWithoutSerendipityWorkerRunInput>
+}
+
+export type TodoUpsertWithoutSerendipityWorkerRunInput = {
+  update: Prisma.XOR<Prisma.TodoUpdateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedUpdateWithoutSerendipityWorkerRunInput>
+  create: Prisma.XOR<Prisma.TodoCreateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedCreateWithoutSerendipityWorkerRunInput>
+  where?: Prisma.TodoWhereInput
+}
+
+export type TodoUpdateToOneWithWhereWithoutSerendipityWorkerRunInput = {
+  where?: Prisma.TodoWhereInput
+  data: Prisma.XOR<Prisma.TodoUpdateWithoutSerendipityWorkerRunInput, Prisma.TodoUncheckedUpdateWithoutSerendipityWorkerRunInput>
+}
+
+export type TodoUpdateWithoutSerendipityWorkerRunInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTodoStatusFieldUpdateOperationsInput | $Enums.TodoStatus
+  priority?: Prisma.EnumTodoPriorityFieldUpdateOperationsInput | $Enums.TodoPriority
+  category?: Prisma.EnumTodoCategoryFieldUpdateOperationsInput | $Enums.TodoCategory
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Dream?: Prisma.DreamUpdateOneWithoutTodosNestedInput
+  Project?: Prisma.ProjectUpdateOneWithoutTodosNestedInput
+}
+
+export type TodoUncheckedUpdateWithoutSerendipityWorkerRunInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTodoStatusFieldUpdateOperationsInput | $Enums.TodoStatus
+  priority?: Prisma.EnumTodoPriorityFieldUpdateOperationsInput | $Enums.TodoPriority
+  category?: Prisma.EnumTodoCategoryFieldUpdateOperationsInput | $Enums.TodoCategory
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dreamId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoCreateManyDreamInput = {
@@ -935,6 +1059,7 @@ export type TodoUpdateWithoutDreamInput = {
   serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Project?: Prisma.ProjectUpdateOneWithoutTodosNestedInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoUncheckedUpdateWithoutDreamInput = {
@@ -954,6 +1079,7 @@ export type TodoUncheckedUpdateWithoutDreamInput = {
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoUncheckedUpdateManyWithoutDreamInput = {
@@ -1010,6 +1136,7 @@ export type TodoUpdateWithoutProjectInput = {
   serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Dream?: Prisma.DreamUpdateOneWithoutTodosNestedInput
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoUncheckedUpdateWithoutProjectInput = {
@@ -1029,6 +1156,7 @@ export type TodoUncheckedUpdateWithoutProjectInput = {
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityWorkerRun?: Prisma.SerendipityWorkerRunUncheckedUpdateOneWithoutTodoNestedInput
 }
 
 export type TodoUncheckedUpdateManyWithoutProjectInput = {
@@ -1072,6 +1200,7 @@ export type TodoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   serendipityRequestHash?: boolean
   Dream?: boolean | Prisma.Todo$DreamArgs<ExtArgs>
   Project?: boolean | Prisma.Todo$ProjectArgs<ExtArgs>
+  serendipityWorkerRun?: boolean | Prisma.Todo$serendipityWorkerRunArgs<ExtArgs>
 }, ExtArgs["result"]["todo"]>
 
 
@@ -1100,6 +1229,7 @@ export type TodoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type TodoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Dream?: boolean | Prisma.Todo$DreamArgs<ExtArgs>
   Project?: boolean | Prisma.Todo$ProjectArgs<ExtArgs>
+  serendipityWorkerRun?: boolean | Prisma.Todo$serendipityWorkerRunArgs<ExtArgs>
 }
 
 export type $TodoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1107,6 +1237,7 @@ export type $TodoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     Dream: Prisma.$DreamPayload<ExtArgs> | null
     Project: Prisma.$ProjectPayload<ExtArgs> | null
+    serendipityWorkerRun: Prisma.$SerendipityWorkerRunPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1468,6 +1599,7 @@ export interface Prisma__TodoClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   Dream<T extends Prisma.Todo$DreamArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Todo$DreamArgs<ExtArgs>>): Prisma.Prisma__DreamClient<runtime.Types.Result.GetResult<Prisma.$DreamPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Project<T extends Prisma.Todo$ProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Todo$ProjectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  serendipityWorkerRun<T extends Prisma.Todo$serendipityWorkerRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Todo$serendipityWorkerRunArgs<ExtArgs>>): Prisma.Prisma__SerendipityWorkerRunClient<runtime.Types.Result.GetResult<Prisma.$SerendipityWorkerRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1897,6 +2029,25 @@ export type Todo$ProjectArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   include?: Prisma.ProjectInclude<ExtArgs> | null
   where?: Prisma.ProjectWhereInput
+}
+
+/**
+ * Todo.serendipityWorkerRun
+ */
+export type Todo$serendipityWorkerRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SerendipityWorkerRun
+   */
+  select?: Prisma.SerendipityWorkerRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SerendipityWorkerRun
+   */
+  omit?: Prisma.SerendipityWorkerRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SerendipityWorkerRunInclude<ExtArgs> | null
+  where?: Prisma.SerendipityWorkerRunWhereInput
 }
 
 /**

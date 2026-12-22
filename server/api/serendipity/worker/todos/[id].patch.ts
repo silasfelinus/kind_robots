@@ -40,6 +40,21 @@ export default defineEventHandler(async (event) => {
       serendipityRequestKey: { startsWith: 'serendipity:' },
     }
     const data = await prisma.$transaction(async (tx) => {
+      const [locked] = await tx.$queryRaw<{ id: number }[]>`
+        SELECT id FROM Todo WHERE id = ${id} AND category = 'AGENT'
+          AND serendipityRequestKey LIKE 'serendipity:%' FOR UPDATE
+      `
+      if (
+        !locked ||
+        (await tx.serendipityWorkerRun.findUnique({
+          where: { todoId: id },
+          select: { todoId: true },
+        }))
+      )
+        throw createError({
+          statusCode: 404,
+          message: 'Legacy dispatchable Todo not found.',
+        })
       await tx.todo.updateMany({
         where: { ...where, status: 'OPEN' },
         data: { status: 'DONE' },

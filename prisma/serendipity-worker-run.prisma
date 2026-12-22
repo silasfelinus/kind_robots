@@ -1,0 +1,11 @@
+/// One fenced execution receipt for an explicitly selected Serendipity Todo.
+/// Older/untracked orders have no row; nothing on the ordinary Todo JSON exposes a fence.
+model SerendipityWorkerRun {
+  todoId        Int       @id
+  workerId      Int
+  attemptDigest String    @db.VarChar(64)
+  startedAt     DateTime
+  stoppedAt     DateTime?
+  outcome       String?   @db.VarChar(6)
+  Todo          Todo      @relation(fields: [todoId], references: [id], onDelete: Cascade)
+}

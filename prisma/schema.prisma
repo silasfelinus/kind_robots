@@ -2245,6 +2245,7 @@ model Todo {
   // Immutable Serendipity dispatch identity, null on all legacy Todos.
   serendipityRequestKey  String? @unique @db.VarChar(96)
   serendipityRequestHash String? @db.VarChar(64)
+  serendipityWorkerRun   SerendipityWorkerRun?
 
   @@index([userId])
   @@index([dreamId])

@@ -1635,6 +1635,12 @@ export type LoadingMessage = Prisma.LoadingMessageModel
  */
 export type ScreenFxSetting = Prisma.ScreenFxSettingModel
 /**
+ * Model SerendipityWorkerRun
+ * One fenced execution receipt for an explicitly selected Serendipity Todo.
+ * Older/untracked orders have no row; nothing on the ordinary Todo JSON exposes a fence.
+ */
+export type SerendipityWorkerRun = Prisma.SerendipityWorkerRunModel
+/**
  * Model SiteStatDaily
  * 
  */

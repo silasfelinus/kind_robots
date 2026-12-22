@@ -18,9 +18,15 @@ test('older conversations remain reachable without duplicating pinned or recent 
   const sections = dockSections(threads)
   const older = olderDockThreads(threads)
   assert.equal(sections.host?.id, 1)
-  assert.deepEqual(sections.favorites.map((row) => row.id), [2])
+  assert.deepEqual(
+    sections.favorites.map((row) => row.id),
+    [2],
+  )
   assert.equal(sections.recent.length, 12)
-  assert.deepEqual(older.map((row) => row.id), [6, 5, 4, 3])
+  assert.deepEqual(
+    older.map((row) => row.id),
+    [6, 5, 4, 3],
+  )
   assert.equal(
     new Set([
       sections.host?.id,

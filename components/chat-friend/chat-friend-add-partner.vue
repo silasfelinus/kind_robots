@@ -71,10 +71,7 @@
         <p v-if="loading" class="p-3 text-sm" role="status">
           Loading partners…
         </p>
-        <p
-          v-else-if="!cards.length"
-          class="p-3 text-sm text-base-content/60"
-        >
+        <p v-else-if="!cards.length" class="p-3 text-sm text-base-content/60">
           Nobody matches yet.
         </p>
         <div

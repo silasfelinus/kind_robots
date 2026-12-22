@@ -16,8 +16,12 @@ jobs:
   trials:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/krtest
+      MIGRATION_DATABASE_URL: mysql://root:root@127.0.0.1:3306/krtest
       DATABASE_SSL: 'false'
       JWT_SECRET: local-test-only-secret-0123456789
       AUTH_SECRET: local
@@ -46,7 +50,7 @@ jobs:
       - run: npx prisma generate | tail -5
       - name: Time trials in the real page
         run: |
-          npx nuxi dev --port 3111 --host 127.0.0.1 > /tmp/dev.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:3111/api/version && break; sleep 2; done
+          NODE_OPTIONS=--max-old-space-size=10000 npx nuxi dev --no-fork --port 3111 --host 127.0.0.1 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 150); do curl -sf -o /dev/null http://127.0.0.1:3111/api/version && break; sleep 2; done
           node utils/scripts/t108scratch/trials.browser.mjs || { tail -60 /tmp/dev.log; exit 1; }
           tail -30 /tmp/dev.log

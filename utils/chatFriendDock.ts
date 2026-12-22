@@ -32,12 +32,16 @@ export function dockButtonVisible(input: {
 }): boolean {
   if (!input.allowed || !input.enabled) return false
   if (input.showChatButton === false) return false
-  return !isFullChatPage(input.path)
+  const clean = cleanDockPath(input.path)
+  return clean !== CHAT_DOCK_FULL_PAGE && !clean.startsWith('/play/')
+}
+
+function cleanDockPath(path: string): string {
+  return path.split(/[?#]/)[0]!.replace(/\/+$/, '')
 }
 
 export function isFullChatPage(path: string): boolean {
-  const clean = path.split(/[?#]/)[0]!.replace(/\/+$/, '')
-  return clean === CHAT_DOCK_FULL_PAGE
+  return cleanDockPath(path) === CHAT_DOCK_FULL_PAGE
 }
 
 export function isHostPartner(partner: DockPartnerLike | null | undefined) {

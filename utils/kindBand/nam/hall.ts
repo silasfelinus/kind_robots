@@ -720,6 +720,8 @@ class CarnegieHall extends Owned implements Place {
     this.drop.visible = behind && state.curtain < 0.995
     this.drop.position.y = state.curtain * 6.6
     this.wing.visible = behind
+    // He walks past the ropes and the lamp, and they stay behind him.
+    this.wing.position.z = behind ? state.curtain * 2.6 : 0
     this.band.visible = !state.swept
     this.after.visible = this.place === 'afterwards'
     this.wild.visible = this.place === 'finale' && state.fire > 0.02

@@ -1027,12 +1027,15 @@ function drawBreath(c: Ctx, button: UiButton, hud: NamHud, time: number) {
   })
 }
 
-/** Where each is hung, across and down. The exit sign becomes the moon. */
+/**
+ * Where each is hung, across and down. The exit sign is over the one in the
+ * hall, however wide the screen is, and becomes the moon.
+ */
 const LAMPS: Record<Lamp, { x: number; y: number; r: number; color: string }> =
   {
     standby: { x: 0.24, y: 0.36, r: 0.35, color: '#ff4a36' },
-    exit: { x: 0.68, y: 0.24, r: 1.3, color: '#5dff9b' },
-    moon: { x: 0.68, y: 0.24, r: 1.3, color: '#e6f0ff' },
+    exit: { x: 0.304, y: 0.272, r: 1.3, color: '#5dff9b' },
+    moon: { x: 0.304, y: 0.272, r: 1.3, color: '#e6f0ff' },
     road: { x: 0.57, y: 0.52, r: 0.5, color: '#ff9a3c' },
     bulb: { x: 0.66, y: 0.36, r: 0.5, color: '#ffe2ae' },
   }
@@ -1042,7 +1045,9 @@ function drawLamp(c: Ctx, input: NamPaint) {
   if (!lamp) return
   const { width, height, unit } = layout
   const { color, ...at } = LAMPS[lamp]
-  const x = at.x * width
+  const aside = (at.x - 0.5) * height * 1.78
+  const most = width * 0.3
+  const x = width / 2 + Math.max(-most, Math.min(most, aside))
   const y = at.y * height
   const r = at.r * unit
   c.save()

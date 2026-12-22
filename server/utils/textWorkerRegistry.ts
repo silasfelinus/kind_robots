@@ -16,6 +16,9 @@ export type TextWorkerStatus = {
   providers: string[]
   models: string[]
   gpu: TextWorkerGpuReport | null
+  /** Last claim or summary poll. The telemetry heartbeat runs on its own
+   * thread, so it alone does not prove the job loop is taking work. */
+  lastTurnAt: Date | null
 }
 
 /** A worker counts as live if it polled this recently. */
@@ -25,11 +28,19 @@ const registry = new Map<string, TextWorkerStatus>()
 const MAX_WORKERS = 20
 
 export function recordTextWorkerPoll(
-  input: Omit<TextWorkerStatus, 'lastSeenAt'>,
+  {
+    heartbeatOnly,
+    ...input
+  }: Omit<TextWorkerStatus, 'lastSeenAt' | 'lastTurnAt'> & {
+    heartbeatOnly?: boolean
+  },
   now: Date = new Date(),
 ): void {
   registry.set(input.workerId, {
     ...input,
+    lastTurnAt: heartbeatOnly
+      ? (registry.get(input.workerId)?.lastTurnAt ?? null)
+      : now,
     models: input.models.slice(0, 50),
     lastSeenAt: now,
   })

@@ -1,13 +1,22 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
+import prisma from '@/server/utils/prisma'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { chatArtHold } from '@/server/utils/chatArtHold'
+import { chatWorkerProblem } from '@/server/utils/serendipityChatTurn'
 import { errorHandler } from '@/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     await requireAdminApiUser(event)
-    return { success: true, data: await chatArtHold() }
+    const [hold, drawing] = await Promise.all([
+      chatArtHold(),
+      prisma.artJob.count({ where: { status: 'RUNNING' } }),
+    ])
+    return {
+      success: true,
+      data: { ...hold, chatProblem: chatWorkerProblem(drawing, null) },
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { performFetch } from '@/stores/utils'
+import { isChatWait, type ChatWait } from '@/utils/serendipityChatReceipt'
 import { useUserStore } from '@/stores/userStore'
 
 type ArtStatus = {
@@ -8,6 +9,8 @@ type ArtStatus = {
   held: boolean
   running: number
   pending: number
+  /** Why the home computer can't answer chat right now, if it can't. */
+  chatProblem: ChatWait | null
 }
 type Counts = { queueDepth?: Partial<Record<'PENDING' | 'RUNNING', number>> }
 
@@ -54,7 +57,10 @@ export const useSerendipityArtStatusStore = defineStore(
       const options = { method: 'GET', cache: 'no-store' } as const
       const [control, hold, stats] = await Promise.all([
         performFetch<{ paused: boolean }>('/api/art/queue/control', options),
-        performFetch<{ held: boolean }>('/api/serendipity/art-hold', options),
+        performFetch<{ held: boolean; chatProblem?: unknown }>(
+          '/api/serendipity/art-hold',
+          options,
+        ),
         performFetch<Counts>('/api/art/queue/stats?summary=true', options),
       ])
       if (!active(id) || read !== reader || document.hidden) return
@@ -82,10 +88,12 @@ export const useSerendipityArtStatusStore = defineStore(
         return
       }
       unavailable.value = false
-      status.value = { paused, held, running, pending }
+      const problem = hold.data?.chatProblem
+      const chatProblem = isChatWait(problem) ? problem : null
+      status.value = { paused, held, running, pending, chatProblem }
       if (!held) waiting = false
       const now = Date.now()
-      if (held && !paused && running === 0) idleSince ??= now
+      if (held && !paused && running === 0 && !chatProblem) idleSince ??= now
       else idleSince = null
       ready.value = waiting && idleSince !== null && now - idleSince >= 10_000
     }

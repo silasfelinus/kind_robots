@@ -56,6 +56,7 @@ export default defineEventHandler(async (event) => {
         providers: filter.providers,
         models: filter.models ?? [],
         gpu: parseTextWorkerGpuReport(body.gpu),
+        heartbeatOnly: true,
       })
       return { success: true, data: { recorded: true }, statusCode: 200 }
     }

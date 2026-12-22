@@ -150,6 +150,13 @@
         <p v-if="artStatus.ready" class="text-sm">
           No Art Queue jobs are running. Other GPU activity isn’t measured here.
         </p>
+        <p
+          v-if="artStatus.status?.chatProblem"
+          class="text-base font-semibold text-error"
+          data-testid="serendipity-chat-problem"
+        >
+          {{ chatProblemLine(artStatus.status.chatProblem, companionName) }}
+        </p>
       </div>
       <button
         class="serendipity-main-button btn btn-outline"
@@ -590,7 +597,7 @@
                 :disabled="chat.busy || !!chat.pending || !!chat.accepted"
               />
               <button
-                class="serendipity-main-button btn btn-primary"
+                class="serendipity-main-button serendipity-deck-button btn btn-primary"
                 type="submit"
                 :disabled="
                   chat.loading ||
@@ -603,7 +610,9 @@
               >
                 {{
                   chat.accepted
-                    ? 'Resume reply'
+                    ? chat.busy
+                      ? 'Waiting…'
+                      : 'Resume reply'
                     : chat.pending
                       ? 'Retry same request'
                       : 'Send'
@@ -612,7 +621,7 @@
             </form>
             <button
               v-if="chat.accepted"
-              class="btn btn-ghost btn-xs mt-1"
+              class="serendipity-main-button serendipity-deck-button btn self-center"
               type="button"
               @click="chat.cancelAccepted()"
             >
@@ -620,7 +629,7 @@
             </button>
             <button
               v-else-if="chat.pending && !chat.busy"
-              class="btn btn-ghost btn-xs mt-1"
+              class="serendipity-main-button serendipity-deck-button btn self-center"
               type="button"
               @click="chat.discardPending()"
             >
@@ -1825,7 +1834,7 @@ import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
 import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
-import { chatWaitLine } from '@/utils/serendipityChatReceipt'
+import { chatProblemLine, chatWaitLine } from '@/utils/serendipityChatReceipt'
 import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
 import { mediaCommand } from '@/utils/serendipityMediaReader'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
@@ -3051,6 +3060,16 @@ onBeforeUnmount(() => {
   background-image: var(--sr-deck);
   background-size: cover;
   background-position: center;
+}
+/* The deck is dark art, so its buttons keep a solid face even when disabled. */
+.serendipity-deck-button {
+  border-color: var(--color-base-content);
+}
+.serendipity-deck-button:not(.btn-primary),
+.serendipity-deck-button:disabled {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  opacity: 1;
 }
 .serendipity-partner-button {
   display: grid;

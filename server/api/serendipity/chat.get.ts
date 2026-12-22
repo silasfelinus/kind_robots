@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         job: { ...publicTextJob(job), preview: readCompanionProgress(job) },
-        waitingOn: await chatWaitReason(job.status),
+        waitingOn: await chatWaitReason(job.status, job.model),
       },
     }
   } catch (error) {

@@ -19,7 +19,9 @@ tutorial:
   body: >-
     The text queue sits above the art queue; click either header to
     collapse or open it, and the page remembers your choice. Whatever is
-    rendering or generating right now is pinned at the top of its queue. The
+    rendering or generating right now is pinned at the top of its queue.
+    New art job opens the Art Studio. Choose a recipe and press Generate to
+    submit a job. Queuing a job does not resume a paused queue. The
     art queue refreshes every 15 seconds and filters by Pending, Failed,
     Done, or Cancelled. The Health panel shows each
     art server's uptime and lets you refresh or remove a server, and the toolbar

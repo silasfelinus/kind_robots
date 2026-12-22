@@ -219,6 +219,13 @@
                   {{ chip.value }} {{ chip.label }}
                 </span>
               </button>
+              <NuxtLink
+                to="/art"
+                class="btn btn-primary btn-xs shrink-0 rounded-xl"
+                data-testid="open-art-generator"
+              >
+                New art job
+              </NuxtLink>
             </header>
             <div
               v-show="queuePanels.art"

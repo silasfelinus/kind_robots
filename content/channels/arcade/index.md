@@ -8,7 +8,7 @@ subtitle: Games, cabinets and curious adventures
 description: 'Arcade cabinets, Emperor of Dust, Zuzu adventures, Ecotone, Downward Mobility, Memory Dungeon, Cthulhuquarium, Slime City, The Ruler Is Hooked and more, all reachable as Play tabs.'
 summary: Arcade cabinets and standalone games.
 icon: kind-icon:arcade
-image: /images/arcade/arcade-attract-splash.webp
+image: /arcade/arcade-attract-splash.webp
 route: /play/arcade
 defaultTab: arcade
 sort: 10
@@ -22,20 +22,20 @@ tutorial:
     indicated controls and chase high scores. Each game explains its own rules. On phones and tablets, use Scores & reviews
     to switch from the cabinet to its scrollable leaderboard, description and reviews without shrinking the game screen.
     Use Play game to return. On larger screens, the scores remain alongside the cabinet.
-  hero: /images/arcade/arcade-attract-splash.webp
+  hero: /arcade/arcade-attract-splash.webp
   sections:
     - key: cabinets
       title: Choose a cabinet
       body: >-
         The illustrated hall leads to the cabinets. Games support keyboard,
         touch and gamepad according to their own control instructions.
-      image: /images/arcade/arcade-attract-splash.webp
+      image: /arcade/arcade-attract-splash.webp
     - key: scores
       title: Leave your mark
       body: >-
         Cabinets with leaderboards show daily and all-time scores.
         Sign a qualifying score using three initials.
-      image: /images/arcade/arcade-attract-splash.webp
+      image: /arcade/arcade-attract-splash.webp
 ---
 
 Choose a Play tab for the Arcade, Ecotone, Zuzu's adventures, Emperor of Dust, Memory Dungeon, Downward Mobility, Cthulhuquarium, Slime City or The Ruler Is Hooked.

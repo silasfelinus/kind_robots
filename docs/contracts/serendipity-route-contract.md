@@ -77,6 +77,17 @@ boundaries to consequential or ambiguous writes, not routine questions.
 
 The Admin workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser supports one to five explicitly confirmed agent work orders via the existing dispatch API. Conductor #8675 merged the scoped Worker pickup/completion integration. The account queue read reports server dispatch availability; the UI does not submit new work while it is disabled. The batch is frozen for retry, and the client validates requester, request ID, number and uniqueness of Todo IDs, and canonical status before reporting success. Private drafts and pending request IDs live only in the page session; leaving it or changing accounts clears them. If a response is lost, retry the same batch before leaving. No separate queue or relay publication. Live deployment and dispatch activation still require verification.
 
+## Agent work status
+
+The Command Center shows the signed-in account's open AGENT Todo orders plus up
+to five of its own recently updated, dispatched orders marked DONE. A matching
+Serendipity dispatch marker identifies the Conductor queue, not a Worker claim.
+The WORKER pickup is read-only: this view never infers a running state, links by
+title, or presents a text generation job as a local Todo executor. The displayed
+date is the last Todo update, not a verified completion time; the normal Todo
+editor can also update status. Human tasks remain in the existing Honey Do lane.
+The read never returns dispatch keys or includes another account's orders.
+
 ## Durable dispatch boundary
 
 POST /api/serendipity/todos accepts an explicitly confirmed batch of 1–5

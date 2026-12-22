@@ -145,39 +145,7 @@
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2">
-      <section
-        class="space-y-2 rounded-2xl border border-base-300 bg-base-100 p-3"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold">Agent work</h2>
-          <button
-            class="btn btn-primary btn-sm"
-            type="button"
-            @click="$emit('assign-agent')"
-          >
-            Assign to an agent
-          </button>
-        </div>
-        <p v-if="agents.loading" class="text-sm" role="status">
-          Loading agent work…
-        </p>
-        <p v-else-if="agents.error" class="text-sm text-error" role="alert">
-          {{ agents.error }}
-        </p>
-        <template v-else-if="agents.queue">
-          <p class="text-sm">{{ agents.queue.count }} open orders</p>
-          <ul class="space-y-1 text-sm">
-            <li
-              v-for="row in agents.queue.todos.slice(0, 5)"
-              :key="row.id"
-              class="break-words"
-            >
-              {{ row.title }}
-            </li>
-          </ul>
-        </template>
-        <p v-else class="text-sm">Agent work has not loaded.</p>
-      </section>
+      <serendipity-agent-work-status @assign="$emit('assign-agent')" />
 
       <section
         class="space-y-2 rounded-2xl border border-base-300 bg-base-100 p-3"

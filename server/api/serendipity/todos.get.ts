@@ -37,7 +37,8 @@ export default defineEventHandler(async (event) => {
       status: 'OPEN' as const,
       category: personalTaskCategory(kind),
     }
-    const [groups, count] = await Promise.all([
+    const dispatchPrefix = `serendipity:${auth.user.id}:`
+    const [groups, count, recentDone] = await Promise.all([
       Promise.all(
         (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
           prisma.todo.findMany({
@@ -48,6 +49,7 @@ export default defineEventHandler(async (event) => {
               priority: true,
               dueDate: true,
               projectId: true,
+              ...(kind === 'agent' ? { serendipityRequestKey: true } : {}),
             },
             orderBy: [{ id: 'desc' }],
             take: 20,
@@ -55,13 +57,36 @@ export default defineEventHandler(async (event) => {
         ),
       ),
       prisma.todo.count({ where }),
+      kind === 'agent'
+        ? prisma.todo.findMany({
+            where: {
+              ...where,
+              status: 'DONE',
+              serendipityRequestKey: { startsWith: dispatchPrefix },
+            },
+            select: { id: true, title: true, updatedAt: true },
+            orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+            take: 5,
+          })
+        : [],
     ])
+    const openOrders = groups.flat().slice(0, 20)
     return {
       success: true,
       data: {
         userId: auth.user.id,
         kind,
-        todos: groups.flat().slice(0, 20),
+        todos: openOrders.map(({ serendipityRequestKey, ...row }) =>
+          kind === 'agent'
+            ? {
+                ...row,
+                destination: serendipityRequestKey?.startsWith(dispatchPrefix)
+                  ? 'conductor'
+                  : null,
+              }
+            : row,
+        ),
+        ...(kind === 'agent' ? { recentDone } : {}),
         count,
         dispatchEnabled:
           kind === 'agent' &&

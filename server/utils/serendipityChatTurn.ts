@@ -1,6 +1,8 @@
 import prisma from './prisma'
 import { getQueueControl, getTextLaneControl } from './queueControl'
 import { parseStoredTextJobRequest } from './textJobContract'
+import { listTextWorkers } from './textWorkerRegistry'
+import { chatWorkerWait } from '@/utils/serendipityWorkerWait'
 import type { ChatWait } from '@/utils/serendipityChatReceipt'
 import {
   SERENDIPITY_CHAT_PREFIX,
@@ -8,9 +10,23 @@ import {
   type SerendipityChatMode,
 } from '@/utils/serendipityChatPreset'
 
+/** What the home computer's own reports say keeps it from answering chat. A
+ * picture explains a quiet job loop, but not a computer that is away. */
+export function chatWorkerProblem(drawing: number, model: string | null) {
+  const problem = chatWorkerWait(
+    listTextWorkers(),
+    model,
+    process.uptime() * 1000,
+  )
+  return drawing > 0 && problem !== 'away' ? null : problem
+}
+
 /** What an unclaimed chat turn is waiting for. The home scheduler runs text
  * only between pictures, and not at all while the art queue is paused. */
-export async function chatWaitReason(status: string): Promise<ChatWait | null> {
+export async function chatWaitReason(
+  status: string,
+  model: string,
+): Promise<ChatWait | null> {
   if (status !== 'PENDING') return null
   try {
     const [art, text, drawing] = await Promise.all([
@@ -20,7 +36,7 @@ export async function chatWaitReason(status: string): Promise<ChatWait | null> {
     ])
     if (text.paused) return 'text-paused'
     if (art.paused) return 'art-paused'
-    return drawing > 0 ? 'picture' : null
+    return chatWorkerProblem(drawing, model) ?? (drawing > 0 ? 'picture' : null)
   } catch {
     return null
   }

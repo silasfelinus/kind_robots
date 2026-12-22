@@ -13,12 +13,44 @@ export type AcceptedChatReceipt = {
 export const SERENDIPITY_CHAT_WAIT_MS = 45 * 60_000
 
 /** Why an accepted turn has not been picked up yet. */
-export type ChatWait = 'picture' | 'art-paused' | 'text-paused'
+const CHAT_WAITS = [
+  'picture',
+  'art-paused',
+  'text-paused',
+  'away',
+  'stalled',
+  'gpu-full',
+  'gpu-busy',
+  'gpu-stuck',
+  'model-offline',
+  'model-missing',
+] as const
+export type ChatWait = (typeof CHAT_WAITS)[number]
 
 export function isChatWait(value: unknown): value is ChatWait {
-  return (
-    value === 'picture' || value === 'art-paused' || value === 'text-paused'
-  )
+  return (CHAT_WAITS as readonly unknown[]).includes(value)
+}
+
+/** One plain line for each reason the home computer itself can't answer. */
+export function chatProblemLine(wait: ChatWait, name: string): string {
+  switch (wait) {
+    case 'away':
+      return `The home computer isn’t checking in, so ${name} can’t answer yet. It may be off, or its relay may have stopped.`
+    case 'stalled':
+      return `The home computer is on, but its relay has stopped taking work. ${name} answers once the relay is working again.`
+    case 'gpu-full':
+      return `The home computer’s graphics card is too full for ${name} to answer. Closing a game, VR or another heavy app makes room.`
+    case 'gpu-busy':
+      return `Something else is using the home computer’s graphics card. ${name} answers once it finishes.`
+    case 'gpu-stuck':
+      return `The home computer is still clearing its graphics card. ${name} answers once that is done.`
+    case 'model-offline':
+      return `The chat model program on the home computer isn’t running, so ${name} can’t answer yet.`
+    case 'model-missing':
+      return `The home computer doesn’t have the chat model ${name} uses.`
+    default:
+      return ''
+  }
 }
 
 export function chatWaitLine(
@@ -40,9 +72,11 @@ export function chatWaitLine(
       name +
       ' answers as soon as it finishes, so you can leave this open.'
     )
-  return elapsedMs > 20_000
-    ? 'Still waiting for the home computer to pick this up.'
-    : ''
+  if (elapsedMs <= 20_000) return ''
+  return (
+    (wait && chatProblemLine(wait, name)) ||
+    'Still waiting for the home computer to pick this up.'
+  )
 }
 
 /** Quick checks at first, then a slower pace for a long wait. */

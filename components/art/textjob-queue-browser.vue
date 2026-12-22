@@ -247,11 +247,24 @@
             : 'Nothing generating right now'
         }}
       </div>
+      <div
+        v-if="textJobStore.statusFilter === 'FAILED' && hiddenFailures.size"
+        class="flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <span>{{ hiddenFailures.size }} hidden in this view</span>
+        <button
+          type="button"
+          class="kr-btn-outline-xs"
+          @click="hiddenFailures.clear()"
+        >
+          Show hidden failures
+        </button>
+      </div>
       <p
         v-if="!listedJobs.length && !textJobStore.loadingJobs"
         class="rounded-2xl border border-dashed border-base-300 bg-base-100 p-6 text-center text-sm text-base-content/60"
       >
-        No {{ textJobStore.statusFilter }} text jobs.
+        No visible {{ textJobStore.statusFilter }} text jobs.
       </p>
       <article
         v-for="job in displayedJobs"
@@ -299,6 +312,26 @@
           >
             {{ job.cancelRequestedAt ? 'Cancelling…' : 'Cancel' }}
           </button>
+          <div
+            v-if="job.status === 'FAILED'"
+            class="ml-auto flex flex-wrap items-center gap-2"
+          >
+            <NuxtLink
+              v-if="!managed"
+              to="/admin/text-manager?view=queue"
+              class="kr-btn-outline-xs"
+            >
+              Review in Text Manager
+            </NuxtLink>
+            <button
+              type="button"
+              class="kr-btn-outline-xs"
+              title="Hide from this view without deleting the job"
+              @click="hiddenFailures.add(job.id)"
+            >
+              Hide
+            </button>
+          </div>
         </header>
         <div
           v-if="managed && job.request"
@@ -345,7 +378,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import {
   TEXT_JOB_STATUS_FILTERS,
@@ -365,6 +405,11 @@ const textJobStore = useTextJobStore()
 const managed = computed(() => props.managed)
 const hasMounted = ref(false)
 const composerOpen = ref(false)
+const hiddenFailures = reactive(new Set<number>())
+watch(
+  () => [userStore.user?.id, userStore.isAdmin] as const,
+  () => hiddenFailures.clear(),
+)
 const copiedId = ref<number | null>(null)
 const draftModelKey = ref('')
 const draft = reactive({
@@ -381,7 +426,11 @@ const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
 const claimedJobs = computed(() => textJobStore.claimedJobs)
 const listedJobs = computed(() => {
   const pinned = new Set(claimedJobs.value.map((job) => job.id))
-  return textJobStore.jobs.filter((job) => !pinned.has(job.id))
+  return textJobStore.jobs.filter(
+    (job) =>
+      !pinned.has(job.id) &&
+      !(job.status === 'FAILED' && hiddenFailures.has(job.id)),
+  )
 })
 const displayedJobs = computed(() => [
   ...claimedJobs.value,

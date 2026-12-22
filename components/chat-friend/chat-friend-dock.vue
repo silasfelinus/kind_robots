@@ -82,6 +82,7 @@
           <chat-friend-conversation
             v-if="dock.view === 'thread'"
             class="min-h-0 flex-1"
+            :mode="chat.active?.partner.isMature ? 'mature' : 'standard'"
           />
           <chat-friend-dock-picker v-else-if="dock.view === 'new'" />
           <chat-friend-dock-list v-else />

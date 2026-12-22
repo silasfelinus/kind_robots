@@ -83,6 +83,18 @@ export function dockSections<T extends DockThreadLike>(
   }
 }
 
+export function olderDockThreads<T extends DockThreadLike>(
+  threads: readonly T[],
+): T[] {
+  const sections = dockSections(threads)
+  const visibleIds = new Set([
+    sections.host?.id,
+    ...sections.favorites.map((row) => row.id),
+    ...sections.recent.map((row) => row.id),
+  ])
+  return threads.filter((row) => !visibleIds.has(row.id)).sort(byNewest)
+}
+
 /** Moves one favorite up or down, returning the new id order, or null when
  * it is already at that end or not a favorite. */
 export function moveFavorite(

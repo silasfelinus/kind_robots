@@ -47,6 +47,16 @@ export function partnerFitsMode(
   return mode === 'mature' || !partner.isMature
 }
 
+export function filterChatPresets<
+  T extends { name: string; isMature?: boolean | null },
+>(presets: readonly T[], search: string, mode: ChatCompanionMode): T[] {
+  const query = search.trim().toLowerCase()
+  return presets.filter(
+    (card) =>
+      partnerFitsMode(card, mode) && card.name.toLowerCase().includes(query),
+  )
+}
+
 function clean(value: unknown, max: number): string | null {
   if (value === undefined || value === null) return ''
   if (typeof value !== 'string') return null

@@ -1,7 +1,8 @@
 // DELETE /api/chat-calls/hold — Unpause art: ends whichever voice call holds
-// the GPU and sends that caller back to texting (admin).
+// the GPU, sends that caller back to texting, and lifts a chat hold (admin).
 import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import { errorHandler } from '@/server/utils/error'
+import { setChatArtHold } from '@/server/utils/chatArtHold'
 import { requireChatFriendUser } from '@/server/utils/chatFriendService'
 import {
   artHoldSummary,
@@ -17,6 +18,7 @@ export default defineEventHandler(async (event) => {
     const ended = await endLiveCallForArt(
       auth.user.username || String(auth.user.id),
     )
+    await setChatArtHold(false, '')
     return {
       success: true,
       data: { ended, ...(await artHoldSummary()), canProtect: true },

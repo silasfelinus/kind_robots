@@ -24,6 +24,37 @@ export function parseMouthSlot(
   return { narrator: match[1] as MouthNarrator, pose }
 }
 
+export type MouthDrawingState =
+  'drawn' | 'drawing' | 'waiting' | 'failed' | 'missing'
+
+/** Where one mouth drawing is, from its ArtJob. */
+export function mouthDrawingState(
+  job: { status: string; artImageId: number | null } | undefined,
+): MouthDrawingState {
+  if (job?.status === 'DONE') return job.artImageId ? 'drawn' : 'failed'
+  if (job?.status === 'RUNNING') return 'drawing'
+  if (job?.status === 'PENDING') return 'waiting'
+  return job ? 'failed' : 'missing'
+}
+
+/** One line on why shapes are not on the stage yet. */
+export function mouthDrawingLine(states: readonly MouthDrawingState[]) {
+  const count = (state: MouthDrawingState) =>
+    states.filter((entry) => entry === state).length
+  return (
+    [
+      ['drawn', 'drawn'],
+      ['drawing', 'being drawn'],
+      ['waiting', 'waiting in the Art Queue'],
+      ['failed', 'failed to draw'],
+      ['missing', 'never queued'],
+    ] as const
+  )
+    .filter(([state]) => count(state))
+    .map(([state, label]) => count(state) + ' ' + label)
+    .join(', ')
+}
+
 function percent(value: number) {
   return Math.round(value * 10000) / 100 + '%'
 }

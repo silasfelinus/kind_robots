@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     const allowlist = githubOperationsAllowlist(
-      process.env.SERENDIPITY_GITHUB_REPOSITORIES ?? '',
+      process.env.SERENDIPITY_GITHUB_REPOSITORIES,
     )
     const token = conductorGithubToken()
     if (!allowlist.length || !token)

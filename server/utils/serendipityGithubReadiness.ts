@@ -100,10 +100,15 @@ export function pullReadiness(evidence: PullEvidence): PullReadiness {
 
 const repositoryPattern = /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/i
 
-export function githubOperationsAllowlist(value: string): string[] {
+// The owner's own project repositories, used until the server names others in
+// SERENDIPITY_GITHUB_REPOSITORIES.
+export const DEFAULT_GITHUB_REPOSITORIES =
+  'silasfelinus/kind_robots,silasfelinus/conductor,silasfelinus/holodeck'
+
+export function githubOperationsAllowlist(value: string | undefined): string[] {
   return [
     ...new Set(
-      value
+      (value?.trim() || DEFAULT_GITHUB_REPOSITORIES)
         .split(',')
         .map((entry) => entry.trim().toLowerCase())
         .filter(

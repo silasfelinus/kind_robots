@@ -13,9 +13,13 @@ import {
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import {
   chatReceiptAccessible,
+  chatPollDelay,
   chatReceiptGone,
   chatReceiptReadPath,
+  isChatWait,
+  SERENDIPITY_CHAT_WAIT_MS,
   type AcceptedChatReceipt,
+  type ChatWait,
 } from '@/utils/serendipityChatReceipt'
 
 type Models = Partial<Record<SerendipityChatMode, string | null>>
@@ -58,6 +62,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   const status = ref('')
   const error = ref('')
   const timing = ref<ChatTiming | null>(null)
+  const waitingOn = ref<ChatWait | null>(null)
+  const waitedMs = ref(0)
   let generation = 0
 
   function preference(value?: SerendipityChatMode): SerendipityChatMode {
@@ -90,6 +96,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     status.value = ''
     error.value = ''
     timing.value = null
+    waitingOn.value = null
+    waitedMs.value = 0
   }
 
   function current(
@@ -113,10 +121,11 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     const turn = generation
     loading.value = true
     try {
-      const response = await performFetch<{ userId: number; models: Models }>(
-        '/api/serendipity/chat',
-        { cache: 'no-store', redirect: 'error' },
-      )
+      const response = await performFetch<{
+        userId: number
+        models: Models
+        active?: Omit<AcceptedChatReceipt, 'accountId'> | null
+      }>('/api/serendipity/chat', { cache: 'no-store', redirect: 'error' })
       if (!current(turn, accountId)) return
       if (
         !response.success ||
@@ -131,6 +140,18 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           : {}),
       }
       if (!canUseMature.value) mode.value = 'standard'
+      const active = response.data.active
+      if (
+        active &&
+        Number.isSafeInteger(active.jobId) &&
+        active.jobId > 0 &&
+        typeof active.message === 'string' &&
+        (active.mode === 'standard' ||
+          (active.mode === 'mature' && canUseMature.value))
+      ) {
+        mode.value = active.mode
+        accepted.value = { ...active, accountId }
+      }
     } catch {
       if (current(turn, accountId)) error.value = 'Could not load chat models.'
     } finally {
@@ -280,7 +301,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         pending.value = null
       }
       const path = chatReceiptReadPath(active)
-      const deadline = Date.now() + 135_000
+      const followingSince = Date.now()
+      const deadline = followingSince + SERENDIPITY_CHAT_WAIT_MS + 15_000
       while (isCurrent()) {
         if (job?.status === 'CLAIMED') {
           observeTiming(job.id, 'workerObserved')
@@ -324,9 +346,14 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
             'Reply wait expired. Resume the original receipt without resubmitting.'
           return false
         }
-        if (job) await new Promise((resolve) => setTimeout(resolve, 1100))
+        waitedMs.value = Date.now() - followingSince
+        const delay = chatPollDelay(job?.status, waitedMs.value)
+        if (job) await new Promise((resolve) => setTimeout(resolve, delay))
         if (!isCurrent()) return false
-        const next = await performFetch<{ job: ChatJob }>(path, {
+        const next = await performFetch<{
+          job: ChatJob
+          waitingOn?: unknown
+        }>(path, {
           cache: 'no-store',
           redirect: 'error',
         })
@@ -350,6 +377,9 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
           return false
         }
         job = next.data.job
+        waitingOn.value = isChatWait(next.data.waitingOn)
+          ? next.data.waitingOn
+          : null
       }
       return false
     } catch {
@@ -362,6 +392,8 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       if (isCurrent()) {
         busy.value = false
         preview.value = ''
+        waitingOn.value = null
+        waitedMs.value = 0
         if (phase.value === 'typing') phase.value = 'seen'
       }
     }
@@ -372,10 +404,36 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     generation++
     busy.value = false
     preview.value = ''
+    waitingOn.value = null
+    waitedMs.value = 0
     if (phase.value === 'typing') phase.value = 'seen'
     status.value = accepted.value
       ? 'Stopped following. Resume the same receipt when ready.'
       : 'Stopped following. An unconfirmed request can be retried safely.'
+  }
+
+  async function cancelAccepted() {
+    const receipt = accepted.value
+    const accountId = user.user?.id
+    if (!receipt || !accountId || receipt.accountId !== accountId) return false
+    stopFollowing()
+    const turn = generation
+    const response = await performFetch<{ job: ChatJob }>(
+      '/api/text-jobs/' + receipt.jobId + '/cancel',
+      { method: 'POST', cache: 'no-store', redirect: 'error' },
+      1,
+    )
+    if (turn !== generation || accepted.value !== receipt) return false
+    if (!response.success && !chatReceiptGone(response.status)) {
+      error.value = 'Could not cancel that message. Try again.'
+      return false
+    }
+    accepted.value = null
+    phase.value = 'idle'
+    timing.value = null
+    error.value = ''
+    status.value = 'Message cancelled.'
+    return true
   }
 
   function discardPending() {
@@ -409,12 +467,15 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     status,
     error,
     timing,
+    waitingOn,
+    waitedMs,
     recordSpeechStart,
     refresh,
     clear,
     selectMode,
     submit,
     stopFollowing,
+    cancelAccepted,
     discardPending,
   }
 })

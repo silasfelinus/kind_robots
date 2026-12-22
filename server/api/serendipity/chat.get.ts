@@ -9,6 +9,10 @@ import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
+import {
+  activeChatTurn,
+  chatWaitReason,
+} from '@/server/utils/serendipityChatTurn'
 import { readCompanionProgress } from '@/server/utils/companionTextProgress'
 import { publicTextJob } from '@/server/utils/textJobContract'
 import {
@@ -28,6 +32,7 @@ export default defineEventHandler(async (event) => {
         data: {
           userId: auth.user.id,
           models: await serendipityChatModels(eligible),
+          active: await activeChatTurn(auth.user.id, eligible),
         },
       }
     }
@@ -51,6 +56,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         job: { ...publicTextJob(job), preview: readCompanionProgress(job) },
+        waitingOn: await chatWaitReason(job.status),
       },
     }
   } catch (error) {

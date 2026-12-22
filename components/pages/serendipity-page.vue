@@ -140,7 +140,12 @@
           {{ artQueueLabel }}
         </p>
         <p v-if="artStatus.status?.paused" class="text-sm">
-          {{ artStatus.status.pending }} waiting. Resume when you’re done.
+          {{ artStatus.status.pending }} waiting. A paused queue also stops
+          chat, so resume it to talk.
+        </p>
+        <p v-else-if="artStatus.status?.held" class="text-sm">
+          {{ artStatus.status.pending }} waiting. Art goes on by itself after an
+          hour, or when you resume it.
         </p>
         <p v-if="artStatus.ready" class="text-sm">
           No Art Queue jobs are running. Other GPU activity isn’t measured here.
@@ -155,7 +160,7 @@
         {{
           artStatus.busy
             ? 'Updating queue…'
-            : artStatus.status?.paused
+            : artStatus.status?.paused || artStatus.status?.held
               ? 'Resume Art Queue'
               : 'Pause Art Queue for chat'
         }}
@@ -532,6 +537,14 @@
               {{ textStatus }}
             </p>
             <p
+              v-if="chat.busy && chatWaitText"
+              class="mr-auto max-w-[95%] rounded-xl bg-base-100/95 px-3 py-2 text-base"
+              role="status"
+              data-testid="serendipity-chat-wait"
+            >
+              {{ chatWaitText }}
+            </p>
+            <p
               v-if="chat.status && !chat.busy && !chat.reply && !chat.error"
               class="rounded-lg bg-base-100/90 px-2 py-1 text-xs"
             >
@@ -598,15 +611,15 @@
               </button>
             </form>
             <button
-              v-if="chat.busy"
+              v-if="chat.accepted"
               class="btn btn-ghost btn-xs mt-1"
               type="button"
-              @click="chat.stopFollowing()"
+              @click="chat.cancelAccepted()"
             >
-              Stop following
+              Cancel message
             </button>
             <button
-              v-else-if="chat.pending"
+              v-else-if="chat.pending && !chat.busy"
               class="btn btn-ghost btn-xs mt-1"
               type="button"
               @click="chat.discardPending()"
@@ -1812,6 +1825,7 @@ import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import { useSerendipityChatStore } from '@/stores/serendipityChatStore'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
 import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
+import { chatWaitLine } from '@/utils/serendipityChatReceipt'
 import { mediaDiscovery } from '@/utils/serendipityMediaDiscovery'
 import { mediaCommand } from '@/utils/serendipityMediaReader'
 import { videoDraftIntent } from '@/utils/serendipityVideo'
@@ -2170,7 +2184,7 @@ function chooseChatMode(mode: SerendipityChatMode) {
 function speakChatReply(automatic = true) {
   if (!voice.connected && portable.supported) {
     if (
-      (!automatic || spokenTurn) &&
+      (!automatic || spokenTurn || replySpeech.preference.enabled) &&
       chat.reply &&
       activePanel.value === 'chat'
     )
@@ -2226,6 +2240,11 @@ const textReceipt = computed(() => {
   if (['seen', 'typing', 'replied'].includes(chat.phase)) return 'Seen'
   return ''
 })
+const chatWaitText = computed(() =>
+  chat.phase === 'delivered'
+    ? chatWaitLine(chat.waitingOn, companionName.value, chat.waitedMs)
+    : '',
+)
 const textStatus = computed(() => {
   if (chat.phase === 'typing') return companionName.value + ' is typing.'
   if (chat.phase === 'replied')
@@ -2246,6 +2265,15 @@ watch(
       textScroller.value.scrollTop = textScroller.value.scrollHeight
   },
 )
+
+// A turn still waiting from before a reload is followed again. Its reply is
+// shown, not read aloud, because nobody just asked for it here.
+async function restoreChat() {
+  await chat.refresh()
+  if (!chat.accepted || chat.busy) return
+  lastQuestion.value = chat.accepted.message
+  await chat.submit()
+}
 
 async function submitChat() {
   if (!chat.accepted && !chat.pending && openVideoDraft(chatQuestion.value)) {
@@ -2508,10 +2536,11 @@ const artQueueLabel = computed(() => {
     return artStatus.unavailable
       ? 'Art Queue status unavailable'
       : 'Checking Art Queue…'
-  if (artStatus.ready) return 'Ready to chat · Art Queue paused'
-  if (queue.paused && queue.running)
-    return `Art Queue paused · finishing ${queue.running}`
-  if (queue.paused) return 'Art Queue paused'
+  if (artStatus.ready) return 'Ready to chat · art is held'
+  if (queue.paused) return 'Art Queue paused · chat is stopped too'
+  if (queue.held && queue.running)
+    return `Art held for chat · finishing ${queue.running}`
+  if (queue.held) return 'Art held for chat'
   if (queue.running) return `Art Queue processing · ${queue.running} running`
   return queue.pending
     ? `Art Queue idle · ${queue.pending} waiting`
@@ -2663,7 +2692,7 @@ watch(
     videoDraftPrompt.value = ''
     lastQuestion.value = ''
     if (activePanel.value === 'video') activePanel.value = 'chat'
-    if (import.meta.client && allowed.value) void chat.refresh()
+    if (import.meta.client && allowed.value) void restoreChat()
     else chat.clear()
   },
   { immediate: true, flush: 'sync' },

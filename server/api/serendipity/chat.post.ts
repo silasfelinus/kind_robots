@@ -9,6 +9,7 @@ import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
+import { SERENDIPITY_CHAT_WAIT_MS } from '@/utils/serendipityChatReceipt'
 import {
   parseTextJobEnqueue,
   publicTextJob,
@@ -57,7 +58,9 @@ export default defineEventHandler(async (event) => {
         maxTokens: 256,
         maxAttempts: 1,
         priority: 100,
-        deadlineAt: new Date(now.getTime() + 120_000).toISOString(),
+        deadlineAt: new Date(
+          now.getTime() + SERENDIPITY_CHAT_WAIT_MS,
+        ).toISOString(),
         idempotencyKey: key,
       },
       textJobDefaultsFromEnv(process.env),
@@ -86,6 +89,7 @@ export default defineEventHandler(async (event) => {
               {
                 status: { in: ['PENDING', 'CLAIMED'] },
                 deadlineAt: { gt: now },
+                cancelRequestedAt: null,
               },
               { createdAt: { gt: new Date(now.getTime() - 5000) } },
             ],

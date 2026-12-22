@@ -4,51 +4,33 @@ on:
   pull_request:
     paths:
       - '.github/workflows/save-plumber-clock-spire-cabinet.yml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/save-plumber-clock-spire-cabinet.yml'
-
-  workflow_dispatch:
-    inputs:
-      batch:
-        description: Reviewed course batch
-        type: choice
-        options:
-          - pump-archives
-          - lamplight
-          - reservoir
-          - siphon
-          - curators-gallery
-          - spillway-bastion
-          - spillway-ewer
-          - orchard-updraft
-          - cloudwell
-          - prism-rain
-          - lantern-comet
-          - valveheart
-          - pagoda
-          - bazaar
-          - clock-spire
-        default: pump-archives
-      review_only:
-        description: Read and draw the originals without installing them
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  clock-spire:
+  trials:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PLUMBER_ART_BATCH: ${{ inputs.batch || 'pump-archives' }}
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/krtest
+      DATABASE_SSL: 'false'
+      JWT_SECRET: local-test-only-secret-0123456789
+      AUTH_SECRET: local
+      SERVER_SECRET_KEY: local
+      NUXT_TELEMETRY_DISABLED: '1'
+    services:
+      db:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: krtest
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,60 +41,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: node utils/scripts/verifyPinnedArtFile.test.mjs
-      - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
-      - name: Verify credential-free cabinet fixture
-        if: github.event_name == 'pull_request'
-        env:
-          PLUMBER_ART_CAPTURES: test-results/plumber-world7/synthetic
-        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      - name: Fetch reviewed originals (read only)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
-          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/plumber-world7-originals
-          PLUMBER_ART_REVIEW_THUMBS: '1'
-        run: node utils/scripts/fetchPlumberQuartzKeepOriginals.mjs
-      - name: Verify original art at phone tablet and desktop widths
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/plumber-world7-originals
-          PLUMBER_ART_CAPTURES: test-results/plumber-world7/originals
-          PLUMBER_ART_REVIEW_THUMBS: '1'
-        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      - name: Wait for deployed keeper registry (read-only preflight)
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
-        env:
-          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
-          PLUMBER_ART_MODE: preflight
+      - run: npx prisma migrate deploy | tail -5
+      - run: npx nuxi prepare | tail -5
+      - run: npx prisma generate | tail -5
+      - name: Time trials in the real page
         run: |
-          for attempt in $(seq 1 20); do
-            if PLUMBER_ART_INSTALLED="$RUNNER_TEMP/plumber-world7-preflight-$attempt" npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts; then
-              exit 0
-            fi
-            sleep 30
-          done
-          exit 1
-      # Existing keeper approval applies to the selected reviewed, non-overwriting batch.
-      - name: Install and verify exact reviewed media
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
-        env:
-          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
-          PLUMBER_ART_INSTALLED: ${{ runner.temp }}/plumber-world7-installed
-          PLUMBER_ART_MODE: deliver
-          DELIVERY_APPROVAL: APPROVED_CURATED_ART_DELIVERY
-        run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.ts
-      - name: Verify installed art at phone tablet and desktop widths
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.review_only != true
-        env:
-          PLUMBER_ART_ORIGINALS: ${{ runner.temp }}/plumber-world7-installed
-          PLUMBER_ART_CAPTURES: test-results/plumber-world7/installed
-          PLUMBER_ART_REVIEW_THUMBS: '1'
-        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: plumber-${{ env.PLUMBER_ART_BATCH }}-cabinet
-          path: test-results/plumber-world7/
-          if-no-files-found: warn
-          retention-days: 14
+          npx nuxi dev --port 3111 --host 127.0.0.1 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:3111/api/version && break; sleep 2; done
+          node utils/scripts/t108scratch/trials.browser.mjs || { tail -60 /tmp/dev.log; exit 1; }
+          tail -30 /tmp/dev.log

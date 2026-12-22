@@ -1,8 +1,10 @@
 // The programme for Herman's night, arranged here note by note from pieces
 // long out of copyright: Tchaikovsky's 1812 (1880) with Lvov's hymn (1833)
 // inside it, Grieg's Mountain King (1875), Tchaikovsky's Swan Lake (1876),
-// Verdi's Dies irae (1874) and Wagner's Valkyries (1870). No audio is shipped;
-// synth.ts plays every note. Strikes are written for all three sides.
+// Verdi's Dies irae (1874) and Wagner's Valkyries (1870). The recordings are
+// performed from these very notes, so a change here needs a new one
+// (recorded.ts); synth.ts plays any act that has none. Strikes are written for
+// all three sides.
 import { beat, strikes, tune } from '../notation'
 import type { SongEvent, SongStrike, SongVoice } from '../notation'
 import { KING } from '../songs'

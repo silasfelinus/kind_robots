@@ -8,6 +8,7 @@ import { GRANDEUR_READY } from '../hero/run'
 import { StageClock } from '../hero/stage-clock'
 import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, Movement, Pose } from '../hero/nam/night'
+import { NightOrchestra } from '../hero/nam/recordings'
 import { NightShow } from '../hero/nam/show'
 import type { NightHost, PopTone } from '../hero/nam/show'
 import { NamSynth } from '../hero/nam/sound'
@@ -16,6 +17,7 @@ import { DEFAULT_SAVE } from '../save'
 import type { NamSave } from '../save'
 import type { PictureQuality } from '../stage/view'
 import type { HudPop } from '../ui/paint'
+import { Album } from './album'
 import { NIGHT, namLayout, nightKey, paintNam } from './ui'
 import type {
   NamHud,
@@ -61,6 +63,8 @@ const PAD_BODY: Record<number, BodyMove> = {
   13: 'duck',
 }
 const WARN = 1.5
+/** Longest the house waits for the orchestra before the synthesizer goes on. */
+const SEATING = 9
 const COLORS = ['#ffd9a0', '#ffe9b8', '#c8f0e4']
 const LOADING = [
   'Lighting the hall',
@@ -77,6 +81,8 @@ const DEFAULT_NAM: NamSave = {
   read: false,
 }
 
+type SoundLevel = 'music' | 'instrument' | 'crowd' | 'voice'
+
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value))
 
@@ -86,6 +92,10 @@ export class NamGame {
   private readonly synth: NamSynth
   private readonly clock: StageClock
   private readonly voice: SullyVoice
+  private readonly orchestra: NightOrchestra
+  private readonly album: Album
+  private seating: { order: readonly Movement[]; until: number } | null = null
+  private soundFrom: 'title' | 'paused' = 'title'
   private readonly paint: CanvasRenderingContext2D
   private view: NamView | null = null
   private readonly ui: NamUi
@@ -119,6 +129,13 @@ export class NamGame {
     this.host = host
     const { saved } = host
     this.kept = { ...DEFAULT_NAM, ...saved.nam }
+    this.paint = host.overlay.getContext('2d')!
+    this.context = new AudioContext({ latencyHint: 'interactive' })
+    this.synth = new NamSynth(this.context)
+    this.clock = new StageClock(this.context, this.synth)
+    this.voice = new SullyVoice(this.synth)
+    this.orchestra = new NightOrchestra(this.context, host.loadSound)
+    this.album = new Album(this.synth, this.orchestra)
     this.ui = {
       screen: 'loading',
       level: saved.level,
@@ -129,19 +146,22 @@ export class NamGame {
       touch: window.matchMedia('(pointer: coarse)').matches,
       breathReady: false,
       goingOn: false,
+      levels: { ...DEFAULT_SAVE.settings, ...saved.settings },
+      album: this.album.view,
     }
-    this.paint = host.overlay.getContext('2d')!
-    this.context = new AudioContext({ latencyHint: 'interactive' })
-    this.synth = new NamSynth(this.context)
-    this.clock = new StageClock(this.context, this.synth)
-    this.voice = new SullyVoice(this.synth)
     this.layout = namLayout(this.ui, 1, 1)
-    const { settings } = saved
-    this.synth.setLevels(settings.music, settings.instrument, settings.crowd)
-    this.clock.nudge = settings.nudge / 1000
+    this.setLevels()
+    this.clock.nudge = this.settings.nudge / 1000
   }
   private get settings() {
     return { ...DEFAULT_SAVE.settings, ...this.host.saved.settings }
+  }
+
+  private setLevels() {
+    const { music, instrument, crowd, voice } = this.settings
+    this.synth.setLevels(music, instrument, crowd)
+    this.synth.setVoice(voice)
+    this.voice.loudness = voice
   }
 
   // ------------------------------------------------------------- opening
@@ -180,6 +200,7 @@ export class NamGame {
       if (this.closed) return
     }
     this.go('title')
+    void this.orchestra.gather(MOVEMENTS.map(({ id }) => id))
   }
   resize(width: number, height: number, ratio: number) {
     if (width < 1 || height < 1) return
@@ -196,6 +217,7 @@ export class NamGame {
     this.closed = true
     cancelAnimationFrame(this.frameId)
     this.show?.stop()
+    this.album.stop()
     this.voice.dispose()
     this.view?.dispose()
     this.view?.renderer.dispose()
@@ -233,11 +255,9 @@ export class NamGame {
     this.hover = id
   }
   private wake() {
-    if (
-      this.context.state === 'suspended' &&
-      this.ui.screen !== 'paused' &&
-      !this.resuming
-    )
+    // A show that is being held stays held, whatever is pressed in the menus.
+    if (this.show && this.ui.screen !== 'play') return
+    if (this.context.state === 'suspended' && !this.resuming)
       void this.context.resume()
   }
 
@@ -251,6 +271,7 @@ export class NamGame {
       ui.screen !== 'play' &&
       ui.screen !== 'paused' &&
       verb !== 'start' &&
+      ui.screen !== 'album' &&
       this.context.state === 'running'
     )
       this.synth.strike('triangle', 1, 0.4)
@@ -264,6 +285,33 @@ export class NamGame {
         return this.go('title')
       case 'to-programme':
         return this.go('programme')
+      case 'to-album':
+        return this.go('album')
+      case 'close-album':
+        this.album.stop()
+        this.orchestra.keep([])
+        return this.go('title')
+      case 'track':
+        void this.album.play(Number(value))
+        return this.relayout()
+      case 'album-toggle':
+        this.album.toggle()
+        return this.relayout()
+      case 'album-skip':
+        this.album.skip(Number(value))
+        return this.relayout()
+      case 'album-seek':
+        return this.album.seek(Number(value))
+      case 'to-sound':
+        this.soundFrom = ui.screen === 'paused' ? 'paused' : 'title'
+        return this.go('sound')
+      case 'close-sound':
+        return this.go(this.soundFrom)
+      case 'sound': {
+        const [part = '', way = ''] = value.split('.')
+        this.turn(part as SoundLevel, way === 'up' ? 0.1 : -0.1)
+        break
+      }
       case 'to-note':
         this.noteFrom = ui.screen === 'paused' ? 'paused' : 'title'
         ui.goingOn = false
@@ -330,8 +378,26 @@ export class NamGame {
     // On stage before the show begins: its first act is to set the scene.
     this.view?.goTo('hall', 'now')
     const order = this.whole ? MOVEMENTS : [MOVEMENTS[ui.chosen]!]
-    this.show = new NightShow(this.nightHost(), ui.level, order)
+    const seating = { order, until: this.age + SEATING }
+    this.seating = seating
+    this.go('loading')
+    this.orchestra.keep([order[0]!.id])
+    void this.orchestra.prepare(order[0]!.id).then(() => this.curtain(seating))
+  }
+  /** The orchestra is in its seats, or is not coming tonight. */
+  private curtain(seating: NamGame['seating']) {
+    if (!seating || seating !== this.seating || this.closed) return
+    this.seating = null
+    this.show = new NightShow(this.nightHost(), this.ui.level, seating.order)
     this.go('play')
+  }
+  private turn(part: SoundLevel, by: number) {
+    const { settings } = this
+    settings[part] = clamp(Math.round((settings[part] + by) * 10) / 10, 0, 1.2)
+    this.host.saved.settings = settings
+    this.ui.levels = settings
+    this.setLevels()
+    this.host.announce(`${Math.round(settings[part] * 100)} percent`)
   }
   private nightHost(): NightHost {
     const { synth, clock, voice } = this
@@ -349,8 +415,15 @@ export class NamGame {
       flinch: () => this.view?.flinch(),
       struck: (lane, look) => this.view?.strike(lane, look),
       pop: (text, tone, lane) => this.pop(text, tone, lane),
+      recorded: ({ id, song }) => this.orchestra.take(id, song),
       scene: (movement: Movement) => {
         this.age = 0
+        // The next act is unpacked while this one plays; the last one goes back.
+        const next = this.whole
+          ? MOVEMENTS[MOVEMENTS.indexOf(movement) + 1]?.id
+          : undefined
+        this.orchestra.keep(next ? [movement.id, next] : [movement.id])
+        if (next) void this.orchestra.prepare(next)
         this.host.announce(
           `${movement.song.title}. ${movement.place}. ${this.ui.level}.`,
         )
@@ -450,6 +523,8 @@ export class NamGame {
         programme: 'to-title',
         results: 'to-title',
         title: 'leave',
+        album: 'close-album',
+        sound: 'close-sound',
       }
       const id = back[screen]
       if (id) this.press(id)
@@ -591,6 +666,12 @@ export class NamGame {
         void this.clock.resume()
       }
     }
+    const { seating } = this
+    if (seating && this.age > seating.until) this.curtain(seating)
+    if (ui.screen === 'album') {
+      this.album.tick()
+      this.relayout()
+    }
     const running = this.context.state === 'running'
     if (this.show && running && ui.screen === 'play') {
       const { show } = this
@@ -629,11 +710,16 @@ export class NamGame {
       layout: this.layout,
       time: clock,
       hover: this.hover,
-      progress: this.progress,
-      loading: LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
+      progress: this.seating
+        ? Math.min(1, this.orchestra.progress * MOVEMENTS.length)
+        : this.progress,
+      loading: this.seating
+        ? 'The orchestra is taking its seats'
+        : LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
       failure: this.failure,
       hud: show && ui.screen === 'play' ? this.hud(show) : null,
       results: this.results,
+      still: this.settings.still,
     })
   }
 

@@ -38,6 +38,8 @@ export type SettingsView = {
   music: number
   instrument: number
   crowd: number
+  /** Anyone who speaks. */
+  voice: number
   nudge: number
   still: boolean
   picture: 'auto' | 'high' | 'medium' | 'low'

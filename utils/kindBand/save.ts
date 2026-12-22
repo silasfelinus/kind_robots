@@ -31,6 +31,7 @@ export const DEFAULT_SAVE: KindBandSave = {
     music: 0.8,
     instrument: 1,
     crowd: 0.7,
+    voice: 1,
     nudge: 0,
     still: false,
     picture: 'auto',

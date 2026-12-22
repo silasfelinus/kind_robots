@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (status === 'DONE' && query.view === 'gallery') {
-      const pageSize = 100
+      const pageSize = Math.min(positiveInteger(query.pageSize, 100), 100)
       const page = Math.min(positiveInteger(query.page, 1), 100000)
       const rows = await prisma.artJob.findMany({
         where,

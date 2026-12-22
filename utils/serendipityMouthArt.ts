@@ -1,14 +1,28 @@
 import { VISEMES, type Viseme } from './serendipityViseme'
 
-// Must match mask_box in Conductor projects/serendipity/art/*-MOUTH-VISEMES-1.yaml:
-// each mouth shape is a masked edit of the narrator portrait, so only this box
-// differs from the original and the stage shows the shape inside it.
-export const MOUTH_BOX = { left: 0.32, top: 0.13, right: 0.68, bottom: 0.35 }
-const FEATHER_X = 0.04
-const FEATHER_Y = 0.03
-
 export const MOUTH_NARRATORS = ['serendipity', 'sabrina'] as const
 export type MouthNarrator = (typeof MOUTH_NARRATORS)[number]
+export type MouthBox = {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+// Must match mask_box in Conductor projects/serendipity/art/*-MOUTH-VISEMES-2.yaml:
+// each mouth shape is a masked edit of the narrator portrait, so only this box
+// differs from the original and the stage shows the shape inside it. Each box
+// covers only that sister's mouth and chin, so her eyes never change.
+export const MOUTH_BOXES: Record<MouthNarrator, MouthBox> = {
+  serendipity: { left: 0.395, top: 0.293, right: 0.595, bottom: 0.385 },
+  sabrina: { left: 0.405, top: 0.262, right: 0.575, bottom: 0.35 },
+}
+const FEATHER_X = 0.02
+const FEATHER_Y = 0.01
+
+// Rest is the original portrait itself, so between words the face is exactly
+// the reviewed key art; only the seven speaking shapes are art.
+export const MOUTH_ART_POSES = VISEMES.filter((pose) => pose !== 'rest')
 
 export function mouthSlot(narrator: MouthNarrator, pose: Viseme) {
   return narrator + '-' + pose
@@ -19,7 +33,7 @@ export function parseMouthSlot(
 ): { narrator: MouthNarrator; pose: Viseme } | null {
   const match = /^(serendipity|sabrina)-([a-z]+)$/.exec(slot || '')
   if (!match) return null
-  const pose = VISEMES.find((item) => item === match[2])
+  const pose = MOUTH_ART_POSES.find((item) => item === match[2])
   if (!pose) return null
   return { narrator: match[1] as MouthNarrator, pose }
 }
@@ -61,8 +75,10 @@ function percent(value: number) {
 
 // A feathered window over the mouth box, so only that region of a mouth frame
 // shows over the original portrait and its edge blends in.
-export function mouthMaskStyle(): Record<string, string> {
-  const { left, top, right, bottom } = MOUTH_BOX
+export function mouthMaskStyle(
+  narrator: MouthNarrator,
+): Record<string, string> {
+  const { left, top, right, bottom } = MOUTH_BOXES[narrator]
   const across =
     'linear-gradient(to right, transparent ' +
     percent(left) +

@@ -63,11 +63,11 @@
               ? 'Loading mouth shapes…'
               : mouthArt.count +
                 ' of ' +
-                VISEMES.length +
+                MOUTH_ART_POSES.length +
                 ' mouth shapes loaded'
           }}{{
             mouthArt.count && !mouthArt.complete
-              ? '. The stage uses them once all eight arrive.'
+              ? '. The stage uses them once all seven arrive.'
               : ''
           }}
         </p>
@@ -90,11 +90,11 @@
         </div>
         <div v-if="mouthArt.count" class="grid grid-cols-4 gap-1">
           <figure
-            v-for="pose in VISEMES"
+            v-for="pose in MOUTH_ART_POSES"
             :key="pose"
             class="overflow-hidden rounded bg-base-200"
           >
-            <div class="relative aspect-[12/11] overflow-hidden">
+            <div class="relative overflow-hidden" :style="cropFrameStyle">
               <img
                 v-if="mouthArt.frames[pose]"
                 :src="mouthArt.frames[pose]"
@@ -118,31 +118,37 @@ import {
   type MouthClock,
 } from '@/stores/serendipityMouthStore'
 import { useSerendipityMouthArtStore } from '@/stores/serendipityMouthArtStore'
-import { MOUTH_BOX } from '@/utils/serendipityMouthArt'
-import { VISEMES } from '@/utils/serendipityViseme'
+import { MOUTH_ART_POSES, MOUTH_BOXES } from '@/utils/serendipityMouthArt'
 
 const mouth = useSerendipityMouthStore()
 const mouthArt = useSerendipityMouthArtStore()
+const box = computed(() => MOUTH_BOXES[mouthArt.narrator])
 // Enlarge the mouth box so each candidate shows just the part that changes.
-const cropStyle = {
-  width: 100 / (MOUTH_BOX.right - MOUTH_BOX.left) + '%',
-  left: (-100 * MOUTH_BOX.left) / (MOUTH_BOX.right - MOUTH_BOX.left) + '%',
-  top: '0',
-  // Margin percentages follow the frame's width, like the portrait's 832x1248.
-  marginTop:
-    (-100 * MOUTH_BOX.top * (1248 / 832)) / (MOUTH_BOX.right - MOUTH_BOX.left) +
-    '%',
-}
+const cropFrameStyle = computed(() => ({
+  aspectRatio:
+    ((box.value.right - box.value.left) * 832) /
+    ((box.value.bottom - box.value.top) * 1248),
+}))
+const cropStyle = computed(() => {
+  const width = box.value.right - box.value.left
+  return {
+    width: 100 / width + '%',
+    left: (-100 * box.value.left) / width + '%',
+    top: '0',
+    // Margin percentages follow the frame's width, like the portrait's 832x1248.
+    marginTop: (-100 * box.value.top * (1248 / 832)) / width + '%',
+  }
+})
 // The whole frame with the box outlined shows whether the mouth sits inside it.
 const placementFrame = computed(
   () => mouthArt.frames.open || Object.values(mouthArt.frames)[0] || '',
 )
-const boxStyle = {
-  left: 100 * MOUTH_BOX.left + '%',
-  top: 100 * MOUTH_BOX.top + '%',
-  width: 100 * (MOUTH_BOX.right - MOUTH_BOX.left) + '%',
-  height: 100 * (MOUTH_BOX.bottom - MOUTH_BOX.top) + '%',
-}
+const boxStyle = computed(() => ({
+  left: 100 * box.value.left + '%',
+  top: 100 * box.value.top + '%',
+  width: 100 * (box.value.right - box.value.left) + '%',
+  height: 100 * (box.value.bottom - box.value.top) + '%',
+}))
 const message = ref('')
 const labels: Record<MouthClock, string> = {
   webaudio: 'Kokoro audio clock',

@@ -127,6 +127,15 @@
                 <button
                   type="button"
                   class="plumber-option"
+                  data-open-trials
+                  @click="go('trials')"
+                >
+                  <span class="plumber-option-icon">⏱</span>
+                  TIME TRIALS <span>›</span>
+                </button>
+                <button
+                  type="button"
+                  class="plumber-option"
                   data-open-mods
                   @click="go('mods')"
                 >
@@ -288,15 +297,19 @@
                 Gears
               </p>
               <div class="plumber-stage-grid" aria-label="World stages">
-                <div
+                <button
                   v-for="stage in currentWorld.stages"
                   :key="stage.code"
+                  type="button"
                   class="plumber-stage-tile"
+                  :aria-label="'Time trial of ' + stage.name"
+                  @click="openTrial(stage.code)"
                 >
                   <small>{{ stage.code }} · {{ stage.beat }}</small>
                   <strong>{{ stage.name }}</strong>
                   <small>{{ stageStatus(stage.code) }}</small>
-                </div>
+                  <small>⏱ {{ stageBest(stage.code) }}</small>
+                </button>
               </div>
               <div class="plumber-world-nav">
                 <button
@@ -708,6 +721,15 @@
           </section>
 
           <section
+            v-else-if="screen === 'trials'"
+            key="trials"
+            class="plumber-view plumber-trials-view"
+            aria-label="Time trials"
+          >
+            <ArcadePlumberTrials @start="startTrial" />
+          </section>
+
+          <section
             v-else-if="screen === 'maker'"
             key="maker"
             class="plumber-view plumber-game-view"
@@ -726,6 +748,8 @@
               slug="save-the-plumber"
               contained
               :plumber-launch="plumberLaunch"
+              :plumber-trial="trials.setup"
+              @trial="trials.finish"
             />
           </section>
         </Transition>
@@ -749,6 +773,14 @@
         <span v-else>CLICK / TAP TO SELECT</span>
         <div class="plumber-footer-actions">
           <button
+            v-if="screen === 'play' && trials.setup"
+            type="button"
+            class="plumber-footer-back"
+            @click="go('trials')"
+          >
+            <span aria-hidden="true">⏱</span> TIME TRIALS
+          </button>
+          <button
             v-if="screen !== 'title'"
             type="button"
             class="plumber-footer-back"
@@ -765,6 +797,7 @@
               screen === 'crew' ||
               screen === 'settings' ||
               screen === 'mods' ||
+              screen === 'trials' ||
               screen === 'achievements' ||
               screen === 'quests'
             "
@@ -784,11 +817,15 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import ArcadePlumberLevelMaker from '~/components/arcade/plumber-level-maker.vue'
 import ArcadePlumberModifiers from '~/components/arcade/plumber-modifiers.vue'
+import ArcadePlumberTrials from '~/components/arcade/plumber-trials.vue'
 import { useSavePlumberStore } from '~/stores/savePlumberStore'
+import { useSavePlumberTrialStore } from '~/stores/savePlumberTrialStore'
 import { useArcadeStore } from '~/stores/arcadeStore'
 import { useUserStore } from '~/stores/userStore'
 import { PLUMBER_WORLDS } from '~/utils/arcade/games/savePlumberWorlds'
 import { stageNode } from '~/utils/arcade/games/savePlumberOverworld'
+import { formatMakerTime } from '~/utils/arcade/games/savePlumberMakerTrial'
+import { bestPlumberTime } from '~/utils/arcade/games/savePlumberTimes'
 import {
   PLUMBER_TITLE_PERFORMANCE,
   plumberMenuMotion,
@@ -802,6 +839,7 @@ type Screen =
   | 'guide'
   | 'settings'
   | 'mods'
+  | 'trials'
   | 'achievements'
   | 'quests'
   | 'maker'
@@ -815,6 +853,7 @@ const plumber = useSavePlumberStore()
 const arcade = useArcadeStore()
 const saveOwner = useUserStore()
 const plumberLaunch = ref<'new' | 'continue'>()
+const trials = useSavePlumberTrialStore()
 const hasSavedFile = computed(() => plumber.file.slots.some(Boolean))
 const hasEmptyFile = computed(() => plumber.file.slots.some((slot) => !slot))
 const heroine = computed(() => plumber.heroine)
@@ -857,9 +896,17 @@ function stageStatus(code: string): string {
   if (plumber.gears.has(code)) labels.push('GEAR FOUND')
   return labels.join(' · ') || 'UNDISCOVERED'
 }
+function stageBest(code: string): string {
+  const best = bestPlumberTime(plumber.file.times, stageNode(code)?.id ?? '')
+  return best ? formatMakerTime(best) : 'NO TIME YET'
+}
 const playingClip = ref<string | null>(null)
 const clipRoot = computed(() =>
-  plumberMenuMotion(screen.value, currentWorld.value.id, storyIndex.value),
+  plumberMenuMotion(
+    screen.value,
+    screen.value === 'trials' ? trials.world : currentWorld.value.id,
+    storyIndex.value,
+  ),
 )
 const poster = computed(() => clipRoot.value + '.webp')
 
@@ -938,7 +985,15 @@ function changeVolume(event: Event) {
 
 function go(next: Screen) {
   plumberLaunch.value = undefined
+  trials.leave()
   screen.value = next
+}
+function openTrial(code: string) {
+  if (trials.chooseNode(stageNode(code)?.id)) go('trials')
+}
+function startTrial(course: string) {
+  go('play')
+  trials.begin(course)
 }
 function launchPlumber(intent: 'new' | 'continue') {
   if (intent === 'new' ? !hasEmptyFile.value : !hasSavedFile.value) return
@@ -1545,6 +1600,10 @@ useHead({ title: 'Save the Plumber · Kind Robots Arcade' })
   justify-content: space-between;
   gap: 1rem;
   font-size: clamp(0.75rem, 1vw, 0.95rem);
+}
+.plumber-trials-view {
+  padding: clamp(0.5rem, 1.5vw, 1.4rem);
+  background: rgba(6, 19, 30, 0.72);
 }
 .plumber-game-view {
   background: #070c19;

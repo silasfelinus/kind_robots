@@ -46,6 +46,10 @@ export function plumberMenuMotion(
     if (storyIndex === 1) return plumberCinematicClip('intro-capture')!
   }
   const mapWorld =
-    screen === 'worlds' ? world : screen === 'story' && storyIndex === 2 ? 8 : 1
+    screen === 'worlds' || screen === 'trials'
+      ? Math.min(world, 8)
+      : screen === 'story' && storyIndex === 2
+        ? 8
+        : 1
   return `/save-the-plumber/maps/world-${mapWorld}`
 }

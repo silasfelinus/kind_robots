@@ -1912,6 +1912,7 @@ model User {
   SlimeCityAccount       SlimeCityAccount?
   ZuzuGamebookSave       ZuzuGamebookSave?
   ArcadeCabinetSaves     ArcadeCabinetSave[]
+  PlumberCourseTimes     PlumberCourseTime[]
   SpaceCouchAlienGuide    SpaceCouchAlienGuide?
   SpaceCouchVoyageSave    SpaceCouchVoyageSave?
   SlimeCityMatches       SlimeCityMatch[]

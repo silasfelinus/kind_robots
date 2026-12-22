@@ -16,7 +16,7 @@
  * stage before its resume point cleared. Nobody loses a run to the upgrade.
  */
 import type { QuestState } from '../../quests/types'
-import { MAX_SAVE_BYTES, serializedSaveBytes } from '../saves'
+import { saveByteLimit, serializedSaveBytes } from '../saves'
 import {
   mergePlumberQuestStates,
   readPlumberQuestState,
@@ -39,6 +39,11 @@ import {
   readPlumberMods,
   type PlumberMods,
 } from './savePlumberModifiers'
+import {
+  mergePlumberTimes,
+  readPlumberTimes,
+  type PlumberTimes,
+} from './savePlumberTimes'
 
 export const PLUMBER_POWERS = [
   'springstep',
@@ -338,6 +343,8 @@ export type PlumberFile = {
    * unlock. A choice, never progress: modified games write nothing back.
    */
   mods?: PlumberMods
+  /** Personal best times by course (savePlumberTimes.ts); absent before the first. */
+  times?: PlumberTimes
 }
 
 /** Modifiers the album unlocks, kept only while one is on. */
@@ -600,6 +607,7 @@ export function readPlumberFile(raw: unknown): PlumberFile {
     )
     const quests = readPlumberQuestState(r.quests)
     const album = mergePlumberAlbum(r.album, normalized)
+    const times = readPlumberTimes(r.times)
     return {
       v: 3,
       ...(quests ? { quests } : {}),
@@ -608,6 +616,7 @@ export function readPlumberFile(raw: unknown): PlumberFile {
       endlessBest: best(r.endlessBest),
       album,
       ...fileMods(r.mods, album),
+      ...(times ? { times } : {}),
     }
   }
   if (r.v !== 1) return empty
@@ -701,6 +710,7 @@ export function reconcilePlumberSaves(
     remote.quests,
     baseline?.quests,
   )
+  const times = mergePlumberTimes(local.times, remote.times)
   // Like the active file: a device that left its modifiers alone takes the other copy's.
   const mods =
     baseline && matchesCanonicalSave(local.mods, baseline.mods)
@@ -716,6 +726,7 @@ export function reconcilePlumberSaves(
       album,
       endlessBest: Math.max(local.endlessBest, remote.endlessBest),
       ...fileMods(mods, album),
+      ...(times ? { times } : {}),
     },
   }
 }
@@ -725,7 +736,7 @@ export function validPlumberCloudSave(raw: unknown): raw is PlumberFile {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
   if ((raw as Record<string, unknown>).v !== 3) return false
   const bytes = serializedSaveBytes(raw)
-  if (bytes === null || bytes > MAX_SAVE_BYTES) return false
+  if (bytes === null || bytes > saveByteLimit(PLUMBER_SLUG)) return false
   return matchesCanonicalSave(readPlumberFile(raw), raw)
 }
 

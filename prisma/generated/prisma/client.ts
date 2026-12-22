@@ -157,6 +157,11 @@ export type ArcadeReview = Prisma.ArcadeReviewModel
  */
 export type ArcadeGuestRating = Prisma.ArcadeGuestRatingModel
 /**
+ * Model PlumberCourseTime
+ * 
+ */
+export type PlumberCourseTime = Prisma.PlumberCourseTimeModel
+/**
  * Model ArchiveEntry
  * Durable archive-entry ledger (art-archive/t-003): filesystem identity and
  * curation state for one legacy AI-art file, independent of any ArtImage it

@@ -4,7 +4,11 @@ import {
 } from '../../utils/arcade/games/savePlumberSave'
 import { validSpectrumCloudSave } from '../../utils/arcade/superkateSpectrum/progress'
 import { rainbowSlotKey } from '../../utils/arcade/games/rainbowSaveSlots'
-import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
+import {
+  MAX_SAVE_BYTES,
+  saveByteLimit,
+  serializedSaveBytes,
+} from '../../utils/arcade/saves'
 
 import {
   GHOST_SAVE_GAME,
@@ -132,7 +136,7 @@ export async function parseArcadeCloudSave(
   raw: unknown,
 ): Promise<unknown | null> {
   const bytes = serializedSaveBytes(raw)
-  if (bytes === null || bytes > MAX_SAVE_BYTES) return null
+  if (bytes === null || bytes > saveByteLimit(game)) return null
   if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null

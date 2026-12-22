@@ -31,6 +31,9 @@ tutorial:
     Golden Gear modifiers
     Unique Golden Gears in your album unlock optional modifiers on the title menu's Modifiers pane: Big Head at 3 Gears (looks only, same hitbox), Heavy Gravity at 6, Low Gravity at 9 and No Damage at 12 (foes and hazards cannot hurt her; pits and water still cost a life). Gears are counted once each, never spent. Big Head and No Damage combine with either gravity, but Heavy and Low Gravity are exclusive. Choose before you enter the game: the modifiers stay fixed until it ends. Any modifier makes the game unranked sandbox play, labelled UNRANKED on screen: it never saves clears, Gears, records, quests, achievements or high scores, so your file is exactly as you left it. Reset turns everything off.
 
+    Time trials
+    Time Trials on the title menu races any playable course from its first tick: every main stage, house, fortress, chapel, castle and sky course. Everyone starts alike, with three hearts, one life, no power, no Gurgle and no Y special, so every heroine moves the same and only what the course hands you counts. Y starts the run over at once, and a lost life does too. The clock counts play only, never menus or a pause. A secret exit and a chapel's cache keep boards of their own. Sign in to race the board: the server plays your recorded buttons back through the game and keeps its own time. Your fastest campaign clear is kept beside your trial, as long as no modifier was on and she lost no life on the way; both travel with your account save. When a course is rebuilt its board starts fresh.
+
     Casting call
     Meet the eight painted heroines on the Heroines tab; hover or tap one to preview her. You choose her in the cabinet when you start a new game, and the page then stars your saved heroine on the title screen and the map. Looks are cosmetic: every heroine shares one hitbox, but each has her own special ability on Y.
 ---

@@ -22,7 +22,7 @@ jobs:
           IDS: >-
             290827
           JOBS: >-
-            84480 84481 84482 84483 84484 84485 84486 84487 84488 84489 84490 84491 84492 84493 84494 84495 84496 84497 84504 84505 84506 84507 84508 84509 84510 84511 84512 84513 84514 84515 84516 84517
+            84480 84481 84482 84483 84484 84485 84486 84487 84488 84489 84490 84491 84492 84493 84494 84495 84496 84497 84504 84505 84506 84507 84508 84509 84510 84511 84512 84513 84514 84515 84516 84517 84518
         run: |
           mkdir -p "$OUT"
           cat > /tmp/fetch.mjs <<'JS'
@@ -38,6 +38,23 @@ jobs:
             await writeFile(`${process.env.OUT}/${id}.${ext}`, buf)
             console.log(id, ext, buf.length)
           }
+          // Silas 2026-12-22 "Do both": move these 33 Save the Plumber jobs ahead of every other pending job.
+          const H = { Authorization: 'Bearer ' + process.env.KR_API_TOKEN }
+          const mine = new Set(process.env.JOBS.trim().split(/\s+/).map(Number))
+          const top = await (await fetch('https://kindrobots.org/api/art/queue?status=PENDING&pageSize=100', { headers: H })).json()
+          const others = (top.data?.jobs ?? []).filter((j) => !mine.has(j.id))
+          const maxOther = Math.max(0, ...others.map((j) => j.priority ?? 0))
+          const target = Math.min(1000, Math.max(120, maxOther + 10))
+          const moved = { maxOther, target, topBefore: (top.data?.jobs ?? []).slice(0, 15).map((j) => [j.id, j.priority, j.projectSlug]), results: [] }
+          if (Number.isFinite(maxOther) && maxOther < 1000) {
+            for (const id of mine) {
+              const r = await fetch('https://kindrobots.org/api/art/queue/' + id + '/priority', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ priority: target }) })
+              moved.results.push({ id, http: r.status, message: (await r.json().catch(() => ({}))).message })
+            }
+          }
+          const after = await (await fetch('https://kindrobots.org/api/art/queue?status=PENDING&pageSize=40', { headers: H })).json()
+          moved.topAfter = (after.data?.jobs ?? []).map((j) => [j.id, j.priority, j.projectSlug])
+          await writeFile(`${process.env.OUT}/moved.json`, JSON.stringify(moved, null, 2))
           const jobs = []
           for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
             const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })

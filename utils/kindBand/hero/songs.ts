@@ -26,6 +26,8 @@ export type HeroSong = {
   golden: readonly (readonly [number, number])[]
   /** Where the show changes, in beats, for lighting and staging. */
   scenes: readonly { beat: number; energy: number }[]
+  /** Beats where the spoons play only what is written, and leave the rest alone. */
+  spoonsRest?: readonly (readonly [number, number])[]
   /** One note, and everybody knows it. */
   longRest?: boolean
 }
@@ -977,6 +979,10 @@ function spoonlight(): HeroSong {
       ),
       ...strikes(53, 'l..r..b. l..r..b. b~~~~~~~ .... l...'),
     ],
+    spoonsRest: [
+      [0, at(4)],
+      [at(56), at(59)],
+    ],
     golden: [
       [at(13), at(17)],
       [at(21), at(25)],
@@ -1221,6 +1227,7 @@ function rakes(): HeroSong {
       // Two bits.
       ...strikes(57, '..l.b...'),
     ],
+    spoonsRest: [[at(56), at(59)]],
     golden: [
       [at(8), at(12)],
       [at(20), at(24)],

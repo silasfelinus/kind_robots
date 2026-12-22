@@ -33,7 +33,8 @@ export type StrikeOutcome =
       goldenDone: boolean
     }
   | { kind: 'roll'; index: number; points: number }
-  | { kind: 'stray'; duringRest: boolean }
+  /** `ghost` strays fall inside a run of spoons and cost nothing. */
+  | { kind: 'stray'; duringRest: boolean; ghost?: boolean }
 
 export type HeroStars = 0 | 1 | 2 | 3 | 4 | 5
 
@@ -170,6 +171,9 @@ export class HeroRun {
       this.tally = { ...this.tally, score: this.tally.score + points }
       return { kind: 'roll', index: rolling.index, points }
     }
+    const lately = this.cursor ? at - notes[this.cursor - 1]!.time : Infinity
+    if (Math.min(lately, this.untilNext(at)) < (this.chart.ghosts ?? 0))
+      return { kind: 'stray', duringRest: false, ghost: true }
     this.strays++
     const duringRest = this.untilNext(at) > REST_GAP
     this.mood = Math.max(0, this.mood + MOOD.stray * (duringRest ? 6 : 1))

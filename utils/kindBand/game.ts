@@ -696,6 +696,11 @@ export class KindBandGame {
       })
     }
     if (outcome.kind === 'stray') {
+      // One clack more than the part asks for, inside a run: heard and forgiven.
+      if (outcome.ghost) {
+        this.synth.strike(state.instrument, sounding, 0.45)
+        return
+      }
       this.synth.strike(
         state.instrument,
         sounding,
@@ -718,8 +723,10 @@ export class KindBandGame {
     this.view?.strike(played, outcome.judgement as 'perfect' | 'good', sounding)
     this.rattleAt = this.age + RATTLE_SECONDS
     show.hits++
+    // At eight clacks a second, a word for each would bury the runway.
+    const busy = holdRolls && this.pops.some((p) => p.age < 0.4)
     if (outcome.goldenDone) pop('Golden!', 'gold')
-    else
+    else if (!busy)
       pop(
         praise(state.instrument, outcome.judgement === 'perfect', show.hits),
         outcome.judgement === 'perfect' ? 'perfect' : 'good',

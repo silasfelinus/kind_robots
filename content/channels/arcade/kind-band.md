@@ -9,12 +9,12 @@ description: Play lead triangle, cowbell or spoons in front of a full opera hous
 summary: Play lead triangle, cowbell or spoons at the opera.
 icon: kind-icon:music
 titleArt: /title-art/arcade-kind-band.webp
-image: /images/kind-band/kind-band-highlight.webp
+image: /kind-band/kind-band-highlight.webp
 route: /play/kind-band
 sort: 116
 tutorial:
   title: How to play the hero games
-  image: /images/kind-band/kind-triangle-highlight.webp
+  image: /kind-band/kind-triangle-highlight.webp
   body: >-
     Notes ride down the runway toward you. Strike as each one reaches the
     glowing pads. On a keyboard use A, S and D (or the arrow keys); on a phone

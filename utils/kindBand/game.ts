@@ -119,6 +119,7 @@ export class KindBandGame {
   private hover = ''
   private focus = ''
   private failure = ''
+  private poster = 2.5
   private progress = 0
   private frameId = 0
   private last = 0
@@ -1054,6 +1055,10 @@ export class KindBandGame {
           ? 'play'
           : 'house',
     })
+    // The poster holds while the stage is set, then clears to show it.
+    if (state.screen !== 'loading')
+      this.poster =
+        state.screen === 'title' ? Math.max(0, this.poster - delta / 2) : 0
     paintUi(this.paint, {
       state,
       layout: this.layout,
@@ -1072,6 +1077,7 @@ export class KindBandGame {
         suggestion: null,
       },
       failure: this.failure,
+      poster: this.poster,
     })
   }
 

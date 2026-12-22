@@ -254,6 +254,7 @@ export const ModelName = {
   StartupLoopRequest: 'StartupLoopRequest',
   LoadingMessage: 'LoadingMessage',
   ScreenFxSetting: 'ScreenFxSetting',
+  SerendipityWorkerRun: 'SerendipityWorkerRun',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -4024,6 +4025,18 @@ export const ScreenFxSettingScalarFieldEnum = {
 export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
 
 
+export const SerendipityWorkerRunScalarFieldEnum = {
+  todoId: 'todoId',
+  workerId: 'workerId',
+  attemptDigest: 'attemptDigest',
+  startedAt: 'startedAt',
+  stoppedAt: 'stoppedAt',
+  outcome: 'outcome'
+} as const
+
+export type SerendipityWorkerRunScalarFieldEnum = (typeof SerendipityWorkerRunScalarFieldEnum)[keyof typeof SerendipityWorkerRunScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -6384,6 +6397,14 @@ export const ScreenFxSettingOrderByRelevanceFieldEnum = {
 } as const
 
 export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
+
+
+export const SerendipityWorkerRunOrderByRelevanceFieldEnum = {
+  attemptDigest: 'attemptDigest',
+  outcome: 'outcome'
+} as const
+
+export type SerendipityWorkerRunOrderByRelevanceFieldEnum = (typeof SerendipityWorkerRunOrderByRelevanceFieldEnum)[keyof typeof SerendipityWorkerRunOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

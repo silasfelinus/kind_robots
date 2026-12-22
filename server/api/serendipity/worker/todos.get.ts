@@ -2,6 +2,7 @@ import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
+import { serendipityRunTrackingEnabled } from '@/server/utils/serendipityWorkerRun'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -19,6 +20,7 @@ export default defineEventHandler(async (event) => {
             status: 'OPEN',
             category: 'AGENT',
             priority,
+            serendipityWorkerRun: { is: null },
             serendipityRequestKey: { startsWith: 'serendipity:' },
           },
           select: {
@@ -30,13 +32,28 @@ export default defineEventHandler(async (event) => {
             status: true,
             projectId: true,
             createdAt: true,
+            serendipityRequestKey: true,
           },
           orderBy: { id: 'desc' },
           take: 100,
         }),
       ),
     )
-    return { success: true, data: groups.flat().slice(0, 100) }
+    return {
+      success: true,
+      data: groups
+        .flat()
+        .slice(0, 100)
+        .map(({ serendipityRequestKey, ...row }) => ({
+          ...row,
+          runTracking:
+            serendipityRunTrackingEnabled() &&
+            row.userId !== null &&
+            Boolean(
+              serendipityRequestKey?.startsWith(`serendipity:${row.userId}:`),
+            ),
+        })),
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

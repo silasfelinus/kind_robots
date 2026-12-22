@@ -30,9 +30,28 @@
       <h3 class="text-sm font-semibold">
         Open orders ({{ agents.queue.count }})
       </h3>
-      <p class="text-sm">Conductor does not report when it starts an order.</p>
-      <ul v-if="agents.queue.todos.length" class="space-y-2 text-sm">
-        <li v-for="row in agents.queue.todos.slice(0, 5)" :key="row.id">
+      <p class="text-sm">
+        Sent orders are not shown as started until a Worker reports it.
+      </p>
+      <template v-if="tracked.length">
+        <h3 class="text-sm font-semibold">Worker reports</h3>
+        <ul class="space-y-2 text-sm">
+          <li v-for="row in tracked" :key="row.id">
+            <span class="break-words">{{ row.title }}</span>
+            <span class="badge badge-ghost badge-sm ms-2">{{
+              runLabel(row.run?.state)
+            }}</span>
+            <time
+              v-if="row.run"
+              class="block text-xs opacity-75"
+              :datetime="row.run.stoppedAt ?? row.run.startedAt"
+              >{{ updatedLabel(row.run.stoppedAt ?? row.run.startedAt) }}</time
+            >
+          </li>
+        </ul>
+      </template>
+      <ul v-if="untracked.length" class="space-y-2 text-sm">
+        <li v-for="row in untracked" :key="row.id">
           <span class="break-words">{{ row.title }}</span>
           <span class="badge badge-ghost badge-sm ms-2">{{
             row.destination === 'conductor' ? 'Sent to Conductor' : 'Open'
@@ -45,7 +64,13 @@
           <li v-for="row in agents.queue.recentDone" :key="row.id">
             <span class="break-words">{{ row.title }}</span>
             <time
-              v-if="row.updatedAt && updatedLabel(row.updatedAt)"
+              v-if="row.run?.stoppedAt"
+              class="block text-xs opacity-75"
+              :datetime="row.run.stoppedAt"
+              >Worker finished {{ updatedLabel(row.run.stoppedAt) }}</time
+            >
+            <time
+              v-else-if="row.updatedAt && updatedLabel(row.updatedAt)"
               class="block text-xs opacity-75"
               :datetime="row.updatedAt"
               >Updated {{ updatedLabel(row.updatedAt) }}</time
@@ -59,11 +84,29 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 
 defineEmits<{ assign: [] }>()
 
 const agents = useSerendipityAgentStore()
+const tracked = computed(() =>
+  (agents.queue?.activeRuns ?? []).filter(
+    (row) => row.run && row.run.state !== 'DONE',
+  ),
+)
+const untracked = computed(() => {
+  const ids = new Set(tracked.value.map((row) => row.id))
+  return (agents.queue?.todos ?? [])
+    .filter((row) => !ids.has(row.id))
+    .slice(0, 5)
+})
+function runLabel(state?: string) {
+  if (state === 'STARTED') return 'Worker started'
+  if (state === 'FAILED') return 'Worker reported failure'
+  return 'No finish reported'
+}
+
 const workDate = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'medium',
   timeStyle: 'short',

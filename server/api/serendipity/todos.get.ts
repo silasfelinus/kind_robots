@@ -8,6 +8,7 @@ import prisma from '@/server/utils/prisma'
 import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import { userHasRole } from '@/server/utils/authUser'
+import { publicSerendipityRun } from '@/server/utils/serendipityWorkerRun'
 import {
   personalTaskCategory,
   personalTaskQueueKind,
@@ -38,11 +39,20 @@ export default defineEventHandler(async (event) => {
       category: personalTaskCategory(kind),
     }
     const dispatchPrefix = `serendipity:${auth.user.id}:`
-    const [groups, count, recentDone] = await Promise.all([
+    const runSelect = {
+      select: { startedAt: true, stoppedAt: true, outcome: true },
+    } as const
+    const [groups, count, recentDone, activeRuns] = await Promise.all([
       Promise.all(
         (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
           prisma.todo.findMany({
-            where: { ...where, priority },
+            where: {
+              ...where,
+              priority,
+              ...(kind === 'agent'
+                ? { serendipityWorkerRun: { is: null } }
+                : {}),
+            },
             select: {
               id: true,
               title: true,
@@ -64,13 +74,35 @@ export default defineEventHandler(async (event) => {
               status: 'DONE',
               serendipityRequestKey: { startsWith: dispatchPrefix },
             },
-            select: { id: true, title: true, updatedAt: true },
+            select: {
+              id: true,
+              title: true,
+              updatedAt: true,
+              serendipityWorkerRun: runSelect,
+            },
             orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+            take: 5,
+          })
+        : [],
+      kind === 'agent'
+        ? prisma.todo.findMany({
+            where: {
+              ...where,
+              serendipityRequestKey: { startsWith: dispatchPrefix },
+              serendipityWorkerRun: { isNot: null },
+            },
+            select: {
+              id: true,
+              title: true,
+              serendipityWorkerRun: runSelect,
+            },
+            orderBy: [{ id: 'desc' }],
             take: 5,
           })
         : [],
     ])
     const openOrders = groups.flat().slice(0, 20)
+    const now = new Date()
     return {
       success: true,
       data: {
@@ -86,7 +118,25 @@ export default defineEventHandler(async (event) => {
               }
             : row,
         ),
-        ...(kind === 'agent' ? { recentDone } : {}),
+        ...(kind === 'agent'
+          ? {
+              activeRuns: activeRuns.map(
+                ({ serendipityWorkerRun, ...row }) => ({
+                  ...row,
+                  run: publicSerendipityRun(serendipityWorkerRun, now),
+                }),
+              ),
+              recentDone: recentDone.map(
+                ({ serendipityWorkerRun, ...row }) => ({
+                  ...row,
+                  run:
+                    serendipityWorkerRun?.outcome === 'DONE'
+                      ? publicSerendipityRun(serendipityWorkerRun, now)
+                      : null,
+                }),
+              ),
+            }
+          : {}),
         count,
         dispatchEnabled:
           kind === 'agent' &&

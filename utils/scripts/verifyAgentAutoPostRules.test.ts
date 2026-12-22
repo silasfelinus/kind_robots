@@ -16,7 +16,8 @@ import {
   agentAutoPostCopies,
   agentAutoPostPlan,
   agentAutoPostReadingIn,
-  agentAutoPostTestNote,
+  agentAutoPostReadingRoom,
+  agentAutoPostSystemPrompt,
   agentAutoPostUserPrompt,
   cleanAgentAutoPostReading,
   estimateAgentAutoPostTokens,
@@ -97,14 +98,12 @@ assert.ok(
     body: goodBody,
     topic: ask,
     model: 'qwen3:4b',
-    slotMinutes: 120,
   }).includes(AGENT_AUTOPOST_FUNDRAISER_URL),
 )
 const plain = agentAutoPostContent({
   body: goodBody,
   topic: make,
   model: 'qwen3:4b',
-  slotMinutes: 120,
 })
 assert.ok(!plain.includes('http'))
 assert.ok(plain.includes('Posted automatically by AMI'))
@@ -161,17 +160,11 @@ assert.equal(
 
 console.log('agentAutoPostRules: all checks passed')
 
-// Test acknowledgement, model and profile picks (Silas, 2026-12-19).
-assert.ok(plain.startsWith(agentAutoPostTestNote(120)))
-assert.match(
-  agentAutoPostTestNote(120),
-  /test of AMI's automated posting.*two-hour/,
-)
-assert.match(agentAutoPostTestNote(1440), /a daily schedule/)
-assert.equal(
-  agentAutoPostTitle('Make one kind thing'),
-  '[Test] Make one kind thing',
-)
+// No test announcement any more; old titles still lose their prefix
+// (Silas, 2026-12-21). The AI label stays on every post.
+assert.ok(plain.startsWith(goodBody))
+assert.doesNotMatch(plain, /\btest\b/i)
+assert.equal(agentAutoPostTitle(' Make one kind thing '), 'Make one kind thing')
 assert.equal(
   agentAutoPostBareTitle('[Test] Make one kind thing'),
   'Make one kind thing',
@@ -194,7 +187,7 @@ assert.equal(
 )
 assert.equal(pickAgentAutoPostProfile([{ id: 4, name: 'AMI - Claude' }])?.id, 4)
 assert.equal(pickAgentAutoPostProfile([{ id: 2, name: 'Amity' }]), null)
-console.log('agentAutoPostRules: test-mode checks passed')
+console.log('agentAutoPostRules: label, model and profile checks passed')
 
 // Reading: every budget is respected, whatever people wrote.
 const hostile =
@@ -267,3 +260,71 @@ assert.equal(logged?.thread, 'B')
 assert.equal(logged?.why, 'People were talking about kites.')
 assert.equal(extractAgentAutoPostDraft(json('Kites', goodBody))?.thread, null)
 console.log('agentAutoPostRules: reading checks passed')
+
+// A character: labelled as one, and never about the fundraiser.
+const sal = agentAutoPostContent({
+  body: goodBody,
+  topic: ask,
+  model: 'qwen3:4b',
+  character: 'Serendipity Sal',
+  partner: 'Glorp',
+})
+assert.ok(!sal.includes(AGENT_AUTOPOST_FUNDRAISER_URL))
+assert.match(sal, /Serendipity Sal is an AI character run by AMI/)
+assert.match(sal, /Glorp is run by AMI too/)
+for (const words of [
+  'Please donate today.',
+  'I bought a mosquito net.',
+  'Malaria is awful.',
+]) {
+  const draft = json('A small story', `${goodBody} ${words}`)
+  assert.equal(
+    validateAgentAutoPostDraft(draft, { voice: 'character' }).ok,
+    false,
+    words,
+  )
+  assert.equal(validateAgentAutoPostDraft(draft, { withCast: true }).ok, false)
+  assert.equal(validateAgentAutoPostDraft(draft).ok, true, words)
+}
+const family = json('A small story', `${goodBody} My grandmother ran this bar.`)
+assert.equal(
+  validateAgentAutoPostDraft(family, { voice: 'character' }).ok,
+  true,
+)
+assert.equal(
+  validateAgentAutoPostDraft(
+    json('A small story', `${goodBody} I am a real person, honest.`),
+    { voice: 'character' },
+  ).ok,
+  false,
+)
+const answer = validateAgentAutoPostDraft(
+  JSON.stringify({ body: 'Sal: Come round the back, first one is on me.' }),
+  { form: 'reply', voice: 'character', name: 'Sal' },
+)
+assert.equal(answer.ok, true)
+assert.equal(answer.draft?.body, 'Come round the back, first one is on me.')
+
+// Characters get their own topics and never the direct ask.
+const characterPlans = Array.from({ length: 60 }, (_, n) =>
+  agentAutoPostPlan(n, everyone, 'character')!,
+)
+assert.ok(
+  characterPlans.every(
+    ({ topic }) => topic.voice !== 'ami' && !topic.fundraiserLink,
+  ),
+)
+assert.ok(plans.every(({ topic }) => topic.voice !== 'character'))
+
+// The rules and character come out of the reading budget, never on top.
+const system = agentAutoPostSystemPrompt({
+  name: 'Sal',
+  sheet: 'Voice: dry. '.repeat(90),
+  memories: Array.from({ length: 7 }, () => 'You started a thread. '.repeat(9)),
+  others: Array.from({ length: 11 }, (_, n) => `Character Number ${n}`),
+})
+const room = agentAutoPostReadingRoom(2000, system)
+assert.ok(room > 1000 && room <= 2000, String(room))
+assert.ok(estimateAgentAutoPostTokens(system) + room + 700 <= 4096)
+assert.equal(agentAutoPostReadingRoom(500, system), 500)
+console.log('agentAutoPostRules: character checks passed')

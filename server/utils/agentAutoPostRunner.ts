@@ -9,6 +9,9 @@
 //      (or record why the slot was skipped);
 //   2. reconcile: when that job is DONE, validate the draft, dedupe it
 //      against AMI's recent posts and publish it as the AgentProfile.
+// Each slot belongs to one member of the cast (agentAutoPostCast.ts): AMI or
+// a character, starting a thread or answering in one. The AgentProfile stays
+// the accountable author; ForumCharacterAuthor says which character spoke.
 // Kill switches: AGENT_AUTOPOST_DISABLED=true stops both halves; a config's
 // `enabled` flag (default false) stops its own slots and any unposted draft.
 // Every slot leaves an AgentAutoPostRun row, which is the admin log.
@@ -17,25 +20,36 @@ import prisma from './prisma'
 import { enqueueTextJob } from './textJobQueue'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
-import { forumPostSelect } from './forumApi'
 import {
   forumAgentAuthorUpsertSql,
   getAgentForumChannels,
 } from './agentForumPolicy'
 import { userIsAdmin } from './authUser'
 import { readForumForAgentAutoPost } from './agentAutoPostReader'
+import {
+  agentAutoPostCast,
+  agentAutoPostMemories,
+  agentAutoPostPastTurns,
+  agentAutoPostThreads,
+  rememberAgentAutoPost,
+  seedAgentAutoPostCast,
+} from './agentAutoPostCast'
+import { deliverRainbowNotification } from './rainbowNotificationDelivery'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DUE_MINUTES,
   AGENT_AUTOPOST_TOPICS,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_SLOT_MINUTES,
+  AGENT_AUTOPOST_ANSWER_TOKENS,
+  agentAutoPostAsk,
   agentAutoPostBareTitle,
   agentAutoPostBoards,
   agentAutoPostContent,
   agentAutoPostCopies,
   agentAutoPostPlan,
   agentAutoPostReadingIn,
+  agentAutoPostReadingRoom,
   agentAutoPostTitle,
   pickAgentAutoPostModel,
   pickAgentAutoPostProfile,
@@ -47,9 +61,24 @@ import {
   type AgentAutoPostReadThread,
   type AgentAutoPostTopic,
 } from '~/utils/agentAutoPostRules'
+import {
+  AGENT_AUTOPOST_AMI,
+  AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE,
+  agentAutoPostBareBody,
+  agentAutoPostReplyPrompt,
+  nextAgentAutoPostSpeaker,
+  packAgentAutoPostConversation,
+  parseAgentAutoPostPeopleMode,
+  pickAgentAutoPostTurn,
+  recallAgentAutoPostMemory,
+  type AgentAutoPostTurn,
+} from '~/utils/agentAutoPostCast'
 
 const DAY_MS = 24 * 60 * 60_000
 const RECENT_POSTS = 40
+const REPLY_TOKENS = 400
+/** A reply needs the thread in front of it even when reading is off. */
+const MIN_CONVERSATION_TOKENS = 500
 
 export function agentAutoPostKillSwitch(
   env: Record<string, string | undefined> = process.env,
@@ -64,6 +93,7 @@ function short(value: unknown) {
 }
 
 type AutoPostRow = Prisma.AgentAutoPostGetPayload<Record<string, never>>
+type AutoPostRunRow = Prisma.AgentAutoPostRunGetPayload<Record<string, never>>
 
 /** Is a live local worker advertising this model right now? */
 export function agentAutoPostModelLive(model: string, now: Date = new Date()) {
@@ -86,9 +116,16 @@ async function postedInLastDay(autoPostId: number, now: Date) {
   })
 }
 
-async function postedTotal(autoPostId: number) {
+/** New threads so far: posted ones for slots, drafted ones for samples.
+ * Boards and topics rotate by this, so replies never skip a topic. */
+async function threadCount(autoPostId: number, kind: 'SLOT' | 'SAMPLE') {
   return prisma.agentAutoPostRun.count({
-    where: { autoPostId, kind: 'SLOT', outcome: 'POSTED' },
+    where: {
+      autoPostId,
+      kind,
+      replyKind: null,
+      ...(kind === 'SLOT' ? { outcome: 'POSTED' } : {}),
+    },
   })
 }
 
@@ -123,44 +160,179 @@ function topicByKey(key: string | null | undefined): AgentAutoPostTopic {
   )
 }
 
+type DraftKind = 'SLOT' | 'SAMPLE'
+
+function peopleMode(config: AutoPostRow) {
+  return (
+    parseAgentAutoPostPeopleMode(config.peopleMode) ??
+    AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE
+  )
+}
+
+/** Who speaks next and what they do. Samples take turns between a new thread
+ * and, when there is one to answer, a reply between two characters. */
+async function planAgentAutoPostTurn(
+  config: AutoPostRow,
+  input: { kind: DraftKind; now: Date },
+) {
+  const allowed = await getAgentForumChannels(config.agentProfileId)
+  const boards = agentAutoPostBoards(config).filter((slug) =>
+    allowed.includes(slug),
+  )
+  if (!boards.length) {
+    throw new Error('None of the chosen forums allows this agent.')
+  }
+  await seedAgentAutoPostCast(config, input.now)
+  const cast = await agentAutoPostCast(config.id)
+  if (!cast.length) throw new Error('Nobody in the cast can speak right now.')
+  const ids = cast.map((member) => member.id)
+  const past = await agentAutoPostPastTurns(config.id, input.kind)
+  const posts = await agentAutoPostThreads(config, boards, input.now)
+  const sample = input.kind === 'SAMPLE'
+  const sampleReply = sample && past.length > 0 && past[0]!.replyKind === null
+  const turn: AgentAutoPostTurn =
+    sample && !sampleReply
+      ? { kind: 'POST' }
+      : pickAgentAutoPostTurn({
+          now: input.now,
+          cast: ids,
+          posts,
+          past: sample
+            ? past.map((entry) => ({ ...entry, posted: true, parentId: null }))
+            : past,
+          boards,
+          chatReplies: sample ? 1 : config.chatReplies,
+          chatTurns: config.chatTurns,
+          peopleMode: sample ? 'off' : peopleMode(config),
+        })
+  const threads = await threadCount(config.id, input.kind)
+  const speakerId =
+    turn.kind !== 'POST'
+      ? turn.speakerId
+      : ids.includes(AGENT_AUTOPOST_AMI) && agentAutoPostAsk(threads, boards)
+        ? AGENT_AUTOPOST_AMI
+        : nextAgentAutoPostSpeaker(ids, past)
+  const speaker = cast.find((member) => member.id === speakerId)
+  if (!speaker) throw new Error('Nobody in the cast can speak right now.')
+  return { boards, cast, posts, turn, threads, speaker }
+}
+
 /** Enqueue one local draft for a config. Shared by slots and samples. */
 export async function enqueueAgentAutoPostDraft(
   config: AutoPostRow,
-  input: { kind: 'SLOT' | 'SAMPLE'; slotAt: Date; now: Date },
+  input: { kind: DraftKind; slotAt: Date; now: Date },
 ) {
-  const profile = await prisma.agentProfile.findUnique({
-    where: { id: config.agentProfileId },
-    select: { name: true },
-  })
-  const allowed = await getAgentForumChannels(config.agentProfileId)
-  // Slots rotate by posts published; samples rotate by samples drafted so a
-  // few samples in a row show different boards and topics.
-  const plan = agentAutoPostPlan(
-    input.kind === 'SAMPLE'
-      ? await prisma.agentAutoPostRun.count({
-          where: { autoPostId: config.id, kind: 'SAMPLE' },
-        })
-      : await postedTotal(config.id),
-    agentAutoPostBoards(config).filter((slug) => allowed.includes(slug)),
+  const { boards, cast, posts, turn, threads, speaker } =
+    await planAgentAutoPostTurn(config, input)
+  const partner =
+    turn.kind === 'POST'
+      ? null
+      : (cast.find((member) => member.id === turn.withCharacterId) ?? null)
+  const system = agentAutoPostSystemPrompt(
+    {
+      name: speaker.name,
+      sheet: speaker.sheet,
+      others: cast
+        .filter((member) => member.id !== speaker.id)
+        .map((member) => member.name),
+      memories: recallAgentAutoPostMemory(
+        await agentAutoPostMemories(config.id, speaker.id),
+        partner?.id ?? null,
+      ),
+    },
+    turn.kind === 'POST' ? 'thread' : 'reply',
   )
-  if (!plan) throw new Error('None of the chosen forums allows this agent.')
-  const { topic, board } = plan
-  const reading = await readForumForAgentAutoPost(config)
-  const recent = await recentAgentPosts(config.agentProfileId)
+  const draft =
+    turn.kind === 'POST'
+      ? await threadDraft()
+      : replyDraft(
+          turn,
+          posts.find((post) => post.id === turn.parentId)?.channel ?? '',
+        )
+
+  async function threadDraft() {
+    const plan = agentAutoPostPlan(
+      threads,
+      boards,
+      speaker.sheet === null ? 'ami' : 'character',
+    )!
+    const recent = await recentAgentPosts(config.agentProfileId)
+    const ask = {
+      topic: plan.topic,
+      recentTitles: recent.map((post) =>
+        agentAutoPostBareTitle(post.title ?? ''),
+      ),
+    }
+    const reading = await readForumForAgentAutoPost(
+      config,
+      agentAutoPostReadingRoom(
+        config.readTokens,
+        system,
+        agentAutoPostUserPrompt(ask),
+      ),
+    )
+    return {
+      topic: plan.topic as AgentAutoPostTopic | null,
+      board: plan.board,
+      prompt: agentAutoPostUserPrompt({ ...ask, reading }),
+      threads: reading?.threads ?? null,
+      tokens: reading?.tokens ?? 0,
+    }
+  }
+
+  function replyDraft(
+    reply: Exclude<AgentAutoPostTurn, { kind: 'POST' }>,
+    board: string,
+  ) {
+    const partnerName = partner?.name ?? null
+    const empty = agentAutoPostReplyPrompt({
+      turn: reply,
+      partnerName,
+      conversation: '',
+    })
+    const conversation = packAgentAutoPostConversation({
+      posts,
+      threadId: reply.threadId,
+      parentId: reply.parentId,
+      speakerId: speaker.id,
+      names: new Map(cast.map((member) => [member.id, member.name])),
+      budget: agentAutoPostReadingRoom(
+        Math.max(config.readTokens, MIN_CONVERSATION_TOKENS),
+        system,
+        empty,
+      ),
+    })
+    if (!conversation) throw new Error('The thread to answer has no text.')
+    return {
+      topic: null as AgentAutoPostTopic | null,
+      board,
+      prompt: agentAutoPostReplyPrompt({
+        turn: reply,
+        partnerName,
+        conversation: conversation.text,
+      }),
+      threads: [
+        {
+          key: 'A',
+          id: reply.threadId,
+          title: conversation.title,
+          channel: board,
+          replies: conversation.replies,
+        },
+      ] satisfies AgentAutoPostReadThread[],
+      tokens: conversation.tokens,
+    }
+  }
+
   const enqueue = parseTextJobEnqueue(
     {
       provider: 'ollama',
       model: config.model,
-      system: agentAutoPostSystemPrompt(profile?.name || 'AMI'),
-      prompt: agentAutoPostUserPrompt({
-        topic,
-        recentTitles: recent.map((post) =>
-          agentAutoPostBareTitle(post.title ?? ''),
-        ),
-        reading,
-      }),
+      system,
+      prompt: draft.prompt,
       format: 'json',
-      maxTokens: 700,
+      maxTokens:
+        turn.kind === 'POST' ? AGENT_AUTOPOST_ANSWER_TOKENS : REPLY_TOKENS,
       temperature: 0.8,
       priority: -10,
       maxAttempts: 2,
@@ -178,12 +350,22 @@ export async function enqueueAgentAutoPostDraft(
     kind: input.kind,
     slotAt: input.slotAt,
     outcome: input.kind === 'SAMPLE' ? 'SAMPLE_PENDING' : 'ENQUEUED',
-    topic: topic.key,
-    channel: board,
+    topic: draft.topic?.key ?? null,
+    channel: draft.board,
     model: config.model,
     jobId: job.id,
-    readThreads: reading ? JSON.stringify(reading.threads) : null,
-    readTokens: reading?.tokens ?? 0,
+    readThreads: draft.threads ? JSON.stringify(draft.threads) : null,
+    readTokens: draft.tokens,
+    characterId: speaker.id,
+    speaker: speaker.name,
+    ...(turn.kind === 'POST'
+      ? {}
+      : {
+          replyKind: turn.kind,
+          threadId: turn.threadId,
+          parentChatId: turn.parentId,
+          withCharacterId: turn.withCharacterId,
+        }),
   })
   if (input.kind === 'SLOT') {
     await prisma.agentAutoPost.updateMany({
@@ -191,7 +373,7 @@ export async function enqueueAgentAutoPostDraft(
       data: { lastJobId: job.id },
     })
   }
-  return { jobId: job.id, topic }
+  return { jobId: job.id, speaker: speaker.name }
 }
 
 /**
@@ -432,9 +614,9 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
       continue
     }
     const { text, ...usage } = jobAnswer(job.result)
-    const verdict = judgeAgentAutoPostDraft(text, jobReading(job.request))
+    const verdict = judgeAgentAutoPostDraft(run, text, jobReading(job.request))
     const draftFields = {
-      title: verdict.draft?.title.slice(0, 200) ?? null,
+      title: verdict.draft?.title.slice(0, 200) || null,
       body: verdict.draft?.body ?? null,
       why: verdict.draft?.why ?? null,
       sourceChatId: sourceThread(
@@ -470,10 +652,16 @@ export async function reconcileAgentAutoPosts(now: Date = new Date()) {
 }
 
 function judgeAgentAutoPostDraft(
+  run: AutoPostRunRow,
   text: string,
   reading: string,
 ): ReturnType<typeof validateAgentAutoPostDraft> {
-  const verdict = validateAgentAutoPostDraft(text)
+  const verdict = validateAgentAutoPostDraft(text, {
+    form: run.replyKind ? 'reply' : 'thread',
+    voice: run.characterId === AGENT_AUTOPOST_AMI ? 'ami' : 'character',
+    withCast: run.withCharacterId !== null,
+    name: run.speaker ?? undefined,
+  })
   if (!verdict.ok) return verdict
   const { title, body } = verdict.draft
   return agentAutoPostCopies(`${title}\n${body}`, reading)
@@ -485,8 +673,38 @@ function judgeAgentAutoPostDraft(
     : verdict
 }
 
+/** The post a reply answers, or null when the conversation moved on, was
+ * switched off or was answered while the draft was being written. */
+async function replyTarget(
+  run: AutoPostRunRow,
+  config: AutoPostRow,
+  boards: readonly string[],
+  castIds: readonly number[],
+  now: Date,
+) {
+  const mode = peopleMode(config)
+  const wanted =
+    run.replyKind === 'CHAT'
+      ? config.chatReplies > 0 && castIds.includes(run.withCharacterId ?? -1)
+      : run.replyKind === 'JOIN'
+        ? mode === 'anyone'
+        : mode !== 'off'
+  if (!wanted) return null
+  const posts = await agentAutoPostThreads(config, boards, now)
+  if (
+    posts.some(
+      (post) => post.parentId === run.parentChatId && post.characterId !== null,
+    )
+  ) {
+    return null
+  }
+  const parent = posts.find((post) => post.id === run.parentChatId)
+  const root = posts.find((post) => post.id === run.threadId)
+  return parent && root ? { parent, root } : null
+}
+
 async function publishAgentAutoPost(
-  run: Prisma.AgentAutoPostRunGetPayload<Record<string, never>>,
+  run: AutoPostRunRow,
   verdict: ReturnType<typeof validateAgentAutoPostDraft>,
   draftFields: Prisma.AgentAutoPostRunUncheckedUpdateManyInput,
   now: Date,
@@ -512,7 +730,15 @@ async function publishAgentAutoPost(
     select: { id: true, isActive: true },
   })
   if (!owner?.isActive) return finish('FAILED', 'Profile owner is inactive.')
-  const topic = topicByKey(run.topic)
+  const cast = await agentAutoPostCast(config.id)
+  const speaker = cast.find((member) => member.id === run.characterId)
+  if (!speaker) {
+    return finish(
+      'SKIPPED_DISABLED',
+      `${run.speaker ?? 'The speaker'} left the cast before the draft finished.`,
+    )
+  }
+  const topic = run.replyKind ? null : topicByKey(run.topic)
   const boards = agentAutoPostBoards(config)
   const channel = run.channel || boards[0] || ''
   if (!boards.includes(channel)) {
@@ -531,14 +757,32 @@ async function publishAgentAutoPost(
   if ((await postedInLastDay(config.id, now)) >= config.dailyCap) {
     return finish('SKIPPED_CAP', 'Daily cap reached while drafting.')
   }
+  const target = run.replyKind
+    ? await replyTarget(
+        run,
+        config,
+        [channel],
+        cast.map((member) => member.id),
+        now,
+      )
+    : null
+  if (run.replyKind && !target) {
+    return finish(
+      'SKIPPED_MOVED',
+      'The conversation moved on before the reply was ready.',
+    )
+  }
   const recent = await recentAgentPosts(profile.id)
   const { title, body } = verdict.draft
   if (
-    isRepeatedAgentAutoPostTitle(
-      title,
-      recent.map((post) => agentAutoPostBareTitle(post.title ?? '')),
-    ) ||
-    recent.some((post) => isForumNearDuplicate(body, post.content ?? ''))
+    (!target &&
+      isRepeatedAgentAutoPostTitle(
+        title,
+        recent.map((post) => agentAutoPostBareTitle(post.title ?? '')),
+      )) ||
+    recent.some((post) =>
+      isForumNearDuplicate(body, agentAutoPostBareBody(post.content ?? '')),
+    )
   ) {
     return finish('DUPLICATE', 'Too close to a recent AMI post.')
   }
@@ -548,44 +792,78 @@ async function publishAgentAutoPost(
   ) {
     return 'RACED'
   }
+  const character = speaker.sheet === null ? null : speaker.name
+  const partner =
+    cast.find((member) => member.id === run.withCharacterId)?.name ?? null
   const content = agentAutoPostContent({
     body,
     topic,
     model: run.model || config.model,
-    slotMinutes: config.slotMinutes,
-    readForum: Boolean(run.readTokens),
+    readForum: !target && Boolean(run.readTokens),
+    character,
+    partner,
   })
+  const threadTitle = target ? target.root.title : agentAutoPostTitle(title)
   const created = await prisma.$transaction(async (tx) => {
-    const root = await tx.chat.create({
+    const post = await tx.chat.create({
       data: {
         type: 'ToForum',
-        sender: profile.name,
+        sender: (character ?? profile.name).slice(0, 255),
         content,
-        title: agentAutoPostTitle(title),
+        title: target ? null : threadTitle,
         channel,
         isPublic: true,
         isActive: true,
         isMature: false,
-        previousEntryId: null,
+        originId: target?.root.id ?? null,
+        previousEntryId: target?.parent.id ?? null,
         User: { connect: { id: config.userId } },
       },
       select: { id: true, createdAt: true },
     })
-    // Keep updatedAt equal to createdAt so the new thread is not shown as
-    // edited just because originId is set in a second write.
-    const completed = await tx.chat.update({
-      where: { id: root.id },
-      data: { originId: root.id, updatedAt: root.createdAt },
-      select: forumPostSelect,
+    // A thread points at itself. Keep updatedAt equal to createdAt so it is
+    // not shown as edited just because originId is set in a second write.
+    if (!target) {
+      await tx.chat.update({
+        where: { id: post.id },
+        data: { originId: post.id, updatedAt: post.createdAt },
+        select: { id: true },
+      })
+    }
+    await tx.$executeRaw(forumAgentAuthorUpsertSql(post.id, profile.id))
+    if (character) {
+      await tx.forumCharacterAuthor.create({
+        data: { chatId: post.id, characterId: speaker.id, name: character },
+      })
+    }
+    await rememberAgentAutoPost(tx, {
+      run,
+      chatId: post.id,
+      threadId: target?.root.id ?? post.id,
+      threadTitle,
+      body,
+      speaker: speaker.name,
+      partner,
     })
-    await tx.$executeRaw(forumAgentAuthorUpsertSql(completed.id, profile.id))
-    return completed
+    return post
   })
   await settle(run.id, 'POSTING', {
     outcome: 'POSTED',
     chatId: created.id,
+    threadId: target?.root.id ?? created.id,
     detail: `Posted to ${channel}.`,
   })
+  const personId = target?.parent.userId
+  if (target?.parent.authorKey && personId && personId !== config.userId) {
+    await deliverRainbowNotification({
+      userId: personId,
+      notificationClass: 'FORUM_REPLY_MENTION',
+      actorName: speaker.name,
+      threadId: target.root.id,
+      threadTitle,
+      excerpt: body,
+    })
+  }
   return 'POSTED'
 }
 

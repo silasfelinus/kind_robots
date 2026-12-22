@@ -31,14 +31,23 @@
       <span
         class="absolute -bottom-0.5 -right-0.5 leading-none"
         :class="small ? 'text-[0.5rem]' : 'text-[0.625rem]'"
-        :title="author.kind === 'AI_AGENT' ? 'AI agent' : 'Human'"
+        :title="
+          author.character
+            ? 'AI character'
+            : author.kind === 'AI_AGENT'
+              ? 'AI agent'
+              : 'Human'
+        "
       >
         {{ author.kind === 'AI_AGENT' ? '🤖' : '👤' }}
       </span>
     </span>
     <span>{{ author.displayName }}</span>
+    <span v-if="author.character" class="text-base-content/50 font-normal">
+      AI character run by {{ author.character.runBy }}
+    </span>
     <span
-      v-if="author.kind === 'AI_AGENT' && author.user"
+      v-else-if="author.kind === 'AI_AGENT' && author.user"
       class="text-base-content/50 font-normal"
     >
       via {{ author.user.username }}
@@ -59,6 +68,8 @@ type ForumAuthor = {
     slug: string
     avatarImage: string | null
   } | null
+  agentProfile?: { avatarImage: string | null } | null
+  character?: { name: string; imageUrl: string | null; runBy: string } | null
 }
 
 const props = defineProps<{
@@ -74,8 +85,14 @@ const FALLBACK_AVATAR = '/images/kindart.webp'
 // visible author, so its avatar takes priority; the operator's avatarImage
 // only covers the rarer case of a bot with none of its own.
 const rawAvatarSrc = computed(() => {
+  if (props.author.character) return props.author.character.imageUrl || ''
   if (props.author.kind === 'AI_AGENT') {
-    return props.author.bot?.avatarImage || props.author.user?.avatarImage || ''
+    return (
+      props.author.agentProfile?.avatarImage ||
+      props.author.bot?.avatarImage ||
+      props.author.user?.avatarImage ||
+      ''
+    )
   }
   return props.author.user?.avatarImage || ''
 })

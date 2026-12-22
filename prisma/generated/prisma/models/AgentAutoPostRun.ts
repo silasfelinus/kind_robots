@@ -22,6 +22,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * repeated materialization cannot enqueue or post one slot twice.
  * `readThreads` is JSON of the threads AMI was shown, `sourceChatId` the one
  * it says it drew on, `why` its own one-line reason (admin log only).
+ * `characterId` is the cast member who wrote it (0 is AMI itself) and
+ * `speaker` their name then. Replies carry `replyKind` (CHAT, ANSWER, JOIN),
+ * the thread, the post answered and, for CHAT, the other character.
  */
 export type AgentAutoPostRunModel = runtime.Types.Result.DefaultSelection<Prisma.$AgentAutoPostRunPayload>
 
@@ -43,6 +46,10 @@ export type AgentAutoPostRunAvgAggregateOutputType = {
   promptTokens: number | null
   completionTokens: number | null
   durationMs: number | null
+  characterId: number | null
+  threadId: number | null
+  parentChatId: number | null
+  withCharacterId: number | null
 }
 
 export type AgentAutoPostRunSumAggregateOutputType = {
@@ -55,6 +62,10 @@ export type AgentAutoPostRunSumAggregateOutputType = {
   promptTokens: number | null
   completionTokens: number | null
   durationMs: number | null
+  characterId: number | null
+  threadId: number | null
+  parentChatId: number | null
+  withCharacterId: number | null
 }
 
 export type AgentAutoPostRunMinAggregateOutputType = {
@@ -80,6 +91,12 @@ export type AgentAutoPostRunMinAggregateOutputType = {
   promptTokens: number | null
   completionTokens: number | null
   durationMs: number | null
+  characterId: number | null
+  speaker: string | null
+  replyKind: string | null
+  threadId: number | null
+  parentChatId: number | null
+  withCharacterId: number | null
 }
 
 export type AgentAutoPostRunMaxAggregateOutputType = {
@@ -105,6 +122,12 @@ export type AgentAutoPostRunMaxAggregateOutputType = {
   promptTokens: number | null
   completionTokens: number | null
   durationMs: number | null
+  characterId: number | null
+  speaker: string | null
+  replyKind: string | null
+  threadId: number | null
+  parentChatId: number | null
+  withCharacterId: number | null
 }
 
 export type AgentAutoPostRunCountAggregateOutputType = {
@@ -130,6 +153,12 @@ export type AgentAutoPostRunCountAggregateOutputType = {
   promptTokens: number
   completionTokens: number
   durationMs: number
+  characterId: number
+  speaker: number
+  replyKind: number
+  threadId: number
+  parentChatId: number
+  withCharacterId: number
   _all: number
 }
 
@@ -144,6 +173,10 @@ export type AgentAutoPostRunAvgAggregateInputType = {
   promptTokens?: true
   completionTokens?: true
   durationMs?: true
+  characterId?: true
+  threadId?: true
+  parentChatId?: true
+  withCharacterId?: true
 }
 
 export type AgentAutoPostRunSumAggregateInputType = {
@@ -156,6 +189,10 @@ export type AgentAutoPostRunSumAggregateInputType = {
   promptTokens?: true
   completionTokens?: true
   durationMs?: true
+  characterId?: true
+  threadId?: true
+  parentChatId?: true
+  withCharacterId?: true
 }
 
 export type AgentAutoPostRunMinAggregateInputType = {
@@ -181,6 +218,12 @@ export type AgentAutoPostRunMinAggregateInputType = {
   promptTokens?: true
   completionTokens?: true
   durationMs?: true
+  characterId?: true
+  speaker?: true
+  replyKind?: true
+  threadId?: true
+  parentChatId?: true
+  withCharacterId?: true
 }
 
 export type AgentAutoPostRunMaxAggregateInputType = {
@@ -206,6 +249,12 @@ export type AgentAutoPostRunMaxAggregateInputType = {
   promptTokens?: true
   completionTokens?: true
   durationMs?: true
+  characterId?: true
+  speaker?: true
+  replyKind?: true
+  threadId?: true
+  parentChatId?: true
+  withCharacterId?: true
 }
 
 export type AgentAutoPostRunCountAggregateInputType = {
@@ -231,6 +280,12 @@ export type AgentAutoPostRunCountAggregateInputType = {
   promptTokens?: true
   completionTokens?: true
   durationMs?: true
+  characterId?: true
+  speaker?: true
+  replyKind?: true
+  threadId?: true
+  parentChatId?: true
+  withCharacterId?: true
   _all?: true
 }
 
@@ -343,6 +398,12 @@ export type AgentAutoPostRunGroupByOutputType = {
   promptTokens: number | null
   completionTokens: number | null
   durationMs: number | null
+  characterId: number
+  speaker: string | null
+  replyKind: string | null
+  threadId: number | null
+  parentChatId: number | null
+  withCharacterId: number | null
   _count: AgentAutoPostRunCountAggregateOutputType | null
   _avg: AgentAutoPostRunAvgAggregateOutputType | null
   _sum: AgentAutoPostRunSumAggregateOutputType | null
@@ -391,6 +452,12 @@ export type AgentAutoPostRunWhereInput = {
   promptTokens?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
   completionTokens?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
   durationMs?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  characterId?: Prisma.IntFilter<"AgentAutoPostRun"> | number
+  speaker?: Prisma.StringNullableFilter<"AgentAutoPostRun"> | string | null
+  replyKind?: Prisma.StringNullableFilter<"AgentAutoPostRun"> | string | null
+  threadId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  parentChatId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  withCharacterId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
 }
 
 export type AgentAutoPostRunOrderByWithRelationInput = {
@@ -416,6 +483,12 @@ export type AgentAutoPostRunOrderByWithRelationInput = {
   promptTokens?: Prisma.SortOrderInput | Prisma.SortOrder
   completionTokens?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  speaker?: Prisma.SortOrderInput | Prisma.SortOrder
+  replyKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  threadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentChatId?: Prisma.SortOrderInput | Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrderInput | Prisma.SortOrder
   _relevance?: Prisma.AgentAutoPostRunOrderByRelevanceInput
 }
 
@@ -446,6 +519,12 @@ export type AgentAutoPostRunWhereUniqueInput = Prisma.AtLeast<{
   promptTokens?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
   completionTokens?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
   durationMs?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  characterId?: Prisma.IntFilter<"AgentAutoPostRun"> | number
+  speaker?: Prisma.StringNullableFilter<"AgentAutoPostRun"> | string | null
+  replyKind?: Prisma.StringNullableFilter<"AgentAutoPostRun"> | string | null
+  threadId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  parentChatId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
+  withCharacterId?: Prisma.IntNullableFilter<"AgentAutoPostRun"> | number | null
 }, "id" | "autoPostId_slotAt">
 
 export type AgentAutoPostRunOrderByWithAggregationInput = {
@@ -471,6 +550,12 @@ export type AgentAutoPostRunOrderByWithAggregationInput = {
   promptTokens?: Prisma.SortOrderInput | Prisma.SortOrder
   completionTokens?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  speaker?: Prisma.SortOrderInput | Prisma.SortOrder
+  replyKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  threadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentChatId?: Prisma.SortOrderInput | Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AgentAutoPostRunCountOrderByAggregateInput
   _avg?: Prisma.AgentAutoPostRunAvgOrderByAggregateInput
   _max?: Prisma.AgentAutoPostRunMaxOrderByAggregateInput
@@ -504,6 +589,12 @@ export type AgentAutoPostRunScalarWhereWithAggregatesInput = {
   promptTokens?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
   completionTokens?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
   durationMs?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
+  characterId?: Prisma.IntWithAggregatesFilter<"AgentAutoPostRun"> | number
+  speaker?: Prisma.StringNullableWithAggregatesFilter<"AgentAutoPostRun"> | string | null
+  replyKind?: Prisma.StringNullableWithAggregatesFilter<"AgentAutoPostRun"> | string | null
+  threadId?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
+  parentChatId?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
+  withCharacterId?: Prisma.IntNullableWithAggregatesFilter<"AgentAutoPostRun"> | number | null
 }
 
 export type AgentAutoPostRunCreateInput = {
@@ -528,6 +619,12 @@ export type AgentAutoPostRunCreateInput = {
   promptTokens?: number | null
   completionTokens?: number | null
   durationMs?: number | null
+  characterId?: number
+  speaker?: string | null
+  replyKind?: string | null
+  threadId?: number | null
+  parentChatId?: number | null
+  withCharacterId?: number | null
 }
 
 export type AgentAutoPostRunUncheckedCreateInput = {
@@ -553,6 +650,12 @@ export type AgentAutoPostRunUncheckedCreateInput = {
   promptTokens?: number | null
   completionTokens?: number | null
   durationMs?: number | null
+  characterId?: number
+  speaker?: string | null
+  replyKind?: string | null
+  threadId?: number | null
+  parentChatId?: number | null
+  withCharacterId?: number | null
 }
 
 export type AgentAutoPostRunUpdateInput = {
@@ -577,6 +680,12 @@ export type AgentAutoPostRunUpdateInput = {
   promptTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.IntFieldUpdateOperationsInput | number
+  speaker?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parentChatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  withCharacterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type AgentAutoPostRunUncheckedUpdateInput = {
@@ -602,6 +711,12 @@ export type AgentAutoPostRunUncheckedUpdateInput = {
   promptTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.IntFieldUpdateOperationsInput | number
+  speaker?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parentChatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  withCharacterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type AgentAutoPostRunCreateManyInput = {
@@ -627,6 +742,12 @@ export type AgentAutoPostRunCreateManyInput = {
   promptTokens?: number | null
   completionTokens?: number | null
   durationMs?: number | null
+  characterId?: number
+  speaker?: string | null
+  replyKind?: string | null
+  threadId?: number | null
+  parentChatId?: number | null
+  withCharacterId?: number | null
 }
 
 export type AgentAutoPostRunUpdateManyMutationInput = {
@@ -651,6 +772,12 @@ export type AgentAutoPostRunUpdateManyMutationInput = {
   promptTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.IntFieldUpdateOperationsInput | number
+  speaker?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parentChatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  withCharacterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type AgentAutoPostRunUncheckedUpdateManyInput = {
@@ -676,6 +803,12 @@ export type AgentAutoPostRunUncheckedUpdateManyInput = {
   promptTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completionTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   durationMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.IntFieldUpdateOperationsInput | number
+  speaker?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  parentChatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  withCharacterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type AgentAutoPostRunOrderByRelevanceInput = {
@@ -712,6 +845,12 @@ export type AgentAutoPostRunCountOrderByAggregateInput = {
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  speaker?: Prisma.SortOrder
+  replyKind?: Prisma.SortOrder
+  threadId?: Prisma.SortOrder
+  parentChatId?: Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrder
 }
 
 export type AgentAutoPostRunAvgOrderByAggregateInput = {
@@ -724,6 +863,10 @@ export type AgentAutoPostRunAvgOrderByAggregateInput = {
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  threadId?: Prisma.SortOrder
+  parentChatId?: Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrder
 }
 
 export type AgentAutoPostRunMaxOrderByAggregateInput = {
@@ -749,6 +892,12 @@ export type AgentAutoPostRunMaxOrderByAggregateInput = {
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  speaker?: Prisma.SortOrder
+  replyKind?: Prisma.SortOrder
+  threadId?: Prisma.SortOrder
+  parentChatId?: Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrder
 }
 
 export type AgentAutoPostRunMinOrderByAggregateInput = {
@@ -774,6 +923,12 @@ export type AgentAutoPostRunMinOrderByAggregateInput = {
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  speaker?: Prisma.SortOrder
+  replyKind?: Prisma.SortOrder
+  threadId?: Prisma.SortOrder
+  parentChatId?: Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrder
 }
 
 export type AgentAutoPostRunSumOrderByAggregateInput = {
@@ -786,6 +941,10 @@ export type AgentAutoPostRunSumOrderByAggregateInput = {
   promptTokens?: Prisma.SortOrder
   completionTokens?: Prisma.SortOrder
   durationMs?: Prisma.SortOrder
+  characterId?: Prisma.SortOrder
+  threadId?: Prisma.SortOrder
+  parentChatId?: Prisma.SortOrder
+  withCharacterId?: Prisma.SortOrder
 }
 
 
@@ -813,6 +972,12 @@ export type AgentAutoPostRunSelect<ExtArgs extends runtime.Types.Extensions.Inte
   promptTokens?: boolean
   completionTokens?: boolean
   durationMs?: boolean
+  characterId?: boolean
+  speaker?: boolean
+  replyKind?: boolean
+  threadId?: boolean
+  parentChatId?: boolean
+  withCharacterId?: boolean
 }, ExtArgs["result"]["agentAutoPostRun"]>
 
 
@@ -840,9 +1005,15 @@ export type AgentAutoPostRunSelectScalar = {
   promptTokens?: boolean
   completionTokens?: boolean
   durationMs?: boolean
+  characterId?: boolean
+  speaker?: boolean
+  replyKind?: boolean
+  threadId?: boolean
+  parentChatId?: boolean
+  withCharacterId?: boolean
 }
 
-export type AgentAutoPostRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "autoPostId" | "kind" | "slotAt" | "outcome" | "topic" | "channel" | "model" | "jobId" | "chatId" | "title" | "body" | "detail" | "readThreads" | "readTokens" | "sourceChatId" | "why" | "promptTokens" | "completionTokens" | "durationMs", ExtArgs["result"]["agentAutoPostRun"]>
+export type AgentAutoPostRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "autoPostId" | "kind" | "slotAt" | "outcome" | "topic" | "channel" | "model" | "jobId" | "chatId" | "title" | "body" | "detail" | "readThreads" | "readTokens" | "sourceChatId" | "why" | "promptTokens" | "completionTokens" | "durationMs" | "characterId" | "speaker" | "replyKind" | "threadId" | "parentChatId" | "withCharacterId", ExtArgs["result"]["agentAutoPostRun"]>
 
 export type $AgentAutoPostRunPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AgentAutoPostRun"
@@ -870,6 +1041,12 @@ export type $AgentAutoPostRunPayload<ExtArgs extends runtime.Types.Extensions.In
     promptTokens: number | null
     completionTokens: number | null
     durationMs: number | null
+    characterId: number
+    speaker: string | null
+    replyKind: string | null
+    threadId: number | null
+    parentChatId: number | null
+    withCharacterId: number | null
   }, ExtArgs["result"]["agentAutoPostRun"]>
   composites: {}
 }
@@ -1261,6 +1438,12 @@ export interface AgentAutoPostRunFieldRefs {
   readonly promptTokens: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
   readonly completionTokens: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
   readonly durationMs: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
+  readonly characterId: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
+  readonly speaker: Prisma.FieldRef<"AgentAutoPostRun", 'String'>
+  readonly replyKind: Prisma.FieldRef<"AgentAutoPostRun", 'String'>
+  readonly threadId: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
+  readonly parentChatId: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
+  readonly withCharacterId: Prisma.FieldRef<"AgentAutoPostRun", 'Int'>
 }
     
 

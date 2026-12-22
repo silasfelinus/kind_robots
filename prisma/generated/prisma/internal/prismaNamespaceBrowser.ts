@@ -53,6 +53,9 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   AgentAutoPost: 'AgentAutoPost',
   AgentAutoPostRun: 'AgentAutoPostRun',
+  AgentAutoPostCast: 'AgentAutoPostCast',
+  AgentAutoPostMemory: 'AgentAutoPostMemory',
+  ForumCharacterAuthor: 'ForumCharacterAuthor',
   AgentProfile: 'AgentProfile',
   AgentProfileCredential: 'AgentProfileCredential',
   AgentCheckIn: 'AgentCheckIn',
@@ -294,7 +297,11 @@ export const AgentAutoPostScalarFieldEnum = {
   lastJobId: 'lastJobId',
   postBoards: 'postBoards',
   readBoards: 'readBoards',
-  readTokens: 'readTokens'
+  readTokens: 'readTokens',
+  chatReplies: 'chatReplies',
+  chatTurns: 'chatTurns',
+  peopleMode: 'peopleMode',
+  castSeededAt: 'castSeededAt'
 } as const
 
 export type AgentAutoPostScalarFieldEnum = (typeof AgentAutoPostScalarFieldEnum)[keyof typeof AgentAutoPostScalarFieldEnum]
@@ -322,10 +329,57 @@ export const AgentAutoPostRunScalarFieldEnum = {
   why: 'why',
   promptTokens: 'promptTokens',
   completionTokens: 'completionTokens',
-  durationMs: 'durationMs'
+  durationMs: 'durationMs',
+  characterId: 'characterId',
+  speaker: 'speaker',
+  replyKind: 'replyKind',
+  threadId: 'threadId',
+  parentChatId: 'parentChatId',
+  withCharacterId: 'withCharacterId'
 } as const
 
 export type AgentAutoPostRunScalarFieldEnum = (typeof AgentAutoPostRunScalarFieldEnum)[keyof typeof AgentAutoPostRunScalarFieldEnum]
+
+
+export const AgentAutoPostCastScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  autoPostId: 'autoPostId',
+  characterId: 'characterId',
+  isActive: 'isActive'
+} as const
+
+export type AgentAutoPostCastScalarFieldEnum = (typeof AgentAutoPostCastScalarFieldEnum)[keyof typeof AgentAutoPostCastScalarFieldEnum]
+
+
+export const AgentAutoPostMemoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  autoPostId: 'autoPostId',
+  characterId: 'characterId',
+  kind: 'kind',
+  content: 'content',
+  pinned: 'pinned',
+  chatId: 'chatId',
+  threadId: 'threadId',
+  threadTitle: 'threadTitle',
+  withCharacterId: 'withCharacterId',
+  withName: 'withName'
+} as const
+
+export type AgentAutoPostMemoryScalarFieldEnum = (typeof AgentAutoPostMemoryScalarFieldEnum)[keyof typeof AgentAutoPostMemoryScalarFieldEnum]
+
+
+export const ForumCharacterAuthorScalarFieldEnum = {
+  chatId: 'chatId',
+  createdAt: 'createdAt',
+  characterId: 'characterId',
+  name: 'name'
+} as const
+
+export type ForumCharacterAuthorScalarFieldEnum = (typeof ForumCharacterAuthorScalarFieldEnum)[keyof typeof ForumCharacterAuthorScalarFieldEnum]
 
 
 export const AgentProfileScalarFieldEnum = {
@@ -4208,7 +4262,8 @@ export const AgentAutoPostOrderByRelevanceFieldEnum = {
   channelMode: 'channelMode',
   model: 'model',
   postBoards: 'postBoards',
-  readBoards: 'readBoards'
+  readBoards: 'readBoards',
+  peopleMode: 'peopleMode'
 } as const
 
 export type AgentAutoPostOrderByRelevanceFieldEnum = (typeof AgentAutoPostOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostOrderByRelevanceFieldEnum]
@@ -4224,10 +4279,29 @@ export const AgentAutoPostRunOrderByRelevanceFieldEnum = {
   body: 'body',
   detail: 'detail',
   readThreads: 'readThreads',
-  why: 'why'
+  why: 'why',
+  speaker: 'speaker',
+  replyKind: 'replyKind'
 } as const
 
 export type AgentAutoPostRunOrderByRelevanceFieldEnum = (typeof AgentAutoPostRunOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostRunOrderByRelevanceFieldEnum]
+
+
+export const AgentAutoPostMemoryOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  content: 'content',
+  threadTitle: 'threadTitle',
+  withName: 'withName'
+} as const
+
+export type AgentAutoPostMemoryOrderByRelevanceFieldEnum = (typeof AgentAutoPostMemoryOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostMemoryOrderByRelevanceFieldEnum]
+
+
+export const ForumCharacterAuthorOrderByRelevanceFieldEnum = {
+  name: 'name'
+} as const
+
+export type ForumCharacterAuthorOrderByRelevanceFieldEnum = (typeof ForumCharacterAuthorOrderByRelevanceFieldEnum)[keyof typeof ForumCharacterAuthorOrderByRelevanceFieldEnum]
 
 
 export const AgentProfileOrderByRelevanceFieldEnum = {

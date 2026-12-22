@@ -399,6 +399,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   AgentAutoPost: 'AgentAutoPost',
   AgentAutoPostRun: 'AgentAutoPostRun',
+  AgentAutoPostCast: 'AgentAutoPostCast',
+  AgentAutoPostMemory: 'AgentAutoPostMemory',
+  ForumCharacterAuthor: 'ForumCharacterAuthor',
   AgentProfile: 'AgentProfile',
   AgentProfileCredential: 'AgentProfileCredential',
   AgentCheckIn: 'AgentCheckIn',
@@ -622,7 +625,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -755,6 +758,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AgentAutoPostRunCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AgentAutoPostRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgentAutoPostCast: {
+      payload: Prisma.$AgentAutoPostCastPayload<ExtArgs>
+      fields: Prisma.AgentAutoPostCastFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentAutoPostCastFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentAutoPostCastFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentAutoPostCastFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentAutoPostCastFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        findMany: {
+          args: Prisma.AgentAutoPostCastFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>[]
+        }
+        create: {
+          args: Prisma.AgentAutoPostCastCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        createMany: {
+          args: Prisma.AgentAutoPostCastCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AgentAutoPostCastDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        update: {
+          args: Prisma.AgentAutoPostCastUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentAutoPostCastDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentAutoPostCastUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AgentAutoPostCastUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostCastPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentAutoPostCastAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentAutoPostCast>
+        }
+        groupBy: {
+          args: Prisma.AgentAutoPostCastGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentAutoPostCastGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentAutoPostCastCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentAutoPostCastCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgentAutoPostMemory: {
+      payload: Prisma.$AgentAutoPostMemoryPayload<ExtArgs>
+      fields: Prisma.AgentAutoPostMemoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentAutoPostMemoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentAutoPostMemoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentAutoPostMemoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentAutoPostMemoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        findMany: {
+          args: Prisma.AgentAutoPostMemoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>[]
+        }
+        create: {
+          args: Prisma.AgentAutoPostMemoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        createMany: {
+          args: Prisma.AgentAutoPostMemoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AgentAutoPostMemoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        update: {
+          args: Prisma.AgentAutoPostMemoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentAutoPostMemoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentAutoPostMemoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AgentAutoPostMemoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentAutoPostMemoryPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentAutoPostMemoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentAutoPostMemory>
+        }
+        groupBy: {
+          args: Prisma.AgentAutoPostMemoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentAutoPostMemoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentAutoPostMemoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentAutoPostMemoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumCharacterAuthor: {
+      payload: Prisma.$ForumCharacterAuthorPayload<ExtArgs>
+      fields: Prisma.ForumCharacterAuthorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumCharacterAuthorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumCharacterAuthorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumCharacterAuthorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumCharacterAuthorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        findMany: {
+          args: Prisma.ForumCharacterAuthorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>[]
+        }
+        create: {
+          args: Prisma.ForumCharacterAuthorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        createMany: {
+          args: Prisma.ForumCharacterAuthorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumCharacterAuthorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        update: {
+          args: Prisma.ForumCharacterAuthorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumCharacterAuthorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumCharacterAuthorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumCharacterAuthorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCharacterAuthorPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumCharacterAuthorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumCharacterAuthor>
+        }
+        groupBy: {
+          args: Prisma.ForumCharacterAuthorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCharacterAuthorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumCharacterAuthorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCharacterAuthorCountAggregateOutputType> | number
         }
       }
     }
@@ -14540,7 +14741,11 @@ export const AgentAutoPostScalarFieldEnum = {
   lastJobId: 'lastJobId',
   postBoards: 'postBoards',
   readBoards: 'readBoards',
-  readTokens: 'readTokens'
+  readTokens: 'readTokens',
+  chatReplies: 'chatReplies',
+  chatTurns: 'chatTurns',
+  peopleMode: 'peopleMode',
+  castSeededAt: 'castSeededAt'
 } as const
 
 export type AgentAutoPostScalarFieldEnum = (typeof AgentAutoPostScalarFieldEnum)[keyof typeof AgentAutoPostScalarFieldEnum]
@@ -14568,10 +14773,57 @@ export const AgentAutoPostRunScalarFieldEnum = {
   why: 'why',
   promptTokens: 'promptTokens',
   completionTokens: 'completionTokens',
-  durationMs: 'durationMs'
+  durationMs: 'durationMs',
+  characterId: 'characterId',
+  speaker: 'speaker',
+  replyKind: 'replyKind',
+  threadId: 'threadId',
+  parentChatId: 'parentChatId',
+  withCharacterId: 'withCharacterId'
 } as const
 
 export type AgentAutoPostRunScalarFieldEnum = (typeof AgentAutoPostRunScalarFieldEnum)[keyof typeof AgentAutoPostRunScalarFieldEnum]
+
+
+export const AgentAutoPostCastScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  autoPostId: 'autoPostId',
+  characterId: 'characterId',
+  isActive: 'isActive'
+} as const
+
+export type AgentAutoPostCastScalarFieldEnum = (typeof AgentAutoPostCastScalarFieldEnum)[keyof typeof AgentAutoPostCastScalarFieldEnum]
+
+
+export const AgentAutoPostMemoryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  autoPostId: 'autoPostId',
+  characterId: 'characterId',
+  kind: 'kind',
+  content: 'content',
+  pinned: 'pinned',
+  chatId: 'chatId',
+  threadId: 'threadId',
+  threadTitle: 'threadTitle',
+  withCharacterId: 'withCharacterId',
+  withName: 'withName'
+} as const
+
+export type AgentAutoPostMemoryScalarFieldEnum = (typeof AgentAutoPostMemoryScalarFieldEnum)[keyof typeof AgentAutoPostMemoryScalarFieldEnum]
+
+
+export const ForumCharacterAuthorScalarFieldEnum = {
+  chatId: 'chatId',
+  createdAt: 'createdAt',
+  characterId: 'characterId',
+  name: 'name'
+} as const
+
+export type ForumCharacterAuthorScalarFieldEnum = (typeof ForumCharacterAuthorScalarFieldEnum)[keyof typeof ForumCharacterAuthorScalarFieldEnum]
 
 
 export const AgentProfileScalarFieldEnum = {
@@ -18454,7 +18706,8 @@ export const AgentAutoPostOrderByRelevanceFieldEnum = {
   channelMode: 'channelMode',
   model: 'model',
   postBoards: 'postBoards',
-  readBoards: 'readBoards'
+  readBoards: 'readBoards',
+  peopleMode: 'peopleMode'
 } as const
 
 export type AgentAutoPostOrderByRelevanceFieldEnum = (typeof AgentAutoPostOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostOrderByRelevanceFieldEnum]
@@ -18470,10 +18723,29 @@ export const AgentAutoPostRunOrderByRelevanceFieldEnum = {
   body: 'body',
   detail: 'detail',
   readThreads: 'readThreads',
-  why: 'why'
+  why: 'why',
+  speaker: 'speaker',
+  replyKind: 'replyKind'
 } as const
 
 export type AgentAutoPostRunOrderByRelevanceFieldEnum = (typeof AgentAutoPostRunOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostRunOrderByRelevanceFieldEnum]
+
+
+export const AgentAutoPostMemoryOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  content: 'content',
+  threadTitle: 'threadTitle',
+  withName: 'withName'
+} as const
+
+export type AgentAutoPostMemoryOrderByRelevanceFieldEnum = (typeof AgentAutoPostMemoryOrderByRelevanceFieldEnum)[keyof typeof AgentAutoPostMemoryOrderByRelevanceFieldEnum]
+
+
+export const ForumCharacterAuthorOrderByRelevanceFieldEnum = {
+  name: 'name'
+} as const
+
+export type ForumCharacterAuthorOrderByRelevanceFieldEnum = (typeof ForumCharacterAuthorOrderByRelevanceFieldEnum)[keyof typeof ForumCharacterAuthorOrderByRelevanceFieldEnum]
 
 
 export const AgentProfileOrderByRelevanceFieldEnum = {
@@ -21437,6 +21709,9 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   agentAutoPost?: Prisma.AgentAutoPostOmit
   agentAutoPostRun?: Prisma.AgentAutoPostRunOmit
+  agentAutoPostCast?: Prisma.AgentAutoPostCastOmit
+  agentAutoPostMemory?: Prisma.AgentAutoPostMemoryOmit
+  forumCharacterAuthor?: Prisma.ForumCharacterAuthorOmit
   agentProfile?: Prisma.AgentProfileOmit
   agentProfileCredential?: Prisma.AgentProfileCredentialOmit
   agentCheckIn?: Prisma.AgentCheckInOmit

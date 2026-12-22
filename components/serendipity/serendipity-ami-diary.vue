@@ -23,6 +23,9 @@
         <span v-else class="font-semibold">{{
           when(entry.run.createdAt)
         }}</span>
+        <span v-if="spoke(entry.run)" class="font-bold">{{
+          spoke(entry.run)
+        }}</span>
         <span v-if="entry.run.channel" class="text-base-content/70">
           {{ boardLabel(entry.run.channel) }}
           <template v-if="entry.run.topic">
@@ -45,7 +48,7 @@
         {{ entry.run.body }}
       </p>
       <p v-if="entry.run.why" class="break-words italic">
-        AMI’s reason: {{ entry.run.why }}
+        {{ entry.run.speaker ?? 'AMI' }}’s reason: {{ entry.run.why }}
       </p>
       <p
         v-if="entry.run.detail && entry.run.outcome !== 'POSTED'"
@@ -72,7 +75,7 @@
           "
           :title="
             thread.id === entry.run.sourceChatId
-              ? 'AMI says this thread shaped the post'
+              ? 'This thread shaped the post'
               : undefined
           "
           >{{ thread.title }}</a
@@ -107,6 +110,7 @@ const LABELS: Record<string, string> = {
   SKIPPED_BACKLOG: 'Still writing',
   SKIPPED_MISSED: 'Missed',
   SKIPPED_DISABLED: 'Turned off',
+  SKIPPED_MOVED: 'Moved on',
   SAMPLE_PENDING: 'Sample, writing',
   SAMPLE_READY: 'Sample',
   SAMPLE_REJECTED: 'Sample, held back',
@@ -138,6 +142,17 @@ function tone(outcome: string) {
     return 'badge-warning'
   if (outcome.endsWith('PENDING') || outcome === 'ENQUEUED') return 'badge-info'
   return 'badge-neutral'
+}
+
+function spoke(run: AmiPostRun) {
+  if (!run.speaker) return ''
+  if (run.replyKind === 'CHAT') {
+    const partner = ami.cast.find((member) => member.id === run.withCharacterId)
+    return `${run.speaker} to ${partner?.name ?? 'another character'}`
+  }
+  if (run.replyKind === 'ANSWER') return `${run.speaker} to someone who replied`
+  if (run.replyKind === 'JOIN') return `${run.speaker}, joining a thread`
+  return run.speaker
 }
 
 function boardLabel(slug: string) {

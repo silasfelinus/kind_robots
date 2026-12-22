@@ -16,6 +16,10 @@ import { getAgentForumChannels } from '../../utils/agentForumPolicy'
 import { getForumChannels } from '../../utils/forumApi'
 import { cancelTextJob } from '../../utils/textJobQueue'
 import {
+  saveAgentAutoPostCast,
+  seedAgentAutoPostCast,
+} from '../../utils/agentAutoPostCast'
+import {
   AGENT_AUTOPOST_AUTO_CHANNELS,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_MODEL,
@@ -29,6 +33,15 @@ import {
   isAgentAutoPostReadTokens,
   nextAgentAutoPostSlot,
 } from '~/utils/agentAutoPostRules'
+import {
+  AGENT_AUTOPOST_DEFAULT_CHAT_REPLIES,
+  AGENT_AUTOPOST_DEFAULT_CHAT_TURNS,
+  AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE,
+  AGENT_AUTOPOST_MAX_CAST,
+  isAgentAutoPostChatReplies,
+  isAgentAutoPostChatTurns,
+  parseAgentAutoPostPeopleMode,
+} from '~/utils/agentAutoPostCast'
 
 function bad(message: string): never {
   throw createError({ statusCode: 400, message })
@@ -40,6 +53,19 @@ function boardList(value: unknown, known: readonly string[]): string[] {
   const unknown = [...wanted].filter((slug) => !known.includes(slug))
   if (unknown.length) bad(`Unknown forum: ${unknown.join(', ').slice(0, 120)}.`)
   return known.filter((slug) => wanted.has(slug))
+}
+
+function castList(value: unknown): number[] {
+  if (!Array.isArray(value)) bad('The cast must be a list of characters.')
+  const ids = [...new Set(value.map(Number))]
+  if (!ids.length) bad('Keep at least one character in the cast.')
+  if (ids.length > AGENT_AUTOPOST_MAX_CAST) {
+    bad(`The cast can have up to ${AGENT_AUTOPOST_MAX_CAST} characters.`)
+  }
+  if (ids.some((id) => !Number.isSafeInteger(id) || id < 0)) {
+    bad('The cast must be a list of characters.')
+  }
+  return ids
 }
 
 export default defineEventHandler(async (event) => {
@@ -106,6 +132,30 @@ export default defineEventHandler(async (event) => {
       bad('Pick one of the reading budgets.')
     }
 
+    const chatReplies = Number(
+      body.chatReplies ??
+        existing?.chatReplies ??
+        AGENT_AUTOPOST_DEFAULT_CHAT_REPLIES,
+    )
+    if (!isAgentAutoPostChatReplies(chatReplies)) {
+      bad('Pick how often characters talk with each other.')
+    }
+    const chatTurns = Number(
+      body.chatTurns ??
+        existing?.chatTurns ??
+        AGENT_AUTOPOST_DEFAULT_CHAT_TURNS,
+    )
+    if (!isAgentAutoPostChatTurns(chatTurns)) {
+      bad('Pick how long a conversation may get.')
+    }
+    const peopleMode = parseAgentAutoPostPeopleMode(
+      body.peopleMode ??
+        existing?.peopleMode ??
+        AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE,
+    )
+    if (!peopleMode) bad('Pick whom characters may answer.')
+    const cast = body.cast == null ? null : castList(body.cast)
+
     const known = getForumChannels().map((channel) => channel.slug)
     const postBoards =
       body.postBoards == null
@@ -150,6 +200,9 @@ export default defineEventHandler(async (event) => {
       postBoards: JSON.stringify(postBoards),
       ...(readBoards === undefined ? {} : { readBoards }),
       readTokens,
+      chatReplies,
+      chatTurns,
+      peopleMode,
       enabled,
       ...(enabled
         ? restart
@@ -157,11 +210,20 @@ export default defineEventHandler(async (event) => {
           : {}
         : { nextRunAt: null }),
     }
+    if (existing && cast) {
+      await seedAgentAutoPostCast(existing, now)
+      await saveAgentAutoPostCast(existing.id, cast)
+    }
     const saved = existing
       ? await prisma.agentAutoPost.update({ where: { id: existing.id }, data })
       : await prisma.agentAutoPost.create({
           data: { ...data, userId: auth.user.id },
         })
+
+    if (!existing) {
+      await seedAgentAutoPostCast(saved, now)
+      if (cast) await saveAgentAutoPostCast(saved.id, cast)
+    }
 
     if (!enabled && existing?.lastJobId) {
       // Best effort: a draft still running is cancelled; if it finishes

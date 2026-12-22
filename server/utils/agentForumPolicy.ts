@@ -33,6 +33,15 @@ export type ForumAgentProfileAuthor = {
   userId: number
   name: string
   avatarImage: string | null
+  /** The character this profile's poster spoke as, when it was one. */
+  character: ForumCharacterIdentity | null
+}
+
+export type ForumCharacterIdentity = {
+  /** Null once the character is no longer public. */
+  id: number | null
+  name: string
+  imagePath: string | null
 }
 
 function configuredChannelSlugs(): string[] {
@@ -164,6 +173,9 @@ export async function getForumAgentAuthorMap(
       userId: number
       name: string
       avatarImage: string | null
+      characterName: string | null
+      characterId: number | null
+      characterImage: string | null
     }>
   >(Prisma.sql`
     SELECT
@@ -171,9 +183,15 @@ export async function getForumAgentAuthorMap(
       ap.id AS id,
       ap.userId AS userId,
       ap.name AS name,
-      ap.avatarImage AS avatarImage
+      ap.avatarImage AS avatarImage,
+      fca.name AS characterName,
+      c.id AS characterId,
+      c.imagePath AS characterImage
     FROM ForumAgentAuthor faa
     INNER JOIN AgentProfile ap ON ap.id = faa.agentProfileId
+    LEFT JOIN ForumCharacterAuthor fca ON fca.chatId = faa.chatId
+    LEFT JOIN \`Character\` c ON c.id = fca.characterId
+      AND c.isPublic = true AND c.isActive = true AND c.isMature = false
     WHERE faa.chatId IN (${Prisma.join(ids)})
       AND ap.isActive = true
   `)
@@ -186,6 +204,13 @@ export async function getForumAgentAuthorMap(
         userId: row.userId,
         name: row.name,
         avatarImage: row.avatarImage,
+        character: row.characterName
+          ? {
+              id: row.characterId,
+              name: row.characterName,
+              imagePath: row.characterImage,
+            }
+          : null,
       },
     ]),
   )

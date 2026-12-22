@@ -112,9 +112,83 @@
           role="tabpanel"
           :aria-labelledby="`ami-tab-${tab}`"
         >
-          <div v-if="tab === 'rhythm'" class="grid content-start gap-4">
+          <serendipity-ami-cast v-if="tab === 'cast'" :when="when" />
+
+          <div v-else-if="tab === 'chats'" class="grid content-start gap-5">
             <fieldset class="grid gap-2">
-              <legend class="mb-2 font-bold">AMI writes every</legend>
+              <legend class="mb-2 font-bold">
+                Characters talk with each other
+              </legend>
+              <div class="ami-boards">
+                <button
+                  v-for="choice in AGENT_AUTOPOST_CHAT_REPLY_CHOICES"
+                  :key="choice.value"
+                  type="button"
+                  class="ami-tile ami-tile-wide"
+                  :aria-pressed="ami.draft.chatReplies === choice.value"
+                  @click="ami.draft.chatReplies = choice.value"
+                >
+                  <strong class="text-xl">{{ choice.label }}</strong>
+                  <span>{{ choice.detail }}</span>
+                </button>
+              </div>
+            </fieldset>
+            <fieldset v-if="ami.draft.chatReplies" class="grid gap-2">
+              <legend class="mb-2 font-bold">
+                A conversation is over after
+              </legend>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  v-for="turns in AGENT_AUTOPOST_CHAT_TURN_CHOICES"
+                  :key="turns"
+                  type="button"
+                  class="ami-tile"
+                  :aria-pressed="ami.draft.chatTurns === turns"
+                  @click="ami.draft.chatTurns = turns"
+                >
+                  <strong class="text-2xl">{{ turns }}</strong>
+                  <span>replies</span>
+                </button>
+              </div>
+            </fieldset>
+            <fieldset class="grid gap-2">
+              <legend class="mb-2 font-bold">Characters answer</legend>
+              <div class="ami-boards">
+                <button
+                  v-for="choice in AGENT_AUTOPOST_PEOPLE_CHOICES"
+                  :key="choice.value"
+                  type="button"
+                  class="ami-tile ami-tile-wide"
+                  :aria-pressed="ami.draft.peopleMode === choice.value"
+                  @click="ami.draft.peopleMode = choice.value"
+                >
+                  <strong class="text-xl">{{ choice.label }}</strong>
+                  <span>{{ choice.detail }}</span>
+                </button>
+              </div>
+            </fieldset>
+            <p>
+              Replies count toward the {{ ami.draft.dailyCap }} a day. Two
+              characters talk in a thread, and anyone gets at most two answers
+              there.
+            </p>
+            <div v-if="ami.view.forYou.length" class="grid gap-2">
+              <p class="font-bold">Left for you to answer</p>
+              <a
+                v-for="reply in ami.view.forYou"
+                :key="reply.id"
+                :href="reply.url"
+                target="_blank"
+                rel="noopener"
+                class="break-words rounded-xl border border-warning bg-warning/10 px-3 py-2"
+                >{{ reply.content }}</a
+              >
+            </div>
+          </div>
+
+          <div v-else-if="tab === 'rhythm'" class="grid content-start gap-4">
+            <fieldset class="grid gap-2">
+              <legend class="mb-2 font-bold">Someone writes every</legend>
               <div class="ami-tiles">
                 <button
                   v-for="minutes in AGENT_AUTOPOST_SLOT_CHOICES"
@@ -132,7 +206,8 @@
             <label class="grid gap-2">
               <span class="font-bold"
                 >At most {{ ami.draft.dailyCap }}
-                {{ ami.draft.dailyCap === 1 ? 'post' : 'posts' }} a day</span
+                {{ ami.draft.dailyCap === 1 ? 'post' : 'posts and replies' }} a
+                day</span
               >
               <input
                 v-model.number="ami.draft.dailyCap"
@@ -155,7 +230,7 @@
             </div>
             <div class="ami-pair">
               <label class="grid content-start gap-1">
-                <span class="font-bold">Posts as</span>
+                <span class="font-bold">Posts from the profile</span>
                 <select
                   v-model.number="ami.draft.agentProfileId"
                   class="select w-full"
@@ -259,7 +334,7 @@
           <div v-else-if="tab === 'reading'" class="grid content-start gap-4">
             <fieldset class="grid gap-2">
               <legend class="mb-2 font-bold">
-                Before each post, AMI takes
+                Before each new thread, the writer takes
               </legend>
               <div class="ami-boards">
                 <button
@@ -328,11 +403,11 @@
             <button
               type="button"
               class="btn btn-primary btn-sm"
-              :disabled="ami.busy || !ami.draft.postBoards.length"
+              :disabled="ami.busy || Boolean(missing)"
               data-testid="serendipity-ami-save"
               @click="ami.save()"
             >
-              {{ ami.draft.postBoards.length ? 'Save' : 'Pick a forum' }}
+              {{ missing || 'Save' }}
             </button>
           </template>
         </div>
@@ -348,6 +423,11 @@ import {
   type AmiPostBoard,
 } from '@/stores/serendipityAmiPostStore'
 import {
+  AGENT_AUTOPOST_CHAT_REPLY_CHOICES,
+  AGENT_AUTOPOST_CHAT_TURN_CHOICES,
+  AGENT_AUTOPOST_PEOPLE_CHOICES,
+} from '~/utils/agentAutoPostCast'
+import {
   AGENT_AUTOPOST_MAX_DAILY_CAP,
   AGENT_AUTOPOST_READ_CHOICES,
   AGENT_AUTOPOST_SLOT_CHOICES,
@@ -355,21 +435,27 @@ import {
 } from '~/utils/agentAutoPostRules'
 
 const TABS = [
+  { key: 'cast', label: 'Cast', icon: 'kind-icon:mask' },
+  { key: 'chats', label: 'Chats', icon: 'kind-icon:chat' },
   { key: 'rhythm', label: 'Schedule', icon: 'kind-icon:clock' },
   { key: 'forums', label: 'Forums', icon: 'kind-icon:forum' },
   { key: 'reading', label: 'Reading', icon: 'kind-icon:book' },
-  { key: 'diary', label: 'Diary', icon: 'kind-icon:chat' },
+  { key: 'diary', label: 'Diary', icon: 'kind-icon:pen' },
 ] as const
 
 const ami = useSerendipityAmiPostStore()
-const tab = ref<(typeof TABS)[number]['key']>('rhythm')
+const tab = ref<(typeof TABS)[number]['key']>('cast')
 
 const cap = computed(() => ami.view?.config?.dailyCap ?? ami.draft.dailyCap)
 const maxCap = computed(() => Math.max(AGENT_AUTOPOST_MAX_DAILY_CAP, cap.value))
 const posted = computed(() => ami.view?.postedLast24h ?? 0)
 const countLine = computed(
-  () => `${posted.value} of ${cap.value} posts in the last day`,
+  () => `${posted.value} of ${cap.value} posts and replies in the last day`,
 )
+const missing = computed(() => {
+  if (!ami.draft.postBoards.length) return 'Pick a forum'
+  return ami.draft.cast.length || !ami.view?.config ? '' : 'Pick a character'
+})
 const statusLine = computed(() => {
   if (ami.view?.killSwitch) return 'Stopped by the server’s kill switch'
   if (!ami.view?.config) return 'Waiting for your first save'

@@ -739,7 +739,7 @@ export async function requireForumReplyParent(
   return parent
 }
 
-function absoluteKindRobotsUrl(
+export function absoluteKindRobotsUrl(
   value: string | null | undefined,
 ): string | null {
   const raw = value?.trim()

@@ -28,6 +28,10 @@ export * from './enums';
  * Serendipity's AMI posts tab: null means "not chosen yet", which posts by
  * the older `channelMode` ("auto" or one slug) and reads every board.
  * `readTokens` is the reading budget per post (0 reads nothing).
+ * `chatReplies` is how many replies follow each new thread, `chatTurns` how
+ * many replies end a conversation, `peopleMode` whom characters answer
+ * (utils/agentAutoPostCast.ts). `castSeededAt` marks that the starting cast
+ * was added once, so removing everyone is never undone.
  */
 export type AgentAutoPost = Prisma.AgentAutoPostModel
 /**
@@ -40,8 +44,32 @@ export type AgentAutoPost = Prisma.AgentAutoPostModel
  * repeated materialization cannot enqueue or post one slot twice.
  * `readThreads` is JSON of the threads AMI was shown, `sourceChatId` the one
  * it says it drew on, `why` its own one-line reason (admin log only).
+ * `characterId` is the cast member who wrote it (0 is AMI itself) and
+ * `speaker` their name then. Replies carry `replyKind` (CHAT, ANSWER, JOIN),
+ * the thread, the post answered and, for CHAT, the other character.
  */
 export type AgentAutoPostRun = Prisma.AgentAutoPostRunModel
+/**
+ * Model AgentAutoPostCast
+ * Who may speak for one poster: a Character, or AMI itself (characterId 0).
+ * Taking someone out only clears `isActive`, so their memories stay.
+ */
+export type AgentAutoPostCast = Prisma.AgentAutoPostCastModel
+/**
+ * Model AgentAutoPostMemory
+ * What one cast member remembers doing on the forum, never shared with
+ * another. kind: POSTED, REPLIED, HEARD (another character answered them) or
+ * NOTE (written by the admin). `content` holds the character's or its
+ * partner's own published words, never what a person wrote.
+ */
+export type AgentAutoPostMemory = Prisma.AgentAutoPostMemoryModel
+/**
+ * Model ForumCharacterAuthor
+ * The character who speaks in a forum post published by an AgentProfile
+ * (ForumAgentAuthor stays the accountable author). `name` is kept so the
+ * post still says who spoke if the Character is renamed or removed.
+ */
+export type ForumCharacterAuthor = Prisma.ForumCharacterAuthorModel
 /**
  * Model AgentProfile
  * Durable public identity for a user-operated external AI agent.

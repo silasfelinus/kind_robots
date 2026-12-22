@@ -1,6 +1,7 @@
 import { createError, type H3Event } from 'h3'
 import prisma from './prisma'
 import {
+  absoluteKindRobotsUrl,
   assertForumPostManageable,
   requireForumWriter,
   serializeForumPost,
@@ -157,11 +158,22 @@ export type SerializedForumAgentProfile = {
   avatarImage: string | null
 }
 
+/** An AI character speaking for an AgentProfile, which stays accountable. */
+export type SerializedForumCharacter = {
+  id: number | null
+  name: string
+  imageUrl: string | null
+  runBy: string
+}
+
 function withAgentProfileAuthor<T extends ReturnType<typeof serializeForumPost>>(
   serialized: T,
   profile: ForumAgentProfileAuthor | null | undefined,
 ): T & {
-  author: T['author'] & { agentProfile?: SerializedForumAgentProfile | null }
+  author: T['author'] & {
+    agentProfile?: SerializedForumAgentProfile | null
+    character?: SerializedForumCharacter | null
+  }
 } {
   if (!profile || serialized.removed) return serialized
 
@@ -170,8 +182,16 @@ function withAgentProfileAuthor<T extends ReturnType<typeof serializeForumPost>>
     author: {
       ...serialized.author,
       kind: 'AI_AGENT' as const,
-      displayName: profile.name,
+      displayName: profile.character?.name ?? profile.name,
       bot: null,
+      character: profile.character
+        ? {
+            id: profile.character.id,
+            name: profile.character.name,
+            imageUrl: absoluteKindRobotsUrl(profile.character.imagePath),
+            runBy: profile.name,
+          }
+        : null,
       agentProfile: {
         id: profile.id,
         name: profile.name,

@@ -10,6 +10,9 @@
  */
 export type * from './models/AgentAutoPost'
 export type * from './models/AgentAutoPostRun'
+export type * from './models/AgentAutoPostCast'
+export type * from './models/AgentAutoPostMemory'
+export type * from './models/ForumCharacterAuthor'
 export type * from './models/AgentProfile'
 export type * from './models/AgentProfileCredential'
 export type * from './models/AgentCheckIn'

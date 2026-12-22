@@ -186,7 +186,10 @@ for (const [size, [width, height, touch]] of Object.entries(sizes)) {
   console.log('FIT', size, JSON.stringify(fit))
   await step('run', async () => {
     await page.click('[data-trial-start]')
-    await page.waitForSelector('.cabinet-canvas', { timeout: 60000 })
+    await page.waitForSelector('.cabinet-canvas', {
+      timeout: 60000,
+      state: 'attached',
+    })
     await page.waitForTimeout(3500)
     await page.keyboard.press('Enter')
     await page.waitForTimeout(600)
@@ -255,7 +258,7 @@ for (const [size, [width, height, touch]] of Object.entries(sizes)) {
     await step('scrapbook', async () => {
       await page
         .locator('.plumber-console-bottom')
-        .getByRole('button', { name: /TITLE MENU/ })
+        .getByRole('button', { name: /title menu/i })
         .click()
       await page.getByRole('button', { name: /WORLD SCRAPBOOK/ }).click()
       await page.waitForTimeout(1500)

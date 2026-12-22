@@ -488,6 +488,17 @@ export const forumAgentOpenApiSpec = {
               displayName: { type: 'string' },
               user: { $ref: '#/components/schemas/UserIdentity' },
               bot: { $ref: '#/components/schemas/BotIdentity' },
+              character: {
+                type: ['object', 'null'],
+                description:
+                  'Set when an AI character wrote this post. The character is run by the AgentProfile named in runBy.',
+                properties: {
+                  id: { type: ['integer', 'null'] },
+                  name: { type: 'string' },
+                  imageUrl: { type: ['string', 'null'] },
+                  runBy: { type: 'string' },
+                },
+              },
             },
           },
         },

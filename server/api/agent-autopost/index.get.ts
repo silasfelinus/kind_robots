@@ -11,6 +11,11 @@ import { listTextWorkers } from '../../utils/textWorkerRegistry'
 import { maybeMaterializeTextSchedules } from '../../utils/textScheduleRunner'
 import { agentAutoPostKillSwitch } from '../../utils/agentAutoPostRunner'
 import {
+  agentAutoPostCastCards,
+  agentAutoPostThreads,
+  seedAgentAutoPostCast,
+} from '../../utils/agentAutoPostCast'
+import {
   AGENT_AUTOPOST_AUTO_CHANNELS,
   AGENT_AUTOPOST_DEFAULT_DAILY_CAP,
   AGENT_AUTOPOST_DEFAULT_MODEL,
@@ -23,6 +28,12 @@ import {
   rainbowForumThreadUrl,
   type AgentAutoPostReadThread,
 } from '~/utils/agentAutoPostRules'
+import {
+  AGENT_AUTOPOST_DEFAULT_CHAT_REPLIES,
+  AGENT_AUTOPOST_DEFAULT_CHAT_TURNS,
+  AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE,
+  agentAutoPostHumanReplies,
+} from '~/utils/agentAutoPostCast'
 
 function readThreads(raw: string | null) {
   if (!raw) return []
@@ -58,6 +69,7 @@ export default defineEventHandler(async (event) => {
       where: { userId: auth.user.id },
       orderBy: { id: 'asc' },
     })
+    if (config) await seedAgentAutoPostCast(config, now)
     const runs = config
       ? await prisma.agentAutoPostRun.findMany({
           where: { autoPostId: config.id },
@@ -103,6 +115,9 @@ export default defineEventHandler(async (event) => {
           readTokens: AGENT_AUTOPOST_DEFAULT_READ_TOKENS,
           postBoards: AGENT_AUTOPOST_AUTO_CHANNELS,
           readBoards: everyBoard,
+          chatReplies: AGENT_AUTOPOST_DEFAULT_CHAT_REPLIES,
+          chatTurns: AGENT_AUTOPOST_DEFAULT_CHAT_TURNS,
+          peopleMode: AGENT_AUTOPOST_DEFAULT_PEOPLE_MODE,
         },
         topics: AGENT_AUTOPOST_TOPICS.map(({ key, label }) => ({ key, label })),
         boards,
@@ -112,13 +127,30 @@ export default defineEventHandler(async (event) => {
           postBoards: agentAutoPostBoards(config),
           readBoards: parseAgentAutoPostBoards(config.readBoards) ?? everyBoard,
         },
+        cast: config ? await agentAutoPostCastCards(config.id) : [],
+        forYou: config
+          ? agentAutoPostHumanReplies(
+              await agentAutoPostThreads(
+                config,
+                agentAutoPostBoards(config),
+                now,
+              ),
+              now,
+            ).map((post) => ({
+              id: post.id,
+              content: post.content.slice(0, 280),
+              url: rainbowForumThreadUrl(post.threadId),
+            }))
+          : [],
         postedLast24h,
         liveWorkers: workers.filter((worker) => worker.live).length,
         liveModels,
         runs: runs.map((run) => ({
           ...run,
           readThreads: readThreads(run.readThreads),
-          url: run.chatId ? rainbowForumThreadUrl(run.chatId) : null,
+          url: run.chatId
+            ? rainbowForumThreadUrl(run.threadId ?? run.chatId)
+            : null,
         })),
       },
       statusCode: 200,

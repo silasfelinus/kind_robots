@@ -38,6 +38,8 @@ type ReaderConfig = Prisma.AgentAutoPostGetPayload<Record<string, never>>
 
 export async function readForumForAgentAutoPost(
   config: ReaderConfig,
+  /** What the window has left, at most the chosen budget. */
+  budget: number,
 ): Promise<AgentAutoPostReading | null> {
   const wanted = agentAutoPostReadThreads(config.readTokens)
   const boards =
@@ -122,6 +124,7 @@ export async function readForumForAgentAutoPost(
         content: reply.content,
       })),
     })),
-    config.readTokens,
+    budget,
+    wanted,
   )
 }

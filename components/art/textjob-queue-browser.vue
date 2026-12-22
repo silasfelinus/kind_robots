@@ -87,7 +87,7 @@
             data-testid="text-lane-pause"
             @click="toggleLane"
           >
-            {{ lanePaused ? 'Resume text lane' : 'Pause text lane' }}
+            {{ lanePaused ? "Resume text lane" : "Pause text lane" }}
           </button>
         </div>
       </div>
@@ -110,18 +110,27 @@
       <!-- Enqueue -->
       <details
         v-if="!managed"
+        ref="composer"
         class="rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
         :open="composerOpen"
         @toggle="composerOpen = ($event.target as HTMLDetailsElement).open"
       >
         <summary class="cursor-pointer text-sm font-semibold">
-          New local text job
+          {{
+            restartSource
+              ? `Restart text job #${restartSource}`
+              : "New local text job"
+          }}
         </summary>
         <form
           class="@container mt-3 grid gap-2"
           data-testid="text-job-form"
           @submit.prevent="submit"
         >
+          <p v-if="restartSource" class="text-xs" role="status">
+            Review the request and its new deadline. Queuing makes a new job and
+            keeps the original.
+          </p>
           <div class="grid gap-2 @md:grid-cols-2">
             <label class="form-control">
               <span class="label-text text-xs"
@@ -140,7 +149,7 @@
                   :disabled="!model.served"
                 >
                   {{ model.label }} · {{ model.quantization }}
-                  {{ model.served ? '' : '(not served by the live scheduler)' }}
+                  {{ model.served ? "" : "(not served by the live scheduler)" }}
                 </option>
               </select>
             </label>
@@ -224,7 +233,7 @@
               :disabled="!canSubmit"
             >
               <span v-if="textJobStore.submitting" class="kr-spinner-xs" />
-              Queue text job
+              {{ restartSource ? "Queue new attempt" : "Queue text job" }}
             </button>
           </div>
         </form>
@@ -243,8 +252,8 @@
         />
         {{
           lanePaused
-            ? 'Text lane paused, nothing generating'
-            : 'Nothing generating right now'
+            ? "Text lane paused, nothing generating"
+            : "Nothing generating right now"
         }}
       </div>
       <div
@@ -306,18 +315,33 @@
           <button
             v-if="job.status === 'PENDING' || job.status === 'CLAIMED'"
             type="button"
-            class="kr-btn-outline-xs ml-auto"
-            :disabled="!!job.cancelRequestedAt"
-            @click="textJobStore.cancel(job.id)"
+            class="btn btn-outline btn-error btn-sm ml-auto"
+            :data-testid="`text-job-cancel-${job.id}`"
+            :disabled="!!job.cancelRequestedAt || cancelling.has(job.id)"
+            @click="cancelJob(job.id)"
           >
-            {{ job.cancelRequestedAt ? 'Cancelling…' : 'Cancel' }}
+            {{
+              job.cancelRequestedAt || cancelling.has(job.id)
+                ? "Cancelling…"
+                : "Cancel job"
+            }}
           </button>
           <div
-            v-if="job.status === 'FAILED'"
+            v-if="job.status === 'FAILED' || job.status === 'CANCELLED'"
             class="ml-auto flex flex-wrap items-center gap-2"
           >
+            <button
+              v-if="!managed && canRestart(job)"
+              type="button"
+              class="btn btn-outline btn-sm"
+              :data-testid="`text-job-restart-${job.id}`"
+              :disabled="textJobStore.submitting"
+              @click="prepareRestart(job)"
+            >
+              Restart…
+            </button>
             <NuxtLink
-              v-if="!managed"
+              v-else-if="!managed && job.status === 'FAILED'"
               to="/admin/text-manager?view=queue"
               class="kr-btn-outline-xs"
             >
@@ -326,6 +350,7 @@
             <button
               type="button"
               class="kr-btn-outline-xs"
+              v-if="job.status === 'FAILED'"
               title="Hide from this view without deleting the job"
               @click="hiddenFailures.add(job.id)"
             >
@@ -362,13 +387,14 @@
           </summary>
           <pre
             class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px]"
-            >{{ job.result.text }}</pre>
+            >{{ job.result.text }}</pre
+          >
           <button
             type="button"
             class="kr-btn-outline-xs mt-1"
             @click="copyResult(job)"
           >
-            {{ copiedId === job.id ? 'Copied' : 'Copy result' }}
+            {{ copiedId === job.id ? "Copied" : "Copy result" }}
           </button>
           <textjob-todo-handoff v-if="job.status === 'DONE'" :job-id="job.id" />
         </details>
@@ -378,86 +404,107 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useUserStore } from '@/stores/userStore'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
+import { useUserStore } from "@/stores/userStore";
 import {
   TEXT_JOB_STATUS_FILTERS,
   useTextJobStore,
   type TextJobStatus,
   type TextJobView,
-} from '@/stores/textJobStore'
+} from "@/stores/textJobStore";
 import {
   TEXT_JOB_CONSOLE_MAX_TOKENS,
   TEXT_JOB_DUE_PRESETS,
-} from '~/utils/textJobDue'
+} from "~/utils/textJobDue";
 
-const props = defineProps<{ managed?: boolean }>()
-const emit = defineEmits<{ reuse: [id: number] }>()
-const userStore = useUserStore()
-const textJobStore = useTextJobStore()
-const managed = computed(() => props.managed)
-const hasMounted = ref(false)
-const composerOpen = ref(false)
-const hiddenFailures = reactive(new Set<number>())
-watch(
-  () => [userStore.user?.id, userStore.isAdmin] as const,
-  () => hiddenFailures.clear(),
-)
-const copiedId = ref<number | null>(null)
-const draftModelKey = ref('')
+const props = defineProps<{ managed?: boolean }>();
+const emit = defineEmits<{ reuse: [id: number] }>();
+const userStore = useUserStore();
+const textJobStore = useTextJobStore();
+const managed = computed(() => props.managed);
+const hasMounted = ref(false);
+const composerOpen = ref(false);
+const composer = ref<HTMLDetailsElement | null>(null);
+const restartSource = ref<number | null>(null);
+const cancelling = reactive(new Set<number>());
+const hiddenFailures = reactive(new Set<number>());
+const copiedId = ref<number | null>(null);
+const draftModelKey = ref("");
 const draft = reactive({
-  prompt: '',
-  system: '',
-  format: 'text' as 'text' | 'json',
+  prompt: "",
+  system: "",
+  format: "text" as "text" | "json",
   maxTokens: 512,
   priority: 0,
   dueMinutes: 60,
-})
-let timer: ReturnType<typeof setInterval> | null = null
+  temperature: null as number | null,
+});
+watch(
+  () => [userStore.user?.id, userStore.isAdmin] as const,
+  () => {
+    hiddenFailures.clear();
+    cancelling.clear();
+    restartSource.value = null;
+    composerOpen.value = false;
+    draft.prompt = "";
+    draft.system = "";
+    draft.temperature = null;
+  },
+  { flush: "sync" },
+);
+let timer: ReturnType<typeof setInterval> | null = null;
 
-const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
-const claimedJobs = computed(() => textJobStore.claimedJobs)
+const lanePaused = computed(() => !!textJobStore.status?.lane?.paused);
+const claimedJobs = computed(() => textJobStore.claimedJobs);
 const listedJobs = computed(() => {
-  const pinned = new Set(claimedJobs.value.map((job) => job.id))
+  const pinned = new Set(claimedJobs.value.map((job) => job.id));
   return textJobStore.jobs.filter(
     (job) =>
       !pinned.has(job.id) &&
-      !(job.status === 'FAILED' && hiddenFailures.has(job.id)),
-  )
-})
+      !(job.status === "FAILED" && hiddenFailures.has(job.id)),
+  );
+});
 const displayedJobs = computed(() => [
   ...claimedJobs.value,
   ...listedJobs.value,
-])
-const worker = computed(() => textJobStore.liveWorkers[0] ?? null)
+]);
+const worker = computed(() => textJobStore.liveWorkers[0] ?? null);
 
 const gpuLabel = computed(() => {
-  if (!worker.value) return 'no text worker'
-  const gpu = worker.value.gpu
-  if (!gpu) return 'worker online'
-  if (gpu.state === 'text') return `text · ${gpu.batchModel ?? 'batch'}`
-  return gpu.state
-})
+  if (!worker.value) return "no text worker";
+  const gpu = worker.value.gpu;
+  if (!gpu) return "worker online";
+  if (gpu.state === "text") return `text · ${gpu.batchModel ?? "batch"}`;
+  return gpu.state;
+});
 const gpuTitle = computed(() => {
   if (!worker.value) {
-    return 'No local text worker has polled in the last 2 minutes (the shared scheduler is off or offline).'
+    return "No local text worker has polled in the last 2 minutes (the shared scheduler is off or offline).";
   }
-  const gpu = worker.value.gpu
-  return `${worker.value.workerId}${gpu?.reason ? ` — ${gpu.reason}` : ''}`
-})
+  const gpu = worker.value.gpu;
+  return `${worker.value.workerId}${gpu?.reason ? ` — ${gpu.reason}` : ""}`;
+});
 const gpuDotClass = computed(() => {
-  const state = worker.value?.gpu?.state
-  if (!worker.value) return 'bg-base-content/30'
-  if (state === 'quarantined') return 'bg-error'
-  if (state === 'hold') return 'bg-warning'
-  if (state === 'text') return 'bg-info'
-  return 'bg-success'
-})
+  const state = worker.value?.gpu?.state;
+  if (!worker.value) return "bg-base-content/30";
+  if (state === "quarantined") return "bg-error";
+  if (state === "hold") return "bg-warning";
+  if (state === "text") return "bg-info";
+  return "bg-success";
+});
 
 const canSubmit = computed(
   () =>
     !textJobStore.submitting &&
-    draftModelKey.value !== '' &&
+    draftModelKey.value !== "" &&
     draft.prompt.trim().length > 0 &&
     Number.isInteger(draft.maxTokens) &&
     draft.maxTokens >= 1 &&
@@ -465,14 +512,15 @@ const canSubmit = computed(
     Number.isInteger(draft.priority) &&
     draft.priority >= -100 &&
     draft.priority <= 100,
-)
+);
 
 async function submit() {
-  if (!canSubmit.value) return
+  if (!canSubmit.value) return;
   const choice = textJobStore.models.find(
     (m) => `${m.provider}:${m.model}` === draftModelKey.value,
-  )
-  if (!choice || !choice.served) return
+  );
+  if (!choice || !choice.served) return;
+  const ownerId = userStore.user?.id;
   const id = await textJobStore.enqueue({
     provider: choice.provider,
     model: choice.model,
@@ -482,98 +530,140 @@ async function submit() {
     maxTokens: draft.maxTokens,
     priority: draft.priority,
     dueMinutes: draft.dueMinutes,
-  })
-  if (id !== null) {
-    draft.prompt = ''
-    if (textJobStore.statusFilter !== 'PENDING') {
-      await textJobStore.setStatusFilter('PENDING')
+    temperature: draft.temperature,
+  });
+  if (id !== null && ownerId === userStore.user?.id && userStore.isAdmin) {
+    restartSource.value = null;
+    draft.temperature = null;
+    draft.prompt = "";
+    if (textJobStore.statusFilter !== "PENDING") {
+      await textJobStore.setStatusFilter("PENDING");
     }
   }
 }
 
+async function cancelJob(id: number) {
+  if (cancelling.has(id)) return;
+  cancelling.add(id);
+  try {
+    await textJobStore.cancel(id);
+  } finally {
+    cancelling.delete(id);
+  }
+}
+
+function canRestart(job: TextJobView) {
+  return (
+    userStore.isAdmin &&
+    job.userId === userStore.user?.id &&
+    job.canRestart === true &&
+    !!job.request
+  );
+}
+
+async function prepareRestart(job: TextJobView) {
+  if (!canRestart(job) || !job.request || textJobStore.submitting) return;
+  const { prompt, system, format, maxTokens, temperature } = job.request;
+  Object.assign(draft, {
+    prompt,
+    system: system ?? "",
+    format,
+    maxTokens,
+    temperature,
+    priority: job.priority,
+    dueMinutes: 60,
+  });
+  draftModelKey.value = `${job.provider}:${job.model}`;
+  restartSource.value = job.id;
+  composerOpen.value = true;
+  await nextTick();
+  composer.value?.scrollIntoView({ block: "nearest" });
+  composer.value?.querySelector("select")?.focus({ preventScroll: true });
+}
+
 function reuse(job: TextJobView) {
-  if (textJobStore.reuseJob(job)) emit('reuse', job.id)
+  if (textJobStore.reuseJob(job)) emit("reuse", job.id);
 }
 
 async function toggleLane() {
   await textJobStore.setLanePaused(
     !lanePaused.value,
-    lanePaused.value ? undefined : 'Paused from the admin text lane',
-  )
+    lanePaused.value ? undefined : "Paused from the admin text lane",
+  );
 }
 
 function formatAge(seconds: number) {
-  if (seconds < 90) return `${seconds}s`
-  if (seconds < 5400) return `${Math.round(seconds / 60)}m`
-  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`
-  return `${Math.round(seconds / 86400)}d`
+  if (seconds < 90) return `${seconds}s`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)}m`;
+  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`;
+  return `${Math.round(seconds / 86400)}d`;
 }
 
 function dueLabel(job: TextJobView) {
-  if (!job.deadlineAt) return ''
-  const seconds = Math.round((Date.parse(job.deadlineAt) - Date.now()) / 1000)
+  if (!job.deadlineAt) return "";
+  const seconds = Math.round((Date.parse(job.deadlineAt) - Date.now()) / 1000);
   return seconds >= 0
     ? `due in ${formatAge(seconds)}`
-    : `due ${formatAge(-seconds)} ago`
+    : `due ${formatAge(-seconds)} ago`;
 }
 
 function dueClass(job: TextJobView) {
-  if (!job.deadlineAt || job.status === 'DONE') return 'text-base-content/55'
-  const seconds = (Date.parse(job.deadlineAt) - Date.now()) / 1000
-  return seconds < 600 ? 'font-semibold text-warning' : 'text-base-content/55'
+  if (!job.deadlineAt || job.status === "DONE") return "text-base-content/55";
+  const seconds = (Date.parse(job.deadlineAt) - Date.now()) / 1000;
+  return seconds < 600 ? "font-semibold text-warning" : "text-base-content/55";
 }
 
 function statusBadge(status: TextJobStatus) {
   return {
-    PENDING: 'badge-ghost',
-    CLAIMED: 'badge-info',
-    DONE: 'badge-success',
-    FAILED: 'badge-error',
-    CANCELLED: 'badge-neutral',
-  }[status]
+    PENDING: "badge-ghost",
+    CLAIMED: "badge-info",
+    DONE: "badge-success",
+    FAILED: "badge-error",
+    CANCELLED: "badge-neutral",
+  }[status];
 }
 
 function resultMeta(job: TextJobView) {
-  const parts: string[] = []
-  const tokens = job.result?.usage?.completionTokens
-  if (typeof tokens === 'number') parts.push(`${tokens} tokens`)
-  if (typeof job.result?.durationMs === 'number') {
-    parts.push(`${(job.result.durationMs / 1000).toFixed(1)}s`)
+  const parts: string[] = [];
+  const tokens = job.result?.usage?.completionTokens;
+  if (typeof tokens === "number") parts.push(`${tokens} tokens`);
+  if (typeof job.result?.durationMs === "number") {
+    parts.push(`${(job.result.durationMs / 1000).toFixed(1)}s`);
   }
-  if (job.result?.finishReason) parts.push(job.result.finishReason)
-  return parts.join(' · ')
+  if (job.result?.finishReason) parts.push(job.result.finishReason);
+  return parts.join(" · ");
 }
 
 async function copyResult(job: TextJobView) {
-  if (!job.result?.text) return
+  if (!job.result?.text) return;
   try {
-    await navigator.clipboard.writeText(job.result.text)
-    copiedId.value = job.id
+    await navigator.clipboard.writeText(job.result.text);
+    copiedId.value = job.id;
     setTimeout(() => {
-      if (copiedId.value === job.id) copiedId.value = null
-    }, 1500)
+      if (copiedId.value === job.id) copiedId.value = null;
+    }, 1500);
   } catch {
     textJobStore.error =
-      'Clipboard unavailable; select the result text instead.'
+      "Clipboard unavailable; select the result text instead.";
   }
 }
 
 onMounted(async () => {
-  hasMounted.value = true
-  if (!userStore.isAdmin) return
-  await Promise.all([textJobStore.refresh(), textJobStore.fetchModels()])
-  const first = textJobStore.servedModels[0]
+  hasMounted.value = true;
+  if (!userStore.isAdmin) return;
+  await Promise.all([textJobStore.refresh(), textJobStore.fetchModels()]);
+  const first = textJobStore.servedModels[0];
   if (first && !draftModelKey.value)
-    draftModelKey.value = `${first.provider}:${first.model}`
+    draftModelKey.value = `${first.provider}:${first.model}`;
   timer = setInterval(() => {
-    if (document.visibilityState === 'visible')
-      void textJobStore.refresh({ quiet: true })
-  }, 10_000)
-})
+    if (document.visibilityState === "visible")
+      void textJobStore.refresh({ quiet: true });
+  }, 10_000);
+});
 
 onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
-})
+  if (timer) clearInterval(timer);
+});
 </script>
 
 <style scoped>

@@ -139,6 +139,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const avatarNotice = ref('')
   const dealing = ref<EncounterKind | null>(null)
   let browseGeneration = 0
+  let partnerGeneration = 0
   const active = ref<ThreadDetail | null>(null)
   const pendingTexts = ref<ChatFriendMessage[]>([])
   const loading = ref(false)
@@ -218,11 +219,19 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   })
 
   async function fetchControl() {
-    if (!allowed.value) return
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    if (!allowed.value || !account) return
     const response = await performFetch<{
       enabled: boolean
       canSwitch: boolean
     }>('/api/chat-threads/control', { cache: 'no-store' })
+    if (
+      account !== user.user?.id ||
+      visit !== threadSessionGeneration ||
+      !allowed.value
+    )
+      return
     if (!response.success || !response.data) {
       error.value = response.message || 'Could not reach Chat Friend.'
       return
@@ -279,7 +288,13 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   async function fetchPartners(search = partnerSearch.value) {
-    if (!allowed.value) return
+    const account = user.user?.id
+    if (!allowed.value || !account) return
+    const request = ++partnerGeneration
+    const current = () =>
+      request === partnerGeneration &&
+      account === user.user?.id &&
+      allowed.value
     partnerSearch.value = search
     loadingPartners.value = true
     try {
@@ -290,6 +305,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         presets: ChatPartnerCard[]
         characters: ChatPartnerCard[]
       }>('/api/chat-threads/partners' + query, { cache: 'no-store' })
+      if (!current()) return
       if (!response.success || !response.data) {
         error.value = response.message || 'Could not load chat partners.'
         return
@@ -298,7 +314,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       if (!search.trim()) presets.value = response.data.presets
       characters.value = response.data.characters
     } finally {
-      loadingPartners.value = false
+      if (current()) loadingPartners.value = false
     }
   }
 
@@ -399,7 +415,14 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     input: FreshPartnerInput,
     drawAvatar: boolean,
   ): Promise<boolean> {
-    if (savingFresh.value) return false
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    const request = openGeneration
+    const current = () =>
+      account === user.user?.id &&
+      visit === threadSessionGeneration &&
+      allowed.value
+    if (savingFresh.value || !account || !allowed.value) return false
     savingFresh.value = true
     error.value = ''
     avatarNotice.value = ''
@@ -408,17 +431,19 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         '/api/chat-threads/partners',
         { method: 'POST', body: JSON.stringify(input) },
       )
+      if (!current() || request !== openGeneration) return false
       if (!response.success || !response.data) {
         error.value = response.message || 'Could not save the new partner.'
         return false
       }
       const card = response.data.partner
       await openPartner(card)
+      if (!current() || active.value?.partner.key !== card.key) return false
       if (drawAvatar && input.look)
         await requestAvatar(card.id, input.look, card.name, card.isMature)
       return true
     } finally {
-      savingFresh.value = false
+      if (current()) savingFresh.value = false
     }
   }
 
@@ -610,6 +635,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   async function openPartner(partner: ChatPartnerCard) {
+    const account = user.user?.id
+    if (!allowed.value || !account) return
+    const request = ++openGeneration
     error.value = ''
     const response = await performFetch<{ threadId: number }>(
       '/api/chat-threads',
@@ -621,6 +649,12 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         }),
       },
     )
+    if (
+      request !== openGeneration ||
+      account !== user.user?.id ||
+      !allowed.value
+    )
+      return
     if (!response.success || !response.data) {
       error.value = response.message || 'Could not open the chat.'
       return
@@ -839,6 +873,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     () => {
       threadListGeneration++
       threadSessionGeneration++
+      partnerGeneration++
+      loadingPartners.value = false
+      savingFresh.value = false
+      enabled.value = false
+      canSwitch.value = false
       threadListLoading.value = false
       threadListError.value = ''
       resetBrowse()

@@ -68,8 +68,11 @@
         />
       </label>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+        <p v-if="loading" class="p-3 text-sm" role="status">
+          Loading partners…
+        </p>
         <p
-          v-if="!chat.browseResults.length && !chat.browsing"
+          v-else-if="!cards.length"
           class="p-3 text-sm text-base-content/60"
         >
           Nobody matches yet.
@@ -78,7 +81,7 @@
           class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-2"
         >
           <button
-            v-for="card in chat.browseResults"
+            v-for="card in cards"
             :key="card.key"
             type="button"
             class="flex flex-col items-center gap-1 rounded-2xl p-1 hover:bg-base-300"
@@ -104,7 +107,7 @@
         </div>
       </div>
       <nav
-        v-if="chat.browsePage > 1 || chat.browseHasNext"
+        v-if="pane !== 'presets' && (chat.browsePage > 1 || chat.browseHasNext)"
         class="flex shrink-0 items-center justify-between gap-2"
         aria-label="Partner pages"
       >
@@ -227,6 +230,7 @@ import {
   FRESH_NAME_MAX,
   FRESH_PERSONALITY_MAX,
   FRESH_TALK_MAX,
+  filterChatPresets,
   type ChatCompanionMode,
   type ChatPartnerSource,
 } from '@/utils/chatFriendPartners'
@@ -240,14 +244,16 @@ const props = defineProps<{
   mode: ChatCompanionMode
   companionName: string
   embedded?: boolean
+  includePresets?: boolean
   namedScope?: { projectSlug: string | null; projectName: string | null } | null
 }>()
 
 const emit = defineEmits<{ close: []; opened: [] }>()
 
-type Pane = ChatPartnerSource | 'fresh'
+type Pane = ChatPartnerSource | 'fresh' | 'presets'
 
 const tabs: { key: Pane; label: string; single: string }[] = [
+  { key: 'presets', label: 'Presets', single: 'a preset' },
   { key: 'character', label: 'Characters', single: 'a Character' },
   { key: 'bot', label: 'Bots', single: 'a bot' },
   { key: 'narrator', label: 'Narrators', single: 'a narrator' },
@@ -259,11 +265,15 @@ const namedTitle = ref('')
 const creatingNamed = ref(false)
 const validTitle = computed(() => parseChatThreadTitle(namedTitle.value))
 const visibleTabs = computed(() =>
-  props.namedScope ? tabs.filter((tab) => tab.key !== 'fresh') : tabs,
+  tabs.filter(
+    (tab) =>
+      (tab.key !== 'presets' || props.includePresets) &&
+      (tab.key !== 'fresh' || !props.namedScope),
+  ),
 )
 let namedAttempt: { selection: string; requestId: string } | null = null
 let mounted = true
-const pane = ref<Pane>('character')
+const pane = ref<Pane>(props.includePresets ? 'presets' : 'character')
 const search = ref('')
 const drawAvatar = ref(true)
 const fresh = reactive({
@@ -286,8 +296,22 @@ const activeTab = computed(
   () => tabs.find((tab) => tab.key === pane.value) ?? tabs[0]!,
 )
 
+const cards = computed(() =>
+  pane.value === 'presets'
+    ? filterChatPresets(chat.presets, search.value, props.mode)
+    : chat.browseResults,
+)
+const loading = computed(() =>
+  pane.value === 'presets' ? chat.loadingPartners : chat.browsing,
+)
+
 function load(page = 1) {
   if (pane.value === 'fresh') return
+  if (pane.value === 'presets') {
+    if (!chat.presets.length && !chat.loadingPartners)
+      void chat.fetchPartners('')
+    return
+  }
   void chat.browsePartners(pane.value, search.value, props.mode, page)
 }
 

@@ -1,5 +1,14 @@
 <template>
   <div class="kr-scroll min-h-0 flex-1" data-testid="chat-friend-drawer-list">
+    <nuxt-link
+      v-if="user.isAdmin"
+      :to="CHAT_DOCK_FULL_PAGE"
+      class="btn btn-primary btn-sm mb-2 w-full"
+      @click="dock.close()"
+    >
+      <icon name="kind-icon:expand" class="size-4" />
+      Serendipity command center
+    </nuxt-link>
     <button
       v-if="!dock.sections.host && dock.hostPreset"
       type="button"
@@ -78,8 +87,26 @@
       </ul>
     </template>
 
+    <template v-if="older.length">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm mt-2 w-full"
+        :aria-expanded="showOlder"
+        @click="showOlder = !showOlder"
+      >
+        {{ showOlder ? 'Hide older conversations' : 'All conversations' }}
+      </button>
+      <ul v-if="showOlder" class="flex flex-col gap-1">
+        <li v-for="row in older" :key="row.id">
+          <chat-friend-dock-row :row="row" />
+        </li>
+      </ul>
+    </template>
+    <p v-if="chat.threadListError" role="alert" class="p-2 text-sm text-error">
+      {{ chat.threadListError }}
+    </p>
     <div
-      v-if="!chat.threads.length"
+      v-if="!chat.threads.length && !chat.threadListLoading"
       class="flex flex-col items-center gap-2 p-6 text-center text-sm text-base-content/60"
     >
       <p>No chats yet.</p>
@@ -96,9 +123,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useUserStore } from '@/stores/userStore'
+import { CHAT_DOCK_FULL_PAGE, olderDockThreads } from '@/utils/chatFriendDock'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 
 const dock = useChatFriendDockStore()
 const chat = useChatFriendStore()
+const user = useUserStore()
+const showOlder = ref(false)
+const older = computed(() => olderDockThreads(chat.threads))
 </script>

@@ -22,6 +22,14 @@
         }}</span>
       </span>
       <span
+        v-if="row.title || row.project"
+        class="block truncate text-xs text-base-content/60"
+      >
+        {{ row.title ? row.partner.name : '' }}
+        {{ row.title && row.project ? ' · ' : '' }}
+        {{ row.project?.title }}
+      </span>
+      <span
         class="block truncate text-xs"
         :class="
           row.activity === 'typing' ? 'text-primary' : 'text-base-content/60'

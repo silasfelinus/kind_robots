@@ -5,7 +5,7 @@
 // chats, a new-chat picker) and switching between favorites. Texting itself
 // stays in chatFriendStore; this store opens threads through it and keeps a
 // light badge check running while the button is on screen.
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
@@ -41,6 +41,7 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   const started = ref(false)
   const unreadTotal = ref(0)
   const lastThreadId = ref<number | null>(null)
+  let contextGeneration = 0
   let waiting = false
   let signature = ''
   let pollTimer: ReturnType<typeof setTimeout> | null = null
@@ -68,16 +69,28 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   const caption = computed(() => buttonCaption(buttonPartner.value))
   const badge = computed(() => badgeText(unreadTotal.value))
 
+  watch(
+    () => chat.active?.thread.id,
+    (id) => {
+      if (!open.value || !id) return
+      pane.value = 'home'
+      rememberThread(id)
+    },
+  )
+
   function readLastThread() {
     if (!import.meta.client) return
-    const stored = Number(localStorage.getItem(LAST_THREAD_KEY))
+    const stored = Number(
+      localStorage.getItem(LAST_THREAD_KEY + ':' + user.user?.id),
+    )
     lastThreadId.value =
       Number.isSafeInteger(stored) && stored > 0 ? stored : null
   }
 
   function rememberThread(id: number) {
     lastThreadId.value = id
-    if (import.meta.client) localStorage.setItem(LAST_THREAD_KEY, String(id))
+    if (import.meta.client && user.user?.id)
+      localStorage.setItem(LAST_THREAD_KEY + ':' + user.user.id, String(id))
   }
 
   function stopPolling() {
@@ -98,11 +111,20 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   }
 
   async function checkUnread() {
-    if (!chat.allowed) return
+    const account = user.user?.id
+    const generation = contextGeneration
+    if (!chat.allowed || !account) return
     const response = await performFetch<UnreadCheck>(
       '/api/chat-threads/unread',
       { cache: 'no-store' },
     )
+    if (
+      generation !== contextGeneration ||
+      account !== user.user?.id ||
+      !chat.allowed ||
+      !started.value
+    )
+      return
     if (response.success && response.data) {
       chat.enabled = response.data.enabled
       unreadTotal.value = response.data.unreadTotal
@@ -114,15 +136,16 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
         if (open.value || chat.threads.length) await chat.fetchThreads()
       }
     }
-    schedulePoll()
+    if (generation === contextGeneration) schedulePoll()
   }
 
   async function start() {
     if (started.value || !chat.allowed) return
     started.value = true
     readLastThread()
+    const generation = contextGeneration
     await chat.fetchControl()
-    await checkUnread()
+    if (generation === contextGeneration) await checkUnread()
   }
 
   function stop() {
@@ -156,9 +179,10 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   }
 
   async function openThread(id: number) {
-    rememberThread(id)
     pane.value = 'home'
+    const generation = contextGeneration
     await chat.openThread(id)
+    if (generation !== contextGeneration) return
     unreadTotal.value = chat.threads.reduce(
       (sum, row) => sum + row.unreadCount,
       0,
@@ -172,7 +196,6 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   async function openPartner(card: ChatPartnerCard) {
     pane.value = 'home'
     await chat.openPartner(card)
-    if (chat.active) rememberThread(chat.active.thread.id)
   }
 
   function back() {
@@ -183,7 +206,7 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   function showPicker() {
     if (chat.active) chat.closeThread()
     pane.value = 'new'
-    if (!chat.presets.length && !chat.characters.length)
+    if (!chat.presets.length && !chat.loadingPartners)
       void chat.fetchPartners('')
   }
 
@@ -222,6 +245,27 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
       await chat.fetchThreads()
     }
   }
+
+  watch(
+    () => [
+      user.user?.id,
+      chat.allowed,
+      user.isAdmin,
+      user.showMature,
+      user.isMaturityRestricted,
+    ],
+    () => {
+      contextGeneration++
+      close()
+      stop()
+      unreadTotal.value = 0
+      lastThreadId.value = null
+      signature = ''
+      waiting = false
+      if (import.meta.client && chat.allowed) void start()
+    },
+    { flush: 'sync' },
+  )
 
   return {
     open,

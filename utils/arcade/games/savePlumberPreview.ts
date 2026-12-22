@@ -647,10 +647,46 @@ const LANTERN_STALL_STOCK = [
   label: string
   price: number
 }[]
+/** 8-s The Last Tap Room (GEN2-WORLDS.md World 8): Teo's notes line its walls. */
+const TAP_ROOM_NODE = '8-s'
+const TAP_ROOM_STOCK = [
+  { item: 'bottled-storm', label: 'Bottled Storm vial', price: 20 },
+  { item: 'plumb-bob', label: 'Plumb Bob', price: 15 },
+  { item: 'spare-heart', label: 'Spare Heart', price: 15 },
+] as const satisfies readonly {
+  item: PlumberTool
+  label: string
+  price: number
+}[]
+const TEO_FIRST_NOTE = 'If you can read this, the last tap still runs. Come up!'
+/** One more of Teo's notes for each Bypass Valve she has found, by node. */
+const TEO_VALVE_NOTES: Readonly<Record<string, string>> = {
+  '1-3': 'Behind the waterfall! I fitted that valve on my first job.',
+  '1-h': 'You found my back stair. Mind the third step.',
+  '2-h': 'I aimed that lamp up. Rivers like a light to follow.',
+  '3-2': 'Roots hide a valve well. A lantern finds it better.',
+  '3-3': 'The blue firefly knew the way. She always did.',
+  '4-h': 'That mirror had a draught. Mirrors should not have draughts.',
+  '5-2': 'Above the top sail! I lost a good hat up there.',
+  '6-2': 'Nobody else thought to relight the dead pipe.',
+  '6-h': 'One wall kept quiet. Quiet walls are hiding something.',
+  '7-3': 'You paid no one and took the drain. I am so proud.',
+  '8-h': 'Her service lift! I left that frame a bit loose for you.',
+  'sky-2': 'Under the lowest cloud, where no curator would stoop.',
+  'sky-4': 'Three crystals, one gust. Best shot in the whole sky.',
+}
 const toolLabel = (tool: PlumberTool): string =>
-  [...CHANDLER_STOCK, ...PRIZE_BOOTH_STOCK, ...LANTERN_STALL_STOCK].find(
-    (offer) => offer.item === tool,
-  )?.label ?? tool.replaceAll('-', ' ')
+  [
+    ...CHANDLER_STOCK,
+    ...PRIZE_BOOTH_STOCK,
+    ...LANTERN_STALL_STOCK,
+    ...TAP_ROOM_STOCK,
+  ].find((offer) => offer.item === tool)?.label ?? tool.replaceAll('-', ' ')
+const LADY_SPIGOT_LINES = [
+  'A tidy bar is a wet one, darling. I was wrong.',
+  'I pour now. The rivers may go where they like.',
+  'Teo left his notes up. I dust around them.',
+] as const
 const UMBRELLA_DRAGON_LINES = [
   'I keep the rain off the lanterns now.',
   'Every rib is mended. Trade you a dry night.',
@@ -1996,11 +2032,14 @@ export class PlumberRun implements ArcadeGameInstance {
   private heartCapacity = HEARTS
   shopCursor = 0
   shopNotice = ''
+  /** The note of Teo's she is reading in the Last Tap Room. */
+  tapNote = 0
   get shopkeeper() {
     if (this.prizeBooth)
       return this.prizeHost ? 'The Tick-Tock Duchess' : 'Ticket Barker'
     if (this.lanternStall)
       return this.stallHost ? 'The Umbrella Dragon' : 'Lantern Keeper'
+    if (this.tapRoom) return this.tapHost ? 'Lady Spigot' : 'Tapkeeper'
     return this.done.has('2-castle') ? 'Captain Barnaclejack' : 'Chandler'
   }
   /** She stands at the Prize Booth rather than the Chandler's Shop. */
@@ -2012,6 +2051,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
   get shopStock() {
     if (this.prizeBooth) return PRIZE_BOOTH_STOCK
+    if (this.tapRoom) return TAP_ROOM_STOCK
     return this.lanternStall ? LANTERN_STALL_STOCK : CHANDLER_STOCK
   }
   /** After 7-castle the repaired Umbrella Dragon keeps the Lantern Stall. */
@@ -2022,6 +2062,25 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.stallHost) return ''
     const market = worldMap(7).nodes.filter((node) => this.done.has(node.id))
     return UMBRELLA_DRAGON_LINES[market.length % UMBRELLA_DRAGON_LINES.length]!
+  }
+  get tapRoom(): boolean {
+    return this.mapNodeId === TAP_ROOM_NODE
+  }
+  /** After 8-castle Lady Spigot pours at the Last Tap Room. */
+  get tapHost(): boolean {
+    return this.tapRoom && this.done.has('8-castle')
+  }
+  get tapHostLine(): string {
+    if (!this.tapHost) return ''
+    const citadel = worldMap(8).nodes.filter((node) => this.done.has(node.id))
+    return LADY_SPIGOT_LINES[citadel.length % LADY_SPIGOT_LINES.length]!
+  }
+  /** Teo's notes on the Tap Room walls: his first, then one per Bypass Valve. */
+  get teoNotes(): string[] {
+    const found = Object.keys(TEO_VALVE_NOTES).filter((id) =>
+      this.secrets.has(id),
+    )
+    return [TEO_FIRST_NOTE, ...found.map((id) => TEO_VALVE_NOTES[id]!)]
   }
   /** After 4-castle the repaired Tick-Tock Duchess keeps the Prize Booth. */
   get prizeHost(): boolean {
@@ -3351,9 +3410,11 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       node.id === '2-s' ||
       node.id === PRIZE_BOOTH_NODE ||
-      node.id === LANTERN_STALL_NODE
+      node.id === LANTERN_STALL_NODE ||
+      node.id === TAP_ROOM_NODE
     ) {
       this.shopCursor = 0
+      this.tapNote = this.teoNotes.length - 1
       this.shopNotice = ''
       this.sound.play('level')
       this.setMode('shop')
@@ -3416,6 +3477,13 @@ export class PlumberRun implements ArcadeGameInstance {
       const delta = keys.pressed.up ? count - 1 : 1
       this.shopCursor = (this.shopCursor + delta) % count
       this.shopNotice = ''
+      this.sound.play('blip')
+      return
+    }
+    if (this.tapRoom && (keys.pressed.left || keys.pressed.right)) {
+      const count = this.teoNotes.length
+      const delta = keys.pressed.left ? count - 1 : 1
+      this.tapNote = (this.tapNote + delta) % count
       this.sound.play('blip')
       return
     }
@@ -17508,10 +17576,17 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fill()
     const booth = this.prizeBooth
     const stall = this.lanternStall
+    const tap = this.tapRoom
     const money = booth ? 'tickets' : 'tokens'
     this.text(
       g,
-      booth ? 'PRIZE BOOTH' : stall ? 'LANTERN STALL' : "CHANDLER'S SHOP",
+      booth
+        ? 'PRIZE BOOTH'
+        : stall
+          ? 'LANTERN STALL'
+          : tap
+            ? 'THE LAST TAP ROOM'
+            : "CHANDLER'S SHOP",
       W / 2,
       32,
       20,
@@ -17527,6 +17602,8 @@ export class PlumberRun implements ArcadeGameInstance {
     )
     if (this.prizeHost) this.renderPrizeHost(g)
     if (this.stallHost) this.renderStallHost(g)
+    if (this.tapHost) this.renderTapHost(g)
+    if (tap) this.renderTeoNotes(g)
     for (const [i, offer] of this.shopStock.entries()) {
       const y = 80 + i * 31
       const selected = i === this.shopCursor
@@ -17553,17 +17630,58 @@ export class PlumberRun implements ArcadeGameInstance {
       ? this.toolRoll[0]
         ? `X trades your ${toolLabel(this.toolRoll[0])}.`
         : 'Pay tokens, or bring an item to trade.'
-      : 'Use purchases on the map.'
-    this.text(g, this.shopNotice || idle, W / 2, 220, 11)
+      : this.tapHost
+        ? `SPIGOT: ${this.tapHostLine}`
+        : 'Use purchases on the map.'
+    this.text(g, this.shopNotice || idle, W / 2, tap ? 226 : 220, 11)
     this.text(
       g,
       stall
         ? 'UP / DOWN  SELECT   A  BUY   X  TRADE   B  LEAVE'
-        : 'UP / DOWN  SELECT    A  BUY    B  LEAVE',
+        : tap
+          ? 'UP / DOWN  SELECT   A  BUY   LEFT / RIGHT  NOTES   B  LEAVE'
+          : 'UP / DOWN  SELECT    A  BUY    B  LEAVE',
       W / 2,
       246,
       11,
     )
+  }
+
+  /** Teo's notes, a slip of paper each: the one she is reading is lit. */
+  private renderTeoNotes(g: CanvasRenderingContext2D) {
+    const notes = this.teoNotes
+    const total = Object.keys(TEO_VALVE_NOTES).length + 1
+    const left = W / 2 - ((total - 1) * 18) / 2
+    for (let i = 0; i < total; i++) {
+      const pinned = i < notes.length
+      g.save()
+      g.translate(left + i * 18, 185)
+      g.rotate(((i % 3) - 1) * 0.12)
+      g.globalAlpha = pinned ? 1 : 0.18
+      g.fillStyle = i === this.tapNote ? '#ffd98a' : '#fff4dc'
+      g.fillRect(-6, -7, 12, 14)
+      if (pinned) {
+        g.fillStyle = '#6b8a94'
+        for (const y of [-3, 0, 3]) g.fillRect(-4, y, 8, 1)
+      }
+      g.restore()
+    }
+    const words = notes[this.tapNote] ?? TEO_FIRST_NOTE
+    this.read(g, `TEO: ${words}`, W / 2, 207, 11, '#ffd98a', W - 48)
+  }
+
+  private renderTapHost(g: CanvasRenderingContext2D) {
+    const x = W - 52
+    const floor = 64
+    const name = 'Lady Spigot'
+    const drawn = drawSprite(g, bossAnimation(name).still, x, floor, 40, {
+      flipX: bossStillFlipX(name, -1),
+    })
+    if (drawn) return
+    g.fillStyle = '#c99a4a'
+    g.fillRect(x - 5, floor - 26, 10, 26)
+    g.fillRect(x - 14, floor - 32, 28, 6)
+    g.fillRect(x - 18, floor - 26, 13, 5)
   }
 
   private renderStallHost(g: CanvasRenderingContext2D) {

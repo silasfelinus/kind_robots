@@ -300,7 +300,8 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     node?.id === PROSPECTORS_CABIN_NODE ||
     node?.id === '2-s' ||
     node?.id === '4-s' ||
-    node?.id === '7-s'
+    node?.id === '7-s' ||
+    node?.id === '8-s'
   )
 }
 

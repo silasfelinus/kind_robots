@@ -3,9 +3,29 @@
     class="kr-panel-tint-compact flex min-h-0 flex-1 flex-col gap-3"
     data-testid="serendipity-media"
   >
-    <div class="flex shrink-0 items-center justify-between gap-2">
-      <h2 class="font-bold">Private media library</h2>
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
       <button
+        v-if="media.galleryLibrary"
+        type="button"
+        class="btn btn-ghost btn-xs"
+        :disabled="media.galleryLoading && !media.galleryTiles.length"
+        @click="media.galleryUp()"
+      >
+        Back
+      </button>
+      <h2 class="min-w-0 flex-1 truncate font-bold">
+        {{ media.galleryLibrary?.label || 'Private media library' }}
+      </h2>
+      <button
+        v-if="media.galleryLibrary"
+        type="button"
+        class="btn btn-ghost btn-xs"
+        @click="media.closeGallery()"
+      >
+        All libraries
+      </button>
+      <button
+        v-else
         type="button"
         class="btn btn-ghost btn-xs"
         :disabled="media.loading || !media.available"
@@ -18,275 +38,375 @@
       The shared Holodeck media service has not been configured.
     </p>
     <template v-else>
-      <form
-        class="flex shrink-0 flex-wrap items-end gap-2"
-        @submit.prevent="media.search()"
-      >
-        <label class="min-w-32 flex-1 text-xs">
-          Library
-          <select
-            v-model="media.libraryId"
-            class="select select-sm mt-1 w-full"
-            :disabled="media.loading"
-          >
-            <option value="" disabled>Choose library</option>
-            <option
-              v-for="library in media.libraries"
-              :key="library.id"
-              :value="library.id"
-            >
-              {{ library.label }}
-            </option>
-          </select>
-        </label>
-        <label class="text-xs">
-          Media type
-          <select
-            v-model="media.kind"
-            class="select select-sm mt-1 w-full"
-            :disabled="media.loading"
-          >
-            <option value="">All types</option>
-            <option value="audio">Music / audio</option>
-            <option value="video">Movies / video</option>
-            <option value="image">Artwork / images</option>
-            <option value="model">3D models</option>
-            <option value="document">Books / comics / documents</option>
-          </select>
-        </label>
-        <label class="text-xs">
-          Browse
-          <select
-            v-model="media.groupBy"
-            class="select select-sm mt-1 w-full"
-            :disabled="media.loading"
-          >
-            <option value="">Search media</option>
-            <option value="folder">Folders</option>
-            <option v-if="media.canGroup" value="artist">Artists</option>
-            <option v-if="media.canGroup" value="album">Albums</option>
-          </select>
-        </label>
-        <label
-          v-if="!media.groupBy || media.activeGroup || media.folderFiles"
-          class="min-w-32 flex-1 text-xs"
-        >
-          Track, artist, album or filename
-          <input
-            v-model="media.query"
-            class="kr-input-sm mt-1 w-full"
-            maxlength="120"
-            :disabled="media.loading"
-            placeholder="Search media or music tags"
-          />
-        </label>
-        <button
-          type="submit"
-          class="btn btn-primary btn-sm"
-          :disabled="
-            media.loading ||
-            !media.libraryId ||
-            (!media.groupBy && !media.query.trim())
-          "
-        >
-          {{
-            media.groupBy && !media.activeGroup && !media.folderFiles
-              ? 'Browse'
-              : 'Search'
-          }}
-        </button>
-      </form>
-      <div
-        v-if="media.groupBy === 'folder' && media.activeFolder"
-        class="flex shrink-0 flex-wrap items-center gap-2"
-      >
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs"
-          :disabled="media.loading"
-          @click="media.upFolder()"
-        >
-          Back
-        </button>
-        <span class="min-w-0 truncate font-semibold">{{
-          media.activeFolder.name
-        }}</span>
-        <button
-          v-if="media.folderListing"
-          type="button"
-          class="btn btn-primary btn-xs"
-          :disabled="media.loading"
-          @click="media.showFolderFiles()"
-        >
-          Show files
-        </button>
-      </div>
-      <div v-if="media.activeGroup" class="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs"
-          :disabled="media.loading"
-          @click="media.backToGroups()"
-        >
-          Back to {{ media.groupBy === 'artist' ? 'artists' : 'albums' }}
-        </button>
-        <span class="min-w-0 truncate font-semibold">{{
-          media.activeGroup.name
-        }}</span>
-      </div>
-      <p v-if="media.loading" role="status" class="text-sm">
+      <p v-if="media.loading" role="status" class="shrink-0 text-sm">
         Checking the private catalog…
       </p>
-      <p v-else-if="media.error" role="alert" class="text-sm text-error">
+      <p
+        v-else-if="media.error"
+        role="alert"
+        class="shrink-0 text-sm text-error"
+      >
         {{ media.error }}
       </p>
-      <p v-else-if="media.notice" role="status" class="text-sm">
+      <p v-else-if="media.notice" role="status" class="shrink-0 text-sm">
         {{ media.notice }}
       </p>
-      <p v-else-if="media.loaded && !media.libraries.length" class="text-sm">
-        No authorized libraries are available.
-      </p>
-      <p
-        v-else-if="
-          media.searched &&
-          !media.items.length &&
-          !media.groups.length &&
-          !media.folders.length
-        "
-        class="text-sm"
+      <div
+        v-if="media.items.length && !media.galleryLibrary"
+        class="flex shrink-0 flex-wrap gap-2"
+        aria-label="Matches"
       >
-        {{
-          media.folderListing
-            ? 'No subfolders.'
-            : media.groupBy && !media.activeGroup && !media.folderFiles
-              ? 'No tagged music groups.'
-              : 'No matching files.'
-        }}
-      </p>
-      <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
-        <button
-          v-for="folder in media.folders"
-          :key="folder.id"
-          type="button"
-          class="flex w-full items-center justify-between rounded-xl border border-base-300 bg-base-100 p-3 text-left"
-          :disabled="media.loading"
-          @click="media.openFolder(folder.id)"
-        >
-          <span class="min-w-0 break-words font-medium">{{ folder.name }}</span
-          ><span class="text-xs">Open folder</span>
-        </button>
-        <button
-          v-for="group in media.groups"
-          :key="group.id"
-          type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-xl border border-base-300 bg-base-100 p-3 text-left"
-          :disabled="media.loading"
-          @click="media.openGroup(group.id)"
-        >
-          <span class="min-w-0 break-words font-medium">{{ group.name }}</span>
-          <span class="shrink-0 text-xs">{{ group.count }} tracks</span>
-        </button>
         <button
           v-for="item in media.items"
           :key="item.id"
           type="button"
-          class="flex w-full items-center gap-3 rounded-xl border border-base-300 p-3 text-left"
+          class="btn btn-sm"
           :class="
-            media.selection?.itemId === item.id
-              ? 'border-primary bg-primary/10'
-              : 'bg-base-100'
-          "
-          :aria-pressed="media.selection?.itemId === item.id"
-          :aria-label="
-            (item.kind === 'document' ? 'Open ' : 'Play ') +
-            (item.metadata?.title || item.name)
+            media.selection?.itemId === item.id ? 'btn-primary' : 'btn-ghost'
           "
           @click="media.play(item.id)"
         >
-          <span
-            class="rounded-lg bg-base-200 px-2 py-3 text-xs font-semibold uppercase"
-            >{{ item.document ? item.document.format : item.kind }}</span
-          >
-          <span class="min-w-0 flex-1 text-sm">
-            <span class="block break-words font-medium">{{
-              item.metadata?.title || item.name
-            }}</span>
-            <span
-              v-if="item.metadata?.artist || item.metadata?.album"
-              class="kr-text-dim-xs block break-words"
-            >
-              {{
-                [item.metadata.artist, item.metadata.album]
-                  .filter(Boolean)
-                  .join(' · ')
-              }}
-            </span>
-            <span v-if="item.document?.pages" class="kr-text-dim-xs block">
-              {{ item.document.pages }} pages
-            </span>
-            <span
-              v-if="item.metadata?.title && item.metadata.title !== item.name"
-              class="kr-text-dim-xs block break-words"
-              >{{ item.name }}</span
-            >
-          </span>
+          {{ item.metadata?.title || item.name }}
         </button>
       </div>
       <div
-        v-if="
-          media.total ||
-          (media.folderListing &&
-            media.searched &&
-            (media.offset || media.nextOffset !== null))
-        "
-        class="flex shrink-0 flex-wrap items-center gap-2 text-xs"
+        v-if="!media.galleryLibrary"
+        class="kr-scroll min-h-0 flex-1 overflow-y-auto"
       >
-        <button
-          class="btn btn-ghost btn-xs"
-          type="button"
-          :disabled="media.loading || !media.offset"
-          @click="media.search(Math.max(0, media.offset - 40))"
-        >
-          Previous
-        </button>
-        <span
-          >{{ media.offset + 1 }}–{{
-            media.offset +
-            media.items.length +
-            media.groups.length +
-            media.folders.length
-          }}
-          <template v-if="!media.folderListing"
-            >of {{ media.total }}</template
-          ></span
-        >
-        <button
-          class="btn btn-ghost btn-xs"
-          type="button"
-          :disabled="media.loading || media.nextOffset === null"
-          @click="media.search(media.nextOffset ?? 0)"
-        >
-          Next
-        </button>
+        <p v-if="media.loaded && !media.libraries.length" class="text-sm">
+          No authorized libraries are available.
+        </p>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+          <button
+            v-for="library in media.libraries"
+            :key="library.id"
+            type="button"
+            class="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-2xl border border-base-300 bg-base-300 text-left"
+            :aria-label="'Open ' + library.label"
+            @click="media.openLibrary(library.id)"
+          >
+            <img
+              v-if="media.libraryPicture(library)"
+              :src="media.libraryPicture(library)"
+              alt=""
+              class="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-105"
+            />
+            <span class="relative bg-base-100/80 px-3 py-2 backdrop-blur-sm">
+              <span class="block truncate font-semibold">{{
+                library.label
+              }}</span>
+              <span class="kr-text-dim-xs block">
+                {{ categoryLabels[library.category] }}
+                <template v-if="(media.libraryCounts[library.id] ?? -1) >= 0">
+                  · {{ media.libraryCounts[library.id] }}
+                </template>
+              </span>
+            </span>
+          </button>
+        </div>
       </div>
-      <p class="kr-text-dim-xs shrink-0">
-        {{
-          media.selection
-            ? 'Opened in the private media stage above. Only you can see it.'
-            : 'Tap a file to play or open it. Nothing plays automatically.'
-        }}
-      </p>
+      <template v-else>
+        <form
+          class="flex shrink-0 flex-wrap items-center gap-2"
+          @submit.prevent="media.searchGallery()"
+        >
+          <nav
+            v-if="media.galleryTrail.length > 1 && !media.gallerySearched"
+            class="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-xs"
+            aria-label="Folders"
+          >
+            <template
+              v-for="(crumb, index) in media.galleryTrail"
+              :key="crumb.id"
+            >
+              <span v-if="index" aria-hidden="true">›</span>
+              <button
+                type="button"
+                class="link-hover max-w-40 truncate"
+                :disabled="index === media.galleryTrail.length - 1"
+                @click="media.openGalleryFolder(crumb.id)"
+              >
+                {{ index ? crumb.name : media.galleryLibrary.label }}
+              </button>
+            </template>
+          </nav>
+          <span v-else class="flex-1" />
+          <input
+            v-model="media.galleryQuery"
+            class="kr-input-sm w-48"
+            maxlength="120"
+            placeholder="Search this library"
+            aria-label="Search this library"
+          />
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm"
+            :disabled="!media.galleryQuery.trim()"
+          >
+            Search
+          </button>
+        </form>
+        <p
+          v-if="media.galleryError"
+          role="alert"
+          class="shrink-0 text-sm text-error"
+        >
+          {{ media.galleryError }}
+        </p>
+        <div
+          ref="scroller"
+          class="kr-scroll min-h-0 flex-1 overflow-y-auto"
+          data-testid="serendipity-media-gallery"
+        >
+          <p
+            v-if="
+              !media.galleryLoading &&
+              !media.galleryError &&
+              !media.galleryTiles.length
+            "
+            class="text-sm"
+          >
+            {{
+              media.gallerySearched ? 'No matches here.' : 'Nothing here yet.'
+            }}
+          </p>
+          <div class="grid gap-3" :class="gridClass">
+            <button
+              v-for="(tile, index) in media.galleryTiles"
+              :key="tile.type + tile.id"
+              :ref="(element) => watchTile(element, index)"
+              type="button"
+              class="group flex flex-col gap-1 rounded-2xl text-left"
+              :aria-label="actionWord(tile) + tileTitle(tile)"
+              :aria-pressed="
+                tile.type === 'item' && media.selection?.itemId === tile.id
+              "
+              @click="
+                tile.type === 'folder'
+                  ? media.openGalleryFolder(tile.id)
+                  : media.playTile(tile.id)
+              "
+            >
+              <span
+                class="relative block w-full overflow-hidden rounded-xl border bg-base-300"
+                :class="[
+                  aspectClass,
+                  tile.type === 'item' && media.selection?.itemId === tile.id
+                    ? 'border-primary'
+                    : 'border-base-300',
+                ]"
+              >
+                <img
+                  v-if="picture(tile)"
+                  :src="picture(tile)"
+                  alt=""
+                  class="absolute inset-0 h-full w-full transition-transform group-hover:scale-105"
+                  :class="fits(tile) ? 'object-contain p-2' : 'object-cover'"
+                />
+                <span
+                  v-else
+                  class="kr-text-dim-xs absolute inset-0 flex items-center justify-center p-3 text-center font-semibold uppercase"
+                >
+                  {{ placeholder(tile) }}
+                </span>
+                <span
+                  v-if="tile.type === 'folder'"
+                  class="badge badge-sm absolute bottom-2 right-2"
+                  >{{ tile.count }}</span
+                >
+              </span>
+              <span class="line-clamp-2 break-words text-sm font-medium">{{
+                tileTitle(tile)
+              }}</span>
+              <span
+                v-if="subtitle(tile)"
+                class="kr-text-dim-xs line-clamp-1 break-words"
+                >{{ subtitle(tile) }}</span
+              >
+            </button>
+          </div>
+          <div ref="sentinel" class="h-10" aria-hidden="true" />
+          <p v-if="media.galleryLoading" role="status" class="text-sm">
+            Loading pictures…
+          </p>
+        </div>
+      </template>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
 import { useSerendipityMediaStore } from '@/stores/serendipityMediaStore'
+import type {
+  GalleryTile,
+  MediaCategory,
+} from '@/utils/serendipityMediaDiscovery'
 
 const media = useSerendipityMediaStore()
+const scroller = ref<HTMLElement | null>(null)
+const sentinel = ref<HTMLElement | null>(null)
+const tileElements = new Map<number, Element>()
+let tileObserver: IntersectionObserver | null = null
+let moreObserver: IntersectionObserver | null = null
+
+const categoryLabels: Record<MediaCategory, string> = {
+  movies: 'Movies',
+  tv: 'TV',
+  comics: 'Comics',
+  models: '3D assets',
+  music: 'Music',
+  photos: 'Photos',
+  videos: 'Videos',
+  folders: 'My folders',
+  mature: 'Mature',
+}
+const kindLabels: Record<string, string> = {
+  audio: 'Music',
+  video: 'Video',
+  image: 'Picture',
+  model: '3D model',
+  document: 'Document',
+}
+
+const aspectClass = computed(() =>
+  media.galleryShape === 'poster'
+    ? 'aspect-[2/3]'
+    : media.galleryShape === 'wide'
+      ? 'aspect-video'
+      : 'aspect-square',
+)
+const gridClass = computed(() =>
+  media.galleryShape === 'wide'
+    ? 'grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]'
+    : 'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]',
+)
+
+function tileTitle(tile: GalleryTile) {
+  return tile.type === 'folder' ? tile.name : tile.title
+}
+
+function actionWord(tile: GalleryTile) {
+  if (tile.type === 'folder') return 'Open '
+  return tile.item.kind === 'document' || tile.item.kind === 'model'
+    ? 'Open '
+    : 'Play '
+}
+
+function picture(tile: GalleryTile) {
+  return media.galleryLibrary
+    ? media.artUrl(media.galleryLibrary.id, tile.art)
+    : ''
+}
+
+function fits(tile: GalleryTile) {
+  return (
+    (tile.type === 'item' && tile.item.kind === 'model') ||
+    tile.art?.source === 'model'
+  )
+}
+
+function placeholder(tile: GalleryTile) {
+  if (tile.type === 'folder') return tile.name
+  if (tile.item.document) return tile.item.document.format
+  return kindLabels[tile.item.kind] ?? 'File'
+}
+
+function subtitle(tile: GalleryTile) {
+  if (tile.type === 'folder')
+    return tile.count === 1 ? '1 item' : tile.count + ' items'
+  const metadata = tile.item.metadata
+  if (metadata?.artist || metadata?.album)
+    return [metadata.artist, metadata.album].filter(Boolean).join(' · ')
+  if (tile.item.document?.pages) return tile.item.document.pages + ' pages'
+  return ''
+}
+
+function watchTile(
+  target: Element | ComponentPublicInstance | null,
+  index: number,
+) {
+  const previous = tileElements.get(index)
+  if (previous && previous !== target) tileObserver?.unobserve(previous)
+  if (!(target instanceof HTMLElement)) {
+    tileElements.delete(index)
+    return
+  }
+  if (previous === target) return
+  target.dataset.tileIndex = String(index)
+  tileElements.set(index, target)
+  tileObserver?.observe(target)
+}
+
+function startObservers() {
+  tileObserver?.disconnect()
+  moreObserver?.disconnect()
+  if (!scroller.value) return
+  tileObserver = new IntersectionObserver(
+    (entries) => {
+      const library = media.galleryLibrary
+      if (!library) return
+      for (const entry of entries) {
+        const tile =
+          media.galleryTiles[
+            Number((entry.target as HTMLElement).dataset.tileIndex)
+          ]
+        if (!tile?.art) continue
+        if (entry.isIntersecting) media.wantArt(library.id, tile.art)
+        else media.forgetArt(library.id, tile.art)
+      }
+    },
+    { root: scroller.value, rootMargin: '400px 0px' },
+  )
+  for (const element of tileElements.values()) tileObserver.observe(element)
+  moreObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) media.moreGallery()
+    },
+    { root: scroller.value, rootMargin: '800px 0px' },
+  )
+  if (sentinel.value) moreObserver.observe(sentinel.value)
+}
+
+watch(scroller, startObservers, { flush: 'post' })
+watch(
+  () => [media.galleryTrail.at(-1)?.id, media.gallerySearched],
+  () => {
+    if (scroller.value) scroller.value.scrollTop = 0
+  },
+  { flush: 'post' },
+)
+watch(
+  () => media.galleryTiles.length,
+  () => {
+    if (sentinel.value && moreObserver) {
+      moreObserver.unobserve(sentinel.value)
+      moreObserver.observe(sentinel.value)
+    }
+  },
+  { flush: 'post' },
+)
+watch(
+  () => media.libraries,
+  (libraries) => {
+    for (const library of libraries) media.wantLibraryArt(library)
+  },
+)
+
 onMounted(() => {
   if (!media.loaded && !media.loading) void media.loadLibraries()
+  else for (const library of media.libraries) media.wantLibraryArt(library)
 })
-onBeforeUnmount(() => media.clear())
+onBeforeUnmount(() => {
+  tileObserver?.disconnect()
+  moreObserver?.disconnect()
+  media.clear()
+})
 </script>

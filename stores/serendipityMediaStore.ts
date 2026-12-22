@@ -1,9 +1,20 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityMediaPlayerStore } from '@/stores/serendipityMediaPlayerStore'
 import {
+  MESH_THUMBNAIL_AUTO_BYTES,
+  renderMeshThumbnail,
+} from '@/utils/holodeck/meshThumbnail'
+import { readRanges } from '@/utils/serendipityMediaReader'
+import {
+  GALLERY_PAGE_SIZE,
   MEDIA_PAGE_SIZE,
+  parseGalleryCover,
+  parseGalleryPage,
+  type GalleryArt,
+  type GalleryCrumb,
+  type GalleryTile,
   hasMediaControlCharacters,
   parseMediaLibraries,
   parseMediaPage,
@@ -118,6 +129,8 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     error.value = ''
     notice.value = ''
     clearResults()
+    closeGallery()
+    clearArt()
   }
 
   function begin() {
@@ -179,9 +192,10 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     }
   }
 
-  async function loadLibraries(intent?: MediaDiscovery) {
+  async function loadLibraries(intent?: MediaDiscovery, browse = true) {
     if (!import.meta.client || !origin || !actor()) return
     clearResults()
+    closeGallery()
     const turn = begin()
     if (!turn.expected) return
     loading.value = true
@@ -215,6 +229,15 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     } finally {
       if (turn.current()) loading.value = false
     }
+    if (!intent || !browse || !loaded.value) return
+    if (!libraryId.value) {
+      notice.value =
+        'Choose a library, then search it for ' + intent.query + '.'
+      return
+    }
+    openLibrary(libraryId.value)
+    galleryQuery.value = intent.query
+    searchGallery()
   }
 
   async function search(page?: number) {
@@ -463,7 +486,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
   }
 
   async function findAndPlay(intent: MediaDiscovery) {
-    await loadLibraries(intent)
+    await loadLibraries(intent, false)
     if (!loaded.value) return
     if (!libraryId.value) {
       notice.value = 'Choose a library and search, then pick what to play.'
@@ -475,6 +498,434 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
       play(items.value[0]!.id)
     else if (!items.value.length) notice.value = 'Nothing matched that request.'
     else notice.value = 'Several files match. Pick the one to play.'
+  }
+
+  const galleryLibrary = ref<MediaLibrary | null>(null)
+  const galleryTrail = ref<GalleryCrumb[]>([])
+  const galleryFolderId = ref('')
+  const galleryQuery = ref('')
+  const gallerySearched = ref('')
+  const galleryTiles = ref<GalleryTile[]>([])
+  const galleryTotal = ref(0)
+  const galleryShape = ref<'poster' | 'wide' | 'square'>('square')
+  const galleryLoading = ref(false)
+  const galleryError = ref('')
+  const libraryCounts = ref<Record<string, number>>({})
+  const art = shallowRef<Record<string, string>>({})
+  const artCovers = shallowRef<Record<string, GalleryArt>>({})
+  let galleryRevision = ''
+  let galleryController: AbortController | null = null
+  let galleryGeneration = 0
+  const galleryMore = computed(
+    () =>
+      !!galleryLibrary.value &&
+      !galleryError.value &&
+      galleryTiles.value.length < galleryTotal.value,
+  )
+
+  function galleryTurn() {
+    galleryController?.abort()
+    const abort = new AbortController()
+    galleryController = abort
+    const version = ++galleryGeneration
+    const expected = actor()
+    return {
+      expected,
+      abort,
+      current: () => {
+        const now = actor()
+        return (
+          version === galleryGeneration &&
+          !abort.signal.aborted &&
+          !!expected &&
+          now?.id === expected.id &&
+          now.token === expected.token
+        )
+      },
+    }
+  }
+
+  async function loadGallery(append: boolean) {
+    const library = galleryLibrary.value
+    if (!library || !origin || (append && galleryLoading.value)) return
+    const offset = append ? galleryTiles.value.length : 0
+    const turn = galleryTurn()
+    if (!turn.expected) return
+    galleryLoading.value = true
+    galleryError.value = ''
+    if (!append) {
+      galleryTiles.value = []
+      galleryTotal.value = 0
+      galleryRevision = ''
+    }
+    const params = new URLSearchParams({
+      offset: String(offset),
+      limit: String(GALLERY_PAGE_SIZE),
+    })
+    if (galleryFolderId.value) params.set('folderId', galleryFolderId.value)
+    if (gallerySearched.value) params.set('query', gallerySearched.value)
+    if (append && galleryRevision) params.set('revision', galleryRevision)
+    try {
+      const raw = await request(
+        '/media/libraries/' + library.id + '/gallery?' + params,
+        turn.expected.token,
+        turn.abort.signal,
+      )
+      if (!turn.current()) return
+      const page = parseGalleryPage(
+        raw,
+        library,
+        offset,
+        append ? galleryRevision : undefined,
+      )
+      galleryRevision = page.revision
+      galleryShape.value = page.shape
+      galleryTrail.value = page.trail
+      galleryFolderId.value = page.folder.id
+      galleryTotal.value = page.total
+      const seen = new Set(
+        galleryTiles.value.map((tile) => tile.type + tile.id),
+      )
+      galleryTiles.value = [
+        ...galleryTiles.value,
+        ...page.tiles.filter((tile) => !seen.has(tile.type + tile.id)),
+      ]
+    } catch (err) {
+      if (!turn.current()) return
+      if (
+        append &&
+        err instanceof Error &&
+        err.message === 'Library changed; search again.'
+      ) {
+        galleryLoading.value = false
+        return loadGallery(false)
+      }
+      galleryError.value =
+        'This library could not be shown. Access may have changed.'
+    } finally {
+      if (turn.current()) galleryLoading.value = false
+    }
+  }
+
+  function openLibrary(id: string) {
+    const library = libraries.value.find((entry) => entry.id === id)
+    if (!library || !actor()) return
+    galleryLibrary.value = library
+    galleryFolderId.value = ''
+    galleryTrail.value = []
+    galleryQuery.value = ''
+    gallerySearched.value = ''
+    void loadGallery(false)
+  }
+
+  function openGalleryFolder(id: string) {
+    if (!galleryLibrary.value || galleryLoading.value) return
+    galleryFolderId.value = id
+    galleryQuery.value = ''
+    gallerySearched.value = ''
+    void loadGallery(false)
+  }
+
+  function galleryUp() {
+    if (!galleryLibrary.value) return
+    if (gallerySearched.value) {
+      galleryQuery.value = ''
+      gallerySearched.value = ''
+      void loadGallery(false)
+      return
+    }
+    const parent = galleryTrail.value.at(-2)
+    if (!parent) {
+      closeGallery()
+      return
+    }
+    openGalleryFolder(parent.id)
+  }
+
+  function searchGallery() {
+    const term = galleryQuery.value.trim()
+    if (
+      !galleryLibrary.value ||
+      term.length > 120 ||
+      hasMediaControlCharacters(term)
+    )
+      return
+    gallerySearched.value = term
+    void loadGallery(false)
+  }
+
+  function moreGallery() {
+    if (galleryMore.value && !galleryLoading.value) void loadGallery(true)
+  }
+
+  function closeGallery() {
+    galleryGeneration++
+    galleryController?.abort()
+    galleryController = null
+    galleryLibrary.value = null
+    galleryTiles.value = []
+    galleryTrail.value = []
+    galleryFolderId.value = ''
+    galleryQuery.value = ''
+    gallerySearched.value = ''
+    galleryTotal.value = 0
+    galleryLoading.value = false
+    galleryError.value = ''
+    galleryRevision = ''
+  }
+
+  function playTile(id: string) {
+    const library = galleryLibrary.value
+    if (!library || !actor()) return
+    const peers = galleryTiles.value.flatMap((tile) =>
+      tile.type === 'item' ? [tile.item] : [],
+    )
+    const chosen = peers.find((item) => item.id === id)
+    if (!chosen) return
+    const tile = galleryTiles.value.find(
+      (entry) => entry.type === 'item' && entry.id === id,
+    )
+    selection.value = { libraryId: library.id, itemId: id }
+    player.play(library.id, peers, id, tile ? artUrl(library.id, tile.art) : '')
+  }
+
+  const artOrder: string[] = []
+  const artQueue: { key: string; load: () => Promise<Blob | undefined> }[] = []
+  const artWanted = new Set<string>()
+  const artMissing = new Set<string>()
+  const artRunning = new Set<string>()
+  let artActive = 0
+  let artEpoch = 0
+  let modelLine: Promise<unknown> = Promise.resolve()
+
+  function artKey(libraryId: string, value?: GalleryArt) {
+    if (!value) return ''
+    return (
+      libraryId +
+      ':' +
+      value.source +
+      ':' +
+      (value.source === 'poster' ? value.of + ':' : '') +
+      value.id
+    )
+  }
+
+  function artUrl(libraryId: string, value?: GalleryArt) {
+    return art.value[artKey(libraryId, value)] ?? ''
+  }
+
+  async function picture(path: string, token: string, limit: number) {
+    if (!origin) return undefined
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await fetch(new URL(path, origin), {
+        headers: { Authorization: 'Bearer ' + token },
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(30_000),
+      })
+      if (response.status === 503 && attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 900 * (attempt + 1)))
+        continue
+      }
+      if (
+        !response.ok ||
+        !/^image\/(?:jpeg|png|webp|gif|avif)$/.test(
+          response.headers.get('content-type') ?? '',
+        )
+      )
+        return undefined
+      const blob = await response.blob()
+      return blob.size > 0 && blob.size <= limit ? blob : undefined
+    }
+    return undefined
+  }
+
+  async function modelPicture(
+    libraryId: string,
+    value: Extract<GalleryArt, { source: 'model' }>,
+    token: string,
+  ) {
+    if (
+      !origin ||
+      !/\.glb$/i.test(value.name) ||
+      value.bytes > MESH_THUMBNAIL_AUTO_BYTES
+    )
+      return undefined
+    const turn = modelLine.then(async () => {
+      const bytes = await readRanges(
+        async (start, end) => {
+          const response = await fetch(
+            new URL(
+              '/media/libraries/' +
+                libraryId +
+                '/items/' +
+                value.id +
+                '/content',
+              origin,
+            ),
+            {
+              headers: {
+                Authorization: 'Bearer ' + token,
+                Range: 'bytes=' + start + '-' + end,
+              },
+              credentials: 'omit',
+              cache: 'no-store',
+              redirect: 'error',
+              signal: AbortSignal.timeout(30_000),
+            },
+          )
+          if (response.status !== 206 && response.status !== 200)
+            throw new Error('Model unavailable')
+          return new Uint8Array(await response.arrayBuffer())
+        },
+        0,
+        value.bytes - 1,
+      )
+      return renderMeshThumbnail(bytes.buffer as ArrayBuffer)
+    })
+    modelLine = turn.catch(() => undefined)
+    return turn
+  }
+
+  function keepArt(key: string, blob: Blob) {
+    while (artOrder.length >= 600) {
+      const oldest = artOrder.shift()!
+      const url = art.value[oldest]
+      if (url) URL.revokeObjectURL(url)
+      art.value = Object.fromEntries(
+        Object.entries(art.value).filter(([name]) => name !== oldest),
+      )
+    }
+    artOrder.push(key)
+    art.value = { ...art.value, [key]: URL.createObjectURL(blob) }
+  }
+
+  function pumpArt() {
+    while (artActive < 6 && artQueue.length) {
+      const job = artQueue.pop()!
+      if (
+        art.value[job.key] ||
+        artRunning.has(job.key) ||
+        !artWanted.has(job.key)
+      )
+        continue
+      artActive++
+      artRunning.add(job.key)
+      const epoch = artEpoch
+      void job
+        .load()
+        .catch(() => undefined)
+        .then((blob) => {
+          if (epoch !== artEpoch) return
+          if (blob) keepArt(job.key, blob)
+          else artMissing.add(job.key)
+        })
+        .finally(() => {
+          artActive--
+          artRunning.delete(job.key)
+          pumpArt()
+        })
+    }
+  }
+
+  function wantArt(libraryId: string, value?: GalleryArt) {
+    const key = artKey(libraryId, value)
+    const account = actor()
+    if (!key || !value || !account || art.value[key] || artMissing.has(key))
+      return
+    artWanted.add(key)
+    const base = '/media/libraries/' + libraryId
+    artQueue.push({
+      key,
+      load: async () => {
+        if (value.source === 'model')
+          return modelPicture(libraryId, value, account.token)
+        if (value.source === 'poster')
+          return picture(
+            base + '/' + value.of + '/' + value.id + '/poster',
+            account.token,
+            2 * 1024 * 1024,
+          )
+        return (
+          (await picture(
+            base + '/items/' + value.id + '/card',
+            account.token,
+            2 * 1024 * 1024,
+          )) ??
+          picture(
+            base + '/items/' + value.id + '/content',
+            account.token,
+            4 * 1024 * 1024,
+          )
+        )
+      },
+    })
+    queueMicrotask(pumpArt)
+  }
+
+  function wantLibraryArt(library: MediaLibrary) {
+    const key = 'category:' + library.category
+    const account = actor()
+    if (!account || !origin) return
+    if (!art.value[key] && !artMissing.has(key)) {
+      artWanted.add(key)
+      artQueue.push({
+        key,
+        load: () =>
+          picture(
+            '/media/categories/' + library.category + '/picture',
+            account.token,
+            8 * 1024 * 1024,
+          ),
+      })
+    }
+    if (libraryCounts.value[library.id] === undefined) {
+      libraryCounts.value = { ...libraryCounts.value, [library.id]: -1 }
+      void request(
+        '/media/libraries/' + library.id + '/cover',
+        account.token,
+        AbortSignal.timeout(30_000),
+      )
+        .then((raw) => {
+          if (actor()?.id !== account.id) return
+          const cover = parseGalleryCover(raw)
+          libraryCounts.value = {
+            ...libraryCounts.value,
+            [library.id]: cover.count,
+          }
+          if (cover.art) {
+            artCovers.value = { ...artCovers.value, [library.id]: cover.art }
+            wantArt(library.id, cover.art)
+          }
+        })
+        .catch(() => {})
+    }
+    queueMicrotask(pumpArt)
+  }
+
+  function libraryPicture(library: MediaLibrary) {
+    return (
+      art.value['category:' + library.category] ||
+      artUrl(library.id, artCovers.value[library.id])
+    )
+  }
+
+  function forgetArt(libraryId: string, value?: GalleryArt) {
+    artWanted.delete(artKey(libraryId, value))
+  }
+
+  function clearArt() {
+    artEpoch++
+    for (const url of Object.values(art.value)) URL.revokeObjectURL(url)
+    art.value = {}
+    artCovers.value = {}
+    libraryCounts.value = {}
+    artOrder.length = 0
+    artQueue.length = 0
+    artWanted.clear()
+    artMissing.clear()
+    artRunning.clear()
   }
 
   watch(
@@ -531,6 +982,29 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     offset,
     nextOffset,
     notice,
+    galleryLibrary,
+    galleryTrail,
+    galleryQuery,
+    gallerySearched,
+    galleryTiles,
+    galleryTotal,
+    galleryShape,
+    galleryLoading,
+    galleryError,
+    galleryMore,
+    libraryCounts,
+    openLibrary,
+    openGalleryFolder,
+    galleryUp,
+    searchGallery,
+    moreGallery,
+    closeGallery,
+    playTile,
+    artUrl,
+    wantArt,
+    forgetArt,
+    wantLibraryArt,
+    libraryPicture,
     loadLibraries,
     search,
     play,

@@ -85,11 +85,21 @@
           @timeupdate="played = ($event.target as HTMLVideoElement).currentTime"
         />
         <img
-          v-else-if="player.view === 'image' || player.view === 'comic'"
+          v-else-if="
+            player.view === 'image' ||
+            player.view === 'comic' ||
+            (player.view === 'model' && player.sourceMode === 'picture')
+          "
           :src="player.sourceUrl"
           :alt="title"
           class="h-full max-h-full w-full object-contain"
           @load="player.view === 'image' && player.scheduleSlide()"
+        />
+        <HolodeckMeshStage
+          v-else-if="player.view === 'model'"
+          :key="player.sourceUrl"
+          :src="player.sourceUrl"
+          :label="title"
         />
         <iframe
           v-else-if="player.view === 'pdf'"
@@ -222,6 +232,7 @@ const labels: Record<string, string> = {
   comic: 'Comic',
   epub: 'Book',
   text: 'Text',
+  model: '3D model',
   unsupported: 'File',
 }
 const label = computed(() => labels[player.view ?? ''] ?? 'Media')

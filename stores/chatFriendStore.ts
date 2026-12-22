@@ -140,6 +140,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const dealing = ref<EncounterKind | null>(null)
   let browseGeneration = 0
   let partnerGeneration = 0
+  let partnerOpenGeneration = 0
   const active = ref<ThreadDetail | null>(null)
   const pendingTexts = ref<ChatFriendMessage[]>([])
   const loading = ref(false)
@@ -417,7 +418,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   ): Promise<boolean> {
     const account = user.user?.id
     const visit = threadSessionGeneration
-    const request = openGeneration
+    const request = partnerOpenGeneration
     const current = () =>
       account === user.user?.id &&
       visit === threadSessionGeneration &&
@@ -431,7 +432,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         '/api/chat-threads/partners',
         { method: 'POST', body: JSON.stringify(input) },
       )
-      if (!current() || request !== openGeneration) return false
+      if (!current() || request !== partnerOpenGeneration) return false
       if (!response.success || !response.data) {
         error.value = response.message || 'Could not save the new partner.'
         return false
@@ -546,6 +547,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   async function openThread(id: number) {
+    partnerOpenGeneration++
     const generation = ++openGeneration
     stopPolling()
     pendingTexts.value = []
@@ -637,7 +639,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   async function openPartner(partner: ChatPartnerCard) {
     const account = user.user?.id
     if (!allowed.value || !account) return
-    const request = ++openGeneration
+    const request = ++partnerOpenGeneration
     error.value = ''
     const response = await performFetch<{ threadId: number }>(
       '/api/chat-threads',
@@ -650,7 +652,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       },
     )
     if (
-      request !== openGeneration ||
+      request !== partnerOpenGeneration ||
       account !== user.user?.id ||
       !allowed.value
     )
@@ -663,6 +665,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   function closeThread() {
+    partnerOpenGeneration++
     openGeneration++
     stopPolling()
     active.value = null

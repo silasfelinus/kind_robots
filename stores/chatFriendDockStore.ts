@@ -183,6 +183,7 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
     const generation = contextGeneration
     await chat.openThread(id)
     if (generation !== contextGeneration) return
+    if (chat.active?.thread.id === id && !chat.error) rememberThread(id)
     unreadTotal.value = chat.threads.reduce(
       (sum, row) => sum + row.unreadCount,
       0,
@@ -195,7 +196,14 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
 
   async function openPartner(card: ChatPartnerCard) {
     pane.value = 'home'
+    const generation = contextGeneration
     await chat.openPartner(card)
+    if (
+      generation === contextGeneration &&
+      chat.active?.partner.key === card.key &&
+      !chat.error
+    )
+      rememberThread(chat.active.thread.id)
   }
 
   function back() {

@@ -10,13 +10,39 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold">Conversations</h2>
           <button
-            class="btn btn-outline btn-sm"
+            class="btn btn-outline min-h-11"
             type="button"
-            @click="$emit('new-chat')"
+            :disabled="scopeClosed"
+            @click="newConversation"
           >
             New conversation
           </button>
         </div>
+        <label
+          v-if="
+            isAdmin &&
+            (projectOptions.length ||
+              threads.some((thread) => thread.projectLinked))
+          "
+          class="flex flex-col gap-1 text-sm"
+        >
+          Project
+          <select
+            ref="projectChooser"
+            v-model="projectFilter"
+            class="select select-bordered min-h-11 w-full"
+          >
+            <option value="">All conversations</option>
+            <option value="standalone:">Independent</option>
+            <option
+              v-for="project in filterOptions"
+              :key="project.slug"
+              :value="project.slug"
+            >
+              {{ project.name }}
+            </option>
+          </select>
+        </label>
         <label v-if="threads.length > 5" class="text-sm">
           <span class="sr-only">Find an owned conversation</span>
           <input
@@ -38,18 +64,26 @@
         </p>
         <p v-else-if="!visibleThreads.length" class="text-sm">
           {{
-            query.trim()
+            query.trim() || projectFilter
               ? 'No matching conversations.'
               : 'No conversations in this companion mode yet.'
           }}
         </p>
         <ul v-else class="grid gap-2 sm:grid-cols-2">
-          <li v-for="thread in visibleThreads" :key="thread.id" class="min-w-0">
+          <li
+            v-for="thread in visibleThreads"
+            :key="thread.id"
+            class="flex min-w-0 items-center gap-1 rounded-xl border border-base-300 bg-base-200 p-2"
+          >
             <button
-              class="flex min-h-14 w-full items-center gap-2 rounded-xl border border-base-300 bg-base-200 p-2 text-left hover:border-primary focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+              class="flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl p-1 text-left hover:bg-base-300 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
               type="button"
               :disabled="threadOpening"
-              :aria-label="'Open conversation with ' + thread.partner.name"
+              :aria-label="
+                thread.title
+                  ? 'Open ' + thread.title
+                  : 'Open conversation with ' + thread.partner.name
+              "
               @click="$emit('open-thread', thread.id)"
             >
               <chat-friend-avatar
@@ -57,9 +91,20 @@
                 :name="thread.partner.name"
                 size="sm"
               />
-              <span class="min-w-0 flex-1 truncate font-semibold">{{
-                thread.partner.name
-              }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold">{{
+                  thread.title || thread.partner.name
+                }}</span>
+                <span v-if="thread.title" class="block truncate text-xs">{{
+                  thread.partner.name
+                }}</span>
+                <span
+                  v-if="isAdmin && thread.projectLinked"
+                  class="block truncate text-xs"
+                >
+                  {{ thread.project?.title || 'Project unavailable' }}
+                </span>
+              </span>
               <span
                 v-if="thread.unreadCount"
                 class="badge badge-primary badge-sm"
@@ -67,8 +112,74 @@
                 {{ thread.unreadCount }} unread
               </span>
             </button>
+            <button
+              type="button"
+              class="btn btn-ghost min-h-11 min-w-11 shrink-0 px-2"
+              :aria-label="
+                'Edit ' +
+                (thread.title || thread.partner.name + ' conversation')
+              "
+              :disabled="savingThread"
+              @click="editThread(thread)"
+            >
+              Edit
+            </button>
           </li>
         </ul>
+        <form
+          v-if="editing"
+          class="grid gap-2 rounded-xl border border-base-300 p-3"
+          @submit.prevent="saveThread"
+        >
+          <h3 class="font-bold">Edit conversation</h3>
+          <label class="grid gap-1 text-sm">
+            Name
+            <input
+              ref="editTitleInput"
+              v-model="draftTitle"
+              class="input input-bordered min-h-11 w-full"
+              :maxlength="CHAT_THREAD_TITLE_LIMIT"
+              placeholder="Keep current name"
+            />
+          </label>
+          <label v-if="isAdmin" class="grid gap-1 text-sm">
+            Project
+            <select
+              v-model="draftProject"
+              class="select select-bordered min-h-11 w-full"
+            >
+              <option value="keep:">Keep current project</option>
+              <option value="">Independent</option>
+              <option
+                v-for="project in projectOptions"
+                :key="project.slug"
+                :value="project.slug"
+              >
+                {{ project.name }}
+              </option>
+            </select>
+          </label>
+          <p v-if="editError" class="text-sm text-error" role="alert">
+            {{ editError }}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              class="btn btn-primary min-h-11"
+              :disabled="savingThread"
+            >
+              Save
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost min-h-11"
+              :disabled="savingThread"
+              @click="editing = null"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
         <button
           v-if="filteredThreads.length > threadLimit"
           class="btn btn-ghost btn-sm"
@@ -120,6 +231,24 @@
             >
               {{ project.name }}
             </NuxtLink>
+            <div class="flex flex-wrap gap-1">
+              <button
+                type="button"
+                class="btn btn-ghost min-h-11"
+                @click="focusProject(project.slug)"
+              >
+                Conversations
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost min-h-11"
+                @click="
+                  $emit('new-chat', { slug: project.slug, name: project.name })
+                "
+              >
+                New thread
+              </button>
+            </div>
             <ul v-if="project.tasks.length" class="mt-1 space-y-1 text-sm">
               <li
                 v-for="task in project.tasks"
@@ -225,11 +354,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import { useConductorStore } from '@/stores/conductorStore'
-import type { ChatFriendThreadSummary } from '@/stores/chatFriendStore'
-import { activeCommandCenterProjects } from '@/utils/serendipityCommandCenter'
+import {
+  useChatFriendStore,
+  type ChatFriendThreadSummary,
+} from '@/stores/chatFriendStore'
+import {
+  activeCommandCenterProjects,
+  commandCenterProjects,
+} from '@/utils/serendipityCommandCenter'
+import {
+  CHAT_THREAD_TITLE_LIMIT,
+  parseChatThreadTitle,
+} from '@/utils/chatThreadProject'
 
 const props = defineProps<{
   threads: ChatFriendThreadSummary[]
@@ -238,34 +377,136 @@ const props = defineProps<{
   threadError: string
   isAdmin: boolean
 }>()
-defineEmits<{
+const emit = defineEmits<{
   'open-thread': [id: number]
-  'new-chat': []
+  'new-chat': [project: { slug: string; name: string } | null]
   'assign-agent': []
   'plan-project': []
 }>()
 
 const agents = useSerendipityAgentStore()
 const conductor = useConductorStore()
+const friend = useChatFriendStore()
 const query = ref('')
+const projectFilter = ref('')
+const projectChooser = ref<HTMLSelectElement | null>(null)
+const editTitleInput = ref<HTMLInputElement | null>(null)
 const threadLimit = ref(12)
+const editing = ref<ChatFriendThreadSummary | null>(null)
+const draftTitle = ref('')
+const draftProject = ref('keep:')
+const savingThread = ref(false)
+const editError = ref('')
+const projects = computed(() =>
+  props.isAdmin && conductor.data?.projection?.status === 'ready'
+    ? conductor.data.projects
+    : [],
+)
+const projectOptions = computed(() => commandCenterProjects(projects.value))
+const projectCards = computed(() => activeCommandCenterProjects(projects.value))
+const scopeClosed = computed(
+  () =>
+    !!projectFilter.value &&
+    projectFilter.value !== 'standalone:' &&
+    !projectOptions.value.some(({ slug }) => slug === projectFilter.value),
+)
+const filterOptions = computed(() => {
+  const options = new Map(
+    projectOptions.value.map(({ slug, name }) => [slug, { slug, name }]),
+  )
+  for (const thread of props.threads) {
+    if (thread.project && !options.has(thread.project.slug)) {
+      options.set(thread.project.slug, {
+        slug: thread.project.slug,
+        name: thread.project.title,
+      })
+    }
+  }
+  return [...options.values()]
+})
 const filteredThreads = computed(() => {
   const name = query.value.trim().toLowerCase()
-  return name
-    ? props.threads.filter((thread) =>
-        thread.partner.name.toLowerCase().includes(name),
+  const scope = props.isAdmin ? projectFilter.value : ''
+  return props.threads.filter((thread) => {
+    if (scope === 'standalone:' && thread.projectLinked) return false
+    if (scope && scope !== 'standalone:' && thread.project?.slug !== scope)
+      return false
+    return (
+      !name ||
+      [thread.title, thread.partner.name, thread.project?.title].some((value) =>
+        value?.toLowerCase().includes(name),
       )
-    : props.threads
+    )
+  })
 })
 const visibleThreads = computed(() =>
   filteredThreads.value.slice(0, threadLimit.value),
 )
-watch(query, () => {
+watch([query, projectFilter], () => {
   threadLimit.value = 12
 })
-const projectCards = computed(() =>
-  props.isAdmin && conductor.data?.projection?.status === 'ready'
-    ? activeCommandCenterProjects(conductor.data.projects)
-    : [],
+watch(
+  () => props.isAdmin,
+  () => {
+    projectFilter.value = ''
+    editing.value = null
+  },
 )
+
+function focusProject(slug: string) {
+  projectFilter.value = slug
+  query.value = ''
+  void nextTick(() => projectChooser.value?.focus())
+}
+
+function newConversation() {
+  const selected = projectOptions.value.find(
+    (project) => project.slug === projectFilter.value,
+  )
+  emit(
+    'new-chat',
+    selected ? { slug: selected.slug, name: selected.name } : null,
+  )
+}
+
+function editThread(thread: ChatFriendThreadSummary) {
+  editing.value = thread
+  draftTitle.value = thread.title ?? ''
+  draftProject.value = 'keep:'
+  editError.value = ''
+  void nextTick(() => editTitleInput.value?.focus())
+}
+
+async function saveThread() {
+  const target = editing.value
+  if (!target || savingThread.value) return
+  const title = draftTitle.value.trim()
+    ? parseChatThreadTitle(draftTitle.value)
+    : undefined
+  if (title === null) {
+    editError.value = 'Enter a valid conversation name.'
+    return
+  }
+  const projectSlug =
+    props.isAdmin && draftProject.value !== 'keep:'
+      ? draftProject.value || null
+      : undefined
+  if (title === undefined && projectSlug === undefined) {
+    editing.value = null
+    return
+  }
+  editError.value = ''
+  savingThread.value = true
+  try {
+    const saved = await friend.updateThreadMetadata(target.id, {
+      title,
+      projectSlug,
+    })
+    if (editing.value?.id !== target.id) return
+    if (saved) editing.value = null
+    else editError.value = friend.error || 'Could not update the conversation.'
+  } finally {
+    savingThread.value = false
+  }
+}
 </script>

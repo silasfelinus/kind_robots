@@ -14,10 +14,10 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ChatThread
- * Chat Friend texting (chat-friend phase 1). One thread per user and partner,
- * keyed by `partnerKey` ("bot:12" or "character:34") so the pair is unique
- * without a nullable compound key. partnerKind, origin, sender, kind and
- * status are short strings validated by utils/chatFriend.ts. botId and
+ * Chat Friend texting. Direct and encounter keys keep their original identity.
+ * Named conversations use an opaque named: key for independent memory and
+ * have an optional Project association that does not change memory scope.
+ * partnerKind, origin, sender, kind and status are short validated strings. botId and
  * characterId are indexed scalars rather than back-relations on Bot,
  * Character or User, like TextJob.userId.
  * Serendipity encounters (utils/chatFriendEncounter.ts): origin is
@@ -46,6 +46,7 @@ export type ChatThreadAvgAggregateOutputType = {
   favoriteOrder: number | null
   unreadCount: number | null
   openerJobId: number | null
+  projectId: number | null
 }
 
 export type ChatThreadSumAggregateOutputType = {
@@ -56,6 +57,7 @@ export type ChatThreadSumAggregateOutputType = {
   favoriteOrder: number | null
   unreadCount: number | null
   openerJobId: number | null
+  projectId: number | null
 }
 
 export type ChatThreadMinAggregateOutputType = {
@@ -80,6 +82,8 @@ export type ChatThreadMinAggregateOutputType = {
   drift: boolean | null
   driftPending: string | null
   openerJobId: number | null
+  title: string | null
+  projectId: number | null
 }
 
 export type ChatThreadMaxAggregateOutputType = {
@@ -104,6 +108,8 @@ export type ChatThreadMaxAggregateOutputType = {
   drift: boolean | null
   driftPending: string | null
   openerJobId: number | null
+  title: string | null
+  projectId: number | null
 }
 
 export type ChatThreadCountAggregateOutputType = {
@@ -128,6 +134,8 @@ export type ChatThreadCountAggregateOutputType = {
   drift: number
   driftPending: number
   openerJobId: number
+  title: number
+  projectId: number
   _all: number
 }
 
@@ -140,6 +148,7 @@ export type ChatThreadAvgAggregateInputType = {
   favoriteOrder?: true
   unreadCount?: true
   openerJobId?: true
+  projectId?: true
 }
 
 export type ChatThreadSumAggregateInputType = {
@@ -150,6 +159,7 @@ export type ChatThreadSumAggregateInputType = {
   favoriteOrder?: true
   unreadCount?: true
   openerJobId?: true
+  projectId?: true
 }
 
 export type ChatThreadMinAggregateInputType = {
@@ -174,6 +184,8 @@ export type ChatThreadMinAggregateInputType = {
   drift?: true
   driftPending?: true
   openerJobId?: true
+  title?: true
+  projectId?: true
 }
 
 export type ChatThreadMaxAggregateInputType = {
@@ -198,6 +210,8 @@ export type ChatThreadMaxAggregateInputType = {
   drift?: true
   driftPending?: true
   openerJobId?: true
+  title?: true
+  projectId?: true
 }
 
 export type ChatThreadCountAggregateInputType = {
@@ -222,6 +236,8 @@ export type ChatThreadCountAggregateInputType = {
   drift?: true
   driftPending?: true
   openerJobId?: true
+  title?: true
+  projectId?: true
   _all?: true
 }
 
@@ -333,6 +349,8 @@ export type ChatThreadGroupByOutputType = {
   drift: boolean
   driftPending: string | null
   openerJobId: number | null
+  title: string | null
+  projectId: number | null
   _count: ChatThreadCountAggregateOutputType | null
   _avg: ChatThreadAvgAggregateOutputType | null
   _sum: ChatThreadSumAggregateOutputType | null
@@ -380,6 +398,9 @@ export type ChatThreadWhereInput = {
   drift?: Prisma.BoolFilter<"ChatThread"> | boolean
   driftPending?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   openerJobId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  title?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  projectId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   messages?: Prisma.ChatMessageListRelationFilter
 }
 
@@ -405,6 +426,9 @@ export type ChatThreadOrderByWithRelationInput = {
   drift?: Prisma.SortOrder
   driftPending?: Prisma.SortOrderInput | Prisma.SortOrder
   openerJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  Project?: Prisma.ProjectOrderByWithRelationInput
   messages?: Prisma.ChatMessageOrderByRelationAggregateInput
   _relevance?: Prisma.ChatThreadOrderByRelevanceInput
 }
@@ -435,6 +459,9 @@ export type ChatThreadWhereUniqueInput = Prisma.AtLeast<{
   drift?: Prisma.BoolFilter<"ChatThread"> | boolean
   driftPending?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   openerJobId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  title?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  projectId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   messages?: Prisma.ChatMessageListRelationFilter
 }, "id" | "userId_partnerKey">
 
@@ -460,6 +487,8 @@ export type ChatThreadOrderByWithAggregationInput = {
   drift?: Prisma.SortOrder
   driftPending?: Prisma.SortOrderInput | Prisma.SortOrder
   openerJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ChatThreadCountOrderByAggregateInput
   _avg?: Prisma.ChatThreadAvgOrderByAggregateInput
   _max?: Prisma.ChatThreadMaxOrderByAggregateInput
@@ -492,6 +521,8 @@ export type ChatThreadScalarWhereWithAggregatesInput = {
   drift?: Prisma.BoolWithAggregatesFilter<"ChatThread"> | boolean
   driftPending?: Prisma.StringNullableWithAggregatesFilter<"ChatThread"> | string | null
   openerJobId?: Prisma.IntNullableWithAggregatesFilter<"ChatThread"> | number | null
+  title?: Prisma.StringNullableWithAggregatesFilter<"ChatThread"> | string | null
+  projectId?: Prisma.IntNullableWithAggregatesFilter<"ChatThread"> | number | null
 }
 
 export type ChatThreadCreateInput = {
@@ -515,6 +546,8 @@ export type ChatThreadCreateInput = {
   drift?: boolean
   driftPending?: string | null
   openerJobId?: number | null
+  title?: string | null
+  Project?: Prisma.ProjectCreateNestedOneWithoutChatThreadsInput
   messages?: Prisma.ChatMessageCreateNestedManyWithoutThreadInput
 }
 
@@ -540,6 +573,8 @@ export type ChatThreadUncheckedCreateInput = {
   drift?: boolean
   driftPending?: string | null
   openerJobId?: number | null
+  title?: string | null
+  projectId?: number | null
   messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutThreadInput
 }
 
@@ -564,6 +599,8 @@ export type ChatThreadUpdateInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Project?: Prisma.ProjectUpdateOneWithoutChatThreadsNestedInput
   messages?: Prisma.ChatMessageUpdateManyWithoutThreadNestedInput
 }
 
@@ -589,6 +626,8 @@ export type ChatThreadUncheckedUpdateInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutThreadNestedInput
 }
 
@@ -614,6 +653,8 @@ export type ChatThreadCreateManyInput = {
   drift?: boolean
   driftPending?: string | null
   openerJobId?: number | null
+  title?: string | null
+  projectId?: number | null
 }
 
 export type ChatThreadUpdateManyMutationInput = {
@@ -637,6 +678,7 @@ export type ChatThreadUpdateManyMutationInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatThreadUncheckedUpdateManyInput = {
@@ -661,6 +703,8 @@ export type ChatThreadUncheckedUpdateManyInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ChatThreadOrderByRelevanceInput = {
@@ -696,6 +740,8 @@ export type ChatThreadCountOrderByAggregateInput = {
   drift?: Prisma.SortOrder
   driftPending?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type ChatThreadAvgOrderByAggregateInput = {
@@ -706,6 +752,7 @@ export type ChatThreadAvgOrderByAggregateInput = {
   favoriteOrder?: Prisma.SortOrder
   unreadCount?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type ChatThreadMaxOrderByAggregateInput = {
@@ -730,6 +777,8 @@ export type ChatThreadMaxOrderByAggregateInput = {
   drift?: Prisma.SortOrder
   driftPending?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type ChatThreadMinOrderByAggregateInput = {
@@ -754,6 +803,8 @@ export type ChatThreadMinOrderByAggregateInput = {
   drift?: Prisma.SortOrder
   driftPending?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
+  title?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type ChatThreadSumOrderByAggregateInput = {
@@ -764,11 +815,22 @@ export type ChatThreadSumOrderByAggregateInput = {
   favoriteOrder?: Prisma.SortOrder
   unreadCount?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
 }
 
 export type ChatThreadScalarRelationFilter = {
   is?: Prisma.ChatThreadWhereInput
   isNot?: Prisma.ChatThreadWhereInput
+}
+
+export type ChatThreadListRelationFilter = {
+  every?: Prisma.ChatThreadWhereInput
+  some?: Prisma.ChatThreadWhereInput
+  none?: Prisma.ChatThreadWhereInput
+}
+
+export type ChatThreadOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type ChatThreadCreateNestedOneWithoutMessagesInput = {
@@ -783,6 +845,48 @@ export type ChatThreadUpdateOneRequiredWithoutMessagesNestedInput = {
   upsert?: Prisma.ChatThreadUpsertWithoutMessagesInput
   connect?: Prisma.ChatThreadWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChatThreadUpdateToOneWithWhereWithoutMessagesInput, Prisma.ChatThreadUpdateWithoutMessagesInput>, Prisma.ChatThreadUncheckedUpdateWithoutMessagesInput>
+}
+
+export type ChatThreadCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput> | Prisma.ChatThreadCreateWithoutProjectInput[] | Prisma.ChatThreadUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ChatThreadCreateOrConnectWithoutProjectInput | Prisma.ChatThreadCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ChatThreadCreateManyProjectInputEnvelope
+  connect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+}
+
+export type ChatThreadUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput> | Prisma.ChatThreadCreateWithoutProjectInput[] | Prisma.ChatThreadUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ChatThreadCreateOrConnectWithoutProjectInput | Prisma.ChatThreadCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.ChatThreadCreateManyProjectInputEnvelope
+  connect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+}
+
+export type ChatThreadUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput> | Prisma.ChatThreadCreateWithoutProjectInput[] | Prisma.ChatThreadUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ChatThreadCreateOrConnectWithoutProjectInput | Prisma.ChatThreadCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ChatThreadUpsertWithWhereUniqueWithoutProjectInput | Prisma.ChatThreadUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ChatThreadCreateManyProjectInputEnvelope
+  set?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  disconnect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  delete?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  connect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  update?: Prisma.ChatThreadUpdateWithWhereUniqueWithoutProjectInput | Prisma.ChatThreadUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ChatThreadUpdateManyWithWhereWithoutProjectInput | Prisma.ChatThreadUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ChatThreadScalarWhereInput | Prisma.ChatThreadScalarWhereInput[]
+}
+
+export type ChatThreadUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput> | Prisma.ChatThreadCreateWithoutProjectInput[] | Prisma.ChatThreadUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.ChatThreadCreateOrConnectWithoutProjectInput | Prisma.ChatThreadCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.ChatThreadUpsertWithWhereUniqueWithoutProjectInput | Prisma.ChatThreadUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.ChatThreadCreateManyProjectInputEnvelope
+  set?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  disconnect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  delete?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  connect?: Prisma.ChatThreadWhereUniqueInput | Prisma.ChatThreadWhereUniqueInput[]
+  update?: Prisma.ChatThreadUpdateWithWhereUniqueWithoutProjectInput | Prisma.ChatThreadUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.ChatThreadUpdateManyWithWhereWithoutProjectInput | Prisma.ChatThreadUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.ChatThreadScalarWhereInput | Prisma.ChatThreadScalarWhereInput[]
 }
 
 export type ChatThreadCreateWithoutMessagesInput = {
@@ -806,6 +910,8 @@ export type ChatThreadCreateWithoutMessagesInput = {
   drift?: boolean
   driftPending?: string | null
   openerJobId?: number | null
+  title?: string | null
+  Project?: Prisma.ProjectCreateNestedOneWithoutChatThreadsInput
 }
 
 export type ChatThreadUncheckedCreateWithoutMessagesInput = {
@@ -830,6 +936,8 @@ export type ChatThreadUncheckedCreateWithoutMessagesInput = {
   drift?: boolean
   driftPending?: string | null
   openerJobId?: number | null
+  title?: string | null
+  projectId?: number | null
 }
 
 export type ChatThreadCreateOrConnectWithoutMessagesInput = {
@@ -869,6 +977,8 @@ export type ChatThreadUpdateWithoutMessagesInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  Project?: Prisma.ProjectUpdateOneWithoutChatThreadsNestedInput
 }
 
 export type ChatThreadUncheckedUpdateWithoutMessagesInput = {
@@ -893,6 +1003,215 @@ export type ChatThreadUncheckedUpdateWithoutMessagesInput = {
   drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
   driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
+export type ChatThreadCreateWithoutProjectInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: number
+  partnerKey: string
+  partnerKind: string
+  botId?: number | null
+  characterId?: number | null
+  origin?: string
+  scene?: string | null
+  isFavorite?: boolean
+  favoriteOrder?: number | null
+  unreadCount?: number
+  lastMessageAt?: Date | string | null
+  summary?: string | null
+  muteFirstTexts?: boolean
+  callVoice?: string | null
+  passedAt?: Date | string | null
+  drift?: boolean
+  driftPending?: string | null
+  openerJobId?: number | null
+  title?: string | null
+  messages?: Prisma.ChatMessageCreateNestedManyWithoutThreadInput
+}
+
+export type ChatThreadUncheckedCreateWithoutProjectInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: number
+  partnerKey: string
+  partnerKind: string
+  botId?: number | null
+  characterId?: number | null
+  origin?: string
+  scene?: string | null
+  isFavorite?: boolean
+  favoriteOrder?: number | null
+  unreadCount?: number
+  lastMessageAt?: Date | string | null
+  summary?: string | null
+  muteFirstTexts?: boolean
+  callVoice?: string | null
+  passedAt?: Date | string | null
+  drift?: boolean
+  driftPending?: string | null
+  openerJobId?: number | null
+  title?: string | null
+  messages?: Prisma.ChatMessageUncheckedCreateNestedManyWithoutThreadInput
+}
+
+export type ChatThreadCreateOrConnectWithoutProjectInput = {
+  where: Prisma.ChatThreadWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput>
+}
+
+export type ChatThreadCreateManyProjectInputEnvelope = {
+  data: Prisma.ChatThreadCreateManyProjectInput | Prisma.ChatThreadCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type ChatThreadUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ChatThreadWhereUniqueInput
+  update: Prisma.XOR<Prisma.ChatThreadUpdateWithoutProjectInput, Prisma.ChatThreadUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.ChatThreadCreateWithoutProjectInput, Prisma.ChatThreadUncheckedCreateWithoutProjectInput>
+}
+
+export type ChatThreadUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.ChatThreadWhereUniqueInput
+  data: Prisma.XOR<Prisma.ChatThreadUpdateWithoutProjectInput, Prisma.ChatThreadUncheckedUpdateWithoutProjectInput>
+}
+
+export type ChatThreadUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.ChatThreadScalarWhereInput
+  data: Prisma.XOR<Prisma.ChatThreadUpdateManyMutationInput, Prisma.ChatThreadUncheckedUpdateManyWithoutProjectInput>
+}
+
+export type ChatThreadScalarWhereInput = {
+  AND?: Prisma.ChatThreadScalarWhereInput | Prisma.ChatThreadScalarWhereInput[]
+  OR?: Prisma.ChatThreadScalarWhereInput[]
+  NOT?: Prisma.ChatThreadScalarWhereInput | Prisma.ChatThreadScalarWhereInput[]
+  id?: Prisma.IntFilter<"ChatThread"> | number
+  createdAt?: Prisma.DateTimeFilter<"ChatThread"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"ChatThread"> | Date | string
+  userId?: Prisma.IntFilter<"ChatThread"> | number
+  partnerKey?: Prisma.StringFilter<"ChatThread"> | string
+  partnerKind?: Prisma.StringFilter<"ChatThread"> | string
+  botId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  characterId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  origin?: Prisma.StringFilter<"ChatThread"> | string
+  scene?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  isFavorite?: Prisma.BoolFilter<"ChatThread"> | boolean
+  favoriteOrder?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  unreadCount?: Prisma.IntFilter<"ChatThread"> | number
+  lastMessageAt?: Prisma.DateTimeNullableFilter<"ChatThread"> | Date | string | null
+  summary?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  muteFirstTexts?: Prisma.BoolFilter<"ChatThread"> | boolean
+  callVoice?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  passedAt?: Prisma.DateTimeNullableFilter<"ChatThread"> | Date | string | null
+  drift?: Prisma.BoolFilter<"ChatThread"> | boolean
+  driftPending?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  openerJobId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  title?: Prisma.StringNullableFilter<"ChatThread"> | string | null
+  projectId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+}
+
+export type ChatThreadCreateManyProjectInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: number
+  partnerKey: string
+  partnerKind: string
+  botId?: number | null
+  characterId?: number | null
+  origin?: string
+  scene?: string | null
+  isFavorite?: boolean
+  favoriteOrder?: number | null
+  unreadCount?: number
+  lastMessageAt?: Date | string | null
+  summary?: string | null
+  muteFirstTexts?: boolean
+  callVoice?: string | null
+  passedAt?: Date | string | null
+  drift?: boolean
+  driftPending?: string | null
+  openerJobId?: number | null
+  title?: string | null
+}
+
+export type ChatThreadUpdateWithoutProjectInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  partnerKey?: Prisma.StringFieldUpdateOperationsInput | string
+  partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
+  botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  favoriteOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unreadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messages?: Prisma.ChatMessageUpdateManyWithoutThreadNestedInput
+}
+
+export type ChatThreadUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  partnerKey?: Prisma.StringFieldUpdateOperationsInput | string
+  partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
+  botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  favoriteOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unreadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messages?: Prisma.ChatMessageUncheckedUpdateManyWithoutThreadNestedInput
+}
+
+export type ChatThreadUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  partnerKey?: Prisma.StringFieldUpdateOperationsInput | string
+  partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
+  botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  favoriteOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unreadCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  muteFirstTexts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  callVoice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  drift?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  driftPending?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  openerJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -948,6 +1267,9 @@ export type ChatThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   drift?: boolean
   driftPending?: boolean
   openerJobId?: boolean
+  title?: boolean
+  projectId?: boolean
+  Project?: boolean | Prisma.ChatThread$ProjectArgs<ExtArgs>
   messages?: boolean | Prisma.ChatThread$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatThreadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chatThread"]>
@@ -976,10 +1298,13 @@ export type ChatThreadSelectScalar = {
   drift?: boolean
   driftPending?: boolean
   openerJobId?: boolean
+  title?: boolean
+  projectId?: boolean
 }
 
-export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts" | "callVoice" | "passedAt" | "drift" | "driftPending" | "openerJobId", ExtArgs["result"]["chatThread"]>
+export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts" | "callVoice" | "passedAt" | "drift" | "driftPending" | "openerJobId" | "title" | "projectId", ExtArgs["result"]["chatThread"]>
 export type ChatThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  Project?: boolean | Prisma.ChatThread$ProjectArgs<ExtArgs>
   messages?: boolean | Prisma.ChatThread$messagesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatThreadCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -987,6 +1312,7 @@ export type ChatThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalA
 export type $ChatThreadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ChatThread"
   objects: {
+    Project: Prisma.$ProjectPayload<ExtArgs> | null
     messages: Prisma.$ChatMessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1011,6 +1337,8 @@ export type $ChatThreadPayload<ExtArgs extends runtime.Types.Extensions.Internal
     drift: boolean
     driftPending: string | null
     openerJobId: number | null
+    title: string | null
+    projectId: number | null
   }, ExtArgs["result"]["chatThread"]>
   composites: {}
 }
@@ -1351,6 +1679,7 @@ readonly fields: ChatThreadFieldRefs;
  */
 export interface Prisma__ChatThreadClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  Project<T extends Prisma.ChatThread$ProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatThread$ProjectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.ChatThread$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChatThread$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1402,6 +1731,8 @@ export interface ChatThreadFieldRefs {
   readonly drift: Prisma.FieldRef<"ChatThread", 'Boolean'>
   readonly driftPending: Prisma.FieldRef<"ChatThread", 'String'>
   readonly openerJobId: Prisma.FieldRef<"ChatThread", 'Int'>
+  readonly title: Prisma.FieldRef<"ChatThread", 'String'>
+  readonly projectId: Prisma.FieldRef<"ChatThread", 'Int'>
 }
     
 
@@ -1747,6 +2078,25 @@ export type ChatThreadDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many ChatThreads to delete.
    */
   limit?: number
+}
+
+/**
+ * ChatThread.Project
+ */
+export type ChatThread$ProjectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Project
+   */
+  select?: Prisma.ProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Project
+   */
+  omit?: Prisma.ProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectInclude<ExtArgs> | null
+  where?: Prisma.ProjectWhereInput
 }
 
 /**

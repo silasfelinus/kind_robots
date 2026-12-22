@@ -439,6 +439,7 @@ model Project {
   isActive           Boolean                @default(true)
   ArtJobs            ArtJob[]
   Chats              Chat[]
+  ChatThreads        ChatThread[]
   PitchSheet         PitchSheet?
   ArtCollection      ArtCollection?         @relation("ProjectPrimaryArtCollection", fields: [artCollectionId], references: [id])
   ArtImage           ArtImage?              @relation("ProjectPrimaryArtImage", fields: [artImageId], references: [id])

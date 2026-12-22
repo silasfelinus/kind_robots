@@ -35,6 +35,7 @@ import {
 } from '@/server/utils/chatFriendCallService'
 import { walkIn } from '@/server/utils/chatFriendEncounterService'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
+import { readChatThreadProject } from '@/server/utils/chatThreadProject'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -102,6 +103,10 @@ export default defineEventHandler(async (event) => {
         enabled,
         thread: {
           id: thread.id,
+          title: thread.title,
+          createdAt: thread.createdAt,
+          project: await readChatThreadProject(auth, thread.projectId),
+          projectLinked: auth.isAdmin && thread.projectId !== null,
           isFavorite: thread.isFavorite,
           favoriteOrder: thread.favoriteOrder,
           muteFirstTexts: thread.muteFirstTexts,

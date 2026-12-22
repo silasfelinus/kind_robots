@@ -8,6 +8,7 @@
 
 import { CHAT_EXPRESSIONS, partnerKey } from './chatFriend'
 import { CROSSOVER_KEY_PREFIX, crossoverKey } from './chatFriendEncounter'
+import { namedChatThreadMatches } from './chatThreadProject'
 
 export const CHAT_MEMORY_JOB_PREFIX = 'chat-friend:mem:'
 export const CHAT_FIRST_TEXT_JOB_PREFIX = 'chat-friend:first:'
@@ -434,9 +435,15 @@ export function ownedPartnerMemoryScope(
     return null
   const scope = { userId: viewerId, partnerKey: thread.partnerKey }
   if (validIdentity(thread.botId) && thread.characterId === null)
-    return scope.partnerKey === partnerKey('BOT', thread.botId) ? scope : null
+    return scope.partnerKey === partnerKey('BOT', thread.botId) ||
+      namedChatThreadMatches(scope.partnerKey, 'BOT', thread.botId)
+      ? scope
+      : null
   if (thread.botId !== null || !validIdentity(thread.characterId)) return null
-  if (scope.partnerKey === partnerKey('CHARACTER', thread.characterId))
+  if (
+    scope.partnerKey === partnerKey('CHARACTER', thread.characterId) ||
+    namedChatThreadMatches(scope.partnerKey, 'CHARACTER', thread.characterId)
+  )
     return scope
   if (!scope.partnerKey.startsWith(CROSSOVER_KEY_PREFIX)) return null
   const pair = scope.partnerKey.slice(CROSSOVER_KEY_PREFIX.length).split(':')

@@ -17,7 +17,9 @@
           name="kind-icon:star"
           class="size-3 text-warning"
         />
-        <span class="truncate font-bold">{{ row.partner.name }}</span>
+        <span class="truncate font-bold">{{
+          row.title || row.partner.name
+        }}</span>
       </span>
       <span
         class="block truncate text-xs"

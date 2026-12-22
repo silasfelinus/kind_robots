@@ -44,8 +44,14 @@ export type ChatFriendMessage = {
   pending?: boolean
 }
 
+type ChatThreadProject = { slug: string; title: string }
+
 export type ChatFriendThreadSummary = {
   id: number
+  title?: string | null
+  project?: ChatThreadProject | null
+  projectLinked?: boolean
+  createdAt?: string
   partner: ChatPartnerCard
   isFavorite: boolean
   favoriteOrder: number | null
@@ -71,6 +77,10 @@ type ThreadDetail = {
   enabled: boolean
   thread: {
     id: number
+    title?: string | null
+    project?: ChatThreadProject | null
+    projectLinked?: boolean
+    createdAt?: string
     isFavorite: boolean
     favoriteOrder: number | null
     origin?: string
@@ -139,6 +149,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   let pollTimer: ReturnType<typeof setTimeout> | null = null
   let openGeneration = 0
   let threadListGeneration = 0
+  let threadSessionGeneration = 0
   const threadListLoading = ref(false)
   const threadListError = ref('')
 
@@ -151,8 +162,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       if (a.isFavorite && b.isFavorite)
         return (a.favoriteOrder ?? 0) - (b.favoriteOrder ?? 0)
       return (
-        new Date(b.lastMessageAt ?? 0).getTime() -
-        new Date(a.lastMessageAt ?? 0).getTime()
+        new Date(b.lastMessageAt ?? b.createdAt ?? 0).getTime() -
+        new Date(a.lastMessageAt ?? a.createdAt ?? 0).getTime()
       )
     }),
   )
@@ -462,6 +473,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     const last = detail.messages[detail.messages.length - 1] ?? null
     const summary: ChatFriendThreadSummary = {
       id: detail.thread.id,
+      title: detail.thread.title ?? null,
+      project: detail.thread.project ?? null,
+      projectLinked: detail.thread.projectLinked === true,
+      createdAt: detail.thread.createdAt ?? row?.createdAt,
       partner: detail.partner,
       isFavorite: detail.thread.isFavorite,
       favoriteOrder: detail.thread.favoriteOrder,
@@ -520,6 +535,78 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     const generation = openGeneration
     await loadThread(active.value.thread.id, generation)
     if (generation === openGeneration) schedulePoll()
+  }
+
+  async function createNamedThread(
+    partner: ChatPartnerCard,
+    draft: { title: string; projectSlug: string | null; requestId: string },
+  ) {
+    const account = user.user?.id
+    const admin = user.isAdmin
+    const visit = threadSessionGeneration
+    if (!account || !allowed.value || (draft.projectSlug && !admin)) return null
+    const current = () =>
+      sameCommandCenterVisit(
+        account,
+        user.user?.id,
+        visit,
+        threadSessionGeneration,
+        allowed.value,
+      )
+    error.value = ''
+    const response = await performFetch<{ threadId: number }>(
+      '/api/chat-threads',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          partnerKind: partner.kind,
+          partnerId: partner.id,
+          ...draft,
+        }),
+      },
+    )
+    if (!current()) return null
+    if (!response.success || !response.data?.threadId) {
+      error.value = response.message || 'Could not create the conversation.'
+      return null
+    }
+    void fetchThreads()
+    return response.data.threadId
+  }
+
+  async function updateThreadMetadata(
+    id: number,
+    changes: { title?: string; projectSlug?: string | null },
+  ) {
+    const account = user.user?.id
+    const admin = user.isAdmin
+    const visit = threadSessionGeneration
+    if (
+      !account ||
+      !allowed.value ||
+      (!admin && changes.projectSlug !== undefined)
+    )
+      return false
+    const current = () =>
+      sameCommandCenterVisit(
+        account,
+        user.user?.id,
+        visit,
+        threadSessionGeneration,
+        allowed.value,
+      )
+    error.value = ''
+    const response = await performFetch<{ id: number }>(
+      '/api/chat-threads/' + id + '/metadata',
+      { method: 'PATCH', body: JSON.stringify(changes) },
+    )
+    if (!current()) return false
+    if (!response.success || response.data?.id !== id) {
+      error.value = response.message || 'Could not update the conversation.'
+      return false
+    }
+    await fetchThreads()
+    return current()
   }
 
   async function openPartner(partner: ChatPartnerCard) {
@@ -745,11 +832,13 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     () => [
       user.user?.id,
       allowed.value,
+      user.isAdmin,
       user.showMature,
       user.isMaturityRestricted,
     ],
     () => {
       threadListGeneration++
+      threadSessionGeneration++
       threadListLoading.value = false
       threadListError.value = ''
       resetBrowse()
@@ -807,6 +896,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     redrawActiveAvatar,
     openThread,
     openPartner,
+    createNamedThread,
+    updateThreadMetadata,
     closeThread,
     refreshActive,
     send,

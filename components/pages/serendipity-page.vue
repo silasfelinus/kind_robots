@@ -255,7 +255,7 @@
         :thread-error="friend.threadListError || centerThreadError"
         :is-admin="user.isAdmin"
         @open-thread="openFromCenter"
-        @new-chat="openPopup('gallery')"
+        @new-chat="newFromCenter"
         @assign-agent="assignFromCenter"
         @plan-project="planFromCenter"
       />
@@ -1597,7 +1597,10 @@
         >
           <div class="flex min-w-0 items-center gap-2">
             <button
-              v-if="popup === 'gallery' || popup === 'voices'"
+              v-if="
+                (popup === 'gallery' && !namedConversation) ||
+                popup === 'voices'
+              "
               type="button"
               class="serendipity-main-button btn btn-ghost"
               @click="openPopup('partners')"
@@ -1605,7 +1608,11 @@
               Back
             </button>
             <h2 id="serendipity-popup-title" class="text-lg font-extrabold">
-              {{ popupTitles[popup] }}
+              {{
+                popup === 'gallery' && namedConversation
+                  ? 'New conversation'
+                  : popupTitles[popup]
+              }}
             </h2>
           </div>
           <button
@@ -1663,7 +1670,7 @@
                 :name="row.partner.name"
                 size="lg"
               />
-              <span>{{ row.partner.name }}</span>
+              <span>{{ row.title || row.partner.name }}</span>
               <span v-if="row.unreadCount" class="badge badge-secondary"
                 >{{ row.unreadCount }} new</span
               >
@@ -1708,6 +1715,7 @@
           class="min-h-0 flex-1 rounded-none border-0"
           :mode="friendMode"
           :companion-name="companionName"
+          :named-scope="namedConversation"
           embedded
           @close="closePopup"
           @opened="onGalleryThreadOpened"
@@ -1963,6 +1971,10 @@ const popupTitles = {
 } as const
 type Popup = keyof typeof popupTitles
 const popup = ref<Popup | null>(null)
+const namedConversation = ref<{
+  projectSlug: string | null
+  projectName: string | null
+} | null>(null)
 const popupDialog = ref<HTMLDialogElement | null>(null)
 const partnerPicker = ref<HTMLButtonElement | null>(null)
 let returnToPartnerPicker = false
@@ -1996,6 +2008,7 @@ async function openPopup(next: Popup) {
 function resetPopup() {
   if (popupDialog.value?.open) return
   popup.value = null
+  namedConversation.value = null
   if (!returnToPartnerPicker) return
   returnToPartnerPicker = false
   void nextTick(() => {
@@ -2067,6 +2080,15 @@ async function pickRecent(id: number) {
   selectPanel('chat')
   if (popup.value === 'partners') closePopup()
   return true
+}
+
+function newFromCenter(project: { slug: string; name: string } | null) {
+  if (!allowed.value || !friend.allowed || (project && !user.isAdmin)) return
+  namedConversation.value = {
+    projectSlug: project?.slug ?? null,
+    projectName: project?.name ?? null,
+  }
+  void openPopup('gallery')
 }
 
 async function openFromCenter(id: number) {
@@ -2330,7 +2352,7 @@ const allowed = computed(
 )
 
 watch(
-  () => [user.user?.id, allowed.value],
+  () => [user.user?.id, allowed.value, user.isAdmin],
   () => {
     closePopup()
     friend.closeThread()

@@ -2,6 +2,7 @@ import { appendPublicMove, type PublicMove } from './publicMoveLog'
 import {
   chaosCountdown,
   chaosPhase,
+  chaosStacks,
   createChaosClock,
   landChaosRule,
   type ChaosClock,
@@ -165,7 +166,11 @@ export function createSharedMatch(config: SharedConfig): SharedMatch {
   }
   const chaos = createChaosClock(config.chaos, config.seed)
   return adjudicate({
-    board: createVariantState(parseFen(config.initialFen), config.scenario),
+    board: createVariantState(
+      parseFen(config.initialFen),
+      config.scenario,
+      chaosStacks(config.chaos),
+    ),
     row,
     pile,
     history: [],
@@ -229,6 +234,7 @@ export function applySharedTurn(
       match.board.position.t as 1 | -1,
       command,
       landed?.landing,
+      [...resolved.events, ...(landed?.events ?? [])],
     ),
   })
 }

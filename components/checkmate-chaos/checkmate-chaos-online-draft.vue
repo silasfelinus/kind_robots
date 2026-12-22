@@ -299,6 +299,8 @@
           :targets="destinations"
           :locked="!canAct"
           label="Online chess board"
+          :rules="battle.board"
+          :last-move="battle.publicMoves?.at(-1)"
           @select="selectSquare"
         />
       </div>
@@ -306,7 +308,12 @@
         <p class="shrink-0 text-sm font-bold" role="status">
           {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
         </p>
-        <CheckmateChaosRuleClock :clock="battle.chaos" :board="battle.board" />
+        <CheckmateChaosRuleClock
+          :clock="battle.chaos"
+          :board="battle.board"
+          :piece="inspected === null ? undefined : position.b[inspected]"
+          :source="cardArt"
+        />
         <div
           v-if="!orthodox"
           class="battle-hand grid shrink-0 grid-cols-3 gap-1"
@@ -516,6 +523,7 @@ import type {
   OnlinePublicMode,
 } from '~/utils/checkmateChaos/onlinePublic'
 import { cardById, deckCost, STARTER_DECKS } from '~/utils/checkmateChaos/cards'
+import { slotTitle } from '~/utils/checkmateChaos/effectSlots'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
 import { prepareCard, type CardPlay } from '~/utils/checkmateChaos/variantTurns'
@@ -746,7 +754,7 @@ function describePlay(play: CardPlay) {
     const slot = battle.value?.board.slots.find(
       (entry) => entry.instanceId === id,
     )
-    return slot ? (cardById(slot.cardId)?.title ?? slot.cardId) : 'effect'
+    return slot ? slotTitle(slot.cardId) : 'effect'
   }
   return (
     [
@@ -818,7 +826,9 @@ function selectCard(id: string) {
   planKey.value = plans.value.length === 1 ? plans.value[0]!.key : ''
   clearMove()
 }
+const inspected = ref<number | null>(null)
 function selectSquare(square: number) {
+  inspected.value = square
   if (!canAct.value) return
   if (destinations.value.includes(square)) destination.value = square
   else {
@@ -859,6 +869,7 @@ watch(pageCount, (count) => {
 })
 watch([() => current.value?.id, () => current.value?.revision, account], () => {
   selectCard('')
+  inspected.value = null
   page.value = 0
 })
 watch(account, () => {
@@ -910,7 +921,7 @@ onMounted(async () => {
 @media (orientation: portrait) {
   .online-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
+    grid-template-rows: min(58%, calc(100vw - 1rem)) minmax(0, 1fr);
   }
 }
 @media (orientation: portrait), (max-height: 480px) {

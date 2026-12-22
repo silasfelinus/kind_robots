@@ -8,6 +8,7 @@ import {
   safeParseObject,
   safeSetLocalStorage,
 } from '~/stores/helpers/safeStorage'
+import { soundFrom } from '~/utils/kindBand/hero/nam/recordings'
 import type { KeptRecording, KindBandSave } from '~/utils/kindBand/save'
 import { DEFAULT_SAVE } from '~/utils/kindBand/save'
 
@@ -15,6 +16,8 @@ const SAVE_KEY = 'kindBandSave'
 const DATABASE = 'kindBand'
 const SHELF = 'recordings'
 const SLOT = 'mine'
+// The media share first; the copy delivered with the app until it gets there.
+const SOUND_PLACES = ['/images/audio/kind-band/nam/', '/kind-band/nam/']
 
 async function shelf<T>(
   mode: IDBTransactionMode,
@@ -82,5 +85,15 @@ export const useKindBandStore = defineStore('kindBand', () => {
   const forgetRecording = () =>
     shelf('readwrite', (store) => store.delete(SLOT))
 
-  return { save, load, keep, keepRecording, loadRecording, forgetRecording }
+  const loadSound = soundFrom(SOUND_PLACES)
+
+  return {
+    save,
+    load,
+    keep,
+    keepRecording,
+    loadRecording,
+    forgetRecording,
+    loadSound,
+  }
 })

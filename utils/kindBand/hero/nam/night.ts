@@ -8,7 +8,6 @@ import { HeroRun } from '../run'
 import type { StrikeOutcome } from '../run'
 import { WINDOWS } from '../scoring'
 import type { HeroSong } from '../songs'
-import type { StageMusic } from '../stage-clock'
 import { Timing, beatOf } from './landmarks'
 import type { ActId, Landmark, Marks } from './landmarks'
 import { NAM_SONGS } from './music'
@@ -53,9 +52,8 @@ export type Movement = {
   lights?: readonly { beat: number; house: number; beats: number }[]
 }
 
-/** A recording to play an act to, and what is known about it. */
-export type Performance = {
-  music?: StageMusic
+/** What is known about a recording that does not keep the written time. */
+export type Reading = {
   /** Seconds from its start to each landmark. */
   marks?: Marks
   /** Seconds until it is over. */
@@ -355,7 +353,7 @@ export class NightRun {
     movement: Movement,
     level: HeroLevel,
     speed = 1,
-    { marks, length, chart }: Performance = {},
+    { marks, length, chart }: Reading = {},
   ) {
     const { song } = movement
     this.movement = movement

@@ -53,6 +53,8 @@ export type KindBandHost = {
   forgetRecording(): void
   /** Off to another show, or back to this one. */
   visit(show: KindBandShow): void
+  /** Fetches one of the recordings made for a show. */
+  loadSound(file: string): Promise<ArrayBuffer>
   /** Read out by screen readers. */
   announce(text: string): void
 }

@@ -182,6 +182,7 @@ onMounted(async () => {
     pickFile: () => picker.value?.click(),
     keepRecording: (recording) => void store.keepRecording(recording),
     forgetRecording: () => void store.forgetRecording(),
+    loadSound: store.loadSound,
     announce: (text) => (spoken.value = text),
     visit: (next) => emit('visit', next),
   })

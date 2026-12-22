@@ -9,7 +9,8 @@ import { PRAISE, Protest, spokenSeconds } from './friend'
 import type { FriendLine } from './friend'
 import { beatOf } from './landmarks'
 import { NightRun, placeAt, sumNight } from './night'
-import type { Movement, NamPlace, NightEvent, Performance, Pose } from './night'
+import type { Movement, NamPlace, NightEvent, Pose, Reading } from './night'
+import type { Performance } from './recordings'
 import { AFTER, BEFORE, sceneFor } from './scenes'
 import type { Lamp, Moment, Scene, SceneId } from './scenes'
 import type { Air, NamSynth } from './sound'
@@ -48,8 +49,8 @@ export type NightHost = {
   pop(text: string, tone: PopTone, lane: number): void
   /** An act is beginning. */
   scene(movement: Movement): void
-  /** A recording to play it to, if there is one ready. */
-  perform?(movement: Movement, level: HeroLevel): Performance | null
+  /** The orchestra on record for this act, if it is ready to play now. */
+  recorded?(movement: Movement): (Performance & Reading) | null
   /** This scene has been seen to its end, and may be skipped another night. */
   heard?(scene: SceneId): void
 }
@@ -125,7 +126,6 @@ export class NightShow {
   private onceMore = { until: 0, taken: false }
 
   // The act.
-  private performance: Performance = {}
   private raw = 0
   private plan: Timed[] = []
   private sounds: { time: number; play: (at: number) => void }[] = []
@@ -147,6 +147,8 @@ export class NightShow {
   private wasLow = false
   private strikes = 0
   private pops = 0
+  /** Whether the orchestra on record is playing this act. */
+  recorded = false
 
   constructor(
     host: NightHost,
@@ -268,11 +270,10 @@ export class NightShow {
     if (part.kind === 'scene') this.beginScene(part.scene, part.act, again)
     else this.beginAct(part.act, again)
   }
-  private prepare(act: number): NightRun {
+  private prepare(act: number, reading?: Reading): NightRun {
     const movement = this.order[act]!
     const before = this.runs[act - 1]
-    this.performance = this.host.perform?.(movement, this.level) ?? {}
-    const night = new NightRun(movement, this.level, 1, this.performance)
+    const night = new NightRun(movement, this.level, 1, reading)
     night.nerve = before ? Math.max(0.55, before.nerve) : 0.8
     this.runs[act] = night
     return night
@@ -316,10 +317,15 @@ export class NightShow {
 
   private beginAct(act: number, again: boolean) {
     const { host } = this
-    const night = this.prepare(act)
-    const { movement, chart } = night
+    const recorded = host.recorded?.(this.order[act]!) ?? null
+    const night = this.prepare(act, recorded ?? undefined)
+    const { movement } = night
     const alone = this.parts.length === 2
-    const lead = Math.max(again ? 1.6 : 0.8, LEAD - chart.notes[0]!.time)
+    // The record begins with the orchestra tuning. The prelude has done that.
+    const leadIn =
+      movement.id === 'debut' && !alone ? 0 : (recorded?.leadIn ?? 0)
+    const lead = alone ? Math.max(LEAD, leadIn + 0.3) : LEAD
+    this.recorded = !!recorded
     this.playing = null
     this.protest = new Protest()
     this.struckOnce = 0
@@ -331,12 +337,15 @@ export class NightShow {
     this.muffle = 0
     host.synth.setHall(movement.id === 'debut' ? 'opera' : 'arena')
     host.clock.start(
-      this.performance.music ?? {
-        kind: 'song',
-        song: movement.song,
-        speed: 1,
-        hushed: true,
-      },
+      recorded
+        ? {
+            kind: 'performance',
+            buffer: recorded.buffer,
+            zero: recorded.zero,
+            leadIn,
+            ends: night.length,
+          }
+        : { kind: 'song', song: movement.song, speed: 1, hushed: true },
       lead,
     )
     this.flashes.rebase(this.time, -lead)
@@ -355,7 +364,12 @@ export class NightShow {
     if (again) arrive()
     else this.plan.unshift({ time: 0, go: arrive })
     host.scene(movement)
-    if (movement.id === 'debut' && alone) host.synth.crowd('applause', 0.8, 2.4)
+    // Tuning first, then the applause, then a held breath.
+    if (movement.id === 'debut' && alone)
+      this.plan.unshift({
+        time: recorded ? -3.4 : -lead,
+        go: () => host.synth.crowd('applause', 0.8, 2.2),
+      })
   }
 
   // ---------------------------------------------------- the cue timeline
@@ -550,10 +564,7 @@ export class NightShow {
       return
     }
     const into = this.parts[this.at + 1]
-    const lead =
-      into?.kind === 'act'
-        ? Math.max(0.8, LEAD - this.night.chart.notes[0]!.time)
-        : 0
+    const lead = into?.kind === 'act' ? LEAD : 0
     if (this.age >= scene.seconds - lead && talk.quietFor >= -lead)
       if (!this.next()) this.done = true
   }

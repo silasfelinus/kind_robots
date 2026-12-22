@@ -112,6 +112,7 @@ export function* cardPlayCandidates(
   const play = { instanceId: instance.instanceId, cardId: instance.cardId }
   if (card.timing !== 'instant') {
     yield play
+    if (state.stacking) return
     for (const slot of state.slots) {
       if (slot.owner === state.position.t) {
         yield { ...play, replaceId: slot.instanceId }

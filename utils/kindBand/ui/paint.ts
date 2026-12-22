@@ -352,10 +352,32 @@ export type ButtonLight = {
   time: number
   hover: string
   state?: Pick<UiState, 'instrument'>
+  /** Where a list button's picture comes from, when it is not a song cover. */
+  coverOf?: (id: string) => HTMLImageElement | null
+}
+
+/** Paints the middle of a picture over the whole of a rectangle. */
+export function fillWith(c: Ctx, image: HTMLImageElement, rect: Rect) {
+  const { naturalWidth, naturalHeight } = image
+  const zoom = Math.max(rect.w / naturalWidth, rect.h / naturalHeight)
+  const w = rect.w / zoom
+  const h = rect.h / zoom
+  c.imageSmoothingQuality = 'high'
+  c.drawImage(
+    image,
+    (naturalWidth - w) / 2,
+    (naturalHeight - h) / 2,
+    w,
+    h,
+    rect.x,
+    rect.y,
+    rect.w,
+    rect.h,
+  )
 }
 
 /** A song's cover in a cut-cornered frame. */
-function drawCover(
+export function drawCover(
   c: Ctx,
   image: HTMLImageElement,
   rect: Rect,
@@ -366,8 +388,7 @@ function drawCover(
   c.save()
   plate(c, rect, cut)
   c.clip()
-  c.imageSmoothingQuality = 'high'
-  c.drawImage(image, rect.x, rect.y, rect.w, rect.h)
+  fillWith(c, image, rect)
   c.restore()
   plate(c, rect, cut)
   c.lineWidth = line
@@ -483,7 +504,7 @@ export function drawButton(c: Ctx, button: UiButton, input: ButtonLight) {
     const id = button.id.slice('song:'.length)
     const side = h - Math.max(6, h * 0.16)
     const sleeve = { x: x + unit, y: cy - side / 2, w: side, h: side }
-    const cover = songCover(id)
+    const cover = input.coverOf ? input.coverOf(button.id) : songCover(id)
     const edge = `rgba(242,192,99,${active ? 0.95 : cover ? 0.55 : 0.28})`
     if (cover) drawCover(c, cover, sleeve, side * 0.1, 1, edge)
     else {

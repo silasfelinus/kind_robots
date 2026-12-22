@@ -230,9 +230,9 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
         id: `voice:${voice}`,
         label: ['Acted', 'Quick', 'Captions'][i]!,
         aria: [
-          'Sully acted, a one-time download of about 90 megabytes',
-          "Sully in this device's own voice",
-          'Sully in captions only',
+          'Every voice recorded',
+          'Every voice read by this device',
+          'Captions only',
         ][i]!,
         kind: 'choice',
         active: ui.voice === voice,
@@ -661,23 +661,12 @@ function drawNote(c: Ctx, input: NamPaint) {
   paragraph(c, HELP_LINE, d.x, y, unit * 0.96, d.w, { lines: 4 })
   for (const [id, text] of [
     ['soft:off', 'Flashes'],
-    ['voice:full', 'Sully'],
+    ['voice:full', 'Voices'],
   ] as const) {
     const at = buttons.find((button) => button.id === id)!
     say(c, text, d.x, at.y + at.h / 2, unit * 1.08, {
       width: at.x - d.x - unit * 0.5,
     })
-  }
-  if (ui.voice === 'full') {
-    const at = buttons.find((button) => button.id === 'voice:full')!
-    say(
-      c,
-      'Acted needs one download, about 90 MB, kept on this device.',
-      d.x + d.w,
-      at.y + at.h + unit * 0.75,
-      unit * 0.8,
-      { align: 'right', color: GOLD, width: d.w },
-    )
   }
 }
 

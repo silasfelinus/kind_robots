@@ -28,7 +28,7 @@ import type {
   VoiceChoice,
 } from './ui'
 import { NamView } from './view'
-import { SullyVoice } from './voice'
+import { NamVoice } from './voice'
 
 export type NamHost = Omit<KindBandHost, 'onButtons'> & {
   onButtons(buttons: NamLayout['buttons'], screen: NamScreen): void
@@ -91,7 +91,7 @@ export class NamGame {
   private readonly context: AudioContext
   private readonly synth: NamSynth
   private readonly clock: StageClock
-  private readonly voice: SullyVoice
+  private readonly voice: NamVoice
   private readonly orchestra: NightOrchestra
   private readonly album: Album
   private seating: { order: readonly Movement[]; until: number } | null = null
@@ -133,7 +133,7 @@ export class NamGame {
     this.context = new AudioContext({ latencyHint: 'interactive' })
     this.synth = new NamSynth(this.context)
     this.clock = new StageClock(this.context, this.synth)
-    this.voice = new SullyVoice(this.synth)
+    this.voice = new NamVoice(this.synth, host.loadSound)
     this.orchestra = new NightOrchestra(this.context, host.loadSound)
     this.album = new Album(this.synth, this.orchestra)
     this.ui = {
@@ -152,6 +152,10 @@ export class NamGame {
     this.layout = namLayout(this.ui, 1, 1)
     this.setLevels()
     this.clock.nudge = this.settings.nudge / 1000
+  }
+  /** Which night this is, counted from nought. */
+  private get visit() {
+    return this.kept.nights ?? -1
   }
   private get settings() {
     return { ...DEFAULT_SAVE.settings, ...this.host.saved.settings }
@@ -201,6 +205,7 @@ export class NamGame {
     }
     this.go('title')
     void this.orchestra.gather(MOVEMENTS.map(({ id }) => id))
+    this.voice.prepare(this.ui.voice, this.visit + 1)
   }
   resize(width: number, height: number, ratio: number) {
     if (width < 1 || height < 1) return
@@ -248,7 +253,8 @@ export class NamGame {
     const { best, soft, voice, level } = this.ui
     const { saved } = this.host
     saved.level = level
-    saved.nam = { best: { ...best }, soft, voice, read: this.kept.read }
+    const { read, nights } = this.kept
+    saved.nam = { best: { ...best }, soft, voice, read, nights }
     this.host.onSave({ ...saved })
   }
   setHover(id: string) {
@@ -332,7 +338,7 @@ export class NamGame {
         break
       case 'voice':
         ui.voice = value as VoiceChoice
-        if (this.noteFrom === 'paused') this.voice.prepare(ui.voice)
+        this.voice.prepare(ui.voice)
         break
       case 'movement':
         ui.chosen = Number(value)
@@ -370,7 +376,9 @@ export class NamGame {
     const { ui } = this
     this.leaveShow()
     void this.context.resume()
-    this.voice.prepare(ui.voice)
+    this.kept.nights = this.visit + 1
+    this.save()
+    this.voice.prepare(ui.voice, this.visit)
     this.whole = ui.chosen < 0
     this.shownScore = 0
     this.pops = []

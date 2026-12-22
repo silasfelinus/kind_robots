@@ -20,6 +20,8 @@ export type NamSave = {
   voice: 'full' | 'device' | 'captions'
   /** The note before the first night has been read. */
   read: boolean
+  /** How many times it has been started, for lines with more than one take. */
+  nights?: number
 }
 
 export const DEFAULT_SAVE: KindBandSave = {

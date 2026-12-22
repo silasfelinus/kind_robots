@@ -390,6 +390,7 @@ export class NamGame {
     this.seating = null
     this.show = new NightShow(this.nightHost(), this.ui.level, seating.order)
     this.go('play')
+    if (document.hidden) this.pause()
   }
   private turn(part: SoundLevel, by: number) {
     const { settings } = this

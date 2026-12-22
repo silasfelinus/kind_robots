@@ -135,6 +135,8 @@ export class Album {
     view.time = now - this.startedAt
     while (this.part.length && this.part[0]!.time < view.time + AHEAD) {
       const { time, lane } = this.part.shift()!
+      // A page that was out of sight does not play all it missed at once.
+      if (time < view.time - 0.1) continue
       synth.strike('triangle', lane, 0.85, Math.max(now, this.startedAt + time))
     }
     if (view.time < view.length) return

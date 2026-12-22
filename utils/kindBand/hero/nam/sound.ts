@@ -5,12 +5,17 @@ import { HeroSynth } from '../synth'
 import { LOOP_IDS, ONCE_IDS, loopSamples, onceSamples } from './sounds'
 import type { LoopId, OnceId } from './sounds'
 
+/** Sets a recording as loud as the synthesizer it stands in for. */
+const SCORE_LEVEL = 1.4
+
 export type Air = Partial<Record<LoopId, number>>
 
 export class NamSynth extends HeroSynth {
   private readonly outside: GainNode
   private readonly voice: GainNode
   private readonly cotton: BiquadFilterNode
+  /** The orchestra on record: it brings its own hall with it. */
+  private readonly score: GainNode
   private readonly loops = new Map<
     LoopId,
     { source: AudioBufferSourceNode; gain: GainNode }
@@ -23,6 +28,9 @@ export class NamSynth extends HeroSynth {
     this.cotton.connect(this.master)
     this.music.disconnect(this.master)
     this.music.connect(this.cotton)
+    this.score = context.createGain()
+    this.score.gain.value = this.musicLevel * SCORE_LEVEL
+    this.score.connect(this.cotton)
     this.outside = context.createGain()
     this.outside.gain.value = 0.7
     this.outside.connect(this.cotton)
@@ -31,9 +39,17 @@ export class NamSynth extends HeroSynth {
     this.voice.connect(this.master)
   }
 
-  /** How loud the world outside the orchestra is, and the friend in it. */
+  override get recordingInput(): AudioNode {
+    return this.score
+  }
+
+  /** How loud the world outside the orchestra is. */
   setOutside(level: number) {
     this.outside.gain.setTargetAtTime(level, this.context.currentTime, 0.05)
+  }
+  /** How loud the friend in it is. */
+  setVoice(level: number) {
+    this.voice.gain.setTargetAtTime(level, this.context.currentTime, 0.05)
   }
 
   *prepareNight(): Generator<number> {
@@ -142,6 +158,14 @@ export class NamSynth extends HeroSynth {
     this.musicLevel = music
     super.setLevels(this.ducked ? music * 0.55 : music, hands, house)
     this.setOutside(house)
+    this.levelScore(0.03)
+  }
+  private levelScore(quick: number) {
+    this.score.gain.setTargetAtTime(
+      this.musicLevel * SCORE_LEVEL * (this.ducked ? 0.55 : 1),
+      this.context.currentTime,
+      quick,
+    )
   }
   /** Steps the orchestra back while somebody is talking. */
   duckMusic(on: boolean) {
@@ -151,5 +175,6 @@ export class NamSynth extends HeroSynth {
       this.context.currentTime,
       0.12,
     )
+    this.levelScore(0.12)
   }
 }

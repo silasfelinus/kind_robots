@@ -34,6 +34,8 @@ export function tidy(samples: Float32Array, rate: number): Float32Array {
 
 export class SullyVoice {
   choice: VoiceChoice = 'captions'
+  /** For the device's own voice, which does not pass through the mixer. */
+  loudness = 1
   private readonly synth: NamSynth
   private readonly takes = new Map<string, Take>()
   private worker: Worker | null = null
@@ -129,7 +131,10 @@ export class SullyVoice {
     speechSynthesis.cancel()
     const words = new SpeechSynthesisUtterance(line.text)
     words.voice = voices.find((voice) => voice.lang === 'en-US') ?? voices[0]!
-    words.volume = Math.min(1, line.level * (1 - 0.45 * line.hush))
+    words.volume = Math.min(
+      1,
+      line.level * (1 - 0.45 * line.hush) * this.loudness,
+    )
     words.rate = line.speed * 1.05
     words.pitch = 0.8
     this.synth.duckMusic(true)

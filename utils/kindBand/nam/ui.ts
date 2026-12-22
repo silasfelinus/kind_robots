@@ -3,7 +3,9 @@
 import type { HeroLevel } from '../hero/instruments'
 import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, NightResult } from '../hero/nam/night'
-import type { Rect, UiButton } from '../ui/layout'
+import { RECORDING_CREDITS } from '../hero/nam/recordings'
+import { beatTime } from '../hero/tempo'
+import type { Rect, SettingsView, UiButton } from '../ui/layout'
 import {
   actPicture,
   newsPicture,
@@ -35,9 +37,18 @@ import {
   wrap,
 } from '../ui/paint'
 import type { Ctx, HudPop } from '../ui/paint'
+import type { AlbumView } from './album'
 
 export type NamScreen =
-  'loading' | 'title' | 'note' | 'programme' | 'play' | 'paused' | 'results'
+  | 'loading'
+  | 'title'
+  | 'note'
+  | 'programme'
+  | 'album'
+  | 'sound'
+  | 'play'
+  | 'paused'
+  | 'results'
 
 export type VoiceChoice = 'full' | 'device' | 'captions'
 
@@ -53,6 +64,8 @@ export type NamUi = {
   breathReady: boolean
   /** The note is being read on the way to the stage, not from a menu. */
   goingOn: boolean
+  levels: SettingsView
+  album: AlbumView
 }
 
 export type NamLayout = {
@@ -62,6 +75,8 @@ export type NamLayout = {
   unit: number
   panel: Rect | null
   detail: Rect | null
+  /** Room for the small print. */
+  notes: Rect | null
   buttons: UiButton[]
 }
 
@@ -77,6 +92,14 @@ function row(rect: Rect, count: number, gap: number): Rect[] {
     h: rect.h,
   }))
 }
+
+/** What is mixed apart from what, and what each is called. */
+const SOUNDS = [
+  ['music', 'The orchestra'],
+  ['instrument', 'The triangle'],
+  ['voice', 'Sully'],
+  ['crowd', 'Everything else'],
+] as const
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const LEVEL_WORDS = {
@@ -106,6 +129,7 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
     unit,
     panel: null,
     detail: null,
+    notes: null,
     buttons: [],
   }
   const add = (button: UiButton) => layout.buttons.push(button)
@@ -142,7 +166,7 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
   if (ui.screen === 'title') {
     const w = Math.min(width * 0.86, unit * 25)
     const x = (width - w) / 2
-    const y = height - edge * 1.6 - tap * 2 - gap * 2 - start
+    const y = height - edge * 1.4 - tap * 3 - gap * 3 - start
     add({
       id: 'leave',
       label: 'Back',
@@ -163,14 +187,23 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
       h: start,
     })
     levels({ x, y: y + start + gap, w, h: tap })
-    row({ x, y: y + start + tap + gap * 2, w, h: tap }, 2, gap).forEach(
-      (rect, i) =>
-        add({
-          ...rect,
-          id: i ? 'to-note' : 'to-programme',
-          label: i ? 'Before you go on' : 'The programme',
-          kind: 'plain',
-        }),
+    ;(
+      [
+        ['to-programme', 'The programme'],
+        ['to-album', 'The record'],
+        ['to-note', 'Before you go on'],
+        ['to-sound', 'Sound'],
+      ] as const
+    ).forEach(([id, label], i) =>
+      add({
+        id,
+        label,
+        kind: 'plain',
+        x: x + (i % 2) * ((w + gap) / 2),
+        y: y + start + gap + (tap + gap) * (1 + Math.floor(i / 2)),
+        w: (w - gap) / 2,
+        h: tap,
+      }),
     )
   } else if (ui.screen === 'note') {
     const inner = centred(unit * 44, unit * (tall ? 43 : 33))
@@ -299,6 +332,123 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
     })
     levels({ x: right.x, y: bottom - start - gap - tap, w: right.w, h: tap })
     layout.detail = { ...right, h: right.h - start - tap - gap * 2 }
+  } else if (ui.screen === 'album') {
+    const inner = centred(unit * 56, unit * (tall ? 46 : 33))
+    add({
+      id: 'close-album',
+      label: 'Back',
+      kind: 'icon',
+      x: inner.x,
+      y: inner.y,
+      w: tap,
+      h: tap,
+    })
+    const top = inner.y + tap + gap * 1.4
+    const bottom = inner.y + inner.h
+    const left: Rect = tall
+      ? { x: inner.x, y: top, w: inner.w, h: (bottom - top) * 0.42 }
+      : { x: inner.x, y: top, w: inner.w * 0.46 - gap, h: bottom - top }
+    const right: Rect = tall
+      ? {
+          x: inner.x,
+          y: left.y + left.h + gap,
+          w: inner.w,
+          h: bottom - left.y - left.h - gap,
+        }
+      : {
+          x: inner.x + inner.w * 0.46 + gap,
+          y: top,
+          w: inner.w * 0.54 - gap,
+          h: bottom - top,
+        }
+    const { track, state } = ui.album
+    const playing = state === 'playing'
+    const controls = [
+      ['album-skip:-1', 'Last', 'The piece before'],
+      ['album-seek:-10', '−10 s', 'Back ten seconds'],
+      [
+        'album-toggle',
+        playing ? 'Hold' : 'Play',
+        playing ? 'Hold the record' : 'Play the record',
+      ],
+      ['album-seek:10', '+10 s', 'On ten seconds'],
+      ['album-skip:1', 'Next', 'The next piece'],
+    ] as const
+    row(
+      { x: left.x, y: left.y + left.h - tap, w: left.w, h: tap },
+      controls.length,
+      gap * 0.6,
+    ).forEach((rect, i) => {
+      const [id, label, aria] = controls[i]!
+      add({
+        ...rect,
+        id,
+        label,
+        aria,
+        kind: 'choice',
+        active: id === 'album-toggle' ? playing : undefined,
+      })
+    })
+    const notes = unit * (tall ? 6.4 : 6.6)
+    const between = gap * 0.5
+    const each =
+      (right.h - notes - between * (MOVEMENTS.length - 1)) / MOVEMENTS.length
+    MOVEMENTS.forEach(({ song }, i) =>
+      add({
+        id: `track:${i}`,
+        label: `${i + 1}   ${song.title}`,
+        aria: `Play ${song.title}. ${song.credit}`,
+        kind: 'choice',
+        active: state !== 'stopped' && track === i,
+        x: right.x,
+        y: right.y + i * (each + between),
+        w: right.w,
+        h: each,
+      }),
+    )
+    layout.detail = { ...left, h: left.h - tap - gap }
+    layout.notes = {
+      x: right.x,
+      y: right.y + right.h - notes + gap,
+      w: right.w,
+      h: notes - gap,
+    }
+  } else if (ui.screen === 'sound') {
+    const line = Math.max(tap, unit * 2.8)
+    const inner = centred(
+      unit * 36,
+      unit * 5 + tap + SOUNDS.length * (line + gap),
+    )
+    add({
+      id: 'close-sound',
+      label: 'Back',
+      kind: 'icon',
+      x: inner.x,
+      y: inner.y,
+      w: tap,
+      h: tap,
+    })
+    const top = inner.y + tap + gap * 1.6
+    const step = Math.min(line + gap, (inner.y + inner.h - top) / SOUNDS.length)
+    SOUNDS.forEach(([id, name], i) => {
+      const place = { y: top + i * step, w: tap, h: step - gap }
+      add({
+        ...place,
+        id: `sound:${id}.down`,
+        label: '−',
+        aria: `${name} quieter`,
+        kind: 'choice',
+        x: inner.x + inner.w * 0.42,
+      })
+      add({
+        ...place,
+        id: `sound:${id}.up`,
+        label: '+',
+        aria: `${name} louder`,
+        kind: 'choice',
+        x: inner.x + inner.w - tap,
+      })
+    })
   } else if (ui.screen === 'play') {
     const size = Math.max(40, unit * 2.6)
     add({
@@ -349,12 +499,13 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
       )
     }
   } else if (ui.screen === 'paused') {
-    const h = Math.max(46, unit * 3.2)
-    const inner = centred(unit * 27, unit * 9 + (h + gap) * 4)
+    const h = Math.max(tall ? 46 : 40, unit * 3)
+    const inner = centred(unit * 27, unit * 8.6 + (h + gap) * 5)
     ;(
       [
         ['resume', 'Go on', 'primary'],
         ['restart', 'This part again', 'plain'],
+        ['to-sound', 'Sound', 'plain'],
         ['to-note', 'Flashes and voice', 'plain'],
         ['quit', 'Leave the stage', 'plain'],
       ] as const
@@ -364,7 +515,7 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
         label,
         kind,
         x: inner.x,
-        y: inner.y + inner.h - (4 - i) * (h + gap) + gap,
+        y: inner.y + inner.h - (5 - i) * (h + gap) + gap,
         w: inner.w,
         h,
       }),
@@ -441,6 +592,7 @@ export type NamPaint = {
   failure: string
   hud: NamHud | null
   results: NamResults | null
+  still: boolean
 }
 
 const NOTE = [
@@ -478,9 +630,10 @@ function drawTitle(c: Ctx, input: NamPaint) {
     width * 0.92,
   )
   y += size * 0.8
-  rule(c, cx, y, Math.min(width * 0.7, unit * 26), unit)
   const main = buttons.find((button) => button.kind === 'primary')
   const foot = main ? main.y - unit * 1.8 : height - unit * 8
+  if (foot - y > unit * 2)
+    rule(c, cx, y, Math.min(width * 0.7, unit * 26), unit)
   outlined(
     c,
     'One night at Carnegie Hall. Some of it in 1968.',
@@ -591,10 +744,153 @@ function drawProgramme(c: Ctx, input: NamPaint) {
     { color: SOFT, lines: poster ? 6 : 4 },
   )
   if (movement && y + unit * 1.6 < d.y + d.h)
-    say(c, movement.song.credit, d.x + pad, d.y + d.h - pad, unit * 0.86, {
+    say(
+      c,
+      `${movement.song.credit} · ${clockOf(beatTime(movement.song.tempo, movement.song.beats))}`,
+      d.x + pad,
+      d.y + d.h - pad,
+      unit * 0.86,
+      {
+        color: SOFT,
+        width: room,
+      },
+    )
+}
+
+const clockOf = (seconds: number) => {
+  const whole = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+/** The record itself: it turns while it plays. */
+function drawDisc(c: Ctx, x: number, y: number, r: number, turn: number) {
+  c.save()
+  c.translate(x, y)
+  c.beginPath()
+  c.arc(0, 0, r, 0, Math.PI * 2)
+  c.fillStyle = '#0b0809'
+  c.fill()
+  c.lineWidth = Math.max(0.6, r * 0.006)
+  c.strokeStyle = 'rgba(255,236,205,0.1)'
+  for (let i = 0; i < 9; i++) {
+    c.beginPath()
+    c.arc(0, 0, r * (0.44 + i * 0.06), 0, Math.PI * 2)
+    c.stroke()
+  }
+  c.rotate(turn)
+  const shine = c.createLinearGradient(-r, -r, r, r)
+  shine.addColorStop(0.3, 'rgba(255,240,215,0)')
+  shine.addColorStop(0.5, 'rgba(255,240,215,0.14)')
+  shine.addColorStop(0.7, 'rgba(255,240,215,0)')
+  c.beginPath()
+  c.arc(0, 0, r, 0, Math.PI * 2)
+  c.fillStyle = shine
+  c.fill()
+  c.beginPath()
+  c.arc(0, 0, r * 0.36, 0, Math.PI * 2)
+  c.fillStyle = '#7d1a28'
+  c.fill()
+  instrumentMark(c, 'triangle', 0, 0, r * 0.2, gold(c, -r * 0.2, r * 0.4))
+  c.restore()
+}
+
+function drawAlbum(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { unit, tall } = layout
+  const { album } = ui
+  const p = layout.panel!
+  const back = layout.buttons[0]!
+  marquee(
+    c,
+    'The record',
+    p.x + p.w / 2,
+    back.y + back.h / 2,
+    unit * 2.1,
+    p.w - back.w * 2 - unit * 4,
+  )
+  const d = layout.detail!
+  const { song } = MOVEMENTS[album.track]!
+  const words = unit * 5.6
+  const r = tall
+    ? Math.min(d.h * 0.48, d.w * 0.2)
+    : Math.min(d.w * 0.4, (d.h - words) * 0.48)
+  drawDisc(
+    c,
+    tall ? d.x + r : d.x + d.w / 2,
+    tall ? d.y + d.h / 2 : d.y + r,
+    r,
+    input.still ? 0 : album.time * 1.9,
+  )
+  const left = tall ? d.x + r * 2 + unit * 1.2 : d.x
+  const width = d.x + d.w - left
+  let y = tall ? d.y + d.h / 2 - unit * 2.4 : d.y + d.h - words + unit * 0.8
+  say(c, song.title, left, y, unit * 1.5, { family: DISPLAY, width })
+  y += unit * 1.5
+  const line = {
+    stopped: song.credit,
+    playing: song.credit,
+    held: song.credit,
+    fetching: 'Fetching the record',
+    missing: 'It would not play. Check the connection and try again.',
+  }[album.state]
+  say(c, line, left, y, unit * 0.92, { color: GOLD, width })
+  y += unit * 1.3
+  bar(
+    c,
+    { x: left, y, w: width, h: unit * 0.5 },
+    album.length ? Math.min(1, album.time / album.length) : 0,
+  )
+  y += unit * 1.4
+  say(c, clockOf(album.time), left, y, unit * 0.86, { color: SOFT })
+  if (album.length)
+    say(c, clockOf(album.length), left + width, y, unit * 0.86, {
       color: SOFT,
-      width: room,
+      align: 'right',
     })
+  const n = layout.notes!
+  const { performance, sources } = RECORDING_CREDITS
+  paragraph(
+    c,
+    `${performance} Herman on triangle. ${sources
+      .map(({ what, by, license }) => `${what}: ${by} (${license}).`)
+      .join(' ')}`,
+    n.x,
+    n.y + unit * 0.5,
+    unit * 0.76,
+    n.w,
+    { color: SOFT, lines: 6 },
+  )
+}
+
+function drawSound(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { unit, buttons } = layout
+  const p = layout.panel!
+  const back = buttons[0]!
+  marquee(
+    c,
+    'Sound',
+    p.x + p.w / 2,
+    back.y + back.h / 2,
+    unit * 2.2,
+    p.w - back.w * 2 - unit * 3,
+  )
+  for (const [id, name] of SOUNDS) {
+    const a = buttons.find((button) => button.id === `sound:${id}.down`)!
+    const b = buttons.find((button) => button.id === `sound:${id}.up`)!
+    const y = a.y + a.h / 2
+    say(c, name, back.x, y, unit * 1.08, { width: a.x - back.x - unit * 0.6 })
+    bar(
+      c,
+      {
+        x: a.x + a.w + unit * 0.7,
+        y: y - unit * 0.42,
+        w: b.x - a.x - a.w - unit * 1.4,
+        h: unit * 0.84,
+      },
+      ui.levels[id] / 1.2,
+    )
+  }
 }
 
 const ARROWS: Record<BodyMove, number> = {
@@ -1169,6 +1465,8 @@ export function paintNam(c: Ctx, input: NamPaint) {
       )
     } else if (ui.screen === 'note') drawNote(c, input)
     else if (ui.screen === 'programme') drawProgramme(c, input)
+    else if (ui.screen === 'album') drawAlbum(c, input)
+    else if (ui.screen === 'sound') drawSound(c, input)
     else if (ui.screen === 'paused') {
       const p = layout.panel!
       marquee(

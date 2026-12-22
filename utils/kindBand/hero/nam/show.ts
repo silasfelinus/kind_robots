@@ -9,6 +9,7 @@ import type { FriendLine } from './friend'
 import { QUIET_BARS } from './music'
 import { NightRun, placeAt, sumNight } from './night'
 import type { Movement, NamPlace, Pose } from './night'
+import type { Performance } from './recordings'
 import type { Air, NamSynth } from './sound'
 import {
   THOUGHTS,
@@ -37,6 +38,8 @@ export type NightHost = {
   pop(text: string, tone: PopTone, lane: number): void
   /** A new scene is beginning. */
   scene(movement: Movement): void
+  /** The orchestra on record for this scene, if it is ready to play now. */
+  recorded?(movement: Movement): Performance | null
 }
 
 const AIR: Record<NamPlace, Air> = {
@@ -86,6 +89,8 @@ export class NightShow {
   private wasLow = false
   private strikes = 0
   private pops = 0
+  /** Whether the orchestra on record is playing this scene. */
+  recorded = false
 
   constructor(host: NightHost, level: HeroLevel, order: readonly Movement[]) {
     this.host = host
@@ -163,17 +168,31 @@ export class NightShow {
       lead = 1.6
       for (const line of WARNING) lead += this.lineSeconds(line) + 0.25
     }
+    const recorded = host.recorded?.(movement) ?? null
+    this.recorded = !!recorded
+    // The orchestra tunes before the first piece, so the house can wait for it.
+    if (recorded && movement.id !== 'quiet')
+      lead = Math.max(lead, recorded.leadIn + 0.3)
     this.sounds = this.soundsFor(night)
     host.synth.setHall(movement.id === 'debut' ? 'opera' : 'arena')
     host.clock.start(
-      { kind: 'song', song: movement.song, speed: 1, hushed: true },
+      recorded
+        ? {
+            kind: 'performance',
+            buffer: recorded.buffer,
+            zero: recorded.zero,
+            leadIn: recorded.leadIn,
+            ends: this.length,
+          }
+        : { kind: 'song', song: movement.song, speed: 1, hushed: true },
       lead,
     )
     this.time = host.clock.heard
     this.beatAt = timeBeat(movement.song.tempo, this.time)
     this.goTo(placeAt(movement, 0))
     host.scene(movement)
-    if (movement.id === 'debut') host.synth.crowd('applause', 0.8, 2.4)
+    if (movement.id === 'debut' && !recorded)
+      host.synth.crowd('applause', 0.8, 2.4)
   }
 
   /** Everything that has to be heard on the dot, in order. */
@@ -217,6 +236,12 @@ export class NightShow {
         },
       )
     }
+    // Tuning first, then the applause, then a held breath.
+    if (movement.id === 'debut' && this.recorded)
+      sounds.push({
+        time: -3.4,
+        play: () => synth.crowd('applause', 0.8, 2.2),
+      })
     if (movement.id === 'quiet')
       sounds.push({
         time: seconds(QUIET_BARS * 4) - 0.9,

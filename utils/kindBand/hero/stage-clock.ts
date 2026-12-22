@@ -7,6 +7,10 @@ import type { SongEvent } from './notation'
 import type { HeroSynth } from './synth'
 
 const LOOKAHEAD = 0.35
+const RECORDING_LEVEL = 0.8
+/** How long a finished performance rings on under the next, and how fast a broken-off one goes. */
+const RING = 3.6
+const BREAK_OFF = 0.12
 
 /** Parts the song still stands up without. */
 const isExtra = (event: SongEvent) =>
@@ -25,6 +29,17 @@ export type StageMusic =
       hushed?: boolean
     }
   | { kind: 'recording'; buffer: AudioBuffer; from: number; to: number }
+  /** The orchestra on record, playing a song of ours. */
+  | {
+      kind: 'performance'
+      buffer: AudioBuffer
+      /** Seconds into the buffer at which beat 0 falls. */
+      zero: number
+      /** Seconds of music before that. */
+      leadIn: number
+      /** Song time after which what is left is only the hall ringing. */
+      ends: number
+    }
 
 export class StageClock {
   private readonly context: AudioContext
@@ -72,7 +87,7 @@ export class StageClock {
       const source = this.context.createBufferSource()
       source.buffer = music.buffer
       const gain = this.context.createGain()
-      gain.gain.value = 0.8
+      gain.gain.value = RECORDING_LEVEL
       source.connect(gain).connect(this.synth.recordingInput)
       this.origin -= music.from
       source.start(
@@ -80,6 +95,23 @@ export class StageClock {
         music.from,
         music.to - music.from,
       )
+      this.source = source
+      this.sourceGain = gain
+      return
+    }
+    if (music.kind === 'performance') {
+      const source = this.context.createBufferSource()
+      source.buffer = music.buffer
+      const gain = this.context.createGain()
+      source.connect(gain).connect(this.synth.recordingInput)
+      const early = Math.min(lead, music.leadIn, music.zero)
+      const at = this.context.currentTime + lead - early
+      if (early < music.leadIn) {
+        // Joined part-way through, so it steps in rather than snaps in.
+        gain.gain.setValueAtTime(0.0001, at)
+        gain.gain.linearRampToValueAtTime(1, at + 0.4)
+      }
+      source.start(at, music.zero - early)
       this.source = source
       this.sourceGain = gain
       return
@@ -120,7 +152,7 @@ export class StageClock {
 
   setRecordingLevel(level: number) {
     this.sourceGain?.gain.setTargetAtTime(
-      level * 0.8,
+      level * RECORDING_LEVEL,
       this.context.currentTime,
       0.03,
     )
@@ -131,8 +163,20 @@ export class StageClock {
   async resume() {
     if (this.context.state !== 'running') await this.context.resume()
   }
+  /** Lets a performance that has reached its last bar ring out; anything else is broken off. */
+  private release(source: AudioBufferSourceNode, out: GainNode, ends: number) {
+    const seconds = this.time >= ends ? RING : BREAK_OFF
+    const at = this.context.currentTime
+    out.gain.cancelScheduledValues(at)
+    out.gain.setValueAtTime(out.gain.value, at)
+    out.gain.linearRampToValueAtTime(0, at + seconds)
+    source.stop(at + seconds)
+    source.onended = () => out.disconnect()
+  }
   stop() {
-    if (this.source) {
+    if (this.source && this.sourceGain && this.music?.kind === 'performance')
+      this.release(this.source, this.sourceGain, this.music.ends)
+    else if (this.source) {
       try {
         this.source.stop()
       } catch {

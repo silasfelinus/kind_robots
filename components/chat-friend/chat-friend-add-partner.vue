@@ -18,13 +18,28 @@
       </button>
     </div>
 
+    <div v-if="namedScope" class="grid shrink-0 gap-1">
+      <label class="grid gap-1 text-sm font-semibold">
+        Conversation name
+        <input
+          v-model="namedTitle"
+          class="input input-bordered min-h-11 w-full"
+          :maxlength="CHAT_THREAD_TITLE_LIMIT"
+          placeholder="e.g. Song ideas"
+        />
+      </label>
+      <p class="text-sm">
+        {{ namedScope.projectName || 'Independent conversation' }} · Choose a
+        partner
+      </p>
+    </div>
     <div
       class="flex w-full shrink-0 flex-wrap gap-1"
       role="tablist"
       aria-label="Partner kind"
     >
       <button
-        v-for="tab in tabs"
+        v-for="tab in visibleTabs"
         :key="tab.key"
         type="button"
         role="tab"
@@ -68,6 +83,7 @@
             type="button"
             class="flex flex-col items-center gap-1 rounded-2xl p-1 hover:bg-base-300"
             :data-testid="`chat-friend-add-card-${card.key}`"
+            :disabled="!!namedScope && (!validTitle || creatingNamed)"
             @click="pick(card)"
           >
             <chat-friend-avatar
@@ -215,10 +231,16 @@ import {
   type ChatPartnerSource,
 } from '@/utils/chatFriendPartners'
 
+import {
+  CHAT_THREAD_TITLE_LIMIT,
+  parseChatThreadTitle,
+} from '@/utils/chatThreadProject'
+
 const props = defineProps<{
   mode: ChatCompanionMode
   companionName: string
   embedded?: boolean
+  namedScope?: { projectSlug: string | null; projectName: string | null } | null
 }>()
 
 const emit = defineEmits<{ close: []; opened: [] }>()
@@ -233,6 +255,14 @@ const tabs: { key: Pane; label: string; single: string }[] = [
 ]
 
 const chat = useChatFriendStore()
+const namedTitle = ref('')
+const creatingNamed = ref(false)
+const validTitle = computed(() => parseChatThreadTitle(namedTitle.value))
+const visibleTabs = computed(() =>
+  props.namedScope ? tabs.filter((tab) => tab.key !== 'fresh') : tabs,
+)
+let namedAttempt: { selection: string; requestId: string } | null = null
+let mounted = true
 const pane = ref<Pane>('character')
 const search = ref('')
 const drawAvatar = ref(true)
@@ -247,6 +277,7 @@ const fresh = reactive({
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 
 onBeforeUnmount(() => {
+  mounted = false
   if (searchTimer) clearTimeout(searchTimer)
   chat.resetBrowse()
 })
@@ -276,6 +307,36 @@ function onSearch() {
 }
 
 async function pick(card: ChatPartnerCard) {
+  if (props.namedScope) {
+    const title = validTitle.value
+    if (!title || creatingNamed.value) return
+    const projectSlug = props.namedScope.projectSlug
+    const selection = JSON.stringify([card.key, title, projectSlug])
+    if (namedAttempt?.selection !== selection) {
+      namedAttempt = {
+        selection,
+        requestId: Array.from(
+          crypto.getRandomValues(new Uint8Array(12)),
+          (byte) => byte.toString(16).padStart(2, '0'),
+        ).join(''),
+      }
+    }
+    creatingNamed.value = true
+    try {
+      const id = await chat.createNamedThread(card, {
+        title,
+        projectSlug,
+        requestId: namedAttempt.requestId,
+      })
+      if (!id || !mounted) return
+      await chat.openThread(id)
+      if (mounted && chat.active?.thread.id === id && !chat.error)
+        emit('opened')
+    } finally {
+      creatingNamed.value = false
+    }
+    return
+  }
   await chat.openPartner(card)
   if (chat.active && !chat.error) emit('opened')
 }

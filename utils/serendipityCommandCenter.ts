@@ -34,16 +34,19 @@ type ProjectPreview = {
   tasks: ProjectTaskPreview[]
 }
 
+export function commandCenterProjects(projects: readonly ProjectPreview[]) {
+  return projects.filter(
+    (project) =>
+      !project.parentSlug &&
+      LIVE_PROJECTS.has(project.conductorStatus ?? '') &&
+      /^[a-z0-9][a-z0-9-]*$/.test(project.slug),
+  )
+}
+
 export function activeCommandCenterProjects(
   projects: readonly ProjectPreview[],
 ) {
-  return projects
-    .filter(
-      (project) =>
-        !project.parentSlug &&
-        LIVE_PROJECTS.has(project.conductorStatus ?? '') &&
-        /^[a-z0-9][a-z0-9-]*$/.test(project.slug),
-    )
+  return commandCenterProjects(projects)
     .slice(0, 5)
     .map(({ slug, name, tasks }) => ({
       slug,

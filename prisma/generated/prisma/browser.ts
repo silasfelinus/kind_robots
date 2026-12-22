@@ -255,10 +255,10 @@ export type BrainstormRiff = Prisma.BrainstormRiffModel
 export type BrainstormLine = Prisma.BrainstormLineModel
 /**
  * Model ChatThread
- * Chat Friend texting (chat-friend phase 1). One thread per user and partner,
- * keyed by `partnerKey` ("bot:12" or "character:34") so the pair is unique
- * without a nullable compound key. partnerKind, origin, sender, kind and
- * status are short strings validated by utils/chatFriend.ts. botId and
+ * Chat Friend texting. Direct and encounter keys keep their original identity.
+ * Named conversations use an opaque named: key for independent memory and
+ * have an optional Project association that does not change memory scope.
+ * partnerKind, origin, sender, kind and status are short validated strings. botId and
  * characterId are indexed scalars rather than back-relations on Bot,
  * Character or User, like TextJob.userId.
  * Serendipity encounters (utils/chatFriendEncounter.ts): origin is

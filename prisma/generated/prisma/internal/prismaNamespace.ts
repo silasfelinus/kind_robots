@@ -15169,7 +15169,9 @@ export const ChatThreadScalarFieldEnum = {
   passedAt: 'passedAt',
   drift: 'drift',
   driftPending: 'driftPending',
-  openerJobId: 'openerJobId'
+  openerJobId: 'openerJobId',
+  title: 'title',
+  projectId: 'projectId'
 } as const
 
 export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]
@@ -18942,7 +18944,8 @@ export const ChatThreadOrderByRelevanceFieldEnum = {
   scene: 'scene',
   summary: 'summary',
   callVoice: 'callVoice',
-  driftPending: 'driftPending'
+  driftPending: 'driftPending',
+  title: 'title'
 } as const
 
 export type ChatThreadOrderByRelevanceFieldEnum = (typeof ChatThreadOrderByRelevanceFieldEnum)[keyof typeof ChatThreadOrderByRelevanceFieldEnum]

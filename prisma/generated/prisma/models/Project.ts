@@ -511,6 +511,7 @@ export type ProjectWhereInput = {
   isActive?: Prisma.BoolFilter<"Project"> | boolean
   ArtJobs?: Prisma.ArtJobListRelationFilter
   Chats?: Prisma.ChatListRelationFilter
+  ChatThreads?: Prisma.ChatThreadListRelationFilter
   PitchSheet?: Prisma.XOR<Prisma.PitchSheetNullableScalarRelationFilter, Prisma.PitchSheetWhereInput> | null
   ArtCollection?: Prisma.XOR<Prisma.ArtCollectionNullableScalarRelationFilter, Prisma.ArtCollectionWhereInput> | null
   ArtImage?: Prisma.XOR<Prisma.ArtImageNullableScalarRelationFilter, Prisma.ArtImageWhereInput> | null
@@ -564,6 +565,7 @@ export type ProjectOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   ArtJobs?: Prisma.ArtJobOrderByRelationAggregateInput
   Chats?: Prisma.ChatOrderByRelationAggregateInput
+  ChatThreads?: Prisma.ChatThreadOrderByRelationAggregateInput
   PitchSheet?: Prisma.PitchSheetOrderByWithRelationInput
   ArtCollection?: Prisma.ArtCollectionOrderByWithRelationInput
   ArtImage?: Prisma.ArtImageOrderByWithRelationInput
@@ -621,6 +623,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"Project"> | boolean
   ArtJobs?: Prisma.ArtJobListRelationFilter
   Chats?: Prisma.ChatListRelationFilter
+  ChatThreads?: Prisma.ChatThreadListRelationFilter
   PitchSheet?: Prisma.XOR<Prisma.PitchSheetNullableScalarRelationFilter, Prisma.PitchSheetWhereInput> | null
   ArtCollection?: Prisma.XOR<Prisma.ArtCollectionNullableScalarRelationFilter, Prisma.ArtCollectionWhereInput> | null
   ArtImage?: Prisma.XOR<Prisma.ArtImageNullableScalarRelationFilter, Prisma.ArtImageWhereInput> | null
@@ -759,6 +762,7 @@ export type ProjectCreateInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -812,6 +816,7 @@ export type ProjectUncheckedCreateInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -856,6 +861,7 @@ export type ProjectUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -909,6 +915,7 @@ export type ProjectUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -1035,6 +1042,11 @@ export type ProjectUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
+export type ProjectNullableScalarRelationFilter = {
+  is?: Prisma.ProjectWhereInput | null
+  isNot?: Prisma.ProjectWhereInput | null
+}
+
 export type ProjectListRelationFilter = {
   every?: Prisma.ProjectWhereInput
   some?: Prisma.ProjectWhereInput
@@ -1043,11 +1055,6 @@ export type ProjectListRelationFilter = {
 
 export type ProjectOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProjectNullableScalarRelationFilter = {
-  is?: Prisma.ProjectWhereInput | null
-  isNot?: Prisma.ProjectWhereInput | null
 }
 
 export type ProjectOrderByRelevanceInput = {
@@ -1204,6 +1211,22 @@ export type ProjectSumOrderByAggregateInput = {
 export type ProjectScalarRelationFilter = {
   is?: Prisma.ProjectWhereInput
   isNot?: Prisma.ProjectWhereInput
+}
+
+export type ProjectCreateNestedOneWithoutChatThreadsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutChatThreadsInput, Prisma.ProjectUncheckedCreateWithoutChatThreadsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutChatThreadsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutChatThreadsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutChatThreadsInput, Prisma.ProjectUncheckedCreateWithoutChatThreadsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutChatThreadsInput
+  upsert?: Prisma.ProjectUpsertWithoutChatThreadsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutChatThreadsInput, Prisma.ProjectUpdateWithoutChatThreadsInput>, Prisma.ProjectUncheckedUpdateWithoutChatThreadsInput>
 }
 
 export type ProjectCreateNestedManyWithoutArtImageInput = {
@@ -1504,6 +1527,216 @@ export type ProjectUpdateOneWithoutTodosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTodosInput, Prisma.ProjectUpdateWithoutTodosInput>, Prisma.ProjectUncheckedUpdateWithoutTodosInput>
 }
 
+export type ProjectCreateWithoutChatThreadsInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  title: string
+  slug?: string | null
+  description?: string | null
+  pitch?: string | null
+  flavorText?: string | null
+  goal?: string | null
+  status?: $Enums.ProjectStatus
+  priority?: $Enums.ProjectPriority
+  conductorSlug?: string | null
+  repoUrl?: string | null
+  liveUrl?: string | null
+  channelKey?: string | null
+  tabKey?: string | null
+  lastSyncedAt?: Date | string | null
+  allowReviews?: boolean
+  highlightImage?: string | null
+  icon?: string | null
+  imagePath?: string | null
+  iconPath?: string | null
+  cardPath?: string | null
+  heroPath?: string | null
+  artPrompt?: string | null
+  compactArtPrompt?: string | null
+  designer?: string | null
+  creationSource?: $Enums.CreationSource
+  cardArtImageId?: number | null
+  heroArtImageId?: number | null
+  iconArtImageId?: number | null
+  isPublic?: boolean
+  isMature?: boolean
+  isActive?: boolean
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
+  ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
+  Manager?: Prisma.BotCreateNestedOneWithoutManagedProjectsInput
+  User?: Prisma.UserCreateNestedOneWithoutProjectsInput
+  ArtCollectionLinks?: Prisma.ProjectArtCollectionCreateNestedManyWithoutProjectInput
+  ArtImageLinks?: Prisma.ProjectArtImageCreateNestedManyWithoutProjectInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutProjectInput
+  Todos?: Prisma.TodoCreateNestedManyWithoutProjectInput
+  FacetLinks?: Prisma.ProjectFacetCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutChatThreadsInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  title: string
+  slug?: string | null
+  description?: string | null
+  pitch?: string | null
+  flavorText?: string | null
+  goal?: string | null
+  status?: $Enums.ProjectStatus
+  priority?: $Enums.ProjectPriority
+  conductorSlug?: string | null
+  repoUrl?: string | null
+  liveUrl?: string | null
+  channelKey?: string | null
+  tabKey?: string | null
+  lastSyncedAt?: Date | string | null
+  allowReviews?: boolean
+  highlightImage?: string | null
+  icon?: string | null
+  imagePath?: string | null
+  iconPath?: string | null
+  cardPath?: string | null
+  heroPath?: string | null
+  artPrompt?: string | null
+  compactArtPrompt?: string | null
+  designer?: string | null
+  creationSource?: $Enums.CreationSource
+  userId?: number | null
+  managerBotId?: number | null
+  artImageId?: number | null
+  cardArtImageId?: number | null
+  heroArtImageId?: number | null
+  iconArtImageId?: number | null
+  artCollectionId?: number | null
+  isPublic?: boolean
+  isMature?: boolean
+  isActive?: boolean
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
+  ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
+  ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutProjectInput
+  Todos?: Prisma.TodoUncheckedCreateNestedManyWithoutProjectInput
+  FacetLinks?: Prisma.ProjectFacetUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutChatThreadsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutChatThreadsInput, Prisma.ProjectUncheckedCreateWithoutChatThreadsInput>
+}
+
+export type ProjectUpsertWithoutChatThreadsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutChatThreadsInput, Prisma.ProjectUncheckedUpdateWithoutChatThreadsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutChatThreadsInput, Prisma.ProjectUncheckedCreateWithoutChatThreadsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutChatThreadsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutChatThreadsInput, Prisma.ProjectUncheckedUpdateWithoutChatThreadsInput>
+}
+
+export type ProjectUpdateWithoutChatThreadsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pitch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  priority?: Prisma.EnumProjectPriorityFieldUpdateOperationsInput | $Enums.ProjectPriority
+  conductorSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highlightImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iconPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
+  cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  heroArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  iconArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
+  ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
+  Manager?: Prisma.BotUpdateOneWithoutManagedProjectsNestedInput
+  User?: Prisma.UserUpdateOneWithoutProjectsNestedInput
+  ArtCollectionLinks?: Prisma.ProjectArtCollectionUpdateManyWithoutProjectNestedInput
+  ArtImageLinks?: Prisma.ProjectArtImageUpdateManyWithoutProjectNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutProjectNestedInput
+  Todos?: Prisma.TodoUpdateManyWithoutProjectNestedInput
+  FacetLinks?: Prisma.ProjectFacetUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutChatThreadsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pitch?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  priority?: Prisma.EnumProjectPriorityFieldUpdateOperationsInput | $Enums.ProjectPriority
+  conductorSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  liveUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tabKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highlightImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iconPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  managerBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  heroArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  iconArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  artCollectionId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
+  ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
+  ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutProjectNestedInput
+  Todos?: Prisma.TodoUncheckedUpdateManyWithoutProjectNestedInput
+  FacetLinks?: Prisma.ProjectFacetUncheckedUpdateManyWithoutProjectNestedInput
+}
+
 export type ProjectCreateWithoutArtImageInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
@@ -1540,6 +1773,7 @@ export type ProjectCreateWithoutArtImageInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   Manager?: Prisma.BotCreateNestedOneWithoutManagedProjectsInput
@@ -1591,6 +1825,7 @@ export type ProjectUncheckedCreateWithoutArtImageInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -1705,6 +1940,7 @@ export type ProjectCreateWithoutArtCollectionInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
   Manager?: Prisma.BotCreateNestedOneWithoutManagedProjectsInput
@@ -1756,6 +1992,7 @@ export type ProjectUncheckedCreateWithoutArtCollectionInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -1826,6 +2063,7 @@ export type ProjectCreateWithoutManagerInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -1877,6 +2115,7 @@ export type ProjectUncheckedCreateWithoutManagerInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -1946,6 +2185,7 @@ export type ProjectCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -1998,6 +2238,7 @@ export type ProjectUncheckedCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -2057,6 +2298,7 @@ export type ProjectUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -2109,6 +2351,7 @@ export type ProjectUncheckedUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -2153,6 +2396,7 @@ export type ProjectCreateWithoutFacetLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -2205,6 +2449,7 @@ export type ProjectUncheckedCreateWithoutFacetLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -2264,6 +2509,7 @@ export type ProjectUpdateWithoutFacetLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -2316,6 +2562,7 @@ export type ProjectUncheckedUpdateWithoutFacetLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -2359,6 +2606,7 @@ export type ProjectCreateWithoutArtImageLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -2411,6 +2659,7 @@ export type ProjectUncheckedCreateWithoutArtImageLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutProjectInput
@@ -2470,6 +2719,7 @@ export type ProjectUpdateWithoutArtImageLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -2522,6 +2772,7 @@ export type ProjectUncheckedUpdateWithoutArtImageLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -2565,6 +2816,7 @@ export type ProjectCreateWithoutArtCollectionLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -2617,6 +2869,7 @@ export type ProjectUncheckedCreateWithoutArtCollectionLinksInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
   Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutProjectInput
@@ -2676,6 +2929,7 @@ export type ProjectUpdateWithoutArtCollectionLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -2728,6 +2982,7 @@ export type ProjectUncheckedUpdateWithoutArtCollectionLinksInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
   Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -2771,6 +3026,7 @@ export type ProjectCreateWithoutPitchSheetInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
   Manager?: Prisma.BotCreateNestedOneWithoutManagedProjectsInput
@@ -2823,6 +3079,7 @@ export type ProjectUncheckedCreateWithoutPitchSheetInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
   Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutProjectInput
@@ -2882,6 +3139,7 @@ export type ProjectUpdateWithoutPitchSheetInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
   Manager?: Prisma.BotUpdateOneWithoutManagedProjectsNestedInput
@@ -2934,6 +3192,7 @@ export type ProjectUncheckedUpdateWithoutPitchSheetInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
   Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutProjectNestedInput
@@ -2977,6 +3236,7 @@ export type ProjectCreateWithoutReactionsInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -3029,6 +3289,7 @@ export type ProjectUncheckedCreateWithoutReactionsInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -3088,6 +3349,7 @@ export type ProjectUpdateWithoutReactionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -3140,6 +3402,7 @@ export type ProjectUncheckedUpdateWithoutReactionsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -3183,6 +3446,7 @@ export type ProjectCreateWithoutUserInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -3234,6 +3498,7 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -3303,6 +3568,7 @@ export type ProjectCreateWithoutArtJobsInput = {
   isMature?: boolean
   isActive?: boolean
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -3355,6 +3621,7 @@ export type ProjectUncheckedCreateWithoutArtJobsInput = {
   isMature?: boolean
   isActive?: boolean
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -3414,6 +3681,7 @@ export type ProjectUpdateWithoutArtJobsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -3466,6 +3734,7 @@ export type ProjectUncheckedUpdateWithoutArtJobsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -3510,6 +3779,7 @@ export type ProjectCreateWithoutTodosInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetCreateNestedOneWithoutProjectInput
   ArtCollection?: Prisma.ArtCollectionCreateNestedOneWithoutProjectsPrimaryInput
   ArtImage?: Prisma.ArtImageCreateNestedOneWithoutProjectsPrimaryInput
@@ -3562,6 +3832,7 @@ export type ProjectUncheckedCreateWithoutTodosInput = {
   isActive?: boolean
   ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutProjectInput
   Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutProjectInput
+  ChatThreads?: Prisma.ChatThreadUncheckedCreateNestedManyWithoutProjectInput
   PitchSheet?: Prisma.PitchSheetUncheckedCreateNestedOneWithoutProjectInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedCreateNestedManyWithoutProjectInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedCreateNestedManyWithoutProjectInput
@@ -3621,6 +3892,7 @@ export type ProjectUpdateWithoutTodosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -3673,6 +3945,7 @@ export type ProjectUncheckedUpdateWithoutTodosInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -3756,6 +4029,7 @@ export type ProjectUpdateWithoutArtImageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   Manager?: Prisma.BotUpdateOneWithoutManagedProjectsNestedInput
@@ -3807,6 +4081,7 @@ export type ProjectUncheckedUpdateWithoutArtImageInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -3931,6 +4206,7 @@ export type ProjectUpdateWithoutArtCollectionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
   Manager?: Prisma.BotUpdateOneWithoutManagedProjectsNestedInput
@@ -3982,6 +4258,7 @@ export type ProjectUncheckedUpdateWithoutArtCollectionInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -4106,6 +4383,7 @@ export type ProjectUpdateWithoutManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -4157,6 +4435,7 @@ export type ProjectUncheckedUpdateWithoutManagerInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -4281,6 +4560,7 @@ export type ProjectUpdateWithoutUserInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUpdateOneWithoutProjectNestedInput
   ArtCollection?: Prisma.ArtCollectionUpdateOneWithoutProjectsPrimaryNestedInput
   ArtImage?: Prisma.ArtImageUpdateOneWithoutProjectsPrimaryNestedInput
@@ -4332,6 +4612,7 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutProjectNestedInput
   Chats?: Prisma.ChatUncheckedUpdateManyWithoutProjectNestedInput
+  ChatThreads?: Prisma.ChatThreadUncheckedUpdateManyWithoutProjectNestedInput
   PitchSheet?: Prisma.PitchSheetUncheckedUpdateOneWithoutProjectNestedInput
   ArtCollectionLinks?: Prisma.ProjectArtCollectionUncheckedUpdateManyWithoutProjectNestedInput
   ArtImageLinks?: Prisma.ProjectArtImageUncheckedUpdateManyWithoutProjectNestedInput
@@ -4388,6 +4669,7 @@ export type ProjectUncheckedUpdateManyWithoutUserInput = {
 export type ProjectCountOutputType = {
   ArtJobs: number
   Chats: number
+  ChatThreads: number
   ArtCollectionLinks: number
   ArtImageLinks: number
   Reactions: number
@@ -4398,6 +4680,7 @@ export type ProjectCountOutputType = {
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ArtJobs?: boolean | ProjectCountOutputTypeCountArtJobsArgs
   Chats?: boolean | ProjectCountOutputTypeCountChatsArgs
+  ChatThreads?: boolean | ProjectCountOutputTypeCountChatThreadsArgs
   ArtCollectionLinks?: boolean | ProjectCountOutputTypeCountArtCollectionLinksArgs
   ArtImageLinks?: boolean | ProjectCountOutputTypeCountArtImageLinksArgs
   Reactions?: boolean | ProjectCountOutputTypeCountReactionsArgs
@@ -4427,6 +4710,13 @@ export type ProjectCountOutputTypeCountArtJobsArgs<ExtArgs extends runtime.Types
  */
 export type ProjectCountOutputTypeCountChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChatWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountChatThreadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatThreadWhereInput
 }
 
 /**
@@ -4506,6 +4796,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   isActive?: boolean
   ArtJobs?: boolean | Prisma.Project$ArtJobsArgs<ExtArgs>
   Chats?: boolean | Prisma.Project$ChatsArgs<ExtArgs>
+  ChatThreads?: boolean | Prisma.Project$ChatThreadsArgs<ExtArgs>
   PitchSheet?: boolean | Prisma.Project$PitchSheetArgs<ExtArgs>
   ArtCollection?: boolean | Prisma.Project$ArtCollectionArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Project$ArtImageArgs<ExtArgs>
@@ -4566,6 +4857,7 @@ export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ArtJobs?: boolean | Prisma.Project$ArtJobsArgs<ExtArgs>
   Chats?: boolean | Prisma.Project$ChatsArgs<ExtArgs>
+  ChatThreads?: boolean | Prisma.Project$ChatThreadsArgs<ExtArgs>
   PitchSheet?: boolean | Prisma.Project$PitchSheetArgs<ExtArgs>
   ArtCollection?: boolean | Prisma.Project$ArtCollectionArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Project$ArtImageArgs<ExtArgs>
@@ -4584,6 +4876,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     ArtJobs: Prisma.$ArtJobPayload<ExtArgs>[]
     Chats: Prisma.$ChatPayload<ExtArgs>[]
+    ChatThreads: Prisma.$ChatThreadPayload<ExtArgs>[]
     PitchSheet: Prisma.$PitchSheetPayload<ExtArgs> | null
     ArtCollection: Prisma.$ArtCollectionPayload<ExtArgs> | null
     ArtImage: Prisma.$ArtImagePayload<ExtArgs> | null
@@ -4976,6 +5269,7 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ArtJobs<T extends Prisma.Project$ArtJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ArtJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArtJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Chats<T extends Prisma.Project$ChatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ChatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ChatThreads<T extends Prisma.Project$ChatThreadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ChatThreadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatThreadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PitchSheet<T extends Prisma.Project$PitchSheetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$PitchSheetArgs<ExtArgs>>): Prisma.Prisma__PitchSheetClient<runtime.Types.Result.GetResult<Prisma.$PitchSheetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ArtCollection<T extends Prisma.Project$ArtCollectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ArtCollectionArgs<ExtArgs>>): Prisma.Prisma__ArtCollectionClient<runtime.Types.Result.GetResult<Prisma.$ArtCollectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ArtImage<T extends Prisma.Project$ArtImageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$ArtImageArgs<ExtArgs>>): Prisma.Prisma__ArtImageClient<runtime.Types.Result.GetResult<Prisma.$ArtImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -5446,6 +5740,30 @@ export type Project$ChatsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.ChatScalarFieldEnum | Prisma.ChatScalarFieldEnum[]
+}
+
+/**
+ * Project.ChatThreads
+ */
+export type Project$ChatThreadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatThread
+   */
+  select?: Prisma.ChatThreadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatThread
+   */
+  omit?: Prisma.ChatThreadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatThreadInclude<ExtArgs> | null
+  where?: Prisma.ChatThreadWhereInput
+  orderBy?: Prisma.ChatThreadOrderByWithRelationInput | Prisma.ChatThreadOrderByWithRelationInput[]
+  cursor?: Prisma.ChatThreadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatThreadScalarFieldEnum | Prisma.ChatThreadScalarFieldEnum[]
 }
 
 /**

@@ -8,6 +8,14 @@ Serendipity is the canonical voice-led product identity in Kind Robots.
 - The external relay repository and internal voice integration types may retain the `serendipity-voice` name when referring specifically to that subsystem.
 - Voice Lab links to `/admin/serendipity`.
 
+The Command Center can start separate named conversations with the same
+companion, either independently or under an active synced Conductor
+project. Only administrators can link, move or detach project associations;
+every conversation remains private to its account. Existing direct chats
+and encounters keep their IDs, history and memory scope. Renaming or
+moving a conversation changes only Kind Robots metadata, never its
+memory key, Conductor records, message contents or model context.
+
 The browser bridge targets only http://127.0.0.1:4173, requires explicit
 explicit local authentication and exact runtime origin opt-in. The raw relay
 credential remains in memory during a connection and is cleared on disconnect,

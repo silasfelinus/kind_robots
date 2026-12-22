@@ -13,17 +13,78 @@ import {
   requireChatFriendUser,
 } from '@/server/utils/chatFriendService'
 import { parsePartnerRef, partnerKey } from '@/utils/chatFriend'
+import {
+  namedChatThreadKey,
+  parseNamedChatThread,
+} from '@/utils/chatThreadProject'
+import { projectForChatThread } from '@/server/utils/chatThreadProject'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireChatFriendUser(event)
-    const ref = parsePartnerRef(await readBody(event))
+    const body: unknown = await readBody(event)
+    const ref = parsePartnerRef(body)
+    const named = parseNamedChatThread(body)
     if (!ref)
       throw createError({ statusCode: 400, message: 'Pick a chat partner.' })
+    if (named.kind === 'invalid')
+      throw createError({
+        statusCode: 400,
+        message: 'Enter a conversation name and choose a valid project.',
+      })
     const partner = await loadChatPartner(auth, ref.kind, ref.id)
     if (!partner)
       throw createError({ statusCode: 404, message: 'Chat partner not found.' })
+    if (named.kind === 'named') {
+      const projectId = named.projectSlug
+        ? await projectForChatThread(auth, named.projectSlug)
+        : null
+      const identity = {
+        userId: auth.user.id,
+        partnerKey: namedChatThreadKey(ref.kind, ref.id, named.nonce),
+      }
+      const participant = {
+        partnerKind: ref.kind,
+        botId: ref.kind === 'BOT' ? ref.id : null,
+        characterId: ref.kind === 'CHARACTER' ? ref.id : null,
+      }
+      let created = true
+      const thread = await prisma.chatThread
+        .create({
+          data: {
+            ...identity,
+            ...participant,
+            title: named.title,
+            projectId,
+            muteFirstTexts: true,
+          },
+        })
+        .catch(async (error: { code?: string }) => {
+          if (error?.code !== 'P2002') throw error
+          created = false
+          return prisma.chatThread.findUniqueOrThrow({
+            where: { userId_partnerKey: identity },
+          })
+        })
+      if (
+        thread.partnerKind !== participant.partnerKind ||
+        thread.botId !== participant.botId ||
+        thread.characterId !== participant.characterId ||
+        thread.title !== named.title ||
+        thread.projectId !== projectId
+      )
+        throw createError({
+          statusCode: 409,
+          message: 'That conversation request was already used.',
+        })
+      event.node.res.statusCode = created ? 201 : 200
+      return {
+        success: true,
+        data: { threadId: thread.id, created },
+        statusCode: event.node.res.statusCode,
+      }
+    }
     const key = partnerKey(ref.kind, ref.id)
     const existing = await prisma.chatThread.findUnique({
       where: { userId_partnerKey: { userId: auth.user.id, partnerKey: key } },

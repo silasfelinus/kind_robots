@@ -17,6 +17,10 @@ import {
   threadPartnerRef,
 } from '@/server/utils/chatFriendService'
 import { partnerKey } from '@/utils/chatFriend'
+import {
+  chatThreadProjectSelect,
+  publicChatThreadProject,
+} from '@/server/utils/chatThreadProject'
 import { originLabel, parseScene, sceneLine } from '@/utils/chatFriendEncounter'
 
 export default defineEventHandler(async (event) => {
@@ -42,19 +46,36 @@ export default defineEventHandler(async (event) => {
       const partner = ref ? await loadChatPartner(auth, ref.kind, ref.id) : null
       if (thread && partner) await ensureReplyJob(auth, thread, partner.system)
     }
-    const threads = await prisma.chatThread.findMany({
-      where: { userId: auth.user.id, passedAt: null },
-      orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
-      take: 100,
-    })
+    const where = { userId: auth.user.id, passedAt: null }
+    const include = { Project: { select: chatThreadProjectSelect } }
+    const [recent, emptyNamed] = await Promise.all([
+      prisma.chatThread.findMany({
+        where,
+        include,
+        orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
+        take: 100,
+      }),
+      prisma.chatThread.findMany({
+        where: {
+          ...where,
+          partnerKey: { startsWith: 'named:' },
+          lastMessageAt: null,
+        },
+        include,
+        orderBy: { id: 'desc' },
+        take: 12,
+      }),
+    ])
+    const threads = [
+      ...new Map(
+        [...emptyNamed, ...recent].map((row) => [row.id, row]),
+      ).values(),
+    ].slice(0, 100)
     const cards = await partnerCards(auth, threads)
     const items = []
     for (const thread of threads) {
-      const host = cards.get(
-        thread.origin === 'CROSSOVER' && thread.characterId
-          ? partnerKey('CHARACTER', thread.characterId)
-          : thread.partnerKey,
-      )
+      const ref = threadPartnerRef(thread)
+      const host = ref ? cards.get(partnerKey(ref.kind, ref.id)) : null
       if (!host) continue
       const partner = encounterCard(host, thread)
       const scene = parseScene(thread.scene)
@@ -65,6 +86,10 @@ export default defineEventHandler(async (event) => {
       const { activity } = await threadActivity(thread.id, partner.name)
       items.push({
         id: thread.id,
+        title: thread.title,
+        createdAt: thread.createdAt,
+        project: publicChatThreadProject(auth, thread.Project),
+        projectLinked: auth.isAdmin && thread.projectId !== null,
         partner,
         origin: thread.origin,
         originLabel: originLabel(thread.origin),

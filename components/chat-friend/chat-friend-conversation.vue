@@ -22,12 +22,19 @@
         />
       </div>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-lg font-black">{{ detail.partner.name }}</p>
+        <p class="truncate text-lg font-black">
+          {{ detail.thread.title || detail.partner.name }}
+        </p>
         <p class="truncate text-xs text-base-content/60">
           {{
-            detail.partner.label ||
-            (detail.partner.isPreset ? 'Preset' : 'Character')
+            detail.thread.title
+              ? detail.partner.name
+              : detail.partner.label ||
+                (detail.partner.isPreset ? 'Preset' : 'Character')
           }}
+          <template v-if="detail.thread.project">
+            · {{ detail.thread.project.title }}</template
+          >
         </p>
         <p
           class="mt-1 h-4 truncate text-xs"

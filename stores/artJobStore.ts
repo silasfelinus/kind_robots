@@ -12,6 +12,15 @@ import {
   staleOverwriteImageIds,
 } from '~/utils/artJobFields'
 
+import {
+  normalizeQueueLayout,
+  normalizeQueuePanelSize,
+  type QueuePanel,
+  type QueuePanelSize,
+  type QueuePanelSizeState,
+  type QueuePanelState,
+} from '~/utils/artQueueLayout'
+
 export type ArtJobStatus =
   'PENDING' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED'
 
@@ -175,6 +184,7 @@ type ArtJobState = {
   jobs: ArtJobRecord[]
   runningJobs: ArtJobRecord[]
   queuePanels: QueuePanelState
+  queuePanelSizes: QueuePanelSizeState
   trainerJobs: ArtJobRecord[]
   imageSrcById: Record<number, string>
   imageInfoById: Record<number, ArtImageSource>
@@ -217,13 +227,12 @@ type ArtJobState = {
   windowHours: number
 }
 
-export type QueuePanel = 'art' | 'text'
-export type QueuePanelState = Record<QueuePanel, boolean>
+export type { QueuePanel } from '~/utils/artQueueLayout'
 
 const DEFAULT_JOB_PAGE_SIZE = 20
 const RUNNING_JOB_LIMIT = 10
 const QUEUE_PANELS_STORAGE_KEY = 'kr.queuePanels'
-const DEFAULT_QUEUE_PANELS: QueuePanelState = { art: true, text: false }
+const DEFAULT_QUEUE_LAYOUT = normalizeQueueLayout(null)
 const QUEUE_BADGE_POLL_MS = 60_000
 const ACTIVE_JOB_STATUSES = ['PENDING', 'RUNNING', 'FAILED'] as const
 const MAX_JOB_PAGE_SIZE = 100
@@ -239,7 +248,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     uptime: [],
     jobs: [],
     runningJobs: [],
-    queuePanels: { ...DEFAULT_QUEUE_PANELS },
+    queuePanels: { ...DEFAULT_QUEUE_LAYOUT.panels },
+    queuePanelSizes: { ...DEFAULT_QUEUE_LAYOUT.sizes },
     trainerJobs: [],
     imageSrcById: {},
     imageInfoById: {},
@@ -524,24 +534,31 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     return res.data
   }
 
+  function applyQueueLayout(value: unknown): void {
+    const { panels, sizes } = normalizeQueueLayout(value)
+    state.queuePanels = panels
+    state.queuePanelSizes = sizes
+  }
+
   function loadQueuePanels(): void {
     if (!import.meta.client) return
     try {
       const stored = localStorage.getItem(QUEUE_PANELS_STORAGE_KEY)
-      if (!stored) return
-      const parsed = JSON.parse(stored) as Partial<QueuePanelState>
-      state.queuePanels = {
-        art:
-          typeof parsed.art === 'boolean'
-            ? parsed.art
-            : DEFAULT_QUEUE_PANELS.art,
-        text:
-          typeof parsed.text === 'boolean'
-            ? parsed.text
-            : DEFAULT_QUEUE_PANELS.text,
-      }
+      applyQueueLayout(stored ? JSON.parse(stored) : null)
     } catch {
-      state.queuePanels = { ...DEFAULT_QUEUE_PANELS }
+      applyQueueLayout(null)
+    }
+  }
+
+  function saveQueueLayout(): void {
+    if (!import.meta.client) return
+    try {
+      localStorage.setItem(
+        QUEUE_PANELS_STORAGE_KEY,
+        JSON.stringify({ ...state.queuePanels, ...state.queuePanelSizes }),
+      )
+    } catch {
+      // Storage can be unavailable (private mode); the choice still applies.
     }
   }
 
@@ -551,15 +568,20 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     options: { persist?: boolean } = {},
   ): void {
     state.queuePanels = { ...state.queuePanels, [panel]: open }
-    if (options.persist === false || !import.meta.client) return
-    try {
-      localStorage.setItem(
-        QUEUE_PANELS_STORAGE_KEY,
-        JSON.stringify(state.queuePanels),
-      )
-    } catch {
-      // Storage can be unavailable (private mode); the choice still applies.
+    if (options.persist !== false) saveQueueLayout()
+  }
+
+  function setQueuePanelSize(key: QueuePanelSize, value: number): void {
+    state.queuePanelSizes = {
+      ...state.queuePanelSizes,
+      [key]: normalizeQueuePanelSize(key, value),
     }
+    saveQueueLayout()
+  }
+
+  function resetQueueLayout(): void {
+    applyQueueLayout(null)
+    saveQueueLayout()
   }
 
   async function fetchJobs(
@@ -904,6 +926,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     fetchRunningJobs,
     loadQueuePanels,
     setQueuePanelOpen,
+    setQueuePanelSize,
+    resetQueueLayout,
     focusJob,
     setJobPage,
     setJobPageSize,

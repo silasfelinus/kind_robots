@@ -1,9 +1,15 @@
 <!-- /components/art/artjob-queue-browser.vue -->
 <template>
   <section
-    ref="surface"
     class="kr-surface gap-0"
-    :class="{ split: showDone && !doneOnly }"
+    :class="{
+      'queue-panes kr-panes': hasMounted && userStore.isAdmin,
+      'queue-panes--split': showDone && hasArtRows,
+      'queue-panes--finished-only': showDone && !hasArtRows,
+    }"
+    :style="{
+      '--finished-width': `${artJobStore.queuePanelSizes.finishedWidth}%`,
+    }"
   >
     <!--
       Hold the admin gate until after hydration. The server cannot see the
@@ -38,8 +44,7 @@
     -->
     <div
       v-else
-      ref="queueList"
-      class="grid kr-scroll min-w-0 content-start gap-2 p-2"
+      class="queue-work kr-pane-scroll grid min-w-0 content-start gap-2 p-2"
     >
       <div
         v-if="artJobStore.focusedJobId !== null"
@@ -55,7 +60,7 @@
         class="flex flex-wrap items-center gap-1 rounded-2xl border border-base-300 bg-base-100 p-1.5 shadow-sm"
       >
         <button
-          v-for="filter in statusFilters"
+          v-for="filter in visibleStatusFilters"
           :key="filter"
           type="button"
           class="btn btn-ghost btn-sm h-9 min-h-9 gap-1.5 rounded-full border border-base-300 px-3.5 text-xs font-semibold"
@@ -341,17 +346,6 @@
           />
 
           <button
-            v-if="!doneOnly"
-            type="button"
-            class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-            :class="groupsOpen ? 'btn-accent' : 'btn-accent btn-outline'"
-            :aria-pressed="groupsOpen"
-            title="Pending jobs grouped by name, with bulk priority"
-            @click="groupsOpen = !groupsOpen"
-          >
-            Groups
-          </button>
-          <button
             type="button"
             class="btn btn-secondary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
             title="Watch finished renders full screen, newest first"
@@ -370,7 +364,7 @@
           </button>
 
           <select
-            v-if="!doneOnly"
+            v-if="showArtRows"
             v-model="pageSizeInput"
             class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
             aria-label="Jobs per page"
@@ -383,7 +377,7 @@
           </select>
 
           <button
-            v-if="!doneOnly"
+            v-if="showArtRows"
             type="button"
             class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
             :disabled="
@@ -395,7 +389,7 @@
             ‹
           </button>
           <label
-            v-if="!doneOnly"
+            v-if="showArtRows"
             class="flex h-6 items-center gap-1 text-[10px]"
           >
             <span class="sr-only">Queue page</span>
@@ -412,7 +406,7 @@
             >
           </label>
           <button
-            v-if="!doneOnly"
+            v-if="showArtRows"
             type="button"
             class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
             :disabled="!artJobStore.jobHasNextPage || artJobStore.loadingJobs"
@@ -425,7 +419,7 @@
       </div>
 
       <section
-        v-if="!doneOnly"
+        v-if="showActive"
         class="grid gap-1"
         aria-label="Now rendering"
         data-testid="artjob-now-rendering"
@@ -456,7 +450,7 @@
         </p>
       </section>
 
-      <artjob-queue-groups v-if="groupsOpen && !doneOnly" />
+      <artjob-queue-groups v-if="showGroups" />
 
       <div
         v-if="artJobStore.error"
@@ -466,7 +460,9 @@
       </div>
 
       <div
-        v-if="!doneOnly && artJobStore.loadingJobs && !artJobStore.jobs.length"
+        v-if="
+          showArtRows && artJobStore.loadingJobs && !artJobStore.jobs.length
+        "
         class="flex min-h-40 flex-col items-center justify-center gap-3 kr-panel-dashed-plain text-center"
       >
         <span class="kr-loading-primary-md" />
@@ -474,7 +470,7 @@
       </div>
 
       <div
-        v-else-if="!doneOnly"
+        v-else-if="showArtRows"
         class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,34rem),1fr))] gap-2"
       >
         <artjob-queue-card
@@ -493,7 +489,7 @@
       </div>
 
       <div
-        v-if="!doneOnly && artJobStore.jobPageCount > 1"
+        v-if="showArtRows && artJobStore.jobPageCount > 1"
         class="flex items-center justify-center gap-2 border-t border-base-200 pt-2"
       >
         <button
@@ -516,61 +512,50 @@
           Next
         </button>
       </div>
-      <div v-if="doneOnly" ref="doneInline" />
     </div>
 
-    <Teleport
-      v-if="showDone && (!doneOnly || doneInline)"
-      :to="doneInline ?? 'body'"
-      :disabled="!doneOnly"
+    <aside
+      v-show="showDone"
+      aria-label="Completed art jobs"
+      class="queue-finished kr-pane gap-2 p-2"
     >
-      <aside
-        aria-label="Completed art jobs"
-        :class="
-          doneOnly
-            ? 'min-w-0'
-            : 'flex min-h-0 w-2/5 min-w-0 flex-col gap-2 border-l border-base-300 p-2'
-        "
+      <strong class="shrink-0">Done · {{ statusCount('DONE') }}</strong>
+      <div
+        ref="doneList"
+        class="kr-pane-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Finished art results"
+        :aria-busy="doneBusy"
       >
-        <strong>Done · {{ statusCount('DONE') }}</strong>
-        <div
-          ref="doneList"
-          :class="doneOnly ? 'mt-2' : 'min-h-0 flex-1 overflow-y-auto'"
-          :aria-busy="doneBusy"
-        >
-          <div class="done-grid grid gap-2">
-            <artjob-queue-card
-              v-for="job in doneJobs"
-              :key="job.id"
-              :job="job"
-              @edit="openEditor"
-            />
-          </div>
-          <p v-if="doneBusy" class="p-4 text-center" role="status">
-            Loading finished jobs…
-          </p>
-          <button
-            v-else-if="doneError"
-            class="btn btn-sm my-2"
-            @click="loadDone"
-          >
-            Couldn’t load finished jobs. Retry
-          </button>
-          <p v-else-if="!doneJobs.length" class="p-4 text-center">
-            No completed jobs for this filter.
-          </p>
-          <button
-            v-else-if="doneHasNext"
-            :key="donePage"
-            ref="doneSentinel"
-            class="btn btn-sm my-2"
-            @click="loadDone"
-          >
-            Load more finished jobs
-          </button>
+        <div class="done-grid grid gap-2">
+          <artjob-queue-card
+            v-for="job in doneJobs"
+            :key="job.id"
+            :job="job"
+            @edit="openEditor"
+          />
         </div>
-      </aside>
-    </Teleport>
+        <p v-if="doneBusy" class="p-4 text-center" role="status">
+          Loading finished jobs…
+        </p>
+        <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+          Couldn’t load finished jobs. Retry
+        </button>
+        <p v-else-if="!doneJobs.length" class="p-4 text-center">
+          No completed jobs for this filter.
+        </p>
+        <button
+          v-else-if="doneHasNext"
+          :key="donePage"
+          ref="doneSentinel"
+          class="btn btn-sm my-2"
+          @click="loadDone"
+        >
+          Load more finished jobs
+        </button>
+      </div>
+    </aside>
 
     <artjob-slideshow v-if="slideshowOpen" @close="slideshowOpen = false" />
 
@@ -612,50 +597,39 @@ const pageInput = ref('1')
 const queueLoadMessage = ref(loadStore.randomLoadMessage())
 const editorJob = ref<ArtJobRecord | null>(null)
 const slideshowOpen = ref(false)
-const groupsOpen = ref(true)
 const hasMounted = ref(false)
 const editorAction = ref<EditorAction>('EDIT')
 const refreshingServerIds = ref<number[]>([])
 const removingServerIds = ref<number[]>([])
 
-const concreteStatusFilters: ArtJobStatus[] = [
-  'PENDING',
-  'FAILED',
-  'DONE',
-  'CANCELLED',
-]
+const concreteStatusFilters: ArtJobStatus[] = ['PENDING', 'FAILED', 'CANCELLED']
 const statusFilters: Array<ArtJobStatus | 'ALL'> = [
   ...concreteStatusFilters,
   'ALL',
 ]
 const stats = computed(() => artJobStore.stats)
-const surface = ref<HTMLElement | null>(null)
 const doneList = ref<HTMLElement | null>(null)
-const queueList = ref<HTMLElement | null>(null)
-const doneInline = ref<HTMLElement | null>(null)
-const doneOnly = computed(
-  () =>
-    artJobStore.focusedJobId === null && artJobStore.jobStatusFilter === 'DONE',
-)
-const galleryScrollRoot = computed(() =>
-  doneOnly.value ? queueList.value : doneList.value,
-)
-const wide = ref(false)
+const focused = computed(() => artJobStore.focusedJobId !== null)
 const showDone = computed(
   () =>
+    hasMounted.value &&
     userStore.isAdmin &&
-    artJobStore.focusedJobId === null &&
-    (wide.value || doneOnly.value),
+    !focused.value &&
+    artJobStore.queuePanels.finished,
 )
-let observer: ResizeObserver | undefined
-onMounted(() => {
-  observer = new ResizeObserver(([entry]) => {
-    if (!entry) return
-    wide.value = entry.contentRect.width >= 1280
-  })
-  if (surface.value) observer.observe(surface.value)
-})
-onUnmounted(() => observer?.disconnect())
+const showArtRows = computed(() => focused.value || artJobStore.queuePanels.art)
+const showActive = computed(
+  () => !focused.value && artJobStore.queuePanels.active,
+)
+const showGroups = computed(
+  () => !focused.value && artJobStore.queuePanels.groups,
+)
+const hasArtRows = computed(
+  () => showArtRows.value || showActive.value || showGroups.value,
+)
+const visibleStatusFilters = computed(() =>
+  artJobStore.queuePanels.art || focused.value ? statusFilters : [],
+)
 
 const donePage = ref(1)
 const doneHasNext = ref(true)
@@ -694,29 +668,42 @@ function resetDone(): void {
   doneJobs.value = []
   doneBusy.value = false
   doneError.value = false
-  galleryScrollRoot.value?.scrollTo(0, 0)
+  doneList.value?.scrollTo(0, 0)
   void loadDone()
 }
 
 watch(
-  [showDone, () => artJobStore.jobMaturityFilter, () => userStore.user?.id],
+  [
+    () => userStore.isAdmin,
+    () => artJobStore.jobMaturityFilter,
+    () => userStore.user?.id,
+  ],
   resetDone,
   { flush: 'sync' },
 )
-watch([galleryScrollRoot, doneSentinel], ([root, target], _, onCleanup) => {
-  if (!root || !target || typeof IntersectionObserver === 'undefined') return
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) void loadDone()
-    },
-    { root, rootMargin: '160px 0px' },
-  )
-  observer.observe(target)
-  onCleanup(() => observer.disconnect())
+watch(showDone, (visible) => {
+  if (visible && !doneJobs.value.length && !doneError.value) void loadDone()
 })
-onMounted(() => {
-  void loadDone()
-})
+watch(
+  [showDone, doneList, doneSentinel],
+  ([visible, root, target], _, onCleanup) => {
+    if (
+      !visible ||
+      !root ||
+      !target ||
+      typeof IntersectionObserver === 'undefined'
+    )
+      return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadDone()
+      },
+      { root, rootMargin: '160px 0px' },
+    )
+    observer.observe(target)
+    onCleanup(() => observer.disconnect())
+  },
+)
 onUnmounted(() => {
   doneGeneration++
 })
@@ -917,7 +904,11 @@ async function loadInitialJobs(): Promise<void> {
   await artJobStore.fetchStats()
   const initialStatus = firstNonEmptyStatus()
 
-  await artJobStore.fetchJobs(initialStatus ?? artJobStore.jobStatusFilter, 1)
+  const previous = artJobStore.jobStatusFilter
+  await artJobStore.fetchJobs(
+    initialStatus ?? (previous === 'DONE' ? 'PENDING' : previous),
+    1,
+  )
 
   if (artJobStore.jobs.length || !initialStatus) return
 
@@ -960,15 +951,41 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.kr-surface.split {
-  flex-direction: row;
+.queue-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.queue-panes--finished-only {
+  grid-template-rows: fit-content(40%) minmax(0, 1fr);
+}
+
+.queue-panes--split {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.queue-panes--split .queue-finished {
+  border-top: 1px solid var(--color-base-300);
+}
+
+@container (min-width: 60rem) {
+  .queue-panes--split {
+    grid-template-columns: minmax(0, 1fr) var(--finished-width);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .queue-panes--split .queue-finished {
+    border-top: 0;
+    border-left: 1px solid var(--color-base-300);
+  }
 }
 
 .done-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
 }
 
-.kr-scroll {
+.queue-work {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: row;

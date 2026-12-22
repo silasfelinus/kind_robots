@@ -30,7 +30,7 @@
               <span class="medal-face">
                 <span class="medal-initials">{{ initials(stack.title) }}</span>
                 <img
-                  v-if="!missing.has(stack.art)"
+                  v-if="delivered(stack.art)"
                   :src="source(stack.art)"
                   alt=""
                   @error="missing.add(stack.art)"
@@ -127,6 +127,11 @@ const shown = computed(() => {
   if (focusName.value) return stacksOnPiece(stacks.value, props.piece)
   return [...stacks.value].sort((a, b) => b.latestPly - a.latestPly).slice(0, 1)
 })
+// An unresolved path means the emblem has not been delivered yet; asking for
+// it anyway would only tie up a request.
+function delivered(path: string) {
+  return props.source(path) !== path && !missing.has(path)
+}
 function heading(stack: PowerStack) {
   const name = stack.title + (stack.level > 1 ? ' ×' + stack.level : '')
   if (!focusName.value) return sideName(stack.owner) + ' · ' + name

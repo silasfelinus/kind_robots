@@ -23,6 +23,8 @@ export type NamSave = {
   read: boolean
   /** Scenes between the acts seen to the end, which may be skipped now. */
   heard?: SceneId[]
+  /** How many times it has been started, for lines with more than one take. */
+  nights?: number
 }
 
 export const DEFAULT_SAVE: KindBandSave = {

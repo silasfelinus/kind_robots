@@ -10,7 +10,8 @@ import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, Movement, Pose } from '../hero/nam/night'
 import { SPEAKER_NAMES } from '../hero/nam/line'
 import { NightOrchestra } from '../hero/nam/recordings'
-import { NightShow } from '../hero/nam/show'
+import type { Lamp } from '../hero/nam/scenes'
+import { LEFT_ON, NightShow } from '../hero/nam/show'
 import type { NightHost, PopTone } from '../hero/nam/show'
 import { NamSynth } from '../hero/nam/sound'
 import { nightReview } from '../hero/nam/words'
@@ -29,7 +30,7 @@ import type {
   VoiceChoice,
 } from './ui'
 import { NamView } from './view'
-import { SullyVoice } from './voice'
+import { NamVoice } from './voice'
 
 export type NamHost = Omit<KindBandHost, 'onButtons'> & {
   onButtons(buttons: NamLayout['buttons'], screen: NamScreen): void
@@ -93,7 +94,7 @@ export class NamGame {
   private readonly context: AudioContext
   private readonly synth: NamSynth
   private readonly clock: StageClock
-  private readonly voice: SullyVoice
+  private readonly voice: NamVoice
   private readonly orchestra: NightOrchestra
   private readonly album: Album
   private seating: { order: readonly Movement[]; until: number } | null = null
@@ -137,7 +138,7 @@ export class NamGame {
     this.context = new AudioContext({ latencyHint: 'interactive' })
     this.synth = new NamSynth(this.context)
     this.clock = new StageClock(this.context, this.synth)
-    this.voice = new SullyVoice(this.synth)
+    this.voice = new NamVoice(this.synth, host.loadSound)
     this.orchestra = new NightOrchestra(this.context, host.loadSound)
     this.album = new Album(this.synth, this.orchestra)
     this.ui = {
@@ -157,6 +158,10 @@ export class NamGame {
     this.layout = namLayout(this.ui, 1, 1)
     this.setLevels()
     this.clock.nudge = this.settings.nudge / 1000
+  }
+  /** Which night this is, counted from nought. */
+  private get visit() {
+    return this.kept.nights ?? -1
   }
   private get settings() {
     return { ...DEFAULT_SAVE.settings, ...this.host.saved.settings }
@@ -206,6 +211,7 @@ export class NamGame {
     }
     this.go('title')
     void this.orchestra.gather(MOVEMENTS.map(({ id }) => id))
+    this.voice.prepare(this.ui.voice, this.visit + 1)
   }
   resize(width: number, height: number, ratio: number) {
     if (width < 1 || height < 1) return
@@ -256,8 +262,8 @@ export class NamGame {
     const { best, soft, voice, level } = this.ui
     const { saved } = this.host
     saved.level = level
-    const { read, heard } = this.kept
-    saved.nam = { best: { ...best }, soft, voice, read, heard }
+    const { read, heard, nights } = this.kept
+    saved.nam = { best: { ...best }, soft, voice, read, heard, nights }
     this.host.onSave({ ...saved })
   }
   setHover(id: string) {
@@ -342,7 +348,7 @@ export class NamGame {
         break
       case 'voice':
         ui.voice = value as VoiceChoice
-        if (this.noteFrom === 'paused') this.voice.prepare(ui.voice)
+        this.voice.prepare(ui.voice)
         break
       case 'movement':
         ui.chosen = Number(value)
@@ -380,7 +386,9 @@ export class NamGame {
     const { ui } = this
     this.leaveShow()
     void this.context.resume()
-    this.voice.prepare(ui.voice)
+    this.kept.nights = this.visit + 1
+    this.save()
+    this.voice.prepare(ui.voice, this.visit)
     this.whole = ui.chosen < 0
     this.shownScore = 0
     this.pops = []
@@ -726,7 +734,8 @@ export class NamGame {
         pose: show ? this.pose : { lean: 0, low: false },
         still: this.settings.still,
         soft: ui.soft ? 0.35 : 1,
-        house: show?.house ?? (this.leftOn ? 0.2 : 1),
+        house: show?.house ?? (this.leftOn ? LEFT_ON : 1),
+        hall: show?.hall ?? {},
       })
     paintNam(this.paint, {
       ui,
@@ -741,12 +750,18 @@ export class NamGame {
         : LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
       failure: this.failure,
       hud: show && ui.screen === 'play' ? this.hud(show) : null,
-      lamp: show?.lamp ?? (this.leftOn ? 'bulb' : null),
+      lamp: this.lamp,
       results: this.results,
       still: this.settings.still,
     })
   }
 
+  /** The small light to draw over the picture. The built hall brings its own. */
+  private get lamp(): Lamp | null {
+    const lamp = this.show?.lamp ?? (this.leftOn ? 'bulb' : null)
+    const own = lamp === 'standby' || lamp === 'bulb'
+    return own && this.view?.furnished ? null : lamp
+  }
   private hud(show: NightShow): NamHud {
     const { night, movement, time } = show
     const { run, chart } = night

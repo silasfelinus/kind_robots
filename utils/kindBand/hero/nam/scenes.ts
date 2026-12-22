@@ -3,6 +3,7 @@
 // score of its own in seconds; show.ts plays them. None needs a recording.
 import type { SongEvent } from '../notation'
 import { SULLY, WARNING } from './friend'
+import type { HallCues } from './hall'
 import type { NamAct } from './landmarks'
 import type { FriendLine } from './line'
 import type { NamPlace } from './night'
@@ -50,6 +51,8 @@ export type Moment = {
   /** How far up the lights of the place are, and how long they take. */
   house?: number
   over?: number
+  /** What the hall is to do meanwhile, in the same time. */
+  hall?: HallCues
   lamp?: Lamp | null
   air?: Air
   /** How much of a door, or a lake, is between him and the sound. */
@@ -116,13 +119,13 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
   backstage: () => ({
     seconds: 40,
     moments: [
-      { at: 0, place: 'wing', house: 0, lamp: null, muffle: 0.75 },
+      { at: 0, place: 'backstage', house: 0, lamp: null, muffle: 0.75 },
       { at: 0, sound: (synth) => synth.setBed(0.5) },
-      { at: 0.5, lamp: 'standby', house: 0.12, over: 3 },
+      { at: 0.5, lamp: 'standby', house: 1, hall: { lamp: 1 }, over: 3 },
       // A blade of gold under the curtain.
-      { at: 14, house: 0.24, over: 2, muffle: 0.55 },
+      { at: 14, hall: { gap: 1 }, over: 2, muffle: 0.55 },
       { at: 24, muffle: 0.3 },
-      { at: 31, place: 'hall', house: 1, over: 1.4, lamp: null, muffle: 0 },
+      { at: 31, hall: { curtain: 1 }, over: 3.4, lamp: null, muffle: 0 },
       { at: 31, sound: (synth) => synth.stopBed() },
       { at: 32.4, sound: (synth) => synth.crowd('applause', 0.9, 4) },
       { at: 38.2, sound: (synth) => synth.crowd('cough', 0.7) },
@@ -232,6 +235,7 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
       hands(3, 0.4),
       hands(3.4, 0.45),
       hands(3.8, 0.5),
+      { at: 5, hall: { roses: 1 }, over: 7 },
       { at: 4.2, sound: (synth) => synth.crowd('applause', 1.1, 11) },
       { at: 4.8, sound: (synth) => synth.crowd('cheer', 0.9, 8) },
     ],
@@ -248,8 +252,8 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
       seconds: 50,
       moments: [
         { at: 0, house: 0, over: 1.2, air: {}, muffle: 0 },
-        { at: 1.5, place: 'bare', lamp: 'bulb' },
-        { at: 1.6, house: 0.22, over: 2 },
+        { at: 1.5, place: 'afterwards', lamp: 'bulb' },
+        { at: 1.6, house: 1, hall: { bulb: 1 }, over: 2 },
       ],
       lines: [
         { at: 2.8, line: first },

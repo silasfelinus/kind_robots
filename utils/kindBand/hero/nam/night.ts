@@ -8,6 +8,7 @@ import { HeroRun } from '../run'
 import type { StrikeOutcome } from '../run'
 import { WINDOWS } from '../scoring'
 import type { HeroSong } from '../songs'
+import type { HallCues } from './hall'
 import { Timing, mark } from './landmarks'
 import type { Landmark, Marks, NamAct } from './landmarks'
 import { NAM_SONGS } from './music'
@@ -21,8 +22,8 @@ export type NamPlace =
   | 'dark'
   | 'finale'
   /** Backstage, before; and the empty hall, after. */
-  | 'wing'
-  | 'bare'
+  | 'backstage'
+  | 'afterwards'
 
 export type BodyMove = 'duck' | 'left' | 'right' | 'under'
 
@@ -48,8 +49,16 @@ export type Movement = {
   blasts: readonly { beat: number; side: number; near: number }[]
   /** Lights that go up and hang there. */
   flares?: readonly number[]
-  /** The lights of the place itself: how far up, and how many beats it takes. */
-  lights?: readonly { beat: number; house: number; beats: number }[]
+  /**
+   * The lights of the place itself: how far up, or what the hall is to do, and
+   * how many beats it takes over it.
+   */
+  lights?: readonly {
+    beat: number
+    beats: number
+    house?: number
+    hall?: HallCues
+  }[]
 }
 
 /** What is known about a recording that does not keep the written time. */
@@ -97,8 +106,9 @@ export const MOVEMENTS: readonly Movement[] = [
     ],
     blasts: [],
     lights: [
-      { beat: mark('debut', 'hymn-2'), house: 0.86, beats: 4 },
-      { beat: mark('debut', 'wrong-drum'), house: 0.45, beats: 8 },
+      { beat: mark('debut', 'hymn-2'), hall: { ring: 1 }, beats: 4 },
+      { beat: mark('debut', 'hymn-4'), hall: { mist: 1 }, beats: 16 },
+      { beat: mark('debut', 'wrong-drum'), hall: { house: 1 }, beats: 8 },
     ],
   },
   {
@@ -329,6 +339,11 @@ export const MOVEMENTS: readonly Movement[] = [
       ),
       blast(last('final-1'), -0.4, 1),
       blast(last('final-2'), 0.4, 1),
+    ],
+    // The hall comes up through the village, and its fires are chandeliers.
+    lights: [
+      { beat: last('stair'), hall: { rise: 1 }, beats: 30 },
+      { beat: last('bells-2b'), hall: { gold: 1 }, beats: 20 },
     ],
   },
 ]

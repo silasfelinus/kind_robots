@@ -3,6 +3,8 @@
 // is nobody in any of them. That is the point of all of them.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { plainLight } from '../hero/nam/hall'
+import type { HallCues } from '../hero/nam/hall'
 import type { NamPlace } from '../hero/nam/night'
 import { canvasTexture, seeded } from '../stage/kit'
 import type { Kit } from '../stage/kit'
@@ -53,10 +55,12 @@ export interface Place {
   lightUp?(strength: number): void
   /** One goes up; a `glow` comes up slowly and not as far. */
   sendUp?(glow: boolean): void
+  /** Turns something in the hall up or down, 0 to 1. */
+  stage?(cues: HallCues): void
   dispose(): void
 }
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
 // ------------------------------------------------------------------ sky
 
@@ -156,7 +160,7 @@ class Sky {
 }
 
 /** The forest all round, too far off to walk to. */
-function treeWall(
+export function treeWall(
   flora: Flora,
   radius: number,
   height: number,
@@ -305,7 +309,7 @@ function groundGeometry(width: number, length: number, rough: number) {
   return geometry
 }
 
-class Owned {
+export class Owned {
   protected readonly owned: { dispose(): void }[] = []
   protected keep<T extends { dispose(): void }>(thing: T): T {
     this.owned.push(thing)
@@ -447,7 +451,7 @@ function scorePaint(g: CanvasRenderingContext2D, w: number, h: number) {
 
 /** The same two pages, wherever he finds himself reading them. */
 let pages: THREE.Texture | null = null
-function scorePage() {
+export function scorePage() {
   pages ??= canvasTexture(1024, 700, scorePaint)
   return new THREE.MeshStandardMaterial({
     map: pages,
@@ -517,6 +521,51 @@ function seatGeometry() {
   return mergeGeometries([back, cushion])!
 }
 
+/** A shaft of light with dust in it. */
+export function lightBeam(
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  width: number,
+) {
+  const way = to.clone().sub(from)
+  const long = way.length()
+  const material = new THREE.ShaderMaterial({
+    vertexShader: /* glsl */ `
+      varying float vAlong;
+      varying vec3 vN;
+      varying vec3 vP;
+      void main() {
+        vAlong = uv.y;
+        vec4 view = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vP = normalize(-view.xyz);
+        gl_Position = projectionMatrix * view;
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vAlong;
+      varying vec3 vN;
+      varying vec3 vP;
+      uniform float power;
+      void main() {
+        float body = pow(abs(dot(normalize(vN), normalize(vP))), 2.2);
+        gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * body * pow(vAlong, 1.6) * power, 1.0);
+      }`,
+    uniforms: { power: { value: 0.1 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  })
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(width * 0.3, width * 1.8, long, 26, 1, true),
+    material,
+  )
+  mesh.position.copy(from).addScaledVector(way, 0.5)
+  mesh.quaternion.setFromUnitVectors(V(0, -1, 0), way.clone().normalize())
+  mesh.renderOrder = 5
+  return { mesh, material }
+}
+
 class Hall extends Owned implements Place {
   readonly group = new THREE.Group()
   readonly look: Look = {
@@ -545,6 +594,7 @@ class Hall extends Owned implements Place {
   private readonly fireLights: THREE.PointLight[] = []
   private readonly wallTone: THREE.MeshBasicMaterial
   private place: NamPlace = 'hall'
+  private cues: HallCues = {}
   private fall = 0
 
   constructor(kit: Kit, flora: Flora, sheet: SheetTexture) {
@@ -936,45 +986,9 @@ class Hall extends Owned implements Place {
   }
 
   private beam(from: THREE.Vector3, to: THREE.Vector3, width: number) {
-    const way = to.clone().sub(from)
-    const long = way.length()
-    const cone = this.keep(
-      new THREE.CylinderGeometry(width * 0.3, width * 1.8, long, 26, 1, true),
-    )
-    const material = this.keep(
-      new THREE.ShaderMaterial({
-        vertexShader: /* glsl */ `
-          varying float vAlong;
-          varying vec3 vN;
-          varying vec3 vP;
-          void main() {
-            vAlong = uv.y;
-            vec4 view = modelViewMatrix * vec4(position, 1.0);
-            vN = normalize(normalMatrix * normal);
-            vP = normalize(-view.xyz);
-            gl_Position = projectionMatrix * view;
-          }`,
-        fragmentShader: /* glsl */ `
-          varying float vAlong;
-          varying vec3 vN;
-          varying vec3 vP;
-          uniform float power;
-          void main() {
-            float body = pow(abs(dot(normalize(vN), normalize(vP))), 2.2);
-            gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * body * pow(vAlong, 1.6) * power, 1.0);
-          }`,
-        uniforms: { power: { value: 0.1 } },
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-      }),
-    )
-    this.cones.push(material)
-    const mesh = new THREE.Mesh(cone, material)
-    mesh.position.copy(from).addScaledVector(way, 0.5)
-    mesh.quaternion.setFromUnitVectors(V(0, -1, 0), way.clone().normalize())
-    mesh.renderOrder = 5
+    const { mesh, material } = lightBeam(from, to, width)
+    this.keep(mesh.geometry)
+    this.cones.push(this.keep(material))
     return mesh
   }
 
@@ -1055,6 +1069,7 @@ class Hall extends Owned implements Place {
 
   enter(place: NamPlace) {
     this.place = place
+    this.cues = {}
     const wild = place === 'finale'
     this.wild.visible = wild
     this.look.fog = wild ? 0x2a0f06 : 0x120a08
@@ -1062,6 +1077,9 @@ class Hall extends Owned implements Place {
     this.look.bloom = wild ? 0.34 : 0.42
     this.look.heat = wild ? 0.6 : 0
     this.fall = 0
+  }
+  stage(cues: HallCues) {
+    this.cues = cues
   }
   lightUp(strength: number) {
     this.fall = Math.max(this.fall, strength)
@@ -1071,20 +1089,24 @@ class Hall extends Owned implements Place {
     const t = frame.still ? 0 : frame.clock
     this.fall *= Math.exp(-frame.delta * 2.4)
     const e = frame.energy
+    const lit = plainLight(this.place, this.cues)
     const flick = frame.still
       ? 1
       : 1 + 0.08 * Math.sin(t * 13) * Math.sin(t * 7.3)
-    const lamp = 1.35 + 0.4 * e
+    const lamp = (1.35 + 0.4 * e) * lit
     this.lamps.color.setRGB(1.5 * lamp, 0.98 * lamp, 0.5 * lamp)
-    this.key.intensity = wild ? 60 + 40 * e : 230 + 110 * e
-    this.fill.intensity = (wild ? 0.24 : 0.36) + 0.2 * e
-    for (const light of this.side) light.intensity = (wild ? 24 : 46) + 26 * e
+    this.key.intensity = (wild ? 60 + 40 * e : 230 + 110 * e) * lit
+    this.fill.intensity = ((wild ? 0.24 : 0.36) + 0.2 * e) * lit
+    for (const light of this.side)
+      light.intensity = ((wild ? 24 : 46) + 26 * e) * lit
     for (const { sprite, base } of this.glare)
-      sprite.scale.setScalar(base * (0.94 + 0.1 * e + 0.03 * Math.sin(t * 2)))
+      sprite.scale.setScalar(
+        base * lit * (0.94 + 0.1 * e + 0.03 * Math.sin(t * 2)),
+      )
     for (const cone of this.cones)
-      cone.uniforms.power!.value = wild ? 0.02 : 0.05 + 0.04 * e
+      cone.uniforms.power!.value = (wild ? 0.02 : 0.05 + 0.04 * e) * lit
     this.glints.material.uniforms.time!.value = t * 0.35
-    this.glints.material.uniforms.power!.value = wild ? 0 : 0.9
+    this.glints.material.uniforms.power!.value = wild ? 0 : 0.9 * lit
     if (!wild) return
     this.flames.material.uniforms.time!.value = frame.clock
     this.flames.material.uniforms.power!.value = 0.42 + 0.34 * e
@@ -1328,7 +1350,7 @@ class Jungle extends Owned implements Place {
   }
 }
 
-function softDot() {
+export function softDot() {
   return canvasTexture(64, 64, (g) => {
     const glow = g.createRadialGradient(32, 32, 0, 32, 32, 32)
     glow.addColorStop(0, 'rgba(255,255,255,1)')
@@ -2506,10 +2528,8 @@ class Perimeter extends Owned implements Place {
 }
 
 export type PlaceId = 'hall' | 'jungle' | 'marsh' | 'village' | 'perimeter'
-export const SET_FOR: Record<NamPlace, PlaceId> = {
+const SET_FOR: Partial<Record<NamPlace, PlaceId>> = {
   hall: 'hall',
-  wing: 'hall',
-  bare: 'hall',
   finale: 'hall',
   quiet: 'jungle',
   treeline: 'jungle',
@@ -2517,6 +2537,8 @@ export const SET_FOR: Record<NamPlace, PlaceId> = {
   village: 'village',
   dark: 'perimeter',
 }
+/** Backstage and the empty hall afterwards are the same hall. */
+export const setFor = (place: NamPlace): PlaceId => SET_FOR[place] ?? 'hall'
 export function buildPlace(
   id: PlaceId,
   kit: Kit,

@@ -9,8 +9,7 @@ export const KOKORO_MODULE_URL =
 export const KOKORO_MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 
 export type CallVoiceRequest =
-  /** `small` asks for the compact model, wherever it runs. */
-  | { kind: 'load'; small?: boolean }
+  | { kind: 'load' }
   | { kind: 'speak'; id: number; text: string; voice: string; speed: number }
 
 export type CallVoiceReply =

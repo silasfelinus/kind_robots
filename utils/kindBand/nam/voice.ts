@@ -1,124 +1,55 @@
-// Sully's voice. His lines are acted on this device, soonest needed first,
-// while the opening piece plays; until a line is ready, or if it never can be,
-// the device's own voice reads it. The captions carry him either way.
-import type {
-  CallVoiceReply,
-  CallVoiceRequest,
-} from '~/stores/helpers/chatCallVoiceTypes'
-import { SULLY_LINES, spokenSeconds } from '../hero/nam/friend'
+// Gives the night its voices: the recordings first, this device's own voice
+// for a line whose recording is missing, and the captions either way.
+import { spokenSeconds } from '../hero/nam/friend'
 import type { FriendLine } from '../hero/nam/friend'
+import type { SoundFetcher } from '../hero/nam/recordings'
 import type { NamSynth } from '../hero/nam/sound'
-import { whisper } from '../hero/nam/sounds'
+import {
+  NightVoices,
+  VOICE_LEVEL,
+  VOICE_RATE,
+  speakerOf,
+  speakerPan,
+} from '../hero/nam/voices'
+import type { Speaker } from '../hero/nam/voices'
 import type { VoiceChoice } from './ui'
 
-const ACTOR = 'am_fenrir'
-
-type Take = { samples: Float32Array; rate: number }
-
-/** Trims the silence a model leaves around a line and levels it. */
-export function tidy(samples: Float32Array, rate: number): Float32Array {
-  let peak = 0
-  for (const x of samples) peak = Math.max(peak, Math.abs(x))
-  if (peak <= 0) return samples
-  const floor = peak * 0.02
-  let from = 0
-  let to = samples.length - 1
-  while (from < to && Math.abs(samples[from]!) < floor) from++
-  while (to > from && Math.abs(samples[to]!) < floor) to--
-  const pad = Math.round(rate * 0.04)
-  const kept = samples.slice(Math.max(0, from - pad), to + pad * 3)
-  const gain = 0.85 / peak
-  for (let i = 0; i < kept.length; i++) kept[i]! *= gain
-  return kept
+/** What a device's voice can do to tell three people apart. */
+const PITCH: Record<Speaker, number> = {
+  sully: 0.85,
+  herman: 0.7,
+  announcer: 0.5,
 }
 
-export class SullyVoice {
+export class NamVoice {
   choice: VoiceChoice = 'captions'
   /** For the device's own voice, which does not pass through the mixer. */
   loudness = 1
   private readonly synth: NamSynth
-  private readonly takes = new Map<string, Take>()
-  private worker: Worker | null = null
-  private failed = false
-  private asked = 0
+  private readonly pack: NightVoices
 
-  constructor(synth: NamSynth) {
+  constructor(synth: NamSynth, load: SoundFetcher) {
     this.synth = synth
+    this.pack = new NightVoices(load)
   }
 
-  /** Starts fetching the voice and acting the lines, if that is wanted. */
-  prepare(choice: VoiceChoice) {
+  /** Starts fetching the recordings for this visit, if they are wanted. */
+  prepare(choice: VoiceChoice, visit?: number) {
     this.choice = choice
-    if (choice !== 'full' || this.worker || this.failed) return
-    if (this.takes.size === SULLY_LINES.length) return
-    try {
-      this.worker = new Worker(
-        new URL(
-          '../../../stores/helpers/chatCallVoice.worker.ts',
-          import.meta.url,
-        ),
-        { type: 'module' },
-      )
-    } catch {
-      this.failed = true
-      return
-    }
-    this.worker.onerror = () => this.giveUp()
-    this.worker.onmessage = ({ data }: MessageEvent<CallVoiceReply>) => {
-      if (data.kind === 'progress') return
-      if (data.kind === 'error' && data.id === 0) return this.giveUp()
-      if (data.kind === 'audio') {
-        const line = SULLY_LINES[data.id - 1]!
-        const { sampleRate: rate } = data
-        this.takes.set(line.id, {
-          samples: tidy(
-            whisper(tidy(data.samples, rate), rate, line.hush),
-            rate,
-          ),
-          rate,
-        })
-      }
-      this.ask()
-    }
-    this.send({ kind: 'load', small: true })
-  }
-  private send(request: CallVoiceRequest) {
-    this.worker?.postMessage(request)
-  }
-  private ask() {
-    const line = SULLY_LINES[this.asked]
-    if (!line) {
-      this.worker?.terminate()
-      this.worker = null
-      return
-    }
-    this.asked++
-    this.send({
-      kind: 'speak',
-      id: this.asked,
-      text: line.text,
-      voice: ACTOR,
-      speed: line.speed,
-    })
-  }
-  private giveUp() {
-    this.failed = true
-    this.worker?.terminate()
-    this.worker = null
+    if (choice === 'full') void this.pack.prepare(visit)
   }
 
   /** Says it, and returns how long that will take. */
   say(line: FriendLine): number {
     const seconds = spokenSeconds(line.text, line.speed)
-    // One actor, and he is Sully; the others are read until theirs arrive.
-    if (this.choice === 'captions' || line.who !== 'sully') return seconds
-    const take = this.choice === 'full' ? this.takes.get(line.id) : undefined
+    if (this.choice === 'captions') return seconds
+    const take = this.choice === 'full' ? this.pack.find(line.id) : null
     if (take)
-      // Breath carries less than voice does.
       return this.synth.speak(
-        take.samples,
-        take.rate,
-        line.level * (0.8 + 0.5 * line.hush),
+        take,
+        VOICE_RATE,
+        line.level * VOICE_LEVEL,
+        speakerPan(speakerOf(line.id)),
       )
     this.device(line)
     return seconds
@@ -137,7 +68,7 @@ export class SullyVoice {
       line.level * (1 - 0.45 * line.hush) * this.loudness,
     )
     words.rate = line.speed * 1.05
-    words.pitch = 0.8
+    words.pitch = PITCH[speakerOf(line.id)]
     this.synth.duckMusic(true)
     words.onend = words.onerror = () => this.synth.duckMusic(false)
     speechSynthesis.speak(words)
@@ -151,7 +82,6 @@ export class SullyVoice {
   }
   dispose() {
     this.hush()
-    this.worker?.terminate()
-    this.worker = null
+    this.pack.dispose()
   }
 }

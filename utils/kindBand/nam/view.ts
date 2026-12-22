@@ -8,7 +8,9 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { fireSheet } from '../hero/nam/fire'
 import type { FireKind, FireSheet } from '../hero/nam/fire'
+import type { HallCues } from '../hero/nam/hall'
 import type { NamPlace, NightRun, Pose } from '../hero/nam/night'
+import { fetchSet } from '../hero/nam/pieces'
 import { buildReflections, createKit, seeded } from '../stage/kit'
 import type { Kit } from '../stage/kit'
 import type { PictureQuality } from '../stage/view'
@@ -16,7 +18,9 @@ import { Blasts, loadSheet } from './fire'
 import type { SheetTexture } from './fire'
 import { Flora } from './flora'
 import { Frame } from './frame'
-import { buildPlace, SET_FOR } from './places'
+import { buildHall, openHall } from './hall'
+import type { HallFiles } from './hall'
+import { buildPlace, setFor } from './places'
 import type { Place, PlaceId } from './places'
 
 const TIERS: Record<
@@ -33,6 +37,10 @@ const TIERS: Record<
   medium: { ratio: 1.4, samples: 2, bloom: 0.5, shadows: false, rain: 800 },
   low: { ratio: 1, samples: 0, bloom: 0.5, shadows: false, rain: 400 },
 }
+
+const SET_BASE = '/kind-band/nam/set'
+/** How long the opening waits for the built hall before it goes on without. */
+const HALL_PATIENCE = 8000
 
 const LENS = {
   uniforms: {
@@ -133,6 +141,8 @@ export type NightFrame = {
   soft: number
   /** How far up the lights of the place are. The triangle is always lit. */
   house: number
+  /** What the show has told the hall to do. */
+  hall: HallCues
 }
 
 export class NamView {
@@ -183,6 +193,12 @@ export class NamView {
   private sweep = 0
   private pace = 0
   private readonly random = seeded(3)
+  /** The built hall, once it is here and until it has taken its place. */
+  private hall: HallFiles | null = null
+  private fetching = true
+  private closed = false
+  /** Whether the hall is the built one, which has lamps of its own. */
+  furnished = false
 
   constructor(renderer: THREE.WebGLRenderer, quality: PictureQuality) {
     this.renderer = renderer
@@ -246,6 +262,32 @@ export class NamView {
     this.rain.renderOrder = 7
     this.scene.add(this.rain)
     this.applyQuality()
+    void this.fetchHall()
+  }
+
+  private async fetchHall() {
+    const files = await fetchSet(SET_BASE, 'hall')
+    const hall = files && (await openHall(files))
+    this.fetching = false
+    if (!this.closed) this.hall = hall
+  }
+  /** Files that came late take over from the hall made in code, but never in the middle of a piece. */
+  private changeHall() {
+    const { hall } = this
+    const old = this.places.get('hall')
+    if (!hall || !old) return
+    this.hall = null
+    const next = buildHall(hall, this.kit, this.flora!, this.flame!)
+    this.furnished = true
+    next.group.visible = old.group.visible
+    this.scene.remove(old.group)
+    old.dispose()
+    this.places.set('hall', next)
+    this.scene.add(next.group)
+    if (!this.seen || setFor(this.seen) !== 'hall') return
+    const { seen } = this
+    this.seen = null
+    this.show(seen)
   }
 
   /** Builds every place, saying how far along it is; nothing is built mid-song. */
@@ -266,9 +308,19 @@ export class NamView {
     this.scene.add(this.blasts.group)
     this.flora = new Flora()
     yield 0.4
-    const ids = ['hall', 'jungle', 'marsh', 'village', 'perimeter'] as const
+    const ids = ['jungle', 'marsh', 'village', 'perimeter', 'hall'] as const
     for (const [i, id] of ids.entries()) {
-      const place = buildPlace(id, this.kit, this.flora, this.flame)
+      const until = performance.now() + HALL_PATIENCE
+      while (id === 'hall' && this.fetching && performance.now() < until)
+        yield 0.88
+      const built = id === 'hall' && this.hall
+      const place = built
+        ? buildHall(built, this.kit, this.flora, this.flame)
+        : buildPlace(id, this.kit, this.flora, this.flame)
+      if (built) {
+        this.hall = null
+        this.furnished = true
+      }
       this.places.set(id, place)
       this.scene.add(place.group)
       for (const other of this.places.values())
@@ -284,7 +336,7 @@ export class NamView {
   /** What is in front of him this instant. */
   private show(place: NamPlace) {
     if (this.seen === place) return
-    const id = SET_FOR[place]
+    const id = setFor(place)
     const next = this.places.get(id)
     if (!next) return
     for (const [key, other] of this.places) other.group.visible = key === id
@@ -298,7 +350,7 @@ export class NamView {
     this.renderer.toneMappingExposure = next.look.exposure
   }
   private get here(): Place | undefined {
-    return this.places.get(SET_FOR[this.seen ?? this.at])
+    return this.places.get(setFor(this.seen ?? this.at))
   }
 
   /** Memory does not dissolve, it cuts: there, back, there again, and gone. */
@@ -439,6 +491,7 @@ export class NamView {
 
   draw(frame: NightFrame) {
     const { delta, still, soft, clock } = frame
+    if (this.hall && !frame.night) this.changeHall()
     const ease = (rate: number) => 1 - Math.exp(-rate * delta)
     const { slip, shut } = this.stepCut(delta)
     const { here } = this
@@ -494,6 +547,8 @@ export class NamView {
     const wet = marsh && y < 0.02 ? 1 : 0
     this.under += (wet - this.under) * ease(16)
 
+    // A glimpse of the hall is of the hall as it was.
+    here.stage?.(this.seen === this.at ? frame.hall : {})
     here.update({
       clock,
       delta,
@@ -529,7 +584,7 @@ export class NamView {
     this.rainTone.uniforms.eye!.value.copy(this.camera.position)
 
     this.scene.environmentIntensity =
-      SET_FOR[this.seen!] === 'hall' ? 0.34 : 0.05
+      setFor(this.seen!) === 'hall' ? 0.34 : 0.05
     if (this.bloom)
       this.bloom.strength =
         look.bloom * (0.75 + 0.35 * this.energy) + 0.04 * this.breath
@@ -543,7 +598,8 @@ export class NamView {
       u.breath!.value = this.breath
       u.slip!.value = slip * (still ? 0.3 : 1)
       u.shut!.value = shut
-      u.memory!.value = this.seen === 'hall' ? 0 : 0.6
+      u.memory!.value =
+        this.seen !== 'finale' && setFor(this.seen!) === 'hall' ? 0 : 0.6
       u.low!.value.copy(look.low)
       u.high!.value.copy(look.high)
     }
@@ -551,6 +607,7 @@ export class NamView {
   }
 
   dispose() {
+    this.closed = true
     this.disposePost()
     for (const place of this.places.values()) place.dispose()
     this.blasts?.dispose()

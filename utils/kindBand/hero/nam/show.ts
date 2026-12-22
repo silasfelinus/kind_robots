@@ -7,6 +7,8 @@ import { DEEDS, LINE_CUES } from './cues'
 import { Flashes } from './flashes'
 import { PRAISE, Protest, spokenSeconds } from './friend'
 import type { FriendLine } from './friend'
+import { HALL_OPENS } from './hall'
+import type { HallCue, HallCues } from './hall'
 import { mark } from './landmarks'
 import { NightRun, placeAt, sumNight } from './night'
 import type { Movement, NamPlace, NightEvent, Pose, Reading } from './night'
@@ -37,9 +39,10 @@ export type NightHost = {
   hush(): void
   /**
    * Somewhere else. The picture changes at each of `steps`, in seconds from
-   * now: there, back, there. With no steps it fades across instead.
+   * now: there, back, there. With no steps it fades across instead, and with
+   * 'now' he is there already: the curtain is up, and it is the same hall.
    */
-  place(place: NamPlace, steps: readonly number[]): void
+  place(place: NamPlace, steps: readonly number[] | 'now'): void
   /** The same, there and back again. */
   glimpse(place: NamPlace, steps: readonly number[]): void
   blast(side: number, near: number, glow: boolean): void
@@ -64,8 +67,8 @@ export type NightOptions = {
 
 const AIR: Record<NamPlace, Air> = {
   hall: {},
-  wing: {},
-  bare: {},
+  backstage: {},
+  afterwards: {},
   quiet: { jungle: 0.2, under: 0.08 },
   treeline: { rain: 0.34, jungle: 0.08, under: 0.3 },
   marsh: { rain: 0.26, jungle: 0.15, rotor: 0.08 },
@@ -73,7 +76,7 @@ const AIR: Record<NamPlace, Air> = {
   dark: { rain: 0.2, under: 0.28 },
   finale: { fire: 0.3, rain: 0.16, rotor: 0.16 },
 }
-const INDOORS: readonly NamPlace[] = ['hall', 'wing', 'bare']
+const INDOORS: readonly NamPlace[] = ['hall', 'backstage', 'afterwards']
 const CUT = [0.02, 0.15, 0.5] as const
 const GLIMPSE = [0.02, 0.2] as const
 const SOUND_AHEAD = 0.25
@@ -84,6 +87,8 @@ const LEAD = 2.6
 /** How long the last ting waits for him, and the hush that follows it. */
 const PATIENCE = 8
 const HUSH = 3
+/** How bright the last light is, once they have said goodnight. */
+export const LEFT_ON = 0.6
 /** Two presses closer than this are one hand in a hurry. */
 const MASHED = 0.7
 /** A moment this late is over: a page that slept does not flash its way back. */
@@ -93,6 +98,7 @@ type Part =
   | { kind: 'act'; act: number }
   /** The act a scene leads into, or the last one once they are all played. */
   | { kind: 'scene'; scene: SceneId; act: number }
+type Ramp = { from: number; to: number; at: number; over: number }
 type Timed = { time: number; go(late: boolean): void }
 
 export class NightShow {
@@ -114,7 +120,8 @@ export class NightShow {
   lamp: Lamp | null = null
   private clock = 0
   private beatAt = 0
-  private lights = { from: 1, to: 1, at: 0, over: 0 }
+  private lights: Ramp = { from: 1, to: 1, at: 0, over: 0 }
+  private readonly turned = new Map<HallCue, Ramp>()
 
   // The scene between two acts, if that is where he is.
   private playing: Scene | null = null
@@ -229,7 +236,15 @@ export class NightShow {
   }
   /** How far up the lights of the place are, 0 to 1. */
   get house(): number {
-    const { from, to, at, over } = this.lights
+    return this.reached(this.lights)
+  }
+  /** What the hall has been told to do, and how far it has got: for hall.ts. */
+  get hall(): HallCues {
+    const cues: HallCues = {}
+    for (const [cue, ramp] of this.turned) cues[cue] = this.reached(ramp)
+    return cues
+  }
+  private reached({ from, to, at, over }: Ramp): number {
     const t = over > 0 ? Math.min(1, (this.clock - at) / over) : 1
     return from + (to - from) * t * t * (3 - 2 * t)
   }
@@ -267,6 +282,7 @@ export class NightShow {
     const { part } = this
     this.age = 0
     this.ringing = 0
+    if (again) this.settle()
     if (part.kind === 'scene') this.beginScene(part.scene, part.act, again)
     else this.beginAct(part.act, again)
   }
@@ -412,9 +428,13 @@ export class NightShow {
       const hard = flashes.take(time)
       add(time, (late) => host.flare?.(!hard || late || this.gentle))
     }
-    for (const { beat, house, beats } of movement.lights ?? []) {
+    for (const { beat, beats, house, hall } of movement.lights ?? []) {
       const time = timing.at(beat)
-      add(time, () => this.setHouse(house, timing.at(beat + beats) - time))
+      const over = timing.at(beat + beats) - time
+      add(time, () => {
+        if (house !== undefined) this.setHouse(house, over)
+        if (hall) this.setHall(hall, over)
+      })
     }
 
     this.due = []
@@ -486,20 +506,39 @@ export class NightShow {
   }
 
   // ------------------------------------------------------- places and light
-  private goTo(place: NamPlace, steps: readonly number[]) {
+  private goTo(place: NamPlace, steps: readonly number[] | 'now') {
     if (place === this.place) return
     this.place = place
+    this.settle()
     this.host.place(place, steps)
     this.host.synth.setAir(AIR[place], INDOORS.includes(place) ? 0.5 : 1.4)
   }
   /** Straight there. In the dark nobody sees it change. */
   private cutTo(place: NamPlace) {
     if (place === this.place) return
+    if (
+      this.place === 'backstage' &&
+      place === 'hall' &&
+      this.hall.curtain === 1
+    )
+      return this.goTo(place, 'now')
     const dark = this.place === null || this.house < 0.02
     this.goTo(place, dark || this.flashes.take(this.time) ? [0] : [])
   }
   private setHouse(to: number, over: number) {
     this.lights = { from: this.house, to, at: this.clock, over }
+  }
+  /** The hall as he first finds it. */
+  private settle() {
+    this.turned.clear()
+    this.setHall(HALL_OPENS[this.place ?? 'hall'] ?? {}, 0)
+  }
+  private setHall(cues: HallCues, over: number) {
+    const now = this.hall
+    for (const cue of Object.keys(cues) as HallCue[]) {
+      const to = cues[cue]!
+      this.turned.set(cue, { from: now[cue] ?? 0, to, at: this.clock, over })
+    }
   }
 
   // --------------------------------------------------------- every frame
@@ -520,9 +559,11 @@ export class NightShow {
     let moment: Moment | undefined
     while ((moment = moments[this.moments]) && this.age >= moment.at) {
       this.moments++
-      const { place, house, over = 0, lamp, air, muffle, sound } = moment
+      const { place, house, hall, over = 0 } = moment
+      const { lamp, air, muffle, sound } = moment
       if (place) this.cutTo(place)
       if (house !== undefined) this.setHouse(house, over)
+      if (hall) this.setHall(hall, over)
       if (lamp !== undefined) this.lamp = lamp
       if (air) synth.setAir(air, 0.5)
       if (muffle !== undefined) this.muffle = muffle
@@ -556,7 +597,7 @@ export class NightShow {
       if (!until) {
         if (talk.quietFor < 0) return
         this.onceMore.until = this.age + onceMore.seconds
-        this.setHouse(0.06, onceMore.seconds)
+        this.setHouse(LEFT_ON, onceMore.seconds)
         return
       }
       if (taken ? talk.quietFor < 1.5 : this.age < until) return

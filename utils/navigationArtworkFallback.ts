@@ -1,5 +1,5 @@
 export const CHANNEL_ARTWORK_FALLBACKS: Record<string, string> = {
-  arcade: '/arcade/link-preview.webp',
+  arcade: '/arcade/arcade-attract-splash.webp',
   projects: '/images/botcafe.webp',
   admin: '/art-archive/link-preview.webp',
 }
@@ -14,7 +14,9 @@ export function resolveNavigationArtwork(
     image,
     channelImage,
     CHANNEL_ARTWORK_FALLBACKS[channelKey],
-    ...(channelKey === 'projects' ? [] : ['/arcade/link-preview.webp']),
+    ...(channelKey === 'arcade' || channelKey === 'projects'
+      ? []
+      : ['/arcade/link-preview.webp']),
   ]
 
   return (

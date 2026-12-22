@@ -51,6 +51,8 @@ export const useHolodeckStore = defineStore('holodeck', () => {
   const meshShowcase = ref<HolodeckMeshShowcase | null>(null)
   const meshUrl = ref('')
   const meshState = ref<'idle' | 'loading' | 'ready' | 'none' | 'error'>('idle')
+  const meshCataloging = ref(false)
+  const meshCatalogError = ref('')
   const projectReceipt = ref<
     'checking' | 'verified' | 'mismatch' | 'unavailable'
   >('unavailable')
@@ -195,6 +197,38 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     }
   }
 
+  // Admin review: add the delivered generated model to the 3D catalog.
+  async function catalogMesh(title: string, isPublic: boolean) {
+    const item = meshShowcase.value
+    const token = userStore.token || userStore.user?.token
+    const name = title.trim()
+    if (!item || item.catalog || !token || !name || meshCataloging.value) return
+    meshCataloging.value = true
+    meshCatalogError.value = ''
+    try {
+      const result = await performFetch<{
+        jobId: number
+        catalog: NonNullable<HolodeckMeshShowcase['catalog']>
+      }>(`/api/art/queue/${item.jobId}/mesh-catalog`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title: name, isPublic }),
+      })
+      if (!result.success || !result.data?.catalog)
+        throw new Error(result.message || 'Catalog update failed.')
+      if (meshShowcase.value?.jobId === item.jobId)
+        meshShowcase.value = { ...item, catalog: result.data.catalog }
+    } catch (error: unknown) {
+      meshCatalogError.value =
+        error instanceof Error ? error.message : 'Catalog update failed.'
+    } finally {
+      meshCataloging.value = false
+    }
+  }
+
   const selected = computed(
     () => locations.value.find((item) => item.id === selectedId.value) ?? null,
   )
@@ -230,6 +264,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     meshShowcase.value = null
     meshUrl.value = ''
     meshState.value = 'idle'
+    meshCatalogError.value = ''
     showThreshold.value = true
     locations.value = []
     selectedId.value = null
@@ -311,6 +346,9 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     meshShowcase,
     meshUrl,
     meshState,
+    meshCataloging,
+    meshCatalogError,
+    catalogMesh,
     projectReceipt,
     showThreshold,
     selected,

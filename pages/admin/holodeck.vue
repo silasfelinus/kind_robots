@@ -168,15 +168,59 @@
             {{
               meshRendered && store.meshShowcase
                 ? `Rendered · job ${store.meshShowcase.jobId} · ${meshCatalogLabel}`
-                : store.meshState === 'loading'
-                  ? 'Loading'
-                  : store.meshState === 'none'
-                    ? 'None delivered'
-                    : store.meshState === 'error'
-                      ? 'Unverified'
-                      : 'Checking'
+                : store.meshState === 'ready' && store.meshShowcase
+                  ? `Downloaded · job ${store.meshShowcase.jobId} · not drawn in this browser`
+                  : store.meshState === 'loading'
+                    ? 'Loading'
+                    : store.meshState === 'none'
+                      ? 'None delivered'
+                      : store.meshState === 'error'
+                        ? 'Unverified'
+                        : 'Checking'
             }}
           </span>
+          <form
+            v-if="
+              store.showThreshold &&
+              store.meshShowcase &&
+              !store.meshShowcase.catalog &&
+              meshRendered
+            "
+            class="flex flex-wrap items-center gap-2"
+            data-testid="holodeck-mesh-catalog"
+            @submit.prevent="store.catalogMesh(catalogTitle, catalogPublic)"
+          >
+            <input
+              v-model="catalogTitle"
+              type="text"
+              maxlength="80"
+              class="input input-bordered input-xs w-44"
+              aria-label="Catalog title for this 3D model"
+              placeholder="Title for the 3D catalog"
+            />
+            <label class="flex items-center gap-1 text-xs">
+              <input
+                v-model="catalogPublic"
+                type="checkbox"
+                class="checkbox checkbox-xs"
+                :disabled="store.meshShowcase.isMature"
+              />
+              Public
+            </label>
+            <button
+              type="submit"
+              class="btn btn-primary btn-xs"
+              :disabled="!catalogTitle.trim() || store.meshCataloging"
+            >
+              {{ store.meshCataloging ? 'Adding…' : 'Add to 3D catalog' }}
+            </button>
+            <span
+              v-if="store.meshCatalogError"
+              class="text-xs text-error"
+              role="alert"
+              >{{ store.meshCatalogError }}</span
+            >
+          </form>
           <span class="badge badge-warning badge-outline">Not connected</span>
           <span class="text-xs opacity-70"
             >Ferngrotto room service pending</span
@@ -319,6 +363,8 @@ const failedArt = ref('')
 const loadedArt = ref('')
 const loadedPickerArt = ref('')
 const meshRendered = ref(false)
+const catalogTitle = ref('')
+const catalogPublic = ref(false)
 
 const meshTitle = computed(
   () =>
@@ -340,6 +386,8 @@ watch(
   () => store.meshUrl,
   () => {
     meshRendered.value = false
+    catalogTitle.value = ''
+    catalogPublic.value = false
   },
 )
 

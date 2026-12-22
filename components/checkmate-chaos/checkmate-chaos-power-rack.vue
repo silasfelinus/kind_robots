@@ -241,11 +241,11 @@ function label(stack: PowerStack) {
 }
 .medal-enter-from {
   opacity: 0;
-  transform: scale(2.2) rotate(-25deg);
+  transform: scale(0.3) rotate(-25deg);
 }
 @keyframes medal-level {
   from {
-    transform: scale(2.4);
+    transform: scale(0.3);
   }
 }
 @media (max-width: 640px), (max-height: 480px) {

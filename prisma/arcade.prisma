@@ -54,3 +54,22 @@ model ArcadeGuestRating {
   @@index([gameSlug, rating])
   @@index([voterHash, createdAt])
 }
+
+// A signed-in player's fastest Save the Plumber time trial of one course
+// (conductor save-the-plumber t-108), one row per player and board. `ticks`
+// is the server's own count from replaying the recorded run, sixty to a
+// second. A course's `revision` changes when the course or the rules do, so
+// earlier times stay on their own board.
+model PlumberCourseTime {
+  id        Int      @id @default(autoincrement())
+  courseKey String   @db.VarChar(32)
+  revision  String   @db.VarChar(16)
+  userId    Int
+  ticks     Int
+  setAt     DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseKey, revision, userId])
+  @@index([courseKey, revision, ticks, setAt, id])
+  @@index([userId])
+}

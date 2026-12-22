@@ -1085,7 +1085,7 @@ export const UNLISTED_SCORED_GAMES: ArcadeGameMeta[] = [
 ]
 
 const LOADERS: Record<string, () => Promise<ArcadeGameModule>> = {
-  'save-the-plumber': () => import('./games/savePlumberPreview'),
+  'save-the-plumber': () => import('./games/savePlumberCabinet'),
   'rainbow-bullet-hell-space-princess': () =>
     import('./games/rainbowPrincessPreview'),
   'superkate-spectrum': () => import('./games/superkateSpectrum'),

@@ -65,6 +65,7 @@ export const ModelName = {
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
+  PlumberCourseTime: 'PlumberCourseTime',
   ArchiveEntry: 'ArchiveEntry',
   ArchiveActionPreset: 'ArchiveActionPreset',
   ArtSlot: 'ArtSlot',
@@ -509,6 +510,18 @@ export const ArcadeGuestRatingScalarFieldEnum = {
 } as const
 
 export type ArcadeGuestRatingScalarFieldEnum = (typeof ArcadeGuestRatingScalarFieldEnum)[keyof typeof ArcadeGuestRatingScalarFieldEnum]
+
+
+export const PlumberCourseTimeScalarFieldEnum = {
+  id: 'id',
+  courseKey: 'courseKey',
+  revision: 'revision',
+  userId: 'userId',
+  ticks: 'ticks',
+  setAt: 'setAt'
+} as const
+
+export type PlumberCourseTimeScalarFieldEnum = (typeof PlumberCourseTimeScalarFieldEnum)[keyof typeof PlumberCourseTimeScalarFieldEnum]
 
 
 export const ArchiveEntryScalarFieldEnum = {
@@ -4392,6 +4405,14 @@ export const ArcadeGuestRatingOrderByRelevanceFieldEnum = {
 } as const
 
 export type ArcadeGuestRatingOrderByRelevanceFieldEnum = (typeof ArcadeGuestRatingOrderByRelevanceFieldEnum)[keyof typeof ArcadeGuestRatingOrderByRelevanceFieldEnum]
+
+
+export const PlumberCourseTimeOrderByRelevanceFieldEnum = {
+  courseKey: 'courseKey',
+  revision: 'revision'
+} as const
+
+export type PlumberCourseTimeOrderByRelevanceFieldEnum = (typeof PlumberCourseTimeOrderByRelevanceFieldEnum)[keyof typeof PlumberCourseTimeOrderByRelevanceFieldEnum]
 
 
 export const ArchiveEntryOrderByRelevanceFieldEnum = {

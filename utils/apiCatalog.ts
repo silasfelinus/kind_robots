@@ -165,6 +165,7 @@ export const API_CATALOG_SECTIONS: readonly (ApiCatalogSection & {
       'memory-dungeon',
       'zuzu-gamebook',
       'plumber-levels',
+      'plumber-times',
       'ruler-hooked',
       'collectibles',
       'challenges',

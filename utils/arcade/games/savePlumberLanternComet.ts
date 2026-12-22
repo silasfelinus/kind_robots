@@ -1,3 +1,4 @@
+import { exactHypot } from '../exactMath'
 import type { StageDef } from './savePlumberLevels'
 
 // sky-5 Lantern Comet (GEN2-WORLDS.md section 5): the Upstream Sky course
@@ -328,7 +329,7 @@ export function cometRideAt(
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!
     const b = path[i]!
-    const leg = Math.hypot(b.col - a.col, b.row - a.row)
+    const leg = exactHypot(b.col - a.col, b.row - a.row)
     if (left <= leg) {
       const f = left / leg
       return {

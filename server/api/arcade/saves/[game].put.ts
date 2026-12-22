@@ -13,8 +13,7 @@ import {
   isCampaignCloudKey,
   parseArcadeCloudSave,
 } from '~/server/utils/arcadeSaveCodec'
-
-const MAX_BYTES = 8_192
+import { saveByteLimit } from '~/utils/arcade/saves'
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
@@ -33,7 +32,7 @@ export default defineEventHandler(async (event) => {
     const rawPayload = JSON.stringify(input.save)
     if (
       typeof rawPayload === 'string' &&
-      new TextEncoder().encode(rawPayload).byteLength > MAX_BYTES
+      new TextEncoder().encode(rawPayload).byteLength > saveByteLimit(game)
     )
       throw createError({ statusCode: 413, message: 'Career save too large.' })
     const save = await parseArcadeCloudSave(game, input.save)
@@ -45,7 +44,7 @@ export default defineEventHandler(async (event) => {
     )
       throw createError({ statusCode: 400, message: 'Invalid career save.' })
     const payload = JSON.stringify(save)
-    if (new TextEncoder().encode(payload).byteLength > MAX_BYTES)
+    if (new TextEncoder().encode(payload).byteLength > saveByteLimit(game))
       throw createError({ statusCode: 413, message: 'Career save too large.' })
 
     // Retain explicit null tombstones with their revisions to prevent an offline resurrection.

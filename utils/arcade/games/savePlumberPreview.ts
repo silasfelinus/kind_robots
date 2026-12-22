@@ -451,6 +451,13 @@ import {
   type PlumberSlot,
   type PlumberTool,
 } from './savePlumberSave'
+import { exactCos, exactHypot, exactSin } from '../exactMath'
+import { formatMakerTime } from './savePlumberMakerTrial'
+import {
+  betterPlumberTime,
+  bestPlumberTime,
+  plumberTimedCourse,
+} from './savePlumberTimes'
 import {
   completionPercent,
   mapNode,
@@ -1445,8 +1452,8 @@ const SOLAR_RADIUS = 142
 export function orbitingDebrisPosition(debris: OrbitingDebris, tick: number) {
   const angle = tick * 0.032 + debris.offset
   return {
-    x: debris.x + Math.cos(angle) * 34,
-    y: debris.y + Math.sin(angle) * 34,
+    x: debris.x + exactCos(angle) * 34,
+    y: debris.y + exactSin(angle) * 34,
   }
 }
 
@@ -1455,7 +1462,7 @@ export function washdaySailY(
   sail: { baseY: number; phase: number },
   tick: number,
 ): number {
-  return sail.baseY + Math.round(Math.sin((tick + sail.phase) * 0.06) * 2)
+  return sail.baseY + Math.round(exactSin((tick + sail.phase) * 0.06) * 2)
 }
 
 export function solarGustPhase(gust: SolarGust, tick: number) {
@@ -1678,6 +1685,8 @@ export type PlumberRunOptions = {
   endlessSeed?: number
   /** A Maker playtest: run this actual course without touching campaign save slots. */
   customLevel?: StageDef
+  /** A time trial (t-108): this course from a standing start, with nothing carried in and nothing kept. */
+  trial?: { def: StageDef; heroine?: number; best?: number }
 }
 
 const isWall = (s: number) =>
@@ -1904,7 +1913,7 @@ function formTeacups(cups: readonly Foe[]) {
     const formation = formations.find((group) =>
       group.some(
         (other) =>
-          Math.hypot(other.homeX - cup.homeX, other.homeY - cup.homeY) <=
+          exactHypot(other.homeX - cup.homeX, other.homeY - cup.homeY) <=
           TEACUP_LINK,
       ),
     )
@@ -1990,6 +1999,8 @@ export class PlumberRun implements ArcadeGameInstance {
   storyPanel = 0
   /** Maker runs use the normal physics but never alter campaign progress. */
   readonly customLevel: StageDef | null
+  /** A time trial's best to beat (0 with none yet), or null outside trials. */
+  readonly trialBest: number | null
   /** An Endless run: zone after zone, faster each time, scored in metres. */
   endless = false
   /** The Endless zone she is running (0 is the first). */
@@ -2431,6 +2442,9 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Loudness (0 to 1) of the last hare thump she heard; 0 out of earshot. */
   hareThumpVolume = 0
   private clearExit: 'normal' | 'secret' = 'normal'
+  private stageFrames = 0
+  /** This attempt can still set a personal best: no life lost, no head start. */
+  private timedAttempt = false
   /** Which exit ended the stage now clearing. */
   get clearedExit(): 'normal' | 'secret' {
     return this.clearExit
@@ -2858,6 +2872,7 @@ export class PlumberRun implements ArcadeGameInstance {
   constructor(options: ArcadeGameOptions, run: PlumberRunOptions = {}) {
     this.demo = options.demo
     this.customLevel = run.customLevel ?? null
+    this.trialBest = run.trial ? (run.trial.best ?? 0) : null
     this.masteryHeld = new Set(options.mastery ?? [])
     this.autopilot = options.demo || run.autopilot === true
     this.sound = options.sound
@@ -2866,7 +2881,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.largeText = options.largeText === true
     this.slowReading = options.slowReading === true
     this.rng = options.rng
-    this.file = readPlumberFile(this.demo ? null : options.resume)
+    this.file = readPlumberFile(this.demo || run.trial ? null : options.resume)
     this.mods = Object.freeze({
       ...PLUMBER_MODS_OFF,
       ...(this.autopilot || this.customLevel ? {} : this.file.mods),
@@ -2874,11 +2889,18 @@ export class PlumberRun implements ArcadeGameInstance {
     this.heroGravity = PLUMBER_GRAVITY_SCALE[this.mods.gravity]
     this.resume = readPlumberSave(this.file)
     this.slotCursor = this.file.active
-    this.heroineSeed = this.resume?.heroine ?? plumberHeroine().seed
+    this.heroineSeed =
+      run.trial?.heroine ?? this.resume?.heroine ?? plumberHeroine().seed
     this.cursor = rosterIndex(this.heroineSeed)
     this.endlessBest = this.file.endlessBest
     this.loadSlotMemory(this.resume)
-    if (!this.demo && !this.customLevel && !this.autopilot && !run.endless) {
+    if (
+      !this.demo &&
+      !this.customLevel &&
+      !this.autopilot &&
+      !run.endless &&
+      !run.trial
+    ) {
       const intent = options.plumberLaunch
       if (intent === 'new' || intent === 'continue') {
         const eligible = (slot: PlumberSlot | null) =>
@@ -2893,8 +2915,9 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       }
     }
-    if (this.customLevel) {
-      this.loadDef(this.customLevel)
+    const standalone = run.trial?.def ?? this.customLevel
+    if (standalone) {
+      this.loadDef(standalone)
       this.stageIndex = 0
       this.mode = 'play'
     } else if (run.endless) {
@@ -2950,7 +2973,8 @@ export class PlumberRun implements ArcadeGameInstance {
       (this.file.album.pearls?.length ?? 0) > 0 ||
       this.file.album.heroines.length > 0 ||
       this.file.album.endings.length > 0 ||
-      (this.file.album.runs?.length ?? 0) > 0
+      (this.file.album.runs?.length ?? 0) > 0 ||
+      !!this.file.times
     return empty && !this.file.endlessBest && !hasSouvenirs && !this.file.quests
       ? null
       : this.file
@@ -2963,10 +2987,40 @@ export class PlumberRun implements ArcadeGameInstance {
   /**
    * A modified game is unranked sandbox play: it never writes the file and
    * earns no clears, Gears, records, quests, achievements or board entries.
-   * Frozen with the modifiers, so it holds for the entire attempt.
+   * Frozen with the modifiers, so it holds for the entire attempt. A time
+   * trial leaves the file alone too: its time is kept by whoever ran it.
    */
   get unranked(): boolean {
-    return plumberModsActive(this.mods)
+    return this.trialBest !== null || plumberModsActive(this.mods)
+  }
+
+  /** Ticks played on this course since she set off, whatever the menus did. */
+  get courseTicks(): number {
+    return this.stageFrames
+  }
+
+  /**
+   * A campaign clear's personal best (t-108): only an unmodified run of the
+   * whole course on one life, never one that began at a back gate.
+   */
+  private recordTime(exit: 'normal' | 'secret' | 'cache') {
+    if (
+      this.autopilot ||
+      this.customLevel ||
+      this.endless ||
+      this.unranked ||
+      !this.timedAttempt
+    )
+      return
+    const course = plumberTimedCourse(stageNode(this.stage.code)?.id, exit)
+    if (!course) return
+    const times = betterPlumberTime(
+      this.file.times,
+      course,
+      'run',
+      this.stageFrames,
+    )
+    if (times !== this.file.times) this.file = { ...this.file, times }
   }
 
   /** The cabinet offers no high-score entry for an unranked game. */
@@ -3168,6 +3222,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const keys = this.autopilot ? this.pilotInput() : input
     if (!this.endless && (this.mode === 'play' || this.mode === 'map'))
       this.playFrames++
+    if (this.mode === 'play') this.stageFrames++
     switch (this.mode) {
       case 'title':
         return this.updateTitle(keys)
@@ -3862,6 +3917,8 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A fresh stage: no hits yet, and a world's first stage starts its no-lives-lost watch. */
   private watchStage() {
     this.stageHits = 0
+    this.stageFrames = 0
+    this.timedAttempt = !this.entersHeartGate
     const world = this.world
     if (this.stage.code === `${world}-1`)
       this.worldWatch = { world, deaths: this.deaths }
@@ -5187,7 +5244,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const top = gate.top * TILE
     const bottom = (gate.bottom + 1) * TILE
     const dy = y < top ? top - y : y > bottom ? y - bottom : 0
-    return Math.hypot((gate.col + 0.5) * TILE - x, dy)
+    return exactHypot((gate.col + 0.5) * TILE - x, dy)
   }
 
   /**
@@ -5218,7 +5275,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const foe of this.foes) {
       if (foe.kind !== 'puddle-mimic' || foe.state !== 'idle' || foe.fade)
         continue
-      if (Math.hypot(foe.x - x, foe.y - 10 - y) > ECHO_REACH) continue
+      if (exactHypot(foe.x - x, foe.y - 10 - y) > ECHO_REACH) continue
       foe.state = 'walk'
       foe.timer = 110
       foe.dir = this.hero.x < foe.x ? -1 : 1
@@ -6365,7 +6422,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.paradeRolling) return 0
     return Math.round(
       STILT_BOB *
-        Math.abs(Math.sin((this.paradeRolled * Math.PI) / STILT_STRIDE)),
+        Math.abs(exactSin((this.paradeRolled * Math.PI) / STILT_STRIDE)),
     )
   }
 
@@ -6546,7 +6603,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const spout = this.waterspout
     if (!spout || spout.deck !== p) return
     if (spout.phase === 'wait') {
-      p.y = p.baseY + 1.5 * Math.sin((this.tick * Math.PI * 2) / 40)
+      p.y = p.baseY + 1.5 * exactSin((this.tick * Math.PI * 2) / 40)
       if (this.riding === p) spout.phase = 'rise'
     } else if (spout.phase === 'rise') {
       p.y = Math.max(spout.top, p.y - SPOUT_RISE)
@@ -6637,7 +6694,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const dx = Number(keys.held.right) - Number(keys.held.left)
     const dy = Number(keys.held.down) - Number(keys.held.up)
     if (dx || dy) {
-      const norm = Math.hypot(dx, dy)
+      const norm = exactHypot(dx, dy)
       this.airAim = { x: dx / norm, y: dy / norm }
       if (dx) this.facing = dx > 0 ? 1 : -1
     }
@@ -6658,7 +6715,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.airPressure = Math.max(0, this.airPressure - AIR_PRESSURE_COST)
       hero.vx += this.airAim.x * AIR_JET_IMPULSE
       hero.vy += this.airAim.y * AIR_JET_IMPULSE
-      const speed = Math.hypot(hero.vx, hero.vy)
+      const speed = exactHypot(hero.vx, hero.vy)
       if (speed > AIR_JET_TOP_SPEED) {
         hero.vx *= AIR_JET_TOP_SPEED / speed
         hero.vy *= AIR_JET_TOP_SPEED / speed
@@ -6677,7 +6734,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const well of this.gravityWells) {
       const xx = well.x - hero.x
       const yy = well.y - hero.y - TALL / 2
-      const distance = Math.hypot(xx, yy)
+      const distance = exactHypot(xx, yy)
       if (distance < 18) {
         this.hurt(xx > 0 ? -1 : 1)
       } else if (distance < 140) {
@@ -7238,7 +7295,8 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (Math.abs(hero.vx) < 0.05) hero.vx = 0
       if (move && !this.specialTimer) this.facing = move > 0 ? 1 : -1
-      if (!this.weightless && keys.pressed.y) this.useSpecial()
+      if (!this.weightless && keys.pressed.y && this.trialBest === null)
+        this.useSpecial()
       if (!this.weightless) this.driveSpecial(keys)
       if (this.ground) this.stride += Math.abs(hero.vx) * 0.17
       const juice = this.inJuice()
@@ -8006,7 +8064,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const x0 = (from.col + 0.5) * TILE
     const y0 = (from.row + 0.5) * TILE
     const length =
-      Math.hypot((to.col - from.col) * TILE, (to.row - from.row) * TILE) || 1
+      exactHypot((to.col - from.col) * TILE, (to.row - from.row) * TILE) || 1
     const ux = ((to.col - from.col) * TILE) / length
     const uy = ((to.row - from.row) * TILE) / length
     this.climbPrevBottom = hero.y + TALL
@@ -8054,7 +8112,7 @@ export class PlumberRun implements ArcadeGameInstance {
       glide.x += (x - glide.x) * 0.08
       glide.y += (y - glide.y) * 0.08
       if (!swarm.trail || step >= swarm.trail.length) return
-      const near = Math.hypot(x - this.hero.x, y - (this.hero.y + TALL / 2))
+      const near = exactHypot(x - this.hero.x, y - (this.hero.y + TALL / 2))
       if (near <= 3 * TILE) this.fireflySteps[i] = step + 1
     })
   }
@@ -8426,11 +8484,11 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const foe of this.foes) {
       if (foe.state === 'gone' || foe.fade) continue
       if (foe.kind === 'minnow' && foe.y >= foe.homeY) continue
-      if (Math.hypot(foe.x - x, foe.y - 10 - y) > radius) continue
+      if (exactHypot(foe.x - x, foe.y - 10 - y) > radius) continue
       this.strikeFoe(foe)
     }
     for (const valve of this.valves)
-      if (!valve.open && Math.hypot(valve.x - x, valve.y - 8 - y) < radius) {
+      if (!valve.open && exactHypot(valve.x - x, valve.y - 8 - y) < radius) {
         valve.open = true
         this.score += 200
         this.openValveGate(valve.x)
@@ -8985,9 +9043,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const centre = this.moonAnchor - MOON_CENTER
     return Array.from({ length: count }, (_, i) => {
       const angle = turn + (i / count) * Math.PI * 2
-      const y = centre + MOON_RY * Math.sin(angle)
+      const y = centre + MOON_RY * exactSin(angle)
       return {
-        x: this.hero.x + MOON_RX * Math.cos(angle),
+        x: this.hero.x + MOON_RX * exactCos(angle),
         y,
         top: y - 10,
         squash: this.moonSquash,
@@ -10357,7 +10415,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : HUM_SHADE_SPEED
     const dx = hero.x - foe.x
     const dy = hero.y + TALL - foe.y
-    const d = Math.hypot(dx, dy)
+    const d = exactHypot(dx, dy)
     if (d < 0.01) return
     const step = Math.min(speed, d)
     foe.vx = (dx / d) * step
@@ -10813,7 +10871,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.hareThumpTick = this.tick
     const x = (alcove.hare.col + 0.5) * TILE
     const y = (alcove.hare.row + 1) * TILE
-    const distance = Math.hypot(this.hero.x - x, this.hero.y + TALL - y)
+    const distance = exactHypot(this.hero.x - x, this.hero.y + TALL - y)
     this.hareThumpVolume =
       distance > HARE_HEARING ? 0 : 1 - (0.8 * distance) / HARE_HEARING
     if (!this.hareThumpVolume) return
@@ -10899,7 +10957,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Whether a carryable moss lantern's light reaches the point (x, y). */
   lanternLit(x: number, y: number): boolean {
     return this.lanternGlows().some(
-      (glow) => Math.hypot(glow.x - x, glow.y - y) <= glow.r,
+      (glow) => exactHypot(glow.x - x, glow.y - y) <= glow.r,
     )
   }
 
@@ -11877,7 +11935,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const hop =
         drop < 1 || descent >= 1
           ? 0
-          : Math.abs(Math.sin((progress * span * Math.PI) / 2)) *
+          : Math.abs(exactSin((progress * span * Math.PI) / 2)) *
             TILE *
             0.75 *
             (1 - descent)
@@ -12153,7 +12211,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!eye || !this.wildwaterActive) return false
     const col = foe.homeX / TILE
     if (col < eye.from || col >= eye.to + 1) return false
-    const lift = foe.homeY - 3 * TILE + Math.sin(this.tick / 24 + col) * 4
+    const lift = foe.homeY - 3 * TILE + exactSin(this.tick / 24 + col) * 4
     foe.y += (lift - foe.y) * 0.04
     foe.vy = 0
     return true
@@ -12573,7 +12631,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const y = this.hero.y + TALL / 2
     this.airDockActive = false
     for (const dock of this.airDocks) {
-      if (Math.hypot(x - dock.x, y - dock.y) > 40) continue
+      if (exactHypot(x - dock.x, y - dock.y) > 40) continue
       this.airDockActive = true
       this.airPressure = Math.min(
         AIR_PRESSURE_CAPACITY,
@@ -13051,7 +13109,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const valve of this.valves) {
       if (!valve.open) continue
       if (room >= 0 && this.hushRoomAt(valve.x) !== room) continue
-      const distance = Math.hypot(valve.x - cx, valve.y - cy)
+      const distance = exactHypot(valve.x - cx, valve.y - cy)
       if (distance > bestDistance) continue
       best = valve
       bestDistance = distance
@@ -13070,7 +13128,7 @@ export class PlumberRun implements ArcadeGameInstance {
       // above the tap and the same speed, so the spacing holds en route.
       const dx = tap.x + cup.dx - foe.homeX
       const dy = tap.y - TEACUP_HOVER + cup.dy - foe.homeY
-      const distance = Math.hypot(dx, dy)
+      const distance = exactHypot(dx, dy)
       if (distance > 0.01) {
         const step = Math.min(TEACUP_SPEED, distance)
         foe.vx = (dx / distance) * step
@@ -13080,7 +13138,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     foe.x = foe.homeX
-    foe.y = foe.homeY + Math.sin(foe.timer / 20 + cup.phase) * TEACUP_BOB
+    foe.y = foe.homeY + exactSin(foe.timer / 20 + cup.phase) * TEACUP_BOB
   }
 
   /** Downhill direction of the ramp under a foe's feet, or 0 off a ramp. */
@@ -13151,7 +13209,7 @@ export class PlumberRun implements ArcadeGameInstance {
         if (hero.x > foe.x - 400) foe.x -= 1.3
         foe.dir = -1
       }
-      foe.y = foe.homeY + Math.sin(this.tick / 9) * 1.5
+      foe.y = foe.homeY + exactSin(this.tick / 9) * 1.5
       return
     }
     switch (foe.kind) {
@@ -13209,7 +13267,7 @@ export class PlumberRun implements ArcadeGameInstance {
             foe.vy = 0
           }
         }
-        foe.x = foe.homeX + Math.sin(foe.timer / 30) * 6
+        foe.x = foe.homeX + exactSin(foe.timer / 30) * 6
         return
       }
       case 'glass-gull': {
@@ -13231,7 +13289,7 @@ export class PlumberRun implements ArcadeGameInstance {
         // A fleeing thief is cornered at the stage's edge, never lost off it.
         if (foe.carry)
           foe.x = Math.max(TILE, Math.min(this.stage.cols * TILE - TILE, foe.x))
-        const rest = foe.homeY + Math.sin(this.tick / 20 + foe.homeX) * 6
+        const rest = foe.homeY + exactSin(this.tick / 20 + foe.homeX) * 6
         foe.y += Math.max(-1.6, Math.min(1.6, rest - foe.y))
         const dx = hero.x - foe.x
         const dy = hero.y + 8 - foe.y
@@ -13242,8 +13300,8 @@ export class PlumberRun implements ArcadeGameInstance {
             this.riding?.kind === 'drift' || this.riding?.kind === 'cart'
               ? this.riding.dx
               : 0
-          const aim = dx + (drift * Math.hypot(dx, dy)) / 2.6
-          const d = Math.hypot(aim, dy) || 1
+          const aim = dx + (drift * exactHypot(dx, dy)) / 2.6
+          const d = exactHypot(aim, dy) || 1
           foe.state = 'swoop'
           foe.vx = (aim / d) * 2.6
           foe.vy = (dy / d) * 2.6
@@ -13317,7 +13375,7 @@ export class PlumberRun implements ArcadeGameInstance {
         const dx = hero.x - foe.x
         if (Math.abs(dx) < 160) foe.dir = dx < 0 ? -1 : 1
         if (Math.abs(dx) < 160) foe.x += foe.dir * 0.55
-        foe.y = foe.homeY + Math.sin(foe.timer / 18) * 10
+        foe.y = foe.homeY + exactSin(foe.timer / 18) * 10
         return
       }
       case 'chimney-spirit': {
@@ -13369,7 +13427,7 @@ export class PlumberRun implements ArcadeGameInstance {
         if (Math.abs(foe.x - foe.homeX) > 88)
           foe.dir = foe.x < foe.homeX ? 1 : -1
         foe.x += foe.dir * 1.0
-        foe.y = foe.homeY + Math.sin(foe.timer / 26 + foe.homeX) * 20
+        foe.y = foe.homeY + exactSin(foe.timer / 26 + foe.homeX) * 20
         return
       }
       case 'spring-hare': {
@@ -13680,7 +13738,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (solarGustPhase(gust, this.tick) !== SOLAR_BLAST) continue
       const dx = hero.x - gust.x
       const dy = midY - gust.y
-      const distance = Math.hypot(dx, dy)
+      const distance = exactHypot(dx, dy)
       this.solarBurst = 17
       if (distance >= SOLAR_RADIUS) continue
       const strength = 3.1 * (1 - distance / (SOLAR_RADIUS * 1.6))
@@ -14392,7 +14450,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.pressureCastle && boss.hp === 2 && boss.state === 'burst') {
       // Floor jets lift Madame Pressure into the float zone. Pip can ride
       // either jet as a short boost; the boss returns to floor on recovery.
-      boss.y = boss.floor - Math.sin((1 - boss.timer / 66) * Math.PI) * 48
+      boss.y = boss.floor - exactSin((1 - boss.timer / 66) * Math.PI) * 48
       if (
         this.ground &&
         Math.abs(hero.y + TALL - boss.floor) < 3 &&
@@ -14451,7 +14509,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (
         boss.kind === 'pressure' &&
         boss.state === 'burst' &&
-        Math.hypot(boss.x - hero.x, boss.y - 30 - (hero.y + 14)) < 62
+        exactHypot(boss.x - hero.x, boss.y - 30 - (hero.y + 14)) < 62
       )
         this.hurt(hero.x < boss.x ? -1 : 1)
       return
@@ -15926,6 +15984,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.autopilot) {
       this.lives--
       this.deaths++
+      this.timedAttempt = false
     }
     if (this.lives <= 0) {
       if (!this.customLevel) {
@@ -16001,6 +16060,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private stageClear(exit: 'normal' | 'secret' = 'normal') {
     if (this.mode !== 'play') return
     this.clearExit = exit
+    this.recordTime(this.chapelCacheRun ? 'cache' : exit)
     if (this.chapelCacheRun) {
       if (
         !this.chapelCaches.has(this.stage.code) &&
@@ -16729,16 +16789,16 @@ export class PlumberRun implements ArcadeGameInstance {
       const { radius, period, phase, started } = p.clockHand
       const angle = (2 * Math.PI * (t - started)) / period + phase
       return {
-        x: p.baseX + Math.sin(angle) * radius * TILE - p.w / 2,
-        y: p.baseY + Math.cos(angle) * radius * TILE,
+        x: p.baseX + exactSin(angle) * radius * TILE - p.w / 2,
+        y: p.baseY + exactCos(angle) * radius * TILE,
       }
     }
     if (p.trapeze) {
       const { radius, period } = p.trapeze
-      const angle = 0.4 * Math.sin((2 * Math.PI * t) / period)
+      const angle = 0.4 * exactSin((2 * Math.PI * t) / period)
       return {
-        x: p.baseX + radius * Math.sin(angle) - p.w / 2,
-        y: p.baseY + radius * Math.cos(angle),
+        x: p.baseX + radius * exactSin(angle) - p.w / 2,
+        y: p.baseY + radius * exactCos(angle),
       }
     }
     if (p.innFlight) {
@@ -16753,8 +16813,8 @@ export class PlumberRun implements ArcadeGameInstance {
       const { radius, period, count } = p.mill
       const angle = Math.PI * 2 * (t / period + p.sign / count)
       return {
-        x: p.baseX + Math.sin(angle) * radius - p.w / 2,
-        y: p.baseY + Math.cos(angle) * radius,
+        x: p.baseX + exactSin(angle) * radius - p.w / 2,
+        y: p.baseY + exactCos(angle) * radius,
       }
     }
     if (p.cable) {
@@ -16770,16 +16830,16 @@ export class PlumberRun implements ArcadeGameInstance {
       const angle =
         Math.PI * 2 * ((t - orbit.started) / orbit.period + p.sign / 4)
       return {
-        x: p.baseX + Math.sin(angle) * orbit.radiusX - p.w / 2,
-        y: p.baseY + Math.cos(angle) * orbit.radiusY,
+        x: p.baseX + exactSin(angle) * orbit.radiusX - p.w / 2,
+        y: p.baseY + exactCos(angle) * orbit.radiusY,
       }
     }
     if (p.kind === 'gondola' && this.clockWheel) {
       const wheel = this.clockWheel
       const angle = Math.PI * 2 * (t / wheel.period + p.sign / wheel.count)
       return {
-        x: p.baseX + Math.sin(angle) * wheel.radiusX * TILE - p.w / 2,
-        y: p.baseY + Math.cos(angle) * wheel.radiusY * TILE,
+        x: p.baseX + exactSin(angle) * wheel.radiusX * TILE - p.w / 2,
+        y: p.baseY + exactCos(angle) * wheel.radiusY * TILE,
       }
     }
     if (p.kind === 'piston') {
@@ -16804,15 +16864,15 @@ export class PlumberRun implements ArcadeGameInstance {
         !this.wildwater.spin
       )
         return { x: p.baseX, y: p.baseY }
-      const angle = p.sign * Math.sin((t * Math.PI * 2) / 180) * 0.55
+      const angle = p.sign * exactSin((t * Math.PI * 2) / 180) * 0.55
       return {
-        x: p.baseX + Math.sin(angle) * 48,
-        y: p.baseY + (Math.cos(angle) - 1) * 48,
+        x: p.baseX + exactSin(angle) * 48,
+        y: p.baseY + (exactCos(angle) - 1) * 48,
       }
     }
     if (p.kind === 'assembly')
       return {
-        x: p.baseX + p.sign * 8 * Math.sin((t * Math.PI * 2) / 100),
+        x: p.baseX + p.sign * 8 * exactSin((t * Math.PI * 2) / 100),
         y: p.baseY,
       }
     if (this.isBloom(p)) return { x: p.baseX, y: p.baseY }
@@ -16836,13 +16896,13 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       return {
         x: p.x,
-        y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
+        y: p.baseY + 2 * exactSin((t * Math.PI * 2) / 150),
       }
     }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
-        y: p.baseY + p.sign * 5 * Math.sin((t * Math.PI * 2) / 150),
+        y: p.baseY + p.sign * 5 * exactSin((t * Math.PI * 2) / 150),
       }
     if (p.kind === 'piston')
       return {
@@ -16850,13 +16910,13 @@ export class PlumberRun implements ArcadeGameInstance {
         y:
           p.baseY +
           64 *
-            (0.5 - 0.5 * Math.cos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
+            (0.5 - 0.5 * exactCos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
       }
     const phase =
       (this.liftReverseAt === null ? t : 2 * this.liftReverseAt - t) +
       this.liftPhaseOffset
     return {
-      x: p.baseX + p.sign * 80 * Math.sin((phase * Math.PI * 2) / 280),
+      x: p.baseX + p.sign * 80 * exactSin((phase * Math.PI * 2) / 280),
       y: p.baseY,
     }
   }
@@ -17168,7 +17228,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     this.renderMode(g)
-    if (this.unranked) this.renderUnranked(g)
+    if (plumberModsActive(this.mods)) this.renderUnranked(g)
   }
 
   /** The explicit label on every screen of a modified game. */
@@ -17968,6 +18028,17 @@ export class PlumberRun implements ArcadeGameInstance {
       '#d6f2ee',
       'right',
     )
+    const best = bestPlumberTime(this.file.times, here.id)
+    if (best)
+      this.text(
+        g,
+        `BEST ${formatMakerTime(best)}`,
+        W - 10,
+        H - 4,
+        8,
+        '#ffd98a',
+        'right',
+      )
     if (this.mapToast)
       this.renderBanner(
         g,
@@ -27441,10 +27512,14 @@ export class PlumberRun implements ArcadeGameInstance {
       g,
       this.endless
         ? `BEST ${Math.max(this.endlessBest, this.distance)}`
-        : `${this.displayName} ×${this.lives}`,
+        : this.trialBest !== null
+          ? this.trialBest
+            ? `BEST ${formatMakerTime(this.trialBest)}`
+            : 'TIME TRIAL'
+          : `${this.displayName} ×${this.lives}`,
       316,
       17,
-      this.endless ? 10 : 12,
+      this.endless || this.trialBest !== null ? 10 : 12,
       '#fff1ce',
       'left',
     )
@@ -27524,7 +27599,11 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.text(
       g,
-      this.endless ? `${this.distance} m` : `${this.score}`,
+      this.endless
+        ? `${this.distance} m`
+        : this.trialBest !== null
+          ? formatMakerTime(this.stageFrames)
+          : `${this.score}`,
       W - 10,
       17,
       12,

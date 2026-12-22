@@ -13,6 +13,17 @@ export type SaveRecord = Record<string, unknown>
 const SLUG = /^[a-z0-9-]{1,40}$/
 /** A save is a small resume point, never a replay log. */
 export const MAX_SAVE_BYTES = 8_192
+/**
+ * Save the Plumber keeps three files, an album and a best time for every
+ * course; a finished set of files alone already passed the common limit.
+ */
+const LARGER_SAVES: Readonly<Record<string, number>> = {
+  'save-the-plumber': 16_384,
+}
+
+export function saveByteLimit(game: string): number {
+  return LARGER_SAVES[game] ?? MAX_SAVE_BYTES
+}
 
 /** Storage limits are UTF-8 bytes, not JavaScript UTF-16 code units. */
 export function serializedSaveBytes(save: unknown): number | null {
@@ -32,7 +43,7 @@ export function sanitizeSaves(raw: unknown): SaveRecord {
   for (const [game, save] of Object.entries(raw)) {
     if (!SLUG.test(game) || save === null || save === undefined) continue
     const bytes = serializedSaveBytes(save)
-    if (bytes === null || bytes > MAX_SAVE_BYTES) continue
+    if (bytes === null || bytes > saveByteLimit(game)) continue
     record[game] = save
   }
   return record
@@ -50,6 +61,6 @@ export function withSave(
   )
   if (save === null || save === undefined) return others
   const bytes = serializedSaveBytes(save)
-  if (bytes === null || bytes > MAX_SAVE_BYTES) return record
+  if (bytes === null || bytes > saveByteLimit(game)) return record
   return { ...others, [game]: save }
 }

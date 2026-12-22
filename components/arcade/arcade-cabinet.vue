@@ -839,12 +839,14 @@ import {
   type ArcadeComms,
   type ArcadeButton,
   type ArcadeGameModule,
+  type ArcadeGameOptions,
   type ArcadeGuidePage,
   type ArcadeMasteryGoal,
   type ArcadePlayableInstance,
   type ArcadeReadoutRow,
   type InputFrame,
 } from '~/utils/arcade/types'
+import type { PlumberTrialResult } from '~/utils/arcade/games/savePlumberTrial'
 
 const props = defineProps<{
   slug: string
@@ -852,6 +854,7 @@ const props = defineProps<{
   suspended?: boolean
   rainbowReplay?: unknown
   plumberLaunch?: 'new' | 'continue'
+  plumberTrial?: ArcadeGameOptions['plumberTrial']
 }>()
 const contained = computed(() => props.contained === true)
 const isRainbowReplay = computed(
@@ -859,7 +862,10 @@ const isRainbowReplay = computed(
     props.slug === 'rainbow-bullet-hell-space-princess' &&
     props.rainbowReplay != null,
 )
-const emit = defineEmits<{ (e: 'scored', score: number): void }>()
+const emit = defineEmits<{
+  (e: 'scored', score: number): void
+  (e: 'trial', result: PlumberTrialResult): void
+}>()
 
 const store = useArcadeStore()
 const userStore = useUserStore()
@@ -1927,6 +1933,8 @@ function startGame() {
       resume: isRainbowReplay.value ? undefined : store.saveFor(props.slug),
       plumberLaunch:
         props.slug === 'save-the-plumber' ? props.plumberLaunch : undefined,
+      plumberTrial:
+        props.slug === 'save-the-plumber' ? props.plumberTrial : undefined,
       rainbowReplay: isRainbowReplay.value ? props.rainbowReplay : undefined,
       rainbowHangar:
         props.slug === 'rainbow-bullet-hell-space-princess'
@@ -2139,6 +2147,8 @@ function tick() {
     const feats = game.drainFeats?.()
     if (!isRainbowReplay.value && feats?.length)
       void store.awardFeats(props.slug, feats)
+    if ('drainTrials' in game)
+      for (const result of game.drainTrials?.() ?? []) emit('trial', result)
     keepSave(game)
     syncMusic(game)
     if (game.over) {

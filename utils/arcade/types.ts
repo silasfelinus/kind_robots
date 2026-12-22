@@ -6,6 +6,7 @@
 
 import type { ArcadeSound, MusicLoop } from './sound'
 import type { ArcadeEventCue, ArcadeMusicScene } from './soundtrackBriefs'
+import type { PlumberTrialResult } from './games/savePlumberTrial'
 
 /** Every cabinet has these; games build frames from them. */
 export type CoreButton = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'start'
@@ -210,6 +211,8 @@ export type ArcadeGameOptions = {
   resume?: unknown
   /** Save the Plumber title shortcut: select only empty or occupied files. */
   plumberLaunch?: 'new' | 'continue'
+  /** Save the Plumber time trial: the course's key (savePlumberTimes.ts), her look and the time to beat in ticks. */
+  plumberTrial?: { course: string; heroine?: number; best?: number }
   /**
    * The player asked for a still camera (pinball, zuzu-pinball/t-012): no
    * camera sweeps, and a cut instead of a pan when the view must change.
@@ -308,6 +311,8 @@ export interface ArcadeGameInstance {
   readonly mastered?: readonly string[]
   /** Achievement deeds performed since the last call, for a table that reports them. */
   drainFeats?(): string[]
+  /** Save the Plumber time trials finished since the last call (savePlumberTrial.ts). */
+  drainTrials?(): PlumberTrialResult[]
   /**
    * Progress to keep if the player leaves, for a game with a save (a long campaign): the cabinet
    * stores it whenever it changes and hands it back as `resume`. null clears it; a game without

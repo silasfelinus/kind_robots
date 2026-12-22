@@ -243,7 +243,7 @@ function label(stack: PowerStack) {
     transform: scale(2.4);
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 480px) {
   .chaos-rack {
     max-height: none;
     grid-template-columns: minmax(0, 1fr);

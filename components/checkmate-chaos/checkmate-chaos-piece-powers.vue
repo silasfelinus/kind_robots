@@ -161,6 +161,13 @@ const tier = computed(() => {
     filter: hue-rotate(360deg);
   }
 }
+@media (max-height: 480px) {
+  .chaos-count {
+    min-width: 10px;
+    height: 10px;
+    font-size: 7px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .chaos-aura-3 {
     animation: none;

@@ -634,12 +634,13 @@
               Edit & replace
             </button>
             <button
-              v-if="job.status === 'FAILED'"
+              v-if="job.status === 'FAILED' && !isMeshJob"
               type="button"
               class="kr-btn-ghost-xs-2xl"
-              @click="artJobStore.requeueJob(job.id)"
+              :disabled="failedActionBusy"
+              @click="handleFailedAction('retry')"
             >
-              Resume unchanged
+              Retry unchanged
             </button>
             <button
               v-if="
@@ -649,12 +650,28 @@
               "
               type="button"
               class="btn btn-ghost btn-xs rounded-2xl text-error"
-              @click="artJobStore.cancelJob(job.id)"
+              :disabled="failedActionBusy"
+              @click="
+                job.status === 'FAILED'
+                  ? handleFailedAction('dismiss')
+                  : artJobStore.cancelJob(job.id)
+              "
             >
-              {{ job.status === 'FAILED' ? 'Clear failure' : 'Cancel' }}
+              {{ job.status === 'FAILED' ? 'Dismiss failure' : 'Cancel' }}
             </button>
           </div>
         </div>
+
+        <p
+          v-if="failedActionError"
+          class="text-xs text-error"
+          role="alert"
+        >
+          {{ failedActionError }}
+        </p>
+        <p v-else-if="job.status === 'FAILED' && isMeshJob" class="text-xs">
+          Retry a mesh from its original request.
+        </p>
 
         <div
           v-if="briefOpen"
@@ -846,6 +863,27 @@ const emit = defineEmits<{
 }>()
 
 const artJobStore = useArtJobStore()
+
+const failedActionBusy = ref(false)
+const failedActionError = ref('')
+
+async function handleFailedAction(action: 'retry' | 'dismiss'): Promise<void> {
+  if (failedActionBusy.value || props.job.status !== 'FAILED') return
+  failedActionBusy.value = true
+  failedActionError.value = ''
+  try {
+    const saved =
+      action === 'retry'
+        ? await artJobStore.requeueJob(props.job.id)
+        : await artJobStore.cancelJob(props.job.id)
+    if (!saved) failedActionError.value = artJobStore.error || 'Job not updated.'
+  } catch {
+    failedActionError.value = 'Could not update this job. Refresh and try again.'
+  } finally {
+    failedActionBusy.value = false
+  }
+}
+
 const priorityStore = useArtJobPriorityStore()
 const artStore = useArtStore()
 const userStore = useUserStore()

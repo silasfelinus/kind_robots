@@ -5,6 +5,13 @@ import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, NightResult } from '../hero/nam/night'
 import type { Rect, UiButton } from '../ui/layout'
 import {
+  actPicture,
+  newsPicture,
+  newsSheet,
+  programmeCover,
+  titlePicture,
+} from './art'
+import {
   CREAM,
   DISPLAY,
   GOLD,
@@ -12,6 +19,9 @@ import {
   TEXT,
   bar,
   drawButton,
+  drawCover,
+  fillWith,
+  fit,
   gold,
   instrumentMark,
   marquee,
@@ -22,6 +32,7 @@ import {
   rule,
   say,
   starPath,
+  wrap,
 } from '../ui/paint'
 import type { Ctx, HudPop } from '../ui/paint'
 
@@ -359,7 +370,7 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
       }),
     )
   } else if (ui.screen === 'results') {
-    const inner = centred(unit * (tall ? 30 : 46), unit * (tall ? 37 : 32))
+    const inner = centred(unit * (tall ? 30 : 60), unit * (tall ? 44 : 32))
     const h = Math.max(46, unit * 3.2)
     row(
       { x: inner.x, y: inner.y + inner.h - h, w: inner.w, h },
@@ -442,6 +453,8 @@ export const HELP_LINE =
 function drawTitle(c: Ctx, input: NamPaint) {
   const { width, height, unit, tall, buttons } = input.layout
   const cx = width / 2
+  const painting = titlePicture(tall)
+  if (painting) fillWith(c, painting, { x: 0, y: 0, w: width, h: height })
   const shade = c.createLinearGradient(0, 0, 0, height)
   shade.addColorStop(0, 'rgba(4,3,4,0.8)')
   shade.addColorStop(0.4, 'rgba(4,3,4,0.12)')
@@ -534,10 +547,28 @@ function drawProgramme(c: Ctx, input: NamPaint) {
   c.fillStyle = 'rgba(0,0,0,0.32)'
   c.fill()
   const pad = unit * 0.9
+  const poster = movement ? actPicture(movement.id) : programmeCover()
+  const posterHeight = Math.min(d.h - pad * 1.4, d.w * 0.63)
+  const posterWidth = poster ? (posterHeight * 2) / 3 : 0
+  if (poster)
+    drawCover(
+      c,
+      poster,
+      {
+        x: d.x + d.w - posterWidth - pad * 0.7,
+        y: d.y + pad * 0.7,
+        w: posterWidth,
+        h: posterHeight,
+      },
+      unit * 0.4,
+      Math.max(1.4, unit * 0.1),
+      gold(c, d.y, d.h),
+    )
+  const room = d.w - pad * 2 - (poster ? posterWidth + unit * 0.4 : 0)
   let y = d.y + pad + unit * 0.7
   say(c, movement?.song.title ?? 'The whole night', d.x + pad, y, unit * 1.6, {
     family: DISPLAY,
-    width: d.w - pad * 2,
+    width: room,
   })
   y += unit * 1.6
   say(
@@ -546,7 +577,7 @@ function drawProgramme(c: Ctx, input: NamPaint) {
     d.x + pad,
     y,
     unit * 0.95,
-    { color: GOLD, width: d.w - pad * 2 },
+    { color: GOLD, width: room },
   )
   y += unit * 1.1
   y += paragraph(
@@ -556,13 +587,13 @@ function drawProgramme(c: Ctx, input: NamPaint) {
     d.x + pad,
     y,
     unit * 1.02,
-    d.w - pad * 2,
-    { color: SOFT, lines: 4 },
+    room,
+    { color: SOFT, lines: poster ? 6 : 4 },
   )
   if (movement && y + unit * 1.6 < d.y + d.h)
     say(c, movement.song.credit, d.x + pad, d.y + d.h - pad, unit * 0.86, {
       color: SOFT,
-      width: d.w - pad * 2,
+      width: room,
     })
 }
 
@@ -927,14 +958,105 @@ function drawHud(c: Ctx, input: NamPaint) {
     marquee(c, String(hud.count), width / 2, height * 0.42, unit * 6, width)
 }
 
+const INK = '#241a14'
+/** The name over the page. Kind words from a friend are not in any paper. */
+function masthead(stars: number, by: string): [string, string] {
+  if (stars < 2) return ['Heard in the lobby', by]
+  const [paper = '', where = ''] = by.split(', ')
+  return [paper, where && where[0]!.toUpperCase() + where.slice(1)]
+}
+
+/** The morning paper: its picture, and its words in real type. */
+function drawPage(
+  c: Ctx,
+  rect: Rect,
+  stars: number,
+  [quote, by]: readonly [string, string],
+  unit: number,
+) {
+  const { x, y, w, h } = rect
+  if (h < unit * 6) return
+  const cx = x + w / 2
+  const pad = unit * 0.9
+  const wide = w - pad * 2
+  c.save()
+  c.translate(cx, y + h / 2)
+  c.rotate(-0.008)
+  c.translate(-cx, -y - h / 2)
+  c.shadowColor = 'rgba(0,0,0,0.6)'
+  c.shadowBlur = unit
+  c.fillStyle = '#e6dcc6'
+  c.fillRect(x, y, w, h)
+  c.shadowBlur = 0
+  const sheet = newsSheet()
+  if (sheet) fillWith(c, sheet, rect)
+  const [paper, where] = masthead(stars, by)
+  let top = y + pad + unit * 0.6
+  say(c, paper, cx, top, unit * 1.75, {
+    family: DISPLAY,
+    align: 'center',
+    color: INK,
+    width: wide,
+  })
+  top += unit * 1.35
+  c.fillStyle = INK
+  c.fillRect(x + pad, top, wide, Math.max(1.5, unit * 0.12))
+  c.fillRect(x + pad, top + unit * 0.24, wide, 1)
+  top += unit * 0.7
+  const size = fit(c, quote, TEXT, unit * 1.35, wide * 2.7, '700')
+  const lines = wrap(c, quote, wide).length
+  const words = lines * size * 1.2 + (where ? unit * 1.5 : unit * 0.3)
+  const room = y + h - pad - top - words - unit * 0.7
+  const image = newsPicture(stars)
+  if (image && room > unit * 3.4) {
+    const high = Math.min(room, wide * 0.72)
+    const frame = { x: x + pad, y: top, w: wide, h: high }
+    c.save()
+    c.globalCompositeOperation = 'multiply'
+    fillWith(c, image, frame)
+    c.restore()
+    c.lineWidth = 1
+    c.strokeStyle = INK
+    c.strokeRect(frame.x, frame.y, frame.w, frame.h)
+    top += high + unit * 0.7
+  } else top += Math.max(0, room * 0.4)
+  paragraph(c, quote, cx, top, size, wide, {
+    align: 'center',
+    color: INK,
+    weight: '700',
+    leading: 1.2,
+    lines: 5,
+  })
+  if (where)
+    say(c, where, cx, top + words - unit * 0.6, unit * 0.86, {
+      align: 'center',
+      color: '#5c4636',
+      width: wide,
+    })
+  c.restore()
+}
+
 function drawResults(c: Ctx, input: NamPaint) {
   const { layout, results } = input
   if (!results) return
   const { unit, tall } = layout
-  const d = layout.detail!
+  const all = layout.detail!
   const { result, age } = results
+  const help = results.whole ? unit * 3.6 : 0
+  const page: Rect = tall
+    ? {
+        x: all.x,
+        y: all.y + unit * 14.4,
+        w: all.w,
+        h: all.h - unit * 14.4 - help,
+      }
+    : { x: all.x, y: all.y, w: all.w * 0.44, h: all.h }
+  const d: Rect = tall
+    ? all
+    : { ...all, x: page.x + page.w + unit * 1.6, w: all.w * 0.56 - unit * 1.6 }
   const cx = d.x + d.w / 2
-  let y = d.y + unit * 0.9
+  const tallest = unit * (results.whole ? 17.5 : 13.5)
+  let y = d.y + unit * 0.9 + (tall ? 0 : Math.max(0, (d.h - tallest) * 0.4))
   say(c, results.title, cx, y, unit * 1.1, {
     align: 'center',
     color: SOFT,
@@ -986,28 +1108,23 @@ function drawResults(c: Ctx, input: NamPaint) {
       width: each * 0.94,
     })
   })
-  y += unit * 2.6
-  rule(c, cx, y, d.w * 0.8, unit * 0.8)
-  y += unit * 0.9
-  y += paragraph(
-    c,
-    results.review[0],
-    cx,
-    y,
-    unit * (tall ? 1.05 : 1.15),
-    d.w * 0.94,
-    { align: 'center', color: CREAM, lines: 4 },
-  )
-  say(c, results.review[1], cx, y + unit * 0.6, unit * 0.86, {
-    align: 'center',
-    color: GOLD,
-    width: d.w,
-  })
-  if (results.whole && y + unit * 3.6 < d.y + d.h + unit)
-    paragraph(c, HELP_LINE, cx, y + unit * 1.7, unit * 0.82, d.w * 0.94, {
-      align: 'center',
-      lines: 3,
-    })
+  drawPage(c, page, result.stars, results.review, unit)
+  if (results.whole)
+    paragraph(
+      c,
+      HELP_LINE,
+      cx,
+      tall ? page.y + page.h + unit * 0.8 : y + unit * 3.4,
+      unit * 0.82,
+      d.w * 0.94,
+      { align: 'center', lines: 4 },
+    )
+}
+
+/** The small picture beside a line of the programme. */
+const buttonPicture = (id: string) => {
+  const movement = MOVEMENTS[Number(id.split(':')[1])]
+  return movement ? actPicture(movement.id) : programmeCover()
 }
 
 export function paintNam(c: Ctx, input: NamPaint) {
@@ -1027,14 +1144,15 @@ export function paintNam(c: Ctx, input: NamPaint) {
       c.fillStyle = '#070405'
       c.fillRect(0, 0, width, height)
       drawTitle(c, input)
-      instrumentMark(
-        c,
-        'triangle',
-        width / 2,
-        height * 0.5,
-        unit * 3,
-        gold(c, height * 0.5 - unit * 3, unit * 6),
-      )
+      if (!titlePicture(layout.tall))
+        instrumentMark(
+          c,
+          'triangle',
+          width / 2,
+          height * 0.5,
+          unit * 3,
+          gold(c, height * 0.5 - unit * 3, unit * 6),
+        )
       const w = Math.min(width * 0.7, unit * 22)
       bar(
         c,
@@ -1069,6 +1187,7 @@ export function paintNam(c: Ctx, input: NamPaint) {
     } else if (ui.screen === 'results') drawResults(c, input)
   }
   for (const button of layout.buttons)
-    if (button.kind !== 'gauge') drawButton(c, button, input)
+    if (button.kind !== 'gauge')
+      drawButton(c, button, { ...input, coverOf: buttonPicture })
   c.restore()
 }

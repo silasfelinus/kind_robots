@@ -20,7 +20,7 @@ jobs:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
           OUT: ${{ runner.temp }}/renders
           IDS: >-
-            288830 289085 289086 289087 289088 289313 289314 289089 289090 289091 289094 289095 291123 291125 291126 291128 291130 291132 291134
+            291140 291141 291142 291143 291144 291145 289999 290427 289996 289992 290280
           JOBS: >-
             84480 84481 84482 84483 84484 84485 84486 84487 84488 84489 84490 84491 84492 84493 84494 84495 84496 84497 84504 84505 84506 84507 84508 84509 84510 84511 84512 84513 84514 84515 84516 84517 84518
         run: |
@@ -40,6 +40,7 @@ jobs:
           }
           const topq = await (await fetch('https://kindrobots.org/api/art/queue?status=PENDING&pageSize=60', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })).json()
           await writeFile(`${process.env.OUT}/top.json`, JSON.stringify((topq.data?.jobs ?? []).map((j) => [j.id, j.priority, j.projectSlug, j.updatedAt]), null, 1))
+          const ver = await fetch('https://kindrobots.org/api/version'); await writeFile(`${process.env.OUT}/version.json`, await ver.text())
           const jobs = []
           for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
             const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })

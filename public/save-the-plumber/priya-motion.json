@@ -4,7 +4,7 @@
   "asset": "priya-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 8,
+  "rows": 9,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -43,10 +43,20 @@
       "fps": 16,
       "loop": false,
       "sourceImageIds": [290375]
+    },
+    "hurt": {
+      "first": 93,
+      "count": 9,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [291148],
+      "sourceFrames": {
+        "291148": [2, 10]
+      }
     }
   },
   "review": {
-    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; adds Odette landing, Priya hurt, Tala climb",
     "omitted": []
   }
 }

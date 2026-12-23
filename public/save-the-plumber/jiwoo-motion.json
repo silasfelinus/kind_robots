@@ -4,7 +4,7 @@
   "asset": "jiwoo-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 7,
+  "rows": 9,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -53,10 +53,29 @@
       "sourceFrames": {
         "290316": [8, 16]
       }
+    },
+    "run": {
+      "first": 81,
+      "count": 25,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [291125],
+      "sourceFrames": {
+        "291125": [
+          [0, 2],
+          [4, 6],
+          [8, 11],
+          [13, 15],
+          [17, 19],
+          [21, 24],
+          [26, 28],
+          [30, 31]
+        ]
+      }
     }
   },
   "review": {
-    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; new run loops (and Hodan climb and skid) from GEN2-HEROINE-RUN-LOOP-2 and GEN2-HODAN-MOTION-2",
     "omitted": []
   }
 }

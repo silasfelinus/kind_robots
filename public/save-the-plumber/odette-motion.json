@@ -4,7 +4,7 @@
   "asset": "odette-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 6,
+  "rows": 8,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -30,10 +30,20 @@
       "sourceFrames": {
         "290324": [4, 16]
       }
+    },
+    "run": {
+      "first": 63,
+      "count": 32,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [291126],
+      "sourceFrames": {
+        "291126": [0, 31]
+      }
     }
   },
   "review": {
-    "note": "Claude t-025 thread, 2026-12-19 PT: atlas frame review on green and dark; every pinned clip on model, clean matte, common scale held",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; new run loops (and Hodan climb and skid) from GEN2-HEROINE-RUN-LOOP-2 and GEN2-HODAN-MOTION-2",
     "omitted": []
   }
 }

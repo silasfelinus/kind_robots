@@ -37,6 +37,7 @@ const HEROINE_SOURCES = {
     skid: [289087],
     hurt: [289088],
     climb: [289313, 289314],
+    run: [291128],
   },
   tala: {
     idle: [289089],
@@ -44,6 +45,7 @@ const HEROINE_SOURCES = {
     landing: [289091],
     skid: [289094],
     hurt: [289095],
+    run: [291130],
   },
   jiwoo: {
     idle: [290098],
@@ -51,17 +53,22 @@ const HEROINE_SOURCES = {
     landing: [290249],
     skid: [290440],
     hurt: [290316],
+    run: [291125],
   },
   odette: {
     idle: [290252],
     jump: [290318],
     hurt: [290324],
+    run: [291126],
   },
   hodan: {
     idle: [290338],
     jump: [290340],
     landing: [290342],
     hurt: [290443],
+    run: [291123],
+    climb: [291132],
+    skid: [291134],
   },
   priya: {
     idle: [290347],

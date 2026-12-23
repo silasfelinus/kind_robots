@@ -3,7 +3,7 @@
 // See README.md. tsx render.mjs <script.md> <work folder> <model folder> [line ids]
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { KokoroTTS } from 'kokoro-js'
@@ -31,6 +31,8 @@ const script = readFileSync(scriptPath, 'utf8')
       : []
   })
 const out = resolve(outPath)
+/** Dry takes made from a person's recordings by human.py, used where there are any. */
+const human = process.env.HUMAN ? resolve(process.env.HUMAN) : null
 for (const dir of ['mp3', 'dry', 'work'])
   mkdirSync(join(out, dir), { recursive: true })
 env.localModelPath = resolve(modelPath)
@@ -494,13 +496,41 @@ for (const line of script) {
     const blend = index && cast.second ? cast.second : cast.blend
     let best = null
     let tries = 0
-    search: for (const [bend, lean] of [
-      [1, true],
-      [0.94, true],
-      [1, false],
-      [1.07, true],
-      [0.88, false],
-    ])
+    const spoken = human && join(human, `${line.id}-${take}.wav`)
+    if (spoken && existsSync(spoken)) {
+      const dry = floats(
+        run([
+          '-i',
+          spoken,
+          '-f',
+          'f32le',
+          '-ar',
+          String(RATE),
+          '-ac',
+          '1',
+          'pipe:1',
+        ]),
+      )
+      const x = finish(line.id, line.who, line.hush, push * 0.5, dry)
+      const heard = await hear(x)
+      best = {
+        score: likeness(heard, line.text),
+        dry,
+        x,
+        heard,
+        bend: 1,
+        way: 'human',
+      }
+    }
+    search: for (const [bend, lean] of best
+      ? []
+      : [
+          [1, true],
+          [0.94, true],
+          [1, false],
+          [1.07, true],
+          [0.88, false],
+        ])
       for (const way of [whole, apart]) {
         if (way === apart && parts.length === 1) continue
         const dry = await way(

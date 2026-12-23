@@ -35,6 +35,32 @@ or in pieces, until Whisper hears the words of the script. `record.json` has the
 length, loudness, checksum and what was heard for each. Whether it is well acted
 is for a person to say.
 
+## Starting from a person
+
+Silas records the lines himself on `/admin/nam-edition` (2026-12-23). His takes
+stay on the media share, for admins only, and are never committed. **Send to
+Claude** on that page makes a link that reads them for three days: on its own it
+lists every take, newest first, and with `&line=<id>&file=<file>` it gives one.
+
+Save the newest take of each line as `recordings/<id>-a.<ext>`, and the one before it as
+`<id>-b` where the line has two readings. Then:
+
+```bash
+# Python: torch torchaudio librosa soundfile pyworld resemble-perth, and
+# chatterbox-tts (MIT) without its pinned dependencies.
+# chatterbox/: s3gen.safetensors and conds.pt from ResembleAI/chatterbox
+# references/: sully.wav herman.wav announcer.wav, ten seconds of each
+#   character's own dry takes from render.mjs, joined
+python human.py recordings references chatterbox human
+HUMAN=human npx tsx render.mjs <script> work <models> <ids>
+npx tsx pack.mjs work
+```
+
+`human.py` cleans the recording, gives it the character's voice, and puts his
+notes and dynamics back on top, so the timing and the feeling are his.
+`render.mjs` then adds the whisper, the room and the level as it does for any
+other take. The converter marks its output with an inaudible watermark.
+
 ## The voices
 
 | Who       | Kokoro voices                                    | Treatment                                                                |
@@ -44,7 +70,8 @@ is for a person to say.
 | Announcer | `am_onyx`, `bm_george`, `bm_lewis`, blended      | Slow and low, in a hall; `pre-1` through a backstage speaker             |
 
 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad is Apache 2.0,
-weights and voices. Nobody was recorded for these lines and nobody is imitated.
+weights and voices. Nobody is imitated. A line made from a recording says so in
+`record.json` (`way: human`).
 
 ## Where the files live
 

@@ -4,7 +4,7 @@
   "asset": "marisol-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 11,
+  "rows": 14,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -51,10 +51,20 @@
       "fps": 16,
       "loop": true,
       "sourceImageIds": [289313, 289314]
+    },
+    "run": {
+      "first": 132,
+      "count": 32,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [291128],
+      "sourceFrames": {
+        "291128": [0, 31]
+      }
     }
   },
   "review": {
-    "note": "Scheduled Conductor agent frame review 2026-12-14 (t-025): idle, jump, landing, skid, hurt 3-16 and climb 289313+289314 on model; matte clean on green; run omitted pending a single-stride source",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; new run loops (and Hodan climb and skid) from GEN2-HEROINE-RUN-LOOP-2 and GEN2-HODAN-MOTION-2",
     "omitted": []
   }
 }

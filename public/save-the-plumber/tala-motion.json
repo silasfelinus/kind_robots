@@ -4,7 +4,7 @@
   "asset": "tala-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 8,
+  "rows": 11,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -47,10 +47,20 @@
       "sourceFrames": {
         "289095": [3, 16]
       }
+    },
+    "run": {
+      "first": 92,
+      "count": 32,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [291130],
+      "sourceFrames": {
+        "291130": [0, 31]
+      }
     }
   },
   "review": {
-    "note": "Scheduled Conductor agent frame review 2026-12-14 (t-025): idle, jump, landing, skid 2-12 and hurt 3-16 on model; matte clean on green apart from faint source speed-line flecks around skid; run and climb omitted pending sources",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; new run loops (and Hodan climb and skid) from GEN2-HEROINE-RUN-LOOP-2 and GEN2-HODAN-MOTION-2",
     "omitted": []
   }
 }

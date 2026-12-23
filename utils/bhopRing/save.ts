@@ -1,6 +1,7 @@
 import { isEnemyKind, type EnemyKind } from './enemies'
 import type { RoundResult } from './run'
-import { MAX_HEARTS, MAX_ROUND, threatOf } from './run'
+import { MAX_ROUND, threatOf } from './run'
+import { RING_THEMES, ringTheme } from './themes'
 
 export const BHOP_GAME = 'bhop-ring'
 export const BHOP_KEYS = {
@@ -26,7 +27,7 @@ export const DEFAULT_BHOP_SETTINGS: BhopSettings = {
   volume: 0.6,
   easyStrafe: null,
   calm: null,
-  theme: 'dusk',
+  theme: RING_THEMES[0]!.id,
 }
 
 export type BhopProgress = {
@@ -66,7 +67,7 @@ export function readBhopSettings(value: unknown): BhopSettings {
     volume: within(raw.volume, 0, 1, base.volume),
     easyStrafe: choice(raw.easyStrafe),
     calm: choice(raw.calm),
-    theme: typeof raw.theme === 'string' ? raw.theme : base.theme,
+    theme: ringTheme(raw.theme).id,
   }
 }
 
@@ -93,7 +94,7 @@ export function clearAwards(
   roster: readonly EnemyKind[],
 ): string[] {
   const awards = ['middle']
-  const { round, topSpeed, bestChain, seconds, hits, heartsLeft } = result
+  const { round, topSpeed, bestChain, seconds } = result
   if (bestChain >= 10) awards.push('ten-hops')
   if (topSpeed >= 20) awards.push('speed-20')
   if (topSpeed >= 30) awards.push('speed-30')
@@ -101,11 +102,9 @@ export function clearAwards(
   if (round >= 5) awards.push('round-5')
   if (round >= 10) awards.push('round-10')
   if (round >= 15) awards.push('round-15')
-  if (round >= 6 && hits === 0) awards.push('untouched')
-  if (round >= 4 && heartsLeft === 1) awards.push('last-heart')
+  if (round >= 20) awards.push('untouched')
+  if (round >= 4 && seconds >= 30) awards.push('last-heart')
   if (threatOf(roster) >= 15) awards.push('bad-company')
   if (roster.length >= 4 && new Set(roster).size === 1) awards.push('one-kind')
   return awards
 }
-
-export const HEART_LIST = Array.from({ length: MAX_HEARTS }, (_, n) => n + 1)

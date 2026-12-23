@@ -1,6 +1,6 @@
 /**
  * One run: start at the edge, reach the middle, draft an enemy, repeat. Every
- * enemy you draft stays for the rest of the run.
+ * enemy you draft stays for the rest of the run, and one hit ends it.
  */
 import {
   ENEMIES,
@@ -14,6 +14,7 @@ import {
   type EnemyWorld,
 } from './enemies'
 import {
+  MOVE,
   TICK,
   containBody,
   newBody,
@@ -24,10 +25,9 @@ import {
 } from './movement'
 import { seededRandom, type Random } from './random'
 
-export const MAX_HEARTS = 3
 export const GOAL_RADIUS = 5
-export const SAFE_SECONDS = 1.4
-export const HEAL_EVERY = 4
+/** Nothing can hit you while you leave the edge. */
+export const START_SECONDS = 1
 export const EASY_STRAFE_SHARE = 0.75
 export const MAX_ROUND = 999
 
@@ -40,18 +40,14 @@ export type RoundResult = {
   seconds: number
   topSpeed: number
   bestChain: number
-  hits: number
-  heartsLeft: number
-  points: { base: number; danger: number; speed: number; clean: number }
+  points: { base: number; danger: number; speed: number }
   total: number
-  healed: boolean
 }
 
 export type RunSave = {
   version: 1
   seed: number
   round: number
-  hearts: number
   score: number
   roster: EnemyKind[]
   /** True when the round is won and the draft is still open. */
@@ -59,7 +55,7 @@ export type RunSave = {
 }
 
 export type RunPhase = 'ready' | 'running' | 'draft' | 'over'
-export type RunEvent = EnemyEvent | 'hop' | 'hit' | 'clear' | 'over'
+export type RunEvent = EnemyEvent | 'hop' | 'clear' | 'over'
 
 const mix = (seed: number, round: number, salt: number) =>
   (Math.imul(seed ^ salt, 0x9e3779b1) + Math.imul(round, 0x85ebca6b)) >>> 0
@@ -83,26 +79,23 @@ export function scoreRound(
   round: number,
   roster: readonly EnemyKind[],
   seconds: number,
-  hits: number,
   easyStrafe: boolean,
 ) {
   const share = easyStrafe ? EASY_STRAFE_SHARE : 1
   const points = {
-    base: Math.round(100 * round * share),
+    base: Math.round(150 * round * share),
     danger: Math.round(40 * threatOf(roster) * share),
     speed: Math.round(Math.max(0, parSeconds(round) - seconds) * 25 * share),
-    clean: hits === 0 ? Math.round(50 * round * share) : 0,
   }
   return {
     points,
-    total: points.base + points.danger + points.speed + points.clean,
+    total: points.base + points.danger + points.speed,
   }
 }
 
 export class BhopRun {
   readonly seed: number
   round = 1
-  hearts = MAX_HEARTS
   score = 0
   roster: EnemyKind[] = []
   phase: RunPhase = 'ready'
@@ -113,8 +106,6 @@ export class BhopRun {
   chain = 0
   bestChain = 0
   topSpeed = 0
-  hits = 0
-  safe = 0
   easyStrafeUsed = false
   lastHit: EnemyKind | null = null
   result: RoundResult | null = null
@@ -125,7 +116,6 @@ export class BhopRun {
     this.seed = seed >>> 0
     if (save) {
       this.round = save.round
-      this.hearts = save.hearts
       this.score = save.score
       this.roster = [...save.roster]
     }
@@ -142,6 +132,7 @@ export class BhopRun {
     return draftFor(this.seed, this.round)
   }
 
+  /** Every round opens at a run, so holding hop from the start works. */
   private enterRound() {
     this.random = seededRandom(mix(this.seed, this.round, 0xa7e1))
     const bearing = this.random() * Math.PI * 2
@@ -149,6 +140,8 @@ export class BhopRun {
       Math.sin(bearing) * this.arena,
       Math.cos(bearing) * this.arena,
     )
+    this.body.vx = -Math.sin(bearing) * MOVE.groundSpeed
+    this.body.vz = -Math.cos(bearing) * MOVE.groundSpeed
     this.startYaw = bearing
     this.world = createEnemies(
       this.roster,
@@ -161,8 +154,6 @@ export class BhopRun {
     this.chain = 0
     this.bestChain = 0
     this.topSpeed = 0
-    this.hits = 0
-    this.safe = 0
     this.grounded = 0
     this.easyStrafeUsed = false
     this.result = null
@@ -178,7 +169,6 @@ export class BhopRun {
     const events: RunEvent[] = []
     if (input.assist) this.easyStrafeUsed = true
     this.seconds += TICK
-    this.safe = Math.max(0, this.safe - TICK)
 
     if (stepMovement(this.body, input)) {
       this.chain = this.grounded > 0.12 ? 1 : this.chain + 1
@@ -198,33 +188,14 @@ export class BhopRun {
       return events
     }
 
-    if (this.safe === 0) {
-      const hit = findHit(this.world, this.body)
-      if (hit) {
-        this.takeHit(hit.kind, hit.x, hit.z)
-        events.push('hit')
-        if (this.hearts === 0) {
-          this.phase = 'over'
-          events.push('over')
-        }
-      }
+    const hit =
+      this.seconds > START_SECONDS ? findHit(this.world, this.body) : null
+    if (hit) {
+      this.lastHit = hit.kind
+      this.phase = 'over'
+      events.push('over')
     }
     return events
-  }
-
-  private takeHit(kind: EnemyKind, x: number, z: number) {
-    this.hearts -= 1
-    this.hits += 1
-    this.chain = 0
-    this.safe = SAFE_SECONDS
-    this.lastHit = kind
-    const dx = this.body.x - x
-    const dz = this.body.z - z
-    const distance = Math.hypot(dx, dz) || 1
-    this.body.vx = (dx / distance) * 9
-    this.body.vz = (dz / distance) * 9
-    this.body.vy = 4
-    this.body.grounded = false
   }
 
   private clear() {
@@ -232,23 +203,16 @@ export class BhopRun {
       this.round,
       this.roster,
       this.seconds,
-      this.hits,
       this.easyStrafeUsed,
     )
-    const heartsLeft = this.hearts
-    const healed = this.round % HEAL_EVERY === 0 && this.hearts < MAX_HEARTS
-    if (healed) this.hearts += 1
     this.score += total
     this.result = {
       round: this.round,
       seconds: this.seconds,
       topSpeed: this.topSpeed,
       bestChain: this.bestChain,
-      hits: this.hits,
-      heartsLeft,
       points,
       total,
-      healed,
     }
     this.phase = 'draft'
   }
@@ -268,7 +232,6 @@ export class BhopRun {
       version: 1,
       seed: this.seed,
       round: this.round,
-      hearts: this.hearts,
       score: this.score,
       roster: [...this.roster],
       drafting: this.phase === 'draft',
@@ -290,7 +253,6 @@ export function readRunSave(value: unknown): RunSave | null {
     save.version !== 1 ||
     !whole(save.seed, 0, 0xffffffff) ||
     !whole(save.round, 1, MAX_ROUND) ||
-    !whole(save.hearts, 1, MAX_HEARTS) ||
     !whole(save.score, 0, 1_000_000_000) ||
     typeof save.drafting !== 'boolean' ||
     !Array.isArray(save.roster) ||
@@ -302,7 +264,6 @@ export function readRunSave(value: unknown): RunSave | null {
     version: 1,
     seed: save.seed,
     round: save.round,
-    hearts: save.hearts,
     score: save.score,
     roster: [...save.roster],
     drafting: save.drafting,

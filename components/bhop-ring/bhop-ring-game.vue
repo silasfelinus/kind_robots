@@ -13,26 +13,13 @@
 
     <div
       v-show="screen !== 'title'"
-      class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-white drop-shadow"
+      class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-white"
       data-testid="bhop-hud"
     >
       <div class="flex items-start justify-between gap-2">
-        <div>
+        <div class="rounded-xl bg-black/55 px-3 py-2">
           <p class="text-2xl font-black leading-none">Round {{ round }}</p>
           <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
-          <p
-            class="mt-1 flex gap-1"
-            role="img"
-            :aria-label="`${hud.hearts} of ${HEART_LIST.length} hearts`"
-          >
-            <Icon
-              v-for="heart in HEART_LIST"
-              :key="heart"
-              name="kind-icon:heart"
-              class="size-6"
-              :class="heart <= hud.hearts ? 'text-error' : 'opacity-25'"
-            />
-          </p>
         </div>
         <canvas
           ref="radar"
@@ -43,11 +30,11 @@
         />
       </div>
       <div class="flex items-end justify-between gap-2">
-        <p class="text-sm font-bold">
+        <p class="rounded-xl bg-black/55 px-3 py-2 text-sm font-bold">
           {{ hud.seconds.toFixed(1) }}s<br />
           {{ Math.ceil(hud.toMiddle) }}m to go
         </p>
-        <p class="text-center">
+        <p class="rounded-xl bg-black/55 px-4 py-2 text-center">
           <span
             class="block text-5xl font-black tabular-nums leading-none"
             data-testid="bhop-speed"
@@ -56,14 +43,14 @@
           <span class="text-xs font-bold uppercase">speed</span>
         </p>
         <p class="w-20 text-right text-sm font-bold">
-          <template v-if="hud.chain > 1">{{ hud.chain }} hops</template>
+          <span
+            v-if="hud.chain > 1"
+            class="inline-block rounded-xl bg-black/55 px-3 py-2"
+            >{{ hud.chain }} hops</span
+          >
         </p>
       </div>
     </div>
-    <div
-      v-if="hud.safe && screen === 'playing'"
-      class="pointer-events-none absolute inset-0 border-8 border-error/70"
-    />
 
     <button
       v-if="screen === 'playing' && touch"
@@ -244,7 +231,7 @@
               When you get there, pick one of three enemies. It joins every
               round after that.
             </li>
-            <li>You have three hearts. Every fourth round gives one back.</li>
+            <li>One hit ends the run.</li>
           </ol>
         </div>
       </div>
@@ -270,7 +257,7 @@
           in {{ run.result.seconds.toFixed(1) }}s, +{{
             run.result.total.toLocaleString()
           }}
-          points<template v-if="run.result.healed">, +1 heart</template>
+          points
         </template>
       </p>
     </div>
@@ -306,8 +293,8 @@ import {
   type EnemyKind,
 } from '~/utils/bhopRing/enemies'
 import type { GameOptions, Hud, RingGame } from '~/utils/bhopRing/game'
-import { BhopRun, MAX_HEARTS, type RunEvent } from '~/utils/bhopRing/run'
-import { BHOP_GAME, HEART_LIST } from '~/utils/bhopRing/save'
+import { BhopRun, type RunEvent } from '~/utils/bhopRing/run'
+import { BHOP_GAME } from '~/utils/bhopRing/save'
 
 type Screen = 'title' | 'ready' | 'playing' | 'paused' | 'draft' | 'over'
 
@@ -345,9 +332,7 @@ const hud = ref<Hud>({
   speed: 0,
   seconds: 0,
   chain: 0,
-  hearts: MAX_HEARTS,
   toMiddle: 0,
-  safe: false,
 })
 let game: RingGame | null = null
 let closed = false
@@ -371,9 +356,7 @@ const controlsLine = computed(() =>
 const heading = computed(() => {
   if (screen.value === 'paused') return 'Paused'
   if (screen.value === 'title') return 'Bhop Ring'
-  return props.practice && run.value?.phase !== 'over'
-    ? 'Cleared'
-    : 'Caught in the dust'
+  return props.practice && run.value?.phase !== 'over' ? 'Cleared' : 'Caught'
 })
 const line = computed(() => {
   if (screen.value === 'title')
@@ -419,7 +402,6 @@ function newRun() {
         version: 1,
         seed,
         round: props.practice.round,
-        hearts: MAX_HEARTS,
         score: 0,
         roster: props.practice.roster,
         drafting: false,

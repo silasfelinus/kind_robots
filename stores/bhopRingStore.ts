@@ -112,7 +112,7 @@ export const useBhopRingStore = defineStore('bhopRing', () => {
       bestChain: Math.max(value.bestChain, result.bestChain),
     })
     quests.record(BHOP_GAME, 'round-cleared')
-    if (result.hits === 0) quests.record(BHOP_GAME, 'clean-round')
+    if (result.round >= 4) quests.record(BHOP_GAME, 'late-round')
     if (result.topSpeed >= 20) quests.record(BHOP_GAME, 'fast-round')
     clearAwards(result, run.roster).forEach(award)
     keepRun(run)

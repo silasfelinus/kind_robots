@@ -19,9 +19,7 @@ export type Hud = {
   speed: number
   seconds: number
   chain: number
-  hearts: number
   toMiddle: number
-  safe: boolean
 }
 
 export type GameHost = {
@@ -57,7 +55,6 @@ export class RingGame {
   private last = 0
   private spare = 0
   private hudAt = 0
-  private shake = 0
   private mouseJump = false
 
   constructor(host: GameHost) {
@@ -247,7 +244,6 @@ export class RingGame {
     }
 
     const speed = this.live ? speedOf(run.body) : 0
-    this.shake = Math.max(0, this.shake - elapsed * 2.5)
     this.sound.setSpeed(speed)
     this.view.render({
       body: run.body,
@@ -256,7 +252,6 @@ export class RingGame {
       world: run.world,
       speed,
       time: now / 1000,
-      shake: this.shake,
       calm: this.host.options().calm,
     })
     this.hudAt += elapsed
@@ -281,7 +276,6 @@ export class RingGame {
     })
     for (const event of events) {
       this.sound.play(event)
-      if (event === 'hit') this.shake = 1
       if (event === 'clear' || event === 'over') {
         this.pause()
         this.report()
@@ -298,9 +292,7 @@ export class RingGame {
       speed: speedOf(run.body),
       seconds: run.seconds,
       chain: run.chain,
-      hearts: run.hearts,
       toMiddle: Math.max(0, Math.hypot(run.body.x, run.body.z) - GOAL_RADIUS),
-      safe: run.safe > 0,
     })
     this.paintRadar(run)
   }

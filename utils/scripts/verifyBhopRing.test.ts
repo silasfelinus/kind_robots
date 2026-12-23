@@ -103,7 +103,6 @@ for (const kind of ENEMY_KINDS) {
       version: 1,
       seed,
       round: 2,
-      hearts: 3,
       score: 0,
       roster: [kind],
       drafting: false,
@@ -112,7 +111,7 @@ for (const kind of ENEMY_KINDS) {
     for (let tick = 0; tick < 40 / TICK && run.phase === 'running'; tick++)
       run.step(bot(run, tick))
     if (run.phase === 'draft') outcome[0] = true
-    if (run.hits > 0) outcome[1] = true
+    if (run.phase === 'over') outcome[1] = true
   }
   assert.ok(outcome[0], `${kind} can be beaten by simple hopping`)
 
@@ -138,7 +137,6 @@ const doomed = new BhopRun(1, {
   version: 1,
   seed: 1,
   round: 5,
-  hearts: 1,
   score: 900,
   roster: ['hound', 'hound', 'hound', 'hound'],
   drafting: false,
@@ -147,20 +145,17 @@ doomed.begin()
 for (let tick = 0; tick < 60 / TICK && doomed.phase === 'running'; tick++)
   doomed.step(input({ forward: 0 }))
 assert.equal(doomed.phase, 'over')
-assert.equal(doomed.hearts, 0)
 assert.equal(doomed.save(), null, 'a finished run cannot be continued')
 
-const full = scoreRound(4, ['shy'], 5, 0, false)
-const easy = scoreRound(4, ['shy'], 5, 0, true)
+const full = scoreRound(4, ['shy'], 5, false)
+const easy = scoreRound(4, ['shy'], 5, true)
 assert.ok(easy.total < full.total)
-assert.ok(scoreRound(4, ['shy'], 5, 1, false).total < full.total)
-assert.ok(scoreRound(4, ['lobber'], 5, 0, false).total < full.total)
+assert.ok(scoreRound(4, ['lobber'], 5, false).total < full.total)
 
 for (const bad of [
   null,
   {},
   { ...drafted, version: 2 },
-  { ...drafted, hearts: 9 },
   { ...drafted, roster: ['dragon'] },
   { ...drafted, round: 4 },
 ])

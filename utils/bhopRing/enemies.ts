@@ -169,7 +169,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   slug: {
     kind: 'slug',
     name: 'Glue Slug',
-    does: 'Crosses your path, leaving glue. Land in it and you lose most of your speed.',
+    does: 'Crosses your path, leaving glue. Land in it and you lose half your speed.',
     tip: 'Time your hops to land between the puddles.',
     glyph: '🐌',
     color: '#14b8a6',

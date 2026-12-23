@@ -1,0 +1,180 @@
+{
+  "jobs": [
+    {
+      "id": 84518,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-19T21:23:41.141Z",
+      "updatedAt": "2026-12-23T15:16:38.227Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 10,
+      "artImageId": 291152
+    }
+  ],
+  "stats": {
+    "success": true,
+    "message": "ArtJob pipeline stats.",
+    "data": {
+      "windowHours": 24,
+      "since": "2026-12-22T18:32:47.712Z",
+      "queueDepth": {
+        "PENDING": 9,
+        "RUNNING": 1,
+        "DONE": 68020,
+        "FAILED": 13,
+        "CANCELLED": 15918
+      },
+      "windowThroughput": {
+        "DONE": 128,
+        "FAILED": 3
+      },
+      "oldestPending": {
+        "id": 84430,
+        "createdAt": "2026-12-19T18:26:13.965Z",
+        "engine": "COMFY",
+        "projectSlug": "zuzu-gamebook",
+        "ageSeconds": 346003
+      },
+      "staleRunningCount": 0,
+      "staleRunning": [],
+      "recentFailed": [
+        {
+          "id": 84972,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: degenerate-triangle",
+          "updatedAt": "2026-12-22T22:34:01.882Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84896,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Blocked mesh attempt released by admin. Cancelled by admin.",
+          "updatedAt": "2026-12-22T21:52:11.227Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84875,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget (simplified copy: 324,724 triangles in 1 part)",
+          "updatedAt": "2026-12-22T22:07:46.662Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84816,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Blocked mesh attempt released by admin. Cancelled by admin.",
+          "updatedAt": "2026-12-22T13:38:08.141Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84800,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Blocked mesh attempt released by admin. Cancelled by admin.",
+          "updatedAt": "2026-12-22T12:58:32.363Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84699,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget (simplified copy: 529,594 triangles in 1 part)",
+          "updatedAt": "2026-12-22T10:53:47.151Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84606,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget",
+          "updatedAt": "2026-12-22T19:59:15.798Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84524,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget",
+          "updatedAt": "2026-12-20T23:06:38.763Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84521,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget",
+          "updatedAt": "2026-12-22T20:29:16.856Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84510,
+          "engine": "COMFY",
+          "attempts": 3,
+          "error": "timed out",
+          "updatedAt": "2026-12-23T12:53:37.343Z",
+          "projectSlug": "save-the-plumber"
+        },
+        {
+          "id": 84504,
+          "engine": "COMFY",
+          "attempts": 3,
+          "error": "timed out",
+          "updatedAt": "2026-12-23T10:45:14.629Z",
+          "projectSlug": "save-the-plumber"
+        },
+        {
+          "id": 84463,
+          "engine": "COMFY",
+          "attempts": 1,
+          "error": "Mesh rejected by validation: over-budget",
+          "updatedAt": "2026-12-20T19:40:12.070Z",
+          "projectSlug": "holodeck"
+        },
+        {
+          "id": 84397,
+          "engine": "COMFY",
+          "attempts": 3,
+          "error": "timed out",
+          "updatedAt": "2026-12-23T16:29:02.024Z",
+          "projectSlug": "ruler-hooked"
+        }
+      ],
+      "failuresBySignature": [
+        {
+          "signature": "other",
+          "label": "Mesh rejected by validation: degenerate-triangle",
+          "count": 13,
+          "projectSlugs": [
+            {
+              "projectSlug": "holodeck",
+              "count": 10
+            },
+            {
+              "projectSlug": "save-the-plumber",
+              "count": 2
+            },
+            {
+              "projectSlug": "ruler-hooked",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "latestDoneAt": "2026-12-23T18:19:24.024Z",
+      "latestHostbufFailureAt": null,
+      "imagesCreatedInWindow": 171,
+      "imagesByServer": [
+        {
+          "serverName": "Comfy",
+          "count": 171
+        }
+      ]
+    },
+    "statusCode": 200
+  }
+}

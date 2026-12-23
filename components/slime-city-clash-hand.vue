@@ -6,9 +6,11 @@
     class="cxh open persistent inline-hand"
     :class="{
       holding: big !== null || !!inspectCard,
+      'swipe-hand': smallHand,
     }"
     :style="{
       ...trayStyle,
+      ...(smallHand ? swipeStyle : {}),
       '--fan-count': handSlots,
       '--visible-count': Math.max(1, cards.length),
       '--held-offset': held === null ? 0 : held - (cards.length - 1) / 2,
@@ -25,6 +27,7 @@
       <div
         v-for="(cardId, index) in cards"
         :key="cardId"
+        :hidden="smallHand && !swipeOffsets.has(index)"
         class="cxh-slot"
         :data-id="cardId"
         :style="fanStyle(index)"
@@ -65,7 +68,7 @@
             @focus="focusHand($event, cardId)"
             @blur="handHover = null"
             @pointerdown="grab($event, index)"
-            @click="tap(index)"
+            @click="tap($event, index)"
           />
           <SlimeCityClashCardFace
             :art-toggle="!portrait && big === index && !drag?.moved"
@@ -94,6 +97,25 @@
         </div>
       </div>
     </TransitionGroup>
+
+    <div v-if="smallHand && canSwipe" class="cxh-swipe-controls">
+      <button
+        type="button"
+        aria-label="Previous cards"
+        data-testid="clash-hand-prev"
+        @click="stepHand(-1)"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        aria-label="Next cards"
+        data-testid="clash-hand-next"
+        @click="stepHand(1)"
+      >
+        ›
+      </button>
+    </div>
 
     <Transition name="cxh-pop">
       <div
@@ -150,7 +172,11 @@
     </Transition>
 
     <div
-      v-if="shown && !peekCard"
+      v-if="
+        shown &&
+        !peekCard &&
+        (!smallHand || big === null || swipeOffsets.has(big))
+      "
       class="cxh-levels"
       :class="{
         docked: true,
@@ -275,10 +301,75 @@ const ready = computed(
 const handRoot = ref<HTMLElement | null>(null)
 const trayStyle = ref<Record<string, string>>({})
 const portrait = ref(false)
+const smallHand = ref(false)
+const traySize = ref({ width: 0, height: 0 })
+const swipeStart = ref(0)
+const swipeWidth = computed(() =>
+  Math.min(144, Math.max(96, (traySize.value.height * 2) / 3)),
+)
+const swipeCapacity = computed(() =>
+  Math.max(
+    1,
+    Math.min(
+      4,
+      Math.floor((traySize.value.width - 92 + 6) / (swipeWidth.value + 6)),
+    ),
+  ),
+)
+const canSwipe = computed(
+  () => !props.game.victor && cards.value.length > swipeCapacity.value,
+)
+const swipeOffsets = computed(() => {
+  const size = cards.value.length
+  const count = Math.min(size, swipeCapacity.value)
+  const start = canSwipe.value ? swipeStart.value % size : 0
+  return new Map(
+    Array.from(
+      { length: count },
+      (_, i) => [(start + i) % size, i - (count - 1) / 2] as const,
+    ),
+  )
+})
+const swipeStyle = computed(() => ({
+  '--swipe-width': swipeWidth.value + 'px',
+  '--swipe-height':
+    Math.min(traySize.value.height, swipeWidth.value * 1.5) + 'px',
+  '--swipe-drift':
+    (drag.value?.horizontal
+      ? Math.max(-22, Math.min(22, drag.value.dx / 3))
+      : 0) + 'px',
+}))
+function stepHand(step: number): void {
+  if (!canSwipe.value) return
+  const size = cards.value.length
+  swipeStart.value = (swipeStart.value + step + size) % size
+}
+watch([() => props.game.seed, () => props.game.round, me], () => {
+  swipeStart.value = 0
+})
+watch(cards, (next) => {
+  swipeStart.value = next.length ? swipeStart.value % next.length : 0
+})
+watch(
+  () => props.held,
+  (index) => {
+    if (
+      smallHand.value &&
+      index !== null &&
+      canSwipe.value &&
+      !swipeOffsets.value.has(index)
+    ) {
+      swipeStart.value = index
+    }
+  },
+)
 const handHover = ref<string | null>(null)
 let trayObserver: ResizeObserver | undefined
 function measureTray(): void {
   portrait.value = window.matchMedia('(orientation: portrait)').matches
+  smallHand.value = window.matchMedia(
+    '(max-width: 640px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)',
+  ).matches
   const root = handRoot.value
   const tray = root?.parentElement?.querySelector<HTMLElement>(
     '[data-clash-hand-tray]',
@@ -289,6 +380,10 @@ function measureTray(): void {
   // client geometry is in CSS pixels, even when large-text zoom is enabled.
   const scale = outer.width / (root.offsetWidth || outer.width || 1) || 1
   const inset = 6
+  traySize.value = {
+    width: Math.max(0, box.width / scale - inset * 2),
+    height: Math.max(0, box.height / scale - inset * 2),
+  }
   trayStyle.value = {
     '--tray-width': Math.max(0, box.width / scale - inset * 2) + 'px',
     '--tray-height': Math.max(0, box.height / scale - inset * 2) + 'px',
@@ -391,7 +486,9 @@ function playable(id: string): boolean {
 }
 function fanStyle(index: number): Record<string, string> {
   const n = cards.value.length
-  const offset = index - (n - 1) / 2
+  const offset = smallHand.value
+    ? (swipeOffsets.value.get(index) ?? 0)
+    : index - (n - 1) / 2
   return {
     '--i': String(index),
     '--o': offset.toFixed(2),
@@ -442,6 +539,9 @@ const drag = ref<{
   dx: number
   dy: number
   moved: boolean
+  horizontal: boolean
+  canDrag: boolean
+  swipeEnabled: boolean
 } | null>(null)
 const inlineSelected = computed(() => {
   if (drag.value?.moved || props.game.victor) return null
@@ -451,7 +551,12 @@ const inlineSelected = computed(() => {
   return index < 0 ? null : index
 })
 const portraitTabsStyle = computed(() => {
-  if (big.value === null || drag.value?.moved) return undefined
+  if (
+    big.value === null ||
+    drag.value?.moved ||
+    (smallHand.value && !swipeOffsets.value.has(big.value))
+  )
+    return undefined
   return {
     ...fanStyle(big.value),
     left: 'calc(var(--tray-center) + var(--o) * var(--fan-step))',
@@ -464,7 +569,11 @@ const portraitTabsStyle = computed(() => {
 })
 let swallowClick = false
 function grab(event: PointerEvent, index: number): void {
-  if (event.button !== 0 || !playable(cards.value[index]!)) return
+  if (event.button !== 0 || (smallHand.value && !event.isPrimary)) return
+  swallowClick = false
+  const canDrag = playable(cards.value[index]!)
+  const swipeEnabled = smallHand.value && canSwipe.value
+  if (!canDrag && !swipeEnabled) return
   drag.value = {
     index,
     pointer: event.pointerId,
@@ -473,6 +582,9 @@ function grab(event: PointerEvent, index: number): void {
     dx: 0,
     dy: 0,
     moved: false,
+    horizontal: false,
+    canDrag,
+    swipeEnabled,
   }
   window.addEventListener('pointermove', follow)
   window.addEventListener('pointerup', release)
@@ -483,13 +595,27 @@ function follow(event: PointerEvent): void {
   if (!d || event.pointerId !== d.pointer) return
   const dx = event.clientX - d.x
   const dy = event.clientY - d.y
+  if (d.horizontal) {
+    drag.value = { ...d, dx, dy }
+    return
+  }
   if (!d.moved && Math.hypot(dx, dy) < 10) return
+  if (!d.moved && d.swipeEnabled && Math.abs(dx) > Math.abs(dy)) {
+    drag.value = { ...d, dx, dy, horizontal: true }
+    return
+  }
+  if (!d.canDrag) return
   if (!d.moved && props.held !== d.index) emit('pick', d.index)
   drag.value = { ...d, dx, dy, moved: true }
 }
 function release(event: PointerEvent): void {
   const d = drag.value
-  if (d?.moved && event.pointerId === d.pointer) {
+  if (!d || event.pointerId !== d.pointer) return
+  if (d.horizontal) {
+    swallowClick = true
+    const distance = event.clientX - d.x
+    if (Math.abs(distance) >= 24) stepHand(distance < 0 ? 1 : -1)
+  } else if (d.moved) {
     swallowClick = true
     const slot = document
       .elementFromPoint(event.clientX, event.clientY)
@@ -518,8 +644,19 @@ function cycle(step: number): void {
   emit('pick', (big.value + step + n) % n)
 }
 function cycleKey(event: KeyboardEvent): void {
-  if (big.value === null || event.altKey || event.ctrlKey || event.metaKey)
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (
+    smallHand.value &&
+    canSwipe.value &&
+    (event.target as HTMLElement | null)?.closest('.cxh-swipe-controls')
+  ) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      stepHand(event.key === 'ArrowLeft' ? -1 : 1)
+      event.preventDefault()
+    }
     return
+  }
+  if (big.value === null) return
   const target = event.target as HTMLElement | null
   if (target?.closest('input, textarea, select, [contenteditable="true"]'))
     return
@@ -530,8 +667,8 @@ function cycleKey(event: KeyboardEvent): void {
 }
 onMounted(() => window.addEventListener('keydown', cycleKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', cycleKey))
-function tap(index: number): void {
-  if (swallowClick) {
+function tap(event: MouseEvent, index: number): void {
+  if (swallowClick && event.detail !== 0) {
     swallowClick = false
     return
   }
@@ -1151,5 +1288,62 @@ function tap(index: number): void {
 }
 .cxh .cxh-card.cxh-peek {
   pointer-events: none;
+}
+.cxh.persistent.swipe-hand {
+  --hand-gap: 6px;
+  --hand-h: var(--swipe-height);
+  --fan-W: var(--swipe-width);
+}
+.cxh.swipe-hand .cxh-slot > .cxh-card:not(.dragging) {
+  --x: calc(var(--o) * var(--fan-step) + var(--swipe-drift));
+  transition-property: filter;
+}
+.cxh.swipe-hand .cxh-slot > .cxh-card :deep(.ccf-hand-top) {
+  grid-template-columns: 1fr 1fr;
+  row-gap: 2px;
+}
+.cxh.swipe-hand .cxh-slot > .cxh-card :deep(.ccf-hand-top .ccf-level) {
+  grid-area: 2 / 1 / 3 / 3;
+}
+.cxh.swipe-hand .cxh-slot > .cxh-card :deep(.ccf-hand-top .ccf-toughness),
+.cxh.swipe-hand .cxh-slot > .cxh-card :deep(.ccf-hand-right) {
+  grid-area: 1 / 2;
+}
+.cxh.swipe-hand
+  .cxh-slot
+  > .cxh-card
+  :deep(.ccf-hand-top :is(.ccf-attack, .ccf-toughness)) {
+  font-size: 1.1rem;
+  padding: 2px 3px;
+  background: #071a20;
+}
+.cxh-swipe-controls {
+  position: absolute;
+  bottom: calc(var(--tray-bottom) + var(--hand-h) / 2);
+  left: calc(var(--tray-center) - var(--tray-width) / 2);
+  width: var(--tray-width);
+  transform: translateY(50%);
+  display: flex;
+  justify-content: space-between;
+  z-index: 7;
+  pointer-events: none;
+}
+.cxh-swipe-controls button {
+  touch-action: manipulation;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 0.5rem;
+  border: 1px solid #b9f151;
+  background: #071a20;
+  color: #f3fbf6;
+  font-weight: 900;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.cxh-swipe-controls button:focus-visible {
+  outline: 2px solid #fff4ae;
+  outline-offset: -4px;
 }
 </style>

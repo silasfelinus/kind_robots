@@ -1159,6 +1159,26 @@ export const CHAOS_ART_RECEIPTS: readonly ChaosArtReceipt[] = [
     imageId: 291031,
     jobId: 84891,
   },
+  {
+    path: '/images/checkmate-chaos/powers/stage-fright.webp',
+    imageId: 291032,
+    jobId: 84892,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/royal-umbrella.webp',
+    imageId: 291033,
+    jobId: 84893,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/short-leash.webp',
+    imageId: 291034,
+    jobId: 84894,
+  },
+  {
+    path: '/images/checkmate-chaos/powers/party-crashers.webp',
+    imageId: 291035,
+    jobId: 84895,
+  },
 ]
 
 export function previewArtSources(

@@ -1383,4 +1383,308 @@ export const NAM_VOICES: readonly VoicedLine[] = [
       },
     ],
   },
+  {
+    id: 'encore-2',
+    who: 'announcer',
+    takes: [
+      {
+        file: 'voices/encore-2-a-4c6e7dce.mp3',
+        bytes: 46848,
+        seconds: 5.86,
+      },
+    ],
+  },
+  {
+    id: 'loud-1',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/loud-1-a-b0b5e8f4.mp3',
+        bytes: 16128,
+        seconds: 2.02,
+      },
+      {
+        file: 'voices/loud-1-b-9469f6df.mp3',
+        bytes: 14976,
+        seconds: 1.87,
+      },
+    ],
+  },
+  {
+    id: 'loud-2',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/loud-2-a-0a535820.mp3',
+        bytes: 20736,
+        seconds: 2.59,
+      },
+      {
+        file: 'voices/loud-2-b-40bd2ea2.mp3',
+        bytes: 19200,
+        seconds: 2.4,
+      },
+    ],
+  },
+  {
+    id: 'loud-3',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/loud-3-a-a8acaaa0.mp3',
+        bytes: 14208,
+        seconds: 1.78,
+      },
+      {
+        file: 'voices/loud-3-b-d1fc625d.mp3',
+        bytes: 18048,
+        seconds: 2.26,
+      },
+    ],
+  },
+  {
+    id: 'loud-4',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/loud-4-a-d9da6838.mp3',
+        bytes: 18432,
+        seconds: 2.3,
+      },
+      {
+        file: 'voices/loud-4-b-19bee874.mp3',
+        bytes: 16320,
+        seconds: 2.04,
+      },
+    ],
+  },
+  {
+    id: 'room-1',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/room-1-a-579c3048.mp3',
+        bytes: 16320,
+        seconds: 2.04,
+      },
+      {
+        file: 'voices/room-1-b-1b6bc3da.mp3',
+        bytes: 14784,
+        seconds: 1.85,
+      },
+    ],
+  },
+  {
+    id: 'room-2',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/room-2-a-6240d7a5.mp3',
+        bytes: 16512,
+        seconds: 2.06,
+      },
+      {
+        file: 'voices/room-2-b-ecf5683b.mp3',
+        bytes: 18240,
+        seconds: 2.28,
+      },
+    ],
+  },
+  {
+    id: 'room-3',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/room-3-a-9182dbae.mp3',
+        bytes: 33408,
+        seconds: 4.18,
+      },
+      {
+        file: 'voices/room-3-b-207fbb0b.mp3',
+        bytes: 32064,
+        seconds: 4.01,
+      },
+    ],
+  },
+  {
+    id: 'room-4',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/room-4-a-76b2d22c.mp3',
+        bytes: 15744,
+        seconds: 1.97,
+      },
+      {
+        file: 'voices/room-4-b-015d1b45.mp3',
+        bytes: 14208,
+        seconds: 1.78,
+      },
+    ],
+  },
+  {
+    id: 'fall-1',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/fall-1-a-019298f9.mp3',
+        bytes: 37824,
+        seconds: 4.73,
+      },
+    ],
+  },
+  {
+    id: 'fall-2',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/fall-2-a-6aec3ca2.mp3',
+        bytes: 32256,
+        seconds: 4.03,
+      },
+    ],
+  },
+  {
+    id: 'fall-3',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/fall-3-a-1b04f528.mp3',
+        bytes: 26880,
+        seconds: 3.36,
+      },
+    ],
+  },
+  {
+    id: 'fall-4',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/fall-4-a-15e579d4.mp3',
+        bytes: 20352,
+        seconds: 2.54,
+      },
+    ],
+  },
+  {
+    id: 'stop-1',
+    who: 'announcer',
+    takes: [
+      {
+        file: 'voices/stop-1-a-8e1180e7.mp3',
+        bytes: 38208,
+        seconds: 4.78,
+      },
+    ],
+  },
+  {
+    id: 'stop-2',
+    who: 'announcer',
+    takes: [
+      {
+        file: 'voices/stop-2-a-09889ad3.mp3',
+        bytes: 37440,
+        seconds: 4.68,
+      },
+    ],
+  },
+  {
+    id: 'bow-2',
+    who: 'announcer',
+    takes: [
+      {
+        file: 'voices/bow-2-a-9dd84759.mp3',
+        bytes: 37824,
+        seconds: 4.73,
+      },
+    ],
+  },
+  {
+    id: 'bow-3',
+    who: 'announcer',
+    takes: [
+      {
+        file: 'voices/bow-3-a-c6075506.mp3',
+        bytes: 34752,
+        seconds: 4.34,
+      },
+    ],
+  },
+  {
+    id: 'home-1d',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/home-1d-a-9915d0ac.mp3',
+        bytes: 18624,
+        seconds: 2.33,
+      },
+    ],
+  },
+  {
+    id: 'home-2d',
+    who: 'herman',
+    takes: [
+      {
+        file: 'voices/home-2d-a-a4db1195.mp3',
+        bytes: 13824,
+        seconds: 1.73,
+      },
+    ],
+  },
+  {
+    id: 'home-3d',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/home-3d-a-6d38b8d3.mp3',
+        bytes: 9792,
+        seconds: 1.22,
+      },
+    ],
+  },
+  {
+    id: 'home-1e',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/home-1e-a-367882c2.mp3',
+        bytes: 12288,
+        seconds: 1.54,
+      },
+    ],
+  },
+  {
+    id: 'home-2e',
+    who: 'herman',
+    takes: [
+      {
+        file: 'voices/home-2e-a-98a2a48d.mp3',
+        bytes: 14592,
+        seconds: 1.82,
+      },
+    ],
+  },
+  {
+    id: 'home-3e',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/home-3e-a-58cb1718.mp3',
+        bytes: 14592,
+        seconds: 1.82,
+      },
+    ],
+  },
+  {
+    id: 'home-13b',
+    who: 'sully',
+    takes: [
+      {
+        file: 'voices/home-13b-a-870aa61e.mp3',
+        bytes: 30912,
+        seconds: 3.86,
+      },
+    ],
+  },
 ]

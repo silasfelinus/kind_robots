@@ -2,12 +2,13 @@
 // from one place to the next, the bow, and one light left on. Each is a short
 // score of its own in seconds; show.ts plays them. None needs a recording.
 import type { SongEvent } from '../notation'
-import { SULLY, WARNING } from './friend'
+import { FALLS, SULLY, WARNING } from './friend'
 import type { HallCues } from './hall'
 import type { NamAct } from './landmarks'
 import type { FriendLine } from './line'
 import type { NamPlace } from './night'
 import type { Air, NamSynth } from './sound'
+import type { EndingId, StopReason } from './stakes'
 import { ANNOUNCER, HERMAN } from './words'
 
 export type SceneId =
@@ -21,6 +22,8 @@ export type SceneId =
   | 'home'
   /** The announcer, when one act is played by itself. */
   | 'programme'
+  /** An act broke off, and the curtain is in. */
+  | 'stopped'
 
 /** The one small light there is when the rest are down. */
 export type Lamp = 'standby' | 'exit' | 'moon' | 'road' | 'bulb'
@@ -31,8 +34,12 @@ export type SoFar = {
   heard: boolean
   /** He struck the triangle himself, even once. */
   played: boolean
-  /** More than half of it went by unplayed. */
-  missedMost: boolean
+  /** A good many of the notes went by unplayed. */
+  missedMany: boolean
+  /** How the night has gone, for the bow and after. */
+  ending: Exclude<EndingId, 'curtain'>
+  /** Why an act broke off, and how often tonight one has. */
+  stop: { why: StopReason; times: number; played: boolean }
   act: NamAct
   /** Where that act begins. */
   place: NamPlace
@@ -68,7 +75,16 @@ export type Scene = {
   /** The orchestra tuning, which stops politely for a triangle. */
   tuning?: readonly { at: number; seconds: number; event: SongEvent }[]
   /** After the last line he may ring it once more, for so many seconds. */
-  onceMore?: { seconds: number; line: FriendLine }
+  onceMore?: {
+    seconds: number
+    line: FriendLine
+    /** The lights go down while it is waited for. */
+    dims?: boolean
+    /** What it sets off, in seconds from the ting. */
+    then?: readonly Moment[]
+    /** Seconds from the ting before the scene may end. */
+    lasts?: number
+  }
 }
 
 const note = (
@@ -114,6 +130,93 @@ const hands = (at: number, velocity: number): Moment => ({
   sound: (synth) =>
     synth.play(note('clap', 60, velocity), synth.context.currentTime, 0.2),
 })
+
+/** Three whole seconds of nothing, and then one pair of hands. */
+const oneFirst = [hands(3, 0.4), hands(3.4, 0.45), hands(3.8, 0.5)]
+const lightsUp: Moment = { at: 0, house: 1, over: 1, lamp: null, muffle: 0 }
+const cheered = (loud: number, clapping: number, cheering: number) => [
+  {
+    at: 4.2,
+    sound: (synth: NamSynth) => synth.crowd('applause', loud, clapping),
+  },
+  {
+    at: 4.8,
+    sound: (synth: NamSynth) => synth.crowd('cheer', loud - 0.2, cheering),
+  },
+]
+const warmBow = (): Omit<Scene, 'id'> => ({
+  seconds: 18,
+  moments: [
+    lightsUp,
+    ...oneFirst,
+    ...cheered(1.1, 11, 8),
+    { at: 5, hall: { roses: 1 }, over: 7 },
+  ],
+  lines: [{ at: 8, line: ANNOUNCER.bow1 }],
+})
+
+/** How the house takes it, by how the night went. */
+const BOWS: Record<Exclude<EndingId, 'curtain'>, () => Omit<Scene, 'id'>> = {
+  quiet: warmBow,
+  // One pair of hands, and then manners.
+  polite: () => ({
+    seconds: 14,
+    moments: [
+      lightsUp,
+      ...oneFirst,
+      hands(4.2, 0.45),
+      { at: 4.6, sound: (synth) => synth.crowd('applause', 0.45, 5) },
+      { at: 10.4, sound: (synth) => synth.crowd('cough', 0.6) },
+    ],
+    lines: [{ at: 6.4, line: ANNOUNCER.bow2 }],
+  }),
+  warm: warmBow,
+  // It builds, and then the seats go up.
+  standing: () => ({
+    seconds: 22,
+    moments: [
+      lightsUp,
+      ...oneFirst,
+      ...cheered(1.1, 8, 7),
+      { at: 5, hall: { roses: 1 }, over: 7 },
+      { at: 8.5, hall: { gold: 1 }, over: 3 },
+      { at: 8.5, sound: (synth) => synth.crowd('applause', 1.25, 9) },
+      { at: 9, sound: (synth) => synth.crowd('cheer', 1.2, 8) },
+    ],
+    lines: [{ at: 12, line: ANNOUNCER.bow3 }],
+  }),
+  // They will not go home. One more, by itself, with nothing round it.
+  encore: () => ({
+    seconds: 24,
+    moments: [
+      lightsUp,
+      ...oneFirst,
+      ...cheered(1.2, 10, 9),
+      { at: 5, hall: { roses: 1 }, over: 6 },
+      { at: 8, hall: { gold: 1 }, over: 3 },
+      { at: 15, hall: { gold: 0, house: 1 }, over: 2.4 },
+    ],
+    lines: [
+      { at: 8, line: ANNOUNCER.bow1 },
+      { at: 15.5, line: ANNOUNCER.encore },
+    ],
+    onceMore: {
+      seconds: 9,
+      line: ANNOUNCER.encore2,
+      lasts: 12,
+      then: [
+        { at: 0.1, hall: { gold: 1, house: 0 }, over: 2.6 },
+        ...[72, 76, 79, 84].map((midi, i) => ({
+          at: 0.7 + i * 0.35,
+          sound: (synth: NamSynth) =>
+            synth.play(note('bell', midi, 0.8), synth.context.currentTime, 2),
+        })),
+        { at: 1.6, sound: (synth) => synth.crowd('applause', 1.3, 9) },
+        { at: 1.8, sound: (synth) => synth.crowd('cheer', 1.3, 9) },
+      ],
+    },
+  }),
+}
 
 const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
   backstage: () => ({
@@ -227,27 +330,19 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
     tuning: tuneUp(1, 16, 0.3, 2.6),
   }),
 
-  bow: () => ({
-    seconds: 18,
-    moments: [
-      { at: 0, house: 1, over: 1, lamp: null, muffle: 0 },
-      // Three whole seconds of nothing, and then one pair of hands.
-      hands(3, 0.4),
-      hands(3.4, 0.45),
-      hands(3.8, 0.5),
-      { at: 5, hall: { roses: 1 }, over: 7 },
-      { at: 4.2, sound: (synth) => synth.crowd('applause', 1.1, 11) },
-      { at: 4.8, sound: (synth) => synth.crowd('cheer', 0.9, 8) },
-    ],
-    lines: [{ at: 8, line: ANNOUNCER.bow1 }],
-  }),
+  bow: ({ ending }) => BOWS[ending](),
 
-  home: ({ played, missedMost }) => {
-    const [first, second] = !played
-      ? [SULLY.home1c, HERMAN.home2c]
-      : missedMost
-        ? [SULLY.home1b, HERMAN.home2b]
-        : [SULLY.home1, HERMAN.home2]
+  home: ({ played, missedMany, ending }) => {
+    const { home1, home1b, home1c, home1d, home1e } = SULLY
+    const [first, second, third] = !played
+      ? [home1c, HERMAN.home2c, SULLY.home3]
+      : ending === 'encore'
+        ? [home1e, HERMAN.home2e, SULLY.home3e]
+        : ending === 'standing'
+          ? [home1d, HERMAN.home2d, SULLY.home3d]
+          : missedMany
+            ? [home1b, HERMAN.home2b, SULLY.home3]
+            : [home1, HERMAN.home2, SULLY.home3]
     return {
       seconds: 50,
       moments: [
@@ -258,7 +353,7 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
       lines: [
         { at: 2.8, line: first },
         { gap: 0.6, line: second },
-        { gap: 0.6, line: SULLY.home3 },
+        { gap: 0.6, line: third },
         { gap: 0.7, line: HERMAN.home4 },
         { gap: 0.6, line: SULLY.home5 },
         { gap: 2, line: HERMAN.home6 },
@@ -268,9 +363,48 @@ const SCENES: Record<SceneId, (so: SoFar) => Omit<Scene, 'id'>> = {
         { gap: 0.6, line: HERMAN.home10 },
         { gap: 0.5, line: SULLY.home11 },
         { gap: 2, line: HERMAN.home12 },
-        { gap: 0.7, line: SULLY.home13 },
+        {
+          gap: 0.7,
+          line: ending === 'polite' ? SULLY.home13b : SULLY.home13,
+        },
       ],
-      onceMore: { seconds: 7, line: SULLY.home14 },
+      onceMore: { seconds: 7, line: SULLY.home14, dims: true },
+    }
+  },
+
+  // The players stop, though it takes one of them a moment to notice.
+  stopped: ({ act, stop: { why, times, played } }) => {
+    const friend =
+      why === 'noise'
+        ? times > 1
+          ? FALLS.heardAgain
+          : FALLS.heard
+        : act === 'quiet' && !played
+          ? FALLS.neverPlayed
+          : act === 'debut'
+            ? null
+            : FALLS.fromTheTop
+    return {
+      seconds: 6,
+      moments: [
+        { at: 0, house: 0, over: 0.7, lamp: null, muffle: 0, air: {} },
+        ...[69, 67, 64].map((midi, i) => ({
+          at: 0.25 + i * 0.42,
+          sound: (synth: NamSynth) =>
+            synth.play(
+              note('reed', midi, 0.4 - i * 0.12),
+              synth.context.currentTime,
+              0.4,
+            ),
+        })),
+        { at: 0.9, place: 'backstage', muffle: 0.5 },
+        { at: 1, house: 1, hall: { lamp: 1 }, over: 1.2, lamp: 'standby' },
+        { at: 1.7, sound: (synth) => synth.crowd('cough', 0.6) },
+      ],
+      lines: [
+        ...(friend ? [{ at: 1.3, line: friend }] : []),
+        { at: 1.8, line: times > 1 ? ANNOUNCER.stop2 : ANNOUNCER.stop1 },
+      ],
     }
   },
 

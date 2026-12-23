@@ -66,6 +66,8 @@ export type FrameState = {
   pulse: number
   breath: number
   nerve: number
+  /** How brightly it burns for his keeping time, 0 to 1. */
+  glow: number
   still: boolean
   /** Where the camera has moved to from standing straight. */
   offset: THREE.Vector3
@@ -82,6 +84,8 @@ export class Frame {
   private readonly beater = new THREE.Group()
   private swing = { lane: 1, t: 9 }
   private spin = 0
+  private power = 0
+  private drift = 0
   private readonly bars: THREE.InstancedMesh
   private readonly halos: THREE.InstancedMesh
   private readonly ribbons: {
@@ -266,7 +270,7 @@ export class Frame {
     const outline = keep(
       new THREE.RingGeometry(REACH * 0.99, REACH * 1.014, 3, 1, Math.PI / 2),
     )
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 12; i++) {
       const material = keep(
         new THREE.MeshBasicMaterial({
           transparent: true,
@@ -325,7 +329,7 @@ export class Frame {
     this.air.add(this.rounds)
     this.scene.add(this.air)
 
-    const count = 260
+    const count = 520
     this.spark = {
       x: new Float32Array(count * 3).fill(-99),
       v: new Float32Array(count * 3),
@@ -402,12 +406,29 @@ export class Frame {
     this.glow.position.z += 0.35
     this.glow.intensity = 2.4 * strength
     if (!good) return
+    const { power } = this
+    this.ring(lane, 0.75 * strength * (1 + 0.5 * power), 0)
+    // The brighter it burns, the more rings follow the first.
+    if (power > 0.25) this.ring(lane, 0.45 * strength * power, -0.09)
+    if (power > 0.6) this.ring(lane, 0.4 * strength * power, -0.18)
+    this.shower(lane, 6 + strength * (16 + 26 * power), 1 + 0.5 * power)
+  }
+  /** Every side at once, for a step up. */
+  surge(step: number) {
+    for (let lane = 0; lane < 3; lane++) {
+      this.ring(lane, 0.5 + step * 0.1, -0.06 * lane)
+      this.shower(lane, 10 + step * 9, 1.2 + step * 0.12)
+    }
+  }
+  private ring(lane: number, bright: number, age: number) {
     const wave = this.waves[this.waveNext]!
     this.waveNext = (this.waveNext + 1) % this.waves.length
-    wave.age = 0
-    wave.tone.copy(this.colors[lane]!).multiplyScalar(0.75 * strength)
+    wave.age = age
+    wave.tone.copy(this.colors[lane]!).multiplyScalar(bright)
+  }
+  private shower(lane: number, count: number, fling: number) {
     const s = this.spark
-    for (let i = 0; i < 6 + strength * 16; i++) {
+    for (let i = 0; i < count; i++) {
       const k = s.next
       s.next = (s.next + 1) % s.life.length
       const [a, b] = SIDES[lane]!
@@ -420,7 +441,7 @@ export class Frame {
         ],
         k * 3,
       )
-      const out = 0.6 + this.random() * 1.6
+      const out = (0.6 + this.random() * 1.6) * fling
       const way = this.random() * Math.PI * 2
       s.v.set(
         [
@@ -435,7 +456,7 @@ export class Frame {
         .lerp(new THREE.Color(1, 0.95, 0.8), 0.55)
         .multiplyScalar(1.6)
       s.c.set([c.r, c.g, c.b], k * 3)
-      s.life[k] = 0.25 + this.random() * 0.4
+      s.life[k] = (0.25 + this.random() * 0.4) * fling
     }
   }
 
@@ -509,7 +530,8 @@ export class Frame {
         .multiplyScalar(
           (open && night ? 0.34 + state.pulse * 0.16 : 0.04) +
             rim.flash * 2.6 +
-            state.breath * 0.5,
+            state.breath * 0.5 +
+            this.power * 0.45,
         )
     })
     this.glow.intensity *= Math.exp(-delta * 9)
@@ -518,8 +540,8 @@ export class Frame {
     for (const wave of this.waves) {
       wave.age += delta
       const t = wave.age / 0.5
-      wave.mesh.visible = t < 1
-      if (t >= 1) continue
+      wave.mesh.visible = t < 1 && t >= 0
+      if (!wave.mesh.visible) continue
       wave.mesh.scale.setScalar(1 + (1 - (1 - t) ** 2.2) * 1.5)
       wave.material.color.copy(wave.tone).multiplyScalar((1 - t) ** 2)
     }
@@ -641,6 +663,15 @@ export class Frame {
     this.rounds.instanceMatrix.needsUpdate = true
     if (this.rounds.instanceColor) this.rounds.instanceColor.needsUpdate = true
 
+    // Kept up long enough, it does not stop throwing sparks between strikes.
+    this.power += (state.glow - this.power) * ease(1.5)
+    if (this.power > 0.3 && !state.still) {
+      this.drift += delta * this.power * 46
+      while (this.drift > 1) {
+        this.drift--
+        this.shower(Math.floor(this.random() * 3), 1, 1.35)
+      }
+    }
     const s = this.spark
     const cool = Math.exp(-delta * 5)
     for (let i = 0; i < s.life.length; i++) {

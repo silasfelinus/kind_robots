@@ -534,4 +534,136 @@ export const READINGS = {
   'encore-1': [
     { say: ['The house has asked for the triangle', 0.3, '*again*.'] },
   ],
+  'encore-2': [
+    {
+      say: [
+        'Thank you.',
+        0.6,
+        'There is no *more* triangle.',
+        0.7,
+        'Good night.',
+      ],
+    },
+  ],
+  'loud-1': [
+    { say: ['Shh!', 0.2, "That's too *much*."], push: 0.1 },
+    { say: ['Shh!', 0.12, "*That's* too much."], speed: 1.06, push: 0.1 },
+  ],
+  'loud-2': [
+    { say: ['Only the ones in the *music*.', 0.3, 'Only *those*.'] },
+    { say: ['*Only* the ones in the music.', 0.2, 'Only those.'], speed: 1.06 },
+  ],
+  'loud-3': [
+    { say: ['They can hear us in *Ohio*, Herman.'], push: 0.3 },
+    { say: ['They can hear us in Ohio,', 0.3, 'Herman.'], push: 0.3 },
+  ],
+  'loud-4': [
+    {
+      say: ['One more like that', 0.12, "and it's the *whole* treeline."],
+      speed: 1.12,
+      push: 0.5,
+    },
+    {
+      say: ["One *more* like that and it's the whole treeline."],
+      speed: 1.15,
+      push: 0.5,
+    },
+  ],
+  'room-1': [
+    { say: ['Who *said* that?', 0.35, 'Was that you?'] },
+    { say: ['Who said *that*?', 0.25, 'Was that *you?*'], speed: 1.05 },
+  ],
+  'room-2': [
+    { say: ['*Whoever* that is,', 0.2, 'shh!'] },
+    { say: ['Whoever that *is*,', 0.3, 'shh!'], speed: 0.95 },
+  ],
+  'room-3': [
+    {
+      say: [
+        'That was *not* a triangle.',
+        0.4,
+        'I know what a triangle sounds like *now*.',
+      ],
+      push: 0.2,
+    },
+    {
+      say: [
+        'That was not a *triangle*.',
+        0.3,
+        'I *know* what a triangle sounds like now.',
+      ],
+      speed: 1.05,
+      push: 0.2,
+    },
+  ],
+  'room-4': [
+    { say: ["That's *it*.", 0.4, 'Not even a breath.'], speed: 0.92 },
+    { say: ["That's it.", 0.3, 'Not even a *breath*.'], speed: 0.95 },
+  ],
+  'fall-1': [
+    {
+      say: [
+        'They heard us.',
+        0.35,
+        "Everybody's *fine*.",
+        0.35,
+        'Go back,',
+        0.15,
+        'and *quieter* this time.',
+      ],
+      speed: 1.05,
+      push: 0.2,
+    },
+  ],
+  'fall-2': [
+    {
+      say: [
+        'And *again*.',
+        0.4,
+        "Everybody's *still* fine.",
+        0.35,
+        'Still *quieter*, please.',
+      ],
+      push: 0.2,
+    },
+  ],
+  'fall-3': [
+    {
+      say: ['Not one *sound*.', 0.5, 'That was the best night of my life.'],
+      speed: 0.92,
+    },
+  ],
+  'fall-4': [
+    { say: ["You're all right, Herman.", 0.4, 'Take it from the *top*.'] },
+  ],
+  'stop-1': [
+    {
+      say: ['One moment, please.', 0.7, 'The triangle is collecting himself.'],
+    },
+  ],
+  'stop-2': [
+    {
+      say: [
+        'The orchestra will go back.',
+        0.6,
+        'The *triangle* will go with it.',
+      ],
+    },
+  ],
+  'bow-2': [
+    { say: ['Ladies and gentlemen.', 0.9, '*That* was the triangle.'] },
+  ],
+  'bow-3': [{ say: ['Ladies and gentlemen.', 0.9, 'You may sit down.'] }],
+  'home-1d': [{ say: ['Herman.', 0.45, 'They *stood* up.'], speed: 0.92 }],
+  'home-2d': [{ say: ['I thought they were *leaving*.'] }],
+  'home-3d': [{ say: ['Nobody *left*.'], speed: 0.88 }],
+  'home-1e': [{ say: ['They asked for you *again*.'], speed: 0.95 }],
+  'home-2e': [{ say: ['You asked me to *stop*.'] }],
+  'home-3e': [{ say: ['I was wrong about the *triangle*.'], speed: 0.9 }],
+  'home-13b': [
+    {
+      say: ['Come back and play it again, Herman.', 0.6, 'Leave the light on.'],
+      speed: 0.9,
+    },
+  ],
 }

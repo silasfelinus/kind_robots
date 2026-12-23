@@ -7,6 +7,9 @@ import type { BodyMove, NightResult } from '../hero/nam/night'
 import type { Lamp } from '../hero/nam/scenes'
 import type { Caption } from '../hero/nam/talk'
 import { RECORDING_CREDITS } from '../hero/nam/recordings'
+import { ENDINGS, UNSURE } from '../hero/nam/stakes'
+import type { Build, StopReason } from '../hero/nam/stakes'
+import { ENDING_NAMES } from '../hero/nam/words'
 import { beatTime } from '../hero/tempo'
 import type { Rect, SettingsView, UiButton } from '../ui/layout'
 import {
@@ -49,7 +52,10 @@ export type NamScreen =
   | 'programme'
   | 'album'
   | 'sound'
+  | 'stakes'
   | 'play'
+  /** An act has broken off. */
+  | 'stopped'
   | 'paused'
   | 'results'
 
@@ -63,6 +69,11 @@ export type NamUi = {
   best: Record<string, { stars: number; score: number }>
   soft: boolean
   voice: VoiceChoice
+  /** Whether an act breaks off when it goes badly. */
+  falls: boolean
+  build: Build
+  /** Whether his own room counts, or why it cannot. */
+  room: 'off' | 'on' | 'asking' | 'refused'
   touch: boolean
   breathReady: boolean
   /** Between two acts: nothing to dodge, and that press moves him on. */
@@ -105,6 +116,66 @@ const SOUNDS = [
   ['voice', 'Sully'],
   ['crowd', 'Everything else'],
 ] as const
+
+/** What he can settle about the night before it starts, or while it is held. */
+const CHOICES = [
+  {
+    id: 'falls',
+    name: 'If it goes wrong',
+    options: [
+      [
+        'on',
+        'The act stops',
+        'An act that goes badly stops, to be tried again',
+      ],
+      ['off', 'He plays on', 'He plays on to the end, however it goes'],
+    ],
+  },
+  {
+    id: 'build',
+    name: 'While he keeps time',
+    options: [
+      ['calm', 'Calm', 'The effects stay as they are'],
+      ['builds', 'It builds', 'The effects grow while he keeps time'],
+      ['blazes', 'It blazes', 'The effects grow faster, and all the way'],
+    ],
+  },
+  {
+    id: 'room',
+    name: 'Your own room',
+    options: [
+      ['off', 'Never mind it', 'The microphone stays off'],
+      ['on', 'Listen to it', 'Noise in your room counts in Not a Sound'],
+    ],
+  },
+] as const
+type ChoiceId = (typeof CHOICES)[number]['id']
+const chosen = (ui: NamUi, group: ChoiceId): string =>
+  group === 'falls'
+    ? ui.falls
+      ? 'on'
+      : 'off'
+    : group === 'build'
+      ? ui.build
+      : ui.room === 'on' || ui.room === 'asking'
+        ? 'on'
+        : 'off'
+const choiceWords = (ui: NamUi, group: ChoiceId): string =>
+  group === 'falls'
+    ? ui.falls
+      ? 'Miss too much and the orchestra stops. Make too much noise in the dark and Sully does. Then you go again.'
+      : 'Nothing stops him. The night always reaches its last note.'
+    : group === 'build'
+      ? {
+          calm: 'Everything looks as it always has.',
+          builds: 'The longer you keep time, the brighter it all burns.',
+          blazes: 'The same, sooner and further. Gentle still softens it.',
+        }[ui.build]
+      : ui.room === 'refused'
+        ? 'There is no microphone, or the browser was told no. The scene works without it.'
+        : ui.room === 'off'
+          ? 'Sully can also listen to the room you are sitting in, if you let him.'
+          : 'It is on only while Sully wants quiet, and only for how loud it is. Nothing is recorded, kept or sent. Best with headphones.'
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
 const LEVEL_WORDS = {
@@ -194,20 +265,24 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
     levels({ x, y: y + start + gap, w, h: tap })
     ;(
       [
-        ['to-programme', 'The programme'],
-        ['to-album', 'The record'],
-        ['to-note', 'Before you go on'],
-        ['to-sound', 'Sound'],
+        [
+          ['to-programme', 'Programme'],
+          ['to-album', 'Record'],
+          ['to-sound', 'Sound'],
+        ],
+        [
+          ['to-note', 'Before you go on'],
+          ['to-stakes', 'How it goes'],
+        ],
       ] as const
-    ).forEach(([id, label], i) =>
-      add({
-        id,
-        label,
-        kind: 'plain',
-        x: x + (i % 2) * ((w + gap) / 2),
-        y: y + start + gap + (tap + gap) * (1 + Math.floor(i / 2)),
-        w: (w - gap) / 2,
-        h: tap,
+    ).forEach((line, i) =>
+      row(
+        { x, y: y + start + gap + (tap + gap) * (1 + i), w, h: tap },
+        line.length,
+        gap,
+      ).forEach((place, k) => {
+        const [id, label] = line[k]!
+        add({ ...place, id, label, kind: 'plain' })
       }),
     )
   } else if (ui.screen === 'note') {
@@ -454,6 +529,70 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
         x: inner.x + inner.w - tap,
       })
     })
+  } else if (ui.screen === 'stakes') {
+    const each = tap + gap * 0.7 + unit * (tall ? 5.7 : 3.7)
+    const inner = centred(unit * 46, unit * 3 + tap + each * CHOICES.length)
+    add({
+      id: 'close-stakes',
+      label: 'Back',
+      kind: 'icon',
+      x: inner.x,
+      y: inner.y,
+      w: tap,
+      h: tap,
+    })
+    const top = inner.y + tap + gap * 1.2
+    const step = Math.min(each, (inner.y + inner.h - top) / CHOICES.length)
+    const label = tall ? 0 : inner.w * 0.27
+    CHOICES.forEach(({ id: group, options }, i) =>
+      row(
+        {
+          x: inner.x + label,
+          y: top + i * step + (tall ? unit * 1.5 : 0),
+          w: inner.w - label,
+          h: tap,
+        },
+        options.length,
+        gap,
+      ).forEach((place, k) => {
+        const [value, name, aria] = options[k]!
+        add({
+          ...place,
+          id: `${group}:${value}`,
+          label: name,
+          aria,
+          kind: 'choice',
+          active: chosen(ui, group) === value,
+        })
+      }),
+    )
+    layout.detail = { x: inner.x, y: top, w: inner.w, h: step }
+  } else if (ui.screen === 'stopped') {
+    const h = Math.max(tall ? 46 : 38, unit * 2.8)
+    const high = unit * 11.6 + (h + gap) * 3
+    const inner = centred(unit * 30, high)
+    const p = layout.panel!
+    // What Sully says goes under it.
+    const up = Math.min(p.y - edge, unit * 3.4)
+    p.y -= up
+    inner.y -= up
+    ;(
+      [
+        ['retry', 'Go again', 'primary'],
+        ['play-on', 'Go again, and never stop', 'plain'],
+        ['leave-night', 'Leave it there', 'plain'],
+      ] as const
+    ).forEach(([id, label, kind], i) =>
+      add({
+        id,
+        label,
+        kind,
+        x: inner.x,
+        y: inner.y + inner.h - (3 - i) * (h + gap) + gap,
+        w: inner.w,
+        h,
+      }),
+    )
   } else if (ui.screen === 'play') {
     const size = Math.max(40, unit * 2.6)
     add({
@@ -523,21 +662,28 @@ export function namLayout(ui: NamUi, width: number, height: number): NamLayout {
     const inner = centred(unit * 27, unit * 8.6 + (h + gap) * 5)
     ;(
       [
-        ['resume', 'Go on', 'primary'],
-        ['restart', 'This part again', 'plain'],
-        ['to-sound', 'Sound', 'plain'],
-        ['to-note', 'Flashes and voice', 'plain'],
-        ['quit', 'Leave the stage', 'plain'],
+        [['resume', 'Go on', 'primary']],
+        [['restart', 'This part again', 'plain']],
+        [
+          ['to-sound', 'Sound', 'plain'],
+          ['to-stakes', 'How it goes', 'plain'],
+        ],
+        [['to-note', 'Flashes and voice', 'plain']],
+        [['quit', 'Leave the stage', 'plain']],
       ] as const
-    ).forEach(([id, label, kind], i) =>
-      add({
-        id,
-        label,
-        kind,
-        x: inner.x,
-        y: inner.y + inner.h - (5 - i) * (h + gap) + gap,
-        w: inner.w,
-        h,
+    ).forEach((line, i) =>
+      row(
+        {
+          x: inner.x,
+          y: inner.y + inner.h - (5 - i) * (h + gap) + gap,
+          w: inner.w,
+          h,
+        },
+        line.length,
+        gap,
+      ).forEach((place, k) => {
+        const [id, label, kind] = line[k]!
+        add({ ...place, id, label, kind })
       }),
     )
   } else if (ui.screen === 'results') {
@@ -570,6 +716,16 @@ export type NamHud = {
   breathing: boolean
   ready: boolean
   nerve: number
+  /** How sure of him the orchestra is. */
+  orchestra: number
+  /** How much the trees have heard, while he has to be quiet. */
+  noise: number | null
+  /** The microphone is on, and his own room counts. */
+  listening: boolean
+  /** How many steps brighter it burns for keeping time. */
+  step: number
+  /** The house is waiting for one more. */
+  asked: boolean
   progress: number
   elapsed: number
   title: string
@@ -599,6 +755,8 @@ export type NamResults = {
   review: readonly [string, string]
   record: boolean
   whole: boolean
+  /** How many of the ways it can end have been seen, this one included. */
+  endings: number
   age: number
 }
 
@@ -614,12 +772,14 @@ export type NamPaint = {
   /** The one small light when the rest are down. */
   lamp: Lamp | null
   results: NamResults | null
+  /** Why the act broke off. */
+  stopped: { why: StopReason; title: string } | null
   still: boolean
 }
 
 const NOTE = [
   'This is one man’s night. Herman is playing the triangle at Carnegie Hall, and part of him is still in Vietnam.',
-  'There is gunfire, shellfire and a village burning. You will see no people, and nobody is killed. You can lean, duck, hide and play. The worst he can do is flinch.',
+  'There is gunfire, shellfire and a village burning. You will see no people, and nobody is killed. You can lean, duck, hide and play. The worst that can happen is that the music stops, and you go again.',
 ] as const
 export const HELP_LINE =
   'If this is close to home: in the US, veterans and anyone who loves one can call 988 and press 1, at any hour.'
@@ -1093,7 +1253,7 @@ function drawStanding(c: Ctx, input: NamPaint, hud: NamHud) {
   if (hud.multiplier > 1 || hud.combo > 1)
     outlined(
       c,
-      `${hud.multiplier}×   ${hud.combo} in a row`,
+      `${hud.multiplier}×   ${hud.combo} in a row${hud.step ? '   ' + '✦'.repeat(hud.step) : ''}`,
       edge,
       edge + unit * 3.2,
       unit * 1.1,
@@ -1105,39 +1265,81 @@ function drawStanding(c: Ctx, input: NamPaint, hud: NamHud) {
 
   const wide = Math.min(unit * 14, width * 0.3)
   const right = pause.x - unit * 0.8
-  const g = c.createLinearGradient(right - wide, 0, right, 0)
-  g.addColorStop(0, '#6d2a24')
-  g.addColorStop(0.5, '#c9812a')
-  g.addColorStop(1, '#ffe9b8')
-  bar(
-    c,
-    { x: right - wide, y: pause.y + unit * 0.1, w: wide, h: unit * 0.7 },
-    hud.nerve,
-    g,
+  const meter = (
+    y: number,
+    level: number,
+    tones: readonly [string, string, string],
+    words: string,
+    worried: boolean,
+  ) => {
+    const g = c.createLinearGradient(right - wide, 0, right, 0)
+    tones.forEach((tone, i) => g.addColorStop(i / 2, tone))
+    bar(c, { x: right - wide, y, w: wide, h: unit * 0.7 }, level, g)
+    c.save()
+    if (worried && !hud.still)
+      c.globalAlpha = 0.72 + 0.28 * Math.sin(input.time * 5)
+    outlined(
+      c,
+      words,
+      right,
+      y + unit * 1.45,
+      unit * 0.95,
+      worried ? '#ffb08a' : CREAM,
+      'right',
+      TEXT,
+      '700',
+    )
+    c.restore()
+  }
+  const { orchestra, noise, nerve } = hud
+  meter(
+    pause.y + unit * 0.1,
+    orchestra,
+    ['#6d2a24', '#c9812a', '#ffe9b8'],
+    orchestra < UNSURE
+      ? 'The orchestra is losing you'
+      : orchestra < 0.55
+        ? 'The orchestra is unsure'
+        : orchestra < 0.9
+          ? 'The orchestra is with you'
+          : 'The orchestra adores you',
+    orchestra < UNSURE,
   )
-  outlined(
-    c,
-    hud.nerve < 0.25
-      ? 'Shaking'
-      : hud.nerve < 0.5
-        ? 'Holding on'
-        : hud.nerve < 0.8
-          ? 'Steady'
-          : 'Steady as steel',
-    right,
-    pause.y + unit * 1.7,
-    unit * 0.95,
-    CREAM,
-    'right',
-    TEXT,
-    '700',
-  )
+  const second = pause.y + unit * 2.5
+  if (noise === null)
+    meter(
+      second,
+      nerve,
+      ['#2c3f4a', '#5f8c94', '#d9f2ea'],
+      nerve < 0.25
+        ? 'Shaking'
+        : nerve < 0.5
+          ? 'Holding on'
+          : nerve < 0.8
+            ? 'Steady'
+            : 'Steady as steel',
+      false,
+    )
+  else
+    meter(
+      second,
+      noise,
+      ['#4f8f5c', '#d9a53a', '#ff4a2c'],
+      noise < 0.35
+        ? hud.listening
+          ? 'Noise: your room counts too'
+          : 'Noise: hardly any'
+        : noise < 0.75
+          ? 'Noise: too much'
+          : 'Noise: they can hear you',
+      noise >= 0.75,
+    )
   c.fillStyle = 'rgba(255,240,215,0.2)'
-  c.fillRect(right - wide, pause.y + unit * 0.95, wide, 2)
+  c.fillRect(right - wide, pause.y - 3, wide, 2)
   c.fillStyle = CREAM
   c.fillRect(
     right - wide,
-    pause.y + unit * 0.95,
+    pause.y - 3,
     wide * Math.min(1, Math.max(0, hud.progress)),
     2,
   )
@@ -1262,6 +1464,16 @@ function drawHud(c: Ctx, input: NamPaint) {
   if (!hud) return
   const { width, height, unit, tall, buttons } = layout
   if (!ui.between) drawStanding(c, input, hud)
+  if (hud.asked)
+    outlined(
+      c,
+      'Once more',
+      width / 2,
+      height * 0.24,
+      unit * 2,
+      '#ffe9b8',
+      'center',
+    )
   if (hud.caption) {
     const { who, text, age, loud } = hud.caption
     const name = SPEAKER_NAMES[who]
@@ -1340,8 +1552,8 @@ function drawHud(c: Ctx, input: NamPaint) {
 
 const INK = '#241a14'
 /** The name over the page. Kind words from a friend are not in any paper. */
-function masthead(stars: number, by: string): [string, string] {
-  if (stars < 2) return ['Heard in the lobby', by]
+function masthead(friends: boolean, by: string): [string, string] {
+  if (friends) return ['Heard in the lobby', by]
   const [paper = '', where = ''] = by.split(', ')
   return [paper, where && where[0]!.toUpperCase() + where.slice(1)]
 }
@@ -1351,6 +1563,7 @@ function drawPage(
   c: Ctx,
   rect: Rect,
   stars: number,
+  friends: boolean,
   [quote, by]: readonly [string, string],
   unit: number,
 ) {
@@ -1370,7 +1583,7 @@ function drawPage(
   c.shadowBlur = 0
   const sheet = newsSheet()
   if (sheet) fillWith(c, sheet, rect)
-  const [paper, where] = masthead(stars, by)
+  const [paper, where] = masthead(friends, by)
   let top = y + pad + unit * 0.6
   say(c, paper, cx, top, unit * 1.75, {
     family: DISPLAY,
@@ -1422,26 +1635,46 @@ function drawResults(c: Ctx, input: NamPaint) {
   const { unit, tall } = layout
   const all = layout.detail!
   const { result, age } = results
+  const named = results.whole || result.ending === 'curtain'
   const help = results.whole ? unit * 3.6 : 0
+  const top = unit * (named ? 18.2 : 14.4)
   const page: Rect = tall
     ? {
         x: all.x,
-        y: all.y + unit * 14.4,
+        y: all.y + top,
         w: all.w,
-        h: all.h - unit * 14.4 - help,
+        h: all.h - top - help,
       }
     : { x: all.x, y: all.y, w: all.w * 0.44, h: all.h }
   const d: Rect = tall
     ? all
     : { ...all, x: page.x + page.w + unit * 1.6, w: all.w * 0.56 - unit * 1.6 }
   const cx = d.x + d.w / 2
-  const tallest = unit * (results.whole ? 17.5 : 13.5)
+  const tallest = unit * (results.whole ? 21.2 : named ? 17.2 : 13.5)
   let y = d.y + unit * 0.9 + (tall ? 0 : Math.max(0, (d.h - tallest) * 0.4))
   say(c, results.title, cx, y, unit * 1.1, {
     align: 'center',
     color: SOFT,
     width: d.w,
   })
+  if (named) {
+    y += unit * 1.95
+    say(c, ENDING_NAMES[result.ending], cx, y, unit * 1.6, {
+      family: DISPLAY,
+      align: 'center',
+      color: GOLD,
+      width: d.w,
+    })
+    y += unit * 1.6
+    say(
+      c,
+      `Ending ${results.endings} of ${ENDINGS.length} found`,
+      cx,
+      y,
+      unit * 0.8,
+      { align: 'center', color: SOFT, width: d.w },
+    )
+  }
   y += unit * 2.7
   const r = unit * 1.6
   for (let i = 0; i < 5; i++) {
@@ -1488,7 +1721,8 @@ function drawResults(c: Ctx, input: NamPaint) {
       width: each * 0.94,
     })
   })
-  drawPage(c, page, result.stars, results.review, unit)
+  const friends = result.stars < 2 && result.ending !== 'curtain'
+  drawPage(c, page, result.stars, friends, results.review, unit)
   if (results.whole)
     paragraph(
       c,
@@ -1499,6 +1733,70 @@ function drawResults(c: Ctx, input: NamPaint) {
       d.w * 0.94,
       { align: 'center', lines: 4 },
     )
+}
+
+function drawStakes(c: Ctx, input: NamPaint) {
+  const { layout, ui } = input
+  const { unit, buttons, tall } = layout
+  const p = layout.panel!
+  const d = layout.detail!
+  const back = buttons[0]!
+  marquee(
+    c,
+    'How it goes',
+    p.x + p.w / 2,
+    back.y + back.h / 2,
+    unit * 2.2,
+    p.w - back.w * 2 - unit * 3,
+  )
+  CHOICES.forEach(({ id, name, options }, i) => {
+    const first = buttons.find((b) => b.id === `${id}:${options[0][0]}`)!
+    const top = d.y + i * d.h
+    if (tall) say(c, name, d.x, top + unit * 0.6, unit * 1.02, { width: d.w })
+    else
+      say(c, name, d.x, first.y + first.h / 2, unit * 1.05, {
+        width: first.x - d.x - unit * 0.6,
+      })
+    paragraph(
+      c,
+      choiceWords(ui, id),
+      first.x,
+      first.y + first.h + unit * 0.95,
+      unit * 0.88,
+      d.x + d.w - first.x,
+      { color: SOFT, lines: tall ? 3 : 2 },
+    )
+  })
+}
+
+const STOPPED: Record<StopReason, readonly [string, string]> = {
+  noise: [
+    'They heard that',
+    'Ring only what is written, right on time. Otherwise, not a sound.',
+  ],
+  orchestra: [
+    'The orchestra stopped',
+    'They stay with you for as long as you play what is written.',
+  ],
+}
+function drawStopped(c: Ctx, input: NamPaint) {
+  const { layout, stopped } = input
+  if (!stopped) return
+  const { unit } = layout
+  const p = layout.panel!
+  const cx = p.x + p.w / 2
+  const [title, words] = STOPPED[stopped.why]
+  say(c, stopped.title, cx, p.y + unit * 1.7, unit * 0.95, {
+    align: 'center',
+    color: SOFT,
+    width: p.w - unit * 3,
+  })
+  marquee(c, title, cx, p.y + unit * 3.9, unit * 2.3, p.w - unit * 3)
+  paragraph(c, words, cx, p.y + unit * 6.4, unit * 1, p.w - unit * 4, {
+    align: 'center',
+    color: CREAM,
+    lines: 2,
+  })
 }
 
 /** The small picture beside a line of the programme. */
@@ -1512,9 +1810,14 @@ export function paintNam(c: Ctx, input: NamPaint) {
   const { width, height, unit } = layout
   c.clearRect(0, 0, width, height)
   c.save()
-  if (ui.screen === 'play' || ui.screen === 'results') drawLamp(c, input)
-  if (ui.screen === 'play') drawHud(c, input)
-  else {
+  const { screen } = ui
+  const live = screen === 'play' || screen === 'stopped'
+  if (live || screen === 'results') drawLamp(c, input)
+  if (live) drawHud(c, input)
+  if (screen === 'stopped') {
+    panel(c, layout.panel!, unit)
+    drawStopped(c, input)
+  } else if (!live) {
     if (ui.screen !== 'title' && ui.screen !== 'loading') {
       c.fillStyle = 'rgba(5,3,4,0.5)'
       c.fillRect(0, 0, width, height)
@@ -1552,6 +1855,7 @@ export function paintNam(c: Ctx, input: NamPaint) {
     else if (ui.screen === 'programme') drawProgramme(c, input)
     else if (ui.screen === 'album') drawAlbum(c, input)
     else if (ui.screen === 'sound') drawSound(c, input)
+    else if (ui.screen === 'stakes') drawStakes(c, input)
     else if (ui.screen === 'paused') {
       const p = layout.panel!
       marquee(

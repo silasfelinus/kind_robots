@@ -17,7 +17,7 @@ export type HallCue =
   | 'house'
   /** The hall rising through the village, tier by tier. */
   | 'rise'
-  /** Fires turning into chandeliers. */
+  /** Fires turning into chandeliers; and at the bow, how brightly they burn. */
   | 'gold'
   /** What lands on the stage at the bow. */
   | 'roses'
@@ -97,12 +97,14 @@ export function hallState(place: HallPlace, cues: HallCues = {}): HallState {
     }
   }
   const lights = shared.bank
-  const ring = mix(0.12, 1, lights)
+  // The house on its feet: everything that shines, shines more.
+  const shine = 1 + 0.22 * at('gold')
+  const ring = mix(0.12, 1, lights) * shine
   return {
     ...shared,
-    stage: place === 'backstage' ? mix(0.75, 1.25, curtain) : 1,
+    stage: place === 'backstage' ? mix(0.75, 1.25, curtain) : shine,
     rings: [ring, ring * (1 - at('ring') / 3), ring],
-    house: 1.05,
+    house: 1.05 * shine,
     bulb: at('bulb'),
     fire: 0,
   }

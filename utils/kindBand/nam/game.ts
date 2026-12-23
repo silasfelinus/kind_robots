@@ -9,8 +9,10 @@ import { StageClock } from '../hero/stage-clock'
 import { MOVEMENTS } from '../hero/nam/night'
 import type { BodyMove, Movement, Pose } from '../hero/nam/night'
 import { SPEAKER_NAMES } from '../hero/nam/line'
+import { RoomMic } from '../hero/nam/listen'
 import { NightOrchestra } from '../hero/nam/recordings'
 import type { Lamp } from '../hero/nam/scenes'
+import type { Build } from '../hero/nam/stakes'
 import { LEFT_ON, NightShow } from '../hero/nam/show'
 import type { NightHost, PopTone } from '../hero/nam/show'
 import { NamSynth } from '../hero/nam/sound'
@@ -82,6 +84,10 @@ const DEFAULT_NAM: NamSave = {
   voice: 'full',
   read: false,
   heard: [],
+  falls: true,
+  build: 'builds',
+  room: false,
+  endings: [],
 }
 
 type SoundLevel = 'music' | 'instrument' | 'crowd' | 'voice'
@@ -97,8 +103,10 @@ export class NamGame {
   private readonly voice: NamVoice
   private readonly orchestra: NightOrchestra
   private readonly album: Album
+  private readonly mic = new RoomMic()
   private seating: { order: readonly Movement[]; until: number } | null = null
   private soundFrom: 'title' | 'paused' = 'title'
+  private stakesFrom: 'title' | 'paused' = 'title'
   private readonly paint: CanvasRenderingContext2D
   private view: NamView | null = null
   private readonly ui: NamUi
@@ -148,6 +156,9 @@ export class NamGame {
       best: { ...this.kept.best },
       soft: saved.nam ? this.kept.soft : saved.settings.still,
       voice: this.kept.voice,
+      falls: this.kept.falls ?? true,
+      build: this.kept.build ?? 'builds',
+      room: this.kept.room && RoomMic.available ? 'on' : 'off',
       touch: window.matchMedia('(pointer: coarse)').matches,
       breathReady: false,
       between: false,
@@ -230,6 +241,7 @@ export class NamGame {
     this.show?.stop()
     this.album.stop()
     this.voice.dispose()
+    this.mic.close()
     this.view?.dispose()
     this.view?.renderer.dispose()
     this.view = null
@@ -237,6 +249,10 @@ export class NamGame {
   }
 
   // ------------------------------------------------------------- screens
+  /** The show goes on, whether or not there is a choice over it. */
+  private get live() {
+    return this.ui.screen === 'play' || this.ui.screen === 'stopped'
+  }
   private go(screen: NamScreen) {
     this.ui.screen = screen
     this.body.clear()
@@ -259,11 +275,22 @@ export class NamGame {
     this.host.onButtons(this.layout.buttons, this.ui.screen)
   }
   private save() {
-    const { best, soft, voice, level } = this.ui
+    const { best, soft, voice, level, falls, build, room } = this.ui
     const { saved } = this.host
     saved.level = level
-    const { read, heard, nights } = this.kept
-    saved.nam = { best: { ...best }, soft, voice, read, heard, nights }
+    const { read, heard, nights, endings } = this.kept
+    saved.nam = {
+      best: { ...best },
+      soft,
+      voice,
+      read,
+      heard,
+      nights,
+      endings,
+      falls,
+      build,
+      room: room === 'on',
+    }
     this.host.onSave({ ...saved })
   }
   setHover(id: string) {
@@ -271,7 +298,7 @@ export class NamGame {
   }
   private wake() {
     // A show that is being held stays held, whatever is pressed in the menus.
-    if (this.show && this.ui.screen !== 'play') return
+    if (this.show && !this.live) return
     if (this.context.state === 'suspended' && !this.resuming)
       void this.context.resume()
   }
@@ -280,11 +307,13 @@ export class NamGame {
     const button = this.layout.buttons.find((b) => b.id === id)
     if (!button || button.disabled) return
     this.wake()
+    this.mic.touched()
     const { ui } = this
     const [verb = '', value = ''] = id.split(':')
     if (
       ui.screen !== 'play' &&
       ui.screen !== 'paused' &&
+      ui.screen !== 'stopped' &&
       verb !== 'start' &&
       ui.screen !== 'album' &&
       this.context.state === 'running'
@@ -327,6 +356,38 @@ export class NamGame {
         this.turn(part as SoundLevel, way === 'up' ? 0.1 : -0.1)
         break
       }
+      case 'to-stakes':
+        this.stakesFrom = ui.screen === 'paused' ? 'paused' : 'title'
+        return this.go('stakes')
+      case 'close-stakes':
+        return this.go(this.stakesFrom)
+      case 'falls':
+        ui.falls = value === 'on'
+        if (this.show) this.show.falls = ui.falls
+        break
+      case 'build':
+        ui.build = value as Build
+        if (this.show) this.show.glow.build = ui.build
+        break
+      case 'room':
+        if (value === 'on') void this.askForRoom()
+        else {
+          ui.room = 'off'
+          this.mic.close()
+        }
+        break
+      case 'retry':
+        this.show?.retry()
+        return this.go('play')
+      case 'play-on':
+        ui.falls = false
+        this.show?.playOn()
+        this.save()
+        return this.go('play')
+      case 'leave-night':
+        this.show?.leave()
+        if (this.show) this.finish(this.show)
+        return
       case 'to-note':
         this.noteFrom = ui.screen === 'paused' ? 'paused' : 'title'
         ui.goingOn = false
@@ -406,13 +467,39 @@ export class NamGame {
   private curtain(seating: NamGame['seating']) {
     if (!seating || seating !== this.seating || this.closed) return
     this.seating = null
-    const { level, soft: gentle } = this.ui
+    const { level, soft: gentle, falls, build } = this.ui
     this.show = new NightShow(this.nightHost(), level, seating.order, {
       gentle,
+      falls,
+      build,
       heard: this.kept.heard,
     })
     this.go('play')
     if (document.hidden) this.pause()
+  }
+  /** The browser asks the player for its microphone; the answer is theirs. */
+  private async askForRoom() {
+    const { ui, mic } = this
+    ui.room = 'asking'
+    const allowed = await mic.open(this.context, this.synth.meter)
+    if (this.closed || ui.room !== 'asking') return mic.close()
+    ui.room = allowed ? 'on' : 'refused'
+    // Only asked for now. It is wanted when Sully wants quiet, and not before.
+    if (!this.show?.noise) mic.close()
+    if (!allowed) this.host.announce('The microphone was not allowed.')
+    this.save()
+    this.relayout()
+  }
+  /** On for the one scene that needs it, and off again after. */
+  private listen(on: boolean) {
+    const { ui, mic } = this
+    if (!on) return mic.close()
+    if (ui.room !== 'on') return
+    void mic.open(this.context, this.synth.meter).then((allowed) => {
+      if (allowed || this.closed || !this.show) return
+      ui.room = 'refused'
+      this.host.announce('The microphone was not allowed.')
+    })
   }
   private turn(part: SoundLevel, by: number) {
     const { settings } = this
@@ -438,6 +525,9 @@ export class NamGame {
       flare: (glow) => this.view?.flare(glow),
       flinch: () => this.view?.flinch(),
       struck: (lane, look, glow) => this.view?.strike(lane, look, glow),
+      surge: (step, glow) => this.view?.surge(step, glow),
+      listen: (on) => this.listen(on),
+      room: (delta) => this.mic.hear(delta),
       heard: (scene) => {
         this.kept.heard = [...(this.kept.heard ?? []), scene]
         this.save()
@@ -498,24 +588,38 @@ export class NamGame {
     const id = this.whole ? NIGHT : show.movement.id
     const key = nightKey(id, ui.level)
     const before = ui.best[key]
-    const record = result.score > 0 && (!before || result.score > before.score)
-    ui.best[key] = {
-      score: Math.max(result.score, before?.score ?? 0),
-      stars: Math.max(result.stars, before?.stars ?? 0),
-    }
-    this.save()
+    const record =
+      result.ending !== 'curtain' &&
+      result.score > 0 &&
+      (!before || result.score > before.score)
+    // Only what was played to its end goes on the programme.
+    const over = result.ending !== 'curtain'
+    if (over)
+      ui.best[key] = {
+        score: Math.max(result.score, before?.score ?? 0),
+        stars: Math.max(result.stars, before?.stars ?? 0),
+      }
     const level = ui.level[0]!.toUpperCase() + ui.level.slice(1)
-    const review = nightReview(result.stars)
-    const name = this.whole ? 'The whole night' : show.movement.song.title
+    const { ending } = result
+    const review = nightReview(result.stars, ending)
+    const name =
+      this.whole && ending !== 'curtain'
+        ? 'The whole night'
+        : show.movement.song.title
+    const endings = new Set(this.kept.endings)
+    if (this.whole || ending === 'curtain') endings.add(ending)
+    this.kept.endings = [...endings]
+    this.save()
     show.stop()
     this.show = null
-    this.leftOn = this.whole
+    this.leftOn = this.whole && over
     this.results = {
       result,
       title: `${name} · ${level}`,
       review,
       record,
-      whole: this.whole,
+      whole: this.whole && over,
+      endings: endings.size,
       age: 0,
     }
     this.host.announce(
@@ -526,8 +630,9 @@ export class NamGame {
 
   // --------------------------------------------------------------- hands
   private hit(lane: number, stamp: number) {
-    const { show, ui } = this
-    if (!show || ui.screen !== 'play' || this.resuming > 0) return
+    const { show } = this
+    if (!show || !this.live || this.resuming > 0) return
+    this.mic.touched()
     show.strike(lane, show.time + clamp((stamp - this.last) / 1000, -0.05, 0.1))
     this.relayout()
   }
@@ -544,6 +649,7 @@ export class NamGame {
   key(event: KeyboardEvent): boolean {
     if (event.metaKey || event.ctrlKey || event.altKey) return false
     const { screen } = this.ui
+    this.mic.touched()
     if (event.code === 'Escape') {
       if (event.repeat) return true
       const back: Partial<Record<NamScreen, string>> = {
@@ -555,10 +661,17 @@ export class NamGame {
         title: 'leave',
         album: 'close-album',
         sound: 'close-sound',
+        stakes: 'close-stakes',
+        stopped: 'leave-night',
       }
       const id = back[screen]
       if (id) this.press(id)
       return !!id
+    }
+    if (screen === 'stopped' && event.target === document.body) {
+      const lane = STRIKE_KEYS[event.code]
+      if (lane !== undefined && !event.repeat) this.hit(lane, event.timeStamp)
+      if (lane !== undefined) return true
     }
     if (screen !== 'play') {
       if (event.code !== 'Enter' || event.target !== document.body) return false
@@ -589,6 +702,7 @@ export class NamGame {
   /** A painted button that works for as long as it is held. */
   hold(id: string, finger: string) {
     const move = id.split(':')[1] as BodyMove
+    this.mic.touched()
     if (this.ui.screen === 'play') this.body.set(finger, move)
   }
   release(id: string) {
@@ -599,8 +713,9 @@ export class NamGame {
   }
   touch(x: number, stamp: number) {
     this.wake()
+    this.mic.touched()
     const { show, view } = this
-    if (this.ui.screen !== 'play' || !show || !view) return
+    if (!this.live || !show || !view) return
     let nearest = 1
     let least = Infinity
     for (const lane of show.night.chart.lanes) {
@@ -703,13 +818,15 @@ export class NamGame {
       this.relayout()
     }
     const running = this.context.state === 'running'
-    if (this.show && running && ui.screen === 'play') {
+    if (this.show && running && this.live) {
       const { show } = this
       show.tick(delta, this.pose)
       for (const pop of this.pops) pop.age += delta
       this.shownScore +=
         (show.score - this.shownScore) * (1 - Math.exp(-delta * 14))
       if (show.done) this.finish(show)
+      else if (show.offer && ui.screen === 'play') this.go('stopped')
+      else if (!show.offer && ui.screen === 'stopped') this.go('play')
       else this.relayout()
     }
     const { show } = this
@@ -719,7 +836,7 @@ export class NamGame {
       const all = ['quiet', 'village', 'marsh', 'dark'] as const
       this.view?.glimpse(all[Math.floor(clock / 8) % all.length]!)
     }
-    const frozen = !!show && (ui.screen !== 'play' || this.resuming > 0)
+    const frozen = !!show && (!this.live || this.resuming > 0)
     if (ui.screen !== 'loading')
       this.view?.draw({
         clock,
@@ -736,6 +853,7 @@ export class NamGame {
         soft: ui.soft ? 0.35 : 1,
         house: show?.house ?? (this.leftOn ? LEFT_ON : 1),
         hall: show?.hall ?? {},
+        glow: show && !show.scene ? show.glow.power : 0,
       })
     paintNam(this.paint, {
       ui,
@@ -749,7 +867,10 @@ export class NamGame {
         ? 'The orchestra is taking its seats'
         : LOADING[Math.floor(this.progress * (LOADING.length - 0.01))]!,
       failure: this.failure,
-      hud: show && ui.screen === 'play' ? this.hud(show) : null,
+      hud: show && this.live ? this.hud(show) : null,
+      stopped: show?.offer
+        ? { why: show.offer.why, title: show.movement.song.title }
+        : null,
       lamp: this.lamp,
       results: this.results,
       still: this.settings.still,
@@ -780,6 +901,11 @@ export class NamGame {
       breathing: show.breathing,
       ready: this.ui.breathReady,
       nerve: night.nerve,
+      orchestra: show.orchestra,
+      noise: show.noise,
+      listening: this.mic.live,
+      step: show.glow.step,
+      asked: show.asked,
       progress: time / show.length,
       elapsed: show.age,
       title: movement.song.title,

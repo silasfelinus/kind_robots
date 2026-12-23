@@ -16,12 +16,15 @@ import type { Performance } from './recordings'
 import { AFTER, BEFORE, sceneFor } from './scenes'
 import type { Lamp, Moment, Scene, SceneId } from './scenes'
 import type { Air, NamSynth } from './sound'
+import { GLOW_STEPS, Glow, UNSURE } from './stakes'
+import type { Build, StopReason } from './stakes'
 import { Talk } from './talk'
 import type { Caption } from './talk'
 import {
   clearWord,
   extraWord,
   flinchWord,
+  glowWord,
   helpedWord,
   hitWord,
   quietWord,
@@ -54,6 +57,12 @@ export type NightHost = {
   scene(movement: Movement): void
   /** The orchestra on record for this act, if it is ready to play now. */
   recorded?(movement: Movement): (Performance & Reading) | null
+  /** He has kept time long enough for the night to burn a step brighter. */
+  surge?(step: number, glow: boolean): void
+  /** Whether the microphone, if he has one on, is wanted now. */
+  listen?(on: boolean): void
+  /** How loud the player's own room is, 0 to 1, over what the game plays into it. */
+  room?(delta: number): number | null
   /** This scene has been seen to its end, and may be skipped another night. */
   heard?(scene: SceneId): void
 }
@@ -63,7 +72,14 @@ export type NightOptions = {
   gentle?: boolean
   /** Scenes he has been through before. */
   heard?: Iterable<SceneId>
+  /** Whether an act can break off. If not, he plays on to the end regardless. */
+  falls?: boolean
+  /** How much brighter it may get while he keeps time. */
+  build?: Build
 }
+
+/** An act has broken off, and he may go again. */
+export type Offer = { why: StopReason; movement: Movement; times: number }
 
 const AIR: Record<NamPlace, Air> = {
   hall: {},
@@ -93,6 +109,18 @@ export const LEFT_ON = 0.6
 const MASHED = 0.7
 /** A moment this late is over: a page that slept does not flash its way back. */
 const LATE = 0.1
+/** How soon after an act breaks off he may go again, and by a ting alone. */
+const OFFER_AFTER = 1.4
+const TING_AFTER = 3
+/** Seconds of a silent room that Sully has a good word for. */
+const STILL_FOR = 15
+/** What is left of the glow when an act is played again. */
+const RELIT = 0.5
+/** The last act is ablaze however he got there. */
+const FINALE_GLOW = 0.45
+
+/** Whether this is the act he has to be quiet in. */
+const hides = ({ id }: Movement) => id === 'quiet'
 
 type Part =
   | { kind: 'act'; act: number }
@@ -117,6 +145,9 @@ export class NightShow {
   /** Seconds since this part began. */
   age = 0
   done = false
+  /** Whether an act can break off. May be changed at any time. */
+  falls: boolean
+  readonly glow: Glow
   lamp: Lamp | null = null
   private clock = 0
   private beatAt = 0
@@ -130,7 +161,17 @@ export class NightShow {
   private tuned = 0
   private politeUntil = 0
   private lastPress = Number.NEGATIVE_INFINITY
-  private onceMore = { until: 0, taken: false }
+  private onceMore = { until: 0, taken: 0 }
+  private after: Moment[] = []
+
+  /** The act has broken off, and why. */
+  private stopped: StopReason | null = null
+  private stops = 0
+  private left = false
+  private glowBefore = 0
+  private step = 0
+  private still = 0
+  private listening = false
 
   // The act.
   private raw = 0
@@ -161,12 +202,19 @@ export class NightShow {
     host: NightHost,
     level: HeroLevel,
     order: readonly Movement[],
-    { gentle = false, heard = [] }: NightOptions = {},
+    {
+      gentle = false,
+      heard = [],
+      falls = true,
+      build = 'builds',
+    }: NightOptions = {},
   ) {
     this.host = host
     this.level = level
     this.order = order
     this.gentle = gentle
+    this.falls = falls
+    this.glow = new Glow(build)
     this.known = new Set(heard)
     this.talk = new Talk((line) => host.say(line))
     this.parts =
@@ -219,7 +267,29 @@ export class NightShow {
     return this.night.length
   }
   get result() {
-    return sumNight(this.runs)
+    const result = sumNight(this.runs)
+    return this.left ? { ...result, ending: 'curtain' as const } : result
+  }
+  /** Set while an act has broken off: go again, play on, or go home. */
+  get offer(): Offer | null {
+    const { stopped, movement, stops } = this
+    return stopped && this.age > OFFER_AFTER
+      ? { why: stopped, movement, times: stops }
+      : null
+  }
+  /** How sure of him the orchestra is, 0 to 1. */
+  get orchestra(): number {
+    return this.night.orchestra.level
+  }
+  /** How much the trees have heard, while he has to be quiet; otherwise null. */
+  get noise(): number | null {
+    const { night, playing, time } = this
+    return !playing && night.hiding(time) ? night.noise!.level : null
+  }
+  /** Whether the house is waiting for one more. */
+  get asked(): boolean {
+    const { until, taken } = this.onceMore
+    return this.playing?.id === 'bow' && until > 0 && !taken
   }
   get energy(): number {
     let energy = 0.3
@@ -251,7 +321,7 @@ export class NightShow {
   /** Whether the press that breathes would move him on instead. */
   get canSkip(): boolean {
     const { playing } = this
-    if (!playing || this.done) return false
+    if (!playing || this.done || this.stopped) return false
     return playing.id === 'home'
       ? this.lines > 1 || (this.lines > 0 && this.talk.quietFor >= 0)
       : playing.id === 'programme' || this.known.has(playing.id)
@@ -276,7 +346,26 @@ export class NightShow {
     this.host.clock.stop()
     this.host.synth.stopBed()
     this.talk.clear()
+    this.stopped = null
     this.begin(true)
+  }
+  /** The act that broke off, from its first note. */
+  retry() {
+    if (!this.stopped || !this.offer) return
+    this.again()
+  }
+  /** The same, and this time nothing can break it off. */
+  playOn() {
+    if (!this.offer) return
+    this.falls = false
+    this.again()
+  }
+  /** Home, with the curtain down. */
+  leave() {
+    if (!this.stopped) return
+    this.left = true
+    this.done = true
+    this.listen(false)
   }
   private begin(again: boolean) {
     const { part } = this
@@ -291,6 +380,7 @@ export class NightShow {
     const before = this.runs[act - 1]
     const night = new NightRun(movement, this.level, 1, reading)
     night.nerve = before ? Math.max(0.55, before.nerve) : 0.8
+    night.stops = this.runs[act]?.stops ?? 0
     this.runs[act] = night
     return night
   }
@@ -298,28 +388,9 @@ export class NightShow {
   private beginScene(id: SceneId, act: number, again: boolean) {
     const over = AFTER.includes(id)
     const { movement } = over ? this.runs[act]! : this.prepare(act)
-    let missed = 0
-    let total = 0
-    for (const { run, chart } of this.runs) {
-      missed += run.tally.counts.miss
-      total += chart.notes.length
-    }
-    this.playing = sceneFor(id, {
-      heard: this.known.has(id),
-      played: this.runs.some((night) => night.played),
-      missedMost: missed * 2 > total,
-      act: movement.id,
-      place: placeAt(movement, 0),
-    })
-    this.moments = 0
-    this.lines = 0
-    this.tuned = 0
-    this.politeUntil = 0
-    this.onceMore = { until: 0, taken: false }
+    this.listen(id === 'lights' || (id === 'programme' && hides(movement)))
     // Far from any of the notes, before them or after.
-    const time = over ? this.runs[act]!.length + 60 : -60
-    this.flashes.rebase(this.time, time)
-    this.time = time
+    this.setScene(id, movement, over ? this.runs[act]!.length + 60 : -60)
     if (again) {
       // Back to where the act before left him.
       const before = over ? this.runs[act] : this.runs[act - 1]
@@ -329,6 +400,56 @@ export class NightShow {
       this.muffle = 0
     }
     this.sceneMoments()
+  }
+  private setScene(id: SceneId, movement: Movement, time: number) {
+    let missed = 0
+    let total = 0
+    for (const { run, chart } of this.runs) {
+      missed += run.tally.counts.miss
+      total += chart.notes.length
+    }
+    const { ending } = sumNight(this.runs)
+    this.playing = sceneFor(id, {
+      heard: this.known.has(id),
+      played: this.runs.some((night) => night.played),
+      missedMany: missed * 6 > total,
+      ending: ending === 'curtain' ? 'warm' : ending,
+      act: movement.id,
+      place: placeAt(movement, 0),
+      stop: {
+        why: this.stopped ?? 'orchestra',
+        times: this.stops,
+        played: this.runs.at(-1)?.played ?? false,
+      },
+    })
+    this.moments = 0
+    this.lines = 0
+    this.tuned = 0
+    this.politeUntil = 0
+    this.onceMore = { until: 0, taken: 0 }
+    this.after = []
+    this.flashes.rebase(this.time, time)
+    this.time = time
+  }
+  /** The music breaks off, the lights go, and the curtain comes in. */
+  private breakOff(why: StopReason) {
+    this.stopped = why
+    this.stops++
+    this.host.hush()
+    this.host.clock.stop()
+    this.talk.clear()
+    this.listen(false)
+    this.plan = []
+    this.sounds = []
+    this.ringing = 0
+    this.age = 0
+    this.setScene('stopped', this.movement, -60)
+    this.sceneMoments()
+  }
+  private listen(on: boolean) {
+    if (on === this.listening) return
+    this.listening = on
+    this.host.listen?.(on)
   }
 
   private beginAct(act: number, again: boolean) {
@@ -343,6 +464,12 @@ export class NightShow {
     const lead = alone ? Math.max(LEAD, leadIn + 0.3) : LEAD
     this.recorded = !!recorded
     this.playing = null
+    if (again) this.glow.kept = this.glowBefore * RELIT
+    else this.glowBefore = this.glow.kept
+    this.glow.floor = movement.id === 'finale' ? FINALE_GLOW : 0
+    this.step = this.glow.step
+    this.still = 0
+    this.listen(hides(movement))
     this.protest = new Protest()
     this.struckOnce = 0
     this.missedInARow = 0
@@ -554,21 +681,24 @@ export class NightShow {
   }
 
   private sceneMoments() {
-    const { synth } = this.host
     const { moments } = this.playing!
     let moment: Moment | undefined
     while ((moment = moments[this.moments]) && this.age >= moment.at) {
       this.moments++
-      const { place, house, hall, over = 0 } = moment
-      const { lamp, air, muffle, sound } = moment
-      if (place) this.cutTo(place)
-      if (house !== undefined) this.setHouse(house, over)
-      if (hall) this.setHall(hall, over)
-      if (lamp !== undefined) this.lamp = lamp
-      if (air) synth.setAir(air, 0.5)
-      if (muffle !== undefined) this.muffle = muffle
-      sound?.(synth)
+      this.happens(moment)
     }
+  }
+  private happens(moment: Moment) {
+    const { synth } = this.host
+    const { place, house, hall, over = 0 } = moment
+    const { lamp, air, muffle, sound } = moment
+    if (place) this.cutTo(place)
+    if (house !== undefined) this.setHouse(house, over)
+    if (hall) this.setHall(hall, over)
+    if (lamp !== undefined) this.lamp = lamp
+    if (air) synth.setAir(air, 0.5)
+    if (muffle !== undefined) this.muffle = muffle
+    sound?.(synth)
   }
   private tickScene(delta: number, scene: Scene) {
     const { synth } = this.host
@@ -591,16 +721,21 @@ export class NightShow {
         talk.tick(0)
       }
     }
-    if (this.lines < lines.length) return
+    if (this.lines < lines.length || this.stopped) return
     if (onceMore) {
       const { until, taken } = this.onceMore
       if (!until) {
         if (talk.quietFor < 0) return
         this.onceMore.until = this.age + onceMore.seconds
-        this.setHouse(LEFT_ON, onceMore.seconds)
+        if (onceMore.dims) this.setHouse(LEFT_ON, onceMore.seconds)
         return
       }
-      if (taken ? talk.quietFor < 1.5 : this.age < until) return
+      if (taken) {
+        while (this.after.length && this.age >= taken + this.after[0]!.at)
+          this.happens(this.after.shift()!)
+        if (talk.quietFor < 1.5) return
+        if (this.age < taken + (onceMore.lasts ?? 0)) return
+      } else if (this.age < until) return
       if (!this.next()) this.done = true
       return
     }
@@ -636,8 +771,10 @@ export class NightShow {
       go(time - due > LATE)
     }
 
+    this.hearRoom(delta, time)
     const { missed, events } = night.tick(time, pose)
     if (missed.length) {
+      for (const note of missed) this.glow.lapse(night.shares[note])
       this.missedInARow += missed.length
       if (movement.id === 'quiet') this.protest.missed()
     }
@@ -646,17 +783,48 @@ export class NightShow {
       if (event) events.push(event)
     }
     for (const event of events) this.happen(event)
+    if (this.stopped) return
+    this.climb()
     this.chat()
     this.applaud(this.raw - night.length)
   }
+  /** The room he is really in, while he has to be quiet and has a microphone on. */
+  private hearRoom(delta: number, time: number) {
+    if (!this.listening) return
+    if (!this.night.hiding(time)) return this.listen(false)
+    const loud = this.host.room?.(delta) ?? null
+    if (loud === null) return
+    this.night.hear(loud, delta, time)
+    this.still = loud > 0 ? 0 : this.still + delta
+    if (this.still > STILL_FOR) this.protest.stillRoom()
+  }
+  /** Another step up, for as long as he has kept time. */
+  private climb() {
+    const { step } = this.glow
+    if (step > this.step) {
+      const glow = this.gentle || !this.flashes.take(this.time)
+      this.host.surge?.(step, glow)
+      this.host.pop(glowWord(step), 'gold', 1)
+    }
+    // A lapse or two is no reason to say it all again.
+    const holds = (GLOW_STEPS[this.step - 1] ?? 0) - 0.12
+    if (step > this.step || this.glow.kept < holds) this.step = step
+  }
   private happen(event: NightEvent) {
     const { host, night } = this
+    if (event.kind === 'warned') return this.protest.warn(event.of)
+    if (event.kind === 'stopped') {
+      if (this.falls && !this.stopped) this.breakOff(event.why)
+      return
+    }
+    if (this.stopped) return
     if (event.kind === 'helped') {
       this.ting(event.lane, 0.8, 'good')
       return host.pop(helpedWord(this.pops++), 'gold', event.lane)
     }
     if (event.kind === 'clear')
       return host.pop(clearWord(night.clears), 'gold', 1)
+    this.glow.lapse()
     host.flinch(this.gentle || !this.flashes.take(this.time))
     host.pop(flinchWord(night.flinches), 'miss', 1)
     host.synth.once('ricochet', 0.5)
@@ -705,6 +873,7 @@ export class NightShow {
     if (this.place !== 'quiet') return
     const line = protest.next
     if (!line || !this.roomFor(line)) return
+    if (protest.warned) this.night.noise?.told()
     protest.take()
     talk.tell(line)
   }
@@ -723,8 +892,12 @@ export class NightShow {
       if (wet) synth.once(pose.low ? 'splash' : 'drip', 0.7)
     }
     this.ringing = Math.max(0, this.ringing - delta * 0.55)
+    // The orchestra loses its place, and begins to go under.
+    const unsure =
+      this.playing || this.orchestra >= UNSURE ? 0 : 1 - this.orchestra / UNSURE
     const cotton = Math.max(
       this.muffle,
+      unsure * 0.42,
       wet && pose.low ? 0.9 : this.ringing * 0.85,
     )
     if (Math.abs(cotton - this.cotton) > 0.015) {
@@ -746,7 +919,7 @@ export class NightShow {
   // -------------------------------------------------------------- hands
   private ting(lane: number, velocity: number, look: StrikeLook) {
     const { synth } = this.host
-    synth.strike('triangle', lane, velocity)
+    synth.strike('triangle', lane, velocity * (1 + 0.2 * this.glow.power))
     let glow = this.gentle
     if (this.place === 'dark' && look !== 'stray' && !this.playing) {
       synth.once('shot', 0.24, { pan: (lane - 1) * 0.3, rate: 1.12 })
@@ -759,6 +932,11 @@ export class NightShow {
   strike(lane: number, at = this.time) {
     const { night, host } = this
     if (this.done || this.age < 0.3) return
+    if (this.stopped) {
+      // One ting is as good as a word.
+      if (this.age > TING_AFTER) this.retry()
+      return
+    }
     const { lanes } = night.chart
     const near = lanes.includes(lane) ? lane : lanes[0]!
     if (this.playing) return this.ringOut(near, this.playing)
@@ -779,12 +957,14 @@ export class NightShow {
       case 'roll':
         return this.ting(played, 0.78, 'roll')
       case 'stray':
+        this.glow.lapse()
         if (quiet) this.protest.stray()
         this.ting(played, 0.75, 'stray')
         return host.pop(quiet ? quietWord(6) : 'Unwritten', 'miss', played)
       case 'hit': {
         const perfect = outcome.judgement === 'perfect'
         this.missedInARow = 0
+        this.glow.hit(night.shares[outcome.index]!, perfect)
         if (quiet) this.protest.hit(perfect)
         this.ting(played, quiet ? 1.15 : 1, perfect ? 'perfect' : 'good')
         host.pop(
@@ -806,7 +986,8 @@ export class NightShow {
     this.ting(lane, 0.8, 'roll')
     this.politeUntil = this.clock + 2.2
     if (!onceMore || !this.onceMore.until || this.onceMore.taken) return
-    this.onceMore.taken = true
+    this.onceMore.taken = this.age
+    this.after = [...(onceMore.then ?? [])]
     this.talk.tell(onceMore.line, true)
     this.talk.tick(0)
   }
@@ -830,6 +1011,7 @@ export class NightShow {
   }
   stop() {
     const { synth, clock } = this.host
+    this.listen(false)
     this.host.hush()
     clock.stop()
     synth.stopBed()

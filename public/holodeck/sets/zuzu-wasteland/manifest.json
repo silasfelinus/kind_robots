@@ -22,14 +22,14 @@
       },
       {
         "file": "view-waste.webp",
-        "bytes": 155714,
-        "sha256": "2c2bddc0471687f614a3d8202353f8c4d2c629443e2f35fc24b879192084e5be",
+        "bytes": 208548,
+        "sha256": "e5c44ffd959440d31430d6211d94018577ae3694b389a2335c3b93c35f6249b1",
         "core": true
       },
       {
         "file": "view-lab.webp",
-        "bytes": 358176,
-        "sha256": "dde268de59072031181d43b1e60b23535ce145f93a5889215401a6c0ebaa97dd",
+        "bytes": 422406,
+        "sha256": "6ad368d9ff8a41c26c06f08d0bb50062a942f9f74937bdd1e7e92be17090919c",
         "core": true
       }
     ]

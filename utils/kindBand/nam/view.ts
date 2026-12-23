@@ -55,6 +55,7 @@ const LENS = {
     slip: { value: 0 },
     shut: { value: 0 },
     memory: { value: 0 },
+    gild: { value: 0 },
     low: { value: new THREE.Color() },
     high: { value: new THREE.Color(1, 1, 1) },
   },
@@ -64,7 +65,7 @@ const LENS = {
   fragmentShader: /* glsl */ `
     varying vec2 vUv;
     uniform sampler2D tDiffuse;
-    uniform float time, aspect, shock, dark, under, heat, breath, slip, shut, memory;
+    uniform float time, aspect, shock, dark, under, heat, breath, slip, shut, memory, gild;
     uniform vec3 low, high;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
     float still(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -99,6 +100,16 @@ const LENS = {
       pond += vec3(0.05, 0.12, 0.115) * pow(rays, 3.0) * smoothstep(0.1, 0.9, vUv.y);
       color = mix(color, pond, under);
       color *= 1.0 - r * (0.78 + 1.5 * dark + 0.7 * under + 0.35 * memory);
+      // While he keeps time: gold in the lights, and beams round the triangle.
+      if (gild > 0.003) {
+        float bright = smoothstep(0.12, 0.8, dot(color, vec3(0.299, 0.587, 0.114)));
+        color = mix(color, color * vec3(1.2, 1.05, 0.84), gild * bright);
+        color = mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, 1.0 + gild * 0.3);
+        vec2 e = (d + vec2(0.0, 0.06)) * vec2(aspect, 1.0);
+        float far = length(e);
+        float beam = pow(noise(vec2(atan(e.x, e.y) * 5.0, time * 0.22)), 2.2);
+        color += gild * vec3(0.3, 0.19, 0.075) * beam * smoothstep(0.95, 0.12, far) * smoothstep(0.02, 0.2, far);
+      }
       color += breath * vec3(0.085, 0.058, 0.026) * smoothstep(0.62, 0.05, r) * 0.7;
       color += (hash(vUv * vec2(900.0 * aspect, 900.0)) - 0.5) * (0.018 + 0.03 * memory);
       color *= 1.0 - shut;
@@ -143,6 +154,8 @@ export type NightFrame = {
   house: number
   /** What the show has told the hall to do. */
   hall: HallCues
+  /** How brightly the night burns for his keeping time, 0 to 1. */
+  glow: number
 }
 
 export class NamView {
@@ -190,6 +203,8 @@ export class NamView {
   private energy = 0.3
   private breath = 0
   private under = 0
+  private gild = 0
+  private lift = 0
   private sweep = 0
   private pace = 0
   private readonly random = seeded(3)
@@ -402,6 +417,11 @@ export class NamView {
     this.kick = Math.min(1, this.kick + 0.3 * strength)
     this.here?.struck?.(lane, strength, glow)
   }
+  /** One step brighter. `glow` leaves out the light and keeps the sparks. */
+  surge(step: number, glow: boolean) {
+    this.frame.surge(step)
+    if (!glow) this.lift = 0.25 + step * 0.08
+  }
   flinch() {
     this.jolt = 1
   }
@@ -499,7 +519,10 @@ export class NamView {
     const { look } = here
     const marsh = this.seen === 'marsh'
 
-    this.energy += (frame.energy - this.energy) * ease(1.8)
+    this.gild += (frame.glow * soft - this.gild) * ease(0.9)
+    this.lift *= Math.exp(-delta * 1.7)
+    const wanted = Math.min(1.2, frame.energy + frame.glow * 0.3)
+    this.energy += (wanted - this.energy) * ease(1.8)
     this.breath += (frame.breath - this.breath) * ease(3)
     this.lean += (frame.pose.lean - this.lean) * ease(13)
     this.low += ((frame.pose.low ? 1 : 0) - this.low) * ease(marsh ? 7 : 13)
@@ -570,6 +593,7 @@ export class NamView {
       pulse,
       breath: this.breath,
       nerve: frame.nerve,
+      glow: frame.glow,
       still,
       offset: new THREE.Vector3(this.lean * 0.92, -down, 0),
     })
@@ -587,7 +611,10 @@ export class NamView {
       setFor(this.seen!) === 'hall' ? 0.34 : 0.05
     if (this.bloom)
       this.bloom.strength =
-        look.bloom * (0.75 + 0.35 * this.energy) + 0.04 * this.breath
+        look.bloom * (0.75 + 0.35 * this.energy) +
+        0.04 * this.breath +
+        0.16 * this.gild +
+        0.2 * this.lift
     if (this.lens) {
       const u = this.lens.uniforms
       u.time!.value = still ? 0 : clock % 20
@@ -596,6 +623,7 @@ export class NamView {
       u.under!.value = this.under
       u.heat!.value = still ? 0 : look.heat
       u.breath!.value = this.breath
+      u.gild!.value = Math.min(1.1, this.gild + this.lift)
       u.slip!.value = slip * (still ? 0.3 : 1)
       u.shut!.value = shut
       u.memory!.value =

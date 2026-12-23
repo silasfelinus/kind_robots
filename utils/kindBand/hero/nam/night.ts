@@ -12,6 +12,8 @@ import type { HallCues } from './hall'
 import { Timing, mark } from './landmarks'
 import type { Landmark, Marks, NamAct } from './landmarks'
 import { NAM_SONGS } from './music'
+import { NoiseMeter, OrchestraMeter, endingFor, shareOf } from './stakes'
+import type { EndingId, StopReason, Warning } from './stakes'
 
 export type NamPlace =
   | 'hall'
@@ -370,6 +372,10 @@ export type NightEvent =
   | { kind: 'flinch' | 'clear'; cue: TimedCue; points: number }
   /** Something landed so close that the triangle rang by itself. */
   | { kind: 'helped'; lane: number }
+  /** Too much noise in the dark: Sully ought to say so. */
+  | { kind: 'warned'; of: Warning }
+  /** They have heard enough, or the orchestra has. */
+  | { kind: 'stopped'; why: StopReason }
 
 /** Out there nobody is counting too carefully: an extra ting is a ting. */
 export type NightStrike = StrikeOutcome | { kind: 'extra'; points: number }
@@ -377,6 +383,11 @@ export type NightStrike = StrikeOutcome | { kind: 'extra'; points: number }
 const CLEAR_POINTS = 150
 const EXTRA_POINTS = 10
 const EXTRA_GAP = 0.07
+/** Closer together than this they are not tings but banging, and it puts the orchestra off. */
+const BANGING = 0.45
+const PUT_OFF = { banging: 0.02, stray: 0.04 } as const
+/** A stray this near a written note was only a clumsy one. */
+const CLUMSY_WITHIN = 0.4
 /** How near something has to land to ring the triangle for him. */
 const RINGS_IT = 0.8
 /** A moment's grace at each end of a move. */
@@ -398,6 +409,14 @@ export class NightRun {
   readonly length: number
   readonly run: HeroRun
   readonly cues: TimedCue[]
+  /** How sure of him the orchestra is. It stops when they are not. */
+  readonly orchestra: OrchestraMeter
+  /** How much of him the treeline has heard, for as long as he has to be quiet. */
+  readonly noise: NoiseMeter | null
+  /** Seconds of music that each note stands for. */
+  readonly shares: readonly number[]
+  /** How many times this act has broken off tonight, or would have. */
+  stops = 0
   /** How steady he is, 0 to 1. It never ends the song; it only gets darker. */
   nerve = 0.8
   flinches = 0
@@ -406,6 +425,12 @@ export class NightRun {
   /** Whether he has struck it himself, even once. */
   played = false
   private lastExtra = Number.NEGATIVE_INFINITY
+  private lastTick = Number.NaN
+  private readonly late: number[] = []
+  /** Until when he has to be quiet. */
+  private readonly quietUntil: number
+  /** It broke off, and he is playing on: the next time has to be earned. */
+  private over = false
   private readonly rings: number[]
   private readonly last: number
 
@@ -422,6 +447,11 @@ export class NightRun {
     this.length = length ?? seconds(song.beats)
     this.chart = chart ?? this.written(level, speed)
     this.run = new HeroRun(this.chart)
+    this.shares = shareOf(this.chart.notes)
+    this.orchestra = new OrchestraMeter(this.chart.notes, level)
+    const dark = movement.id === 'quiet'
+    this.noise = dark ? new NoiseMeter() : null
+    this.quietUntil = dark ? seconds(mark('quiet', 'found')) : -Infinity
     this.cues = movement.cues
       .filter((c) => RANK[c.from ?? 'easy'] <= RANK[level])
       .map((c) => ({
@@ -470,6 +500,40 @@ export class NightRun {
     return this.movement.id !== 'debut' && this.movement.id !== 'quiet'
   }
 
+  /** Whether he still has to be quiet. */
+  hiding(at: number) {
+    return at < this.quietUntil
+  }
+  /** What the microphone hears of the room he is really in. */
+  hear(loud: number, seconds: number, at: number) {
+    if (this.hiding(at)) this.noise?.room(loud, seconds)
+  }
+  /** Both meters, and whether either has had enough. */
+  private weigh(at: number): NightEvent[] {
+    const { noise, orchestra } = this
+    const seconds = Math.min(0.25, Math.max(0, at - this.lastTick)) || 0
+    this.lastTick = at
+    const events: NightEvent[] = []
+    const of = noise?.tick(seconds)
+    const hiding = this.hiding(at)
+    if (of && hiding) events.push({ kind: 'warned', of })
+    const why =
+      noise?.full && hiding
+        ? 'noise'
+        : orchestra.gone && !this.run.finished
+          ? 'orchestra'
+          : null
+    if (!why) {
+      this.over &&= orchestra.level < 0.35
+      return events
+    }
+    if (why === 'noise') noise!.settle()
+    else if (this.over) return events
+    else this.over = true
+    this.stops++
+    return [...events, { kind: 'stopped', why }]
+  }
+
   /** The move that is on its way or being held, if any. */
   next(at: number, within: number): TimedCue | null {
     for (const c of this.cues) {
@@ -490,10 +554,13 @@ export class NightRun {
       if (note < 0 || at > time + WINDOWS.good) continue
       const { lane } = this.chart.notes[note]!
       this.run.strike(lane, at)
+      this.orchestra.hit(note, false)
       events.push({ kind: 'helped', lane })
     }
-    const missed = this.run.tick(at)
+    const missed = [...this.late.splice(0), ...this.run.tick(at)]
     if (missed.length) this.steady(-0.03 * missed.length)
+    for (const note of missed) this.orchestra.miss(note)
+    events.push(...this.weigh(at))
     for (const c of this.cues) {
       if (c.state === 'clear' || c.state === 'flinched') continue
       if (at < c.time + GRACE) break
@@ -527,18 +594,34 @@ export class NightRun {
     const lane = ready ? this.chart.notes[this.last]!.lane : side
     const at = ready ? Math.min(now, waits) : now
     const { combo } = this.run.tally
+    // What went by since the last frame is told with the next one.
+    this.late.push(...this.run.tick(at))
     const outcome = this.run.strike(lane, at)
     if (outcome.kind === 'stray' && this.wild) {
       const points =
         at - this.lastExtra < EXTRA_GAP ? 0 : EXTRA_POINTS * this.run.multiplier
+      // In the last act he may be as loud as he wants.
+      if (at - this.lastExtra < BANGING && this.movement.id !== 'finale')
+        this.orchestra.off(PUT_OFF.banging)
       this.lastExtra = at
       this.extras++
       const { tally } = this.run
       this.run.tally = { ...tally, combo, score: tally.score + points }
       return { kind: 'extra', points }
     }
-    if (outcome.kind === 'hit')
-      this.steady(outcome.judgement === 'perfect' ? 0.014 : 0.007)
+    if (outcome.kind === 'stray') {
+      const near = this.chart.notes.some(
+        (note) => Math.abs(note.time - at) < CLUMSY_WITHIN,
+      )
+      if (this.hiding(at)) this.noise?.stray(near)
+      else this.orchestra.off(PUT_OFF.stray)
+    }
+    if (outcome.kind === 'hit') {
+      const perfect = outcome.judgement === 'perfect'
+      this.steady(perfect ? 0.014 : 0.007)
+      this.orchestra.hit(outcome.index, perfect)
+      if (this.hiding(at)) this.noise?.written(perfect)
+    }
     return outcome
   }
 
@@ -563,6 +646,9 @@ export type NightResult = {
   total: number
   clears: number
   flinches: number
+  /** How many times it broke off, or would have if it could. */
+  stops: number
+  ending: EndingId
 }
 
 /** The whole evening, or as much of it as was played, added up. */
@@ -574,6 +660,7 @@ export function sumNight(runs: readonly NightRun[]): NightResult {
   let perfect = 0
   let clears = 0
   let flinches = 0
+  let stops = 0
   for (const night of runs) {
     const { tally, chart } = night.run
     score += tally.score
@@ -583,6 +670,7 @@ export function sumNight(runs: readonly NightRun[]): NightResult {
     bestCombo = Math.max(bestCombo, tally.bestCombo)
     clears += night.clears
     flinches += night.flinches
+    stops += night.stops
   }
   const accuracy = right / (total || 1)
   const moves = clears + flinches
@@ -608,5 +696,7 @@ export function sumNight(runs: readonly NightRun[]): NightResult {
     total,
     clears,
     flinches,
+    stops,
+    ending: endingFor({ played, stars, stops }),
   }
 }

@@ -3,6 +3,7 @@
 
 import { lineFor } from './line'
 import type { NamPlace } from './night'
+import type { EndingId } from './stakes'
 
 const thinks = lineFor('herman')
 const calls = lineFor('announcer', 1)
@@ -43,6 +44,8 @@ export const HERMAN = {
   home2: thinks('home-2', 'You said I could.', 0),
   home2b: thinks('home-2b', 'I ducked.', 0),
   home2c: thinks('home-2c', 'You asked me to.', 0),
+  home2d: thinks('home-2d', 'I thought they were leaving.', 0),
+  home2e: thinks('home-2e', 'You asked me to stop.', 0),
   home4: thinks('home-4', 'I kept you a seat. Row F.', 0),
   home6: thinks(
     'home-6',
@@ -70,6 +73,18 @@ export const ANNOUNCER = {
   ),
   pre5: calls('pre-5', 'On the triangle. Herman.', 0, 1, 0.75),
   bow1: calls('bow-1', 'Ladies and gentlemen. The triangle.', 0),
+  bow2: calls('bow-2', 'Ladies and gentlemen. That was the triangle.', 0),
+  bow3: calls('bow-3', 'Ladies and gentlemen. You may sit down.', 0),
+  stop1: calls(
+    'stop-1',
+    'One moment, please. The triangle is collecting himself.',
+    0,
+  ),
+  stop2: calls(
+    'stop-2',
+    'The orchestra will go back. The triangle will go with it.',
+    0,
+  ),
   debut: calls('act-1', 'The debut. Tchaikovsky, with triangle.', 0),
   quiet: calls(
     'act-2',
@@ -93,6 +108,11 @@ export const ANNOUNCER = {
     0,
   ),
   encore: calls('encore-1', 'The house has asked for the triangle again.', 0),
+  encore2: calls(
+    'encore-2',
+    'Thank you. There is no more triangle. Good night.',
+    0,
+  ),
 } as const
 
 const QUIET = [
@@ -125,6 +145,8 @@ const HELPED = [
   'It rang by itself. It counts.',
   'Assisted ting',
 ] as const
+/** Each step up, while he keeps time. */
+const GLOWS = ['Warming', 'Ringing', 'Radiant', 'Incandescent'] as const
 const CLEARED = ['Clear', 'Missed him', 'Not today', 'Still here'] as const
 const FLINCHED = ['Flinch', 'Too close', 'Breathe'] as const
 
@@ -135,6 +157,7 @@ export const hitWord = (place: NamPlace, n: number) =>
   pick(HITS[place] ?? QUIET, n)
 export const extraWord = (n: number) => pick(EXTRA, n)
 export const helpedWord = (n: number) => pick(HELPED, n)
+export const glowWord = (step: number) => pick(GLOWS, step - 1)
 export const clearWord = (n: number) => pick(CLEARED, n)
 export const flinchWord = (n: number) => pick(FLINCHED, n)
 
@@ -162,5 +185,23 @@ const REVIEWS = [
     'The Evening Bandstand, the whole front page',
   ],
 ] as const
-export const nightReview = (stars: number): readonly [string, string] =>
-  REVIEWS[Math.min(5, Math.max(0, stars))]!
+/** For a night that he left with the curtain down. */
+const UNFINISHED = [
+  '“The triangle is resting. It has been promised for tomorrow.”',
+  'The Evening Bandstand, page nine',
+] as const
+export const nightReview = (
+  stars: number,
+  ending?: EndingId,
+): readonly [string, string] =>
+  ending === 'curtain' ? UNFINISHED : REVIEWS[Math.min(5, Math.max(0, stars))]!
+
+/** What each way the night can end is called. */
+export const ENDING_NAMES: Record<EndingId, string> = {
+  curtain: 'The curtain came down',
+  quiet: 'Not one sound',
+  polite: 'Polite applause',
+  warm: 'Everybody stayed',
+  standing: 'They stood up',
+  encore: 'They asked for more',
+}

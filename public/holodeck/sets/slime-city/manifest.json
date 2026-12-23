@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sets": {
+    "slime-city": [
+      {
+        "file": "slime-room.json",
+        "bytes": 447,
+        "sha256": "0e882225b95c1fe8cc8cee9e8ab04196f807add947b3b355b923a14d277c40f0",
+        "core": true
+      },
+      {
+        "file": "slime-room.glb",
+        "bytes": 5196624,
+        "sha256": "9afa69ca16519c028b5676829e8910b66edf32cf931b27ee4df5019d25e288f1",
+        "core": true
+      },
+      {
+        "file": "slime-light.webp",
+        "bytes": 194788,
+        "sha256": "e399eed23a39759e411704f044cadb8c788c79cdc7c8289a5602aca15388d5d2",
+        "core": true
+      },
+      {
+        "file": "slime-tiles.webp",
+        "bytes": 1857432,
+        "sha256": "6463ea9325251402d7ac0c56e88baf42b24bab5dc54526418db79c52e43c793f",
+        "core": true
+      },
+      {
+        "file": "slime-pictures.webp",
+        "bytes": 405344,
+        "sha256": "2a6678f236e6294c59dc281ab7e250abeab0106d85cec7585c35d3e0ae990ac0",
+        "core": true
+      }
+    ]
+  }
+}

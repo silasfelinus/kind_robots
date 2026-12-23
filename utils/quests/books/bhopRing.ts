@@ -23,7 +23,7 @@ export const BHOP_RING_QUESTS: QuestBook = {
     {
       id: 'daily-fast',
       title: 'Wind in Your Ears',
-      description: 'Reach 20 speed in three rounds.',
+      description: 'Reach 35 speed in three rounds.',
       metric: 'fast-round',
       target: 3,
       stars: 2,
@@ -57,7 +57,7 @@ export const BHOP_RING_QUESTS: QuestBook = {
     {
       id: 'weekly-fast',
       title: 'Speed Habit',
-      description: 'Reach 20 speed in fifteen rounds.',
+      description: 'Reach 35 speed in fifteen rounds.',
       metric: 'fast-round',
       target: 15,
       stars: 3,

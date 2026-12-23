@@ -7,14 +7,15 @@ export const PLAYER_RADIUS = 0.45
 
 export const MOVE = {
   gravity: 21,
-  jumpSpeed: 7,
-  groundSpeed: 8,
+  jumpSpeed: 9,
+  groundSpeed: 12,
   groundAccel: 10,
   friction: 6,
   /** Most speed one tick of air steering can add along the wish direction. */
-  airCap: 2.2,
-  airStep: 1.5,
-  maxSpeed: 42,
+  airCap: 3.8,
+  airStep: 2.6,
+  airRecover: 0.15,
+  maxSpeed: 75,
 } as const
 
 export type Body = {
@@ -107,7 +108,11 @@ export function stepMovement(body: Body, input: MoveInput): boolean {
         MOVE.groundAccel * MOVE.groundSpeed * TICK,
       )
   } else {
-    if (length) accelerate(body, wishX, wishZ, MOVE.airCap, MOVE.airStep)
+    // Below running speed, hopping forward builds back up to it.
+    const slow = side === 0 && speedOf(body) < MOVE.groundSpeed
+    if (length && slow)
+      accelerate(body, wishX, wishZ, MOVE.groundSpeed, MOVE.airRecover)
+    else if (length) accelerate(body, wishX, wishZ, MOVE.airCap, MOVE.airStep)
     body.vy -= MOVE.gravity * TICK
   }
 

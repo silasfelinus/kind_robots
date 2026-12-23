@@ -50,6 +50,12 @@ assert.ok(
   'hopping in a straight line is not free speed',
 )
 
+const recovered = travel(1.5, () => input({ jump: true }))
+assert.ok(
+  speedOf(recovered) > MOVE.groundSpeed * 0.9,
+  'hopping forward from a stop gets back to running speed',
+)
+
 const weave = (tick: number, assist: boolean): MoveInput => {
   const time = tick * TICK
   const yaw = Math.sin(time * 5) * 0.6
@@ -58,14 +64,17 @@ const weave = (tick: number, assist: boolean): MoveInput => {
   return input({ jump: true, yaw, turn, side, assist })
 }
 const strafing = travel(6, (tick) => weave(tick, false))
-assert.ok(speedOf(strafing) > 15, `strafing gains speed: ${speedOf(strafing)}`)
+assert.ok(speedOf(strafing) > 35, `strafing gains speed: ${speedOf(strafing)}`)
 assert.ok(speedOf(strafing) <= MOVE.maxSpeed)
 const assisted = travel(6, (tick) => weave(tick, true))
-assert.ok(Math.abs(speedOf(assisted) - speedOf(strafing)) < 1)
+assert.ok(Math.abs(speedOf(assisted) - speedOf(strafing)) < 2)
 const landed = travel(8, (tick) =>
   tick < 6 / TICK ? weave(tick, false) : input(),
 )
-assert.ok(speedOf(landed) < 9, 'staying on the ground loses the speed')
+assert.ok(
+  speedOf(landed) < MOVE.groundSpeed + 1,
+  'staying on the ground loses the speed',
+)
 
 for (let seed = 0; seed < 200; seed++)
   for (let round = 1; round < 12; round++) {

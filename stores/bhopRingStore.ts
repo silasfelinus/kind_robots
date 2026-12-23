@@ -113,7 +113,7 @@ export const useBhopRingStore = defineStore('bhopRing', () => {
     })
     quests.record(BHOP_GAME, 'round-cleared')
     if (result.round >= 4) quests.record(BHOP_GAME, 'late-round')
-    if (result.topSpeed >= 20) quests.record(BHOP_GAME, 'fast-round')
+    if (result.topSpeed >= 35) quests.record(BHOP_GAME, 'fast-round')
     clearAwards(result, run.roster).forEach(award)
     keepRun(run)
   }

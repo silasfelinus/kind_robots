@@ -41,7 +41,7 @@ import type { RingTheme } from './themes'
 import { pushOut, topOf } from './walls'
 import { ASSIST_COLOR, isAssistKind, type AssistKind } from './assists'
 
-const CAMERA_BACK = 7
+const CAMERA_BACK = 8
 const CAMERA_LOOK = 2.1
 /** The camera looks a little down on the runner. */
 const CAMERA_TILT = 0.24
@@ -101,13 +101,12 @@ const swing = (from: number, to: number, share: number) =>
 export class RingView {
   private readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
-  private readonly camera = new PerspectiveCamera(75, 1, 0.1, 1600)
+  private readonly camera = new PerspectiveCamera(75, 1, 0.3, 3000)
   private readonly movers = new Map<number, Object3D>()
   private ground = new Group()
   private beacon = new Group()
   private readonly runner = buildRunner()
   private readonly shadow: Object3D
-  private stride = 0
   private lift = 0
   private fov = 75
   private baseFov = 75
@@ -176,7 +175,7 @@ export class RingView {
     this.ground = new Group()
     const sky = part(
       this.ground,
-      new SphereGeometry(1000, 24, 16),
+      new SphereGeometry(2000, 24, 16),
       new MeshBasicMaterial({
         map: gradientTexture(theme),
         side: BackSide,
@@ -185,10 +184,10 @@ export class RingView {
     )
     sky.name = 'sky'
     const tiles = tileTexture(theme)
-    tiles.repeat.set(arena / 4, arena / 4)
+    tiles.repeat.set(arena / 6, arena / 6)
     part(
       this.ground,
-      new CircleGeometry(arena + 5, 96),
+      new CircleGeometry(arena + 25, 128),
       theme.plain
         ? new MeshBasicMaterial({ map: tiles })
         : new MeshStandardMaterial({ map: tiles, roughness: 0.95 }),
@@ -198,10 +197,10 @@ export class RingView {
       transparent: true,
       opacity: 0.55,
     })
-    for (let radius = 20; radius < arena; radius += 20) {
+    for (let radius = 50; radius < arena; radius += 50) {
       const ring = part(
         this.ground,
-        new RingGeometry(radius - 0.2, radius + 0.2, 96),
+        new RingGeometry(radius - 0.4, radius + 0.4, 128),
         line,
         0,
         0.03,
@@ -247,7 +246,7 @@ export class RingView {
     this.beacon = new Group()
     part(
       this.beacon,
-      new CylinderGeometry(GOAL_RADIUS, GOAL_RADIUS, 90, 40, 1, true),
+      new CylinderGeometry(GOAL_RADIUS, GOAL_RADIUS, 160, 40, 1, true),
       new MeshBasicMaterial({
         color: goal,
         transparent: true,
@@ -258,7 +257,7 @@ export class RingView {
         fog: false,
       }),
       0,
-      45,
+      80,
       0,
     )
     const pad = part(
@@ -272,7 +271,7 @@ export class RingView {
     pad.rotation.x = -Math.PI / 2
     const gem = part(
       this.beacon,
-      new IcosahedronGeometry(2, 0),
+      new IcosahedronGeometry(4, 0),
       solid(goal, 0.7),
       0,
       7,
@@ -292,14 +291,12 @@ export class RingView {
     mover.rotation.y = enemy.angle
     if (enemy.kind === 'sweeper') {
       mover.rotation.y = enemy.angle + (enemy.spin * Math.PI) / 2
-      mover.getObjectByName('wheel')!.rotation.x = time * 4.4
     } else if (enemy.kind === 'hound') {
       mover.position.y = Math.abs(Math.sin(time * 11 + enemy.id)) * 0.35
     } else if (enemy.kind === 'stomper') {
       const lift = Math.max(0, Math.min(1, 1.1 - enemy.timer))
-      mover.getObjectByName('boot')!.position.y = lift * 2.6
+      mover.position.y = lift * 2.6
     } else if (enemy.kind === 'shy') {
-      mover.getObjectByName('hands')!.visible = enemy.frozen
       mover.position.y = enemy.frozen ? 0 : 0.4
     } else if (enemy.kind === 'mole') {
       const mole = mover.getObjectByName('mole')!
@@ -322,8 +319,8 @@ export class RingView {
     return mover
   }
 
-  /** Poses the runner: legs run on the ground and split in the air. */
-  private pose({ body, yaw, speed, time, calm }: FrameView) {
+  /** Turns the runner the way it is going and leans it into turns. */
+  private pose({ body, yaw, speed }: FrameView) {
     const { runner } = this
     const moving = Math.hypot(body.vx, body.vz) > 1
     const facing = moving ? Math.atan2(body.vx, body.vz) : yaw + Math.PI
@@ -331,25 +328,10 @@ export class RingView {
     runner.rotation.y = swing(before, facing, 0.25)
     const turning = Math.sin(facing - before)
     runner.rotation.z += (-turning * 0.6 - runner.rotation.z) * 0.15
-    runner.rotation.x = Math.min(0.35, speed * 0.012)
+    runner.rotation.x = Math.min(0.4, speed * 0.008)
     runner.position.set(body.x, body.y, body.z)
-    if (body.grounded) this.stride = Math.sin(time * 14) * (speed > 1 ? 0.8 : 0)
-    else {
-      const side = Math.floor(time * 1.5) % 2 ? 1 : -1
-      const reach = side * (body.vy > 0 ? 0.9 : 0.5)
-      this.stride += (reach - this.stride) * 0.2
-    }
-    const limb = (name: string, angle: number) => {
-      runner.getObjectByName(name)!.rotation.x = angle
-    }
-    limb('legL', this.stride)
-    limb('legR', -this.stride)
-    limb('armL', -this.stride * 1.2)
-    limb('armR', this.stride * 1.2)
-    const flap = calm ? 0 : Math.sin(time * 18) * 0.15
-    limb('tail', -0.9 + Math.min(0.9, speed * 0.05) + flap)
-    this.shadow.position.set(body.x, 0.07, body.z)
-    this.shadow.scale.setScalar(1 + body.y * 0.12)
+    this.shadow.position.set(body.x, 0.09, body.z)
+    this.shadow.scale.setScalar(1 + body.y * 0.1)
   }
 
   /** Follows behind the runner, coming closer rather than going into a wall. */
@@ -419,8 +401,6 @@ export class RingView {
       mover.position.set(helper.x, 0, helper.z)
       mover.rotation.y = helper.angle
       mover.scale.setScalar(helper.timer > 0 ? 0.6 : 1)
-      const float = mover.getObjectByName('float')
-      if (float && !calm) float.rotation.y = time * 1.5
     }
     for (const [id, mover] of this.movers) {
       if (alive.has(id)) continue
@@ -435,7 +415,7 @@ export class RingView {
       gem.position.y = 7 + (calm ? 0 : Math.sin(time * 1.5) * 0.6)
     }
 
-    const wide = calm ? 0 : Math.min(18, Math.max(0, frame.speed - 8) * 0.7)
+    const wide = calm ? 0 : Math.min(18, Math.max(0, frame.speed - 12) * 0.35)
     this.fov += (this.upright(this.baseFov) + wide - this.fov) * 0.08
     if (Math.abs(this.camera.fov - this.fov) > 0.05) {
       this.camera.fov = this.fov
@@ -461,11 +441,20 @@ export type CardKind = EnemyKind | AssistKind
 export type Portraits = Partial<Record<CardKind, string>>
 
 const PORTRAIT_SIZE: Partial<Record<EnemyKind, number>> = {
-  hound: 2.4,
+  hound: 3.2,
+  mason: 5.6,
   spinner: 3.4,
   gate: 5,
   mole: 5.4,
   slug: 3.6,
+}
+
+const HELPER_SIZE: Record<AssistKind, number> = {
+  pads: 6,
+  orbs: 5,
+  strips: 8,
+  flakes: 4,
+  doors: 7,
 }
 
 /** Pictures of the real models, for the draft cards and the bestiary. */
@@ -524,9 +513,7 @@ export function paintPortraits(
       else model.rotation.y = kind === 'sweeper' ? 0.9 : 0.45
       scene.add(model)
       const size = helps
-        ? kind === 'doors'
-          ? 4.4
-          : 3.6
+        ? HELPER_SIZE[kind]
         : (PORTRAIT_SIZE[kind] ?? ENEMIES[kind].height)
       camera.position.set(0, size * 0.85, size * 2.5 + 1.6)
       camera.lookAt(0, size * 0.45, 0)

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sets": {
+    "city": [
+      {
+        "file": "city-squares.glb",
+        "bytes": 4690704,
+        "sha256": "704aa7fd3954130c25367b701412816830357544073b6d0ab1a6dc8be0ae98c8",
+        "core": true
+      },
+      {
+        "file": "city-street.webp",
+        "bytes": 280380,
+        "sha256": "b5c97cf0f4000db844b5a792f468344f8a49608bf6e6c0ba9d9bec818326fb3c",
+        "core": true
+      }
+    ]
+  }
+}

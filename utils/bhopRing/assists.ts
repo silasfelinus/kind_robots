@@ -27,6 +27,16 @@ export type AssistSpec = {
 
 export const ASSIST_COLOR = '#00b84a'
 
+/** Where each chain of orbs starts, as a share of the ring's radius. */
+const ORB_CHAINS = [0.95, 0.62, 0.3] as const
+const ORBS_PER_CHAIN = 8
+const ORB_GAP = 16
+/** The first orbs climb, so a plain hop reaches the lowest one. */
+const ORB_CLIMB = [3, 8] as const
+export const ORB_HEIGHT = 12
+/** How far above or below an orb still counts. */
+export const ORB_REACH = 4.5
+
 export const ASSISTS: Record<AssistKind, AssistSpec> = {
   pads: {
     kind: 'pads',
@@ -39,10 +49,10 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
   orbs: {
     kind: 'orbs',
     name: 'Jump Orbs',
-    does: 'Touch one in the air to hop again.',
-    tip: 'Keep hop held as you fly through it.',
+    does: 'High chains to bounce along without landing.',
+    tip: 'Hop into the low one, hold hop and steer to the next.',
     glyph: '🔮',
-    pack: 20,
+    pack: ORB_CHAINS.length * ORBS_PER_CHAIN,
   },
   strips: {
     kind: 'strips',
@@ -81,6 +91,8 @@ export type Helper = {
   z: number
   /** Facing the middle. */
   angle: number
+  /** Height of an orb's centre. */
+  y: number
   /** Seconds until it works again. */
   timer: number
   /** Where a door leads. A door without one is an exit. */
@@ -89,15 +101,13 @@ export type Helper = {
 
 export type AssistEvent = 'bounce' | 'orb' | 'boost' | 'freeze' | 'warp'
 
-export const ORB_HEIGHT = 2.5
 export const FREEZE_SECONDS = 3
 const PAD_SPEED = 26
-const ORB_SPEED = 18
 const STRIP_SPEED = 16
 const STRIP_LIFT = 13
 const REACH: Record<AssistKind, number> = {
   pads: 3.6,
-  orbs: 3.4,
+  orbs: 5,
   strips: 4.4,
   flakes: 3.4,
   doors: 3.4,
@@ -129,16 +139,44 @@ export function placeHelpers(
     kind: AssistKind,
     at: { x: number; z: number },
     exit?: Helper['exit'],
+    y = 0,
   ) =>
     world.helpers.push({
       id: world.nextId++,
       kind,
       ...at,
       angle: Math.atan2(-at.x, -at.z),
+      y,
       timer: 0,
       exit,
     })
-  for (const kind of assists)
+  const addOrbs = () => {
+    const length = (ORBS_PER_CHAIN - 1) * ORB_GAP
+    ORB_CHAINS.forEach((share, chain) => {
+      const start = Math.max(world.arena * share, length + 36)
+      const spread = chain ? 20 + start * 0.25 : 14
+      const middle = (random() - 0.5) * spread
+      const phase = random() * Math.PI * 2
+      for (let n = 0; n < ORBS_PER_CHAIN; n++) {
+        const out = start - n * ORB_GAP
+        const across = middle + Math.sin(phase + n * 0.7) * 7
+        add(
+          'orbs',
+          {
+            x: Math.sin(bearing) * out + Math.cos(bearing) * across,
+            z: Math.cos(bearing) * out - Math.sin(bearing) * across,
+          },
+          undefined,
+          ORB_CLIMB[n] ?? ORB_HEIGHT,
+        )
+      }
+    })
+  }
+  for (const kind of assists) {
+    if (kind === 'orbs') {
+      addOrbs()
+      continue
+    }
     for (let n = 0; n < ASSISTS[kind].pack; n++) {
       if (kind === 'doors') {
         const exit = spot(0.3, 0.42)
@@ -146,6 +184,13 @@ export function placeHelpers(
         add(kind, exit)
       } else add(kind, spot(0.15, 0.9))
     }
+  }
+}
+
+/** Enough to arc over the next orb: every bounce peaks at the same height. */
+function orbLift(orb: number, y: number) {
+  const next = Math.min(ORB_HEIGHT, orb + 5)
+  return Math.sqrt(2 * MOVE.gravity * Math.max(2, next + 3.5 - y))
 }
 
 export function stepHelpers(
@@ -168,8 +213,8 @@ export function stepHelpers(
         break
       case 'orbs':
         if (player.grounded || !jump) continue
-        if (Math.abs(player.y + 0.9 - ORB_HEIGHT) > 2.6) continue
-        player.vy = ORB_SPEED
+        if (Math.abs(player.y + 0.9 - helper.y) > ORB_REACH) continue
+        player.vy = Math.max(player.vy, orbLift(helper.y, player.y))
         events.push('orb')
         break
       case 'strips': {

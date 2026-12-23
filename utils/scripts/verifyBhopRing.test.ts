@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { MouseFilter } from '../bhopRing/look'
 import { ASSISTS, ASSIST_KINDS, type AssistKind } from '../bhopRing/assists'
 import {
   ENEMIES,
@@ -241,6 +242,41 @@ for (const kind of ASSIST_KINDS) {
   assert.ok(helped[kind], `${kind} helps`)
   assert.equal(run.step(input({ jump: true })).includes('orb'), false)
 }
+
+for (const speed of [MOVE.groundSpeed, 30, 60]) {
+  const run = inRound([], ['orbs'])
+  const chain = run.world.helpers.slice(0, 8)
+  Object.assign(run.body, { x: chain[0]!.x, z: chain[0]!.z, y: 1, vy: -1 })
+  run.body.grounded = false
+  let bounced = 0
+  for (let tick = 0; tick < 20 / TICK && bounced < chain.length; tick++) {
+    const next = chain[bounced]!
+    const away = Math.hypot(next.x - run.body.x, next.z - run.body.z) || 1
+    run.body.vx = ((next.x - run.body.x) / away) * speed
+    run.body.vz = ((next.z - run.body.z) / away) * speed
+    const events = run.step(input({ forward: 0, jump: true }))
+    assert.ok(!run.body.grounded, `orbs keep you up at ${speed} speed`)
+    bounced += events.filter((event) => event === 'orb').length
+  }
+  assert.equal(bounced, chain.length, `a whole chain works at ${speed} speed`)
+  assert.ok(run.body.y > 6, 'a chain carries you high')
+}
+
+const mouse = new MouseFilter()
+mouse.captured(0)
+assert.equal(mouse.accepts(5, 0, 50), false, 'settles after capture')
+for (const [dx, real] of [
+  [4, true],
+  [-900, false],
+  [6, true],
+  [350, false],
+  [40, true],
+  [110, true],
+  [260, true],
+  [-5, true],
+  [NaN, false],
+] as const)
+  assert.equal(mouse.accepts(dx, 0, 500), real, `mouse movement of ${dx}`)
 
 const picking = inRound(['hound', 'hound', 'hound'])
 Object.assign(picking.body, { x: 0, z: 0 })

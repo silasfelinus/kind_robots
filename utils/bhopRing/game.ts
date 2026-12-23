@@ -1,4 +1,5 @@
 /** Ties a run to the browser: input, the fixed-step loop, picture and sound. */
+import { MouseFilter } from './look'
 import { TICK, speedOf } from './movement'
 import { ASSIST_COLOR } from './assists'
 import { ENEMIES, type EnemyKind } from './enemies'
@@ -47,6 +48,7 @@ export class RingGame {
   private readonly keys = new Set<string>()
   private readonly fingers = new Map<number, { x: number; y: number }>()
   private run: BhopRun | null = null
+  private readonly mouse = new MouseFilter()
   private yaw = 0
   private pitch = 0
   /** Turning the mouse or finger asked for that ticks have not used yet. */
@@ -175,12 +177,16 @@ export class RingGame {
   }
 
   private readonly lockChange = () => {
-    if (document.pointerLockElement !== this.host.canvas) this.letGo()
+    if (document.pointerLockElement === this.host.canvas)
+      this.mouse.captured(performance.now())
+    else this.letGo()
   }
 
   private readonly mouseMove = (event: MouseEvent) => {
     if (!this.live || document.pointerLockElement !== this.host.canvas) return
-    this.look(event.movementX, event.movementY, MOUSE_RADIANS)
+    const { movementX, movementY } = event
+    if (this.mouse.accepts(movementX, movementY, performance.now()))
+      this.look(movementX, movementY, MOUSE_RADIANS)
   }
 
   private look(dx: number, dy: number, scale: number) {

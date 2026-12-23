@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sets": {
+    "zuzu-wasteland": [
+      {
+        "file": "waste-town.glb",
+        "bytes": 7046892,
+        "sha256": "f922a5cdaadeea373a825fdcbdb3ab9214585d8c1c3e6c04d3c1e203294cce01",
+        "core": true
+      },
+      {
+        "file": "waste-light.webp",
+        "bytes": 39140,
+        "sha256": "262215dde6fb75ae5e17844c8c8ed7a8ee38fe05cfa87955215de0dc15266562",
+        "core": true
+      },
+      {
+        "file": "waste-tiles.webp",
+        "bytes": 989708,
+        "sha256": "07829a541185232b66e039f5c6a34afc4ab19db97f1a902e2c9e62973785e9c1",
+        "core": true
+      },
+      {
+        "file": "view-waste.webp",
+        "bytes": 155714,
+        "sha256": "2c2bddc0471687f614a3d8202353f8c4d2c629443e2f35fc24b879192084e5be",
+        "core": true
+      },
+      {
+        "file": "view-lab.webp",
+        "bytes": 358176,
+        "sha256": "dde268de59072031181d43b1e60b23535ce145f93a5889215401a6c0ebaa97dd",
+        "core": true
+      }
+    ]
+  }
+}

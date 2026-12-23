@@ -46,6 +46,7 @@ const HEROINE_SOURCES = {
     skid: [289094],
     hurt: [289095],
     run: [291130],
+    climb: [291150],
   },
   jiwoo: {
     idle: [290098],
@@ -60,6 +61,7 @@ const HEROINE_SOURCES = {
     jump: [290318],
     hurt: [290324],
     run: [291126],
+    landing: [291144],
   },
   hodan: {
     idle: [290338],
@@ -75,6 +77,7 @@ const HEROINE_SOURCES = {
     run: [290433],
     jump: [290373],
     landing: [290375],
+    hurt: [291148],
   },
   nova: {
     idle: [290827],

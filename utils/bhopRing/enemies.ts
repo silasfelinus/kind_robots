@@ -231,7 +231,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     name: 'Storm Cloud',
     threat: 3,
     does: 'Marks a spot ahead of you, then strikes it with lightning.',
-    tip: 'Leave the column of light before it fills.',
+    tip: 'Leave the column of light before it strikes.',
     glyph: '⛈️',
     color: '#4b5563',
     pack: 1,

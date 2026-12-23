@@ -23,6 +23,8 @@ import {
   SphereGeometry,
   WebGLRenderer,
   type Object3D,
+  Mesh,
+  type Material,
 } from 'three'
 import {
   BOLT_STRIKE,
@@ -44,7 +46,7 @@ import {
 } from './models'
 import { GOAL_RADIUS } from './run'
 import type { RingTheme } from './themes'
-import { pushOut, topOf } from './walls'
+import { pushOut, topOf, type Wall } from './walls'
 import { ASSIST_COLOR, isAssistKind, type AssistKind } from './assists'
 
 const CAMERA_BACK = 8

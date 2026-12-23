@@ -38,6 +38,8 @@ jobs:
             await writeFile(`${process.env.OUT}/${id}.${ext}`, buf)
             console.log(id, ext, buf.length)
           }
+          const topq = await (await fetch('https://kindrobots.org/api/art/queue?status=PENDING&pageSize=60', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })).json()
+          await writeFile(`${process.env.OUT}/top.json`, JSON.stringify((topq.data?.jobs ?? []).map((j) => [j.id, j.priority, j.projectSlug, j.updatedAt]), null, 1))
           const jobs = []
           for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
             const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })

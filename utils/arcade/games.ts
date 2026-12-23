@@ -1164,6 +1164,26 @@ export function overrideWebGLSupport(value: boolean | null) {
  */
 export const LINKED_GAMES: ArcadeGameMeta[] = [
   {
+    slug: 'bhop-ring',
+    title: 'Bhop Ring',
+    riffsOn: 'Bunny-hop movement maps',
+    blurb:
+      'Bunny-hop from the edge of a giant ring to the light in the middle, then choose which of three enemies hunts you next. Every pick stays for the whole run.',
+    howTo: [
+      'HOLD SPACE OR A FINGER: HOP',
+      'TURN IN THE AIR TO GAIN SPEED',
+      'REACH THE LIGHT',
+      'PICK YOUR NEXT ENEMY',
+    ],
+    width: 480,
+    height: 270,
+    maxPlausibleScore: 5_000_000,
+    titleArt: '/bhop-ring/title.webp',
+    route: '/play/bhop-ring',
+    accent: '#ffb45c',
+    controls: 'WASD and mouse, or one finger',
+  },
+  {
     slug: 'chessweeper-triple',
     title: 'Chessweeper: Triple Threat',
     riffsOn: 'Chess, Minesweeper and disc-room survival',

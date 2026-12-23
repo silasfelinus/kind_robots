@@ -1,0 +1,45 @@
+---
+contentType: tab
+channelKey: arcade
+tabKey: bhop-ring
+label: Bhop Ring
+title: Bhop Ring
+subtitle: Hop to the middle, then choose what hunts you
+summary: Bunny-hop to the middle of the ring.
+description: A 3D speed game. Start at the edge of a giant ring, build speed with bunny hops and air strafes, and reach the light in the middle. Each time you get there you pick one of three enemies, and it joins every round after that.
+icon: kind-icon:target
+image: /bhop-ring/title.webp
+route: /play/bhop-ring
+sort: 145
+tutorial:
+  title: How to play Bhop Ring
+  image: /bhop-ring/title.webp
+  body: >-
+    Get from the edge of the ring to the light in the middle. Then pick which
+    enemy joins the next round.
+  sections:
+    - key: hop
+      title: 1. Hop
+      body: >-
+        Hold Space, or hold a finger on the screen, to hop again the moment you
+        land. The ground slows you down, so stay off it.
+    - key: strafe
+      title: 2. Gain speed
+      body: >-
+        In the air, turn left while holding A, then turn right while holding D.
+        Smooth turns add speed. Hopping in a straight line does not. Easy
+        strafe in Settings holds A and D for you.
+    - key: draft
+      title: 3. Pick your enemy
+      body: >-
+        Reaching the middle ends the round. Choose one of three enemies. It
+        stays for the rest of the run, so pick ones you can handle together.
+        Higher threat is worth more points.
+    - key: hearts
+      title: 4. Stay alive
+      body: >-
+        You have three hearts, and every fourth round gives one back. The round
+        dial at the top right shows what is behind you.
+---
+
+Hop to the middle of the ring, then choose what hunts you.

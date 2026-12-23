@@ -18,6 +18,7 @@
  * registers only its quest progress, which has no other way across devices.
  */
 import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
+import { BHOP_KEYS } from '../bhopRing/save'
 import { questStorageKey } from '../quests/registry'
 import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 import { SOLO_RUN_SAVE_KEY } from '../checkmateChaos/rogueliteSave'
@@ -39,6 +40,11 @@ export type GameSaveSpec = {
 export const DEFAULT_GAME_SAVE_BYTES = 512 * 1024
 
 const specs: GameSaveSpec[] = [
+  {
+    slug: 'bhop-ring',
+    title: 'Bhop Ring',
+    keys: [...Object.values(BHOP_KEYS), questStorageKey('bhop-ring')],
+  },
   {
     slug: 'checkmate-chaos',
     title: 'Checkmate Chaos',

@@ -37,6 +37,7 @@ export type AchievementSectionKey =
   | 'tarot-studio'
   | 'superfamous'
   | 'checkmate-chaos'
+  | 'bhop-ring'
 
 export type AchievementSection = {
   key: AchievementSectionKey
@@ -90,6 +91,7 @@ export const ACHIEVEMENT_SECTIONS: readonly AchievementSection[] = [
   { key: 'bespoke-abode', label: 'Bespoke Abode', icon: 'kind-icon:home' },
   { key: 'tarot-studio', label: 'Kind Tarot', icon: 'kind-icon:cards' },
   { key: 'superfamous', label: 'Superfamous', icon: 'kind-icon:star' },
+  { key: 'bhop-ring', label: 'Bhop Ring', icon: 'kind-icon:target' },
   { key: 'checkmate-chaos', label: 'Checkmate Chaos', icon: 'kind-icon:cards' },
 ]
 
@@ -185,6 +187,14 @@ const MAIN_GAMES: AchievementGame[] = [
     title: 'Checkmate Chaos',
     section: 'checkmate-chaos',
     route: '/play/checkmate-chaos',
+    arcade: false,
+    main: true,
+  },
+  {
+    key: 'bhop-ring',
+    title: 'Bhop Ring',
+    section: 'bhop-ring',
+    route: '/play/bhop-ring',
     arcade: false,
     main: true,
   },

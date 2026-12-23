@@ -17,6 +17,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'deepheart',
     route: '/play/deepheart',
   },
+  'bhop-ring': {
+    channelKey: 'arcade',
+    tabKey: 'bhop-ring',
+    route: '/play/bhop-ring',
+  },
   superfamous: {
     channelKey: 'arcade',
     tabKey: 'superfamous',

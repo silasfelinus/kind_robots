@@ -4,7 +4,7 @@
   "asset": "odette-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 8,
+  "rows": 9,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -40,10 +40,20 @@
       "sourceFrames": {
         "291126": [0, 31]
       }
+    },
+    "landing": {
+      "first": 95,
+      "count": 10,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [291144],
+      "sourceFrames": {
+        "291144": [0, 9]
+      }
     }
   },
   "review": {
-    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; new run loops (and Hodan climb and skid) from GEN2-HEROINE-RUN-LOOP-2 and GEN2-HODAN-MOTION-2",
+    "note": "2026-12-23 PT Claude t-025 thread: frame review of every pinned clip; adds Odette landing, Priya hurt, Tala climb",
     "omitted": []
   }
 }

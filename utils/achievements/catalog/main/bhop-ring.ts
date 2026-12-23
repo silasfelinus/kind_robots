@@ -1,7 +1,7 @@
 import type { GameAchievementDef } from '../../gameAchievements'
 
 const STYLE =
-  'Original hand-painted game award emblem, bold shapes, desert dusk purples and warm orange light, glowing rim, centred square composition, clean dark background.'
+  'Original hand-painted game award emblem, bold shapes, bright blue and clean white with warm orange light, glowing rim, centred square composition, clean blue background.'
 
 export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
   {
@@ -14,7 +14,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'It starts at the edge.',
     icon: 'kind-icon:target',
     rule: { kind: 'event' },
-    artPrompt: `A small runner landing in a glowing ring of light at the center of a huge desert circle. ${STYLE}`,
+    artPrompt: `A small runner landing in a glowing ring of light at the center of a huge plain white circle. ${STYLE}`,
   },
   {
     game: 'bhop-ring',
@@ -26,7 +26,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'Do not let your feet rest.',
     icon: 'kind-icon:star',
     rule: { kind: 'event' },
-    artPrompt: `A trail of ten glowing footprints skipping across cracked desert ground. ${STYLE}`,
+    artPrompt: `A trail of ten glowing footprints skipping across a plain white floor. ${STYLE}`,
   },
   {
     game: 'bhop-ring',
@@ -50,7 +50,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'Wide, smooth curves.',
     icon: 'kind-icon:lightning',
     rule: { kind: 'event' },
-    artPrompt: `A runner blurred into a streak of lightning circling a dusk arena. ${STYLE}`,
+    artPrompt: `A runner blurred into a streak of lightning circling a white arena. ${STYLE}`,
   },
   {
     game: 'bhop-ring',
@@ -67,10 +67,10 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
   {
     game: 'bhop-ring',
     key: 'untouched',
-    tier: 2,
+    tier: 3,
     label: 'Ghost in the Dust',
     message: 'Ghost in the Dust earned!',
-    tooltip: 'Clear round 6 or later without being hit.',
+    tooltip: 'Clear round 20.',
     subtleHint: 'They cannot hurt what they cannot catch.',
     icon: 'kind-icon:sparkles',
     rule: { kind: 'event' },
@@ -80,13 +80,13 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     game: 'bhop-ring',
     key: 'last-heart',
     tier: 2,
-    label: 'By One Heart',
-    message: 'By One Heart earned!',
-    tooltip: 'Clear round 4 or later with one heart left.',
-    subtleHint: 'Never stop hopping.',
-    icon: 'kind-icon:heart',
+    label: 'The Long Way Round',
+    message: 'The Long Way Round earned!',
+    tooltip: 'Spend 30 seconds or more in round 4 or later, then clear it.',
+    subtleHint: 'Not every trip is a straight line.',
+    icon: 'kind-icon:clock',
     rule: { kind: 'event' },
-    artPrompt: `A single glowing heart lantern carried through a storm of purple orbs. ${STYLE}`,
+    artPrompt: `A tiny runner looping a long glowing trail through a storm of purple orbs. ${STYLE}`,
   },
   {
     game: 'bhop-ring',

@@ -6,17 +6,20 @@ export type RingTheme = {
   floor: string
   line: string
   goal: string
+  /** One flat sky and a bare floor: no gradient, haze, wall or pillars. */
+  plain?: boolean
 }
 
 export const RING_THEMES: readonly RingTheme[] = [
   {
-    id: 'dusk',
-    name: 'Desert dusk',
-    sky: '#2a1748',
-    horizon: '#f08a5d',
-    floor: '#a8664f',
-    line: '#ffd9a0',
-    goal: '#ffe66d',
+    id: 'plain',
+    name: 'White circle',
+    sky: '#2f7df6',
+    horizon: '#2f7df6',
+    floor: '#ffffff',
+    line: '#b9cdea',
+    goal: '#ff7a1a',
+    plain: true,
   },
   {
     id: 'midnight',
@@ -38,5 +41,5 @@ export const RING_THEMES: readonly RingTheme[] = [
   },
 ]
 
-export const ringTheme = (id: string) =>
+export const ringTheme = (id?: string) =>
   RING_THEMES.find((theme) => theme.id === id) ?? RING_THEMES[0]!

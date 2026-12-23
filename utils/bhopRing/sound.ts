@@ -11,7 +11,6 @@ type Tone = {
 
 const TONES: Record<RunEvent | 'pick', readonly Tone[]> = {
   hop: [{ from: 210, to: 330, seconds: 0.07, level: 0.12, shape: 'triangle' }],
-  hit: [{ from: 190, to: 45, seconds: 0.35, level: 0.4, shape: 'sawtooth' }],
   throw: [{ from: 520, to: 260, seconds: 0.14, level: 0.07, shape: 'sine' }],
   slam: [{ from: 95, to: 32, seconds: 0.3, level: 0.3, shape: 'sine' }],
   clear: [523, 659, 784, 1047].map((note, n) => ({

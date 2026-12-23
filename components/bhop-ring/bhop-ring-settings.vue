@@ -51,7 +51,7 @@
           })
         "
       />
-      <span> <strong>Calm camera.</strong> No shaking and no speed zoom. </span>
+      <span> <strong>Calm camera.</strong> No speed zoom. </span>
     </label>
 
     <fieldset class="flex flex-wrap items-center gap-2">

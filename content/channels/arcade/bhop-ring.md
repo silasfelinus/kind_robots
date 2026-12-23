@@ -35,11 +35,11 @@ tutorial:
         Reaching the middle ends the round. Choose one of three enemies. It
         stays for the rest of the run, so pick ones you can handle together.
         Higher threat is worth more points.
-    - key: hearts
+    - key: alive
       title: 4. Stay alive
       body: >-
-        You have three hearts, and every fourth round gives one back. The round
-        dial at the top right shows what is behind you.
+        One hit ends the run. The round dial at the top right shows what is
+        behind you.
 ---
 
 Hop to the middle of the ring, then choose what hunts you.

@@ -16,6 +16,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NormalBlending,
   PerspectiveCamera,
   RepeatWrapping,
   RingGeometry,
@@ -63,7 +64,7 @@ function tileTexture(theme: RingTheme) {
   const paint = canvas.getContext('2d')!
   paint.fillStyle = theme.floor
   paint.fillRect(0, 0, 128, 128)
-  paint.globalAlpha = 0.14
+  paint.globalAlpha = theme.plain ? 0.04 : 0.14
   paint.fillStyle = '#000'
   paint.fillRect(0, 0, 64, 64)
   paint.fillRect(64, 64, 64, 64)
@@ -325,7 +326,6 @@ export type FrameView = {
   world: EnemyWorld
   speed: number
   time: number
-  shake: number
   calm: boolean
 }
 
@@ -379,7 +379,9 @@ export class RingView {
     this.scene.remove(this.ground, this.beacon)
     dispose(this.ground)
     dispose(this.beacon)
-    this.scene.fog = new Fog(theme.horizon, arena * 0.9, arena * 3.2)
+    this.scene.fog = theme.plain
+      ? null
+      : new Fog(theme.horizon, arena * 0.9, arena * 3.2)
     this.buildGround()
     this.buildBeacon()
     this.scene.add(this.ground, this.beacon)
@@ -403,7 +405,9 @@ export class RingView {
     part(
       this.ground,
       new CircleGeometry(arena + 5, 96),
-      new MeshStandardMaterial({ map: tiles, roughness: 0.95 }),
+      theme.plain
+        ? new MeshBasicMaterial({ map: tiles })
+        : new MeshStandardMaterial({ map: tiles, roughness: 0.95 }),
     ).rotation.x = -Math.PI / 2
     const line = new MeshBasicMaterial({
       color: theme.line,
@@ -421,6 +425,7 @@ export class RingView {
       )
       ring.rotation.x = -Math.PI / 2
     }
+    if (theme.plain) return
     part(
       this.ground,
       new CylinderGeometry(arena + 5, arena + 5, 2.4, 96, 1, true),
@@ -454,7 +459,7 @@ export class RingView {
   }
 
   private buildBeacon() {
-    const { goal } = this.theme
+    const { goal, plain } = this.theme
     this.beacon = new Group()
     part(
       this.beacon,
@@ -462,9 +467,9 @@ export class RingView {
       new MeshBasicMaterial({
         color: goal,
         transparent: true,
-        opacity: 0.2,
+        opacity: plain ? 0.4 : 0.2,
         side: DoubleSide,
-        blending: AdditiveBlending,
+        blending: plain ? NormalBlending : AdditiveBlending,
         depthWrite: false,
         fog: false,
       }),
@@ -556,12 +561,7 @@ export class RingView {
       this.camera.fov = this.fov
       this.camera.updateProjectionMatrix()
     }
-    const jolt = calm ? 0 : frame.shake
-    this.camera.position.set(
-      body.x + Math.sin(time * 71) * jolt * 0.25,
-      body.y + EYE_HEIGHT + Math.sin(time * 83) * jolt * 0.25,
-      body.z,
-    )
+    this.camera.position.set(body.x, body.y + EYE_HEIGHT, body.z)
     this.camera.rotation.set(frame.pitch, frame.yaw, 0)
     this.ground.getObjectByName('sky')?.position.set(body.x, 0, body.z)
     this.renderer.render(this.scene, this.camera)

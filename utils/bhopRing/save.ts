@@ -12,7 +12,7 @@ export const BHOP_KEYS = {
 
 export type BhopSettings = {
   sensitivity: number
-  fov: number
+  cameraFov: number
   volume: number
   /** null follows the device: on for touch, off for mouse. */
   easyStrafe: boolean | null
@@ -23,7 +23,7 @@ export type BhopSettings = {
 
 export const DEFAULT_BHOP_SETTINGS: BhopSettings = {
   sensitivity: 1,
-  fov: 95,
+  cameraFov: 75,
   volume: 0.6,
   easyStrafe: null,
   calm: null,
@@ -63,7 +63,7 @@ export function readBhopSettings(value: unknown): BhopSettings {
   const base = DEFAULT_BHOP_SETTINGS
   return {
     sensitivity: within(raw.sensitivity, 0.2, 3, base.sensitivity),
-    fov: within(raw.fov, 70, 115, base.fov),
+    cameraFov: within(raw.cameraFov, 60, 100, base.cameraFov),
     volume: within(raw.volume, 0, 1, base.volume),
     easyStrafe: choice(raw.easyStrafe),
     calm: choice(raw.calm),
@@ -98,12 +98,12 @@ export function clearAwards(
   if (bestChain >= 10) awards.push('ten-hops')
   if (topSpeed >= 20) awards.push('speed-20')
   if (topSpeed >= 30) awards.push('speed-30')
-  if (seconds < 7) awards.push('seven-seconds')
+  if (seconds < 12) awards.push('seven-seconds')
   if (round >= 5) awards.push('round-5')
   if (round >= 10) awards.push('round-10')
   if (round >= 15) awards.push('round-15')
   if (round >= 20) awards.push('untouched')
-  if (round >= 4 && seconds >= 30) awards.push('last-heart')
+  if (round >= 4 && seconds >= 45) awards.push('last-heart')
   if (threatOf(roster) >= 15) awards.push('bad-company')
   if (roster.length >= 4 && new Set(roster).size === 1) awards.push('one-kind')
   return awards

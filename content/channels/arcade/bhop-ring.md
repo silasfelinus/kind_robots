@@ -6,7 +6,7 @@ label: Bhop Ring
 title: Bhop Ring
 subtitle: Hop to the middle, then choose what hunts you
 summary: Bunny-hop to the middle of the ring.
-description: A 3D speed game. Start at the edge of a giant ring, build speed with bunny hops and air strafes, and reach the light in the middle. Each time you get there you pick one of three enemies, and it joins every round after that.
+description: A 3D speed game. Start at the edge of a giant ring, build speed with bunny hops and air strafes, and reach the light in the middle. Each time you get there you pick one of three enemies, and it joins every round after that. After every second round you pick an assist too.
 icon: kind-icon:target
 image: /bhop-ring/title.webp
 route: /play/bhop-ring
@@ -34,9 +34,15 @@ tutorial:
       body: >-
         Reaching the middle ends the round. Choose one of three enemies. It
         stays for the rest of the run, so pick ones you can handle together.
-        Higher threat is worth more points.
+        Higher threat is worth more points. Walls stop you; everything else
+        hurts.
+    - key: assist
+      title: 4. Pick some help
+      body: >-
+        After every second round you also pick an assist, like jump pads, jump
+        orbs or warp doors. Assists stay for the run too. Green things help you.
     - key: alive
-      title: 4. Stay alive
+      title: 5. Stay alive
       body: >-
         One hit ends the run. The round dial at the top right shows what is
         behind you.

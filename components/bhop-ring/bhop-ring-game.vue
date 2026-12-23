@@ -229,7 +229,11 @@
             </li>
             <li>
               When you get there, pick one of three enemies. It joins every
-              round after that.
+              round after that. Walls stop you, everything else hurts.
+            </li>
+            <li>
+              After every second round, pick an assist too, like jump pads or
+              jump orbs. Green things help you.
             </li>
             <li>One hit ends the run.</li>
           </ol>
@@ -244,9 +248,13 @@
     >
       <kr-choice-hand
         class="w-full max-w-4xl"
-        question="Which one hunts you next?"
+        :question="
+          run.phase === 'assist'
+            ? 'Pick some help for the rest of the run'
+            : 'Which one hunts you next?'
+        "
         :choices="choices"
-        :deal-key="`${run.seed}-${round}`"
+        :deal-key="`${run.seed}-${round}-${run.phase}`"
         :animate="!options.calm"
         testid-prefix="bhop-draft"
         @play="(choice) => pick(choice.id)"
@@ -283,6 +291,12 @@ import {
   watch,
 } from 'vue'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
+import {
+  ASSISTS,
+  ASSIST_KINDS,
+  isAssistKind,
+  type AssistKind,
+} from '~/utils/bhopRing/assists'
 import { useArcadeStore } from '~/stores/arcadeStore'
 import { useBhopRingStore } from '~/stores/bhopRingStore'
 import { isAllowedInitials } from '~/utils/arcade/initials'
@@ -294,6 +308,7 @@ import {
 } from '~/utils/bhopRing/enemies'
 import type { GameOptions, Hud, RingGame } from '~/utils/bhopRing/game'
 import { BhopRun, type RunEvent } from '~/utils/bhopRing/run'
+import type { Portraits } from '~/utils/bhopRing/view'
 import { BHOP_GAME } from '~/utils/bhopRing/save'
 
 type Screen = 'title' | 'ready' | 'playing' | 'paused' | 'draft' | 'over'
@@ -309,7 +324,11 @@ const PANELS = [
 
 const props = defineProps<{
   /** Test these enemies: nothing is saved, scored or awarded. */
-  practice?: { roster: EnemyKind[]; round: number } | null
+  practice?: {
+    roster: EnemyKind[]
+    assists: AssistKind[]
+    round: number
+  } | null
 }>()
 
 const store = useBhopRingStore()
@@ -320,7 +339,7 @@ const radar = ref<HTMLCanvasElement | null>(null)
 const screen = ref<Screen>('title')
 const panel = ref<(typeof PANELS)[number]['id']>('how')
 const run = shallowRef<BhopRun | null>(null)
-const portraits = ref<Partial<Record<EnemyKind, string>>>({})
+const portraits = ref<Portraits>({})
 const failure = ref('')
 const touch = ref(false)
 const deviceCalm = ref(false)
@@ -369,7 +388,24 @@ const line = computed(() => {
   if (run.value?.phase !== 'over' || !last) return reached
   return `${reached} ${ENEMIES[last].name} got you. ${ENEMIES[last].tip}`
 })
-const choices = computed<KrHandChoice[]>(() =>
+const assistChoices = computed<KrHandChoice[]>(() =>
+  (run.value?.assistOffers ?? []).map((kind, index) => {
+    const assist = ASSISTS[kind]
+    const owned = run.value!.assists.filter((entry) => entry === kind).length
+    return {
+      id: kind,
+      label: assist.name,
+      chip: 'Assist',
+      hint: assist.does,
+      details: [assist.tip],
+      badge: owned ? `Have ${owned}` : undefined,
+      shortcut: String(index + 1),
+      image: portraits.value[kind] ?? null,
+      icon: assist.glyph,
+    }
+  }),
+)
+const enemyChoices = computed<KrHandChoice[]>(() =>
   (run.value?.offers ?? []).map((kind, index) => {
     const enemy = ENEMIES[kind]
     const owned = run.value!.roster.filter((entry) => entry === kind).length
@@ -387,11 +423,15 @@ const choices = computed<KrHandChoice[]>(() =>
   }),
 )
 
+const choices = computed(() =>
+  run.value?.phase === 'assist' ? assistChoices.value : enemyChoices.value,
+)
+
 function show(next: BhopRun) {
   run.value = next
   submitted.value = false
   game?.load(next)
-  screen.value = next.phase === 'draft' ? 'draft' : 'ready'
+  screen.value = next.phase === 'ready' ? 'ready' : 'draft'
 }
 
 function newRun() {
@@ -399,11 +439,12 @@ function newRun() {
   if (props.practice) {
     show(
       new BhopRun(seed, {
-        version: 1,
+        version: 2,
         seed,
         round: props.practice.round,
         score: 0,
         roster: props.practice.roster,
+        assists: props.practice.assists,
         drafting: false,
       }),
     )
@@ -435,9 +476,15 @@ function showTitle() {
 
 function pick(id: string) {
   const current = run.value
-  if (!current || !isEnemyKind(id) || !current.pick(id)) return
-  store.enemyDrafted(current, id)
+  if (!current) return
+  if (isEnemyKind(id) && current.pick(id)) store.enemyDrafted(current, id)
+  else if (isAssistKind(id) && current.pickAssist(id)) store.keepRun(current)
+  else return
   game?.playPick()
+  if (current.phase === 'assist') {
+    triggerRef(run)
+    return
+  }
   game?.load(current)
   triggerRef(run)
   screen.value = 'ready'
@@ -507,7 +554,7 @@ onMounted(async () => {
   ])
   if (closed || !canvas.value || !radar.value) return
   try {
-    portraits.value = paintPortraits(ENEMY_KINDS)
+    portraits.value = paintPortraits([...ENEMY_KINDS, ...ASSIST_KINDS])
     game = new RingGame({
       canvas: canvas.value,
       radar: radar.value,

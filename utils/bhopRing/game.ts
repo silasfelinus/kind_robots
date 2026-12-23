@@ -1,5 +1,6 @@
 /** Ties a run to the browser: input, the fixed-step loop, picture and sound. */
 import { TICK, speedOf } from './movement'
+import { ASSIST_COLOR } from './assists'
 import { ENEMIES, type EnemyKind } from './enemies'
 import { GOAL_RADIUS, type BhopRun, type RunEvent } from './run'
 import { RingSound } from './sound'
@@ -8,7 +9,7 @@ import { RingView } from './view'
 
 export type GameOptions = {
   sensitivity: number
-  fov: number
+  cameraFov: number
   volume: number
   easyStrafe: boolean
   calm: boolean
@@ -84,7 +85,7 @@ export class RingGame {
 
   applyOptions() {
     const options = this.host.options()
-    this.view.setFov(options.fov)
+    this.view.setFov(options.cameraFov)
     this.sound.setVolume(options.volume)
     if (this.run) this.view.setRound(this.run.arena, ringTheme(options.theme))
   }
@@ -304,7 +305,7 @@ export class RingGame {
     if (!paint) return
     const size = radar.width
     const half = size / 2
-    const scale = half / 45
+    const scale = half / 75
     const sin = Math.sin(this.yaw)
     const cos = Math.cos(this.yaw)
     const dot = (x: number, z: number, width: number, color: string) => {
@@ -328,11 +329,32 @@ export class RingGame {
     paint.beginPath()
     paint.arc(half, half, half, 0, Math.PI * 2)
     paint.fill()
+    paint.save()
+    paint.clip()
+    for (const wall of run.world.walls) {
+      const end = (side: number) => {
+        const dx = wall.x + Math.cos(wall.angle) * wall.half * side - run.body.x
+        const dz = wall.z - Math.sin(wall.angle) * wall.half * side - run.body.z
+        return [
+          half + (dx * cos - dz * sin) * scale,
+          half + (dx * sin + dz * cos) * scale,
+        ] as const
+      }
+      paint.strokeStyle = '#ffffff'
+      paint.lineWidth = 2
+      paint.beginPath()
+      paint.moveTo(...end(-1))
+      paint.lineTo(...end(1))
+      paint.stroke()
+    }
+    for (const helper of run.world.helpers)
+      if (helper.timer === 0) dot(helper.x, helper.z, 3, ASSIST_COLOR)
     dot(0, 0, 7, ringTheme(this.host.options().theme).goal)
     for (const hazard of run.world.hazards)
-      if (hazard.kind !== 'ring') dot(hazard.x, hazard.z, 2, '#ffffff')
+      if (hazard.kind === 'orb' || hazard.kind === 'mine')
+        dot(hazard.x, hazard.z, 2, '#ffffff')
     for (const enemy of run.world.enemies)
-      if (enemy.kind !== 'spinner')
+      if (enemy.kind !== 'spinner' && enemy.kind !== 'gate')
         dot(enemy.x, enemy.z, 5, ENEMIES[enemy.kind as EnemyKind].color)
     paint.fillStyle = '#ffffff'
     paint.beginPath()
@@ -340,5 +362,6 @@ export class RingGame {
     paint.lineTo(half - 5, half + 5)
     paint.lineTo(half + 5, half + 5)
     paint.fill()
+    paint.restore()
   }
 }

@@ -1,0 +1,202 @@
+/**
+ * The help a player can draft after every second round. Like enemies, each
+ * pick stays for the rest of the run. Everything that helps is green.
+ */
+import type { EnemyWorld } from './enemies'
+import { MOVE, TICK, speedOf, type Body } from './movement'
+import type { Random } from './random'
+
+export const ASSIST_KINDS = [
+  'pads',
+  'orbs',
+  'strips',
+  'flakes',
+  'doors',
+] as const
+export type AssistKind = (typeof ASSIST_KINDS)[number]
+
+export type AssistSpec = {
+  kind: AssistKind
+  name: string
+  does: string
+  tip: string
+  glyph: string
+  /** How many arrive with each pick. */
+  pack: number
+}
+
+export const ASSIST_COLOR = '#00b84a'
+
+export const ASSISTS: Record<AssistKind, AssistSpec> = {
+  pads: {
+    kind: 'pads',
+    name: 'Jump Pads',
+    does: 'Land on one to fly high into the air.',
+    tip: 'High enough to clear any wall.',
+    glyph: '🟢',
+    pack: 10,
+  },
+  orbs: {
+    kind: 'orbs',
+    name: 'Jump Orbs',
+    does: 'Touch one in the air to hop again.',
+    tip: 'Keep hop held as you fly through it.',
+    glyph: '🔮',
+    pack: 14,
+  },
+  strips: {
+    kind: 'strips',
+    name: 'Speed Strips',
+    does: 'Arrows that shove you toward the middle.',
+    tip: 'Cross one early and keep the speed.',
+    glyph: '⏩',
+    pack: 8,
+  },
+  flakes: {
+    kind: 'flakes',
+    name: 'Freeze Flakes',
+    does: 'Grab one to freeze every enemy for three seconds.',
+    tip: 'They still hurt to touch while frozen.',
+    glyph: '❄️',
+    pack: 4,
+  },
+  doors: {
+    kind: 'doors',
+    name: 'Warp Doors',
+    does: 'Go in the far door, come out near the middle.',
+    tip: 'You keep all your speed.',
+    glyph: '🚪',
+    pack: 3,
+  },
+}
+
+export const isAssistKind = (value: unknown): value is AssistKind =>
+  typeof value === 'string' &&
+  (ASSIST_KINDS as readonly string[]).includes(value)
+
+export type Helper = {
+  id: number
+  kind: AssistKind
+  x: number
+  z: number
+  /** Facing the middle. */
+  angle: number
+  /** Seconds until it works again. */
+  timer: number
+  /** Where a door leads. A door without one is an exit. */
+  exit?: { x: number; z: number }
+}
+
+export type AssistEvent = 'bounce' | 'orb' | 'boost' | 'freeze' | 'warp'
+
+export const ORB_HEIGHT = 2.5
+export const FREEZE_SECONDS = 3
+const PAD_SPEED = 15
+const ORB_SPEED = 10
+const STRIP_SPEED = 9
+const REACH: Record<AssistKind, number> = {
+  pads: 2.3,
+  orbs: 2.4,
+  strips: 3.2,
+  flakes: 2.4,
+  doors: 2.4,
+}
+const REST: Record<AssistKind, number> = {
+  pads: 0.4,
+  orbs: 2,
+  strips: 1,
+  flakes: 12,
+  doors: 2,
+}
+
+/** Lays the help out on the player's side of the ring. */
+export function placeHelpers(
+  world: EnemyWorld,
+  assists: readonly AssistKind[],
+  random: Random,
+  bearing: number,
+) {
+  const spot = (near: number, far: number) => {
+    const out = world.arena * (near + (far - near) * random())
+    const across = (random() - 0.5) * (24 + out * 0.45)
+    return {
+      x: Math.sin(bearing) * out + Math.cos(bearing) * across,
+      z: Math.cos(bearing) * out - Math.sin(bearing) * across,
+    }
+  }
+  const add = (
+    kind: AssistKind,
+    at: { x: number; z: number },
+    exit?: Helper['exit'],
+  ) =>
+    world.helpers.push({
+      id: world.nextId++,
+      kind,
+      ...at,
+      angle: Math.atan2(-at.x, -at.z),
+      timer: 0,
+      exit,
+    })
+  for (const kind of assists)
+    for (let n = 0; n < ASSISTS[kind].pack; n++) {
+      if (kind === 'doors') {
+        const exit = spot(0.3, 0.42)
+        add(kind, spot(0.65, 0.85), exit)
+        add(kind, exit)
+      } else add(kind, spot(0.15, 0.9))
+    }
+}
+
+export function stepHelpers(
+  world: EnemyWorld,
+  player: Body,
+  jump: boolean,
+): AssistEvent[] {
+  const events: AssistEvent[] = []
+  for (const helper of world.helpers) {
+    helper.timer = Math.max(0, helper.timer - TICK)
+    if (helper.timer > 0) continue
+    const distance = Math.hypot(player.x - helper.x, player.z - helper.z)
+    if (distance > REACH[helper.kind]) continue
+    switch (helper.kind) {
+      case 'pads':
+        if (player.y > 0.35) continue
+        player.vy = PAD_SPEED
+        player.grounded = false
+        events.push('bounce')
+        break
+      case 'orbs':
+        if (player.grounded || !jump) continue
+        if (Math.abs(player.y + 0.9 - ORB_HEIGHT) > 1.9) continue
+        player.vy = ORB_SPEED
+        events.push('orb')
+        break
+      case 'strips': {
+        if (player.y > 1.6) continue
+        player.vx += Math.sin(helper.angle) * STRIP_SPEED
+        player.vz += Math.cos(helper.angle) * STRIP_SPEED
+        const over = MOVE.maxSpeed / speedOf(player)
+        if (over < 1) {
+          player.vx *= over
+          player.vz *= over
+        }
+        events.push('boost')
+        break
+      }
+      case 'flakes':
+        if (player.y > 4) continue
+        world.freeze = FREEZE_SECONDS
+        events.push('freeze')
+        break
+      case 'doors':
+        if (!helper.exit || player.y > 4) continue
+        player.x = helper.exit.x
+        player.z = helper.exit.z
+        world.safe = 0.7
+        events.push('warp')
+        break
+    }
+    helper.timer = REST[helper.kind]
+  }
+  return events
+}

@@ -1,7 +1,16 @@
 /**
- * One run: start at the edge, reach the middle, draft an enemy, repeat. Every
- * enemy you draft stays for the rest of the run, and one hit ends it.
+ * One run: start at the edge, reach the middle, draft an enemy, repeat. After
+ * every second round you draft an assist too. Every pick stays for the rest of
+ * the run, and one hit ends it.
  */
+import {
+  ASSIST_KINDS,
+  isAssistKind,
+  placeHelpers,
+  stepHelpers,
+  type AssistEvent,
+  type AssistKind,
+} from './assists'
 import {
   ENEMIES,
   ENEMY_KINDS,
@@ -15,6 +24,7 @@ import {
 } from './enemies'
 import {
   MOVE,
+  PLAYER_RADIUS,
   TICK,
   containBody,
   newBody,
@@ -24,16 +34,17 @@ import {
   type MoveInput,
 } from './movement'
 import { seededRandom, type Random } from './random'
+import { blockByWalls } from './walls'
 
 export const GOAL_RADIUS = 5
 /** Nothing can hit you while you leave the edge. */
 export const START_SECONDS = 1
 export const EASY_STRAFE_SHARE = 0.75
 export const MAX_ROUND = 999
+export const ASSIST_EVERY = 2
 
-export const arenaRadius = (round: number) => Math.min(150, 80 + round * 5)
-export const parSeconds = (round: number) =>
-  Math.round((arenaRadius(round) / 8) * 10) / 10
+export const arenaRadius = (round: number) => Math.min(340, 180 + round * 10)
+export const parSeconds = (round: number) => Math.round(arenaRadius(round)) / 10
 
 export type RoundResult = {
   round: number
@@ -45,17 +56,19 @@ export type RoundResult = {
 }
 
 export type RunSave = {
-  version: 1
+  version: 2
   seed: number
   round: number
   score: number
   roster: EnemyKind[]
-  /** True when the round is won and the draft is still open. */
-  drafting: boolean
+  assists: AssistKind[]
+  /** Which pick is still open after a cleared round, if any. */
+  drafting: false | 'enemy' | 'assist'
 }
 
-export type RunPhase = 'ready' | 'running' | 'draft' | 'over'
-export type RunEvent = EnemyEvent | 'hop' | 'clear' | 'over'
+export type RunPhase = 'ready' | 'running' | 'draft' | 'assist' | 'over'
+export type RunEvent =
+  EnemyEvent | AssistEvent | 'bump' | 'hop' | 'clear' | 'over'
 
 const mix = (seed: number, round: number, salt: number) =>
   (Math.imul(seed ^ salt, 0x9e3779b1) + Math.imul(round, 0x85ebca6b)) >>> 0
@@ -63,17 +76,24 @@ const mix = (seed: number, round: number, salt: number) =>
 export const threatOf = (roster: readonly EnemyKind[]) =>
   roster.reduce((sum, kind) => sum + ENEMIES[kind].threat, 0)
 
-/** Three different enemies. The nastiest ones wait until round three. */
-export function draftFor(seed: number, round: number): EnemyKind[] {
-  const random = seededRandom(mix(seed, round, 0x51ed))
-  const pool = ENEMY_KINDS.filter(
-    (kind) => round >= 3 || ENEMIES[kind].threat < 3,
-  )
-  const hand: EnemyKind[] = []
+/** Takes three different entries out of a pool. */
+function dealThree<Kind>(random: Random, pool: Kind[]): Kind[] {
+  const hand: Kind[] = []
   while (hand.length < 3)
     hand.push(...pool.splice(Math.floor(random() * pool.length), 1))
   return hand
 }
+
+/** Three different enemies. The nastiest ones wait until round three. */
+export function draftFor(seed: number, round: number): EnemyKind[] {
+  const pool = ENEMY_KINDS.filter(
+    (kind) => round >= 3 || ENEMIES[kind].threat < 3,
+  )
+  return dealThree(seededRandom(mix(seed, round, 0x51ed)), pool)
+}
+
+export const assistsFor = (seed: number, round: number): AssistKind[] =>
+  dealThree(seededRandom(mix(seed, round, 0x3a7b)), [...ASSIST_KINDS])
 
 export function scoreRound(
   round: number,
@@ -98,6 +118,7 @@ export class BhopRun {
   round = 1
   score = 0
   roster: EnemyKind[] = []
+  assists: AssistKind[] = []
   phase: RunPhase = 'ready'
   body: Body = newBody(0, 0)
   startYaw = 0
@@ -118,10 +139,12 @@ export class BhopRun {
       this.round = save.round
       this.score = save.score
       this.roster = [...save.roster]
+      this.assists = [...save.assists]
     }
     this.world = createEnemies([], 1, arenaRadius(1), this.random)
     this.enterRound()
-    if (save?.drafting) this.phase = 'draft'
+    if (save?.drafting)
+      this.phase = save.drafting === 'enemy' ? 'draft' : 'assist'
   }
 
   get arena() {
@@ -130,6 +153,10 @@ export class BhopRun {
 
   get offers() {
     return draftFor(this.seed, this.round)
+  }
+
+  get assistOffers() {
+    return assistsFor(this.seed, this.round)
   }
 
   /** Every round opens at a run, so holding hop from the start works. */
@@ -150,6 +177,7 @@ export class BhopRun {
       this.random,
       bearing,
     )
+    placeHelpers(this.world, this.assists, this.random, bearing)
     this.seconds = 0
     this.chain = 0
     this.bestChain = 0
@@ -178,7 +206,10 @@ export class BhopRun {
     this.grounded = this.body.grounded ? this.grounded + TICK : 0
     if (this.grounded > 0.12) this.chain = 0
 
+    events.push(...stepHelpers(this.world, this.body, input.jump))
     events.push(...stepEnemies(this.world, this.body, input.yaw, this.random))
+    if (blockByWalls(this.world.walls, this.body, PLAYER_RADIUS, this.body.y))
+      events.push('bump')
     containBody(this.body, this.arena + 4)
     this.topSpeed = Math.max(this.topSpeed, speedOf(this.body))
 
@@ -189,7 +220,9 @@ export class BhopRun {
     }
 
     const hit =
-      this.seconds > START_SECONDS ? findHit(this.world, this.body) : null
+      this.seconds > START_SECONDS && this.world.safe === 0
+        ? findHit(this.world, this.body)
+        : null
     if (hit) {
       this.lastHit = hit.kind
       this.phase = 'over'
@@ -217,24 +250,39 @@ export class BhopRun {
     this.phase = 'draft'
   }
 
-  /** Drafts an offered enemy and sets up the next round. */
+  /** Drafts an offered enemy. Every second round an assist comes next. */
   pick(kind: EnemyKind): boolean {
     if (this.phase !== 'draft' || !this.offers.includes(kind)) return false
     this.roster.push(kind)
+    if (this.round % ASSIST_EVERY === 0) this.phase = 'assist'
+    else this.nextRound()
+    return true
+  }
+
+  pickAssist(kind: AssistKind): boolean {
+    if (this.phase !== 'assist' || !this.assistOffers.includes(kind))
+      return false
+    this.assists.push(kind)
+    this.nextRound()
+    return true
+  }
+
+  private nextRound() {
     this.round = Math.min(MAX_ROUND, this.round + 1)
     this.enterRound()
-    return true
   }
 
   save(): RunSave | null {
     if (this.phase === 'over') return null
     return {
-      version: 1,
+      version: 2,
       seed: this.seed,
       round: this.round,
       score: this.score,
       roster: [...this.roster],
-      drafting: this.phase === 'draft',
+      assists: [...this.assists],
+      drafting:
+        this.phase === 'draft' ? 'enemy' : this.phase === 'assist' && 'assist',
     }
   }
 }
@@ -245,27 +293,38 @@ const whole = (value: unknown, low: number, high: number): value is number =>
   value >= low &&
   value <= high
 
-/** Reads a stored run, or null when it is damaged or from another version. */
+/**
+ * Reads a stored run, or null when it is damaged. Runs from before assists
+ * (version 1) carry on without any.
+ */
 export function readRunSave(value: unknown): RunSave | null {
   if (!value || typeof value !== 'object') return null
-  const save = value as Partial<RunSave>
+  const raw = value as Record<string, unknown>
+  const old = raw.version === 1
+  const drafting = old ? raw.drafting === true && 'enemy' : raw.drafting
+  const assists = old ? [] : raw.assists
+  const { seed, round, score, roster } = raw
   if (
-    save.version !== 1 ||
-    !whole(save.seed, 0, 0xffffffff) ||
-    !whole(save.round, 1, MAX_ROUND) ||
-    !whole(save.score, 0, 1_000_000_000) ||
-    typeof save.drafting !== 'boolean' ||
-    !Array.isArray(save.roster) ||
-    !save.roster.every(isEnemyKind) ||
-    save.roster.length !== save.round - 1
+    (!old && raw.version !== 2) ||
+    !whole(seed, 0, 0xffffffff) ||
+    !whole(round, 1, MAX_ROUND) ||
+    !whole(score, 0, 1_000_000_000) ||
+    (drafting !== false && drafting !== 'enemy' && drafting !== 'assist') ||
+    !Array.isArray(roster) ||
+    !roster.every(isEnemyKind) ||
+    roster.length !== (drafting === 'assist' ? round : round - 1) ||
+    !Array.isArray(assists) ||
+    !assists.every(isAssistKind) ||
+    assists.length > Math.floor((round - 1) / ASSIST_EVERY)
   )
     return null
   return {
-    version: 1,
-    seed: save.seed,
-    round: save.round,
-    score: save.score,
-    roster: [...save.roster],
-    drafting: save.drafting,
+    version: 2,
+    seed,
+    round,
+    score,
+    roster: [...roster],
+    assists: [...assists],
+    drafting,
   }
 }

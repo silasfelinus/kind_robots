@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import { ASSISTS, ASSIST_KINDS, type AssistKind } from '../bhopRing/assists'
 import {
   ENEMIES,
   ENEMY_KINDS,
+  GATE_RADII,
   createEnemies,
   findHit,
   stepEnemies,
+  type EnemyKind,
 } from '../bhopRing/enemies'
 import {
   MOVE,
@@ -16,6 +19,7 @@ import {
 } from '../bhopRing/movement'
 import { seededRandom } from '../bhopRing/random'
 import { BhopRun, draftFor, readRunSave, scoreRound } from '../bhopRing/run'
+import { pushOut } from '../bhopRing/walls'
 import { buildBhopReview } from '../bhopRing/review'
 
 const input = (patch: Partial<MoveInput> = {}): MoveInput => ({
@@ -100,11 +104,12 @@ for (const kind of ENEMY_KINDS) {
   const outcome = [false, false]
   for (let seed = 0; seed < 25; seed++) {
     const run = new BhopRun(seed, {
-      version: 1,
+      version: 2,
       seed,
       round: 2,
       score: 0,
       roster: [kind],
+      assists: [],
       drafting: false,
     })
     run.begin()
@@ -115,6 +120,7 @@ for (const kind of ENEMY_KINDS) {
   }
   assert.ok(outcome[0], `${kind} can be beaten by simple hopping`)
 
+  if (kind === 'gate') continue
   const world = createEnemies([kind], 2, 90, seededRandom(3))
   const home = world.enemies[0]!
   const target =
@@ -122,9 +128,11 @@ for (const kind of ENEMY_KINDS) {
   let touched = false
   for (let tick = 0; tick < 60 / TICK && !touched; tick++) {
     stepEnemies(world, target, Math.PI, seededRandom(tick))
-    if (kind === 'magnet' || kind === 'sweeper' || kind === 'minelayer') {
+    if (['magnet', 'sweeper', 'minelayer', 'mason', 'slug'].includes(kind)) {
       const danger =
-        world.hazards.find((entry) => entry.life < 20) ?? world.enemies[0]!
+        world.hazards.find(
+          (entry) => entry.kind === 'mine' && entry.life < 20,
+        ) ?? world.enemies[0]!
       target.x = danger.x
       target.z = danger.z
     }
@@ -133,9 +141,127 @@ for (const kind of ENEMY_KINDS) {
   assert.ok(touched, `${kind} can hurt a player who stands still`)
 }
 
-const doomed = new BhopRun(1, {
+/** A round with these picks, already past the safe first second. */
+const inRound = (roster: EnemyKind[], assists: AssistKind[] = []) => {
+  const run = new BhopRun(5, {
+    version: 2,
+    seed: 5,
+    round: Math.max(3, roster.length + 1),
+    score: 0,
+    roster,
+    assists,
+    drafting: false,
+  })
+  run.begin()
+  return run
+}
+
+const walled = inRound([])
+walled.world.walls.push({
+  id: 900,
+  owner: 0,
+  x: 0,
+  z: 40,
+  angle: 0,
+  half: 8,
+  thick: 0.6,
+  height: 3.2,
+  rise: 1,
+  life: 60,
+})
+Object.assign(walled.body, { x: 0, z: 60, vx: 0, vz: -30 })
+const bumps: string[] = []
+for (let tick = 0; tick < 2 / TICK; tick++)
+  bumps.push(...walled.step(input({ jump: true })))
+assert.ok(walled.body.z > 40, 'a wall stops the player')
+assert.ok(bumps.includes('bump'))
+assert.equal(walled.phase, 'running', 'a wall never ends the run')
+Object.assign(walled.body, { z: 45, y: 5, vy: 3, vz: -30, grounded: false })
+for (let tick = 0; tick < 0.4 / TICK; tick++) walled.step(input())
+assert.ok(walled.body.z < 40, 'a high enough jump clears a wall')
+
+const built = inRound(['mason', 'mason', 'mason'])
+let newest = 0
+let last = -Infinity
+for (let tick = 0; tick < 12 / TICK && built.phase === 'running'; tick++) {
+  if (built.step(bot(built, tick)).includes('build')) {
+    assert.ok(built.seconds - last > 1.2, 'walls never come all at once')
+    last = built.seconds
+    newest++
+  }
+}
+assert.ok(newest > 0, 'the Wall Builder builds')
+
+for (let count = 1; count <= 6; count++) {
+  const { walls } = inRound(Array<EnemyKind>(count).fill('gate')).world
+  for (const radius of GATE_RADII.slice(0, count)) {
+    let open = 0
+    for (let step = 0; step < 720; step++) {
+      const angle = (step / 720) * Math.PI * 2
+      const at = { x: Math.sin(angle) * radius, z: Math.cos(angle) * radius }
+      if (!walls.some((wall) => pushOut(wall, at, 1))) open++
+    }
+    assert.ok(open > 120, `the gate at ${radius} has gaps to go through`)
+  }
+}
+
+for (const kind of ASSIST_KINDS) {
+  const run = inRound(['hound'], [kind])
+  const helper = run.world.helpers.find(
+    (entry) => entry.kind === kind && (kind !== 'doors' || entry.exit),
+  )!
+  assert.equal(
+    run.world.helpers.length,
+    ASSISTS[kind].pack * (kind === 'doors' ? 2 : 1),
+  )
+  Object.assign(run.body, { x: helper.x, z: helper.z, vx: 0, vz: 0 })
+  if (kind === 'orbs')
+    Object.assign(run.body, { y: 1.5, vy: -2, grounded: false })
+  const before = speedOf(run.body)
+  const events = run.step(input({ jump: kind === 'orbs' }))
+  const { body, world } = run
+  const helped = {
+    pads: events.includes('bounce') && body.vy > MOVE.jumpSpeed * 2,
+    orbs: events.includes('orb') && body.vy > MOVE.jumpSpeed,
+    strips: events.includes('boost') && speedOf(body) > before + 5,
+    flakes: events.includes('freeze') && world.freeze > 2,
+    doors:
+      events.includes('warp') &&
+      Math.hypot(body.x, body.z) < Math.hypot(helper.x, helper.z) - 20,
+  }
+  assert.ok(helped[kind], `${kind} helps`)
+  assert.equal(run.step(input({ jump: true })).includes('orb'), false)
+}
+
+const picking = inRound(['hound', 'hound', 'hound'])
+Object.assign(picking.body, { x: 0, z: 0 })
+picking.step(input())
+assert.equal(picking.phase, 'draft')
+assert.ok(picking.pick(picking.offers[0]!))
+assert.equal(picking.phase, 'assist', 'an even round adds an assist pick')
+const halfway = readRunSave(picking.save())!
+const again = new BhopRun(halfway.seed, halfway)
+assert.deepEqual(again.assistOffers, picking.assistOffers)
+assert.equal(new Set(again.assistOffers).size, 3)
+assert.ok(again.pickAssist(again.assistOffers[1]!))
+assert.equal(again.round, 5)
+assert.equal(again.phase, 'ready')
+assert.ok(readRunSave(again.save()))
+
+const oldSave = readRunSave({
   version: 1,
+  seed: 3,
+  round: 3,
+  score: 500,
+  roster: ['hound', 'shy'],
+  drafting: false,
+})
+assert.deepEqual(oldSave?.assists, [], 'older runs can still be continued')
+
+const doomed = new BhopRun(1, {
+  version: 2,
   seed: 1,
+  assists: [],
   round: 5,
   score: 900,
   roster: ['hound', 'hound', 'hound', 'hound'],
@@ -155,9 +281,11 @@ assert.ok(scoreRound(4, ['lobber'], 5, false).total < full.total)
 for (const bad of [
   null,
   {},
-  { ...drafted, version: 2 },
+  { ...drafted, version: 3 },
   { ...drafted, roster: ['dragon'] },
   { ...drafted, round: 4 },
+  { ...drafted, assists: ['pads'] },
+  { ...drafted, drafting: 'assist' },
 ])
   assert.equal(readRunSave(bad), null)
 
@@ -166,6 +294,11 @@ assert.equal(buildBhopReview({ target: 'dragon', note: 'hi' }), null)
 assert.match(
   buildBhopReview({ target: 'hound', note: 'slower' })!.title,
   /Dust Hound/,
+)
+
+assert.match(
+  buildBhopReview({ target: 'pads', note: 'more' })!.title,
+  /Jump Pads/,
 )
 
 console.log('Bhop Ring rules verified.')

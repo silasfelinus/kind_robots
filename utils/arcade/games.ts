@@ -1168,7 +1168,7 @@ export const LINKED_GAMES: ArcadeGameMeta[] = [
     title: 'Bhop Ring',
     riffsOn: 'Bunny-hop movement maps',
     blurb:
-      'Bunny-hop from the edge of a giant ring to the light in the middle, then choose which of three enemies hunts you next. Every pick stays for the whole run.',
+      'Bunny-hop from the edge of a giant ring to the light in the middle, then choose which of three enemies hunts you next. After every second round, pick an assist like jump pads or jump orbs. Every pick stays for the whole run.',
     howTo: [
       'HOLD SPACE OR A FINGER: HOP',
       'TURN IN THE AIR TO GAIN SPEED',

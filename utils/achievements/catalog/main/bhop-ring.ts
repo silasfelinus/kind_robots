@@ -94,7 +94,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     tier: 3,
     label: 'Bad Company',
     message: 'Bad Company earned!',
-    tooltip: 'Clear a round against 15 or more total threat.',
+    tooltip: 'Clear a round with eight or more enemies in your run.',
     subtleHint: 'You chose every one of them.',
     icon: 'kind-icon:flame',
     rule: { kind: 'event' },

@@ -7,6 +7,7 @@ import {
   GATE_RADII,
   createEnemies,
   findHit,
+  setOffBlast,
   stepEnemies,
   type EnemyKind,
 } from '../bhopRing/enemies'
@@ -82,7 +83,6 @@ for (let seed = 0; seed < 200; seed++)
     const hand = draftFor(seed, round)
     assert.equal(new Set(hand).size, 3)
     assert.deepEqual(hand, draftFor(seed, round))
-    if (round < 3) assert.ok(hand.every((kind) => ENEMIES[kind].threat < 3))
   }
 
 const bot = (run: BhopRun, tick: number) => {
@@ -233,6 +233,8 @@ for (const kind of ASSIST_KINDS) {
   Object.assign(run.body, { x: helper.x, z: helper.z, vx: 0, vz: 0 })
   if (kind === 'orbs')
     Object.assign(run.body, { y: 1.5, vy: -2, grounded: false })
+  if (kind === 'rings')
+    Object.assign(run.body, { y: helper.y, vx: 10, grounded: false })
   const before = speedOf(run.body)
   const events = run.step(input({ jump: kind === 'orbs' }))
   const { body, world } = run
@@ -244,6 +246,11 @@ for (const kind of ASSIST_KINDS) {
     doors:
       events.includes('warp') &&
       Math.hypot(body.x, body.z) < Math.hypot(helper.x, helper.z) - 20,
+    shields: events.includes('shield') && world.shields === 1,
+    wings: events.includes('glide') && world.glide > 7,
+    rings: events.includes('boost') && speedOf(body) > before + 10,
+    decoys: events.includes('decoy') && world.decoy !== null,
+    bells: events.includes('blast') && world.blast !== null,
   }
   assert.ok(helped[kind], `${kind} helps`)
   assert.equal(run.step(input({ jump: true })).includes('orb'), false)
@@ -367,6 +374,53 @@ assert.ok(share(['hound']) < fresh * 0.5, 'an enemy in the run is offered less')
 assert.ok(share(['hound', 'hound']) < share(['hound']))
 assert.ok(share(['hound', 'hound']) > 0, 'but it can still come back')
 
+const shielded = inRound(['hound'])
+const touchHound = () => {
+  const { x, z } = shielded.world.enemies[0]!
+  Object.assign(shielded.body, { x, z, y: 0, vx: 0, vz: 0 })
+  return shielded.step(input({ forward: 0 }))
+}
+for (let tick = 0; tick < 1.1 / TICK; tick++) shielded.step(input())
+shielded.world.shields = 1
+assert.ok(touchHound().includes('pop'))
+assert.equal(shielded.phase, 'running', 'a shield takes one hit')
+for (let tick = 0; tick < 1.4 / TICK; tick++) touchHound()
+assert.equal(shielded.phase, 'running', 'there is time to get away')
+for (let tick = 0; tick < 0.3 / TICK; tick++) touchHound()
+assert.equal(shielded.phase, 'over', 'the next hit counts')
+
+const fallTime = (wings: boolean) => {
+  const run = inRound([])
+  Object.assign(run.body, { y: 10, vy: 0, grounded: false })
+  if (wings) run.world.glide = 8
+  let ticks = 0
+  while (!run.body.grounded && ticks++ < 9 / TICK)
+    run.step(input({ jump: true, forward: 0 }))
+  return ticks * TICK
+}
+assert.ok(fallTime(true) > fallTime(false) * 3, 'wings make a fall slow')
+
+const fooled = createEnemies(['hound'], 5, 400, seededRandom(2))
+const far = newBody(0, 390)
+fooled.decoy = { x: 0, z: -200, life: 60 }
+for (let tick = 0; tick < 30 / TICK; tick++)
+  stepEnemies(fooled, far, 0, seededRandom(tick))
+assert.ok(
+  fooled.enemies.every((enemy) => Math.hypot(enemy.x, enemy.z + 200) < 40),
+  'enemies chase a decoy',
+)
+
+const crowd = createEnemies(['hound', 'lobber'], 5, 400, seededRandom(4))
+const [caught] = crowd.enemies
+setOffBlast(crowd, caught!.x + 3, caught!.z)
+const blastAt = { x: caught!.x + 3, z: caught!.z }
+for (let tick = 0; tick < 1 / TICK; tick++)
+  stepEnemies(crowd, far, 0, seededRandom(tick))
+assert.ok(
+  Math.hypot(caught!.x - blastAt.x, caught!.z - blastAt.z) > 40,
+  'a Shock Bell throws enemies back',
+)
+
 const picking = inRound(['hound', 'hound', 'hound'])
 Object.assign(picking.body, { x: 0, z: 0 })
 picking.step(input())
@@ -410,7 +464,11 @@ assert.equal(doomed.save(), null, 'a finished run cannot be continued')
 const full = scoreRound(4, ['shy'], 5, false)
 const easy = scoreRound(4, ['shy'], 5, true)
 assert.ok(easy.total < full.total)
-assert.ok(scoreRound(4, ['lobber'], 5, false).total < full.total)
+assert.equal(
+  scoreRound(4, ['lobber'], 5, false).total,
+  full.total,
+  'every enemy is worth the same',
+)
 
 for (const bad of [
   null,

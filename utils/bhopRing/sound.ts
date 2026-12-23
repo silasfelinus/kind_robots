@@ -314,6 +314,29 @@ export class RingSound {
         rush(2400, 250, 0.6, 0.4, 0.1)
         this.tone({ from: 440, to: 220, seconds: 0.8, level: 0.14, echo: 0.9 })
         break
+      case 'shield':
+        this.mallet(SCALE[1]!, 0.18)
+        this.mallet(SCALE[5]!, 0.18, 0.08)
+        rush(400, 1400, 0.4, 0.15, 0.1)
+        break
+      case 'pop':
+        thump(420, 90, 0.18, 0.45)
+        rush(3200, 700, 0.35, 0.35)
+        break
+      case 'glide':
+        rush(300, 900, 1.2, 0.3, 0.4)
+        this.mallet(SCALE[4]!, 0.14, 0.05)
+        break
+      case 'decoy':
+        this.mallet(SCALE[3]!, 0.2)
+        this.mallet(SCALE[1]!, 0.2, 0.12)
+        break
+      case 'blast':
+        thump(110, 35, 0.8, 0.6)
+        rumble(1200, 100, 0.7, 0.45)
+        this.tone({ from: 523, seconds: 2, level: 0.16, echo: 0.9 })
+        this.tone({ from: 1445, seconds: 1.2, level: 0.05, echo: 0.9 })
+        break
       case 'clear':
         for (const [n, step] of [0, 2, 3, 5, 7].entries())
           this.mallet(SCALE[step]!, 0.24, n * 0.09)

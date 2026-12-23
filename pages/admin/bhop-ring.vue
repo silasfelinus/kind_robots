@@ -81,7 +81,7 @@
           <h3 class="font-black">
             {{ cardFor(kind).name }}
             <span class="badge badge-sm">{{
-              isEnemyKind(kind) ? `Threat ${ENEMIES[kind].threat}` : 'Assist'
+              isEnemyKind(kind) ? 'Enemy' : 'Assist'
             }}</span>
           </h3>
           <p class="text-sm">{{ cardFor(kind).does }}</p>

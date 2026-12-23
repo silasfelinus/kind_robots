@@ -1,6 +1,6 @@
 import { isEnemyKind, type EnemyKind } from './enemies'
 import type { RoundResult } from './run'
-import { MAX_ROUND, threatOf } from './run'
+import { MAX_ROUND } from './run'
 import { RING_THEMES, ringTheme } from './themes'
 
 export const BHOP_GAME = 'bhop-ring'
@@ -107,7 +107,7 @@ export function clearAwards(
   if (round >= 15) awards.push('round-15')
   if (round >= 20) awards.push('untouched')
   if (round >= 4 && seconds >= 45) awards.push('last-heart')
-  if (threatOf(roster) >= 15) awards.push('bad-company')
+  if (roster.length >= 8) awards.push('bad-company')
   if (roster.length >= 4 && new Set(roster).size === 1) awards.push('one-kind')
   return awards
 }

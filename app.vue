@@ -605,7 +605,10 @@ useSeoMeta({
 const appBaseUrl = String(useRuntimeConfig().public.appBaseUrl ?? '')
 const clientOnlyPreview = computed(() => {
   const key = route.meta.ssrLinkPreview
-  return typeof key === 'string' ? gameLinkPreviewMeta(key, appBaseUrl) : null
+  if (typeof key !== 'string') return null
+  // One page can hold more than one show, each with a card of its own.
+  const own = gameLinkPreviewMeta(`${key}-${route.query.show}`, appBaseUrl)
+  return own ?? gameLinkPreviewMeta(key, appBaseUrl)
 })
 useHead(
   computed(() => {

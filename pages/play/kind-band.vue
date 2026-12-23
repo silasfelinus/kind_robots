@@ -64,7 +64,12 @@ onMounted(() => {
 })
 
 useSeoMeta(
-  gameLinkPreviewMeta('kind-band', useRuntimeConfig().public.appBaseUrl) ?? {},
+  gameLinkPreviewMeta(
+    show.value === 'nam' ? 'kind-band-nam' : 'kind-band',
+    useRuntimeConfig().public.appBaseUrl,
+  ) ?? {},
 )
-useHead({ title: 'Kind Band' })
+useHead({
+  title: () => (show.value === 'nam' ? 'Nam Edition' : 'Kind Band'),
+})
 </script>

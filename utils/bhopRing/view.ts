@@ -27,6 +27,8 @@ import {
   type Material,
 } from 'three'
 import {
+  BLAST_REACH,
+  BLAST_SECONDS,
   BOLT_STRIKE,
   ENEMIES,
   type Enemy,
@@ -35,11 +37,15 @@ import {
 } from './enemies'
 import type { Body } from './movement'
 import {
+  buildBlast,
+  buildBubble,
+  buildDecoy,
   buildEnemy,
   buildHazard,
   buildHelper,
   buildRunner,
   buildWall,
+  buildWings,
   dispose,
   part,
   solid,
@@ -115,6 +121,10 @@ export class RingView {
   private ground = new Group()
   private beacon = new Group()
   private readonly runner = buildRunner()
+  private readonly bubble = buildBubble()
+  private readonly wings = buildWings()
+  private readonly decoy = buildDecoy()
+  private readonly wave = buildBlast()
   private readonly shadow: Object3D
   private stride = 0
   private lift = 0
@@ -145,6 +155,10 @@ export class RingView {
       }),
     )
     this.shadow.rotation.x = -Math.PI / 2
+    this.bubble.position.y = 1.1
+    this.wings.position.set(0, 1.45, -0.35)
+    this.runner.add(this.bubble, this.wings)
+    this.scene.add(this.decoy, this.wave)
     this.scene.add(sun, this.runner)
   }
 
@@ -355,7 +369,7 @@ export class RingView {
   }
 
   /** Poses the runner: legs run on the ground and split in the air. */
-  private pose({ body, yaw, speed, time }: FrameView) {
+  private pose({ body, yaw, speed, time, world }: FrameView) {
     const { runner } = this
     const moving = Math.hypot(body.vx, body.vz) > 1
     const facing = moving ? Math.atan2(body.vx, body.vz) : yaw + Math.PI
@@ -369,11 +383,27 @@ export class RingView {
     else this.stride += ((body.vy > 0 ? 0.9 : 0.4) - this.stride) * 0.2
     runner.getObjectByName('legL')!.rotation.x = this.stride
     runner.getObjectByName('legR')!.rotation.x = -this.stride
+    this.bubble.visible = world.shields > 0
+    this.bubble.scale.setScalar(world.shields > 1 ? 1.2 : 1)
+    this.wings.visible = world.glide > 0
+    this.wings.rotation.x = Math.sin(time * 6) * 0.15
+    this.decoy.visible = world.decoy !== null
+    if (world.decoy) {
+      this.decoy.position.set(world.decoy.x, 0, world.decoy.z)
+      this.decoy.rotation.y = time * 5
+      this.decoy.scale.setScalar(2)
+    }
+    this.wave.visible = world.blast !== null
+    if (world.blast) {
+      const grown = 1 - world.blast.life / BLAST_SECONDS
+      this.wave.position.set(world.blast.x, 0.4, world.blast.z)
+      this.wave.scale.setScalar(Math.max(0.1, grown * BLAST_REACH))
+    }
     this.shadow.position.set(body.x, 0.09, body.z)
     this.shadow.scale.setScalar(1 + body.y * 0.1)
   }
 
-  /** Follows behind the runner, coming closer rather than going into a wall. */
+  /** Follows behind the runner. */
   private follow({ body, yaw, pitch }: FrameView) {
     this.lift += (body.y - this.lift) * (body.y > 3 ? 0.25 : 0.12)
     const tilt = Math.max(-1.2, Math.min(0.3, pitch - CAMERA_TILT))
@@ -486,6 +516,8 @@ export class RingView {
     dispose(this.beacon)
     dispose(this.runner)
     dispose(this.shadow)
+    dispose(this.decoy)
+    dispose(this.wave)
     this.renderer.dispose()
   }
 }
@@ -514,6 +546,11 @@ const HELPER_SIZE: Record<AssistKind, number> = {
   strips: 8,
   flakes: 4,
   doors: 7,
+  shields: 5,
+  wings: 6.5,
+  rings: 8,
+  decoys: 5.5,
+  bells: 6.5,
 }
 
 /** Pictures of the real models, for the draft cards and the bestiary. */

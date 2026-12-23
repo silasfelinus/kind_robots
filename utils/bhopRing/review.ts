@@ -16,7 +16,7 @@ export function buildBhopReview(
   const about = isEnemyKind(target)
     ? {
         ...ENEMIES[target],
-        label: `Enemy: ${ENEMIES[target].name} (${target}), threat ${ENEMIES[target].threat}`,
+        label: `Enemy: ${ENEMIES[target].name} (${target})`,
       }
     : isAssistKind(target)
       ? {

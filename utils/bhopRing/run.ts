@@ -5,6 +5,7 @@
  */
 import {
   ASSIST_KINDS,
+  glide,
   isAssistKind,
   placeHelpers,
   stepHelpers,
@@ -12,7 +13,6 @@ import {
   type AssistKind,
 } from './assists'
 import {
-  ENEMIES,
   ENEMY_KINDS,
   createEnemies,
   findHit,
@@ -39,6 +39,8 @@ import { blockByWalls } from './walls'
 export const GOAL_RADIUS = 12
 /** Nothing can hit you while you leave the edge. */
 export const START_SECONDS = 1
+/** Time to get clear after a shield pops. */
+const POP_SECONDS = 1.5
 export const EASY_STRAFE_SHARE = 0.75
 export const MAX_ROUND = 999
 export const ASSIST_EVERY = 2
@@ -69,13 +71,13 @@ export type RunSave = {
 
 export type RunPhase = 'ready' | 'running' | 'draft' | 'assist' | 'over'
 export type RunEvent =
-  EnemyEvent | AssistEvent | 'bump' | 'hop' | 'clear' | 'over'
+  EnemyEvent | AssistEvent | 'pop' | 'bump' | 'hop' | 'clear' | 'over'
 
 const mix = (seed: number, round: number, salt: number) =>
   (Math.imul(seed ^ salt, 0x9e3779b1) + Math.imul(round, 0x85ebca6b)) >>> 0
 
-export const threatOf = (roster: readonly EnemyKind[]) =>
-  roster.reduce((sum, kind) => sum + ENEMIES[kind].threat, 0)
+/** Every enemy is about as dangerous, so each one is worth the same. */
+const POINTS_PER_ENEMY = 80
 
 /** Takes three different entries out of a pool. */
 function dealThree<Kind>(random: Random, pool: Kind[]): Kind[] {
@@ -89,19 +91,14 @@ function dealThree<Kind>(random: Random, pool: Kind[]): Kind[] {
 const offerWeight = (kind: EnemyKind, roster: readonly EnemyKind[]) =>
   1 / (1 + 3 * roster.filter((entry) => entry === kind).length)
 
-/**
- * Three different enemies, mostly ones that are not in the run yet. The
- * nastiest ones wait until round three.
- */
+/** Three different enemies, mostly ones that are not in the run yet. */
 export function draftFor(
   seed: number,
   round: number,
   roster: readonly EnemyKind[] = [],
 ): EnemyKind[] {
   const random = seededRandom(mix(seed, round, 0x51ed))
-  const pool = ENEMY_KINDS.filter(
-    (kind) => round >= 3 || ENEMIES[kind].threat < 3,
-  )
+  const pool = [...ENEMY_KINDS]
   const hand: EnemyKind[] = []
   while (hand.length < 3) {
     const total = pool.reduce((sum, kind) => sum + offerWeight(kind, roster), 0)
@@ -124,7 +121,7 @@ export function scoreRound(
   const share = easyStrafe ? EASY_STRAFE_SHARE : 1
   const points = {
     base: Math.round(150 * round * share),
-    danger: Math.round(40 * threatOf(roster) * share),
+    danger: Math.round(POINTS_PER_ENEMY * roster.length * share),
     speed: Math.round(Math.max(0, parSeconds(round) - seconds) * 25 * share),
   }
   return {
@@ -226,6 +223,7 @@ export class BhopRun {
     this.grounded = this.body.grounded ? this.grounded + TICK : 0
     if (this.grounded > 0.12) this.chain = 0
 
+    glide(this.world, this.body, input.jump)
     events.push(...stepHelpers(this.world, this.body, input.jump))
     events.push(...stepEnemies(this.world, this.body, input.yaw, this.random))
     if (blockByWalls(this.world.walls, this.body, PLAYER_RADIUS, this.body.y)) {
@@ -245,7 +243,11 @@ export class BhopRun {
       this.seconds > START_SECONDS && this.world.safe === 0
         ? findHit(this.world, this.body)
         : null
-    if (hit) {
+    if (hit && this.world.shields > 0) {
+      this.world.shields--
+      this.world.safe = POP_SECONDS
+      events.push('pop')
+    } else if (hit) {
       this.lastHit = hit.kind
       this.phase = 'over'
       events.push('over')

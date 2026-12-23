@@ -34,17 +34,16 @@ tutorial:
       body: >-
         Reaching the middle ends the round. Choose one of three enemies. It
         stays for the rest of the run, so pick ones you can handle together.
-        Higher threat is worth more points. Walls stop you; everything else
-        hurts.
+        They are all about as dangerous. Walls stop you; everything else hurts.
     - key: assist
       title: 4. Pick some help
       body: >-
-        After every second round you also pick an assist, like jump pads, jump
-        orbs or warp doors. Assists stay for the run too. Green things help you.
+        After every second round you also pick an assist, like jump orbs,
+        glide wings or a bubble shield. Assists stay for the run too. Green things help you.
     - key: alive
       title: 5. Stay alive
       body: >-
-        One hit ends the run. The round dial at the top right shows what is
+        One hit ends the run, unless you have a bubble shield. The round dial at the top right shows what is
         behind you.
 ---
 

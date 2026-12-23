@@ -358,6 +358,63 @@ export function buildRunner(): Group {
   return runner
 }
 
+/** See-through, and worn by the runner too. */
+export function buildBubble(): Mesh {
+  return new Mesh(
+    new SphereGeometry(1.5, 24, 16),
+    new MeshBasicMaterial({
+      color: ASSIST_COLOR,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    }),
+  )
+}
+
+export function buildWings(): Group {
+  const wings = new Group()
+  const green = solid(ASSIST_COLOR, 0.35)
+  const white = new MeshBasicMaterial({ color: '#ffffff' })
+  for (const side of [-1, 1]) {
+    for (const [n, length] of [1.5, 1.2, 0.8].entries()) {
+      const feather = new BoxGeometry(length, 0.24, 0.1)
+      const colour = n === 1 ? white : green
+      const y = 0.25 - n * 0.27
+      const placed = part(wings, feather, colour, side * length * 0.55, y, 0)
+      placed.rotation.z = side * 0.3
+    }
+  }
+  return wings
+}
+
+/** The runner's shape, all in green. */
+export function buildDecoy(): Group {
+  const decoy = buildRunner()
+  const green = solid(ASSIST_COLOR, 0.35)
+  decoy.traverse((entry) => {
+    if (!(entry instanceof Mesh)) return
+    ;(entry.material as Material).dispose()
+    entry.material = green
+  })
+  return decoy
+}
+
+/** One metre across, stretched as the shockwave grows. */
+export function buildBlast(): Mesh {
+  const wave = new Mesh(
+    new RingGeometry(0.86, 1, 64),
+    new MeshBasicMaterial({
+      color: ASSIST_COLOR,
+      transparent: true,
+      opacity: 0.6,
+      side: DoubleSide,
+      depthWrite: false,
+    }),
+  )
+  wave.rotation.x = -Math.PI / 2
+  return wave
+}
+
 /** Everything that helps is green with white details. */
 export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
   const group = new Group()
@@ -408,6 +465,50 @@ export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
       part(group, new BoxGeometry(4.3, 4.8, 0.1), glow, 0, 2.4, 0)
       break
     }
+    case 'shields': {
+      const bubble = buildBubble()
+      bubble.position.y = 2.2
+      group.add(bubble)
+      part(group, new CylinderGeometry(1.3, 1.6, 0.4, 24), green, 0, 0.2, 0)
+      part(group, new BoxGeometry(0.4, 1.4, 0.4), white, 0, 2.2, 0)
+      part(group, new BoxGeometry(1.4, 0.4, 0.4), white, 0, 2.2, 0)
+      break
+    }
+    case 'wings': {
+      const wings = buildWings()
+      wings.scale.setScalar(1.9)
+      wings.position.y = 2.2
+      group.add(wings)
+      floorSpot(group, 1.4)
+      break
+    }
+    case 'rings': {
+      const hoop = new Group()
+      hoop.name = 'ball'
+      hoop.position.y = 3
+      part(hoop, new TorusGeometry(2.9, 0.4, 12, 40), green)
+      part(hoop, new TorusGeometry(2.4, 0.12, 8, 40), white)
+      group.add(hoop)
+      floorSpot(group, 1.6)
+      break
+    }
+    case 'decoys': {
+      const double = buildDecoy()
+      double.position.y = 0.5
+      double.scale.setScalar(1.4)
+      group.add(double)
+      part(group, new CylinderGeometry(1.4, 1.7, 0.5, 24), white, 0, 0.25, 0)
+      break
+    }
+    case 'bells':
+      part(group, new CylinderGeometry(0.5, 1.7, 2, 24), green, 0, 2.4, 0)
+      part(group, new SphereGeometry(0.5, 16, 12), green, 0, 3.4, 0)
+      part(group, new CylinderGeometry(1.8, 1.8, 0.25, 24), white, 0, 1.4, 0)
+      part(group, new SphereGeometry(0.4, 14, 10), white, 0, 1.1, 0)
+      for (const x of [-2.2, 2.2])
+        part(group, new BoxGeometry(0.35, 4.4, 0.35), green, x, 2.2, 0)
+      part(group, new BoxGeometry(4.8, 0.35, 0.35), green, 0, 4.3, 0)
+      break
   }
   return group
 }

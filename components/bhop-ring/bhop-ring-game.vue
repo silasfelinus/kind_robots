@@ -237,10 +237,10 @@
               round after that. Walls stop you, everything else hurts.
             </li>
             <li>
-              After every second round, pick an assist too, like jump pads or
-              jump orbs. Green things help you.
+              After every second round, pick an assist too, like jump orbs or a
+              bubble shield. Green things help you.
             </li>
-            <li>One hit ends the run.</li>
+            <li>One hit ends the run, unless you have a bubble shield.</li>
           </ol>
         </div>
       </div>
@@ -423,7 +423,7 @@ const enemyChoices = computed<KrHandChoice[]>(() =>
     return {
       id: kind,
       label: enemy.name,
-      chip: `Threat ${enemy.threat}`,
+      chip: 'Enemy',
       hint: enemy.does,
       details: [enemy.tip],
       badge: owned ? `Have ${owned}` : undefined,

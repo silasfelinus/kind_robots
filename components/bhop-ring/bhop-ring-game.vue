@@ -203,12 +203,17 @@
               class="rounded-2xl border border-base-300 p-2 text-center text-xs"
             >
               <img
-                v-if="portraits[kind]"
+                v-if="met(kind) && portraits[kind]"
                 :src="portraits[kind]"
                 alt=""
                 class="mx-auto h-24 w-full rounded-xl object-cover"
-                :class="met(kind) ? '' : 'brightness-0 opacity-40'"
               />
+              <span
+                v-else
+                class="grid h-24 place-items-center rounded-xl bg-base-300 text-4xl font-black"
+                aria-hidden="true"
+                >?</span
+              >
               <strong class="block text-sm">
                 {{ met(kind) ? ENEMIES[kind].name : 'Not met yet' }}
               </strong>
@@ -250,7 +255,7 @@
         class="w-full max-w-4xl"
         :question="
           run.phase === 'assist'
-            ? 'Pick some help for the rest of the run'
+            ? 'Now pick some help'
             : 'Which one hunts you next?'
         "
         :choices="choices"

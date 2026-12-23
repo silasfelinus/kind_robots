@@ -208,8 +208,10 @@ export class BhopRun {
 
     events.push(...stepHelpers(this.world, this.body, input.jump))
     events.push(...stepEnemies(this.world, this.body, input.yaw, this.random))
-    if (blockByWalls(this.world.walls, this.body, PLAYER_RADIUS, this.body.y))
+    if (blockByWalls(this.world.walls, this.body, PLAYER_RADIUS, this.body.y)) {
+      this.chain = 0
       events.push('bump')
+    }
     containBody(this.body, this.arena + 4)
     this.topSpeed = Math.max(this.topSpeed, speedOf(this.body))
 

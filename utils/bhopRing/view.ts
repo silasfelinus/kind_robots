@@ -251,7 +251,7 @@ export class RingView {
       new MeshBasicMaterial({
         color: goal,
         transparent: true,
-        opacity: plain ? 0.4 : 0.2,
+        opacity: plain ? 0.8 : 0.2,
         side: DoubleSide,
         blending: plain ? NormalBlending : AdditiveBlending,
         depthWrite: false,
@@ -464,6 +464,8 @@ const PORTRAIT_SIZE: Partial<Record<EnemyKind, number>> = {
   hound: 2.4,
   spinner: 3.4,
   gate: 5,
+  mole: 5.4,
+  slug: 3.6,
 }
 
 /** Pictures of the real models, for the draft cards and the bestiary. */

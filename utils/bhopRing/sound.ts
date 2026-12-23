@@ -103,7 +103,7 @@ export class RingSound {
 
   setSpeed(speed: number) {
     if (!this.context || !this.wind || !this.tone) return
-    const rush = Math.max(0, Math.min(1, (speed - 6) / 26))
+    const rush = Math.max(0, Math.min(1, (speed - 10) / 50))
     const now = this.context.currentTime
     this.wind.gain.setTargetAtTime(rush * 0.22, now, 0.1)
     this.tone.frequency.setTargetAtTime(300 + rush * 1400, now, 0.1)

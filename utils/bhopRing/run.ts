@@ -36,15 +36,16 @@ import {
 import { seededRandom, type Random } from './random'
 import { blockByWalls } from './walls'
 
-export const GOAL_RADIUS = 5
+export const GOAL_RADIUS = 12
 /** Nothing can hit you while you leave the edge. */
 export const START_SECONDS = 1
 export const EASY_STRAFE_SHARE = 0.75
 export const MAX_ROUND = 999
 export const ASSIST_EVERY = 2
 
-export const arenaRadius = (round: number) => Math.min(340, 180 + round * 10)
-export const parSeconds = (round: number) => Math.round(arenaRadius(round)) / 10
+export const arenaRadius = (round: number) => Math.min(700, 380 + round * 20)
+export const parSeconds = (round: number) =>
+  Math.round(arenaRadius(round) / 1.6) / 10
 
 export type RoundResult = {
   round: number

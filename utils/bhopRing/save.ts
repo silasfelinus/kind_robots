@@ -96,8 +96,8 @@ export function clearAwards(
   const awards = ['middle']
   const { round, topSpeed, bestChain, seconds } = result
   if (bestChain >= 10) awards.push('ten-hops')
-  if (topSpeed >= 20) awards.push('speed-20')
-  if (topSpeed >= 30) awards.push('speed-30')
+  if (topSpeed >= 35) awards.push('speed-20')
+  if (topSpeed >= 55) awards.push('speed-30')
   if (seconds < 12) awards.push('seven-seconds')
   if (round >= 5) awards.push('round-5')
   if (round >= 10) awards.push('round-10')

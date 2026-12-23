@@ -48,7 +48,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     tip: 'Keep hopping and cut across it. It turns badly.',
     glyph: '🐺',
     color: '#ff6b4a',
-    pack: 2,
+    pack: 3,
     radius: 1.1,
     height: 1.7,
   },
@@ -60,7 +60,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     tip: 'Too tall to hop. Watch its lap and slip behind.',
     glyph: '🛞',
     color: '#ffc24b',
-    pack: 2,
+    pack: 3,
     radius: 2.6,
     height: 5,
   },
@@ -84,7 +84,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     tip: 'Change direction after every throw.',
     glyph: '🏺',
     color: '#c084fc',
-    pack: 2,
+    pack: 3,
     radius: 1.5,
     height: 4,
   },
@@ -108,7 +108,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     tip: 'Mines are low. Hop over them or go around.',
     glyph: '💣',
     color: '#f97fb5',
-    pack: 1,
+    pack: 2,
     radius: 1.3,
     height: 2.5,
   },
@@ -119,7 +119,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     does: 'Rushes you, but only when you look away.',
     tip: 'Glance back at it. Your stare freezes it.',
     glyph: '👻',
-    color: '#e8e6ff',
+    color: '#6d5cff',
     pack: 1,
     radius: 1.2,
     height: 4,
@@ -180,7 +180,7 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     tip: 'Time your hops to land between the puddles.',
     glyph: '🐌',
     color: '#14b8a6',
-    pack: 2,
+    pack: 3,
     radius: 1.5,
     height: 2.4,
   },
@@ -235,11 +235,11 @@ export type EnemyWorld = {
   nextId: number
 }
 
-export const BEAM_LENGTH = 26
-export const MAGNET_REACH = 24
+export const BEAM_LENGTH = 45
+export const MAGNET_REACH = 45
 /** Spinners past this many make the beams faster instead of adding one. */
 const MAX_BEAMS = 2
-const MAX_MINES = 28
+const MAX_MINES = 40
 const MINE_ARM_SECONDS = 0.8
 export const MINE_LIFE = 26
 const MAX_WALLS = 14
@@ -248,7 +248,7 @@ const WALL_LIFE = 8
 const WALL_GAP_SECONDS = 1.3
 const MAX_GOO = 40
 /** One ring wall per Gatekeeper; more than this many turn faster instead. */
-export const GATE_RADII = [34, 52, 70] as const
+export const GATE_RADII = [55, 85, 115] as const
 const GATE_PIECES = 12
 export const MOLE_WARN_SECONDS = 0.75
 const MOLE_UP_SECONDS = 0.6
@@ -389,11 +389,11 @@ function turnGate(world: EnemyWorld, gate: Enemy, turn: number) {
 function raiseWall(world: EnemyWorld, mason: Enemy, player: Body) {
   const speed = Math.hypot(player.vx, player.vz)
   if (speed < 3) return false
-  const ahead = Math.max(14, speed * 1.3)
+  const ahead = Math.max(20, speed * 1.3)
   const x = player.x + (player.vx / speed) * ahead
   const z = player.z + (player.vz / speed) * ahead
   const built = world.walls.filter((wall) => wall.life !== Infinity)
-  if (built.length >= MAX_WALLS || Math.hypot(x, z) < 16) return false
+  if (built.length >= MAX_WALLS || Math.hypot(x, z) < 30) return false
   if (built.some((wall) => wall.life > WALL_LIFE - WALL_GAP_SECONDS))
     return false
   world.walls.push({
@@ -402,7 +402,7 @@ function raiseWall(world: EnemyWorld, mason: Enemy, player: Body) {
     x,
     z,
     angle: Math.atan2(player.vx, player.vz),
-    half: 8,
+    half: 12,
     thick: 0.6,
     height: 3.2,
     rise: 0,
@@ -456,14 +456,14 @@ const WALKERS: ReadonlySet<EnemyKind> = new Set(['hound', 'shy', 'stomper'])
 function landInGoo(world: EnemyWorld, player: Body) {
   if (!player.grounded) return false
   const speed = Math.hypot(player.vx, player.vz)
-  if (speed <= 5) return false
+  if (speed <= 7) return false
   const stuck = world.hazards.some(
     (entry) =>
       entry.kind === 'goo' &&
       Math.hypot(player.x - entry.x, player.z - entry.z) < entry.radius,
   )
   if (!stuck) return false
-  const keep = Math.max(5, speed * 0.5) / speed
+  const keep = Math.max(7, speed * 0.5) / speed
   player.vx *= keep
   player.vz *= keep
   return true
@@ -474,7 +474,7 @@ function stepMole(mole: Enemy, player: Body, pace: number) {
   if (mole.dig === 'under') {
     const dx = player.x + player.vx * MOLE_WARN_SECONDS - mole.x
     const dz = player.z + player.vz * MOLE_WARN_SECONDS - mole.z
-    steer(mole, dx, dz, 26 * pace, 5)
+    steer(mole, dx, dz, 46 * pace, 5)
     if (mole.timer > 0 || Math.hypot(dx, dz) > 3) return false
     mole.dig = 'warn'
     mole.timer = MOLE_WARN_SECONDS
@@ -513,10 +513,10 @@ export function stepEnemies(
 
     switch (enemy.kind) {
       case 'hound':
-        steer(enemy, dx, dz, 10.5 * pace, 1.6)
+        steer(enemy, dx, dz, 18 * pace, 1.8)
         break
       case 'sweeper': {
-        enemy.angle += ((enemy.spin * 15 * pace) / enemy.track) * TICK
+        enemy.angle += ((enemy.spin * 28 * pace) / enemy.track) * TICK
         enemy.x = Math.sin(enemy.angle) * enemy.track
         enemy.z = Math.cos(enemy.angle) * enemy.track
         break
@@ -526,9 +526,9 @@ export function stepEnemies(
         break
       case 'lobber': {
         enemy.angle = Math.atan2(dx, dz)
-        if (enemy.timer > 0 || distance > 80) break
+        if (enemy.timer > 0 || distance > 140) break
         enemy.timer = 2.6 / pace
-        const speed = 17 * pace
+        const speed = 32 * pace
         const lead = Math.min(1.6, distance / speed)
         const aimX = dx + player.vx * lead * 0.8
         const aimZ = dz + player.vz * lead * 0.8
@@ -547,7 +547,7 @@ export function stepEnemies(
         break
       }
       case 'stomper':
-        steer(enemy, dx, dz, 3.2 * pace, 1.2)
+        steer(enemy, dx, dz, 5 * pace, 1.2)
         if (enemy.timer > 0) break
         enemy.timer = 3.4 / pace
         addHazard(world, {
@@ -575,8 +575,8 @@ export function stepEnemies(
         enemy.track = world.arena * (0.18 + random() * 0.55)
         addHazard(world, {
           kind: 'mine',
-          x: enemy.x + (random() - 0.5) * 14,
-          z: enemy.z + (random() - 0.5) * 14,
+          x: enemy.x + (random() - 0.5) * 30,
+          z: enemy.z + (random() - 0.5) * 30,
           vx: 0,
           vz: 0,
           radius: 0.95,
@@ -590,12 +590,12 @@ export function stepEnemies(
         if (enemy.frozen) {
           enemy.vx = 0
           enemy.vz = 0
-        } else steer(enemy, dx, dz, 20 * pace, 4)
+        } else steer(enemy, dx, dz, 34 * pace, 4)
         break
       case 'magnet':
         enemy.angle += TICK
         if (distance < MAGNET_REACH) {
-          const pull = 30 * (1 - distance / MAGNET_REACH) * TICK
+          const pull = 55 * (1 - distance / MAGNET_REACH) * TICK
           player.vx -= (dx / distance) * pull
           player.vz -= (dz / distance) * pull
         }
@@ -624,11 +624,11 @@ export function stepEnemies(
         if (puddles.length >= MAX_GOO) break
         addHazard(world, {
           kind: 'goo',
-          x: enemy.x + (random() - 0.5) * 26,
-          z: enemy.z + (random() - 0.5) * 26,
+          x: enemy.x + (random() - 0.5) * 40,
+          z: enemy.z + (random() - 0.5) * 40,
           vx: 0,
           vz: 0,
-          radius: 3 + random() * 2.5,
+          radius: 4.5 + random() * 3,
           height: 0,
           life: 16,
         })
@@ -648,7 +648,7 @@ export function stepEnemies(
 
   for (const hazard of world.hazards) {
     hazard.life -= TICK
-    if (hazard.kind === 'ring') hazard.radius += 17 * TICK
+    if (hazard.kind === 'ring') hazard.radius += 28 * TICK
     hazard.x += hazard.vx * TICK
     hazard.z += hazard.vz * TICK
     if (

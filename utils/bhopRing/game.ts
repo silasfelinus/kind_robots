@@ -305,7 +305,7 @@ export class RingGame {
     if (!paint) return
     const size = radar.width
     const half = size / 2
-    const scale = half / 75
+    const scale = half / 130
     const sin = Math.sin(this.yaw)
     const cos = Math.cos(this.yaw)
     const dot = (x: number, z: number, width: number, color: string) => {

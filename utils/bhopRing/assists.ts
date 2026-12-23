@@ -34,7 +34,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Land on one to fly high into the air.',
     tip: 'High enough to clear any wall.',
     glyph: '🟢',
-    pack: 10,
+    pack: 16,
   },
   orbs: {
     kind: 'orbs',
@@ -42,15 +42,15 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Touch one in the air to hop again.',
     tip: 'Keep hop held as you fly through it.',
     glyph: '🔮',
-    pack: 14,
+    pack: 20,
   },
   strips: {
     kind: 'strips',
     name: 'Speed Strips',
-    does: 'Arrows that shove you toward the middle.',
+    does: 'Shoves you up and toward the middle.',
     tip: 'Cross one early and keep the speed.',
     glyph: '⏩',
-    pack: 8,
+    pack: 12,
   },
   flakes: {
     kind: 'flakes',
@@ -58,7 +58,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Grab one to freeze every enemy for three seconds.',
     tip: 'They still hurt to touch while frozen.',
     glyph: '❄️',
-    pack: 4,
+    pack: 6,
   },
   doors: {
     kind: 'doors',
@@ -66,7 +66,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Go in the far door, come out near the middle.',
     tip: 'You keep all your speed.',
     glyph: '🚪',
-    pack: 3,
+    pack: 4,
   },
 }
 
@@ -91,15 +91,16 @@ export type AssistEvent = 'bounce' | 'orb' | 'boost' | 'freeze' | 'warp'
 
 export const ORB_HEIGHT = 2.5
 export const FREEZE_SECONDS = 3
-const PAD_SPEED = 15
-const ORB_SPEED = 10
-const STRIP_SPEED = 9
+const PAD_SPEED = 26
+const ORB_SPEED = 18
+const STRIP_SPEED = 16
+const STRIP_LIFT = 13
 const REACH: Record<AssistKind, number> = {
-  pads: 2.3,
-  orbs: 2.4,
-  strips: 3.2,
-  flakes: 2.4,
-  doors: 2.4,
+  pads: 3.6,
+  orbs: 3.4,
+  strips: 4.4,
+  flakes: 3.4,
+  doors: 3.4,
 }
 const REST: Record<AssistKind, number> = {
   pads: 0.4,
@@ -118,7 +119,7 @@ export function placeHelpers(
 ) {
   const spot = (near: number, far: number) => {
     const out = world.arena * (near + (far - near) * random())
-    const across = (random() - 0.5) * (24 + out * 0.45)
+    const across = (random() - 0.5) * (30 + out * 0.4)
     return {
       x: Math.sin(bearing) * out + Math.cos(bearing) * across,
       z: Math.cos(bearing) * out - Math.sin(bearing) * across,
@@ -167,7 +168,7 @@ export function stepHelpers(
         break
       case 'orbs':
         if (player.grounded || !jump) continue
-        if (Math.abs(player.y + 0.9 - ORB_HEIGHT) > 1.9) continue
+        if (Math.abs(player.y + 0.9 - ORB_HEIGHT) > 2.6) continue
         player.vy = ORB_SPEED
         events.push('orb')
         break
@@ -180,16 +181,18 @@ export function stepHelpers(
           player.vx *= over
           player.vz *= over
         }
+        player.vy = Math.max(player.vy, STRIP_LIFT)
+        player.grounded = false
         events.push('boost')
         break
       }
       case 'flakes':
-        if (player.y > 4) continue
+        if (player.y > 6) continue
         world.freeze = FREEZE_SECONDS
         events.push('freeze')
         break
       case 'doors':
-        if (!helper.exit || player.y > 4) continue
+        if (!helper.exit || player.y > 6) continue
         player.x = helper.exit.x
         player.z = helper.exit.z
         world.safe = 0.7

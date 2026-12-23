@@ -19,23 +19,23 @@ export const COMPANION_NAMES: Record<CompanionSlug, string> = {
   sabrina: 'Sabrina Casanova',
 }
 
-/** Colors taken from each sister's canonical portrait brief. */
+/** Colors taken from each sister's full-body design (Conductor's CHARACTER-FOUNDRY.md). */
 export const COMPANION_DEFAULTS: Record<CompanionSlug, PlayerAppearance> = {
-  // Warm olive skin, raven-black waves, violet and teal storyteller jacket.
+  // Warm golden skin, black curls, purple jumpsuit with teal trim.
   serendipity: {
     body: 'default',
-    skin: '#b08560',
+    skin: '#f8a860',
     hair: '#1d1a24',
-    outfit: '#6b3fa0',
-    gloves: '#2f8f8c',
+    outfit: '#5f3577',
+    gloves: '#3b9898',
   },
-  // Warm olive skin, platinum-white waves, burgundy velvet, black satin.
+  // Light freckled skin, red bouffant, burgundy jumpsuit and long gloves.
   sabrina: {
     body: 'default',
-    skin: '#b08560',
-    hair: '#e8e4dc',
-    outfit: '#6e1f2e',
-    gloves: '#1b1418',
+    skin: '#edb48c',
+    hair: '#b5451f',
+    outfit: '#7b212d',
+    gloves: '#781f2c',
   },
 }
 

@@ -7,7 +7,7 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 
 const out = process.env.OUT ?? 'test-results/plumber-motion'
 await mkdir(out, { recursive: true })
-const heroes = ['hodan', 'jiwoo', 'odette', 'marisol', 'tala']
+const heroes = ['odette', 'priya', 'tala']
 const fixture = await bundleCabinetFixture({ realArcadeStore: true })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const report = {}
@@ -72,7 +72,7 @@ try {
           const mine = draws.filter((d) => d.name === `${hero}-motion.webp`)
           const png = await page.locator('#cabinet canvas').first().screenshot()
           await writeFile(`${out}/${width}-${hero}-${label}.webp`, await sharp(png).resize({ width: Math.min(720, width) }).webp({ quality: 82 }).toBuffer())
-          shots[label] = { draws: mine.length, frames: [...new Set(mine.map((d) => d.frame))].slice(0, 12) }
+          shots[label] = { draws: mine.length, frames: [...new Set(mine.map((d) => d.frame))].slice(0, 40) }
         }
         await state('idle', () => page.waitForTimeout(700))
         await state('run', async () => {
@@ -89,6 +89,28 @@ try {
           await page.keyboard.up('Space')
         })
         await page.waitForTimeout(900)
+        await state('land', async () => {
+          await page.keyboard.down('Space'); await page.waitForTimeout(220)
+          await page.keyboard.up('Space'); await page.waitForTimeout(1300)
+        })
+        await state('climb', async () => {
+          await page.evaluate(() => {
+            const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
+            const draw = game.drawHeroFigure
+            game.__draw = draw
+            game.drawHeroFigure = function (...args) {
+              const was = this.climbing
+              this.climbing = true
+              this.climbStride += 1
+              try { return draw.apply(this, args) } finally { this.climbing = was }
+            }
+          })
+          await page.waitForTimeout(700)
+          await page.evaluate(() => {
+            const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
+            game.drawHeroFigure = game.__draw
+          })
+        })
         await state('hurt', async () => {
           await page.evaluate(() => { window.__plumbers.filter((e) => !e.demo).at(-1).game.hurtAge = 0 })
           await page.waitForTimeout(150)

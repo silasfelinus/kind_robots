@@ -96,7 +96,7 @@ try {
         assert.equal(
           (result.stdout.match(/installed sha256=/g) ?? []).length,
           batch === 'lamplight'
-            ? 2
+            ? 3
             : ['laundry', 'clock-spire', 'bazaar', 'reservoir'].includes(batch)
               ? 4
               : 5,

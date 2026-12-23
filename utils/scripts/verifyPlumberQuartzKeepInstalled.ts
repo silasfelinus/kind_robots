@@ -112,7 +112,7 @@ assert.equal(
         : courseKeepers
           ? 4
           : batch === 'lamplight'
-            ? 2
+            ? 3
             : [
                   'laundry',
                   'clock-spire',

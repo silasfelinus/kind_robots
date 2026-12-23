@@ -274,19 +274,23 @@ export const LAMPLIGHT_DELIVERY_CANDIDATES = {
     job: 82099,
     image: 288397,
   },
+  // Redraw r2 (Conductor t-089): the first flume, job 82100 image 288398,
+  // was rejected for painted plank bridges at the play line.
   lamplightFlume: {
     path: `${ROOT}/props/lamplight-flume.webp`,
-    job: 82100,
-    image: 288398,
+    job: 84518,
+    image: 291152,
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// Lamplight Rapids keepers after agent visual review (Conductor t-089,
-// 2026-12-19 PT). The flume backdrop was rejected: its painted foreground
-// bridges sit at the play line, so sky-1 keeps its World 2 plate.
+// Lamplight Rapids keepers after agent visual review (Conductor t-089).
+// Gantry and culvert passed on 2026-12-19 PT. The first flume backdrop
+// was rejected (painted bridges at the play line); its redraw passed on
+// 2026-12-23 PT. Without the flume, sky-1 draws its code gradient sky.
 export const LAMPLIGHT_KEEPERS = {
   lamplightGantry: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightGantry,
   lamplightCulvert: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightCulvert,
+  lamplightFlume: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightFlume,
 } as const satisfies Record<string, PlumberKeeper>
 
 // Rendered Parade Street candidates, not yet visually reviewed or installed.

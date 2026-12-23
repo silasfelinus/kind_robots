@@ -1,6 +1,7 @@
 import { AQUARIUM_EXPERIENCE } from './games/aquarium'
 import { ARCADE_EXPERIENCE } from './games/arcade'
 import { BESPOKE_ABODE_EXPERIENCE } from './games/bespokeAbode'
+import { BHOP_RING_EXPERIENCE } from './games/bhopRing'
 import { CHECKMATE_CHAOS_EXPERIENCE } from './games/checkmateChaos'
 import { CHESSWEEPER_EXPERIENCE } from './games/chessweeper'
 import { COMET_CITY_ACADEMY_EXPERIENCE } from './games/cometCityAcademy'
@@ -54,6 +55,7 @@ export const GAME_EXPERIENCES: readonly GameExperience[] = [
   AQUARIUM_EXPERIENCE,
   HOPEFUL_HUES_EXPERIENCE,
   BESPOKE_ABODE_EXPERIENCE,
+  BHOP_RING_EXPERIENCE,
   SHIFTING_DESKS_EXPERIENCE,
   SLIDING_TILE_GALLERY_EXPERIENCE,
   ARCADE_EXPERIENCE,

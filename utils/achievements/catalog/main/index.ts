@@ -6,6 +6,7 @@
 // listed in utils/scripts/mainGameAchievementRatchet.json until it gets there.
 
 import type { GameAchievementDef } from '../../gameAchievements'
+import { BHOP_RING_ACHIEVEMENTS } from './bhop-ring'
 import { CHECKMATE_CHAOS_ACHIEVEMENTS } from './checkmate-chaos'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from './bespoke-abode'
 import { COMET_CITY_ACADEMY_ACHIEVEMENTS } from './comet-city-academy'
@@ -50,4 +51,5 @@ export const MAIN_GAME_ACHIEVEMENT_DEFS: GameAchievementDef[] = [
   ...DEEPHEART_ACHIEVEMENTS,
   ...BESPOKE_ABODE_ACHIEVEMENTS,
   ...SUPERFAMOUS_ACHIEVEMENTS,
+  ...BHOP_RING_ACHIEVEMENTS,
 ]

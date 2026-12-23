@@ -107,7 +107,9 @@ export class RingView {
   private beacon = new Group()
   private readonly runner = buildRunner()
   private readonly shadow: Object3D
+  private stride = 0
   private lift = 0
+  private distance = CAMERA_BACK
   private fov = 75
   private baseFov = 75
   private arena = 0
@@ -208,6 +210,15 @@ export class RingView {
       )
       ring.rotation.x = -Math.PI / 2
     }
+    const edge = part(
+      this.ground,
+      new RingGeometry(arena + 3.5, arena + 5, 128),
+      new MeshBasicMaterial({ color: theme.goal }),
+      0,
+      0.05,
+      0,
+    )
+    edge.rotation.x = -Math.PI / 2
     if (theme.plain) return
     part(
       this.ground,
@@ -291,12 +302,14 @@ export class RingView {
     mover.rotation.y = enemy.angle
     if (enemy.kind === 'sweeper') {
       mover.rotation.y = enemy.angle + (enemy.spin * Math.PI) / 2
+      mover.getObjectByName('wheel')!.rotation.x = time * 6
     } else if (enemy.kind === 'hound') {
       mover.position.y = Math.abs(Math.sin(time * 11 + enemy.id)) * 0.35
     } else if (enemy.kind === 'stomper') {
       const lift = Math.max(0, Math.min(1, 1.1 - enemy.timer))
       mover.position.y = lift * 2.6
     } else if (enemy.kind === 'shy') {
+      mover.getObjectByName('hands')!.visible = enemy.frozen
       mover.position.y = enemy.frozen ? 0 : 0.4
     } else if (enemy.kind === 'mole') {
       const mole = mover.getObjectByName('mole')!
@@ -319,8 +332,8 @@ export class RingView {
     return mover
   }
 
-  /** Turns the runner the way it is going and leans it into turns. */
-  private pose({ body, yaw, speed }: FrameView) {
+  /** Poses the runner: legs run on the ground and split in the air. */
+  private pose({ body, yaw, speed, time }: FrameView) {
     const { runner } = this
     const moving = Math.hypot(body.vx, body.vz) > 1
     const facing = moving ? Math.atan2(body.vx, body.vz) : yaw + Math.PI
@@ -330,6 +343,10 @@ export class RingView {
     runner.rotation.z += (-turning * 0.6 - runner.rotation.z) * 0.15
     runner.rotation.x = Math.min(0.4, speed * 0.008)
     runner.position.set(body.x, body.y, body.z)
+    if (body.grounded) this.stride = Math.sin(time * 14) * (speed > 1 ? 0.8 : 0)
+    else this.stride += ((body.vy > 0 ? 0.9 : 0.4) - this.stride) * 0.2
+    runner.getObjectByName('legL')!.rotation.x = this.stride
+    runner.getObjectByName('legR')!.rotation.x = -this.stride
     this.shadow.position.set(body.x, 0.09, body.z)
     this.shadow.scale.setScalar(1 + body.y * 0.1)
   }
@@ -354,6 +371,9 @@ export class RingView {
       distance = Math.max(1.5, step - 0.5)
       break
     }
+    // Ease in and out, so a wall behind the runner never snaps the view.
+    this.distance += (distance - this.distance) * 0.15
+    distance = this.distance
     this.camera.position.set(
       body.x + backX * distance,
       Math.max(0.4, height - Math.sin(tilt) * distance),
@@ -400,6 +420,8 @@ export class RingView {
       const mover = this.keep(helper.id, () => buildHelper(helper))
       mover.position.set(helper.x, 0, helper.z)
       mover.rotation.y = helper.angle
+      const ball = mover.getObjectByName('ball')
+      if (ball) ball.position.y = helper.y
       mover.scale.setScalar(helper.timer > 0 ? 0.6 : 1)
     }
     for (const [id, mover] of this.movers) {
@@ -451,7 +473,7 @@ const PORTRAIT_SIZE: Partial<Record<EnemyKind, number>> = {
 
 const HELPER_SIZE: Record<AssistKind, number> = {
   pads: 6,
-  orbs: 5,
+  orbs: 6.5,
   strips: 8,
   flakes: 4,
   doors: 7,

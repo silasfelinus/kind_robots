@@ -14,6 +14,7 @@ import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
 import { parseByteRange } from '~/server/utils/byteRange'
 import prisma from '~/server/utils/prisma'
 import { isPublicDeepheartArt } from '~/utils/deepheart/renderedArt'
+import { TAKE_FOLDER } from '~/utils/kindBand/nam/takes'
 import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
 import { isPublishedSuperfamousArt } from '~/server/utils/superfamousPublishedArt'
 import {
@@ -176,12 +177,18 @@ async function decide(
  */
 const LORA_TRAINING_PREFIX = '/images/lora/'
 
+/* The owner's own voice, recorded for Kind Band: admin-only for the same reason. */
+const VOICE_TAKES_PREFIX = `/images/${TAKE_FOLDER}/`
+
 async function gateArtImageFile(
   event: Parameters<typeof getMediaViewerAccessContext>[0],
   fileName: string,
   servedPath: string,
 ): Promise<ArtImageFileGate> {
-  if (servedPath.startsWith(LORA_TRAINING_PREFIX)) {
+  if (
+    servedPath.startsWith(LORA_TRAINING_PREFIX) ||
+    servedPath.startsWith(VOICE_TAKES_PREFIX)
+  ) {
     return decide(event, null)
   }
 

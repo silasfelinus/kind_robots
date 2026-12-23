@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useBhopRingStore } from '~/stores/bhopRingStore'
+import { isAssistKind } from '~/utils/bhopRing/assists'
 import { isEnemyKind } from '~/utils/bhopRing/enemies'
 
 const MAX_TEST_PICKS = 20
@@ -34,15 +35,20 @@ const store = useBhopRingStore()
 const route = useRoute()
 const game = ref<{ openHelp: () => void } | null>(null)
 
-const testKey = computed(() => `${route.query.test ?? ''}:${route.query.round}`)
+const testKey = computed(() =>
+  [route.query.test, route.query.assists, route.query.round].join(':'),
+)
 const practice = computed(() => {
-  const roster = String(route.query.test ?? '')
-    .split(',')
+  const listed = (value: unknown) => String(value ?? '').split(',')
+  const roster = listed(route.query.test)
     .filter(isEnemyKind)
     .slice(0, MAX_TEST_PICKS)
-  if (!roster.length) return null
+  const assists = listed(route.query.assists)
+    .filter(isAssistKind)
+    .slice(0, MAX_TEST_PICKS)
+  if (!roster.length && !assists.length) return null
   const round = Math.trunc(Number(route.query.round)) || roster.length + 1
-  return { roster, round: Math.min(99, Math.max(1, round)) }
+  return { roster, assists, round: Math.min(99, Math.max(1, round)) }
 })
 
 useHead({ title: 'Bhop Ring · Kind Robots' })

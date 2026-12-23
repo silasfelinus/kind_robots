@@ -22,20 +22,20 @@
       <section class="rounded-2xl border border-base-300 bg-base-200 p-3">
         <h2 class="text-lg font-black">Build a test round</h2>
         <p class="text-sm">
-          Add enemies below, pick a round and play it. Test rounds are never
-          saved or scored.
+          Add enemies and assists below, pick a round and play it. Test rounds
+          are never saved or scored.
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <span v-if="!picks.length" class="text-sm">No enemies added.</span>
+          <span v-if="!picks.length" class="text-sm">Nothing added.</span>
           <button
             v-for="(kind, index) in picks"
             :key="index"
             type="button"
             class="btn btn-xs"
-            :aria-label="`Remove ${ENEMIES[kind].name}`"
+            :aria-label="`Remove ${cardFor(kind).name}`"
             @click="picks.splice(index, 1)"
           >
-            {{ ENEMIES[kind].glyph }} {{ ENEMIES[kind].name }} ✕
+            {{ cardFor(kind).glyph }} {{ cardFor(kind).name }} ✕
           </button>
           <label class="ml-auto flex items-center gap-2 text-sm font-bold">
             Round
@@ -65,10 +65,10 @@
 
       <section
         class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        aria-label="Enemies"
+        aria-label="Enemies and assists"
       >
         <article
-          v-for="kind in ENEMY_KINDS"
+          v-for="kind in CARDS"
           :key="kind"
           class="flex flex-col gap-2 rounded-2xl border border-base-300 bg-base-200 p-3"
         >
@@ -79,13 +79,13 @@
             class="h-44 w-full rounded-xl object-cover"
           />
           <h3 class="font-black">
-            {{ ENEMIES[kind].name }}
-            <span class="badge badge-sm"
-              >Threat {{ ENEMIES[kind].threat }}</span
-            >
+            {{ cardFor(kind).name }}
+            <span class="badge badge-sm">{{
+              isEnemyKind(kind) ? `Threat ${ENEMIES[kind].threat}` : 'Assist'
+            }}</span>
           </h3>
-          <p class="text-sm">{{ ENEMIES[kind].does }}</p>
-          <p class="text-sm">{{ ENEMIES[kind].tip }}</p>
+          <p class="text-sm">{{ cardFor(kind).does }}</p>
+          <p class="text-sm">{{ cardFor(kind).tip }}</p>
           <button
             type="button"
             class="btn btn-sm"
@@ -109,21 +109,31 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useBhopRingStore } from '~/stores/bhopRingStore'
-import { ENEMIES, ENEMY_KINDS, type EnemyKind } from '~/utils/bhopRing/enemies'
+import { ASSISTS, ASSIST_KINDS, isAssistKind } from '~/utils/bhopRing/assists'
+import { ENEMIES, ENEMY_KINDS, isEnemyKind } from '~/utils/bhopRing/enemies'
+import type { CardKind, Portraits } from '~/utils/bhopRing/view'
+
+const CARDS: readonly CardKind[] = [...ENEMY_KINDS, ...ASSIST_KINDS]
+const cardFor = (kind: CardKind) =>
+  isEnemyKind(kind) ? ENEMIES[kind] : ASSISTS[kind]
 
 const store = useBhopRingStore()
-const picks = ref<EnemyKind[]>([])
+const picks = ref<CardKind[]>([])
 const round = ref(5)
-const portraits = ref<Partial<Record<EnemyKind, string>>>({})
+const portraits = ref<Portraits>({})
 const testLink = computed(() => ({
   path: '/play/bhop-ring',
-  query: { test: picks.value.join(','), round: String(round.value || 1) },
+  query: {
+    test: picks.value.filter(isEnemyKind).join(','),
+    assists: picks.value.filter(isAssistKind).join(','),
+    round: String(round.value || 1),
+  },
 }))
 
 onMounted(async () => {
   try {
     const { paintPortraits } = await import('~/utils/bhopRing/view')
-    portraits.value = paintPortraits(ENEMY_KINDS)
+    portraits.value = paintPortraits(CARDS)
   } catch {
     portraits.value = {}
   }

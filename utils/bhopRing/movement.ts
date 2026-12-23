@@ -3,7 +3,6 @@
  * fixed-step, so the same inputs always give the same run.
  */
 export const TICK = 1 / 120
-export const EYE_HEIGHT = 1.6
 export const PLAYER_RADIUS = 0.45
 
 export const MOVE = {

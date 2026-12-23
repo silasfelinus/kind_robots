@@ -14,6 +14,7 @@ import { beatTime } from '../hero/tempo'
 import type { Rect, SettingsView, UiButton } from '../ui/layout'
 import {
   actPicture,
+  albumCover,
   newsPicture,
   newsSheet,
   programmeCover,
@@ -814,7 +815,8 @@ function drawTitle(c: Ctx, input: NamPaint) {
   y += size * 0.8
   const main = buttons.find((button) => button.kind === 'primary')
   const foot = main ? main.y - unit * 1.8 : height - unit * 8
-  if (foot - y > unit * 2)
+  // The wide painting hangs its triangle just here, so it needs no rule.
+  if (foot - y > unit * 2 && (tall || !painting))
     rule(c, cx, y, Math.min(width * 0.7, unit * 26), unit)
   outlined(
     c,
@@ -904,28 +906,28 @@ function drawProgramme(c: Ctx, input: NamPaint) {
     { color: GOLD, width: room },
   )
   y += unit * 1.1
-  y += paragraph(
-    c,
+  const blurb =
     movement?.song.blurb ??
-      'From the first polite ting to the last cannon, with everything he remembers in between.',
-    d.x + pad,
-    y,
-    unit * 1.02,
-    room,
-    { color: SOFT, lines: poster ? 6 : 4 },
-  )
-  if (movement && y + unit * 1.6 < d.y + d.h)
-    say(
-      c,
-      `${movement.song.credit} · ${clockOf(beatTime(movement.song.tempo, movement.song.beats))}`,
-      d.x + pad,
-      d.y + d.h - pad,
-      unit * 0.86,
-      {
-        color: SOFT,
-        width: room,
-      },
-    )
+    'From the first polite ting to the last cannon, with everything he remembers in between.'
+  // Beside a poster the words are narrow, so they shrink before they spill.
+  let print = unit * 1.02
+  for (; print > unit * 0.84; print *= 0.95) {
+    c.font = `400 ${print}px ${TEXT}`
+    if (y + wrap(c, blurb, room).length * print * 1.36 < d.y + d.h) break
+  }
+  y += paragraph(c, blurb, d.x + pad, y, print, room, {
+    color: SOFT,
+    lines: poster ? 6 : 4,
+  })
+  if (movement) {
+    const { credit, tempo, beats } = movement.song
+    const line = `${credit} · ${clockOf(beatTime(tempo, beats))}`
+    c.font = `400 ${unit * 0.86}px ${TEXT}`
+    const rows = Math.min(2, wrap(c, line, room).length)
+    const top = d.y + d.h - pad * 0.5 - rows * unit * 1.17
+    if (y < top)
+      paragraph(c, line, d.x + pad, top, unit * 0.86, room, { lines: 2 })
+  }
 }
 
 const clockOf = (seconds: number) => {
@@ -985,13 +987,23 @@ function drawAlbum(c: Ctx, input: NamPaint) {
   const r = tall
     ? Math.min(d.h * 0.48, d.w * 0.2)
     : Math.min(d.w * 0.4, (d.h - words) * 0.48)
-  drawDisc(
-    c,
-    tall ? d.x + r : d.x + d.w / 2,
-    tall ? d.y + d.h / 2 : d.y + r,
-    r,
-    input.still ? 0 : album.time * 1.9,
-  )
+  const cx = tall ? d.x + r : d.x + d.w / 2
+  const cy = tall ? d.y + d.h / 2 : d.y + r
+  const turn = input.still ? 0 : album.time * 1.9
+  const cover = albumCover()
+  if (cover) {
+    // The disc stands a third of the way out of its sleeve.
+    const side = r * 1.51
+    drawDisc(c, cx - r + side * 0.85, cy, side * 0.47, turn)
+    drawCover(
+      c,
+      cover,
+      { x: cx - r, y: cy - side / 2, w: side, h: side },
+      unit * 0.2,
+      1,
+      'rgba(242,192,99,0.55)',
+    )
+  } else drawDisc(c, cx, cy, r, turn)
   const left = tall ? d.x + r * 2 + unit * 1.2 : d.x
   const width = d.x + d.w - left
   let y = tall ? d.y + d.h / 2 - unit * 2.4 : d.y + d.h - words + unit * 0.8

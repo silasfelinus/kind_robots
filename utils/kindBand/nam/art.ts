@@ -3,7 +3,26 @@
 import { picture } from '../ui/covers'
 
 /** Kept renders of Conductor's kind-band/art/NAM-ROUND ledgers. */
-const PAINTED = new Set<string>([])
+const PAINTED = new Set<string>([
+  'title-wide',
+  'title-tall',
+  'act-1',
+  'act-2',
+  'act-3',
+  'act-4',
+  'act-5',
+  'act-6',
+  'programme-cover',
+  'programme-spread',
+  'album',
+  'papers/sheet',
+  'papers/stars-0',
+  'papers/stars-1',
+  'papers/stars-2',
+  'papers/stars-3',
+  'papers/stars-4',
+  'papers/stars-5',
+])
 
 const painted = (name: string) =>
   PAINTED.has(name) ? picture(`nam/${name}`) : null

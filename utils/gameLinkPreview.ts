@@ -109,6 +109,14 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
       'Play lead triangle, cowbell or spoons for a packed opera house. Free in your browser.',
     image: '/kind-band/link-preview.webp',
   },
+  // `?show=nam` on the same page.
+  'kind-band-nam': {
+    title: 'Triangle Hero: Nam Edition | Kind Robots',
+    description:
+      'One night at Carnegie Hall. Some of it in 1968. Play the triangle through six famous pieces, free in your browser.',
+    image: '/kind-band/nam/link-preview.webp',
+    path: '/play/kind-band?show=nam',
+  },
   'zuzu-ghost-trail': {
     title: 'Zuzu Ghost Trail | Kind Robots',
     description:

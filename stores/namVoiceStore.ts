@@ -231,6 +231,7 @@ export const useNamVoiceStore = defineStore('namVoiceStore', () => {
 
   async function send(id: string, sound: Blob) {
     saving.value = { ...saving.value, [id]: true }
+    error.value = ''
     unsent.value = { ...unsent.value, [id]: sound }
     const form = new FormData()
     form.append('line', id)

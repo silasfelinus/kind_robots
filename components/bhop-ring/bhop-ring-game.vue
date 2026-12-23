@@ -357,6 +357,7 @@ const hud = ref<Hud>({
   seconds: 0,
   chain: 0,
   toMiddle: 0,
+  blocked: 0,
 })
 let game: RingGame | null = null
 let closed = false
@@ -387,7 +388,12 @@ const line = computed(() => {
     return props.practice
       ? 'Test round. Nothing is saved or scored.'
       : 'Reach the middle. Then choose what hunts you.'
-  if (screen.value === 'paused') return `Round ${round.value}`
+  if (screen.value === 'paused') {
+    const { blocked } = hud.value
+    return blocked
+      ? `Round ${round.value}. Ignored ${blocked} false mouse jumps.`
+      : `Round ${round.value}`
+  }
   const last = run.value?.lastHit
   const reached = `Round ${round.value}, ${score.value.toLocaleString()} points.`
   if (run.value?.phase !== 'over' || !last) return reached

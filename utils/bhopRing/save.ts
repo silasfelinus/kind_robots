@@ -14,6 +14,7 @@ export type BhopSettings = {
   sensitivity: number
   cameraFov: number
   volume: number
+  music: number
   /** null follows the device: on for touch, off for mouse. */
   easyStrafe: boolean | null
   /** null follows the device's reduced-motion setting. */
@@ -25,6 +26,7 @@ export const DEFAULT_BHOP_SETTINGS: BhopSettings = {
   sensitivity: 1,
   cameraFov: 75,
   volume: 0.6,
+  music: 0.4,
   easyStrafe: null,
   calm: null,
   theme: RING_THEMES[0]!.id,
@@ -65,6 +67,7 @@ export function readBhopSettings(value: unknown): BhopSettings {
     sensitivity: within(raw.sensitivity, 0.2, 3, base.sensitivity),
     cameraFov: within(raw.cameraFov, 60, 100, base.cameraFov),
     volume: within(raw.volume, 0, 1, base.volume),
+    music: within(raw.music, 0, 1, base.music),
     easyStrafe: choice(raw.easyStrafe),
     calm: choice(raw.calm),
     theme: ringTheme(raw.theme).id,

@@ -85,12 +85,31 @@ function dealThree<Kind>(random: Random, pool: Kind[]): Kind[] {
   return hand
 }
 
-/** Three different enemies. The nastiest ones wait until round three. */
-export function draftFor(seed: number, round: number): EnemyKind[] {
+/** How likely an enemy is to be offered: a quarter after one pick, and so on. */
+const offerWeight = (kind: EnemyKind, roster: readonly EnemyKind[]) =>
+  1 / (1 + 3 * roster.filter((entry) => entry === kind).length)
+
+/**
+ * Three different enemies, mostly ones that are not in the run yet. The
+ * nastiest ones wait until round three.
+ */
+export function draftFor(
+  seed: number,
+  round: number,
+  roster: readonly EnemyKind[] = [],
+): EnemyKind[] {
+  const random = seededRandom(mix(seed, round, 0x51ed))
   const pool = ENEMY_KINDS.filter(
     (kind) => round >= 3 || ENEMIES[kind].threat < 3,
   )
-  return dealThree(seededRandom(mix(seed, round, 0x51ed)), pool)
+  const hand: EnemyKind[] = []
+  while (hand.length < 3) {
+    const total = pool.reduce((sum, kind) => sum + offerWeight(kind, roster), 0)
+    let left = random() * total
+    const at = pool.findIndex((kind) => (left -= offerWeight(kind, roster)) < 0)
+    hand.push(...pool.splice(Math.max(0, at), 1))
+  }
+  return hand
 }
 
 export const assistsFor = (seed: number, round: number): AssistKind[] =>
@@ -153,7 +172,7 @@ export class BhopRun {
   }
 
   get offers() {
-    return draftFor(this.seed, this.round)
+    return draftFor(this.seed, this.round, this.roster)
   }
 
   get assistOffers() {

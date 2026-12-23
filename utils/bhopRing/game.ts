@@ -1,5 +1,5 @@
 /** Ties a run to the browser: input, the fixed-step loop, picture and sound. */
-import { MouseFilter } from './look'
+import { FINGER_JUMP, MouseFilter, limitTurn } from './look'
 import { TICK, speedOf } from './movement'
 import { ASSIST_COLOR } from './assists'
 import { ENEMIES, type EnemyKind } from './enemies'
@@ -12,6 +12,7 @@ export type GameOptions = {
   sensitivity: number
   cameraFov: number
   volume: number
+  music: number
   easyStrafe: boolean
   calm: boolean
   theme: string
@@ -22,6 +23,8 @@ export type Hud = {
   seconds: number
   chain: number
   toMiddle: number
+  /** False mouse jumps ignored so far. */
+  blocked: number
 }
 
 export type GameHost = {
@@ -88,7 +91,7 @@ export class RingGame {
   applyOptions() {
     const options = this.host.options()
     this.view.setFov(options.cameraFov)
-    this.sound.setVolume(options.volume)
+    this.sound.setVolume(options.volume, options.music)
     if (this.run) this.view.setRound(this.run.arena, ringTheme(options.theme))
   }
 
@@ -118,7 +121,8 @@ export class RingGame {
     this.keys.clear()
     this.fingers.clear()
     this.mouseJump = false
-    this.sound.setSpeed(0)
+    this.pendingTurn = 0
+    this.report()
     if (document.pointerLockElement === this.host.canvas)
       document.exitPointerLock()
   }
@@ -146,9 +150,16 @@ export class RingGame {
 
   private lock() {
     // Refused right after Escape; keys and arrow turning still work then.
-    const asked = this.host.canvas.requestPointerLock() as
-      Promise<void> | undefined
-    asked?.catch(() => {})
+    const { canvas } = this.host
+    const capture = (options?: { unadjustedMovement: boolean }) =>
+      canvas.requestPointerLock(options) as Promise<void> | undefined
+    // Raw mouse input avoids most false jumps, where Chromium offers it.
+    if ('userAgentData' in navigator)
+      capture({ unadjustedMovement: true })?.catch((error: unknown) => {
+        if ((error as Error)?.name === 'NotSupportedError')
+          capture()?.catch(() => {})
+      })
+    else capture()?.catch(() => {})
   }
 
   private get live() {
@@ -185,8 +196,13 @@ export class RingGame {
   private readonly mouseMove = (event: MouseEvent) => {
     if (!this.live || document.pointerLockElement !== this.host.canvas) return
     const { movementX, movementY } = event
-    if (this.mouse.accepts(movementX, movementY, performance.now()))
-      this.look(movementX, movementY, MOUSE_RADIANS)
+    const { sensitivity } = this.host.options()
+    const steady = this.mouse.accepts(
+      movementX * sensitivity,
+      movementY * sensitivity,
+      performance.now(),
+    )
+    if (steady) this.look(movementX, movementY, MOUSE_RADIANS)
   }
 
   private look(dx: number, dy: number, scale: number) {
@@ -212,11 +228,12 @@ export class RingGame {
   private readonly pointerMove = (event: PointerEvent) => {
     const finger = this.fingers.get(event.pointerId)
     if (!finger || !this.live) return
-    this.look(
-      event.clientX - finger.x,
-      (event.clientY - finger.y) * 0.4,
-      TOUCH_RADIANS,
-    )
+    const dx = event.clientX - finger.x
+    const dy = event.clientY - finger.y
+    // Only the first finger steers, so a second one can hop.
+    const [steering] = this.fingers.keys()
+    if (event.pointerId === steering && Math.hypot(dx, dy) < FINGER_JUMP)
+      this.look(dx, dy * 0.4, TOUCH_RADIANS)
     finger.x = event.clientX
     finger.y = event.clientY
   }
@@ -244,14 +261,18 @@ export class RingGame {
       this.spare += elapsed
       const ticks = Math.floor(this.spare / TICK)
       this.spare -= ticks * TICK
-      const share = ticks ? this.pendingTurn / ticks : 0
-      if (ticks) this.pendingTurn = 0
+      let share = 0
+      if (ticks) {
+        const { now, waiting } = limitTurn(this.pendingTurn, ticks * TICK)
+        share = now / ticks
+        this.pendingTurn = waiting
+      }
       for (let n = 0; n < ticks && run.phase === 'running'; n++)
         this.tick(run, share)
     }
 
     const speed = this.live ? speedOf(run.body) : 0
-    this.sound.setSpeed(speed)
+    this.sound.update(speed, this.live)
     this.view.render({
       body: run.body,
       yaw: this.yaw,
@@ -300,6 +321,7 @@ export class RingGame {
       seconds: run.seconds,
       chain: run.chain,
       toMiddle: Math.max(0, Math.hypot(run.body.x, run.body.z) - GOAL_RADIUS),
+      blocked: this.mouse.blocked,
     })
     this.paintRadar(run)
   }

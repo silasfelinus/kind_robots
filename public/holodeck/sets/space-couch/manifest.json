@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "sets": {
+    "space-couch": [
+      {
+        "file": "space-couch-couch.webp",
+        "bytes": 255342,
+        "sha256": "5a9bc7f57ec8419b43b23518d6858226e115ef8220802cc450f48b1f592828e3",
+        "core": true
+      },
+      {
+        "file": "space-couch-light.webp",
+        "bytes": 41324,
+        "sha256": "66b47bfb9ed55ac98fd05ea72a3f03dcc14881115e82ad79a52846c086c68f8c",
+        "core": true
+      },
+      {
+        "file": "space-couch-oak.webp",
+        "bytes": 29270,
+        "sha256": "f004f82d515a9d5dcd5967f1db51466ab713bb693f9edb57c4e03031279da202",
+        "core": true
+      },
+      {
+        "file": "space-couch-paper.webp",
+        "bytes": 84636,
+        "sha256": "af3658e0bfa9f8de6f7e7914317aeeab3f5e1a013dad27dd69da5c9673b5f2a4",
+        "core": true
+      },
+      {
+        "file": "space-couch-things.webp",
+        "bytes": 375354,
+        "sha256": "15f16d96696994d3d9bed451a00215f25882df7e2197aca6087e2d02f2995f0c",
+        "core": true
+      },
+      {
+        "file": "space-couch.glb",
+        "bytes": 3158032,
+        "sha256": "fa3c80dec50e3147a2f8738c06cea6916281cc5fe854336c6825a8c3ac071030",
+        "core": true
+      }
+    ]
+  }
+}

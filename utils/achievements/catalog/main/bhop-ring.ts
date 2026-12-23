@@ -122,7 +122,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'Meet everybody.',
     icon: 'kind-icon:book',
     rule: { kind: 'event' },
-    artPrompt: `A crowd of twelve bright monsters posing together for a group photo on a white floor. ${STYLE}`,
+    artPrompt: `A crowd of bright monsters posing together for a group photo on a white floor. ${STYLE}`,
   },
   {
     game: 'bhop-ring',

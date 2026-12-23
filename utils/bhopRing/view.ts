@@ -23,8 +23,16 @@ import {
   SphereGeometry,
   WebGLRenderer,
   type Object3D,
+  Mesh,
+  type Material,
 } from 'three'
-import { ENEMIES, type Enemy, type EnemyKind, type EnemyWorld } from './enemies'
+import {
+  BOLT_STRIKE,
+  ENEMIES,
+  type Enemy,
+  type EnemyKind,
+  type EnemyWorld,
+} from './enemies'
 import type { Body } from './movement'
 import {
   buildEnemy,
@@ -38,13 +46,14 @@ import {
 } from './models'
 import { GOAL_RADIUS } from './run'
 import type { RingTheme } from './themes'
-import { pushOut, topOf } from './walls'
+import { pushOut, topOf, type Wall } from './walls'
 import { ASSIST_COLOR, isAssistKind, type AssistKind } from './assists'
 
 const CAMERA_BACK = 8
 const CAMERA_LOOK = 2.1
 /** The camera looks a little down on the runner. */
 const CAMERA_TILT = 0.24
+const STORM_HEIGHT = 30
 const RADIANS = Math.PI / 180
 
 function gradientTexture(theme: RingTheme) {
@@ -109,7 +118,6 @@ export class RingView {
   private readonly shadow: Object3D
   private stride = 0
   private lift = 0
-  private distance = CAMERA_BACK
   private fov = 75
   private baseFov = 75
   private arena = 0
@@ -309,7 +317,7 @@ export class RingView {
       const lift = Math.max(0, Math.min(1, 1.1 - enemy.timer))
       mover.position.y = lift * 2.6
     } else if (enemy.kind === 'shy') {
-      mover.getObjectByName('hands')!.visible = enemy.frozen
+      mover.getObjectByName('halo')!.visible = enemy.frozen
       mover.position.y = enemy.frozen ? 0 : 0.4
     } else if (enemy.kind === 'mole') {
       const mole = mover.getObjectByName('mole')!
@@ -317,6 +325,20 @@ export class RingView {
       const shake = enemy.dig === 'warn' ? Math.sin(time * 60) * 0.18 : 0
       mover.position.x += shake
       mover.getObjectByName('mound')!.scale.y = enemy.dig === 'warn' ? 0.6 : 0.3
+    } else if (enemy.kind === 'ram') {
+      if (enemy.dig === 'warn') mover.position.x += Math.sin(time * 60) * 0.2
+    } else if (enemy.kind === 'boulder') {
+      mover.visible = enemy.vx !== 0 || enemy.vz !== 0
+      mover.getObjectByName('rock')!.rotation.x = time * 9
+    } else if (enemy.kind === 'ray') {
+      mover.position.y = enemy.y
+    } else if (enemy.kind === 'storm') {
+      mover.position.y = STORM_HEIGHT
+    } else if (enemy.kind === 'fence') {
+      const flicker = enemy.dig === 'warn' && Math.sin(time * 40) > 0.6
+      mover.getObjectByName('beam')!.visible = enemy.dig === 'up' || flicker
+    } else if (enemy.kind === 'swarm') {
+      mover.position.y = Math.sin(time * 9 + enemy.id) * 0.3
     } else if (enemy.kind === 'minelayer') {
       mover.position.y = 0.3 + Math.sin(time * 3) * 0.2
     }
@@ -352,34 +374,39 @@ export class RingView {
   }
 
   /** Follows behind the runner, coming closer rather than going into a wall. */
-  private follow({ body, yaw, pitch, world }: FrameView) {
+  private follow({ body, yaw, pitch }: FrameView) {
     this.lift += (body.y - this.lift) * (body.y > 3 ? 0.25 : 0.12)
     const tilt = Math.max(-1.2, Math.min(0.3, pitch - CAMERA_TILT))
-    const backX = Math.sin(yaw) * Math.cos(tilt)
-    const backZ = Math.cos(yaw) * Math.cos(tilt)
-    const height = this.lift + CAMERA_LOOK
-    let distance = CAMERA_BACK
-    for (let step = 1; step <= CAMERA_BACK; step += 0.5) {
-      const point = { x: body.x + backX * step, z: body.z + backZ * step }
-      const y = height - Math.sin(tilt) * step
-      if (
-        !world.walls.some(
-          (wall) => y < topOf(wall) && pushOut(wall, point, 0.4),
-        )
-      )
-        continue
-      distance = Math.max(1.5, step - 0.5)
-      break
-    }
-    // Ease in and out, so a wall behind the runner never snaps the view.
-    this.distance += (distance - this.distance) * 0.15
-    distance = this.distance
+    const back = Math.cos(tilt) * CAMERA_BACK
     this.camera.position.set(
-      body.x + backX * distance,
-      Math.max(0.4, height - Math.sin(tilt) * distance),
-      body.z + backZ * distance,
+      body.x + Math.sin(yaw) * back,
+      Math.max(0.4, this.lift + CAMERA_LOOK - Math.sin(tilt) * CAMERA_BACK),
+      body.z + Math.cos(yaw) * back,
     )
     this.camera.rotation.set(tilt, yaw, 0)
+  }
+
+  /** Walls never move the camera. One in the way turns see-through instead. */
+  private fadeWall(wall: Wall, mover: Object3D, body: FrameView['body']) {
+    const { x, y, z } = this.camera.position
+    let blocks = false
+    for (let share = 0.1; share <= 1.15 && !blocks; share += 0.07) {
+      const point = {
+        x: body.x + (x - body.x) * share,
+        z: body.z + (z - body.z) * share,
+      }
+      const height = body.y + 1 + (y - body.y - 1) * share
+      blocks = height < topOf(wall) + 0.4 && pushOut(wall, point, 0.5) !== null
+    }
+    mover.traverse((entry) => {
+      if (!(entry instanceof Mesh)) return
+      const material = entry.material as Material
+      if (material.transparent === blocks) return
+      material.transparent = blocks
+      material.opacity = blocks ? 0.18 : 1
+      material.depthWrite = !blocks
+      material.needsUpdate = true
+    })
   }
 
   /** Tall screens see at least 55 degrees across. */
@@ -405,6 +432,8 @@ export class RingView {
       }
       mover.position.x = hazard.x
       mover.position.z = hazard.z
+      if (hazard.kind === 'bolt')
+        mover.getObjectByName('strike')!.visible = hazard.life <= BOLT_STRIKE
       if (hazard.kind === 'ring')
         mover.scale.set(hazard.radius, 1, hazard.radius)
     }
@@ -445,6 +474,8 @@ export class RingView {
     }
     this.pose(frame)
     this.follow(frame)
+    for (const wall of world.walls)
+      this.fadeWall(wall, this.movers.get(wall.id)!, body)
     this.ground.getObjectByName('sky')?.position.set(body.x, 0, body.z)
     this.renderer.render(this.scene, this.camera)
   }
@@ -469,6 +500,12 @@ const PORTRAIT_SIZE: Partial<Record<EnemyKind, number>> = {
   gate: 5,
   mole: 5.4,
   slug: 3.6,
+  ram: 4.4,
+  boulder: 7,
+  ray: 5.5,
+  storm: 9,
+  fence: 8.5,
+  swarm: 3.4,
 }
 
 const HELPER_SIZE: Record<AssistKind, number> = {
@@ -531,6 +568,24 @@ export function paintPortraits(
           piece.scale.y = 3.6
           model.add(piece)
         }
+      } else if (kind === 'fence') {
+        model.scale.z = 0.2
+        model.rotation.y = 1.2
+      } else if (kind === 'ray' || kind === 'storm') {
+        model.position.y = kind === 'ray' ? 2.4 : 5
+        model.rotation.y = 0.5
+        if (kind === 'ray') model.rotation.x = 0.5
+      } else if (kind === 'swarm') {
+        for (const [x, y] of [
+          [-1.3, 0.8],
+          [1.2, 0.5],
+          [0.2, 1.6],
+        ] as const) {
+          const friend = buildEnemy(kind)
+          friend.position.set(x, y, -0.6)
+          model.add(friend)
+        }
+        model.rotation.y = 0.45
       } else if (helps) model.rotation.y = 0.5
       else model.rotation.y = kind === 'sweeper' ? 0.9 : 0.45
       scene.add(model)

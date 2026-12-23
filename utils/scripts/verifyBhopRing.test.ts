@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { MouseFilter } from '../bhopRing/look'
+import { MouseFilter, limitTurn } from '../bhopRing/look'
 import { ASSISTS, ASSIST_KINDS, type AssistKind } from '../bhopRing/assists'
 import {
   ENEMIES,
@@ -131,6 +131,7 @@ for (const kind of ENEMY_KINDS) {
   assert.ok(outcome[0], `${kind} can be beaten by simple hopping`)
 
   if (kind === 'gate') continue
+  const flies = kind === 'ray'
   const world = createEnemies([kind], 2, 90, seededRandom(3))
   const home = world.enemies[0]!
   const target =
@@ -145,6 +146,11 @@ for (const kind of ENEMY_KINDS) {
         ) ?? world.enemies[0]!
       target.x = danger.x
       target.z = danger.z
+    }
+    if (flies) target.y = 8
+    if (kind === 'fence') {
+      target.x = home.x
+      target.z = home.z
     }
     touched = findHit(world, target) !== null
   }
@@ -243,40 +249,123 @@ for (const kind of ASSIST_KINDS) {
   assert.equal(run.step(input({ jump: true })).includes('orb'), false)
 }
 
-for (const speed of [MOVE.groundSpeed, 30, 60]) {
-  const run = inRound([], ['orbs'])
-  const chain = run.world.helpers.slice(0, 8)
-  Object.assign(run.body, { x: chain[0]!.x, z: chain[0]!.z, y: 1, vy: -1 })
-  run.body.grounded = false
-  let bounced = 0
-  for (let tick = 0; tick < 20 / TICK && bounced < chain.length; tick++) {
-    const next = chain[bounced]!
-    const away = Math.hypot(next.x - run.body.x, next.z - run.body.z) || 1
-    run.body.vx = ((next.x - run.body.x) / away) * speed
-    run.body.vz = ((next.z - run.body.z) / away) * speed
-    const events = run.step(input({ forward: 0, jump: true }))
-    assert.ok(!run.body.grounded, `orbs keep you up at ${speed} speed`)
-    bounced += events.filter((event) => event === 'orb').length
+/** Heads for whichever ready orb ahead it can fall onto, and never lands. */
+function orbRide(seed: number, speed: number, picks: number) {
+  const run = new BhopRun(seed, {
+    version: 2,
+    seed,
+    round: 5,
+    score: 0,
+    roster: [],
+    assists: Array<AssistKind>(picks).fill('orbs'),
+    drafting: false,
+  })
+  run.begin()
+  const { body, world } = run
+  const out = (at: { x: number; z: number }) => Math.hypot(at.x, at.z)
+  const start = world.helpers
+    .filter((orb) => orb.y < 5)
+    .sort((a, b) => out(b) - out(a))[0]!
+  Object.assign(body, { x: start.x, z: start.z, y: 1, vy: -1, grounded: false })
+  let orbs = 0
+  let target = start
+  for (let tick = 0; tick < 30 / TICK && run.phase === 'running'; tick++) {
+    if (run.step(input({ forward: 0, jump: true })).includes('orb')) {
+      orbs++
+      const wait = (orb: typeof start) =>
+        (body.vy +
+          Math.sqrt(body.vy ** 2 + 2 * MOVE.gravity * (body.y + 5 - orb.y))) /
+        MOVE.gravity
+      const ahead = world.helpers.filter(
+        (orb) =>
+          orb.timer === 0 &&
+          out(orb) < out(body) - 4 &&
+          Math.hypot(orb.x - body.x, orb.z - body.z) < speed * wait(orb),
+      )
+      if (!ahead.length) break
+      target = ahead.sort((a, b) => out(b) - out(a))[0]!
+    }
+    if (body.grounded) break
+    const away = Math.hypot(target.x - body.x, target.z - body.z)
+    const pace = Math.min(speed, away / TICK)
+    body.vx = ((target.x - body.x) / (away || 1)) * pace
+    body.vz = ((target.z - body.z) / (away || 1)) * pace
   }
-  assert.equal(bounced, chain.length, `a whole chain works at ${speed} speed`)
-  assert.ok(run.body.y > 6, 'a chain carries you high')
+  return orbs
 }
 
-const mouse = new MouseFilter()
-mouse.captured(0)
-assert.equal(mouse.accepts(5, 0, 50), false, 'settles after capture')
-for (const [dx, real] of [
+for (const speed of [20, 30, 60]) {
+  const rides = Array.from({ length: 30 }, (_, seed) =>
+    orbRide(seed, speed, 1),
+  ).sort((a, b) => a - b)
+  if (process.env.RIDES) console.log(speed, rides.join(' '))
+  assert.ok(rides[15]! >= 6, `random orbs can be chained at ${speed} speed`)
+}
+const sky = inRound([], ['orbs', 'orbs', 'orbs']).world.helpers
+assert.ok(sky.length <= 160, 'the sky does not fill up for ever')
+assert.ok(Math.max(...sky.map((orb) => orb.y)) > 14)
+
+const steady = (moves: readonly (readonly [number, boolean])[]) => {
+  const mouse = new MouseFilter()
+  mouse.captured(0)
+  assert.equal(mouse.accepts(5, 0, 50), false, 'settles after capture')
+  let now = 500
+  for (const [dx, real] of moves)
+    assert.equal(mouse.accepts(dx, 0, (now += 16)), real, `movement of ${dx}`)
+}
+steady([
   [4, true],
   [-900, false],
   [6, true],
-  [350, false],
-  [40, true],
-  [110, true],
-  [260, true],
-  [-5, true],
+  [150, false],
+  [30, true],
+  [80, true],
+  [180, true],
+  [-150, true],
   [NaN, false],
-] as const)
-  assert.equal(mouse.accepts(dx, 0, 500), real, `mouse movement of ${dx}`)
+])
+steady([
+  [60, true],
+  [70, true],
+  [-160, false],
+  [65, true],
+  [-1200, false],
+  [1200, false],
+  [60, true],
+])
+steady([
+  [300, false],
+  [300, false],
+  [300, false],
+  [300, true],
+])
+
+let turned = 0
+let waiting = 20
+for (let frame = 0; frame < 6; frame++) {
+  const turn = limitTurn(waiting, 1 / 60)
+  turned += turn.now
+  waiting = turn.waiting
+}
+assert.ok(
+  turned < 0.6,
+  'even a movement that gets through cannot flip the view',
+)
+
+const rays = inRound(['ray', 'ray'])
+for (let tick = 0; tick < 25 / TICK; tick++) rays.step(input({ forward: 0 }))
+assert.equal(rays.phase, 'running', 'a Sky Ray cannot reach the ground')
+
+const share = (roster: EnemyKind[]) => {
+  let offered = 0
+  for (let seed = 0; seed < 2000; seed++)
+    if (draftFor(seed, 5, roster).includes('hound')) offered++
+  return offered / 2000
+}
+const fresh = share([])
+assert.ok(share(['hound']) < fresh * 0.5, 'an enemy in the run is offered less')
+assert.ok(share(['hound', 'hound']) < share(['hound']))
+assert.ok(share(['hound', 'hound']) > 0, 'but it can still come back')
 
 const picking = inRound(['hound', 'hound', 'hound'])
 Object.assign(picking.body, { x: 0, z: 0 })

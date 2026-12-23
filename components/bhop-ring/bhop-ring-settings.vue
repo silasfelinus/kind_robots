@@ -124,6 +124,14 @@ const SLIDERS = [
     step: 0.05,
     show: (value: number) => `${Math.round(value * 100)}%`,
   },
+  {
+    key: 'music',
+    label: 'Music',
+    min: 0,
+    max: 1,
+    step: 0.05,
+    show: (value: number) => `${Math.round(value * 100)}%`,
+  },
 ] as const
 
 defineProps<{ touch: boolean }>()

@@ -72,6 +72,11 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
   { file: 'pages/play/monstrique.vue', preview: 'monstrique' },
   { file: 'pages/play/zuzu-pinball.vue', preview: 'zuzu-pinball' },
   {
+    file: 'pages/play/alien-midwife.vue',
+    preview: 'alien-midwife',
+    title: 'Alien Midwife',
+  },
+  {
     file: 'pages/play/kind-band.vue',
     preview: 'kind-band',
     title: 'Kind Band',

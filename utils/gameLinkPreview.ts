@@ -103,6 +103,12 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
       'Draw a card, shape the land and see what the road asks of you. A free card journey in your browser.',
     image: '/zuzu-shifting-lands/link-preview.webp',
   },
+  'alien-midwife': {
+    title: 'Alien Midwife | Kind Robots',
+    description:
+      'Your first shift on an alien delivery ward. The instructions are pictures. The patient is enormous. Free in your browser.',
+    image: '/alien-midwife/link-preview.webp',
+  },
   'kind-band': {
     title: 'Kind Band | Kind Robots',
     description:

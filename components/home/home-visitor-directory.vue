@@ -579,6 +579,15 @@ const features: FeaturedExperience[] = [
       'Play lead triangle, cowbell or spoons for a packed opera house. Mind the rests.',
   },
   {
+    title: 'Alien Midwife',
+    tag: 'Body-horror puzzle comedy',
+    category: 'play',
+    route: '/play/alien-midwife',
+    image: '/alien-midwife/alien-midwife-highlight.webp',
+    description:
+      'Your first shift on an alien delivery ward, with seven very odd instruments and no way to fail.',
+  },
+  {
     title: 'Hopeful Hues',
     tag: 'Match-three puzzle',
     category: 'play',

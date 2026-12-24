@@ -156,6 +156,18 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     roles: roles(['soloist', 'Soloist']),
   },
   {
+    key: 'alien-midwife',
+    title: 'Alien Midwife: A First Shift',
+    shortTitle: 'Alien Midwife',
+    route: '/play/alien-midwife',
+    conductorSlug: 'alien-midwife',
+    image: '/alien-midwife/link-preview.webp',
+    titleArt: '/title-art/arcade-alien-midwife.webp',
+    icon: 'kind-icon:egg',
+    tagline: 'Body-horror puzzle comedy',
+    roles: roles(['patient', 'Patient'], ['partner', 'Partner']),
+  },
+  {
     key: 'zuzu-pinball',
     title: 'Zuzu · The Last Bell',
     shortTitle: 'Pinball',

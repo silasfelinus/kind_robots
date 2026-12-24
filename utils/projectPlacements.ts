@@ -236,6 +236,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'zuzu-shifting-lands',
     route: '/play/zuzu-shifting-lands',
   },
+  'alien-midwife': {
+    channelKey: 'arcade',
+    tabKey: 'alien-midwife',
+    route: '/play/alien-midwife',
+  },
   'kind-band': {
     channelKey: 'arcade',
     tabKey: 'kind-band',

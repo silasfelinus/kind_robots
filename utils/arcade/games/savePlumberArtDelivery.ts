@@ -1429,6 +1429,35 @@ export const LANTERN_COMET_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Upstream Sky Headwater keepers, reviewed in Conductor (HEADWATER.yaml).
+export const HEADWATER_DELIVERY_CANDIDATES = {
+  headwaterBackdrop: {
+    path: `${ROOT}/props/headwater-backdrop.webp`,
+    job: 85169,
+    image: 291333,
+  },
+  headwaterFalls: {
+    path: `${ROOT}/props/headwater-falls.webp`,
+    job: 85170,
+    image: 291334,
+  },
+  headwaterSpring: {
+    path: `${ROOT}/props/headwater-spring.webp`,
+    job: 85171,
+    image: 291335,
+  },
+  headwaterIslet: {
+    path: `${ROOT}/props/headwater-islet.webp`,
+    job: 85172,
+    image: 291336,
+  },
+  headwaterDownstreamCoda: {
+    path: `${ROOT}/props/headwater-downstream-coda.webp`,
+    job: 85173,
+    image: 291337,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // World 8 Valveheart keepers, reviewed in Conductor (VALVEHEART.yaml).
 export const VALVEHEART_DELIVERY_CANDIDATES = {
   valveheartInterior: {
@@ -1467,6 +1496,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...CLOUDWELL_DELIVERY_CANDIDATES,
   ...PRISM_RAIN_DELIVERY_CANDIDATES,
   ...LANTERN_COMET_DELIVERY_CANDIDATES,
+  ...HEADWATER_DELIVERY_CANDIDATES,
   ...VALVEHEART_DELIVERY_CANDIDATES,
   ...CURATORS_GALLERY_DELIVERY_CANDIDATES,
   ...SPILLWAY_BASTION_DELIVERY_CANDIDATES,

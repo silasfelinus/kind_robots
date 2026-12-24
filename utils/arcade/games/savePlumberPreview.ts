@@ -91,6 +91,9 @@ import {
   cloudwellRimSlot,
   prismRainArt,
   lanternCometArt,
+  HEADWATER_ART,
+  headwaterArt,
+  headwaterIsletSlots,
   lanternBargeSlots,
   lanternCrateSlots,
   LANTERN_COMET_HEAD,
@@ -18484,13 +18487,15 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderCoda(g: CanvasRenderingContext2D) {
     const panel = this.coda[0]
     if (!panel) return
-    const art = this.cutsceneArt(panel.art)
+    const own =
+      panel === DOWNSTREAM_PANEL ? stagePlate(HEADWATER_ART.coda) : null
+    const art = own ?? this.cutsceneArt(panel.art)
     if (art) g.drawImage(art, 0, 0, W, H)
     else {
       g.fillStyle = '#1c2946'
       g.fillRect(0, 0, W, H)
     }
-    drawDownstreamWash(g, downstreamWash(this.world), W, H, 0.25)
+    if (!own) drawDownstreamWash(g, downstreamWash(this.world), W, H, 0.25)
     if (!this.stillCamera) drawDownstreamGlints(g, this.tick, W, H)
     g.fillStyle = 'rgba(12, 24, 40, 0.68)'
     g.fillRect(0, H - 78, W, 78)
@@ -23036,17 +23041,18 @@ export class PlumberRun implements ArcadeGameInstance {
     const rise = this.sourceTurned || this.downstream ? -1 : 1
     const seen = (from: number, to: number) =>
       (to + 1) * TILE > this.camera - 8 && from * TILE < this.camera + W + 8
+    const art = headwaterArt(this.paintedCode)
+    const sheet = art ? stagePlate(art.falls) : null
     for (const fall of HEADWATER_FALLS)
       if (seen(fall.from, fall.to))
-        drawHeadwaterFall(g, fall, TILE, this.tick, rise, null)
+        drawHeadwaterFall(g, fall, TILE, this.tick, rise, sheet)
     const { spring } = HEADWATER_SOURCE
-    if (seen(spring.col - 5, spring.col + 5))
-      drawHeadwaterSpring(
-        g,
-        (spring.col + 0.5) * TILE,
-        spring.row * TILE,
-        this.tick,
-      )
+    if (seen(spring.col - 5, spring.col + 5)) {
+      const x = (spring.col + 0.5) * TILE
+      const floor = spring.row * TILE
+      if (!art || !drawSprite(g, art.spring, x, floor + 3, 52))
+        drawHeadwaterSpring(g, x, floor, this.tick)
+    }
   }
 
   /** The upper sky's painted props, over the terrain and behind play. */
@@ -23062,6 +23068,13 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, cloudwell.vent, x - 8, y, 54)
       const rim = cloudwellRimSlot()
       drawSprite(g, cloudwell.rim, rim.x, rim.y, 44)
+    }
+    const headwater = headwaterArt(code)
+    if (headwater) {
+      const islet = keyedSprite(headwater.islet)
+      if (islet)
+        for (const { x, y, w, h } of headwaterIsletSlots())
+          g.drawImage(islet.canvas, x, y, w, h)
     }
     const comet = lanternCometArt(code)
     if (comet) {

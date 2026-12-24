@@ -341,7 +341,7 @@ export const POWER_ART_ROOT = '/images/checkmate-chaos/powers/'
 // Each painting is a round emblem on a plain ground, and the emblem fills a
 // different share of the frame every time. This is how far to enlarge each one
 // so the painted scene, without its own rim, fills a medal.
-const EMBLEM_ZOOM: Partial<Record<PowerId, number>> = {
+const EMBLEM_ZOOM: Record<PowerId, number> = {
   moonwalk: 1.5,
   'full-gallop': 1.41,
   'secret-passage': 1.63,
@@ -358,6 +358,10 @@ const EMBLEM_ZOOM: Partial<Record<PowerId, number>> = {
   'marching-orders': 1.45,
   'magnetic-rooks': 1.6,
   'heavy-landing': 1.49,
+  'stage-fright': 1.48,
+  'royal-umbrella': 1.51,
+  'short-leash': 1.62,
+  'party-crashers': 1.26,
 }
 
 function fillNames(text: string, side: string, rival: string): string {
@@ -382,7 +386,7 @@ export const POWER_CARDS: readonly PowerCard[] = SEEDS.map((seed) => ({
 const seeds = new Map(SEEDS.map((seed) => [seed.id, seed]))
 
 export function powerArtZoom(id: PowerId): number {
-  return EMBLEM_ZOOM[id] ?? 1.45
+  return EMBLEM_ZOOM[id]
 }
 
 export function powerLimit(id: PowerId): number {

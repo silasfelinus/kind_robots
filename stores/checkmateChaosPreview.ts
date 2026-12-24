@@ -216,6 +216,11 @@ export const useCheckmateChaosPreviewStore = defineStore(
     function select(square: number) {
       if (!game.value || game.value.result || handoff.value || cpuTurn.value)
         return
+      if (square === selected.value) {
+        selected.value = null
+        pending.value = []
+        return
+      }
       const choices = targets.value.filter((move) => move.to === square)
       if (choices.length === 1) commit(choices[0]!)
       else if (choices.length > 1) pending.value = choices
@@ -223,7 +228,12 @@ export const useCheckmateChaosPreviewStore = defineStore(
         selected.value = moves.value.some((move) => move.from === square)
           ? square
           : null
-        pending.value = []
+        pending.value =
+          selected.value === null
+            ? []
+            : targets.value.filter(
+                (move) => move.castle && move.to === selected.value,
+              )
       }
     }
 

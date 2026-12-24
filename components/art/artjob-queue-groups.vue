@@ -117,12 +117,12 @@
             #{{ group.oldestJobId }}–#{{ group.newestJobId }}
           </span>
 
-          <div class="mt-auto grid gap-1">
+          <div class="mt-auto flex flex-wrap gap-1">
             <button
               v-for="preset in presets"
               :key="preset.label"
               type="button"
-              class="btn btn-sm min-h-9 justify-between rounded-2xl"
+              class="btn btn-sm min-h-9 flex-auto justify-center gap-1 rounded-xl px-2"
               :class="preset.className"
               :disabled="isBusy(group.name) || isAt(group, preset.priority)"
               :title="`Set all ${group.count} pending ${group.name} jobs to priority ${preset.priority}`"
@@ -133,7 +133,7 @@
             </button>
 
             <form
-              class="flex items-center gap-1"
+              class="flex min-w-full items-center gap-1"
               @submit.prevent="applyDraft(group.name)"
             >
               <input

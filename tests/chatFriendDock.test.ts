@@ -22,12 +22,7 @@ test('Play pages do not show the floating messaging launcher', () => {
 })
 
 test('leaving a game restores the launcher only where already allowed', () => {
-  for (const path of [
-    '/play',
-    '/play/?tab=games',
-    '/admin/artjob',
-    '/dashboard',
-  ]) {
+  for (const path of ['/play', '/play/?tab=games', '/dashboard']) {
     assert.equal(visible(path), true, path)
   }
   assert.equal(visible('/admin/serendipity?chat=3'), false)
@@ -40,4 +35,11 @@ test('leaving a game restores the launcher only where already allowed', () => {
     }),
     false,
   )
+})
+
+test('Art Queue stays clear of the floating Messages launcher', () => {
+  for (const path of ['/artjob', '/artjob/?jobId=44', '/admin/artjob']) {
+    assert.equal(visible(path), false, path)
+  }
+  assert.equal(visible('/admin/art-review'), true)
 })

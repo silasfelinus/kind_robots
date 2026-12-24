@@ -1,7 +1,11 @@
 <!-- /components/art/art-manager.vue -->
 <template>
   <section class="kr-surface gap-0">
-    <header-page-bar v-if="hasPageBar">
+    <header-page-bar
+      v-if="hasPageBar"
+      :key="activeTab"
+      :inline-landscape="activeTab === 'artjob'"
+    >
       <div class="art-bar" data-testid="art-page-bar">
         <slot name="bar-start" />
         <div
@@ -22,6 +26,25 @@
           >
             <icon :name="view.icon" class="kr-icon-3-5" />
             {{ view.label }}
+          </button>
+        </div>
+        <div
+          v-if="activeTab === 'artjob' && hasMounted && userStore.isAdmin"
+          class="flex shrink-0 items-center gap-1"
+          role="group"
+          aria-label="Visible queue panels"
+        >
+          <button
+            v-for="panel in QUEUE_VIEW_PANELS"
+            :key="panel.key"
+            type="button"
+            class="btn btn-xs min-h-8 rounded-full px-3"
+            :class="queuePanels[panel.key] ? 'btn-primary' : 'btn-outline'"
+            :aria-pressed="queuePanels[panel.key]"
+            :data-testid="`${panel.key}-queue-toggle`"
+            @click="toggleQueuePanel(panel.key)"
+          >
+            {{ panel.label }}
           </button>
         </div>
         <slot name="bar-end" />
@@ -133,139 +156,51 @@
           class="flex min-h-0 flex-1 flex-col gap-2 p-2"
           data-testid="combined-queue-view"
         >
-          <div
-            v-if="hasMounted && userStore.isAdmin"
-            class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-base-300 bg-base-100 p-2"
+          <artjob-queue-browser
+            v-if="hasMounted"
+            class="art-queue-workspace min-h-0 flex-1 overflow-hidden"
           >
-            <div
-              class="flex flex-wrap items-center gap-1"
-              role="group"
-              aria-label="Visible queue panels"
-            >
-              <button
-                v-for="panel in QUEUE_VIEW_PANELS"
-                :key="panel.key"
-                type="button"
-                class="btn btn-xs min-h-8 rounded-full px-3"
-                :class="queuePanels[panel.key] ? 'btn-primary' : 'btn-outline'"
-                :aria-pressed="queuePanels[panel.key]"
-                :data-testid="`${panel.key}-queue-toggle`"
-                @click="toggleQueuePanel(panel.key)"
+            <template #text>
+              <section
+                class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+                aria-label="Text queue"
+                data-testid="text-queue-panel"
               >
-                {{ panel.label }}
-              </button>
-            </div>
-            <div
-              class="flex flex-wrap items-center gap-x-3 gap-y-1"
-              role="group"
-              aria-label="Queue panel sizes"
-            >
-              <label
-                v-for="size in queueSizeControls"
-                :key="size.key"
-                class="flex items-center gap-1.5 text-xs font-medium"
-              >
-                {{ size.label }}
-                <input
-                  type="range"
-                  class="range range-primary range-xs w-16 sm:w-20"
-                  :min="QUEUE_PANEL_SIZES[size.key].min"
-                  :max="QUEUE_PANEL_SIZES[size.key].max"
-                  :value="queuePanelSizes[size.key]"
-                  :disabled="size.disabled"
-                  :aria-valuetext="`${queuePanelSizes[size.key]} percent`"
-                  @input="setPanelSize(size.key, $event)"
-                />
-                <span aria-hidden="true" class="w-8 tabular-nums"
-                  >{{ queuePanelSizes[size.key] }}%</span
+                <h2
+                  class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-sm font-bold"
                 >
-              </label>
-              <button
-                type="button"
-                class="btn btn-ghost btn-xs min-h-8"
-                @click="artJobStore.resetQueueLayout()"
+                  Text queue
+                  <span
+                    v-for="chip in textQueueChips"
+                    :key="chip.label"
+                    class="badge badge-sm gap-1"
+                    :class="chip.class"
+                  >
+                    {{ chip.value }} {{ chip.label }}
+                  </span>
+                </h2>
+                <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+              </section>
+            </template>
+            <template #art-status>
+              <h2
+                class="flex shrink-0 flex-wrap items-center gap-2 px-2 py-1 text-sm font-bold"
               >
-                Reset layout
-              </button>
-            </div>
-            <div class="ml-auto flex flex-wrap items-center gap-1">
-              <NuxtLink
-                to="/admin/text-manager"
-                class="btn btn-ghost btn-xs shrink-0 rounded-xl"
-                data-testid="open-text-manager"
-              >
-                Text Manager
-              </NuxtLink>
-              <NuxtLink
-                to="/art"
-                class="btn btn-primary btn-xs shrink-0 rounded-xl"
-                data-testid="open-art-generator"
-              >
-                New art job
-              </NuxtLink>
-            </div>
-          </div>
-
-          <section
-            v-show="queuePanels.text"
-            class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
-            :style="{ flex: `${queuePanelSizes.textHeight} 1 0%` }"
-            aria-label="Text queue"
-            data-testid="text-queue-panel"
-          >
-            <h2
-              class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-sm font-bold"
-            >
-              Text queue
-              <span
-                v-for="chip in textQueueChips"
-                :key="chip.label"
-                class="badge badge-sm gap-1"
-                :class="chip.class"
-              >
-                {{ chip.value }} {{ chip.label }}
-              </span>
-            </h2>
-            <textjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-          </section>
-
-          <section
-            v-show="showArtWorkspace || !userStore.isAdmin"
-            class="art-queue-workspace flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-sm"
-            :style="{ flex: `${100 - queuePanelSizes.textHeight} 1 0%` }"
-            aria-label="Art queue"
-            data-testid="art-queue-panel"
-          >
-            <h2
-              class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-sm font-bold"
-            >
-              Art queue
-              <span
-                v-for="chip in artQueueChips"
-                :key="chip.label"
-                class="badge badge-sm gap-1"
-                :class="chip.class"
-              >
-                {{ chip.value }} {{ chip.label }}
-              </span>
-            </h2>
-            <artjob-failed-page-requeue v-show="showArt" class="shrink-0" />
-            <artjob-queue-browser
-              v-if="hasMounted"
-              class="min-h-0 flex-1 overflow-hidden"
-            />
-          </section>
-          <p
-            v-if="
-              hasMounted &&
-              userStore.isAdmin &&
-              !queuePanels.text &&
-              !showArtWorkspace
-            "
-            class="kr-note p-3 text-sm"
-          >
-            All panels are hidden. Pick a panel above to show it again.
-          </p>
+                Art queue
+                <span
+                  v-for="chip in artQueueChips"
+                  :key="chip.label"
+                  class="badge badge-sm gap-1"
+                  :class="chip.class"
+                >
+                  {{ chip.value }} {{ chip.label }}
+                </span>
+              </h2>
+            </template>
+            <template #art-actions>
+              <artjob-failed-page-requeue class="shrink-0" />
+            </template>
+          </artjob-queue-browser>
         </div>
 
         <div
@@ -331,7 +266,6 @@ import { useNavStore } from '@/stores/navStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useTextJobStore } from '@/stores/textJobStore'
 import { useUserStore } from '@/stores/userStore'
-import { QUEUE_PANEL_SIZES, type QueuePanelSize } from '@/utils/artQueueLayout'
 import { querySelectionId } from '@/utils/routeSelection'
 
 type ArtTab =
@@ -370,38 +304,6 @@ const QUEUE_VIEW_PANELS = [
   { key: 'finished', label: 'Finished' },
 ] as const satisfies Array<{ key: QueuePanel; label: string }>
 const queuePanels = computed(() => artJobStore.queuePanels)
-const queuePanelSizes = computed(() => artJobStore.queuePanelSizes)
-const showArt = computed(
-  () => queuePanels.value.art || artJobStore.focusedJobId !== null,
-)
-const hasArtRows = computed(
-  () => showArt.value || queuePanels.value.active || queuePanels.value.groups,
-)
-const showArtWorkspace = computed(
-  () => hasArtRows.value || queuePanels.value.finished,
-)
-const queueSizeControls = computed<
-  Array<{ key: QueuePanelSize; label: string; disabled: boolean }>
->(() => [
-  {
-    key: 'textHeight',
-    label: 'Text height',
-    disabled: !queuePanels.value.text || !showArtWorkspace.value,
-  },
-  {
-    key: 'finishedWidth',
-    label: 'Finished width (wide screens)',
-    disabled: !queuePanels.value.finished || !hasArtRows.value,
-  },
-])
-
-function setPanelSize(key: QueuePanelSize, event: Event): void {
-  artJobStore.setQueuePanelSize(
-    key,
-    Number((event.target as HTMLInputElement).value),
-  )
-}
-
 function toggleQueuePanel(panel: QueuePanel): void {
   artJobStore.setQueuePanelOpen(panel, !artJobStore.queuePanels[panel])
 }
@@ -479,7 +381,8 @@ const slots = useSlots()
 const hasPageBar = computed(
   () =>
     Boolean(slots['bar-start'] || slots['bar-end']) ||
-    activeTab.value === 'gallery',
+    activeTab.value === 'gallery' ||
+    activeTab.value === 'artjob',
 )
 
 const forumPostId = computed(() => querySelectionId(route.query.forumPost))

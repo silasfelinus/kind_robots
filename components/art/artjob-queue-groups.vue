@@ -62,12 +62,12 @@
 
     <ul
       v-else-if="summary?.groups.length"
-      class="flex min-w-0 snap-x items-stretch gap-2 overflow-x-auto pb-1"
+      class="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-2"
     >
       <li
         v-for="group in summary?.groups ?? []"
         :key="group.name"
-        class="flex w-full max-w-md shrink-0 snap-start overflow-hidden rounded-2xl border border-base-300 bg-base-200/30"
+        class="flex min-w-0 overflow-hidden rounded-2xl border border-base-300 bg-base-200/30"
       >
         <div
           class="relative w-1/3 shrink-0 overflow-hidden bg-base-200 sm:w-2/5"

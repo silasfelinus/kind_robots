@@ -434,6 +434,8 @@ const websiteConfig = defineNuxtConfig({
   },
 
   nitro: {
+    // WizBattle's matches among people (server/routes/wizbattle/live.ts).
+    experimental: { websocket: true },
     // The production image build ran out of its 12 GB heap right after "Nuxt
     // Nitro server built" (main #6129/#6131/#6132, 2026-11-29): Nitro then
     // reads and gzips every file in .output/server, node_modules included, just

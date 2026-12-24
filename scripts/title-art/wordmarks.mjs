@@ -68,6 +68,7 @@ export const WORDMARKS = [
     kicker: 'Slime City',
   }),
   w('arcade/superfamous', 'superfamous', 'Superfamous'),
+  w('arcade/wizbattle', 'mutant', 'WizBattle'),
   w('arcade/zuzu-gamebook', 'zuzu', 'Gamebook', { kicker: 'Zuzu' }),
   w('arcade/zuzu-ghost-trail', 'zuzu', 'Ghost Trail', { kicker: 'Zuzu' }),
   w('arcade/zuzu-pinball', 'zuzu', 'Pinball', { kicker: 'Zuzu' }),

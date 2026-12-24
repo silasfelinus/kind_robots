@@ -588,6 +588,15 @@ const features: FeaturedExperience[] = [
       'Your first shift on an alien delivery ward, with seven very odd instruments and no way to fail.',
   },
   {
+    title: 'WizBattle',
+    tag: 'Mutant arena shooter',
+    category: 'play',
+    route: '/play/wizbattle',
+    image: '/wizbattle/wizbattle-highlight.webp',
+    description:
+      'Last one standing wins the round, and everybody else grows something. Against bots or friends.',
+  },
+  {
     title: 'Hopeful Hues',
     tag: 'Match-three puzzle',
     category: 'play',

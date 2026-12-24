@@ -1,0 +1,465 @@
+/* WizBattle on a page: see wizStage.ts. While a battle is on there is the picture and nothing else. */
+.wiz-ui[hidden],
+.wiz-ui [hidden] {
+  display: none !important;
+}
+html:is([data-wizbattle-view='battle'], [data-wizbattle-view='arranging']) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Everything the page has, or will ever have, is out of sight and out of reach of Tab: only the picture is not. */
+html:is([data-wizbattle-view='battle'], [data-wizbattle-view='arranging'])
+  body {
+  visibility: hidden;
+  overflow: hidden;
+}
+html:is([data-wizbattle-view='battle'], [data-wizbattle-view='arranging'])
+  .stage {
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #120a1c;
+}
+html:is([data-wizbattle-view='battle'], [data-wizbattle-view='arranging'])
+  .stage
+  > :not(#world, .wiz-ui) {
+  display: none !important;
+}
+html[data-wizbattle-view='battle'] #world:focus-visible {
+  outline: none;
+}
+.stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+.wiz-pause {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  margin: auto;
+  width: min(44rem, calc(100vw - 1.5rem));
+  height: fit-content;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.3rem 1.3rem;
+  border: 5px solid #120a1c;
+  border-radius: 1.2rem;
+  background: #241633;
+  color: #fff;
+  box-shadow: 0 18px 60px #000b;
+  font:
+    1rem/1.35 system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+.wiz-pause h2 {
+  margin: 0;
+  color: #c8ff3a;
+  font:
+    italic 900 clamp(1.5rem, 5vw, 2.3rem)/1.05 'Arial Black',
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.wiz-pause__words p {
+  margin: 0.3rem 0 0;
+  color: #e4d8f2;
+}
+.wiz-pause__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+.wiz-pause button {
+  min-height: 2.9rem;
+  border: 3px solid #120a1c;
+  border-radius: 0.8rem;
+  background: #4a3560;
+  color: #fff;
+  font-weight: 800;
+}
+.wiz-pause button:hover:not(:disabled) {
+  background: #7a5a9c;
+}
+.wiz-pause .wiz-pause__go {
+  background: #ff3fa0;
+}
+.wiz-pause__fold {
+  display: none;
+}
+.wiz-pause.is-folded {
+  inset: auto 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+}
+.wiz-pause.is-folded :is(.wiz-pause__words, .wiz-settings) {
+  display: none;
+}
+.wiz-pause.is-folded .wiz-pause__row {
+  margin: 0;
+}
+@media (max-width: 48rem), (max-height: 34rem) {
+  .wiz-pause {
+    padding: 0.8rem 0.9rem;
+  }
+  .wiz-pause__fold {
+    display: inline-block;
+  }
+}
+.wiz-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.wiz-settings fieldset {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6rem 0.8rem 0.8rem;
+  border: 2px solid #5d4579;
+  border-radius: 0.8rem;
+}
+.wiz-settings legend {
+  padding: 0 0.4rem;
+  color: #c8ff3a;
+  font-weight: 800;
+}
+.wiz-settings label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.6rem;
+  font-size: 0.95rem;
+}
+.wiz-settings label.is-tick {
+  grid-template-columns: auto 1fr;
+  min-height: 2rem;
+}
+.wiz-settings input[type='range'] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  accent-color: #c8ff3a;
+}
+.wiz-settings output {
+  font-variant-numeric: tabular-nums;
+  color: #c8ff3a;
+  font-weight: 700;
+}
+.wiz-settings p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #cdbfe0;
+}
+.wiz-settings > button {
+  justify-self: start;
+}
+.wiz-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.35rem 0.8rem;
+}
+.wiz-keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.wiz-pause .wiz-keys button {
+  min-height: 2.3rem;
+  min-width: 3.2rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* The Laboratory: a friend's code on the page, and the rack under a thumb. */
+.wiz-code {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  margin: auto;
+  width: min(34rem, calc(100% - 1.5rem));
+  height: fit-content;
+  padding: 1.1rem 1.3rem 1.3rem;
+  border: 5px solid #120a1c;
+  border-radius: 1.2rem;
+  background: #241633;
+  color: #fff;
+  box-shadow: 0 18px 60px #000b;
+  font:
+    1rem/1.35 system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+.wiz-code h2 {
+  margin: 0;
+  color: #c8ff3a;
+  font:
+    italic 900 1.6rem/1.05 'Arial Black',
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.wiz-code p {
+  margin: 0.5rem 0;
+  min-height: 1.35em;
+}
+.wiz-code input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.4rem 0.7rem;
+  border: 3px solid #120a1c;
+  border-radius: 0.7rem;
+  background: #fbf4dc;
+  color: #120a1c;
+  font:
+    700 1.05rem ui-monospace,
+    Consolas,
+    monospace;
+}
+.wiz-code div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.wiz-code button {
+  min-height: 2.9rem;
+  border: 3px solid #120a1c;
+  border-radius: 0.8rem;
+  background: #4a3560;
+  color: #fff;
+  font-weight: 800;
+}
+.wiz-code button:first-child {
+  background: #ff3fa0;
+}
+.wiz-touch__rack {
+  position: absolute;
+  z-index: 6;
+  top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  right: calc(7.4rem + env(safe-area-inset-right, 0px));
+  min-height: 2.9rem;
+  padding: 0 1rem;
+  border: 3px solid #120a1c;
+  border-radius: 0.8rem;
+  background: #5b8a10e0;
+  color: #fff;
+  font:
+    900 1rem/1 'Arial Black',
+    sans-serif;
+}
+
+/* Two thumbs. --u is one button; every place is counted in it from the right-hand corner. */
+.wiz-touch {
+  --size: 1;
+  --u: calc(clamp(3.1rem, 16.5vmin, 5.4rem) * var(--size));
+  position: absolute;
+  z-index: 5;
+  inset: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+    env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.wiz-touch__button {
+  position: absolute;
+  right: clamp(
+    0px,
+    calc((var(--right) - 0.5) * var(--u)),
+    calc(100% - var(--u))
+  );
+  bottom: clamp(0px, calc((var(--up) - 0.5) * var(--u)), calc(100% - var(--u)));
+  width: var(--u);
+  height: var(--u);
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  border: 3px solid #120a1c;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(
+    0deg,
+    #48ecf2c0 calc(var(--ready, 1) * 100%),
+    #24163399 0
+  );
+  opacity: 0.82;
+  touch-action: none;
+  transform: none !important;
+}
+.wiz-touch__button b {
+  font:
+    900 calc(var(--u) * 0.36)/1 'Arial Black',
+    sans-serif;
+  text-shadow:
+    0 0 4px #120a1c,
+    0 2px 0 #120a1c;
+}
+.wiz-touch__button span {
+  max-width: calc(var(--u) * 0.9);
+  font:
+    800 calc(var(--u) * 0.17)/1.05 system-ui,
+    sans-serif;
+  text-align: center;
+  text-shadow:
+    0 0 3px #120a1c,
+    0 1px 0 #120a1c;
+}
+.wiz-touch__button:not(.is-ready) {
+  opacity: 0.6;
+}
+.wiz-touch__button.is-down {
+  filter: brightness(1.35);
+  opacity: 1;
+}
+.wiz-touch__button.is-fire {
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
+  right: clamp(
+    0px,
+    calc((var(--right) - 0.75) * var(--u)),
+    calc(100% - var(--u) * 1.5)
+  );
+  bottom: clamp(
+    0px,
+    calc((var(--up) - 0.75) * var(--u)),
+    calc(100% - var(--u) * 1.5)
+  );
+  background: #ff3fa0b8;
+}
+.wiz-touch__button.is-plant {
+  background: linear-gradient(
+    0deg,
+    #9fe01cd0 calc(var(--ready, 1) * 100%),
+    #24163399 0
+  );
+}
+.wiz-touch__button.is-weapon,
+.wiz-touch__button.is-jump {
+  background: #4a3560b8;
+}
+.wiz-touch__ring {
+  position: absolute;
+  left: 6.2rem;
+  top: calc(100% - 6.4rem);
+  width: 7.4rem;
+  height: 7.4rem;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 3px solid #ffffff59;
+  border-radius: 50%;
+  background: #1206222e;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.wiz-touch__ring.is-held {
+  opacity: 1;
+}
+.wiz-touch__knob {
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 3px solid #120a1c;
+  border-radius: 50%;
+  background: #c8ff3ac0;
+}
+.wiz-touch__bar {
+  position: absolute;
+  left: 50%;
+  top: 0.6rem;
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.9rem;
+  background: #241633ee;
+  color: #fff;
+}
+.wiz-touch__bar p {
+  margin: 0;
+}
+.is-arranging .wiz-touch__button {
+  opacity: 1;
+  outline: 3px dashed #c8ff3a;
+}
+.wiz-touch__pause {
+  position: absolute;
+  z-index: 6;
+  top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  right: calc(0.6rem + env(safe-area-inset-right, 0px));
+  width: 2.9rem;
+  height: 2.9rem;
+  min-height: 0;
+  padding: 0;
+  border: 3px solid #120a1c;
+  border-radius: 0.8rem;
+  background: #241633b8;
+  color: #fff;
+  font:
+    900 1.1rem/1 'Arial Black',
+    sans-serif;
+}
+.wiz-touch__pause.is-view {
+  right: calc(4rem + env(safe-area-inset-right, 0px));
+  font-size: 0.82rem;
+}
+.wiz-turn {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 22%;
+  translate: -50% 0;
+  max-width: 80%;
+  padding: 0.5rem 1rem;
+  border-radius: 0.8rem;
+  background: #241633d9;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+  animation: wiz-turn 6s forwards;
+}
+@media (orientation: portrait) {
+  .wiz-turn {
+    display: block;
+  }
+}
+@keyframes wiz-turn {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

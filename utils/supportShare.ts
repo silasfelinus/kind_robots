@@ -100,6 +100,7 @@ const PLAY_TITLES: Record<string, string> = {
   'rainbow-bullet-hell-space-princess': 'Rainbow Bullet Hell Space Princess',
   'kind-band': 'Kind Band',
   'alien-midwife': 'Alien Midwife',
+  wizbattle: 'WizBattle',
   'zuzu-pinball': 'Zuzu Pinball',
   'zuzu-shifting-lands': 'Zuzu: Shifting Lands',
   'zuzu-gamebook': 'the Zuzu Gamebook',

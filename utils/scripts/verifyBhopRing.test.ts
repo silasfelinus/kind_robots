@@ -509,7 +509,9 @@ const arcade = resolveChannels(
       new URL(`../../content/channels/arcade/${name}.md`, import.meta.url),
       'utf8',
     )
-    return parseYaml(markdown.split(/^---\r?$/m)[1]) as ChannelContentItem
+    const frontmatter = markdown.split(/^---\r?$/m)[1]
+    assert.ok(frontmatter, `Missing frontmatter for ${name}`)
+    return parseYaml(frontmatter) as ChannelContentItem
   }),
 )
 for (const [role, canOpen] of [

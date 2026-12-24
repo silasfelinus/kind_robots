@@ -1,3 +1,4 @@
+import { ALIEN_MIDWIFE_EXPERIENCE } from './games/alienMidwife'
 import { AQUARIUM_EXPERIENCE } from './games/aquarium'
 import { ARCADE_EXPERIENCE } from './games/arcade'
 import { BESPOKE_ABODE_EXPERIENCE } from './games/bespokeAbode'
@@ -33,6 +34,7 @@ export const SKIP_GAME_STARTUP_COOKIE = 'kr-skip-startup-games-v1'
 export const GAME_EXPERIENCES: readonly GameExperience[] = [
   SLIME_CITY_EXPERIENCE,
   KIND_BAND_EXPERIENCE,
+  ALIEN_MIDWIFE_EXPERIENCE,
   MEMORY_DUNGEON_EXPERIENCE,
   CHECKMATE_CHAOS_EXPERIENCE,
   CHESSWEEPER_EXPERIENCE,

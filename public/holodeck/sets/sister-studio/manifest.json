@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "sets": {
+    "sister-studio": [
+      {
+        "file": "hair-bantuknots.glb",
+        "bytes": 324596,
+        "sha256": "13db0471270a369add67eb10c1695cf70bae389339cb3cc42f56e9ee37e16efd"
+      },
+      {
+        "file": "hair-beehive.glb",
+        "bytes": 258952,
+        "sha256": "ba1f7b713c6e09e83ce08e448e5b4991096e6f62a4a28cf21c0eb7628888316d"
+      },
+      {
+        "file": "hair-bob.glb",
+        "bytes": 241020,
+        "sha256": "8ff89138eb796fed75a08c6ef29d1af0d5fddd31b8e685885c6161a3f0762fe6"
+      },
+      {
+        "file": "hair-bouffant.glb",
+        "bytes": 290164,
+        "sha256": "79e8f529183e288ff61b2edecd9f8f09697eb15e059244102334c076214de13c"
+      },
+      {
+        "file": "hair-boxbraids.glb",
+        "bytes": 495900,
+        "sha256": "ee53a5f0f8616ac5ce24c944928af4857dd22193d33417cb9e33fad2f8040151"
+      },
+      {
+        "file": "hair-buns.glb",
+        "bytes": 288780,
+        "sha256": "f252d9bad1c71b9d7d1bd34fdb76189e0b67a76b8af56e39efa7bb74ee76d0ae"
+      },
+      {
+        "file": "hair-crownbraid.glb",
+        "bytes": 279412,
+        "sha256": "37799f20af56cb3567edc1a750e97ff15f56797c1843a0ccc49961fd9089029c"
+      },
+      {
+        "file": "hair-curls.glb",
+        "bytes": 251596,
+        "sha256": "f7ec27794820f084b330befa18eaf5228937ca9384e5f4191664477095ee8857"
+      },
+      {
+        "file": "hair-dreads.glb",
+        "bytes": 169988,
+        "sha256": "9e2ca19744b684abb78d4382066a53e20d74fdf8667b1f45141b7b2dcf1f7d9d"
+      },
+      {
+        "file": "hair-dreadtail.glb",
+        "bytes": 336696,
+        "sha256": "315e2a432ed6765820d067f0c25b428b9558939ed3607d7688df0dd47a58bc55"
+      },
+      {
+        "file": "hair-fingerwaves.glb",
+        "bytes": 284616,
+        "sha256": "1e1dffa41f78917e1ff6de800d3274b47fa8058009a05fdb850a7fd6b293ac90"
+      },
+      {
+        "file": "hair-flip.glb",
+        "bytes": 253620,
+        "sha256": "db90829e544fae1ac9ecd4beb9f60935af8bee0458e0564ffd7e09d0917006f6"
+      },
+      {
+        "file": "hair-fluffy.glb",
+        "bytes": 243748,
+        "sha256": "38454b061db6b2e6c3fa364be42e15ebf77714dcc33975ac0f83ea2fb2929adb"
+      },
+      {
+        "file": "hair-hime.glb",
+        "bytes": 259296,
+        "sha256": "6eceb52734e2b1e6a97e3b81b6d334e8923657d28893c569050e87e7adcf491e"
+      },
+      {
+        "file": "hair-locs.glb",
+        "bytes": 300996,
+        "sha256": "c07735e413899ccfdfb7763a1187338793acd845554aeaf9d4d8efa771c6b030"
+      },
+      {
+        "file": "hair-mohawk.glb",
+        "bytes": 323248,
+        "sha256": "1d6b025dc8e97ada6cdb2e1df60ccc308097eb6d2179c0521a082617d17d6da3"
+      },
+      {
+        "file": "hair-mullet.glb",
+        "bytes": 323828,
+        "sha256": "9ee7008a5b3df530b9d5b63fe4be6b86ae0b78701fae1ba2f67d643eb256bdc6"
+      },
+      {
+        "file": "hair-pigtails.glb",
+        "bytes": 305972,
+        "sha256": "2d708a7754c34f13460a30aa87cd1d9b6285e9aa73e28544614664378cd1ce5a"
+      },
+      {
+        "file": "hair-pixie.glb",
+        "bytes": 290648,
+        "sha256": "8a355cc927aeafe9fd9a79d1cd0810de36584c957402ed91bd0b1045c9ee4673"
+      },
+      {
+        "file": "hair-ponytail.glb",
+        "bytes": 280996,
+        "sha256": "4bd59072ac007021d0ffa3988975845fa8e8d4eed6a199aeb1cf87a1ef453da8"
+      },
+      {
+        "file": "hair-shag.glb",
+        "bytes": 332164,
+        "sha256": "61f1e6556039ba39e62be1b23d98bfaf12c172d33d9596c63dd7985058dd856d"
+      },
+      {
+        "file": "hair-sidecut.glb",
+        "bytes": 286076,
+        "sha256": "2342e8b7872864e75b9064cd7289aa8490616e994c583fbefc817cf516076d82"
+      },
+      {
+        "file": "hair-sidetail.glb",
+        "bytes": 248848,
+        "sha256": "339dc2b7e2fd5af50dd47e9ab085f03681368cece494ce04ae0b10ac6ba7db61"
+      },
+      {
+        "file": "hair-straight.glb",
+        "bytes": 263972,
+        "sha256": "c3f3b71ee7901423f0d7da6bb893e2ff81cbe44af17863f47ac7e30fb3144340"
+      },
+      {
+        "file": "hair-undercut.glb",
+        "bytes": 318392,
+        "sha256": "b4be67fe96079a9c7b4b851caef3ec8a6ec65659aa5bb09133af853d68d35d2a"
+      },
+      {
+        "file": "hair-victoryrolls.glb",
+        "bytes": 303672,
+        "sha256": "5ad12be484a1295535186e5d832e0437d1450abb4fe9bab85f7723f7528c9ec0"
+      },
+      {
+        "file": "hair-wave.glb",
+        "bytes": 254096,
+        "sha256": "bdb4eaf98fd70aac56b9ecce8cc235d912f99bfba07b7a5eb7bc2071d47affbe"
+      },
+      {
+        "file": "sabrina-freckles.webp",
+        "bytes": 36458,
+        "sha256": "69f9431e48f8aa0c55b4abb25d072f8f6dce80bd4fce8267bd1b61125a587502"
+      },
+      {
+        "file": "sabrina-makeup-gold.webp",
+        "bytes": 57154,
+        "sha256": "d14af1fd252ce2a642b40aa4e78c8626cc5e98ccd6e659968419f369b531b347"
+      },
+      {
+        "file": "sabrina-makeup-neon.webp",
+        "bytes": 56132,
+        "sha256": "dc9dd5a5c7b9f55cdb2f63eb52d0549367b787fc625e28bc016de813621d4459"
+      },
+      {
+        "file": "sabrina-makeup-noir.webp",
+        "bytes": 49850,
+        "sha256": "c89626587493fd625afd58cd59ce0cfaeed95d1b82b69feb240fb9e03185673a"
+      },
+      {
+        "file": "sabrina-makeup-rose.webp",
+        "bytes": 56744,
+        "sha256": "1a1239c78c92d65caaf4db48829c41a31de76f19e98600d8ec14d8483038505b"
+      },
+      {
+        "file": "sabrina-makeup-signature.webp",
+        "bytes": 54814,
+        "sha256": "ece0e3f0c6a04a2357a5d733e14cf4cd6f3ac192ca0dd18a654c7984de42600a"
+      },
+      {
+        "file": "sabrina-makeup-soft.webp",
+        "bytes": 56310,
+        "sha256": "29f08a94fceae8a567109c1ebdc02c776c8cd27b6586a678ff488769e4c2672a"
+      },
+      {
+        "file": "sabrina-tattoo.webp",
+        "bytes": 19302,
+        "sha256": "a5a10756ea4c007a5c3fa8d72b1405c3bdbbeb2ddde089befc2868493e16833c"
+      },
+      {
+        "file": "sabrina.glb",
+        "bytes": 3349164,
+        "sha256": "2616d0f1dbb09516a9c2fc69c2e4114b3a451f92757fafb9bcae5c6528734da4"
+      },
+      {
+        "file": "serendipity-freckles.webp",
+        "bytes": 36458,
+        "sha256": "69f9431e48f8aa0c55b4abb25d072f8f6dce80bd4fce8267bd1b61125a587502"
+      },
+      {
+        "file": "serendipity-makeup-gold.webp",
+        "bytes": 59154,
+        "sha256": "5228aef5aa253ab9b89c7fadbaa0621b93dfa8101f876d5c325a54df2a0aa27b"
+      },
+      {
+        "file": "serendipity-makeup-neon.webp",
+        "bytes": 58350,
+        "sha256": "fdc71f7abffb769c0d5200f60c3957796a08e4240adb3b7f79002c5ad5cee556"
+      },
+      {
+        "file": "serendipity-makeup-noir.webp",
+        "bytes": 51794,
+        "sha256": "202716c34e88c84470ecc95610f0e86ab7d351f18cce9f363018a7935afa6c5a"
+      },
+      {
+        "file": "serendipity-makeup-rose.webp",
+        "bytes": 58416,
+        "sha256": "43ac040089be57e766ae96f5460ed82005d5c2246d1edf8ff8fa0bd757d30167"
+      },
+      {
+        "file": "serendipity-makeup-signature.webp",
+        "bytes": 57886,
+        "sha256": "aeb37649b206394b19d7de314f75b15a74ed36331f6ea949b40823fd7c0d3904"
+      },
+      {
+        "file": "serendipity-makeup-soft.webp",
+        "bytes": 58720,
+        "sha256": "9dfbdf3a669090ed43de01c2ab7f46de40c432cbf173437f3ae11babbad741e6"
+      },
+      {
+        "file": "serendipity-tattoo.webp",
+        "bytes": 19302,
+        "sha256": "a5a10756ea4c007a5c3fa8d72b1405c3bdbbeb2ddde089befc2868493e16833c"
+      },
+      {
+        "file": "serendipity.glb",
+        "bytes": 3330320,
+        "sha256": "3baa88e79058f180b5ba4a3ab195020e12088e262e8cc19345120a7861464742"
+      }
+    ]
+  }
+}

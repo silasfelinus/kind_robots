@@ -31,6 +31,7 @@ assert.ok(
     'cloudwell',
     'prism-rain',
     'lantern-comet',
+    'headwater',
     'valveheart',
   ].includes(batch),
 )
@@ -139,6 +140,13 @@ const courseAssets = {
     ['prism-rain-drop', 84720, 290876],
     ['prism-rain-crystal-face', 84721, 290877],
     ['prism-rain-bypass-valve', 84722, 290878],
+  ],
+  headwater: [
+    ['headwater-backdrop', 85169, 291333],
+    ['headwater-falls', 85170, 291334],
+    ['headwater-spring', 85171, 291335],
+    ['headwater-islet', 85172, 291336],
+    ['headwater-downstream-coda', 85173, 291337],
   ],
   'lantern-comet': [
     ['lantern-comet-backdrop', 84715, 290871],

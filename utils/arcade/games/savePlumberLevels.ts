@@ -52,6 +52,7 @@
 import { CLOUDWELL } from './savePlumberCloudwell'
 import { CURATORS_GALLERY } from './savePlumberCuratorsGallery'
 import { PAGODA_STEEPWELL } from './savePlumberPagoda'
+import { HEADWATER } from './savePlumberHeadwater'
 import { LANTERN_COMET } from './savePlumberLanternComet'
 import { ORCHARD_UPDRAFT } from './savePlumberOrchardUpdraft'
 import { PRISM_RAIN } from './savePlumberPrismRain'
@@ -549,6 +550,14 @@ export type WildwaterDef = {
     speed: number
     width: number
   }
+  /**
+   * Source Turns (GEN2-WORLDS.md sky-6 The Headwater): the course plays in
+   * reverse, downhill. Its winds and updrafts die, the `steps` are a river
+   * that runs back west over the whole course, and the water carries her
+   * `flow` pixels a tick that way, in the air as well. The Pearl at the far
+   * end sets her down at `home` (the row under her feet), by the tap.
+   */
+  sourceTurns?: { flow: number; home: { col: number; row: number } }
 }
 
 /**
@@ -15924,6 +15933,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === CLOUDWELL.code) return CLOUDWELL
   if (code === PRISM_RAIN.code) return PRISM_RAIN
   if (code === LANTERN_COMET.code) return LANTERN_COMET
+  if (code === HEADWATER.code) return HEADWATER
   if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   if (code === GONDOLA_KEEP.code) return GONDOLA_KEEP
   if (code === QUARTZ_KEEP.code) return QUARTZ_KEEP
@@ -15976,6 +15986,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   CLOUDWELL.code,
   PRISM_RAIN.code,
   LANTERN_COMET.code,
+  HEADWATER.code,
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
@@ -16010,6 +16021,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   CLOUDWELL.code,
   PRISM_RAIN.code,
   LANTERN_COMET.code,
+  HEADWATER.code,
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,

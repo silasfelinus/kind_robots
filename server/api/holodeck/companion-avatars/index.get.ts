@@ -6,8 +6,9 @@ import {
 import { loadCompanionAvatars } from '~/utils/holodeck/companionAvatar'
 import { errorHandler } from '~/server/utils/error'
 
-// The sisters' shared Holodeck looks this account may see. Sabrina is left
-// out entirely (not hidden or blurred) unless the account allows mature.
+// The sisters' Holodeck looks as this account sees them: its own, or the
+// owner's where it has none. Sabrina is left out entirely (not hidden or
+// blurred) unless the account allows mature.
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
@@ -15,7 +16,7 @@ export default defineEventHandler(async (event) => {
     const data = await loadCompanionAvatars(
       companionStorage,
       viewer.slugs,
-      viewer.editable,
+      viewer.own,
     )
     return { success: true, data }
   } catch (error) {

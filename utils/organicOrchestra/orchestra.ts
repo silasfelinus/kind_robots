@@ -61,6 +61,7 @@ export type Scene = {
   scale?: readonly number[]
 }
 export type Score<S> = {
+  /** Sixteenths to a bar: 16 unless it says so, 12 for a waltz. */ bar?: number
   layers: readonly Layer<S>[]
   direct: (state: S) => Scene
 }
@@ -87,6 +88,7 @@ export class Orchestra<S = unknown> {
   readonly desk: Desk
   readonly dice: Dice
   private readonly score: Score<S> | null
+  private readonly steps: number
   private readonly mix: Mix
   private ear: Ear = { at: [0, 1.6, 0], ahead: [0, 0, 1] }
   /** The beat: the sixteenth that comes next, and when. */
@@ -118,6 +120,7 @@ export class Orchestra<S = unknown> {
     this.shelf = shelf
     this.desk = desk
     this.score = score
+    this.steps = score?.bar ?? 16
     this.dice = new Dice(options.seed ?? 1)
     this.mix = { ...EVEN, ...options.mix }
   }
@@ -131,7 +134,7 @@ export class Orchestra<S = unknown> {
   }
   private chordAt(i: number): Chord {
     const c = this.scene.chords
-    return c[Math.floor(i / 16) % c.length] ?? chord(0)
+    return c[Math.floor(i / this.steps) % c.length] ?? chord(0)
   }
   get beat() {
     return this.i
@@ -150,7 +153,7 @@ export class Orchestra<S = unknown> {
           ? 2
           : when === 'beat'
             ? 4
-            : 16
+            : this.steps
     let i = this.i,
       t = this.next
     while (t - this.sixteenth > now + 0.01) {
@@ -163,19 +166,25 @@ export class Orchestra<S = unknown> {
     }
     return t
   }
+  /** How many bars it has been, and how far into this one; null when nobody is counting. */
+  get bars(): number | null {
+    return this.next < 0
+      ? null
+      : (this.i - (this.next - this.desk.now) / this.sixteenth) / this.steps
+  }
   /** When the bar comes round again that is this one of so many. */
   turn(of: number, which: number): number {
     let t = this.moment('bar'),
-      bar = Math.round((this.i + (t - this.next) / this.sixteenth) / 16)
+      bar = Math.round((this.i + (t - this.next) / this.sixteenth) / this.steps)
     while (((bar % of) + of) % of !== which) {
       bar++
-      t += this.sixteenth * 16
+      t += this.sixteenth * this.steps
     }
     return t
   }
   /** Starts the bar here. */
   downbeat(at = this.desk.now + 0.02) {
-    this.i = Math.ceil(this.i / 16) * 16
+    this.i = Math.ceil(this.i / this.steps) * this.steps
     this.next = at
   }
 
@@ -193,12 +202,12 @@ export class Orchestra<S = unknown> {
       this.missed++
       return false
     }
-    const loose = how.loose ?? (r.tuned ? 0 : 0.7),
+    const loose = how.loose ?? (take.note !== null ? 0 : 0.7),
       bend =
         how.note !== undefined && take.note !== null
           ? how.note - take.note
           : this.dice.between(-loose, loose),
-      rate = 2 ** (bend / 12) * (how.speed ?? 1)
+      rate = 2 ** (bend / 12) * (how.speed ?? 1) * this.shelf.speed(id)
     const at =
       Math.max(this.desk.now, this.moment(how.when)) +
       (how.after ?? 0) +
@@ -358,7 +367,7 @@ export class Orchestra<S = unknown> {
           if (l.rests && this.dice.chance(l.rests)) this.sitting.add(l.id)
       }
       const i = this.i,
-        k = i % 16,
+        k = i % this.steps,
         long = this.sixteenth,
         swing = (this.scene.swing ?? 0) * long * 0.33 * (i % 2),
         at = this.next + swing
@@ -370,11 +379,11 @@ export class Orchestra<S = unknown> {
           const m: Moment = {
             i,
             k,
-            bar: Math.floor(i / 16),
+            bar: Math.floor(i / this.steps),
             at,
             long,
             chord: this.chordAt(i),
-            next: this.chordAt(i + 16),
+            next: this.chordAt(i + this.steps),
             level,
             heat: this.scene.heat,
             dice: this.dice,
@@ -397,14 +406,14 @@ export class Orchestra<S = unknown> {
       this.missed++
       return
     }
-    const loose = how.loose ?? (r.tuned ? 0 : 0.4),
+    const loose = how.loose ?? (take.note !== null ? 0 : 0.4),
       bend =
         how.note !== undefined && take.note !== null
           ? how.note - take.note
           : this.dice.between(-loose, loose)
     this.send(
       take.id,
-      2 ** (bend / 12) * (how.speed ?? 1),
+      2 ** (bend / 12) * (how.speed ?? 1) * this.shelf.speed(id),
       m.at +
         (how.after ?? 0) +
         (how.steps ?? 0) * m.long +

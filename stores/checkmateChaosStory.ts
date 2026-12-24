@@ -86,8 +86,10 @@ export const useCheckmateChaosStoryStore = defineStore(
     const turns = computed<VariantTurn[]>(() => {
       const state = current.value
       if (!state || state.result || cpuTurn.value) return []
-      if (card.value) return chosen.value?.turns ?? []
-      return [...challengeTurns(state)]
+      return (
+        chosen.value?.turns ??
+        [...challengeTurns(state)].filter((turn) => !turn.card)
+      )
     })
     const prepared = computed(() =>
       current.value
@@ -289,6 +291,11 @@ export const useCheckmateChaosStoryStore = defineStore(
       if (placementMove.value) {
         const turn = placements.value.find((item) => item.pawnSquare === square)
         if (turn) commitHuman(turn)
+        return
+      }
+      if (square === origin.value) {
+        origin.value = null
+        moveChoices.value = []
         return
       }
       const candidates = turns.value.filter(

@@ -26,6 +26,7 @@ import {
   type EnemyKind,
   type Hazard,
 } from './enemies'
+import { KEY_COLOR, KEY_REACH } from './keys'
 import type { Wall } from './walls'
 
 export const solid = (color: string, glow = 0.25) =>
@@ -106,11 +107,9 @@ export function buildEnemy(kind: EnemyKind): Group {
       break
     }
     case 'spinner':
-      add(new BoxGeometry(0.8, 0.5, BEAM_LENGTH * 2), body, 0, 0.4)
+      add(new BoxGeometry(0.8, 0.3, BEAM_LENGTH * 2), body, 0, 0.2)
       for (let z = -BEAM_LENGTH + 2; z < BEAM_LENGTH; z += 8)
-        add(new BoxGeometry(0.85, 0.55, 2), pale, 0, 0.4, z)
-      for (const z of [-BEAM_LENGTH, BEAM_LENGTH])
-        add(new SphereGeometry(1, 16, 12), body, 0, 0.9, z)
+        add(new BoxGeometry(0.85, 0.34, 2), pale, 0, 0.2, z)
       break
     case 'lobber':
       add(new CylinderGeometry(1.1, 1.5, 1.2, 20), dark, 0, 0.6)
@@ -213,13 +212,14 @@ export function buildEnemy(kind: EnemyKind): Group {
       break
     case 'fence': {
       for (const z of [-FENCE_HALF, FENCE_HALF]) {
-        add(new CylinderGeometry(0.6, 0.8, height + 0.6, 16), dark, 0, 3.8, z)
+        const post = new CylinderGeometry(0.6, 0.8, height, 16)
+        add(post, dark, 0, height / 2, z)
         add(new SphereGeometry(0.7, 16, 12), body, 0, height + 0.8, z)
       }
       const beam = new Group()
       beam.name = 'beam'
       const light = new MeshBasicMaterial({ color })
-      for (const y of [1, 3, 5, 6.8])
+      for (let y = 1; y < height; y += 2.5)
         part(beam, new BoxGeometry(0.3, 0.3, FENCE_HALF * 2), light, 0, y, 0)
       group.add(beam)
       break
@@ -269,7 +269,7 @@ export function buildHazard(hazard: Hazard): Object3D {
     const { radius, height } = hazard
     const shape = new CylinderGeometry(radius, radius, height, 28, 1, true)
     const light = new MeshBasicMaterial({
-      color: '#ffb800',
+      color: '#9333ea',
       transparent: true,
       opacity: 0.3,
       side: DoubleSide,
@@ -279,7 +279,7 @@ export function buildHazard(hazard: Hazard): Object3D {
     const strike = part(
       bolt,
       new CylinderGeometry(radius * 0.8, radius * 0.8, height, 20),
-      new MeshBasicMaterial({ color: '#ffe14d' }),
+      new MeshBasicMaterial({ color: '#d8b4fe' }),
       0,
       height / 2,
       0,
@@ -332,6 +332,32 @@ export function buildWall(wall: Wall): Object3D {
   part(group, cap, trim, 0, 0.96, 0)
   const band = new BoxGeometry(width + 0.05, 0.04, depth + 0.05)
   part(group, band, trim, 0, 0.45, 0)
+  return group
+}
+
+/** A spinning key in a tall beam of light, to be seen from anywhere. */
+export function buildKey(): Group {
+  const group = new Group()
+  const gold = solid(KEY_COLOR, 0.6)
+  const beam = new MeshBasicMaterial({
+    color: KEY_COLOR,
+    transparent: true,
+    opacity: 0.55,
+    side: DoubleSide,
+    depthWrite: false,
+    fog: false,
+  })
+  part(group, new CylinderGeometry(3, 3, 120, 24, 1, true), beam, 0, 60, 0)
+  const pad = new CylinderGeometry(KEY_REACH, KEY_REACH, 0.12, 48)
+  part(group, pad, beam, 0, 0.07, 0)
+  const key = new Group()
+  key.name = 'key'
+  key.position.y = 4.5
+  part(key, new TorusGeometry(1.5, 0.45, 12, 32), gold, 0, 1.6, 0)
+  part(key, new BoxGeometry(0.75, 4.2, 0.75), gold, 0, -1.8, 0)
+  for (const y of [-2.3, -3.5])
+    part(key, new BoxGeometry(1.6, 0.6, 0.7), gold, 0.9, y, 0)
+  group.add(key)
   return group
 }
 
@@ -416,7 +442,7 @@ export function buildBlast(): Mesh {
 }
 
 /** Everything that helps is green with white details. */
-export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
+export function buildHelper(helper: Pick<Helper, 'kind'>): Group {
   const group = new Group()
   const green = solid(ASSIST_COLOR, 0.35)
   const white = new MeshBasicMaterial({ color: '#ffffff' })
@@ -458,7 +484,7 @@ export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
         part(group, new BoxGeometry(0.6, 5, 0.7), green, x, 2.5, 0)
       part(group, new BoxGeometry(5.4, 0.6, 0.7), green, 0, 5.1, 0)
       const glow = new MeshBasicMaterial({
-        color: helper.exit ? '#7af0a8' : '#ffffff',
+        color: '#7af0a8',
         transparent: true,
         opacity: 0.6,
       })

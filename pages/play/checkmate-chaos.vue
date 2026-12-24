@@ -37,6 +37,14 @@
         </div>
       </div>
       <div class="chaos-console kr-scroll">
+        <button
+          type="button"
+          class="btn btn-primary mx-auto min-h-11 shrink-0"
+          data-testid="chaos-play-default"
+          @click="chooseMode({ id: 'shared' })"
+        >
+          Play Totally Normal Chess
+        </button>
         <div class="flex shrink-0 flex-wrap items-center justify-center gap-2">
           <button
             type="button"
@@ -55,6 +63,15 @@
             @click="modeGroup = 'adventures'"
           >
             Adventures
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :class="{ 'btn-primary': modeGroup === 'other' }"
+            :aria-pressed="modeGroup === 'other'"
+            @click="modeGroup = 'other'"
+          >
+            Other modes
           </button>
           <button type="button" class="btn btn-sm" @click="view = 'tutorial'">
             Tutorial
@@ -817,7 +834,7 @@ watch(
   { flush: 'sync' },
 )
 onBeforeUnmount(cancelMediaAudit)
-const modeGroup = ref<'battles' | 'adventures'>('battles')
+const modeGroup = ref<'battles' | 'adventures' | 'other'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
 const onlineMode = ref<
   'standard' | 'compact' | 'constructed' | 'classic' | '960' | 'shared'
@@ -1002,13 +1019,6 @@ const allModeChoices = [
     hint: 'Build a deck · CPU or local',
   },
   {
-    id: 'shared',
-    label: 'Shared',
-    artPath: '/images/checkmate-chaos/shared-mode.webp',
-    fallback: '/images/chessweeper/jackpot-double-or-nothing-action-scene.webp',
-    hint: 'Three public cards · CPU or local',
-  },
-  {
     id: 'online-draft',
     label: 'Online battles',
     artPath: '/images/checkmate-chaos/mode-constructed.webp',
@@ -1042,7 +1052,9 @@ const modeChoices = computed(() =>
     .filter((choice) =>
       modeGroup.value === 'adventures'
         ? ['story', 'puzzles', 'roguelite'].includes(choice.id)
-        : !['story', 'puzzles', 'roguelite'].includes(choice.id),
+        : modeGroup.value === 'other'
+          ? ['classic', '960'].includes(choice.id)
+          : ['constructed', 'online-draft'].includes(choice.id),
     )
     .map(({ artPath, fallback, ...choice }) => ({
       ...choice,

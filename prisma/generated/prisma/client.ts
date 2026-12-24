@@ -1643,11 +1643,17 @@ export type CharacterVoiceSetting = Prisma.CharacterVoiceSettingModel
 export type HolodeckPlayerAvatar = Prisma.HolodeckPlayerAvatarModel
 /**
  * Model HolodeckCompanionAvatar
- * Shared Holodeck look of one companion sister (Serendipity or Sabrina
- * Casanova), dressed by the owner in the Holodeck avatar maker. One row per
- * sister, not per viewer; same v1 procedural appearance as a player avatar.
+ * House look of one companion sister (Serendipity or Sabrina Casanova), set by
+ * the owner in the Holodeck avatar maker: what an account sees until it saves
+ * its own HolodeckSisterMakeover. Same v1 appearance as a player avatar.
  */
 export type HolodeckCompanionAvatar = Prisma.HolodeckCompanionAvatarModel
+/**
+ * Model HolodeckSisterMakeover
+ * One account's own look for a companion sister: clothes, hair, body sliders
+ * and makeup. Only that account sees it.
+ */
+export type HolodeckSisterMakeover = Prisma.HolodeckSisterMakeoverModel
 /**
  * Model HolodeckWalkthroughAnswer
  * The owner's answers to the Holodeck test walkthrough: an append-only log,

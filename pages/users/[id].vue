@@ -3,11 +3,11 @@
   <section class="kr-surface">
     <div class="kr-scroll kr-container max-w-2xl p-4 sm:p-6">
       <NuxtLink
-        to="/plan/wonderlab"
+        :to="isOwnProfile ? '/dashboard' : '/friends'"
         class="btn btn-ghost btn-sm mb-4 rounded-xl"
       >
         <Icon name="kind-icon:arrow-left" class="kr-icon-4" />
-        Back to WonderLab
+        {{ isOwnProfile ? 'Back to dashboard' : 'Find friends' }}
       </NuxtLink>
 
       <article
@@ -37,11 +37,15 @@
           <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
               <p class="kr-text-eyebrow text-xs tracking-widest text-primary">
-                Public Kind Robots profile
+                {{
+                  publicUser
+                    ? 'Public Kind Robots profile'
+                    : 'Private profile preview'
+                }}
               </p>
-              <p class="mt-1 break-words text-3xl font-black">
+              <h1 class="mt-1 break-words text-3xl font-black">
                 {{ displayName }}
-              </p>
+              </h1>
               <p
                 v-if="user.username"
                 class="mt-1 text-sm font-semibold text-base-content/55"
@@ -57,8 +61,19 @@
           <p
             class="kr-text-dim-sm-70 mt-5 rounded-2xl bg-base-200/70 p-4 leading-relaxed"
           >
-            This member has chosen to make their Kind Robots profile public.
+            {{
+              publicUser
+                ? 'Anyone can view this profile.'
+                : 'Only you can see this preview.'
+            }}
           </p>
+          <NuxtLink
+            v-if="isOwnProfile"
+            to="/account#profile-privacy"
+            class="btn btn-outline btn-sm mt-4 rounded-xl"
+          >
+            Profile privacy settings
+          </NuxtLink>
         </div>
       </article>
 
@@ -84,8 +99,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from '#app'
+import { useUserStore } from '@/stores/userStore'
 
 type PublicUser = {
   id: number
@@ -106,12 +122,20 @@ type PublicUserResponse = {
 }
 
 const route = useRoute()
+const userStore = useUserStore()
+const mounted = ref(false)
+onMounted(() => {
+  mounted.value = true
+})
+useResponseHeader('Cache-Control').value = 'private, no-store'
 const userId = computed(() => {
   const raw = Array.isArray(route.params.id)
     ? route.params.id[0]
     : route.params.id
   const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
+  return Number.isSafeInteger(parsed) && parsed > 0 && parsed !== 10
+    ? parsed
+    : 0
 })
 const asyncKey = computed(() => `public-user:${userId.value}`)
 
@@ -128,12 +152,26 @@ const { data, status } = await useAsyncData<PublicUserResponse>(
         },
     ),
   {
-    watch: [userId],
+    getCachedData: (key, app) =>
+      app.isHydrating ? app.payload.data[key] : undefined,
   },
 )
 
-const user = computed(() =>
-  data.value?.success ? (data.value.data ?? null) : null,
+const publicUser = computed(() =>
+  data.value?.success && data.value.data?.id === userId.value
+    ? data.value.data
+    : null,
+)
+const isOwnProfile = computed(
+  () =>
+    mounted.value &&
+    userStore.isLoggedIn &&
+    userStore.user?.id === userId.value,
+)
+const user = computed(
+  () =>
+    publicUser.value ??
+    (isOwnProfile.value && status.value !== 'pending' ? userStore.user : null),
 )
 const displayName = computed(
   () =>
@@ -147,8 +185,12 @@ const errorMessage = computed(
 )
 
 useSeoMeta({
-  title: () => `${displayName.value} · Kind Robots`,
-  description: () => `Public Kind Robots profile for ${displayName.value}.`,
+  title: () =>
+    publicUser.value
+      ? `${displayName.value} · Kind Robots`
+      : 'Member profile · Kind Robots',
+  description: 'Member profiles on Kind Robots.',
+  robots: () => (publicUser.value ? 'index, follow' : 'noindex, nofollow'),
 })
 
 function normalizeImagePath(value: string): string {

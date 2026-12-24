@@ -1,8 +1,9 @@
 // utils/holodeck/companionAvatar.ts
 //
 // The Holodeck looks of the two companions, Serendipity and Sabrina Casanova.
-// One shared look per sister (not per viewer): the owner dresses them in the
-// Holodeck avatar maker and everyone who may see a sister sees that version.
+// The owner's look for a sister is the house look, which every account starts
+// from. An account that dresses a sister itself keeps its own look from then
+// on, and only that account sees it.
 // Same v1 procedural appearance as a player avatar, so the Holodeck renders
 // and edits both with one body and one wardrobe. Sabrina is mature-only.
 import {
@@ -100,25 +101,32 @@ function companion(
 export async function loadCompanionAvatars(
   storage: CompanionStorage,
   slugs: readonly CompanionSlug[],
-  editable: boolean,
+  /** The account's own looks; null for the owner, whose look is the house look. */
+  own: CompanionStorage | null = null,
 ): Promise<CompanionAvatar[]> {
-  const rows = new Map(
-    (await storage.read(slugs)).map((row) => [row.slug, row] as const),
-  )
+  const read = async (from: CompanionStorage) =>
+    new Map((await from.read(slugs)).map((row) => [row.slug, row] as const))
+  const [house, mine] = await Promise.all([
+    read(storage),
+    own ? read(own) : null,
+  ])
   return slugs.map((slug) => {
-    const row = rows.get(slug)
-    if (!row)
-      return companion(slug, editable, 0, { ...COMPANION_DEFAULTS[slug] })
-    // A stored look that no longer parses falls back to the default rather
-    // than breaking the room; the next save replaces it.
-    let appearance: PlayerAppearance
-    try {
-      appearance = parseAppearance(JSON.parse(row.payload))
-    } catch {
-      appearance = { ...COMPANION_DEFAULTS[slug] }
-    }
-    return companion(slug, editable, row.revision, appearance)
+    // Saving compares with the row being replaced, so an account that only
+    // sees the house look is still at revision 0.
+    const saved = (mine ?? house).get(slug)
+    const appearance = stored(mine?.get(slug)) ??
+      stored(house.get(slug)) ?? { ...COMPANION_DEFAULTS[slug] }
+    return companion(slug, true, saved?.revision ?? 0, appearance)
   })
+}
+
+/** A stored look, or null if there is none or it no longer parses; the next save replaces it. */
+function stored(row?: { payload: string }): PlayerAppearance | null {
+  try {
+    return row ? parseAppearance(JSON.parse(row.payload)) : null
+  } catch {
+    return null
+  }
 }
 
 export function parseCompanionUpdate(value: unknown) {

@@ -517,6 +517,11 @@
                   <span class="block p-1 text-xs font-bold leading-tight">{{
                     cardById(instance.cardId)?.title
                   }}</span>
+                  <span
+                    class="block break-words px-1 pb-2 text-sm leading-snug"
+                    data-testid="chaos-card-rules"
+                    >{{ cardById(instance.cardId)?.rules }}</span
+                  >
                 </button>
                 <button
                   v-if="preview.mode !== 'shared' && !preview.cpuTurn"
@@ -622,7 +627,11 @@
               v-else-if="preview.selectedCard && preview.choiceIndex === null"
               class="text-xs"
             >
-              Choose a legal card target, or skip.
+              {{
+                preview.choices.length
+                  ? 'Choose targets to play this card, or move without it.'
+                  : 'This card cannot be played now. You can still move.'
+              }}
             </p>
             <p v-else class="text-xs">Select a piece, then its destination.</p>
           </template>
@@ -771,7 +780,8 @@ watch(
   },
 )
 function selectSquare(square: number) {
-  inspected.value = square
+  inspected.value =
+    square === preview.origin && !preview.placementMove ? null : square
   preview.selectSquare(square)
 }
 function resignLocal() {
@@ -802,7 +812,8 @@ function selectOption(event: Event) {
   min-width: 0;
   flex-direction: column;
   gap: 0.25rem;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .hand-art {
   height: clamp(2rem, 10vh, 5.5rem);
@@ -811,7 +822,8 @@ function selectOption(event: Event) {
   min-width: 0;
 }
 .battle-detail {
-  overscroll-behavior: contain;
+  flex: none;
+  overflow: visible;
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .hand-art {
@@ -829,15 +841,6 @@ function selectOption(event: Event) {
   .constructed-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: min(58%, calc(100vw - 1rem)) minmax(0, 1fr);
-  }
-}
-@media (orientation: portrait), (max-height: 480px) {
-  .battle-console {
-    overflow-y: auto;
-  }
-  .battle-detail {
-    flex: none;
-    overflow: visible;
   }
 }
 </style>

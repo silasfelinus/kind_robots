@@ -195,7 +195,7 @@
           <p class="text-sm font-bold">{{ spoken(chosen.id) }}</p>
           <div class="flex flex-wrap gap-1">
             <button
-              v-for="n in chosen.takes"
+              v-for="n in takesOf(chosen)"
               :key="n"
               type="button"
               class="btn btn-xs btn-square"
@@ -257,7 +257,9 @@
                   {{ recipe.family }} · {{ recipe.tags.join(', ') }}
                 </span>
               </span>
-              <span class="badge badge-ghost badge-sm">{{ recipe.takes }}</span>
+              <span class="badge badge-ghost badge-sm">{{
+                takesOf(recipe)
+              }}</span>
             </button>
           </li>
         </ul>
@@ -267,7 +269,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import type { Setting } from '~/utils/alienMidwife/audition'
 import {
   ACTS,
@@ -277,12 +279,11 @@ import {
   MISHAPS,
   SCENES,
 } from '~/utils/alienMidwife/audition'
-import { hireBand } from '~/utils/alienMidwife/prepare'
+import { stockLarder } from '~/utils/alienMidwife/prepare'
 import { BOOKS } from '~/utils/alienMidwife/sound'
 import { BABY_KINDS } from '~/utils/alienMidwife/voices'
 import { hz } from '~/utils/organicOrchestra/theory'
 import type { Kind, Recipe } from '~/utils/organicOrchestra/recipe'
-import { idOf, originOf } from '~/utils/organicOrchestra/recipe'
 
 type Dial = {
   key: 'far' | 'awake' | 'asleep' | 'bustle'
@@ -311,7 +312,6 @@ const knobs = [
   { key: 'side', label: 'Left or right', min: -1, max: 1, step: 0.25 },
 ] as const
 const recipes: readonly Recipe[] = BOOKS.flat()
-const total = recipes.reduce((sum, r) => sum + r.takes, 0)
 
 const setting = reactive<Setting>({
   act: 'orientation',
@@ -325,7 +325,8 @@ const playing = ref(false)
 const solo = ref<string | null>(null)
 const muted = ref<string[]>([])
 const levels = ref<Record<string, number>>({})
-const ready = ref(0)
+const total = ref(0)
+const counts = ref<Record<string, number>>({})
 const status = ref('Press Play, or press any sound.')
 const who = ref(0)
 const findEvent = ref('')
@@ -336,6 +337,7 @@ const take = ref(0)
 
 let context: AudioContext | undefined
 let audition: Audition | undefined
+let larder: ReturnType<typeof stockLarder> | undefined
 let frame = 0
 let before = 0
 let since = 0
@@ -384,16 +386,21 @@ const shown = computed(() =>
 )
 const origin = computed(() => {
   if (!chosen.value) return ''
-  const o = originOf(chosen.value, take.value)
+  void counts.value
+  const o = larder?.shelf.versions(chosen.value.id)[take.value]?.origin
+  if (!o) return ''
   const tuned =
     o.note === null ? 'no note of its own' : `tuned to ${noteName(o.note)}`
-  return `${o.id}: made from a recipe (version ${o.version}, seed ${o.seed}), ${tuned}, ${o.family} family, ${o.kind}.`
+  const source = o.from
+    ? `a recording, ${o.from}`
+    : `made from a recipe (version ${o.version}, seed ${o.seed})`
+  return `${o.id}: ${source}, ${tuned}, ${o.family} family, ${o.kind}.`
 })
 
 function open(): Audition {
   if (!audition) {
     context = new AudioContext()
-    audition = new Audition(context, { hire: hireBand, share: 1 })
+    audition = new Audition(context, { shelf: larder?.shelf })
     audition.setting = setting
     frame = requestAnimationFrame(turn)
   }
@@ -411,9 +418,10 @@ function turn(now: number) {
   since = 0
   const { orchestra, shelf } = audition.sound
   levels.value = playing.value ? Object.fromEntries(orchestra.level) : {}
-  ready.value = shelf.ready
   const made =
-    shelf.ready < total ? `${shelf.ready} of ${total} sounds made so far. ` : ''
+    shelf.ready < total.value
+      ? `${shelf.ready} of ${total.value} sounds ready so far. `
+      : ''
   status.value = playing.value
     ? `${made}${orchestra.scene.name}, ${Math.round(60 / (orchestra.sixteenth * 4))} beats a minute, ${percent(orchestra.scene.heat)} busy.`
     : `${made}Press Play, or press any sound.`
@@ -450,10 +458,11 @@ function everybody() {
 }
 const happen = (cue: string) => open().cue(cue, 1, who.value)
 const mishap = (id: string) => open().mishap(id)
+const takesOf = (recipe: Recipe) => counts.value[recipe.id] ?? recipe.takes
 function choose(recipe: Recipe) {
   const again = chosen.value?.id === recipe.id
   chosen.value = recipe
-  hear(again ? (take.value + 1) % recipe.takes : 0)
+  hear(again ? (take.value + 1) % takesOf(recipe) : 0)
 }
 function hear(n: number) {
   if (!chosen.value) return
@@ -467,12 +476,7 @@ function hear(n: number) {
   })
 }
 function download() {
-  const list = recipes.flatMap((r) =>
-    Array.from({ length: r.takes }, (_, i) => ({
-      ...originOf(r, i),
-      id: idOf(r.id, i),
-    })),
-  )
+  const list = larder?.shelf.manifest() ?? []
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' }),
   )
@@ -483,7 +487,26 @@ function download() {
   URL.revokeObjectURL(url)
 }
 
+function count() {
+  if (!larder) return
+  const { shelf } = larder
+  total.value = shelf.size
+  counts.value = Object.fromEntries(
+    recipes.map((r) => [r.id, shelf.versions(r.id).length]),
+  )
+}
+
+onMounted(async () => {
+  larder = stockLarder({ share: 1 })
+  count()
+  const recorded = await larder.ready
+  count()
+  if (!recorded)
+    status.value =
+      'The recordings did not arrive, so everything is drawn by hand. Reload to try again.'
+})
 onBeforeUnmount(() => {
+  larder?.close()
   cancelAnimationFrame(frame)
   audition?.dispose()
   void context?.close()

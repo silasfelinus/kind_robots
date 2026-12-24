@@ -332,7 +332,17 @@
               :src="cardArt(cardById(card.cardId)?.artPath ?? '')"
               alt=""
               class="hand-art w-full object-cover"
-            />{{ cardById(card.cardId)?.title }}
+            />
+            <span
+              class="block break-words py-1 text-xs font-bold leading-tight"
+            >
+              {{ cardById(card.cardId)?.title }}
+            </span>
+            <span
+              class="block break-words pb-1 text-sm leading-snug"
+              data-testid="chaos-card-rules"
+              >{{ cardById(card.cardId)?.rules }}</span
+            >
           </button>
         </div>
         <template v-if="canAct">
@@ -344,7 +354,14 @@
           >
             Move without card
           </button>
-          <label v-if="selectedCard" class="flex flex-col text-xs">
+          <p v-if="selectedCard && !activePlan" class="text-xs">
+            {{
+              plans.length
+                ? 'Choose targets to play this card, or move without it.'
+                : 'This card cannot be played now. You can still move.'
+            }}
+          </p>
+          <label v-if="plans.length" class="flex flex-col text-xs">
             Card effect and targets
             <select
               v-model="planKey"
@@ -780,14 +797,13 @@ const plans = computed(() => {
     label: describePlay(play),
   }))
 })
+const activePlan = computed(() =>
+  plans.value.find((plan) => plan.key === planKey.value),
+)
 const filtered = computed(() =>
   actions.value.filter(({ turn }) =>
-    selectedCard.value
-      ? Boolean(
-          planKey.value &&
-          turn.card &&
-          JSON.stringify(turn.card) === planKey.value,
-        )
+    activePlan.value
+      ? Boolean(turn.card && JSON.stringify(turn.card) === activePlan.value.key)
       : !turn.card &&
         JSON.stringify([...(turn.discardIds ?? [])].sort()) ===
           JSON.stringify([...discards.value].sort()),
@@ -795,9 +811,9 @@ const filtered = computed(() =>
 )
 const position = computed(() => {
   if (!battle.value) return null
-  const play = plans.value.find((plan) => plan.key === planKey.value)?.play
   try {
-    return prepareCard(battle.value.board, play).state.position
+    return prepareCard(battle.value.board, activePlan.value?.play).state
+      .position
   } catch {
     return battle.value.board.position
   }
@@ -830,6 +846,11 @@ const inspected = ref<number | null>(null)
 function selectSquare(square: number) {
   inspected.value = square
   if (!canAct.value) return
+  if (square === origin.value) {
+    clearMove()
+    inspected.value = null
+    return
+  }
   if (destinations.value.includes(square)) destination.value = square
   else {
     origin.value = filtered.value.some(({ turn }) => turn.move.from === square)
@@ -842,7 +863,11 @@ const finalChoices = computed(() =>
   filtered.value
     .filter(
       ({ turn }) =>
-        turn.move.from === origin.value && turn.move.to === destination.value,
+        turn.move.from === origin.value &&
+        (turn.move.to === destination.value ||
+          (destination.value === null &&
+            turn.move.castle &&
+            turn.move.to === origin.value)),
     )
     .map((command, index) => {
       const { turn } = command
@@ -894,7 +919,8 @@ onMounted(async () => {
   min-width: 0;
   flex-direction: column;
   gap: 0.25rem;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .hand-art {
   height: clamp(2rem, 10vh, 5.5rem);
@@ -904,7 +930,8 @@ onMounted(async () => {
   line-height: 1.1;
 }
 .battle-detail {
-  overscroll-behavior: contain;
+  flex: none;
+  overflow: visible;
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .hand-art {
@@ -922,15 +949,6 @@ onMounted(async () => {
   .online-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: min(58%, calc(100vw - 1rem)) minmax(0, 1fr);
-  }
-}
-@media (orientation: portrait), (max-height: 480px) {
-  .battle-console {
-    overflow-y: auto;
-  }
-  .battle-detail {
-    flex: none;
-    overflow: visible;
   }
 }
 </style>

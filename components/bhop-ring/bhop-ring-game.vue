@@ -2,7 +2,7 @@
   <Teleport to="body" :disabled="!filling">
     <section
       ref="stage"
-      class="select-none overflow-hidden bg-neutral"
+      class="bhop-stage select-none overflow-hidden bg-neutral"
       :class="
         filling
           ? 'fixed inset-0 z-40'
@@ -24,8 +24,28 @@
       >
         <div class="flex items-start justify-between gap-2">
           <div class="rounded-xl bg-black/55 px-3 py-2">
-            <p class="text-2xl font-black leading-none">Round {{ round }}</p>
+            <p class="bhop-big text-2xl leading-none">Round {{ round }}</p>
             <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
+            <p
+              class="flex items-center gap-1 text-lg font-bold"
+              data-testid="bhop-keys"
+              :aria-label="`${KEY_COUNT - hud.keysLeft} of ${KEY_COUNT} keys`"
+            >
+              <template v-if="hud.keysLeft">
+                <Icon
+                  v-for="n in KEY_COUNT"
+                  :key="n"
+                  name="kind-icon:key"
+                  class="size-6"
+                  :class="
+                    n <= KEY_COUNT - hud.keysLeft
+                      ? 'text-yellow-300'
+                      : 'opacity-35'
+                  "
+                />
+              </template>
+              <template v-else>The middle is open!</template>
+            </p>
           </div>
           <canvas
             ref="radar"
@@ -38,11 +58,12 @@
         <div class="flex items-end justify-between gap-2">
           <p class="rounded-xl bg-black/55 px-3 py-2 text-sm font-bold">
             {{ hud.seconds.toFixed(1) }}s<br />
-            {{ Math.ceil(hud.toMiddle) }}m to go
+            {{ Math.ceil(hud.toStop) }}m to
+            {{ hud.keysLeft ? 'the next key' : 'the middle' }}
           </p>
           <p class="rounded-xl bg-black/55 px-4 py-2 text-center">
             <span
-              class="block text-5xl font-black tabular-nums leading-none"
+              class="bhop-big block text-6xl tabular-nums leading-none"
               data-testid="bhop-speed"
               >{{ hud.speed.toFixed(0) }}</span
             >
@@ -76,7 +97,9 @@
         @click="go"
       >
         <span class="max-w-md rounded-2xl bg-black/70 p-5 text-center">
-          <span class="block text-3xl font-black">Get to the light</span>
+          <span class="block text-3xl font-black"
+            >Grab 3 keys, then get to the light</span
+          >
           <span
             v-if="run?.grew"
             class="mt-1 block font-bold text-warning"
@@ -238,7 +261,8 @@
             </ul>
             <ol v-else class="list-decimal space-y-1 pl-5 text-sm">
               <li>
-                Start at the edge of the ring. Reach the light in the middle.
+                Grab the three keys around the ring. They open the light in the
+                middle, so get there last. Keys sit low, so come down for them.
               </li>
               <li>
                 Hold the hop control so you never touch the ground for long. The
@@ -246,11 +270,13 @@
               </li>
               <li>
                 In the air, turn left while strafing left, then right while
-                strafing right. Every smooth turn adds speed.
+                strafing right. Every smooth turn adds speed. For a sharp turn,
+                look hard to one side and your path swings around.
               </li>
               <li>
                 When you get there, pick one of three enemies. It joins every
-                round after that. Walls stop you, everything else hurts.
+                round after that. Walls stop you, everything else hurts. Many of
+                them can follow you into the sky.
               </li>
               <li>
                 After every second round, pick an assist too, like jump orbs or
@@ -268,7 +294,7 @@
         data-testid="bhop-draft"
       >
         <kr-choice-hand
-          class="w-full max-w-4xl"
+          class="bhop-hand w-full"
           :question="
             run.phase === 'assist'
               ? 'Now pick some help'
@@ -330,6 +356,7 @@ import {
 } from '~/utils/bhopRing/enemies'
 import type { GameOptions, Hud, RingGame } from '~/utils/bhopRing/game'
 import { BhopRun, type RunEvent } from '~/utils/bhopRing/run'
+import { KEY_COUNT } from '~/utils/bhopRing/keys'
 import type { Portraits } from '~/utils/bhopRing/view'
 import { BHOP_GAME } from '~/utils/bhopRing/save'
 
@@ -373,7 +400,8 @@ const hud = ref<Hud>({
   speed: 0,
   seconds: 0,
   chain: 0,
-  toMiddle: 0,
+  toStop: 0,
+  keysLeft: KEY_COUNT,
   blocked: 0,
 })
 let game: RingGame | null = null
@@ -405,7 +433,7 @@ const line = computed(() => {
   if (screen.value === 'title')
     return props.practice
       ? 'Test round. Nothing is saved or scored.'
-      : 'Reach the middle. Then choose what hunts you.'
+      : 'Grab three keys, reach the middle, choose what hunts you.'
   if (screen.value === 'paused') {
     const { blocked } = hud.value
     return blocked
@@ -424,7 +452,7 @@ const assistChoices = computed<KrHandChoice[]>(() =>
     return {
       id: kind,
       label: assist.name,
-      chip: 'Assist',
+      chip: 'Helps you',
       hint: assist.does,
       details: [assist.tip],
       badge: owned ? `Have ${owned}` : undefined,
@@ -441,7 +469,7 @@ const enemyChoices = computed<KrHandChoice[]>(() =>
     return {
       id: kind,
       label: enemy.name,
-      chip: 'Enemy',
+      chip: enemy.type,
       hint: enemy.does,
       details: [enemy.tip],
       badge: owned ? `Have ${owned}` : undefined,
@@ -658,3 +686,85 @@ onBeforeUnmount(() => {
 
 defineExpose({ openHelp: () => (panel.value = 'how') })
 </script>
+
+<style>
+@font-face {
+  font-family: 'Russo One';
+  src: url('/bhop-ring/fonts/russo-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('/bhop-ring/fonts/chakra-petch-latin-600-normal.woff2')
+    format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('/bhop-ring/fonts/chakra-petch-latin-700-normal.woff2')
+    format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+</style>
+
+<style scoped>
+.bhop-stage,
+.bhop-stage :deep(:is(button, input, p, a)) {
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+}
+.bhop-stage :deep(:is(h1, .bhop-big, .krh-question, .krh-title strong)) {
+  font-family: 'Russo One', 'Chakra Petch', system-ui, sans-serif;
+  font-weight: 400;
+}
+.bhop-hand {
+  --hand-card-max: 21rem;
+  --hand-card-cqw: 44cqw;
+  --hand-card-vh: 40vh;
+  --hand-focus-scale: 1.06;
+  --hand-text-scale: 1.15;
+  --hand-accent: #ffd400;
+  --hand-band: #120a26;
+  --hand-band-ink: #ffffff;
+}
+.bhop-hand :deep(.krh-question) {
+  font-size: clamp(1.1rem, 3.5vw, 2.25rem);
+  letter-spacing: 0.04em;
+  margin-bottom: 1.75rem;
+  text-align: center;
+  white-space: normal;
+}
+.bhop-hand :deep(.krh-front) {
+  border-width: 3px;
+  border-radius: 1rem;
+}
+@media (max-width: 639px) and (min-height: 640px) {
+  .bhop-stage .bhop-hand {
+    --card-w: min(41vw, 20vh);
+    --hand-text-scale: 1.5;
+  }
+  .bhop-hand :deep(.krh-fan) {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0.75rem 0;
+    padding-inline: 0;
+  }
+  .bhop-hand :deep(.krh-detail) {
+    display: none;
+  }
+  .bhop-hand :deep(.krh-card) {
+    --rot: 0deg;
+  }
+}
+@media (min-width: 640px) {
+  .bhop-hand {
+    --hand-text-scale: 1.7;
+  }
+}
+@media (min-width: 1024px) {
+  .bhop-hand {
+    --hand-text-scale: 2.1;
+  }
+}
+</style>

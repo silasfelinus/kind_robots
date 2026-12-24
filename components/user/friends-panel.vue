@@ -50,7 +50,23 @@
           :key="id"
           class="flex items-center justify-between gap-2 rounded-xl bg-base-200 p-2"
         >
-          <div class="flex items-center gap-2">
+          <component
+            :is="friends.publicFriendIds.includes(id) ? NuxtLink : 'div'"
+            v-bind="
+              friends.publicFriendIds.includes(id)
+                ? {
+                    to: `/users/${id}`,
+                    noPrefetch: true,
+                    'aria-label': `View ${nameFor(id)}’s profile`,
+                  }
+                : {}
+            "
+            class="flex min-w-0 items-center gap-2 rounded-lg"
+            :class="{
+              'hover:underline focus-visible:outline-2':
+                friends.publicFriendIds.includes(id),
+            }"
+          >
             <div class="avatar">
               <div class="kr-icon-8 rounded-full bg-base-300">
                 <img
@@ -60,13 +76,10 @@
                 />
               </div>
             </div>
-            <span class="font-semibold">{{ nameFor(id) }}</span>
-          </div>
+            <span class="truncate font-semibold">{{ nameFor(id) }}</span>
+          </component>
           <div class="flex gap-1">
-            <button
-              class="kr-btn-primary-xs-lg"
-              @click="message(id)"
-            >
+            <button class="kr-btn-primary-xs-lg" @click="message(id)">
               Message
             </button>
             <button
@@ -159,10 +172,7 @@
           class="flex items-center justify-between gap-2 rounded-xl bg-base-200 p-2"
         >
           <span class="font-semibold">{{ nameFor(id) }}</span>
-          <button
-            class="kr-btn-ghost-xs-lg"
-            @click="friends.unblockUser(id)"
-          >
+          <button class="kr-btn-ghost-xs-lg" @click="friends.unblockUser(id)">
             Unblock
           </button>
         </div>
@@ -173,6 +183,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { NuxtLink } from '#components'
 import { useUserStore } from '@/stores/userStore'
 import { useFriendStore } from '@/stores/friendStore'
 import { useConversationStore } from '@/stores/conversationStore'

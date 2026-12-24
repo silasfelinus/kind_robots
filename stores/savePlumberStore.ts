@@ -14,6 +14,7 @@ import {
 } from '~/utils/arcade/games/savePlumberSave'
 import { completionPercent } from '~/utils/arcade/games/savePlumberOverworld'
 import { CAMPAIGN } from '~/utils/arcade/games/savePlumberLevels'
+import { downstreamFlows } from '~/utils/arcade/games/savePlumberDownstream'
 import {
   PLUMBER_MODIFIERS,
   PLUMBER_MODS_OFF,
@@ -76,6 +77,9 @@ export const useSavePlumberStore = defineStore('savePlumber', () => {
       : 0,
   )
 
+  /** Whether The Headwater has turned the rivers, on any file: the title remembers. */
+  const downstream = computed(() => downstreamFlows(album.value.done))
+
   /** Unique Golden Gears in the persistent album: what unlocks modifiers (t-107). */
   const uniqueGears = computed(() => album.value.gears.length)
   const mods = computed<PlumberMods>(() => file.value.mods ?? PLUMBER_MODS_OFF)
@@ -121,6 +125,7 @@ export const useSavePlumberStore = defineStore('savePlumber', () => {
     gearTotal,
     endlessBest,
     percent,
+    downstream,
     uniqueGears,
     mods,
     modsActive,

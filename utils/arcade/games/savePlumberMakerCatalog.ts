@@ -1217,4 +1217,5 @@ export const WILDWATER_SUPPORT: Record<keyof WildwaterDef, MakerSupport> = {
   fruitMoons: campaign('one course’s Wildwater'),
   rainSplits: campaign('one course’s Wildwater'),
   cometRide: campaign('one course’s Wildwater'),
+  sourceTurns: campaign('one course’s Wildwater'),
 }

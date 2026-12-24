@@ -17,7 +17,8 @@ import {
 } from '~/utils/holodeck/companionAvatar'
 import { errorHandler } from '~/server/utils/error'
 
-// Owner-only: dress one sister. Revision compare-and-set, like a player
+// Dress one sister: for this account alone, or, for the owner, the house look
+// every account starts from. Revision compare-and-set, like a player
 // avatar, so two devices can't silently overwrite each other.
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
@@ -26,11 +27,6 @@ export default defineEventHandler(async (event) => {
     const slug = parseCompanionSlug(getRouterParam(event, 'slug'))
     if (!slug || !viewer.slugs.includes(slug))
       throw createError({ statusCode: 404, message: 'Companion not found.' })
-    if (!viewer.editable)
-      throw createError({
-        statusCode: 403,
-        message: 'Only an administrator can dress the companions.',
-      })
     let input: ReturnType<typeof parseCompanionUpdate>
     try {
       input = parseCompanionUpdate(await readBody(event))
@@ -38,7 +34,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid look update.' })
     }
     const data = await saveCompanionAvatar(
-      companionStorage,
+      viewer.own ?? companionStorage,
       slug,
       viewer.userId,
       input,

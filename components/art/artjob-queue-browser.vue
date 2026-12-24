@@ -1,16 +1,6 @@
 <!-- /components/art/artjob-queue-browser.vue -->
 <template>
-  <section
-    class="kr-surface gap-0"
-    :class="{
-      'queue-panes kr-panes': hasMounted && userStore.isAdmin,
-      'queue-panes--split': showDone && hasArtRows,
-      'queue-panes--finished-only': showDone && !hasArtRows,
-    }"
-    :style="{
-      '--finished-width': `${artJobStore.queuePanelSizes.finishedWidth}%`,
-    }"
-  >
+  <section class="kr-surface gap-0">
     <!--
       Hold the admin gate until after hydration. The server cannot see the
       localStorage login, so it always renders the "admin-only" notice; when
@@ -36,526 +26,567 @@
       The ArtJob dashboard is admin-only.
     </div>
 
-    <!--
-      No h-full here. kr-scroll is already `min-h-0 flex-1 overflow-y-auto`,
-      and h-full pins the child to the parent's full height on top of that.
-
-      Keep the toolbar, cards and pager in one explicit grid column.
-    -->
-    <div
-      v-else
-      class="queue-work kr-pane-scroll grid min-w-0 content-start gap-2 p-2"
-    >
+    <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <div
-        v-if="artJobStore.focusedJobId !== null"
-        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-base-100 px-3 py-2 text-xs"
-        role="status"
+        v-show="hasArtRows || showDone"
+        class="flex shrink-0 flex-wrap items-center gap-1"
       >
-        <strong>Showing ArtJob #{{ artJobStore.focusedJobId }}</strong>
-        <button type="button" class="kr-btn-outline-xs" @click="showAllJobs">
-          Show all jobs
-        </button>
+        <slot name="art-status" />
+        <div
+          v-if="artJobStore.focusedJobId !== null"
+          class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-base-100 px-3 py-2 text-xs"
+          role="status"
+        >
+          <strong>Showing ArtJob #{{ artJobStore.focusedJobId }}</strong>
+          <button type="button" class="kr-btn-outline-xs" @click="showAllJobs">
+            Show all jobs
+          </button>
+        </div>
+        <div
+          class="flex min-w-0 flex-1 flex-wrap items-center gap-1 rounded-2xl border border-base-300 bg-base-100 p-1.5 shadow-sm"
+        >
+          <button
+            v-for="filter in visibleStatusFilters"
+            :key="filter"
+            type="button"
+            class="btn btn-ghost btn-sm h-9 min-h-9 gap-1.5 rounded-full border border-base-300 px-3.5 text-xs font-semibold"
+            :class="
+              artJobStore.jobStatusFilter === filter
+                ? 'border-primary bg-primary/10 text-primary'
+                : 'text-base-content/55'
+            "
+            :aria-pressed="artJobStore.jobStatusFilter === filter"
+            :title="`Show ${filter} jobs`"
+            @click="changeStatus(filter)"
+          >
+            <span>{{ filter }}</span>
+            <span class="font-black text-base-content">{{
+              statusCount(filter)
+            }}</span>
+            <span
+              v-if="
+                artJobStore.jobStatusFilter === filter && artJobStore.loadingJobs
+              "
+              class="kr-spinner-xs"
+            />
+          </button>
+
+          <span
+            v-if="stats?.oldestPending"
+            class="inline-flex h-6 items-center rounded-full px-1.5 text-[10px] text-warning"
+            :title="`Oldest pending job #${stats.oldestPending.id}`"
+          >
+            #{{ stats.oldestPending.id }} ·
+            {{ formatAge(stats.oldestPending.ageSeconds) }}
+          </span>
+
+          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+            <details class="dropdown dropdown-end">
+              <summary
+                class="btn btn-ghost btn-xs h-6 min-h-6 list-none gap-1 rounded-full border border-base-300 px-2 text-[10px] [&::-webkit-details-marker]:hidden"
+                title="Art server health details"
+              >
+                <span
+                  class="h-2 w-2 rounded-full"
+                  :class="serverStatusDotClass(primaryArtServer?.lastStatus)"
+                />
+                <span class="font-semibold">Health</span>
+                <span>{{
+                  primaryArtServer?.label || primaryArtServer?.title || 'server'
+                }}</span>
+                <span
+                  v-if="
+                    primaryUptime?.uptimePct !== null &&
+                    primaryUptime?.uptimePct !== undefined
+                  "
+                  :class="uptimeClass(primaryUptime.uptimePct)"
+                >
+                  {{ primaryUptime.uptimePct }}%
+                </span>
+                <span
+                  v-if="
+                    primaryUptime?.avgLatencyMs !== null &&
+                    primaryUptime?.avgLatencyMs !== undefined
+                  "
+                  class="text-base-content/45"
+                >
+                  {{ primaryUptime.avgLatencyMs }}ms
+                </span>
+                <span
+                  v-if="artJobStore.queuePaused"
+                  class="font-bold text-warning"
+                >
+                  paused
+                </span>
+                <span class="text-base-content/40" aria-hidden="true">▾</span>
+              </summary>
+
+              <div
+                class="dropdown-content z-50 mt-1 w-[min(38rem,calc(100vw-2rem))] rounded-2xl border border-base-300 bg-base-100 p-3 shadow-xl"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold">Health</span>
+                    <select
+                      v-model.number="selectedWindow"
+                      class="select select-bordered select-xs h-7 min-h-7 rounded-xl"
+                      aria-label="Uptime window"
+                      @change="onWindowChange"
+                    >
+                      <option :value="6">6h</option>
+                      <option :value="24">24h</option>
+                      <option :value="72">3d</option>
+                      <option :value="168">7d</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div
+                  v-if="privateArtServers.length"
+                  class="mt-2 flex flex-col gap-1.5"
+                >
+                  <div
+                    v-for="server in privateArtServers"
+                    :key="server.id"
+                    class="flex items-center justify-between gap-2 rounded-xl border border-base-200 px-2 py-1.5"
+                  >
+                    <div class="flex min-w-0 items-center gap-2 text-xs">
+                      <span
+                        class="h-2 w-2 shrink-0 rounded-full"
+                        :class="serverStatusDotClass(server.lastStatus)"
+                        :title="server.lastStatus"
+                      />
+                      <span class="truncate font-semibold">
+                        {{ server.label || server.title }}
+                      </span>
+                      <span class="text-[10px] text-base-content/45">
+                        {{ server.serverType }} · {{ server.lastStatus }}
+                      </span>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        class="kr-btn-xs btn-ghost px-2"
+                        :disabled="refreshingServerIds.includes(server.id)"
+                        title="Re-check this server now"
+                        @click="refreshServer(server.id)"
+                      >
+                        <span
+                          v-if="refreshingServerIds.includes(server.id)"
+                          class="kr-spinner-xs"
+                        />
+                        <span v-else>Refresh</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="kr-btn-xs btn-ghost px-2 text-error"
+                        :disabled="removingServerIds.includes(server.id)"
+                        title="Remove this server"
+                        @click="removeServer(server)"
+                      >
+                        <span
+                          v-if="removingServerIds.includes(server.id)"
+                          class="kr-spinner-xs"
+                        />
+                        <span v-else>Remove</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  v-if="sampledUptime.length"
+                  class="mt-2 flex flex-col gap-1.5 border-t border-base-200 pt-2"
+                >
+                  <div
+                    v-for="server in sampledUptime"
+                    :key="server.serverId"
+                    class="rounded-xl bg-base-200/40 p-2"
+                  >
+                    <div
+                      class="flex items-center justify-between gap-3 text-[11px]"
+                    >
+                      <span class="truncate font-semibold">{{
+                        server.title
+                      }}</span>
+                      <span :class="uptimeClass(server.uptimePct)">
+                        {{ server.uptimePct }}%
+                        <span
+                          v-if="server.avgLatencyMs !== null"
+                          class="text-base-content/45"
+                        >
+                          · {{ server.avgLatencyMs }}ms
+                        </span>
+                      </span>
+                    </div>
+                    <div
+                      class="mt-1.5 flex h-4 items-stretch gap-px overflow-hidden rounded"
+                    >
+                      <span
+                        v-for="(sample, index) in server.samples"
+                        :key="index"
+                        class="min-w-0 flex-1 rounded-sm"
+                        :class="sample.ok ? 'bg-success' : 'bg-error'"
+                        :title="sampleTooltip(sample)"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <button
+              type="button"
+              class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              :class="
+                artJobStore.queuePaused
+                  ? 'btn-success'
+                  : 'btn-warning btn-outline'
+              "
+              :disabled="artJobStore.togglingQueuePause"
+              :title="
+                artJobStore.queuePaused
+                  ? 'Resume ArtJob queue processing'
+                  : 'Pause ArtJob queue processing'
+              "
+              @click="artJobStore.setQueuePaused(!artJobStore.queuePaused)"
+            >
+              <span v-if="artJobStore.togglingQueuePause" class="kr-spinner-xs" />
+              <span v-else>{{
+                artJobStore.queuePaused ? 'Resume queue' : 'Pause queue'
+              }}</span>
+            </button>
+
+            <button
+              v-if="artJobStore.callHold?.canProtect"
+              type="button"
+              class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              :class="
+                artJobStore.callHold.protectArt.protected
+                  ? 'btn-info'
+                  : 'btn-info btn-outline'
+              "
+              :aria-pressed="artJobStore.callHold.protectArt.protected"
+              :disabled="artJobStore.updatingCallHold"
+              :title="
+                artJobStore.callHold.protectArt.protected
+                  ? 'Art is protected: voice calls cannot pause it'
+                  : 'Keep voice calls from pausing art'
+              "
+              data-testid="artjob-protect-art"
+              @click="
+                artJobStore.setProtectArt(
+                  !artJobStore.callHold.protectArt.protected,
+                )
+              "
+            >
+              <icon name="kind-icon:shield" class="size-3" />
+              {{
+                artJobStore.callHold.protectArt.protected
+                  ? 'Art protected'
+                  : 'Protect art'
+              }}
+            </button>
+
+            <span
+              v-if="artJobStore.callHold?.call"
+              class="badge badge-warning h-6 gap-1 text-[10px]"
+              data-testid="artjob-call-hold"
+            >
+              <icon name="kind-icon:phone" class="size-3" />
+              {{ artJobStore.callHold.call.caller }}'s voice call has art paused
+              <button
+                v-if="artJobStore.callHold.canProtect"
+                type="button"
+                class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
+                :disabled="artJobStore.updatingCallHold"
+                @click="artJobStore.endVoiceCall()"
+              >
+                Unpause art
+              </button>
+            </span>
+
+            <span
+              v-if="artJobStore.callHold?.chat?.held"
+              class="badge badge-warning h-6 gap-1 text-[10px]"
+              data-testid="artjob-chat-hold"
+            >
+              {{ artJobStore.callHold.chat.by || 'Someone' }} is holding art for
+              chat
+              <button
+                v-if="artJobStore.callHold.canProtect"
+                type="button"
+                class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
+                :disabled="artJobStore.updatingCallHold"
+                @click="artJobStore.endVoiceCall()"
+              >
+                Unpause art
+              </button>
+            </span>
+
+            <maturity-filter-toggle
+              :model-value="artJobStore.jobMaturityFilter"
+              aria-label="ArtJob maturity filter"
+              :disabled="artJobStore.loadingJobs"
+              @update:model-value="artJobStore.setJobMaturityFilter"
+            />
+
+            <button
+              type="button"
+              class="btn btn-secondary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              title="Watch finished renders full screen, newest first"
+              @click="slideshowOpen = true"
+            >
+              Slideshow
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              :disabled="isLoading"
+              @click="refresh"
+            >
+              <span v-if="isLoading" class="kr-spinner-xs" />
+              Refresh
+            </button>
+
+            <select
+              v-if="showArtRows"
+              v-model="pageSizeInput"
+              class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
+              aria-label="Jobs per page"
+              :disabled="artJobStore.loadingJobs"
+              @change="applyPageSize"
+            >
+              <option value="20">20/page</option>
+              <option value="50">50/page</option>
+              <option value="100">100/page</option>
+            </select>
+
+            <button
+              v-if="showArtRows"
+              type="button"
+              class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
+              :disabled="
+                !artJobStore.jobHasPreviousPage || artJobStore.loadingJobs
+              "
+              aria-label="Previous queue page"
+              @click="artJobStore.setJobPage(artJobStore.jobPage - 1)"
+            >
+              ‹
+            </button>
+            <label
+              v-if="showArtRows"
+              class="flex h-6 items-center gap-1 text-[10px]"
+            >
+              <span class="sr-only">Queue page</span>
+              <input
+                v-model="pageInput"
+                type="number"
+                min="1"
+                :max="artJobStore.jobPageCount"
+                class="kr-input-rounded-xl input-xs h-6 w-11 text-center text-[10px]"
+                @keyup.enter="applyPage"
+              />
+              <span class="text-base-content/40"
+                >/{{ artJobStore.jobPageCount }}</span
+              >
+            </label>
+            <button
+              v-if="showArtRows"
+              type="button"
+              class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
+              :disabled="!artJobStore.jobHasNextPage || artJobStore.loadingJobs"
+              aria-label="Next queue page"
+              @click="artJobStore.setJobPage(artJobStore.jobPage + 1)"
+            >
+              ›
+            </button>
+          </div>
+        </div>
       </div>
       <div
-        class="flex flex-wrap items-center gap-1 rounded-2xl border border-base-300 bg-base-100 p-1.5 shadow-sm"
+        class="queue-board"
+        :data-panel-count="visiblePanels.length"
+        aria-label="Queue workspace"
       >
-        <button
-          v-for="filter in visibleStatusFilters"
-          :key="filter"
-          type="button"
-          class="btn btn-ghost btn-sm h-9 min-h-9 gap-1.5 rounded-full border border-base-300 px-3.5 text-xs font-semibold"
-          :class="
-            artJobStore.jobStatusFilter === filter
-              ? 'border-primary bg-primary/10 text-primary'
-              : 'text-base-content/55'
-          "
-          :aria-pressed="artJobStore.jobStatusFilter === filter"
-          :title="`Show ${filter} jobs`"
-          @click="changeStatus(filter)"
+        <div
+          v-show="showText"
+          class="queue-tile"
+          :class="panelClass('text')"
         >
-          <span>{{ filter }}</span>
-          <span class="font-black text-base-content">{{
-            statusCount(filter)
-          }}</span>
-          <span
-            v-if="
-              artJobStore.jobStatusFilter === filter && artJobStore.loadingJobs
-            "
-            class="kr-spinner-xs"
-          />
-        </button>
-
-        <span
-          v-if="stats?.oldestPending"
-          class="inline-flex h-6 items-center rounded-full px-1.5 text-[10px] text-warning"
-          :title="`Oldest pending job #${stats.oldestPending.id}`"
+          <slot name="text" />
+        </div>
+        <section
+          v-if="showActive"
+          class="queue-tile"
+          :class="panelClass('active')"
+          aria-label="Now rendering"
+          data-testid="artjob-now-rendering"
         >
-          #{{ stats.oldestPending.id }} ·
-          {{ formatAge(stats.oldestPending.ageSeconds) }}
-        </span>
-
-        <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
-          <details class="dropdown dropdown-end">
-            <summary
-              class="btn btn-ghost btn-xs h-6 min-h-6 list-none gap-1 rounded-full border border-base-300 px-2 text-[10px] [&::-webkit-details-marker]:hidden"
-              title="Art server health details"
+          <h2 class="queue-tile-title">Active</h2>
+          <div class="queue-tile-scroll grid content-start gap-1 p-2">
+            <artjob-queue-card
+              v-for="job in runningJobs"
+              :key="job.id"
+              :job="job"
+              layout="strip"
+              @edit="openEditor"
+            />
+            <p
+              v-if="!runningJobs.length"
+              class="flex items-center gap-2 rounded-2xl border border-base-300 bg-base-200/40 px-3 py-1.5 text-xs font-semibold"
             >
               <span
                 class="h-2 w-2 rounded-full"
-                :class="serverStatusDotClass(primaryArtServer?.lastStatus)"
+                :class="
+                  artJobStore.queuePaused ? 'bg-warning' : 'bg-base-content/30'
+                "
               />
-              <span class="font-semibold">Health</span>
-              <span>{{
-                primaryArtServer?.label || primaryArtServer?.title || 'server'
-              }}</span>
-              <span
-                v-if="
-                  primaryUptime?.uptimePct !== null &&
-                  primaryUptime?.uptimePct !== undefined
-                "
-                :class="uptimeClass(primaryUptime.uptimePct)"
-              >
-                {{ primaryUptime.uptimePct }}%
+              <span v-if="artJobStore.queuePaused" class="text-warning">
+                Queue paused, nothing rendering
               </span>
-              <span
-                v-if="
-                  primaryUptime?.avgLatencyMs !== null &&
-                  primaryUptime?.avgLatencyMs !== undefined
-                "
-                class="text-base-content/45"
-              >
-                {{ primaryUptime.avgLatencyMs }}ms
+              <span v-else class="text-base-content/60">
+                Nothing rendering right now
               </span>
-              <span
-                v-if="artJobStore.queuePaused"
-                class="font-bold text-warning"
-              >
-                paused
-              </span>
-              <span class="text-base-content/40" aria-hidden="true">▾</span>
-            </summary>
+            </p>
+          </div>
+        </section>
+
+        <section
+          v-if="showGroups"
+          class="queue-tile"
+          :class="panelClass('groups')"
+          aria-label="Groups"
+        >
+          <div class="queue-tile-scroll p-2">
+            <artjob-queue-groups />
+          </div>
+        </section>
+        <section
+          v-show="showArtRows"
+          class="queue-tile"
+          :class="panelClass('art')"
+          aria-label="Art jobs"
+          data-testid="art-queue-panel"
+        >
+          <h2 class="queue-tile-title">Art jobs</h2>
+          <div class="queue-tile-scroll grid content-start gap-2 p-2">
+            <slot name="art-actions" />
+            <div
+              v-if="artJobStore.error"
+              class="kr-note kr-note-error p-2 text-xs font-normal"
+            >
+              {{ artJobStore.error }}
+            </div>
 
             <div
-              class="dropdown-content z-50 mt-1 w-[min(38rem,calc(100vw-2rem))] rounded-2xl border border-base-300 bg-base-100 p-3 shadow-xl"
+              v-if="
+                showArtRows && artJobStore.loadingJobs && !artJobStore.jobs.length
+              "
+              class="flex min-h-40 flex-col items-center justify-center gap-3 kr-panel-dashed-plain text-center"
             >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold">Health</span>
-                  <select
-                    v-model.number="selectedWindow"
-                    class="select select-bordered select-xs h-7 min-h-7 rounded-xl"
-                    aria-label="Uptime window"
-                    @change="onWindowChange"
-                  >
-                    <option :value="6">6h</option>
-                    <option :value="24">24h</option>
-                    <option :value="72">3d</option>
-                    <option :value="168">7d</option>
-                  </select>
-                </div>
-              </div>
+              <span class="kr-loading-primary-md" />
+              <p class="kr-text-dim-sm-70">{{ queueLoadMessage }}</p>
+            </div>
+
+            <div
+              v-else-if="showArtRows"
+              class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,34rem),1fr))] gap-2"
+            >
+              <artjob-queue-card
+                v-for="job in listedJobs"
+                :key="job.id"
+                :job="job"
+                @edit="openEditor"
+              />
 
               <div
-                v-if="privateArtServers.length"
-                class="mt-2 flex flex-col gap-1.5"
+                v-if="!listedJobs.length && !artJobStore.loadingJobs"
+                class="kr-text-dim-sm-50 kr-panel-dashed-plain col-span-full text-center"
               >
-                <div
-                  v-for="server in privateArtServers"
-                  :key="server.id"
-                  class="flex items-center justify-between gap-2 rounded-xl border border-base-200 px-2 py-1.5"
-                >
-                  <div class="flex min-w-0 items-center gap-2 text-xs">
-                    <span
-                      class="h-2 w-2 shrink-0 rounded-full"
-                      :class="serverStatusDotClass(server.lastStatus)"
-                      :title="server.lastStatus"
-                    />
-                    <span class="truncate font-semibold">
-                      {{ server.label || server.title }}
-                    </span>
-                    <span class="text-[10px] text-base-content/45">
-                      {{ server.serverType }} · {{ server.lastStatus }}
-                    </span>
-                  </div>
-                  <div class="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      class="kr-btn-xs btn-ghost px-2"
-                      :disabled="refreshingServerIds.includes(server.id)"
-                      title="Re-check this server now"
-                      @click="refreshServer(server.id)"
-                    >
-                      <span
-                        v-if="refreshingServerIds.includes(server.id)"
-                        class="kr-spinner-xs"
-                      />
-                      <span v-else>Refresh</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="kr-btn-xs btn-ghost px-2 text-error"
-                      :disabled="removingServerIds.includes(server.id)"
-                      title="Remove this server"
-                      @click="removeServer(server)"
-                    >
-                      <span
-                        v-if="removingServerIds.includes(server.id)"
-                        class="kr-spinner-xs"
-                      />
-                      <span v-else>Remove</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                v-if="sampledUptime.length"
-                class="mt-2 flex flex-col gap-1.5 border-t border-base-200 pt-2"
-              >
-                <div
-                  v-for="server in sampledUptime"
-                  :key="server.serverId"
-                  class="rounded-xl bg-base-200/40 p-2"
-                >
-                  <div
-                    class="flex items-center justify-between gap-3 text-[11px]"
-                  >
-                    <span class="truncate font-semibold">{{
-                      server.title
-                    }}</span>
-                    <span :class="uptimeClass(server.uptimePct)">
-                      {{ server.uptimePct }}%
-                      <span
-                        v-if="server.avgLatencyMs !== null"
-                        class="text-base-content/45"
-                      >
-                        · {{ server.avgLatencyMs }}ms
-                      </span>
-                    </span>
-                  </div>
-                  <div
-                    class="mt-1.5 flex h-4 items-stretch gap-px overflow-hidden rounded"
-                  >
-                    <span
-                      v-for="(sample, index) in server.samples"
-                      :key="index"
-                      class="min-w-0 flex-1 rounded-sm"
-                      :class="sample.ok ? 'bg-success' : 'bg-error'"
-                      :title="sampleTooltip(sample)"
-                    />
-                  </div>
-                </div>
+                No {{ artJobStore.jobStatusFilter }} jobs on this page.
               </div>
             </div>
-          </details>
 
-          <button
-            type="button"
-            class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-            :class="
-              artJobStore.queuePaused
-                ? 'btn-success'
-                : 'btn-warning btn-outline'
-            "
-            :disabled="artJobStore.togglingQueuePause"
-            :title="
-              artJobStore.queuePaused
-                ? 'Resume ArtJob queue processing'
-                : 'Pause ArtJob queue processing'
-            "
-            @click="artJobStore.setQueuePaused(!artJobStore.queuePaused)"
-          >
-            <span v-if="artJobStore.togglingQueuePause" class="kr-spinner-xs" />
-            <span v-else>{{
-              artJobStore.queuePaused ? 'Resume queue' : 'Pause queue'
-            }}</span>
-          </button>
-
-          <button
-            v-if="artJobStore.callHold?.canProtect"
-            type="button"
-            class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-            :class="
-              artJobStore.callHold.protectArt.protected
-                ? 'btn-info'
-                : 'btn-info btn-outline'
-            "
-            :aria-pressed="artJobStore.callHold.protectArt.protected"
-            :disabled="artJobStore.updatingCallHold"
-            :title="
-              artJobStore.callHold.protectArt.protected
-                ? 'Art is protected: voice calls cannot pause it'
-                : 'Keep voice calls from pausing art'
-            "
-            data-testid="artjob-protect-art"
-            @click="
-              artJobStore.setProtectArt(
-                !artJobStore.callHold.protectArt.protected,
-              )
-            "
-          >
-            <icon name="kind-icon:shield" class="size-3" />
-            {{
-              artJobStore.callHold.protectArt.protected
-                ? 'Art protected'
-                : 'Protect art'
-            }}
-          </button>
-
-          <span
-            v-if="artJobStore.callHold?.call"
-            class="badge badge-warning h-6 gap-1 text-[10px]"
-            data-testid="artjob-call-hold"
-          >
-            <icon name="kind-icon:phone" class="size-3" />
-            {{ artJobStore.callHold.call.caller }}'s voice call has art paused
-            <button
-              v-if="artJobStore.callHold.canProtect"
-              type="button"
-              class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
-              :disabled="artJobStore.updatingCallHold"
-              @click="artJobStore.endVoiceCall()"
+            <div
+              v-if="showArtRows && artJobStore.jobPageCount > 1"
+              class="flex items-center justify-center gap-2 border-t border-base-200 pt-2"
             >
-              Unpause art
+              <button
+                type="button"
+                class="kr-btn-ghost-2xl"
+                :disabled="!artJobStore.jobHasPreviousPage"
+                @click="artJobStore.setJobPage(artJobStore.jobPage - 1)"
+              >
+                Previous
+              </button>
+              <span class="text-xs">
+                Page {{ artJobStore.jobPage }} of {{ artJobStore.jobPageCount }}
+              </span>
+              <button
+                type="button"
+                class="kr-btn-ghost-2xl"
+                :disabled="!artJobStore.jobHasNextPage"
+                @click="artJobStore.setJobPage(artJobStore.jobPage + 1)"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+        <aside
+          v-show="showDone"
+          aria-label="Completed art jobs"
+          class="queue-tile"
+          :class="panelClass('finished')"
+        >
+          <strong class="queue-tile-title">
+            Done · {{ statusCount('DONE') }}
+          </strong>
+          <div
+            ref="doneList"
+            class="queue-tile-scroll p-2"
+            tabindex="0"
+            role="region"
+            aria-label="Finished art results"
+            :aria-busy="doneBusy"
+          >
+            <div class="done-grid grid gap-2">
+              <artjob-queue-card
+                v-for="job in doneJobs"
+                :key="job.id"
+                :job="job"
+                @edit="openEditor"
+              />
+            </div>
+            <p v-if="doneBusy" class="p-4 text-center" role="status">
+              Loading finished jobs…
+            </p>
+            <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+              Couldn’t load finished jobs. Retry
             </button>
-          </span>
-
-          <span
-            v-if="artJobStore.callHold?.chat?.held"
-            class="badge badge-warning h-6 gap-1 text-[10px]"
-            data-testid="artjob-chat-hold"
-          >
-            {{ artJobStore.callHold.chat.by || 'Someone' }} is holding art for
-            chat
+            <p v-else-if="!doneJobs.length" class="p-4 text-center">
+              No completed jobs for this filter.
+            </p>
             <button
-              v-if="artJobStore.callHold.canProtect"
-              type="button"
-              class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
-              :disabled="artJobStore.updatingCallHold"
-              @click="artJobStore.endVoiceCall()"
+              v-else-if="doneHasNext"
+              :key="donePage"
+              ref="doneSentinel"
+              class="btn btn-sm my-2"
+              @click="loadDone"
             >
-              Unpause art
+              Load more finished jobs
             </button>
-          </span>
-
-          <maturity-filter-toggle
-            :model-value="artJobStore.jobMaturityFilter"
-            aria-label="ArtJob maturity filter"
-            :disabled="artJobStore.loadingJobs"
-            @update:model-value="artJobStore.setJobMaturityFilter"
-          />
-
-          <button
-            type="button"
-            class="btn btn-secondary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-            title="Watch finished renders full screen, newest first"
-            @click="slideshowOpen = true"
-          >
-            Slideshow
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-            :disabled="isLoading"
-            @click="refresh"
-          >
-            <span v-if="isLoading" class="kr-spinner-xs" />
-            Refresh
-          </button>
-
-          <select
-            v-if="showArtRows"
-            v-model="pageSizeInput"
-            class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
-            aria-label="Jobs per page"
-            :disabled="artJobStore.loadingJobs"
-            @change="applyPageSize"
-          >
-            <option value="20">20/page</option>
-            <option value="50">50/page</option>
-            <option value="100">100/page</option>
-          </select>
-
-          <button
-            v-if="showArtRows"
-            type="button"
-            class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
-            :disabled="
-              !artJobStore.jobHasPreviousPage || artJobStore.loadingJobs
-            "
-            aria-label="Previous queue page"
-            @click="artJobStore.setJobPage(artJobStore.jobPage - 1)"
-          >
-            ‹
-          </button>
-          <label
-            v-if="showArtRows"
-            class="flex h-6 items-center gap-1 text-[10px]"
-          >
-            <span class="sr-only">Queue page</span>
-            <input
-              v-model="pageInput"
-              type="number"
-              min="1"
-              :max="artJobStore.jobPageCount"
-              class="kr-input-rounded-xl input-xs h-6 w-11 text-center text-[10px]"
-              @keyup.enter="applyPage"
-            />
-            <span class="text-base-content/40"
-              >/{{ artJobStore.jobPageCount }}</span
-            >
-          </label>
-          <button
-            v-if="showArtRows"
-            type="button"
-            class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
-            :disabled="!artJobStore.jobHasNextPage || artJobStore.loadingJobs"
-            aria-label="Next queue page"
-            @click="artJobStore.setJobPage(artJobStore.jobPage + 1)"
-          >
-            ›
-          </button>
-        </div>
-      </div>
-
-      <section
-        v-if="showActive"
-        class="grid gap-1"
-        aria-label="Now rendering"
-        data-testid="artjob-now-rendering"
-      >
-        <artjob-queue-card
-          v-for="job in runningJobs"
-          :key="job.id"
-          :job="job"
-          layout="strip"
-          @edit="openEditor"
-        />
+          </div>
+        </aside>
         <p
-          v-if="!runningJobs.length"
-          class="flex items-center gap-2 rounded-2xl border border-base-300 bg-base-200/40 px-3 py-1.5 text-xs font-semibold"
+          v-if="!visiblePanels.length"
+          class="kr-note col-span-full p-3 text-sm"
         >
-          <span
-            class="h-2 w-2 rounded-full"
-            :class="
-              artJobStore.queuePaused ? 'bg-warning' : 'bg-base-content/30'
-            "
-          />
-          <span v-if="artJobStore.queuePaused" class="text-warning">
-            Queue paused, nothing rendering
-          </span>
-          <span v-else class="text-base-content/60">
-            Nothing rendering right now
-          </span>
+          All panels are hidden. Choose a panel in the header to show it.
         </p>
-      </section>
-
-      <artjob-queue-groups v-if="showGroups" />
-
-      <div
-        v-if="artJobStore.error"
-        class="kr-note kr-note-error p-2 text-xs font-normal"
-      >
-        {{ artJobStore.error }}
-      </div>
-
-      <div
-        v-if="
-          showArtRows && artJobStore.loadingJobs && !artJobStore.jobs.length
-        "
-        class="flex min-h-40 flex-col items-center justify-center gap-3 kr-panel-dashed-plain text-center"
-      >
-        <span class="kr-loading-primary-md" />
-        <p class="kr-text-dim-sm-70">{{ queueLoadMessage }}</p>
-      </div>
-
-      <div
-        v-else-if="showArtRows"
-        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,34rem),1fr))] gap-2"
-      >
-        <artjob-queue-card
-          v-for="job in listedJobs"
-          :key="job.id"
-          :job="job"
-          @edit="openEditor"
-        />
-
-        <div
-          v-if="!listedJobs.length && !artJobStore.loadingJobs"
-          class="kr-text-dim-sm-50 kr-panel-dashed-plain col-span-full text-center"
-        >
-          No {{ artJobStore.jobStatusFilter }} jobs on this page.
-        </div>
-      </div>
-
-      <div
-        v-if="showArtRows && artJobStore.jobPageCount > 1"
-        class="flex items-center justify-center gap-2 border-t border-base-200 pt-2"
-      >
-        <button
-          type="button"
-          class="kr-btn-ghost-2xl"
-          :disabled="!artJobStore.jobHasPreviousPage"
-          @click="artJobStore.setJobPage(artJobStore.jobPage - 1)"
-        >
-          Previous
-        </button>
-        <span class="text-xs">
-          Page {{ artJobStore.jobPage }} of {{ artJobStore.jobPageCount }}
-        </span>
-        <button
-          type="button"
-          class="kr-btn-ghost-2xl"
-          :disabled="!artJobStore.jobHasNextPage"
-          @click="artJobStore.setJobPage(artJobStore.jobPage + 1)"
-        >
-          Next
-        </button>
       </div>
     </div>
-
-    <aside
-      v-show="showDone"
-      aria-label="Completed art jobs"
-      class="queue-finished kr-pane gap-2 p-2"
-    >
-      <strong class="shrink-0">Done · {{ statusCount('DONE') }}</strong>
-      <div
-        ref="doneList"
-        class="kr-pane-scroll"
-        tabindex="0"
-        role="region"
-        aria-label="Finished art results"
-        :aria-busy="doneBusy"
-      >
-        <div class="done-grid grid gap-2">
-          <artjob-queue-card
-            v-for="job in doneJobs"
-            :key="job.id"
-            :job="job"
-            @edit="openEditor"
-          />
-        </div>
-        <p v-if="doneBusy" class="p-4 text-center" role="status">
-          Loading finished jobs…
-        </p>
-        <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
-          Couldn’t load finished jobs. Retry
-        </button>
-        <p v-else-if="!doneJobs.length" class="p-4 text-center">
-          No completed jobs for this filter.
-        </p>
-        <button
-          v-else-if="doneHasNext"
-          :key="donePage"
-          ref="doneSentinel"
-          class="btn btn-sm my-2"
-          @click="loadDone"
-        >
-          Load more finished jobs
-        </button>
-      </div>
-    </aside>
 
     <artjob-slideshow v-if="slideshowOpen" @close="slideshowOpen = false" />
 
@@ -571,7 +602,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useSlots, watch } from 'vue'
 import {
   useArtJobStore,
   type ArtJobRecord,
@@ -627,6 +658,28 @@ const showGroups = computed(
 const hasArtRows = computed(
   () => showArtRows.value || showActive.value || showGroups.value,
 )
+const slots = useSlots()
+const showText = computed(
+  () => Boolean(slots.text) && artJobStore.queuePanels.text,
+)
+const visiblePanels = computed(() =>
+  [
+    showText.value && 'text',
+    showActive.value && 'active',
+    showGroups.value && 'groups',
+    showArtRows.value && 'art',
+    showDone.value && 'finished',
+  ].filter(Boolean),
+)
+
+function panelClass(panel: string) {
+  const index = visiblePanels.value.indexOf(panel)
+  return {
+    'queue-tile--last': index === visiblePanels.value.length - 1,
+    'queue-tile--wide': visiblePanels.value.length === 5 && index >= 3,
+  }
+}
+
 const visibleStatusFilters = computed(() =>
   artJobStore.queuePanels.art || focused.value ? statusFilters : [],
 )
@@ -951,43 +1004,83 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.queue-panes {
+.queue-board {
   display: grid;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  gap: 0.5rem;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: minmax(12rem, 1fr);
+  overflow-y: auto;
 }
 
-.queue-panes--finished-only {
-  grid-template-rows: fit-content(40%) minmax(0, 1fr);
+.queue-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-base-300);
+  border-radius: 1rem;
+  background: var(--color-base-100);
 }
 
-.queue-panes--split {
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+.queue-tile-title {
+  flex: none;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-base-300);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-.queue-panes--split .queue-finished {
-  border-top: 1px solid var(--color-base-300);
+.queue-tile-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+@container (min-width: 40rem) {
+  .queue-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .queue-board:is(
+      [data-panel-count='1'],
+      [data-panel-count='3'],
+      [data-panel-count='5']
+    )
+    > .queue-tile--last {
+    grid-column: span 2;
+  }
 }
 
 @container (min-width: 60rem) {
-  .queue-panes--split {
-    grid-template-columns: minmax(0, 1fr) var(--finished-width);
-    grid-template-rows: minmax(0, 1fr);
+  .queue-board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
   }
 
-  .queue-panes--split .queue-finished {
-    border-top: 0;
-    border-left: 1px solid var(--color-base-300);
+  .queue-board > .queue-tile {
+    grid-column: span 3;
+  }
+
+  .queue-board[data-panel-count='1'] > .queue-tile {
+    grid-column: span 6;
+  }
+
+  .queue-board:is([data-panel-count='3'], [data-panel-count='5'])
+    > .queue-tile {
+    grid-column: span 2;
+  }
+
+  .queue-board[data-panel-count='5'] > .queue-tile--wide {
+    grid-column: span 3;
   }
 }
 
 .done-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
-}
-
-.queue-work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-flow: row;
 }
 </style>

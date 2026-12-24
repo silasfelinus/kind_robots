@@ -17,6 +17,15 @@ export const HEADWATER_COLS = 1016
 type Span = { from: number; to: number; row: number }
 type Rect = { from: number; to: number; top: number; bottom: number }
 
+/** The Test's perches: islets hanging in open sky. */
+export const HEADWATER_PERCHES: readonly Span[] = [
+  { from: 769, to: 774, row: 50 },
+  { from: 792, to: 796, row: 50 },
+  { from: 827, to: 831, row: 50 },
+  { from: 866, to: 870, row: 40 },
+  { from: 900, to: 904, row: 38 },
+]
+
 /** Solid banks, west to east, filled to the foot of the stage or `depth` rows. */
 export const HEADWATER_BANKS: readonly (Span & { depth?: number })[] = [
   { from: 0, to: 33, row: 232 },
@@ -30,12 +39,7 @@ export const HEADWATER_BANKS: readonly (Span & { depth?: number })[] = [
   { from: 542, to: 568, row: 125, depth: 3 },
   { from: 616, to: 712, row: 126 },
   { from: 713, to: 735, row: 58 },
-  // The Test's perches hang in open sky.
-  { from: 769, to: 774, row: 50, depth: 3 },
-  { from: 792, to: 796, row: 50, depth: 3 },
-  { from: 827, to: 831, row: 50, depth: 3 },
-  { from: 866, to: 870, row: 40, depth: 3 },
-  { from: 900, to: 904, row: 38, depth: 3 },
+  ...HEADWATER_PERCHES.map((perch) => ({ ...perch, depth: 1 })),
   { from: 958, to: HEADWATER_COLS - 1, row: 24 },
 ]
 
@@ -548,7 +552,7 @@ type Ink = CanvasRenderingContext2D
 /**
  * One of the course's falls: water that climbs the rock (`rise` 1) until the
  * source is turned, then drops down it (`rise` -1). `sheet`, when painted, is
- * a tall tile of falling water.
+ * a tall picture of running water.
  */
 export function drawHeadwaterFall(
   g: Ink,
@@ -556,7 +560,7 @@ export function drawHeadwaterFall(
   tile: number,
   tick: number,
   rise: 1 | -1,
-  sheet: { canvas: CanvasImageSource; width: number; height: number } | null,
+  sheet: HTMLImageElement | null,
 ) {
   const x = fall.from * tile
   const top = fall.top * tile
@@ -567,10 +571,25 @@ export function drawHeadwaterFall(
   g.rect(x, top, w, h)
   g.clip()
   if (sheet) {
-    const tall = (sheet.height / sheet.width) * w
-    const slide = (tick * 2.2) % tall
-    for (let y = top - tall + (rise > 0 ? tall - slide : slide); y < top + h;)
-      (g.drawImage(sheet.canvas, x, y, w, tall + 1), (y += tall))
+    // Only the running water below the painted lip; every other copy is
+    // upside down, so the seams always meet.
+    const cut = {
+      x: sheet.naturalWidth * 0.03,
+      y: sheet.naturalHeight * 0.24,
+      w: sheet.naturalWidth * 0.92,
+      h: sheet.naturalHeight * 0.74,
+    }
+    const tall = (cut.h / cut.w) * w
+    const slide = (tick * 2.6) % (tall * 2)
+    const start = top - (rise > 0 ? slide : tall * 2 - slide)
+    g.globalAlpha *= 0.88
+    for (let i = 0; start + i * tall < top + h; i++) {
+      g.save()
+      g.translate(x, start + i * tall + (i % 2 ? tall : 0))
+      if (i % 2) g.scale(1, -1)
+      g.drawImage(sheet, cut.x, cut.y, cut.w, cut.h, 0, 0, w, tall + 0.5)
+      g.restore()
+    }
   } else {
     const body = g.createLinearGradient(x, 0, x + w, 0)
     body.addColorStop(0, 'rgba(96, 178, 226, 0.35)')
@@ -578,15 +597,16 @@ export function drawHeadwaterFall(
     body.addColorStop(1, 'rgba(96, 178, 226, 0.35)')
     g.fillStyle = body
     g.fillRect(x, top, w, h)
-    g.fillStyle = 'rgba(236, 251, 255, 0.6)'
-    const span = h + 40
-    for (let i = 0; i * 6 < w; i++) {
-      const drift = (tick * (2 + (i % 3) * 0.5) + i * 47) % span
-      for (const lag of [0, span / 2]) {
-        const at = (drift + lag) % span
-        const y = rise > 0 ? top + h - at : top + at - 40
-        g.fillRect(x + i * 6 + 2, y, 2, 16 + (i % 4) * 6)
-      }
+  }
+  // Streaks that show which way it runs.
+  g.fillStyle = `rgba(240, 252, 255, ${sheet ? 0.4 : 0.6})`
+  const span = h + 40
+  for (let i = 0; i * 6 < w; i++) {
+    const drift = (tick * (2 + (i % 3) * 0.5) + i * 47) % span
+    for (const lag of [0, span / 2]) {
+      const at = (drift + lag) % span
+      const y = rise > 0 ? top + h - at : top + at - 40
+      g.fillRect(x + i * 6 + 2, y, 2, 16 + (i % 4) * 6)
     }
   }
   g.restore()

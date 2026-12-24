@@ -38,7 +38,7 @@ export type ArmPlay = {
 } | null
 export class Moobleth {
   readonly sheet = new Sheet('mother', stock('mother'))
-  readonly shake: Shake = [0, 0, 0, 0.004]
+  readonly shake: Shake = [0, 0, 0, 0]
   readonly arms = SHOULDERS.map(
     (s, i) =>
       new Arm(
@@ -90,6 +90,10 @@ export class Moobleth {
     (q) => [...q] as Quat,
   )
   time = 0
+  /** How full she is, and how far that opens her mouth. */ lung = 0
+  puff = 0
+  private filled = 0
+  /** Something in there that is not breath. */ stuffed = 0
   laugh(much = 1) {
     this.bob.kick(1.2 * much)
     this.wobble.kick([0, 1.3 * much, 0])
@@ -108,6 +112,8 @@ export class Moobleth {
     this.shake[0] = clamp(this.wobble.x[0], -0.09, 0.09)
     this.shake[1] = clamp(this.wobble.x[1], -0.09, 0.09)
     this.shake[2] = clamp(this.wobble.x[2], -0.09, 0.09)
+    this.filled += (this.lung - this.filled) * ease(16, dt) // Full is how they are modelled, so that nobody's hand is swallowed by a deep breath.
+    this.shake[3] = 0.045 * (this.filled - 1) + 0.05 * this.stuffed
     this.headTilt += (this.tilt - this.headTilt) * ease(6, dt)
     this.bob.step(dt, 0)
     const pivot: Vec3 = [0, 1.7, 1.46],
@@ -116,7 +122,7 @@ export class Moobleth {
         0.05 * Math.sin(time * 0.53),
         this.headTilt + 0.02 * Math.sin(time * 0.9),
       ),
-      lift = this.bob.x * 0.09 + 0.004 * Math.sin(time * 1.7)
+      lift = this.bob.x * 0.09 + 0.05 * this.filled
     const onHead = (p: Readonly<Vec3>): Vec3 =>
       add([pivot[0], pivot[1] + lift, pivot[2]], turn(headTurn, sub(p, pivot)))
     s.put(M.body, [0, 0, 0]).put(M.head, onHead([0, 0, 0]), headTurn)
@@ -168,7 +174,7 @@ export class Moobleth {
     // A mouth is two lips and what is between them.
     this.smiling += (this.smile - this.smiling) * ease(9, dt)
     this.jaw.step(dt, Math.max(0.04, this.talk))
-    const open = clamp(this.jaw.x, 0, 1.2),
+    const open = clamp(Math.max(this.jaw.x, this.puff * 0.5), 0, 1.2),
       w =
         0.135 +
         0.03 * Math.max(0, this.smiling) -

@@ -251,6 +251,15 @@ const LASTING = new Set([
 
 let SKINS: { belly: Skin; mother: Skin; dennis: Skin } | null = null
 
+export type Breath = {
+  bars: number | null
+  mum: number
+  dad: number
+  mumPuff: number
+  dadPuff: number
+}
+/** A sway to every two bars of the last waltz (score.ts). */
+const SWAY = Math.PI / ((3 * 60) / 160)
 export class Game {
   readonly shift: Shift
   readonly dice: Dice
@@ -392,6 +401,9 @@ export class Game {
   private hintBeat = 0
   private page: SheetId = 'open'
   private pageHeld = 0
+  /** Told by whoever plays the music: how full each of them is, how open their mouths are, and how many bars it has been. */
+  breath: Breath | null = null
+  private sway = 0
   private partyFor = 0
   private confetti = 0
   private slosh = 0
@@ -1794,7 +1806,7 @@ export class Game {
     // Full to here.
     const full = s.poured >= 1 && !s.done
     this.bloat += ((full ? 1 : 0) - this.bloat) * ease(full ? 1.2 : 9, dt)
-    m.shake[3] = mix(0.004, 0.034, this.bloat)
+    m.stuffed = this.bloat
     this.belch = Math.max(0, this.belch - dt)
     if (full) {
       this.groan -= dt
@@ -4336,6 +4348,21 @@ export class Game {
     this.feel.left -= dt
     this.dFeel.left -= dt
     this.attentionFor -= dt
+    // They breathe to the music, or it plays to their breathing; without any they still have to breathe.
+    const own = (this.time * 0.47) % 2,
+      air = this.breath ?? {
+        bars: null,
+        mum: own < 1 ? Math.sin(own * Math.PI) : 0,
+        dad: own < 1 ? 0 : Math.sin((own - 1) * Math.PI),
+        mumPuff: 0,
+        dadPuff: 0,
+      }
+    this.sway = air.bars === null ? this.sway + dt * SWAY : air.bars * Math.PI
+    d.sway = this.sway
+    m.lung = mix(air.mum, 1, this.bloat)
+    m.puff = air.mumPuff
+    d.lung = air.dad
+    d.puff = air.dadPuff
     m.smile = this.feel.left > 0 ? this.feel.smile : this.merry ? 1 : 0.45
     m.talk = this.feel.left > 0 ? this.feel.talk : 0
     m.tilt = this.feel.left > 0 ? this.feel.tilt : 0
@@ -4360,9 +4387,9 @@ export class Game {
     this.partyFor = Math.max(0, this.partyFor - dt)
     if (this.partyFor > 0 || this.merry) {
       m.hue += dt * 3
-      m.tilt = 0.14 * Math.sin(this.time * 4.2)
-      if (Math.sin(this.time * 8.4) > 0.97)
-        m.wobble.kick([0.1 * Math.sin(this.time * 4.2), 0.18, 0])
+      m.tilt = 0.14 * Math.sin(this.sway)
+      if (Math.sin(this.sway * 2) > 0.97)
+        m.wobble.kick([0.1 * Math.sin(this.sway), 0.18, 0])
     } else m.hue += dt * 1.2
     d.ripe = s.egg === 'pouch' ? s.ripe : 0
     d.holding = s.egg === 'pouch' ? 1 : 0
@@ -4764,7 +4791,7 @@ export class Game {
       r = this.room,
       g = this.stuff,
       t = this.time,
-      beat = Math.sin(t * 8.4),
+      beat = Math.sin(this.sway * 2),
       dance = this.partyFor > 0 || this.merry ? 1 : 0
     const jolt = this.jolts
     r.put(
@@ -4868,7 +4895,7 @@ export class Game {
           0.5 +
           x * 0.4 +
           0.012 * Math.sin(t * 1.4 + i) +
-          dance * 0.03 * Math.abs(Math.sin(t * 8.4 + i)),
+          dance * 0.03 * Math.abs(Math.sin(this.sway * 2 + i)),
         WINDOW[2] - 0.02,
       ]
       if (x < 0.04) {

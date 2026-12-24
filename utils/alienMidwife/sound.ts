@@ -6,6 +6,8 @@ import { BODY } from '../organicOrchestra/body'
 import { PaperDesk, WebDesk } from '../organicOrchestra/desk'
 import type { Desk } from '../organicOrchestra/desk'
 import { Offstage } from '../organicOrchestra/gags'
+import { decodeKit, fetchKit, originsOf, unpack } from '../organicOrchestra/kit'
+import type { Kit } from '../organicOrchestra/kit'
 import { MACHINE } from '../organicOrchestra/machine'
 import { Orchestra } from '../organicOrchestra/orchestra'
 import type { Play } from '../organicOrchestra/orchestra'
@@ -19,11 +21,12 @@ import type { Game, Heard } from './game'
 import type { Vec3 } from './math'
 import type { State } from './shift'
 import { MISHAPS } from './mishaps'
-import { BREAK, SCORE, wardOf } from './score'
+import { BREAK, SCORE, lungs, wardOf } from './score'
 import type { Ward } from './score'
+import { KITCHEN, INSTEAD } from './kitchen'
 import { VOICES } from './voices'
 
-export const BOOKS = [BODY, MACHINE, TOON, VOICES] as const
+export const BOOKS = [KITCHEN, BODY, MACHINE, TOON, VOICES] as const
 /** What is wanted before anybody has done anything. */
 export const FIRST = [
   'lub',
@@ -33,6 +36,14 @@ export const FIRST = [
   'drip',
   'tick-wet',
   'airs',
+  'mum-in',
+  'mum-hoo',
+  'mum-hee',
+  'dad-in',
+  'dad-hoo',
+  'dad-hee',
+  'belly',
+  'squish',
   'inhale',
   'exhale',
   'beep',
@@ -90,11 +101,67 @@ export const FITS = {
   headset: { share: 0.5, voices: 36 },
   small: { share: 0.35, voices: 28, rate: 24000 },
 } as const
-export type Larder = { shelf: Shelf; close: () => void }
-/** Starts making sounds before anybody is in the room to hear one. */
-export function larder(hire: () => Worker, options: ShelfOptions = {}): Larder {
+/** Puts the recordings on the shelf, once somebody has fetched them. */
+export const serveKitchen = (
+  shelf: Shelf,
+  kit: Kit,
+  long: Float32Array,
+  rate = kit.rate,
+) => shelf.stock(unpack(kit, long, rate), originsOf(kit), INSTEAD)
+/** The recordings, by the name the files are kept under. */
+export const KIT = 'kitchen-orchestra'
+export type Larder = {
+  shelf: Shelf
+  close: () => void
+  /** Whether the recordings came. */ ready: Promise<boolean>
+}
+/** How long to wait for the recordings before making do, in milliseconds. */
+const PATIENCE = 15_000
+/** Starts making sounds before anybody is in the room to hear one. What there are recordings of is fetched; the rest is made here, and all of it if they do not come. */
+export function larder(
+  hire: () => Worker,
+  options: ShelfOptions & {
+    /** Where to look for the recordings. */ places?: readonly string[]
+  } = {},
+): Larder {
   const shelf = new Shelf(BOOKS, options)
-  return { shelf, close: stockUp(shelf, shelf.list(FIRST), hire) }
+  let stop = () => {},
+    closed = false,
+    made = false
+  const make = () => {
+    if (closed || made) return
+    made = true
+    stop = stockUp(shelf, shelf.list(FIRST), hire)
+  }
+  const ready = !options.places?.length
+    ? Promise.resolve(false)
+    : fetchKit(options.places)
+        .then(async (got) => {
+          if (!got) return false
+          serveKitchen(
+            shelf,
+            got.kit,
+            await decodeKit(got.kit, got.sound, shelf.rate),
+            shelf.rate,
+          )
+          return true
+        })
+        .catch(() => false)
+  if (options.places?.length) {
+    const late = setTimeout(make, PATIENCE)
+    void ready.then(() => {
+      clearTimeout(late)
+      make()
+    })
+  } else make()
+  return {
+    shelf,
+    close: () => {
+      closed = true
+      stop()
+    },
+    ready,
+  }
 }
 export type SoundOptions = ShelfOptions & {
   /** Sounds made elsewhere. Without one they are made here, in between. */ hire?: () => Worker
@@ -104,8 +171,6 @@ export type SoundOptions = ShelfOptions & {
   desk?: Desk
   shelf?: Shelf
 }
-/** The band is being recast (Silas, 23 Dec: less alien, more like food), so for now only the audition panel hears it. */
-const REHEARSING = true
 export class Sound {
   readonly shelf: Shelf
   readonly desk: Desk
@@ -159,7 +224,7 @@ export class Sound {
   volume(music: number, sounds: number) {
     this.music = music
     this.loud = sounds
-    this.desk.volume(REHEARSING ? 0 : music, sounds)
+    this.desk.volume(music, sounds)
   }
   /** Both ears properly, for as long as somebody is wearing them. */
   set worn(on: boolean) {
@@ -178,6 +243,7 @@ export class Sound {
     const o = this.orchestra
     if (!this.desk.awake) {
       game.heard.length = 0
+      game.breath = null
       return
     }
     this.quiet += dt
@@ -201,6 +267,8 @@ export class Sound {
     game.heard.length = 0
     this.mischief(w, dt)
     this.join(w, step)
+    const bars = o.bars
+    game.breath = bars === null ? null : lungs(w, Math.max(0, bars))
   }
   /** One thing that happened, answered. */
   hear(h: Heard, g: { readonly state: State }, w: Ward) {

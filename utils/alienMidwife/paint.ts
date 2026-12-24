@@ -11,11 +11,17 @@ export const LAMPS = 3
 /** Numbers a part takes: three rows of a matrix (or a hose's four points), then its tint and glow. */
 export const ROW = 16
 
+/** The middle of her, and of him, and how far a breath reaches from there. */
+const LUNGS = [
+  { at: '0.0, 1.05, 1.55', r: '0.9' },
+  { at: '-1.24, 1.15, 0.70', r: '0.38' },
+] as const
 export const VERTEX = `precision highp float;
 attribute vec3 position; attribute vec3 normal; attribute vec4 color; attribute vec4 look; attribute float part;
 uniform mat4 viewProjection; uniform mat4 world; uniform vec4 parts[${PARTS * 4}];
 uniform vec4 dents[${DENTS}]; uniform vec4 pushes[${DENTS}]; uniform vec4 shake; uniform float time;
 varying vec3 vOwn; varying vec3 vAt; varying vec3 vNormal; varying vec4 vColor; varying vec4 vLook;
+vec3 swell(vec3 q, float r) { q /= r; return q * 2.3 * exp(-dot(q, q)); }
 void main() {
   int p = int(part + 0.5) * 4;
   vec4 a = parts[p], b = parts[p + 1], c = parts[p + 2], d = parts[p + 3];
@@ -47,8 +53,9 @@ void main() {
     }
     n = normalize(n + lean * 0.8);
     at += shake.xyz * give * (0.6 + 0.4 * sin(at.y * 9.0 - time * 21.0));
-    at += n * give * shake.w * sin(time * 1.7 + at.y * 1.6);
   }
+  // Breath: they fill from the middle, and whatever is on them goes along.
+  at += shake.w * (swell(at - vec3(${LUNGS[0].at}), ${LUNGS[0].r}) + swell(at - vec3(${LUNGS[1].at}), ${LUNGS[1].r}));
   vec4 there = world * vec4(at, 1.0), clip = viewProjection * there;
   if (kind > 0.5 && kind < 1.5) { there.xyz += mat3(world) * n * clamp(clip.w * 0.0019, 0.0007, 0.012); clip = viewProjection * there; }
   // What is printed lies on what is under it by its place in the pile, which holds where a hair's breadth would not.

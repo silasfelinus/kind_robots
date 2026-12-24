@@ -594,6 +594,15 @@ export type StageDef = {
   /** Whole brittle crystal spans shatter on a hard Ballast Boots landing. */
   crystalFloors?: { row: number; from: number; to: number }[]
   rows: string[]
+  /**
+   * Pipes that lead somewhere in particular: `from` is the top cell of a `D`
+   * pipe and `to` the top cell of an `E` pipe. Pipes left out still pair up
+   * left to right.
+   */
+  pipeLinks?: {
+    from: { col: number; row: number }
+    to: { col: number; row: number }
+  }[]
   secretExit?: { col: number; row: number }
   /**
    * The secret exit is a Bypass Valve no unlit view reveals (GEN2-WORLDS.md 3-2
@@ -16298,10 +16307,24 @@ export function parseStage(def: StageDef): Stage {
   if (entries.length !== exits.length)
     throw new Error(`stage ${def.code}: unpaired pipe doors`)
   const doors: Door[] = []
-  entries.forEach((entry, i) => {
+  const pair = (
+    entry: { col: number; row: number },
+    exit: { col: number; row: number },
+  ) => {
     doors.push({ ...entry, to: doors.length + 1 })
-    doors.push({ ...exits[i]!, to: doors.length - 1 })
-  })
+    doors.push({ ...exit, to: doors.length - 1 })
+  }
+  for (const link of def.pipeLinks ?? []) {
+    const take = (tops: typeof entries, cell: typeof link.from) => {
+      const at = tops.findIndex(
+        (top) => top.col === cell.col && top.row === cell.row,
+      )
+      if (at < 0) throw new Error(`stage ${def.code}: pipe link to no pipe`)
+      return tops.splice(at, 1)[0]!
+    }
+    pair(take(entries, link.from), take(exits, link.to))
+  }
+  entries.forEach((entry, i) => pair(entry, exits[i]!))
   return {
     code: def.code,
     name: def.name,

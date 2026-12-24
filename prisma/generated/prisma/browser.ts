@@ -1011,6 +1011,26 @@ export type Prompt = Prisma.PromptModel
  */
 export type PlumberLevel = Prisma.PlumberLevelModel
 /**
+ * Model PlumberCourse
+ * 
+ */
+export type PlumberCourse = Prisma.PlumberCourseModel
+/**
+ * Model PlumberCourseVersion
+ * 
+ */
+export type PlumberCourseVersion = Prisma.PlumberCourseVersionModel
+/**
+ * Model PlumberCoursePlay
+ * 
+ */
+export type PlumberCoursePlay = Prisma.PlumberCoursePlayModel
+/**
+ * Model PlumberCourseReport
+ * 
+ */
+export type PlumberCourseReport = Prisma.PlumberCourseReportModel
+/**
  * Model Reaction
  * 
  */

@@ -1685,6 +1685,8 @@ export type PlumberRunOptions = {
   endlessSeed?: number
   /** A Maker playtest: run this actual course without touching campaign save slots. */
   customLevel?: StageDef
+  /** Who plays `customLevel` (a roster seed), so a recorded clear replays anywhere. */
+  heroine?: number
   /** A time trial (t-108): this course from a standing start, with nothing carried in and nothing kept. */
   trial?: { def: StageDef; heroine?: number; best?: number }
 }
@@ -2890,7 +2892,10 @@ export class PlumberRun implements ArcadeGameInstance {
     this.resume = readPlumberSave(this.file)
     this.slotCursor = this.file.active
     this.heroineSeed =
-      run.trial?.heroine ?? this.resume?.heroine ?? plumberHeroine().seed
+      run.trial?.heroine ??
+      run.heroine ??
+      this.resume?.heroine ??
+      plumberHeroine().seed
     this.cursor = rosterIndex(this.heroineSeed)
     this.endlessBest = this.file.endlessBest
     this.loadSlotMemory(this.resume)
@@ -27494,7 +27499,9 @@ export class PlumberRun implements ArcadeGameInstance {
     // Long stage names shrink to stay clear of the hearts.
     const title = this.endless
       ? `ZONE ${this.zone + 1}  ${this.worldDef.name.toUpperCase()}`
-      : `${this.stage.code}  ${this.stage.name.toUpperCase()}`
+      : this.customLevel
+        ? this.stage.name.toUpperCase()
+        : `${this.stage.code}  ${this.stage.name.toUpperCase()}`
     g.font = '900 12px "Lilita One", system-ui, sans-serif'
     const wide = g.measureText(title).width
     const size = wide > 172 ? Math.max(8, (12 * 172) / wide) : 12

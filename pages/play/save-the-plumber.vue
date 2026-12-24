@@ -735,7 +735,10 @@
             class="plumber-view plumber-game-view"
             aria-label="Save the Plumber Level Maker"
           >
-            <ArcadePlumberLevelMaker :share-code="shareCode" />
+            <ArcadePlumberLevelMaker
+              :share-code="shareCode"
+              :course-code="courseCode"
+            />
           </section>
 
           <section
@@ -848,7 +851,12 @@ const route = useRoute()
 const shareCode = computed(() =>
   typeof route.query.level === 'string' ? route.query.level : undefined,
 )
-const screen = ref<Screen>(shareCode.value ? 'maker' : 'title')
+const courseCode = computed(() =>
+  typeof route.query.course === 'string' ? route.query.course : undefined,
+)
+const screen = ref<Screen>(
+  shareCode.value || courseCode.value ? 'maker' : 'title',
+)
 const plumber = useSavePlumberStore()
 const arcade = useArcadeStore()
 const saveOwner = useUserStore()

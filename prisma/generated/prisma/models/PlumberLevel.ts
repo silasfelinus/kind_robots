@@ -238,6 +238,8 @@ export type PlumberLevelWhereInput = {
   isPublic?: Prisma.BoolFilter<"PlumberLevel"> | boolean
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   Reactions?: Prisma.ReactionListRelationFilter
+  Versions?: Prisma.PlumberCourseVersionListRelationFilter
+  Plays?: Prisma.PlumberCoursePlayListRelationFilter
 }
 
 export type PlumberLevelOrderByWithRelationInput = {
@@ -250,6 +252,8 @@ export type PlumberLevelOrderByWithRelationInput = {
   isPublic?: Prisma.SortOrder
   User?: Prisma.UserOrderByWithRelationInput
   Reactions?: Prisma.ReactionOrderByRelationAggregateInput
+  Versions?: Prisma.PlumberCourseVersionOrderByRelationAggregateInput
+  Plays?: Prisma.PlumberCoursePlayOrderByRelationAggregateInput
   _relevance?: Prisma.PlumberLevelOrderByRelevanceInput
 }
 
@@ -266,6 +270,8 @@ export type PlumberLevelWhereUniqueInput = Prisma.AtLeast<{
   isPublic?: Prisma.BoolFilter<"PlumberLevel"> | boolean
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   Reactions?: Prisma.ReactionListRelationFilter
+  Versions?: Prisma.PlumberCourseVersionListRelationFilter
+  Plays?: Prisma.PlumberCoursePlayListRelationFilter
 }, "id" | "fingerprint">
 
 export type PlumberLevelOrderByWithAggregationInput = {
@@ -304,6 +310,8 @@ export type PlumberLevelCreateInput = {
   isPublic?: boolean
   User?: Prisma.UserCreateNestedOneWithoutPlumberLevelsInput
   Reactions?: Prisma.ReactionCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelUncheckedCreateInput = {
@@ -315,6 +323,8 @@ export type PlumberLevelUncheckedCreateInput = {
   userId?: number | null
   isPublic?: boolean
   Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelUpdateInput = {
@@ -325,6 +335,8 @@ export type PlumberLevelUpdateInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   User?: Prisma.UserUpdateOneWithoutPlumberLevelsNestedInput
   Reactions?: Prisma.ReactionUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelUncheckedUpdateInput = {
@@ -336,6 +348,8 @@ export type PlumberLevelUncheckedUpdateInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelCreateManyInput = {
@@ -412,6 +426,11 @@ export type PlumberLevelSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
 }
 
+export type PlumberLevelScalarRelationFilter = {
+  is?: Prisma.PlumberLevelWhereInput
+  isNot?: Prisma.PlumberLevelWhereInput
+}
+
 export type PlumberLevelNullableScalarRelationFilter = {
   is?: Prisma.PlumberLevelWhereInput | null
   isNot?: Prisma.PlumberLevelWhereInput | null
@@ -425,6 +444,34 @@ export type PlumberLevelListRelationFilter = {
 
 export type PlumberLevelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type PlumberLevelCreateNestedOneWithoutVersionsInput = {
+  create?: Prisma.XOR<Prisma.PlumberLevelCreateWithoutVersionsInput, Prisma.PlumberLevelUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.PlumberLevelCreateOrConnectWithoutVersionsInput
+  connect?: Prisma.PlumberLevelWhereUniqueInput
+}
+
+export type PlumberLevelUpdateOneRequiredWithoutVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.PlumberLevelCreateWithoutVersionsInput, Prisma.PlumberLevelUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.PlumberLevelCreateOrConnectWithoutVersionsInput
+  upsert?: Prisma.PlumberLevelUpsertWithoutVersionsInput
+  connect?: Prisma.PlumberLevelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlumberLevelUpdateToOneWithWhereWithoutVersionsInput, Prisma.PlumberLevelUpdateWithoutVersionsInput>, Prisma.PlumberLevelUncheckedUpdateWithoutVersionsInput>
+}
+
+export type PlumberLevelCreateNestedOneWithoutPlaysInput = {
+  create?: Prisma.XOR<Prisma.PlumberLevelCreateWithoutPlaysInput, Prisma.PlumberLevelUncheckedCreateWithoutPlaysInput>
+  connectOrCreate?: Prisma.PlumberLevelCreateOrConnectWithoutPlaysInput
+  connect?: Prisma.PlumberLevelWhereUniqueInput
+}
+
+export type PlumberLevelUpdateOneRequiredWithoutPlaysNestedInput = {
+  create?: Prisma.XOR<Prisma.PlumberLevelCreateWithoutPlaysInput, Prisma.PlumberLevelUncheckedCreateWithoutPlaysInput>
+  connectOrCreate?: Prisma.PlumberLevelCreateOrConnectWithoutPlaysInput
+  upsert?: Prisma.PlumberLevelUpsertWithoutPlaysInput
+  connect?: Prisma.PlumberLevelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlumberLevelUpdateToOneWithWhereWithoutPlaysInput, Prisma.PlumberLevelUpdateWithoutPlaysInput>, Prisma.PlumberLevelUncheckedUpdateWithoutPlaysInput>
 }
 
 export type PlumberLevelCreateNestedOneWithoutReactionsInput = {
@@ -485,6 +532,130 @@ export type PlumberLevelUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PlumberLevelScalarWhereInput | Prisma.PlumberLevelScalarWhereInput[]
 }
 
+export type PlumberLevelCreateWithoutVersionsInput = {
+  createdAt?: Date | string
+  fingerprint: string
+  title: string
+  payload: string
+  isPublic?: boolean
+  User?: Prisma.UserCreateNestedOneWithoutPlumberLevelsInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutPlumberLevelInput
+  Plays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutLevelInput
+}
+
+export type PlumberLevelUncheckedCreateWithoutVersionsInput = {
+  id?: number
+  createdAt?: Date | string
+  fingerprint: string
+  title: string
+  payload: string
+  userId?: number | null
+  isPublic?: boolean
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPlumberLevelInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutLevelInput
+}
+
+export type PlumberLevelCreateOrConnectWithoutVersionsInput = {
+  where: Prisma.PlumberLevelWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlumberLevelCreateWithoutVersionsInput, Prisma.PlumberLevelUncheckedCreateWithoutVersionsInput>
+}
+
+export type PlumberLevelUpsertWithoutVersionsInput = {
+  update: Prisma.XOR<Prisma.PlumberLevelUpdateWithoutVersionsInput, Prisma.PlumberLevelUncheckedUpdateWithoutVersionsInput>
+  create: Prisma.XOR<Prisma.PlumberLevelCreateWithoutVersionsInput, Prisma.PlumberLevelUncheckedCreateWithoutVersionsInput>
+  where?: Prisma.PlumberLevelWhereInput
+}
+
+export type PlumberLevelUpdateToOneWithWhereWithoutVersionsInput = {
+  where?: Prisma.PlumberLevelWhereInput
+  data: Prisma.XOR<Prisma.PlumberLevelUpdateWithoutVersionsInput, Prisma.PlumberLevelUncheckedUpdateWithoutVersionsInput>
+}
+
+export type PlumberLevelUpdateWithoutVersionsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.StringFieldUpdateOperationsInput | string
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  User?: Prisma.UserUpdateOneWithoutPlumberLevelsNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutPlumberLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUpdateManyWithoutLevelNestedInput
+}
+
+export type PlumberLevelUncheckedUpdateWithoutVersionsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPlumberLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutLevelNestedInput
+}
+
+export type PlumberLevelCreateWithoutPlaysInput = {
+  createdAt?: Date | string
+  fingerprint: string
+  title: string
+  payload: string
+  isPublic?: boolean
+  User?: Prisma.UserCreateNestedOneWithoutPlumberLevelsInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionCreateNestedManyWithoutLevelInput
+}
+
+export type PlumberLevelUncheckedCreateWithoutPlaysInput = {
+  id?: number
+  createdAt?: Date | string
+  fingerprint: string
+  title: string
+  payload: string
+  userId?: number | null
+  isPublic?: boolean
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedCreateNestedManyWithoutLevelInput
+}
+
+export type PlumberLevelCreateOrConnectWithoutPlaysInput = {
+  where: Prisma.PlumberLevelWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlumberLevelCreateWithoutPlaysInput, Prisma.PlumberLevelUncheckedCreateWithoutPlaysInput>
+}
+
+export type PlumberLevelUpsertWithoutPlaysInput = {
+  update: Prisma.XOR<Prisma.PlumberLevelUpdateWithoutPlaysInput, Prisma.PlumberLevelUncheckedUpdateWithoutPlaysInput>
+  create: Prisma.XOR<Prisma.PlumberLevelCreateWithoutPlaysInput, Prisma.PlumberLevelUncheckedCreateWithoutPlaysInput>
+  where?: Prisma.PlumberLevelWhereInput
+}
+
+export type PlumberLevelUpdateToOneWithWhereWithoutPlaysInput = {
+  where?: Prisma.PlumberLevelWhereInput
+  data: Prisma.XOR<Prisma.PlumberLevelUpdateWithoutPlaysInput, Prisma.PlumberLevelUncheckedUpdateWithoutPlaysInput>
+}
+
+export type PlumberLevelUpdateWithoutPlaysInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.StringFieldUpdateOperationsInput | string
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  User?: Prisma.UserUpdateOneWithoutPlumberLevelsNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUpdateManyWithoutLevelNestedInput
+}
+
+export type PlumberLevelUncheckedUpdateWithoutPlaysInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprint?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  payload?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedUpdateManyWithoutLevelNestedInput
+}
+
 export type PlumberLevelCreateWithoutReactionsInput = {
   createdAt?: Date | string
   fingerprint: string
@@ -492,6 +663,8 @@ export type PlumberLevelCreateWithoutReactionsInput = {
   payload: string
   isPublic?: boolean
   User?: Prisma.UserCreateNestedOneWithoutPlumberLevelsInput
+  Versions?: Prisma.PlumberCourseVersionCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelUncheckedCreateWithoutReactionsInput = {
@@ -502,6 +675,8 @@ export type PlumberLevelUncheckedCreateWithoutReactionsInput = {
   payload: string
   userId?: number | null
   isPublic?: boolean
+  Versions?: Prisma.PlumberCourseVersionUncheckedCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelCreateOrConnectWithoutReactionsInput = {
@@ -527,6 +702,8 @@ export type PlumberLevelUpdateWithoutReactionsInput = {
   payload?: Prisma.StringFieldUpdateOperationsInput | string
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   User?: Prisma.UserUpdateOneWithoutPlumberLevelsNestedInput
+  Versions?: Prisma.PlumberCourseVersionUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelUncheckedUpdateWithoutReactionsInput = {
@@ -537,6 +714,8 @@ export type PlumberLevelUncheckedUpdateWithoutReactionsInput = {
   payload?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Versions?: Prisma.PlumberCourseVersionUncheckedUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelCreateWithoutUserInput = {
@@ -546,6 +725,8 @@ export type PlumberLevelCreateWithoutUserInput = {
   payload: string
   isPublic?: boolean
   Reactions?: Prisma.ReactionCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelUncheckedCreateWithoutUserInput = {
@@ -556,6 +737,8 @@ export type PlumberLevelUncheckedCreateWithoutUserInput = {
   payload: string
   isPublic?: boolean
   Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutPlumberLevelInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedCreateNestedManyWithoutLevelInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutLevelInput
 }
 
 export type PlumberLevelCreateOrConnectWithoutUserInput = {
@@ -613,6 +796,8 @@ export type PlumberLevelUpdateWithoutUserInput = {
   payload?: Prisma.StringFieldUpdateOperationsInput | string
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Reactions?: Prisma.ReactionUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelUncheckedUpdateWithoutUserInput = {
@@ -623,6 +808,8 @@ export type PlumberLevelUncheckedUpdateWithoutUserInput = {
   payload?: Prisma.StringFieldUpdateOperationsInput | string
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutPlumberLevelNestedInput
+  Versions?: Prisma.PlumberCourseVersionUncheckedUpdateManyWithoutLevelNestedInput
+  Plays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutLevelNestedInput
 }
 
 export type PlumberLevelUncheckedUpdateManyWithoutUserInput = {
@@ -641,10 +828,14 @@ export type PlumberLevelUncheckedUpdateManyWithoutUserInput = {
 
 export type PlumberLevelCountOutputType = {
   Reactions: number
+  Versions: number
+  Plays: number
 }
 
 export type PlumberLevelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Reactions?: boolean | PlumberLevelCountOutputTypeCountReactionsArgs
+  Versions?: boolean | PlumberLevelCountOutputTypeCountVersionsArgs
+  Plays?: boolean | PlumberLevelCountOutputTypeCountPlaysArgs
 }
 
 /**
@@ -664,6 +855,20 @@ export type PlumberLevelCountOutputTypeCountReactionsArgs<ExtArgs extends runtim
   where?: Prisma.ReactionWhereInput
 }
 
+/**
+ * PlumberLevelCountOutputType without action
+ */
+export type PlumberLevelCountOutputTypeCountVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlumberCourseVersionWhereInput
+}
+
+/**
+ * PlumberLevelCountOutputType without action
+ */
+export type PlumberLevelCountOutputTypeCountPlaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlumberCoursePlayWhereInput
+}
+
 
 export type PlumberLevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -675,6 +880,8 @@ export type PlumberLevelSelect<ExtArgs extends runtime.Types.Extensions.Internal
   isPublic?: boolean
   User?: boolean | Prisma.PlumberLevel$UserArgs<ExtArgs>
   Reactions?: boolean | Prisma.PlumberLevel$ReactionsArgs<ExtArgs>
+  Versions?: boolean | Prisma.PlumberLevel$VersionsArgs<ExtArgs>
+  Plays?: boolean | Prisma.PlumberLevel$PlaysArgs<ExtArgs>
   _count?: boolean | Prisma.PlumberLevelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["plumberLevel"]>
 
@@ -694,6 +901,8 @@ export type PlumberLevelOmit<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type PlumberLevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   User?: boolean | Prisma.PlumberLevel$UserArgs<ExtArgs>
   Reactions?: boolean | Prisma.PlumberLevel$ReactionsArgs<ExtArgs>
+  Versions?: boolean | Prisma.PlumberLevel$VersionsArgs<ExtArgs>
+  Plays?: boolean | Prisma.PlumberLevel$PlaysArgs<ExtArgs>
   _count?: boolean | Prisma.PlumberLevelCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -702,6 +911,8 @@ export type $PlumberLevelPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     User: Prisma.$UserPayload<ExtArgs> | null
     Reactions: Prisma.$ReactionPayload<ExtArgs>[]
+    Versions: Prisma.$PlumberCourseVersionPayload<ExtArgs>[]
+    Plays: Prisma.$PlumberCoursePlayPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1053,6 +1264,8 @@ export interface Prisma__PlumberLevelClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   User<T extends Prisma.PlumberLevel$UserArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlumberLevel$UserArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   Reactions<T extends Prisma.PlumberLevel$ReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlumberLevel$ReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Versions<T extends Prisma.PlumberLevel$VersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlumberLevel$VersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCourseVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  Plays<T extends Prisma.PlumberLevel$PlaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlumberLevel$PlaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCoursePlayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1477,6 +1690,54 @@ export type PlumberLevel$ReactionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ReactionScalarFieldEnum | Prisma.ReactionScalarFieldEnum[]
+}
+
+/**
+ * PlumberLevel.Versions
+ */
+export type PlumberLevel$VersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlumberCourseVersion
+   */
+  select?: Prisma.PlumberCourseVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlumberCourseVersion
+   */
+  omit?: Prisma.PlumberCourseVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlumberCourseVersionInclude<ExtArgs> | null
+  where?: Prisma.PlumberCourseVersionWhereInput
+  orderBy?: Prisma.PlumberCourseVersionOrderByWithRelationInput | Prisma.PlumberCourseVersionOrderByWithRelationInput[]
+  cursor?: Prisma.PlumberCourseVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlumberCourseVersionScalarFieldEnum | Prisma.PlumberCourseVersionScalarFieldEnum[]
+}
+
+/**
+ * PlumberLevel.Plays
+ */
+export type PlumberLevel$PlaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlumberCoursePlay
+   */
+  select?: Prisma.PlumberCoursePlaySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlumberCoursePlay
+   */
+  omit?: Prisma.PlumberCoursePlayOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlumberCoursePlayInclude<ExtArgs> | null
+  where?: Prisma.PlumberCoursePlayWhereInput
+  orderBy?: Prisma.PlumberCoursePlayOrderByWithRelationInput | Prisma.PlumberCoursePlayOrderByWithRelationInput[]
+  cursor?: Prisma.PlumberCoursePlayWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlumberCoursePlayScalarFieldEnum | Prisma.PlumberCoursePlayScalarFieldEnum[]
 }
 
 /**

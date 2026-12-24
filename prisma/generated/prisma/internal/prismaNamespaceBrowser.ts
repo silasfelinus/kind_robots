@@ -168,6 +168,10 @@ export const ModelName = {
   PitchSheet: 'PitchSheet',
   Prompt: 'Prompt',
   PlumberLevel: 'PlumberLevel',
+  PlumberCourse: 'PlumberCourse',
+  PlumberCourseVersion: 'PlumberCourseVersion',
+  PlumberCoursePlay: 'PlumberCoursePlay',
+  PlumberCourseReport: 'PlumberCourseReport',
   Reaction: 'Reaction',
   Resource: 'Resource',
   Reward: 'Reward',
@@ -2407,6 +2411,69 @@ export const PlumberLevelScalarFieldEnum = {
 } as const
 
 export type PlumberLevelScalarFieldEnum = (typeof PlumberLevelScalarFieldEnum)[keyof typeof PlumberLevelScalarFieldEnum]
+
+
+export const PlumberCourseScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  code: 'code',
+  userId: 'userId',
+  title: 'title',
+  summary: 'summary',
+  theme: 'theme',
+  tags: 'tags',
+  spoiler: 'spoiler',
+  forkable: 'forkable',
+  version: 'version',
+  publishedAt: 'publishedAt',
+  removedAt: 'removedAt',
+  removedNote: 'removedNote',
+  forkedFromId: 'forkedFromId'
+} as const
+
+export type PlumberCourseScalarFieldEnum = (typeof PlumberCourseScalarFieldEnum)[keyof typeof PlumberCourseScalarFieldEnum]
+
+
+export const PlumberCourseVersionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  courseId: 'courseId',
+  version: 'version',
+  levelId: 'levelId',
+  clearTicks: 'clearTicks',
+  clearRules: 'clearRules'
+} as const
+
+export type PlumberCourseVersionScalarFieldEnum = (typeof PlumberCourseVersionScalarFieldEnum)[keyof typeof PlumberCourseVersionScalarFieldEnum]
+
+
+export const PlumberCoursePlayScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  levelId: 'levelId',
+  userId: 'userId',
+  attempts: 'attempts',
+  clears: 'clears',
+  bestTicks: 'bestTicks'
+} as const
+
+export type PlumberCoursePlayScalarFieldEnum = (typeof PlumberCoursePlayScalarFieldEnum)[keyof typeof PlumberCoursePlayScalarFieldEnum]
+
+
+export const PlumberCourseReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  courseId: 'courseId',
+  userId: 'userId',
+  reason: 'reason',
+  detail: 'detail',
+  status: 'status',
+  resolvedAt: 'resolvedAt',
+  resolvedBy: 'resolvedBy'
+} as const
+
+export type PlumberCourseReportScalarFieldEnum = (typeof PlumberCourseReportScalarFieldEnum)[keyof typeof PlumberCourseReportScalarFieldEnum]
 
 
 export const ReactionScalarFieldEnum = {
@@ -5507,6 +5574,26 @@ export const PlumberLevelOrderByRelevanceFieldEnum = {
 } as const
 
 export type PlumberLevelOrderByRelevanceFieldEnum = (typeof PlumberLevelOrderByRelevanceFieldEnum)[keyof typeof PlumberLevelOrderByRelevanceFieldEnum]
+
+
+export const PlumberCourseOrderByRelevanceFieldEnum = {
+  code: 'code',
+  title: 'title',
+  summary: 'summary',
+  tags: 'tags',
+  removedNote: 'removedNote'
+} as const
+
+export type PlumberCourseOrderByRelevanceFieldEnum = (typeof PlumberCourseOrderByRelevanceFieldEnum)[keyof typeof PlumberCourseOrderByRelevanceFieldEnum]
+
+
+export const PlumberCourseReportOrderByRelevanceFieldEnum = {
+  reason: 'reason',
+  detail: 'detail',
+  status: 'status'
+} as const
+
+export type PlumberCourseReportOrderByRelevanceFieldEnum = (typeof PlumberCourseReportOrderByRelevanceFieldEnum)[keyof typeof PlumberCourseReportOrderByRelevanceFieldEnum]
 
 
 export const ReactionOrderByRelevanceFieldEnum = {

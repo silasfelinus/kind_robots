@@ -104,6 +104,8 @@ export type SoundOptions = ShelfOptions & {
   desk?: Desk
   shelf?: Shelf
 }
+/** The band is being recast (Silas, 23 Dec: less alien, more like food), so for now only the audition panel hears it. */
+const REHEARSING = true
 export class Sound {
   readonly shelf: Shelf
   readonly desk: Desk
@@ -157,7 +159,7 @@ export class Sound {
   volume(music: number, sounds: number) {
     this.music = music
     this.loud = sounds
-    this.desk.volume(music, sounds)
+    this.desk.volume(REHEARSING ? 0 : music, sounds)
   }
   /** Both ears properly, for as long as somebody is wearing them. */
   set worn(on: boolean) {

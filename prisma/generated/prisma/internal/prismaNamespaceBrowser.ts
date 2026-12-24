@@ -249,6 +249,7 @@ export const ModelName = {
   CharacterVoiceSetting: 'CharacterVoiceSetting',
   HolodeckPlayerAvatar: 'HolodeckPlayerAvatar',
   HolodeckCompanionAvatar: 'HolodeckCompanionAvatar',
+  HolodeckSisterMakeover: 'HolodeckSisterMakeover',
   HolodeckWalkthroughAnswer: 'HolodeckWalkthroughAnswer',
   HolodeckWalkthroughStage: 'HolodeckWalkthroughStage',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
@@ -3945,6 +3946,18 @@ export const HolodeckCompanionAvatarScalarFieldEnum = {
 export type HolodeckCompanionAvatarScalarFieldEnum = (typeof HolodeckCompanionAvatarScalarFieldEnum)[keyof typeof HolodeckCompanionAvatarScalarFieldEnum]
 
 
+export const HolodeckSisterMakeoverScalarFieldEnum = {
+  userId: 'userId',
+  slug: 'slug',
+  revision: 'revision',
+  payload: 'payload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HolodeckSisterMakeoverScalarFieldEnum = (typeof HolodeckSisterMakeoverScalarFieldEnum)[keyof typeof HolodeckSisterMakeoverScalarFieldEnum]
+
+
 export const HolodeckWalkthroughAnswerScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -6364,6 +6377,14 @@ export const HolodeckCompanionAvatarOrderByRelevanceFieldEnum = {
 } as const
 
 export type HolodeckCompanionAvatarOrderByRelevanceFieldEnum = (typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum)[keyof typeof HolodeckCompanionAvatarOrderByRelevanceFieldEnum]
+
+
+export const HolodeckSisterMakeoverOrderByRelevanceFieldEnum = {
+  slug: 'slug',
+  payload: 'payload'
+} as const
+
+export type HolodeckSisterMakeoverOrderByRelevanceFieldEnum = (typeof HolodeckSisterMakeoverOrderByRelevanceFieldEnum)[keyof typeof HolodeckSisterMakeoverOrderByRelevanceFieldEnum]
 
 
 export const HolodeckWalkthroughAnswerOrderByRelevanceFieldEnum = {

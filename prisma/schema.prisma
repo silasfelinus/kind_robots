@@ -1928,6 +1928,7 @@ model User {
   SerendipityCommands    SerendipityCommand[]
   CharacterVoiceSettings CharacterVoiceSetting[]
   HolodeckPlayerAvatar   HolodeckPlayerAvatar?
+  HolodeckSisterMakeovers HolodeckSisterMakeover[]
 
   @@index([artImageId], map: "User_artImageId_fkey")
 }
@@ -4360,9 +4361,9 @@ model HolodeckPlayerAvatar {
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-/// Shared Holodeck look of one companion sister (Serendipity or Sabrina
-/// Casanova), dressed by the owner in the Holodeck avatar maker. One row per
-/// sister, not per viewer; same v1 procedural appearance as a player avatar.
+/// House look of one companion sister (Serendipity or Sabrina Casanova), set by
+/// the owner in the Holodeck avatar maker: what an account sees until it saves
+/// its own HolodeckSisterMakeover. Same v1 appearance as a player avatar.
 model HolodeckCompanionAvatar {
   slug        String   @id @db.VarChar(32)
   revision    Int
@@ -4370,6 +4371,20 @@ model HolodeckCompanionAvatar {
   updatedById Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+/// One account's own look for a companion sister: clothes, hair, body sliders
+/// and makeup. Only that account sees it.
+model HolodeckSisterMakeover {
+  userId    Int
+  slug      String   @db.VarChar(32)
+  revision  Int
+  payload   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, slug])
 }
 
 /// The owner's answers to the Holodeck test walkthrough: an append-only log,

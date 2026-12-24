@@ -276,7 +276,11 @@
         your own here.
       </p>
 
-      <form class="courses-find" @submit.prevent="courses.load()">
+      <form
+        v-if="courses.scope === 'browse' || courses.signedIn"
+        class="courses-find"
+        @submit.prevent="courses.load()"
+      >
         <input
           v-model="courses.query.q"
           type="search"

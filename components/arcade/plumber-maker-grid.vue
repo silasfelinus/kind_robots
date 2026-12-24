@@ -826,6 +826,20 @@ function onKey(event: KeyboardEvent) {
   if (tool && (tool.id !== 'paste' || maker.clipboard)) useTool(tool.id)
 }
 
+/** Shortcuts keep working after a press on a button elsewhere in the maker. */
+function onAnyKey(event: KeyboardEvent) {
+  const { target } = event
+  if (
+    event.defaultPrevented ||
+    target === canvas.value ||
+    (target instanceof HTMLElement && target.closest('input, textarea, select'))
+  )
+    return
+  const shortcut = event.ctrlKey || event.metaKey
+  if (shortcut && window.getSelection()?.toString()) return
+  if (shortcut || /^[a-oq-z+=-]$/i.test(event.key)) onKey(event)
+}
+
 /** A controller edits too: D-pad moves, A uses, B lifts, X and Y change hands. */
 let padFrame = 0
 let padBefore: Record<string, boolean> = {}
@@ -927,11 +941,13 @@ onMounted(() => {
   watcher.observe(scroller.value!)
   void nextTick(() => go(cursor.value))
   padFrame = requestAnimationFrame(pollPad)
+  window.addEventListener('keydown', onAnyKey)
 })
 onUnmounted(() => {
   watcher?.disconnect()
   cancelAnimationFrame(frame)
   cancelAnimationFrame(padFrame)
+  window.removeEventListener('keydown', onAnyKey)
 })
 </script>
 

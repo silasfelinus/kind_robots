@@ -21,6 +21,8 @@ export type GadgetField = {
   min: number
   max: number
   step: number
+  /** Counted in ticks, sixty to a second. */
+  time?: true
   /** Named choices instead of a number. */
   choices?: readonly { value: number; label: string }[]
 }
@@ -71,7 +73,7 @@ const ticks = (
   min: number,
   max: number,
   step = 30,
-): GadgetField => ({ key, label, start, min, max, step })
+): GadgetField => ({ key, label, start, min, max, step, time: true })
 
 const choice = (
   key: string,

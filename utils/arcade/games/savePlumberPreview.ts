@@ -19174,7 +19174,8 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.plate(
       g,
-      optionalCourse(this.stage.code) ||
+      this.customLevel ||
+        optionalCourse(this.stage.code) ||
         this.cottageRun ||
         this.honeyRun ||
         this.kiteRun

@@ -9,7 +9,6 @@
       <button v-if="canReplay" type="button" @click="startRun(true)">
         ▷ REPLAY
       </button>
-      <button type="button" @click="emit('edit')">✎ EDIT</button>
     </div>
 
     <div class="maker-screen">
@@ -99,7 +98,7 @@
     </div>
 
     <div
-      v-if="!replaying"
+      v-if="!replaying && !ending"
       class="maker-touch"
       role="group"
       aria-label="Touch game controls"
@@ -109,6 +108,7 @@
         :key="control.key"
         type="button"
         :aria-label="control.name"
+        :data-key="control.key"
         @pointerdown.prevent="touch($event, control.key)"
         @pointerup.prevent="input.setTouch(control.key, false)"
         @pointercancel="input.setTouch(control.key, false)"
@@ -508,6 +508,20 @@ textarea:focus-visible {
   font-size: 0.68rem;
   text-align: center;
   background: #152a38;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .maker-touch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .maker-touch button {
+    max-width: none;
+    min-height: 3.6rem;
+  }
+  .maker-touch button:is([data-key='left'], [data-key='right'], [data-key='b']),
+  .maker-touch button[data-key='a'] {
+    order: 1;
+  }
 }
 @media (max-height: 570px) {
   .maker-bar {

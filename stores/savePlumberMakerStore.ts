@@ -753,7 +753,6 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
       }
       reviewSummary.value = res.data
       reviewComment.value = res.data.myComment
-      error.value = ''
     } catch {
       if (request === reviewRequest && code === encodeMakerLevel(level.value))
         error.value = 'Unable to load course reviews. Please try again.'

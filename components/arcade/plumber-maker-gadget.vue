@@ -35,7 +35,11 @@
           :value="gadgetValue(gadget, field.key)"
           @change="set(field.key, $event)"
         />
-        <output>{{ gadgetValue(gadget, field.key) }}</output>
+        <output>{{
+          field.time
+            ? (gadgetValue(gadget, field.key) / 60).toFixed(1) + ' s'
+            : gadgetValue(gadget, field.key)
+        }}</output>
       </span>
     </label>
     <div class="gadget-place" role="group" aria-label="Position in tiles">

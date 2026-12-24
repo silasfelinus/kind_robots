@@ -91,7 +91,7 @@ test('only a model that runs now can be picked to answer', () => {
   assert.deepEqual(
     choices.map(({ label, ready }) => [label, ready]),
     [
-      ['qwen3:8b', true],
+      ['Qwen3 8B', true],
       ['Inkling 2 Mini 26B', false],
     ],
   )

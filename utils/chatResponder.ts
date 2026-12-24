@@ -4,7 +4,10 @@
 // for a thread; without a pick the usual model answers. Only models the home
 // computer can run now may be picked. The rest are listed so that a downloaded
 // model that is not running yet is not a mystery.
-import { LANGUAGE_MODEL_PICKS } from './languageModelDiscovery'
+import {
+  LANGUAGE_MODEL_PICKS,
+  REVIEWED_OLLAMA_TAGS,
+} from './languageModelDiscovery'
 
 export type ChatResponder = {
   model: string
@@ -29,7 +32,9 @@ export function responderChoices(
     model: row.model,
     label:
       LANGUAGE_MODEL_PICKS.find((pick) => row.label.startsWith(pick.repo + '/'))
-        ?.label ?? row.label,
+        ?.label ??
+      REVIEWED_OLLAMA_TAGS.find(({ tag }) => tag === row.model)?.label ??
+      row.label,
     isMature: row.isMature,
     ready: row.provider === 'ollama' && row.served,
   }))

@@ -810,6 +810,8 @@ export class Mold {
       unit: unit_,
       lift: 0.0012,
     }
+    this.layer = 0
+    this.last = [-1, 0, 0]
     return this
   }
   private flat([x, y]: readonly [number, number]): Vec3 {
@@ -823,6 +825,22 @@ export class Mold {
     this.sheet.lift += by
     return this
   }
+  /** Whatever changes colour goes on top of what was there. */
+  private pile(color: Vec3): number {
+    const same = color.every((v, i) => v === this.last[i])
+    if (!same) {
+      this.last = color
+      this.layer = Math.min(48, this.layer + 1)
+    }
+    return this.layer
+  }
+  private last: Vec3 = [-1, 0, 0]
+  private layer = 0
+  /** A new pile beside the last, `from` this many sheets up. */
+  afresh(from: number): this {
+    this.layer = from
+    return this
+  }
   /** A filled shape without dents in it. */
   fill(
     points: readonly (readonly [number, number])[],
@@ -832,9 +850,10 @@ export class Mold {
     const m = this.mesh,
       c = tone(color),
       n = this.sheet.out,
-      first = m.positions.length / 3
+      first = m.positions.length / 3,
+      flesh = this.pile(c)
     for (const p of points)
-      this.put(this.flat(p), n, c, { glow, shine: 0 }, KIND.print)
+      this.put(this.flat(p), n, c, { glow, shine: 0, flesh }, KIND.print)
     let area = 0
     points.forEach((p, i) => {
       const q = points[(i + 1) % points.length]!
@@ -877,7 +896,8 @@ export class Mold {
       m = this.mesh,
       c = tone(color),
       n = this.sheet.out,
-      w = width / 2
+      w = width / 2,
+      flesh = this.pile(c)
     const rows = all.map((p, i) => {
       const a = all[i - 1] ?? (closed ? all[all.length - 2]! : p),
         b = all[i + 1] ?? (closed ? all[1]! : p),
@@ -892,14 +912,14 @@ export class Mold {
           this.flat([p[0] - t[1] * w * k, p[1] + t[0] * w * k]),
           n,
           c,
-          { glow, shine: 0 },
+          { glow, shine: 0, flesh },
           KIND.print,
         ),
         this.put(
           this.flat([p[0] + t[1] * w * k, p[1] - t[0] * w * k]),
           n,
           c,
-          { glow, shine: 0 },
+          { glow, shine: 0, flesh },
           KIND.print,
         ),
       ] as const

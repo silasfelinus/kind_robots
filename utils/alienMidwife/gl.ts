@@ -21,7 +21,7 @@ export function camera(
   look: Readonly<Vec3>,
   fov: number,
   aspect: number,
-  near = 0.03,
+  near = 0.05,
   far = 30,
 ): Float32Array {
   const f = unit(look),
@@ -200,6 +200,7 @@ export class Painter {
     gl.clearColor(0.05, 0.03, 0.08, 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.enable(gl.DEPTH_TEST)
+    gl.depthFunc(gl.LEQUAL)
     gl.enable(gl.CULL_FACE)
     gl.frontFace(gl.CW)
     gl.useProgram(this.program)

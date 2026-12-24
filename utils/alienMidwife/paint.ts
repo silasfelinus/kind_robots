@@ -51,8 +51,11 @@ void main() {
   }
   vec4 there = world * vec4(at, 1.0), clip = viewProjection * there;
   if (kind > 0.5 && kind < 1.5) { there.xyz += mat3(world) * n * clamp(clip.w * 0.0019, 0.0007, 0.012); clip = viewProjection * there; }
+  // What is printed lies on what is under it by its place in the pile, which holds where a hair's breadth would not.
+  float pile = 0.0;
+  if (kind > 1.5 && kind < 2.5) { pile = look.x; clip.z -= pile * 0.00001; }
   gl_Position = clip;
-  vOwn = position; vAt = at; vNormal = n; vColor = vec4(color.rgb * d.rgb, color.a + d.a); vLook = vec4(look.xyz, kind);
+  vOwn = position; vAt = at; vNormal = n; vColor = vec4(color.rgb * d.rgb, color.a + d.a); vLook = vec4(look.x - pile, look.yz, kind);
 }`
 
 export const FRAGMENT = `precision highp float;

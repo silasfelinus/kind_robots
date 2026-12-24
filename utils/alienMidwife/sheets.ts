@@ -1247,15 +1247,16 @@ export function drawPage(m: Mold, page: Page) {
   page.panels.forEach((draw, i) => {
     const x = i % 2 ? 0.245 : -0.245,
       y = i < 2 ? 0.2 : -0.32
-    m.fill(
-      [
-        [x - 0.228, y - 0.235],
-        [x + 0.228, y - 0.235],
-        [x + 0.228, y + 0.235],
-        [x - 0.228, y + 0.235],
-      ],
-      ['#ffffff', '#fdebd8', '#fdebd8', '#ffffff'][i]!,
-    )
+    m.afresh(2)
+      .fill(
+        [
+          [x - 0.228, y - 0.235],
+          [x + 0.228, y - 0.235],
+          [x + 0.228, y + 0.235],
+          [x - 0.228, y + 0.235],
+        ],
+        ['#ffffff', '#fdebd8', '#fdebd8', '#ffffff'][i]!,
+      )
       .over(0.0002)
       .line(
         [
@@ -1294,6 +1295,7 @@ export function drawCard(m: Mold, tool: Tool) {
   ).over(0.0004)
   CARDS[tool].forEach((draw, i) => {
     const x = i ? 0.5 : -0.5
+    m.afresh(1)
     draw(new Pen(m, x, 0, 0.43))
     m.line(
       [

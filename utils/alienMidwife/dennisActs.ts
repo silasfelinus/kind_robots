@@ -42,7 +42,11 @@ const REST: readonly Vec3[] = [
   KEY_REST: Vec3 = [0.36, 1.26, -0.26]
 export class Dennis {
   readonly sheet = new Sheet('dennis', stock('dennis'))
-  readonly shake: Shake = [0, 0, 0, 0.004]
+  readonly shake: Shake = [0, 0, 0, 0]
+  /** How full he is, how far that opens his mouth, and where he is in the dance. */ lung = 0
+  puff = 0
+  sway = 0
+  private filled = 0
   readonly pose: Pose = {
     at: [...DENNIS.at],
     turn: about([0, 1, 0], DENNIS.yaw),
@@ -129,18 +133,20 @@ export class Dennis {
         s.bend(part, p.map((q) => within(w, q)) as [Vec3, Vec3, Vec3, Vec3])
     this.nerves += (this.worry - this.nerves) * ease(3, dt)
     const n = this.nerves,
-      jig = this.dance * Math.sin(time * 8.4),
+      jig = this.dance * Math.sin(this.sway * 2),
       shiver = n * n * 0.006 * Math.sin(time * 47)
     this.wobble.step(dt, [0, 0, 0])
     this.shake[0] = clamp(this.wobble.x[0], -0.08, 0.08)
     this.shake[1] = clamp(this.wobble.x[1], -0.08, 0.08)
     this.shake[2] = clamp(this.wobble.x[2], -0.08, 0.08)
+    this.filled += (this.lung - this.filled) * ease(18, dt)
+    this.shake[3] = 0.03 * (this.filled - 1)
     const drop = this.dip.step(dt, this.crouch) * 0.18,
       sway: Vec3 = [
         shiver + 0.012 * Math.sin(time * (0.8 + n)) + jig * 0.07,
-        -drop -
-          0.012 * Math.abs(Math.sin(time * 1.6)) -
-          this.dance * 0.05 * Math.abs(Math.cos(time * 8.4)),
+        -drop +
+          0.03 * this.filled -
+          this.dance * 0.05 * Math.abs(Math.cos(this.sway * 2)),
         -drop * 0.15,
       ],
       tilt = euler(
@@ -226,7 +232,7 @@ export class Dennis {
     this.smiling += (this.smile - this.smiling) * ease(8, dt)
     put(D.mouth, on([0, -0.046, -0.145]), times(headTurn, euler(0.25, 0)), [
       0.026 + 0.018 * Math.max(0, this.smiling),
-      0.007 + 0.034 * clamp(this.jaw.x),
+      0.007 + 0.034 * clamp(Math.max(this.jaw.x, this.puff * 0.55)),
       0.03,
     ])
     this.noseAt = on([0, 0.012, -0.185])

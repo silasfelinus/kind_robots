@@ -95,7 +95,7 @@ import { Painter } from '~/utils/alienMidwife/gl'
 import type { Word } from '~/utils/alienMidwife/glyphs'
 import { inkPath } from '~/utils/alienMidwife/glyphs'
 import type { Kept } from '~/utils/alienMidwife/keep'
-import { prepareWard } from '~/utils/alienMidwife/prepare'
+import { prepareSound, prepareWard } from '~/utils/alienMidwife/prepare'
 import { fresh } from '~/utils/alienMidwife/shift'
 import { Sound } from '~/utils/alienMidwife/sound'
 import type { Tool } from '~/utils/alienMidwife/tools'
@@ -126,6 +126,9 @@ const held = ref<{
   blow: boolean
 }>({ tool: null, item: null, setting: 0, blow: false })
 const greeted = ref(false)
+const music = ref(true)
+const amok = ref(false)
+const asleep = ref(false)
 const done = ref(false)
 
 let game: Game | undefined
@@ -133,7 +136,8 @@ let flat: Flat | undefined
 let painter: Painter | undefined
 let sound: Sound | undefined
 let context: AudioContext | undefined
-let kept: Kept = { shift: null, births: 0, sound: true }
+let band: ReturnType<typeof prepareSound> | undefined
+let kept: Kept = { shift: null, births: 0, sound: true, music: true }
 let frame = 0
 let before = 0
 let saveIn = 0
@@ -155,6 +159,12 @@ const tips = computed(() => {
   if (done.value)
     return 'Shift over. There is always another patient: press the round arrow.'
   if (tool === 'resonator') return 'Press its bulbs, or 1 to 8.'
+  if (tool === 'lullaby')
+    return amok.value
+      ? 'Click a baby, or close to one.'
+      : 'Click to bring it down on something.'
+  if (tool === 'extractoplasm' && asleep.value)
+    return 'Hold it on whoever is asleep.'
   if (tool) return 'Click or hold to use it.'
   if (item) return 'Click where it should go.'
   return greeted.value
@@ -204,10 +214,17 @@ const side = computed<(Act & { word: Word })[]>(() => [
   { label: 'Ask for a hint', word: 'partner', run: () => game?.hint() },
   {
     label: 'Sound',
-    word: 'sing',
+    word: 'power',
     on: loud.value,
     pressed: loud.value,
     run: hush,
+  },
+  {
+    label: 'Music',
+    word: 'sing',
+    on: music.value,
+    pressed: music.value,
+    run: rests,
   },
   {
     label: sure.value
@@ -225,8 +242,17 @@ function press(run: () => void) {
 }
 function hush() {
   loud.value = kept.sound = !kept.sound
-  if (sound) sound.volume = kept.sound ? LOUD : 0
+  tune()
   save()
+}
+function rests() {
+  music.value = kept.music = !kept.music
+  tune()
+  save()
+}
+function tune() {
+  const all = kept.sound ? LOUD : 0
+  sound?.volume(kept.music ? all : 0, all)
 }
 function again() {
   if (!done.value && greeted.value && !sure.value) {
@@ -260,12 +286,16 @@ function tell() {
     state.hello,
     state.done,
     game.shift.step,
+    game.amok,
+    !!state.asleep,
   ].join()
   if (now === told) return
   told = now
   bare.value = flat.bare
   held.value = { ...inHand }
   greeted.value = !!state.hello
+  amok.value = game.amok
+  asleep.value = !game.amok && !!state.asleep
   done.value = !!state.done
   step.value = game.shift.step
 }
@@ -277,7 +307,8 @@ function listen() {
   if (!navigator.userActivation?.hasBeenActive) return
   try {
     context = new AudioContext()
-    sound = new Sound(context, context.destination, kept.sound ? LOUD : 0)
+    sound = new Sound(context, { ...band?.fits, shelf: band?.larder.shelf })
+    tune()
   } catch {
     sound = undefined
   }
@@ -315,6 +346,8 @@ function rest() {
 onMounted(async () => {
   kept = store.load()
   loud.value = kept.sound
+  music.value = kept.music
+  band = prepareSound()
   await prepareWard()
   if (gone || !stage.value) return
   try {
@@ -343,6 +376,7 @@ onBeforeUnmount(() => {
   }
   flat?.dispose()
   sound?.dispose()
+  band?.larder.close()
   painter?.dispose()
   void context?.close()
 })

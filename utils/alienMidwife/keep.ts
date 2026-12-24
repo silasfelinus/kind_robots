@@ -6,6 +6,7 @@ export type Kept = {
   shift: State | null
   /** Shifts finished here. */ births: number
   sound: boolean
+  music: boolean
 }
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 export function recall(store: Store | null | undefined, key: string): Kept {
@@ -20,9 +21,10 @@ export function recall(store: Store | null | undefined, key: string): Kept {
         ? Math.max(0, Math.floor(raw!.births!))
         : 0,
       sound: raw?.sound !== false,
+      music: raw?.music !== false,
     }
   } catch {
-    return { shift: null, births: 0, sound: true }
+    return { shift: null, births: 0, sound: true, music: true }
   }
 }
 export function keep(store: Store | null | undefined, key: string, kept: Kept) {

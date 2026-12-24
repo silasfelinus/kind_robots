@@ -679,16 +679,17 @@ export function glass(): Mold {
   return m
 }
 
-/** Six kinds of part to a baby, and seven babies to a mesh. */
+/** Seven kinds of part to a baby, and six babies to a mesh. */
 export const B = {
-  each: 6,
+  each: 7,
   body: 0,
   eyes: 1,
   lid: 2,
   feetA: 3,
   feetB: 4,
   arms: 5,
-  per: 7,
+  wrap: 6,
+  per: 6,
 } as const
 const SKINS = [
   '#ff8ac0',
@@ -794,12 +795,17 @@ export function babies(kind: number): Mold {
           sides: 5,
           ink: false,
         })
-      m.on(p + B.lid).ball(a, r * 1.1, {
-        color: skin,
-        flesh: 0.5,
-        sides: 10,
-        ink: false,
-      })
+      m.on(p + B.lid)
+        .ball(a, r * 1.1, { color: skin, flesh: 0.5, sides: 10, ink: false })
+        .pipe(
+          [-0.8, 0, 0.8].map((x): Vec3 => [
+            a[0] + Math.sin(x) * r * 0.95,
+            a[1] - r * (0.42 - 0.22 * Math.abs(x)),
+            a[2] - Math.cos(x) * r * 1.06,
+          ]),
+          r * 0.1,
+          { color: '#3a1430', sides: 4, ink: false, caps: false },
+        )
     }
     for (const [part, side] of [
       [B.feetA, 1],
@@ -825,8 +831,36 @@ export function babies(kind: number): Mold {
           [s * 0.076, 0.072, -0.028],
         ],
         [0.009, 0.009, 0.012],
-        { color: skin, flesh: 0.6, sides: 6 },
+        { color: skin, flesh: 0.6, sides: 5 },
       )
+    // What it wears while it is becoming something: wound round it from the feet up, and tucked in at the front.
+    const wide = tall === 2 ? 1.16 : 1,
+      silk = ['#fff3d6', '#e8f7e4', '#f3e6ff'][i % 3]!,
+      turns: Vec3[] = []
+    for (let k = 0; k <= 30; k++) {
+      const t = k / 30,
+        a = t * Math.PI * 2 * 3.5 + 0.6,
+        r =
+          (0.028 + 0.036 * Math.sin((Math.min(1, t * 1.5) * Math.PI) / 2)) *
+          wide *
+          (1 - 0.1 * t * t),
+        y = -0.006 + t * 0.06
+      turns.push([Math.cos(a) * r, y, Math.sin(a) * r * 0.98])
+    }
+    m.on(p + B.wrap)
+      .pipe(turns, 0.0135, { color: silk, sides: 4, flesh: 0.3, shine: 0.35 })
+      .ball([0, 0.026, 0], [0.056 * wide, 0.036, 0.056 * wide], {
+        color: skin,
+        sides: 7,
+        flesh: 0.3,
+        ink: false,
+      })
+      .ball([0.012, 0.02, -0.068 * wide], [0.012, 0.009, 0.007], {
+        color: '#ff86a8',
+        sides: 7,
+        shine: 0.8,
+        ink: false,
+      })
   }
   return m
 }

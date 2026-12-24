@@ -13,6 +13,7 @@ export const NAMES = {
   grabulator: 'Grabulator',
   extractoplasm: 'Extractoplasm',
   resonator: 'Resonator',
+  lullaby: 'Lullaby',
 } as const
 export const TOOLS = [
   'speculator',
@@ -22,6 +23,7 @@ export const TOOLS = [
   'grabulator',
   'extractoplasm',
   'resonator',
+  'lullaby',
 ] as const
 export type Tool = (typeof TOOLS)[number]
 /** Moving parts, all in one mesh. */
@@ -46,7 +48,14 @@ export const T = {
   sac: 21,
   resonator: 22,
   key: 23,
-  count: 31,
+  lullaby: 31,
+  neck: 32,
+  pillow: 33,
+  cap: 34,
+  /** From the Extractoplasm to the vessel, and what goes along it. */
+  hose: 35,
+  lump: 36,
+  count: 38,
 } as const
 const HORN = '#f0dcae',
   BRASS = '#d9a441',
@@ -76,6 +85,7 @@ export const TIP: Record<Tool, Vec3> = {
   grabulator: [0, 0.03, 0.42],
   extractoplasm: [0, 0.03, 0.3],
   resonator: [0, 0.05, 0.12],
+  lullaby: [0, 0.03, 0.34],
 }
 
 export function tools(): Mold {
@@ -288,7 +298,7 @@ export function tools(): Mold {
     }
     m.pipe(pts, [0.005, 0.007, 0.009, 0.01, 0.012, 0.009], {
       color: layer ? '#ff86c8' : i % 4 ? '#ffd45c' : '#8af0e0',
-      sides: 5,
+      sides: 4,
       shine: 0.6,
       give: 0.6,
       flesh: 0.2,
@@ -613,5 +623,180 @@ export function tools(): Mold {
       )
     }
   })
+
+  // ---- The Lullaby: a pillow that has been asleep for years, on a stick that has not.
+  const QUILT = ['#9f7cf5', '#ffd27a', '#55c0ee', '#ff86bb']
+  m.on(T.lullaby)
+    .pipe(
+      [
+        [0, -0.115, -0.055],
+        [0, -0.06, -0.035],
+        [0, -0.005, -0.005],
+        [0, 0.03, 0.045],
+        [0, 0.03, 0.085],
+      ],
+      [0.019, 0.024, 0.021, 0.022, 0.017],
+      { color: '#5a4aa8', sides: 7, shine: 0.7 },
+    )
+    .ball([0, -0.128, -0.062], 0.026, {
+      color: '#ffe06a',
+      sides: 10,
+      shine: 0.9,
+    })
+  for (const t of [0.25, 0.5, 0.75])
+    m.lathe(
+      [0, -0.115 + t * 0.12, -0.055 + t * 0.055],
+      [
+        [0.0245, -0.004],
+        [0.028, 0],
+        [0.0245, 0.004],
+      ],
+      { color: '#ffe06a', axis: [0, 0.9, 0.42], sides: 10, ink: false },
+    )
+  // A metre long as far as it knows; stretched to fit.
+  m.on(T.neck).lathe(
+    [0, 0, 0],
+    [
+      [0.016, 0],
+      [0.019, 0.1],
+      [0.014, 0.2],
+      [0.019, 0.35],
+      [0.014, 0.5],
+      [0.019, 0.65],
+      [0.014, 0.8],
+      [0.018, 0.92],
+      [0.016, 1],
+    ],
+    { color: '#8a74d8', axis: [0, 0, 1], sides: 9, shine: 0.6 },
+  )
+  // The pillow: patches, stitched together by somebody with too many hands, and buttoned.
+  m.on(T.pillow)
+  const patches: Lump[] = []
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 6; i++) {
+      const a = ((i + (row % 2 ? 0.5 : 0)) / 6) * Math.PI * 2 + Math.PI / 6,
+        r = row === 1 ? 0.05 : 0.043
+      patches.push({
+        at: [Math.sin(a) * r, (row - 1) * 0.056, Math.cos(a) * r],
+        r: [0.036, 0.035, 0.036],
+        color: QUILT[(i + row * 2) % 4]!,
+        k: 0.012,
+        flesh: 0.5,
+        shine: 0.2,
+        give: 0,
+      })
+    }
+  m.soft(
+    [
+      ...patches,
+      {
+        at: [0, -0.06, 0],
+        to: [0, 0.06, 0],
+        r: 0.046,
+        color: QUILT[0]!,
+        k: 0.012,
+        flesh: 0.5,
+        shine: 0.2,
+        give: 0,
+      },
+    ],
+    0.0165,
+  )
+  for (const y of [-1, 1])
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2
+      m.ball([Math.sin(a) * 0.073, y * 0.028, Math.cos(a) * 0.073], 0.007, {
+        color: '#ffe06a',
+        sides: 6,
+        shine: 1,
+        ink: false,
+      })
+    }
+  // Its face, on the side that whoever holds it sees.
+  m.ball([0, 0.022, -0.056], [0.047, 0.05, 0.034], {
+    color: '#ffe3ea',
+    sides: 11,
+    flesh: 0.6,
+    shine: 0.3,
+  })
+  for (const x of [-1, 1])
+    m.pipe(
+      [
+        [x * 0.032, 0.04, -0.086],
+        [x * 0.026, 0.031, -0.091],
+        [x * 0.017, 0.029, -0.0935],
+        [x * 0.009, 0.036, -0.0935],
+      ],
+      0.0028,
+      { color: INKY, sides: 5, ink: false },
+    ).ball([x * 0.03, 0.014, -0.087], [0.009, 0.006, 0.004], {
+      color: '#ff8fb0',
+      sides: 7,
+      ink: false,
+    })
+  m.ball([0, 0.0, -0.0885], [0.0085, 0.0095, 0.004], {
+    color: '#8a2a55',
+    sides: 8,
+    ink: false,
+  }).ball([0, 0.021, -0.0925], [0.007, 0.006, 0.006], {
+    color: '#ffb0c4',
+    sides: 7,
+    ink: false,
+  })
+  m.on(T.cap)
+    .lathe(
+      [0, 0, 0],
+      [
+        [0.056, -0.004],
+        [0.066, 0.004],
+        [0.064, 0.02],
+        [0.054, 0.026],
+      ],
+      { color: '#fffaf0', sides: 16, flesh: 0.5, lobes: [9, 0.06] },
+    )
+    .pipe(
+      [
+        [0, 0.014, 0],
+        [0.004, 0.05, 0.002],
+        [0.03, 0.082, 0.0],
+        [0.075, 0.08, -0.006],
+        [0.105, 0.045, -0.012],
+      ],
+      [0.052, 0.044, 0.03, 0.018, 0.01],
+      { color: '#4a6ad8', sides: 8, flesh: 0.5, shine: 0.3 },
+    )
+    .ball([0.112, 0.026, -0.014], 0.02, {
+      color: '#fffaf0',
+      sides: 9,
+      flesh: 0.6,
+    })
+  for (const [x, y, z] of [
+    [-0.022, 0.058, -0.036],
+    [0.03, 0.052, -0.036],
+    [0.052, 0.098, -0.02],
+  ] as const)
+    m.ball([x, y, z], [0.007, 0.007, 0.005], {
+      color: '#ffe06a',
+      sides: 5,
+      glow: 0.4,
+      ink: false,
+    })
+
+  // ---- What the Extractoplasm is joined to the vessel by, once there is something to put in it.
+  m.on(T.hose).hose([0.024, 0.024], {
+    color: '#3fb8ae',
+    bands: ['#1f8f88', 15],
+    shine: 0.8,
+    sides: 7,
+    rows: 30,
+    ink: false,
+  })
+  for (let i = 0; i < 2; i++)
+    m.on(T.lump + i).ball([0, 0, 0], [0.058, 0.058, 0.058], {
+      color: '#5fd0c4',
+      sides: 12,
+      shine: 0.9,
+      flesh: 0.8,
+    })
   return m
 }

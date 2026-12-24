@@ -6,6 +6,7 @@ export const SHARED_TITLE_ART = {
   'admin/slime-city': '/slime-city/title/slime-city-title.webp',
   'arcade/slime-city': '/slime-city/title/slime-city-title.webp',
   'arcade/slime-city-duels': '/slime-city/title/slime-city-title.webp',
+  'admin/organic-orchestra': '/title-art/arcade-alien-midwife.webp',
 }
 
 export const WORDMARKS = [

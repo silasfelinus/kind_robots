@@ -82,6 +82,22 @@ const GROW: Stroke[] = [
   arc(0, -0.65, 0.22, 0, 360),
   arc(0, 0.2, 0.62, 0, 360, 18),
 ]
+/** A lid that has come down, with its lashes. */
+const SLEEP: Stroke[] = [
+  arc(0, 0.35, 0.75, 205, 335),
+  [
+    [-0.42, -0.28],
+    [-0.6, -0.72],
+  ],
+  [
+    [0, -0.4],
+    [0, -0.9],
+  ],
+  [
+    [0.42, -0.28],
+    [0.6, -0.72],
+  ],
+]
 
 export const WORDS = {
   open: OPEN,
@@ -94,6 +110,8 @@ export const WORDS = {
   wrong: flip(RIGHT),
   grow: GROW,
   shrink: flip(GROW),
+  sleep: SLEEP,
+  wake: flip(SLEEP),
   being: [ring()],
   /** A ring with three stalks. */
   mother: [
@@ -358,6 +376,7 @@ export const OPPOSITES: readonly (readonly [Word, Word])[] = [
   ['insert', 'extract'],
   ['right', 'wrong'],
   ['grow', 'shrink'],
+  ['sleep', 'wake'],
 ]
 
 /** A number up to eight, as dots in a clump of its own. */

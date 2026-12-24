@@ -1,7 +1,7 @@
 // The workbench that sounds are made on: a strip of silence, and tools that put something in it.
 // No Web Audio and no clock, so a sound made in a worker, in a test and next year is the same
 // sound, sample for sample.
-import { Dice } from './dice'
+import type { Dice } from './dice'
 
 export const RATE = 32000
 /** A value, or a path through values: [how far along 0..1, value]. Frequencies glide by ratio. */
@@ -179,12 +179,11 @@ export class Bench {
       dying = o.pluck ? -6.9 / (o.long * rate) : 0,
       s = new Sieve(),
       kind = o.kind ?? 'band'
-    let level = 1,
-      q = 1
+    let level = 1
     for (let i = 0; i < n; i++) {
       if (i % STEP === 0) {
-        const k = i / (o.long * rate)
-        q = along(o.q ?? 1, k, false)
+        const k = i / (o.long * rate),
+          q = along(o.q ?? 1, k, false)
         s.set(along(o.f, k, true), q, rate)
         level = o.shape === undefined ? 1 : along(o.shape, k, false)
         if (o.trem)

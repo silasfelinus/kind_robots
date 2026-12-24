@@ -395,11 +395,10 @@ stretch.add(
     const long = dice.between(0.25, 0.7),
       b = bench(long + 0.02),
       up = take % 2 ? 1.7 : 0.62
-    let at = 0,
-      k = 0
+    let at = 0
     while (at < long - 0.02) {
-      k = at / long
-      const g = f * up ** k * dice.between(0.96, 1.04)
+      const k = at / long,
+        g = f * up ** k * dice.between(0.96, 1.04)
       b.tone({
         at,
         long: 0.022,
@@ -489,7 +488,7 @@ drip.add(
   'hat high pitched syncopated',
   20,
   -4,
-  ({ f, dice, bench }) =>
+  ({ f, bench }) =>
     bench(0.3)
       .air({ long: 0.006, f: 5200, q: 0.7, much: 0.25, pluck: true })
       .tone({

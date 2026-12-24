@@ -814,7 +814,7 @@ const chase = layer(
     outbreak: (w) => 0.75 * Math.min(1, w.awake.length / 7),
     hatching: (w) => 0.3 * w.far,
   }),
-  (m, play, w) => {
+  (m, play) => {
     if (m.k % 4 === 0)
       play('tuba', { note: bass(m.chord, m.k % 8 ? 7 : 0) + 0, much: 0.55 })
     if (m.k % 4 === 2)

@@ -20,6 +20,7 @@ import {
   CLOUDWELL_DELIVERY_CANDIDATES,
   PRISM_RAIN_DELIVERY_CANDIDATES,
   LANTERN_COMET_DELIVERY_CANDIDATES,
+  HEADWATER_DELIVERY_CANDIDATES,
   VALVEHEART_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
@@ -58,6 +59,7 @@ assert.ok(
     'cloudwell',
     'prism-rain',
     'lantern-comet',
+    'headwater',
     'valveheart',
   ].includes(batch),
   'Pinned course only',
@@ -70,6 +72,7 @@ const courseKeepers = {
   cloudwell: CLOUDWELL_DELIVERY_CANDIDATES,
   'prism-rain': PRISM_RAIN_DELIVERY_CANDIDATES,
   'lantern-comet': LANTERN_COMET_DELIVERY_CANDIDATES,
+  headwater: HEADWATER_DELIVERY_CANDIDATES,
   valveheart: VALVEHEART_DELIVERY_CANDIDATES,
 }[batch]
 const legacyKeepers =

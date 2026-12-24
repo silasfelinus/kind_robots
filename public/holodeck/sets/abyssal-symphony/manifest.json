@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sets": {
+    "abyssal-symphony": [
+      {
+        "file": "conch-horn.glb",
+        "bytes": 402536,
+        "sha256": "5156ebebb7e50fc528bf106c1d8e39723b2fcc21b14698da42dfca7289f05e45"
+      },
+      {
+        "file": "giant-clam.glb",
+        "bytes": 531496,
+        "sha256": "e57fcb13c1787e13949afe9e17eb88469ee6c15a22618aec6fff71465260d753"
+      },
+      {
+        "file": "pearl-lantern.glb",
+        "bytes": 320672,
+        "sha256": "cc369454fb353c00bd32b9b5ee9d1c98814f14a1d871d40d5c2b08ea65ad2b6f"
+      },
+      {
+        "file": "seashell-console.glb",
+        "bytes": 602244,
+        "sha256": "6ad56d63847c5548ff45935dcd73269099061749c4d569285db45644363538b8"
+      },
+      {
+        "file": "singing-coral.glb",
+        "bytes": 460224,
+        "sha256": "c1ab0d1d23962d2a6a7108d93d6114ec0ec1e9c746426c1b0619d05bd34f5ace"
+      },
+      {
+        "file": "sunken-bell.glb",
+        "bytes": 814348,
+        "sha256": "3ac46341facce7a024b8477a9045aa86cbdf834fe967b12fea7b2be57bcc73ca"
+      }
+    ]
+  }
+}

@@ -124,6 +124,7 @@ import {
   LANTERN_COMET_RIDE,
   LANTERN_COMET_TEST,
 } from './savePlumberLanternComet'
+import { HEADWATER_NODE_ID, HEADWATER_PERCHES } from './savePlumberHeadwater'
 import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
@@ -144,6 +145,7 @@ import {
   CLOUDWELL_DELIVERY_CANDIDATES,
   PRISM_RAIN_DELIVERY_CANDIDATES,
   LANTERN_COMET_DELIVERY_CANDIDATES,
+  HEADWATER_DELIVERY_CANDIDATES,
   PUMP_ARCHIVES_DELIVERY_CANDIDATES,
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -478,6 +480,18 @@ export const LANTERN_COMET_ART = {
   block: LANTERN_COMET_DELIVERY_CANDIDATES.lanternCometBlock.path,
 } as const
 
+export const HEADWATER_ART = {
+  backdrop: HEADWATER_DELIVERY_CANDIDATES.headwaterBackdrop.path,
+  falls: HEADWATER_DELIVERY_CANDIDATES.headwaterFalls.path,
+  spring: HEADWATER_DELIVERY_CANDIDATES.headwaterSpring.path,
+  islet: HEADWATER_DELIVERY_CANDIDATES.headwaterIslet.path,
+  coda: HEADWATER_DELIVERY_CANDIDATES.headwaterDownstreamCoda.path,
+} as const
+
+export function headwaterArt(code: string) {
+  return code === HEADWATER_NODE_ID ? HEADWATER_ART : null
+}
+
 export function cloudwellArt(code: string) {
   return code === CLOUDWELL_NODE_ID ? CLOUDWELL_ART : null
 }
@@ -491,13 +505,15 @@ export function lanternCometArt(code: string) {
 }
 
 /** Cloudwell and Prism Rain draw faded over the host world plate; Lantern
- * Comet's night replaces it. */
+ * Comet's night and The Headwater's cliffs replace it. */
 export function upperSkyBackdropFade(code: string) {
   const over =
     cloudwellArt(code)?.backdrop ??
     prismRainArt(code)?.backdrop ??
-    lanternCometArt(code)?.backdrop
-  return over ? { over, alpha: code === LANTERN_COMET_NODE_ID ? 1 : 0.8 } : null
+    lanternCometArt(code)?.backdrop ??
+    headwaterArt(code)?.backdrop
+  const whole = code === LANTERN_COMET_NODE_ID || code === HEADWATER_NODE_ID
+  return over ? { over, alpha: whole ? 1 : 0.8 } : null
 }
 
 type Slot = { x: number; y: number; w: number; h: number }
@@ -550,6 +566,14 @@ export function lanternBargeSlots(): Slot[] {
       return { ...slot, h: slot.w * 0.37 }
     },
   )
+}
+
+/** The painted islets the Test's perches stand on. */
+export function headwaterIsletSlots(): Slot[] {
+  return HEADWATER_PERCHES.map((perch) => {
+    const slot = deckSlot(perch, { left: 0.05, width: 0.9 }, 0)
+    return { ...slot, h: slot.w * 0.62 }
+  })
 }
 
 /** The single lantern crates she hops on the ride and in the Test. The
@@ -3054,6 +3078,8 @@ const KEY_TOLERANCE = new Map<string, number>([
     ...Object.values(CLOUDWELL_DELIVERY_CANDIDATES).slice(1),
     ...Object.values(PRISM_RAIN_DELIVERY_CANDIDATES).slice(1),
     ...Object.values(LANTERN_COMET_DELIVERY_CANDIDATES).slice(1),
+    HEADWATER_DELIVERY_CANDIDATES.headwaterSpring,
+    HEADWATER_DELIVERY_CANDIDATES.headwaterIslet,
     VALVEHEART_DELIVERY_CANDIDATES.valveheartGateFrame,
     VALVEHEART_DELIVERY_CANDIDATES.valveheartGateDoor,
     VALVEHEART_DELIVERY_CANDIDATES.valveheartValve,

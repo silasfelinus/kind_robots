@@ -125,7 +125,7 @@ export class WebDesk implements Desk {
     this.stopper = ctx.createDynamicsCompressor()
     this.trim = ctx.createGain()
     // A browser's compressor turns everything up again by itself, and more than anybody asked.
-    this.trim.gain.value = 0.6
+    this.trim.gain.value = 0.48
     const set = (
       n: DynamicsCompressorNode,
       t: number,

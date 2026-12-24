@@ -71,6 +71,16 @@ const courseBatches = {
       'prism-rain-bypass-valve',
     ],
   },
+  headwater: {
+    course: 'The Headwater',
+    names: [
+      'headwater-backdrop',
+      'headwater-falls',
+      'headwater-spring',
+      'headwater-islet',
+      'headwater-downstream-coda',
+    ],
+  },
   'lantern-comet': {
     course: 'Lantern Comet',
     names: [
@@ -307,7 +317,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|valveheart)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|headwater|valveheart)-[a-z-]+\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -408,9 +418,11 @@ try {
                     ? 'sky-4'
                     : name.startsWith('lantern-comet-')
                       ? 'sky-5'
-                      : name.startsWith('valveheart-')
-                        ? '8-castle'
-                        : null
+                      : name.startsWith('headwater-')
+                        ? 'sky-6'
+                        : name.startsWith('valveheart-')
+                          ? '8-castle'
+                          : null
           if (node) {
             // savePlumberCuratorsGallery.ts: 224-column rooms on floor row 21
             // with the left door painting at column 5, the sculpture hall's
@@ -425,7 +437,9 @@ try {
             // baffle (row 61) and the tap (272, row 72). savePlumberPrismRain.ts:
             // the start bank, the rain lanes from 484 and the crystal cave
             // (floor 29). savePlumberLanternComet.ts: the chase's first barge
-            // (135, row 16) and the Test's crate (838, row 19).
+            // (135, row 16) and the Test's crate (838, row 19). savePlumberHeadwater.ts: the
+            // first pool (row 232), the last cliff's fall, the source (985, row
+            // 24) and a perch of the Test (829, row 50).
             game.mapNodeId = node
             game.mapWalk = null
             game.mapRevealTimer = 0
@@ -484,6 +498,11 @@ try {
               'lantern-comet-comet': [135, 16],
               'lantern-comet-barge': [135, 16],
               'lantern-comet-block': [835, 20],
+              'headwater-backdrop': [45, 232],
+              'headwater-falls': [625, 110],
+              'headwater-spring': [985, 24],
+              'headwater-islet': [829, 50],
+              'headwater-downstream-coda': [1000, 24],
               'valveheart-interior': [540, 57],
               'valveheart-gate-frame': [486, 57],
               'valveheart-gate-door': [486, 57],
@@ -504,6 +523,8 @@ try {
             game.hero.y = row * 16 - 20
             game.camera = game.cameraTarget()
             game.cameraY = game.cameraTargetY()
+            // Clearing the course turns to Downstream's closing page.
+            if (name === 'headwater-downstream-coda') game.nextStage('normal')
             window.__quartzDraws = {}
             window.__quartzLabels.clear()
             return

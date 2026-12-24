@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1054,
+  "endpointCount": 1152,
   "authCounts": {
-    "public": 141,
-    "optional": 80,
-    "user": 506,
-    "worker": 72,
-    "admin": 255
+    "public": 149,
+    "optional": 78,
+    "user": 553,
+    "worker": 73,
+    "admin": 299
   },
   "sections": [
     {
@@ -102,6 +102,12 @@
       "count": 31
     },
     {
+      "key": "agent-autopost",
+      "label": "Agent Autopost",
+      "section": "more",
+      "count": 8
+    },
+    {
       "key": "agent-credentials",
       "label": "Agent Credentials",
       "section": "agents",
@@ -111,7 +117,7 @@
       "key": "agent-profiles",
       "label": "Agent Profiles",
       "section": "agents",
-      "count": 17
+      "count": 18
     },
     {
       "key": "api-docs",
@@ -141,7 +147,7 @@
       "key": "art",
       "label": "Art",
       "section": "art",
-      "count": 91
+      "count": 103
     },
     {
       "key": "auth",
@@ -154,6 +160,12 @@
       "label": "Bespoke Abode",
       "section": "games",
       "count": 13
+    },
+    {
+      "key": "bhop-ring",
+      "label": "Bhop Ring",
+      "section": "more",
+      "count": 1
     },
     {
       "key": "botcafe",
@@ -201,7 +213,7 @@
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 16
+      "count": 22
     },
     {
       "key": "chatgpt",
@@ -267,7 +279,7 @@
       "key": "daily-dream-studio",
       "label": "Daily Dream Studio",
       "section": "stories",
-      "count": 43
+      "count": 49
     },
     {
       "key": "deepheart",
@@ -354,10 +366,16 @@
       "count": 2
     },
     {
+      "key": "holodeck",
+      "label": "Holodeck",
+      "section": "more",
+      "count": 9
+    },
+    {
       "key": "hybridizer",
       "label": "Hybridizer",
       "section": "games",
-      "count": 13
+      "count": 14
     },
     {
       "key": "k8",
@@ -370,6 +388,12 @@
       "label": "Karma",
       "section": "community",
       "count": 1
+    },
+    {
+      "key": "kind-band",
+      "label": "Kind Band",
+      "section": "more",
+      "count": 5
     },
     {
       "key": "kind-radio",
@@ -504,8 +528,20 @@
       "count": 3
     },
     {
+      "key": "plumber-courses",
+      "label": "Plumber Courses",
+      "section": "more",
+      "count": 11
+    },
+    {
       "key": "plumber-levels",
       "label": "Plumber Levels",
+      "section": "games",
+      "count": 2
+    },
+    {
+      "key": "plumber-times",
+      "label": "Plumber Times",
       "section": "games",
       "count": 2
     },
@@ -525,7 +561,7 @@
       "key": "rainbow",
       "label": "Rainbow",
       "section": "community",
-      "count": 18
+      "count": 20
     },
     {
       "key": "reactions",
@@ -579,7 +615,7 @@
       "key": "serendipity",
       "label": "Serendipity",
       "section": "stories",
-      "count": 14
+      "count": 39
     },
     {
       "key": "server",
@@ -615,7 +651,7 @@
       "key": "slime-city",
       "label": "Slime City",
       "section": "games",
-      "count": 23
+      "count": 24
     },
     {
       "key": "slime-radio",
@@ -633,7 +669,7 @@
       "key": "startup",
       "label": "Startup",
       "section": "site",
-      "count": 2
+      "count": 9
     },
     {
       "key": "store",
@@ -729,7 +765,7 @@
       "key": "video",
       "label": "Video",
       "section": "media",
-      "count": 5
+      "count": 6
     },
     {
       "key": "video-restyle",
@@ -1404,6 +1440,78 @@
     },
     {
       "method": "GET",
+      "path": "/api/agent-autopost",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get agent autopost.",
+      "file": "server/api/agent-autopost/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agent-autopost",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Create agent autopost.",
+      "file": "server/api/agent-autopost/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-autopost/characters",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get agent autopost characters.",
+      "file": "server/api/agent-autopost/characters.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-autopost/memory",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get agent autopost memory.",
+      "file": "server/api/agent-autopost/memory/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agent-autopost/memory",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Create agent autopost memory.",
+      "file": "server/api/agent-autopost/memory/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/agent-autopost/memory/:id",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Delete one agent autopost memory by id.",
+      "file": "server/api/agent-autopost/memory/[id].delete.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/agent-autopost/memory/:id",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Update one agent autopost memory by id.",
+      "file": "server/api/agent-autopost/memory/[id].patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/agent-autopost/sample",
+      "group": "agent-autopost",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Sample (agent autopost).",
+      "file": "server/api/agent-autopost/sample.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/agent-credentials",
       "group": "agent-credentials",
       "section": "agents",
@@ -1509,6 +1617,15 @@
       "auth": "user",
       "summary": "Notes (agent profiles).",
       "file": "server/api/agent-profiles/[id]/notes.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-profiles/:id/posts",
+      "group": "agent-profiles",
+      "section": "agents",
+      "auth": "user",
+      "summary": "Get agent profiles posts.",
+      "file": "server/api/agent-profiles/[id]/posts.get.ts"
     },
     {
       "method": "GET",
@@ -2394,6 +2511,60 @@
     },
     {
       "method": "GET",
+      "path": "/api/art/meshes",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art meshes.",
+      "file": "server/api/art/meshes/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/meshes/:id/model",
+      "group": "art",
+      "section": "art",
+      "auth": "public",
+      "summary": "Get art meshes model.",
+      "file": "server/api/art/meshes/[id]/model.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/meshes/:id/runtime",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Public headset-budget version of a public catalog mesh, served only once an admin has recorded the reviewed candidate's digest.",
+      "file": "server/api/art/meshes/[id]/runtime.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/meshes/import-candidates",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art meshes import candidates.",
+      "file": "server/api/art/meshes/import-candidates/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/meshes/import-candidates",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Create art meshes import candidates.",
+      "file": "server/api/art/meshes/import-candidates/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/meshes/import-candidates/:sha/model",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art meshes import candidates model.",
+      "file": "server/api/art/meshes/import-candidates/[sha]/model.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/art/prompt/:id",
       "group": "art",
       "section": "art",
@@ -2474,6 +2645,24 @@
       "file": "server/api/art/queue/[id]/feedback.post.ts"
     },
     {
+      "method": "GET",
+      "path": "/api/art/queue/:id/mesh",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art queue mesh.",
+      "file": "server/api/art/queue/[id]/mesh.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/:id/mesh-catalog",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Mesh catalog (art queue).",
+      "file": "server/api/art/queue/[id]/mesh-catalog.post.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/art/queue/:id/mesh-complete",
       "group": "art",
@@ -2481,6 +2670,15 @@
       "auth": "worker",
       "summary": "Mesh complete (art queue).",
       "file": "server/api/art/queue/[id]/mesh-complete.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/:id/mesh-fail",
+      "group": "art",
+      "section": "art",
+      "auth": "worker",
+      "summary": "Mesh fail (art queue).",
+      "file": "server/api/art/queue/[id]/mesh-fail.post.ts"
     },
     {
       "method": "POST",
@@ -2499,6 +2697,24 @@
       "auth": "worker",
       "summary": "Mesh reference (art queue).",
       "file": "server/api/art/queue/[id]/mesh-reference.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/queue/:id/mesh-runtime",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Admin review of an unrecorded or recorded headset-budget candidate.",
+      "file": "server/api/art/queue/[id]/mesh-runtime.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/:id/mesh-runtime",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Records a reviewed headset-budget candidate for a catalogued mesh.",
+      "file": "server/api/art/queue/[id]/mesh-runtime.post.ts"
     },
     {
       "method": "POST",
@@ -2625,6 +2841,15 @@
       "auth": "admin",
       "summary": "Mesh enqueue (art queue).",
       "file": "server/api/art/queue/mesh-enqueue.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/queue/mesh-showcase",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art queue mesh showcase.",
+      "file": "server/api/art/queue/mesh-showcase.get.ts"
     },
     {
       "method": "GET",
@@ -3102,6 +3327,15 @@
       "auth": "user",
       "summary": "Like (bespoke abode shares).",
       "file": "server/api/bespoke-abode/shares/[id]/like.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bhop-ring/admin-review",
+      "group": "bhop-ring",
+      "section": "more",
+      "auth": "user",
+      "summary": "Admin review (bhop ring).",
+      "file": "server/api/bhop-ring/admin-review.post.ts"
     },
     {
       "method": "GET",
@@ -3734,6 +3968,15 @@
       "file": "server/api/chat-threads/[id]/call-voice.patch.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/chat-threads/:id/drift",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Drift (chat threads).",
+      "file": "server/api/chat-threads/[id]/drift.post.ts"
+    },
+    {
       "method": "DELETE",
       "path": "/api/chat-threads/:id/memories",
       "group": "chat-threads",
@@ -3750,6 +3993,33 @@
       "auth": "user",
       "summary": "Messages (chat threads).",
       "file": "server/api/chat-threads/[id]/messages.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/metadata",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update chat threads metadata.",
+      "file": "server/api/chat-threads/[id]/metadata.patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/:id/pictures/:messageId",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get one chat threads picture by message id.",
+      "file": "server/api/chat-threads/[id]/pictures/[messageId].get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/responder",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Update chat threads responder.",
+      "file": "server/api/chat-threads/[id]/responder.patch.ts"
     },
     {
       "method": "POST",
@@ -3779,6 +4049,15 @@
       "file": "server/api/chat-threads/control.post.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/chat-threads/encounter",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Encounter (chat threads).",
+      "file": "server/api/chat-threads/encounter.post.ts"
+    },
+    {
       "method": "PATCH",
       "path": "/api/chat-threads/favorites",
       "group": "chat-threads",
@@ -3804,6 +4083,15 @@
       "auth": "user",
       "summary": "Partners (chat threads).",
       "file": "server/api/chat-threads/partners.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/responders",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get chat threads responders.",
+      "file": "server/api/chat-threads/responders.get.ts"
     },
     {
       "method": "GET",
@@ -5013,6 +5301,60 @@
     },
     {
       "method": "GET",
+      "path": "/api/daily-dream-studio/recipe-runs",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get daily dream studio recipe runs.",
+      "file": "server/api/daily-dream-studio/recipe-runs/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/recipe-runs",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Create daily dream studio recipe runs.",
+      "file": "server/api/daily-dream-studio/recipe-runs/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-dream-studio/recipe-runs/:id",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one daily dream studio recipe run by id.",
+      "file": "server/api/daily-dream-studio/recipe-runs/[id]/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/recipe-runs/:id/advance",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Advance (daily dream studio recipe runs).",
+      "file": "server/api/daily-dream-studio/recipe-runs/[id]/advance.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/recipe-runs/:id/cancel",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Cancel (daily dream studio recipe runs).",
+      "file": "server/api/daily-dream-studio/recipe-runs/[id]/cancel.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/daily-dream-studio/recipe-runs/:id/retry",
+      "group": "daily-dream-studio",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Retry (daily dream studio recipe runs).",
+      "file": "server/api/daily-dream-studio/recipe-runs/[id]/retry.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/daily-dream-studio/references",
       "group": "daily-dream-studio",
       "section": "stories",
@@ -5214,7 +5556,7 @@
       "path": "/api/dreams",
       "group": "dreams",
       "section": "stories",
-      "auth": "optional",
+      "auth": "admin",
       "summary": "Get dreams.",
       "file": "server/api/dreams/index.get.ts"
     },
@@ -5714,6 +6056,87 @@
       "file": "server/api/health/database-direct.get.ts"
     },
     {
+      "method": "GET",
+      "path": "/api/holodeck/companion-avatars",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "The sisters' Holodeck looks as this account sees them: its own, or the owner's where it has none.",
+      "file": "server/api/holodeck/companion-avatars/index.get.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/holodeck/companion-avatars/:slug",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "Dress one sister: for this account alone, or, for the owner, the house look every account starts from.",
+      "file": "server/api/holodeck/companion-avatars/[slug].put.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/holodeck/voice-notes",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "Create holodeck voice notes.",
+      "file": "server/api/holodeck/voice-notes/index.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/holodeck/walkthrough",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "The owner's Holodeck test walkthrough: their newest answer for each step and the step they are on.",
+      "file": "server/api/holodeck/walkthrough/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/holodeck/walkthrough/answers",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "One tap in the walkthrough: works, problem or skip for one step.",
+      "file": "server/api/holodeck/walkthrough/answers.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/holodeck/walkthrough/report",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Walkthrough results for an administrator or an agent holding an admin credential: the newest answer per account and step, and the full history.",
+      "file": "server/api/holodeck/walkthrough/report.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/holodeck/walkthrough/report",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "The owner sends their walkthrough results to the agents: one issue on the Kind Robots repository, labelled for the Serendipity roadmap, the same way admin screenshot feedback…",
+      "file": "server/api/holodeck/walkthrough/report.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/holodeck/walkthrough/stage",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "The walkthrough step the owner is on, for the Serendipity page to follow.",
+      "file": "server/api/holodeck/walkthrough/stage.get.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/holodeck/walkthrough/stage",
+      "group": "holodeck",
+      "section": "more",
+      "auth": "user",
+      "summary": "The Holodeck says which step the owner is on and what that step needs on the Serendipity page (panel, companion, voice picker), or clears it.",
+      "file": "server/api/holodeck/walkthrough/stage.put.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/hybridizer/batch",
       "group": "hybridizer",
@@ -5796,6 +6219,15 @@
     },
     {
       "method": "GET",
+      "path": "/api/hybridizer/fusions/mine",
+      "group": "hybridizer",
+      "section": "games",
+      "auth": "user",
+      "summary": "The signed-in player's own gallery: every fusion they asked for, the most recently requested or finished first.",
+      "file": "server/api/hybridizer/fusions/mine.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/hybridizer/fusions/pair",
       "group": "hybridizer",
       "section": "games",
@@ -5865,6 +6297,51 @@
       "auth": "user",
       "summary": "Get one karma by id.",
       "file": "server/api/karma/[id].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kind-band/voices",
+      "group": "kind-band",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get kind band voices.",
+      "file": "server/api/kind-band/voices/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kind-band/voices",
+      "group": "kind-band",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Create kind band voices.",
+      "file": "server/api/kind-band/voices/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/kind-band/voices/:line/:file",
+      "group": "kind-band",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Delete one kind band voice by file.",
+      "file": "server/api/kind-band/voices/[line]/[file].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kind-band/voices/handover",
+      "group": "kind-band",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get kind band voices handover.",
+      "file": "server/api/kind-band/voices/handover.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kind-band/voices/handover",
+      "group": "kind-band",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Handover (kind band voices).",
+      "file": "server/api/kind-band/voices/handover.post.ts"
     },
     {
       "method": "GET",
@@ -7029,6 +7506,105 @@
     },
     {
       "method": "GET",
+      "path": "/api/plumber-courses",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get plumber courses.",
+      "file": "server/api/plumber-courses/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Save a maker course to the signed-in account.",
+      "file": "server/api/plumber-courses/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/plumber-courses/:code",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete one plumber course by code.",
+      "file": "server/api/plumber-courses/[code]/index.delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/plumber-courses/:code",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get one plumber course by code.",
+      "file": "server/api/plumber-courses/[code]/index.get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/plumber-courses/:code",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Change a course's details, or save a new version of it.",
+      "file": "server/api/plumber-courses/[code]/index.patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses/:code/fork",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Start a course of your own from one you can see.",
+      "file": "server/api/plumber-courses/[code]/fork.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses/:code/moderate",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Admins take a course down, put it back, or dismiss its reports.",
+      "file": "server/api/plumber-courses/[code]/moderate.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses/:code/plays",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Count a run at a course.",
+      "file": "server/api/plumber-courses/[code]/plays.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses/:code/publish",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Publish a course or take it back.",
+      "file": "server/api/plumber-courses/[code]/publish.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-courses/:code/reports",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "user",
+      "summary": "Tell the moderators about a course.",
+      "file": "server/api/plumber-courses/[code]/reports.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/plumber-courses/reports",
+      "group": "plumber-courses",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get plumber courses reports.",
+      "file": "server/api/plumber-courses/reports/index.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/plumber-levels/reviews",
       "group": "plumber-levels",
       "section": "games",
@@ -7047,10 +7623,28 @@
     },
     {
       "method": "GET",
+      "path": "/api/plumber-times/board",
+      "group": "plumber-times",
+      "section": "games",
+      "auth": "user",
+      "summary": "Get plumber times board.",
+      "file": "server/api/plumber-times/board.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plumber-times/runs",
+      "group": "plumber-times",
+      "section": "games",
+      "auth": "user",
+      "summary": "Runs (plumber times).",
+      "file": "server/api/plumber-times/runs.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/projects",
       "group": "projects",
       "section": "agents",
-      "auth": "optional",
+      "auth": "admin",
       "summary": "Get projects.",
       "file": "server/api/projects/index.get.ts"
     },
@@ -7173,6 +7767,15 @@
     },
     {
       "method": "GET",
+      "path": "/api/rainbow/avatars",
+      "group": "rainbow",
+      "section": "community",
+      "auth": "public",
+      "summary": "Get rainbow avatars.",
+      "file": "server/api/rainbow/avatars.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/rainbow/directory",
       "group": "rainbow",
       "section": "community",
@@ -7251,6 +7854,15 @@
       "auth": "user",
       "summary": "Get rainbow generation krea2 quota.",
       "file": "server/api/rainbow/generation/krea2/quota.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/rainbow/generation/spend",
+      "group": "rainbow",
+      "section": "community",
+      "auth": "user",
+      "summary": "Get rainbow generation spend.",
+      "file": "server/api/rainbow/generation/spend.get.ts"
     },
     {
       "method": "GET",
@@ -7866,6 +8478,24 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/art-hold",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity art hold.",
+      "file": "server/api/serendipity/art-hold.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/art-hold",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Art hold (serendipity).",
+      "file": "server/api/serendipity/art-hold.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/chat",
       "group": "serendipity",
       "section": "stories",
@@ -7911,6 +8541,24 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/costumes",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity costumes.",
+      "file": "server/api/serendipity/costumes/index.get.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/serendipity/costumes/:id",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Update one serendipity costume by id.",
+      "file": "server/api/serendipity/costumes/[id].put.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/github",
       "group": "serendipity",
       "section": "stories",
@@ -7920,12 +8568,174 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/github/delegation",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity github delegation.",
+      "file": "server/api/serendipity/github/delegation.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/github/delegation",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Delegation (serendipity github).",
+      "file": "server/api/serendipity/github/delegation.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/serendipity/github/issue",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Update serendipity github issue.",
+      "file": "server/api/serendipity/github/issue.patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/github/merge",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Merge (serendipity github).",
+      "file": "server/api/serendipity/github/merge.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/inbox",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity inbox.",
+      "file": "server/api/serendipity/inbox.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/kapowarr",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity kapowarr.",
+      "file": "server/api/serendipity/kapowarr.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/motion-preview/:slot",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one serendipity motion preview by slot.",
+      "file": "server/api/serendipity/motion-preview/[slot].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/mouth-art",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity mouth art.",
+      "file": "server/api/serendipity/mouth-art/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/mouth-art/:slot",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one serendipity mouth art by slot.",
+      "file": "server/api/serendipity/mouth-art/[slot].get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/news-research",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "News research (serendipity).",
+      "file": "server/api/serendipity/news-research.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/overrides",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity overrides.",
+      "file": "server/api/serendipity/overrides/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/overrides/ack",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "public",
+      "summary": "Ack (serendipity overrides).",
+      "file": "server/api/serendipity/overrides/ack.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/overrides/active",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "public",
+      "summary": "Get serendipity overrides active.",
+      "file": "server/api/serendipity/overrides/active.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/overrides/apply",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Apply (serendipity overrides).",
+      "file": "server/api/serendipity/overrides/apply.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/overrides/presets",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Presets (serendipity overrides).",
+      "file": "server/api/serendipity/overrides/presets.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/overrides/preview",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Preview (serendipity overrides).",
+      "file": "server/api/serendipity/overrides/preview.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/overrides/restore",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Restore (serendipity overrides).",
+      "file": "server/api/serendipity/overrides/restore.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/plex",
       "group": "serendipity",
       "section": "stories",
       "auth": "admin",
       "summary": "Get serendipity plex.",
       "file": "server/api/serendipity/plex.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/project-proposals",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Project proposals (serendipity).",
+      "file": "server/api/serendipity/project-proposals.post.ts"
     },
     {
       "method": "GET",
@@ -7944,6 +8754,24 @@
       "auth": "user",
       "summary": "Todos (serendipity).",
       "file": "server/api/serendipity/todos.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/video",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Video (serendipity).",
+      "file": "server/api/serendipity/video.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/video-retry/:id",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get one serendipity video retry by id.",
+      "file": "server/api/serendipity/video-retry/[id].get.ts"
     },
     {
       "method": "GET",
@@ -7980,6 +8808,15 @@
       "auth": "user",
       "summary": "Update one serendipity worker todo by id.",
       "file": "server/api/serendipity/worker/todos/[id].patch.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/serendipity/worker/todos/:id/run",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Update serendipity worker todos run.",
+      "file": "server/api/serendipity/worker/todos/[id]/run.patch.ts"
     },
     {
       "method": "GET",
@@ -8405,6 +9242,15 @@
       "file": "server/api/slime-city/tower-victory.post.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/slime-city/wizbattle-reward",
+      "group": "slime-city",
+      "section": "games",
+      "auth": "public",
+      "summary": "Wizbattle reward (slime city).",
+      "file": "server/api/slime-city/wizbattle-reward.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/slime-radio",
       "group": "slime-radio",
@@ -8502,6 +9348,69 @@
       "auth": "public",
       "summary": "Get startup animations.",
       "file": "server/api/startup/animations.get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/startup/loops/:id",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Update one startup loop by id.",
+      "file": "server/api/startup/loops/[id].patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/startup/loops/sync",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Sync (startup loops).",
+      "file": "server/api/startup/loops/sync.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/startup/manager",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Get startup manager.",
+      "file": "server/api/startup/manager.get.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/startup/messages",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Update startup messages.",
+      "file": "server/api/startup/messages.put.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/startup/requests",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Create startup requests.",
+      "file": "server/api/startup/requests/index.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/startup/requests/:id",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Update one startup request by id.",
+      "file": "server/api/startup/requests/[id].patch.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/startup/screen-fx/:effectId",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Update one startup screen fx by effect id.",
+      "file": "server/api/startup/screen-fx/[effectId].put.ts"
     },
     {
       "method": "POST",
@@ -10140,6 +11049,15 @@
       "auth": "user",
       "summary": "Delete one video job by id.",
       "file": "server/api/video/jobs/[id].delete.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/video/jobs/:id/cancel",
+      "group": "video",
+      "section": "media",
+      "auth": "user",
+      "summary": "Cancel (video jobs).",
+      "file": "server/api/video/jobs/[id]/cancel.post.ts"
     },
     {
       "method": "POST",

@@ -598,6 +598,8 @@ export const ModelName = {
   HolodeckSisterMakeover: 'HolodeckSisterMakeover',
   HolodeckWalkthroughAnswer: 'HolodeckWalkthroughAnswer',
   HolodeckWalkthroughStage: 'HolodeckWalkthroughStage',
+  SoundWorkshopVerdict: 'SoundWorkshopVerdict',
+  SoundWorkshopRequest: 'SoundWorkshopRequest',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
   StartupLoop: 'StartupLoop',
   StartupLoopRequest: 'StartupLoopRequest',
@@ -629,7 +631,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -13899,6 +13901,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SoundWorkshopVerdict: {
+      payload: Prisma.$SoundWorkshopVerdictPayload<ExtArgs>
+      fields: Prisma.SoundWorkshopVerdictFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SoundWorkshopVerdictFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SoundWorkshopVerdictFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        findFirst: {
+          args: Prisma.SoundWorkshopVerdictFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SoundWorkshopVerdictFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        findMany: {
+          args: Prisma.SoundWorkshopVerdictFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>[]
+        }
+        create: {
+          args: Prisma.SoundWorkshopVerdictCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        createMany: {
+          args: Prisma.SoundWorkshopVerdictCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SoundWorkshopVerdictDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        update: {
+          args: Prisma.SoundWorkshopVerdictUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        deleteMany: {
+          args: Prisma.SoundWorkshopVerdictDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SoundWorkshopVerdictUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SoundWorkshopVerdictUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopVerdictPayload>
+        }
+        aggregate: {
+          args: Prisma.SoundWorkshopVerdictAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSoundWorkshopVerdict>
+        }
+        groupBy: {
+          args: Prisma.SoundWorkshopVerdictGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SoundWorkshopVerdictGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SoundWorkshopVerdictCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SoundWorkshopVerdictCountAggregateOutputType> | number
+        }
+      }
+    }
+    SoundWorkshopRequest: {
+      payload: Prisma.$SoundWorkshopRequestPayload<ExtArgs>
+      fields: Prisma.SoundWorkshopRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SoundWorkshopRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SoundWorkshopRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.SoundWorkshopRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SoundWorkshopRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        findMany: {
+          args: Prisma.SoundWorkshopRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>[]
+        }
+        create: {
+          args: Prisma.SoundWorkshopRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        createMany: {
+          args: Prisma.SoundWorkshopRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SoundWorkshopRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        update: {
+          args: Prisma.SoundWorkshopRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.SoundWorkshopRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SoundWorkshopRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SoundWorkshopRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SoundWorkshopRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.SoundWorkshopRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSoundWorkshopRequest>
+        }
+        groupBy: {
+          args: Prisma.SoundWorkshopRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SoundWorkshopRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SoundWorkshopRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SoundWorkshopRequestCountAggregateOutputType> | number
+        }
+      }
+    }
     DailyDreamRecipeRun: {
       payload: Prisma.$DailyDreamRecipeRunPayload<ExtArgs>
       fields: Prisma.DailyDreamRecipeRunFieldRefs
@@ -18694,6 +18828,34 @@ export const HolodeckWalkthroughStageScalarFieldEnum = {
 export type HolodeckWalkthroughStageScalarFieldEnum = (typeof HolodeckWalkthroughStageScalarFieldEnum)[keyof typeof HolodeckWalkthroughStageScalarFieldEnum]
 
 
+export const SoundWorkshopVerdictScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  workshop: 'workshop',
+  soundId: 'soundId',
+  soundVersion: 'soundVersion',
+  soundName: 'soundName',
+  verdict: 'verdict',
+  comment: 'comment',
+  settings: 'settings',
+  createdAt: 'createdAt'
+} as const
+
+export type SoundWorkshopVerdictScalarFieldEnum = (typeof SoundWorkshopVerdictScalarFieldEnum)[keyof typeof SoundWorkshopVerdictScalarFieldEnum]
+
+
+export const SoundWorkshopRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  workshop: 'workshop',
+  text: 'text',
+  issue: 'issue',
+  createdAt: 'createdAt'
+} as const
+
+export type SoundWorkshopRequestScalarFieldEnum = (typeof SoundWorkshopRequestScalarFieldEnum)[keyof typeof SoundWorkshopRequestScalarFieldEnum]
+
+
 export const DailyDreamRecipeRunScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -21117,6 +21279,26 @@ export const HolodeckWalkthroughStageOrderByRelevanceFieldEnum = {
 export type HolodeckWalkthroughStageOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum]
 
 
+export const SoundWorkshopVerdictOrderByRelevanceFieldEnum = {
+  workshop: 'workshop',
+  soundId: 'soundId',
+  soundName: 'soundName',
+  verdict: 'verdict',
+  comment: 'comment',
+  settings: 'settings'
+} as const
+
+export type SoundWorkshopVerdictOrderByRelevanceFieldEnum = (typeof SoundWorkshopVerdictOrderByRelevanceFieldEnum)[keyof typeof SoundWorkshopVerdictOrderByRelevanceFieldEnum]
+
+
+export const SoundWorkshopRequestOrderByRelevanceFieldEnum = {
+  workshop: 'workshop',
+  text: 'text'
+} as const
+
+export type SoundWorkshopRequestOrderByRelevanceFieldEnum = (typeof SoundWorkshopRequestOrderByRelevanceFieldEnum)[keyof typeof SoundWorkshopRequestOrderByRelevanceFieldEnum]
+
+
 export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {
   requestKey: 'requestKey',
   requestDigest: 'requestDigest',
@@ -22254,6 +22436,8 @@ export type GlobalOmitConfig = {
   holodeckSisterMakeover?: Prisma.HolodeckSisterMakeoverOmit
   holodeckWalkthroughAnswer?: Prisma.HolodeckWalkthroughAnswerOmit
   holodeckWalkthroughStage?: Prisma.HolodeckWalkthroughStageOmit
+  soundWorkshopVerdict?: Prisma.SoundWorkshopVerdictOmit
+  soundWorkshopRequest?: Prisma.SoundWorkshopRequestOmit
   dailyDreamRecipeRun?: Prisma.DailyDreamRecipeRunOmit
   startupLoop?: Prisma.StartupLoopOmit
   startupLoopRequest?: Prisma.StartupLoopRequestOmit

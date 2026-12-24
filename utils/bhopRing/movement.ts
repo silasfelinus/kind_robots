@@ -5,6 +5,10 @@
 export const TICK = 1 / 120
 export const PLAYER_RADIUS = 0.45
 
+/** How far off your path you must look to carve, and how fast it turns. */
+const CARVE_FROM = 0.75
+const CARVE_RATE = 2.4
+
 export const MOVE = {
   gravity: 21,
   jumpSpeed: 9,
@@ -67,6 +71,22 @@ function accelerate(
   body.vz += wishZ * add
 }
 
+/**
+ * Looking well away from where you are flying swings your path that way and
+ * keeps your speed. The gentle turns of a strafe are too small to set it off.
+ */
+function carve(body: Body, yaw: number) {
+  const speed = speedOf(body)
+  if (speed < MOVE.groundSpeed) return
+  const way = Math.atan2(-body.vx, -body.vz)
+  const off = Math.atan2(Math.sin(yaw - way), Math.cos(yaw - way))
+  const spare = Math.abs(off) - CARVE_FROM
+  if (spare <= 0) return
+  const turned = way + Math.sign(off) * Math.min(spare, CARVE_RATE * TICK)
+  body.vx = -Math.sin(turned) * speed
+  body.vz = -Math.cos(turned) * speed
+}
+
 /** Advances one tick. Returns true when the player left the ground. */
 export function stepMovement(body: Body, input: MoveInput): boolean {
   const hopped = body.grounded && input.jump
@@ -74,6 +94,8 @@ export function stepMovement(body: Body, input: MoveInput): boolean {
     body.vy = MOVE.jumpSpeed
     body.grounded = false
   }
+
+  if (!body.grounded) carve(body, input.yaw)
 
   let forward = input.forward
   let side = input.side

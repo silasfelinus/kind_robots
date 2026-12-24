@@ -27,6 +27,7 @@ import {
   type Material,
 } from 'three'
 import {
+  BEAM_LENGTH,
   BLAST_REACH,
   BLAST_SECONDS,
   BOLT_STRIKE,
@@ -43,6 +44,7 @@ import {
   buildEnemy,
   buildHazard,
   buildHelper,
+  buildKey,
   buildRunner,
   buildWall,
   buildWings,
@@ -59,7 +61,9 @@ const CAMERA_BACK = 8
 const CAMERA_LOOK = 2.1
 /** The camera looks a little down on the runner. */
 const CAMERA_TILT = 0.24
-const STORM_HEIGHT = 30
+const STORM_HEIGHT = 48
+/** Help further off than this is too small to be worth drawing. */
+const HELP_SIGHT = 380
 const RADIANS = Math.PI / 180
 
 function gradientTexture(theme: RingTheme) {
@@ -277,7 +281,7 @@ export class RingView {
   private buildBeacon() {
     const { goal, plain } = this.theme
     this.beacon = new Group()
-    part(
+    const light = part(
       this.beacon,
       new CylinderGeometry(GOAL_RADIUS, GOAL_RADIUS, 160, 40, 1, true),
       new MeshBasicMaterial({
@@ -293,6 +297,7 @@ export class RingView {
       80,
       0,
     )
+    light.name = 'light'
     const pad = part(
       this.beacon,
       new RingGeometry(GOAL_RADIUS - 0.7, GOAL_RADIUS, 48),
@@ -325,6 +330,8 @@ export class RingView {
     if (enemy.kind === 'sweeper') {
       mover.rotation.y = enemy.angle + (enemy.spin * Math.PI) / 2
       mover.getObjectByName('wheel')!.rotation.x = time * 6
+    } else if (enemy.kind === 'spinner') {
+      mover.scale.z = enemy.track / BEAM_LENGTH
     } else if (enemy.kind === 'hound') {
       mover.position.y = Math.abs(Math.sin(time * 11 + enemy.id)) * 0.35
     } else if (enemy.kind === 'stomper') {
@@ -332,7 +339,7 @@ export class RingView {
       mover.position.y = lift * 2.6
     } else if (enemy.kind === 'shy') {
       mover.getObjectByName('halo')!.visible = enemy.frozen
-      mover.position.y = enemy.frozen ? 0 : 0.4
+      mover.position.y = enemy.y + (enemy.frozen ? 0 : 0.4)
     } else if (enemy.kind === 'mole') {
       const mole = mover.getObjectByName('mole')!
       mole.visible = enemy.dig === 'up'
@@ -352,7 +359,7 @@ export class RingView {
       const flicker = enemy.dig === 'warn' && Math.sin(time * 40) > 0.6
       mover.getObjectByName('beam')!.visible = enemy.dig === 'up' || flicker
     } else if (enemy.kind === 'swarm') {
-      mover.position.y = Math.sin(time * 9 + enemy.id) * 0.3
+      mover.position.y = enemy.y + Math.sin(time * 9 + enemy.id) * 0.3
     } else if (enemy.kind === 'minelayer') {
       mover.position.y = 0.3 + Math.sin(time * 3) * 0.2
     }
@@ -462,6 +469,7 @@ export class RingView {
       }
       mover.position.x = hazard.x
       mover.position.z = hazard.z
+      if (hazard.kind === 'orb') mover.position.y = hazard.y + 1.3
       if (hazard.kind === 'bolt')
         mover.getObjectByName('strike')!.visible = hazard.life <= BOLT_STRIKE
       if (hazard.kind === 'ring')
@@ -482,6 +490,15 @@ export class RingView {
       const ball = mover.getObjectByName('ball')
       if (ball) ball.position.y = helper.y
       mover.scale.setScalar(helper.timer > 0 ? 0.6 : 1)
+      mover.visible =
+        Math.hypot(helper.x - body.x, helper.z - body.z) < HELP_SIGHT
+    }
+    for (const key of world.keys) {
+      if (key.taken) continue
+      alive.add(key.id)
+      const mover = this.keep(key.id, buildKey)
+      mover.position.set(key.x, 0, key.z)
+      mover.getObjectByName('key')!.rotation.y = calm ? 0.6 : time * 1.8
     }
     for (const [id, mover] of this.movers) {
       if (alive.has(id)) continue
@@ -490,8 +507,12 @@ export class RingView {
       this.movers.delete(id)
     }
 
+    const open = world.keys.every((key) => key.taken)
+    const light = this.beacon.getObjectByName('light')
+    if (light) light.visible = open
     const gem = this.beacon.getObjectByName('gem')
     if (gem) {
+      gem.visible = open
       gem.rotation.y = calm ? 0 : time
       gem.position.y = 7 + (calm ? 0 : Math.sin(time * 1.5) * 0.6)
     }
@@ -553,11 +574,44 @@ const HELPER_SIZE: Record<AssistKind, number> = {
   bells: 6.5,
 }
 
+/** Bright rays behind a card's picture, in the card's own color. */
+function burst(color: string) {
+  const [width, height] = [480, 720]
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const paint = canvas.getContext('2d')!
+  const shade = (dark: number) =>
+    `#${new Color(color).lerp(new Color('#0d0820'), dark).getHexString()}`
+  const [x, y] = [width / 2, height * 0.46]
+  const glow = paint.createRadialGradient(x, y, 20, x, y, height * 0.6)
+  glow.addColorStop(0, shade(0.1))
+  glow.addColorStop(0.45, shade(0.5))
+  glow.addColorStop(1, shade(0.92))
+  paint.fillStyle = glow
+  paint.fillRect(0, 0, width, height)
+  paint.fillStyle = 'rgba(255, 255, 255, 0.07)'
+  for (let n = 0; n < 14; n++) {
+    const angle = (n / 14) * Math.PI * 2 + 0.1
+    paint.beginPath()
+    paint.moveTo(x, y)
+    paint.lineTo(x + Math.cos(angle) * 900, y + Math.sin(angle) * 900)
+    paint.lineTo(
+      x + Math.cos(angle + 0.2) * 900,
+      y + Math.sin(angle + 0.2) * 900,
+    )
+    paint.fill()
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  return texture
+}
+
 /** Pictures of the real models, for the draft cards and the bestiary. */
 export function paintPortraits(
   kinds: readonly CardKind[],
-  width = 320,
-  height = 420,
+  width = 480,
+  height = 720,
 ): Portraits {
   const pictures: Portraits = {}
   const canvas = document.createElement('canvas')
@@ -573,7 +627,8 @@ export function paintPortraits(
       const scene = new Scene()
       const helps = isAssistKind(kind)
       const color = helps ? ASSIST_COLOR : ENEMIES[kind].color
-      scene.background = new Color(color).lerp(new Color('#1b1030'), 0.72)
+      const backdrop = burst(color)
+      scene.background = backdrop
       scene.add(new HemisphereLight('#ffffff', '#553366', 2))
       const lamp = new DirectionalLight('#ffffff', 2.4)
       lamp.position.set(4, 8, 6)
@@ -634,6 +689,7 @@ export function paintPortraits(
       renderer.render(scene, camera)
       pictures[kind] = canvas.toDataURL('image/webp', 0.86)
       dispose(model)
+      backdrop.dispose()
     }
   } finally {
     renderer.dispose()

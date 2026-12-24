@@ -10,7 +10,13 @@ import {
 import { evaluateNavigationRouteAccess } from '@/stores/helpers/navigationRouteAccess'
 import { navigationDestinations } from '@/utils/channelTabGroups'
 import { MouseFilter, limitTurn } from '../bhopRing/look'
-import { ASSISTS, ASSIST_KINDS, type AssistKind } from '../bhopRing/assists'
+import {
+  ASSISTS,
+  ASSIST_KINDS,
+  MAX_ORBS,
+  SPEED_UP,
+  type AssistKind,
+} from '../bhopRing/assists'
 import {
   ENEMIES,
   ENEMY_KINDS,
@@ -104,19 +110,31 @@ for (let seed = 0; seed < 200; seed++)
   }
 
 const bot = (run: BhopRun, tick: number) => {
-  const home = Math.atan2(run.body.x, run.body.z)
+  const { x, z } = run.stop
+  const home = Math.atan2(run.body.x - x, run.body.z - z)
+  const clear = (turn: number) => {
+    for (let ahead = 2; ahead < 34; ahead += 2) {
+      const at = {
+        x: run.body.x - Math.sin(home + turn) * ahead,
+        z: run.body.z - Math.cos(home + turn) * ahead,
+      }
+      if (run.world.walls.some((wall) => pushOut(wall, at, 1.5))) return false
+    }
+    return true
+  }
+  const around = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6].find(clear) ?? 0
   return input({
     ...weave(tick, true),
-    yaw: home + Math.sin(tick * TICK * 5) * 0.5,
+    yaw: home + Math.sin(tick * TICK * 5) * 0.5 + around,
   })
 }
 const first = new BhopRun(7)
 assert.equal(first.step(input()).length, 0, 'nothing moves before begin()')
 first.begin()
-for (let tick = 0; tick < 30 / TICK && first.phase === 'running'; tick++)
+for (let tick = 0; tick < 90 / TICK && first.phase === 'running'; tick++)
   first.step(bot(first, tick))
 assert.equal(first.phase, 'draft')
-assert.ok(first.result!.seconds < 20)
+assert.ok(first.result!.seconds < 50)
 const outsider = ENEMY_KINDS.find((kind) => !first.offers.includes(kind))!
 assert.equal(first.pick(outsider), false, 'only offered enemies can be drafted')
 const drafted = first.save()!
@@ -141,7 +159,7 @@ for (const kind of ENEMY_KINDS) {
       drafting: false,
     })
     run.begin()
-    for (let tick = 0; tick < 40 / TICK && run.phase === 'running'; tick++)
+    for (let tick = 0; tick < 90 / TICK && run.phase === 'running'; tick++)
       run.step(bot(run, tick))
     if (run.phase === 'draft') outcome[0] = true
     if (run.phase === 'over') outcome[1] = true
@@ -250,6 +268,45 @@ for (let round = 1; round < 14; round++) {
 }
 assert.equal(arenaRadius(999), LARGEST_ARENA)
 
+for (let seed = 0; seed < 40; seed++) {
+  const { world, body, arena } = new BhopRun(seed, {
+    version: 2,
+    seed,
+    round: 5,
+    score: 0,
+    roster: ['hound', 'sweeper', 'fence', 'magnet'],
+    assists: ['pads', 'rings'],
+    drafting: false,
+  })
+  for (const list of [world.keys, world.enemies, world.helpers]) {
+    const thirds = new Set(
+      list.map((at) => {
+        const angle = Math.atan2(at.x, at.z) - Math.atan2(body.x, body.z)
+        const share = (angle / Math.PI / 2 + 2) % 1
+        return Math.floor(share * 3)
+      }),
+    )
+    assert.equal(thirds.size, 3, 'every part of the ring is used')
+    assert.ok(list.every((at) => Math.hypot(at.x, at.z) <= arena))
+  }
+  for (const at of [...world.keys, ...world.enemies])
+    assert.ok(Math.hypot(at.x - body.x, at.z - body.z) > 100, 'a clear start')
+}
+
+for (const kind of ['swarm', 'shy', 'ray', 'lobber'] as const) {
+  const hunted = createEnemies([kind], 5, 400, seededRandom(6))
+  const flyer = { ...newBody(0, 0), y: 20 }
+  let caughtUp = false
+  for (let tick = 0; tick < 60 / TICK && !caughtUp; tick++) {
+    stepEnemies(hunted, flyer, Math.PI, seededRandom(tick))
+    if (kind === 'shy')
+      for (const enemy of hunted.enemies)
+        if (enemy.frozen) enemy.x = -enemy.x - 1
+    caughtUp = findHit(hunted, flyer) !== null
+  }
+  assert.ok(caughtUp, `${kind} reaches a player high in the sky`)
+}
+
 const built = inRound(['mason', 'mason', 'mason'])
 let newest = 0
 let last = -Infinity
@@ -277,14 +334,14 @@ for (let count = 1; count <= 6; count++) {
 
 for (const kind of ASSIST_KINDS) {
   const run = inRound(['hound'], [kind])
-  const helper = run.world.helpers.find(
-    (entry) => entry.kind === kind && (kind !== 'doors' || entry.exit),
-  )!
-  const count = run.world.helpers.length / (kind === 'doors' ? 2 : 1)
-  assert.ok(count >= ASSISTS[kind].pack, `a full pack of ${kind}`)
+  const helper = run.world.helpers.find((entry) => entry.kind === kind)!
+  assert.ok(
+    run.world.helpers.length >= ASSISTS[kind].pack,
+    `a full pack of ${kind}`,
+  )
   Object.assign(run.body, { x: helper.x, z: helper.z, vx: 0, vz: 0 })
   if (kind === 'orbs')
-    Object.assign(run.body, { y: 1.5, vy: -2, grounded: false })
+    Object.assign(run.body, { y: helper.y, vy: -2, grounded: false })
   if (kind === 'rings')
     Object.assign(run.body, { y: helper.y, vx: 10, grounded: false })
   const before = speedOf(run.body)
@@ -293,14 +350,16 @@ for (const kind of ASSIST_KINDS) {
   const helped = {
     pads: events.includes('bounce') && body.vy > MOVE.jumpSpeed * 2,
     orbs: events.includes('orb') && body.vy > MOVE.jumpSpeed,
-    strips: events.includes('boost') && speedOf(body) > before + 5,
+    strips: events.includes('boost') && speedOf(body) > 15,
     flakes: events.includes('freeze') && world.freeze > 2,
     doors:
       events.includes('warp') &&
-      Math.hypot(body.x, body.z) < Math.hypot(helper.x, helper.z) - 20,
+      Math.hypot(body.x - run.stop.x, body.z - run.stop.z) < 55,
     shields: events.includes('shield') && world.shields === 1,
     wings: events.includes('glide') && world.glide > 7,
-    rings: events.includes('boost') && speedOf(body) > before + 10,
+    rings:
+      events.includes('boost') &&
+      Math.abs(speedOf(body) / before - SPEED_UP) < 0.1,
     decoys: events.includes('decoy') && world.decoy !== null,
     bells: events.includes('blast') && world.blast !== null,
   }
@@ -323,7 +382,7 @@ function orbRide(seed: number, speed: number, round: number) {
   const { body, world } = run
   const out = (at: { x: number; z: number }) => Math.hypot(at.x, at.z)
   const start = world.helpers
-    .filter((orb) => orb.y < 5)
+    .filter((orb) => orb.y < 7)
     .sort((a, b) => out(b) - out(a))[0]!
   Object.assign(body, { x: start.x, z: start.z, y: 1, vy: -1, grounded: false })
   let orbs = 0
@@ -357,7 +416,7 @@ for (const [speed, round] of [
   [20, 5],
   [30, 5],
   [60, 5],
-  [30, 15],
+  [45, 15],
   [60, 15],
   [120, 15],
 ] as const) {
@@ -368,8 +427,8 @@ for (const [speed, round] of [
   assert.ok(rides[15]! >= 6, `random orbs can be chained at ${speed} speed`)
 }
 const sky = inRound([], ['orbs', 'orbs', 'orbs']).world.helpers
-assert.ok(sky.length <= 240, 'the sky does not fill up for ever')
-assert.ok(Math.max(...sky.map((orb) => orb.y)) > 14)
+assert.ok(sky.length <= MAX_ORBS, 'the sky does not fill up for ever')
+assert.ok(Math.max(...sky.map((orb) => orb.y)) > 24)
 
 const steady = (moves: readonly (readonly [number, boolean])[]) => {
   const mouse = new MouseFilter()
@@ -481,6 +540,22 @@ assert.ok(
 )
 
 const picking = inRound(['hound', 'hound', 'hound'])
+Object.assign(picking.body, { x: 0, z: 0 })
+picking.step(input())
+assert.equal(picking.phase, 'running', 'the middle is locked without the keys')
+const [high] = picking.world.keys
+Object.assign(picking.body, { x: high!.x, z: high!.z, y: 20 })
+picking.step(input())
+assert.equal(high!.taken, false, 'keys cannot be grabbed from the sky')
+const found = picking.world.keys.flatMap((key) => {
+  picking.world.safe = 1
+  Object.assign(picking.body, { x: key.x, z: key.z, y: 0, vx: 0, vz: 0 })
+  return picking.step(input())
+})
+assert.deepEqual(
+  found.filter((event) => event === 'key' || event === 'open'),
+  ['key', 'key', 'open'],
+)
 Object.assign(picking.body, { x: 0, z: 0 })
 picking.step(input())
 assert.equal(picking.phase, 'draft')

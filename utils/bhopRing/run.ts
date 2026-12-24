@@ -1,5 +1,5 @@
 /**
- * One run: start at the edge, reach the middle, draft an enemy, repeat. After
+ * One run: start at the edge, collect the keys, reach the middle, draft an enemy, repeat. After
  * every second round you draft an assist too. Every pick stays for the rest of
  * the run, and one hit ends it.
  */
@@ -22,6 +22,7 @@ import {
   type EnemyKind,
   type EnemyWorld,
 } from './enemies'
+import { KEY_HEIGHT, KEY_REACH, nextStop, placeKeys } from './keys'
 import {
   MOVE,
   PLAYER_RADIUS,
@@ -39,6 +40,8 @@ import { blockByWalls } from './walls'
 export const GOAL_RADIUS = 12
 /** Fast runners are checked this often along the way, so nothing is skipped. */
 const SWEEP_METRES = 0.7
+/** Speed has no limit, but the work done in one tick has to. */
+const MOST_SWEEPS = 400
 /** Nothing can hit you while you leave the edge. */
 export const START_SECONDS = 1
 /** Time to get clear after a shield pops. */
@@ -59,7 +62,7 @@ export const arenaRadius = (round: number) =>
     FIRST_ARENA + Math.floor((round - 1) / GROW_EVERY) * GROW_METRES,
   )
 export const parSeconds = (round: number) =>
-  Math.round(arenaRadius(round) / 1.6) / 10
+  Math.round(arenaRadius(round) * 1.5) / 10
 
 export type RoundResult = {
   round: number
@@ -85,7 +88,15 @@ type Spot = { x: number; z: number }
 
 export type RunPhase = 'ready' | 'running' | 'draft' | 'assist' | 'over'
 export type RunEvent =
-  EnemyEvent | AssistEvent | 'pop' | 'bump' | 'hop' | 'clear' | 'over'
+  | EnemyEvent
+  | AssistEvent
+  | 'key'
+  | 'open'
+  | 'pop'
+  | 'bump'
+  | 'hop'
+  | 'clear'
+  | 'over'
 
 const mix = (seed: number, round: number, salt: number) =>
   (Math.imul(seed ^ salt, 0x9e3779b1) + Math.imul(round, 0x85ebca6b)) >>> 0
@@ -187,6 +198,15 @@ export class BhopRun {
     return this.round > 1 && this.arena > arenaRadius(this.round - 1)
   }
 
+  get keysLeft() {
+    return this.world.keys.filter((key) => !key.taken).length
+  }
+
+  /** Where to go now: the nearest key left, or the middle once it is open. */
+  get stop() {
+    return nextStop(this.world.keys, this.body)
+  }
+
   get offers() {
     return draftFor(this.seed, this.round, this.roster)
   }
@@ -211,9 +231,10 @@ export class BhopRun {
       this.round,
       this.arena,
       this.random,
-      bearing,
+      placeKeys(this.arena, bearing, this.random),
+      this.body,
     )
-    placeHelpers(this.world, this.assists, this.random, bearing)
+    placeHelpers(this.world, this.assists, this.random)
     this.seconds = 0
     this.chain = 0
     this.bestChain = 0
@@ -255,7 +276,17 @@ export class BhopRun {
     containBody(this.body, this.arena + 4)
     this.topSpeed = Math.max(this.topSpeed, speedOf(this.body))
 
-    if (Math.hypot(this.body.x, this.body.z) < GOAL_RADIUS) {
+    const spots = [...passed, this.body]
+    const near = (at: Spot, reach: number) =>
+      spots.some((spot) => Math.hypot(spot.x - at.x, spot.z - at.z) < reach)
+    for (const key of this.world.keys) {
+      if (key.taken || this.body.y > KEY_HEIGHT || !near(key, KEY_REACH))
+        continue
+      key.taken = true
+      events.push(this.keysLeft ? 'key' : 'open')
+    }
+
+    if (this.keysLeft === 0 && near({ x: 0, z: 0 }, GOAL_RADIUS)) {
       this.clear()
       events.push('clear')
       return events
@@ -281,7 +312,10 @@ export class BhopRun {
   private sweep(from: Spot) {
     const { body, world } = this
     const [dx, dz] = [body.x - from.x, body.z - from.z]
-    const steps = Math.ceil(Math.hypot(dx, dz) / SWEEP_METRES)
+    const steps = Math.min(
+      MOST_SWEEPS,
+      Math.ceil(Math.hypot(dx, dz) / SWEEP_METRES),
+    )
     const passed: Spot[] = []
     for (let step = 1; step < steps; step++) {
       const spot = {

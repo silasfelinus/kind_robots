@@ -60,6 +60,8 @@ export type ChatPartnerCard = {
   imagePath: string | null
   isPreset: boolean
   isMature: boolean
+  /** Set when the partner is one of the sisters (utils/voiceNote.ts). */
+  companion?: 'serendipity' | 'sabrina'
 }
 
 export function partnerKey(kind: ChatPartnerKind, id: number): string {

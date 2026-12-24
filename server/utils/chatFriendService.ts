@@ -14,7 +14,7 @@ import {
   viewerShowsMature,
   type MaturityUser,
 } from './contentAccess'
-import { serendipityChatModels } from './serendipityChatModels'
+import { chatResponders, serendipityChatModels } from './serendipityChatModels'
 import { recallForPrompt } from './chatFriendMemoryService'
 import {
   belongsToCompanionThread,
@@ -74,6 +74,16 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
+import { pickedResponder } from '@/utils/chatResponder'
+import {
+  COMPANION_BOTS,
+  VOICE_NOTE_ORIGIN,
+  VOICE_NOTE_REPLY_TOKENS,
+  companionOfSlug,
+  companionSystem,
+  voiceNoteInstruction,
+  type Companion,
+} from '@/utils/voiceNote'
 
 export const CHAT_FRIEND_CONTROL_ID = 3
 
@@ -195,7 +205,9 @@ function botCard(row: {
   avatarImage?: string | null
   imagePath?: string | null
   isMature?: boolean | null
+  slug?: string | null
 }): ChatPartnerCard {
+  const companion = companionOfSlug(row.slug)
   return {
     kind: 'BOT',
     id: row.id,
@@ -203,8 +215,9 @@ function botCard(row: {
     name: row.name,
     label: trimmed(row.tagline) || trimmed(row.subtitle),
     imagePath: row.avatarImage || row.imagePath || null,
-    isPreset: row.BotType === 'CHATBOT',
+    isPreset: row.BotType === 'CHATBOT' && !companion,
     isMature: row.isMature === true,
+    ...(companion ? { companion } : {}),
   }
 }
 
@@ -256,6 +269,42 @@ export function ensureChatPresets(): Promise<void> {
   return presetsReady
 }
 
+const companionBots = new Map<Companion, Promise<number>>()
+
+/** The Bot row a sister answers as, created the first time she is needed. */
+export function companionBotId(companion: Companion): Promise<number> {
+  const known = companionBots.get(companion)
+  if (known) return known
+  const preset = COMPANION_BOTS.find((bot) => bot.companion === companion)!
+  const row = prisma.bot
+    .upsert({
+      where: { slug: preset.slug },
+      update: {},
+      create: {
+        slug: preset.slug,
+        BotType: 'CHATBOT',
+        name: preset.name,
+        subtitle: preset.subtitle,
+        description: preset.subtitle,
+        botIntro: `You are ${preset.name}.`,
+        userIntro: 'Say hi.',
+        prompt: `You are ${preset.name}.`,
+        modules: 'ChatFriend, Companion',
+        userId: null,
+        isPublic: false,
+        isMature: preset.mature,
+      },
+      select: { id: true },
+    })
+    .then((bot) => bot.id)
+    .catch((error) => {
+      companionBots.delete(companion)
+      throw error
+    })
+  companionBots.set(companion, row)
+  return row
+}
+
 export async function listChatPartners(
   auth: ChatAuth,
   search: string,
@@ -282,6 +331,12 @@ export async function listChatPartners(
         AND: [
           botVisible,
           { isActive: true },
+          {
+            OR: [
+              { slug: null },
+              { slug: { notIn: COMPANION_BOTS.map((bot) => bot.slug) } },
+            ],
+          },
           type === 'narrator'
             ? { BotType: 'NARRATOR' }
             : { BotType: { not: 'NARRATOR' } },
@@ -369,9 +424,12 @@ export async function loadChatPartner(
       select: botSelect,
     })
     if (!bot) return null
+    const companion = companionOfSlug(bot.slug)
     return {
       card: botCard(bot),
-      system: buildBotPersonaPrompt(bot),
+      system: companion
+        ? companionSystem(companion)
+        : buildBotPersonaPrompt(bot),
       awayLines: parseAwayLines(bot.awayLines),
       openers: presetBySlug(bot.slug)?.openers ?? [],
       fresh: isFreshPartner(bot.modules)
@@ -596,15 +654,27 @@ export async function syncThreadReplies(threadId: number) {
 /** Queues one reply job for the newest unanswered USER text, unless a reply
  * is already on its way. Older unanswered texts ride along in its history. */
 /**
- * The local model that answers a partner. A mature partner (one Sabrina mode
+ * The local model that answers a partner. An administrator's pick for the
+ * thread comes first while that model can answer. Otherwise a mature partner (one Sabrina mode
  * shows) uses the verified mature model when the viewer may see mature
  * content; everyone else uses the standard model.
  */
 export async function chatFriendModel(
   auth: { user: MaturityUser },
-  ref: { botId: number | null; characterId: number | null },
+  ref: {
+    botId: number | null
+    characterId: number | null
+    responder?: string | null
+  },
 ): Promise<string | null> {
   const eligible = viewerShowsMature(auth.user)
+  if (ref.responder) {
+    const picked = pickedResponder(
+      ref.responder,
+      await chatResponders(eligible),
+    )
+    if (picked) return picked
+  }
   const models = await serendipityChatModels(eligible)
   if (!eligible || !models.mature) return models.standard
   const row = ref.botId
@@ -629,6 +699,8 @@ export async function ensureReplyJob(
     partnerKey: string
     botId: number | null
     characterId: number | null
+    origin?: string
+    responder?: string | null
   },
   system: string,
 ) {
@@ -714,7 +786,12 @@ export async function ensureReplyJob(
         ...turns,
       ],
       format: 'text',
-      maxTokens: replyTokenBudget(model, CHAT_FRIEND_REPLY_TOKENS),
+      maxTokens: replyTokenBudget(
+        model,
+        thread.origin === VOICE_NOTE_ORIGIN
+          ? VOICE_NOTE_REPLY_TOKENS
+          : CHAT_FRIEND_REPLY_TOKENS,
+      ),
       maxAttempts: 2,
       priority: CHAT_FRIEND_REPLY_PRIORITY,
       deadlineAt: new Date(
@@ -902,7 +979,10 @@ export async function encounterPrompt(
     ]
       .filter(Boolean)
       .join('\n\n'),
-    tail: textingInstruction(viewerName),
+    tail:
+      row?.origin === VOICE_NOTE_ORIGIN
+        ? voiceNoteInstruction(viewerName)
+        : textingInstruction(viewerName),
     scene,
     speakerName: null,
   }

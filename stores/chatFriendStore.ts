@@ -24,6 +24,7 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
+import type { ChatResponder } from '@/utils/chatResponder'
 import type {
   ChatScene,
   EncounterKind,
@@ -90,12 +91,13 @@ type ThreadDetail = {
     canDrift?: boolean
     passed?: boolean
     opening?: boolean
+    responder?: string | null
   }
   partner: ChatPartnerCard
   host?: ChatPartnerCard | null
   guest?: SceneGuest | null
   walkedIn?: { threadId: number; name: string } | null
-  voiceSubject?: { kind: 'bot' | 'character'; id: string } | null
+  voiceSubject?: { kind: 'bot' | 'character' | 'assistant'; id: string } | null
   expressionArt: Record<string, string>
   messages: ChatFriendMessage[]
   activity: PartnerActivity
@@ -138,6 +140,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const savingFresh = ref(false)
   const avatarBusy = ref(false)
   const avatarNotice = ref('')
+  const responders = ref<ChatResponder[]>([])
   const dealing = ref<EncounterKind | null>(null)
   let browseGeneration = 0
   let partnerGeneration = 0
@@ -850,6 +853,32 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     }
   }
 
+  async function fetchResponders() {
+    if (!allowed.value || !user.isAdmin) return
+    const account = user.user?.id
+    const response = await performFetch<{ responders: ChatResponder[] }>(
+      '/api/chat-threads/responders',
+      { cache: 'no-store' },
+    )
+    if (account !== user.user?.id || !response.success || !response.data) return
+    responders.value = response.data.responders
+  }
+
+  async function setResponder(responder: string | null) {
+    const thread = active.value
+    if (!thread || !user.isAdmin) return
+    const response = await performFetch<{ responder: string | null }>(
+      `/api/chat-threads/${thread.thread.id}/responder`,
+      { method: 'PATCH', body: JSON.stringify({ responder }) },
+    )
+    if (active.value?.thread.id !== thread.thread.id) return
+    if (!response.success || !response.data) {
+      error.value = response.message || 'Could not change the responder.'
+      return
+    }
+    active.value.thread.responder = response.data.responder
+  }
+
   async function saveAwayLines(lines: string[]): Promise<boolean> {
     const thread = active.value
     if (!thread?.canEditAwayLines) return false
@@ -889,6 +918,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       threads.value = []
       presets.value = []
       characters.value = []
+      responders.value = []
     },
     { flush: 'sync' },
   )
@@ -913,6 +943,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     savingFresh,
     avatarBusy,
     avatarNotice,
+    responders,
     dealing,
     active,
     activeMessages,
@@ -952,6 +983,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     setDrift,
     walkIn,
     saveAwayLines,
+    fetchResponders,
+    setResponder,
     stopPolling,
   }
 })

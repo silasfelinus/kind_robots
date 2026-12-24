@@ -16,6 +16,7 @@ import { chatArtHold } from './chatArtHold'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
+import { companionOfSlug } from '@/utils/voiceNote'
 import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
 import { historyMessages } from '@/utils/chatFriend'
 import {
@@ -474,7 +475,7 @@ export async function setCallVoice(thread: CallThread, voice: string) {
 /** Whose voice settings a chat uses, or null for a partner without a slug. */
 export async function partnerVoiceSubject(
   thread: Pick<CallThread, 'botId' | 'characterId'>,
-): Promise<{ kind: 'bot' | 'character'; id: string } | null> {
+): Promise<{ kind: 'bot' | 'character' | 'assistant'; id: string } | null> {
   const row = thread.botId
     ? await prisma.bot.findUnique({
         where: { id: thread.botId },
@@ -486,6 +487,8 @@ export async function partnerVoiceSubject(
           select: { slug: true },
         })
       : null
+  const companion = thread.botId ? companionOfSlug(row?.slug) : null
+  if (companion) return { kind: 'assistant', id: companion }
   return row?.slug
     ? { kind: thread.botId ? 'bot' : 'character', id: row.slug }
     : null

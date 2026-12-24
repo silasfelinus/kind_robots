@@ -118,6 +118,7 @@ export default defineEventHandler(async (event) => {
           canDrift: shape.origin !== 'CROSSOVER',
           passed: !!shape.passedAt,
           opening,
+          responder: auth.isAdmin ? thread.responder : null,
         },
         partner: encounterCard(partner.card, { ...thread, ...shape }),
         host: crossover ? partner.card : null,

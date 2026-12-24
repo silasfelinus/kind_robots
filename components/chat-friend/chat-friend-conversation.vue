@@ -201,6 +201,42 @@
       </div>
     </div>
 
+    <div
+      v-if="isVoiceNote || chat.responders.length"
+      class="flex flex-wrap items-center gap-2 rounded-2xl bg-base-300/40 px-3 py-1.5 text-xs"
+    >
+      <p
+        v-if="isVoiceNote"
+        class="flex min-w-0 flex-1 items-center gap-1"
+        data-testid="chat-friend-voice-note"
+      >
+        <icon name="kind-icon:microphone" class="size-4 shrink-0" />
+        Voice note from the Holodeck{{ spokenAt ? ' · ' + spokenAt : '' }}
+      </p>
+      <label
+        v-if="chat.responders.length"
+        class="ml-auto flex items-center gap-2"
+      >
+        Answered by
+        <select
+          class="select select-bordered select-xs max-w-48"
+          :value="detail.thread.responder ?? ''"
+          data-testid="chat-friend-responder"
+          @change="pickResponder"
+        >
+          <option value="">Automatic</option>
+          <option
+            v-for="choice in chat.responders"
+            :key="choice.model"
+            :value="choice.model"
+            :disabled="!choice.ready"
+          >
+            {{ choice.label }}{{ choice.ready ? '' : ' (not running yet)' }}
+          </option>
+        </select>
+      </label>
+    </div>
+
     <form
       v-if="editingAway"
       class="flex flex-col gap-2 rounded-2xl bg-base-300/60 p-2"
@@ -396,13 +432,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
+import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
+import { momentLabel } from '@/utils/momentLabel'
 
 const props = withDefaults(
   defineProps<{ mode?: ChatCompanionMode; voiceButton?: boolean }>(),
@@ -420,6 +458,19 @@ const dealt = computed(() => {
   const origin = detail.value?.thread.origin
   return origin === 'CHANCE_ENCOUNTER' || origin === 'CROSSOVER'
 })
+
+const isVoiceNote = computed(
+  () => detail.value?.thread.origin === VOICE_NOTE_ORIGIN,
+)
+const spokenAt = computed(() => momentLabel(detail.value?.thread.createdAt))
+
+onMounted(() => {
+  void chat.fetchResponders()
+})
+
+function pickResponder(event: Event) {
+  void chat.setResponder((event.target as HTMLSelectElement).value || null)
+}
 
 function isWalkIn(message: ChatFriendMessage) {
   return message.sender === 'SYSTEM' && message.kind === 'DRIFT'

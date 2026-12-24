@@ -10,12 +10,14 @@
 
 import { cleanReply, type ChatExpression } from './chatFriend'
 import { withoutReasoning } from './replyReasoning'
+import { VOICE_NOTE_ORIGIN } from './voiceNote'
 
 export const CHAT_ORIGINS = [
   'DIRECT',
   'CHANCE_ENCOUNTER',
   'CROSSOVER',
   'DRIFT',
+  VOICE_NOTE_ORIGIN,
 ] as const
 export type ChatOrigin = (typeof CHAT_ORIGINS)[number]
 
@@ -482,6 +484,7 @@ export function originLabel(origin: string): string {
   if (origin === 'CHANCE_ENCOUNTER') return 'Chance encounter'
   if (origin === 'CROSSOVER') return 'Crossover'
   if (origin === 'DRIFT') return 'Walked in'
+  if (origin === VOICE_NOTE_ORIGIN) return 'Voice note'
   return ''
 }
 

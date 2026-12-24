@@ -6,9 +6,10 @@ import {
   matchesLanguageModelResource,
 } from './languageModelIdentity'
 import { parseLanguageModelManifest } from '@/utils/languageModelManifest'
+import { responderChoices } from '@/utils/chatResponder'
 import { chatModelChoices } from '@/utils/serendipityChatPreset'
 
-export async function serendipityChatModels(eligible: boolean) {
+async function verifiedChatModels(eligible: boolean) {
   const rows = await prisma.resource.findMany({
     where: {
       resourceType: 'LANGUAGE_MODEL',
@@ -30,8 +31,7 @@ export async function serendipityChatModels(eligible: boolean) {
     },
     take: 201,
   })
-  if (rows.length > 200)
-    return { standard: null, ...(eligible ? { mature: null } : {}) }
+  if (rows.length > 200) return null
   const verified = rows.filter((row) => {
     if (!row.description) return false
     try {
@@ -44,11 +44,21 @@ export async function serendipityChatModels(eligible: boolean) {
       return false
     }
   })
-  const models = verifiedTextModels(verified).map((model) => ({
+  return verifiedTextModels(verified).map((model) => ({
     ...model,
     isMature:
       verified.find((row) => row.id === model.resourceId)?.isMature === true,
   }))
+}
+
+/** Every verified model this viewer may be answered by. */
+export async function chatResponders(eligible: boolean) {
+  return responderChoices((await verifiedChatModels(eligible)) ?? [])
+}
+
+export async function serendipityChatModels(eligible: boolean) {
+  const models = await verifiedChatModels(eligible)
+  if (!models) return { standard: null, ...(eligible ? { mature: null } : {}) }
   return chatModelChoices(
     models,
     eligible,

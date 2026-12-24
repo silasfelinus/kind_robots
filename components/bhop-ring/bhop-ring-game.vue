@@ -168,7 +168,7 @@
               Title
             </button>
             <NuxtLink
-              v-if="store.canManage"
+              v-if="screen === 'title' && store.canManage"
               to="/admin/bhop-ring"
               class="btn btn-ghost"
               data-testid="bhop-admin-link"

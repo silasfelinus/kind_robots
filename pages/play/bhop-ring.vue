@@ -7,13 +7,6 @@
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <Icon name="kind-icon:target" class="size-4 shrink-0 text-primary" />
         <span class="truncate">Bhop Ring</span>
-        <NuxtLink
-          v-if="store.canManage"
-          to="/admin/bhop-ring"
-          class="btn btn-ghost btn-xs"
-        >
-          Workshop
-        </NuxtLink>
       </div>
     </header-page-bar>
     <page-help label="How to play Bhop Ring" @open="game?.openHelp()" />
@@ -25,13 +18,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useBhopRingStore } from '~/stores/bhopRingStore'
 import { isAssistKind } from '~/utils/bhopRing/assists'
 import { isEnemyKind } from '~/utils/bhopRing/enemies'
 
 const MAX_TEST_PICKS = 20
 
-const store = useBhopRingStore()
 const route = useRoute()
 const game = ref<{ openHelp: () => void } | null>(null)
 

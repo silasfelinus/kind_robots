@@ -1,4 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { parse as parseYaml } from 'yaml'
+import { channelTabsToCards } from '@/stores/helpers/channelCards'
+import {
+  filterChannelsByRole,
+  resolveChannels,
+  type ChannelContentItem,
+} from '@/stores/helpers/channelContent'
+import { evaluateNavigationRouteAccess } from '@/stores/helpers/navigationRouteAccess'
+import { navigationDestinations } from '@/utils/channelTabGroups'
 import { MouseFilter, limitTurn } from '../bhopRing/look'
 import { ASSISTS, ASSIST_KINDS, type AssistKind } from '../bhopRing/assists'
 import {
@@ -542,4 +552,37 @@ assert.match(
   /Jump Pads/,
 )
 
-console.log('Bhop Ring rules verified.')
+const arcade = resolveChannels(
+  ['index', 'bhop-ring', 'bhop-ring-workshop'].map((name) => {
+    const markdown = readFileSync(
+      new URL(`../../content/channels/arcade/${name}.md`, import.meta.url),
+      'utf8',
+    )
+    const frontmatter = markdown.split(/^---\r?$/m)[1]
+    assert.ok(frontmatter, `Missing frontmatter for ${name}`)
+    return parseYaml(frontmatter) as ChannelContentItem
+  }),
+)
+for (const [role, canOpen] of [
+  ['GUEST', false],
+  ['USER', false],
+  ['FAMILY', true],
+  ['ADMIN', true],
+] as const) {
+  const visible = filterChannelsByRole(arcade, role)
+  const channel = visible.find((entry) => entry.channelKey === 'arcade')
+  assert.ok(channel)
+  const navigation = navigationDestinations(channel).map((tab) => tab.route)
+  const highlights = channelTabsToCards(channel).map((card) => card.key)
+  assert.ok(navigation.includes('/play/bhop-ring'))
+  assert.ok(highlights.includes('bhop-ring'))
+  assert.ok(!navigation.includes('/admin/bhop-ring'))
+  assert.ok(!highlights.includes('bhop-ring-workshop'))
+  const access = evaluateNavigationRouteAccess(arcade, visible, {
+    path: '/admin/bhop-ring',
+  })
+  assert.equal(access.matched, true)
+  assert.equal(access.allowed, canOpen, role)
+}
+
+console.log('Bhop Ring rules and Workshop access verified.')

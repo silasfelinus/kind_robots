@@ -1126,9 +1126,10 @@ export function decodeMakerLevel(code: string): MakerLevel {
     return validateMakerLevel({ ...rest, rows: unpackRows(w, t) })
   } catch (error) {
     throw new Error(
-      error instanceof Error
-        ? 'Cannot open course: ' + error.message
-        : 'Cannot open course',
+      !(error instanceof Error) ||
+        ['SyntaxError', 'InvalidCharacterError'].includes(error.name)
+        ? 'Cannot open course: its link is damaged'
+        : 'Cannot open course: ' + error.message,
       { cause: error },
     )
   }

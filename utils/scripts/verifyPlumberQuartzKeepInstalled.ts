@@ -112,20 +112,22 @@ assert.equal(
       ? 2
       : batch === 'valveheart'
         ? 6
-        : courseKeepers
-          ? 4
-          : batch === 'lamplight'
-            ? 3
-            : [
-                  'laundry',
-                  'clock-spire',
-                  'bazaar',
-                  'pump-archives',
-                  'reservoir',
-                  'siphon',
-                ].includes(batch)
-              ? 4
-              : 5,
+        : batch === 'headwater'
+          ? 5
+          : courseKeepers
+            ? 4
+            : batch === 'lamplight'
+              ? 3
+              : [
+                    'laundry',
+                    'clock-spire',
+                    'bazaar',
+                    'pump-archives',
+                    'reservoir',
+                    'siphon',
+                  ].includes(batch)
+                ? 4
+                : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

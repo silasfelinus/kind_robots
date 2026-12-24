@@ -51,6 +51,7 @@
           class="plumber-motion"
           :class="{
             'plumber-motion--title': clipRoot === PLUMBER_TITLE_PERFORMANCE,
+            'plumber-motion--downstream': plumber.downstream,
           }"
           aria-hidden="true"
         >
@@ -1195,6 +1196,11 @@ useHead({ title: 'Save the Plumber · Kind Robots Arcade' })
 .plumber-motion-video {
   object-fit: cover;
   object-position: center center;
+}
+/* The rivers run home: the title keeps the Downstream morning. */
+.plumber-motion--downstream .plumber-motion-image,
+.plumber-motion--downstream .plumber-motion-video {
+  filter: sepia(0.32) hue-rotate(-18deg) saturate(1.3) brightness(1.08);
 }
 .plumber-motion::after {
   content: '';

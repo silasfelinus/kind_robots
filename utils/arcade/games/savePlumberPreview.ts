@@ -250,6 +250,24 @@ import {
   lanternCometLetter,
 } from './savePlumberLanternComet'
 import {
+  drawHeadwaterFall,
+  drawHeadwaterReach,
+  drawHeadwaterSpring,
+  HEADWATER_FALLS,
+  HEADWATER_NODE_ID,
+  HEADWATER_SOURCE,
+} from './savePlumberHeadwater'
+import {
+  DOWNSTREAM_PANEL,
+  downstreamFlows,
+  downstreamWash,
+  drawDownstreamGlints,
+  drawDownstreamWash,
+  drawTameHeart,
+  hiddenValvePanel,
+  type DownstreamPanel,
+} from './savePlumberDownstream'
+import {
   HEART_ESCAPE,
   HEART_GATE,
   SPIGOT_BEAT,
@@ -460,6 +478,7 @@ import {
 } from './savePlumberTimes'
 import {
   completionPercent,
+  secretExitCount,
   mapNode,
   newlyOpened,
   nodeReachable,
@@ -792,6 +811,8 @@ export function plumberCredits(name: string): PlumberCreditLine[] {
 /** Ticks to walk one world-map path, and to draw a newly opened one. */
 const MAP_WALK = 26
 const MAP_REVEAL = 50
+/** How long a tame Downstream enemy hops when she plays with it. */
+const TAME_HOP = 36
 /** Where a warp leaves the map, by heading. */
 const MAP_EDGE: Record<
   MapDirection,
@@ -830,6 +851,7 @@ type Mode =
   | 'clear'
   | 'victory'
   | 'credits'
+  | 'coda'
   | 'over'
 
 type Body = { x: number; y: number; vx: number; vy: number }
@@ -1080,6 +1102,9 @@ type Foe = Body & {
    * open tap. `homeX`/`homeY` hold its drift anchor; `y` adds the bob.
    */
   teacup?: { dx: number; dy: number; phase: number }
+  /** Downstream: ticks left of a tame enemy's happy hop, and its one gift. */
+  glad?: number
+  gifted?: boolean
   /** A gasket golem a seesaw tossed: it holds still in the air, then lands heavy. */
   tossed?: boolean
   /** An umbrella mite of Ropeway Home's rain, floated down from the sky. */
@@ -1102,6 +1127,14 @@ type BossKind =
   | 'dive'
   | 'spigot'
   | 'flange'
+
+/** Toys that already play back when stomped or struck keep their own tricks. */
+const TAME_KEEPS: ReadonlySet<FoeKind> = new Set([
+  'rivet-roller',
+  'moss-lantern',
+  'gasket-golem',
+  'spring-hare',
+])
 
 /** The toy-box animation each in-game family plays (savePlumberAnimations). */
 export const FOE_ANIMATION: Record<FoeKind, string> = {
@@ -1981,6 +2014,9 @@ export class PlumberRun implements ArcadeGameInstance {
   lives = START_LIVES
   over = false
   mode: Mode = 'title'
+  /** Downstream's coda pages still to show, and where they lead. */
+  private coda: DownstreamPanel[] = []
+  private codaEndsGame = false
   stageIndex = 0
   stage!: Stage
   /** Stages cleared this game, for tests and the demo loop. */
@@ -3270,8 +3306,18 @@ export class PlumberRun implements ArcadeGameInstance {
           !this.modeTimer ||
           (this.creditsTicks - this.modeTimer >= CREDITS_SKIP_GRACE &&
             (keys.pressed.start || keys.pressed.a))
+        ) {
+          if (this.downstream) this.startCoda([this.valvePanel()], true)
+          else this.over = true
+        }
+        return
+      case 'coda':
+        if (
+          !this.modeTimer ||
+          (this.storyPanelTicks - this.modeTimer >= CREDITS_SKIP_GRACE &&
+            (keys.pressed.start || keys.pressed.a))
         )
-          this.over = true
+          this.turnCodaPage()
         return
       case 'over':
         if (!this.modeTimer) this.over = true
@@ -3866,6 +3912,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.stage.space && !this.gurgleWaiting)
       this.travelWithGurgle = this.mounted
     const before = this.progress
+    const wasDownstream = this.downstream
     ;(exit === 'secret' ? this.secrets : this.done).add(
       node?.id ?? this.stage.code,
     )
@@ -3892,7 +3939,69 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('victory', last ? 900 : 600)
       return
     }
+    if (this.downstream && !wasDownstream) {
+      this.mapReveal = opened
+      this.remember()
+      // The hidden valves' page belongs after the credits: straight away only
+      // for a heroine who has already seen them.
+      return this.startCoda(
+        this.slot?.cleared
+          ? [DOWNSTREAM_PANEL, this.valvePanel()]
+          : [DOWNSTREAM_PANEL],
+      )
+    }
     this.enterMap(opened)
+  }
+
+  /** Downstream mode: on for good once The Headwater is cleared. */
+  get downstream(): boolean {
+    return (
+      !this.customLevel &&
+      !this.endless &&
+      !this.autopilot &&
+      downstreamFlows(this.done)
+    )
+  }
+
+  /** Whether any file has ever turned the rivers: the title remembers. */
+  get titleDownstream(): boolean {
+    return downstreamFlows(this.file.album.done)
+  }
+
+  private startCoda(pages: DownstreamPanel[], endsGame = false) {
+    this.coda = pages
+    this.codaEndsGame = endsGame
+    this.setMode('coda', this.storyPanelTicks)
+    playPlumberCue(this.sound, 'portal')
+  }
+
+  private turnCodaPage() {
+    this.coda.shift()
+    if (this.coda.length) this.setMode('coda', this.storyPanelTicks)
+    else if (this.codaEndsGame) this.over = true
+    else this.enterMap(this.mapReveal)
+  }
+
+  private valvePanel(): DownstreamPanel {
+    const { found, total } = secretExitCount(this.progress)
+    return hiddenValvePanel(this.displayName, found, total)
+  }
+
+  /** A Downstream enemy: friendly everywhere but a locked arena. */
+  private tame(foe: Foe): boolean {
+    return this.downstream && !this.locked && !foe.humShade
+  }
+
+  /** Playing with a tame enemy: it hops for joy, with a token the first time. */
+  private greetTame(foe: Foe) {
+    if (foe.glad) return
+    if (!foe.gifted) {
+      foe.gifted = true
+      this.score += 50
+      this.gainTokens(1)
+      this.sound.play('pickup')
+    } else this.sound.play('blip')
+    foe.glad = TAME_HOP
   }
 
   /** A modified clear leaves no trace: the file's own memory returns on the map node she came from. */
@@ -7315,7 +7424,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.beltUnder(hero) +
         this.currentPush() +
         this.switchSprayPush() +
-        this.innDraughtPush()
+        this.innDraughtPush() +
+        this.sourcePush()
       if (push) this.heroMoveX(push)
       if (runner && blocked && !this.specialTimer) {
         if (++this.pinned > PINNED) {
@@ -8513,6 +8623,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.windy[col]) return 0
     if (this.deadCalm) return 0
     if (this.tailwindBlowing) return TAILWIND
+    if (this.sourceTurned) return 0
     const gusting = t % 300 < 150
     if (!this.windRooms.length) return gusting ? -GUST : 0
     const room = this.windRooms.find((r) => col >= r.from && col <= r.to)
@@ -8541,9 +8652,19 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.wildwaterActive && this.wildwater?.tailwind === true
   }
 
+  /** Source Turns: the sky-6 Wildwater runs the whole course downhill. */
+  get sourceTurned(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.sourceTurns
+  }
+
+  /** The turned source's pull toward the start, in pixels a tick. */
+  private sourcePush(): number {
+    return this.sourceTurned ? -this.wildwater!.sourceTurns!.flow : 0
+  }
+
   /** Whether a gliding heroine at (`x`, `y`) pixels is inside an updraft. */
   updraftAt(x: number, y: number): boolean {
-    if (this.deadCalm) return false
+    if (this.deadCalm || this.sourceTurned) return false
     const col = Math.floor(x / TILE)
     const row = Math.floor(y / TILE)
     return this.updrafts.some(
@@ -11155,6 +11276,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A wrench or a gust landing on a foe. */
   private strikeFoe(foe: Foe) {
     if (foe.humShade) return
+    if (this.tame(foe) && !TAME_KEEPS.has(foe.kind)) return this.greetTame(foe)
     if (foe.kind === 'moss-lantern') {
       if (foe.state !== 'flat') this.flatten(foe)
     } else if (foe.kind === 'gasket-golem' && foe.state !== 'stunned')
@@ -12289,6 +12411,23 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.customLevel && !this.endless) this.remember()
     }
     playPlumberCue(this.sound, 'gear')
+    if (wild.sourceTurns) this.rideSourceHome(wild.sourceTurns.home)
+  }
+
+  /** The source rights itself and its first rising water carries her back up. */
+  private rideSourceHome(home: { col: number; row: number }) {
+    const hero = this.hero
+    hero.x = (home.col + 0.5) * TILE
+    hero.y = home.row * TILE - TALL
+    hero.vx = hero.vy = 0
+    this.ground = true
+    this.riding = null
+    this.grace = 0
+    this.jumpBuffer = 0
+    this.cameraLead = 0
+    this.camera = this.cameraTarget()
+    this.cameraY = this.cameraTargetY()
+    playPlumberCue(this.sound, 'portal')
   }
 
   /** Ticks for each row of a valve lock to drain once every wheel is turned. */
@@ -13459,6 +13598,7 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (foe.state === 'gone') continue
+      if (foe.glad) foe.glad--
       if (!this.floatInEye(foe)) this.moveFoe(foe)
       if (foe.fade) continue
       if (foe.y > this.stage.rows * TILE + 40) {
@@ -13504,6 +13644,16 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       const stomp = hero.vy > 0.5 && prevBottom <= foe.y - (foe.giant ? 26 : 10)
+      if (this.tame(foe) && !TAME_KEEPS.has(foe.kind)) {
+        // Downstream: she can bounce on a tame enemy all day, and it is glad.
+        if (stomp) {
+          hero.vy = this.jumpHeld ? -7.6 : -5.4
+          this.ground = false
+          this.greetTame(foe)
+        }
+        continue
+      }
+      if (this.tame(foe) && !stomp && foe.state !== 'stunned') continue
       if (this.shielded && !stomp) {
         if (this.specialKind === 'charge') this.strikeFoe(foe)
         continue
@@ -17259,6 +17409,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.renderVictory(g)
       case 'credits':
         return this.renderCredits(g)
+      case 'coda':
+        return this.renderCoda(g)
       case 'story':
         return this.renderStory(g)
       default:
@@ -17408,6 +17560,10 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderTitle(g: CanvasRenderingContext2D) {
     this.plate(g, '1-1', (Math.sin(this.tick / 400) + 1) / 2)
+    if (this.titleDownstream) {
+      drawDownstreamWash(g, '#ffb27a', W, H, 0.5)
+      if (!this.stillCamera) drawDownstreamGlints(g, this.tick, W, H)
+    }
     g.fillStyle = 'rgba(12, 40, 52, 0.35)'
     g.fillRect(0, 0, W, H)
     this.text(g, 'SAVE THE', W / 2, 70, 26, '#ffd98a')
@@ -17831,6 +17987,10 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fill()
       }
     }
+    if (this.downstream) {
+      drawDownstreamWash(g, '#ffce8a', W, H, 0.22)
+      drawDownstreamGlints(g, this.stillCamera ? 0 : this.tick, W, H)
+    }
     // Paths: open ones dotted in cream (pink for secret exits); new ones drawn in.
     const reveal = new Set(this.mapReveal)
     const grow = this.mapRevealTimer ? 1 - this.mapRevealTimer / MAP_REVEAL : 1
@@ -17985,6 +18145,8 @@ export class PlumberRun implements ArcadeGameInstance {
       '#ffd98a',
       'right',
     )
+    if (this.downstream)
+      this.text(g, 'DOWNSTREAM', W - 56, 18, 10, '#99f5ff', 'right')
     const powerLabel = (power: PlumberTool | null) =>
       power ? power.replaceAll('-', ' ').toUpperCase() : 'EMPTY'
     this.text(
@@ -18316,6 +18478,28 @@ export class PlumberRun implements ArcadeGameInstance {
     )
     if (Math.floor(this.tick / 30) % 2)
       this.text(g, 'A ▶   START SKIP', W - 62, 16, 9, '#ffd98a')
+  }
+
+  /** Downstream's coda pages, after The Headwater and after the credits. */
+  private renderCoda(g: CanvasRenderingContext2D) {
+    const panel = this.coda[0]
+    if (!panel) return
+    const art = this.cutsceneArt(panel.art)
+    if (art) g.drawImage(art, 0, 0, W, H)
+    else {
+      g.fillStyle = '#1c2946'
+      g.fillRect(0, 0, W, H)
+    }
+    drawDownstreamWash(g, downstreamWash(this.world), W, H, 0.25)
+    if (!this.stillCamera) drawDownstreamGlints(g, this.tick, W, H)
+    g.fillStyle = 'rgba(12, 24, 40, 0.68)'
+    g.fillRect(0, H - 78, W, 78)
+    this.text(g, panel.title, W / 2, H - 54, 20, '#ffd98a')
+    panel.lines.forEach((line, i) =>
+      this.read(g, line, W / 2, H - 34 + i * 18, 12, i ? '#d6f2ee' : '#fff4dc'),
+    )
+    if (Math.floor(this.tick / 30) % 2)
+      this.text(g, 'A ▶', W - 22, 16, 9, '#ffd98a')
   }
 
   private cottageIntro(): string {
@@ -19263,6 +19447,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (skyPath)
       drawBluebellFarSky(g, stagePlate(skyPath), this.camera / max, W, H)
     if (this.stage.space) this.renderSpaceBackdrop(g)
+    if (this.downstream && !this.highContrast)
+      drawDownstreamWash(g, downstreamWash(this.world), W, H)
     const wash = g.createLinearGradient(0, 0, 0, H)
     wash.addColorStop(0, 'rgba(214, 247, 236, 0.08)')
     wash.addColorStop(1, 'rgba(255, 236, 214, 0.22)')
@@ -19277,6 +19463,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     g.save()
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
+    if (this.stage.code === HEADWATER_NODE_ID) this.renderHeadwaterFalls(g)
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
     if (this.honeyRun) {
@@ -22844,6 +23031,24 @@ export class PlumberRun implements ArcadeGameInstance {
       : this.stage.code
   }
 
+  /** Sky-6: water climbs behind the course until the source is turned. */
+  private renderHeadwaterFalls(g: CanvasRenderingContext2D) {
+    const rise = this.sourceTurned || this.downstream ? -1 : 1
+    const seen = (from: number, to: number) =>
+      (to + 1) * TILE > this.camera - 8 && from * TILE < this.camera + W + 8
+    for (const fall of HEADWATER_FALLS)
+      if (seen(fall.from, fall.to))
+        drawHeadwaterFall(g, fall, TILE, this.tick, rise, null)
+    const { spring } = HEADWATER_SOURCE
+    if (seen(spring.col - 5, spring.col + 5))
+      drawHeadwaterSpring(
+        g,
+        (spring.col + 0.5) * TILE,
+        spring.row * TILE,
+        this.tick,
+      )
+  }
+
   /** The upper sky's painted props, over the terrain and behind play. */
   private renderUpperSkyArt(g: CanvasRenderingContext2D) {
     const code = this.paintedCode
@@ -22926,6 +23131,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Updrafts: pale streaks rising through the column of air. */
   private renderUpdrafts(g: CanvasRenderingContext2D) {
+    if (this.sourceTurned) return
     const t = this.tick
     g.strokeStyle = 'rgba(230, 246, 255, 0.6)'
     g.lineWidth = 1.5
@@ -25399,6 +25605,13 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       g.restore()
     }
+    if (wild.sourceTurns)
+      for (const step of wild.steps)
+        if (
+          (step.to + 1) * TILE > this.camera - 8 &&
+          step.from * TILE < this.camera + W + 8
+        )
+          drawHeadwaterReach(g, step, TILE, this.tick)
     const eye = wild.eyeOfStorm
     if (eye) {
       // The calm: a still, pale column of sky over the eye.
@@ -26431,6 +26644,11 @@ export class PlumberRun implements ArcadeGameInstance {
       const frame = this.foeFrame(foe)
       const tall = sizes[foe.kind] * (foe.giant ? 2 : 1)
       const flipX = foe.dir < 0
+      const hop = foe.glad
+        ? Math.abs(Math.sin((foe.glad / TAME_HOP) * Math.PI * 2)) * 9
+        : 0
+      if (!foe.fade && this.tame(foe))
+        drawTameHeart(g, foe.x, foe.y - tall - 5 - hop, !!foe.glad)
       if (
         drawSheetFrame(
           g,
@@ -26438,13 +26656,18 @@ export class PlumberRun implements ArcadeGameInstance {
           anim.frames,
           frame,
           foe.x,
-          foe.y + 2,
+          foe.y + 2 - hop,
           tall,
           { flipX, alpha },
         )
       )
         continue
-      if (drawSprite(g, anim.still, foe.x, foe.y + 2, tall, { flipX, alpha }))
+      if (
+        drawSprite(g, anim.still, foe.x, foe.y + 2 - hop, tall, {
+          flipX,
+          alpha,
+        })
+      )
         continue
       g.globalAlpha = alpha
       g.fillStyle = foe.kind === 'pumpbug' ? '#d65a7d' : '#7d8a96'

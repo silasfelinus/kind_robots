@@ -252,6 +252,8 @@ export const ModelName = {
   HolodeckSisterMakeover: 'HolodeckSisterMakeover',
   HolodeckWalkthroughAnswer: 'HolodeckWalkthroughAnswer',
   HolodeckWalkthroughStage: 'HolodeckWalkthroughStage',
+  SoundWorkshopVerdict: 'SoundWorkshopVerdict',
+  SoundWorkshopRequest: 'SoundWorkshopRequest',
   DailyDreamRecipeRun: 'DailyDreamRecipeRun',
   StartupLoop: 'StartupLoop',
   StartupLoopRequest: 'StartupLoopRequest',
@@ -3986,6 +3988,34 @@ export const HolodeckWalkthroughStageScalarFieldEnum = {
 export type HolodeckWalkthroughStageScalarFieldEnum = (typeof HolodeckWalkthroughStageScalarFieldEnum)[keyof typeof HolodeckWalkthroughStageScalarFieldEnum]
 
 
+export const SoundWorkshopVerdictScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  workshop: 'workshop',
+  soundId: 'soundId',
+  soundVersion: 'soundVersion',
+  soundName: 'soundName',
+  verdict: 'verdict',
+  comment: 'comment',
+  settings: 'settings',
+  createdAt: 'createdAt'
+} as const
+
+export type SoundWorkshopVerdictScalarFieldEnum = (typeof SoundWorkshopVerdictScalarFieldEnum)[keyof typeof SoundWorkshopVerdictScalarFieldEnum]
+
+
+export const SoundWorkshopRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  workshop: 'workshop',
+  text: 'text',
+  issue: 'issue',
+  createdAt: 'createdAt'
+} as const
+
+export type SoundWorkshopRequestScalarFieldEnum = (typeof SoundWorkshopRequestScalarFieldEnum)[keyof typeof SoundWorkshopRequestScalarFieldEnum]
+
+
 export const DailyDreamRecipeRunScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -6407,6 +6437,26 @@ export const HolodeckWalkthroughStageOrderByRelevanceFieldEnum = {
 } as const
 
 export type HolodeckWalkthroughStageOrderByRelevanceFieldEnum = (typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum)[keyof typeof HolodeckWalkthroughStageOrderByRelevanceFieldEnum]
+
+
+export const SoundWorkshopVerdictOrderByRelevanceFieldEnum = {
+  workshop: 'workshop',
+  soundId: 'soundId',
+  soundName: 'soundName',
+  verdict: 'verdict',
+  comment: 'comment',
+  settings: 'settings'
+} as const
+
+export type SoundWorkshopVerdictOrderByRelevanceFieldEnum = (typeof SoundWorkshopVerdictOrderByRelevanceFieldEnum)[keyof typeof SoundWorkshopVerdictOrderByRelevanceFieldEnum]
+
+
+export const SoundWorkshopRequestOrderByRelevanceFieldEnum = {
+  workshop: 'workshop',
+  text: 'text'
+} as const
+
+export type SoundWorkshopRequestOrderByRelevanceFieldEnum = (typeof SoundWorkshopRequestOrderByRelevanceFieldEnum)[keyof typeof SoundWorkshopRequestOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamRecipeRunOrderByRelevanceFieldEnum = {

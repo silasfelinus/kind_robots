@@ -2,25 +2,25 @@
 contentType: tab
 channelKey: admin
 tabKey: organic-orchestra
-parentTabKey: retired
-label: Organic Orchestra
-title: The Organic Orchestra
-subtitle: Every sound in Alien Midwife, one at a time or all at once
-summary: Listen to any scene, layer, event or sound of Alien Midwife without playing it.
-description: Private admin audition panel for the Organic Orchestra. Pick a scene and how far along it is, solo or mute its layers, set off any event or offstage mishap, and play every variation of every sound with where it came from.
+label: Squish Workshop
+title: Squish Workshop
+subtitle: Play, tune and judge the sounds of Alien Midwife
+summary: Play every squishy instrument on the same keyboard, prefer or reject it, and ask for more.
+description: Private admin workshop for the sounds of Alien Midwife. Play each instrument on the same chromatic keyboard, change its pitch and frequency, prefer or reject it with or without a comment, and ask for a sound to be added.
 icon: kind-icon:music
 titleArt: /title-art/arcade-alien-midwife.webp
 route: /admin/organic-orchestra
-sort: 67
+sort: 13
 requiredRole: ADMIN
 tutorial:
-  title: Listening to the orchestra
+  title: Choosing the band
   body: >-
-    Press Play and choose a scene. The layers come and go as they do in the
-    game, and each has its own Solo and Mute. Events and offstage mishaps can
-    be set off on top. The library lists every sound with all of its
-    variations. Sounds are made in the browser from recipes, so there is
-    nothing to download and nothing here changes the game.
+    Pick a sound and play it on the keyboard, or press one of the tunes. Every
+    sound plays the same notes, so they can be compared. The settings change
+    how it is played, and are saved with your choice. Prefer it, reject it, or
+    leave it, with or without a comment. Once you have preferred three and
+    rejected three, the page compares them. Ask for a sound at any time, and
+    send your choices when you want Claude to work from them.
 ---
 
-Listen to any scene, layer, event or sound of Alien Midwife without playing it.
+Play every squishy instrument on the same keyboard, prefer or reject it, and ask for more.

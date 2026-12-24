@@ -53,7 +53,8 @@ export const CHART = {
 }
 export const MONITOR = { at: [0.8, 2.28, 1.66] as Vec3 }
 export const WINDOW: Vec3 = [-1.5, 1.62, 2.55]
-export const INTERCOM: Vec3 = ring(163, 1.55, 1.55)
+/** Over the last of the instruments. */
+export const INTERCOM: Vec3 = ring(164, 1.42, 1.98)
 export const DOOR: Vec3 = [-0.45, 0, -1.95]
 /** The dark gap under the instrument cabinet. */
 export const CREVICE: Vec3 = ring(92, 1.18, 0.1)

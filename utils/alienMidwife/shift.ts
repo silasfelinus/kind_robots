@@ -23,6 +23,8 @@ export const STEPS = [
   'punch',
   'thief',
   'call',
+  'mallet',
+  'bonk',
   'gather',
   'heart',
   'spark',
@@ -30,6 +32,7 @@ export const STEPS = [
   'levers',
   'key',
   'pour',
+  'burp',
   'party',
 ] as const
 export type Step = (typeof STEPS)[number]
@@ -50,13 +53,16 @@ export const PAGE_OF: Record<Step, SheetId> = {
   punch: 'hatch',
   thief: 'round-up',
   call: 'round-up',
-  gather: 'round-up',
+  mallet: 'amok',
+  bonk: 'amok',
+  gather: 'amok',
   heart: 'remix',
   spark: 'remix',
   load: 'remix',
   levers: 'remix',
   key: 'return',
   pour: 'return',
+  burp: 'return',
   party: 'return',
 }
 export const BABIES = 12
@@ -113,9 +119,20 @@ export type Verb =
 export type Act = {
   verb: Verb
   on: Target
-  /** Which rib, tile, lever or baby. */ index?: number
+  /** Which rib, tile or lever. */ index?: number
+  /** Which baby, and whether it is out cold. */ baby?: number
+  asleep?: boolean
   with?:
-    Tool | 'hand' | 'egg' | 'fuse' | 'jug' | 'jar' | 'baby' | 'junk' | 'dennis'
+    | Tool
+    | 'hand'
+    | 'egg'
+    | 'fuse'
+    | 'jug'
+    | 'jar'
+    | 'baby'
+    | 'junk'
+    | 'dennis'
+    | 'hose'
   /** The Stimulator's, 1 to 3. */ setting?: number
   /** Seconds of it, for what takes a while. */ dt?: number
   by?: string
@@ -158,6 +175,9 @@ export type State = {
   tickled: number
   thief: 'none' | 'hiding' | 'loose' | 'caught'
   called: boolean
+  /** The Lullaby has been handed over, and how many it has put to sleep that are not in the vessel yet. */
+  mallet: boolean
+  asleep: number
   inJar: number
   lid: boolean
   gathered: boolean
@@ -169,6 +189,7 @@ export type State = {
   blend: number
   unlocked: number
   poured: number
+  /** What was poured has settled, loudly. */ burped: boolean
   done: boolean
   /** What the brood is like, by how it was kept: what was done to it most while it ripened. */
   kept: { tickle: number; punch: number; music: number }
@@ -209,6 +230,8 @@ export const fresh = (seed = 1): State => ({
   tickled: 0,
   thief: 'none',
   called: false,
+  mallet: false,
+  asleep: 0,
   inJar: 0,
   lid: true,
   gathered: false,
@@ -220,6 +243,7 @@ export const fresh = (seed = 1): State => ({
   blend: 0,
   unlocked: 0,
   poured: 0,
+  burped: false,
   done: false,
   kept: { tickle: 0, punch: 0, music: 0 },
   found: [],
@@ -262,14 +286,21 @@ export class Shift {
               : 'punch'
     if (s.thief !== 'caught') return 'thief'
     if (!s.called) return 'call'
-    if (!s.gathered) return 'gather'
+    if (!s.gathered)
+      return s.inJar >= BABIES
+        ? 'gather'
+        : !s.mallet
+          ? 'mallet'
+          : s.asleep + s.inJar < BABIES
+            ? 'bonk'
+            : 'gather'
     if (s.fuse !== 'in') return 'heart'
     if (!s.power) return 'spark'
     if (s.inMachine < BABIES) return 'load'
     if (s.blend <= 0) return 'levers'
     if (s.unlocked < 1) return 'key'
     if (s.poured < 1) return 'pour'
-    return 'party'
+    return s.burped || s.done ? 'party' : 'burp'
   }
   get done() {
     return this.s.done
@@ -346,6 +377,18 @@ export class Shift {
         return 'hello'
       }
     }
+    // Full to the brim. One good pat, anywhere she is round, and everything settles.
+    if (
+      s.poured >= 1 &&
+      !s.done &&
+      a.verb === 'punch' &&
+      ['belly', 'mother', 'hatch', 'drum', 'lobe', 'lantern', 'bloom'].includes(
+        a.on,
+      )
+    ) {
+      s.burped = s.done = true
+      return 'mother-burps'
+    }
     switch (a.on) {
       case 'greeting':
         return 'high-five'
@@ -411,13 +454,9 @@ export class Shift {
             : 'lantern-asleep'
       case 'bloom':
         if (s.unlocked >= 1) {
-          if (a.with === 'jug' && s.blend >= 1) {
+          if (a.with === 'jug' && s.blend >= 1 && s.poured < 1) {
             s.poured = Math.min(1, s.poured + dt / POUR)
-            if (s.poured === 1) {
-              s.done = true
-              return 'poured'
-            }
-            return 'pouring'
+            return s.poured === 1 ? 'poured' : 'pouring'
           }
           return a.with && !hand ? 'bloom-spits' : 'bloom-sighs'
         }
@@ -435,7 +474,9 @@ export class Shift {
         return a.verb === 'tickle'
           ? 'mother-laughs'
           : a.verb === 'punch'
-            ? 'mother-unmoved'
+            ? a.with === 'lullaby'
+              ? 'mother-glares'
+              : 'mother-unmoved'
             : a.verb === 'zap'
               ? 'mother-hair'
               : a.verb === 'suck'
@@ -497,6 +538,12 @@ export class Shift {
         }
         return a.verb === 'punch' ? 'thief-knocks-back' : 'thief-giggles'
       case 'baby':
+        if (a.with === 'lullaby' && a.verb === 'punch') {
+          if (a.asleep || !s.called || s.gathered) return 'baby-bounces'
+          s.asleep = Math.min(BABIES - s.inJar, s.asleep + 1)
+          return 'baby-sleeps'
+        }
+        if (a.verb === 'suck') return a.asleep ? 'baby-sucked' : 'baby-slips'
         return a.verb === 'tickle'
           ? 'baby-squeaks'
           : a.verb === 'punch'
@@ -518,9 +565,10 @@ export class Shift {
         s.lid = !s.lid
         return this.gather() ?? (s.lid ? 'lid-shuts' : 'lid-opens')
       case 'jar':
-        if (a.with === 'baby') {
-          s.lid = false
+        if (a.with === 'baby' || a.with === 'hose') {
+          if (a.with === 'baby') s.lid = false
           s.inJar = Math.min(BABIES, s.inJar + 1)
+          if (a.asleep) s.asleep = Math.max(0, s.asleep - 1)
           if (s.thief === 'loose') s.thief = 'caught'
           return 'baby-in'
         }
@@ -753,9 +801,18 @@ export class Shift {
     const s = this.s
     if (!s.gathered && s.called && s.inJar >= BABIES && s.lid) {
       s.gathered = true
+      s.asleep = 0
       return 'gathered'
     }
     return null
+  }
+  /** Somebody has the Lullaby at last. */
+  arm() {
+    const s = this.s
+    if (!s.mallet) {
+      s.mallet = true
+      s.since = 0
+    }
   }
   /** One gets out while nobody is looking. */
   escape(): boolean {
@@ -878,6 +935,10 @@ export function restore(raw: unknown): State | null {
   s.inJar = Math.max(0, Math.min(BABIES, Math.round(s.inJar)))
   s.inMachine = Math.max(0, Math.min(BABIES, Math.round(s.inMachine)))
   if (s.blend > 0 && s.blend < 1) s.blend = 0
+  s.asleep = s.gathered
+    ? 0
+    : Math.max(0, Math.min(BABIES - s.inJar, Math.round(s.asleep)))
+  s.done ||= s.burped
   if (s.egg === 'pouch' && s.ripe >= 1) s.egg = 'out'
   s.onTray = s.onTray && s.cradle
   return s

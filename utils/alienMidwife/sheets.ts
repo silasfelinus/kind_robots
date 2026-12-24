@@ -179,10 +179,17 @@ type Works = {
   bloom?: boolean | 'open'
   glow?: boolean
   joy?: boolean
+  full?: boolean
 }
 const mum = (p: Pen, w: Works) => {
   if (w.glow) p.burst(0, -0.2, 0.92, 12, GOLD)
-  p.blob(0, -0.28, 0.78, 0.62, PEACH).blob(0, 0.52, 0.36, 0.24, PEACH)
+  p.blob(0, -0.28, w.full ? 0.92 : 0.78, w.full ? 0.72 : 0.62, PEACH).blob(
+    0,
+    0.52,
+    0.36,
+    0.24,
+    PEACH,
+  )
   for (const x of [-0.24, 0, 0.24]) {
     p.line([
       [x, 0.72],
@@ -203,6 +210,24 @@ const mum = (p: Pen, w: Works) => {
           [0.14, 0.45],
         ],
   )
+  if (w.full)
+    p.blob(0.02, 0.44, 0.09, 0.08, '#7a1f4a')
+      .line(
+        [
+          [-0.8, -0.62],
+          [-0.88, -0.28],
+          [-0.78, 0.04],
+        ],
+        RED,
+      )
+      .line(
+        [
+          [0.8, -0.62],
+          [0.88, -0.28],
+          [0.78, 0.04],
+        ],
+        RED,
+      )
   hatch(p, 0, -0.3, 0.27, w.open ? 1 : 0)
   if (w.goo) p.blob(0, -0.38, 0.19, 0.13, LIME, false)
   if (w.egg) p.blob(0, -0.3, 0.12, 0.17, '#fff0b8')
@@ -746,6 +771,88 @@ export const drawTool = (p: Pen, tool: Tool, how = 0) => {
       2.6,
     )
   }
+  if (tool === 'lullaby') {
+    p.line(
+      [
+        [-0.85, -0.65],
+        [-0.6, -0.35],
+        [0.2, 0.0],
+      ],
+      '#6a5ac0',
+      3.4,
+    )
+      .blob(0.45, 0.02, 0.36, 0.42, '#c9b2ff')
+      .line(
+        [
+          [0.12, 0.16],
+          [0.78, 0.16],
+        ],
+        INK,
+      )
+      .line(
+        [
+          [0.12, -0.14],
+          [0.78, -0.14],
+        ],
+        INK,
+      )
+    for (const x of [0.32, 0.58])
+      p.line(
+        [
+          [x - 0.08, 0.05],
+          [x, -0.01],
+          [x + 0.08, 0.05],
+        ],
+        INK,
+        1.3,
+      )
+    p.fill(
+      [
+        [0.12, 0.4],
+        [0.78, 0.4],
+        [0.5, 0.82],
+        [0.0, 0.72],
+      ],
+      BLUE,
+    )
+      .line([
+        [0.12, 0.4],
+        [0.78, 0.4],
+        [0.5, 0.82],
+        [0.0, 0.72],
+        [0.12, 0.4],
+      ])
+      .blob(-0.04, 0.66, 0.09, 0.09, '#ffffff')
+  }
+}
+/** One that has been put to bed, and one that has only just been. */
+const bundle = (p: Pen, x: number, y: number, k: number, stars = false) => {
+  p.blob(x, y, 0.32 * k, 0.4 * k, '#fff3d6')
+  for (const h of [-0.26, -0.12, 0.02])
+    p.line(
+      [
+        [x - 0.29 * k, y + (h - 0.06) * k],
+        [x, y + (h + 0.03) * k],
+        [x + 0.29 * k, y + (h - 0.02) * k],
+      ],
+      PLUM,
+    )
+  p.blob(x, y + 0.24 * k, 0.26 * k, 0.21 * k, '#ff9ad0').line(
+    [
+      [x - 0.15 * k, y + 0.29 * k],
+      [x, y + 0.2 * k],
+      [x + 0.15 * k, y + 0.29 * k],
+    ],
+    INK,
+    1.4,
+  )
+  if (stars)
+    for (const [a, b] of [
+      [-0.38, 0.62],
+      [0, 0.78],
+      [0.38, 0.62],
+    ] as const)
+      p.at(x + a * k, y + b * k, 0.13 * k).burst(0, 0, 0.35, 5, GOLD)
 }
 /** Notes as they are written: a dot clump each, higher on the page when they are higher. */
 const tune = (
@@ -781,7 +888,15 @@ export const CALL = [5, 8, 6, 3] as const
 
 type Panel = (p: Pen) => void
 export type SheetId =
-  'open' | 'egg' | 'pouch' | 'hatch' | 'round-up' | 'remix' | 'return' | 'snack'
+  | 'open'
+  | 'egg'
+  | 'pouch'
+  | 'hatch'
+  | 'round-up'
+  | 'amok'
+  | 'remix'
+  | 'return'
+  | 'snack'
 export type Page = { words: readonly Word[]; panels: readonly Panel[] }
 const by = (
   p: Pen,
@@ -965,6 +1080,42 @@ export const PAGES: Record<SheetId, Page> = {
       },
     ],
   },
+  amok: {
+    words: ['baby', 'sleep'],
+    panels: [
+      (p) => {
+        dad(p.at(-0.5, 0, 0.92), 'open')
+        by(p, 'lullaby', 0.38, -0.05, 0.5, 0.5)
+        p.arrow([0.05, 0.62], [0.72, 0.62])
+      },
+      (p) => {
+        baby(p, -0.62, 0.42, 0.62, true)
+        by(p, 'lullaby', -0.18, 0.62, 0.4, -1.9)
+        p.arrow([-0.12, -0.2], [0.22, -0.2])
+        bundle(p, 0.55, -0.25, 1.0, true)
+      },
+      (p) => {
+        bundle(p, -0.66, -0.5, 0.72)
+        by(p, 'extractoplasm', -0.12, 0.02, 0.42, 3.75)
+        p.line(
+          [
+            [0.12, 0.32],
+            [0.38, 0.72],
+            [0.62, 0.6],
+            [0.6, 0.22],
+          ],
+          TEAL,
+          3.2,
+        ).dot(0.45, 0.71, 0.11, PLUM)
+        jar(p, 0.58, -0.32, 0.86, 2)
+      },
+      (p) => {
+        jar(p, 0.1, -0.2, 1.1, 6)
+        lid(p, 0.1, 0.45, 1.1)
+        p.at(-0.7, 0.62, 0.24).word('shut', RED)
+      },
+    ],
+  },
   remix: {
     words: ['baby', 'remix'],
     panels: [
@@ -1051,15 +1202,19 @@ export const PAGES: Record<SheetId, Page> = {
         ])
         drops(p, [[-0.42, 0.58]])
       },
-      (p) => mum(p.at(0, -0.02, 0.85), { glow: true, joy: true, lamp: 'lit' }),
       (p) => {
-        p.at(0, 0.1, 0.75).word('thanks', RED, 2)
-        for (const [x, y] of [
-          [-0.75, 0.6],
-          [0.75, 0.6],
-          [0, -0.75],
+        mum(p.at(0.16, -0.08, 0.88), { full: true })
+        by(p, 'lullaby', -0.7, -0.3, 0.36, 0.15)
+        for (const [x, y, r] of [
+          [-0.18, 0.66, 0.1],
+          [-0.42, 0.74, 0.14],
+          [-0.74, 0.7, 0.19],
         ] as const)
-          p.burst(x, y, 0.1, 6, GOLD)
+          p.blob(x, y, r, r * 0.8, LIME)
+      },
+      (p) => {
+        mum(p.at(0, -0.12, 0.72), { glow: true, joy: true, lamp: 'lit' })
+        p.at(-0.72, 0.7, 0.22).word('thanks', RED, 2)
       },
     ],
   },
@@ -1186,39 +1341,9 @@ export const CARDS: Record<Tool, readonly [Panel, Panel]> = {
       by(p, 'grabulator', 0.42, 0.62, 0.34, -1.2)
     },
   ],
-  extractoplasm: [
-    PAGES.egg.panels[0]!,
-    (p) => {
-      p.fill(
-        [
-          [0.15, 0.6],
-          [0.95, 0.6],
-          [0.95, -0.3],
-          [0.15, -0.3],
-        ],
-        TEAL,
-      ).fill(
-        [
-          [0.15, -0.3],
-          [0.95, -0.3],
-          [0.95, -0.7],
-          [0.15, -0.7],
-        ],
-        INK,
-      )
-      baby(p, 0.62, 0.05, 0.62)
-      by(p, 'extractoplasm', -0.5, -0.4, 0.42)
-      for (const y of [-0.3, -0.45, -0.6])
-        p.line(
-          [
-            [-0.1, y],
-            [0.3, y],
-          ],
-          BLUE,
-        )
-    },
-  ],
+  extractoplasm: [PAGES.egg.panels[0]!, PAGES.amok.panels[2]!],
   resonator: [PAGES.pouch.panels[0]!, PAGES['round-up'].panels[2]!],
+  lullaby: [PAGES.amok.panels[1]!, PAGES.return.panels[2]!],
 }
 /** A sheet, 1 wide and 1.3 high in its own units, whose middle is at 0, 0. */
 export function drawPage(m: Mold, page: Page) {

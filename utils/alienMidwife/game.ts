@@ -19,7 +19,7 @@ import { CALL, EGG_SONG, PAGES } from './sheets'
 import type { SheetId } from './sheets'
 import { BABIES, HOLLOW, PAGE_OF, Shift, fresh } from './shift'
 import type { Act, State, Target } from './shift'
-import { KEYS, TIP, TOOLS } from './tools'
+import { KEYS, T, TIP, TOOLS } from './tools'
 import type { Tool } from './tools'
 import { FINGERS, G, H, JUNK } from './things'
 import type { Junk } from './things'
@@ -101,6 +101,7 @@ export type Heard = {
   at: Vec3
   much: number
   /** A note, in halves above the lowest C. */ note?: number
+  /** Which baby. */ who?: number
 }
 
 export type Item = 'egg' | 'jar' | 'jug' | 'fuse' | 'snack' | Junk
@@ -133,6 +134,7 @@ type ToolBody = {
     | 'stolen'
     | 'offered'
     | 'home'
+    | /** Nobody has been given it yet. */ 'away'
   lever: 0 | 1
   works: Works
   t: number
@@ -141,6 +143,9 @@ type ToolBody = {
   /** A baby in its claws. */ carry: number
   spring: Spring
   aim: Vec3 | null
+  /** The Lullaby: how much of a swing is left, at what, and where its pillow was. */ swing: number
+  at_: Vec3
+  was: Vec3
 }
 type Held =
   | { kind: 'tool'; tool: ToolBody }
@@ -169,6 +174,7 @@ export type Spot = {
   tool?: ToolBody
   item?: Item
   baby?: number
+  asleep?: boolean
 }
 type Hand = {
   id: HandId
@@ -198,7 +204,16 @@ const FIRST: Vec3 = [0, 1.2, 0.3],
 export const SCALE = [0, 2, 4, 5, 7, 9, 11, 12] as const
 const LIME: Vec3 = [0.55, 1.0, 0.29],
   PINK: Vec3 = [1.0, 0.5, 0.76],
-  WHITE: Vec3 = [1, 1, 1]
+  WHITE: Vec3 = [1, 1, 1],
+  GOLD: Vec3 = [1, 0.85, 0.3],
+  CHINA: Vec3 = [0.86, 0.93, 1]
+const MALLET = TOOLS.indexOf('lullaby')
+/** Which of Dennis's hands it comes out in, and where he holds it. */
+const HOLDS = 1,
+  OFFER: Vec3 = [-0.6, 1.24, 0.24]
+/** Seconds into the nozzle, and then along the hose. */
+const SWALLOW = 0.26,
+  TRAVEL = 0.7
 /** Said over and over while something goes on: heard now and then, not sixty times a second. */
 const LASTING = new Set([
   'giggle',
@@ -279,6 +294,9 @@ export class Game {
     carry: -1,
     spring: new Spring(0.07, 420, 14),
     aim: null,
+    swing: 0,
+    at_: [0, 0, 0],
+    was: [0, 0, 0],
   }))
   readonly items: Record<Item, Body>
   private readonly splash: {
@@ -348,6 +366,23 @@ export class Game {
     hand: 0 | 1
   } | null = null
   private dennisLed: { hand: 0 | 1; at: Vec3; left: number } | null = null
+  /** The brood is out, and the ward is not what it was. */
+  private riot = false
+  private readonly pillow = new Spring(0, 330, 11)
+  private readonly jolts = {
+    lamp: new Spring(0, 70, 3.2),
+    screen: new Spring(0, 150, 6),
+    doors: new Spring(0, 90, 4),
+    rack: new Spring(0, 160, 6),
+  }
+  /** On their way through the hose. */
+  private riders: { id: number; t: number; from: Vec3 }[] = []
+  private hoseOut = 0
+  private quarry = -1
+  private inflated = -1
+  private bloat = 0
+  private belch = 0
+  private groan = 2
   private skronk = { show: 0, left: 13, talk: 0, wave: 0 }
   private staff = [0, 0, 0]
   private staffDuck = 0
@@ -458,6 +493,20 @@ export class Game {
       if (s.thief === 'hiding' || s.thief === 'loose')
         by('resonator').where = 'stolen'
     }
+    if (s.gathered) s.mallet = true
+    by('lullaby').where = s.mallet ? 'hook' : 'away'
+    let cold = s.asleep
+    for (const b of this.brood.all)
+      b.asleep =
+        b.where === 'machine' ||
+        (b.where === 'jar' && s.mallet) ||
+        (b.where === 'loose' && cold-- > 0)
+    for (const b of this.brood.all)
+      if (b.asleep && b.where === 'loose') this.brood.drop(b, [0, 0, 0])
+    if (s.called && !s.gathered) {
+      this.riot = true
+      if (!s.mallet) this.later(1.5, () => this.offer())
+    }
     if (s.fuse === 'out') {
       this.items.fuse.here = true
       this.items.fuse.at = ring(-128, 1.05, 0.95)
@@ -473,12 +522,20 @@ export class Game {
 
   // ---- Being heard and felt
 
-  private say(what: string, at: Readonly<Vec3>, much = 1, note?: number) {
-    this.heard.push(
-      note === undefined
-        ? { what, at: [...at], much }
-        : { what, at: [...at], much, note },
-    )
+  private say(
+    what: string,
+    at: Readonly<Vec3>,
+    much = 1,
+    note?: number,
+    who?: number,
+  ) {
+    this.heard.push({
+      what,
+      at: [...at],
+      much,
+      ...(note === undefined ? {} : { note }),
+      ...(who === undefined ? {} : { who }),
+    })
   }
   private buzz(h: Hand | null, much: number) {
     if (h && h.id !== 'mouse') this.felt.push({ hand: h.id, much })
@@ -534,7 +591,8 @@ export class Game {
     put('nose', d.nose, 0.05)
     put('key', d.keyAt, 0.075)
     put('dennis-hand', d.hand(0), 0.065, 0)
-    put('dennis-hand', d.hand(1), 0.065, 1)
+    if (this.tools[MALLET]!.where !== 'offered' || s.mallet)
+      put('dennis-hand', d.hand(1), 0.065, 1)
     if (s.egg === 'out' && !this.items.egg.by)
       list.push({ on: 'egg', at: this.items.egg.at, r: 0.15, item: 'egg' })
     put('tray', [TRAY[0], TRAY[1], TRAY[2]], 0.19)
@@ -586,6 +644,7 @@ export class Game {
           at: add(b.at, scale(b.up, 0.06)),
           r: 0.095,
           baby: b.id,
+          asleep: b.asleep,
         })
     for (const t of this.tools)
       if (this.reachable(t))
@@ -619,6 +678,13 @@ export class Game {
       this.shutter > 0.8 &&
       !t.by &&
       t.where !== 'stolen' &&
+      t.where !== 'away' &&
+      !(
+        t.where === 'offered' &&
+        t.tool === 'lullaby' &&
+        t.t < 0.9 &&
+        !this.state.mallet
+      ) &&
       !(t.where === 'home' && t.t < 0.4)
     )
   }
@@ -640,6 +706,24 @@ export class Game {
   /** For whoever wants to know what there is. */
   everything(): readonly Spot[] {
     return this.spotted
+  }
+
+  /** They are all over the place, and at least one of them is awake. */
+  get amok(): boolean {
+    return (
+      this.riot &&
+      !this.state.gathered &&
+      this.brood.all.some((b) => b.where === 'loose' && !b.asleep)
+    )
+  }
+  /** It is all over and everybody is dancing, now that the echo has gone. */
+  get merry(): boolean {
+    return this.state.done && this.belch <= 0
+  }
+  /** The Extractoplasm has somewhere to put a baby. */
+  private get hosed() {
+    const s = this.state
+    return s.called && !s.gathered && (s.mallet || s.asleep > 0)
   }
 
   // ---- Doing things
@@ -736,6 +820,8 @@ export class Game {
       this.brood.drop(b, [0, 0.3, -0.2])
     }
     if (t.where === 'lever') this.shift.letGo('tool')
+    if (t.where === 'away' || (t.tool === 'lullaby' && !this.state.mallet))
+      return
     t.by = null
     t.where = 'home'
     t.t = 0
@@ -765,10 +851,17 @@ export class Game {
         this.say(t.where === 'hatch' ? 'hatch-lets-go' : 'clink', t.at)
       }
       if (t.where === 'lever') this.shift.letGo('tool')
+      if (t.tool === 'lullaby' && !s.mallet) {
+        this.shift.arm()
+        this.dennis.play[HOLDS] = null
+        this.dFeel = { worry: 0.2, smile: 1, talk: 0.7, left: 2.5 }
+        this.changed = true
+      }
       t.by = h.id
       t.where = 'held'
       t.t = 0
       t.aim = null
+      t.was = [...t.at]
       h.held = { kind: 'tool', tool: t }
       if (this.offering === t) this.offering = null
       this.say('take-' + t.tool, t.at, 0.7)
@@ -820,7 +913,7 @@ export class Game {
       b.by = h.id
       b.spin = [0, 0, 0, 1]
       h.held = { kind: 'baby', id: b.id }
-      this.say('baby-caught', b.at)
+      this.say('baby-caught', b.at, 1, undefined, b.id)
       this.buzz(h, 0.6)
       return true
     }
@@ -949,7 +1042,13 @@ export class Game {
         b.where = 'jar'
         b.by = ''
         this.do_(
-          { verb: 'put', on: 'jar', with: 'baby' },
+          {
+            verb: 'put',
+            on: 'jar',
+            with: 'baby',
+            baby: b.id,
+            asleep: b.asleep,
+          },
           { at: this.items.jar.at },
           h,
         )
@@ -974,12 +1073,13 @@ export class Game {
           b.to = add(REMIXER.at, [0, 0.45, 0])
           b.t = 0
           b.long = 0.5
+          b.asleep = true
           return true
         }
         s.inJar--
       }
       this.brood.drop(b, toward ? lob(b.at, toward) : vel)
-      this.say('baby-whee', b.at)
+      this.say('baby-whee', b.at, 1, undefined, b.id)
       return true
     }
     if (held?.kind !== 'item') return false
@@ -1120,11 +1220,7 @@ export class Game {
     const s = this.state,
       w = t.works,
       on = spot.on,
-      base = {
-        on,
-        ...(spot.index === undefined ? {} : { index: spot.index }),
-        with: t.tool,
-      } as const
+      base = { ...told(spot), with: t.tool } as const
     const other =
       spot.tool && spot.tool.where === 'hatch'
         ? { ...base, on: 'hatch' as const }
@@ -1195,6 +1291,19 @@ export class Game {
         return
       case 'extractoplasm': {
         if (!first && h.busy > 0) return
+        if (this.hosed) {
+          const b = spot.asleep
+            ? this.brood.all[spot.baby!]!
+            : this.near(spot.at, 0.22, (q) => q.asleep)
+          if (b) {
+            this.suck(h, t, b)
+            return
+          }
+          if (spot.baby !== undefined && w.blow < 0.5) {
+            this.slips(h, t, this.brood.all[spot.baby]!)
+            return
+          }
+        }
         h.busy = 0.62
         const out = w.blow > 0.5 || on === 'pouch'
         w.squeeze = 1
@@ -1294,7 +1403,7 @@ export class Game {
           b.where = 'held'
           b.by = 'claw'
           t.carry = b.id
-          this.say('baby-caught', b.at)
+          this.say('baby-caught', b.at, 1, undefined, b.id)
           return
         }
         if ((on === 'jar' || on === 'jar-lid') && t.carry >= 0) {
@@ -1303,7 +1412,17 @@ export class Game {
           t.carry = -1
           b.where = 'jar'
           b.by = ''
-          this.do_({ verb: 'put', on: 'jar', with: 'baby' }, spot, h)
+          this.do_(
+            {
+              verb: 'put',
+              on: 'jar',
+              with: 'baby',
+              baby: b.id,
+              asleep: b.asleep,
+            },
+            spot,
+            h,
+          )
           this.escapeIn = 9
           if (was === 'loose') {
             const r = this.tools[6]!
@@ -1350,6 +1469,179 @@ export class Game {
         return
     }
   }
+  /** Whichever of the brood is nearest to somewhere, of those that will do. */
+  private near(
+    at: Readonly<Vec3>,
+    within_: number,
+    want: (b: Baby) => boolean,
+  ): Baby | null {
+    let best: Baby | null = null,
+      least = within_
+    for (const b of this.brood.all) {
+      if (
+        b.where !== 'loose' ||
+        (b.id === 0 && this.state.thief === 'hiding') ||
+        !want(b)
+      )
+        continue
+      const d = dist(at, add(b.at, scale(b.up, 0.06)))
+      if (d < least) {
+        least = d
+        best = b
+      }
+    }
+    return best
+  }
+  /** And whichever is most nearly where something points. `wide` in radians, over and above its own size. */
+  private toward(
+    from: Readonly<Vec3>,
+    ahead: Readonly<Vec3>,
+    most: number,
+    wide: number,
+    want: (b: Baby) => boolean,
+  ): Baby | null {
+    let best: Baby | null = null,
+      least = wide
+    for (const b of this.brood.all) {
+      if (
+        b.where !== 'loose' ||
+        (b.id === 0 && this.state.thief === 'hiding') ||
+        !want(b)
+      )
+        continue
+      const off = sub(add(b.at, scale(b.up, 0.06)), from),
+        far = len(off)
+      if (far > most || far < 0.01) continue
+      const miss =
+        Math.acos(clamp(dot(off, ahead) / far, -1, 1)) -
+        0.1 / Math.max(0.3, far)
+      if (miss < least) {
+        least = miss
+        best = b
+      }
+    }
+    return best
+  }
+  /** The Lullaby comes down on something, and whoever is anywhere near it feels sleepy. */
+  private strike(
+    h: Hand,
+    t: ToolBody,
+    at: Readonly<Vec3>,
+    spot: Spot | null,
+    force: number,
+  ) {
+    t.swing = 1
+    t.at_ = [...at]
+    h.cool = 0.26
+    this.pillow.kick(9 * force + 4)
+    this.buzz(h, 0.5 + 0.5 * force)
+    this.air.dent(at, 0.16, scale(unit(sub(at, this.eyes)), 0.05))
+    const hit = this.brood.all.filter(
+      (b) =>
+        b.where === 'loose' &&
+        !b.asleep &&
+        !(b.id === 0 && this.state.thief === 'hiding') &&
+        dist(add(b.at, scale(b.up, 0.06)), at) < 0.3,
+    )
+    for (const b of hit) this.knock(b, force, h)
+    if (hit.length) return
+    if (!spot) {
+      this.say('mallet-swings', at, force)
+      return
+    }
+    this.say('mallet-thumps', at, force)
+    if (spot.baby !== undefined) {
+      this.brood.all[spot.baby]!.squashV -= 9
+      return
+    }
+    if (!spot.tool && !(spot.item && spot.item !== 'egg'))
+      this.do_({ ...told(spot), verb: 'punch', with: 'lullaby' }, spot, h)
+  }
+  private knock(b: Baby, force: number, h: Hand | null) {
+    this.say('bonk', b.at, force, undefined, b.id)
+    if (
+      this.do_(
+        {
+          verb: 'punch',
+          on: 'baby',
+          with: 'lullaby',
+          baby: b.id,
+          asleep: false,
+        },
+        { at: b.at },
+        h,
+      ) !== 'baby-sleeps'
+    ) {
+      this.bop(b)
+      return
+    }
+    for (let i = 0; i < 7; i++)
+      this.spray(add(b.at, [0, 0.1, 0]), GOLD, 1, 0.9, 1.4, 0.008, 0.7)
+    const far = Math.hypot(b.at[0], b.at[2]) > 0.8,
+      way: Vec3 = far ? [-b.at[0], 0, -b.at[2] - 0.2] : sub(b.at, this.eyes)
+    this.brood.sleep(
+      b,
+      add(scale(unit([way[0], 0, way[2]]), far ? 1.1 : 0.6), [0, 1.5, 0]),
+    )
+    if (this.quarry === b.id) this.quarry = -1
+  }
+  /** Up it goes. */
+  private suck(h: Hand, t: ToolBody, b: Baby) {
+    h.busy = 0.4
+    t.works.squeeze = 1
+    if (t.works.blow > 0.5) {
+      t.works.blow = 0
+      this.say('valve', t.at)
+    }
+    this.say('slurp', b.at)
+    this.buzz(h, 0.7)
+    this.do_(
+      {
+        verb: 'suck',
+        on: 'baby',
+        with: 'extractoplasm',
+        baby: b.id,
+        asleep: true,
+      },
+      { at: b.at },
+      h,
+    )
+    b.where = 'hose'
+    this.riders.push({ id: b.id, t: 0, from: [...b.at] })
+  }
+  /** One that is wide awake is far too wriggly: most of the way, and then it is off, in fits. */
+  private slips(h: Hand, t: ToolBody, b: Baby) {
+    h.busy = 0.62
+    t.works.squeeze = 1
+    this.say('slurp', b.at)
+    this.buzz(h, 0.4)
+    this.do_(
+      {
+        verb: 'suck',
+        on: 'baby',
+        with: 'extractoplasm',
+        baby: b.id,
+        asleep: false,
+      },
+      { at: b.at },
+      h,
+    )
+    b.squashV += 9
+    this.brood.send(
+      b,
+      mix3(b.at, within(t, TIP.extractoplasm), 0.72),
+      [0, 1, 0],
+      2.6,
+    )
+    b.perch = -1
+    this.later(0.42, () => {
+      if (b.where === 'loose' && !b.asleep)
+        this.brood.drop(
+          b,
+          add(scale(unit(sub(b.at, this.eyes)), 1.2), [0, 1.9, 0]),
+        )
+    })
+  }
   private bop(b: Baby) {
     this.brood.drop(b, add(scale(unit(sub(b.at, this.eyes)), 1.1), [0, 2.3, 0]))
     b.dizzy = 2
@@ -1384,7 +1676,7 @@ export class Game {
     // It looks at you. You look at it. Then it has your instrument, and is gone.
     this.later(1.5, () => {
       b.wave = 1.2
-      this.say('baby-coos', b.at)
+      this.say('baby-coos', b.at, 1, undefined, b.id)
     })
     this.later(3.0, () => {
       const r = this.tools[6]!
@@ -1393,10 +1685,159 @@ export class Game {
       if (r.where === 'lever') this.shift.letGo('tool')
       r.by = null
       r.where = 'stolen'
-      this.say('baby-cackle', b.at)
+      this.say('baby-cackle', b.at, 1, undefined, b.id)
       this.brood.goTo(b, HOME_HIDE, 1.9)
     })
     this.applaud()
+  }
+  /** Somebody small has come down on something that was not made for it. */
+  private smash(at: Readonly<Vec3>, much: number) {
+    for (let i = 0; i < 4; i++)
+      this.spray(
+        add(at, [0, 0.05, 0]),
+        [WHITE, CHINA, [1, 0.83, 0.4], [0.62, 0.87, 0.94]][
+          this.dice.below(4)
+        ] as Vec3,
+        1,
+        1.1 + much,
+        1.3,
+        0.017,
+        0.05,
+      )
+    this.tiles.forEach((tile, i) => {
+      if (dist(TILES[i]!, at) < 0.8) tile.kick(1.2 * much)
+    })
+    if (at[1] > 2.2) this.jolts.lamp.kick(1.6 * much)
+    if (dist(at, MONITOR.at) < 0.8) this.jolts.screen.kick(2.4 * much)
+    if (at[2] < -1.1) this.jolts.doors.kick(3 * much)
+    if (Math.hypot(at[0] - 1.3, at[2]) < 1.0) this.jolts.rack.kick(2 * much)
+    for (const item of [...JUNK, 'snack'] as const) {
+      const b = this.items[item]
+      if (b.here && !b.by && b.legs <= 0 && dist(b.at, at) < 0.9) {
+        b.vel = [
+          this.dice.between(-0.4, 0.4),
+          1.1 + much,
+          this.dice.between(-0.4, 0.4),
+        ]
+        b.spin = [4, 2, 3]
+        b.rest = 0
+      }
+    }
+    if (this.dFeel.left < 0.2)
+      this.dFeel = { worry: 1, smile: -0.6, talk: 0.9, left: 0.7 }
+  }
+  /** Out from behind his back, where it has been all along. */
+  private offer() {
+    const t = this.tools[MALLET]!
+    if (t.where !== 'away' || this.state.mallet) return
+    t.where = 'offered'
+    t.t = 0
+    this.dFeel = { worry: 0.8, smile: 0.3, talk: 0.8, left: 3 }
+    this.later(0.75, () => {
+      if (t.where === 'offered') {
+        this.say('mallet-offered', t.at)
+        this.attend(t.at, 2.5)
+      }
+    })
+  }
+  /** What goes on by itself while they are out: the hose, and whoever is in it. */
+  private outbreak(dt: number) {
+    const s = this.state,
+      t = this.tools[5]!,
+      m = this.mother,
+      d = this.dennis
+    const out =
+      this.riders.length > 0 ||
+      (this.hosed && (t.where === 'held' || t.where === 'loose'))
+    if (out && this.hoseOut <= 0) this.say('hose-on', t.at)
+    this.hoseOut = clamp(this.hoseOut + (out ? dt / 0.35 : -dt / 0.25))
+    for (const r of [...this.riders]) {
+      const b = this.brood.all[r.id]!
+      r.t += dt
+      const end = within(t, TIP.extractoplasm)
+      if (r.t < SWALLOW) {
+        const k = r.t / SWALLOW
+        b.at = mix3(r.from, end, k * k)
+        b.size = 1 - 0.88 * k * k
+        b.up = unit(mix3(b.up, sub(end, r.from), 0.2))
+        continue
+      }
+      b.size = 0
+      b.at = this.along_(clamp((r.t - SWALLOW) / TRAVEL))
+      if (r.t < SWALLOW + TRAVEL) continue
+      this.riders.splice(this.riders.indexOf(r), 1)
+      b.where = 'jar'
+      b.size = 0.35
+      b.at = add(this.items.jar.at, [0, 0.33, 0])
+      b.squashV = -8
+      this.lid.kick(1.6)
+      this.do_(
+        { verb: 'put', on: 'jar', with: 'hose', baby: b.id, asleep: true },
+        { at: b.at },
+        null,
+      )
+      const all = this.shift.gather()
+      if (all)
+        this.react(all, { verb: 'put', on: 'jar' }, this.items.jar.at, null)
+    }
+    // A twelfth at a time, and each one a surprise to him.
+    if (s.egg === 'pouch' && s.scale && s.pouchGoo > 0) {
+      const k = Math.min(12, Math.floor(s.ripe * 12 + 1e-6))
+      if (this.inflated < 0) this.inflated = k
+      else if (k > this.inflated) {
+        this.inflated = k
+        d.swell = 1.06 + (0.34 * k) / 12
+        d.wobble.kick([0.2, 0.5, 0])
+        this.say('dennis-inflates', d.world([0, 1.0, -0.3]), 0.5 + k / 24, k)
+      }
+    } else this.inflated = -1
+    // Full to here.
+    const full = s.poured >= 1 && !s.done
+    this.bloat += ((full ? 1 : 0) - this.bloat) * ease(full ? 1.2 : 9, dt)
+    m.shake[3] = mix(0.004, 0.034, this.bloat)
+    this.belch = Math.max(0, this.belch - dt)
+    if (full) {
+      this.groan -= dt
+      if (this.groan <= 0) {
+        this.groan = 2.6 + this.dice.next() * 2
+        m.wobble.kick([0.3, 0.7, -0.3])
+        this.feel = { smile: -0.7, talk: 0.05, tilt: 0.06, left: 2 }
+      }
+      if (!this.gestures[0])
+        this.gesture(
+          0,
+          2.2,
+          (q) => [-0.4, 1.16 + 0.02 * Math.sin(q * 3), 0.84],
+          [0, 1.1, 1.4],
+        )
+      if (!this.gestures[1])
+        this.gesture(
+          1,
+          2.2,
+          (q) => [0.42, 1.14 - 0.02 * Math.sin(q * 3), 0.84],
+          [0, 1.1, 1.4],
+        )
+    }
+    for (const j of Object.values(this.jolts)) j.step(dt, 0)
+    this.tools[MALLET]!.works.flat = this.pillow.step(dt, 0) * 0.5
+  }
+  /** Where along the hose. */
+  private hosePath(): [Vec3, Vec3, Vec3, Vec3] {
+    const t = this.tools[5]!,
+      a = within(t, [0, -0.115, -0.02]),
+      jar = this.items.jar,
+      z = add(jar.at, turn(jar.turn, [0, 0.4, 0])),
+      k = smooth(this.hoseOut),
+      end = mix3(a, z, k)
+    return [
+      a,
+      add(a, scale(turn(t.turn, [0, -0.7, -0.7]), 0.34 * k)),
+      add(end, [0, 0.42 * k, 0]),
+      end,
+    ]
+  }
+  private along_(k: number): Vec3 {
+    return bezier(this.hosePath(), k)
   }
   private applaud(seconds = 3) {
     for (let i = 0; i < 4; i++) {
@@ -1459,7 +1900,7 @@ export class Game {
     if (again && !lasting) return
     if (!again) {
       this.said.set(what, this.time)
-      this.say(what, at)
+      this.say(what, at, 1, undefined, a.baby)
     }
     this.attend(at)
     const m = this.mother,
@@ -1955,8 +2396,8 @@ export class Game {
         if (!again) this.brood.all[0]!.wave = 1
         break
       case 'baby-in':
-        this.lid.to = 0
-        {
+        if (a.with === 'baby') this.lid.to = 0
+        if (!a.asleep) {
           const b = this.brood.all.find((q) => q.where === 'jar')
           if (b) b.wave = 1.5
         }
@@ -1966,7 +2407,41 @@ export class Game {
       case 'lid-opens':
       case 'lid-shuts':
         break
+      case 'baby-sleeps':
+        feel(0.9, 0.5, 0.9, 0.08)
+        fret(0.3, 0.4, 0.8, 0.4)
+        break
+      case 'baby-slips':
+        feel(1, 0.6, 1)
+        break
+      case 'mother-glares':
+        m.hit(scale(away, 0.5))
+        this.feel = { smile: -1, talk: 0, tilt: 0, left: 1.9 }
+        for (const e of m.eyes) {
+          e.wide = 0.3
+          e.look(this.eyes)
+        }
+        this.attend(this.eyes, 1.9)
+        fret(1, 0, 1.8)
+        break
       case 'gathered':
+        for (const b of this.brood.all)
+          if (b.where === 'jar') {
+            b.asleep = true
+            b.wave = 0
+          }
+        this.riot = false
+        if (!s.mallet) {
+          this.shift.arm()
+          d.play[HOLDS] = null
+          const t = this.tools[MALLET]!
+          if (t.where === 'away') {
+            t.at = d.world([0, 1.1, 0.3])
+            t.where = 'loose'
+          }
+          this.home(t)
+        }
+        this.changed = true
         this.applaud(2.4)
         fret(0.2, 0.8, 2, 0.8)
         break
@@ -2043,7 +2518,15 @@ export class Game {
         m.aglow = s.poured * 0.6
         break
       case 'poured':
-        this.party()
+        this.emptyJug()
+        m.bloom = 0
+        this.groan = 0.9
+        this.changed = true
+        fret(0.9, 0.3, 3)
+        this.later(0.9, () => this.say('mother-bloats', [0, 1.2, 1.0]))
+        break
+      case 'mother-burps':
+        this.belches(at)
         break
       case 'horn-answers':
       case 'horn-sneezes':
@@ -2148,6 +2631,57 @@ export class Game {
       this.mother.hatch = 0
     })
   }
+  private emptyJug() {
+    const jug =
+      this.mouse.held?.kind === 'item' && this.mouse.held.item === 'jug'
+        ? this.mouse
+        : this.left.held?.kind === 'item' && this.left.held.item === 'jug'
+          ? this.left
+          : this.right.held?.kind === 'item' && this.right.held.item === 'jug'
+            ? this.right
+            : null
+    if (jug) {
+      jug.held = null
+      this.items.jug.by = null
+      this.jugHome = 0.01
+    }
+  }
+  /** It has been a long time coming. */
+  private belches(at: Readonly<Vec3>) {
+    const m = this.mother,
+      mouth: Vec3 = [0, 1.76, 1.02]
+    this.belch = 2.3
+    this.bloat = 0.4
+    this.changed = true
+    this.feel = { smile: 0.2, talk: 1.25, tilt: 0, left: 1.7 }
+    this.dFeel = { worry: 1, smile: -0.5, talk: 1, left: 2 }
+    m.hit([0, 0.5, 1.4])
+    for (const e of m.eyes) e.wide = 1
+    this.dennis.wobble.kick([-1.4, 0.6, -0.4])
+    this.gestures[0] = this.gestures[1] = null
+    void at
+    for (let i = 0; i < 9; i++)
+      this.later(i * 0.13, () => {
+        this.spray(mouth, i % 2 ? LIME : PINK, 3, 1.5, 0.7, 0.03, 0.3)
+        m.wobble.kick([this.dice.between(-0.6, 0.6), 0.5, 0.4])
+      })
+    this.jolts.lamp.kick(2.6)
+    this.jolts.screen.kick(2.5)
+    this.jolts.doors.kick(4)
+    this.jolts.rack.kick(2.4)
+    this.staffDuck = 1.6
+    for (const item of JUNK) {
+      const b = this.items[item]
+      if (b.here && !b.by) {
+        b.vel = [this.dice.between(-0.6, 0.6), 2, -1.2]
+        b.rest = 0
+      }
+    }
+    this.later(1.2, () => {
+      this.feel = { smile: 1, talk: 0.05, tilt: 0.08, left: 1.2 }
+    })
+    this.later(2.3, () => this.party())
+  }
   private party() {
     const s = this.state
     s.done = true
@@ -2163,19 +2697,6 @@ export class Game {
     this.skronk.wave = 6
     this.say('party', [0, 1.5, 1])
     this.later(1, () => this.say('organs', HATCH))
-    const jug =
-      this.mouse.held?.kind === 'item' && this.mouse.held.item === 'jug'
-        ? this.mouse
-        : this.left.held?.kind === 'item' && this.left.held.item === 'jug'
-          ? this.left
-          : this.right.held?.kind === 'item' && this.right.held.item === 'jug'
-            ? this.right
-            : null
-    if (jug) {
-      jug.held = null
-      this.items.jug.by = null
-      this.jugHome = 0.01
-    }
   }
   private world() {
     const eyes = this.eyes,
@@ -2193,7 +2714,12 @@ export class Game {
       jarTurn: this.items.jar.turn,
       machine: REMIXER.at,
       lid: this.state.lid,
-      say: (what: string, at: Vec3, much?: number) => this.say(what, at, much),
+      amok: this.amok,
+      ahead: this.look,
+      say: (what: string, at: Vec3, much?: number, who?: number) => {
+        this.say(what, at, much, undefined, who)
+        if (what === 'baby-smash') this.smash(at, much ?? 1)
+      },
     }
   }
 
@@ -2244,6 +2770,7 @@ export class Game {
     this.bodies(dt)
     this.eggs(dt)
     this.machine(dt)
+    this.outbreak(dt)
     this.minds(dt)
     this.brood.update(dt, this.world())
     this.mother.update(dt, () => this.dice.next())
@@ -2333,15 +2860,7 @@ export class Game {
         h.cool = 0.4
         this.buzz(h, 1)
         if (spot.baby !== undefined) this.bop(this.brood.all[spot.baby]!)
-        this.do_(
-          {
-            verb: 'punch',
-            on: spot.on,
-            ...(spot.index === undefined ? {} : { index: spot.index }),
-          },
-          spot,
-          h,
-        )
+        this.do_({ verb: 'punch', ...told(spot) }, spot, h)
         this.say('thwack', spot.at, clamp(speed / 3))
         return
       }
@@ -2349,16 +2868,7 @@ export class Game {
         h.rub += slide
         if (speed > 0.12 && speed < 1.6 && h.rub > 0.05) {
           this.buzz(h, 0.12)
-          this.do_(
-            {
-              verb: 'tickle',
-              on: spot.on,
-              dt,
-              ...(spot.index === undefined ? {} : { index: spot.index }),
-            },
-            spot,
-            h,
-          )
+          this.do_({ verb: 'tickle', dt, ...told(spot) }, spot, h)
           if (spot.baby !== undefined)
             this.brood.tickle(this.brood.all[spot.baby]!, dt)
         }
@@ -2370,11 +2880,7 @@ export class Game {
           if (h.keyed !== key(spot) || pressed) {
             h.keyed = key(spot)
             this.do_(
-              {
-                verb: pressed ? 'squeeze' : 'prod',
-                on: spot.on,
-                ...(spot.index === undefined ? {} : { index: spot.index }),
-              },
+              { verb: pressed ? 'squeeze' : 'prod', ...told(spot) },
               spot,
               h,
             )
@@ -2536,6 +3042,57 @@ export class Game {
         }
       }
       return
+    }
+    if (t.tool === 'lullaby') {
+      // Swung at something, or let go at it: the neck gives as much as it has to.
+      const c = within(t, TIP.lullaby),
+        swift = dt > 0 && dist(c, t.was) < 0.6 ? dist(c, t.was) / dt : 0
+      t.was = c
+      if (h.cool > 0 || t.swing > 0.6) return
+      if (swift > 0.95) {
+        const b = this.near(c, 0.17, (q) => !q.asleep)
+        if (b) {
+          this.strike(
+            h,
+            t,
+            add(b.at, scale(b.up, 0.06)),
+            null,
+            clamp(swift / 4, 0.3),
+          )
+          return
+        }
+      }
+      const hit = this.nearest(c, 0.055, (q) => !q.tool)
+      if (swift > 1.5 && (hit || c[1] < under(c) + 0.09)) {
+        this.strike(
+          h,
+          t,
+          hit && hit.baby === undefined ? c : (hit?.at ?? c),
+          hit ?? { on: 'junk', at: c, r: 0.1 },
+          clamp(swift / 4, 0.3),
+        )
+        return
+      }
+      if (pressed) {
+        const b =
+            this.near(c, 0.34, (q) => !q.asleep) ??
+            this.toward(h.at, h.ahead, 2.8, 0.3, (q) => !q.asleep),
+          at = b
+            ? add(b.at, scale(b.up, 0.06))
+            : (hit?.at ?? add(c, scale(h.ahead, 0.22)))
+        this.strike(h, t, at, b ? null : hit, 0.7)
+      }
+      return
+    }
+    if (t.tool === 'extractoplasm' && this.hosed && down) {
+      if (h.busy > 0) return
+      const b =
+        this.near(tip, 0.34, (q) => q.asleep) ??
+        this.toward(h.at, h.ahead, 2.0, 0.34, (q) => q.asleep)
+      if (b) {
+        this.suck(h, t, b)
+        return
+      }
     }
     if (t.tool === 'grabulator') {
       w.claw = down ? 1 : 0
@@ -2826,10 +3383,7 @@ export class Game {
       h.keyed = -1
       return
     }
-    const base = {
-        on: spot.on,
-        ...(spot.index === undefined ? {} : { index: spot.index }),
-      },
+    const base = told(spot),
       turning =
         spot.on === 'egg' &&
         this.state.cradle &&
@@ -2985,6 +3539,35 @@ export class Game {
       this.take(h, spot)
       return
     }
+    if (t.tool === 'lullaby') {
+      if (!pressed || h.cool > 0) return
+      const b =
+        spot?.asleep === false
+          ? this.brood.all[spot.baby!]!
+          : this.toward(p.from, h.ahead, 5, 0.09, (q) => !q.asleep)
+      this.strike(
+        h,
+        t,
+        b
+          ? add(b.at, scale(b.up, 0.06))
+          : spot
+            ? add(p.from, scale(h.ahead, far))
+            : this.wallAt(p.from, h.ahead),
+        b
+          ? null
+          : (spot ?? { on: 'junk', at: this.wallAt(p.from, h.ahead), r: 0.1 }),
+        0.8,
+      )
+      return
+    }
+    if (t.tool === 'extractoplasm' && this.hosed && p.down && !spot?.asleep) {
+      const b = this.toward(p.from, h.ahead, 5, 0.07, (q) => q.asleep)
+      if (b) {
+        t.aim = add(b.at, [0, 0.06, 0])
+        if (h.busy <= 0) this.suck(h, t, b)
+        return
+      }
+    }
     if (spot && !(r && spot.tool)) {
       const reach = add(p.from, scale(h.ahead, Math.max(0.25, far)))
       t.aim = p.down || h.busy > 0 ? reach : null
@@ -3025,6 +3608,7 @@ export class Game {
   // ---- What is held, hung up, thrown and lost
 
   private carry(dt: number) {
+    const s_ = this.state
     for (const t of this.tools) {
       const w = t.works
       t.t += dt
@@ -3042,7 +3626,60 @@ export class Game {
             : t.by === 'mouse'
               ? this.mouse
               : null
+      if (t.tool === 'lullaby') {
+        // Slammed, held there a moment, and drawn back.
+        t.swing = Math.max(0, t.swing - dt * 3.4)
+        w.neck +=
+          ((t.swing > 0.45 && h
+            ? clamp(dist(t.at_, within(t, [0, 0.03, 0.08])) - 0.05, 0.1, 3.4)
+            : t.where === 'hook' || t.where === 'home'
+              ? 0.17
+              : 0.24) -
+            w.neck) *
+          ease(t.swing > 0.45 ? 60 : 16, dt)
+        w.flop += (clamp(t.swing * 1.4) - w.flop) * ease(12, dt)
+      }
       if (h) {
+        if (t.tool === 'lullaby') {
+          const down_ = t.swing > 0.45,
+            mouse = h.id === 'mouse',
+            look = this.look,
+            side = unit([look[2], 0, -look[0]]),
+            up = unit(sub([0, 1, 0], scale(look, look[1])))
+          t.at = mouse
+            ? mix3(
+                t.at,
+                add(
+                  this.eyes,
+                  add(
+                    scale(side, 0.25),
+                    add(
+                      scale(up, down_ ? -0.16 : -0.24),
+                      scale(look, down_ ? 0.52 : 0.5),
+                    ),
+                  ),
+                ),
+                ease(20, dt),
+              )
+            : add(h.at, turn(h.turn, [0, 0.01, 0.02]))
+          const way = facing(unit(sub(t.at_, within(t, [0, 0.03, 0])))),
+            rest = mouse
+              ? times(facing(look), euler(-0.62, -0.3, 0.22))
+              : h.turn
+          t.turn = down_
+            ? slerp(t.turn, way, ease(60, dt))
+            : slerp(
+                t.turn,
+                rest,
+                mouse ? ease(11, dt) : t.swing > 0 ? ease(18, dt) : 1,
+              )
+          if (mouse) {
+            h.at = [...t.at]
+            h.turn = [...t.turn]
+            h.curl = h.curl.map((c) => c + (1 - c) * ease(13, dt))
+          }
+          continue
+        }
         if (h.id !== 'mouse') {
           t.at = add(h.at, turn(h.turn, [0, 0.01, 0.02]))
           t.turn = h.turn
@@ -3092,9 +3729,16 @@ export class Game {
         h.curl = h.curl.map((c) => c + (1 - c) * k)
         continue
       }
+      if (t.where === 'away') {
+        t.at = [0, -9, 0]
+        continue
+      }
       if (t.where === 'hook') {
         t.at = hook(t.index)
-        t.turn = hung(t.index)
+        t.turn = times(
+          hung(t.index),
+          about([0, 0, 1], this.jolts.rack.x * 0.8 * (t.index % 2 ? 1 : -1)),
+        )
         const near = [this.left, this.right, this.mouse].some(
           (q) => q.near?.tool === t,
         )
@@ -3154,6 +3798,21 @@ export class Game {
           0.2 * Math.sin(this.time * 9),
           b.heading + Math.PI,
           0.25 * Math.sin(this.time * 11),
+        )
+      } else if (t.where === 'offered' && t.tool === 'lullaby' && !s_.mallet) {
+        const d = this.dennis,
+          k = smooth((t.t - 0.35) / 0.6),
+          to = mix3(d.world([0.3, 1.12, 0.36]), OFFER, k)
+        to[1] += 0.03 * Math.sin(this.time * 2.4) * k
+        d.play[HOLDS] = { at: to, up: [0, 1, 0] }
+        t.at = add(
+          mix3(d.world([0.2, 1.1, 0.4]), d.hand(HOLDS), clamp(t.t / 0.25)),
+          [-0.02, 0.0, -0.03],
+        )
+        t.turn = slerp(
+          t.turn,
+          facing(unit([0.34, 0.74, -0.42]), [0, 1, 0]),
+          ease(8, dt),
         )
       } else if (t.where === 'offered') {
         const hand_ = this.mother.hand(1)
@@ -3542,7 +4201,7 @@ export class Game {
       }
       if (e.t < 0) {
         e.out = true
-        this.say('hatchling', e.at)
+        this.say('hatchling', e.at, 1, undefined, e.id)
         this.spray(e.at, LIME, 5, 1.3)
         this.brood.born(this.brood.all[e.id]!, e.at, [
           e.vel[0] * 0.5,
@@ -3551,8 +4210,12 @@ export class Game {
         ])
       }
     }
-    if (this.clutch.length === 11 && this.clutch.every((e) => e.out))
+    if (this.clutch.length === 11 && this.clutch.every((e) => e.out)) {
       this.clutch = []
+      this.riot = true
+      this.say('amok', [0, 1.4, 0])
+      this.later(6, () => this.offer())
+    }
   }
   private machine(dt: number) {
     const s = this.state
@@ -3590,7 +4253,7 @@ export class Game {
           b.to = add(REMIXER.at, [0, 0.46, 0])
           b.t = 0
           b.long = 0.62
-          this.say('baby-whee', b.at)
+          this.say('baby-whee', b.at, 1, undefined, b.id)
           this.lid.to = 0
           this.hopIn = 0.34
         }
@@ -3619,10 +4282,13 @@ export class Game {
         )
       } else if (this.escapeIn <= 0) {
         this.escapeIn = 7
-        const b = this.brood.all.filter((q) => q.where === 'jar').at(-1)
+        const b = this.brood.all
+          .filter((q) => q.where === 'jar' && !q.asleep)
+          .at(-1)
         if (s.called && b && this.shift.escape()) {
           this.brood.drop(b, [this.dice.between(-0.8, 0.8), 2.4, -0.7])
-          this.say('baby-escapes', b.at)
+          b.high = 0
+          this.say('baby-escapes', b.at, 1, undefined, b.id)
         } else if (!s.called) {
           s.lid = true
           this.say('lid-shuts', this.items.jar.at)
@@ -3670,13 +4336,13 @@ export class Game {
     this.feel.left -= dt
     this.dFeel.left -= dt
     this.attentionFor -= dt
-    m.smile = this.feel.left > 0 ? this.feel.smile : s.done ? 1 : 0.45
+    m.smile = this.feel.left > 0 ? this.feel.smile : this.merry ? 1 : 0.45
     m.talk = this.feel.left > 0 ? this.feel.talk : 0
     m.tilt = this.feel.left > 0 ? this.feel.tilt : 0
     d.worry =
       this.dFeel.left > 0
         ? this.dFeel.worry
-        : s.done
+        : this.merry
           ? 0
           : s.egg === 'pouch'
             ? 0.45
@@ -3688,11 +4354,11 @@ export class Game {
         : 0
     d.dance =
       d.dance +
-      ((this.partyFor > 0 || s.done ? 1 : this.quiet < 1.2 ? 0.45 : 0) -
+      ((this.partyFor > 0 || this.merry ? 1 : this.quiet < 1.2 ? 0.45 : 0) -
         d.dance) *
         ease(3, dt)
     this.partyFor = Math.max(0, this.partyFor - dt)
-    if (this.partyFor > 0 || s.done) {
+    if (this.partyFor > 0 || this.merry) {
       m.hue += dt * 3
       m.tilt = 0.14 * Math.sin(this.time * 4.2)
       if (Math.sin(this.time * 8.4) > 0.97)
@@ -3706,7 +4372,7 @@ export class Game {
     m.drumOut = s.drum ? 1 : 0
     if (s.unlocked >= 1) {
       m.lockGone = 1
-      if (!s.done) m.bloom = 1
+      if (s.poured < 1) m.bloom = 1
     }
     if (s.loose > 0 && !s.pried)
       m.hatch = Math.max(m.hatch, 0.22 + 0.05 * Math.sin(this.time * 9))
@@ -3793,7 +4459,7 @@ export class Game {
       this.say('skronk', MONITOR.at, 1)
       if (this.dice.next() < 0.5) k.wave = 1.6
     }
-    if (k.left < -70 && !s.done) {
+    if (k.left < -70 && !this.merry) {
       k.left = 6
     }
     this.staffDuck = Math.max(0, this.staffDuck - dt)
@@ -3802,7 +4468,7 @@ export class Game {
         x +
         ((this.staffDuck > 0
           ? 0
-          : s.done ||
+          : this.merry ||
               Math.sin(this.time * 0.13 + i * 2.3) > (i === 1 ? -0.2 : 0.25)
             ? 1
             : 0) -
@@ -3860,8 +4526,7 @@ export class Game {
   hintSpot(): Hint | null {
     const s = this.state,
       egg = this.items.egg.at,
-      jar = add(this.items.jar.at, [0, 0.4, 0]),
-      loose = this.brood.loose[0]
+      jar = add(this.items.jar.at, [0, 0.4, 0])
     switch (this.shift.step) {
       case 'hello':
         return {
@@ -3937,15 +4602,31 @@ export class Game {
             }
       case 'call':
         return { at: [0, 1.85, 1.1], tool: 'resonator', how: 'play' }
-      case 'gather':
-        return {
-          at:
-            s.inJar >= BABIES || this.brood.all.some((b) => b.where === 'held')
-              ? jar
-              : (loose?.at ?? jar),
-          tool: null,
-          how: 'put',
-        }
+      case 'mallet': {
+        const t = this.tools[MALLET]!
+        return t.where === 'away' || (t.where === 'offered' && t.t < 1)
+          ? null
+          : { at: t.at, tool: 'lullaby', how: 'punch' }
+      }
+      case 'bonk': {
+        const b = this.pick()
+        return b
+          ? { at: add(b.at, scale(b.up, 0.06)), tool: 'lullaby', how: 'punch' }
+          : null
+      }
+      case 'gather': {
+        const b = this.brood.loose.find((q) => q.asleep)
+        return this.brood.all.some((q) => q.where === 'held') ||
+          s.inJar >= BABIES
+          ? { at: jar, tool: null, how: 'put' }
+          : b
+            ? {
+                at: add(b.at, scale(b.up, 0.05)),
+                tool: 'extractoplasm',
+                how: 'put',
+              }
+            : null
+      }
       case 'heart':
         return s.fuse === 'wall'
           ? { at: TILES[HOLLOW]!, tool: 'encourager', how: 'punch' }
@@ -3981,9 +4662,34 @@ export class Game {
           tool: null,
           how: 'put',
         }
+      case 'burp':
+        return { at: [0, 1.36, 0.98], tool: 'lullaby', how: 'punch' }
       default:
         return null
     }
+  }
+  /** Which one to go for: the same one until it is down, and nobody out of sight. */
+  private pick(): Baby | null {
+    const awake = this.brood.loose.filter((b) => !b.asleep),
+      still_ = this.brood.all[this.quarry]
+    if (
+      still_ &&
+      awake.includes(still_) &&
+      PERCHES[still_.perch]?.kind !== 'hide'
+    )
+      return still_
+    const best =
+      awake
+        .map((b) => ({
+          b,
+          far:
+            dist(b.at, this.eyes) +
+            (b.doing === 'go' ? 1.5 : b.doing === 'taunt' ? -1 : 0) +
+            (PERCHES[b.perch]?.kind === 'hide' ? 4 : 0),
+        }))
+        .sort((x, y) => x.far - y.far)[0]?.b ?? null
+    this.quarry = best?.id ?? -1
+    return best
   }
   private hints(dt: number, step: string) {
     const since = this.state.since + this.hintAsked * 0,
@@ -4059,14 +4765,15 @@ export class Game {
       g = this.stuff,
       t = this.time,
       beat = Math.sin(t * 8.4),
-      dance = this.partyFor > 0 || s.done ? 1 : 0
+      dance = this.partyFor > 0 || this.merry ? 1 : 0
+    const jolt = this.jolts
     r.put(
       W.lamp,
       [0.0, 2.52 + 0.01 * Math.sin(t), 0.55],
       euler(
-        0.04 * Math.sin(t * 0.7) + dance * 0.1 * beat,
+        0.04 * Math.sin(t * 0.7) + dance * 0.1 * beat + jolt.lamp.x,
         0,
-        0.05 * Math.sin(t * 0.9),
+        jolt.lamp.x * 0.7 + 0.05 * Math.sin(t * 0.9),
       ),
     )
     const k = this.skronk,
@@ -4076,12 +4783,12 @@ export class Game {
     r.put(
       W.monitor,
       mon,
-      times(mq, about([0, 0, 1], 0.02 * Math.sin(t * 1.3))),
+      times(mq, about([0, 0, 1], 0.02 * Math.sin(t * 1.3) + jolt.screen.x)),
       0.92,
     )
     r.put(W.screen, on([0, 0, 0.045]), mq, [0.325, 0.225, 0.4]).tint(
       W.screen,
-      s.done ? [1.6, 1.2, 1.5] : [1, 1, 1],
+      this.merry ? [1.6, 1.2, 1.5] : [1, 1, 1],
       0.05 * Math.sin(t * 31),
     )
     const bob = 0.012 * Math.sin(t * 9) * (k.talk > 0 ? 1 : 0.2),
@@ -4124,7 +4831,7 @@ export class Game {
         W.screenInk,
         on([0, 0, 0.01]),
         mq,
-        0.8 + 0.12 * Math.sin(t * (s.done ? 8 : 2.6)),
+        0.8 + 0.12 * Math.sin(t * (this.merry ? 8 : 2.6)),
       )
     else r.hide(W.screenInk)
     const up = smooth(this.shutter)
@@ -4191,18 +4898,22 @@ export class Game {
       ),
       1 + 0.05 * Math.sin(t * 2.6) + (k.talk > 0 ? 0.05 * Math.sin(t * 40) : 0),
     )
-    r.put(W.cupboard, [1.0, 1.62, ROOM.back + 0.33], about([0, 1, 0], -0.25))
+    r.put(
+      W.cupboard,
+      [1.0, 1.62, ROOM.back + 0.33],
+      about([0, 1, 0], -0.25 - Math.abs(jolt.doors.x) * 2),
+    )
     r.put(
       W.cupboard + 1,
       [0.38, 1.62, ROOM.back + 0.33],
-      about([0, 1, 0], -1.9 - 0.05 * Math.sin(t * 0.7)),
+      about([0, 1, 0], -0.42 - 0.05 * Math.sin(t * 0.7) + jolt.doors.x * 1.5),
     )
     r.put(
       W.clock,
       [-1.5, 2.28, ROOM.front - 0.04],
       about([0, 0, 1], -Math.floor(t * 1.3) * 0.48),
     )
-    if (s.done) {
+    if (this.merry) {
       const gl = this.headset ? this.left : null,
         at: Vec3 = gl?.seen
           ? within(gl, [0, 0.03, 0.02])
@@ -4455,14 +5166,32 @@ export class Game {
       }
     }
     for (; legs < 2; legs++) g.hide(G.legs + legs)
-    if (s.done) {
+    if (this.merry) {
       this.certAt = mix3(this.certAt, [0.4, 1.42, 0.78], ease(1.6, dt))
       g.put(G.cert, this.certAt, facing(unit(sub(this.certAt, this.eyes))), 1)
     } else g.hide(G.cert)
 
     for (const b of this.tools)
-      if (b.where === 'hook' && this.shutter < 0.05) hideTool(this.kit, b.tool)
+      if (b.where === 'away' || (b.where === 'hook' && this.shutter < 0.05))
+        hideTool(this.kit, b.tool)
       else placeTool(this.kit, b.tool, b.at, b.turn, b.works, t)
+    // The hose, with a lump in it for everybody on their way.
+    if (this.hoseOut > 0.01) this.kit.bend(T.hose, this.hosePath())
+    else this.kit.hide(T.hose)
+    for (let i = 0; i < 2; i++) {
+      const l = this.riders.filter((q) => q.t >= SWALLOW)[i]
+      if (!l) {
+        this.kit.hide(T.lump + i)
+        continue
+      }
+      const k = clamp((l.t - SWALLOW) / TRAVEL)
+      this.kit.put(
+        T.lump + i,
+        this.along_(k),
+        still,
+        1 + 0.18 * Math.sin(this.time * 31 + i),
+      )
+    }
     for (const [i, h] of [this.left, this.right].entries()) {
       const mouse = i === 1 && !this.headset
       this.drawHand(i, mouse ? this.mouse : h, dt)
@@ -4532,7 +5261,7 @@ export class Game {
       s.lit ? LANTERN : egg.at,
       0.32,
       [1, 0.85, 0.5],
-      s.done ? 0.8 : s.lit ? 0.55 : 0.08,
+      this.merry ? 0.8 : s.lit ? 0.55 : 0.08,
     )
     const shade: [number, number, number, number][] = [
       [0, 1.42, 1.0, 0.6],
@@ -4626,11 +5355,23 @@ export class Game {
     }
   }
 }
+/** The last of them hangs the other way, with its head up, so as not to lie on its neighbour. */
 const hung = (i: number): Quat =>
-  times(
-    about([0, 1, 0], (rackAt(i) * Math.PI) / 180),
-    times(about([0, 1, 0], -1.25), about([1, 0, 0], -0.15)),
-  )
+  i === MALLET
+    ? times(
+        about([0, 1, 0], (rackAt(i) * Math.PI) / 180),
+        times(about([0, 1, 0], 0.95), about([1, 0, 0], -0.8)),
+      )
+    : times(
+        about([0, 1, 0], (rackAt(i) * Math.PI) / 180),
+        times(about([0, 1, 0], -1.25), about([1, 0, 0], -0.15)),
+      )
+/** What a touch says about where it was. */
+const told = (q: Spot): Pick<Act, 'on' | 'index' | 'baby' | 'asleep'> => ({
+  on: q.on,
+  ...(q.index === undefined ? {} : { index: q.index }),
+  ...(q.baby === undefined ? {} : { baby: q.baby, asleep: !!q.asleep }),
+})
 const key = (q: Spot) =>
   q.on.length * 100 +
   q.on.charCodeAt(0) +

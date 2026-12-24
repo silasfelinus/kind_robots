@@ -19,6 +19,9 @@ export type Works = {
   squeeze: number
   blow: number
   /** Resonator: a bulb each. */ keys: number[]
+  /** Lullaby: how far its neck is stretched, in metres, how flat its pillow is, and which way the cap hangs. */ neck: number
+  flat: number
+  flop: number
 }
 export const idle = (): Works => ({
   open: 0,
@@ -33,6 +36,9 @@ export const idle = (): Works => ({
   squeeze: 0,
   blow: 0,
   keys: KEYS.map(() => 0),
+  neck: 0.24,
+  flat: 0,
+  flop: 0,
 })
 
 export function placeTool(
@@ -139,6 +145,33 @@ export function placeTool(
       w.sac > 0 ? [1, 1, 1] : [0.5, 0.6, 0.5],
       w.sac > 0 ? 0.2 : -0.3,
     )
+  } else if (tool === 'lullaby') {
+    // It breathes, and now and then it smacks its lips.
+    const l = w.neck,
+      puff = 1 + 0.025 * Math.sin(time * 1.7),
+      k = clamp(w.flat, -0.4, 0.6),
+      head: Vec3 = [0, 0.062, 0.08 + l],
+      tip = euler(0.05 * Math.sin(time * 1.7), 0, 0.03 * Math.sin(time * 0.9))
+    put(T.lullaby, [0, 0, 0])
+    put(T.neck, [0, 0.03, 0.08], still, [1, 1, Math.max(0.02, l)])
+    put(T.pillow, head, tip, [
+      puff * (1 + k * 0.5),
+      puff * (1 - k),
+      puff * (1 + k * 0.5),
+    ])
+    put(
+      T.cap,
+      add(head, turn(tip, [0, 0.088 * puff * (1 - k), 0])),
+      times(
+        tip,
+        euler(
+          0.1 + w.flop * 0.5,
+          0,
+          -0.1 + 0.1 * Math.sin(time * 1.7 + 1) + w.flop,
+        ),
+      ),
+      1,
+    )
   } else {
     put(T.resonator, [0, 0, 0])
     KEYS.forEach((k, i) => {
@@ -158,6 +191,7 @@ export const hideTool = (s: Sheet, tool: Tool) => {
       T.grabulator,
       T.extractoplasm,
       T.resonator,
+      T.lullaby,
     ][i]!,
     until = [
       T.stimulator,
@@ -166,7 +200,8 @@ export const hideTool = (s: Sheet, tool: Tool) => {
       T.grabulator,
       T.extractoplasm,
       T.resonator,
-      T.count,
+      T.lullaby,
+      T.hose,
     ][i]!
   for (let p = from; p < until; p++) s.hide(p)
 }

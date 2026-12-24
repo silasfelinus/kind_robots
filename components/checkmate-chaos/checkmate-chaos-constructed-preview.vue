@@ -622,7 +622,11 @@
               v-else-if="preview.selectedCard && preview.choiceIndex === null"
               class="text-xs"
             >
-              Choose a legal card target, or skip.
+              {{
+                preview.choices.length
+                  ? 'Choose targets to play this card, or move without it.'
+                  : 'This card cannot be played now. You can still move.'
+              }}
             </p>
             <p v-else class="text-xs">Select a piece, then its destination.</p>
           </template>
@@ -771,7 +775,8 @@ watch(
   },
 )
 function selectSquare(square: number) {
-  inspected.value = square
+  inspected.value =
+    square === preview.origin && !preview.placementMove ? null : square
   preview.selectSquare(square)
 }
 function resignLocal() {

@@ -269,8 +269,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         cpuTurn.value
       )
         return []
-      if (selectedCard.value) return choice.value?.turns ?? []
-      return [...legalVariantTurns(match.value.board, [])]
+      return (
+        choice.value?.turns ?? [...legalVariantTurns(match.value.board, [])]
+      )
     })
     const prepared = computed(() => {
       if (!match.value || handoff.value) return null
@@ -973,6 +974,10 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       if (placementMove.value) {
         const turn = placements.value.find((item) => item.pawnSquare === square)
         if (turn) commit(turn)
+        return
+      }
+      if (square === origin.value) {
+        clearMove()
         return
       }
       const choices = turns.value.filter(

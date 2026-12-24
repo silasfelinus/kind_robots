@@ -81,11 +81,25 @@
         :style="{ ...wrapStyle, '--cabinet-game-width': screenMaxWidth }"
       >
         <template v-if="showExterior">
-          <div class="cabinet-exterior cabinet-exterior--left" aria-hidden="true">
-            <img v-if="exterior.panels.left" :src="exterior.panels.left" alt="" />
+          <div
+            class="cabinet-exterior cabinet-exterior--left"
+            aria-hidden="true"
+          >
+            <img
+              v-if="exterior.panels.left"
+              :src="exterior.panels.left"
+              alt=""
+            />
           </div>
-          <div class="cabinet-exterior cabinet-exterior--right" aria-hidden="true">
-            <img v-if="exterior.panels.right" :src="exterior.panels.right" alt="" />
+          <div
+            class="cabinet-exterior cabinet-exterior--right"
+            aria-hidden="true"
+          >
+            <img
+              v-if="exterior.panels.right"
+              :src="exterior.panels.right"
+              alt=""
+            />
           </div>
         </template>
         <div

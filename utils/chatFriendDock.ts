@@ -33,7 +33,12 @@ export function dockButtonVisible(input: {
   if (!input.allowed || !input.enabled) return false
   if (input.showChatButton === false) return false
   const clean = cleanDockPath(input.path)
-  return clean !== CHAT_DOCK_FULL_PAGE && !clean.startsWith('/play/')
+  return (
+    clean !== CHAT_DOCK_FULL_PAGE &&
+    clean !== '/artjob' &&
+    clean !== '/admin/artjob' &&
+    !clean.startsWith('/play/')
+  )
 }
 
 function cleanDockPath(path: string): string {

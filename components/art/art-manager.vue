@@ -184,7 +184,7 @@
             </template>
             <template #art-status>
               <h2
-                class="flex shrink-0 flex-wrap items-center gap-2 px-2 py-1 text-sm font-bold"
+                class="flex shrink-0 flex-wrap items-center gap-2 px-2 py-1 text-sm font-bold text-base-content"
               >
                 Art queue
                 <span
@@ -321,8 +321,22 @@ const artQueueChips = computed(() => {
   const depth = artJobStore.stats?.queueDepth ?? {}
   return visibleChips([
     { label: 'rendering', value: depth.RUNNING ?? 0, class: 'badge-info' },
-    { label: 'pending', value: depth.PENDING ?? 0, class: 'badge-ghost' },
-    { label: 'failed', value: depth.FAILED ?? 0, class: 'badge-error' },
+    {
+      label: 'pending',
+      value:
+        artJobStore.queuePanels.art || artJobStore.focusedJobId !== null
+          ? 0
+          : (depth.PENDING ?? 0),
+      class: 'badge-ghost',
+    },
+    {
+      label: 'failed',
+      value:
+        artJobStore.queuePanels.art || artJobStore.focusedJobId !== null
+          ? 0
+          : (depth.FAILED ?? 0),
+      class: 'badge-error',
+    },
   ])
 })
 

@@ -522,7 +522,14 @@
             Processing time: {{ generationDuration || 'Unavailable' }} ·
           </span>
           Queued {{ formatDateTime(job.createdAt) }}
-          <template v-if="!isMeshJob && jobStartedAtValue && job.status !== 'RUNNING'">
+          <template
+            v-if="
+              !isMeshJob &&
+              jobStartedAtValue &&
+              job.status !== 'RUNNING' &&
+              job.status !== 'PENDING'
+            "
+          >
             · Started {{ formatDateTime(jobStartedAtValue) }}
           </template>
           <template v-if="jobFinishedAtValue">

@@ -29,7 +29,8 @@
     <div v-else class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <div
         v-show="hasArtRows || showDone"
-        class="flex shrink-0 flex-wrap items-center gap-1"
+        class="queue-toolbar flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-base-300 bg-base-100 px-2 py-1.5 shadow-sm"
+        aria-label="Art queue controls"
       >
         <slot name="art-status" />
         <div
@@ -42,9 +43,7 @@
             Show all jobs
           </button>
         </div>
-        <div
-          class="flex min-w-0 flex-1 flex-wrap items-center gap-1 rounded-2xl border border-base-300 bg-base-100 p-1.5 shadow-sm"
-        >
+        <div class="contents">
           <button
             v-for="filter in visibleStatusFilters"
             :key="filter"
@@ -74,17 +73,17 @@
 
           <span
             v-if="stats?.oldestPending"
-            class="inline-flex h-6 items-center rounded-full px-1.5 text-[10px] text-warning"
+            class="inline-flex items-center rounded-full bg-base-200 px-2 py-1 text-xs text-base-content/80"
             :title="`Oldest pending job #${stats.oldestPending.id}`"
           >
-            #{{ stats.oldestPending.id }} ·
+            Oldest · #{{ stats.oldestPending.id }} ·
             {{ formatAge(stats.oldestPending.ageSeconds) }}
           </span>
 
-          <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <div class="contents">
             <details class="dropdown dropdown-end">
               <summary
-                class="btn btn-ghost btn-xs h-6 min-h-6 list-none gap-1 rounded-full border border-base-300 px-2 text-[10px] [&::-webkit-details-marker]:hidden"
+                class="btn btn-ghost btn-xs min-h-9 list-none gap-1 rounded-full border border-base-300 px-2.5 text-xs [&::-webkit-details-marker]:hidden"
                 title="Art server health details"
               >
                 <span
@@ -238,7 +237,7 @@
 
             <button
               type="button"
-              class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              class="btn btn-xs min-h-9 rounded-full px-2.5 text-xs"
               :class="
                 artJobStore.queuePaused
                   ? 'btn-success'
@@ -264,7 +263,7 @@
             <button
               v-if="artJobStore.callHold?.canProtect"
               type="button"
-              class="btn btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              class="btn btn-xs min-h-9 rounded-full px-2.5 text-xs"
               :class="
                 artJobStore.callHold.protectArt.protected
                   ? 'btn-info'
@@ -328,24 +327,9 @@
               </button>
             </span>
 
-            <maturity-filter-toggle
-              :model-value="artJobStore.jobMaturityFilter"
-              aria-label="ArtJob maturity filter"
-              :disabled="artJobStore.loadingJobs"
-              @update:model-value="artJobStore.setJobMaturityFilter"
-            />
-
             <button
               type="button"
-              class="btn btn-secondary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
-              title="Watch finished renders full screen, newest first"
-              @click="slideshowOpen = true"
-            >
-              Slideshow
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary btn-xs h-6 min-h-6 rounded-full px-2 text-[10px]"
+              class="btn btn-primary btn-xs min-h-9 rounded-full px-2.5 text-xs"
               :disabled="isLoading"
               @click="refresh"
             >
@@ -353,21 +337,44 @@
               Refresh
             </button>
 
-            <select
-              v-if="showArtRows"
-              v-model="pageSizeInput"
-              class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
-              aria-label="Jobs per page"
-              :disabled="artJobStore.loadingJobs"
-              @change="applyPageSize"
-            >
-              <option value="20">20/page</option>
-              <option value="50">50/page</option>
-              <option value="100">100/page</option>
-            </select>
+            <details class="queue-options min-w-0">
+              <summary class="btn btn-ghost btn-sm min-h-9 rounded-full">
+                View options
+              </summary>
+              <div
+                class="queue-options-body flex flex-wrap items-center gap-2 rounded-xl border border-base-300 bg-base-100 p-2 shadow-lg"
+              >
+                <maturity-filter-toggle
+                  :model-value="artJobStore.jobMaturityFilter"
+                  aria-label="ArtJob maturity filter"
+                  :disabled="artJobStore.loadingJobs"
+                  @update:model-value="artJobStore.setJobMaturityFilter"
+                />
 
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-xs min-h-9 rounded-full px-2.5 text-xs"
+                  title="Watch finished renders full screen, newest first"
+                  @click="slideshowOpen = true"
+                >
+                  Slideshow
+                </button>
+                <select
+                  v-if="showArtRows"
+                  v-model="pageSizeInput"
+                  class="select select-bordered select-xs h-6 min-h-6 w-auto rounded-xl px-2 text-[10px]"
+                  aria-label="Jobs per page"
+                  :disabled="artJobStore.loadingJobs"
+                  @change="applyPageSize"
+                >
+                  <option value="20">20/page</option>
+                  <option value="50">50/page</option>
+                  <option value="100">100/page</option>
+                </select>
+              </div>
+            </details>
             <button
-              v-if="showArtRows"
+              v-if="showArtRows && artJobStore.jobPageCount > 1"
               type="button"
               class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
               :disabled="
@@ -379,7 +386,7 @@
               ‹
             </button>
             <label
-              v-if="showArtRows"
+              v-if="showArtRows && artJobStore.jobPageCount > 1"
               class="flex h-6 items-center gap-1 text-[10px]"
             >
               <span class="sr-only">Queue page</span>
@@ -396,7 +403,7 @@
               >
             </label>
             <button
-              v-if="showArtRows"
+              v-if="showArtRows && artJobStore.jobPageCount > 1"
               type="button"
               class="btn btn-ghost btn-xs h-6 min-h-6 rounded-xl px-1.5"
               :disabled="!artJobStore.jobHasNextPage || artJobStore.loadingJobs"
@@ -411,6 +418,9 @@
       <div
         class="queue-board"
         :data-panel-count="visiblePanels.length"
+        :data-compact-top="
+          showActive && showGroups && showArtRows && showDone && !showText
+        "
         aria-label="Queue workspace"
       >
         <div v-show="showText" class="queue-tile" :class="panelClass('text')">
@@ -1010,6 +1020,18 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.queue-toolbar {
+  position: relative;
+  z-index: 2;
+}
+
+.queue-options-body {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 10;
+}
+
 .queue-board {
   display: grid;
   flex: 1 1 0%;
@@ -1050,6 +1072,10 @@ onMounted(async () => {
 @container (min-width: 40rem) {
   .queue-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .queue-board[data-compact-top='true'] {
+    grid-template-rows: minmax(10rem, min(36%, 15rem)) minmax(12rem, 1fr);
   }
 
   .queue-board:is(

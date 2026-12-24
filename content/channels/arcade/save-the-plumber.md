@@ -34,6 +34,9 @@ tutorial:
     Time trials
     Time Trials on the title menu races any playable course from its first tick: every main stage, house, fortress, chapel, castle and sky course. Everyone starts alike, with three hearts, one life, no power, no Gurgle and no Y special, so every heroine moves the same and only what the course hands you counts. Y starts the run over at once, and a lost life does too. The clock counts play only, never menus or a pause. A secret exit and a chapel's cache keep boards of their own. Sign in to race the board: the server plays your recorded buttons back through the game and keeps its own time. Your fastest campaign clear is kept beside your trial, as long as no modifier was on and she lost no life on the way; both travel with your account save. When a course is rebuilt its board starts fresh.
 
+    Level Maker
+    Level Maker on the title menu builds your own courses from the game's own tiles, foes and gadgets, and plays them in the real game. Paint, drag out rectangles, fill, select and stamp; pick GADGETS for rides, tides, winds, bells and linked pipes, and PICK to change one you placed. Two fingers move and zoom the grid, and a controller works too. CHECK looks for a way from the start to the finish. SAVE keeps a course on this device, SHARE copies a link that holds the whole course, and signed-in builders can keep courses and their older versions on their account under COURSES. Playing a custom course never touches your adventure file.
+
     Casting call
     Meet the eight painted heroines on the Heroines tab; hover or tap one to preview her. You choose her in the cabinet when you start a new game, and the page then stars your saved heroine on the title screen and the map. Looks are cosmetic: every heroine shares one hitbox, but each has her own special ability on Y.
 ---

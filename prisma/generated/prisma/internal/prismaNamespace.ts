@@ -514,6 +514,10 @@ export const ModelName = {
   PitchSheet: 'PitchSheet',
   Prompt: 'Prompt',
   PlumberLevel: 'PlumberLevel',
+  PlumberCourse: 'PlumberCourse',
+  PlumberCourseVersion: 'PlumberCourseVersion',
+  PlumberCoursePlay: 'PlumberCoursePlay',
+  PlumberCourseReport: 'PlumberCourseReport',
   Reaction: 'Reaction',
   Resource: 'Resource',
   Reward: 'Reward',
@@ -631,7 +635,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -8354,6 +8358,270 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PlumberLevelCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PlumberLevelCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlumberCourse: {
+      payload: Prisma.$PlumberCoursePayload<ExtArgs>
+      fields: Prisma.PlumberCourseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlumberCourseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlumberCourseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        findFirst: {
+          args: Prisma.PlumberCourseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlumberCourseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        findMany: {
+          args: Prisma.PlumberCourseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>[]
+        }
+        create: {
+          args: Prisma.PlumberCourseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        createMany: {
+          args: Prisma.PlumberCourseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PlumberCourseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        update: {
+          args: Prisma.PlumberCourseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        deleteMany: {
+          args: Prisma.PlumberCourseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlumberCourseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PlumberCourseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePayload>
+        }
+        aggregate: {
+          args: Prisma.PlumberCourseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlumberCourse>
+        }
+        groupBy: {
+          args: Prisma.PlumberCourseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlumberCourseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlumberCourseVersion: {
+      payload: Prisma.$PlumberCourseVersionPayload<ExtArgs>
+      fields: Prisma.PlumberCourseVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlumberCourseVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlumberCourseVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.PlumberCourseVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlumberCourseVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        findMany: {
+          args: Prisma.PlumberCourseVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>[]
+        }
+        create: {
+          args: Prisma.PlumberCourseVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        createMany: {
+          args: Prisma.PlumberCourseVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PlumberCourseVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        update: {
+          args: Prisma.PlumberCourseVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlumberCourseVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlumberCourseVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PlumberCourseVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.PlumberCourseVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlumberCourseVersion>
+        }
+        groupBy: {
+          args: Prisma.PlumberCourseVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlumberCourseVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlumberCoursePlay: {
+      payload: Prisma.$PlumberCoursePlayPayload<ExtArgs>
+      fields: Prisma.PlumberCoursePlayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlumberCoursePlayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlumberCoursePlayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        findFirst: {
+          args: Prisma.PlumberCoursePlayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlumberCoursePlayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        findMany: {
+          args: Prisma.PlumberCoursePlayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>[]
+        }
+        create: {
+          args: Prisma.PlumberCoursePlayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        createMany: {
+          args: Prisma.PlumberCoursePlayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PlumberCoursePlayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        update: {
+          args: Prisma.PlumberCoursePlayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlumberCoursePlayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlumberCoursePlayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PlumberCoursePlayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCoursePlayPayload>
+        }
+        aggregate: {
+          args: Prisma.PlumberCoursePlayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlumberCoursePlay>
+        }
+        groupBy: {
+          args: Prisma.PlumberCoursePlayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCoursePlayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlumberCoursePlayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCoursePlayCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlumberCourseReport: {
+      payload: Prisma.$PlumberCourseReportPayload<ExtArgs>
+      fields: Prisma.PlumberCourseReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlumberCourseReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlumberCourseReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        findFirst: {
+          args: Prisma.PlumberCourseReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlumberCourseReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        findMany: {
+          args: Prisma.PlumberCourseReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>[]
+        }
+        create: {
+          args: Prisma.PlumberCourseReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        createMany: {
+          args: Prisma.PlumberCourseReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PlumberCourseReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        update: {
+          args: Prisma.PlumberCourseReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlumberCourseReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlumberCourseReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PlumberCourseReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlumberCourseReportPayload>
+        }
+        aggregate: {
+          args: Prisma.PlumberCourseReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlumberCourseReport>
+        }
+        groupBy: {
+          args: Prisma.PlumberCourseReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlumberCourseReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlumberCourseReportCountAggregateOutputType> | number
         }
       }
     }
@@ -17252,6 +17520,69 @@ export const PlumberLevelScalarFieldEnum = {
 export type PlumberLevelScalarFieldEnum = (typeof PlumberLevelScalarFieldEnum)[keyof typeof PlumberLevelScalarFieldEnum]
 
 
+export const PlumberCourseScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  code: 'code',
+  userId: 'userId',
+  title: 'title',
+  summary: 'summary',
+  theme: 'theme',
+  tags: 'tags',
+  spoiler: 'spoiler',
+  forkable: 'forkable',
+  version: 'version',
+  publishedAt: 'publishedAt',
+  removedAt: 'removedAt',
+  removedNote: 'removedNote',
+  forkedFromId: 'forkedFromId'
+} as const
+
+export type PlumberCourseScalarFieldEnum = (typeof PlumberCourseScalarFieldEnum)[keyof typeof PlumberCourseScalarFieldEnum]
+
+
+export const PlumberCourseVersionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  courseId: 'courseId',
+  version: 'version',
+  levelId: 'levelId',
+  clearTicks: 'clearTicks',
+  clearRules: 'clearRules'
+} as const
+
+export type PlumberCourseVersionScalarFieldEnum = (typeof PlumberCourseVersionScalarFieldEnum)[keyof typeof PlumberCourseVersionScalarFieldEnum]
+
+
+export const PlumberCoursePlayScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  levelId: 'levelId',
+  userId: 'userId',
+  attempts: 'attempts',
+  clears: 'clears',
+  bestTicks: 'bestTicks'
+} as const
+
+export type PlumberCoursePlayScalarFieldEnum = (typeof PlumberCoursePlayScalarFieldEnum)[keyof typeof PlumberCoursePlayScalarFieldEnum]
+
+
+export const PlumberCourseReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  courseId: 'courseId',
+  userId: 'userId',
+  reason: 'reason',
+  detail: 'detail',
+  status: 'status',
+  resolvedAt: 'resolvedAt',
+  resolvedBy: 'resolvedBy'
+} as const
+
+export type PlumberCourseReportScalarFieldEnum = (typeof PlumberCourseReportScalarFieldEnum)[keyof typeof PlumberCourseReportScalarFieldEnum]
+
+
 export const ReactionScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -20392,6 +20723,26 @@ export const PlumberLevelOrderByRelevanceFieldEnum = {
 export type PlumberLevelOrderByRelevanceFieldEnum = (typeof PlumberLevelOrderByRelevanceFieldEnum)[keyof typeof PlumberLevelOrderByRelevanceFieldEnum]
 
 
+export const PlumberCourseOrderByRelevanceFieldEnum = {
+  code: 'code',
+  title: 'title',
+  summary: 'summary',
+  tags: 'tags',
+  removedNote: 'removedNote'
+} as const
+
+export type PlumberCourseOrderByRelevanceFieldEnum = (typeof PlumberCourseOrderByRelevanceFieldEnum)[keyof typeof PlumberCourseOrderByRelevanceFieldEnum]
+
+
+export const PlumberCourseReportOrderByRelevanceFieldEnum = {
+  reason: 'reason',
+  detail: 'detail',
+  status: 'status'
+} as const
+
+export type PlumberCourseReportOrderByRelevanceFieldEnum = (typeof PlumberCourseReportOrderByRelevanceFieldEnum)[keyof typeof PlumberCourseReportOrderByRelevanceFieldEnum]
+
+
 export const ReactionOrderByRelevanceFieldEnum = {
   comment: 'comment'
 } as const
@@ -22352,6 +22703,10 @@ export type GlobalOmitConfig = {
   pitchSheet?: Prisma.PitchSheetOmit
   prompt?: Prisma.PromptOmit
   plumberLevel?: Prisma.PlumberLevelOmit
+  plumberCourse?: Prisma.PlumberCourseOmit
+  plumberCourseVersion?: Prisma.PlumberCourseVersionOmit
+  plumberCoursePlay?: Prisma.PlumberCoursePlayOmit
+  plumberCourseReport?: Prisma.PlumberCourseReportOmit
   reaction?: Prisma.ReactionOmit
   resource?: Prisma.ResourceOmit
   reward?: Prisma.RewardOmit

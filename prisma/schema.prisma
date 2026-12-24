@@ -1348,7 +1348,85 @@ model PlumberLevel {
   isPublic     Boolean    @default(true)
   User         User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
   Reactions    Reaction[]
+  Versions     PlumberCourseVersion[]
+  Plays        PlumberCoursePlay[]
 
+  @@index([userId])
+}
+
+model PlumberCourse {
+  id           Int                    @id @default(autoincrement())
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  code         String                 @unique @db.VarChar(12)
+  userId       Int
+  title        String                 @db.VarChar(64)
+  summary      String                 @default("") @db.VarChar(240)
+  theme        Int
+  tags         String                 @default("") @db.VarChar(120)
+  spoiler      Boolean                @default(false)
+  forkable     Boolean                @default(true)
+  version      Int                    @default(1)
+  publishedAt  DateTime?
+  removedAt    DateTime?
+  removedNote  String?                @db.VarChar(240)
+  forkedFromId Int?
+  User         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ForkedFrom   PlumberCourse?         @relation("PlumberCourseForks", fields: [forkedFromId], references: [id], onDelete: SetNull)
+  Forks        PlumberCourse[]        @relation("PlumberCourseForks")
+  Versions     PlumberCourseVersion[]
+  Reports      PlumberCourseReport[]
+
+  @@index([userId, updatedAt])
+  @@index([publishedAt])
+  @@index([forkedFromId])
+}
+
+model PlumberCourseVersion {
+  id         Int           @id @default(autoincrement())
+  createdAt  DateTime      @default(now())
+  courseId   Int
+  version    Int
+  levelId    Int
+  clearTicks Int?
+  clearRules Int?
+  Course     PlumberCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  Level      PlumberLevel  @relation(fields: [levelId], references: [id], onDelete: Restrict)
+
+  @@unique([courseId, version])
+  @@index([levelId])
+}
+
+model PlumberCoursePlay {
+  id        Int          @id @default(autoincrement())
+  updatedAt DateTime     @updatedAt
+  levelId   Int
+  userId    Int
+  attempts  Int          @default(0)
+  clears    Int          @default(0)
+  bestTicks Int?
+  Level     PlumberLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  User      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([levelId, userId])
+  @@index([userId])
+}
+
+model PlumberCourseReport {
+  id         Int           @id @default(autoincrement())
+  createdAt  DateTime      @default(now())
+  courseId   Int
+  userId     Int
+  reason     String        @db.VarChar(16)
+  detail     String        @default("") @db.VarChar(500)
+  status     String        @default("OPEN") @db.VarChar(12)
+  resolvedAt DateTime?
+  resolvedBy Int?
+  Course     PlumberCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  User       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([status, createdAt])
   @@index([userId])
 }
 
@@ -1913,6 +1991,9 @@ model User {
   ZuzuGamebookSave       ZuzuGamebookSave?
   ArcadeCabinetSaves     ArcadeCabinetSave[]
   PlumberCourseTimes     PlumberCourseTime[]
+  PlumberCourses         PlumberCourse[]
+  PlumberCoursePlays     PlumberCoursePlay[]
+  PlumberCourseReports   PlumberCourseReport[]
   SpaceCouchAlienGuide    SpaceCouchAlienGuide?
   SpaceCouchVoyageSave    SpaceCouchVoyageSave?
   SlimeCityMatches       SlimeCityMatch[]

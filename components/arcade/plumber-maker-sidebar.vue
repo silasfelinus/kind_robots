@@ -13,85 +13,186 @@
     </div>
 
     <div v-if="maker.panel === 'tools'" class="maker-tools kr-scroll">
-      <div class="maker-groups" role="group" aria-label="Object categories">
+      <ArcadePlumberMakerGadget />
+      <div class="maker-switch" role="group" aria-label="What to place">
         <button
-          v-for="group in MAKER_GROUPS"
-          :key="group.name"
           type="button"
-          :aria-pressed="maker.selectedGroup === group.name"
-          :title="group.name"
-          @click="maker.selectedGroup = group.name"
+          :aria-pressed="maker.palette === 'tiles'"
+          @click="maker.chooseTile(maker.selectedTile)"
         >
-          <span>{{ group.icon }}</span
-          ><small>{{ group.name }}</small>
+          ▦ TILES
+        </button>
+        <button
+          type="button"
+          :aria-pressed="maker.palette === 'gadgets'"
+          @click="showGadgets"
+        >
+          ⚙ GADGETS
         </button>
       </div>
-      <div class="maker-tool-head">{{ maker.selectedGroup }} · PICK A TOOL</div>
-      <div class="maker-tiles">
-        <button
-          v-for="tile in selectedTiles"
-          :key="tile.key"
-          type="button"
-          class="maker-tile"
-          :aria-pressed="maker.selectedTile === tile.key"
-          :title="tile.label"
-          @click="maker.selectedTile = tile.key"
-        >
-          <span class="maker-glyph">{{ tile.icon }}</span>
-          <span class="maker-tile-name">{{ tile.label }}</span>
-        </button>
-      </div>
+      <template v-if="maker.palette === 'tiles'">
+        <div class="maker-groups" role="group" aria-label="Tile categories">
+          <button
+            v-for="group in MAKER_GROUPS"
+            :key="group.name"
+            type="button"
+            :aria-pressed="maker.selectedGroup === group.name"
+            @click="maker.selectedGroup = group.name"
+          >
+            <span aria-hidden="true">{{ group.icon }}</span
+            ><small>{{ group.name }}</small>
+          </button>
+        </div>
+        <div class="maker-tiles" role="group" :aria-label="maker.selectedGroup">
+          <button
+            v-for="tile in selectedTiles"
+            :key="tile.key"
+            type="button"
+            class="maker-tile"
+            :aria-pressed="maker.selectedTile === tile.key"
+            @click="maker.chooseTile(tile.key)"
+          >
+            <span class="maker-glyph" aria-hidden="true">{{ tile.icon }}</span>
+            <span>{{ tile.label }}</span>
+          </button>
+        </div>
+      </template>
+      <template v-else>
+        <div class="maker-groups" role="group" aria-label="Gadget categories">
+          <button
+            v-for="group in GADGET_GROUPS"
+            :key="group.name"
+            type="button"
+            :aria-pressed="maker.gadgetGroup === group.name"
+            @click="maker.chooseGadgetGroup(group.name)"
+          >
+            <span aria-hidden="true">{{ group.icon }}</span
+            ><small>{{ group.name }}</small>
+          </button>
+        </div>
+        <div class="maker-tiles" role="group" :aria-label="maker.gadgetGroup">
+          <button
+            v-for="gadget in gadgetsIn(maker.gadgetGroup)"
+            :key="gadget.kind"
+            type="button"
+            class="maker-tile"
+            :aria-pressed="maker.selectedGadget === gadget.kind"
+            :title="gadget.help"
+            :data-gadget="gadget.kind"
+            @click="maker.chooseGadget(gadget.kind)"
+          >
+            <span class="maker-glyph" aria-hidden="true">{{
+              gadget.icon
+            }}</span>
+            <span>{{ gadget.name }}</span>
+          </button>
+        </div>
+        <p v-if="!maker.level.gadgets?.length" class="maker-help">
+          {{ gadgetDef(maker.selectedGadget).help }}
+        </p>
+        <div v-if="maker.gadgetGroup === 'Routes'" class="maker-rooms">
+          <p class="maker-head">ADD A SUB-AREA AT THE CURSOR</p>
+          <div class="maker-row">
+            <button
+              v-for="room in ROOMS"
+              :key="room.id"
+              type="button"
+              :data-room="room.id"
+              @click="emit('add-room', room.id)"
+            >
+              ⌂ {{ room.label }}
+            </button>
+          </div>
+        </div>
+      </template>
     </div>
 
     <div v-else-if="maker.panel === 'library'" class="maker-library kr-scroll">
-      <p class="maker-tool-head">
-        YOUR SAVED COURSES · {{ maker.drafts.length }}/24
-      </p>
+      <p class="maker-head">ON THIS DEVICE · {{ maker.drafts.length }}/24</p>
       <p v-if="!maker.drafts.length" class="maker-help">
-        Your levels live on this device. Build a course and choose SAVE to begin
-        your library.
+        Build a course and choose SAVE to keep it here.
       </p>
-      <p class="maker-tool-head">START A NEW ADVENTURE</p>
-      <div
-        class="maker-starters"
-        role="group"
-        aria-label="Starter course templates"
-      >
-        <button
-          v-for="starter in starterCourses"
-          :key="starter.id"
-          type="button"
-          :title="starter.description"
-          @click="chooseStarter(starter.id)"
-        >
-          <span class="maker-starter-icon">{{ starter.icon }}</span>
-          <strong>{{ starter.name }}</strong>
-          <small>{{ starter.description }}</small>
-        </button>
-      </div>
-      <p class="maker-tool-head">LOCAL DRAFTS</p>
       <div v-for="draft in maker.drafts" :key="draft.id" class="maker-draft">
+        <ArcadePlumberMakerMap
+          :level="draft.level"
+          :theme="draft.level.theme"
+        />
         <strong>{{ draft.level.title }}</strong>
         <small
-          >WORLD {{ draft.level.theme }} ·
-          {{ draft.level.rows[0]?.length }} TILES</small
+          >WORLD {{ draft.level.theme }} · {{ draft.level.rows[0]?.length }} ×
+          {{ draft.level.rows.length
+          }}{{ draft.hosted ? ' · ON YOUR ACCOUNT' : '' }}</small
         >
-        <div class="maker-draft-actions">
-          <button type="button" @click="loadDraft(draft.id)">✎ EDIT</button>
-          <button type="button" @click="playDraft(draft.id)">▶ PLAY</button>
+        <div class="maker-row">
+          <button type="button" @click="emit('load-draft', draft.id)">
+            ✎ EDIT
+          </button>
+          <button type="button" @click="emit('play-draft', draft.id)">
+            ▶ PLAY
+          </button>
           <button
             type="button"
-            aria-label="Delete local draft"
+            :aria-label="'Delete ' + draft.level.title"
             @click="removeDraft(draft.id)"
           >
             ✕
           </button>
         </div>
       </div>
+      <p class="maker-head">START FROM A STARTER</p>
+      <div class="maker-starters" role="group" aria-label="Starter courses">
+        <button
+          v-for="starter in starterCourses"
+          :key="starter.id"
+          type="button"
+          :title="starter.description"
+          @click="emit('load-template', starter.id)"
+        >
+          <ArcadePlumberMakerMap
+            :level="starter.level"
+            :theme="starter.level.theme"
+          />
+          <strong>{{ starter.icon }} {{ starter.name }}</strong>
+        </button>
+      </div>
     </div>
 
+    <div
+      v-else-if="maker.panel === 'check'"
+      class="maker-check-panel kr-scroll"
+      data-check-panel
+    >
+      <p class="maker-head">CAN SHE FINISH IT?</p>
+      <p v-if="maker.checked && !maker.findings.length" class="maker-good">
+        ✓ Nothing found. There is a way from the start to the finish.
+      </p>
+      <article
+        v-for="(finding, at) in maker.findings"
+        :key="at"
+        class="maker-finding"
+        :data-weight="finding.weight"
+      >
+        <span aria-hidden="true">{{ FINDING_ICONS[finding.weight] }}</span>
+        <p>{{ finding.text }}</p>
+        <button v-if="finding.at" type="button" @click="emit('go', finding.at)">
+          SHOW
+        </button>
+      </article>
+      <p class="maker-help">
+        The check knows jumps, water, lifts and rides, not enemies or timing.
+        Your own clear is the real proof.
+      </p>
+    </div>
+
+    <ArcadePlumberMakerCourses
+      v-else-if="maker.panel === 'courses'"
+      @open="emit('open-course', $event)"
+      @fork="emit('fork-course', $event)"
+      @play="emit('play')"
+    />
+
     <div v-else-if="maker.panel === 'reviews'" class="maker-reviews kr-scroll">
-      <p class="maker-tool-head">PLAYER REVIEWS</p>
+      <p class="maker-head">PLAYER REVIEWS</p>
       <p class="maker-review-summary">
         ★ {{ maker.ratingCount ? maker.ratingAverage.toFixed(1) : 'UNRATED' }}
         <small
@@ -112,8 +213,16 @@
         No reviews yet for this exact course version. Complete the level to
         leave the first one.
       </p>
+      <button
+        v-if="hidesReviews && maker.reviews.length"
+        type="button"
+        class="maker-review-refresh"
+        @click="reveal = maker.courseId"
+      >
+        COMMENTS MAY GIVE IT AWAY · SHOW THEM
+      </button>
       <article
-        v-for="review in maker.reviews"
+        v-for="review in hidesReviews ? [] : maker.reviews"
         :key="review.id"
         class="maker-review"
       >
@@ -163,22 +272,22 @@
         aria-label="Course dimensions"
       >
         <label>
-          WIDTH · 32–96 TILES
+          WIDTH · {{ MAKER_MIN_COLS }}–{{ MAKER_MAX_COLS }}
           <input
             type="number"
-            min="32"
-            max="96"
+            :min="MAKER_MIN_COLS"
+            :max="MAKER_MAX_COLS"
             step="1"
             :value="maker.level.rows[0]!.length"
             @change="changeWidth"
           />
         </label>
         <label>
-          HEIGHT · 16–48 TILES
+          HEIGHT · {{ MAKER_MIN_ROWS }}–{{ MAKER_MAX_ROWS }}
           <input
             type="number"
-            min="16"
-            max="48"
+            :min="MAKER_MIN_ROWS"
+            :max="MAKER_MAX_ROWS"
             step="1"
             :value="maker.level.rows.length"
             @change="changeHeight"
@@ -186,8 +295,8 @@
         </label>
       </div>
       <p class="maker-help">
-        Expand right or add sky above with the stage controls. Trimming will
-        never silently erase placed tiles.
+        Width grows to the right, height grows into the sky. Trimming never
+        erases what you placed.
       </p>
       <label class="maker-check">
         <input
@@ -220,6 +329,14 @@
           @change="toggleAutoScroll"
         />
         FORCED SCROLL
+      </label>
+      <label v-for="rule in RULES" :key="rule.id" class="maker-check">
+        <input
+          type="checkbox"
+          :checked="maker.level.rules?.includes(rule.id) === true"
+          @change="toggleRule(rule.id)"
+        />
+        {{ rule.name.toUpperCase() }}
       </label>
       <template v-if="maker.level.autoScroll">
         <div
@@ -285,26 +402,64 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useSavePlumberMakerStore } from '~/stores/savePlumberMakerStore'
-import { MAKER_GROUPS } from '~/utils/arcade/games/savePlumberMaker'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import ArcadePlumberMakerCourses from '~/components/arcade/plumber-maker-courses.vue'
+import ArcadePlumberMakerGadget from '~/components/arcade/plumber-maker-gadget.vue'
+import ArcadePlumberMakerMap from '~/components/arcade/plumber-maker-map.vue'
+import { useSavePlumberCourseStore } from '~/stores/savePlumberCourseStore'
+import {
+  useSavePlumberMakerStore,
+  type MakerPanel,
+} from '~/stores/savePlumberMakerStore'
+import {
+  MAKER_GROUPS,
+  MAKER_MAX_COLS,
+  MAKER_MAX_ROWS,
+  MAKER_MIN_COLS,
+  MAKER_MIN_ROWS,
+  makerTemplate,
+  type MakerRoom,
+  type MakerTemplate,
+} from '~/utils/arcade/games/savePlumberMaker'
+import {
+  GADGET_GROUPS,
+  MAKER_RULES,
+  gadgetDef,
+  gadgetsIn,
+  type MakerRule,
+} from '~/utils/arcade/games/savePlumberMakerCatalog'
 import { PLUMBER_WORLDS } from '~/utils/arcade/games/savePlumberWorlds'
+
 const maker = useSavePlumberMakerStore()
+const courses = useSavePlumberCourseStore()
 const emit = defineEmits<{
-  (event: 'load-draft' | 'play-draft', id: string): void
+  (event: 'load-draft' | 'play-draft' | 'fork-course', id: string): void
   (event: 'resize-course', dimensions: { cols: number; rows: number }): void
+  (event: 'load-template', name: MakerTemplate): void
+  (event: 'add-room', size: MakerRoom): void
+  (event: 'go', at: { x: number; y: number }): void
   (
-    event: 'load-template',
-    name:
-      | 'harbor'
-      | 'snowfield'
-      | 'skybridge'
-      | 'spacewalk'
-      | 'orbital-salvage'
-      | 'pressure-lock',
+    event: 'open-course',
+    course: { code: string; version?: number; play?: boolean },
   ): void
+  (event: 'play'): void
 }>()
-const starterCourses = [
+const ROOMS: { id: MakerRoom; label: string }[] = [
+  { id: 'small', label: 'SMALL' },
+  { id: 'wide', label: 'WIDE' },
+  { id: 'tall', label: 'TALL' },
+]
+const RULES = (Object.keys(MAKER_RULES) as MakerRule[]).map((id) => ({
+  id,
+  name: MAKER_RULES[id].name,
+}))
+const FINDING_ICONS = { stop: '⛔', warn: '⚠', tip: '✦' } as const
+const STARTERS: {
+  id: MakerTemplate
+  icon: string
+  name: string
+  description: string
+}[] = [
   {
     id: 'harbor',
     icon: '🌊',
@@ -341,35 +496,62 @@ const starterCourses = [
     name: 'LOCK',
     description: 'Use reverse jet exhaust to open two airlock valves',
   },
-] as const
-function chooseStarter(name: (typeof starterCourses)[number]['id']) {
-  if (
-    maker.hasChanges &&
-    !window.confirm('Replace the current unsaved course with this starter?')
-  )
-    return
-  emit('load-template', name)
-}
-const panels = [
-  { id: 'tools' as const, icon: '▦', label: 'TOOLS' },
-  { id: 'library' as const, icon: '▣', label: 'FILES' },
-  { id: 'settings' as const, icon: '⚙', label: 'OPTIONS' },
-  { id: 'reviews' as const, icon: '★', label: 'REVIEWS' },
+]
+const starterCourses = STARTERS.map((starter) => ({
+  ...starter,
+  level: makerTemplate(starter.id),
+}))
+const panels: { id: MakerPanel; icon: string; label: string }[] = [
+  { id: 'tools', icon: '▦', label: 'BUILD' },
+  { id: 'settings', icon: '⚙', label: 'OPTIONS' },
+  { id: 'check', icon: '✓', label: 'CHECK' },
+  { id: 'library', icon: '▣', label: 'FILES' },
+  { id: 'courses', icon: '⌂', label: 'COURSES' },
+  { id: 'reviews', icon: '★', label: 'REVIEWS' },
 ]
 const selectedTiles = computed(
   () =>
     MAKER_GROUPS.find((group) => group.name === maker.selectedGroup)?.tiles ??
     MAKER_GROUPS[0]!.tiles,
 )
-function loadDraft(id: string) {
-  emit('load-draft', id)
-}
-function playDraft(id: string) {
-  emit('play-draft', id)
+function showGadgets() {
+  maker.palette = 'gadgets'
+  maker.chooseGadget(maker.selectedGadget)
 }
 function removeDraft(id: string) {
-  if (window.confirm('Delete this local draft?')) maker.deleteDraft(id)
+  if (window.confirm('Delete this course from this device?'))
+    maker.deleteDraft(id)
 }
+function toggleRule(rule: MakerRule) {
+  const on = maker.level.rules ?? []
+  maker.updateSettings({
+    rules: on.includes(rule)
+      ? on.filter((other) => other !== rule)
+      : [...on, rule],
+  })
+}
+
+/** A spoiler course's comments wait for a clear, or for a yes. */
+const reveal = ref('')
+const hidesReviews = computed(() => {
+  const course = courses.playing
+  return (
+    !!course?.spoiler &&
+    !course.mine &&
+    !course.cleared &&
+    reveal.value !== maker.courseId
+  )
+})
+
+let waiting: ReturnType<typeof setTimeout> | undefined
+function checkSoon() {
+  clearTimeout(waiting)
+  if (maker.panel === 'check')
+    waiting = setTimeout(() => void maker.check(), maker.checked ? 0 : 250)
+}
+watch([() => maker.panel, () => maker.level], checkSoon)
+onMounted(checkSoon)
+onUnmounted(() => clearTimeout(waiting))
 function changeWidth(event: Event) {
   const input = event.target as HTMLInputElement
   emit('resize-course', {
@@ -427,53 +609,13 @@ function changeDark(e: Event) {
 </script>
 
 <style scoped>
-.maker-console {
+.maker-sidebar {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100%;
-  min-height: 0;
-  color: #f8f4d8;
-  background: #091c2a;
-  border: 2px solid #759c91;
-  border-radius: 1rem;
-  overflow: hidden;
-  font:
-    700 0.78rem system-ui,
-    sans-serif;
-}
-.maker-topbar,
-.maker-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.5rem 0.7rem;
-  background: #142d3e;
-}
-.maker-title {
-  display: grid;
-  gap: 0.1rem;
+  grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
-}
-.maker-title strong {
-  font-size: clamp(0.95rem, 1.65vw, 1.5rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.maker-title small,
-.maker-kicker {
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: #a5cec7;
-}
-.maker-actions,
-.maker-stage-controls,
-.maker-draft-actions,
-.maker-tabs,
-.maker-touch {
-  display: flex;
-  gap: 0.25rem;
+  min-height: 0;
+  background: #102538;
+  border-right: 2px solid #416a77;
 }
 button {
   font: inherit;
@@ -483,446 +625,225 @@ button:disabled {
   opacity: 0.35;
   cursor: default;
 }
-button:focus-visible,
-canvas:focus-visible,
-input:focus-visible,
-select:focus-visible {
+:is(button, input, select):focus-visible {
   outline: 3px solid #fff1a8;
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
-.maker-action,
-.maker-stage-controls button,
-.maker-draft-actions button,
-.maker-share-field button,
-.maker-play-result > button {
-  background: #25495c;
-  border: 1px solid #69949f;
-  border-radius: 0.45rem;
-  color: #fff7df;
-  padding: 0.42rem 0.55rem;
-  white-space: nowrap;
-}
-.maker-action--play {
-  background: #e5ad59;
-  color: #152a35;
-  border-color: #ffeab1;
-}
-.maker-workspace {
+.maker-tabs {
   display: grid;
-  grid-template-columns: clamp(10rem, 19%, 16rem) minmax(0, 1fr);
-  min-width: 0;
-  min-height: 0;
-}
-.maker-sidebar {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-width: 0;
-  min-height: 0;
-  background: #102538;
-  border-right: 2px solid #416a77;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .maker-tabs button {
   min-width: 0;
-  flex: 1;
-  padding: 0.5rem 0.15rem;
-  background: #1b3446;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.1rem;
+  font-size: 0.65rem;
   color: #b9d3d0;
+  background: #1b3446;
   border-bottom: 2px solid transparent;
-  font-size: 0.67rem;
 }
 .maker-tabs button[aria-pressed='true'] {
-  background: #254c5b;
   color: #fff2be;
+  background: #254c5b;
   border-bottom-color: #ffd78a;
 }
-.maker-tools,
-.maker-library,
-.maker-reviews,
-.maker-settings {
+.maker-sidebar > div:not(.maker-tabs) {
   min-height: 0;
   overflow: auto;
   padding: 0.6rem;
 }
-.maker-groups {
+.maker-library,
+.maker-settings,
+.maker-reviews,
+.maker-check-panel {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
+  align-content: start;
+  gap: 0.6rem;
 }
-.maker-groups button {
-  display: grid;
-  place-items: center;
-  gap: 0.1rem;
-  padding: 0.35rem 0.1rem;
-  background: #1e3c4b;
-  color: #e6f4e8;
-  border-radius: 0.45rem;
-  border: 1px solid #365d66;
-}
-.maker-groups button span {
-  font-size: 1.4rem;
-}
-.maker-groups button small {
-  font-size: 0.57rem;
-}
-.maker-groups button[aria-pressed='true'] {
-  border-color: #ffd078;
-  background: #466056;
-}
-.maker-tool-head {
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  color: #e9d4a0;
-  margin: 0.65rem 0 0.4rem;
-}
-.maker-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.maker-switch,
+.maker-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
 }
+.maker-switch {
+  margin-bottom: 0.45rem;
+}
+.maker-switch button,
+.maker-row button,
+.maker-finding button,
+.maker-review-refresh {
+  flex: 1;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.7rem;
+  color: #fff7df;
+  background: #25495c;
+  border: 1px solid #69949f;
+  border-radius: 0.45rem;
+}
+.maker-switch button[aria-pressed='true'] {
+  color: #152a35;
+  background: #e5ad59;
+  border-color: #ffeab1;
+}
+.maker-groups,
+.maker-tiles,
+.maker-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+  gap: 0.3rem;
+}
+.maker-tiles {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #365d66;
+}
+.maker-groups button,
 .maker-tile {
   display: grid;
-  justify-items: center;
+  place-items: center;
+  align-content: center;
   gap: 0.1rem;
-  min-height: 3.4rem;
-  padding: 0.28rem 0.15rem;
-  background: #203d4d;
-  color: #e7f1e6;
-  border: 1px solid #396071;
-  border-radius: 0.45rem;
   min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.25rem 0.1rem;
+  font-size: 0.65rem;
+  line-height: 1.15;
+  text-align: center;
+  color: #e6f4e8;
+  background: #1e3c4b;
+  border: 1px solid #365d66;
+  border-radius: 0.45rem;
 }
+.maker-groups small {
+  font-size: 0.62rem;
+}
+.maker-groups span,
+.maker-glyph {
+  font-size: 1.25rem;
+}
+.maker-groups button[aria-pressed='true'],
 .maker-tile[aria-pressed='true'] {
   background: #5c6041;
   border-color: #ffd684;
   box-shadow: inset 0 0 0 1px #ffdf91;
 }
-.maker-glyph {
-  font-size: 1.5rem;
-  line-height: 1.4;
+.maker-head {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #e9d4a0;
 }
-.maker-tile-name {
-  font-size: 0.6rem;
-  line-height: 1.1;
-  text-align: center;
-}
-.maker-library {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
+.maker-help {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #c3dfda;
 }
 .maker-draft {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.3rem;
   padding: 0.5rem;
-  border-radius: 0.55rem;
-  background: #244253;
-}
-.maker-draft strong {
   overflow-wrap: anywhere;
+  background: #244253;
+  border-radius: 0.55rem;
 }
-.maker-draft small,
-.maker-help {
-  font-size: 0.67rem;
+.maker-draft small {
+  font-size: 0.68rem;
   color: #b7d8d4;
-  line-height: 1.45;
 }
-.maker-draft-actions button {
-  font-size: 0.65rem;
-  flex: 1;
+.maker-starters {
+  grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
 }
-.maker-settings {
+.maker-starters button {
   display: grid;
-  align-content: start;
-  gap: 0.7rem;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3rem;
+  font-size: 0.68rem;
+  color: #faf0d0;
+  background: #214457;
+  border: 1px solid #4b8496;
+  border-radius: 0.55rem;
+}
+.maker-settings label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: #dfd49d;
+}
+.maker-settings input,
+.maker-settings select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem;
+  padding: 0.35rem;
+  color: #162c38;
+  background: #eaf2e4;
+  border: 1px solid #9db9b2;
+  border-radius: 0.35rem;
+}
+.maker-settings .maker-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.8rem;
+}
+.maker-settings .maker-check input {
+  flex: none;
+  width: 1.2rem;
+  min-height: 1.2rem;
 }
 .maker-size-settings {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  margin: 0.6rem 0;
 }
-.maker-starters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  margin: 0.4rem 0;
-}
-.maker-starters button {
-  display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-  min-width: 0;
-  padding: 0.5rem 0.25rem;
-  background: #214457;
-  color: #faf0d0;
-  border: 1px solid #4b8496;
-  border-radius: 0.55rem;
-}
-.maker-starter-icon {
-  font-size: 1.5rem;
-}
-.maker-starters strong {
-  font-size: 0.62rem;
-}
-.maker-starters small {
-  font-size: 0.58rem;
-  color: #b7d5d9;
-  line-height: 1.2;
-}
-.maker-settings label {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.68rem;
-  color: #dfd49d;
-}
-.maker-settings input,
-.maker-settings select,
-.maker-share-field input {
-  min-width: 0;
-  width: 100%;
-  background: #eaf2e4;
-  color: #162c38;
-  border-radius: 0.35rem;
-  border: 1px solid #9db9b2;
-  padding: 0.35rem;
-}
-.maker-settings .maker-check {
-  display: flex;
-  align-items: center;
-}
-.maker-check input {
-  width: auto;
-}
-.maker-stage {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  min-width: 0;
-  min-height: 0;
-  background: #0b1a25;
-}
-.maker-stage-top,
-.maker-stage-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.3rem 0.55rem;
-  background: #152a38;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
-}
-.maker-stage-controls {
-  align-items: center;
-}
-.maker-stage-controls button {
-  font-size: 0.64rem;
-  padding: 0.25rem 0.4rem;
-}
-.maker-grid-scroll {
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-  background-position: center;
-  background-size: cover;
-}
-.maker-grid {
-  display: block;
-  max-width: none;
-  touch-action: none;
-  cursor: crosshair;
-}
-.maker-play-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  background: #111925;
-  overflow: hidden;
-}
-.maker-play-stage canvas {
-  display: block;
-  width: min(100%, calc((100cqh - 2rem) * 480 / 270));
-  max-height: 100%;
-  aspect-ratio: 16/9;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-.maker-play-result {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.6rem;
-  background: #0a1a27e8;
-  text-align: center;
-  padding: 1rem;
-}
-.maker-play-result strong {
-  font-size: clamp(1.2rem, 3vw, 2.3rem);
-  color: #ffe49c;
-}
-.maker-play-result p {
+.maker-good {
   margin: 0;
+  color: #b8f0c4;
 }
-.maker-play-result small {
-  color: #c5d8d4;
-}
-.maker-stars button {
-  background: none;
-  border: 0;
-  color: #ffe08b;
-  font-size: 2.5rem;
-  padding: 0 0.1rem;
-}
-.maker-touch {
-  justify-content: center;
-  background: #193548;
-  padding: 0.25rem;
-  touch-action: none;
-}
-.maker-touch button {
-  flex: 1;
-  max-width: 6rem;
-  border-radius: 0.35rem;
-  background: #345c6b;
-  border: 1px solid #80abb2;
-  color: #fff0ba;
-  padding: 0.4rem;
-  font-size: 0.68rem;
-  touch-action: none;
-  user-select: none;
-}
-.maker-footer {
-  min-height: 2.7rem;
-}
-.maker-state {
-  max-width: 38%;
-  font-size: 0.65rem;
-  line-height: 1.3;
-  color: #f9dca0;
-}
-.maker-share-field {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-width: 0;
-  flex: 1;
-}
-.maker-share-field label {
-  white-space: nowrap;
-  font-size: 0.59rem;
-}
-.maker-share-field input {
-  flex: 1;
-  font-size: 0.65rem;
-  padding: 0.3rem;
-}
-.maker-share-field button {
-  font-size: 0.64rem;
-  padding: 0.3rem 0.5rem;
-}
-@media (max-width: 760px) {
-  .maker-console {
-    font-size: 0.69rem;
-  }
-  .maker-topbar {
-    padding: 0.3rem;
-    flex-wrap: wrap;
-  }
-  .maker-title {
-    flex: 1;
-  }
-  .maker-actions {
-    width: 100%;
-    justify-content: space-around;
-  }
-  .maker-action {
-    flex: 1;
-    padding: 0.34rem 0.2rem;
-  }
-  .maker-actions .maker-action span {
-    display: none;
-  }
-  .maker-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(7.5rem, 35%);
-  }
-  .maker-stage {
-    grid-row: 1;
-  }
-  .maker-sidebar {
-    grid-row: 2;
-    border-right: 0;
-    border-top: 2px solid #416a77;
-  }
-  .maker-groups {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .maker-groups button {
-    padding: 0.15rem;
-  }
-  .maker-groups button small {
-    font-size: 0.52rem;
-  }
-  .maker-tiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .maker-tile {
-    min-height: 2.6rem;
-  }
-  .maker-tile-name {
-    font-size: 0.53rem;
-  }
-  .maker-stage-bottom {
-    display: none;
-  }
-  .maker-footer {
-    padding: 0.25rem;
-    flex-wrap: wrap;
-  }
-  .maker-state {
-    max-width: 100%;
-    width: 100%;
-  }
-  .maker-share-field label {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
-}
-.maker-reviews {
+.maker-finding {
   display: grid;
-  align-content: start;
-  gap: 0.55rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem;
+  background: #244253;
+  border-left: 4px solid #8fd0dd;
+  border-radius: 0.45rem;
+}
+.maker-finding[data-weight='stop'] {
+  border-left-color: #ff8471;
+}
+.maker-finding[data-weight='warn'] {
+  border-left-color: #ffd078;
+}
+.maker-finding p {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 .maker-review-summary {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
+  margin: 0;
   font-size: 1.4rem;
   color: #ffe199;
 }
 .maker-review-summary small {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   color: #bcdbd6;
-}
-.maker-review-refresh {
-  background: #25495c;
-  border: 1px solid #69949f;
-  border-radius: 0.4rem;
-  padding: 0.35rem;
-  color: #fff7df;
 }
 .maker-review {
   padding: 0.5rem;
+  overflow-wrap: anywhere;
   background: #244253;
   border-radius: 0.5rem;
-  overflow-wrap: anywhere;
 }
 .maker-review div {
   display: flex;
@@ -934,9 +855,27 @@ select:focus-visible {
 }
 .maker-review p {
   margin: 0.25rem 0 0;
-  font-size: 0.73rem;
-  line-height: 1.4;
+  font-size: 0.75rem;
   font-weight: 400;
+  line-height: 1.4;
   white-space: pre-wrap;
+}
+@media (max-width: 760px) {
+  .maker-sidebar {
+    border-top: 2px solid #416a77;
+    border-right: 0;
+  }
+  .maker-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .maker-tabs button {
+    display: grid;
+    place-items: center;
+    font-size: 0.8rem;
+    line-height: 1.1;
+  }
+  .maker-tabs span {
+    font-size: 0.55rem;
+  }
 }
 </style>

@@ -1,15 +1,31 @@
 import { GIANT_FOES, parseStage, type StageDef } from './savePlumberLevels'
+import {
+  gadgetBox,
+  gadgetDef,
+  MAKER_GADGET_LIMIT,
+  MAKER_RULES,
+  readGadgets,
+  readRules,
+  type MakerGadget,
+  type MakerRule,
+} from './savePlumberMakerCatalog'
 
-export const MAKER_VERSION = 1
+/**
+ * Version 2 adds gadgets, rules and courses wider than 96 tiles. A course
+ * that uses none of them is still written as version 1, so the links, reviews
+ * and best times it already has keep pointing at it.
+ */
+export const MAKER_VERSION = 2
 export const MAKER_ROWS = 24
 export const MAKER_MIN_ROWS = 16
 export const MAKER_MAX_ROWS = 48
 export const MAKER_MIN_COLS = 32
-export const MAKER_MAX_COLS = 96
+export const MAKER_MAX_COLS = 240
+const MAKER_V1_COLS = 96
 export const MAKER_SAVE_KEY = 'kr:save-plumber:maker:v1'
 
 export type MakerLevel = {
-  v: 1
+  v: 1 | 2
   title: string
   author: string
   theme: number
@@ -17,6 +33,8 @@ export type MakerLevel = {
   snow?: true
   space?: true
   autoScroll?: NonNullable<StageDef['autoScroll']>
+  rules?: MakerRule[]
+  gadgets?: MakerGadget[]
   rows: string[]
 }
 
@@ -53,7 +71,7 @@ export const MAKER_GROUPS: MakerGroup[] = [
     ],
   },
   {
-    name: 'Gadgets',
+    name: 'Machines',
     icon: '⚙',
     tiles: [
       { key: 'v', icon: '♧', label: 'Valve switch' },
@@ -252,12 +270,17 @@ function textField(value: unknown, max: number, fallback: string): string {
   )
 }
 
-/** Validation is shared by local drafts and link imports, never trust URL or storage JSON. */
-export function validateMakerLevel(input: unknown): MakerLevel {
+/**
+ * Read an untrusted course: right size, known tiles, one start and one finish,
+ * gadgets within their limits. Drafts and edits need this much, so a course
+ * can be left half built; validateMakerLevel adds what playing it needs.
+ */
+export function readMakerLevel(input: unknown): MakerLevel {
   if (!input || typeof input !== 'object')
     throw new Error('Not a Save the Plumber level')
   const value = input as Record<string, unknown>
-  if (value.v !== MAKER_VERSION) throw new Error('Unsupported level version')
+  if (value.v !== 1 && value.v !== MAKER_VERSION)
+    throw new Error('Unsupported level version')
   if (
     !Array.isArray(value.rows) ||
     value.rows.length < MAKER_MIN_ROWS ||
@@ -268,7 +291,7 @@ export function validateMakerLevel(input: unknown): MakerLevel {
   const rows = value.rows as string[]
   const width = rows[0]?.length ?? 0
   if (width < MAKER_MIN_COLS || width > MAKER_MAX_COLS)
-    throw new Error('Course width must be 32 to 96 tiles')
+    throw new Error('Course width must be 32 to 240 tiles')
   if (
     rows.some(
       (row) =>
@@ -313,8 +336,10 @@ export function validateMakerLevel(input: unknown): MakerLevel {
       throw new Error('Auto-scroll speed must be 0.25 to 2.5')
     autoScroll = { from, to, speed }
   }
-  const result: MakerLevel = {
-    v: 1,
+  const gadgets = readGadgets(value.gadgets, { cols: width, rows: rows.length })
+  const rules = readRules(value.rules)
+  return {
+    v: gadgets.length || rules.length || width > MAKER_V1_COLS ? 2 : 1,
     title: textField(value.title, 64, 'Untitled Course'),
     author: textField(value.author, 32, 'Guest Builder'),
     theme: value.theme as number,
@@ -322,8 +347,20 @@ export function validateMakerLevel(input: unknown): MakerLevel {
     ...(value.snow === true ? { snow: true as const } : {}),
     ...(value.space === true ? { space: true as const } : {}),
     ...(autoScroll ? { autoScroll } : {}),
+    ...(rules.length ? { rules } : {}),
+    ...(gadgets.length ? { gadgets } : {}),
     rows: rows.slice(),
   }
+}
+
+/** A course that can be played, shared or hosted. Never trust URL or storage JSON. */
+export function validateMakerLevel(input: unknown): MakerLevel {
+  const result = readMakerLevel(input)
+  const kinds = new Set(result.gadgets?.map((gadget) => gadget.kind))
+  if (kinds.has('tap') !== kinds.has('pearl'))
+    throw new Error('Wildwater needs both a tap and a Pearl')
+  if ((kinds.has('step') || kinds.has('well')) && !kinds.has('tap'))
+    throw new Error('Wildwater steps and wells need a Wildwater tap')
   try {
     parseStage(toMakerStage(result))
   } catch (error) {
@@ -334,14 +371,26 @@ export function validateMakerLevel(input: unknown): MakerLevel {
       throw new Error('Pair every pipe entrance with a return', {
         cause: error,
       })
+    if (
+      error instanceof Error &&
+      error.message.endsWith(': pipe link to no pipe')
+    )
+      throw new Error(
+        'A pipe link must run from an entrance pipe’s top to a return pipe’s top, once for each pipe',
+        { cause: error },
+      )
     throw error
   }
   return result
 }
 
+/**
+ * The course as the game's own stage. Its code carries the world and nothing
+ * else, so no campaign course's special cases wake up inside it.
+ */
 export function toMakerStage(level: MakerLevel): StageDef {
-  return {
-    code: String(level.theme) + '-1',
+  const def: StageDef = {
+    code: `${level.theme}-maker`,
     name: level.title,
     rows: level.rows,
     dark: level.dark,
@@ -349,6 +398,26 @@ export function toMakerStage(level: MakerLevel): StageDef {
     space: level.space === true,
     ...(level.autoScroll ? { autoScroll: { ...level.autoScroll } } : {}),
   }
+  for (const rule of level.rules ?? [])
+    Object.assign(def, MAKER_RULES[rule].apply)
+  for (const gadget of level.gadgets ?? [])
+    gadgetDef(gadget.kind).build(def, gadgetBox(gadget))
+  return def
+}
+
+const shiftGadget = (gadget: MakerGadget, dx: number, dy: number) => ({
+  ...gadget,
+  x: gadget.x + dx,
+  y: gadget.y + dy,
+  x2: gadget.x2 + dx,
+  y2: gadget.y2 + dy,
+})
+
+/** Full-height gadgets follow the course's height instead of moving with it. */
+function refitColumns(gadget: MakerGadget, rows: number): MakerGadget {
+  return gadgetDef(gadget.kind).shape === 'columns'
+    ? { ...gadget, y: 0, y2: rows - 1 }
+    : gadget
 }
 
 /** Extend east or skyward, keeping the ground and all existing geometry anchored. */
@@ -357,9 +426,9 @@ export function resizeMakerLevel(
   cols: number,
   rows: number,
 ): MakerLevel {
-  const source = validateMakerLevel(level)
+  const source = readMakerLevel(level)
   if (!Number.isInteger(cols) || cols < MAKER_MIN_COLS || cols > MAKER_MAX_COLS)
-    throw new Error('Course width must be 32 to 96 tiles')
+    throw new Error('Course width must be 32 to 240 tiles')
   if (!Number.isInteger(rows) || rows < MAKER_MIN_ROWS || rows > MAKER_MAX_ROWS)
     throw new Error('Course height must be 16 to 48 tiles')
   const oldCols = source.rows[0]!.length
@@ -386,11 +455,24 @@ export function resizeMakerLevel(
       ...Array.from({ length: rows - oldRows }, () => '.'.repeat(cols)),
     )
   else if (rows < oldRows) resized.splice(0, oldRows - rows)
-  return validateMakerLevel({ ...source, rows: resized })
+  const gadgets = source.gadgets?.map((gadget) =>
+    refitColumns(shiftGadget(gadget, 0, rows - oldRows), rows),
+  )
+  if (gadgets?.some((g) => Math.max(g.x, g.x2) >= cols))
+    throw new Error('Move gadgets off the right edge before reducing width')
+  if (gadgets?.some((g) => Math.min(g.y, g.y2) < 0))
+    throw new Error('Move gadgets off the top before reducing height')
+  return readMakerLevel({ ...source, rows: resized, gadgets })
 }
 
 export type MakerRect = { x1: number; y1: number; x2: number; y2: number }
-export type MakerStamp = { rows: string[]; width: number; height: number }
+/** Copied tiles. A space is a cell outside the selection, which stamps nothing. */
+export type MakerStamp = {
+  rows: string[]
+  width: number
+  height: number
+  gadgets?: MakerGadget[]
+}
 export type MakerTemplate =
   | 'harbor'
   | 'snowfield'
@@ -411,12 +493,100 @@ function regionBounds(rect: MakerRect) {
 function modifyMakerLevel(
   level: MakerLevel,
   paint: (grid: string[][]) => void,
+  gadgets = level.gadgets,
 ): MakerLevel {
   const grid = level.rows.map((row) => row.split(''))
   paint(grid)
   const rows = grid.map((row) => row.join(''))
-  if (rows.every((row, y) => row === level.rows[y])) return level
-  return validateMakerLevel({ ...level, rows })
+  if (
+    gadgets === level.gadgets &&
+    rows.every((row, y) => row === level.rows[y])
+  )
+    return level
+  return readMakerLevel({ ...level, rows, gadgets })
+}
+
+/** The box round several selected regions. */
+export function makerBounds(areas: readonly MakerRect[]) {
+  const boxes = areas.map(regionBounds)
+  return {
+    left: Math.min(...boxes.map((b) => b.left)),
+    right: Math.max(...boxes.map((b) => b.right)),
+    top: Math.min(...boxes.map((b) => b.top)),
+    bottom: Math.max(...boxes.map((b) => b.bottom)),
+  }
+}
+
+export function inMakerAreas(
+  areas: readonly MakerRect[],
+  x: number,
+  y: number,
+): boolean {
+  return areas.some((area) => {
+    const box = regionBounds(area)
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+  })
+}
+
+const gadgetInAreas = (areas: readonly MakerRect[], gadget: MakerGadget) =>
+  gadgetDef(gadget.kind).shape !== 'columns' &&
+  inMakerAreas(areas, gadget.x, gadget.y) &&
+  inMakerAreas(areas, gadget.x2, gadget.y2)
+
+/** Empty the selected cells and take their gadgets; start and finish stay. */
+export function makerErase(
+  level: MakerLevel,
+  areas: readonly MakerRect[],
+): MakerLevel {
+  const left = level.gadgets?.filter((gadget) => !gadgetInAreas(areas, gadget))
+  return modifyMakerLevel(
+    level,
+    (grid) =>
+      grid.forEach((row, y) =>
+        row.forEach((tile, x) => {
+          if (tile !== '@' && tile !== 'G' && inMakerAreas(areas, x, y))
+            row[x] = '.'
+        }),
+      ),
+    left?.length === level.gadgets?.length ? level.gadgets : left,
+  )
+}
+
+/** Pick the selection up and set it down `dx`, `dy` tiles away, in one edit. */
+export function makerMove(
+  level: MakerLevel,
+  areas: readonly MakerRect[],
+  dx: number,
+  dy: number,
+): MakerLevel {
+  if (!dx && !dy) return level
+  const box = makerBounds(areas)
+  const cols = level.rows[0]!.length
+  if (
+    box.left + dx < 0 ||
+    box.top + dy < 0 ||
+    box.right + dx >= cols ||
+    box.bottom + dy >= level.rows.length
+  )
+    throw new Error('The selection would leave the course')
+  return modifyMakerLevel(
+    level,
+    (grid) => {
+      const held: [number, number, string][] = []
+      grid.forEach((row, y) =>
+        row.forEach((tile, x) => {
+          if (!inMakerAreas(areas, x, y)) return
+          held.push([x, y, tile])
+          row[x] = '.'
+        }),
+      )
+      for (const [x, y, tile] of held)
+        if (tile !== '.') grid[y + dy]![x + dx] = tile
+    },
+    level.gadgets?.map((gadget) =>
+      gadgetInAreas(areas, gadget) ? shiftGadget(gadget, dx, dy) : gadget,
+    ),
+  )
 }
 
 export function makerRectangle(
@@ -479,8 +649,15 @@ export function makerFloodFill(
   })
 }
 
-export function makerCopy(level: MakerLevel, area: MakerRect): MakerStamp {
-  const { left, right, top, bottom } = regionBounds(area)
+export function makerCopy(
+  level: MakerLevel,
+  area: MakerRect | readonly MakerRect[],
+): MakerStamp {
+  const areas = Array.isArray(area)
+    ? (area as MakerRect[])
+    : [area as MakerRect]
+  if (!areas.length) throw new Error('Select a region first')
+  const { left, right, top, bottom } = makerBounds(areas)
   if (
     left < 0 ||
     top < 0 ||
@@ -488,36 +665,60 @@ export function makerCopy(level: MakerLevel, area: MakerRect): MakerStamp {
     bottom >= level.rows.length
   )
     throw new Error('Selection must stay within the course')
+  const gadgets = level.gadgets
+    ?.filter((gadget) => gadgetInAreas(areas, gadget))
+    .map((gadget) => shiftGadget(gadget, -left, -top))
   return {
     rows: level.rows
       .slice(top, bottom + 1)
-      .map((row) => row.slice(left, right + 1)),
+      .map((row, y) =>
+        [...row.slice(left, right + 1)]
+          .map((tile, x) =>
+            inMakerAreas(areas, left + x, top + y) ? tile : ' ',
+          )
+          .join(''),
+      ),
     width: right - left + 1,
     height: bottom - top + 1,
+    ...(gadgets?.length ? { gadgets } : {}),
   }
 }
 
+const MIRRORED: Record<string, string> = {
+  '/': '\\',
+  '\\': '/',
+  '<': '>',
+  '>': '<',
+}
+/** Settings that point a way: mirroring turns them round. */
+const MIRRORED_SETTINGS = ['push', 'dir', 'down', 'direction', 'squirt']
+
 export function makerMirrorStamp(stamp: MakerStamp): MakerStamp {
-  const mirroredTile = (tile: string) => {
-    switch (tile) {
-      case '/':
-        return '\\'
-      case '\\':
-        return '/'
-      case '<':
-        return '>'
-      case '>':
-        return '<'
-      default:
-        return tile
+  const last = stamp.width - 1
+  const gadgets = stamp.gadgets?.map((gadget) => {
+    const def = gadgetDef(gadget.kind)
+    const line = def.shape === 'line'
+    const set = { ...gadget.set }
+    for (const field of def.fields ?? [])
+      if (MIRRORED_SETTINGS.includes(field.key))
+        set[field.key] = -(set[field.key] ?? field.start)
+    return {
+      ...gadget,
+      x: last - (line ? gadget.x : gadget.x2),
+      x2: last - (line ? gadget.x2 : gadget.x),
+      ...(Object.keys(set).length ? { set } : {}),
     }
-  }
+  })
   return {
     width: stamp.width,
     height: stamp.height,
     rows: stamp.rows.map((row) =>
-      [...row].reverse().map(mirroredTile).join(''),
+      [...row]
+        .reverse()
+        .map((tile) => MIRRORED[tile] ?? tile)
+        .join(''),
     ),
+    ...(gadgets?.length ? { gadgets } : {}),
   }
 }
 
@@ -543,11 +744,12 @@ export function makerPaste(
     stamp.rows.some(
       (row) =>
         row.length !== stamp.width ||
-        [...row].some((ch) => !MAKER_TILES.has(ch)),
+        [...row].some((ch) => ch !== ' ' && !MAKER_TILES.has(ch)),
     )
   )
     throw new Error('Copied region does not fit the course')
-  return modifyMakerLevel(level, (grid) => {
+  const gadgets = stamp.gadgets?.map((gadget) => shiftGadget(gadget, x, y))
+  const paint = (grid: string[][]) => {
     const movesStart = stamp.rows.some((row) => row.includes('@'))
     const movesGoal = stamp.rows.some((row) => row.includes('G'))
     if (movesStart || movesGoal)
@@ -558,10 +760,138 @@ export function makerPaste(
     for (let dy = 0; dy < stamp.height; dy++)
       for (let dx = 0; dx < stamp.width; dx++) {
         const tile = stamp.rows[dy]![dx]!
-        if (transparent && tile === '.') continue
+        if (tile === ' ' || (transparent && tile === '.')) continue
         grid[y + dy]![x + dx] = tile
       }
-  })
+  }
+  return modifyMakerLevel(
+    level,
+    paint,
+    gadgets ? [...(level.gadgets ?? []), ...gadgets] : level.gadgets,
+  )
+}
+
+export function makerPlaceGadget(
+  level: MakerLevel,
+  gadget: MakerGadget,
+): MakerLevel {
+  const gadgets = level.gadgets ?? []
+  if (gadgets.length >= MAKER_GADGET_LIMIT)
+    throw new Error(`A course holds up to ${MAKER_GADGET_LIMIT} gadgets`)
+  return readMakerLevel({ ...level, gadgets: [...gadgets, gadget] })
+}
+
+export function makerChangeGadget(
+  level: MakerLevel,
+  index: number,
+  next: MakerGadget | null,
+): MakerLevel {
+  const gadgets = [...(level.gadgets ?? [])]
+  if (!gadgets[index]) throw new Error('That gadget is gone')
+  if (next) gadgets[index] = next
+  else gadgets.splice(index, 1)
+  return readMakerLevel({ ...level, gadgets })
+}
+
+export type MakerRoom = 'small' | 'wide' | 'tall'
+/** Rows kept between a new room and the bottom of the course: a view and a jump. */
+const ROOM_CLEARANCE = 23
+const ROOM_SIZES: Record<MakerRoom, { w: number; h: number }> = {
+  small: { w: 28, h: 12 },
+  wide: { w: 44, h: 12 },
+  tall: { w: 28, h: 19 },
+}
+
+/**
+ * Add a sub-area: a sealed room in free sky, with a pipe at `at` that leads
+ * into it and back. The course grows upward, then to the right, when there is
+ * no free space.
+ */
+export function makerAddRoom(
+  level: MakerLevel,
+  size: MakerRoom,
+  at: { x: number; y: number },
+): { level: MakerLevel; room: MakerRect; shift: number } {
+  const { w, h } = ROOM_SIZES[size]
+  let source = readMakerLevel(level)
+  const cols = () => source.rows[0]!.length
+  /** Free sky the main road's view never shows, unless `anywhere`. */
+  const find = (anywhere = false) => {
+    const lowest = anywhere ? 0 : ROOM_CLEARANCE
+    for (let top = 0; top + h + lowest <= source.rows.length; top++)
+      for (let left = 0; left + w <= cols(); left++)
+        if (
+          source.rows
+            .slice(top, top + h + 1)
+            .every((row) => /^\.*$/.test(row.slice(left, left + w))) &&
+          !(
+            at.x + 1 >= left &&
+            at.x <= left + w &&
+            at.y + shift + 1 >= top &&
+            at.y + shift <= top + h + 6
+          )
+        )
+          return { left, top }
+    return null
+  }
+  let shift = 0
+  let spot = find()
+  if (!spot && source.rows.length < MAKER_MAX_ROWS) {
+    const rows = Math.min(
+      MAKER_MAX_ROWS,
+      Math.max(source.rows.length + h + 1, h + ROOM_CLEARANCE),
+    )
+    shift = rows - source.rows.length
+    source = resizeMakerLevel(source, cols(), rows)
+    spot = find()
+  }
+  spot ??= find(true)
+  if (!spot && cols() + w + 2 <= MAKER_MAX_COLS) {
+    const from = cols()
+    source = resizeMakerLevel(source, from + w + 2, source.rows.length)
+    source = {
+      ...source,
+      rows: source.rows.map((row) =>
+        row.slice(0, from).padEnd(row.length, '.'),
+      ),
+    }
+    spot = { left: from + 1, top: 1 }
+  }
+  if (!spot) throw new Error('No room left for a sub-area in this course')
+  const { left, top } = spot
+  const door = { x: at.x, y: at.y + shift }
+  const back = { x: left + 3, y: top + h - 3 }
+  if (
+    door.x < 0 ||
+    door.x >= cols() ||
+    door.y < 2 ||
+    door.y + 1 >= source.rows.length
+  )
+    throw new Error('Leave two tiles of room for the entrance pipe')
+  const next = modifyMakerLevel(
+    source,
+    (grid) => {
+      for (let y = top; y < top + h; y++)
+        for (let x = left; x < left + w; x++)
+          grid[y]![x] =
+            y === top || y === top + h - 1 || x === left || x === left + w - 1
+              ? 'B'
+              : '.'
+      for (let y = 0; y < 2; y++) {
+        grid[back.y + y]![back.x] = 'E'
+        grid[door.y + y]![door.x] = 'D'
+      }
+    },
+    [
+      ...(source.gadgets ?? []),
+      { kind: 'pipe', x: door.x, y: door.y, x2: back.x, y2: back.y },
+    ],
+  )
+  return {
+    level: next,
+    room: { x1: left, y1: top, x2: left + w - 1, y2: top + h - 1 },
+    shift,
+  }
 }
 
 export function makerTemplate(template: MakerTemplate): MakerLevel {
@@ -701,37 +1031,112 @@ export function makerTemplate(template: MakerTemplate): MakerLevel {
   })
 }
 
-/** Compact, portable, versioned URL payload. Every import is validated on decoding. */
-export function encodeMakerLevel(level: MakerLevel): string {
-  const json = JSON.stringify(validateMakerLevel(level))
-  const bytes = new TextEncoder().encode(json)
+/** Longest code a link carries; a bigger course is saved to an account instead. */
+export const MAKER_LINK_MAX = 12000
+/** Longest code the server takes: any course the maker can hold fits. */
+export const MAKER_CODE_MAX = 60000
+
+const RUN_BASE = 0x4e00
+const RUN_MAX = 2048
+
+/** Runs of equal tiles: the tile, then the count as one character. */
+function packRows(rows: readonly string[]): string {
+  const tiles = rows.join('')
+  let packed = ''
+  for (let i = 0; i < tiles.length;) {
+    let end = i + 1
+    while (end < tiles.length && tiles[end] === tiles[i] && end - i < RUN_MAX)
+      end++
+    const run = end - i
+    packed +=
+      run < 5
+        ? tiles[i]!.repeat(run)
+        : tiles[i]! + String.fromCharCode(RUN_BASE + run)
+    i = end
+  }
+  return packed
+}
+
+function unpackRows(width: unknown, packed: unknown): string[] {
+  if (
+    typeof packed !== 'string' ||
+    typeof width !== 'number' ||
+    !Number.isInteger(width) ||
+    width < MAKER_MIN_COLS ||
+    width > MAKER_MAX_COLS
+  )
+    throw new Error('Unreadable course tiles')
+  let tiles = ''
+  for (let i = 0; i < packed.length; i++) {
+    const run = packed.charCodeAt(i + 1) - RUN_BASE
+    if (run >= 5 && run <= RUN_MAX) {
+      tiles += packed[i]!.repeat(run)
+      i++
+    } else tiles += packed[i]
+    if (tiles.length > width * MAKER_MAX_ROWS)
+      throw new Error('Unreadable course tiles')
+  }
+  if (!tiles || tiles.length % width) throw new Error('Unreadable course tiles')
+  return Array.from({ length: tiles.length / width }, (_, y) =>
+    tiles.slice(y * width, (y + 1) * width),
+  )
+}
+
+function toBase64Url(text: string): string {
   let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
+  for (const byte of new TextEncoder().encode(text))
+    binary += String.fromCharCode(byte)
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
+function fromBase64Url(code: string): string {
+  const binary = atob(
+    code.replace(/-/g, '+').replace(/_/g, '/') +
+      '='.repeat((4 - (code.length % 4)) % 4),
+  )
+  return new TextDecoder().decode(
+    Uint8Array.from(binary, (letter) => letter.charCodeAt(0)),
+  )
+}
+
+/**
+ * Compact, portable, versioned payload. Codes starting with `~` hold packed
+ * tiles; the older plain ones still open. Every import is validated.
+ */
+export function encodeMakerLevel(level: MakerLevel): string {
+  const { rows, ...rest } = validateMakerLevel(level)
+  return (
+    '~' +
+    toBase64Url(
+      JSON.stringify({ ...rest, w: rows[0]!.length, t: packRows(rows) }),
+    )
+  )
+}
+
 export function decodeMakerLevel(code: string): MakerLevel {
-  if (!/^[A-Za-z0-9_-]{1,12000}$/.test(code))
+  if (code.length > MAKER_CODE_MAX || !/^~?[A-Za-z0-9_-]+$/.test(code))
     throw new Error('Invalid or oversized share code')
   try {
-    const binary = atob(
-      code.replace(/-/g, '+').replace(/_/g, '/') +
-        '='.repeat((4 - (code.length % 4)) % 4),
-    )
-    const bytes = Uint8Array.from(binary, (letter) => letter.charCodeAt(0))
-    return validateMakerLevel(JSON.parse(new TextDecoder().decode(bytes)))
+    if (code[0] !== '~')
+      return validateMakerLevel(JSON.parse(fromBase64Url(code)))
+    const packed = JSON.parse(fromBase64Url(code.slice(1)))
+    if (!packed || typeof packed !== 'object')
+      throw new Error('Not a Save the Plumber level')
+    const { w, t, ...rest } = packed as Record<string, unknown>
+    return validateMakerLevel({ ...rest, rows: unpackRows(w, t) })
   } catch (error) {
     throw new Error(
-      error instanceof Error
-        ? 'Cannot open course: ' + error.message
-        : 'Cannot open course',
+      !(error instanceof Error) ||
+        ['SyntaxError', 'InvalidCharacterError'].includes(error.name)
+        ? 'Cannot open course: its link is damaged'
+        : 'Cannot open course: ' + error.message,
       { cause: error },
     )
   }
 }
 
 export function makerId(level: MakerLevel): string {
-  const payload = JSON.stringify(validateMakerLevel(level))
+  const payload = JSON.stringify(readMakerLevel(level))
   let hash = 2166136261
   for (let i = 0; i < payload.length; i++)
     hash = Math.imul(hash ^ payload.charCodeAt(i), 16777619)

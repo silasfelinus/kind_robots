@@ -872,6 +872,9 @@ export type UserWhereInput = {
   ZuzuGamebookSave?: Prisma.XOR<Prisma.ZuzuGamebookSaveNullableScalarRelationFilter, Prisma.ZuzuGamebookSaveWhereInput> | null
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveListRelationFilter
   PlumberCourseTimes?: Prisma.PlumberCourseTimeListRelationFilter
+  PlumberCourses?: Prisma.PlumberCourseListRelationFilter
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayListRelationFilter
+  PlumberCourseReports?: Prisma.PlumberCourseReportListRelationFilter
   SpaceCouchAlienGuide?: Prisma.XOR<Prisma.SpaceCouchAlienGuideNullableScalarRelationFilter, Prisma.SpaceCouchAlienGuideWhereInput> | null
   SpaceCouchVoyageSave?: Prisma.XOR<Prisma.SpaceCouchVoyageSaveNullableScalarRelationFilter, Prisma.SpaceCouchVoyageSaveWhereInput> | null
   SlimeCityMatches?: Prisma.SlimeCityMatchListRelationFilter
@@ -1021,6 +1024,9 @@ export type UserOrderByWithRelationInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveOrderByWithRelationInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveOrderByRelationAggregateInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeOrderByRelationAggregateInput
+  PlumberCourses?: Prisma.PlumberCourseOrderByRelationAggregateInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayOrderByRelationAggregateInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportOrderByRelationAggregateInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideOrderByWithRelationInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveOrderByWithRelationInput
   SlimeCityMatches?: Prisma.SlimeCityMatchOrderByRelationAggregateInput
@@ -1174,6 +1180,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   ZuzuGamebookSave?: Prisma.XOR<Prisma.ZuzuGamebookSaveNullableScalarRelationFilter, Prisma.ZuzuGamebookSaveWhereInput> | null
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveListRelationFilter
   PlumberCourseTimes?: Prisma.PlumberCourseTimeListRelationFilter
+  PlumberCourses?: Prisma.PlumberCourseListRelationFilter
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayListRelationFilter
+  PlumberCourseReports?: Prisma.PlumberCourseReportListRelationFilter
   SpaceCouchAlienGuide?: Prisma.XOR<Prisma.SpaceCouchAlienGuideNullableScalarRelationFilter, Prisma.SpaceCouchAlienGuideWhereInput> | null
   SpaceCouchVoyageSave?: Prisma.XOR<Prisma.SpaceCouchVoyageSaveNullableScalarRelationFilter, Prisma.SpaceCouchVoyageSaveWhereInput> | null
   SlimeCityMatches?: Prisma.SlimeCityMatchListRelationFilter
@@ -1483,6 +1492,9 @@ export type UserCreateInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -1631,6 +1643,9 @@ export type UserUncheckedCreateInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -1778,6 +1793,9 @@ export type UserUpdateInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -1926,6 +1944,9 @@ export type UserUncheckedUpdateInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -2868,6 +2889,48 @@ export type UserUpdateOneWithoutPlumberLevelsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlumberLevelsInput, Prisma.UserUpdateWithoutPlumberLevelsInput>, Prisma.UserUncheckedUpdateWithoutPlumberLevelsInput>
 }
 
+export type UserCreateNestedOneWithoutPlumberCoursesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursesInput, Prisma.UserUncheckedCreateWithoutPlumberCoursesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCoursesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPlumberCoursesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursesInput, Prisma.UserUncheckedCreateWithoutPlumberCoursesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCoursesInput
+  upsert?: Prisma.UserUpsertWithoutPlumberCoursesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlumberCoursesInput, Prisma.UserUpdateWithoutPlumberCoursesInput>, Prisma.UserUncheckedUpdateWithoutPlumberCoursesInput>
+}
+
+export type UserCreateNestedOneWithoutPlumberCoursePlaysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedCreateWithoutPlumberCoursePlaysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCoursePlaysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPlumberCoursePlaysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedCreateWithoutPlumberCoursePlaysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCoursePlaysInput
+  upsert?: Prisma.UserUpsertWithoutPlumberCoursePlaysInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlumberCoursePlaysInput, Prisma.UserUpdateWithoutPlumberCoursePlaysInput>, Prisma.UserUncheckedUpdateWithoutPlumberCoursePlaysInput>
+}
+
+export type UserCreateNestedOneWithoutPlumberCourseReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedCreateWithoutPlumberCourseReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCourseReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPlumberCourseReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedCreateWithoutPlumberCourseReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPlumberCourseReportsInput
+  upsert?: Prisma.UserUpsertWithoutPlumberCourseReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPlumberCourseReportsInput, Prisma.UserUpdateWithoutPlumberCourseReportsInput>, Prisma.UserUncheckedUpdateWithoutPlumberCourseReportsInput>
+}
+
 export type UserCreateNestedOneWithoutReactionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReactionsInput, Prisma.UserUncheckedCreateWithoutReactionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReactionsInput
@@ -3684,6 +3747,9 @@ export type UserCreateWithoutPlumberCourseTimesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -3831,6 +3897,9 @@ export type UserUncheckedCreateWithoutPlumberCourseTimesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -3993,6 +4062,9 @@ export type UserUpdateWithoutPlumberCourseTimesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -4140,6 +4212,9 @@ export type UserUncheckedUpdateWithoutPlumberCourseTimesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -4287,6 +4362,9 @@ export type UserCreateWithoutDailyDreamPresetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -4434,6 +4512,9 @@ export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -4596,6 +4677,9 @@ export type UserUpdateWithoutDailyDreamPresetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -4743,6 +4827,9 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -4889,6 +4976,9 @@ export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -5036,6 +5126,9 @@ export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -5198,6 +5291,9 @@ export type UserUpdateWithoutDailyDreamPresetBatchLinesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -5345,6 +5441,9 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -5490,6 +5589,9 @@ export type UserCreateWithoutArtImagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -5637,6 +5739,9 @@ export type UserUncheckedCreateWithoutArtImagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -5788,6 +5893,9 @@ export type UserCreateWithoutArtImageInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -5935,6 +6043,9 @@ export type UserUncheckedCreateWithoutArtImageInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -6102,6 +6213,9 @@ export type UserUpdateWithoutArtImagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -6249,6 +6363,9 @@ export type UserUncheckedUpdateWithoutArtImagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -6491,6 +6608,9 @@ export type UserCreateWithoutArtCollectionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -6638,6 +6758,9 @@ export type UserUncheckedCreateWithoutArtCollectionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -6800,6 +6923,9 @@ export type UserUpdateWithoutArtCollectionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -6947,6 +7073,9 @@ export type UserUncheckedUpdateWithoutArtCollectionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -7093,6 +7222,9 @@ export type UserCreateWithoutBotsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -7240,6 +7372,9 @@ export type UserUncheckedCreateWithoutBotsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -7402,6 +7537,9 @@ export type UserUpdateWithoutBotsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -7549,6 +7687,9 @@ export type UserUncheckedUpdateWithoutBotsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -7695,6 +7836,9 @@ export type UserCreateWithoutCharactersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -7842,6 +7986,9 @@ export type UserUncheckedCreateWithoutCharactersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -8004,6 +8151,9 @@ export type UserUpdateWithoutCharactersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -8151,6 +8301,9 @@ export type UserUncheckedUpdateWithoutCharactersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -8297,6 +8450,9 @@ export type UserCreateWithoutChatsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -8444,6 +8600,9 @@ export type UserUncheckedCreateWithoutChatsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -8606,6 +8765,9 @@ export type UserUpdateWithoutChatsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -8753,6 +8915,9 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -8899,6 +9064,9 @@ export type UserCreateWithoutDreamsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -9046,6 +9214,9 @@ export type UserUncheckedCreateWithoutDreamsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -9208,6 +9379,9 @@ export type UserUpdateWithoutDreamsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -9355,6 +9529,9 @@ export type UserUncheckedUpdateWithoutDreamsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -9501,6 +9678,9 @@ export type UserCreateWithoutProjectsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -9648,6 +9828,9 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -9810,6 +9993,9 @@ export type UserUpdateWithoutProjectsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -9957,6 +10143,9 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -10103,6 +10292,9 @@ export type UserCreateWithoutFacetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -10250,6 +10442,9 @@ export type UserUncheckedCreateWithoutFacetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -10412,6 +10607,9 @@ export type UserUpdateWithoutFacetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -10559,6 +10757,9 @@ export type UserUncheckedUpdateWithoutFacetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -10705,6 +10906,9 @@ export type UserCreateWithoutLogsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -10852,6 +11056,9 @@ export type UserUncheckedCreateWithoutLogsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -11014,6 +11221,9 @@ export type UserUpdateWithoutLogsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -11161,6 +11371,9 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -11307,6 +11520,9 @@ export type UserCreateWithoutManaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -11454,6 +11670,9 @@ export type UserUncheckedCreateWithoutManaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -11616,6 +11835,9 @@ export type UserUpdateWithoutManaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -11763,6 +11985,9 @@ export type UserUncheckedUpdateWithoutManaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -11909,6 +12134,9 @@ export type UserCreateWithoutMissionRemittancesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -12056,6 +12284,9 @@ export type UserUncheckedCreateWithoutMissionRemittancesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -12218,6 +12449,9 @@ export type UserUpdateWithoutMissionRemittancesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -12365,6 +12599,9 @@ export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -12511,6 +12748,9 @@ export type UserCreateWithoutOrdersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -12658,6 +12898,9 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -12820,6 +13063,9 @@ export type UserUpdateWithoutOrdersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -12967,6 +13213,9 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -13113,6 +13362,9 @@ export type UserCreateWithoutEntitlementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -13260,6 +13512,9 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -13422,6 +13677,9 @@ export type UserUpdateWithoutEntitlementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -13569,6 +13827,9 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -13715,6 +13976,9 @@ export type UserCreateWithoutGrantsGivenInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -13862,6 +14126,9 @@ export type UserUncheckedCreateWithoutGrantsGivenInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -14013,6 +14280,9 @@ export type UserCreateWithoutGrantsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -14160,6 +14430,9 @@ export type UserUncheckedCreateWithoutGrantsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -14322,6 +14595,9 @@ export type UserUpdateWithoutGrantsGivenInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -14469,6 +14745,9 @@ export type UserUncheckedUpdateWithoutGrantsGivenInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -14626,6 +14905,9 @@ export type UserUpdateWithoutGrantsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -14773,6 +15055,9 @@ export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -14919,6 +15204,9 @@ export type UserCreateWithoutPacksOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -15066,6 +15354,9 @@ export type UserUncheckedCreateWithoutPacksOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -15228,6 +15519,9 @@ export type UserUpdateWithoutPacksOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -15375,6 +15669,9 @@ export type UserUncheckedUpdateWithoutPacksOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -15521,6 +15818,9 @@ export type UserCreateWithoutAchievementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -15668,6 +15968,9 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -15830,6 +16133,9 @@ export type UserUpdateWithoutAchievementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -15977,6 +16283,9 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -16123,6 +16432,9 @@ export type UserCreateWithoutPitchSheetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -16270,6 +16582,9 @@ export type UserUncheckedCreateWithoutPitchSheetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -16432,6 +16747,9 @@ export type UserUpdateWithoutPitchSheetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -16579,6 +16897,9 @@ export type UserUncheckedUpdateWithoutPitchSheetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -16725,6 +17046,9 @@ export type UserCreateWithoutClaimedPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -16872,6 +17196,9 @@ export type UserUncheckedCreateWithoutClaimedPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -17023,6 +17350,9 @@ export type UserCreateWithoutPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -17170,6 +17500,9 @@ export type UserUncheckedCreateWithoutPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -17332,6 +17665,9 @@ export type UserUpdateWithoutClaimedPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -17479,6 +17815,9 @@ export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -17636,6 +17975,9 @@ export type UserUpdateWithoutPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -17783,6 +18125,9 @@ export type UserUncheckedUpdateWithoutPromptsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -17929,6 +18274,9 @@ export type UserCreateWithoutPlumberLevelsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -18076,6 +18424,9 @@ export type UserUncheckedCreateWithoutPlumberLevelsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -18238,6 +18589,9 @@ export type UserUpdateWithoutPlumberLevelsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -18385,6 +18739,1851 @@ export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPlumberCoursesInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPlumberCoursesInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPlumberCoursesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursesInput, Prisma.UserUncheckedCreateWithoutPlumberCoursesInput>
+}
+
+export type UserUpsertWithoutPlumberCoursesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCoursesInput, Prisma.UserUncheckedUpdateWithoutPlumberCoursesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursesInput, Prisma.UserUncheckedCreateWithoutPlumberCoursesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPlumberCoursesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCoursesInput, Prisma.UserUncheckedUpdateWithoutPlumberCoursesInput>
+}
+
+export type UserUpdateWithoutPlumberCoursesInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPlumberCoursesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPlumberCoursePlaysInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPlumberCoursePlaysInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPlumberCoursePlaysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedCreateWithoutPlumberCoursePlaysInput>
+}
+
+export type UserUpsertWithoutPlumberCoursePlaysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedUpdateWithoutPlumberCoursePlaysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedCreateWithoutPlumberCoursePlaysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPlumberCoursePlaysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCoursePlaysInput, Prisma.UserUncheckedUpdateWithoutPlumberCoursePlaysInput>
+}
+
+export type UserUpdateWithoutPlumberCoursePlaysInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPlumberCoursePlaysInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPlumberCourseReportsInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPlumberCourseReportsInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPlumberCourseReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedCreateWithoutPlumberCourseReportsInput>
+}
+
+export type UserUpsertWithoutPlumberCourseReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedUpdateWithoutPlumberCourseReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedCreateWithoutPlumberCourseReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPlumberCourseReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPlumberCourseReportsInput, Prisma.UserUncheckedUpdateWithoutPlumberCourseReportsInput>
+}
+
+export type UserUpdateWithoutPlumberCourseReportsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPlumberCourseReportsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -18531,6 +20730,9 @@ export type UserCreateWithoutReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -18678,6 +20880,9 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -18840,6 +21045,9 @@ export type UserUpdateWithoutReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -18987,6 +21195,9 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -19133,6 +21344,9 @@ export type UserCreateWithoutResourcesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -19280,6 +21494,9 @@ export type UserUncheckedCreateWithoutResourcesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -19442,6 +21659,9 @@ export type UserUpdateWithoutResourcesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -19589,6 +21809,9 @@ export type UserUncheckedUpdateWithoutResourcesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -19735,6 +21958,9 @@ export type UserCreateWithoutRewardsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -19882,6 +22108,9 @@ export type UserUncheckedCreateWithoutRewardsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -20044,6 +22273,9 @@ export type UserUpdateWithoutRewardsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -20191,6 +22423,9 @@ export type UserUncheckedUpdateWithoutRewardsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -20337,6 +22572,9 @@ export type UserCreateWithoutScenariosInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -20484,6 +22722,9 @@ export type UserUncheckedCreateWithoutScenariosInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -20646,6 +22887,9 @@ export type UserUpdateWithoutScenariosInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -20793,6 +23037,9 @@ export type UserUncheckedUpdateWithoutScenariosInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -20939,6 +23186,9 @@ export type UserCreateWithoutServersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -21086,6 +23336,9 @@ export type UserUncheckedCreateWithoutServersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -21248,6 +23501,9 @@ export type UserUpdateWithoutServersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -21395,6 +23651,9 @@ export type UserUncheckedUpdateWithoutServersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -21541,6 +23800,9 @@ export type UserCreateWithoutSmartIconsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -21688,6 +23950,9 @@ export type UserUncheckedCreateWithoutSmartIconsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -21850,6 +24115,9 @@ export type UserUpdateWithoutSmartIconsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -21997,6 +24265,9 @@ export type UserUncheckedUpdateWithoutSmartIconsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -22143,6 +24414,9 @@ export type UserCreateWithoutThemesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -22290,6 +24564,9 @@ export type UserUncheckedCreateWithoutThemesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -22452,6 +24729,9 @@ export type UserUpdateWithoutThemesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -22599,6 +24879,9 @@ export type UserUncheckedUpdateWithoutThemesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -22745,6 +25028,9 @@ export type UserCreateWithoutStylistClientsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -22892,6 +25178,9 @@ export type UserUncheckedCreateWithoutStylistClientsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -23054,6 +25343,9 @@ export type UserUpdateWithoutStylistClientsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -23201,6 +25493,9 @@ export type UserUncheckedUpdateWithoutStylistClientsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -23347,6 +25642,9 @@ export type UserCreateWithoutStylistAppointmentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -23494,6 +25792,9 @@ export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -23656,6 +25957,9 @@ export type UserUpdateWithoutStylistAppointmentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -23803,6 +26107,9 @@ export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -23949,6 +26256,9 @@ export type UserCreateWithoutArtJobsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -24096,6 +26406,9 @@ export type UserUncheckedCreateWithoutArtJobsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -24258,6 +26571,9 @@ export type UserUpdateWithoutArtJobsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -24405,6 +26721,9 @@ export type UserUncheckedUpdateWithoutArtJobsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -24551,6 +26870,9 @@ export type UserCreateWithoutKarmaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -24698,6 +27020,9 @@ export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -24860,6 +27185,9 @@ export type UserUpdateWithoutKarmaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -25007,6 +27335,9 @@ export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -25153,6 +27484,9 @@ export type UserCreateWithoutReferredByInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -25300,6 +27634,9 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -25451,6 +27788,9 @@ export type UserCreateWithoutReferralsMadeInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -25598,6 +27938,9 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -25760,6 +28103,9 @@ export type UserUpdateWithoutReferredByInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -25907,6 +28253,9 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -26064,6 +28413,9 @@ export type UserUpdateWithoutReferralsMadeInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -26211,6 +28563,9 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -26357,6 +28712,9 @@ export type UserCreateWithoutRelationsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -26504,6 +28862,9 @@ export type UserUncheckedCreateWithoutRelationsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -26655,6 +29016,9 @@ export type UserCreateWithoutRelationsOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -26802,6 +29166,9 @@ export type UserUncheckedCreateWithoutRelationsOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -26964,6 +29331,9 @@ export type UserUpdateWithoutRelationsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -27111,6 +29481,9 @@ export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -27268,6 +29641,9 @@ export type UserUpdateWithoutRelationsOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -27415,6 +29791,9 @@ export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -27561,6 +29940,9 @@ export type UserCreateWithoutUserRolesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -27708,6 +30090,9 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -27870,6 +30255,9 @@ export type UserUpdateWithoutUserRolesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -28017,6 +30405,9 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -28163,6 +30554,9 @@ export type UserCreateWithoutChallengesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -28310,6 +30704,9 @@ export type UserUncheckedCreateWithoutChallengesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -28472,6 +30869,9 @@ export type UserUpdateWithoutChallengesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -28619,6 +31019,9 @@ export type UserUncheckedUpdateWithoutChallengesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -28765,6 +31168,9 @@ export type UserCreateWithoutLifeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -28912,6 +31318,9 @@ export type UserUncheckedCreateWithoutLifeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -29074,6 +31483,9 @@ export type UserUpdateWithoutLifeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -29221,6 +31633,9 @@ export type UserUncheckedUpdateWithoutLifeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -29367,6 +31782,9 @@ export type UserCreateWithoutLifeAchievementUnlocksInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -29514,6 +31932,9 @@ export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -29676,6 +32097,9 @@ export type UserUpdateWithoutLifeAchievementUnlocksInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -29823,6 +32247,9 @@ export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -29969,6 +32396,9 @@ export type UserCreateWithoutAquariumsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -30116,6 +32546,9 @@ export type UserUncheckedCreateWithoutAquariumsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -30278,6 +32711,9 @@ export type UserUpdateWithoutAquariumsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -30425,6 +32861,9 @@ export type UserUncheckedUpdateWithoutAquariumsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -30571,6 +33010,9 @@ export type UserCreateWithoutAquariumCodexEntriesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -30718,6 +33160,9 @@ export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -30880,6 +33325,9 @@ export type UserUpdateWithoutAquariumCodexEntriesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -31027,6 +33475,9 @@ export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -31173,6 +33624,9 @@ export type UserCreateWithoutMonstersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -31320,6 +33774,9 @@ export type UserUncheckedCreateWithoutMonstersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -31482,6 +33939,9 @@ export type UserUpdateWithoutMonstersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -31629,6 +34089,9 @@ export type UserUncheckedUpdateWithoutMonstersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -31775,6 +34238,9 @@ export type UserCreateWithoutAuthTokensInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -31922,6 +34388,9 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -32084,6 +34553,9 @@ export type UserUpdateWithoutAuthTokensInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -32231,6 +34703,9 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -32377,6 +34852,9 @@ export type UserCreateWithoutAgentCredentialsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -32524,6 +35002,9 @@ export type UserUncheckedCreateWithoutAgentCredentialsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -32686,6 +35167,9 @@ export type UserUpdateWithoutAgentCredentialsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -32833,6 +35317,9 @@ export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -32979,6 +35466,9 @@ export type UserCreateWithoutConversationsInInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -33126,6 +35616,9 @@ export type UserUncheckedCreateWithoutConversationsInInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -33288,6 +35781,9 @@ export type UserUpdateWithoutConversationsInInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -33435,6 +35931,9 @@ export type UserUncheckedUpdateWithoutConversationsInInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -33581,6 +36080,9 @@ export type UserCreateWithoutSentMessagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -33728,6 +36230,9 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -33890,6 +36395,9 @@ export type UserUpdateWithoutSentMessagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -34037,6 +36545,9 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -34183,6 +36694,9 @@ export type UserCreateWithoutActedNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -34330,6 +36844,9 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -34481,6 +36998,9 @@ export type UserCreateWithoutNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -34628,6 +37148,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -34790,6 +37313,9 @@ export type UserUpdateWithoutActedNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -34937,6 +37463,9 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -35094,6 +37623,9 @@ export type UserUpdateWithoutNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -35241,6 +37773,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -35387,6 +37922,9 @@ export type UserCreateWithoutGithubInstallationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -35534,6 +38072,9 @@ export type UserUncheckedCreateWithoutGithubInstallationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -35696,6 +38237,9 @@ export type UserUpdateWithoutGithubInstallationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -35843,6 +38387,9 @@ export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -35989,6 +38536,9 @@ export type UserCreateWithoutAppReposInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -36136,6 +38686,9 @@ export type UserUncheckedCreateWithoutAppReposInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -36298,6 +38851,9 @@ export type UserUpdateWithoutAppReposInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -36445,6 +39001,9 @@ export type UserUncheckedUpdateWithoutAppReposInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -36592,6 +39151,9 @@ export type UserCreateWithoutSpaceCouchAlienGuideInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
@@ -36739,6 +39301,9 @@ export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
@@ -36901,6 +39466,9 @@ export type UserUpdateWithoutSpaceCouchAlienGuideInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
@@ -37048,6 +39616,9 @@ export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -37194,6 +39765,9 @@ export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
@@ -37341,6 +39915,9 @@ export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
@@ -37503,6 +40080,9 @@ export type UserUpdateWithoutSpaceCouchVoyageSaveInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
@@ -37650,6 +40230,9 @@ export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -37795,6 +40378,9 @@ export type UserCreateWithoutSlimeCityAccountInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -37942,6 +40528,9 @@ export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -38104,6 +40693,9 @@ export type UserUpdateWithoutSlimeCityAccountInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -38251,6 +40843,9 @@ export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -38397,6 +40992,9 @@ export type UserCreateWithoutZuzuGamebookSaveInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -38544,6 +41142,9 @@ export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -38706,6 +41307,9 @@ export type UserUpdateWithoutZuzuGamebookSaveInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -38853,6 +41457,9 @@ export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -39000,6 +41607,9 @@ export type UserCreateWithoutSlimeCityMatchesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
@@ -39147,6 +41757,9 @@ export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
@@ -39309,6 +41922,9 @@ export type UserUpdateWithoutSlimeCityMatchesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
@@ -39456,6 +42072,9 @@ export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -39601,6 +42220,9 @@ export type UserCreateWithoutArcadeCabinetSavesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -39748,6 +42370,9 @@ export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -39910,6 +42535,9 @@ export type UserUpdateWithoutArcadeCabinetSavesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -40057,6 +42685,9 @@ export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
   SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -40204,6 +42835,9 @@ export type UserCreateWithoutAsyncGameMatchMembersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -40351,6 +42985,9 @@ export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -40513,6 +43150,9 @@ export type UserUpdateWithoutAsyncGameMatchMembersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -40660,6 +43300,9 @@ export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -40806,6 +43449,9 @@ export type UserCreateWithoutDailyDreamRequestsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -40953,6 +43599,9 @@ export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -41115,6 +43764,9 @@ export type UserUpdateWithoutDailyDreamRequestsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -41262,6 +43914,9 @@ export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -41408,6 +44063,9 @@ export type UserCreateWithoutSerendipityCommandsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -41555,6 +44213,9 @@ export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -41717,6 +44378,9 @@ export type UserUpdateWithoutSerendipityCommandsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -41864,6 +44528,9 @@ export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -42010,6 +44677,9 @@ export type UserCreateWithoutDailyDreamArtSetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -42157,6 +44827,9 @@ export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -42319,6 +44992,9 @@ export type UserUpdateWithoutDailyDreamArtSetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -42466,6 +45142,9 @@ export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -42612,6 +45291,9 @@ export type UserCreateWithoutDailyDreamFeedbackInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -42759,6 +45441,9 @@ export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -42921,6 +45606,9 @@ export type UserUpdateWithoutDailyDreamFeedbackInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -43068,6 +45756,9 @@ export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -43214,6 +45905,9 @@ export type UserCreateWithoutDailyDreamPitchReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -43361,6 +46055,9 @@ export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -43523,6 +46220,9 @@ export type UserUpdateWithoutDailyDreamPitchReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -43670,6 +46370,9 @@ export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -43816,6 +46519,9 @@ export type UserCreateWithoutDailyDreamCommentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -43963,6 +46669,9 @@ export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -44125,6 +46834,9 @@ export type UserUpdateWithoutDailyDreamCommentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -44272,6 +46984,9 @@ export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -44418,6 +47133,9 @@ export type UserCreateWithoutCharacterVoiceSettingsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -44565,6 +47283,9 @@ export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -44727,6 +47448,9 @@ export type UserUpdateWithoutCharacterVoiceSettingsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -44874,6 +47598,9 @@ export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -45020,6 +47747,9 @@ export type UserCreateWithoutHolodeckPlayerAvatarInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -45167,6 +47897,9 @@ export type UserUncheckedCreateWithoutHolodeckPlayerAvatarInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -45329,6 +48062,9 @@ export type UserUpdateWithoutHolodeckPlayerAvatarInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -45476,6 +48212,9 @@ export type UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -45622,6 +48361,9 @@ export type UserCreateWithoutHolodeckSisterMakeoversInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -45769,6 +48511,9 @@ export type UserUncheckedCreateWithoutHolodeckSisterMakeoversInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -45931,6 +48676,9 @@ export type UserUpdateWithoutHolodeckSisterMakeoversInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -46078,6 +48826,9 @@ export type UserUncheckedUpdateWithoutHolodeckSisterMakeoversInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -46224,6 +48975,9 @@ export type UserCreateWithoutDailyDreamRecipeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
@@ -46371,6 +49125,9 @@ export type UserUncheckedCreateWithoutDailyDreamRecipeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
@@ -46533,6 +49290,9 @@ export type UserUpdateWithoutDailyDreamRecipeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -46680,6 +49440,9 @@ export type UserUncheckedUpdateWithoutDailyDreamRecipeRunsInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -46901,6 +49664,9 @@ export type UserUpdateWithoutArtImageInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
@@ -47048,6 +49814,9 @@ export type UserUncheckedUpdateWithoutArtImageInput = {
   ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
   ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
   PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
   SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
   SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
   SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
@@ -47200,6 +49969,9 @@ export type UserCountOutputType = {
   PacksOwned: number
   ArcadeCabinetSaves: number
   PlumberCourseTimes: number
+  PlumberCourses: number
+  PlumberCoursePlays: number
+  PlumberCourseReports: number
   SlimeCityMatches: number
   AsyncGameMatchMembers: number
   DailyDreamRequests: number
@@ -47268,6 +50040,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   PacksOwned?: boolean | UserCountOutputTypeCountPacksOwnedArgs
   ArcadeCabinetSaves?: boolean | UserCountOutputTypeCountArcadeCabinetSavesArgs
   PlumberCourseTimes?: boolean | UserCountOutputTypeCountPlumberCourseTimesArgs
+  PlumberCourses?: boolean | UserCountOutputTypeCountPlumberCoursesArgs
+  PlumberCoursePlays?: boolean | UserCountOutputTypeCountPlumberCoursePlaysArgs
+  PlumberCourseReports?: boolean | UserCountOutputTypeCountPlumberCourseReportsArgs
   SlimeCityMatches?: boolean | UserCountOutputTypeCountSlimeCityMatchesArgs
   AsyncGameMatchMembers?: boolean | UserCountOutputTypeCountAsyncGameMatchMembersArgs
   DailyDreamRequests?: boolean | UserCountOutputTypeCountDailyDreamRequestsArgs
@@ -47660,6 +50435,27 @@ export type UserCountOutputTypeCountPlumberCourseTimesArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountPlumberCoursesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlumberCourseWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPlumberCoursePlaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlumberCoursePlayWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPlumberCourseReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlumberCourseReportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountSlimeCityMatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.SlimeCityMatchWhereInput
 }
@@ -47880,6 +50676,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   ZuzuGamebookSave?: boolean | Prisma.User$ZuzuGamebookSaveArgs<ExtArgs>
   ArcadeCabinetSaves?: boolean | Prisma.User$ArcadeCabinetSavesArgs<ExtArgs>
   PlumberCourseTimes?: boolean | Prisma.User$PlumberCourseTimesArgs<ExtArgs>
+  PlumberCourses?: boolean | Prisma.User$PlumberCoursesArgs<ExtArgs>
+  PlumberCoursePlays?: boolean | Prisma.User$PlumberCoursePlaysArgs<ExtArgs>
+  PlumberCourseReports?: boolean | Prisma.User$PlumberCourseReportsArgs<ExtArgs>
   SpaceCouchAlienGuide?: boolean | Prisma.User$SpaceCouchAlienGuideArgs<ExtArgs>
   SpaceCouchVoyageSave?: boolean | Prisma.User$SpaceCouchVoyageSaveArgs<ExtArgs>
   SlimeCityMatches?: boolean | Prisma.User$SlimeCityMatchesArgs<ExtArgs>
@@ -48036,6 +50835,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   ZuzuGamebookSave?: boolean | Prisma.User$ZuzuGamebookSaveArgs<ExtArgs>
   ArcadeCabinetSaves?: boolean | Prisma.User$ArcadeCabinetSavesArgs<ExtArgs>
   PlumberCourseTimes?: boolean | Prisma.User$PlumberCourseTimesArgs<ExtArgs>
+  PlumberCourses?: boolean | Prisma.User$PlumberCoursesArgs<ExtArgs>
+  PlumberCoursePlays?: boolean | Prisma.User$PlumberCoursePlaysArgs<ExtArgs>
+  PlumberCourseReports?: boolean | Prisma.User$PlumberCourseReportsArgs<ExtArgs>
   SpaceCouchAlienGuide?: boolean | Prisma.User$SpaceCouchAlienGuideArgs<ExtArgs>
   SpaceCouchVoyageSave?: boolean | Prisma.User$SpaceCouchVoyageSaveArgs<ExtArgs>
   SlimeCityMatches?: boolean | Prisma.User$SlimeCityMatchesArgs<ExtArgs>
@@ -48114,6 +50916,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     ZuzuGamebookSave: Prisma.$ZuzuGamebookSavePayload<ExtArgs> | null
     ArcadeCabinetSaves: Prisma.$ArcadeCabinetSavePayload<ExtArgs>[]
     PlumberCourseTimes: Prisma.$PlumberCourseTimePayload<ExtArgs>[]
+    PlumberCourses: Prisma.$PlumberCoursePayload<ExtArgs>[]
+    PlumberCoursePlays: Prisma.$PlumberCoursePlayPayload<ExtArgs>[]
+    PlumberCourseReports: Prisma.$PlumberCourseReportPayload<ExtArgs>[]
     SpaceCouchAlienGuide: Prisma.$SpaceCouchAlienGuidePayload<ExtArgs> | null
     SpaceCouchVoyageSave: Prisma.$SpaceCouchVoyageSavePayload<ExtArgs> | null
     SlimeCityMatches: Prisma.$SlimeCityMatchPayload<ExtArgs>[]
@@ -48602,6 +51407,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   ZuzuGamebookSave<T extends Prisma.User$ZuzuGamebookSaveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ZuzuGamebookSaveArgs<ExtArgs>>): Prisma.Prisma__ZuzuGamebookSaveClient<runtime.Types.Result.GetResult<Prisma.$ZuzuGamebookSavePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   ArcadeCabinetSaves<T extends Prisma.User$ArcadeCabinetSavesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ArcadeCabinetSavesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArcadeCabinetSavePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   PlumberCourseTimes<T extends Prisma.User$PlumberCourseTimesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$PlumberCourseTimesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCourseTimePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PlumberCourses<T extends Prisma.User$PlumberCoursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$PlumberCoursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PlumberCoursePlays<T extends Prisma.User$PlumberCoursePlaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$PlumberCoursePlaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCoursePlayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  PlumberCourseReports<T extends Prisma.User$PlumberCourseReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$PlumberCourseReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlumberCourseReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   SpaceCouchAlienGuide<T extends Prisma.User$SpaceCouchAlienGuideArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SpaceCouchAlienGuideArgs<ExtArgs>>): Prisma.Prisma__SpaceCouchAlienGuideClient<runtime.Types.Result.GetResult<Prisma.$SpaceCouchAlienGuidePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   SpaceCouchVoyageSave<T extends Prisma.User$SpaceCouchVoyageSaveArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SpaceCouchVoyageSaveArgs<ExtArgs>>): Prisma.Prisma__SpaceCouchVoyageSaveClient<runtime.Types.Result.GetResult<Prisma.$SpaceCouchVoyageSavePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   SlimeCityMatches<T extends Prisma.User$SlimeCityMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$SlimeCityMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SlimeCityMatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -50390,6 +53198,78 @@ export type User$PlumberCourseTimesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.PlumberCourseTimeScalarFieldEnum | Prisma.PlumberCourseTimeScalarFieldEnum[]
+}
+
+/**
+ * User.PlumberCourses
+ */
+export type User$PlumberCoursesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlumberCourse
+   */
+  select?: Prisma.PlumberCourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlumberCourse
+   */
+  omit?: Prisma.PlumberCourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlumberCourseInclude<ExtArgs> | null
+  where?: Prisma.PlumberCourseWhereInput
+  orderBy?: Prisma.PlumberCourseOrderByWithRelationInput | Prisma.PlumberCourseOrderByWithRelationInput[]
+  cursor?: Prisma.PlumberCourseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlumberCourseScalarFieldEnum | Prisma.PlumberCourseScalarFieldEnum[]
+}
+
+/**
+ * User.PlumberCoursePlays
+ */
+export type User$PlumberCoursePlaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlumberCoursePlay
+   */
+  select?: Prisma.PlumberCoursePlaySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlumberCoursePlay
+   */
+  omit?: Prisma.PlumberCoursePlayOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlumberCoursePlayInclude<ExtArgs> | null
+  where?: Prisma.PlumberCoursePlayWhereInput
+  orderBy?: Prisma.PlumberCoursePlayOrderByWithRelationInput | Prisma.PlumberCoursePlayOrderByWithRelationInput[]
+  cursor?: Prisma.PlumberCoursePlayWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlumberCoursePlayScalarFieldEnum | Prisma.PlumberCoursePlayScalarFieldEnum[]
+}
+
+/**
+ * User.PlumberCourseReports
+ */
+export type User$PlumberCourseReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlumberCourseReport
+   */
+  select?: Prisma.PlumberCourseReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlumberCourseReport
+   */
+  omit?: Prisma.PlumberCourseReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlumberCourseReportInclude<ExtArgs> | null
+  where?: Prisma.PlumberCourseReportWhereInput
+  orderBy?: Prisma.PlumberCourseReportOrderByWithRelationInput | Prisma.PlumberCourseReportOrderByWithRelationInput[]
+  cursor?: Prisma.PlumberCourseReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlumberCourseReportScalarFieldEnum | Prisma.PlumberCourseReportScalarFieldEnum[]
 }
 
 /**

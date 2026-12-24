@@ -2049,8 +2049,15 @@ const sceneArt = computed(
   () => friend.active?.thread.scene?.location.imagePath || '',
 )
 const mouth = useSerendipityMouthStore()
+const partnerPortrait = computed(() => {
+  const sister = friend.active?.partner.companion
+  if (sister === 'sabrina') return stageArt.images.sabrina || ''
+  if (sister === 'serendipity')
+    return stageArt.images.serendipity || SERENDIPITY_PORTRAIT
+  return friend.activeExpression || ''
+})
 const stagePortrait = computed(() =>
-  friend.active ? friend.activeExpression || '' : companionPortrait.value,
+  friend.active ? partnerPortrait.value : companionPortrait.value,
 )
 const mouthArt = useSerendipityMouthArtStore()
 const mouthMask = computed(() =>
@@ -2069,7 +2076,10 @@ const mouthFrame = computed(() => {
 
 const pickerPortrait = computed(() =>
   friend.active
-    ? friend.activeSpeaker?.imagePath || friend.active.partner.imagePath || null
+    ? friend.activeSpeaker?.imagePath ||
+      friend.active.partner.imagePath ||
+      partnerPortrait.value ||
+      null
     : companionPortrait.value || null,
 )
 

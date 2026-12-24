@@ -43,6 +43,29 @@
             </option>
           </select>
         </label>
+        <div
+          v-if="threads.some(isVoiceNote)"
+          class="flex gap-2"
+          role="group"
+          aria-label="Which conversations to show"
+        >
+          <button
+            v-for="choice in noteChoices"
+            :key="choice.label"
+            type="button"
+            class="btn btn-sm min-h-11"
+            :class="notesOnly === choice.notes ? 'btn-primary' : 'btn-outline'"
+            :aria-pressed="notesOnly === choice.notes"
+            @click="notesOnly = choice.notes"
+          >
+            <icon
+              v-if="choice.notes"
+              name="kind-icon:microphone"
+              class="size-4"
+            />
+            {{ choice.label }}
+          </button>
+        </div>
         <label v-if="threads.length > 5" class="text-sm">
           <span class="sr-only">Find an owned conversation</span>
           <input
@@ -64,7 +87,7 @@
         </p>
         <p v-else-if="!visibleThreads.length" class="text-sm">
           {{
-            query.trim() || projectFilter
+            query.trim() || projectFilter || notesOnly
               ? 'No matching conversations.'
               : 'No conversations in this companion mode yet.'
           }}
@@ -95,7 +118,20 @@
                 <span class="block truncate font-semibold">{{
                   thread.title || thread.partner.name
                 }}</span>
-                <span v-if="thread.title" class="block truncate text-xs">{{
+                <span
+                  v-if="isVoiceNote(thread)"
+                  class="flex items-center gap-1 truncate text-xs"
+                  data-testid="serendipity-voice-note"
+                >
+                  <icon
+                    name="kind-icon:microphone"
+                    class="size-3 shrink-0"
+                    aria-hidden="true"
+                  />
+                  Voice note · {{ thread.partner.name }} ·
+                  {{ momentLabel(thread.createdAt) }}
+                </span>
+                <span v-else-if="thread.title" class="block truncate text-xs">{{
                   thread.partner.name
                 }}</span>
                 <span
@@ -337,6 +373,8 @@ import {
   CHAT_THREAD_TITLE_LIMIT,
   parseChatThreadTitle,
 } from '@/utils/chatThreadProject'
+import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
+import { momentLabel } from '@/utils/momentLabel'
 
 const props = defineProps<{
   threads: ChatFriendThreadSummary[]
@@ -360,6 +398,13 @@ const projectFilter = ref('')
 const projectChooser = ref<HTMLSelectElement | null>(null)
 const editTitleInput = ref<HTMLInputElement | null>(null)
 const threadLimit = ref(12)
+const notesOnly = ref(false)
+const noteChoices = [
+  { notes: false, label: 'All' },
+  { notes: true, label: 'Voice notes' },
+] as const
+const isVoiceNote = (thread: ChatFriendThreadSummary) =>
+  thread.origin === VOICE_NOTE_ORIGIN
 const editing = ref<ChatFriendThreadSummary | null>(null)
 const draftTitle = ref('')
 const draftProject = ref('keep:')
@@ -396,6 +441,7 @@ const filteredThreads = computed(() => {
   const name = query.value.trim().toLowerCase()
   const scope = props.isAdmin ? projectFilter.value : ''
   return props.threads.filter((thread) => {
+    if (notesOnly.value && !isVoiceNote(thread)) return false
     if (scope === 'standalone:' && thread.projectLinked) return false
     if (scope && scope !== 'standalone:' && thread.project?.slug !== scope)
       return false
@@ -410,7 +456,7 @@ const filteredThreads = computed(() => {
 const visibleThreads = computed(() =>
   filteredThreads.value.slice(0, threadLimit.value),
 )
-watch([query, projectFilter], () => {
+watch([query, projectFilter, notesOnly], () => {
   threadLimit.value = 12
 })
 watch(

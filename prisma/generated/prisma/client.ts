@@ -296,7 +296,9 @@ export type BrainstormLine = Prisma.BrainstormLineModel
  * the guest in the scene. passedAt hides an encounter the viewer passed on,
  * drift lets someone new walk in when the subject changes (driftPending is
  * the subject a reply flagged), and openerJobId is the TextJob writing the
- * partner's first text.
+ * partner's first text. origin VOICE_NOTE is a spoken note from the Holodeck
+ * tablet (utils/voiceNote.ts). responder is the local text model an admin
+ * picked to answer this thread; null picks one automatically.
  */
 export type ChatThread = Prisma.ChatThreadModel
 /**

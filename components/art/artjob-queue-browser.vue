@@ -65,7 +65,8 @@
             }}</span>
             <span
               v-if="
-                artJobStore.jobStatusFilter === filter && artJobStore.loadingJobs
+                artJobStore.jobStatusFilter === filter &&
+                artJobStore.loadingJobs
               "
               class="kr-spinner-xs"
             />
@@ -251,7 +252,10 @@
               "
               @click="artJobStore.setQueuePaused(!artJobStore.queuePaused)"
             >
-              <span v-if="artJobStore.togglingQueuePause" class="kr-spinner-xs" />
+              <span
+                v-if="artJobStore.togglingQueuePause"
+                class="kr-spinner-xs"
+              />
               <span v-else>{{
                 artJobStore.queuePaused ? 'Resume queue' : 'Pause queue'
               }}</span>
@@ -409,11 +413,7 @@
         :data-panel-count="visiblePanels.length"
         aria-label="Queue workspace"
       >
-        <div
-          v-show="showText"
-          class="queue-tile"
-          :class="panelClass('text')"
-        >
+        <div v-show="showText" class="queue-tile" :class="panelClass('text')">
           <slot name="text" />
         </div>
         <section
@@ -481,7 +481,9 @@
 
             <div
               v-if="
-                showArtRows && artJobStore.loadingJobs && !artJobStore.jobs.length
+                showArtRows &&
+                artJobStore.loadingJobs &&
+                !artJobStore.jobs.length
               "
               class="flex min-h-40 flex-col items-center justify-center gap-3 kr-panel-dashed-plain text-center"
             >
@@ -562,7 +564,11 @@
             <p v-if="doneBusy" class="p-4 text-center" role="status">
               Loading finished jobs…
             </p>
-            <button v-else-if="doneError" class="btn btn-sm my-2" @click="loadDone">
+            <button
+              v-else-if="doneError"
+              class="btn btn-sm my-2"
+              @click="loadDone"
+            >
               Couldn’t load finished jobs. Retry
             </button>
             <p v-else-if="!doneJobs.length" class="p-4 text-center">

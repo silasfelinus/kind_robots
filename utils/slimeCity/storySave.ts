@@ -486,6 +486,9 @@ export function accountWithStory(raw: unknown, progression: object): object {
     ...progression,
     ...turnEmail,
     ...challengeEmail,
+    ...(record(raw) && Array.isArray(raw.wizRewardLedger)
+      ? { wizRewardLedger: raw.wizRewardLedger }
+      : {}),
     ...(story ? { story } : {}),
   }
 }

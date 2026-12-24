@@ -113,6 +113,9 @@ export type TextJobRequest = {
   maxTokens: number
   temperature: number | null
   format: 'text' | 'json'
+  /** A ChatMessagePicture that goes to the worker with the last user message.
+   * Set by the server for a chat reply only; an enqueue body cannot name one. */
+  pictureId?: number
 }
 
 export type TextJobEnqueueInput = {
@@ -316,6 +319,11 @@ export function parseStoredTextJobRequest(raw: string): TextJobRequest {
     maxTokens: value.maxTokens,
     temperature: value.temperature as number | null,
     format: value.format,
+    ...(typeof value.pictureId === 'number' &&
+    Number.isSafeInteger(value.pictureId) &&
+    value.pictureId > 0
+      ? { pictureId: value.pictureId }
+      : {}),
   }
 }
 

@@ -6,6 +6,7 @@
 // while texting as a whole is resting, like the Talk card in the Holodeck.
 import { createError, type H3Event } from 'h3'
 import prisma from './prisma'
+import { acceptChatPicture } from './chatPictures'
 import {
   companionBotId,
   ensureReplyJob,
@@ -33,6 +34,7 @@ type VoiceNoteAuth = Awaited<ReturnType<typeof requireVoiceNoteUser>>
 export async function saveVoiceNote(
   auth: VoiceNoteAuth,
   input: VoiceNoteInput,
+  sent?: unknown,
 ) {
   if (input.companion === 'sabrina' && !viewerShowsMature(auth.user))
     throw createError({
@@ -54,6 +56,10 @@ export async function saveVoiceNote(
       voiceNoteNonce(input.requestId),
     ),
   }
+  const picture = await acceptChatPicture(sent, {
+    isAdmin: auth.isAdmin,
+    eligible: viewerShowsMature(auth.user),
+  })
   const now = new Date()
   let created = true
   const thread = await prisma.chatThread
@@ -74,6 +80,7 @@ export async function saveVoiceNote(
             status: 'DELIVERED',
             clientId: input.requestId,
             createdAt: now,
+            ...(picture ? { picture: { create: picture } } : {}),
           },
         },
       },

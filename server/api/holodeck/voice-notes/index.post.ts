@@ -1,6 +1,6 @@
 // POST /api/holodeck/voice-notes — save a voice note from the Holodeck tablet
 // as its own conversation and queue its answer. Body: { companion, content,
-// requestId }. Administrators only; a resent requestId returns the same note.
+// requestId, picture? }. Administrators only; a resent requestId returns the same note.
 import {
   createError,
   defineEventHandler,
@@ -15,13 +15,17 @@ export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireVoiceNoteUser(event)
-    const input = parseVoiceNote(await readBody(event))
+    const { picture, ...body } = ((await readBody(event)) ?? {}) as Record<
+      string,
+      unknown
+    >
+    const input = parseVoiceNote(body)
     if (!input)
       throw createError({
         statusCode: 400,
         message: 'A voice note needs some words, under 6,000 characters.',
       })
-    const data = await saveVoiceNote(auth, input)
+    const data = await saveVoiceNote(auth, input, picture)
     event.node.res.statusCode = data.created ? 201 : 200
     return { success: true, data, statusCode: event.node.res.statusCode }
   } catch (error) {

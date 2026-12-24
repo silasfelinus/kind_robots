@@ -331,6 +331,11 @@
             class="px-2 text-[11px] font-semibold text-base-content/60"
             >{{ speakerName(message) }}</span
           >
+          <chat-friend-picture
+            v-if="message.picture"
+            :thread-id="detail.thread.id"
+            :message-id="message.id"
+          />
           <p
             v-if="!isNote(message)"
             class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm"

@@ -74,7 +74,9 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
-import { pickedResponder } from '@/utils/chatResponder'
+import { pickedResponder, pictureResponder } from '@/utils/chatResponder'
+import { pictureInstruction } from '@/utils/chatPicture'
+import { recentChatPicture } from './chatPictures'
 import {
   COMPANION_BOTS,
   VOICE_NOTE_ORIGIN,
@@ -725,7 +727,12 @@ export async function ensureReplyJob(
     select: { id: true },
   })
   if (!target) return { queued: false, issue: null }
-  const model = await chatFriendModel(auth, thread)
+  const eligible = viewerShowsMature(auth.user)
+  const pictureId = await recentChatPicture(thread.id, eligible)
+  const seeing = pictureId
+    ? pictureResponder(thread.responder, await chatResponders(eligible))
+    : null
+  const model = seeing ?? (await chatFriendModel(auth, thread))
   if (!model) {
     await prisma.chatMessage.updateMany({
       where: { id: target.id, status: 'DELIVERED', textJobId: null },
@@ -779,7 +786,12 @@ export async function ensureReplyJob(
       messages: [
         {
           role: 'system',
-          content: [prompt.lead, memory, prompt.tail]
+          content: [
+            prompt.lead,
+            memory,
+            seeing ? pictureInstruction(viewerName) : '',
+            prompt.tail,
+          ]
             .filter(Boolean)
             .join('\n\n'),
         },
@@ -814,7 +826,11 @@ export async function ensureReplyJob(
           notBefore: parsed.notBefore,
           maxAttempts: parsed.maxAttempts,
           idempotencyKey: key,
-          request: JSON.stringify(parsed.request),
+          request: JSON.stringify(
+            seeing && pictureId
+              ? { ...parsed.request, pictureId }
+              : parsed.request,
+          ),
         },
       })
       const linked = await tx.chatMessage.updateMany({
@@ -895,6 +911,7 @@ export function publicChatMessage(row: {
   error: string | null
   speaker?: string | null
   linkThreadId?: number | null
+  picture?: { isMature: boolean } | null
 }) {
   return {
     id: row.id,
@@ -907,6 +924,7 @@ export function publicChatMessage(row: {
     error: row.error,
     speaker: row.speaker ?? null,
     linkThreadId: row.linkThreadId ?? null,
+    picture: row.picture ? { isMature: row.picture.isMature } : null,
   }
 }
 

@@ -124,11 +124,16 @@ export const REVIEWED_OLLAMA_TAGS = [
   { tag: 'qwen3:4b', label: 'Qwen3 4B' },
   { tag: 'qwen3:8b', label: 'Qwen3 8B' },
   { tag: 'qwen3:1.7b', label: 'Qwen3 1.7B' },
+  { tag: 'qwen3-vl:8b-instruct', label: 'Qwen3-VL 8B · Reads pictures' },
   { tag: 'qwen2.5:7b', label: 'Qwen2.5 7B' },
   { tag: 'mistral:7b', label: 'Mistral 7B' },
   { tag: 'dolphin3:8b', label: 'Dolphin 3 8B · Mature' },
   { tag: 'llama2-uncensored:7b', label: 'Llama 2 Uncensored 7B · Mature' },
 ] as const
+
+/** Reviewed tags whose model also reads pictures. Inkling 2 Mini reads them too
+ * and joins here once the home computer can run it. */
+export const PICTURE_OLLAMA_TAGS: readonly string[] = ['qwen3-vl:8b-instruct']
 
 export function reviewedMatureOllamaTag(tag: string): boolean {
   return tag === 'dolphin3:8b' || tag === 'llama2-uncensored:7b'

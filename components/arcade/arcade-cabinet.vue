@@ -75,7 +75,19 @@
         class="cabinet-safe-probe"
         aria-hidden="true"
       />
-      <div ref="wrapRef" class="cabinet-screen-wrap" :style="wrapStyle">
+      <div
+        ref="wrapRef"
+        class="cabinet-screen-wrap"
+        :style="{ ...wrapStyle, '--cabinet-game-width': screenMaxWidth }"
+      >
+        <template v-if="showExterior">
+          <div class="cabinet-exterior cabinet-exterior--left" aria-hidden="true">
+            <img v-if="exterior.panels.left" :src="exterior.panels.left" alt="" />
+          </div>
+          <div class="cabinet-exterior cabinet-exterior--right" aria-hidden="true">
+            <img v-if="exterior.panels.right" :src="exterior.panels.right" alt="" />
+          </div>
+        </template>
         <div
           class="cabinet-bezel"
           :class="{ 'cabinet-bezel--fill': fillsScreen }"
@@ -742,6 +754,7 @@
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArcadeStore } from '@/stores/arcadeStore'
+import { useArcadeExteriorArtStore } from '@/stores/arcadeExteriorArtStore'
 import ArcadePinballTouch from './arcade-pinball-touch.vue'
 import {
   directionsAtDpadPoint,
@@ -1138,6 +1151,20 @@ let hintLives: number | null = null
 // slides in and out, so the screen keeps one size. While locked, the screen is
 // fitted to the space measured around it instead (fitScreen), so no resize,
 // rotation or split view can push part of it off screen.
+const exterior = useArcadeExteriorArtStore()
+const showExterior = computed(
+  () => !contained.value && !locked.value && !fullscreen.value,
+)
+watch(
+  () => [props.slug, userStore.token, showExterior.value] as const,
+  ([slug, , visible]) => {
+    if (visible) void exterior.load(slug)
+    else exterior.clear()
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => exterior.clear())
+
 const screenMaxWidth = computed(() => {
   if (
     (locked.value || fullscreen.value || contained.value) &&
@@ -4037,6 +4064,41 @@ onBeforeUnmount(() => {
 .cabinet-screen-wrap {
   padding: clamp(0.25rem, 2vw, 1.5rem);
   background: radial-gradient(circle at 50% 40%, #1e1b4b, #0b0620 75%);
+}
+
+.cabinet-screen-wrap:has(> .cabinet-exterior) {
+  position: relative;
+}
+
+.cabinet-exterior {
+  display: none;
+  position: absolute;
+  inset-block: clamp(0.25rem, 2vw, 1.5rem);
+  width: max(0px, calc((100% - var(--cabinet-game-width)) / 2 - 1.5rem));
+  background: #09070d;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.cabinet-exterior--left {
+  left: 0;
+}
+
+.cabinet-exterior--right {
+  right: 0;
+}
+
+.cabinet-exterior img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 1200px) {
+  .cabinet-exterior {
+    display: block;
+  }
 }
 
 .cabinet-bezel {

@@ -106,7 +106,8 @@
               v-if="store.showThreshold && store.meshShowcase && meshRendered"
               class="line-clamp-2 text-sm"
             >
-              {{ meshTitle }} — our first generated 3D piece. Drag to turn it.
+              {{ meshTitle }}, a generated 3D piece. {{ meshSize }} Drag to turn
+              it.
             </p>
             <p v-else-if="store.showThreshold" class="line-clamp-2 text-sm">
               Choose a location to begin preparing a shared world.
@@ -179,6 +180,32 @@
                         : 'Checking'
             }}
           </span>
+          <div
+            v-if="store.showThreshold && store.meshReview.length > 1"
+            class="join"
+            data-testid="holodeck-mesh-step"
+          >
+            <button
+              type="button"
+              class="btn join-item btn-xs"
+              :disabled="store.meshState === 'loading'"
+              @click="store.stepMesh(-1)"
+            >
+              Previous
+            </button>
+            <span class="join-item bg-base-200 px-2 py-1 text-xs">
+              {{ store.meshPosition + 1 }} of {{ store.meshReview.length }},
+              {{ store.meshWaiting }} to approve
+            </span>
+            <button
+              type="button"
+              class="btn join-item btn-xs"
+              :disabled="store.meshState === 'loading'"
+              @click="store.stepMesh(1)"
+            >
+              Next
+            </button>
+          </div>
           <form
             v-if="
               store.showThreshold &&
@@ -366,12 +393,21 @@ const meshRendered = ref(false)
 const catalogTitle = ref('')
 const catalogPublic = ref(false)
 
+const ledgerTitle = computed(() => {
+  const words = store.meshShowcase?.key?.replaceAll('-', ' ') ?? ''
+  return words.charAt(0).toUpperCase() + words.slice(1)
+})
 const meshTitle = computed(
   () =>
     store.meshShowcase?.catalog?.title ||
     (store.meshShowcase?.requestKey?.includes('mushroom-throne')
       ? 'Mushroom Throne'
-      : 'Generated piece'),
+      : ledgerTitle.value || 'Generated piece'),
+)
+const meshSize = computed(() =>
+  store.meshHeadsetCopy
+    ? `Headset copy, ${store.meshHeadsetCopy.triangles.toLocaleString('en-US')} triangles.`
+    : 'Full size, no headset copy yet.',
 )
 const meshCatalogLabel = computed(() => {
   const catalog = store.meshShowcase?.catalog
@@ -386,7 +422,7 @@ watch(
   () => store.meshUrl,
   () => {
     meshRendered.value = false
-    catalogTitle.value = ''
+    catalogTitle.value = ledgerTitle.value
     catalogPublic.value = false
   },
 )

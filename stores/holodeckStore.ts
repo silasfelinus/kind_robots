@@ -17,6 +17,7 @@ type HolodeckMeshShowcase = {
   jobId: number
   attempt: number
   requestKey: string | null
+  key: string | null
   referenceArtImageId: number
   profile: string
   bytes: number
@@ -28,6 +29,13 @@ type HolodeckMeshShowcase = {
     isPublic: boolean
     approvedAt: string
   } | null
+  runtime: { sha256: string; bytes: number; triangles: number } | null
+}
+
+type HolodeckHeadsetCopy = {
+  sha256: string
+  bytes: number
+  triangles: number
 }
 
 const MESH_SHOWCASE_MAX_BYTES = 64 * 1024 * 1024
@@ -49,6 +57,8 @@ export const useHolodeckStore = defineStore('holodeck', () => {
   })
   const showThreshold = ref(true)
   const meshShowcase = ref<HolodeckMeshShowcase | null>(null)
+  const meshReview = ref<HolodeckMeshShowcase[]>([])
+  const meshHeadsetCopy = ref<HolodeckHeadsetCopy | null>(null)
   const meshUrl = ref('')
   const meshState = ref<'idle' | 'loading' | 'ready' | 'none' | 'error'>('idle')
   const meshCataloging = ref(false)
@@ -59,6 +69,8 @@ export const useHolodeckStore = defineStore('holodeck', () => {
   let loadedActor: number | null = null
   const ownedUrls = new Set<string>()
   let requestVersion = 0
+  let meshRequest = 0
+  const meshCurrentId = ref<number | null>(null)
 
   function currentRequest(version: number, actor: number) {
     return (
@@ -161,40 +173,102 @@ export const useHolodeckStore = defineStore('holodeck', () => {
         { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
       )
       if (!currentRequest(version, actor)) return
-      const item = result.success ? result.data?.[0] : undefined
-      if (!item || item.bytes > MESH_SHOWCASE_MAX_BYTES) {
-        meshState.value = 'none'
-        return
-      }
-      const response = await fetch(`/api/art/queue/${item.jobId}/mesh`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(60000),
-      })
+      const items = (result.success ? (result.data ?? []) : []).filter(
+        (item) => item.bytes <= MESH_SHOWCASE_MAX_BYTES,
+      )
+      meshReview.value = [
+        ...items.filter((item) => !item.catalog),
+        ...items.filter((item) => item.catalog),
+      ]
+      const first = meshReview.value[0]
+      if (first) await loadMesh(first, version, actor, token)
+      else meshState.value = 'none'
+    } catch {
+      if (currentRequest(version, actor)) meshState.value = 'error'
+    }
+  }
+
+  async function readHeadsetCopy(item: HolodeckMeshShowcase, token: string) {
+    try {
+      const result = await performFetch<HolodeckHeadsetCopy>(
+        `/api/art/queue/${item.jobId}/mesh-runtime?receipt=1`,
+        { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
+      )
+      return result.success && result.data?.sha256 ? result.data : null
+    } catch {
+      return null
+    }
+  }
+
+  // Review shows the headset copy when there is one: it is what rooms draw.
+  async function loadMesh(
+    item: HolodeckMeshShowcase,
+    version: number,
+    actor: number,
+    token: string,
+  ) {
+    const request = ++meshRequest
+    meshCurrentId.value = item.jobId
+    const current = () =>
+      request === meshRequest && currentRequest(version, actor)
+    meshState.value = 'loading'
+    meshCatalogError.value = ''
+    try {
+      const copy = await readHeadsetCopy(item, token)
+      if (!current()) return
+      const response = await fetch(
+        `/api/art/queue/${item.jobId}/${copy ? 'mesh-runtime' : 'mesh'}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(60000),
+        },
+      )
       if (
-        !currentRequest(version, actor) ||
+        !current() ||
         !response.ok ||
         !/^model\/gltf-binary(;|$)/i.test(
           response.headers.get('content-type') || '',
         )
       ) {
-        if (currentRequest(version, actor)) meshState.value = 'error'
+        if (current()) meshState.value = 'error'
         return
       }
       const blob = await response.blob()
-      if (!currentRequest(version, actor)) return
-      if (blob.size !== item.bytes) {
+      if (!current()) return
+      if (blob.size !== (copy ?? item).bytes) {
         meshState.value = 'error'
         return
       }
       const url = URL.createObjectURL(blob)
       ownedUrls.add(url)
+      if (meshUrl.value) {
+        URL.revokeObjectURL(meshUrl.value)
+        ownedUrls.delete(meshUrl.value)
+      }
       meshShowcase.value = item
+      meshHeadsetCopy.value = copy
       meshUrl.value = url
       meshState.value = 'ready'
     } catch {
-      if (currentRequest(version, actor)) meshState.value = 'error'
+      if (current()) meshState.value = 'error'
     }
+  }
+
+  const meshPosition = computed(() =>
+    meshReview.value.findIndex((item) => item.jobId === meshCurrentId.value),
+  )
+  const meshWaiting = computed(
+    () => meshReview.value.filter((item) => !item.catalog).length,
+  )
+
+  async function stepMesh(step: 1 | -1) {
+    const count = meshReview.value.length
+    const token = userStore.token || userStore.user?.token
+    const actor = userStore.userId
+    if (count < 2 || !token || actor === null || meshCataloging.value) return
+    const next = meshReview.value[(meshPosition.value + step + count) % count]
+    if (next) await loadMesh(next, requestVersion, actor, token)
   }
 
   // Admin review: add the delivered generated model to the 3D catalog.
@@ -209,18 +283,33 @@ export const useHolodeckStore = defineStore('holodeck', () => {
       const result = await performFetch<{
         jobId: number
         catalog: NonNullable<HolodeckMeshShowcase['catalog']>
+        runtime: HolodeckMeshShowcase['runtime']
       }>(`/api/art/queue/${item.jobId}/mesh-catalog`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ title: name, isPublic }),
+        body: JSON.stringify({
+          title: name,
+          isPublic,
+          ...(meshHeadsetCopy.value
+            ? { runtimeSha256: meshHeadsetCopy.value.sha256 }
+            : {}),
+        }),
       })
       if (!result.success || !result.data?.catalog)
         throw new Error(result.message || 'Catalog update failed.')
+      const approved = {
+        ...item,
+        catalog: result.data.catalog,
+        runtime: result.data.runtime,
+      }
+      meshReview.value = meshReview.value.map((entry) =>
+        entry.jobId === item.jobId ? approved : entry,
+      )
       if (meshShowcase.value?.jobId === item.jobId)
-        meshShowcase.value = { ...item, catalog: result.data.catalog }
+        meshShowcase.value = approved
     } catch (error: unknown) {
       meshCatalogError.value =
         error instanceof Error ? error.message : 'Catalog update failed.'
@@ -262,6 +351,8 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     ownedUrls.clear()
     identityArt.value = { threshold: '', picker: '' }
     meshShowcase.value = null
+    meshReview.value = []
+    meshHeadsetCopy.value = null
     meshUrl.value = ''
     meshState.value = 'idle'
     meshCatalogError.value = ''
@@ -344,6 +435,11 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     locations,
     identityArt,
     meshShowcase,
+    meshReview,
+    meshHeadsetCopy,
+    meshPosition,
+    meshWaiting,
+    stepMesh,
     meshUrl,
     meshState,
     meshCataloging,

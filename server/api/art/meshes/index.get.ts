@@ -4,6 +4,7 @@ import { errorHandler } from '~/server/utils/error'
 import {
   isPublicMesh,
   MESH_SHOWCASE_SELECT,
+  meshLedgerKey,
   meshShowcaseItem,
 } from '~/server/utils/meshShowcase'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
@@ -46,6 +47,7 @@ export default defineEventHandler(async (event) => {
     })
     const data: Array<{
       id: number
+      key?: string | null
       title: string
       bytes: number
       sha256: string
@@ -58,6 +60,7 @@ export default defineEventHandler(async (event) => {
       return [
         {
           id: item.jobId,
+          key: meshLedgerKey(item.requestKey),
           title: item.catalog.title,
           bytes: item.bytes,
           sha256: item.sha256,

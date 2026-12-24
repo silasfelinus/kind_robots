@@ -1,12 +1,17 @@
 // /server/api/users/public/[id].get.ts
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
+import {
+  isMemberProfileId,
+  publicUserVisibility,
+} from '../../../utils/publicUserVisibility'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const id = Number(getRouterParam(event, 'id'))
 
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!isMemberProfileId(id)) {
       event.node.res.statusCode = 400
       return {
         success: false,
@@ -18,7 +23,7 @@ export default defineEventHandler(async (event) => {
     const user = await prisma.user.findFirst({
       where: {
         id,
-        isPublic: true,
+        ...publicUserVisibility,
       },
       select: {
         id: true,

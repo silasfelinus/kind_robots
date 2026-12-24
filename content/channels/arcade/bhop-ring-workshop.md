@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: arcade
 tabKey: bhop-ring-workshop
+navigation: false
 label: Bhop Ring Workshop
 title: Bhop Ring Workshop
 subtitle: Test enemies and send notes

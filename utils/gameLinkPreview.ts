@@ -109,6 +109,12 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
       'Your first shift on an alien delivery ward. The instructions are pictures. The patient is enormous. Free in your browser.',
     image: '/alien-midwife/link-preview.webp',
   },
+  wizbattle: {
+    title: 'WizBattle | Kind Robots',
+    description:
+      'A mutant arena shooter under Slime City. Everybody but the winner grows something new after every round. Fight bots or friends, free in your browser.',
+    image: '/wizbattle/link-preview.webp',
+  },
   'kind-band': {
     title: 'Kind Band | Kind Robots',
     description:

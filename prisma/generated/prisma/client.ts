@@ -1668,6 +1668,20 @@ export type HolodeckWalkthroughAnswer = Prisma.HolodeckWalkthroughAnswerModel
  */
 export type HolodeckWalkthroughStage = Prisma.HolodeckWalkthroughStageModel
 /**
+ * Model SoundWorkshopVerdict
+ * What an administrator thought of a sound in a sound workshop: an
+ * append-only log, one row per press. The sounds themselves live in the code;
+ * the name and settings are stored so a report reads on its own. The latest
+ * row per account and sound counts.
+ */
+export type SoundWorkshopVerdict = Prisma.SoundWorkshopVerdictModel
+/**
+ * Model SoundWorkshopRequest
+ * A sound somebody would like in the workshop. The issue is the GitHub issue
+ * that told the agents about it, once there is one.
+ */
+export type SoundWorkshopRequest = Prisma.SoundWorkshopRequestModel
+/**
  * Model DailyDreamRecipeRun
  * Immutable recipe preparation ledger, not a renderer queue. Existing TextJob
  * and ArtJob queues remain the sole worker admission paths.

@@ -77,6 +77,11 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
     title: 'Alien Midwife',
   },
   {
+    file: 'pages/play/wizbattle.vue',
+    preview: 'wizbattle',
+    title: 'WizBattle',
+  },
+  {
     file: 'pages/play/kind-band.vue',
     preview: 'kind-band',
     title: 'Kind Band',

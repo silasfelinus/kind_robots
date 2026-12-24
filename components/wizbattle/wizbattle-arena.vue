@@ -108,6 +108,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 import { useWizBattleStore } from '~/stores/wizBattleStore'
+import { canRenderWebGL } from '~/utils/arcade/games'
 import type { WizNews, WizPlay, WizWay } from '~/utils/wizbattle/stage/play'
 
 const { match = null } = defineProps<{ match?: string | null }>()
@@ -169,6 +170,11 @@ const go = (way: WizWay) => enter(() => game?.enter(way))
 const join = (table: string) => enter(() => game?.join(table))
 /** The game may still be on its way: then it goes there as soon as it has come. */
 function enter(act: () => void) {
+  if (!canRenderWebGL()) {
+    trouble.value =
+      'This browser cannot draw the arena: it needs WebGL. Any recent Chrome, Safari, Edge or Firefox has it.'
+    return
+  }
   at.value = 'arena'
   news.value = null
   sent.value = ''
@@ -200,9 +206,10 @@ watch(
 )
 
 onMounted(async () => {
-  const { WizPlay: Play } = await import('~/utils/wizbattle/stage/play')
-  if (gone || !canvas.value) return
+  if (!canRenderWebGL()) return
   try {
+    const { WizPlay: Play } = await import('~/utils/wizbattle/stage/play')
+    if (gone || !canvas.value) return
     game = new Play(canvas.value, {
       left: () => {
         at.value = 'home'
@@ -210,9 +217,9 @@ onMounted(async () => {
       },
       news: (now) => (news.value = now),
     })
-  } catch {
-    trouble.value =
-      'This browser cannot draw the arena: it needs WebGL. Any recent Chrome, Safari, Edge or Firefox has it.'
+  } catch (error) {
+    console.error('WizBattle did not open', error)
+    trouble.value = 'The arena did not open. Load the page again to retry.'
     at.value = 'home'
     return
   }
@@ -232,9 +239,9 @@ onBeforeUnmount(() => {
   --hand-accent-2: #ff3fa0;
   --hand-band: #241633;
   --hand-band-ink: #fbf4dc;
-  --hand-card-max: 15rem;
+  --hand-card-max: 18rem;
   --hand-card-cqw: 30cqw;
-  --hand-card-vh: 34vh;
+  --hand-card-vh: 33cqh;
   background: #120a1c;
 }
 .wizbattle-home {
@@ -275,7 +282,16 @@ onBeforeUnmount(() => {
 }
 .wizbattle-hand {
   flex: 1 1 0;
+  justify-content: center;
   min-height: 0;
+}
+@container (max-height: 420px) {
+  .wizbattle-title {
+    max-height: 16cqh;
+  }
+  .wizbattle-line {
+    display: none;
+  }
 }
 .wizbattle-note {
   color: #fbf4dc;

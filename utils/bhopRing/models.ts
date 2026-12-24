@@ -442,7 +442,7 @@ export function buildBlast(): Mesh {
 }
 
 /** Everything that helps is green with white details. */
-export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
+export function buildHelper(helper: Pick<Helper, 'kind'>): Group {
   const group = new Group()
   const green = solid(ASSIST_COLOR, 0.35)
   const white = new MeshBasicMaterial({ color: '#ffffff' })
@@ -484,7 +484,7 @@ export function buildHelper(helper: Pick<Helper, 'kind' | 'exit'>): Group {
         part(group, new BoxGeometry(0.6, 5, 0.7), green, x, 2.5, 0)
       part(group, new BoxGeometry(5.4, 0.6, 0.7), green, 0, 5.1, 0)
       const glow = new MeshBasicMaterial({
-        color: helper.exit ? '#7af0a8' : '#ffffff',
+        color: '#7af0a8',
         transparent: true,
         opacity: 0.6,
       })

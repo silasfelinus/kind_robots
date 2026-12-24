@@ -355,6 +355,18 @@ export function worldCompletion(
   }
 }
 
+/** Hidden valves (secret exits) turned across the whole kingdom. */
+export function secretExitCount(progress: MapProgress) {
+  let found = 0
+  let total = 0
+  for (const map of OVERWORLD) {
+    const c = worldCompletion(map.world, progress)
+    found += c.secretsFound
+    total += c.secrets
+  }
+  return { found, total }
+}
+
 /** Whole-campaign completion, 0-100: courses cleared, Golden Gears and secret exits found. */
 export function completionPercent(progress: MapProgress): number {
   let have = 0

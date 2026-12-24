@@ -2,7 +2,8 @@
  * The help a player can draft after every second round. Like enemies, each
  * pick stays for the rest of the run. Everything that helps is green.
  */
-import { setOffBlast, type EnemyWorld } from './enemies'
+import { setOffBlast, spreadOut, type EnemyWorld } from './enemies'
+import { nextStop } from './keys'
 import { TICK, speedOf, type Body } from './movement'
 import type { Random } from './random'
 
@@ -32,16 +33,18 @@ export type AssistSpec = {
 
 export const ASSIST_COLOR = '#00b84a'
 
-const ORBS_PER_PICK = 80
+const ORBS_PER_PICK = 300
 /** Past this many the sky is full. */
-export const MAX_ORBS = 240
+export const MAX_ORBS = 480
 /** The ring size that packs are counted for. */
 const PACK_ARENA = 400
 const ORB_SPACE = 13
-const ORB_LOWEST = 3
-const ORB_HIGHEST = 18
-/** One orb in this many is low enough for a plain hop. */
-const LOW_ORB_EVERY = 5
+const ORB_LOWEST = 9
+const ORB_HIGHEST = 30
+/** Low enough for a plain hop. */
+const HOP_HEIGHT = 5.5
+/** One orb or ring in this many is low enough for a plain hop. */
+const LOW_EVERY = 3
 /** How far above or below an orb still counts. */
 export const ORB_REACH = 5
 
@@ -52,7 +55,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Land on one to fly high into the air.',
     tip: 'High enough to clear any wall.',
     glyph: '🟢',
-    pack: 16,
+    pack: 44,
   },
   orbs: {
     kind: 'orbs',
@@ -65,10 +68,10 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
   strips: {
     kind: 'strips',
     name: 'Speed Strips',
-    does: 'Shoves you up and toward the middle.',
-    tip: 'Cross one early and keep the speed.',
+    does: 'Cross one and go one and a half times as fast.',
+    tip: 'Line up two or three. It multiplies every time.',
     glyph: '⏩',
-    pack: 12,
+    pack: 44,
   },
   flakes: {
     kind: 'flakes',
@@ -76,15 +79,15 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Grab one to freeze every enemy for three seconds.',
     tip: 'They still hurt to touch while frozen.',
     glyph: '❄️',
-    pack: 6,
+    pack: 14,
   },
   doors: {
     kind: 'doors',
     name: 'Warp Doors',
-    does: 'Go in the far door, come out near the middle.',
+    does: 'Go in one and come out right in front of the next key.',
     tip: 'You keep all your speed.',
     glyph: '🚪',
-    pack: 4,
+    pack: 9,
   },
   shields: {
     kind: 'shields',
@@ -92,7 +95,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Grab one and the next hit pops it instead of you.',
     tip: 'You can carry two at once.',
     glyph: '🫧',
-    pack: 4,
+    pack: 9,
   },
   wings: {
     kind: 'wings',
@@ -100,15 +103,15 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Fall slowly for eight seconds while you hold hop.',
     tip: 'Best right before a jump pad or an orb.',
     glyph: '🪽',
-    pack: 8,
+    pack: 18,
   },
   rings: {
     kind: 'rings',
     name: 'Speed Rings',
-    does: 'Hoops in the air. Fly through one to go much faster.',
+    does: 'Hoops in the sky. Each one makes you one and a half times as fast.',
     tip: 'They push you whichever way you are already going.',
     glyph: '⭕',
-    pack: 28,
+    pack: 80,
   },
   decoys: {
     kind: 'decoys',
@@ -116,7 +119,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Touch one and enemies chase it instead of you.',
     tip: 'It lasts five seconds, so get far away from it.',
     glyph: '🎯',
-    pack: 7,
+    pack: 15,
   },
   bells: {
     kind: 'bells',
@@ -124,7 +127,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
     does: 'Ring one to throw enemies back and clear everything nearby.',
     tip: 'Lead a crowd to it, then ring it.',
     glyph: '🔔',
-    pack: 7,
+    pack: 15,
   },
 }
 
@@ -143,8 +146,6 @@ export type Helper = {
   y: number
   /** Seconds until it works again. */
   timer: number
-  /** Where a door leads. A door without one is an exit. */
-  exit?: { x: number; z: number }
 }
 
 export type AssistEvent =
@@ -162,15 +163,17 @@ export const FREEZE_SECONDS = 3
 export const MAX_SHIELDS = 2
 const GLIDE_SECONDS = 8
 const DECOY_SECONDS = 5
-const PAD_SPEED = 26
-const RING_SPEED = 16
+const PAD_SPEED = 30
+/** What a strip or a ring multiplies your speed by. */
+export const SPEED_UP = 1.5
 /** A ring also lifts a little, so it never ends a flight. */
-const RING_LIFT = 8
-const RING_HEIGHTS = [3, 12] as const
+const RING_LIFT = 15
+const RING_HEIGHTS = [8, 24] as const
 /** Pickups can be grabbed from this high. */
 const GRAB_HEIGHT = 6
-const ORB_LIFT = 21
-const STRIP_SPEED = 16
+const ORB_LIFT = 29
+/** A strip gives at least this much, so it also works from a stop. */
+const STRIP_LEAST = 18
 const STRIP_LIFT = 13
 const REACH: Record<AssistKind, number> = {
   pads: 3.6,
@@ -197,27 +200,18 @@ const REST: Record<AssistKind, number> = {
   bells: 12,
 }
 
-/** Lays the help out on the player's side of the ring. */
+/** Lays the help out over the whole ring. */
 export function placeHelpers(
   world: EnemyWorld,
   assists: readonly AssistKind[],
   random: Random,
-  bearing: number,
 ) {
-  const spot = (near: number, far: number) => {
-    const out = world.arena * (near + (far - near) * random())
-    const across = (random() - 0.5) * (30 + out * 0.4)
-    return {
-      x: Math.sin(bearing) * out + Math.cos(bearing) * across,
-      z: Math.cos(bearing) * out - Math.sin(bearing) * across,
-    }
+  const spot = (share = random()) => {
+    const angle = (share + random() * 0.06) * Math.PI * 2
+    const out = world.arena * spreadOut(0.08, 0.96, random)
+    return { x: Math.sin(angle) * out, z: Math.cos(angle) * out }
   }
-  const add = (
-    kind: AssistKind,
-    at: { x: number; z: number },
-    exit?: Helper['exit'],
-    y = 0,
-  ) =>
+  const add = (kind: AssistKind, at: { x: number; z: number }, y = 0) =>
     world.helpers.push({
       id: world.nextId++,
       kind,
@@ -225,26 +219,22 @@ export function placeHelpers(
       angle: Math.atan2(-at.x, -at.z),
       y,
       timer: 0,
-      exit,
     })
-  /** Bigger rings get more help, so it is never further apart. */
+  /** Bigger rings get more help, so it is never much further apart. */
   const packOf = (kind: AssistKind) =>
-    Math.round((ASSISTS[kind].pack * world.arena) / PACK_ARENA)
+    Math.round(ASSISTS[kind].pack * (world.arena / PACK_ARENA) ** 1.5)
+  const height = (n: number, [low, high]: readonly [number, number]) =>
+    n % LOW_EVERY === 0 ? HOP_HEIGHT + random() : low + (high - low) * random()
   /** Scatters orbs through the sky, never two in the same place. */
   const addOrbs = () => {
-    const orbs = () => world.helpers.filter((entry) => entry.kind === 'orbs')
-    for (let n = 0; n < packOf('orbs') && orbs().length < MAX_ORBS; n++) {
-      const free = (at: { x: number; z: number }) =>
-        orbs().every(
-          (orb) => Math.hypot(orb.x - at.x, orb.z - at.z) > ORB_SPACE,
-        )
-      let at = spot(0.1, 0.96)
-      for (let tries = 0; tries < 8 && !free(at); tries++) at = spot(0.1, 0.96)
-      const low = n % LOW_ORB_EVERY === 0
-      const y = low
-        ? ORB_LOWEST + random()
-        : ORB_LOWEST + (ORB_HIGHEST - ORB_LOWEST) * random()
-      add('orbs', at, undefined, y)
+    const orbs = world.helpers.filter((entry) => entry.kind === 'orbs')
+    const free = (at: { x: number; z: number }) =>
+      orbs.every((orb) => Math.hypot(orb.x - at.x, orb.z - at.z) > ORB_SPACE)
+    for (let n = 0; n < packOf('orbs') && orbs.length < MAX_ORBS; n++) {
+      let at = spot()
+      for (let tries = 0; tries < 8 && !free(at); tries++) at = spot()
+      add('orbs', at, height(n, [ORB_LOWEST, ORB_HIGHEST]))
+      orbs.push(world.helpers.at(-1)!)
     }
   }
   for (const kind of assists) {
@@ -252,17 +242,32 @@ export function placeHelpers(
       addOrbs()
       continue
     }
-    for (let n = 0; n < packOf(kind); n++) {
-      if (kind === 'doors') {
-        const exit = spot(0.3, 0.42)
-        add(kind, spot(0.65, 0.85), exit)
-        add(kind, exit)
-      } else if (kind === 'rings') {
-        const [low, high] = RING_HEIGHTS
-        add(kind, spot(0.12, 0.92), undefined, low + (high - low) * random())
-      } else add(kind, spot(0.15, 0.9))
-    }
+    const pack = packOf(kind)
+    const turned = random()
+    for (let n = 0; n < pack; n++)
+      add(
+        kind,
+        spot(turned + n / pack),
+        kind === 'rings' ? height(n, RING_HEIGHTS) : 0,
+      )
   }
+}
+
+const WARP_RUN_UP = 50
+
+/** Puts the player in front of the next stop, still going the same way. */
+function warp(world: EnemyWorld, player: Body) {
+  const stop = nextStop(world.keys, player)
+  const speed = speedOf(player) || 1
+  player.x = stop.x - (player.vx / speed) * WARP_RUN_UP
+  player.z = stop.z - (player.vz / speed) * WARP_RUN_UP
+  world.safe = 1.2
+}
+
+function speedUp(player: Body) {
+  player.vx *= SPEED_UP
+  player.vz *= SPEED_UP
+  player.grounded = false
 }
 
 export function stepHelpers(
@@ -291,10 +296,18 @@ export function stepHelpers(
         break
       case 'strips': {
         if (player.y > 1.6) continue
-        player.vx += Math.sin(helper.angle) * STRIP_SPEED
-        player.vz += Math.cos(helper.angle) * STRIP_SPEED
+        const speed = speedOf(player)
+        if (speed < 1) {
+          player.vx = Math.sin(helper.angle)
+          player.vz = Math.cos(helper.angle)
+        }
+        const least = STRIP_LEAST / SPEED_UP / speedOf(player)
+        if (least > 1) {
+          player.vx *= least
+          player.vz *= least
+        }
+        speedUp(player)
         player.vy = Math.max(player.vy, STRIP_LIFT)
-        player.grounded = false
         events.push('boost')
         break
       }
@@ -304,10 +317,8 @@ export function stepHelpers(
         events.push('freeze')
         break
       case 'doors':
-        if (!helper.exit || player.y > GRAB_HEIGHT) continue
-        player.x = helper.exit.x
-        player.z = helper.exit.z
-        world.safe = 0.7
+        if (player.y > GRAB_HEIGHT) continue
+        warp(world, player)
         events.push('warp')
         break
       case 'shields':
@@ -321,13 +332,9 @@ export function stepHelpers(
         events.push('glide')
         break
       case 'rings': {
-        const speed = speedOf(player)
-        if (Math.abs(player.y + 0.9 - helper.y) > 4 || speed < 1) continue
-        const faster = (speed + RING_SPEED) / speed
-        player.vx *= faster
-        player.vz *= faster
+        if (Math.abs(player.y + 0.9 - helper.y) > 4) continue
+        speedUp(player)
         player.vy = Math.max(player.vy, RING_LIFT)
-        player.grounded = false
         events.push('boost')
         break
       }

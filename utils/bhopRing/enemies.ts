@@ -4,6 +4,7 @@
  */
 import { PLAYER_RADIUS, TICK, type Body } from './movement'
 import type { Helper } from './assists'
+import type { RingKey } from './keys'
 import type { Random } from './random'
 import { blockByWalls, pushOut, topOf, type Wall } from './walls'
 
@@ -32,6 +33,8 @@ export type EnemyKind = (typeof ENEMY_KINDS)[number]
 export type EnemySpec = {
   kind: EnemyKind
   name: string
+  /** A word or two for its card. */
+  type: string
   /** What it does. */
   does: string
   /** How to beat it. */
@@ -47,96 +50,105 @@ export type EnemySpec = {
 export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   hound: {
     kind: 'hound',
+    type: 'Chaser',
     name: 'Dust Hound',
     does: 'Chases you, faster than you can run.',
     tip: 'Keep hopping and cut across it. It turns badly.',
     glyph: '🐺',
     color: '#ff6b4a',
-    pack: 3,
+    pack: 4,
     radius: 1.1,
     height: 1.7,
   },
   sweeper: {
     kind: 'sweeper',
+    type: 'Roller',
     name: 'Sweeper',
-    does: 'Rolls back and forth across your way.',
+    does: 'Rolls laps around the ring.',
     tip: 'Too tall to hop. See which way it rolls and slip behind.',
     glyph: '🛞',
     color: '#ffc24b',
-    pack: 5,
+    pack: 12,
     radius: 2.6,
     height: 5,
   },
   spinner: {
     kind: 'spinner',
+    type: 'Guard',
     name: 'Spinner',
-    does: 'Sweeps a long low beam around the middle.',
+    does: 'Sweeps long low beams around every key and the middle.',
     tip: 'Be in the air when the beam reaches you.',
     glyph: '🌀',
     color: '#5ce1e6',
     pack: 1,
-    radius: 0.5,
-    height: 0.7,
+    radius: 0.25,
+    height: 0.3,
   },
   lobber: {
     kind: 'lobber',
+    type: 'Shooter, hits the sky',
     name: 'Lobber',
-    does: 'Stands still and throws orbs where you are heading.',
+    does: 'Throws orbs where you are heading, even high in the sky.',
     tip: 'Change direction after every throw.',
     glyph: '🏺',
     color: '#c084fc',
-    pack: 3,
+    pack: 6,
     radius: 1.5,
     height: 4,
   },
   stomper: {
     kind: 'stomper',
+    type: 'Stomper',
     name: 'Stomper',
     does: 'Slams the ground and sends out a ring.',
     tip: 'Hop the ring as it reaches your feet.',
     glyph: '🦶',
     color: '#64748b',
-    pack: 2,
+    pack: 3,
     radius: 2.2,
     height: 5,
   },
   minelayer: {
     kind: 'minelayer',
+    type: 'Trapper',
     name: 'Mine Layer',
     does: 'Crosses your path, dropping mines.',
     tip: 'Mines are low. Hop over them or go around.',
     glyph: '💣',
     color: '#f97fb5',
-    pack: 2,
+    pack: 5,
     radius: 1.3,
     height: 2.5,
   },
   shy: {
     kind: 'shy',
+    type: 'Flyer, hits the sky',
     name: 'Shy One',
-    does: 'Rushes you, but only when you look away.',
+    does: 'Floats at you, as high as you go, but only when you look away.',
     tip: 'Glance back at it. Your stare freezes it.',
     glyph: '👻',
     color: '#6d5cff',
-    pack: 3,
+    pack: 2,
     radius: 1.2,
     height: 4,
   },
   magnet: {
     kind: 'magnet',
+    type: 'Puller, hits the sky',
     name: 'Magnet',
-    does: 'Drags you toward it. Touching it hurts.',
+    does: 'Drags you toward it and pulls you out of the sky.',
     tip: 'Bring lots of speed and curve wide of it.',
     glyph: '🧲',
     color: '#ff3d71',
-    pack: 4,
+    pack: 12,
     radius: 1.8,
     height: 4,
   },
   mason: {
     kind: 'mason',
+    type: 'Builder',
     name: 'Wall Builder',
-    does: 'Raises walls right in front of you. Walls stop you dead.',
+    does: 'Raises tall walls right in front of you. Walls stop you dead.',
     tip: 'Turn early, or fly over from a jump pad. Walls block enemies too.',
     glyph: '🧱',
     color: '#b5543c',
@@ -146,39 +158,43 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   },
   gate: {
     kind: 'gate',
+    type: 'Guard',
     name: 'Gatekeeper',
-    does: 'Puts a turning wall around the middle, with three gaps.',
+    does: 'Puts tall turning walls around the middle and every key.',
     tip: 'Pick a gap from far away and aim where it will be.',
     glyph: '🏰',
     color: '#33415c',
     pack: 1,
     radius: 0,
-    height: 3.6,
+    height: 11,
   },
   mole: {
     kind: 'mole',
+    type: 'Ambusher',
     name: 'Mole',
     does: 'Tunnels under you, then bursts out of the floor.',
     tip: 'When the mound shakes, change direction.',
     glyph: '🕳️',
     color: '#8d6e63',
-    pack: 4,
+    pack: 3,
     radius: 2.2,
     height: 4,
   },
   slug: {
     kind: 'slug',
+    type: 'Trapper',
     name: 'Glue Slug',
     does: 'Crosses your path, leaving glue. Land in it and you lose half your speed.',
     tip: 'Time your hops to land between the puddles.',
     glyph: '🐌',
     color: '#14b8a6',
-    pack: 2,
+    pack: 6,
     radius: 1.5,
     height: 2.4,
   },
   ram: {
     kind: 'ram',
+    type: 'Charger',
     name: 'Ram',
     does: 'Lines you up, then charges in a straight line.',
     tip: 'When it stops and shakes, turn hard.',
@@ -190,28 +206,31 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
   },
   boulder: {
     kind: 'boulder',
+    type: 'Roller',
     name: 'Boulder',
-    does: 'Rolls out from the middle, straight at you.',
+    does: 'Rolls in from far ahead, straight at you.',
     tip: 'It never turns. Step aside.',
     glyph: '🪨',
     color: '#8d99ae',
-    pack: 3,
-    radius: 2.6,
+    pack: 2,
+    radius: 2.2,
     height: 5.2,
   },
   ray: {
     kind: 'ray',
+    type: 'Flyer, hits the sky',
     name: 'Sky Ray',
-    does: 'Swoops at you just above the floor, and follows you up high.',
+    does: 'Circles high up, then dives. The higher you are, the faster it gets.',
     tip: 'Drop to the ground and it cannot reach you.',
     glyph: '🪁',
     color: '#0ea5e9',
-    pack: 3,
+    pack: 5,
     radius: 2,
     height: 1.6,
   },
   storm: {
     kind: 'storm',
+    type: 'Shooter, hits the sky',
     name: 'Storm Cloud',
     does: 'Marks a spot ahead of you, then strikes it with lightning.',
     tip: 'Leave the column of light before it strikes.',
@@ -219,27 +238,29 @@ export const ENEMIES: Record<EnemyKind, EnemySpec> = {
     color: '#4b5563',
     pack: 1,
     radius: 4.5,
-    height: 60,
+    height: 110,
   },
   fence: {
     kind: 'fence',
+    type: 'Barrier, hits the sky',
     name: 'Laser Fence',
-    does: 'A tall laser that blinks on and off.',
+    does: 'A laser as tall as a building that blinks on and off.',
     tip: 'Watch the rhythm, or go around the posts.',
     glyph: '🚧',
     color: '#ff2d95',
-    pack: 11,
+    pack: 24,
     radius: 0.4,
-    height: 7,
+    height: 24,
   },
   swarm: {
     kind: 'swarm',
+    type: 'Flyer, hits the sky',
     name: 'Swarm',
-    does: 'A cloud of little biters that spreads out.',
+    does: 'A cloud of little biters that follows you up into the sky.',
     tip: 'They turn slowly. Speed past in a curve.',
     glyph: '🐝',
     color: '#f59e0b',
-    pack: 7,
+    pack: 9,
     radius: 0.6,
     height: 1.5,
   },
@@ -253,7 +274,7 @@ export type Enemy = {
   id: number
   kind: EnemyKind
   x: number
-  /** Height of the middle of something that flies. */
+  /** Height of a flyer: the middle of a Sky Ray, the feet of the others. */
   y: number
   z: number
   vx: number
@@ -261,7 +282,7 @@ export type Enemy = {
   /** Facing or beam angle in radians. */
   angle: number
   spin: number
-  /** Distance from the middle, for enemies that keep to a track. */
+  /** Radius of its lap or its gate, or the length of its beam. */
   track: number
   timer: number
   /** The Shy One is being watched. */
@@ -276,8 +297,11 @@ export type Hazard = {
   id: number
   kind: 'orb' | 'ring' | 'mine' | 'goo' | 'bolt'
   x: number
+  /** Height of its underside. */
+  y: number
   z: number
   vx: number
+  vy: number
   vz: number
   radius: number
   height: number
@@ -294,6 +318,7 @@ export type EnemyWorld = {
   hazards: Hazard[]
   walls: Wall[]
   helpers: Helper[]
+  keys: RingKey[]
   /** Seconds that enemies stay frozen. */
   freeze: number
   /** Seconds that nothing can hit the player. */
@@ -309,10 +334,11 @@ export type EnemyWorld = {
   nextId: number
 }
 
-export const BEAM_LENGTH = 45
+export const BEAM_LENGTH = 34
+const KEY_BEAM_LENGTH = 14
 export const MAGNET_REACH = 45
 /** Spinners past this many make the beams faster instead of adding one. */
-const MAX_BEAMS = 2
+const MAX_BEAMS = 1
 const MAX_MINES = 40
 const MINE_ARM_SECONDS = 0.8
 export const MINE_LIFE = 26
@@ -323,11 +349,23 @@ const WALL_GAP_SECONDS = 1.3
 const MAX_GOO = 40
 /** One ring wall per Gatekeeper; more than this many turn faster instead. */
 export const GATE_RADII = [55, 85, 115] as const
+export const KEY_GATE_RADIUS = 36
 const GATE_PIECES = 12
 export const MOLE_WARN_SECONDS = 0.62
 const MOLE_UP_SECONDS = 0.6
-const RAY_LOWEST = 3.6
+/** Too high for someone on the floor, low enough for someone in a hop. */
+const RAY_LOWEST = 4.3
+const RAY_CRUISE = 18
+const RAY_DIVE_RANGE = 45
+/** Above this, everything that flies or shoots gets faster. */
+const HIGH_UP = 6
+const HIGH_UP_PACE = 1.35
+const PLAYER_HEIGHT = 1.8
+/** Enemies start at least this far from the player. */
+const CLEAR_START = 130
 export const FENCE_HALF = 18
+const BOULDER_AHEAD = 130
+const STORM_RANGE = 150
 export const BOLT_LIFE = 1.4
 export const BOLT_STRIKE = 0.25
 
@@ -335,33 +373,17 @@ export const BOLT_STRIKE = 0.25
 export const paceFor = (round: number) =>
   Math.min(1.5, 1 + Math.max(0, round - 2) * 0.035)
 
-const SPAWN_BANDS: Record<EnemyKind, readonly [number, number]> = {
-  hound: [0.2, 0.45],
-  sweeper: [0.25, 0.75],
-  spinner: [0, 0],
-  lobber: [0.25, 0.6],
-  stomper: [0.3, 0.6],
-  minelayer: [0.3, 0.6],
-  shy: [0.6, 0.9],
-  magnet: [0.15, 0.5],
-  mason: [0.25, 0.5],
-  gate: [0, 0],
-  mole: [0.4, 0.7],
-  slug: [0.3, 0.75],
-  ram: [0.3, 0.65],
-  boulder: [0.12, 0.4],
-  ray: [0.3, 0.6],
-  storm: [0.4, 0.6],
-  fence: [0.2, 0.85],
-  swarm: [0.35, 0.4],
-}
+/** How far out enemies start, as a share of the ring. */
+const NEAREST = 0.12
+const FURTHEST = 0.95
 
 export function createEnemies(
   roster: readonly EnemyKind[],
   round: number,
   arena: number,
   random: Random,
-  playerBearing = 0,
+  keys: RingKey[] = [],
+  start?: { x: number; z: number },
 ): EnemyWorld {
   const world: EnemyWorld = {
     arena,
@@ -370,6 +392,7 @@ export function createEnemies(
     hazards: [],
     walls: [],
     helpers: [],
+    keys,
     freeze: 0,
     safe: 0,
     shields: 0,
@@ -383,66 +406,95 @@ export function createEnemies(
   let spinnerIndex = 0
   const gates = roster.filter((kind) => kind === 'gate').length
   let gateIndex = 0
+  const add = (
+    kind: EnemyKind,
+    at: { x: number; z: number },
+    patch: Partial<Enemy> = {},
+  ) =>
+    world.enemies.push({
+      id: world.nextId++,
+      kind,
+      x: at.x,
+      y: kind === 'ray' ? RAY_CRUISE : 0,
+      z: at.z,
+      vx: 0,
+      vz: 0,
+      angle: Math.atan2(at.x, at.z),
+      spin: random() < 0.5 ? -1 : 1,
+      track: Math.hypot(at.x, at.z),
+      timer: 1 + random() * 2,
+      frozen: false,
+      thrown: 0,
+      dig: 'under',
+      ...patch,
+    })
   for (const kind of roster) {
-    if (kind === 'spinner' && spinnerIndex >= spinners) continue
-    if (kind === 'gate') {
-      if (gateIndex < GATE_RADII.length)
-        addGate(world, gateIndex++, gates, random)
+    if (kind === 'spinner') {
+      if (spinnerIndex >= spinners) continue
+      const first = spinnerIndex === 0
+      const angle = (Math.PI * spinnerIndex++) / spinners
+      const spin = 1 + (drafted - spinners) * 0.12
+      add(kind, { x: 0, z: 0 }, { angle, spin, track: BEAM_LENGTH })
+      if (first)
+        for (const key of keys)
+          add(kind, key, { angle, spin, track: KEY_BEAM_LENGTH })
       continue
     }
-    for (let n = 0; n < ENEMIES[kind].pack; n++) {
-      const [near, far] = SPAWN_BANDS[kind]
-      const track = arena * (near + (far - near) * random())
-      const direction = random() < 0.5 ? -1 : 1
-      const bearing =
-        kind === 'shy'
-          ? playerBearing + direction * (0.4 + random() * 0.5)
-          : kind === 'sweeper'
-            ? random() * Math.PI * 2
-            : playerBearing + (random() - 0.5) * 1.6
-      const spinner = kind === 'spinner'
-      world.enemies.push({
-        id: world.nextId++,
-        kind,
-        y: kind === 'ray' ? RAY_LOWEST : 0,
-        x: spinner ? 0 : Math.sin(bearing) * track,
-        z: spinner ? 0 : Math.cos(bearing) * track,
-        vx: 0,
-        vz: 0,
-        angle: spinner
-          ? (Math.PI * spinnerIndex++) / Math.max(1, spinners)
-          : bearing,
-        spin: spinner ? 1 + (drafted - spinners) * 0.12 : direction,
-        track,
-        timer: 1 + random() * 2,
-        frozen: false,
-        thrown: 0,
-        dig: 'under',
-      })
+    if (kind === 'gate') {
+      if (gateIndex < GATE_RADII.length)
+        addGate(
+          world,
+          { x: 0, z: 0 },
+          GATE_RADII[gateIndex]!,
+          gateIndex,
+          random,
+        )
+      if (gateIndex++ === 0)
+        for (const key of keys)
+          addGate(world, key, KEY_GATE_RADIUS, gates - 1, random)
+      continue
+    }
+    const { pack } = ENEMIES[kind]
+    const turned = random()
+    for (let n = 0; n < pack; n++) {
+      const pick = () => {
+        const bearing = ((n + turned + random() * 0.8) / pack) * Math.PI * 2
+        const track = arena * spreadOut(NEAREST, FURTHEST, random)
+        return { x: Math.sin(bearing) * track, z: Math.cos(bearing) * track }
+      }
+      let at = pick()
+      for (let tries = 0; start && tries < 12; tries++) {
+        if (Math.hypot(at.x - start.x, at.z - start.z) > CLEAR_START) break
+        at = pick()
+      }
+      add(kind, at)
     }
   }
   return world
 }
 
+/** A share of the ring's radius, so that every patch of floor is as likely. */
+export const spreadOut = (near: number, far: number, random: Random) =>
+  Math.sqrt(near ** 2 + (far ** 2 - near ** 2) * random())
+
 /** A ring of wall pieces with every fourth one missing. */
 function addGate(
   world: EnemyWorld,
+  middle: { x: number; z: number },
+  track: number,
   index: number,
-  drafted: number,
   random: Random,
 ) {
-  const track = GATE_RADII[index]!
-  const extra = Math.max(0, drafted - GATE_RADII.length)
   const gate: Enemy = {
     id: world.nextId++,
     kind: 'gate',
-    x: 0,
+    x: middle.x,
     y: 0,
-    z: 0,
+    z: middle.z,
     vx: 0,
     vz: 0,
     angle: random() * Math.PI * 2,
-    spin: (index % 2 ? -1 : 1) * (1 + extra * 0.2),
+    spin: (index % 2 ? -1 : 1) * (1 + index * 0.1),
     track,
     timer: 0,
     frozen: false,
@@ -472,8 +524,8 @@ function turnGate(world: EnemyWorld, gate: Enemy, turn: number) {
   for (const wall of world.walls) {
     if (wall.owner !== gate.id) continue
     wall.angle += turn
-    wall.x = Math.sin(wall.angle) * gate.track
-    wall.z = Math.cos(wall.angle) * gate.track
+    wall.x = gate.x + Math.sin(wall.angle) * gate.track
+    wall.z = gate.z + Math.cos(wall.angle) * gate.track
   }
 }
 
@@ -496,7 +548,7 @@ function raiseWall(world: EnemyWorld, mason: Enemy, player: Body) {
     angle: Math.atan2(player.vx, player.vz),
     half: 16,
     thick: 0.6,
-    height: 3.2,
+    height: 8,
     rise: 0,
     life: WALL_LIFE,
   })
@@ -517,8 +569,11 @@ function steer(
   enemy.angle = Math.atan2(enemy.vx, enemy.vz)
 }
 
-function addHazard(world: EnemyWorld, hazard: Omit<Hazard, 'id'>) {
-  world.hazards.push({ id: world.nextId++, ...hazard })
+function addHazard(
+  world: EnemyWorld,
+  hazard: Omit<Hazard, 'id' | 'y' | 'vy'> & { vy?: number },
+) {
+  world.hazards.push({ id: world.nextId++, y: 0, vy: 0, ...hazard })
 }
 
 /** Is the point inside the player's view cone? */
@@ -571,9 +626,6 @@ function landInGoo(world: EnemyWorld, player: Body) {
   return true
 }
 
-const turnBetween = (from: number, to: number) =>
-  Math.atan2(Math.sin(to - from), Math.cos(to - from))
-
 function pullPlayer(magnet: Enemy, player: Body) {
   const dx = player.x - magnet.x
   const dz = player.z - magnet.z
@@ -582,18 +634,44 @@ function pullPlayer(magnet: Enemy, player: Body) {
   const pull = 65 * (1 - distance / MAGNET_REACH) * TICK
   player.vx -= (dx / distance) * pull
   player.vz -= (dz / distance) * pull
+  if (player.y > HIGH_UP) player.vy -= pull * 0.6
 }
 
-/** Weaves from side to side across the way to the middle. */
-function crossPath(enemy: Enemy, player: Body) {
-  const bearing = Math.atan2(player.x, player.z)
-  enemy.angle += enemy.spin * 0.9 * TICK
-  const { track } = enemy
-  const across = Math.sin(enemy.angle) * 75
-  const aimX = Math.sin(bearing) * track + Math.cos(bearing) * across
-  const aimZ = Math.cos(bearing) * track - Math.sin(bearing) * across
-  enemy.x += (aimX - enemy.x) * TICK
-  enemy.z += (aimZ - enemy.z) * TICK
+/** Which way the player is going, or toward the middle when standing still. */
+function heading(player: Body) {
+  const speed = Math.hypot(player.vx, player.vz)
+  if (speed > 3) return { x: player.vx / speed, z: player.vz / speed }
+  const out = Math.hypot(player.x, player.z) || 1
+  return { x: -player.x / out, z: -player.z / out }
+}
+
+/** Enemies left far behind hurry, so the whole ring stays dangerous. */
+const hurry = (distance: number) =>
+  1 + Math.min(1.5, Math.max(0, distance - 120) / 120)
+
+const climb = (enemy: Enemy, to: number, speed: number) => {
+  const step = speed * TICK
+  enemy.y += Math.max(-step, Math.min(step, to - enemy.y))
+}
+
+const CROSS_AHEAD = 60
+const CROSS_WIDTH = 45
+
+/** Weaves from side to side in front of the player. */
+function crossPath(enemy: Enemy, player: Body, pace: number) {
+  const { x, z } = heading(player)
+  const dx = player.x - enemy.x
+  const dz = player.z - enemy.z
+  const aside = dx * z - dz * x
+  if (aside * enemy.spin < -CROSS_WIDTH) enemy.spin *= -1
+  const across = enemy.spin * (CROSS_WIDTH + 20)
+  steer(
+    enemy,
+    dx + x * CROSS_AHEAD - z * across,
+    dz + z * CROSS_AHEAD + x * across,
+    42 * pace * hurry(Math.hypot(dx, dz)),
+    3,
+  )
 }
 
 /** Walks up, stops to aim, then charges. Returns true as it sets off. */
@@ -687,6 +765,7 @@ export function stepEnemies(
     return events
   }
   const pace = paceFor(world.round)
+  const flying = pace * (player.y > HIGH_UP ? HIGH_UP_PACE : 1)
   const prey: Body = world.decoy
     ? { ...player, ...world.decoy, y: 0, vx: 0, vz: 0 }
     : player
@@ -706,24 +785,22 @@ export function stepEnemies(
 
     switch (enemy.kind) {
       case 'hound':
-        steer(enemy, dx, dz, 19 * pace, 1.8)
+        steer(enemy, dx, dz, 19 * pace * hurry(distance), 1.8)
         break
       case 'sweeper': {
-        const aside = turnBetween(Math.atan2(player.x, player.z), enemy.angle)
-        if (Math.abs(aside) > 0.35) enemy.spin = aside > 0 ? -1 : 1
         enemy.angle += ((enemy.spin * 38 * pace) / enemy.track) * TICK
         enemy.x = Math.sin(enemy.angle) * enemy.track
         enemy.z = Math.cos(enemy.angle) * enemy.track
         break
       }
       case 'spinner':
-        enemy.angle += enemy.spin * 1.15 * pace * TICK
+        enemy.angle += enemy.spin * 0.6 * pace * TICK
         break
       case 'lobber': {
         enemy.angle = Math.atan2(dx, dz)
         if (enemy.timer > 0 || distance > 140) break
         enemy.timer = 2.6 / pace
-        const speed = 32 * pace
+        const speed = 32 * flying
         const lead = Math.min(1.6, distance / speed)
         const aimX = dx + prey.vx * lead * 0.8
         const aimZ = dz + prey.vz * lead * 0.8
@@ -734,6 +811,7 @@ export function stepEnemies(
           z: enemy.z,
           vx: (aimX / aim) * speed,
           vz: (aimZ / aim) * speed,
+          vy: (prey.y * speed) / aim,
           radius: 0.75,
           height: 2.6,
           life: 4,
@@ -742,7 +820,7 @@ export function stepEnemies(
         break
       }
       case 'stomper':
-        steer(enemy, dx, dz, 5 * pace, 1.2)
+        steer(enemy, dx, dz, 5 * pace * hurry(distance), 1.2)
         if (enemy.timer > 0) break
         enemy.timer = 6.5 / pace
         addHazard(world, {
@@ -758,9 +836,9 @@ export function stepEnemies(
         events.push('slam')
         break
       case 'minelayer': {
-        crossPath(enemy, player)
+        crossPath(enemy, player, pace)
         if (enemy.timer > 0) break
-        enemy.timer = 2.6 / pace
+        enemy.timer = 1.7 / pace
         const mines = world.hazards.filter((entry) => entry.kind === 'mine')
         if (mines.length >= MAX_MINES) break
         addHazard(world, {
@@ -780,7 +858,10 @@ export function stepEnemies(
         if (enemy.frozen) {
           enemy.vx = 0
           enemy.vz = 0
-        } else steer(enemy, dx, dz, 42 * pace, 3)
+        } else {
+          steer(enemy, dx, dz, 36 * flying, 2.4)
+          climb(enemy, prey.y, 14)
+        }
         break
       case 'magnet':
         enemy.angle += TICK
@@ -804,27 +885,42 @@ export function stepEnemies(
       case 'boulder':
         if (enemy.timer > 0) break
         if (enemy.vx === 0 && enemy.vz === 0) {
-          const bearing = Math.atan2(prey.x, prey.z) + (random() - 0.5) * 0.5
-          enemy.x = Math.sin(bearing) * 45
-          enemy.z = Math.cos(bearing) * 45
-          enemy.vx = Math.sin(bearing) * 34 * pace
-          enemy.vz = Math.cos(bearing) * 34 * pace
-          enemy.angle = bearing
-        } else if (Math.hypot(enemy.x, enemy.z) > world.arena) {
+          const way = heading(prey)
+          const miss = Math.min(0.9, Math.hypot(prey.vx, prey.vz) / 50)
+          const across = (random() - 0.5) * 90
+          enemy.x = prey.x + way.x * BOULDER_AHEAD + way.z * across
+          enemy.z = prey.z + way.z * BOULDER_AHEAD - way.x * across
+          const out = Math.hypot(enemy.x, enemy.z)
+          const inside = Math.min(1, (world.arena - 5) / out)
+          enemy.x *= inside
+          enemy.z *= inside
+          enemy.angle =
+            Math.atan2(prey.x - enemy.x, prey.z - enemy.z) +
+            (random() - 0.5) * miss
+          enemy.vx = Math.sin(enemy.angle) * 28 * pace
+          enemy.vz = Math.cos(enemy.angle) * 28 * pace
+        } else if (
+          distance > BOULDER_AHEAD * 1.6 ||
+          Math.hypot(enemy.x, enemy.z) > world.arena
+        ) {
           enemy.vx = enemy.vz = 0
+          enemy.timer = 12 / pace
         }
         break
       case 'ray':
-        steer(enemy, dx, dz, 21 * pace, 1.4)
-        enemy.y += Math.max(
-          -9 * TICK,
-          Math.min(9 * TICK, Math.max(RAY_LOWEST, prey.y + 0.9) - enemy.y),
+        steer(enemy, dx, dz, 21 * flying * hurry(distance), 1.4)
+        climb(
+          enemy,
+          distance > RAY_DIVE_RANGE
+            ? Math.max(RAY_CRUISE, prey.y + 6)
+            : Math.max(RAY_LOWEST, prey.y + 0.9),
+          14,
         )
         break
       case 'storm':
-        steer(enemy, dx, dz, 30 * pace, 1.5)
-        if (enemy.timer > 0) break
-        enemy.timer = 2.8 / pace
+        steer(enemy, dx, dz, 30 * flying * hurry(distance), 1.5)
+        if (enemy.timer > 0 || distance > STORM_RANGE) break
+        enemy.timer = 4.2 / pace
         addHazard(world, {
           kind: 'bolt',
           x: prey.x + prey.vx * BOLT_LIFE * 0.75,
@@ -849,15 +945,16 @@ export function stepEnemies(
           enemy,
           dx + Math.sin(around) * spread,
           dz + Math.cos(around) * spread,
-          19 * pace,
+          19 * flying * hurry(distance),
           1.2 + (enemy.id % 4) * 0.25,
         )
+        climb(enemy, prey.y, 9)
         break
       }
       case 'slug': {
-        crossPath(enemy, player)
+        crossPath(enemy, player, pace)
         if (enemy.timer > 0) break
-        enemy.timer = 2.8 / pace
+        enemy.timer = 1.8 / pace
         const puddles = world.hazards.filter((entry) => entry.kind === 'goo')
         if (puddles.length >= MAX_GOO) break
         addHazard(world, {
@@ -866,7 +963,7 @@ export function stepEnemies(
           z: enemy.z + (random() - 0.5) * 40,
           vx: 0,
           vz: 0,
-          radius: 4.5 + random() * 3,
+          radius: 6 + random() * 4,
           height: 0,
           life: 16,
         })
@@ -896,10 +993,12 @@ export function stepEnemies(
     if (hazard.kind === 'ring') hazard.radius += 28 * TICK
     hazard.x += hazard.vx * TICK
     hazard.z += hazard.vz * TICK
+    hazard.y += hazard.vy * TICK
     if (
       hazard.kind === 'orb' &&
       world.walls.some(
-        (wall) => topOf(wall) > 1 && pushOut(wall, hazard, hazard.radius),
+        (wall) =>
+          topOf(wall) > hazard.y + 1 && pushOut(wall, hazard, hazard.radius),
       )
     )
       hazard.life = 0
@@ -907,6 +1006,10 @@ export function stepEnemies(
   world.hazards = world.hazards.filter((hazard) => hazard.life > 0)
   return events
 }
+
+/** Is any part of the player between these heights? */
+const level = (player: Body, from: number, height: number) =>
+  player.y < from + height && player.y + PLAYER_HEIGHT > from
 
 export type Hit = { kind: EnemyKind; x: number; z: number }
 
@@ -917,18 +1020,20 @@ export function findHit(world: EnemyWorld, player: Body): Hit | null {
     const { radius, height } = ENEMIES[kind]
     if (kind === 'gate' || kind === 'storm') continue
     if ((kind === 'mole' || kind === 'fence') && enemy.dig !== 'up') continue
+    if (kind === 'boulder' && enemy.vx === 0 && enemy.vz === 0) continue
     if (kind === 'ray') {
       if (Math.abs(player.y + 0.9 - enemy.y) > height / 2 + 0.9) continue
-    } else if (player.y >= height) continue
+    } else if (!level(player, enemy.y, height)) continue
     const arm =
-      kind === 'spinner' ? BEAM_LENGTH : kind === 'fence' ? FENCE_HALF : 0
+      kind === 'spinner' ? enemy.track : kind === 'fence' ? FENCE_HALF : 0
     const distance = arm
       ? beamDistance(enemy, arm, player.x, player.z)
       : Math.hypot(player.x - x, player.z - z)
     if (distance < radius + PLAYER_RADIUS) return { kind, x, z }
   }
   for (const hazard of world.hazards) {
-    if (hazard.kind === 'goo' || player.y >= hazard.height) continue
+    if (hazard.kind === 'goo') continue
+    if (!level(player, hazard.y, hazard.height)) continue
     const distance = Math.hypot(player.x - hazard.x, player.z - hazard.z)
     if (hazard.kind === 'ring') {
       if (Math.abs(distance - hazard.radius) < 0.35 + PLAYER_RADIUS)

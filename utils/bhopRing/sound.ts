@@ -337,6 +337,16 @@ export class RingSound {
         this.tone({ from: 523, seconds: 2, level: 0.16, echo: 0.9 })
         this.tone({ from: 1445, seconds: 1.2, level: 0.05, echo: 0.9 })
         break
+      case 'key':
+        this.mallet(SCALE[4]!, 0.26)
+        this.mallet(SCALE[7]!, 0.26, 0.09)
+        rush(900, 2600, 0.4, 0.12, 0.05)
+        break
+      case 'open':
+        for (const [n, step] of [2, 4, 7, 9].entries())
+          this.mallet(SCALE[step]!, 0.26, n * 0.08)
+        rush(300, 2400, 1.1, 0.3, 0.3)
+        break
       case 'clear':
         for (const [n, step] of [0, 2, 3, 5, 7].entries())
           this.mallet(SCALE[step]!, 0.24, n * 0.09)

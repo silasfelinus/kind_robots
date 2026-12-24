@@ -53,7 +53,6 @@ export interface Challenge {
   team?: TeamId
   target: number
   meat: number
-  wizPackVouchers?: number
 }
 export interface ChallengeSlot {
   id: string
@@ -80,6 +79,7 @@ export interface Progression {
   version: 1
   /** Spendable Meat. Packs spend it; duplicate refunds return some. */
   meat: number
+  wizPackVouchers?: number
   /**
    * Lifetime Meat earned from fights and bounties, never reduced by spending.
    * Silas, 2026-11-28 PT (kind_robots#6091): "Just meat. We don't need to

@@ -22,6 +22,7 @@ import { SHIFTING_DESKS_EXPERIENCE } from './games/shiftingDesks'
 import { SLIDING_TILE_GALLERY_EXPERIENCE } from './games/slidingTileGallery'
 import { SLIME_CITY_EXPERIENCE } from './games/slimeCity'
 import { SUPERFAMOUS_EXPERIENCE } from './games/superfamous'
+import { WIZBATTLE_EXPERIENCE } from './games/wizbattle'
 import { ZUZU_GAMEBOOK_EXPERIENCE } from './games/zuzuGamebook'
 import { ZUZU_GHOST_TRAIL_EXPERIENCE } from './games/zuzuGhostTrail'
 import { ZUZU_PINBALL_EXPERIENCE } from './games/zuzuPinball'
@@ -35,6 +36,7 @@ export const GAME_EXPERIENCES: readonly GameExperience[] = [
   SLIME_CITY_EXPERIENCE,
   KIND_BAND_EXPERIENCE,
   ALIEN_MIDWIFE_EXPERIENCE,
+  WIZBATTLE_EXPERIENCE,
   MEMORY_DUNGEON_EXPERIENCE,
   CHECKMATE_CHAOS_EXPERIENCE,
   CHESSWEEPER_EXPERIENCE,

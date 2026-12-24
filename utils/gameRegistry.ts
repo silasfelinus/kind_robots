@@ -168,6 +168,18 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
     roles: roles(['patient', 'Patient'], ['partner', 'Partner']),
   },
   {
+    key: 'wizbattle',
+    title: 'WizBattle: Death Is Just Your Next Mutation',
+    shortTitle: 'WizBattle',
+    route: '/play/wizbattle',
+    conductorSlug: 'wizbattle',
+    image: '/wizbattle/link-preview.webp',
+    titleArt: '/title-art/arcade-wizbattle.webp',
+    icon: 'kind-icon:swords',
+    tagline: 'Mutant arena shooter',
+    roles: roles(['contestant', 'Contestant']),
+  },
+  {
     key: 'zuzu-pinball',
     title: 'Zuzu · The Last Bell',
     shortTitle: 'Pinball',

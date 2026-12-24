@@ -5,7 +5,7 @@
     data-testid="wizbattle-arena"
     :data-at="at"
   >
-    <div class="stage">
+    <div class="stage" :inert="at !== 'arena'">
       <canvas
         id="world"
         ref="canvas"
@@ -15,9 +15,10 @@
     </div>
 
     <div
-      v-if="at === 'home'"
+      v-if="at !== 'arena'"
       class="wizbattle-home absolute inset-0 z-10 flex flex-col items-center"
       data-testid="wizbattle-home"
+      @keydown.esc="closeTutorial"
     >
       <img
         src="/wizbattle/wizbattle-splash.webp"
@@ -25,7 +26,7 @@
         class="absolute inset-0 h-full w-full object-cover"
       />
       <div class="wizbattle-shade absolute inset-0" aria-hidden="true" />
-      <div class="wizbattle-head relative text-center">
+      <div v-if="at === 'home'" class="wizbattle-head relative text-center">
         <h1>
           <img
             src="/title-art/arcade-wizbattle.webp"
@@ -41,26 +42,87 @@
           }}
         </p>
       </div>
-      <p v-if="trouble" class="wizbattle-note relative p-4" role="alert">
+      <p
+        v-if="trouble && at === 'home'"
+        class="wizbattle-note relative px-4 py-2"
+        role="alert"
+      >
         {{ trouble }}
       </p>
-      <template v-else>
-        <KrChoiceHand
-          class="wizbattle-hand relative w-full"
-          :choices="ways"
-          :deal-key="String(visits)"
-          testid-prefix="wizbattle"
-          @play="play"
-        />
-        <button
-          type="button"
-          class="wizbattle-button btn btn-sm relative mb-3 shrink-0"
-          data-testid="wizbattle-setup"
-          @click="go('setup')"
+      <KrChoiceHand
+        v-if="at === 'home'"
+        class="wizbattle-hand relative w-full"
+        :choices="ways"
+        :deal-key="String(visits)"
+        :animate="false"
+        testid-prefix="wizbattle"
+        @play="play"
+      />
+      <section
+        v-else
+        class="wizbattle-guide relative"
+        aria-labelledby="wizbattle-guide-title"
+        data-testid="wizbattle-tutorial"
+      >
+        <header class="flex items-center justify-between gap-2">
+          <h2 id="wizbattle-guide-title" class="text-lg font-bold">
+            How to play
+          </h2>
+          <button
+            type="button"
+            class="wizbattle-button btn"
+            @click="closeTutorial"
+          >
+            Close
+          </button>
+        </header>
+        <article
+          :key="page"
+          class="wizbattle-guide-page kr-scroll"
+          aria-live="polite"
         >
-          Set up the match
-        </button>
-      </template>
+          <img :src="lesson.image" :alt="lesson.alt" />
+          <div>
+            <p class="font-bold">{{ page + 1 }} / {{ lessons.length }}</p>
+            <h3
+              ref="lessonHeading"
+              tabindex="-1"
+              class="my-2 text-2xl font-bold"
+            >
+              {{ lesson.title }}
+            </h3>
+            <p v-for="paragraph in lesson.body" :key="paragraph" class="mb-2">
+              {{ paragraph }}
+            </p>
+          </div>
+        </article>
+        <footer class="flex flex-wrap justify-between gap-2">
+          <button
+            type="button"
+            class="wizbattle-button btn"
+            :disabled="page === 0"
+            @click="showLesson(page - 1)"
+          >
+            Previous
+          </button>
+          <button
+            v-if="page < lessons.length - 1"
+            type="button"
+            class="wizbattle-button btn"
+            @click="showLesson(page + 1)"
+          >
+            Next
+          </button>
+          <button
+            v-else
+            type="button"
+            class="wizbattle-button btn"
+            @click="closeTutorial"
+          >
+            Back to title
+          </button>
+        </footer>
+      </section>
     </div>
 
     <p
@@ -105,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 import { useWizBattleStore } from '~/stores/wizBattleStore'
 import { canRenderWebGL } from '~/utils/arcade/games'
@@ -115,7 +177,7 @@ const { match = null } = defineProps<{ match?: string | null }>()
 
 const store = useWizBattleStore()
 const canvas = ref<HTMLCanvasElement | null>(null)
-const at = ref<'home' | 'arena'>('home')
+const at = ref<'home' | 'arena' | 'tutorial'>('home')
 const news = ref<WizNews | null>(null)
 const trouble = ref('')
 const sent = ref('')
@@ -126,45 +188,93 @@ let chosen: (() => void) | undefined
 
 const invited = computed(() => match)
 const ways = computed<KrHandChoice[]>(() => [
-  ...(invited.value
-    ? [
-        {
-          id: 'join',
-          label: 'Join your friend',
-          hint: store.signedIn
-            ? 'Straight into their match.'
-            : 'Straight in, as a guest.',
-          image: '/wizbattle/card-friend.webp',
-          icon: '★',
-        },
-      ]
-    : []),
   {
-    id: 'bots',
-    label: 'Fight the bots',
-    hint: 'Last one standing wins the round.',
+    id: 'start',
+    label: 'Start a Game',
+    hint: 'Set up a match with bots, friends, or both.',
     image: '/wizbattle/card-bots.webp',
     icon: '✦',
   },
   {
-    id: 'people',
-    label: 'Fight people',
-    hint: 'Open a match, or join one.',
+    id: 'join',
+    label: 'Join a Game',
+    hint: invited.value ? 'Accept your match invite.' : 'Find an open match.',
     image: '/wizbattle/card-people.webp',
     icon: '⚔',
   },
   {
     id: 'lab',
     label: 'Mutation Laboratory',
-    hint: 'Every power, and dummies who do not mind.',
+    hint: 'Try mutations and practice on dummies.',
     image: '/wizbattle/card-lab.webp',
     icon: '⚗',
   },
+  {
+    id: 'help',
+    label: 'How to Play',
+    hint: 'Learn the ropes in three pages.',
+    image: '/wizbattle/card-friend.webp',
+    icon: '?',
+  },
 ])
 
+const lessons = [
+  {
+    title: 'Set up your match',
+    image: '/wizbattle/card-people.webp',
+    alt: 'Two WizBattle fighters facing off in the slime-covered arena.',
+    body: [
+      'Choose Start a Game, then pick the number of rounds to win, how many bots to add, and their difficulty.',
+      'Start now to play locally, or host a lobby to mix bots with friends. To enter an existing lobby, choose Join a Game or follow an invite link.',
+    ],
+  },
+  {
+    title: 'Move, aim, and fire',
+    image: '/wizbattle/card-bots.webp',
+    alt: 'A mutant fighter fires a large glowing projectile.',
+    body: [
+      'Keyboard and mouse: WASD to move, mouse to aim, click to fire, Space to jump, Shift to dash. Escape opens settings and key bindings.',
+      'Touch: drag on the left to move and on the right to aim. Use the on-screen buttons to fire, jump, and dash.',
+    ],
+  },
+  {
+    title: 'Get knocked out. Come back weirder.',
+    image: '/wizbattle/card-lab.webp',
+    alt: 'A pink mutant shows off its oversized equipment.',
+    body: [
+      'The last fighter standing wins the round. When you go down, pick a mutation to bring into the next round. Mutations stack as you play.',
+      'In the Mutation Laboratory, try powers against practice dummies without starting a match.',
+    ],
+  },
+]
+const page = ref(0)
+const lesson = computed(() => lessons[page.value]!)
+const lessonHeading = ref<HTMLElement | null>(null)
+
+async function showLesson(index: number) {
+  page.value = index
+  await nextTick()
+  if (at.value === 'tutorial') lessonHeading.value?.focus()
+}
+
+async function closeTutorial() {
+  if (at.value !== 'tutorial') return
+  at.value = 'home'
+  await nextTick()
+  const button = canvas.value
+    ?.closest('section')
+    ?.querySelector<HTMLElement>('[data-testid="wizbattle-help"]')
+  button?.focus({ preventScroll: true })
+}
+
 function play({ id }: KrHandChoice) {
-  if (id === 'join' && invited.value) join(invited.value)
-  else go(id as WizWay)
+  if (id === 'help') {
+    at.value = 'tutorial'
+    void showLesson(0)
+  } else if (id === 'join') {
+    if (invited.value) join(invited.value)
+    else go('join')
+  } else if (id === 'start' || id === 'lab') go(id)
 }
 const go = (way: WizWay) => enter(() => game?.enter(way))
 const join = (table: string) => enter(() => game?.join(table))
@@ -220,7 +330,7 @@ onMounted(async () => {
   } catch (error) {
     console.error('WizBattle did not open', error)
     trouble.value = 'The arena did not open. Load the page again to retry.'
-    at.value = 'home'
+    if (at.value === 'arena') at.value = 'home'
     return
   }
   signIn()
@@ -241,7 +351,8 @@ onBeforeUnmount(() => {
   --hand-band-ink: #fbf4dc;
   --hand-card-max: 18rem;
   --hand-card-cqw: 30cqw;
-  --hand-card-vh: 33cqh;
+  --hand-card-vh: 36cqh;
+  --hand-text-scale: 1.65;
   background: #120a1c;
 }
 .wizbattle-home {
@@ -284,6 +395,76 @@ onBeforeUnmount(() => {
   flex: 1 1 0;
   justify-content: center;
   min-height: 0;
+}
+.wizbattle-hand :deep(.krh-title),
+.wizbattle-hand :deep(.krh-hint) {
+  background: #241633;
+}
+@container (max-width: 550px) and (min-height: 475px) {
+  .wizbattle-hand {
+    flex: 0 1 auto;
+    margin: auto;
+    max-width: 25rem;
+  }
+  .wizbattle-hand :deep(.krh-scroll) {
+    padding: 0;
+    margin: 0;
+    clip-path: none;
+  }
+  .wizbattle-hand :deep(.krh-fan) {
+    display: grid;
+    height: auto;
+    align-items: stretch;
+    padding: 0.5rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .wizbattle-hand :deep(.krh-card) {
+    --k: 1;
+    --card-h: clamp(5.5rem, 30cqh, 13.5rem);
+    width: 100%;
+    margin: 0;
+    transform: none;
+  }
+  .wizbattle-hand :deep(.krh-hint),
+  .wizbattle-hand :deep(.krh-detail) {
+    display: none;
+  }
+}
+.wizbattle-guide {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  width: min(calc(100% - 1rem), 52rem);
+  max-height: calc(100% - 1rem);
+  margin: auto;
+  padding: clamp(0.75rem, 2cqw, 1.25rem);
+  color: #fbf4dc;
+  background: #241633;
+  border: 1px solid #c8ff3a;
+  border-radius: 1rem;
+}
+.wizbattle-guide-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 1rem;
+  overflow-y: auto;
+}
+.wizbattle-guide-page img {
+  width: 100%;
+  max-height: min(45cqh, 24rem);
+  object-fit: contain;
+  background: #120a1c;
+  border-radius: 0.75rem;
+}
+@container (max-width: 550px) {
+  .wizbattle-guide-page {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .wizbattle-guide-page img {
+    max-height: 28cqh;
+  }
 }
 @container (max-height: 420px) {
   .wizbattle-title {

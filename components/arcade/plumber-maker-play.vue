@@ -1,6 +1,6 @@
 <template>
   <div class="maker-stage">
-    <div class="maker-bar">
+    <div class="maker-bar" :class="{ 'maker-bar--done': ending }">
       <button type="button" @click="startRun(false)">↻ RESTART</button>
       <button type="button" @click="setPaused(!paused)">
         {{ paused ? '▶ RESUME' : '⏸ PAUSE' }}
@@ -524,8 +524,20 @@ textarea:focus-visible {
   }
 }
 @media (max-height: 570px) {
+  .maker-stage {
+    position: relative;
+    grid-template-rows: minmax(0, 1fr);
+  }
   .maker-bar {
-    padding: 0.1rem 0.3rem;
+    position: absolute;
+    z-index: 1;
+    top: 0.2rem;
+    left: 0.2rem;
+    padding: 0;
+    background: none;
+  }
+  .maker-bar--done {
+    display: none;
   }
   .maker-bar button {
     min-height: 1.8rem;
@@ -533,8 +545,21 @@ textarea:focus-visible {
   .maker-keys {
     display: none;
   }
+  .maker-touch {
+    position: absolute;
+    inset: auto 0.3rem 0.3rem;
+    justify-content: flex-start;
+    padding: 0;
+    pointer-events: none;
+    background: none;
+  }
   .maker-touch button {
-    min-height: 2.4rem;
+    flex: 0 1 3.6rem;
+    pointer-events: auto;
+    opacity: 0.85;
+  }
+  .maker-touch button[data-key='x'] {
+    margin-left: auto;
   }
 }
 </style>

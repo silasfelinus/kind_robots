@@ -309,6 +309,13 @@ onMounted(() => {
   }
 }
 @media (max-height: 570px) {
+  .maker-workspace--play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .maker-workspace--play .maker-side {
+    display: none;
+  }
   .maker-topbar {
     padding: 0.15rem 0.5rem;
   }

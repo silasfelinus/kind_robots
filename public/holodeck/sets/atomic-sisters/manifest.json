@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sets": {
+    "atomic-sisters": [
+      {
+        "file": "sabrina.glb",
+        "bytes": 2965308,
+        "sha256": "41da8fe9d275d64988046856d5abe5f648b5f5e4cb8cc91a8aa4feff7c868379"
+      },
+      {
+        "file": "serendipity.glb",
+        "bytes": 2919512,
+        "sha256": "9285a9d017370d1876769bf21ea7acd04e01f30b1a2ea6777244b88ac9786113"
+      }
+    ]
+  }
+}

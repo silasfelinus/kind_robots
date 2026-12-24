@@ -97,6 +97,14 @@ const measure = (l: Lump, x: number, y: number, z: number): number => {
   return v < 1e-6 ? -Math.min(a, b, c) : (u * (u - 1)) / v
 }
 
+/** One makes everything as it was drawn; more makes it out of fewer, bigger pieces, for a headset that has to hurry. */
+let rough = 1
+export const roughly = (much: number) => {
+  rough = Math.max(1, much)
+}
+const round_ = (sides: number) =>
+  rough === 1 ? sides : Math.max(Math.min(sides, 6), Math.round(sides / rough))
+
 export class Mold {
   readonly mesh = blank()
   private part = 0
@@ -145,6 +153,7 @@ export class Mold {
 
   /** Skins soft volumes with a net whose squares are `cell` wide. */
   soft(lumps: readonly Lump[], cell: number, ink = true): this {
+    cell *= 1 + (rough - 1) * 0.8
     const m = this.mesh,
       from = m.positions.length / 3,
       first = m.indices.length
@@ -346,7 +355,7 @@ export class Mold {
     const m = this.mesh,
       from = m.positions.length / 3,
       first = m.indices.length,
-      sides = paint.sides ?? 20,
+      sides = paint.lobes ? (paint.sides ?? 20) : round_(paint.sides ?? 20),
       y = unit(paint.axis ?? [0, 1, 0]),
       x = unit(cross(Math.abs(y[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0], y)),
       z = cross(x, y),
@@ -424,7 +433,7 @@ export class Mold {
   ): this {
     const size: Vec3 = typeof r === 'number' ? [r, r, r] : r,
       sides = paint.sides ?? 16,
-      rows = Math.max(4, Math.round(sides * 0.6)),
+      rows = Math.max(4, Math.round(round_(sides) * 0.6)),
       a = (paint.from ?? 0) * Math.PI,
       b = (paint.until ?? 1) * Math.PI
     const start = this.mesh.positions.length
@@ -589,7 +598,7 @@ export class Mold {
     const m = this.mesh,
       from = m.positions.length / 3,
       first = m.indices.length,
-      sides = paint.sides ?? 10,
+      sides = round_(paint.sides ?? 10),
       color = tone(paint.color),
       given = points,
       cuts = paint.straight || given.length < 3 || given.length > 9 ? 1 : 4
@@ -739,8 +748,8 @@ export class Mold {
     const m = this.mesh,
       from = m.positions.length / 3,
       first = m.indices.length,
-      sides = paint.sides ?? 9,
-      rows = paint.rows ?? 14,
+      sides = round_(paint.sides ?? 9),
+      rows = round_(paint.rows ?? 14),
       color = tone(paint.color),
       band = paint.bands ? rgb(paint.bands[0]) : color
     const wide = (t: number) => {

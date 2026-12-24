@@ -13,6 +13,8 @@ import { tools } from './tools'
 import { ward } from './ward'
 import { about, add, turn } from './math'
 
+/** How roughly things are made for an older headset: a third fewer triangles, and hard to tell apart. */
+export const LIGHT = 1.4
 /** How many drops can be in the air. */
 export const DROPS = 40
 const page = (id: SheetId): Mold => {

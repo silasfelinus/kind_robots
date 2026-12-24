@@ -95,7 +95,7 @@ export class Flat {
       const spot = this.game.aim(this.eyes, this.ahead()).spot,
         bulb = this.game.inHand.tool === 'resonator'
       if (spot || bulb) {
-        this.down = true
+        this.down = this.unseen = true
         this.tap = 0
         if (this.touch) this.fresh = 2
       } else
@@ -124,6 +124,7 @@ export class Flat {
     })
     const up = (e: PointerEvent) => {
       this.at(e)
+      if (this.down && this.unseen) this.tap = 2
       this.down = false
       const t = this.turning
       this.turning = null
@@ -170,6 +171,8 @@ export class Flat {
   private back = false
   private wheeled = 0
   private fresh = 0
+  /** Pressed, and no frame has gone by yet: on a slow machine a click can come and go between two. */
+  private unseen = false
   dispose() {
     for (const off of this.undo) off()
     this.undo.length = 0
@@ -309,6 +312,7 @@ export class Flat {
       this.eyes[i] += (this.eyesTo[i] - this.eyes[i]) * ease(9, dt)
     // A finger arrives before it presses.
     const down = this.fresh > 0 ? false : this.down || this.tap > 0
+    if (down) this.unseen = false
     if (this.fresh > 0) this.fresh--
     else if (this.tap > 0) this.tap--
     const pointer: PointerIn = {

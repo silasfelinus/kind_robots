@@ -1151,20 +1151,6 @@ let hintLives: number | null = null
 // slides in and out, so the screen keeps one size. While locked, the screen is
 // fitted to the space measured around it instead (fitScreen), so no resize,
 // rotation or split view can push part of it off screen.
-const exterior = useArcadeExteriorArtStore()
-const showExterior = computed(
-  () => !contained.value && !locked.value && !fullscreen.value,
-)
-watch(
-  () => [props.slug, userStore.token, showExterior.value] as const,
-  ([slug, , visible]) => {
-    if (visible) void exterior.load(slug)
-    else exterior.clear()
-  },
-  { immediate: true },
-)
-onBeforeUnmount(() => exterior.clear())
-
 const screenMaxWidth = computed(() => {
   if (
     (locked.value || fullscreen.value || contained.value) &&
@@ -1295,6 +1281,20 @@ const compactPanel = computed(
     !fullscreen.value,
 )
 const sidePanel = computed(() => compactPanel.value && landscapeScreen.value)
+const exterior = useArcadeExteriorArtStore()
+const showExterior = computed(
+  () => !locked.value && !fullscreen.value && !sidePanel.value,
+)
+watch(
+  () => [props.slug, userStore.token, showExterior.value] as const,
+  ([slug, , visible]) => {
+    if (visible) void exterior.load(slug)
+    else exterior.clear()
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => exterior.clear())
+
 const settingsOpen = ref(false)
 const settingsBox = ref<CSSProperties>({})
 

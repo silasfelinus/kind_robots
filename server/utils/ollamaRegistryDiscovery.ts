@@ -12,7 +12,7 @@ type ReviewedLibraryEntry = {
 }
 
 // Reviewed against the official Ollama library and linked model/license
-// detail pages, 2026-12-11 and 2026-12-16.
+// detail pages, 2026-12-11, 2026-12-16 and 2026-12-24.
 // The publisher exposes short IDs there. They bind the review to the
 // revision; the immutable full digest is computed from the raw registry
 // response over HTTPS, never extrapolated from the short ID.
@@ -31,6 +31,14 @@ const reviewed: readonly ReviewedLibraryEntry[] = [
     manifestPrefix: '8f68893c685c',
     modelPrefix: '3d0b790534fe',
     licensePrefix: 'd18a5cc71b84',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'qwen3-vl:8b-instruct',
+    manifestPrefix: '70e58e37beb1',
+    modelPrefix: 'a0c1f7c1356e',
+    licensePrefix: '7339fa418c9a',
     licenseId: 'apache-2.0',
     quantization: 'Q4_K_M',
   },

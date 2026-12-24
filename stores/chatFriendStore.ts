@@ -42,6 +42,8 @@ export type ChatFriendMessage = {
   error: string | null
   speaker?: string | null
   linkThreadId?: number | null
+  /** Set when a screenshot was sent along; loadPicture fetches it. */
+  picture?: { isMature: boolean } | null
   pending?: boolean
 }
 
@@ -864,6 +866,17 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     responders.value = response.data.responders
   }
 
+  /** A screenshot sent with one of the viewer's texts, ready for an img. */
+  async function loadPicture(threadId: number, messageId: number) {
+    const response = await performFetch<{ jpeg: string }>(
+      `/api/chat-threads/${threadId}/pictures/${messageId}`,
+      { cache: 'no-store' },
+    )
+    return response.success && response.data
+      ? 'data:image/jpeg;base64,' + response.data.jpeg
+      : null
+  }
+
   async function setResponder(responder: string | null) {
     const thread = active.value
     if (!thread || !user.isAdmin) return
@@ -985,6 +998,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     saveAwayLines,
     fetchResponders,
     setResponder,
+    loadPicture,
     stopPolling,
   }
 })

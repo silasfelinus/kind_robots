@@ -79,6 +79,7 @@ export const ModelName = {
   BrainstormLine: 'BrainstormLine',
   ChatThread: 'ChatThread',
   ChatMessage: 'ChatMessage',
+  ChatMessagePicture: 'ChatMessagePicture',
   PartnerMemory: 'PartnerMemory',
   PartnerBond: 'PartnerBond',
   ChatCall: 'ChatCall',
@@ -767,6 +768,19 @@ export const ChatMessageScalarFieldEnum = {
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
+
+
+export const ChatMessagePictureScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  messageId: 'messageId',
+  width: 'width',
+  height: 'height',
+  isMature: 'isMature',
+  jpeg: 'jpeg'
+} as const
+
+export type ChatMessagePictureScalarFieldEnum = (typeof ChatMessagePictureScalarFieldEnum)[keyof typeof ChatMessagePictureScalarFieldEnum]
 
 
 export const PartnerMemoryScalarFieldEnum = {

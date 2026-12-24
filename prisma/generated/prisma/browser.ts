@@ -289,6 +289,14 @@ export type ChatThread = Prisma.ChatThreadModel
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**
+ * Model ChatMessagePicture
+ * A screenshot the sender took, saw and sent along with one text
+ * (utils/chatPicture.ts). Private to the thread's owner and gone with the
+ * text. isMature: taken while mature content was on, so hidden while it is
+ * off. Kept apart from ChatMessage, so that reading texts never loads it.
+ */
+export type ChatMessagePicture = Prisma.ChatMessagePictureModel
+/**
  * Model PartnerMemory
  * Chat Friend memory (chat-friend phase 3). One remembered thing about the
  * viewer, kept per user and partner (partnerKey, like ChatThread) and never

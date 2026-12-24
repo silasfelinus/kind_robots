@@ -4,6 +4,8 @@
 // state change is a compare-and-set `updateMany` on the lease the caller
 // holds, so two workers can never both finish a job and a stale worker cannot
 // overwrite a reclaimed one. Pure validation lives in textJobContract.ts.
+import { chatPictureForJob } from './chatPictures'
+import { withPicture } from '@/utils/chatPicture'
 import prisma from './prisma'
 import {
   companionProgressResult,
@@ -203,7 +205,12 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       }
       continue
     }
-    const request = parseStoredTextJobRequest(candidate.request)
+    const { pictureId, ...request } = parseStoredTextJobRequest(
+      candidate.request,
+    )
+    const picture = pictureId
+      ? await chatPictureForJob(pictureId, candidate.userId)
+      : null
     const leaseToken = newTextJobLeaseToken()
     const won = await prisma.textJob.updateMany({
       where: candidateWhere,
@@ -228,7 +235,9 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
         deadlineAt: candidate.deadlineAt,
         attempt: candidate.attempts + 1,
         maxAttempts: candidate.maxAttempts,
-        request,
+        request: picture
+          ? { ...request, messages: withPicture(request.messages, picture) }
+          : request,
         ...(request.format === 'text' && streamsCompanionText(candidate)
           ? { streamCompanionText: true }
           : {}),

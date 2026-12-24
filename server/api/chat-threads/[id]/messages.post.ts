@@ -19,6 +19,8 @@ import {
   requireChatFriendUser,
   threadPartnerRef,
 } from '@/server/utils/chatFriendService'
+import { acceptChatPicture } from '@/server/utils/chatPictures'
+import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { parseChatText } from '@/utils/chatFriend'
 
 export default defineEventHandler(async (event) => {
@@ -38,7 +40,8 @@ export default defineEventHandler(async (event) => {
     const partner = ref ? await loadChatPartner(auth, ref.kind, ref.id) : null
     if (!thread || !partner)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
-    const input = parseChatText(await readBody(event))
+    const body: unknown = await readBody(event)
+    const input = parseChatText(body)
     if (!input)
       throw createError({
         statusCode: 400,
@@ -61,6 +64,14 @@ export default defineEventHandler(async (event) => {
         statusCode: 200,
       }
     }
+    const picture = await acceptChatPicture(
+      (body as { picture?: unknown }).picture,
+      {
+        isAdmin: auth.isAdmin,
+        eligible: viewerShowsMature(auth.user),
+        responder: thread.responder,
+      },
+    )
     const recent = await prisma.chatMessage.count({
       where: {
         threadId: thread.id,
@@ -83,6 +94,7 @@ export default defineEventHandler(async (event) => {
         status: 'DELIVERED',
         clientId: input.requestId,
         createdAt: now,
+        ...(picture ? { picture: { create: picture } } : {}),
       },
     })
     await prisma.chatThread.update({
@@ -92,6 +104,7 @@ export default defineEventHandler(async (event) => {
     const queued = await ensureReplyJob(auth, thread, partner.system)
     const saved = await prisma.chatMessage.findUniqueOrThrow({
       where: { id: message.id },
+      include: { picture: { select: { isMature: true } } },
     })
     event.node.res.statusCode = 201
     return {

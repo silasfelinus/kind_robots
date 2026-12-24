@@ -56,26 +56,42 @@ model ChatThread {
 /// once. speaker names the guest who sent a crossover text (null is the
 /// host), and linkThreadId points a walk-in note at the new thread.
 model ChatMessage {
-  id           Int        @id @default(autoincrement())
-  createdAt    DateTime   @default(now())
+  id           Int                 @id @default(autoincrement())
+  createdAt    DateTime            @default(now())
   threadId     Int
-  sender       String     @db.VarChar(16)
-  kind         String     @default("TEXT") @db.VarChar(16)
-  content      String     @db.Text
-  expression   String?    @db.VarChar(24)
-  status       String     @default("DONE") @db.VarChar(16)
-  textJobId    Int?       @unique
-  replyToId    Int?       @unique
+  sender       String              @db.VarChar(16)
+  kind         String              @default("TEXT") @db.VarChar(16)
+  content      String              @db.Text
+  expression   String?             @db.VarChar(24)
+  status       String              @default("DONE") @db.VarChar(16)
+  textJobId    Int?                @unique
+  replyToId    Int?                @unique
   readByUserAt DateTime?
-  error        String?    @db.VarChar(300)
-  clientId     String?    @db.VarChar(64)
-  speaker      String?    @db.VarChar(40)
+  error        String?             @db.VarChar(300)
+  clientId     String?             @db.VarChar(64)
+  speaker      String?             @db.VarChar(40)
   linkThreadId Int?
-  thread       ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  thread       ChatThread          @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  picture      ChatMessagePicture?
 
   @@unique([threadId, clientId])
   @@index([threadId, id])
   @@index([threadId, sender, status])
+}
+
+/// A screenshot the sender took, saw and sent along with one text
+/// (utils/chatPicture.ts). Private to the thread's owner and gone with the
+/// text. isMature: taken while mature content was on, so hidden while it is
+/// off. Kept apart from ChatMessage, so that reading texts never loads it.
+model ChatMessagePicture {
+  id        Int         @id @default(autoincrement())
+  createdAt DateTime    @default(now())
+  messageId Int         @unique
+  width     Int
+  height    Int
+  isMature  Boolean     @default(false)
+  jpeg      Bytes       @db.MediumBlob
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }
 
 /// Chat Friend memory (chat-friend phase 3). One remembered thing about the

@@ -90,6 +90,7 @@ export default defineEventHandler(async (event) => {
       where: { threadId: thread.id },
       orderBy: { id: 'desc' },
       take: 120,
+      include: { picture: { select: { isMature: true } } },
     })
     const [live, protect] = await Promise.all([liveCall(), protectArtState()])
     const { activity, awayLine, previewText } = await threadActivity(

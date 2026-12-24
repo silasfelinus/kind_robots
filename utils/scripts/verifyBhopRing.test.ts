@@ -20,7 +20,14 @@ import {
   type MoveInput,
 } from '../bhopRing/movement'
 import { seededRandom } from '../bhopRing/random'
-import { BhopRun, draftFor, readRunSave, scoreRound } from '../bhopRing/run'
+import {
+  BhopRun,
+  LARGEST_ARENA,
+  arenaRadius,
+  draftFor,
+  readRunSave,
+  scoreRound,
+} from '../bhopRing/run'
 import { pushOut } from '../bhopRing/walls'
 import { buildBhopReview } from '../bhopRing/review'
 
@@ -67,7 +74,8 @@ const weave = (tick: number, assist: boolean): MoveInput => {
 }
 const strafing = travel(6, (tick) => weave(tick, false))
 assert.ok(speedOf(strafing) > 35, `strafing gains speed: ${speedOf(strafing)}`)
-assert.ok(speedOf(strafing) <= MOVE.maxSpeed)
+const speeding = travel(40, (tick) => weave(tick, false))
+assert.ok(speedOf(speeding) > 90, `no speed limit: ${speedOf(speeding)}`)
 const assisted = travel(6, (tick) => weave(tick, true))
 assert.ok(Math.abs(speedOf(assisted) - speedOf(strafing)) < 2)
 const landed = travel(8, (tick) =>
@@ -196,6 +204,42 @@ Object.assign(walled.body, { z: 45, y: 5, vy: 3, vz: -30, grounded: false })
 for (let tick = 0; tick < 0.4 / TICK; tick++) walled.step(input())
 assert.ok(walled.body.z < 40, 'a high enough jump clears a wall')
 
+for (const speed of [90, 300, 900]) {
+  const fast = inRound([])
+  fast.world.walls.push({
+    id: 901,
+    owner: 0,
+    x: 0,
+    z: 100.3,
+    angle: 0,
+    half: 30,
+    thick: 0.6,
+    height: 9,
+    rise: 1,
+    life: 60,
+  })
+  Object.assign(fast.body, { x: 0, z: 130, y: 0, vx: 0, vz: -speed })
+  for (let tick = 0; tick < 0.6 / TICK; tick++)
+    fast.step(input({ forward: 0, jump: true }))
+  assert.ok(fast.body.z > 100, `a wall stops a runner at ${speed} speed`)
+
+  const crash = inRound(['hound'])
+  for (let tick = 0; tick < 1.1 / TICK; tick++) crash.step(input())
+  const [hound] = crash.world.enemies
+  crash.world.enemies = [hound!]
+  Object.assign(hound!, { x: 0, z: 200, vx: 0, vz: 0 })
+  Object.assign(crash.body, { x: 0, z: 203.3, y: 0, vx: 0, vz: -speed })
+  for (let tick = 0; tick < 6 && crash.phase === 'running'; tick++)
+    crash.step(input({ forward: 0, jump: true }))
+  assert.equal(crash.phase, 'over', `nobody skips an enemy at ${speed} speed`)
+}
+
+for (let round = 1; round < 14; round++) {
+  const grows = arenaRadius(round + 1) > arenaRadius(round)
+  assert.equal(grows, round % 2 === 0, `the ring after round ${round}`)
+}
+assert.equal(arenaRadius(999), LARGEST_ARENA)
+
 const built = inRound(['mason', 'mason', 'mason'])
 let newest = 0
 let last = -Infinity
@@ -226,10 +270,8 @@ for (const kind of ASSIST_KINDS) {
   const helper = run.world.helpers.find(
     (entry) => entry.kind === kind && (kind !== 'doors' || entry.exit),
   )!
-  assert.equal(
-    run.world.helpers.length,
-    ASSISTS[kind].pack * (kind === 'doors' ? 2 : 1),
-  )
+  const count = run.world.helpers.length / (kind === 'doors' ? 2 : 1)
+  assert.ok(count >= ASSISTS[kind].pack, `a full pack of ${kind}`)
   Object.assign(run.body, { x: helper.x, z: helper.z, vx: 0, vz: 0 })
   if (kind === 'orbs')
     Object.assign(run.body, { y: 1.5, vy: -2, grounded: false })
@@ -257,14 +299,14 @@ for (const kind of ASSIST_KINDS) {
 }
 
 /** Heads for whichever ready orb ahead it can fall onto, and never lands. */
-function orbRide(seed: number, speed: number, picks: number) {
+function orbRide(seed: number, speed: number, round: number) {
   const run = new BhopRun(seed, {
     version: 2,
     seed,
-    round: 5,
+    round,
     score: 0,
     roster: [],
-    assists: Array<AssistKind>(picks).fill('orbs'),
+    assists: ['orbs'],
     drafting: false,
   })
   run.begin()
@@ -301,15 +343,22 @@ function orbRide(seed: number, speed: number, picks: number) {
   return orbs
 }
 
-for (const speed of [20, 30, 60]) {
+for (const [speed, round] of [
+  [20, 5],
+  [30, 5],
+  [60, 5],
+  [30, 15],
+  [60, 15],
+  [120, 15],
+] as const) {
   const rides = Array.from({ length: 30 }, (_, seed) =>
-    orbRide(seed, speed, 1),
+    orbRide(seed, speed, round),
   ).sort((a, b) => a - b)
   if (process.env.RIDES) console.log(speed, rides.join(' '))
   assert.ok(rides[15]! >= 6, `random orbs can be chained at ${speed} speed`)
 }
 const sky = inRound([], ['orbs', 'orbs', 'orbs']).world.helpers
-assert.ok(sky.length <= 160, 'the sky does not fill up for ever')
+assert.ok(sky.length <= 240, 'the sky does not fill up for ever')
 assert.ok(Math.max(...sky.map((orb) => orb.y)) > 14)
 
 const steady = (moves: readonly (readonly [number, boolean])[]) => {

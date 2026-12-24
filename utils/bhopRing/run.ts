@@ -37,6 +37,8 @@ import { seededRandom, type Random } from './random'
 import { blockByWalls } from './walls'
 
 export const GOAL_RADIUS = 12
+/** Fast runners are checked this often along the way, so nothing is skipped. */
+const SWEEP_METRES = 0.7
 /** Nothing can hit you while you leave the edge. */
 export const START_SECONDS = 1
 /** Time to get clear after a shield pops. */
@@ -45,7 +47,17 @@ export const EASY_STRAFE_SHARE = 0.75
 export const MAX_ROUND = 999
 export const ASSIST_EVERY = 2
 
-export const arenaRadius = (round: number) => Math.min(700, 380 + round * 20)
+/** The ring grows this often, by this many metres. */
+const GROW_EVERY = 2
+const GROW_METRES = 80
+const FIRST_ARENA = 400
+/** Any bigger and the far side is out of sight. */
+export const LARGEST_ARENA = 960
+export const arenaRadius = (round: number) =>
+  Math.min(
+    LARGEST_ARENA,
+    FIRST_ARENA + Math.floor((round - 1) / GROW_EVERY) * GROW_METRES,
+  )
 export const parSeconds = (round: number) =>
   Math.round(arenaRadius(round) / 1.6) / 10
 
@@ -68,6 +80,8 @@ export type RunSave = {
   /** Which pick is still open after a cleared round, if any. */
   drafting: false | 'enemy' | 'assist'
 }
+
+type Spot = { x: number; z: number }
 
 export type RunPhase = 'ready' | 'running' | 'draft' | 'assist' | 'over'
 export type RunEvent =
@@ -168,6 +182,11 @@ export class BhopRun {
     return arenaRadius(this.round)
   }
 
+  /** Did the ring just get bigger? */
+  get grew() {
+    return this.round > 1 && this.arena > arenaRadius(this.round - 1)
+  }
+
   get offers() {
     return draftFor(this.seed, this.round, this.roster)
   }
@@ -215,6 +234,7 @@ export class BhopRun {
     if (input.assist) this.easyStrafeUsed = true
     this.seconds += TICK
 
+    const from = { x: this.body.x, z: this.body.z }
     if (stepMovement(this.body, input)) {
       this.chain = this.grounded > 0.12 ? 1 : this.chain + 1
       this.bestChain = Math.max(this.bestChain, this.chain)
@@ -223,10 +243,12 @@ export class BhopRun {
     this.grounded = this.body.grounded ? this.grounded + TICK : 0
     if (this.grounded > 0.12) this.chain = 0
 
+    const { passed, bumped } = this.sweep(from)
     glide(this.world, this.body, input.jump)
     events.push(...stepHelpers(this.world, this.body, input.jump))
     events.push(...stepEnemies(this.world, this.body, input.yaw, this.random))
-    if (blockByWalls(this.world.walls, this.body, PLAYER_RADIUS, this.body.y)) {
+    const { walls } = this.world
+    if (blockByWalls(walls, this.body, PLAYER_RADIUS, this.body.y) || bumped) {
       this.chain = 0
       events.push('bump')
     }
@@ -241,7 +263,7 @@ export class BhopRun {
 
     const hit =
       this.seconds > START_SECONDS && this.world.safe === 0
-        ? findHit(this.world, this.body)
+        ? this.findHitAlong(passed)
         : null
     if (hit && this.world.shields > 0) {
       this.world.shields--
@@ -253,6 +275,35 @@ export class BhopRun {
       events.push('over')
     }
     return events
+  }
+
+  /** Walks the last tick in short steps and stops at the first wall. */
+  private sweep(from: Spot) {
+    const { body, world } = this
+    const [dx, dz] = [body.x - from.x, body.z - from.z]
+    const steps = Math.ceil(Math.hypot(dx, dz) / SWEEP_METRES)
+    const passed: Spot[] = []
+    for (let step = 1; step < steps; step++) {
+      const spot = {
+        x: from.x + (dx * step) / steps,
+        z: from.z + (dz * step) / steps,
+      }
+      const there = { ...body, ...spot }
+      if (blockByWalls(world.walls, there, PLAYER_RADIUS, body.y)) {
+        Object.assign(body, there)
+        return { passed, bumped: true }
+      }
+      passed.push(spot)
+    }
+    return { passed, bumped: false }
+  }
+
+  private findHitAlong(passed: readonly Spot[]) {
+    for (const spot of passed) {
+      const hit = findHit(this.world, { ...this.body, ...spot })
+      if (hit) return hit
+    }
+    return findHit(this.world, this.body)
   }
 
   private clear() {

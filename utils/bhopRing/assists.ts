@@ -3,7 +3,7 @@
  * pick stays for the rest of the run. Everything that helps is green.
  */
 import { setOffBlast, type EnemyWorld } from './enemies'
-import { MOVE, TICK, speedOf, type Body } from './movement'
+import { TICK, speedOf, type Body } from './movement'
 import type { Random } from './random'
 
 export const ASSIST_KINDS = [
@@ -26,7 +26,7 @@ export type AssistSpec = {
   does: string
   tip: string
   glyph: string
-  /** How many arrive with each pick. */
+  /** How many arrive with each pick, on the first ring. Bigger rings add more. */
   pack: number
 }
 
@@ -34,7 +34,9 @@ export const ASSIST_COLOR = '#00b84a'
 
 const ORBS_PER_PICK = 80
 /** Past this many the sky is full. */
-const MAX_ORBS = 160
+export const MAX_ORBS = 240
+/** The ring size that packs are counted for. */
+const PACK_ARENA = 400
 const ORB_SPACE = 13
 const ORB_LOWEST = 3
 const ORB_HIGHEST = 18
@@ -225,10 +227,13 @@ export function placeHelpers(
       timer: 0,
       exit,
     })
+  /** Bigger rings get more help, so it is never further apart. */
+  const packOf = (kind: AssistKind) =>
+    Math.round((ASSISTS[kind].pack * world.arena) / PACK_ARENA)
   /** Scatters orbs through the sky, never two in the same place. */
   const addOrbs = () => {
     const orbs = () => world.helpers.filter((entry) => entry.kind === 'orbs')
-    for (let n = 0; n < ORBS_PER_PICK && orbs().length < MAX_ORBS; n++) {
+    for (let n = 0; n < packOf('orbs') && orbs().length < MAX_ORBS; n++) {
       const free = (at: { x: number; z: number }) =>
         orbs().every(
           (orb) => Math.hypot(orb.x - at.x, orb.z - at.z) > ORB_SPACE,
@@ -247,7 +252,7 @@ export function placeHelpers(
       addOrbs()
       continue
     }
-    for (let n = 0; n < ASSISTS[kind].pack; n++) {
+    for (let n = 0; n < packOf(kind); n++) {
       if (kind === 'doors') {
         const exit = spot(0.3, 0.42)
         add(kind, spot(0.65, 0.85), exit)
@@ -288,11 +293,6 @@ export function stepHelpers(
         if (player.y > 1.6) continue
         player.vx += Math.sin(helper.angle) * STRIP_SPEED
         player.vz += Math.cos(helper.angle) * STRIP_SPEED
-        const over = MOVE.maxSpeed / speedOf(player)
-        if (over < 1) {
-          player.vx *= over
-          player.vz *= over
-        }
         player.vy = Math.max(player.vy, STRIP_LIFT)
         player.grounded = false
         events.push('boost')
@@ -323,7 +323,7 @@ export function stepHelpers(
       case 'rings': {
         const speed = speedOf(player)
         if (Math.abs(player.y + 0.9 - helper.y) > 4 || speed < 1) continue
-        const faster = Math.min(MOVE.maxSpeed, speed + RING_SPEED) / speed
+        const faster = (speed + RING_SPEED) / speed
         player.vx *= faster
         player.vz *= faster
         player.vy = Math.max(player.vy, RING_LIFT)

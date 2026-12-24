@@ -1,288 +1,305 @@
 <template>
-  <section
-    ref="stage"
-    class="relative min-h-0 w-full flex-1 select-none overflow-hidden rounded-2xl bg-neutral"
-    data-testid="bhop-ring"
-    :data-screen="screen"
-  >
-    <canvas
-      ref="canvas"
-      class="absolute inset-0 size-full touch-none"
-      aria-label="Bhop Ring arena"
-    />
-
-    <div
-      v-show="screen !== 'title'"
-      class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-white"
-      data-testid="bhop-hud"
+  <Teleport to="body" :disabled="!filling">
+    <section
+      ref="stage"
+      class="select-none overflow-hidden bg-neutral"
+      :class="
+        filling
+          ? 'fixed inset-0 z-40'
+          : 'relative min-h-0 w-full flex-1 rounded-2xl'
+      "
+      data-testid="bhop-ring"
+      :data-screen="screen"
     >
-      <div class="flex items-start justify-between gap-2">
-        <div class="rounded-xl bg-black/55 px-3 py-2">
-          <p class="text-2xl font-black leading-none">Round {{ round }}</p>
-          <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
-        </div>
-        <canvas
-          ref="radar"
-          width="140"
-          height="140"
-          class="size-24 sm:size-32"
-          aria-hidden="true"
-        />
-      </div>
-      <div class="flex items-end justify-between gap-2">
-        <p class="rounded-xl bg-black/55 px-3 py-2 text-sm font-bold">
-          {{ hud.seconds.toFixed(1) }}s<br />
-          {{ Math.ceil(hud.toMiddle) }}m to go
-        </p>
-        <p class="rounded-xl bg-black/55 px-4 py-2 text-center">
-          <span
-            class="block text-5xl font-black tabular-nums leading-none"
-            data-testid="bhop-speed"
-            >{{ hud.speed.toFixed(0) }}</span
-          >
-          <span class="text-xs font-bold uppercase">speed</span>
-        </p>
-        <p class="w-20 text-right text-sm font-bold">
-          <span
-            v-if="hud.chain > 1"
-            class="inline-block rounded-xl bg-black/55 px-3 py-2"
-            >{{ hud.chain }} hops</span
-          >
-        </p>
-      </div>
-    </div>
-
-    <button
-      v-if="screen === 'playing' && touch"
-      type="button"
-      class="btn btn-circle btn-sm absolute left-1/2 top-3 -translate-x-1/2"
-      aria-label="Pause"
-      @click="pause"
-    >
-      <Icon name="kind-icon:pause" class="size-4" />
-    </button>
-
-    <button
-      v-if="screen === 'ready'"
-      type="button"
-      class="absolute inset-0 grid place-items-center bg-black/25 p-4 text-white"
-      data-testid="bhop-go"
-      @click="go"
-    >
-      <span class="max-w-md rounded-2xl bg-black/70 p-5 text-center">
-        <span class="block text-3xl font-black">Get to the light</span>
-        <span class="mt-2 block text-sm">{{ controlsLine }}</span>
-        <span class="btn btn-primary mt-4">
-          {{ touch ? 'Tap to go' : 'Click or press Space to go' }}
-        </span>
-      </span>
-    </button>
-
-    <div
-      v-if="screen === 'title' || screen === 'paused' || screen === 'over'"
-      class="absolute inset-0 flex items-center justify-center bg-black/45 p-3"
-    >
-      <div
-        class="flex max-h-full w-full max-w-2xl flex-col gap-3 rounded-2xl border border-base-300 bg-base-100/95 p-4 text-base-content"
-      >
-        <header class="shrink-0 text-center">
-          <h1 class="text-3xl font-black sm:text-4xl">{{ heading }}</h1>
-          <p class="text-sm" data-testid="bhop-line">{{ line }}</p>
-        </header>
-
-        <form
-          v-if="screen === 'over' && !practice && score > 0 && !submitted"
-          class="flex shrink-0 items-center justify-center gap-2"
-          @submit.prevent="submit"
-        >
-          <label class="text-sm font-bold" for="bhop-initials">Initials</label>
-          <input
-            id="bhop-initials"
-            v-model="initials"
-            class="input input-sm w-20 text-center font-mono uppercase"
-            maxlength="3"
-            autocomplete="off"
-            data-testid="bhop-initials"
-          />
-          <button
-            type="submit"
-            class="btn btn-primary btn-sm"
-            :disabled="sending || !isAllowedInitials(initials)"
-          >
-            Post score
-          </button>
-        </form>
-
-        <div class="flex shrink-0 flex-wrap justify-center gap-2">
-          <button
-            v-if="screen === 'paused'"
-            type="button"
-            class="btn btn-primary"
-            @click="go"
-          >
-            Resume
-          </button>
-          <button
-            v-if="screen === 'title' && store.savedRun"
-            type="button"
-            class="btn btn-primary"
-            data-testid="bhop-continue"
-            :disabled="!ready"
-            @click="continueRun"
-          >
-            Continue round {{ store.savedRun.round }}
-          </button>
-          <button
-            v-if="screen !== 'paused'"
-            type="button"
-            class="btn"
-            :class="store.savedRun ? 'btn-outline' : 'btn-primary'"
-            data-testid="bhop-new"
-            :disabled="!ready"
-            @click="newRun"
-          >
-            {{ !ready ? 'Loading' : practice ? 'Start test' : 'New run' }}
-          </button>
-          <button
-            v-if="screen !== 'title'"
-            type="button"
-            class="btn btn-ghost"
-            @click="showTitle"
-          >
-            Title
-          </button>
-          <NuxtLink
-            v-if="store.canManage"
-            to="/admin/bhop-ring"
-            class="btn btn-ghost"
-            data-testid="bhop-admin-link"
-          >
-            Workshop
-          </NuxtLink>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Bhop Ring pages"
-          class="flex shrink-0 flex-wrap justify-center gap-1"
-        >
-          <button
-            v-for="entry in PANELS"
-            :key="entry.id"
-            type="button"
-            role="tab"
-            class="btn btn-xs sm:btn-sm"
-            :class="panel === entry.id ? 'btn-secondary' : 'btn-ghost'"
-            :aria-selected="panel === entry.id"
-            @click="panel = entry.id"
-          >
-            {{ entry.label }}
-          </button>
-        </div>
-
-        <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
-          <bhop-ring-settings
-            v-if="panel === 'settings'"
-            :touch="touch"
-            @reset="reset"
-          />
-          <bhop-ring-scores v-else-if="panel === 'scores'" />
-          <game-achievement-strip
-            v-else-if="panel === 'achievements'"
-            :game="BHOP_GAME"
-            layout="icons"
-          />
-          <kr-quest-board v-else-if="panel === 'quests'" :game="BHOP_GAME" />
-          <ul
-            v-else-if="panel === 'enemies'"
-            class="grid grid-cols-2 gap-2 sm:grid-cols-4"
-          >
-            <li
-              v-for="kind in ENEMY_KINDS"
-              :key="kind"
-              class="rounded-2xl border border-base-300 p-2 text-center text-xs"
-            >
-              <img
-                v-if="met(kind) && portraits[kind]"
-                :src="portraits[kind]"
-                alt=""
-                class="mx-auto h-24 w-full rounded-xl object-cover"
-              />
-              <span
-                v-else
-                class="grid h-24 place-items-center rounded-xl bg-base-300 text-4xl font-black"
-                aria-hidden="true"
-                >?</span
-              >
-              <strong class="block text-sm">
-                {{ met(kind) ? ENEMIES[kind].name : 'Not met yet' }}
-              </strong>
-              <template v-if="met(kind)">{{ ENEMIES[kind].tip }}</template>
-            </li>
-          </ul>
-          <ol v-else class="list-decimal space-y-1 pl-5 text-sm">
-            <li>
-              Start at the edge of the ring. Reach the light in the middle.
-            </li>
-            <li>
-              Hold the hop control so you never touch the ground for long. The
-              ground slows you down.
-            </li>
-            <li>
-              In the air, turn left while strafing left, then right while
-              strafing right. Every smooth turn adds speed.
-            </li>
-            <li>
-              When you get there, pick one of three enemies. It joins every
-              round after that. Walls stop you, everything else hurts.
-            </li>
-            <li>
-              After every second round, pick an assist too, like jump orbs or a
-              bubble shield. Green things help you.
-            </li>
-            <li>One hit ends the run, unless you have a bubble shield.</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-if="screen === 'draft' && run"
-      class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 p-2 text-white"
-      data-testid="bhop-draft"
-    >
-      <kr-choice-hand
-        class="w-full max-w-4xl"
-        :question="
-          run.phase === 'assist'
-            ? 'Now pick some help'
-            : 'Which one hunts you next?'
-        "
-        :choices="choices"
-        :deal-key="`${run.seed}-${round}-${run.phase}`"
-        :animate="!options.calm"
-        testid-prefix="bhop-draft"
-        @play="(choice) => pick(choice.id)"
+      <canvas
+        ref="canvas"
+        class="absolute inset-0 size-full touch-none"
+        aria-label="Bhop Ring arena"
       />
-      <p class="text-center text-sm font-bold sm:text-base">
-        Round {{ run.result?.round ?? round }} cleared
-        <template v-if="run.result">
-          in {{ run.result.seconds.toFixed(1) }}s, +{{
-            run.result.total.toLocaleString()
-          }}
-          points
-        </template>
-      </p>
-    </div>
 
-    <p
-      v-if="failure"
-      class="absolute inset-0 grid place-items-center bg-neutral p-6 text-center text-neutral-content"
-      role="alert"
-    >
-      {{ failure }}
-    </p>
-  </section>
+      <div
+        v-show="screen !== 'title'"
+        class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 text-white"
+        data-testid="bhop-hud"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div class="rounded-xl bg-black/55 px-3 py-2">
+            <p class="text-2xl font-black leading-none">Round {{ round }}</p>
+            <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
+          </div>
+          <canvas
+            ref="radar"
+            width="140"
+            height="140"
+            class="size-24 sm:size-32"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="flex items-end justify-between gap-2">
+          <p class="rounded-xl bg-black/55 px-3 py-2 text-sm font-bold">
+            {{ hud.seconds.toFixed(1) }}s<br />
+            {{ Math.ceil(hud.toMiddle) }}m to go
+          </p>
+          <p class="rounded-xl bg-black/55 px-4 py-2 text-center">
+            <span
+              class="block text-5xl font-black tabular-nums leading-none"
+              data-testid="bhop-speed"
+              >{{ hud.speed.toFixed(0) }}</span
+            >
+            <span class="text-xs font-bold uppercase">speed</span>
+          </p>
+          <p class="w-20 text-right text-sm font-bold">
+            <span
+              v-if="hud.chain > 1"
+              class="inline-block rounded-xl bg-black/55 px-3 py-2"
+              >{{ hud.chain }} hops</span
+            >
+          </p>
+        </div>
+      </div>
+
+      <button
+        v-if="screen === 'playing' && touch"
+        type="button"
+        class="btn btn-circle btn-sm absolute left-1/2 top-3 -translate-x-1/2"
+        aria-label="Pause"
+        @click="pause"
+      >
+        <Icon name="kind-icon:pause" class="size-4" />
+      </button>
+
+      <button
+        v-if="screen === 'ready'"
+        type="button"
+        class="absolute inset-0 grid place-items-center bg-black/25 p-4 text-white"
+        data-testid="bhop-go"
+        @click="go"
+      >
+        <span class="max-w-md rounded-2xl bg-black/70 p-5 text-center">
+          <span class="block text-3xl font-black">Get to the light</span>
+          <span
+            v-if="run?.grew"
+            class="mt-1 block font-bold text-warning"
+            data-testid="bhop-grew"
+          >
+            The ring got bigger: {{ run.arena }}m to the middle
+          </span>
+          <span class="mt-2 block text-sm">{{ controlsLine }}</span>
+          <span class="btn btn-primary mt-4">
+            {{ touch ? 'Tap to go' : 'Click or press Space to go' }}
+          </span>
+        </span>
+      </button>
+
+      <div
+        v-if="screen === 'title' || screen === 'paused' || screen === 'over'"
+        class="absolute inset-0 flex items-center justify-center bg-black/45 p-3"
+      >
+        <div
+          class="flex max-h-full w-full max-w-2xl flex-col gap-3 rounded-2xl border border-base-300 bg-base-100/95 p-4 text-base-content"
+        >
+          <header class="shrink-0 text-center">
+            <h1 class="text-3xl font-black sm:text-4xl">{{ heading }}</h1>
+            <p class="text-sm" data-testid="bhop-line">{{ line }}</p>
+          </header>
+
+          <form
+            v-if="screen === 'over' && !practice && score > 0 && !submitted"
+            class="flex shrink-0 items-center justify-center gap-2"
+            @submit.prevent="submit"
+          >
+            <label class="text-sm font-bold" for="bhop-initials"
+              >Initials</label
+            >
+            <input
+              id="bhop-initials"
+              v-model="initials"
+              class="input input-sm w-20 text-center font-mono uppercase"
+              maxlength="3"
+              autocomplete="off"
+              data-testid="bhop-initials"
+            />
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm"
+              :disabled="sending || !isAllowedInitials(initials)"
+            >
+              Post score
+            </button>
+          </form>
+
+          <div class="flex shrink-0 flex-wrap justify-center gap-2">
+            <button
+              v-if="screen === 'paused'"
+              type="button"
+              class="btn btn-primary"
+              data-testid="bhop-resume"
+              @click="resume"
+            >
+              Resume
+            </button>
+            <button
+              v-if="screen === 'title' && store.savedRun"
+              type="button"
+              class="btn btn-primary"
+              data-testid="bhop-continue"
+              :disabled="!ready"
+              @click="continueRun"
+            >
+              Continue round {{ store.savedRun.round }}
+            </button>
+            <button
+              v-if="screen !== 'paused'"
+              type="button"
+              class="btn"
+              :class="store.savedRun ? 'btn-outline' : 'btn-primary'"
+              data-testid="bhop-new"
+              :disabled="!ready"
+              @click="newRun"
+            >
+              {{ !ready ? 'Loading' : practice ? 'Start test' : 'New run' }}
+            </button>
+            <button
+              v-if="screen !== 'title'"
+              type="button"
+              class="btn btn-ghost"
+              @click="showTitle"
+            >
+              Title
+            </button>
+            <NuxtLink
+              v-if="store.canManage"
+              to="/admin/bhop-ring"
+              class="btn btn-ghost"
+              data-testid="bhop-admin-link"
+            >
+              Workshop
+            </NuxtLink>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Bhop Ring pages"
+            class="flex shrink-0 flex-wrap justify-center gap-1"
+          >
+            <button
+              v-for="entry in PANELS"
+              :key="entry.id"
+              type="button"
+              role="tab"
+              class="btn btn-xs sm:btn-sm"
+              :class="panel === entry.id ? 'btn-secondary' : 'btn-ghost'"
+              :aria-selected="panel === entry.id"
+              @click="panel = entry.id"
+            >
+              {{ entry.label }}
+            </button>
+          </div>
+
+          <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+            <bhop-ring-settings
+              v-if="panel === 'settings'"
+              :touch="touch"
+              @reset="reset"
+            />
+            <bhop-ring-scores v-else-if="panel === 'scores'" />
+            <game-achievement-strip
+              v-else-if="panel === 'achievements'"
+              :game="BHOP_GAME"
+              layout="icons"
+            />
+            <kr-quest-board v-else-if="panel === 'quests'" :game="BHOP_GAME" />
+            <ul
+              v-else-if="panel === 'enemies'"
+              class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
+              <li
+                v-for="kind in ENEMY_KINDS"
+                :key="kind"
+                class="rounded-2xl border border-base-300 p-2 text-center text-xs"
+              >
+                <img
+                  v-if="met(kind) && portraits[kind]"
+                  :src="portraits[kind]"
+                  alt=""
+                  class="mx-auto h-24 w-full rounded-xl object-cover"
+                />
+                <span
+                  v-else
+                  class="grid h-24 place-items-center rounded-xl bg-base-300 text-4xl font-black"
+                  aria-hidden="true"
+                  >?</span
+                >
+                <strong class="block text-sm">
+                  {{ met(kind) ? ENEMIES[kind].name : 'Not met yet' }}
+                </strong>
+                <template v-if="met(kind)">{{ ENEMIES[kind].tip }}</template>
+              </li>
+            </ul>
+            <ol v-else class="list-decimal space-y-1 pl-5 text-sm">
+              <li>
+                Start at the edge of the ring. Reach the light in the middle.
+              </li>
+              <li>
+                Hold the hop control so you never touch the ground for long. The
+                ground slows you down.
+              </li>
+              <li>
+                In the air, turn left while strafing left, then right while
+                strafing right. Every smooth turn adds speed.
+              </li>
+              <li>
+                When you get there, pick one of three enemies. It joins every
+                round after that. Walls stop you, everything else hurts.
+              </li>
+              <li>
+                After every second round, pick an assist too, like jump orbs or
+                a bubble shield. Green things help you.
+              </li>
+              <li>One hit ends the run, unless you have a bubble shield.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="screen === 'draft' && run"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 p-2 text-white"
+        data-testid="bhop-draft"
+      >
+        <kr-choice-hand
+          class="w-full max-w-4xl"
+          :question="
+            run.phase === 'assist'
+              ? 'Now pick some help'
+              : 'Which one hunts you next?'
+          "
+          :choices="choices"
+          :deal-key="`${run.seed}-${round}-${run.phase}`"
+          :animate="!options.calm"
+          testid-prefix="bhop-draft"
+          @play="(choice) => pick(choice.id)"
+        />
+        <p class="text-center text-sm font-bold sm:text-base">
+          Round {{ run.result?.round ?? round }} cleared
+          <template v-if="run.result">
+            in {{ run.result.seconds.toFixed(1) }}s, +{{
+              run.result.total.toLocaleString()
+            }}
+            points
+          </template>
+        </p>
+      </div>
+
+      <p
+        v-if="failure"
+        class="absolute inset-0 grid place-items-center bg-neutral p-6 text-center text-neutral-content"
+        role="alert"
+      >
+        {{ failure }}
+      </p>
+    </section>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -361,6 +378,7 @@ const hud = ref<Hud>({
 })
 let game: RingGame | null = null
 let closed = false
+let madeFullScreen = false
 
 const options = computed<GameOptions>(() => ({
   ...store.settings,
@@ -438,7 +456,48 @@ const choices = computed(() =>
   run.value?.phase === 'assist' ? assistChoices.value : enemyChoices.value,
 )
 
+/**
+ * Playing covers the whole window, even where a browser has no full screen. The
+ * site header would sit on top, so the stage moves to the body meanwhile.
+ */
+const filling = computed(
+  () => store.settings.fullScreen && screen.value !== 'title',
+)
+
+/** Only a click, tap or key press may do this. */
+async function enterFullScreen() {
+  const page = document.documentElement
+  if (!store.settings.fullScreen || document.fullscreenElement) return false
+  if (!page.requestFullscreen) return false
+  try {
+    await page.requestFullscreen({ navigationUI: 'hide' })
+    madeFullScreen = true
+    return true
+  } catch {
+    return false
+  }
+}
+
+function leaveFullScreen() {
+  if (madeFullScreen && document.fullscreenElement)
+    void document.exitFullscreen().catch(() => {})
+  madeFullScreen = false
+}
+
+function onFullScreenChange() {
+  if (document.fullscreenElement) return
+  madeFullScreen = false
+  if (screen.value === 'playing') pause()
+}
+
+/** The screen changes size on the way in, so ask for one more click first. */
+async function resume() {
+  if (await enterFullScreen()) screen.value = 'ready'
+  else go()
+}
+
 function show(next: BhopRun) {
+  void enterFullScreen()
   run.value = next
   submitted.value = false
   game?.load(next)
@@ -482,6 +541,7 @@ function pause() {
 }
 
 function showTitle() {
+  leaveFullScreen()
   screen.value = 'title'
 }
 
@@ -537,7 +597,7 @@ async function submit() {
 function reset() {
   store.resetProgress()
   run.value = null
-  screen.value = 'title'
+  showTitle()
 }
 
 function onKey(event: KeyboardEvent) {
@@ -557,6 +617,7 @@ onMounted(async () => {
     '(prefers-reduced-motion: reduce)',
   ).matches
   window.addEventListener('keydown', onKey)
+  document.addEventListener('fullscreenchange', onFullScreenChange)
   initials.value = arcade.savedInitials
   const [{ RingGame }, { paintPortraits }] = await Promise.all([
     import('~/utils/bhopRing/game'),
@@ -589,6 +650,8 @@ watch(options, () => game?.applyOptions())
 onBeforeUnmount(() => {
   closed = true
   window.removeEventListener('keydown', onKey)
+  document.removeEventListener('fullscreenchange', onFullScreenChange)
+  leaveFullScreen()
   game?.close()
   store.close()
 })

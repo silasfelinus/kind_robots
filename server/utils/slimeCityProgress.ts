@@ -2,6 +2,7 @@ import { createError, getRequestIP, type H3Event } from 'h3'
 import { getOptionalApiUser, requireHumanApiUser } from './authGuard'
 import { randomInt } from 'node:crypto'
 import prisma from './prisma'
+import { creditWizReceipt, type RoundReceipt } from './wizSlimeRewards'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
   accountWithStory,
@@ -227,7 +228,8 @@ export async function getSlimeCityAccount(
 /** Optimistic compare-and-swap plus DB transaction protects competing tabs. */
 async function changeAccount(
   userId: number,
-  mutate: (state: Progression) => Progression,
+  mutate: (state: Progression, raw: unknown) => Progression,
+  decorate = (saved: object) => saved,
 ): Promise<Progression> {
   return prisma.$transaction(async (tx) => {
     await tx.slimeCityAccount.upsert({
@@ -243,12 +245,12 @@ async function changeAccount(
       userId,
       restoreProgression(row.data),
     )
-    const after = mutate(before)
+    const after = mutate(before, row.data)
     if (after === before) return before
     const updated = await tx.slimeCityAccount.updateMany({
       where: { userId, version: row.version },
       data: {
-        data: toJson(accountWithStory(row.data, after)),
+        data: toJson(decorate(accountWithStory(row.data, after))),
         version: { increment: 1 },
       },
     })
@@ -259,6 +261,41 @@ async function changeAccount(
       })
     return after
   })
+}
+
+export async function grantSlimeCityWizReward(
+  receipt: RoundReceipt,
+  now: number,
+): Promise<number> {
+  const member = await prisma.user.findFirst({
+    where: {
+      id: receipt.userId,
+      isActive: true,
+      isRestricted: false,
+      Role: { in: ['USER', 'ADMIN', 'DESIGNER', 'CHILD', 'FAMILY'] },
+    },
+    select: { id: true },
+  })
+  if (receipt.userId === SLIME_CITY_GUEST_USER_ID || !member)
+    throw createError({
+      statusCode: 404,
+      message: 'Reward recipient not eligible.',
+    })
+  let result: ReturnType<typeof creditWizReceipt> | undefined
+  await changeAccount(
+    receipt.userId,
+    (state, raw) => {
+      result = creditWizReceipt(raw, receipt, now)
+      return result.awarded === 0
+        ? state
+        : {
+            ...state,
+            wizPackVouchers: (state.wizPackVouchers ?? 0) + result.awarded,
+          }
+    },
+    (saved) => ({ ...saved, wizRewardLedger: result?.ledger ?? [] }),
+  )
+  return result?.awarded ?? 0
 }
 
 export async function buySlimeCityPack(userId: number): Promise<Progression> {

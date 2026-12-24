@@ -305,7 +305,9 @@
           data-testid="slime-buy-pack"
           :disabled="!lab.packAffordable || lab.progressBusy"
           :aria-label="
-            'Buy a Street Pack for ' + lab.packPrice + ' Meat: three cards'
+            lab.progress.wizPackVouchers
+              ? 'Open a WizBattle reward pack: three cards'
+              : 'Buy a Street Pack for ' + lab.packPrice + ' Meat: three cards'
           "
           @click="buyPack"
         >
@@ -334,14 +336,20 @@
             :disabled="!lab.packAffordable || lab.progressBusy"
             @click="buyPack"
           >
-            BUY · <SlimeCityMeatIcon class="sb-inline-meat" />{{
-              lab.packPrice
-            }}
+            <template v-if="lab.progress.wizPackVouchers">OPEN REWARD</template>
+            <template v-else
+              >BUY · <SlimeCityMeatIcon class="sb-inline-meat" />{{
+                lab.packPrice
+              }}</template
+            >
           </button>
           <small v-if="lab.packGate">{{ lab.packGate }}.</small>
           <small v-else-if="!lab.packAffordable"
             >{{ Math.max(0, lab.packPrice - lab.progress.meat) }} more Meat from
             fights and bounties.</small
+          >
+          <small v-if="lab.progress.wizPackVouchers"
+            >WizBattle packs saved: {{ lab.progress.wizPackVouchers }}</small
           >
           <details class="sb-odds" data-testid="slime-pack-odds">
             <summary>PACK ODDS</summary>

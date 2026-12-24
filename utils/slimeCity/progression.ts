@@ -53,6 +53,7 @@ export interface Challenge {
   team?: TeamId
   target: number
   meat: number
+  wizPackVouchers?: number
 }
 export interface ChallengeSlot {
   id: string
@@ -1391,7 +1392,7 @@ export const PACK_DUPLICATE_REFUND = Math.floor(PACK_COST / (2 * PACK_SIZE))
 export function canBuyPack(progress: Progression): boolean {
   return (
     packsOpen(progress) &&
-    progress.meat >= PACK_COST &&
+    ((progress.wizPackVouchers ?? 0) > 0 || progress.meat >= PACK_COST) &&
     PACK_POOL.length >= PACK_SIZE
   )
 }
@@ -1532,7 +1533,11 @@ export function buyPack(original: Progression, entropy: number): Progression {
   const refund = duplicates * PACK_DUPLICATE_REFUND
   return {
     ...original,
-    meat: original.meat - PACK_COST + refund,
+    meat:
+      original.meat -
+      (original.wizPackVouchers ? 0 : PACK_COST) +
+      (original.wizPackVouchers ? 0 : refund),
+    wizPackVouchers: Math.max(0, (original.wizPackVouchers ?? 0) - 1),
     cards: [...original.cards, ...fresh],
     opened: original.opened + 1,
     lastPack: gained,
@@ -1774,6 +1779,7 @@ export function restoreProgression(
           : 0,
       lastPack,
       lastPackDuplicates,
+      wizPackVouchers: wholeCount(p.wizPackVouchers) ?? 0,
       lastReward:
         typeof p.lastReward === 'string' && p.lastReward.length < 512
           ? p.lastReward

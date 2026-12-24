@@ -524,7 +524,7 @@ export function paintHall(
 ) {
   frame(
     c,
-    'WITH PEOPLE',
+    'JOIN A GAME',
     'Anybody signed in can join. Bots fill in.',
     pointed,
     keys ? 'SETTINGS' : 'COMFORT',
@@ -561,7 +561,7 @@ export function paintHall(
             ? 'OPEN A MATCH  (Enter)'
             : 'OPEN A MATCH'
           : kind === 'back'
-            ? 'ONLY BOTS'
+            ? 'MATCH SETUP'
             : 'LEAVE',
         false,
         hot && (kind !== 'open' || on),
@@ -737,7 +737,7 @@ export function paintSetup(
   frame(
     c,
     'WIZBATTLE',
-    'Death is just your next mutation.',
+    'Choose your rounds and bots, then start or host.',
     pointed,
     keys ? 'SETTINGS' : 'COMFORT',
   )
@@ -746,7 +746,7 @@ export function paintSetup(
   c.font = `800 36px ${PLAIN}`
   for (const [label, y] of [
     ['Rounds to win', 235],
-    ['Opponents', 327],
+    ['Bot opponents', 327],
     ['They are', 419],
     ['You are', 511],
     [keys ? 'You see it in' : 'On a screen', 603],
@@ -769,10 +769,10 @@ export function paintSetup(
           : value!
         : kind === 'start'
           ? enter
-            ? 'GET IN THERE  (Enter)'
-            : 'GET IN THERE'
+            ? 'START NOW  (Enter)'
+            : 'START NOW'
           : kind === 'people'
-            ? 'WITH PEOPLE'
+            ? 'HOST LOBBY'
             : kind === 'lab'
               ? 'LABORATORY'
               : kind === 'leave'

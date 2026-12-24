@@ -1922,7 +1922,15 @@ export class WizBattle {
     else if (kind === 'coat') setup.coat = Number(value)
     else if (press === 'people') {
       this.page = 'hall'
-      link.again()
+      if (link.state === 'on') {
+        const { target, bots, skill, coat } = setup
+        link.say({
+          type: 'open',
+          setup: { ...this.table, target, bots, skill },
+          coat,
+          device: this.device,
+        })
+      } else link.again()
     } else if (press === 'lab') this.toLab = true
     else if (press === 'start' || press === 'again') {
       this.start()

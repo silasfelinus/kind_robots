@@ -16,6 +16,16 @@ const lint = new ESLint({ cwd: target, fix: true })
 /** Holodeck's page has a room, a headset and a tablet round the game. This one does not. */
 const WORDS = {
   'wizHud.ts': [
+    ["'WITH PEOPLE',", "'JOIN A GAME',"],
+    ["'ONLY BOTS'", "'MATCH SETUP'"],
+    [
+      "'Death is just your next mutation.'",
+      "'Choose your rounds and bots, then start or host.'",
+    ],
+    ["['Opponents', 327]", "['Bot opponents', 327]"],
+    ['GET IN THERE  (Enter)', 'START NOW  (Enter)'],
+    ["'GET IN THERE'", "'START NOW'"],
+    ["? 'WITH PEOPLE'", "? 'HOST LOBBY'"],
     [
       'Matches in this room. Bots fill in.',
       'Anybody signed in can join. Bots fill in.',
@@ -75,6 +85,19 @@ const WORDS = {
     ['  say(message: WizSend', '  override say(message: WizSend'],
   ],
   'wizBattle.ts': [
+    [
+      "this.page = 'hall'; link.again()",
+      `this.page = 'hall'
+      if (link.state === 'on') {
+        const { target, bots, skill, coat } = setup
+        link.say({
+          type: 'open',
+          setup: { ...this.table, target, bots, skill },
+          coat,
+          device: this.device,
+        })
+      } else link.again()`,
+    ],
     [
       '  seek(table: string) { this.sought = table }',
       "  seek(table: string) { this.sought = table }\n  /** Straight to the matches among people. */\n  toHall() { this.page = 'hall' }\n  /** Whether those are what is on the console. */\n  get amongPeople() { return this.mode === 'setup' && (this.page === 'hall' || this.page === 'lobby') }",

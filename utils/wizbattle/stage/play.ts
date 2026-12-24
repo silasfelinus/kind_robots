@@ -2,7 +2,7 @@
 import { Color4, Engine, Scene, TargetCamera, Vector3 } from './babylon'
 import { WizBattle } from './wizBattle'
 
-export type WizWay = 'bots' | 'setup' | 'people' | 'lab'
+export type WizWay = 'start' | 'join' | 'lab'
 export type WizNews = {
   /** The match among people this visitor is in, for whoever wants to send it to a friend. */
   table: string | null
@@ -74,8 +74,7 @@ export class WizPlay {
   /** In, and on to what was asked for as soon as the arena stands. */
   enter(way: WizWay) {
     this.go(() => {
-      if (way === 'bots') this.game.start()
-      else if (way === 'people') this.game.toHall()
+      if (way === 'join') this.game.toHall()
       else if (way === 'lab') this.game.intoLab()
     })
   }
@@ -85,6 +84,7 @@ export class WizPlay {
   }
 
   private go(next: () => void) {
+    this.told = ''
     this.next = next
     this.engine.stopRenderLoop(this.turn)
     this.engine.runRenderLoop(this.turn)

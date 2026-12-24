@@ -53,6 +53,20 @@
       />
       <span> <strong>Calm camera.</strong> No speed zoom. </span>
     </label>
+    <label class="flex items-center gap-3">
+      <input
+        type="checkbox"
+        class="toggle toggle-primary"
+        data-testid="bhop-full-screen"
+        :checked="store.settings.fullScreen"
+        @change="
+          store.changeSettings({
+            fullScreen: ($event.target as HTMLInputElement).checked,
+          })
+        "
+      />
+      <span><strong>Full screen.</strong> Fill the whole screen in a run.</span>
+    </label>
 
     <fieldset class="flex flex-wrap items-center gap-2">
       <legend class="mb-1 font-bold">Arena look</legend>

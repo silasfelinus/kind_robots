@@ -85,7 +85,10 @@ export class RingGame {
 
   private measure() {
     const { clientWidth, clientHeight } = this.host.canvas
-    if (clientWidth && clientHeight) this.view.resize(clientWidth, clientHeight)
+    if (!clientWidth || !clientHeight) return
+    this.view.resize(clientWidth, clientHeight)
+    // Resizing can move the pointer, which is not the player turning.
+    this.mouse.captured(performance.now())
   }
 
   applyOptions() {

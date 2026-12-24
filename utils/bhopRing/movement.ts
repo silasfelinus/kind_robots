@@ -15,7 +15,6 @@ export const MOVE = {
   airCap: 3.8,
   airStep: 2.6,
   airRecover: 0.15,
-  maxSpeed: 75,
 } as const
 
 export type Body = {
@@ -114,12 +113,6 @@ export function stepMovement(body: Body, input: MoveInput): boolean {
       accelerate(body, wishX, wishZ, MOVE.groundSpeed, MOVE.airRecover)
     else if (length) accelerate(body, wishX, wishZ, MOVE.airCap, MOVE.airStep)
     body.vy -= MOVE.gravity * TICK
-  }
-
-  const speed = speedOf(body)
-  if (speed > MOVE.maxSpeed) {
-    body.vx *= MOVE.maxSpeed / speed
-    body.vz *= MOVE.maxSpeed / speed
   }
 
   body.x += body.vx * TICK

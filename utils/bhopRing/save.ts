@@ -19,6 +19,8 @@ export type BhopSettings = {
   easyStrafe: boolean | null
   /** null follows the device's reduced-motion setting. */
   calm: boolean | null
+  /** Cover the whole screen while playing. */
+  fullScreen: boolean
   theme: string
 }
 
@@ -29,6 +31,7 @@ export const DEFAULT_BHOP_SETTINGS: BhopSettings = {
   music: 0.4,
   easyStrafe: null,
   calm: null,
+  fullScreen: true,
   theme: RING_THEMES[0]!.id,
 }
 
@@ -70,6 +73,7 @@ export function readBhopSettings(value: unknown): BhopSettings {
     music: within(raw.music, 0, 1, base.music),
     easyStrafe: choice(raw.easyStrafe),
     calm: choice(raw.calm),
+    fullScreen: choice(raw.fullScreen) ?? base.fullScreen,
     theme: ringTheme(raw.theme).id,
   }
 }
@@ -83,7 +87,7 @@ export function readBhopProgress(value: unknown): BhopProgress {
     clears: count(raw.clears),
     bestRound: count(raw.bestRound, MAX_ROUND),
     bestScore: count(raw.bestScore),
-    topSpeed: within(raw.topSpeed, 0, 100, 0),
+    topSpeed: within(raw.topSpeed, 0, 1_000_000, 0),
     bestChain: count(raw.bestChain),
     met: Array.isArray(raw.met)
       ? [...new Set(raw.met.filter(isEnemyKind))]

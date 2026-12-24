@@ -1,0 +1,103 @@
+{
+  "jobs": [
+    {
+      "id": 85169,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-24T07:20:40.848Z",
+      "updatedAt": "2026-12-24T09:33:31.669Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 120,
+      "artImageId": 291333
+    },
+    {
+      "id": 85170,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-24T07:20:41.299Z",
+      "updatedAt": "2026-12-24T09:36:22.062Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 120,
+      "artImageId": 291334
+    },
+    {
+      "id": 85171,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-24T07:20:41.542Z",
+      "updatedAt": "2026-12-24T09:39:13.440Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 120,
+      "artImageId": 291335
+    },
+    {
+      "id": 85172,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-24T07:20:41.859Z",
+      "updatedAt": "2026-12-24T09:40:58.712Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 120,
+      "artImageId": 291336
+    },
+    {
+      "id": 85173,
+      "http": 200,
+      "status": "DONE",
+      "createdAt": "2026-12-24T07:20:42.255Z",
+      "updatedAt": "2026-12-24T09:42:19.095Z",
+      "error": null,
+      "attempts": 1,
+      "priority": 120,
+      "artImageId": 291337
+    }
+  ],
+  "stats": {
+    "success": true,
+    "message": "ArtJob pipeline stats.",
+    "data": {
+      "windowHours": 24,
+      "since": "2026-12-23T09:42:54.386Z",
+      "queueDepth": {
+        "PENDING": 23,
+        "RUNNING": 1,
+        "DONE": 68178,
+        "CANCELLED": 15930
+      },
+      "windowThroughput": {
+        "PENDING": 17,
+        "DONE": 155,
+        "CANCELLED": 2
+      },
+      "oldestPending": {
+        "id": 84397,
+        "createdAt": "2026-12-19T18:25:27.056Z",
+        "engine": "COMFY",
+        "projectSlug": "ruler-hooked",
+        "ageSeconds": 400654
+      },
+      "staleRunningCount": 0,
+      "staleRunning": [],
+      "recentFailed": [],
+      "failuresBySignature": [],
+      "latestDoneAt": "2026-12-24T09:42:19.095Z",
+      "latestHostbufFailureAt": null,
+      "imagesCreatedInWindow": 200,
+      "imagesByServer": [
+        {
+          "serverName": null,
+          "count": 10
+        },
+        {
+          "serverName": "Comfy",
+          "count": 190
+        }
+      ]
+    },
+    "statusCode": 200
+  }
+}

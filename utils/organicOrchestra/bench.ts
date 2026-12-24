@@ -1,7 +1,7 @@
 // The workbench that sounds are made on: a strip of silence, and tools that put something in it.
 // No Web Audio and no clock, so a sound made in a worker, in a test and next year is the same
 // sound, sample for sample.
-import { Dice } from './dice'
+import type { Dice } from './dice'
 
 export const RATE = 32000
 /** A value, or a path through values: [how far along 0..1, value]. Frequencies glide by ratio. */

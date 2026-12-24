@@ -29,6 +29,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Invalid round receipt.' })
   return {
     success: true,
-    data: { awarded: await grantSlimeCityWizReward(receipt, now) },
+    data: await grantSlimeCityWizReward(receipt, now),
   }
 })

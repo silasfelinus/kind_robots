@@ -2,7 +2,11 @@ import { createError, getRequestIP, type H3Event } from 'h3'
 import { getOptionalApiUser, requireHumanApiUser } from './authGuard'
 import { randomInt } from 'node:crypto'
 import prisma from './prisma'
-import { creditWizReceipt, type RoundReceipt } from './wizSlimeRewards'
+import {
+  creditWizReceipt,
+  type RoundReceipt,
+  type WizReward,
+} from './wizSlimeRewards'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
   accountWithStory,
@@ -266,7 +270,7 @@ async function changeAccount(
 export async function grantSlimeCityWizReward(
   receipt: RoundReceipt,
   now: number,
-): Promise<number> {
+): Promise<WizReward> {
   const member = await prisma.user.findFirst({
     where: {
       id: receipt.userId,
@@ -286,16 +290,18 @@ export async function grantSlimeCityWizReward(
     receipt.userId,
     (state, raw) => {
       result = creditWizReceipt(raw, receipt, now)
-      return result.awarded === 0
+      return !result.meat && !result.packs
         ? state
         : {
             ...state,
-            wizPackVouchers: (state.wizPackVouchers ?? 0) + result.awarded,
+            meat: state.meat + result.meat,
+            earned: state.earned + result.meat,
+            wizPackVouchers: (state.wizPackVouchers ?? 0) + result.packs,
           }
     },
     (saved) => ({ ...saved, wizRewardLedger: result?.ledger ?? [] }),
   )
-  return result?.awarded ?? 0
+  return { meat: result?.meat ?? 0, packs: result?.packs ?? 0 }
 }
 
 export async function buySlimeCityPack(userId: number): Promise<Progression> {

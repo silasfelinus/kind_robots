@@ -173,7 +173,9 @@
 
       <!-- ── Privacy & Consent ────────────────────────────────────── -->
       <div class="kr-panel-flat p-5">
-        <h2 class="kr-text-black-lg mb-1">Privacy &amp; Consent</h2>
+        <h2 id="profile-privacy" class="kr-text-black-lg mb-1">
+          Privacy &amp; Consent
+        </h2>
         <p class="kr-text-dim-sm-70 mb-4">
           Consent is the default here. Choose what you see and what others can
           do.

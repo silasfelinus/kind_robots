@@ -61,9 +61,16 @@
           >
             <aside class="flex w-full flex-col gap-3">
               <div class="flex flex-col items-center gap-3 kr-panel-flat p-4">
-                <user-avatar
-                  class="h-24 w-24 rounded-full ring-2 ring-accent ring-offset-2 ring-offset-base-100"
-                />
+                <NuxtLink
+                  :to="`/users/${userStore.userId}`"
+                  no-prefetch
+                  aria-label="View my profile"
+                  class="rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                  <user-avatar
+                    class="h-24 w-24 rounded-full ring-2 ring-accent ring-offset-2 ring-offset-base-100"
+                  />
+                </NuxtLink>
 
                 <div class="flex w-full flex-col items-center gap-1">
                   <h2

@@ -151,6 +151,17 @@
           />
         </button>
 
+        <NuxtLink
+          v-if="currentUserId"
+          :to="`/users/${currentUserId}`"
+          no-prefetch
+          class="btn btn-outline btn-sm w-full justify-start rounded-xl"
+          @click="store.close"
+        >
+          <Icon name="kind-icon:user" class="kr-icon-4" />
+          View my profile
+        </NuxtLink>
+
         <!-- THE NESTED ACCOUNT MENU: switching, saving, adding, leaving. Every
              one of these acts on WHICH account you are, which is what the row
              above names — so they belong behind it rather than beside it. -->

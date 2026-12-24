@@ -42,11 +42,19 @@ export const useFriendStore = defineStore('friendStore', () => {
   const userStore = useUserStore()
 
   const relations = ref<UserRelation[]>([])
+  const visibleProfileIds = ref<number[]>([])
+  const profilesViewerId = ref<number | null>(null)
+  let profileLoadGeneration = 0
   const isLoaded = ref(false)
   const isLoading = ref(false)
   const isSaving = ref(false)
 
   const meId = computed(() => userStore.user?.id ?? null)
+  const publicFriendIds = computed(() =>
+    userStore.isLoggedIn && profilesViewerId.value === meId.value
+      ? visibleProfileIds.value
+      : [],
+  )
 
   const ownedRelations = computed(() =>
     relations.value.filter((r) => r.userId === meId.value),
@@ -295,25 +303,46 @@ export const useFriendStore = defineStore('friendStore', () => {
   // ── Load / reset ───────────────────────────────────────────────────────────
   async function load(force = false): Promise<void> {
     if (isLoaded.value && !force) return
-    if (!meId.value) {
+    const viewerId = meId.value
+    const generation = ++profileLoadGeneration
+    visibleProfileIds.value = []
+    profilesViewerId.value = null
+    if (!viewerId) {
       relations.value = []
+      isLoading.value = false
       return
     }
+    const stillCurrent = () =>
+      generation === profileLoadGeneration && meId.value === viewerId
     isLoading.value = true
     try {
-      const res = await performFetch<UserRelation[]>('/api/relations')
+      const res = await performFetch<
+        UserRelation[],
+        { publicFriendIds: number[] }
+      >('/api/relations?includePublicProfiles=1')
+      if (!stillCurrent()) return
       relations.value = res.success && Array.isArray(res.data) ? res.data : []
+      visibleProfileIds.value =
+        res.success && Array.isArray(res.meta?.publicFriendIds)
+          ? res.meta.publicFriendIds
+          : []
+      profilesViewerId.value = viewerId
       isLoaded.value = true
     } catch (error) {
+      if (!stillCurrent()) return
       handleError(error, 'loading relations')
       relations.value = []
     } finally {
-      isLoading.value = false
+      if (stillCurrent()) isLoading.value = false
     }
   }
   function reset(): void {
+    profileLoadGeneration++
     relations.value = []
+    visibleProfileIds.value = []
+    profilesViewerId.value = null
     isLoaded.value = false
+    isLoading.value = false
   }
 
   return {
@@ -324,6 +353,7 @@ export const useFriendStore = defineStore('friendStore', () => {
     isSaving,
     // friend getters
     friendIds,
+    publicFriendIds,
     outgoingIds,
     incomingIds,
     blockedIds,

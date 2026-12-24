@@ -1,0 +1,57 @@
+# Throwaway (t-094): copy Save the Plumber renders to a scratch branch for frame review.
+# Silas cleared these renders as public and approved this copy for The Headwater on 2026-12-24. Delete this branch after review.
+name: Scratch t-094 render fetch
+on:
+  push:
+    branches: [scratch/plumber-t094-render-fetch]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch renders (read only)
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          OUT: ${{ runner.temp }}/renders
+          JOBS: >-
+            85169 85170 85171 85172 85173
+        run: |
+          mkdir -p "$OUT"
+          cat > /tmp/fetch.mjs <<'JS'
+          import { writeFile } from 'node:fs/promises'
+          import { fetchPinnedArtFile } from '${{ github.workspace }}/utils/scripts/fetchPinnedArtFile.mjs'
+          const topq = await (await fetch('https://kindrobots.org/api/art/queue?status=PENDING&pageSize=60', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })).json()
+          await writeFile(`${process.env.OUT}/top.json`, JSON.stringify((topq.data?.jobs ?? []).map((j) => [j.id, j.priority, j.projectSlug, j.updatedAt]), null, 1))
+          const ver = await fetch('https://kindrobots.org/api/version'); await writeFile(`${process.env.OUT}/version.json`, await ver.text())
+          const jobs = []
+          for (const id of process.env.JOBS.trim().split(/\s+/).map(Number)) {
+            const r = await fetch('https://kindrobots.org/api/art/queue/' + id, { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
+            const j = r.ok ? (await r.json()).data?.job ?? {} : {}
+            jobs.push({ id, http: r.status, status: j.status, createdAt: j.createdAt, updatedAt: j.updatedAt, startedAt: j.startedAt, error: j.error ?? j.errorMessage ?? null, attempts: j.attempts, priority: j.priority, artImageId: j.artImageId })
+          }
+          for (const { artImageId: id, id: job } of jobs.filter((j) => j.artImageId)) {
+            const r = await fetchPinnedArtFile('https://kindrobots.org', id, process.env.KR_API_TOKEN)
+            if (!r.ok) { console.log(id, 'HTTP', r.status); continue }
+            const buf = Buffer.from(await r.arrayBuffer())
+            await writeFile(`${process.env.OUT}/${job}-${id}.${(r.headers.get('content-type') || 'x/bin').split('/')[1]}`, buf)
+          }
+          const st = await fetch('https://kindrobots.org/api/art/queue/stats', { headers: { Authorization: 'Bearer ' + process.env.KR_API_TOKEN } })
+          await writeFile(`${process.env.OUT}/jobs.json`, JSON.stringify({ jobs, stats: st.ok ? await st.json() : st.status }, null, 2))
+          JS
+          node /tmp/fetch.mjs
+      - name: Push to scratch output branch
+        env:
+          OUT: ${{ runner.temp }}/renders
+        run: |
+          cd "$OUT"
+          git init -q -b out
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm "t-094 renders for review"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:scratch/plumber-t094-renders-out

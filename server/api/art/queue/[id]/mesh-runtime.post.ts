@@ -12,9 +12,8 @@ import {
   readShowcaseMeshBytes,
 } from '~/server/utils/meshShowcase'
 import {
-  MESH_RUNTIME_VERSION,
   readMeshRuntimeCandidate,
-  type MeshRuntimeEntry,
+  recordedMeshRuntime,
 } from '~/server/utils/meshRuntime'
 
 // Records a reviewed headset-budget candidate for a catalogued mesh. The body
@@ -48,18 +47,7 @@ export default defineEventHandler(async (event) => {
         message: 'The stored candidate is not the one reviewed.',
       })
 
-    const runtime: MeshRuntimeEntry = {
-      schemaVersion: 1,
-      version: MESH_RUNTIME_VERSION,
-      sourceSha256: item.sha256,
-      sha256: candidate.sha256,
-      bytes: candidate.bytes,
-      triangles: candidate.triangles,
-      sourceTriangles: candidate.sourceTriangles,
-      receiptSha256: candidate.receiptSha256,
-      approvedBy: auth.user.id,
-      approvedAt: new Date().toISOString(),
-    }
+    const runtime = recordedMeshRuntime(candidate, item.sha256, auth.user.id)
     const updated = await prisma.artJob.updateMany({
       where: { id: job.id, status: 'DONE', payload: job.payload },
       data: {

@@ -6,6 +6,11 @@ import {
   parseArtJobPayload,
   serializeArtJobPayload,
 } from '~/server/utils/artJobPayload'
+import { meshDigest } from '~/server/utils/meshDeliveryReceipt'
+import {
+  recordedMeshRuntime,
+  readMeshRuntimeCandidate,
+} from '~/server/utils/meshRuntime'
 import {
   findMeshShowcaseItem,
   MESH_TITLE_MAX,
@@ -16,7 +21,11 @@ import {
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireAdminApiUser(event)
-    const body = await readBody<{ title?: unknown; isPublic?: unknown }>(event)
+    const body = await readBody<{
+      title?: unknown
+      isPublic?: unknown
+      runtimeSha256?: unknown
+    }>(event)
     const title = typeof body?.title === 'string' ? body.title.trim() : ''
     if (
       !title ||
@@ -28,6 +37,13 @@ export default defineEventHandler(async (event) => {
         message: 'A title and an explicit public choice are required.',
       })
 
+    const runtimeSha256 = body.runtimeSha256
+    if (runtimeSha256 !== undefined && !meshDigest(runtimeSha256))
+      throw createError({
+        statusCode: 400,
+        message: 'The reviewed headset copy is not identified.',
+      })
+
     const { job, item } = await findMeshShowcaseItem(
       Number(getRouterParam(event, 'id')),
     )
@@ -37,6 +53,22 @@ export default defineEventHandler(async (event) => {
         message: 'Mature meshes cannot be made public.',
       })
     await readShowcaseMeshBytes(item)
+    const candidate =
+      runtimeSha256 === undefined
+        ? null
+        : await readMeshRuntimeCandidate({
+            jobId: item.jobId,
+            attempt: item.attempt,
+            sourceSha256: item.sha256,
+          })
+    if (candidate && candidate.sha256 !== runtimeSha256)
+      throw createError({
+        statusCode: 409,
+        message: 'The stored headset copy is not the one reviewed.',
+      })
+    const runtime = candidate
+      ? recordedMeshRuntime(candidate, item.sha256, auth.user.id)
+      : item.runtime
 
     const catalog: MeshCatalogEntry = {
       schemaVersion: 1,
@@ -53,6 +85,7 @@ export default defineEventHandler(async (event) => {
         payload: serializeArtJobPayload({
           ...parseArtJobPayload(job.payload),
           meshCatalog: catalog,
+          ...(runtime ? { meshRuntime: runtime } : {}),
         }),
       },
     })
@@ -61,7 +94,11 @@ export default defineEventHandler(async (event) => {
         statusCode: 409,
         message: 'Mesh job changed; reload and try again.',
       })
-    return { success: true, data: { jobId: job.id, catalog }, statusCode: 200 }
+    return {
+      success: true,
+      data: { jobId: job.id, catalog, runtime },
+      statusCode: 200,
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

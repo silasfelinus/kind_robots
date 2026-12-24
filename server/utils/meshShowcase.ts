@@ -140,6 +140,16 @@ export function meshShowcaseItem(
   }
 }
 
+// Conductor art ledgers ask for a model as ledger-mesh:<round>:<key>:<picture>…
+// The key is how a room asks for that piece, whatever title it was approved under.
+export function meshLedgerKey(requestKey: string | null): string | null {
+  return (
+    /^ledger-mesh:[^:]+:([a-z0-9][a-z0-9-]{0,79}):/.exec(
+      requestKey ?? '',
+    )?.[1] ?? null
+  )
+}
+
 export function isPublicMesh(item: MeshShowcaseItem) {
   return Boolean(item.catalog?.isPublic) && !item.isMature
 }

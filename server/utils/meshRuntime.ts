@@ -89,6 +89,25 @@ export function meshRuntimeEntry(
   }
 }
 
+export function recordedMeshRuntime(
+  candidate: MeshRuntimeCandidate,
+  sourceSha256: string,
+  approvedBy: number,
+): MeshRuntimeEntry {
+  return {
+    schemaVersion: 1,
+    version: MESH_RUNTIME_VERSION,
+    sourceSha256,
+    sha256: candidate.sha256,
+    bytes: candidate.bytes,
+    triangles: candidate.triangles,
+    sourceTriangles: candidate.sourceTriangles,
+    receiptSha256: candidate.receiptSha256,
+    approvedBy,
+    approvedAt: new Date().toISOString(),
+  }
+}
+
 function parseCandidateReceipt(value: unknown, sourceSha256: string) {
   const row = record(value)
   const metrics = record(row?.metrics)

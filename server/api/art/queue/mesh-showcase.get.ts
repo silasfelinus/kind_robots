@@ -4,6 +4,7 @@ import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import {
   MESH_SHOWCASE_SELECT,
+  meshLedgerKey,
   meshShowcaseItem,
 } from '~/server/utils/meshShowcase'
 import { MESH3D_FINGERPRINT_PREFIX } from '~/utils/mesh3dArtJob'
@@ -19,12 +20,12 @@ export default defineEventHandler(async (event) => {
         attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
       },
       orderBy: { updatedAt: 'desc' },
-      take: 12,
+      take: 48,
       select: MESH_SHOWCASE_SELECT,
     })
     const data = jobs.flatMap((job) => {
       const item = meshShowcaseItem(job)
-      return item ? [item] : []
+      return item ? [{ ...item, key: meshLedgerKey(item.requestKey) }] : []
     })
     return { success: true, data, statusCode: 200 }
   } catch (error: unknown) {

@@ -12,6 +12,7 @@ import {
 } from '@/utils/serendipityChatTiming'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import {
+  chatFailureLine,
   chatReceiptAccessible,
   chatPollDelay,
   chatReceiptGone,
@@ -44,6 +45,7 @@ type ChatJob = {
   model: string
   status: string
   result?: { text?: unknown } | null
+  error?: string | null
   preview?: unknown
 }
 
@@ -346,7 +348,10 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
         }
         if (job && job.status !== 'PENDING' && job.status !== 'CLAIMED') {
           accepted.value = null
-          error.value = 'Chat job did not complete.'
+          error.value =
+            job.status === 'CANCELLED'
+              ? 'That message was cancelled.'
+              : chatFailureLine(job.error)
           return false
         }
         status.value =

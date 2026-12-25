@@ -412,6 +412,14 @@
       </ol>
     </div>
 
+    <p
+      v-if="detail.problem && !onCall"
+      class="px-2 text-xs text-warning"
+      role="status"
+      data-testid="chat-friend-problem"
+    >
+      {{ detail.problem }}
+    </p>
     <p v-if="chat.notice && !onCall" class="px-2 text-xs text-warning">
       {{ chat.notice }}
     </p>

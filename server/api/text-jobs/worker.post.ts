@@ -81,7 +81,10 @@ export default defineEventHandler(async (event) => {
           gpu: parseTextWorkerGpuReport(body.gpu),
         })
         const conversation = await callConversationHint()
-        const summary = await summarizeClaimableTextJobs(filter, lane.paused)
+        const summary = {
+          ...(await summarizeClaimableTextJobs(filter, lane.paused)),
+          minPriorityClaims: true,
+        }
         return {
           success: true,
           data: conversation ? { ...summary, conversation } : summary,

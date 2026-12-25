@@ -394,7 +394,7 @@ export async function ensureCallReplyJob(
       ],
       format: 'text',
       maxTokens: replyTokenBudget(model, CHAT_CALL_TURN_TOKENS),
-      maxAttempts: 1,
+      maxAttempts: 2,
       priority: CHAT_CALL_TURN_PRIORITY,
       deadlineAt: new Date(
         now.getTime() + CHAT_CALL_TURN_DEADLINE_MS,
@@ -462,6 +462,23 @@ export async function callThinking(call: CallRow) {
     },
   })
   return waiting > 0
+}
+
+/** Why the newest call turn got no reply, or null while nothing is wrong. */
+export async function callProblem(call: CallRow) {
+  const newest = await prisma.chatMessage.findFirst({
+    where: {
+      threadId: call.threadId,
+      sender: 'USER',
+      kind: CHAT_CALL_TURN_KIND,
+      createdAt: { gte: call.createdAt },
+    },
+    orderBy: { id: 'desc' },
+    select: { status: true, error: true },
+  })
+  return newest?.status === 'FAILED'
+    ? newest.error || 'That one got no reply. Say it again.'
+    : null
 }
 
 export async function setCallVoice(thread: CallThread, voice: string) {

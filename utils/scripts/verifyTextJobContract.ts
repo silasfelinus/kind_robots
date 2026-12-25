@@ -7,9 +7,12 @@ import {
   readCompanionProgress,
   streamsCompanionText,
 } from '../../server/utils/companionTextProgress'
-import { partnerActivity } from '../chatFriend'
+import { CHAT_FRIEND_REPLY_PRIORITY, partnerActivity } from '../chatFriend'
+import { CHAT_CALL_TURN_PRIORITY } from '../chatFriendCall'
+import { ENCOUNTER_OPENER_PRIORITY } from '../chatFriendEncounter'
 import { readFileSync } from 'node:fs'
 import {
+  TEXT_JOB_INTERACTIVE_PRIORITY,
   TEXT_JOB_LEASE_MS,
   TextJobContractError,
   adminTextJobRequest,
@@ -338,6 +341,7 @@ const retry = decideTextJobFailure({
   attempts: 1,
   maxAttempts: 3,
   retryable: true,
+  priority: 0,
   deadlineAt: null,
   now,
 })
@@ -348,6 +352,7 @@ assert.equal(
     attempts: 3,
     maxAttempts: 3,
     retryable: true,
+    priority: 0,
     deadlineAt: null,
     now,
   }).status,
@@ -358,6 +363,7 @@ assert.equal(
     attempts: 1,
     maxAttempts: 3,
     retryable: false,
+    priority: 0,
     deadlineAt: null,
     now,
   }).status,
@@ -368,11 +374,39 @@ assert.equal(
     attempts: 1,
     maxAttempts: 3,
     retryable: true,
+    priority: 0,
     deadlineAt: new Date(now.getTime() + 10_000),
     now,
   }).status,
   'FAILED',
 )
+// A waiting person's reply is tried again before the GPU goes to a picture.
+const waiting = decideTextJobFailure({
+  attempts: 1,
+  maxAttempts: 3,
+  retryable: true,
+  priority: 90,
+  deadlineAt: new Date(now.getTime() + 10_000),
+  now,
+})
+assert.equal(waiting.status, 'PENDING')
+assert.equal(waiting.nextAttemptAt?.getTime(), now.getTime())
+
+// A worker may ask for chat only, and an older worker still gets everything.
+const claimBody = { workerId: 'box-text-cpu', providers: ['ollama'] }
+const chatOnly = parseTextJobClaim({ ...claimBody, minPriority: 80 })
+assert.deepEqual(textJobClaimableWhere(chatOnly, now).priority, { gte: 80 })
+assert.equal(
+  'priority' in textJobClaimableWhere(parseTextJobClaim(claimBody), now),
+  false,
+)
+assert.throws(() => parseTextJobClaim({ ...claimBody, minPriority: '80' }))
+for (const priority of [
+  CHAT_FRIEND_REPLY_PRIORITY,
+  ENCOUNTER_OPENER_PRIORITY,
+  CHAT_CALL_TURN_PRIORITY,
+])
+  assert.ok(priority >= TEXT_JOB_INTERACTIVE_PRIORITY)
 
 // Cancellation.
 assert.deepEqual(

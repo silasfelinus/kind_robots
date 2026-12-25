@@ -10,12 +10,15 @@
       v-else-if="activePage?.body && !redirectTarget"
       class="content-host flex h-full min-h-0 w-full flex-col overflow-y-auto overscroll-contain rounded-2xl"
       :style="
-        contentPath === '/artjob' || contentPath === '/admin/daily-dream-studio'
+        contentPath === '/artjob' ||
+        contentPath === '/admin/daily-dream-studio' ||
+        contentPath === '/admin/serendipity'
           ? { overflow: 'clip', overscrollBehaviorY: 'auto' }
           : undefined
       "
     >
-      <ContentRenderer :value="activePage" />
+      <SerendipityPage v-if="contentPath === '/admin/serendipity'" />
+      <ContentRenderer v-else :value="activePage" />
     </div>
 
     <div

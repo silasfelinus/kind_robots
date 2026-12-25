@@ -80,6 +80,7 @@
         :thread-opening="openingFromCenter || friend.loading"
         :thread-error="friend.threadListError || centerThreadError"
         :is-admin="user.isAdmin"
+        :edit-thread-id="centerEditThreadId"
         @open-thread="openFromCenter"
         @new-chat="newFromCenter"
         @assign-agent="assignFromCenter"
@@ -169,6 +170,11 @@
               :mode="friendMode"
               voice-button
               portal-layout
+              :initial-draft="
+                firstThreadDraft?.id === friend.active?.thread.id
+                  ? firstThreadDraft?.text
+                  : undefined
+              "
               @voice="openVoiceSettings"
             >
               <template #thread-heading
@@ -219,9 +225,16 @@
                     <button
                       class="btn btn-ghost min-h-11 w-full justify-start"
                       type="button"
-                      @click="newSavedConversation"
+                      @click="manageConversations()"
                     >
-                      New conversation
+                      Manage threads and projects
+                    </button>
+                    <button
+                      class="btn btn-ghost min-h-11 w-full justify-start"
+                      type="button"
+                      @click="openEarlierQuickChats"
+                    >
+                      Earlier quick chats
                     </button>
                     <p
                       v-if="centerThreadError"
@@ -231,8 +244,28 @@
                       {{ centerThreadError }}
                     </p>
                   </div>
-                </details></template
-              >
+                </details>
+                <button
+                  class="btn btn-ghost min-h-11 shrink-0"
+                  type="button"
+                  title="Start a new thread"
+                  @click="newSavedConversation"
+                >
+                  New thread
+                </button>
+                <button
+                  class="btn btn-ghost min-h-11 shrink-0"
+                  type="button"
+                  :title="
+                    user.isAdmin
+                      ? 'Rename this thread or link it to a project'
+                      : 'Rename this thread'
+                  "
+                  @click="manageConversations(friend.active?.thread.id)"
+                >
+                  Edit thread
+                </button>
+              </template>
               <template #composer-status
                 ><p
                   v-if="voicePortalNote"
@@ -327,9 +360,16 @@
                 <button
                   class="btn btn-ghost min-h-11 w-full justify-start"
                   type="button"
-                  @click="newSavedConversation"
+                  @click="manageConversations()"
                 >
-                  New conversation
+                  Manage threads and projects
+                </button>
+                <button
+                  class="btn btn-ghost min-h-11 w-full justify-start"
+                  type="button"
+                  @click="openEarlierQuickChats"
+                >
+                  Earlier quick chats
                 </button>
                 <p
                   v-if="centerThreadError"
@@ -340,6 +380,15 @@
                 </p>
               </div>
             </details>
+            <button
+              v-if="friend.allowed"
+              class="btn btn-ghost min-h-11 shrink-0"
+              type="button"
+              title="Start a new thread"
+              @click="newSavedConversation"
+            >
+              New thread
+            </button>
           </div>
           <div
             ref="textScroller"
@@ -353,7 +402,7 @@
                 friend.threadListLoading || friend.loading
                   ? 'Opening your conversations…'
                   : friend.allowed
-                    ? 'Start a saved conversation, or type a quick message below.'
+                    ? 'Type a message to start a saved conversation, or choose New thread.'
                     : 'Type a quick message below.'
               }}
             </p>
@@ -470,11 +519,11 @@
               </div>
             </div>
             <p
-              v-if="chat.error"
+              v-if="chat.error || quickSendError"
               class="rounded-lg bg-base-100/95 p-2 text-sm text-error"
               role="alert"
             >
-              {{ chat.error }}
+              {{ quickSendError || chat.error }}
             </p>
           </div>
           <div class="serendipity-deck flex shrink-0 flex-col gap-2 p-3">
@@ -516,7 +565,7 @@
                 class="kr-input-sm serendipity-main-button min-w-0 flex-1"
                 aria-label="Chat message"
                 :placeholder="'Talk to ' + companionName + '…'"
-                maxlength="2000"
+                :maxlength="friend.allowed ? CHAT_FRIEND_MAX_TEXT : 2000"
                 :disabled="chat.busy || !!chat.pending || !!chat.accepted"
               />
               <button
@@ -525,9 +574,7 @@
                 :disabled="
                   chat.loading ||
                   chat.busy ||
-                  (!chat.activeModel &&
-                    !chat.accepted &&
-                    !videoDraftIntent(chatQuestion)) ||
+                  startingFirstThread ||
                   (!chat.accepted && !chat.pending && !chatQuestion.trim())
                 "
               >
@@ -1835,12 +1882,69 @@
           :mode="friendMode"
           :companion-name="companionName"
           :named-scope="namedConversation"
-          :companions="companions"
+          show-sisters
           embedded
           @companion="pickCompanion"
           @close="closePopup"
           @opened="onGalleryThreadOpened"
         />
+        <section
+          v-else-if="popup === 'history'"
+          class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
+        >
+          <p class="text-sm opacity-75">
+            These saved quick messages predate threads. Opening them won’t
+            resend anything.
+          </p>
+          <p v-if="chat.quickHistoryError" role="alert" class="text-error">
+            {{ chat.quickHistoryError }}
+          </p>
+          <p
+            v-else-if="!chat.quickHistoryLoading && !chat.quickHistory.length"
+            role="status"
+          >
+            No earlier quick chats were saved.
+          </p>
+          <article
+            v-for="turn in chat.quickHistory"
+            :key="turn.id"
+            class="space-y-1 rounded-xl border border-base-300 p-3"
+          >
+            <p class="text-xs font-semibold">
+              {{ turn.mode === 'mature' ? 'Sabrina Casanova' : 'Serendipity' }}
+              ·
+              <time :datetime="turn.createdAt">{{
+                new Date(turn.createdAt).toLocaleDateString()
+              }}</time>
+            </p>
+            <p class="whitespace-pre-wrap break-words">
+              <strong>You:</strong> {{ turn.message }}
+            </p>
+            <p v-if="turn.reply" class="whitespace-pre-wrap break-words">
+              {{ turn.reply }}
+            </p>
+            <p v-else class="text-sm opacity-75">No reply was saved.</p>
+          </article>
+          <p v-if="chat.quickHistoryLoading" role="status">
+            Loading earlier chats…
+          </p>
+          <button
+            v-if="chat.quickHistoryBefore && !chat.quickHistoryLoading"
+            class="btn btn-outline"
+            type="button"
+            @click="chat.loadQuickHistory(false)"
+          >
+            Load older
+          </button>
+          <button
+            v-else-if="chat.quickHistoryError"
+            class="btn btn-outline"
+            type="button"
+            @click="chat.loadQuickHistory()"
+          >
+            Try again
+          </button>
+        </section>
         <div
           v-else-if="popup === 'voices'"
           class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3"
@@ -1900,6 +2004,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import { useConductorStore } from '@/stores/conductorStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
@@ -1971,6 +2076,11 @@ const agents = useSerendipityAgentStore()
 const conductor = useConductorStore()
 const agentWorkForm = ref<HTMLFormElement | null>(null)
 const centerThreadError = ref('')
+const centerEditThreadId = ref<number | null>(null)
+const quickSendError = ref('')
+const startingFirstThread = ref(false)
+const currentPortalThread = () => friend.active
+const firstThreadDraft = ref<{ id: number; text: string } | null>(null)
 const openingFromCenter = ref(false)
 const partnerMemory = useChatFriendMemoryStore()
 const projectProposal = useSerendipityProjectProposalStore()
@@ -1986,6 +2096,14 @@ const stageArt = useSerendipityStageArtStore()
 const walkthrough = useHolodeckWalkthroughStore()
 const portraitPlayback = useSerendipityPortraitPlaybackStore()
 const chatQuestion = ref('')
+watch(
+  () => user.user?.id,
+  () => {
+    chatQuestion.value = ''
+    firstThreadDraft.value = null
+    quickSendError.value = ''
+  },
+)
 const videoDraftPrompt = ref('')
 const lastQuestion = ref('')
 const textScroller = ref<HTMLElement | null>(null)
@@ -2076,6 +2194,7 @@ const route = useRoute()
 const popupTitles = {
   partners: 'Chat partners',
   gallery: 'Partner gallery',
+  history: 'Earlier quick chats',
   voices: 'Voice settings',
   effects: 'Effects',
   research: 'Search news sources',
@@ -2172,6 +2291,7 @@ const mouthFrame = computed(() => {
 })
 
 function pickCompanion(mode: SerendipityChatMode) {
+  if (startingFirstThread.value) return
   if (chat.mode !== mode) {
     if (chat.busy || chat.loading || chat.pending || chat.accepted) return
     chooseChatMode(mode)
@@ -2395,6 +2515,7 @@ async function restoreChat() {
 }
 
 async function submitChat() {
+  quickSendError.value = ''
   if (!chat.accepted && !chat.pending && openVideoDraft(chatQuestion.value)) {
     chatQuestion.value = ''
     return
@@ -2406,6 +2527,59 @@ async function submitChat() {
   if (!chat.accepted && !chat.pending && controlMedia(chatQuestion.value)) {
     chatQuestion.value = ''
     return
+  }
+  if (!chat.accepted && !chat.pending && !chatQuestion.value.trim()) return
+  if (
+    friend.allowed &&
+    !spokenTurn &&
+    !chat.accepted &&
+    !chat.pending &&
+    !friend.active
+  ) {
+    if (startingFirstThread.value) return
+    const account = user.user?.id
+    const text = chatQuestion.value.trim()
+    if (!friend.enabled && !friend.threadListLoading) {
+      quickSendError.value =
+        'Texting is paused. Turn it on in Workspace → Settings. Your draft is still here.'
+      return
+    }
+    startingFirstThread.value = true
+    firstThreadDraft.value = null
+    try {
+      if (!(await friend.openCompanionThread(friendMode.value))) {
+        if (account === user.user?.id)
+          quickSendError.value =
+            friend.error ||
+            'Could not open a saved conversation. Your draft is still here.'
+        return
+      }
+      const thread = currentPortalThread()
+      if (account !== user.user?.id || !thread) return
+      const id = thread.thread.id
+      if (await friend.send(text)) {
+        if (account === user.user?.id && chatQuestion.value.trim() === text)
+          chatQuestion.value = ''
+      } else if (
+        account === user.user?.id &&
+        currentPortalThread()?.thread.id === id
+      ) {
+        firstThreadDraft.value = { id, text }
+      }
+      return
+    } finally {
+      startingFirstThread.value = false
+    }
+  }
+  if (!chat.accepted && !chat.pending && !chat.activeModel) {
+    const account = user.user?.id
+    await chat.refresh()
+    if (!allowed.value || user.user?.id !== account) return
+    if (!chat.activeModel && !chat.accepted) {
+      quickSendError.value =
+        'The text model is unavailable. Your message was not sent. Check Workspace → Settings, then try again.'
+      return
+    }
   }
   const message =
     chat.accepted?.message || chat.pending?.message || chatQuestion.value.trim()
@@ -2655,7 +2829,18 @@ async function openSavedConversation(id: number) {
   if (threadMenu.value) threadMenu.value.open = false
   await openFromCenter(id)
 }
+function openEarlierQuickChats() {
+  if (threadMenu.value) threadMenu.value.open = false
+  void openPopup('history')
+  void chat.loadQuickHistory()
+}
+function manageConversations(id?: number) {
+  if (threadMenu.value) threadMenu.value.open = false
+  centerEditThreadId.value = id ?? null
+  selectPanel('front')
+}
 function newSavedConversation() {
+  if (startingFirstThread.value) return
   if (threadMenu.value) threadMenu.value.open = false
   newFromCenter(null)
 }

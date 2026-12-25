@@ -71,6 +71,7 @@
             type="button"
             class="btn btn-ghost btn-sm btn-square"
             aria-label="Edit away lines"
+            title="Edit away lines"
             :aria-pressed="editingAway"
             data-testid="chat-friend-away-edit"
             @click="toggleAwayEditor"
@@ -147,6 +148,9 @@
             :aria-label="
               detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
             "
+            :title="
+              detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
+            "
             :aria-pressed="detail.thread.isFavorite"
             @click="chat.toggleFavorite(detail.thread.id)"
           >
@@ -164,6 +168,7 @@
                 ? 'Back to texts'
                 : 'What ' + detail.partner.name + ' remembers'
             "
+            :title="showMemory ? 'Back to texts' : 'Conversation memory'"
             :aria-pressed="showMemory"
             data-testid="chat-friend-memory-toggle"
             @click="memory.toggle(detail.thread.id)"
@@ -421,6 +426,15 @@
       </button>
     </div>
 
+    <p
+      v-if="portalLayout && !onCall && (chat.error || !detail.enabled)"
+      class="px-2 text-sm text-error"
+      role="alert"
+    >
+      {{
+        chat.error || 'Texting is paused. Turn it on in Workspace → Settings.'
+      }}
+    </p>
     <slot v-if="!onCall" name="composer-status" />
     <form
       v-if="!onCall"
@@ -477,6 +491,7 @@ const props = withDefaults(
     mode?: ChatCompanionMode
     voiceButton?: boolean
     portalLayout?: boolean
+    initialDraft?: string
   }>(),
   { mode: 'standard' },
 )
@@ -485,6 +500,13 @@ const mode = computed(() => props.mode)
 
 const chat = useChatFriendStore()
 const draft = ref('')
+watch(
+  () => props.initialDraft,
+  (text) => {
+    if (text && !draft.value) draft.value = text
+  },
+  { immediate: true },
+)
 const scroller = ref<HTMLElement | null>(null)
 const detail = computed(() => chat.active)
 const scene = computed(() => detail.value?.thread.scene ?? null)

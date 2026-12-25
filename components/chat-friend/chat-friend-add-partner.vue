@@ -20,7 +20,7 @@
 
     <div v-if="namedScope" class="grid shrink-0 gap-1">
       <label class="grid gap-1 text-sm font-semibold">
-        Conversation name
+        Conversation name (optional)
         <input
           v-model="namedTitle"
           class="input input-bordered min-h-11 w-full"
@@ -106,7 +106,7 @@
             type="button"
             class="flex flex-col items-center gap-1 self-start rounded-2xl p-1 hover:bg-base-300"
             :data-testid="`chat-friend-add-card-${card.key}`"
-            :disabled="!!namedScope && (!validTitle || creatingNamed)"
+            :disabled="!!namedScope && creatingNamed"
             @click="pick(card)"
           >
             <span class="block aspect-square w-full">
@@ -268,6 +268,7 @@ const props = defineProps<{
   companionName: string
   embedded?: boolean
   includePresets?: boolean
+  showSisters?: boolean
   companions?: ChatCompanionCard[]
   namedScope?: { projectSlug: string | null; projectName: string | null } | null
 }>()
@@ -281,6 +282,7 @@ const emit = defineEmits<{
 type Pane = ChatPartnerSource | 'fresh' | 'presets'
 
 const tabs: { key: Pane; label: string; single: string }[] = [
+  { key: 'companion', label: 'The sisters', single: 'a sister' },
   { key: 'presets', label: 'Presets', single: 'a preset' },
   { key: 'character', label: 'Characters', single: 'a Character' },
   { key: 'bot', label: 'Bots', single: 'a bot' },
@@ -291,17 +293,23 @@ const tabs: { key: Pane; label: string; single: string }[] = [
 const chat = useChatFriendStore()
 const namedTitle = ref('')
 const creatingNamed = ref(false)
-const validTitle = computed(() => parseChatThreadTitle(namedTitle.value))
 const visibleTabs = computed(() =>
   tabs.filter(
     (tab) =>
+      (tab.key !== 'companion' || props.showSisters) &&
       (tab.key !== 'presets' || props.includePresets) &&
       (tab.key !== 'fresh' || !props.namedScope),
   ),
 )
 let namedAttempt: { selection: string; requestId: string } | null = null
 let mounted = true
-const pane = ref<Pane>(props.includePresets ? 'presets' : 'character')
+const pane = ref<Pane>(
+  props.showSisters
+    ? 'companion'
+    : props.includePresets
+      ? 'presets'
+      : 'character',
+)
 const search = ref('')
 const drawAvatar = ref(true)
 const fresh = reactive({
@@ -330,7 +338,13 @@ const cards = computed(() =>
     : chat.browseResults,
 )
 const shownCompanions = computed(() => {
-  if (props.namedScope || pane.value === 'bot' || chat.browsePage > 1) return []
+  if (
+    props.showSisters ||
+    props.namedScope ||
+    pane.value === 'bot' ||
+    chat.browsePage > 1
+  )
+    return []
   const query = search.value.trim().toLowerCase()
   return (props.companions ?? []).filter((companion) =>
     companion.name.toLowerCase().includes(query),
@@ -367,8 +381,14 @@ function onSearch() {
 
 async function pick(card: ChatPartnerCard) {
   if (props.namedScope) {
-    const title = validTitle.value
-    if (!title || creatingNamed.value) return
+    if (creatingNamed.value) return
+    const title = namedTitle.value.trim()
+      ? parseChatThreadTitle(namedTitle.value)
+      : null
+    if (namedTitle.value.trim() && !title) {
+      chat.error = 'Enter a valid conversation name or leave it blank.'
+      return
+    }
     const projectSlug = props.namedScope.projectSlug
     const selection = JSON.stringify([card.key, title, projectSlug])
     if (namedAttempt?.selection !== selection) {

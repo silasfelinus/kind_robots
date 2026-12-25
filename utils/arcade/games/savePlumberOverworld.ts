@@ -324,8 +324,13 @@ export type WorldCompletion = {
   secretsFound: number
 }
 
+/** The course a node plays: the one built for it, or else its Gen-1 stage. */
+export function nodeCourseCode(node: MapNode): string | undefined {
+  return optionalCourseAtNode(node.id)?.code ?? node.stage
+}
+
 export function nodeGearCode(node: MapNode): string | undefined {
-  const code = node.stage ?? optionalCourseAtNode(node.id)?.code
+  const code = nodeCourseCode(node)
   return code && GEAR_COURSE_CODES.includes(code) ? code : undefined
 }
 

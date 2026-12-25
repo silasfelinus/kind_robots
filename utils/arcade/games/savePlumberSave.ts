@@ -25,6 +25,7 @@ import {
   CAMPAIGN,
   chapelCacheCourse,
   GEAR_COURSE_CODES,
+  REBUILT_SPINES,
   WILDWATER_COURSE_CODES,
 } from './savePlumberLevels'
 import {
@@ -427,9 +428,17 @@ const count = (v: unknown, max: number): v is number =>
 const isStageCode = (code: unknown): code is string =>
   typeof code === 'string' && GEAR_COURSE_CODES.includes(code)
 
-/** Real stage codes, each once. */
+/** Real stage codes, each once; a rebuilt spine's Gear is its course's now. */
 function codes(raw: unknown): string[] {
-  return Array.isArray(raw) ? [...new Set(raw.filter(isStageCode))] : []
+  return Array.isArray(raw)
+    ? [
+        ...new Set(
+          raw
+            .map((code) => REBUILT_SPINES.get(code) ?? code)
+            .filter(isStageCode),
+        ),
+      ]
+    : []
 }
 
 function pearlCodes(raw: unknown): string[] {

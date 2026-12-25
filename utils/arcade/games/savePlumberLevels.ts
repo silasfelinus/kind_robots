@@ -15969,6 +15969,17 @@ export const CAMPAIGN: StageDef[] = [
   ...WORLD_EIGHT,
 ]
 
+/**
+ * World 5's first three spines, by the course their nodes play now. Only the
+ * course she can walk to has a Gear to find; a Gear saved under the old code
+ * counts as the new one.
+ */
+export const REBUILT_SPINES: ReadonlyMap<string, string> = new Map([
+  ['5-1', ROPEWAY_HOME.code],
+  ['5-2', WINDMILL_PLATFORM.code],
+  ['5-3', AIRSHIP_SORTING_YARD.code],
+])
+
 export const WILDWATER_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.filter((course) => course.wildwater).map((course) => course.code),
   DRIP_PARLOUR.code,
@@ -15977,6 +15988,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   BECALMED_INN.code,
   HALL_OF_HUMS.code,
   RUSTBOLT_KEEP.code,
+  PRESSROOM_KEEP.code,
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
@@ -15990,10 +16002,12 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
+  ROPEWAY_HOME.code,
   WINDMILL_PLATFORM.code,
   AIRSHIP_SORTING_YARD.code,
   LIGHTNING_ROD_RUN.code,
   GONDOLA_KEEP.code,
+  QUARTZ_KEEP.code,
   LONG_DROP_COURSE.code,
   TEAHOUSE.code,
   PAGODA_STEEPWELL.code,
@@ -16003,7 +16017,9 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
-  ...CAMPAIGN.map((stage) => stage.code),
+  ...CAMPAIGN.map((stage) => stage.code).filter(
+    (code) => !REBUILT_SPINES.has(code),
+  ),
   TEAHOUSE.code,
   DRIP_PARLOUR.code,
   HOLLOW_CIDER_HOUSE.code,
@@ -16023,6 +16039,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LANTERN_COMET.code,
   HEADWATER.code,
   STRONGMAN_ALLEY.code,
+  CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,
   WINDMILL_PLATFORM.code,

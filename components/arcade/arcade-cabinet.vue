@@ -1303,7 +1303,7 @@ const showExterior = computed(
 )
 watch(
   () => [props.slug, showExterior.value] as const,
-  ([slug, , visible]) => {
+  ([slug, visible]) => {
     if (visible) void exterior.load(slug)
     else exterior.clear()
   },

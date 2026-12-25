@@ -56,6 +56,7 @@
       <achievement-popup />
       <first-launch-intro v-if="!slimeCityStandalone" />
       <game-intro />
+      <HolodeckGameReturn />
       <slime-city-app-offline v-if="slimeCityStandalone" />
     </ClientOnly>
 

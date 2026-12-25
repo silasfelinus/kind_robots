@@ -770,7 +770,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       await refreshActive()
       return true
     } finally {
-      pendingTexts.value = pendingTexts.value.filter((row) => row.sendReceipt !== requestId)
+      pendingTexts.value = pendingTexts.value.filter(
+        (row) => row.sendReceipt !== requestId,
+      )
       sending.value = false
     }
   }

@@ -94,3 +94,15 @@ export function parseChatThreadMetadata(input: unknown) {
     return null
   return { title, projectSlug }
 }
+
+/** Choosing a visible partner is enough; let the owner rename the thread later. */
+export function initialNamedChatTitle(
+  input: string,
+  partnerName: string,
+): string | null {
+  return input.trim()
+    ? parseChatThreadTitle(input)
+    : (parseChatThreadTitle(
+        partnerName.trim().slice(0, CHAT_THREAD_TITLE_LIMIT),
+      ) ?? 'New conversation')
+}

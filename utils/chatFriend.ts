@@ -229,12 +229,19 @@ export function cleanReply(raw: string): {
   return { content: text, expression }
 }
 
-
 /** A persisted message wins over its in-flight bubble, never over identical text from a different send. */
-export function withPendingChatMessages<T extends { sendReceipt?: string | null }>(
-  saved: readonly T[],
-  pending: readonly T[],
-): T[] {
-  const received = new Set(saved.flatMap((message) => message.sendReceipt ? [message.sendReceipt] : []))
-  return [...saved, ...pending.filter((message) => !message.sendReceipt || !received.has(message.sendReceipt))]
+export function withPendingChatMessages<
+  T extends { sendReceipt?: string | null },
+>(saved: readonly T[], pending: readonly T[]): T[] {
+  const received = new Set(
+    saved.flatMap((message) =>
+      message.sendReceipt ? [message.sendReceipt] : [],
+    ),
+  )
+  return [
+    ...saved,
+    ...pending.filter(
+      (message) => !message.sendReceipt || !received.has(message.sendReceipt),
+    ),
+  ]
 }

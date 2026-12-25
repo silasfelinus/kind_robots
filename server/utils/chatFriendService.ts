@@ -338,7 +338,7 @@ export async function listChatPartners(
   auth: ChatAuth,
   search: string,
   options: {
-    source?: ChatPartnerSource | 'companion' | null
+    source?: ChatPartnerSource | null
     mode?: ChatCompanionMode
     page?: number
   } = {},

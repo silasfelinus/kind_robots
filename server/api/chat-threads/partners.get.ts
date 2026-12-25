@@ -22,10 +22,7 @@ export default defineEventHandler(async (event) => {
       auth,
       typeof query.q === 'string' ? query.q : '',
       {
-        source:
-          query.source === 'companion'
-            ? 'companion'
-            : parsePartnerSource(query.source),
+        source: parsePartnerSource(query.source),
         mode: query.mode ? parseCompanionMode(query.mode) : undefined,
         page:
           typeof query.page === 'string' && /^[1-9]\d{0,3}$/.test(query.page)

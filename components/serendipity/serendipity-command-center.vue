@@ -498,7 +498,10 @@ watch(
   ([id, threads]) => {
     if (!id || handledEditThread === id) return
     const thread = threads.find((item) => item.id === id)
-    if (thread) { handledEditThread = id; editThread(thread) }
+    if (thread) {
+      handledEditThread = id
+      editThread(thread)
+    }
   },
   { immediate: true },
 )

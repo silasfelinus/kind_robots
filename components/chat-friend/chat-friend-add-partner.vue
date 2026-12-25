@@ -20,7 +20,7 @@
 
     <div v-if="namedScope" class="grid shrink-0 gap-1">
       <label class="grid gap-1 text-sm font-semibold">
-        Conversation name
+        Conversation name (optional)
         <input
           v-model="namedTitle"
           class="input input-bordered min-h-11 w-full"
@@ -106,7 +106,7 @@
             type="button"
             class="flex flex-col items-center gap-1 self-start rounded-2xl p-1 hover:bg-base-300"
             :data-testid="`chat-friend-add-card-${card.key}`"
-            :disabled="!!namedScope && (!validTitle || creatingNamed)"
+            :disabled="!!namedScope && creatingNamed"
             @click="pick(card)"
           >
             <span class="block aspect-square w-full">
@@ -260,7 +260,7 @@ import {
 
 import {
   CHAT_THREAD_TITLE_LIMIT,
-  parseChatThreadTitle,
+  initialNamedChatTitle,
 } from '@/utils/chatThreadProject'
 
 const props = defineProps<{
@@ -293,7 +293,6 @@ const tabs: { key: Pane; label: string; single: string }[] = [
 const chat = useChatFriendStore()
 const namedTitle = ref('')
 const creatingNamed = ref(false)
-const validTitle = computed(() => parseChatThreadTitle(namedTitle.value))
 const visibleTabs = computed(() =>
   tabs.filter(
     (tab) =>
@@ -382,8 +381,12 @@ function onSearch() {
 
 async function pick(card: ChatPartnerCard) {
   if (props.namedScope) {
-    const title = validTitle.value
-    if (!title || creatingNamed.value) return
+    if (creatingNamed.value) return
+    const title = initialNamedChatTitle(namedTitle.value, card.name)
+    if (!title) {
+      chat.error = 'Enter a valid conversation name or leave it blank.'
+      return
+    }
     const projectSlug = props.namedScope.projectSlug
     const selection = JSON.stringify([card.key, title, projectSlug])
     if (namedAttempt?.selection !== selection) {

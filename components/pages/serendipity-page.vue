@@ -402,7 +402,7 @@
                 friend.threadListLoading || friend.loading
                   ? 'Opening your conversations…'
                   : friend.allowed
-                    ? 'Start a saved conversation, or type a quick message below.'
+                    ? 'Type a message to start a saved conversation, or choose New thread.'
                     : 'Type a quick message below.'
               }}
             </p>
@@ -565,7 +565,7 @@
                 class="kr-input-sm serendipity-main-button min-w-0 flex-1"
                 aria-label="Chat message"
                 :placeholder="'Talk to ' + companionName + '…'"
-                maxlength="2000"
+                :maxlength="friend.allowed ? CHAT_FRIEND_MAX_TEXT : 2000"
                 :disabled="chat.busy || !!chat.pending || !!chat.accepted"
               />
               <button
@@ -2004,6 +2004,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import { useConductorStore } from '@/stores/conductorStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
@@ -2559,7 +2560,10 @@ async function submitChat() {
       if (await friend.send(text)) {
         if (account === user.user?.id && chatQuestion.value.trim() === text)
           chatQuestion.value = ''
-      } else if (account === user.user?.id && currentPortalThread()?.thread.id === id) {
+      } else if (
+        account === user.user?.id &&
+        currentPortalThread()?.thread.id === id
+      ) {
         firstThreadDraft.value = { id, text }
       }
       return

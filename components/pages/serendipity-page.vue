@@ -173,8 +173,8 @@
             >
               <template #thread-heading
                 ><details
-                  class="sr-thread-menu relative min-w-0 flex-1"
                   ref="threadMenu"
+                  class="sr-thread-menu relative min-w-0 flex-1"
                 >
                   <summary
                     class="btn btn-ghost min-h-11 w-full min-w-0 justify-start truncate text-base"
@@ -280,9 +280,9 @@
             class="relative z-10 flex min-w-0 shrink-0 items-center px-2 py-1"
           >
             <details
-              class="sr-thread-menu relative min-w-0 flex-1"
               v-if="friend.allowed"
               ref="threadMenu"
+              class="sr-thread-menu relative min-w-0 flex-1"
             >
               <summary
                 class="btn btn-ghost min-h-11 w-full min-w-0 justify-start truncate text-base"
@@ -571,9 +571,9 @@
           >
             <h2 class="font-bold">Settings</h2>
             <button
+              ref="settingsClose"
               class="btn btn-ghost min-h-11"
               type="button"
-              ref="settingsClose"
               @click="closePortalSettings"
             >
               Close
@@ -1957,10 +1957,7 @@ import { newestSerendipityThread } from '@/utils/serendipityPortal'
 import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
 import { useSerendipityPortableVoiceStore } from '@/stores/serendipityPortableVoiceStore'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
-import {
-  SERENDIPITY_CHAT_PRESETS,
-  type SerendipityChatMode,
-} from '@/utils/serendipityChatPreset'
+import { type SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import {
   commandActions,
   localCommandText,

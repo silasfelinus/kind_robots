@@ -10,9 +10,11 @@ import { make } from './wizStage'
 /** Pixels a thumb travels for a full push, and radians a pixel of looking is worth. */
 const THROW = 52,
   TURN = 0.0044
+/** `jump` from nought to one is a crouch or what is left in a tank; `dash` says what that button does as well. */
 export type Dress = {
-  jump: boolean
-  dash: number
+  jump: number
+  dash: { label: string; ready: number }
+  tongue: number | null
   plant: { label: string; ready: number } | null
   weapon: string | null
 }
@@ -21,6 +23,7 @@ const NAMES: Readonly<Record<TouchButton, string>> = {
   jump: 'Jump',
   dash: 'Dash',
   plant: 'Plant',
+  tongue: 'Tongue',
   weapon: 'Next weapon',
 }
 const SIGNS: Readonly<Record<TouchButton, string>> = {
@@ -28,6 +31,7 @@ const SIGNS: Readonly<Record<TouchButton, string>> = {
   jump: '⤒',
   dash: '»',
   plant: '✚',
+  tongue: '∿',
   weapon: '⟳',
 }
 
@@ -278,6 +282,7 @@ export class WizTouch {
         jump: on('jump'),
         dash: on('dash'),
         plant: on('plant'),
+        tongue: on('tongue'),
         weapon: once.has('weapon'),
         busy: !!this.walker || this.lookers.size > 0,
       }
@@ -296,9 +301,12 @@ export class WizTouch {
         buttons[b].classList.toggle('is-ready', k >= 1)
       }
     ready('fire', 1)
-    ready('jump', d.jump ? 1 : 0.4)
-    ready('dash', d.dash)
+    ready('jump', d.jump)
+    ready('dash', d.dash.ready)
+    buttons.dash.lastElementChild!.textContent = d.dash.label
     buttons.plant.hidden = !d.plant
+    buttons.tongue.hidden = d.tongue === null
+    if (d.tongue !== null) ready('tongue', d.tongue)
     buttons.weapon.hidden = !d.weapon
     if (d.plant) {
       buttons.plant.lastElementChild!.textContent = d.plant.label

@@ -20,3 +20,16 @@ export interface LiveHall {
   advance(ms: number): void
   shutdown(): void
 }
+
+/** What the hall says when a round is over, to whoever pays for them. Holodeck does; nobody asks here yet. */
+export type WizRoundReward = {
+  userId: number
+  matchId: string
+  round: number
+  final: boolean
+  completedAt: number
+  wonRound: boolean
+  champion: boolean
+  opponents: number
+  roundWins: number
+}

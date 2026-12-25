@@ -2,8 +2,8 @@
 // them in two draws, however loud it gets. What has happened becomes sparks,
 // rings, smoke, goo on the walls and words, with one ceiling over all of it, so
 // that the worst moment of a match costs a headset no more than any other.
-import { Buffer, DynamicTexture, Mesh, VertexBuffer } from './babylon'
-import type { Scene, ShaderMaterial, TransformNode, Vector3 } from './babylon'
+import { Buffer, DynamicTexture, Mesh, Vector3, VertexBuffer } from './babylon'
+import type { Scene, ShaderMaterial, TransformNode } from './babylon'
 import type { Vec3 } from '../rules/arena'
 import type { Rgb } from './wizArena'
 import { FLASHES, spriteMaterial } from './wizShaders'
@@ -183,6 +183,8 @@ export class WizFx {
   readonly walls: Sheet
   readonly flashes = new Array<number>(FLASHES * 4).fill(0)
   readonly tones = new Array<number>(FLASHES * 4).fill(0)
+  /** The same flashes where they are when the arena is a model on a table. */
+  readonly away = new Array<number>(FLASHES * 4).fill(0)
   private readonly lit: {
     at: Vec3
     tone: Rgb
@@ -197,6 +199,17 @@ export class WizFx {
   now = 0
   /** A share of everything: 1, or less for whoever asked for less. */
   plenty = 1
+  slime = 0.24
+  slimeAt(strength: number) {
+    if (strength < this.slime) {
+      this.stuck = 0
+      this.walls.count = 0
+      this.changed = true
+      for (let i = this.bits.length - 1; i >= 0; i--)
+        if (this.bits[i]?.kind === KIND.goo) this.bits.splice(i, 1)
+    }
+    this.slime = strength
+  }
   /** How many whole views' worth of paint a frame may hold. What costs a headset its frame rate is not how many sparks there are but how much of the view the big ones cover: over this, the big ones end sooner. */
   most = 14
   private spent = 0
@@ -282,7 +295,8 @@ export class WizFx {
     way: Vec3 | null = null,
     more: Partial<Bit> = {},
   ) {
-    n = Math.ceil(n * this.plenty)
+    if (kind === 'goo') n = Math.floor(n * this.plenty * this.slime + 0.5)
+    else n = Math.ceil(n * this.plenty)
     for (let i = 0; i < n; i++) {
       const turn = random(0, Math.PI * 2),
         up = random(-1, 1),
@@ -324,6 +338,8 @@ export class WizFx {
     })
   }
   splat(at: Vec3, normal: Vec3, size: number, tone: Rgb) {
+    if (!this.slime) return
+    size *= this.slime === 1 ? 1 : 0.55
     const i = this.stuck++ % MOST.walls
     this.walls.set(
       i,
@@ -542,6 +558,21 @@ export class WizFx {
     this.bit('smoke', at, { tone, size, grows: size, life, way, drag: 2 })
   }
 
+  shift(out: (at: Vec3) => Vec3, scale: number) {
+    const { flashes, away } = this
+    for (let i = 0; i < FLASHES * 4; i += 4) {
+      const [x, y, z] = out([flashes[i]!, flashes[i + 1]!, flashes[i + 2]!])
+      away[i] = x
+      away[i + 1] = y
+      away[i + 2] = z
+      away[i + 3] = flashes[i + 3]! * scale
+    }
+  }
+  /** Nothing is drawn further than this from there; 0 is everything, everywhere. */
+  rim(x: number, z: number, reach: number) {
+    for (const { material } of [this.air, this.walls])
+      material.setVector3('rim', new Vector3(x, z, reach))
+  }
   /** Where the eyes are and which way they look, for how much of the view everything covers. */
   look(at: Vec3, way: Vec3) {
     this.eyes = { at, way }

@@ -88,6 +88,8 @@ export type LabHost = {
     front: boolean,
   ): Board
   figure(name: string): Body
+  /** What the room is part of; the rack hangs in front of whoever called it. */
+  arena: Node
   /** The rack is up or away: the mouse is free or taken, and thumbs have their buttons or not. */
   rack(open: boolean): void
   say(text: string, line: string, color: string, seconds: number): void
@@ -185,7 +187,7 @@ export class WizLab {
     rack.mesh.parent = note.mesh.parent = this.stand
     rack.mesh.position.set(0, low + note.tall + rack.tall / 2, 0)
     note.mesh.position.set(0, low + note.tall / 2 - 0.012, 0)
-    this.sign.mesh.parent = parent
+    this.sign.mesh.parent = host.arena
     // What lights up on them is painted over them, wherever on them that is.
     rack.mesh.alphaIndex = note.mesh.alphaIndex = 30
     const lit = (
@@ -615,6 +617,8 @@ export class WizLab {
     const { rules, stand, rack, note, glow, dot, self } = this,
       { arena } = rules.match
     this.now = f.now
+    // Too high up for a table.
+    this.sign.mesh.setEnabled(!(f.immersive && f.free))
     stand.setEnabled(this.open)
     if (!this.open) {
       self.show(false)

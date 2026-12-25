@@ -360,9 +360,22 @@ html[data-wizbattle-view='battle'] #world:focus-visible {
     #24163399 0
   );
 }
-.wiz-touch__button.is-weapon,
-.wiz-touch__button.is-jump {
+.wiz-touch__button.is-weapon {
   background: #4a3560b8;
+}
+.wiz-touch__button.is-jump {
+  background: linear-gradient(
+    0deg,
+    #6a4a90b8 calc(var(--ready, 1) * 100%),
+    #24163399 0
+  );
+}
+.wiz-touch__button.is-tongue {
+  background: linear-gradient(
+    0deg,
+    #ff5f95d0 calc(var(--ready, 1) * 100%),
+    #24163399 0
+  );
 }
 .wiz-touch__ring {
   position: absolute;

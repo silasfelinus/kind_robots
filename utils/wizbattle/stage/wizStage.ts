@@ -6,9 +6,11 @@
 import {
   ACTIONS,
   ACTION_NAMES,
+  LEAPS,
   OPTIONS,
   RANGES,
   SIGHTS,
+  SLIME_EFFECTS,
   SPOTS,
   keyName,
   rebind,
@@ -272,7 +274,7 @@ export class WizStage {
       label.append(input, make('span', '', name))
       return label
     }
-    const pick = <K extends 'view'>(
+    const pick = <K extends 'view' | 'slime' | 'leaps'>(
       key: K,
       name: string,
       list: readonly WizOptions[K][],
@@ -281,6 +283,7 @@ export class WizStage {
       const label = make('label', ''),
         select = make('select', '')
       select.name = 'wiz-' + key
+      select.setAttribute('aria-label', name)
       list.forEach((v, i) => {
         const option = make('option', '', say(v))
         option.value = String(i)
@@ -342,7 +345,24 @@ export class WizStage {
         range('fov', 'Field of view', (v) => Math.round(v) + '°'),
         tick('whole', 'Use the whole display'),
         tick('map', 'Show the map'),
+        pick(
+          'slime',
+          'Slime effects',
+          SLIME_EFFECTS,
+          (v) => ({ off: 'Off', low: 'Low', full: 'Full' })[v],
+        ),
         tick('calm', 'Less motion: no bobbing, kick or stretching'),
+        pick(
+          'leaps',
+          'Leaps, flights and tongues',
+          LEAPS,
+          (v) =>
+            ({
+              smooth: 'Show all of it',
+              edges: 'Close the edges',
+              steps: 'Still picture, in steps',
+            })[v],
+        ),
       ),
       ...(mouse
         ? [
@@ -375,7 +395,7 @@ export class WizStage {
         make(
           'p',
           '',
-          'RT shoots, A jumps, B or LT dashes, X or RB plants, Y or LB changes weapon, a click of the right stick goes between first and third person, Start pauses.',
+          'RT shoots, A jumps, B or LT dashes, X or RB plants, Y changes weapon, LB is the weapon before it or, once grown, the tongue, a click of the right stick goes between first and third person, Start pauses.',
         ),
       ),
       press('Put everything back', () => {

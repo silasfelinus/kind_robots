@@ -138,6 +138,20 @@ export const STARTERS: readonly {
     ),
   },
   {
+    name: 'No Fixed Address',
+    line: 'Fly, leap, dig, lick and blink, and bomb the place on your way.',
+    taken: times(
+      ['rocket-butt', 2],
+      ['frog-legs', 2],
+      ['burrow', 2],
+      ['grapple-tongue', 2],
+      ['blink', 2],
+      ['mine-clutch', 2],
+      ['belly-flop', 1],
+      ['spore-turret', 1],
+    ),
+  },
+  {
     name: 'All of It',
     line: 'Every mutation there is, as far as it goes. You were warned.',
     taken: everything(),

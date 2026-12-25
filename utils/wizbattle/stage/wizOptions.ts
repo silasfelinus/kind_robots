@@ -12,6 +12,7 @@ export const ACTIONS = [
   'jump',
   'dash',
   'plant',
+  'tongue',
   'weapon',
   'fire',
   'end',
@@ -26,6 +27,7 @@ export const ACTION_NAMES: Readonly<Record<Action, string>> = {
   jump: 'Jump',
   dash: 'Dash',
   plant: 'Plant',
+  tongue: 'Tongue, once grown',
   weapon: 'Next weapon',
   fire: 'Shoot',
   end: 'End the match',
@@ -40,6 +42,7 @@ const KEYS: Readonly<Record<Action, readonly string[]>> = {
   jump: ['Space'],
   dash: ['ShiftLeft', 'ShiftRight'],
   plant: ['KeyE', 'KeyQ'],
+  tongue: ['KeyC'],
   weapon: ['KeyR'],
   fire: ['KeyF'],
   end: ['KeyG'],
@@ -56,6 +59,7 @@ export const TOUCH_BUTTONS = [
   'jump',
   'dash',
   'plant',
+  'tongue',
   'weapon',
 ] as const
 export type TouchButton = (typeof TOUCH_BUTTONS)[number]
@@ -66,6 +70,7 @@ export const SPOTS: Readonly<Record<TouchButton, Spot>> = {
   dash: [3, 0.75],
   jump: [2.8, 2.25],
   plant: [1.35, 2.95],
+  tongue: [2.45, 3.5],
   weapon: [0.62, 4.05],
 }
 
@@ -73,6 +78,14 @@ export const TURNS = [30, 45, 90, 'slow', 'fast'] as const
 export type Turn = (typeof TURNS)[number]
 export const EDGES = ['off', 'light', 'strong'] as const
 export type Edges = (typeof EDGES)[number]
+export const SLIME_EFFECTS = ['off', 'low', 'full'] as const
+export type SlimeEffects = (typeof SLIME_EFFECTS)[number]
+export function slimeStrength(mode: SlimeEffects, reduced: boolean): number {
+  return mode === 'off' ? 0 : mode === 'full' && !reduced ? 1 : 0.24
+}
+/** What a leap, a tongue or a jetpack does to the view: takes it along, does so with its edges closed, or leaves it still and moves it in cuts (wizSteady.ts). */
+export const LEAPS = ['smooth', 'edges', 'steps'] as const
+export type Leaps = (typeof LEAPS)[number]
 /** Through the mutant's own eyes, or from behind it (wizThird.ts). */
 export const SIGHTS = ['first', 'third'] as const
 export type View = (typeof SIGHTS)[number]
@@ -94,6 +107,8 @@ export type WizOptions = {
   map: boolean
   /** No bobbing, no kick, no widening view, fewer sparks, and eyes that stay at one height. */
   calm: boolean
+  slime: SlimeEffects
+  leaps: Leaps
   /** Thumbs get a little help near somebody they can see. */
   help: boolean
   tilt: boolean
@@ -120,6 +135,8 @@ export const OPTIONS: WizOptions = {
   whole: true,
   map: true,
   calm: false,
+  slime: 'low',
+  leaps: 'edges',
   help: true,
   tilt: false,
   size: 1,
@@ -183,6 +200,12 @@ export function parseOptions(raw: unknown): WizOptions {
     whole: flag(o.whole, true),
     map: flag(o.map, true),
     calm: flag(o.calm, false),
+    slime: SLIME_EFFECTS.includes(o.slime as SlimeEffects)
+      ? (o.slime as SlimeEffects)
+      : OPTIONS.slime,
+    leaps: LEAPS.includes(o.leaps as Leaps)
+      ? (o.leaps as Leaps)
+      : OPTIONS.leaps,
     help: flag(o.help, true),
     tilt: flag(o.tilt, false),
     spots: Object.fromEntries(

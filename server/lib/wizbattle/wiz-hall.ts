@@ -5,7 +5,8 @@
 // has. Somebody whose line drops has a bot carry on in their body and gets it
 // back when they return. Transport, sign-in and room access belong to the
 // caller (live-games.ts), so all of it is testable without a socket or a clock.
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
+import type { WizRoundReward, LiveHall, LiveLine } from './line'
 import { NAMES } from '~/utils/wizbattle/rules/names'
 import {
   DT,
@@ -21,7 +22,6 @@ import {
   parseWizSend,
   sightOf,
 } from '~/utils/wizbattle/rules/wire'
-import type { LiveHall, LiveLine } from './line'
 import type {
   Device,
   Sight,
@@ -93,6 +93,12 @@ type Table = {
   sight: Sight | null
   sentAt: number
   events: [number, WizEvent][]
+  rewardMatch?: string
+  activeSteps: Map<number, number>
+  rewardHumans: Set<number>
+  rewardBots: Set<number>
+  completedRounds: Map<number, number>
+  foughtWins: Map<number, number>
 }
 type Seat = {
   line: WizLine
@@ -110,6 +116,7 @@ export class WizHall implements LiveHall {
   private readonly seed: () => number
   /** Told whenever the open matches of a room have changed. */
   onChange: (roomId: string, tables: TableCard[]) => void = () => {}
+  onRoundReward?: (reward: WizRoundReward) => void
   constructor(
     now: () => number = () => performance.now(),
     seed: () => number = () => randomBytes(4).readUInt32BE() >>> 1,
@@ -374,6 +381,11 @@ export class WizHall implements LiveHall {
         sight: null,
         sentAt: 0,
         events: [],
+        activeSteps: new Map(),
+        rewardHumans: new Set(),
+        rewardBots: new Set(),
+        completedRounds: new Map(),
+        foughtWins: new Map(),
       }
       this.tables.push(opened)
       this.sit(seat, opened, message.coat, message.device)
@@ -569,6 +581,16 @@ export class WizHall implements LiveHall {
         })),
       ],
     })
+    table.rewardMatch = this.onRoundReward ? randomUUID() : undefined
+    table.activeSteps.clear()
+    table.completedRounds.clear()
+    table.foughtWins.clear()
+    table.rewardHumans = new Set(people.map((p) => p.actorId))
+    table.rewardBots = new Set(
+      table.match.state.fighters
+        .filter((f) => f.kind === 'bot' && f.skill !== 'easy')
+        .map((f) => f.id),
+    )
     table.phase = 'match'
     table.clock = 0
     table.sight = null
@@ -650,17 +672,109 @@ export class WizHall implements LiveHall {
         else p.pick = null
         continue
       }
-      inputs.set(f.id, this.take(p, f.yaw, state.tick + 1))
+      const steps = this.take(p, f.yaw, state.tick + 1)
+      inputs.set(f.id, steps)
+      if (table.rewardMatch && state.phase === 'live' && p.line) {
+        const used = steps.filter(
+          (step) =>
+            step.n !== undefined &&
+            (step.fire ||
+              step.jump ||
+              step.dash ||
+              step.deploy ||
+              step.tongue ||
+              Math.hypot(...step.move) >= 0.2 ||
+              Math.hypot(...step.nudge) >= 0.02),
+        ).length
+        if (used)
+          table.activeSteps.set(
+            p.actorId,
+            (table.activeSteps.get(p.actorId) ?? 0) + used,
+          )
+      }
     }
-    for (const event of match.step(inputs))
+    // A round awarded from leave() between ticks is not a played round.
+    const beforeScores = table.rewardMatch
+      ? new Map(state.fighters.map((f) => [f.id, f.score]))
+      : undefined
+    const events = match.step(inputs)
+    for (const event of events) {
       table.events.push([state.tick, event])
-    if (state.round !== round)
+      if (
+        event.type === 'round' &&
+        table.rewardMatch &&
+        this.onRoundReward &&
+        event.n <= 10000 &&
+        (match.fighter(event.winner)?.score ?? 0) >
+          (beforeScores?.get(event.winner) ?? 0)
+      ) {
+        const final =
+          !!state.target &&
+          state.phase === 'over' &&
+          events.some(
+            (item) => item.type === 'over' && item.winner === event.winner,
+          )
+        const completedAt = Date.now(),
+          earned = new Map<number, Person>()
+        for (const p of table.people) {
+          if (
+            !p.line?.may(p.actorId) ||
+            p.actorId === 10 ||
+            p.actorId < 1 ||
+            (table.activeSteps.get(p.actorId) ?? 0) < 12
+          )
+            continue
+          const previous = earned.get(p.actorId)
+          if (!previous || p.fighter === event.winner) earned.set(p.actorId, p)
+        }
+        for (const { actorId } of earned.values())
+          table.completedRounds.set(
+            actorId,
+            (table.completedRounds.get(actorId) ?? 0) + 1,
+          )
+        const qualifiedHumans = [...earned.keys()].filter(
+          (id) =>
+            table.rewardHumans.has(id) &&
+            (table.completedRounds.get(id) ?? 0) >=
+              (final ? Math.ceil(state.target / 2) : 1),
+        )
+        const qualifiedBots = state.fighters.filter(
+          (f) => f.here && f.kind === 'bot' && table.rewardBots.has(f.id),
+        ).length
+        for (const p of earned.values()) {
+          const wonRound = p.fighter === event.winner
+          const roundWins =
+            (table.foughtWins.get(p.actorId) ?? 0) + Number(wonRound)
+          if (wonRound) table.foughtWins.set(p.actorId, roundWins)
+          const champion = final && wonRound && roundWins === state.target
+          const opponents = Math.min(
+            MOST_FIGHTERS - 1,
+            qualifiedBots +
+              qualifiedHumans.filter((id) => id !== p.actorId).length,
+          )
+          this.onRoundReward({
+            userId: p.actorId,
+            matchId: table.rewardMatch,
+            round: event.n,
+            final,
+            completedAt,
+            wonRound,
+            champion,
+            opponents,
+            roundWins,
+          })
+        }
+      }
+    }
+    if (state.round !== round) {
+      table.activeSteps.clear()
       for (const p of table.people) {
         p.queue = []
         p.dry = PATIENT
         p.owed = 0
         p.pick = null
       }
+    }
     if (table.events.length > 500)
       table.events = table.events.filter(([, e]) => !FLEETING.has(e.type))
   }

@@ -64,16 +64,16 @@ const WORDS = {
       'x: 420 + i * 402, y: 484, w: 384, h: 52',
     ],
     [
-      "['Open to', 451], ['You are', 511], [keys ? 'You see it in' : 'On a screen', 571]",
-      "['You are', 451], [keys ? 'You see it in' : 'On a screen', 511]",
+      "['Open to', 451], ['You are', 511], ['You see it in', 571]",
+      "['You are', 451], ['You see it in', 511]",
     ],
     ['import { OPEN_TO, PATIENCES,', 'import { PATIENCES,'],
   ],
   'wizStage.ts': [
     [/\n {6}group\('Headset', .*\n/, '\n'],
     [
-      'OPTIONS, RANGES, SIGHTS, SPOTS, TURNS, keyName',
-      'OPTIONS, RANGES, SIGHTS, SPOTS, keyName',
+      'OPTIONS, RANGES, SIGHTS, SLIME_EFFECTS, SPOTS, TURNS, keyName',
+      'OPTIONS, RANGES, SIGHTS, SLIME_EFFECTS, SPOTS, keyName',
     ],
     ['ACTION_NAMES, EDGES, ', 'ACTION_NAMES, '],
     ["'view' | 'turn' | 'edges' | 'wrist'", "'view'"],
@@ -85,6 +85,13 @@ const WORDS = {
     ['  say(message: WizSend', '  override say(message: WizSend'],
   ],
   'wizBattle.ts': [
+    // The table is a headset's, and so is everything it is made of.
+    [
+      /\n {2}private makeTop\(\) \{[\s\S]*?\n {2}\}\n/,
+      "\n  private makeTop() { return MeshBuilder.CreatePlane('wiz-table', { width: 1, height: 1 }, this.scene) }\n",
+    ],
+    ['import { Color3, DynamicTexture', 'import { DynamicTexture'],
+    ['Quaternion, StandardMaterial, Texture', 'Quaternion, Texture'],
     [
       "this.page = 'hall'; link.again()",
       `this.page = 'hall'
@@ -169,7 +176,8 @@ for (const name of readdirSync(join(source, 'packages/wizbattle')))
 const client = 'apps/client/src'
 for (const name of readdirSync(join(source, client)))
   if (
-    (/^wiz.*\.(ts|css)$/.test(name) || name === 'liveLink.ts') &&
+    (/^wiz.*\.(ts|css)$/.test(name) ||
+      ['liveLink.ts', 'ownMusic.ts'].includes(name)) &&
     !HEADSET_ONLY.includes(name)
   )
     await put(client, STAGE, name, [
@@ -186,4 +194,5 @@ await put('apps/room-service', DOOR, 'wiz-hall.ts', [
     "from '~/utils/wizbattle/rules/$1'",
   ],
   ["from './live-games.ts'", "from './line'"],
+  ["from './wiz-rewards.ts'", "from './line'"],
 ])

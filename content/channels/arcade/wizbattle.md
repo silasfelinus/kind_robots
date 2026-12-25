@@ -23,7 +23,9 @@ tutorial:
     the wheel or R for another weapon, V for first or third person, and Escape
     for settings. On a phone or tablet: your left thumb runs, your right thumb
     looks, and the buttons do the rest. You can move them in the settings. A
-    controller works too. To play with people, sign in and choose Fight people.
+    controller works too. Some powers want a button held: jump for a leap or a
+    jetpack, dash to dig under the floor. A tongue is C. If flying about turns
+    your stomach, the settings can hold the picture still. To play with people, sign in and choose Fight people.
     Open a match and press Invite a friend: whoever has the link can join
     without an account. The Laboratory has every power there is, and a short
     lesson.

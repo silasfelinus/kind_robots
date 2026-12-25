@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { withPendingChatMessages } from './chatFriend'
-import { initialNamedChatTitle } from './chatThreadProject'
+import {
+  parseNamedChatThread,
+  splitGeneratedThreadTitle,
+} from './chatThreadProject'
 
 test('polling reconciles the temporary bubble with the actual send, not the text', () => {
   const first = { id: 1, content: 'hello', sendReceipt: 'receipt-a' }
@@ -14,11 +17,36 @@ test('polling reconciles the temporary bubble with the actual send, not the text
   ])
 })
 
-test('picking Vox or a sister can create a named thread without any typing', () => {
-  assert.equal(initialNamedChatTitle('', 'Barkeep Vox'), 'Barkeep Vox')
-  assert.equal(initialNamedChatTitle(' ', 'Serendipity'), 'Serendipity')
-  assert.equal(
-    initialNamedChatTitle('Song ideas', 'Sabrina Casanova'),
-    'Song ideas',
+test('a blank title queues an unnamed thread; a supplied name is preserved', () => {
+  const base = { projectSlug: null, requestId: 'abc123'.repeat(4) }
+  assert.deepEqual(parseNamedChatThread({ ...base, title: null }), {
+    kind: 'named',
+    title: null,
+    projectSlug: null,
+    nonce: base.requestId,
+  })
+  const titled = parseNamedChatThread({ ...base, title: 'Song ideas' })
+  assert.equal(titled.kind === 'named' && titled.title, 'Song ideas')
+  assert.equal(parseNamedChatThread({ ...base, title: '' }).kind, 'invalid')
+})
+
+test('suggested topic is split from the reply and invalid titles are not displayed or accepted', () => {
+  assert.deepEqual(
+    splitGeneratedThreadTitle('Of course.\n[[thread-title: Song ideas]]'),
+    {
+      reply: 'Of course.',
+      title: 'Song ideas',
+    },
   )
+  assert.deepEqual(
+    splitGeneratedThreadTitle('Of course.\n[[thread-title: mail@example.org]]'),
+    {
+      reply: 'Of course.',
+      title: null,
+    },
+  )
+  assert.deepEqual(splitGeneratedThreadTitle('Hello'), {
+    title: null,
+    reply: 'Hello',
+  })
 })

@@ -6,6 +6,10 @@
 // status becomes the receipt (Delivered, Read, typing) and a DONE job lands
 // once as the PARTNER reply. The feature switch is QueueControl row 3, and a
 // missing row means chat is resting.
+import {
+  FIRST_REPLY_TITLE_INSTRUCTION,
+  splitGeneratedThreadTitle,
+} from '@/utils/chatThreadProject'
 import type { H3Event } from 'h3'
 import prisma from './prisma'
 import { requireVoiceSettingUser } from './characterVoiceSettings'
@@ -623,8 +627,11 @@ export async function syncThreadReplies(threadId: number) {
       ? receiptFromJob(job.status)
       : 'FAILED'
     if (receipt === 'DONE') {
-      const { parts, driftTopic } = replyParts(
+      const generatedTitle = splitGeneratedThreadTitle(
         jobText(job?.result ?? null),
+      )
+      const { parts, driftTopic } = replyParts(
+        generatedTitle.reply,
         shape ?? { origin: 'DIRECT', scene: null },
       )
       if (!parts.length) {
@@ -653,6 +660,17 @@ export async function syncThreadReplies(threadId: number) {
           data: { status: 'DONE' },
         })
         const now = new Date()
+        if (generatedTitle.title && !onCall && shape?.origin === 'DIRECT') {
+          const earlier = await tx.chatMessage.findFirst({
+            where: { threadId, sender: 'PARTNER', replyToId: { not: null } },
+            select: { id: true },
+          })
+          if (!earlier)
+            await tx.chatThread.updateMany({
+              where: { id: threadId, title: null, origin: 'DIRECT' },
+              data: { title: generatedTitle.title },
+            })
+        }
         for (const [index, part] of parts.entries()) {
           await tx.chatMessage.create({
             data: {
@@ -752,6 +770,7 @@ export async function ensureReplyJob(
     characterId: number | null
     origin?: string
     responder?: string | null
+    title?: string | null
   },
   system: string,
 ) {
@@ -804,8 +823,13 @@ export async function ensureReplyJob(
       content: true,
       status: true,
       speaker: true,
+      replyToId: true,
     },
   })
+  const shouldName =
+    thread.title === null &&
+    thread.origin === 'DIRECT' &&
+    !recent.some((row) => row.sender === 'PARTNER' && row.replyToId !== null)
   const ordered = recent.reverse().map((row) => ({
     ...row,
     content: prompt.speakerName
@@ -840,6 +864,7 @@ export async function ensureReplyJob(
             memory,
             seeing ? pictureInstruction(viewerName) : '',
             prompt.tail,
+            shouldName ? FIRST_REPLY_TITLE_INSTRUCTION : '',
           ]
             .filter(Boolean)
             .join('\n\n'),
@@ -938,8 +963,10 @@ export async function threadActivity(
   )
   const previewText =
     preview && viewer && viewer.origin !== 'CROSSOVER'
-      ? (replyParts(preview.replace(/\[[^\]\n]*$/, ''), viewer).parts[0]
-          ?.content ?? '')
+      ? (replyParts(
+          splitGeneratedThreadTitle(preview.replace(/\[[^\]\n]*$/, '')).reply,
+          viewer,
+        ).parts[0]?.content ?? '')
       : ''
   return {
     activity,

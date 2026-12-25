@@ -260,7 +260,7 @@ import {
 
 import {
   CHAT_THREAD_TITLE_LIMIT,
-  initialNamedChatTitle,
+  parseChatThreadTitle,
 } from '@/utils/chatThreadProject'
 
 const props = defineProps<{
@@ -382,8 +382,10 @@ function onSearch() {
 async function pick(card: ChatPartnerCard) {
   if (props.namedScope) {
     if (creatingNamed.value) return
-    const title = initialNamedChatTitle(namedTitle.value, card.name)
-    if (!title) {
+    const title = namedTitle.value.trim()
+      ? parseChatThreadTitle(namedTitle.value)
+      : null
+    if (namedTitle.value.trim() && !title) {
       chat.error = 'Enter a valid conversation name or leave it blank.'
       return
     }

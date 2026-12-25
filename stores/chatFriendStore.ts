@@ -573,7 +573,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
 
   async function createNamedThread(
     partner: ChatPartnerCard,
-    draft: { title: string; projectSlug: string | null; requestId: string },
+    draft: {
+      title: string | null
+      projectSlug: string | null
+      requestId: string
+    },
   ) {
     const account = user.user?.id
     const admin = user.isAdmin

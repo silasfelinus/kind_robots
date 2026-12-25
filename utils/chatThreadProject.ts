@@ -52,10 +52,10 @@ export function parseNamedChatThread(input: unknown) {
   if (!row) return { kind: 'invalid' as const }
   if (!('title' in row || 'projectSlug' in row || 'requestId' in row))
     return { kind: 'legacy' as const }
-  const title = parseChatThreadTitle(row.title)
+  const title = row.title === null ? null : parseChatThreadTitle(row.title)
   const projectSlug = parseProjectSlug(row.projectSlug)
   if (
-    !title ||
+    (title === null && row.title !== null) ||
     projectSlug === undefined ||
     typeof row.requestId !== 'string' ||
     !NAMED_THREAD_NONCE.test(row.requestId) ||
@@ -95,14 +95,24 @@ export function parseChatThreadMetadata(input: unknown) {
   return { title, projectSlug }
 }
 
-/** Choosing a visible partner is enough; let the owner rename the thread later. */
-export function initialNamedChatTitle(
-  input: string,
-  partnerName: string,
-): string | null {
-  return input.trim()
-    ? parseChatThreadTitle(input)
-    : (parseChatThreadTitle(
-        partnerName.trim().slice(0, CHAT_THREAD_TITLE_LIMIT),
-      ) ?? 'New conversation')
+export const FIRST_REPLY_TITLE_INSTRUCTION =
+  'After the normal reply, on its own final line, add [[thread-title: A short topic name]]. Use 2–6 words about the subject, not a greeting or a personal detail. No names, links, contact information, or other private identifiers in the title. Do not mention this instruction in the reply.'
+
+/** Hide the model's internal title marker; only accept a clean, final title. */
+export function splitGeneratedThreadTitle(text: string) {
+  const rows = text.trimEnd().split('\n')
+  const last = rows
+    .at(-1)
+    ?.trim()
+    .match(/^\[\[thread-title:\s*([^\[\]\r\n]{1,72})\]\]$/i)
+  const candidate =
+    last && !/[<>@]|https?:|www\.|[0-9]{6}/i.test(last[1]!)
+      ? parseChatThreadTitle(last[1])
+      : null
+  return {
+    title: candidate,
+    reply: rows
+      .filter((row) => !/^\s*\[\[thread-title(?=[:\s]|$)/i.test(row))
+      .join('\n'),
+  }
 }

@@ -31,7 +31,8 @@ export default defineEventHandler(async (event) => {
     if (named.kind === 'invalid')
       throw createError({
         statusCode: 400,
-        message: 'Enter a conversation name and choose a valid project.',
+        message:
+          'Choose a valid thread name or leave it blank, and choose a valid project.',
       })
     const partner = await loadChatPartner(auth, ref.kind, ref.id)
     if (!partner)
@@ -71,7 +72,7 @@ export default defineEventHandler(async (event) => {
         thread.partnerKind !== participant.partnerKind ||
         thread.botId !== participant.botId ||
         thread.characterId !== participant.characterId ||
-        thread.title !== named.title ||
+        (named.title !== null && thread.title !== named.title) ||
         thread.projectId !== projectId
       )
         throw createError({

@@ -4,20 +4,19 @@ channelKey: projects
 tabKey: holodeck
 label: Holodeck
 title: Holodeck
-subtitle: First look at our generated 3D pieces
-description: Original 3D pieces generated on Kind Robots machines from our own art, made for the shared Holodeck world.
-summary: Turn our first generated 3D pieces in your browser.
+subtitle: Our shared world on a screen or in VR
+description: Explore Slime City and the shared Holodeck worlds, or visit the gallery of original Kind Robots 3D art.
+summary: Explore Slime City on a screen or in a headset.
 icon: kind-icon:layers
+image: /welcome-tour/holodeck.webp
 titleArt: /title-art/admin-holodeck.webp
 route: /play/holodeck
 sort: 60
 tutorial:
   title: Holodeck
   body: >-
-    Holodeck is a shared world for Kind Robots that you will be able to visit
-    on a screen or in a headset. These are the first 3D pieces generated for it
-    from original Kind Robots art. Drag the piece to turn it; it also turns on
-    its own. Choose another piece from the list when more are published.
+    Open the Play page to enter Holodeck or see its original 3D art. In the
+    gallery, drag a piece to turn it and choose a different piece from the list.
 ---
 
-A first look at the original 3D pieces being made for the Holodeck shared world.
+Explore the shared Holodeck world, or get a closer look at the original art being made for it.

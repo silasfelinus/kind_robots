@@ -486,6 +486,7 @@ import {
   newlyOpened,
   nodeReachable,
   nodeBuilt,
+  nodeCourseCode,
   nodeGearCode,
   SECRET_EXITS_READY,
   startId,
@@ -2152,7 +2153,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const world = mapNode(this.mapNodeId)?.world ?? 1
     return worldMap(world).nodes.flatMap((node) => {
       if (!nodeReachable(node.id, progress)) return []
-      const code = node.stage ?? optionalCourseAtNode(node.id)?.code
+      const code = nodeCourseCode(node)
       const gear = nodeGearCode(node)
       const hides: PlumbBobFind[] = []
       if (SECRET_EXITS_READY.has(node.id) && !this.secrets.has(node.id))

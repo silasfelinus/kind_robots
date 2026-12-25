@@ -1,5 +1,5 @@
 // GET /api/chat-threads/partners?q=&source=&mode= — partners to text.
-// With no source: preset bots and Characters. source=character, bot or
+// With no source: preset bots and Characters. source=character, bot, companion or
 // narrator lists that shelf. mode=standard (Serendipity) keeps to all-ages
 // partners; mode=mature (Sabrina) also lists mature ones the viewer may see.
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
@@ -22,7 +22,10 @@ export default defineEventHandler(async (event) => {
       auth,
       typeof query.q === 'string' ? query.q : '',
       {
-        source: parsePartnerSource(query.source),
+        source:
+          query.source === 'companion'
+            ? 'companion'
+            : parsePartnerSource(query.source),
         mode: query.mode ? parseCompanionMode(query.mode) : undefined,
         page:
           typeof query.page === 'string' && /^[1-9]\d{0,3}$/.test(query.page)

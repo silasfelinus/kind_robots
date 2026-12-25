@@ -231,12 +231,39 @@ export function characterWhere(auth: ChatAuth) {
   )
 }
 
-function botWhere(auth: ChatAuth) {
-  return visibilityWhere(
+function eligibleCompanionBots(auth: ChatAuth, mode?: ChatCompanionMode) {
+  return COMPANION_BOTS.filter(
+    (bot) =>
+      !bot.mature || (mode !== 'standard' && viewerShowsMature(auth.user)),
+  )
+}
+
+async function botWhere(auth: ChatAuth) {
+  const visible = await visibilityWhere(
     auth.user,
     { isPublic: true, isMature: true },
     auth.isAdmin,
   )
+  const canonicalSlugs = COMPANION_BOTS.map((bot) => bot.slug)
+  // Only Chat Friend treats these built-in, private identities as selectable.
+  // Requiring their exact slug, ownerless status, and maturity flag avoids
+  // exposing any other private Bot or weakening the ordinary catalog filter.
+  return {
+    OR: [
+      {
+        AND: [
+          visible,
+          { OR: [{ slug: null }, { slug: { notIn: canonicalSlugs } }] },
+        ],
+      },
+      ...eligibleCompanionBots(auth).map((bot) => ({
+        slug: bot.slug,
+        userId: null,
+        isMature: bot.mature,
+        BotType: 'CHATBOT' as const,
+      })),
+    ],
+  }
 }
 
 let presetsReady: Promise<void> | null = null
@@ -311,7 +338,7 @@ export async function listChatPartners(
   auth: ChatAuth,
   search: string,
   options: {
-    source?: ChatPartnerSource | null
+    source?: ChatPartnerSource | 'companion' | null
     mode?: ChatCompanionMode
     page?: number
   } = {},
@@ -320,6 +347,28 @@ export async function listChatPartners(
   const source = options.source ?? null
   const pageSize = 36
   const page = source ? Math.max(1, Math.min(9999, options.page ?? 1)) : 1
+  if (source === 'companion') {
+    const candidates = eligibleCompanionBots(auth, options.mode).filter(
+      (bot) => !query || bot.name.toLowerCase().includes(query.toLowerCase()),
+    )
+    const cards =
+      page === 1
+        ? await Promise.all(
+            candidates.map(async (bot) => {
+              const id = await companionBotId(bot.companion)
+              return (await loadChatPartner(auth, 'BOT', id))?.card ?? null
+            }),
+          )
+        : []
+    return {
+      presets: [],
+      bots: cards.filter((card) => card !== null),
+      narrators: [],
+      characters: [],
+      page,
+      hasNext: false,
+    }
+  }
   const skip = (page - 1) * pageSize
   const maturity =
     options.mode === 'standard' ? [{ isMature: false as const }] : []

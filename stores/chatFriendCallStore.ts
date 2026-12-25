@@ -74,6 +74,7 @@ type CallPoll = {
   call: ChatCallState
   messages: ChatFriendMessage[]
   thinking: boolean
+  problem?: string | null
 }
 
 function modeKey(userId: number) {
@@ -108,6 +109,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
   const spoken = new Set<number>()
   let pollTimer: ReturnType<typeof setTimeout> | null = null
   let lastSeen = 0
+  let lineProblem = ''
   let generation = 0
   let quietSince = 0
   let micLease: BrowserListenerLease | null = null
@@ -267,6 +269,13 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     lastSeen = Math.max(lastSeen, ...rows.map((row) => row.id))
   }
 
+  /** The line's own trouble clears by itself; a microphone message stays. */
+  function showLineProblem(next: string) {
+    if (next === lineProblem) return
+    if (next || problem.value === lineProblem) problem.value = next
+    lineProblem = next
+  }
+
   async function poll(join = false) {
     const current = call.value
     if (!current) return
@@ -277,10 +286,11 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     )
     if (turn !== generation) return
     if (!response.success || !response.data) {
-      problem.value = response.message || 'The call line is crackly.'
+      showLineProblem(response.message || 'The call line is crackly.')
       schedulePoll()
       return
     }
+    showLineProblem(response.data.problem ?? '')
     const wasRinging = call.value?.status === 'RINGING'
     adopt(response.data.call)
     thinking.value = response.data.thinking
@@ -396,6 +406,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     thinking.value = false
     heard.value = ''
     problem.value = ''
+    lineProblem = ''
     endedLine.value = ''
   }
 
@@ -480,6 +491,7 @@ export const useChatFriendCallStore = defineStore('chatFriendCall', () => {
     if (!micShared.value) return false
     if (speaking.value) speaker.value?.stop()
     problem.value = ''
+    lineProblem = ''
     return ensureListener().start(talkMode.value)
   }
 

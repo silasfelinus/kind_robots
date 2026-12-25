@@ -56,6 +56,10 @@ export const TEXT_JOB_MAX_SCHEDULE_AHEAD_MS = 30 * 24 * 60 * 60_000
 const RETRY_BASE_MS = 30_000
 const RETRY_CAP_MS = 15 * 60_000
 
+/** Someone is waiting for the answer. The home scheduler (Conductor
+ * gpu_scheduler.py) gives jobs at or above this the next turn on the GPU. */
+export const TEXT_JOB_INTERACTIVE_PRIORITY = 80
+
 const CLOUD_PROVIDERS = new Set(['openai', 'anthropic', 'custom', 'cloud'])
 const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/
 const WORKER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/
@@ -331,6 +335,8 @@ export type TextJobClaimFilter = {
   workerId: string
   providers: TextJobProvider[]
   models: string[] | null
+  /** Only claim jobs at or above this priority. */
+  minPriority?: number
 }
 
 /** A worker must name itself and declare explicit local capabilities; an
@@ -362,7 +368,16 @@ export function parseTextJobClaim(body: Record<string, unknown>) {
     }
     models = [...new Set(body.models as string[])]
   }
-  return { workerId, providers, models } satisfies TextJobClaimFilter
+  const minPriority = body.minPriority ?? null
+  if (minPriority !== null && !Number.isSafeInteger(minPriority)) {
+    fail('minPriority must be an integer.')
+  }
+  return {
+    workerId,
+    providers,
+    models,
+    ...(minPriority === null ? {} : { minPriority: minPriority as number }),
+  } satisfies TextJobClaimFilter
 }
 
 export function isTextJobLeaseToken(value: unknown): value is string {
@@ -383,6 +398,9 @@ export function textJobClaimableWhere(filter: TextJobClaimFilter, now: Date) {
   return {
     provider: { in: filter.providers },
     ...(filter.models ? { model: { in: filter.models } } : {}),
+    ...(filter.minPriority === undefined
+      ? {}
+      : { priority: { gte: filter.minPriority } }),
     cancelRequestedAt: null,
     AND: [
       { OR: [{ notBefore: null }, { notBefore: { lte: now } }] },
@@ -428,11 +446,13 @@ export type TextJobFailureDecision =
 
 /** Decides whether a failed attempt is retried. A non-retryable failure, an
  * exhausted attempt budget, or a retry that would land after the deadline
- * ends the job as FAILED. */
+ * ends the job as FAILED. A waiting person's job is retried at once: after a
+ * delay the home GPU would already be drawing a picture. */
 export function decideTextJobFailure(input: {
   attempts: number
   maxAttempts: number
   retryable: boolean
+  priority: number
   deadlineAt: Date | null
   now: Date
 }): TextJobFailureDecision {
@@ -440,7 +460,10 @@ export function decideTextJobFailure(input: {
     return { status: 'FAILED', nextAttemptAt: null }
   }
   const nextAttemptAt = new Date(
-    input.now.getTime() + textJobRetryDelayMs(input.attempts),
+    input.now.getTime() +
+      (input.priority >= TEXT_JOB_INTERACTIVE_PRIORITY
+        ? 0
+        : textJobRetryDelayMs(input.attempts)),
   )
   if (input.deadlineAt && nextAttemptAt >= input.deadlineAt) {
     return { status: 'FAILED', nextAttemptAt: null }

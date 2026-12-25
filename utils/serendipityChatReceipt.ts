@@ -53,6 +53,19 @@ export function chatProblemLine(wait: ChatWait, name: string): string {
   }
 }
 
+/** One plain line for a reply that never came. `error` is the stored reason
+ * of its TextJob, which is written for the worker log, not for a person. */
+export function chatFailureLine(error: string | null | undefined): string {
+  const reason = error ?? ''
+  if (/deadline/i.test(reason))
+    return 'The home computer didn’t get to this in time. Send it again.'
+  if (/lease expired/i.test(reason))
+    return 'The home computer stopped partway through this reply. Send it again.'
+  if (/generation (attempt )?failed/i.test(reason))
+    return 'The chat model on the home computer kept failing on this one. Send it again in a minute.'
+  return 'This reply didn’t finish. Send it again.'
+}
+
 export function chatWaitLine(
   wait: ChatWait | null,
   name: string,

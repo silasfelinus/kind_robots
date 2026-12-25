@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { CHAT_ART_HOLD_MS, chatArtHoldState } from '../chatArtHold'
 import {
+  chatFailureLine,
   chatPollDelay,
   chatProblemLine,
   chatWaitLine,
@@ -23,6 +24,20 @@ test('a chat turn outlives a long render', () => {
   assert.equal(isChatWait('something'), false)
   assert.equal(chatPollDelay('CLAIMED', 600_000), 1100)
   assert.equal(chatPollDelay('PENDING', 600_000), 3000)
+})
+
+test('a lost reply says what happened, never the worker’s own words', () => {
+  const lines = [
+    'TextJob deadline passed before completion.',
+    'TextJob lease expired on its final attempt.',
+    'Local text generation failed',
+    null,
+  ].map(chatFailureLine)
+  assert.equal(new Set(lines).size, 4)
+  for (const line of lines) {
+    assert.match(line, /Send it again/)
+    assert.doesNotMatch(line, /TextJob|lease|attempt/i)
+  }
 })
 
 test('the chat hold ends by itself and by hand', () => {

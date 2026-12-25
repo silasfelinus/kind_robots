@@ -93,7 +93,7 @@ export default defineEventHandler(async (event) => {
       include: { picture: { select: { isMature: true } } },
     })
     const [live, protect] = await Promise.all([liveCall(), protectArtState()])
-    const { activity, awayLine, previewText } = await threadActivity(
+    const { activity, awayLine, problem, previewText } = await threadActivity(
       thread.id,
       partner.card.name,
       partner.awayLines,
@@ -138,6 +138,7 @@ export default defineEventHandler(async (event) => {
         })),
         activity,
         awayLine,
+        problem,
         previewText,
         canEditAwayLines: auth.isAdmin,
         canDrawAvatar: !!partner.fresh?.canDraw,

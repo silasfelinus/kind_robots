@@ -379,6 +379,7 @@ export async function failTextJob(
     attempts: job.attempts,
     maxAttempts: job.maxAttempts,
     retryable: body.retryable === true,
+    priority: job.priority,
     deadlineAt: job.deadlineAt,
     now,
   })

@@ -19,6 +19,8 @@ import {
   type MaturityUser,
 } from './contentAccess'
 import { chatResponders, serendipityChatModels } from './serendipityChatModels'
+import { chatWaitReason } from './serendipityChatTurn'
+import { chatFailureLine, chatWaitLine } from '@/utils/serendipityChatReceipt'
 import { recallForPrompt } from './chatFriendMemoryService'
 import {
   belongsToCompanionThread,
@@ -707,7 +709,7 @@ export async function syncThreadReplies(threadId: number) {
         where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },
         data: {
           status: 'FAILED',
-          error: (job?.error || 'The reply did not finish.').slice(0, 300),
+          error: chatFailureLine(job?.error),
         },
       })
       continue
@@ -924,6 +926,23 @@ export async function ensureReplyJob(
   }
 }
 
+/** What keeps the home computer from answering a delivered text, or null. */
+async function deliveredProblem(
+  jobId: number | null | undefined,
+  name: string,
+) {
+  if (!jobId) return null
+  const job = await prisma.textJob.findUnique({
+    where: { id: jobId },
+    select: { status: true, model: true, createdAt: true },
+  })
+  if (!job) return null
+  const wait = await chatWaitReason(job.status, job.model)
+  return wait && wait !== 'picture'
+    ? chatWaitLine(wait, name, Date.now() - job.createdAt.getTime()) || null
+    : null
+}
+
 export async function threadActivity(
   threadId: number,
   name: string,
@@ -968,8 +987,13 @@ export async function threadActivity(
           viewer,
         ).parts[0]?.content ?? '')
       : ''
+  const queued = waiting.find((row) => row.textJobId !== null)
   return {
     activity,
+    problem:
+      viewer && status === 'DELIVERED'
+        ? await deliveredProblem(queued?.textJobId, name)
+        : null,
     previewText,
     awayLine:
       activity === 'busy' ? awayLine(name, waiting[0]?.id ?? 0, lines) : null,

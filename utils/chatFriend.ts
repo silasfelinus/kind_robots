@@ -12,8 +12,10 @@ export const CHAT_FRIEND_MAX_TEXT = 1200
 export const CHAT_FRIEND_HISTORY = 16
 export const CHAT_FRIEND_HISTORY_CHARS = 6000
 export const CHAT_FRIEND_REPLY_TOKENS = 220
-export const CHAT_FRIEND_REPLY_PRIORITY = 60
-export const CHAT_FRIEND_REPLY_DEADLINE_MS = 30 * 60_000
+// High enough for the home computer to answer after the picture it is drawing.
+// Below 80 a text waited about 20 minutes, then often ran out of time.
+export const CHAT_FRIEND_REPLY_PRIORITY = 90
+export const CHAT_FRIEND_REPLY_DEADLINE_MS = 45 * 60_000
 
 export const CHAT_PARTNER_KINDS = ['BOT', 'CHARACTER'] as const
 export type ChatPartnerKind = (typeof CHAT_PARTNER_KINDS)[number]

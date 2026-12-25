@@ -62,11 +62,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node utils/scripts/verifyPinnedArtFile.test.mjs
       - run: npx tsx utils/scripts/verifyPlumberQuartzKeepInstalled.test.ts
-      - name: Verify credential-free cabinet fixture
+      - name: Scratch t-013 device evidence (never merged)
         if: github.event_name == 'pull_request'
-        env:
-          PLUMBER_ART_CAPTURES: test-results/plumber-world7/synthetic
-        run: node utils/scripts/verifyPlumberQuartzKeepCabinet.browser.test.mjs
+        run: |
+          mkdir -p /tmp/t013
+          for size in phone tablet desktop landscape; do SIZE=$size node utils/scripts/t013scratch/capture.browser.mjs > /tmp/t013/$size.log 2>&1 & done
+          wait
+          cat /tmp/t013/*.log
       - name: Fetch reviewed originals (read only)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

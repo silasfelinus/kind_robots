@@ -7,7 +7,7 @@ import catalogue from './sounds.json'
 export const WORKSHOP_ID = 'alien-midwife'
 export const VERDICTS = ['preferred', 'rejected', 'undecided'] as const
 export type Verdict = (typeof VERDICTS)[number]
-export type Method = 'player' | 'struck' | 'voice' | 'food'
+export type Method = 'breath' | 'gut' | 'mouth' | 'wet'
 export type SoundFacts = {
   pitch: number
   bright: number
@@ -27,11 +27,12 @@ export type WorkshopSound = {
   file: string
   bytes: number
   sha256: string
+  /** Half steps between the key and what is heard, the way a double bass sounds an octave down. */
+  sounds: number
   home: number[]
   keys: number[][]
   flesh: boolean
   facts: SoundFacts
-  players: boolean
   recordings: number
   asked: number[]
 }
@@ -39,10 +40,10 @@ export const SOUNDS = catalogue.sounds as WorkshopSound[]
 export const KIT_CLICK = catalogue.click
 export const KIT_RATE = catalogue.rate
 export const METHODS: Record<Method, string> = {
-  player: 'Real orchestra player inside flesh',
-  struck: 'Real struck or plucked note landing in something wet',
-  voice: 'Real voices and breath',
-  food: 'Only food and bodies, no instrument',
+  breath: 'Only breath',
+  gut: 'Only guts',
+  mouth: 'Only mouths',
+  wet: 'Only water, food and slime',
 }
 /** What was said back about a request that did not become a sound, by its number. */
 export const REPLIES: Record<number, string> = {}
@@ -87,8 +88,8 @@ export const DIALS: readonly Dial[] = [
   {
     key: 'squish',
     label: 'Squish',
-    low: 'only the instrument',
-    high: 'only the flesh',
+    low: 'cleaner note',
+    high: 'messier',
     min: 0,
     max: 1,
     step: 0.01,
@@ -250,6 +251,12 @@ const PLAIN: Record<keyof SoundFacts, (n: number) => string> = {
   attack: (n) =>
     n < 20 ? 'starts at once' : n < 90 ? 'starts softly' : 'swells in',
   long: (n) => (n < 0.5 ? 'very short' : n < 1.2 ? 'short' : 'long'),
+}
+/** What a listener needs to know when a key does not sound where it is written. */
+export function saySounds(sounds: number): string {
+  if (!sounds) return ''
+  const far = Math.abs(sounds) / 12
+  return `Sounds ${far === 1 ? 'an octave' : `${far} octaves`} ${sounds < 0 ? 'lower' : 'higher'} than the key`
 }
 export function sayFacts(facts: SoundFacts): string {
   const said = (['pitch', 'bright', 'hiss', 'attack', 'long'] as const)

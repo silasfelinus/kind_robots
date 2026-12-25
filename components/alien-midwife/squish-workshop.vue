@@ -35,7 +35,7 @@
           <p class="text-sm font-bold">Stands in for: {{ sound.seat }}</p>
           <p class="text-sm">{{ sound.madeOf }}.</p>
           <p class="text-xs opacity-70">
-            {{ METHODS[sound.method] }}. {{ facts }}.
+            {{ METHODS[sound.method] }}, no instrument. {{ facts }}.
           </p>
         </header>
 
@@ -400,6 +400,7 @@ import {
   requestState,
   sayDial,
   sayFacts,
+  saySounds,
 } from '~/utils/squishWorkshop/workshop'
 
 type Tab = 'undecided' | 'preferred' | 'rejected' | 'all'
@@ -453,9 +454,11 @@ const keys = computed(() =>
 )
 const homeWords = computed(() => {
   const [low = 36, high = 84] = sound.value.home
-  return low === high
-    ? `Recorded around ${noteName(low)}; the rest is moved from there`
-    : `Most itself from ${noteName(low)} to ${noteName(high)}`
+  const where =
+    low === high
+      ? `Recorded around ${noteName(low)}`
+      : `Most itself from ${noteName(low)} to ${noteName(high)}`
+  return [where, saySounds(sound.value.sounds)].filter(Boolean).join('. ')
 })
 const pattern = computed(() => patterns(store.said))
 const of = (tab: Tab) =>

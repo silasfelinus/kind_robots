@@ -581,7 +581,6 @@
           </div>
           <p class="text-sm" role="status">{{ relayLabel }}</p>
           <div
-            v-if="activePanel !== 'ami'"
             class="flex shrink-0 flex-wrap items-center gap-2"
             data-testid="serendipity-chat-mode"
           >
@@ -629,10 +628,7 @@
               </label>
             </template>
           </div>
-          <chat-friend-wake-status
-            v-if="friend.allowed && activePanel !== 'ami'"
-            class="shrink-0"
-          />
+          <chat-friend-wake-status v-if="friend.allowed" class="shrink-0" />
 
           <section
             v-if="user.isAdmin && !!artStatus.status"
@@ -1957,7 +1953,7 @@ import { newestSerendipityThread } from '@/utils/serendipityPortal'
 import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
 import { useSerendipityPortableVoiceStore } from '@/stores/serendipityPortableVoiceStore'
 import type { SerendipityStageSlot } from '@/utils/serendipityStageArt'
-import { type SerendipityChatMode } from '@/utils/serendipityChatPreset'
+import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import {
   commandActions,
   localCommandText,
@@ -2174,15 +2170,6 @@ const mouthFrame = computed(() => {
   if (!original || stagePortrait.value !== original) return ''
   return mouthArt.frame(mouth.pose)
 })
-
-const pickerPortrait = computed(() =>
-  friend.active
-    ? friend.activeSpeaker?.imagePath ||
-      friend.active.partner.imagePath ||
-      partnerPortrait.value ||
-      null
-    : companionPortrait.value || null,
-)
 
 function pickCompanion(mode: SerendipityChatMode) {
   if (chat.mode !== mode) {

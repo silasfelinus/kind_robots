@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { newestSerendipityThread } from './serendipityPortal.ts'
+import { newestSerendipityThread } from './serendipityPortal'
 test('the latest owned thread wins over favorite list order', () => {
   const older = {
     id: 1,

@@ -5,6 +5,7 @@
 // along, so a new mutation, or one that is gone, needs nothing in this file.
 // Pure, and used by both ends, so they agree on what a message is.
 import { CART, COMBOS, MUTATIONS, WEAPONS } from './mutations'
+import { MOVES } from './moves'
 import {
   FLOOD,
   PACE,
@@ -18,7 +19,7 @@ import type { Input, Match, Skill, Target, WizEvent } from './match'
 import type { WeaponId } from './mutations'
 
 /** Counted up whenever a message here changes its shape. */
-const SPEECH = 2
+const SPEECH = 3
 /** Both ends must play by the same rules: a page from before an update is told to load again. */
 export const RULES = (() => {
   let h = 2166136261
@@ -32,6 +33,7 @@ export const RULES = (() => {
     ROUND,
     FLOOD,
     CART,
+    MOVES,
   ]))
     h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   return WIZ_VERSION + '-' + (h >>> 0).toString(36)
@@ -250,7 +252,11 @@ export function packInput(i: Input): PackedInput {
     near(i.pitch, 5000),
     ...i.aim.map((v) => near(v, 5000)),
     ...i.muzzle.map((v) => near(v, 1000)),
-    (i.fire ? 1 : 0) | (i.jump ? 2 : 0) | (i.dash ? 4 : 0) | (i.deploy ? 8 : 0),
+    (i.fire ? 1 : 0) |
+      (i.jump ? 2 : 0) |
+      (i.dash ? 4 : 0) |
+      (i.deploy ? 8 : 0) |
+      (i.tongue ? 16 : 0),
     i.weapon ? WEAPON_IDS.indexOf(i.weapon) + 1 : 0,
     near(i.nudge[0], 5000),
     near(i.nudge[1], 5000),
@@ -279,6 +285,7 @@ export function unpackInput(row: unknown): Input {
     jump: !!(held! & 2),
     dash: !!(held! & 4),
     deploy: !!(held! & 8),
+    tongue: !!(held! & 16),
     weapon: WEAPON_IDS[weapon! - 1] ?? null,
     nudge: [nx! / 5000, nz! / 5000],
   }
@@ -295,6 +302,7 @@ const LISTS = [
   'cubes',
   'traps',
   'slabs',
+  'echoes',
 ] as const
 type ListName = (typeof LISTS)[number]
 type Row = Record<string, unknown>

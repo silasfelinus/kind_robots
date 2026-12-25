@@ -6,6 +6,7 @@
 import type { Vec3 } from './arena'
 import { CUBE } from './match'
 import type { Fighter, Input, Match } from './match'
+import { JET, LEAP, TONGUE } from './moves'
 import { COMBOS, WEAPONS, mutationOf, partsOfCombo, ranksOf } from './mutations'
 import type { WeaponId } from './mutations'
 import { between, dice, roll, weighted } from './random'
@@ -30,6 +31,10 @@ export type Brain = {
   stuck: number
   was: Vec3
   weaponAt: number
+  /** Until when they mean to stay in the air, or under the floor, and how long they mean to crouch. */
+  flyUntil: number
+  digUntil: number
+  crouch: number
 }
 /** Seconds to notice, radians a second they can turn, how far their aim wanders, how long they remember, and how much of the time they hold the trigger. */
 const SKILL = {
@@ -93,6 +98,9 @@ export const newBrain = (seed: number, id: number): Brain => ({
   stuck: 0,
   was: [0, 0, 0],
   weaponAt: 0,
+  flyUntil: 0,
+  digUntil: 0,
+  crouch: 0,
 })
 const wrapped = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const toward = (from: number, to: number, most: number) => {
@@ -140,6 +148,7 @@ export function think(match: Match, me: Fighter, brain: Brain): Input {
     jump: false,
     dash: false,
     deploy: false,
+    tongue: false,
     weapon: null,
     pick: null,
     nudge: [0, 0],
@@ -167,6 +176,19 @@ export function think(match: Match, me: Fighter, brain: Brain): Input {
       const dx = o.at[0] - me.at[0],
         dz = o.at[2] - me.at[2],
         far = Math.hypot(dx, dz)
+      // Of somebody under the floor there is a heap that moves, and only from close by.
+      if (o.under) {
+        if (
+          far < 9 &&
+          far < least &&
+          skill.dodge > 0.4 &&
+          arena.sees(eyes, [o.at[0], o.at[1] + 0.4, o.at[2]])
+        ) {
+          best = o
+          least = far
+        }
+        continue
+      }
       // In front of them, or close enough to hear, or the one who just hit them.
       const before = Math.cos(Math.atan2(dx, dz) - me.yaw) > 0.25,
         knows =
@@ -217,7 +239,7 @@ export function think(match: Match, me: Fighter, brain: Brain): Input {
       drop = (weapon.gravity * soon * soon) / 2
     const y =
       prey.at[1] +
-      (weapon.blast ? 0.6 : 1.05) * prey.size -
+      (prey.under ? 0.1 : (weapon.blast ? 0.6 : 1.05) * prey.size) -
       me.at[1] -
       1.35 * me.size +
       (me.weapon === 'bowl' ? 0 : drop)
@@ -375,6 +397,7 @@ export function think(match: Match, me: Fighter, brain: Brain): Input {
     }
     break
   }
+  getAbout(match, me, brain, input, inSight ? prey! : null, skill.dodge)
   // Somebody who has stood still against a wall for a while tries something else.
   if (tick % 30 === 0) {
     const moved = Math.hypot(me.at[0] - brain.was[0], me.at[2] - brain.was[2])
@@ -415,6 +438,103 @@ export function think(match: Match, me: Fighter, brain: Brain): Input {
     (Math.cos(input.yaw) * 0.45 - Math.sin(input.yaw) * 0.25) * arm,
   ]
   return input
+}
+/** What legs cannot do: over the top of somebody, on their head, up from under them, or by the tongue. The better they are, the more of it. */
+function getAbout(
+  match: Match,
+  me: Fighter,
+  brain: Brain,
+  input: Input,
+  prey: Fighter | null,
+  daring: number,
+) {
+  const build = match.build(me),
+    { tick } = match.state,
+    d = brain.dice,
+    x = prey ? prey.at[0] - me.at[0] : 0,
+    z = prey ? prey.at[2] - me.at[2] : 0,
+    far = Math.hypot(x, z) || 1,
+    low = me.health < build.health * 0.45 && tick - me.hurtAt < 40
+  const after = (share: number) => {
+    input.move = [(x / far) * share, (z / far) * share]
+  }
+  if (build.burrow) {
+    if (
+      !me.under &&
+      tick >= me.diveAt &&
+      me.grounded &&
+      tick >= brain.digUntil &&
+      roll(d) < daring * (low ? 0.05 : prey && far > 4 && far < 13 ? 0.008 : 0)
+    )
+      brain.digUntil = tick + 40 + Math.round(between(d, 60, 170))
+    if (tick < brain.digUntil) {
+      input.dash = true
+      if (me.under && prey) {
+        if (low) {
+          after(-1)
+        } else after(1)
+        if (!low && far < 0.9) brain.digUntil = tick
+      }
+      if (me.under) {
+        input.fire = false
+        return
+      }
+    }
+  }
+  if (
+    prey &&
+    build.tongue &&
+    tick >= me.tongueAt &&
+    far > 4 &&
+    far < TONGUE.reach - 1 &&
+    input.fire &&
+    roll(d) < 0.05 * daring
+  )
+    input.tongue = true
+  // Into the air over whoever it is, and what comes out does the rest.
+  if (build.jet) {
+    if (
+      tick >= brain.flyUntil &&
+      me.grounded &&
+      me.fuel > 40 &&
+      prey &&
+      far < 13 &&
+      roll(d) < 0.012 * daring
+    )
+      brain.flyUntil = tick + Math.round(between(d, 45, 110))
+    if (tick < brain.flyUntil) {
+      input.jump =
+        me.grounded && build.leap
+          ? me.charge < LEAP.tap
+          : me.grounded
+            ? !me.held.jump || me.jumpFor < JET.after
+            : true
+      if (prey && me.at[1] > prey.at[1] + 1.2) after(far > 0.8 ? 1 : 0.2)
+      return
+    }
+  }
+  if (build.leap) {
+    if (
+      !brain.crouch &&
+      me.grounded &&
+      !me.charge &&
+      prey &&
+      far > 3 &&
+      far < 14 &&
+      roll(d) < 0.02 * daring
+    )
+      brain.crouch = Math.round(between(d, 16, LEAP.full + 4))
+    if (brain.crouch) {
+      input.jump = me.grounded && me.charge < brain.crouch
+      if (!input.jump || !me.grounded) {
+        brain.crouch = 0
+        if (prey) after(1)
+      }
+    } else if (me.leap >= 0 && prey && !me.grounded) {
+      after(1)
+      input.jump = false
+    }
+  }
 }
 /** Any square with a floor, the middle of the maze rather than its corners. */
 function somewhere({ arena }: Match, d: Dice): Vec3 {

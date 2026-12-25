@@ -18,8 +18,11 @@ export type PadRead = {
   jump: boolean
   dash: boolean
   plant: boolean
+  /** The same button as the weapon before: whoever has grown a tongue has it for that. */
+  tongue: boolean
   /** Only on the frame they go down. */
   weapon: -1 | 0 | 1
+  before: boolean
   view: boolean
   pause: boolean
   back: boolean
@@ -96,12 +99,9 @@ export class WizPadReader {
       jump: down(B.a),
       dash: down(B.b) || down(B.lt),
       plant: down(B.x) || down(B.rb),
-      weapon:
-        fresh(B.y) || fresh(B.right)
-          ? 1
-          : fresh(B.lb) || fresh(B.left)
-            ? -1
-            : 0,
+      tongue: down(B.lb),
+      weapon: fresh(B.y) || fresh(B.right) ? 1 : fresh(B.left) ? -1 : 0,
+      before: fresh(B.lb),
       view: fresh(B.rs),
       pause: fresh(B.start),
       back: fresh(B.back),

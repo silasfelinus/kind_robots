@@ -12,7 +12,7 @@ import { roll, weighted } from './random'
 import type { Dice } from './random'
 
 export type Family =
-  'rubber' | 'cinder' | 'spore' | 'bud' | 'body' | 'splice' | 'weapon'
+  'rubber' | 'cinder' | 'spore' | 'bud' | 'body' | 'move' | 'splice' | 'weapon'
 export const FAMILIES: Readonly<
   Record<Family, { name: string; color: string }>
 > = {
@@ -21,6 +21,7 @@ export const FAMILIES: Readonly<
   spore: { name: 'Spore Works', color: '#b4f02c' },
   bud: { name: 'Buddy System', color: '#3fe0e6' },
   body: { name: 'Gigantigoo', color: '#b06cff' },
+  move: { name: 'Itchy Feet', color: '#5b9dff' },
   splice: { name: 'Loose Splice', color: '#ffd23f' },
   weapon: { name: 'New weapon', color: '#f4f0ff' },
 }
@@ -248,6 +249,15 @@ export type Body = {
   crush: number
   overheal: number
   steer: number
+  /** Ways to get about (moves.ts): a jetpack, a leap, a tunnel, a tongue and a step through nothing; and what three combinations do with them: bounces that go off, a bomb bay, a turret that comes up too. */
+  jet: number
+  leap: number
+  burrow: number
+  tongue: number
+  blink: number
+  artillery: number
+  bomber: number
+  ambush: number
   glow: number
 }
 export type Stat = keyof Body | Part
@@ -299,6 +309,14 @@ const BODY: Readonly<Body> = {
   crush: 0,
   overheal: 0,
   steer: 0,
+  jet: 0,
+  leap: 0,
+  burrow: 0,
+  tongue: 0,
+  blink: 0,
+  artillery: 0,
+  bomber: 0,
+  ambush: 0,
   glow: 0,
 }
 const plain = (): Build => ({
@@ -729,14 +747,6 @@ export const MUTATIONS: readonly Mutation[] = [
     adds: { plates: 30 },
   },
   {
-    id: 'frog-legs',
-    name: 'Frog Legs',
-    family: 'body',
-    line: 'One more jump, in the air, and all of them higher. Quicker too.',
-    most: 2,
-    adds: { jumps: 1, pace: 0.1 },
-  },
-  {
     id: 'phase-jelly',
     name: 'Phase Jelly',
     family: 'body',
@@ -752,6 +762,52 @@ export const MUTATIONS: readonly Mutation[] = [
     most: 2,
     adds: { leech: 0.18 },
     looks: { gun: [['teeth', RED]] },
+  },
+
+  {
+    id: 'rocket-butt',
+    name: 'Rocket Butt',
+    family: 'move',
+    line: 'Hold your jump in the air, and fly. Whoever is under it gets cooked.',
+    most: 3,
+    odds: 1.7,
+    adds: { jet: 1 },
+  },
+  {
+    id: 'frog-legs',
+    name: 'Frog Legs',
+    family: 'move',
+    line: 'Hold jump, let go: a huge leap that bounces off walls, floors and heads.',
+    most: 2,
+    odds: 1.7,
+    adds: { leap: 1, jumps: 1, pace: 0.1 },
+  },
+  {
+    id: 'burrow',
+    name: 'Burrow',
+    family: 'move',
+    line: 'Keep your dash held and dig. Under walls, and up under somebody.',
+    most: 2,
+    odds: 1.5,
+    adds: { burrow: 1 },
+  },
+  {
+    id: 'grapple-tongue',
+    name: 'Grapple Tongue',
+    family: 'move',
+    line: 'Lick a wall and be there. Lick somebody and have them.',
+    most: 2,
+    odds: 1.6,
+    adds: { tongue: 1 },
+  },
+  {
+    id: 'blink',
+    name: 'Blink',
+    family: 'move',
+    line: 'Your dash skips the way there. What you leave behind goes off.',
+    most: 3,
+    odds: 1.6,
+    adds: { blink: 1, dash: -0.08 },
   },
 
   {
@@ -1267,6 +1323,27 @@ export const COMBOS = [
     needs: ['pushcart', ['twitch-gland', 'afterburner']],
     line: 'The cart turns and rolls half as fast again. Still a cow.',
     adds: { steer: 0.5 },
+  },
+  {
+    id: 'living-artillery',
+    name: 'Living Artillery',
+    needs: ['frog-legs', 'belly-flop'],
+    line: 'Everything you bounce off goes off. You are the shell.',
+    adds: { artillery: 1 },
+  },
+  {
+    id: 'aerial-bomber',
+    name: 'Aerial Bomber',
+    needs: ['rocket-butt', 'mine-clutch'],
+    line: 'You drop bombs for as long as you fly.',
+    adds: { bomber: 1 },
+  },
+  {
+    id: 'ambush-engineer',
+    name: 'Ambush Engineer',
+    needs: ['burrow', 'spore-turret'],
+    line: 'A turret comes up with you, wherever you do.',
+    adds: { ambush: 1 },
   },
 ] satisfies readonly Combo[]
 export type ComboId = (typeof COMBOS)[number]['id']

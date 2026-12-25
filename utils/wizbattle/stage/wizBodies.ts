@@ -1120,6 +1120,136 @@ export function growBody(
         5,
       )
     }
+  // Two nozzles where nobody wanted to look, spades for hands, a tongue that is worn like a rope, and what is always half a step behind.
+  const jets = has('rocket-butt')
+  if (jets) {
+    const r = 0.085 + 0.018 * jets
+    s.ball([0, 0.86, -0.27 * wide], [0.17, 0.12, 0.09], STEEL, TRUNK, 0, 8)
+    for (const x of [-0.13, 0.13]) {
+      s.tube(
+        [x, 0.86, -0.27 * wide],
+        [x * 1.2, 0.64, -0.41 * wide],
+        r * 0.7,
+        r * 1.35,
+        mix(STEEL, INKY, 0.3),
+        TRUNK,
+        0,
+        STEEL,
+        9,
+      )
+      s.ball(
+        [x * 1.2, 0.645, -0.41 * wide],
+        [r * 1.1, 0.04, r * 1.1],
+        EMBER,
+        TRUNK,
+        1,
+        9,
+      )
+    }
+    for (let i = 1; i < jets; i++)
+      for (const x of [-1, 1])
+        s.tube(
+          [x * 0.26 * wide, 1 + i * 0.12, -0.2],
+          [x * 0.4 * wide, 0.92 + i * 0.12, -0.38],
+          0.045,
+          0.075,
+          STEEL,
+          TRUNK,
+          0,
+          EMBER,
+          7,
+        )
+  }
+  const digs = has('burrow')
+  if (digs) {
+    for (let i = 0; i < 4; i++)
+      s.tube(
+        [(-0.54 + i * 0.06) * wide, 0.85, 0.42],
+        [(-0.585 + i * 0.09) * wide, 0.79 - 0.03 * digs, 0.62 + 0.07 * digs],
+        0.042,
+        0.006,
+        WHITE,
+        ARM,
+        0,
+        mix(WHITE, STEEL, 0.6),
+        6,
+      )
+    for (let i = 0; i < 9; i++) {
+      const t = (i / 9) * Math.PI * 2
+      s.tube(
+        [0.01, 1.49, 0.33],
+        [0.01 + Math.sin(t) * 0.085, 1.49 + Math.cos(t) * 0.075, 0.39],
+        0.022,
+        0.01,
+        PINK,
+        HEAD,
+        0.15,
+        PINK,
+        5,
+      )
+    }
+    s.ball([0.01, 1.49, 0.34], [0.045, 0.045, 0.04], PINK, HEAD, 0.2, 7)
+  }
+  const licks = has('grapple-tongue')
+  if (licks) {
+    const n = 9
+    for (let k = 0; k <= licks; k++)
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2,
+          b = ((i + 1) / n) * Math.PI * 2,
+          r = 0.13 + k * 0.025,
+          x = (-0.37 - k * 0.055) * wide
+        s.tube(
+          [x, 0.86 + Math.cos(a) * r, Math.sin(a) * r],
+          [x, 0.86 + Math.cos(b) * r, Math.sin(b) * r],
+          0.036,
+          0.036,
+          i % 2 ? RED : PINK,
+          LOOSE,
+          0.2,
+          PINK,
+          5,
+        )
+      }
+    s.tube(
+      [-0.04, 1.42, 0.3],
+      [-0.1, 1.24, 0.42],
+      0.05,
+      0.045,
+      RED,
+      LOOSE_HEAD,
+      0.2,
+      PINK,
+      7,
+    )
+    s.tube(
+      [-0.1, 1.24, 0.42],
+      [-0.36 * wide, 0.98, 0.12],
+      0.045,
+      0.036,
+      PINK,
+      LOOSE,
+      0.2,
+      RED,
+      7,
+    )
+  }
+  for (let i = 0; i < has('blink') * 2; i++) {
+    const y = 1.3 - i * 0.17,
+      k = 1 + i * 0.12
+    for (const x of [-1, 1])
+      s.tube(
+        [x * 0.27 * wide * k, y, -0.14],
+        [x * 0.44 * wide * k, y + 0.1, -0.3],
+        0.05,
+        0.004,
+        i % 2 ? CYAN : VIOLET,
+        LOOSE,
+        0.9,
+        WHITE,
+        4,
+      )
+  }
   adorn(s, ranks, skin, { trunk: TRUNK, loose: LOOSE, arm: ARM, head: HEAD })
   for (let i = 0; i < has('phase-jelly') * 3; i++)
     s.tube(
@@ -1137,6 +1267,50 @@ export function growBody(
 }
 const LOOSE_HEAD: Limb = [0, 1.36, 0.02, 5]
 
+/** All there is to see of somebody who is under the floor: a heap of it, and whatever sticks out. It goes along +z. */
+export function growHeap(coat: number): Flesh {
+  const s = new Sculptor(),
+    { skin, trunks } = coatOf(coat),
+    a = rgb(skin),
+    earth = rgb('#5e3d2e'),
+    light = rgb('#8a6247')
+  s.ball([0, -0.05, 0], [0.62, 0.36, 0.72], earth, TRUNK, 0, 12)
+  s.ball([0.05, -0.02, -0.52], [0.45, 0.24, 0.5], earth, TRUNK, 0, 9)
+  for (let i = 0; i < 13; i++) {
+    const t = i * 2.4,
+      r = 0.3 + (i % 4) * 0.12
+    s.block(
+      [
+        Math.sin(t) * r,
+        0.24 - r * 0.28 + (i % 3) * 0.03,
+        Math.cos(t) * r * 1.1,
+      ],
+      [0.09 + (i % 3) * 0.03, 0.06, 0.08 + (i % 2) * 0.04],
+      i % 2 ? light : mix(earth, INKY, 0.25),
+      i % 3 ? TRUNK : LOOSE,
+      0,
+      8,
+    )
+  }
+  // Two eyes on the lookout, and a fin that gives away whose they are.
+  for (const x of [-0.15, 0.15]) {
+    s.tube([x, 0.18, 0.28], [x * 1.1, 0.46, 0.34], 0.05, 0.045, a, LOOSE)
+    s.ball([x * 1.1, 0.52, 0.36], 0.1, WHITE, LOOSE, 0.4, 9)
+    s.ball([x * 1.08, 0.52, 0.445], [0.045, 0.05, 0.025], INKY, LOOSE, 0, 6)
+  }
+  s.tube(
+    [0, 0.2, -0.12],
+    [0, 0.66, -0.36],
+    0.15,
+    0.01,
+    a,
+    TRUNK,
+    0.15,
+    rgb(trunks),
+    5,
+  )
+  return s.flesh
+}
 /** A mushroom with a gun in it, in its owner's colours. */
 export function growTurret(coat: number): Flesh {
   const s = new Sculptor(),

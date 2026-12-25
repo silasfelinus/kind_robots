@@ -47,7 +47,18 @@ const turn = (a: number, b: number, k: number) =>
 const apart = (a: Vec3, b: Vec3) =>
   Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 /** These are shown when somebody's own buttons do them, not when word of it comes back. */
-const OWN = new Set(['jump', 'dash', 'spring', 'drain'])
+const OWN = new Set([
+  'jump',
+  'dash',
+  'spring',
+  'drain',
+  'bound',
+  'ignite',
+  'dive',
+  'surface',
+  'tongue',
+  'blink',
+])
 
 export class Mirror {
   readonly match: Match
@@ -103,6 +114,7 @@ export class Mirror {
       cubes: [],
       traps: [],
       slabs: [],
+      echoes: [],
       late: [],
       jars: [],
       brains: {},
@@ -339,6 +351,7 @@ export class Mirror {
       'cubes',
       'traps',
       'slabs',
+      'echoes',
     ] as const)
       (state[list] as unknown[]) = [...a.sight[list].values()]
   }
@@ -401,6 +414,15 @@ export class Mirror {
       'heldFor',
       'cartYaw',
       'cartTurn',
+      'charge',
+      'leap',
+      'fuel',
+      'jet',
+      'under',
+      'diveAt',
+      'tongue',
+      'tongueAt',
+      'hauled',
     ] as const)
       (f as Record<string, unknown>)[key] = self[key]
     f.at = [at[0] + this.slip[0], at[1] + this.slip[1], at[2] + this.slip[2]]

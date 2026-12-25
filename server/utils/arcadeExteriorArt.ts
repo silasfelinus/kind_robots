@@ -50,3 +50,17 @@ export function arcadeExteriorArt(slug: string): ArcadeExteriorArt | undefined {
     ? ARCADE_EXTERIOR_ART[slug]
     : undefined
 }
+
+export function arcadeExteriorPanelId(
+  slug: string | undefined,
+  side: string | undefined,
+): number | undefined {
+  if (!slug || (side !== 'left' && side !== 'right')) return undefined
+  const canonical =
+    slug === 'chessweeper'
+      ? 'chessweeper-triple'
+      : slug === 'space-princess'
+        ? 'rainbow-bullet-hell-space-princess'
+        : slug
+  return arcadeExteriorArt(canonical)?.[side]
+}

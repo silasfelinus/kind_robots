@@ -80,7 +80,7 @@ const { page, context, errors } = await openCabinet(browser, fixture, {
   touch,
   routes: [
     [/\/images\/.+/, liveArt],
-    [/\/save-the-plumber\/.+\.(webp|webm|mp4|json)$/, disk],
+    [/:\/\/[^/]+\/save-the-plumber\/.+\.(webp|webm|mp4|json)$/, disk],
   ],
 })
 console.log('LOAD', SIZE, 'canvas after', Date.now() - t0, 'ms')
@@ -323,7 +323,7 @@ await step('fits the screen', async () =>
     }
     const r = {
       win: [innerWidth, innerHeight],
-      canvas: box('#cabinet canvas'),
+      canvas: box('canvas'),
       dpad: box('.cabinet-dpad'),
       a: box('.cabinet-ball-a'),
       scrollW: document.documentElement.scrollWidth,
@@ -475,7 +475,7 @@ for (const [name, s] of scenes)
       }, s)
       await wait(1600)
       const p = await G((g) => {
-        const c = document.querySelector('#cabinet canvas')
+        const c = document.querySelector('canvas')
         const off = document.createElement('canvas')
         off.width = c.width
         off.height = c.height

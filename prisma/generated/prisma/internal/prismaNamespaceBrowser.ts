@@ -263,6 +263,8 @@ export const ModelName = {
   StartupLoopRequest: 'StartupLoopRequest',
   LoadingMessage: 'LoadingMessage',
   ScreenFxSetting: 'ScreenFxSetting',
+  SerendipityNote: 'SerendipityNote',
+  SerendipityNoteAction: 'SerendipityNoteAction',
   SerendipityWorkerRun: 'SerendipityWorkerRun',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
@@ -4163,6 +4165,51 @@ export const ScreenFxSettingScalarFieldEnum = {
 export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
 
 
+export const SerendipityNoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  requestId: 'requestId',
+  body: 'body',
+  status: 'status',
+  allowDelegate: 'allowDelegate',
+  plannedLines: 'plannedLines',
+  planAttempts: 'planAttempts',
+  planJobId: 'planJobId',
+  planError: 'planError',
+  settledAt: 'settledAt'
+} as const
+
+export type SerendipityNoteScalarFieldEnum = (typeof SerendipityNoteScalarFieldEnum)[keyof typeof SerendipityNoteScalarFieldEnum]
+
+
+export const SerendipityNoteActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  noteId: 'noteId',
+  position: 'position',
+  kind: 'kind',
+  tool: 'tool',
+  title: 'title',
+  sourceText: 'sourceText',
+  args: 'args',
+  status: 'status',
+  question: 'question',
+  detail: 'detail',
+  result: 'result',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  approvedAt: 'approvedAt',
+  textJobId: 'textJobId',
+  todoId: 'todoId',
+  finishedAt: 'finishedAt'
+} as const
+
+export type SerendipityNoteActionScalarFieldEnum = (typeof SerendipityNoteActionScalarFieldEnum)[keyof typeof SerendipityNoteActionScalarFieldEnum]
+
+
 export const SerendipityWorkerRunScalarFieldEnum = {
   todoId: 'todoId',
   workerId: 'workerId',
@@ -6592,6 +6639,31 @@ export const ScreenFxSettingOrderByRelevanceFieldEnum = {
 } as const
 
 export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
+
+
+export const SerendipityNoteOrderByRelevanceFieldEnum = {
+  requestId: 'requestId',
+  body: 'body',
+  status: 'status',
+  planError: 'planError'
+} as const
+
+export type SerendipityNoteOrderByRelevanceFieldEnum = (typeof SerendipityNoteOrderByRelevanceFieldEnum)[keyof typeof SerendipityNoteOrderByRelevanceFieldEnum]
+
+
+export const SerendipityNoteActionOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  tool: 'tool',
+  title: 'title',
+  sourceText: 'sourceText',
+  args: 'args',
+  status: 'status',
+  question: 'question',
+  detail: 'detail',
+  result: 'result'
+} as const
+
+export type SerendipityNoteActionOrderByRelevanceFieldEnum = (typeof SerendipityNoteActionOrderByRelevanceFieldEnum)[keyof typeof SerendipityNoteActionOrderByRelevanceFieldEnum]
 
 
 export const SerendipityWorkerRunOrderByRelevanceFieldEnum = {

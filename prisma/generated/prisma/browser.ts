@@ -1690,6 +1690,23 @@ export type LoadingMessage = Prisma.LoadingMessageModel
  */
 export type ScreenFxSetting = Prisma.ScreenFxSettingModel
 /**
+ * Model SerendipityNote
+ * One freeform private note to Serendipity (serendipity/t-068). The note is
+ * the durable record: a local TextJob plans it a few lines at a time and
+ * each planned action below keeps its own state. The work itself stays in the
+ * existing TextJob and Todo tables. `userId` is an indexed ownership scalar,
+ * like TextJob. status: PLANNING, STUCK (planning gave up), ACTIVE, SETTLED
+ * or ARCHIVED, validated by utils/serendipityNotebook.ts.
+ */
+export type SerendipityNote = Prisma.SerendipityNoteModel
+/**
+ * Model SerendipityNoteAction
+ * One tracked action from a note. `tool` names a server registry entry, a
+ * missing capability or nothing; `textJobId`/`todoId` point at the existing
+ * job or work order that carries it. args and result are JSON text.
+ */
+export type SerendipityNoteAction = Prisma.SerendipityNoteActionModel
+/**
  * Model SerendipityWorkerRun
  * One fenced execution receipt for an explicitly selected Serendipity Todo.
  * Older/untracked orders have no row; nothing on the ordinary Todo JSON exposes a fence.

@@ -85,7 +85,7 @@ test('it compares only once there are three of each', () => {
   const some = [0, 1, 2].map((i) => saved(i, 'preferred'))
   assert.deepEqual(patterns(some), [])
   assert.ok(
-    patterns([...some, ...[21, 22, 23].map((i) => saved(i, 'rejected'))])
+    patterns([...some, ...[29, 30, 31].map((i) => saved(i, 'rejected'))])
       .length > 4,
   )
 })

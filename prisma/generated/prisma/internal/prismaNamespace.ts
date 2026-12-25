@@ -609,6 +609,8 @@ export const ModelName = {
   StartupLoopRequest: 'StartupLoopRequest',
   LoadingMessage: 'LoadingMessage',
   ScreenFxSetting: 'ScreenFxSetting',
+  SerendipityNote: 'SerendipityNote',
+  SerendipityNoteAction: 'SerendipityNoteAction',
   SerendipityWorkerRun: 'SerendipityWorkerRun',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
@@ -635,7 +637,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityNote" | "serendipityNoteAction" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -14631,6 +14633,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SerendipityNote: {
+      payload: Prisma.$SerendipityNotePayload<ExtArgs>
+      fields: Prisma.SerendipityNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SerendipityNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SerendipityNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        findFirst: {
+          args: Prisma.SerendipityNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SerendipityNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        findMany: {
+          args: Prisma.SerendipityNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>[]
+        }
+        create: {
+          args: Prisma.SerendipityNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        createMany: {
+          args: Prisma.SerendipityNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SerendipityNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        update: {
+          args: Prisma.SerendipityNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.SerendipityNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SerendipityNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SerendipityNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNotePayload>
+        }
+        aggregate: {
+          args: Prisma.SerendipityNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSerendipityNote>
+        }
+        groupBy: {
+          args: Prisma.SerendipityNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerendipityNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SerendipityNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerendipityNoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    SerendipityNoteAction: {
+      payload: Prisma.$SerendipityNoteActionPayload<ExtArgs>
+      fields: Prisma.SerendipityNoteActionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SerendipityNoteActionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SerendipityNoteActionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        findFirst: {
+          args: Prisma.SerendipityNoteActionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SerendipityNoteActionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        findMany: {
+          args: Prisma.SerendipityNoteActionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>[]
+        }
+        create: {
+          args: Prisma.SerendipityNoteActionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        createMany: {
+          args: Prisma.SerendipityNoteActionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SerendipityNoteActionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        update: {
+          args: Prisma.SerendipityNoteActionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        deleteMany: {
+          args: Prisma.SerendipityNoteActionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SerendipityNoteActionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SerendipityNoteActionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SerendipityNoteActionPayload>
+        }
+        aggregate: {
+          args: Prisma.SerendipityNoteActionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSerendipityNoteAction>
+        }
+        groupBy: {
+          args: Prisma.SerendipityNoteActionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerendipityNoteActionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SerendipityNoteActionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SerendipityNoteActionCountAggregateOutputType> | number
+        }
+      }
+    }
     SerendipityWorkerRun: {
       payload: Prisma.$SerendipityWorkerRunPayload<ExtArgs>
       fields: Prisma.SerendipityWorkerRunFieldRefs
@@ -19267,6 +19401,51 @@ export const ScreenFxSettingScalarFieldEnum = {
 export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
 
 
+export const SerendipityNoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  requestId: 'requestId',
+  body: 'body',
+  status: 'status',
+  allowDelegate: 'allowDelegate',
+  plannedLines: 'plannedLines',
+  planAttempts: 'planAttempts',
+  planJobId: 'planJobId',
+  planError: 'planError',
+  settledAt: 'settledAt'
+} as const
+
+export type SerendipityNoteScalarFieldEnum = (typeof SerendipityNoteScalarFieldEnum)[keyof typeof SerendipityNoteScalarFieldEnum]
+
+
+export const SerendipityNoteActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  noteId: 'noteId',
+  position: 'position',
+  kind: 'kind',
+  tool: 'tool',
+  title: 'title',
+  sourceText: 'sourceText',
+  args: 'args',
+  status: 'status',
+  question: 'question',
+  detail: 'detail',
+  result: 'result',
+  attempts: 'attempts',
+  nextAttemptAt: 'nextAttemptAt',
+  approvedAt: 'approvedAt',
+  textJobId: 'textJobId',
+  todoId: 'todoId',
+  finishedAt: 'finishedAt'
+} as const
+
+export type SerendipityNoteActionScalarFieldEnum = (typeof SerendipityNoteActionScalarFieldEnum)[keyof typeof SerendipityNoteActionScalarFieldEnum]
+
+
 export const SerendipityWorkerRunScalarFieldEnum = {
   todoId: 'todoId',
   workerId: 'workerId',
@@ -21698,6 +21877,31 @@ export const ScreenFxSettingOrderByRelevanceFieldEnum = {
 export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
 
 
+export const SerendipityNoteOrderByRelevanceFieldEnum = {
+  requestId: 'requestId',
+  body: 'body',
+  status: 'status',
+  planError: 'planError'
+} as const
+
+export type SerendipityNoteOrderByRelevanceFieldEnum = (typeof SerendipityNoteOrderByRelevanceFieldEnum)[keyof typeof SerendipityNoteOrderByRelevanceFieldEnum]
+
+
+export const SerendipityNoteActionOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  tool: 'tool',
+  title: 'title',
+  sourceText: 'sourceText',
+  args: 'args',
+  status: 'status',
+  question: 'question',
+  detail: 'detail',
+  result: 'result'
+} as const
+
+export type SerendipityNoteActionOrderByRelevanceFieldEnum = (typeof SerendipityNoteActionOrderByRelevanceFieldEnum)[keyof typeof SerendipityNoteActionOrderByRelevanceFieldEnum]
+
+
 export const SerendipityWorkerRunOrderByRelevanceFieldEnum = {
   attemptDigest: 'attemptDigest',
   outcome: 'outcome'
@@ -22798,6 +23002,8 @@ export type GlobalOmitConfig = {
   startupLoopRequest?: Prisma.StartupLoopRequestOmit
   loadingMessage?: Prisma.LoadingMessageOmit
   screenFxSetting?: Prisma.ScreenFxSettingOmit
+  serendipityNote?: Prisma.SerendipityNoteOmit
+  serendipityNoteAction?: Prisma.SerendipityNoteActionOmit
   serendipityWorkerRun?: Prisma.SerendipityWorkerRunOmit
   siteStatDaily?: Prisma.SiteStatDailyOmit
   slimeRadioEntry?: Prisma.SlimeRadioEntryOmit

@@ -21,6 +21,7 @@ import {
 } from '@/server/utils/chatFriendService'
 import {
   callMessages,
+  callProblem,
   callThinking,
   endCall,
   ensureCallReplyJob,
@@ -65,6 +66,7 @@ export default defineEventHandler(async (event) => {
         }),
         messages: messages.map(publicChatMessage),
         thinking: call.status === 'CONNECTED' && (await callThinking(call)),
+        problem: call.status === 'CONNECTED' ? await callProblem(call) : null,
       },
       statusCode: 200,
     }

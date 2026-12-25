@@ -106,6 +106,8 @@ type ThreadDetail = {
   messages: ChatFriendMessage[]
   activity: PartnerActivity
   awayLine: string | null
+  /** Set while the home computer itself cannot answer. */
+  problem?: string | null
   previewText?: string
   canEditAwayLines: boolean
   awayLines: string[]

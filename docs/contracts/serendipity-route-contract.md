@@ -436,3 +436,37 @@ was reported, and a failed run is shown without implicitly queueing it again.
 After checking the outcome, the owner may explicitly submit a new order. A
 matching started attempt can report its outcome even if new starts are paused.
 Private digests and Worker IDs never appear in owner status reads.
+
+## Notebook
+
+A signed-in Family or Admin account writes freeform notes on the Command
+Center. Each note becomes tracked actions that stay on one private record.
+
+- `GET /api/serendipity/notes` lists the caller's own notes, 20 at a time, with
+  every action, its state and its result. It also reports whether agent
+  dispatch is on and why the home computer can't sort notes right now.
+- `POST /api/serendipity/notes` saves `{ requestId, body, allowDelegate }`.
+  The request ID makes a retried save return the same note.
+- `PATCH /api/serendipity/notes/:id` archives a note or retries sorting.
+- `PATCH /api/serendipity/notes/actions/:id` approves, answers, retries or
+  sets aside one action. A state the action has already left returns 409.
+
+`server/utils/serendipityNotebookRunner.ts` does the work. It has no timer: the
+home worker's claim and summary polls and these routes move it forward, so a
+note picks up where it stopped after a restart. A durable TextJob sorts a few
+lines at a time. Its reply is untrusted: unknown tools, lines and projects are
+dropped, and a line it skips becomes a question. Then each action either
+
+- runs a read-only entry in `server/utils/serendipityTools.ts`, which checks the
+  account's current role again;
+- writes a private draft with a TextJob;
+- adds a task to the owner's own list;
+- becomes one AGENT Todo, keyed `serendipity:<user>:note:<action>` so it is
+  created once. This needs the owner's opt-in on that note or a press on that
+  order, and `SERENDIPITY_AGENT_DISPATCH_ENABLED`;
+- or waits, naming the missing connection, permission or answer. A missing
+  connection is checked again every hour for three days.
+
+Text returned by a service is shown to the owner only. It is never put into a
+prompt or a work order. A sent order reads as started only after a Worker
+receipt, and as done only once its Todo is done.

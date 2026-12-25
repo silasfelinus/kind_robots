@@ -3,6 +3,7 @@
     class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-2 sm:p-3"
     aria-label="Serendipity command center"
   >
+    <serendipity-notebook />
     <div class="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
       <section
         class="space-y-3 rounded-2xl border border-base-300 bg-base-100 p-3"

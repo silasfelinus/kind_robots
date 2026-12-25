@@ -1,0 +1,57 @@
+/// One freeform private note to Serendipity (serendipity/t-068). The note is
+/// the durable record: a local TextJob plans it a few lines at a time and
+/// each planned action below keeps its own state. The work itself stays in the
+/// existing TextJob and Todo tables. `userId` is an indexed ownership scalar,
+/// like TextJob. status: PLANNING, STUCK (planning gave up), ACTIVE, SETTLED
+/// or ARCHIVED, validated by utils/serendipityNotebook.ts.
+model SerendipityNote {
+  id            Int                     @id @default(autoincrement())
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime?               @default(now()) @updatedAt
+  userId        Int
+  requestId     String                  @db.VarChar(36)
+  body          String                  @db.Text
+  status        String                  @default("PLANNING") @db.VarChar(16)
+  /// The owner's own choice on this note: agent work orders made from it may
+  /// be sent without a second look. Never set from planner output.
+  allowDelegate Boolean                 @default(false)
+  plannedLines  Int                     @default(0)
+  planAttempts  Int                     @default(0)
+  planJobId     Int?
+  planError     String?                 @db.VarChar(300)
+  settledAt     DateTime?
+  Actions       SerendipityNoteAction[]
+
+  @@unique([userId, requestId])
+  @@index([status, id])
+}
+
+/// One tracked action from a note. `tool` names a server registry entry, a
+/// missing capability or nothing; `textJobId`/`todoId` point at the existing
+/// job or work order that carries it. args and result are JSON text.
+model SerendipityNoteAction {
+  id            Int             @id @default(autoincrement())
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime?       @default(now()) @updatedAt
+  noteId        Int
+  position      Int
+  kind          String          @db.VarChar(16)
+  tool          String?         @db.VarChar(40)
+  title         String          @db.VarChar(160)
+  sourceText    String          @db.Text
+  args          String?         @db.Text
+  status        String          @default("QUEUED") @db.VarChar(16)
+  question      String?         @db.VarChar(300)
+  detail        String?         @db.VarChar(400)
+  result        String?         @db.Text
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime?
+  approvedAt    DateTime?
+  textJobId     Int?
+  todoId        Int?
+  finishedAt    DateTime?
+  Note          SerendipityNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, position])
+  @@index([status, nextAttemptAt])
+}

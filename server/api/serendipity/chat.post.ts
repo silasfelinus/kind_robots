@@ -57,7 +57,7 @@ export default defineEventHandler(async (event) => {
         ],
         format: 'text',
         maxTokens: replyTokenBudget(model, 256),
-        maxAttempts: 1,
+        maxAttempts: 3,
         priority: 100,
         deadlineAt: new Date(
           now.getTime() + SERENDIPITY_CHAT_WAIT_MS,

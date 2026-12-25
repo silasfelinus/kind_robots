@@ -151,34 +151,69 @@ export function createOverworldGraph(
       : (path.reverseWarp ?? OPPOSITE[path.warp])
   }
 
+  type MapStep = { to: MapNode; path: MapPath }
+  const DIRECTIONS = Object.keys(VECTORS) as MapDirection[]
+
   /**
-   * Where a press of `dir` takes the player from `from`: along the open path whose
-   * heading best matches the press (within 60 degrees), either way along it.
+   * Where each press takes the player from `from`: along the open path whose
+   * heading best matches it (within 60 degrees), either way along it. A road
+   * that wins no press that way takes the nearest press that is free or whose
+   * own road another press still walks, so no open road is ever cut off.
    */
+  function stepsFrom(
+    from: string,
+    progress: MapProgress,
+  ): Partial<Record<MapDirection, MapStep>> {
+    const here = NODES.get(from)
+    if (!here) return {}
+    const roads = openPaths(progress).flatMap((path) => {
+      const forward = path.from === from
+      const to =
+        forward || path.to === from
+          ? NODES.get(forward ? path.to : path.from)
+          : undefined
+      if (!to) return []
+      const heading = warpHeading(path, from)
+      const [dx, dy] = heading
+        ? VECTORS[heading]
+        : [to.x - here.x, to.y - here.y]
+      const length = Math.hypot(dx, dy) || 1
+      const score = (dir: MapDirection) =>
+        (dx * VECTORS[dir][0] + dy * VECTORS[dir][1]) / length
+      return [{ step: { to, path }, score }]
+    })
+    type Road = (typeof roads)[number]
+    const best = new Map<MapDirection, Road>()
+    for (const dir of DIRECTIONS)
+      for (const road of roads) {
+        const held = best.get(dir)
+        if (
+          road.score(dir) >= 0.5 &&
+          (!held || road.score(dir) > held.score(dir))
+        )
+          best.set(dir, road)
+      }
+    const presses = (road: Road) =>
+      DIRECTIONS.filter((dir) => best.get(dir) === road).length
+    for (const road of roads) {
+      if (presses(road)) continue
+      const spare = DIRECTIONS.filter((dir) => {
+        const held = best.get(dir)
+        return road.score(dir) > 0 && (!held || presses(held) > 1)
+      }).sort((a, b) => road.score(b) - road.score(a))[0]
+      if (spare) best.set(spare, road)
+    }
+    return Object.fromEntries(
+      [...best].map(([dir, road]) => [dir, road.step] as const),
+    )
+  }
+
   function stepFrom(
     from: string,
     dir: MapDirection,
     progress: MapProgress,
-  ): { to: MapNode; path: MapPath } | null {
-    const here = NODES.get(from)
-    if (!here) return null
-    const [vx, vy] = VECTORS[dir]
-    let best: { to: MapNode; path: MapPath; score: number } | null = null
-    for (const path of openPaths(progress)) {
-      const forward = path.from === from
-      if (!forward && path.to !== from) continue
-      const other = NODES.get(forward ? path.to : path.from)
-      if (!other) continue
-      const heading = warpHeading(path, from)
-      const [dx, dy] = heading
-        ? VECTORS[heading]
-        : [other.x - here.x, other.y - here.y]
-      const length = Math.hypot(dx, dy) || 1
-      const score = (dx * vx + dy * vy) / length
-      if (score >= 0.5 && (!best || score > best.score))
-        best = { to: other, path, score }
-    }
-    return best ? { to: best.to, path: best.path } : null
+  ): MapStep | null {
+    return stepsFrom(from, progress)[dir] ?? null
   }
 
   return {

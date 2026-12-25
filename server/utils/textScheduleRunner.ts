@@ -12,6 +12,7 @@ import prisma from './prisma'
 import { enqueueTextJob } from './textJobQueue'
 import { reconcileScheduledTextTodos } from './textTodoHandler'
 import { runAgentAutoPosts } from './agentAutoPostRunner'
+import { maybeAdvanceSerendipityNotebook } from './serendipityNotebookRunner'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
   dueTextScheduleOccurrences,
@@ -178,6 +179,8 @@ export async function maybeMaterializeTextSchedules(now: Date = new Date()) {
   if (running) return running
   if (now.getTime() - lastRun < THROTTLE_MS) return null
   lastRun = now.getTime()
+  // Serendipity's notebook rides the same worker polls and never throws.
+  void maybeAdvanceSerendipityNotebook()
   running = materializeTextSchedules(now)
     .then(async (summary) => {
       // t-020: explicitly configured auto-Todos for finished schedule jobs.

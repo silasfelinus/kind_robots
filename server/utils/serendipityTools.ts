@@ -1,0 +1,658 @@
+// server/utils/serendipityTools.ts
+//
+// Serendipity's tool registry (serendipity/t-051, first slice): one named,
+// read-only entry per service adapter that already exists. The notebook uses
+// it today; chat and voice can call the same entries. Each entry checks its
+// role again when it runs and says honestly when its service is not set up,
+// refuses the key or does not answer, so one missing service never blocks
+// another. Upstream text is data: it is shown to the owner and never sent to
+// a model or an agent from here.
+import {
+  namedInNote,
+  type NoteActionResult,
+  type NoteToolOffer,
+} from '@/utils/serendipityNotebook'
+import { commandCenterProjects } from '@/utils/serendipityCommandCenter'
+import {
+  parseNewsResearchQuery,
+  searchCachedNews,
+} from '@/utils/serendipityNewsResearch'
+import { chatProblemLine } from '@/utils/serendipityChatReceipt'
+import { chatWorkerWait } from '@/utils/serendipityWorkerWait'
+import type { ArrService } from '@/utils/arrQueueSummary'
+import prisma from './prisma'
+import { conductorGithubToken } from './conductor-github'
+import { buildConductorData } from './conductorProjection'
+import { readConductorProjection } from './conductorProjectionDb'
+import { readCachedNewsResearchSources } from './newsfeed'
+import { getQueueControl } from './queueControl'
+import { listRelayAgents } from './relayAgentRegistry'
+import { readArrQueue } from './serendipityArr'
+import { githubOperationsAllowlist } from './serendipityGithubReadiness'
+import { githubOperationsList } from './serendipityGithubOperations'
+import { readKapowarrQueue } from './serendipityKapowarr'
+import { readPlexSummary } from './serendipityPlex'
+import { listTextWorkers } from './textWorkerRegistry'
+
+export type SerendipityToolCaller = { userId: number; isAdmin: boolean }
+
+export type SerendipityToolOutcome =
+  | {
+      state: 'ok'
+      result: NoteActionResult
+      /** Something an agent could fix, in our own words only. */
+      repair?: { title: string; description: string }
+    }
+  | {
+      state: 'unconfigured' | 'unauthorized' | 'unavailable' | 'forbidden'
+      detail: string
+    }
+
+type Tool = NoteToolOffer & {
+  adminOnly: boolean
+  /** Names `arg` may take, to find one in the note when none was given. */
+  names?: () => Promise<string[]> | string[]
+  run: (
+    arg: string | null,
+    caller: SerendipityToolCaller,
+  ) => Promise<SerendipityToolOutcome>
+}
+
+const DAY_MS = 24 * 60 * 60_000
+const STALE_CLAIM_MS = 15 * 60_000
+const RELAY_QUIET_MS = 15 * 60_000
+const LINES = 8
+
+const env = (name: string) => process.env[name]?.trim() ?? ''
+const plural = (count: number, one: string, many = one + 's') =>
+  `${count} ${count === 1 ? one : many}`
+
+function ok(
+  result: Omit<NoteActionResult, 'checkedAt'>,
+  repair?: { title: string; description: string },
+): SerendipityToolOutcome {
+  return {
+    state: 'ok',
+    result: { ...result, checkedAt: new Date().toISOString() },
+    ...(repair ? { repair } : {}),
+  }
+}
+
+function serviceProblem(
+  label: string,
+  settings: string,
+  state: 'unconfigured' | 'unauthorized' | 'unavailable',
+): SerendipityToolOutcome {
+  return {
+    state,
+    detail: {
+      unconfigured: `${label} isn’t connected on this server. It needs ${settings} set there.`,
+      unauthorized: `${label} refused the saved key. A new ${settings.split(' and ').at(-1)} is needed on the server.`,
+      unavailable: `${label} is set up but didn’t answer. It may be off or unreachable from the server.`,
+    }[state],
+  }
+}
+
+async function artQueue(): Promise<SerendipityToolOutcome> {
+  const now = Date.now()
+  const [
+    control,
+    pending,
+    running,
+    stale,
+    failed,
+    oldest,
+    lastDone,
+    lastFailed,
+  ] = await Promise.all([
+    getQueueControl(),
+    prisma.artJob.count({ where: { status: 'PENDING' } }),
+    prisma.artJob.count({ where: { status: 'RUNNING' } }),
+    prisma.artJob.count({
+      where: {
+        status: 'RUNNING',
+        claimedAt: { lt: new Date(now - STALE_CLAIM_MS) },
+      },
+    }),
+    prisma.artJob.count({
+      where: { status: 'FAILED', updatedAt: { gte: new Date(now - DAY_MS) } },
+    }),
+    prisma.artJob.findFirst({
+      where: { status: 'PENDING' },
+      orderBy: { id: 'asc' },
+      select: { createdAt: true },
+    }),
+    prisma.artJob.findFirst({
+      where: { status: 'DONE' },
+      orderBy: { updatedAt: 'desc' },
+      select: { updatedAt: true },
+    }),
+    prisma.artJob.findFirst({
+      where: { status: 'FAILED', updatedAt: { gte: new Date(now - DAY_MS) } },
+      orderBy: { updatedAt: 'desc' },
+      select: { error: true },
+    }),
+  ])
+  const relay = listRelayAgents()[0]
+  const relayQuiet = relay
+    ? now - relay.lastSeenAt.getTime() > RELAY_QUIET_MS
+    : process.uptime() * 1000 > RELAY_QUIET_MS
+  const waited = oldest ? now - oldest.createdAt.getTime() : 0
+  const moving =
+    running > stale ||
+    (lastDone?.updatedAt &&
+      now - lastDone.updatedAt.getTime() < STALE_CLAIM_MS * 2)
+  const stuck =
+    !control.paused && pending > 0 && !moving && waited > DAY_MS / 24
+  const summary = control.paused
+    ? `ArtQueue is paused, with ${plural(pending, 'job')} waiting.`
+    : stuck
+      ? `ArtQueue looks stuck: ${plural(pending, 'job')} waiting and nothing finishing.`
+      : pending || running
+        ? `ArtQueue is moving: ${running} running and ${pending} waiting.`
+        : 'ArtQueue is empty.'
+  const hours = (ms: number) =>
+    ms < 60 * 60_000
+      ? plural(Math.max(1, Math.round(ms / 60_000)), 'minute')
+      : plural(Math.round(ms / 3_600_000), 'hour')
+  const lines = [
+    oldest ? `The oldest waiting job has waited ${hours(waited)}.` : '',
+    stale
+      ? `${plural(stale, 'running job')} started more than 15 minutes ago.`
+      : '',
+    relay
+      ? `The art worker last checked in ${hours(now - relay.lastSeenAt.getTime())} ago.`
+      : relayQuiet
+        ? 'No art worker has checked in since the server started.'
+        : 'The server restarted a few minutes ago, so no art worker has checked in yet.',
+    lastDone?.updatedAt
+      ? `The last picture finished ${hours(now - lastDone.updatedAt.getTime())} ago.`
+      : '',
+    failed
+      ? `${plural(failed, 'job')} failed in the last day${
+          lastFailed?.error
+            ? `. Latest reason: ${lastFailed.error.replace(/\s+/g, ' ').slice(0, 160)}`
+            : '.'
+        }`
+      : '',
+  ].filter(Boolean)
+  return ok(
+    { summary, lines, links: [{ label: 'Art queue', url: '/artjob' }] },
+    stuck
+      ? {
+          title: 'Repair the stuck ArtQueue',
+          description: `ArtQueue had ${pending} pending, ${running} running (${stale} stale) and ${failed} failed jobs in the last day, with ${relayQuiet ? 'no recent worker check-in' : 'a worker still checking in'}. Find why jobs are not finishing and repair it through the existing queue and relay procedures. Do not clear, cancel or duplicate queued jobs.`,
+        }
+      : undefined,
+  )
+}
+
+async function homeComputer(): Promise<SerendipityToolOutcome> {
+  const workers = listTextWorkers()
+  const live = workers.find(({ live }) => live)
+  const uptime = process.uptime() * 1000
+  const wait = chatWorkerWait(workers, null, uptime)
+  if (!live && !wait)
+    return {
+      state: 'unavailable',
+      detail:
+        'The server restarted a few minutes ago and the home computer hasn’t checked in yet.',
+    }
+  return ok({
+    summary: wait
+      ? chatProblemLine(wait, 'Serendipity')
+      : 'The home computer is checking in and taking text work.',
+    lines: live
+      ? [
+          live.models.length
+            ? `Models it offers: ${live.models.slice(0, 6).join(', ')}.`
+            : '',
+          live.gpu ? `Graphics card: ${live.gpu.state}.` : '',
+        ].filter(Boolean)
+      : [],
+  })
+}
+
+function arrTool(service: ArrService, label: string, what: string): Tool {
+  const prefix = `SERENDIPITY_${label.toUpperCase()}`
+  return {
+    name: `${service}_queue`,
+    use: `see ${what} downloads in ${label}, including stalled or failed ones.`,
+    change: 'media_control',
+    adminOnly: true,
+    run: async () => {
+      const queue = await readArrQueue(
+        service,
+        env(`${prefix}_URL`),
+        env(`${prefix}_API_KEY`),
+      )
+      if (queue.items === null)
+        return serviceProblem(
+          label,
+          `${prefix}_URL and ${prefix}_API_KEY`,
+          queue.state,
+        )
+      const attention = queue.items.filter((item) => item.needsAttention)
+      const shown = attention.length ? attention : queue.items
+      return ok({
+        summary: !queue.totalRecords
+          ? `${label} has nothing in its download queue.`
+          : attention.length
+            ? `${label} has ${plural(attention.length, 'download')} needing attention, out of ${queue.totalRecords}.`
+            : `${label} has ${plural(queue.totalRecords, 'download')} and none is stalled.`,
+        lines: [
+          ...shown
+            .slice(0, LINES)
+            .map(
+              (item) =>
+                `${item.title}: ${item.status}${item.progress === null ? '' : `, ${item.progress}%`}`,
+            ),
+          ...(queue.state === 'partial'
+            ? ['The queue changed while it was read, so this may miss some.']
+            : []),
+        ],
+      })
+    },
+  }
+}
+
+async function kapowarr(): Promise<SerendipityToolOutcome> {
+  const queue = await readKapowarrQueue(
+    env('SERENDIPITY_KAPOWARR_URL'),
+    env('SERENDIPITY_KAPOWARR_API_KEY'),
+    1,
+  )
+  if (queue.items === null)
+    return serviceProblem(
+      'Kapowarr',
+      'SERENDIPITY_KAPOWARR_URL and SERENDIPITY_KAPOWARR_API_KEY',
+      queue.state,
+    )
+  const failed = queue.counts.failed
+  return ok({
+    summary: !queue.totalRecords
+      ? 'Kapowarr has nothing in its download queue.'
+      : failed
+        ? `Kapowarr has ${plural(failed, 'failed download')} out of ${queue.totalRecords}.`
+        : `Kapowarr has ${plural(queue.totalRecords, 'download')} and none has failed.`,
+    lines: queue.items
+      .slice(0, LINES)
+      .map((item) => `${item.title}: ${item.status}`),
+  })
+}
+
+async function plex(): Promise<SerendipityToolOutcome> {
+  const summary = await readPlexSummary(
+    env('SERENDIPITY_PLEX_URL'),
+    env('SERENDIPITY_PLEX_TOKEN'),
+  )
+  if (summary.counts === null)
+    return serviceProblem(
+      'Plex',
+      'SERENDIPITY_PLEX_URL and SERENDIPITY_PLEX_TOKEN',
+      summary.state,
+    )
+  if (summary.state === 'stale')
+    return serviceProblem('Plex', '', 'unavailable')
+  const { sessions, playing, paused, transcoding } = summary.counts
+  return ok({
+    summary: sessions
+      ? `Plex has ${plural(sessions, 'stream')}: ${playing} playing and ${paused} paused.`
+      : 'Nobody is watching Plex right now.',
+    lines: transcoding ? [`${transcoding} being converted on the fly.`] : [],
+  })
+}
+
+const allowedRepos = () =>
+  githubOperationsAllowlist(process.env.SERENDIPITY_GITHUB_REPOSITORIES)
+
+function githubTool(kind: 'pulls' | 'issues'): Tool {
+  const noun = kind === 'pulls' ? 'pull request' : 'issue'
+  return {
+    name: kind === 'pulls' ? 'github_pull_requests' : 'github_issues',
+    use: `list open ${noun}s in the code repositories.`,
+    arg: 'the repository name, only if the note names one',
+    adminOnly: true,
+    names: () => allowedRepos().map((repo) => repo.split('/')[1] ?? repo),
+    run: async (arg) => {
+      const token = conductorGithubToken()
+      const allowed = allowedRepos()
+      if (!token || !allowed.length)
+        return {
+          state: 'unconfigured',
+          detail:
+            'GitHub isn’t connected on this server. It needs GITHUB_TOKEN set there.',
+        }
+      const wanted = arg?.toLowerCase().replace(/[\s-]+/g, '_')
+      const repos = wanted
+        ? allowed.filter(
+            (repo) =>
+              repo === arg?.toLowerCase() ||
+              repo.split('/')[1]?.replace(/-/g, '_') === wanted,
+          )
+        : allowed
+      if (!repos.length)
+        return {
+          state: 'forbidden',
+          detail: `That repository isn’t on Serendipity’s approved list, which has ${allowed.map((repo) => repo.split('/')[1]).join(', ')}.`,
+        }
+      const settled = await Promise.allSettled(
+        repos
+          .slice(0, 4)
+          .map((repo) => githubOperationsList(repo, kind, 1, token)),
+      )
+      const pages = settled.flatMap((entry) =>
+        entry.status === 'fulfilled' ? [entry.value] : [],
+      )
+      if (!pages.length)
+        return {
+          state: 'unavailable',
+          detail: 'GitHub is set up but didn’t answer just now.',
+        }
+      const total = pages.reduce((sum, page) => sum + page.rows.length, 0)
+      const more = pages.some((page) => page.more)
+      return ok({
+        summary: total
+          ? `${more ? 'At least ' : ''}${plural(total, `open ${noun}`)} in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`
+          : `No open ${noun}s in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`,
+        lines: [
+          ...pages.flatMap((page) =>
+            page.rows
+              .slice(0, Math.max(2, Math.floor(LINES / pages.length)))
+              .map(
+                (row) =>
+                  `${page.repo.split('/')[1]} #${row.number}: ${row.title.slice(0, 140)}`,
+              ),
+          ),
+          ...(pages.length < Math.min(repos.length, 4)
+            ? ['One repository didn’t answer, so this list is incomplete.']
+            : []),
+        ],
+        links: pages.map((page) => ({
+          label: `${page.repo.split('/')[1]} on GitHub`,
+          url: `https://github.com/${page.repo}/${kind}`,
+        })),
+      })
+    },
+  }
+}
+
+async function inbox(
+  _arg: string | null,
+  caller: SerendipityToolCaller,
+): Promise<SerendipityToolOutcome> {
+  const where = {
+    userId: caller.userId,
+    type: { in: ['ADMIN' as const, 'SYSTEM' as const] },
+    isRead: false,
+  }
+  const [count, rows] = await Promise.all([
+    prisma.notification.count({ where }),
+    prisma.notification.findMany({
+      where,
+      orderBy: { id: 'desc' },
+      take: LINES,
+      select: { title: true },
+    }),
+  ])
+  return ok({
+    summary: count
+      ? `${plural(count, 'unread notice')} in your Kind Robots inbox.`
+      : 'Your Kind Robots inbox has nothing unread.',
+    lines: rows.map(({ title }) => title.slice(0, 160)),
+  })
+}
+
+const PROJECTS_MS = 60_000
+let projects: {
+  at: number
+  value: ReturnType<typeof readLiveProjects>
+} | null = null
+
+async function readLiveProjects() {
+  const stored = await readConductorProjection()
+  if (!stored) return []
+  return commandCenterProjects(
+    buildConductorData(stored.snapshot, new Map(), stored.syncedAt).projects,
+  )
+}
+
+/** The active projects, kept for a minute: reading every roadmap takes long
+ * enough to notice when several notes are sorted at once. */
+export function liveConductorProjects() {
+  if (!projects || Date.now() - projects.at > PROJECTS_MS) {
+    const value = readLiveProjects()
+    projects = { at: Date.now(), value }
+    value.catch(() => {
+      projects = null
+    })
+  }
+  return projects.value
+}
+
+async function projectStatus(
+  arg: string | null,
+): Promise<SerendipityToolOutcome> {
+  const active = await liveConductorProjects()
+  if (!active.length)
+    return {
+      state: 'unavailable',
+      detail: 'The project list hasn’t synced from Conductor yet.',
+    }
+  const slug = arg
+    ?.toLowerCase()
+    .trim()
+    .replace(/[\s_]+/g, '-')
+  const found = active.filter(
+    (project) =>
+      !slug ||
+      project.slug === slug ||
+      project.name.toLowerCase() === arg?.toLowerCase().trim(),
+  )
+  if (!found.length)
+    return {
+      state: 'forbidden',
+      detail: 'I couldn’t match that to one of your active projects.',
+    }
+  const count = (tasks: { status: string }[], status: string) =>
+    tasks.filter((task) => task.status === status).length
+  const only = found.length === 1 ? found[0]! : null
+  const label = (project: { slug: string; name: string }) =>
+    project.name === project.slug
+      ? project.slug
+          .replace(/-/g, ' ')
+          .replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+      : project.name
+  return ok({
+    summary: only
+      ? `${label(only)} has ${plural(count(only.tasks, 'ready'), 'task')} ready, ${count(only.tasks, 'claimed')} being worked on and ${count(only.tasks, 'review')} in review.`
+      : `${plural(found.length, 'active project')} in Conductor.`,
+    lines: only
+      ? only.tasks
+          .filter((task) =>
+            ['claimed', 'review', 'ready'].includes(task.status),
+          )
+          .sort(
+            (a, b) =>
+              Number(a.status === 'ready') - Number(b.status === 'ready'),
+          )
+          .slice(0, LINES)
+          .map((task) => `${task.title} (${task.status})`)
+      : found
+          .map((project) => ({
+            name: label(project),
+            busy:
+              count(project.tasks, 'claimed') + count(project.tasks, 'review'),
+          }))
+          .filter(({ busy }) => busy)
+          .slice(0, LINES)
+          .map(({ name, busy }) => `${name}: ${busy} in progress`),
+    links: [
+      {
+        label: 'Open Conductor',
+        url: only ? `/conductor?project=${only.slug}` : '/conductor',
+      },
+    ],
+  })
+}
+
+function todoTool(category: 'AGENT' | 'HONEYDO'): Tool {
+  const agent = category === 'AGENT'
+  return {
+    name: agent ? 'agent_work_orders' : 'my_tasks',
+    use: agent
+      ? 'list the work already handed to agents.'
+      : 'list what is on the person’s own to-do list.',
+    adminOnly: false,
+    run: async (_arg, caller) => {
+      const where = { userId: caller.userId, status: 'OPEN' as const, category }
+      const [count, rows] = await Promise.all([
+        prisma.todo.count({ where }),
+        prisma.todo.findMany({
+          where,
+          orderBy: { id: 'desc' },
+          take: LINES,
+          select: { title: true },
+        }),
+      ])
+      return ok({
+        summary: agent
+          ? `${plural(count, 'open work order')} with agents.`
+          : `${plural(count, 'open task')} on your own list.`,
+        lines: rows.map(({ title }) => title.slice(0, 160)),
+      })
+    },
+  }
+}
+
+async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
+  const terms = parseNewsResearchQuery(arg)
+  if (!terms)
+    return {
+      state: 'forbidden',
+      detail: 'I need a short topic to search the news for.',
+    }
+  const found = searchCachedNews(
+    readCachedNewsResearchSources(),
+    terms,
+    Date.now(),
+  )
+  if (found.status === 'empty-cache')
+    return {
+      state: 'unavailable',
+      detail:
+        'No news has been collected on this server in the last day, so there was nothing to search.',
+    }
+  return ok({
+    summary: found.items.length
+      ? `${plural(found.items.length, 'collected story', 'collected stories')} about “${arg}”.`
+      : `None of the news collected here mentions “${arg}”.`,
+    lines: found.items
+      .slice(0, 5)
+      .map((item) => `${item.title} (${item.source})`),
+    links: found.items
+      .slice(0, 5)
+      .map((item) => ({ label: item.title.slice(0, 80), url: item.url })),
+  })
+}
+
+const TOOLS: readonly Tool[] = [
+  {
+    name: 'art_queue',
+    use: 'check whether ArtQueue, the picture generator, is stuck, failing or busy.',
+    adminOnly: true,
+    run: artQueue,
+  },
+  {
+    name: 'home_computer',
+    use: 'check whether the home computer (Ferngrotto) and its chat model are working.',
+    adminOnly: true,
+    run: homeComputer,
+  },
+  arrTool('sonarr', 'Sonarr', 'TV show'),
+  arrTool('radarr', 'Radarr', 'film'),
+  {
+    name: 'kapowarr_queue',
+    use: 'see comic downloads in Kapowarr.',
+    change: 'media_control',
+    adminOnly: true,
+    run: kapowarr,
+  },
+  {
+    name: 'plex_sessions',
+    use: 'see how many people are watching Plex now.',
+    change: 'media_control',
+    adminOnly: true,
+    run: plex,
+  },
+  githubTool('pulls'),
+  githubTool('issues'),
+  {
+    name: 'inbox',
+    use: 'list unread notices from the Kind Robots site.',
+    adminOnly: true,
+    run: inbox,
+  },
+  {
+    name: 'project_status',
+    use: 'answer a question about how a software project is going.',
+    arg: 'the project name, only if the note names one',
+    adminOnly: true,
+    names: async () => (await liveConductorProjects()).map(({ slug }) => slug),
+    run: projectStatus,
+  },
+  todoTool('AGENT'),
+  todoTool('HONEYDO'),
+  {
+    name: 'news_search',
+    use: 'search collected news stories. Only for notes that ask about news.',
+    arg: 'one to four topic words',
+    adminOnly: false,
+    run: newsSearch,
+  },
+]
+
+/** What this caller may use, as the planner sees it. */
+export function serendipityToolOffers(
+  caller: SerendipityToolCaller,
+): NoteToolOffer[] {
+  return TOOLS.filter((tool) => caller.isAdmin || !tool.adminOnly).map(
+    ({ name, use, arg, change }) => ({
+      name,
+      use,
+      ...(arg ? { arg } : {}),
+      ...(change ? { change } : {}),
+    }),
+  )
+}
+
+/** Runs one read-only tool for the account it acts for. Never throws. */
+export async function runSerendipityTool(
+  name: string,
+  arg: string | null,
+  caller: SerendipityToolCaller,
+  note = '',
+): Promise<SerendipityToolOutcome> {
+  const tool = TOOLS.find((entry) => entry.name === name)
+  if (!tool)
+    return { state: 'forbidden', detail: 'That tool no longer exists.' }
+  if (tool.adminOnly && !caller.isAdmin)
+    return {
+      state: 'forbidden',
+      detail: 'Only an administrator account can use this.',
+    }
+  try {
+    const names = await tool.names?.()
+    return await tool.run(
+      names
+        ? (namedInNote(arg ?? '', names) ?? namedInNote(note, names) ?? arg)
+        : arg,
+      caller,
+    )
+  } catch {
+    return {
+      state: 'unavailable',
+      detail: 'The check didn’t finish. It will be tried again.',
+    }
+  }
+}

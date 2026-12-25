@@ -27,10 +27,14 @@ const EXTENSION_TYPES: Record<string, string> = {
  */
 export async function readArtImageBytes(
   artImageId: number | null | undefined,
+  published?: { approvedStill: true; maxBytes: number },
 ): Promise<ArtImageBytes | null> {
   if (!artImageId) return null
   const image = await prisma.artImage.findUnique({
-    where: { id: artImageId },
+    where: {
+      id: artImageId,
+      ...(published ? { isActive: true, isMature: false } : {}),
+    },
     select: { imageData: true, imagePath: true, fileType: true },
   })
   if (!image) return null
@@ -41,6 +45,8 @@ export async function readArtImageBytes(
     const comma = raw.indexOf(',')
     const base64 =
       raw.startsWith('data:') && comma >= 0 ? raw.slice(comma + 1) : raw
+    if (published && base64.length > Math.ceil(published.maxBytes / 3) * 4)
+      return null
     return { base64, fileType: storedType === 'jpg' ? 'jpeg' : storedType }
   }
 
@@ -50,12 +56,40 @@ export async function readArtImageBytes(
   const absolute = path.resolve(root, served.slice('/images/'.length))
   if (absolute !== root && !absolute.startsWith(root + path.sep)) return null
   try {
-    const bytes = await fs.readFile(absolute)
+    const bytes = published
+      ? await readBoundedPublishedImage(root, absolute, published.maxBytes)
+      : await fs.readFile(absolute)
+    if (!bytes) return null
     const fileType =
       EXTENSION_TYPES[path.extname(absolute).toLowerCase()] ?? storedType
     return { base64: bytes.toString('base64'), fileType }
   } catch {
     return null
+  }
+}
+
+async function readBoundedPublishedImage(
+  root: string,
+  candidate: string,
+  maxBytes: number,
+): Promise<Buffer | null> {
+  const canonicalRoot = await fs.realpath(root)
+  const canonicalFile = await fs.realpath(candidate)
+  if (
+    !canonicalFile.startsWith(canonicalRoot + path.sep) ||
+    !['.png', '.jpg', '.jpeg', '.webp'].includes(
+      path.extname(canonicalFile).toLowerCase(),
+    )
+  )
+    return null
+  const input = await fs.open(canonicalFile, 'r')
+  try {
+    const stat = await input.stat()
+    if (!stat.isFile() || stat.size <= 0 || stat.size > maxBytes) return null
+    const bytes = await input.readFile()
+    return bytes.length <= maxBytes ? bytes : null
+  } finally {
+    await input.close()
   }
 }
 

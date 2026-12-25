@@ -89,6 +89,7 @@
               v-if="exterior.panels.left"
               :src="exterior.panels.left"
               alt=""
+              @error="exterior.unavailable('left')"
             />
           </div>
           <div
@@ -99,6 +100,7 @@
               v-if="exterior.panels.right"
               :src="exterior.panels.right"
               alt=""
+              @error="exterior.unavailable('right')"
             />
           </div>
         </template>
@@ -1300,8 +1302,8 @@ const showExterior = computed(
   () => !locked.value && !fullscreen.value && !sidePanel.value,
 )
 watch(
-  () => [props.slug, userStore.token, showExterior.value] as const,
-  ([slug, , visible]) => {
+  () => [props.slug, showExterior.value] as const,
+  ([slug, visible]) => {
     if (visible) void exterior.load(slug)
     else exterior.clear()
   },

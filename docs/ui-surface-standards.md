@@ -114,17 +114,18 @@ belong in details panels or the tutorial sidebar.
 > interface." Then: "We are designing after a AAA console experience, that shouldn't skip the os
 > substitute, but ideally, this all flows." And: "Great, now incorporate that site wide."
 
-`workspace-header` is the OS layer of every page: one glass system bar (`.kr-system-bar`, sans chrome,
-lit along its lower edge in the theme's primary) that carries home, navigation pickers and the utility
-icons. Pages do not add a second persistent header above their stage.
+`workspace-header` is the OS layer of every page. It reserves flow for its
+controls without painting a full-width surface: Home and workspace navigation
+sit on the left, tools on the right, with small local scrims over the artwork or
+utility page background. No page adds a second persistent header above its stage.
 
 - A page's own title/wordmark, view tabs and HUD chips go inside `<header-page-bar>`
   (`components/navigation/header-page-bar.vue`). Below `2xl` they form a second row inside the same
-  header card, under the icons; from `2xl` they sit inline in the single header row. The slot is an
+  shared header, under the icons; from `2xl` they sit inline in the single header row. The slot is an
   `@container`, so the page's scoped styles respond to the bar's width.
 - Keep it to one compact row. Overlines, "working title" labels and caveats go in a tooltip or the
   tutorial sidebar; tabs scroll horizontally on narrow widths.
-- A game with a scoped daisyUI theme passes `console-theme="<theme>"`: the whole shell (header, pickers,
+- A game with a scoped daisyUI theme passes `console-theme="<theme>"`: the whole shell (header controls, pickers,
   menus, gutters) takes the game's palette while the page is mounted and reverts on unmount. Nothing in
   the OS layer is hidden; only its skin changes.
 - Panel headings, modal headers and in-stage overlays are content, not chrome, and stay in the page.

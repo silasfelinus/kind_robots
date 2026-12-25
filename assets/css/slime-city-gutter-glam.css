@@ -1,14 +1,5 @@
 /* Slime City only: a shared printed-comic visual language.
    Preserve board geometry, faction colors, disabled states and hit targets. */
-[data-theme='slime-city'] .kr-system-bar {
-  background: #170f1e;
-  border-color: #ff299e;
-  border-radius: 0.2rem;
-  box-shadow:
-    0 3px 0 #ff299e,
-    0 5px 0 #150c1b;
-}
-
 .sc-header .sc-tabs {
   background: #170f1e;
   border: 0;

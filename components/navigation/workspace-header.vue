@@ -1,46 +1,49 @@
 <template>
   <header
     role="banner"
-    class="kr-system-bar relative z-30 mb-2 shrink-0 overflow-visible rounded-2xl border border-(--kr-surface-border) bg-(--kr-surface-raised) shadow-sm backdrop-blur"
+    class="kr-system-bar relative z-30 mb-2 shrink-0 overflow-visible"
   >
     <fx-region region="header" />
 
-    <div
-      class="flex min-h-12 min-w-0 flex-wrap items-center gap-1.5 px-1.5 py-1.5 sm:gap-2 sm:px-2 xl:min-h-16 xl:gap-3 xl:px-3"
-    >
-      <button
-        v-if="navStore.pageExitLabel"
-        type="button"
-        class="kr-header-glyph"
-        :aria-label="navStore.pageExitLabel"
-        :title="navStore.pageExitLabel"
-        data-testid="header-page-exit"
-        @click="navStore.leavePage()"
+    <div class="kr-header-controls">
+      <nav
+        v-if="!slimeCityStandalone || navStore.pageExitLabel || pageHome"
+        class="kr-header-nav kr-header-scrim"
+        aria-label="Workspace navigation"
       >
-        <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
-      </button>
-      <button
-        v-else-if="pageHome"
-        type="button"
-        class="kr-header-glyph"
-        :aria-label="pageHome.label"
-        :title="pageHome.label"
-        @click="pageHome.open()"
-      >
-        <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
-      </button>
-      <NuxtLink
-        v-else-if="!slimeCityStandalone"
-        to="/"
-        class="kr-header-glyph"
-        :class="{ 'is-current': route.path === '/' }"
-        :aria-current="route.path === '/' ? 'page' : undefined"
-        aria-label="Home"
-        title="Home"
-      >
-        <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
-      </NuxtLink>
-      <!--
+        <button
+          v-if="navStore.pageExitLabel"
+          type="button"
+          class="kr-header-glyph"
+          :aria-label="navStore.pageExitLabel"
+          :title="navStore.pageExitLabel"
+          data-testid="header-page-exit"
+          @click="navStore.leavePage()"
+        >
+          <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
+        </button>
+        <button
+          v-else-if="pageHome"
+          type="button"
+          class="kr-header-glyph"
+          :aria-label="pageHome.label"
+          :title="pageHome.label"
+          @click="pageHome.open()"
+        >
+          <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+        </button>
+        <NuxtLink
+          v-else-if="!slimeCityStandalone"
+          to="/"
+          class="kr-header-glyph"
+          :class="{ 'is-current': route.path === '/' }"
+          :aria-current="route.path === '/' ? 'page' : undefined"
+          aria-label="Home"
+          title="Home"
+        >
+          <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+        </NuxtLink>
+        <!--
         KEPT, though Silas's list of four does not mention it, because it only
         appears when there is somewhere to go back TO (navStore.canGoBack) and
         dropping it would remove in-app history with no replacement on a
@@ -48,38 +51,39 @@
         this row is for, rather than one of the utility icons that moved into
         the hub. Easy to remove if it is not wanted -- it is this one element.
       -->
-      <button
-        v-if="showBackButton && !slimeCityStandalone && !navStore.pageExitLabel"
-        type="button"
-        class="kr-header-glyph"
-        aria-label="Go back"
-        title="Go back"
-        @click="goBack"
-      >
-        <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
-      </button>
+        <button
+          v-if="
+            showBackButton && !slimeCityStandalone && !navStore.pageExitLabel
+          "
+          type="button"
+          class="kr-header-glyph"
+          aria-label="Go back"
+          title="Go back"
+          @click="goBack"
+        >
+          <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
+        </button>
 
-      <!-- Silas, 2026-12-07 PT: a page with title art shows it bare, as "a real
+        <!-- Silas, 2026-12-07 PT: a page with title art shows it bare, as "a real
            title bar that can be clicked on to see the nav choices". -->
-      <div
-        v-if="!slimeCityStandalone"
-        class="flex h-10 min-h-10 min-w-0 flex-1 items-stretch sm:h-11 sm:min-h-11 xl:h-14 xl:min-h-14 xl:max-w-[min(27rem,35vw)] xl:flex-none"
-        :class="
-          headerTitleArt
-            ? 'kr-header-title-art'
-            : 'rounded-xl border border-base-300 bg-base-100 shadow-sm'
-        "
-      >
-        <channel-select
-          seamless
-          unified-mobile
-          class="nav-launcher-phone min-w-0 flex-1 sm:hidden"
-        />
-        <channel-select
-          seamless
-          class="nav-launcher-desktop hidden min-w-0 sm:block"
-        />
-      </div>
+        <div
+          v-if="!slimeCityStandalone"
+          class="kr-header-picker flex min-w-0 flex-1 items-stretch"
+          :class="
+            headerTitleArt ? 'kr-header-title-art' : 'kr-header-title-text'
+          "
+        >
+          <channel-select
+            seamless
+            unified-mobile
+            class="nav-launcher-phone min-w-0 flex-1 sm:hidden"
+          />
+          <channel-select
+            seamless
+            class="nav-launcher-desktop hidden min-w-0 flex-1 sm:block"
+          />
+        </div>
+      </nav>
 
       <!-- The page bar's teleport target must stay mounted even while hidden.
            Keep the HUD in its own row until 2xl, where there is room for
@@ -90,7 +94,7 @@
       <div
         v-show="hasPageBar"
         data-kr-page-row
-        class="order-last flex min-w-0 basis-full items-center border-t border-base-300 pt-1.5 2xl:contents"
+        class="order-last flex min-w-0 basis-full items-center 2xl:contents"
         :class="{ 'landscape:contents': navStore.pageBarInlineLandscape }"
       >
         <div
@@ -106,20 +110,19 @@
       >
         Slime City
       </NuxtLink>
-      <div class="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:ml-auto">
+      <div class="kr-header-tools kr-header-scrim">
         <div
           id="kr-header-page-tools"
-          class="flex shrink-0 items-center gap-1 sm:gap-1.5"
+          class="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden"
           data-testid="header-page-tools"
         />
-        <kind-radio-dial v-if="!slimeCityStandalone" />
+        <kind-radio-dial v-if="!slimeCityStandalone" class="kr-header-radio" />
         <account-hub
           class="header-account shrink-0"
           :slime-city-standalone="slimeCityStandalone"
         />
-      </div>
 
-      <!--
+        <!--
         ARTJOB QUEUE, ADMINS ONLY. Silas, 2026-09-08: "if the user is an admin
         (me) I want an artjob queue button as well, next to the others."
 
@@ -137,96 +140,95 @@
         Silas, 2026-10-06: badge it with pending + running + failed, and give it
         a process icon.
       -->
-      <NuxtLink
-        v-if="userStore.isAdmin && !slimeCityStandalone"
-        to="/artjob"
-        class="btn btn-ghost btn-sm min-w-8 shrink-0 rounded-xl border border-base-300 px-1 xl:h-12 xl:min-w-12"
-        :class="
-          artjobActive
-            ? 'border-primary bg-primary/15 text-primary'
-            : 'bg-base-100'
-        "
-        :aria-current="artjobActive ? 'page' : undefined"
-        :aria-label="artjobLabel"
-        :title="artjobLabel"
-      >
-        <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
-          <Icon
-            name="kind-icon:art-queue"
-            class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
-          />
-          <span
-            v-if="artJobStore.activeJobCount"
-            class="kr-badge-secondary-xs pointer-events-none z-10 col-start-1 row-start-1 -translate-y-1 self-start justify-self-end whitespace-nowrap tabular-nums"
-            aria-hidden="true"
-            data-testid="header-artjob-count"
-          >
-            {{ artjobBadge }}
-          </span>
-        </span>
-      </NuxtLink>
-
-      <SlimeCityQuickSettings v-if="slimeCitySettingsPage" header />
-      <div
-        v-if="gameShortcuts.length && !slimeCityStandalone"
-        class="flex max-w-[35vw] shrink-0 items-center gap-1 overflow-x-auto py-1"
-        aria-label="Pinned games"
-      >
         <NuxtLink
-          v-for="game in gameShortcuts"
-          :key="game.route"
-          :to="game.href"
-          class="btn btn-ghost btn-sm btn-square relative shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
-          :aria-label="game.label"
-          :title="game.label"
-          :data-testid="`header-game-${game.tabKey}`"
-          @click="openGameShortcut($event, game.route)"
+          v-if="userStore.isAdmin && !slimeCityStandalone"
+          to="/artjob"
+          class="btn btn-ghost kr-header-utility rounded-xl px-1"
+          :class="
+            artjobActive ? 'border-primary bg-primary/15 text-primary' : ''
+          "
+          :aria-current="artjobActive ? 'page' : undefined"
+          :aria-label="artjobLabel"
+          :title="artjobLabel"
         >
-          <img
-            v-if="chaosArt.source(game.route, 'icon')"
-            :src="chaosArt.source(game.route, 'icon')"
-            alt=""
-            class="kr-icon-5 rounded object-cover xl:size-6"
-            @error="chaosArt.fail"
-          />
-          <Icon v-else :name="game.icon" class="kr-icon-5 xl:size-6" />
-          <span
-            v-if="game.turns > 0"
-            class="kr-badge-secondary-xs absolute right-0 top-0 z-10 pointer-events-none whitespace-nowrap tabular-nums"
-            aria-hidden="true"
-            data-testid="header-slime-city-turns"
-          >
-            {{ game.turns > 99 ? '99+' : game.turns }}
+          <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
+            <Icon
+              name="kind-icon:art-queue"
+              class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
+            />
+            <span
+              v-if="artJobStore.activeJobCount"
+              class="kr-badge-secondary-xs pointer-events-none z-10 col-start-1 row-start-1 -translate-y-1 self-start justify-self-end whitespace-nowrap tabular-nums"
+              aria-hidden="true"
+              data-testid="header-artjob-count"
+            >
+              {{ artjobBadge }}
+            </span>
           </span>
         </NuxtLink>
-      </div>
 
-      <!-- Workspace help is a single permanent header utility, never a
+        <SlimeCityQuickSettings v-if="slimeCitySettingsPage" header />
+        <div
+          v-if="gameShortcuts.length && !slimeCityStandalone"
+          class="kr-header-pins flex shrink-0 items-center gap-1 overflow-x-auto"
+          aria-label="Pinned games"
+        >
+          <NuxtLink
+            v-for="game in gameShortcuts"
+            :key="game.route"
+            :to="game.href"
+            class="btn btn-ghost kr-header-utility relative rounded-xl"
+            :aria-label="game.label"
+            :title="game.label"
+            :data-testid="`header-game-${game.tabKey}`"
+            @click="openGameShortcut($event, game.route)"
+          >
+            <img
+              v-if="chaosArt.source(game.route, 'icon')"
+              :src="chaosArt.source(game.route, 'icon')"
+              alt=""
+              class="kr-icon-5 rounded object-cover xl:size-6"
+              @error="chaosArt.fail"
+            />
+            <Icon v-else :name="game.icon" class="kr-icon-5 xl:size-6" />
+            <span
+              v-if="game.turns > 0"
+              class="kr-badge-secondary-xs absolute right-0 top-0 z-10 pointer-events-none whitespace-nowrap tabular-nums"
+              aria-hidden="true"
+              data-testid="header-slime-city-turns"
+            >
+              {{ game.turns > 99 ? '99+' : game.turns }}
+            </span>
+          </NuxtLink>
+        </div>
+
+        <!-- Workspace help is a single permanent header utility, never a
            second page-caption row. -->
-      <button
-        type="button"
-        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
-        :class="[
-          workspaceSheetOpen
-            ? 'border-primary bg-primary/15 text-primary'
-            : tutorialUnseen
-              ? 'tutorial-unseen border-secondary bg-secondary/15 text-secondary'
-              : 'bg-base-100',
-        ]"
-        :aria-label="workspaceToggleLabel"
-        :title="workspaceToggleLabel"
-        :aria-expanded="workspaceSheetOpen"
-        @click="navStore.toggleWorkspaceSheet()"
-      >
-        <span class="indicator">
-          <Icon name="kind-icon:question" class="kr-icon-5 xl:size-6" />
-          <span
-            v-if="tutorialUnseen && !workspaceSheetOpen"
-            class="indicator-item h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-base-100"
-            aria-hidden="true"
-          />
-        </span>
-      </button>
+        <button
+          type="button"
+          class="btn btn-ghost kr-header-utility rounded-xl"
+          :class="[
+            workspaceSheetOpen
+              ? 'border-primary bg-primary/15 text-primary'
+              : tutorialUnseen
+                ? 'tutorial-unseen border-secondary bg-secondary/15 text-secondary'
+                : '',
+          ]"
+          :aria-label="workspaceToggleLabel"
+          :title="workspaceToggleLabel"
+          :aria-expanded="workspaceSheetOpen"
+          @click="navStore.toggleWorkspaceSheet()"
+        >
+          <span class="indicator">
+            <Icon name="kind-icon:question" class="kr-icon-5 xl:size-6" />
+            <span
+              v-if="tutorialUnseen && !workspaceSheetOpen"
+              class="indicator-item h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-base-100"
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 </template>
@@ -587,68 +589,82 @@ function goBack(): void {
 </script>
 
 <style scoped>
-/*
- * The avatar is the one control in this row with a fixed size to defend: it is
- * a circle, and a squashed circle reads as a rendering fault rather than a
- * tight layout. Everything else here either has its own intrinsic size (the
- * two square buttons) or is deliberately shrinkable (the channel/tab shell).
- *
- * This is all that survives of a stylesheet that used to run 300 lines. The
- * rest sized, hid and re-stacked a control strip that no longer exists — see
- * the note at the top of this file for what went and why.
- */
+/* The shared backdrop covers the viewport. Keep the chrome in flow (including
+   utility pages with no artwork) and shade only these two control clusters. */
+.kr-header-controls {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+}
+.kr-header-scrim {
+  border-radius: 1rem;
+  color: var(--color-base-content);
+  background: color-mix(in oklch, var(--color-base-100) 91%, transparent);
+}
+.kr-header-nav {
+  display: flex;
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: min(24rem, 100%);
+  align-items: stretch;
+  gap: 0.125rem;
+  padding-inline: 0.125rem;
+}
+.kr-header-picker {
+  min-height: 44px;
+}
+.kr-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline-start: auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.125rem;
+  padding-inline: 0.125rem;
+}
+.kr-header-pins {
+  max-width: min(9rem, 30vw);
+}
+.kr-header-glyph,
+.kr-header-utility,
+.header-account :deep(.account-hub-avatar),
+.kr-header-radio :deep(> button) {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
 .header-account :deep(.account-hub-avatar) {
-  width: 2.25rem;
-  min-width: 2.25rem;
-  height: 2.25rem;
-  min-height: 2.25rem;
-  aspect-ratio: 1 / 1;
-  border-radius: 9999px;
-  padding-left: 0;
-  padding-right: 0;
+  border: 0;
+  aspect-ratio: 1;
 }
-
-@media (min-width: 1280px) {
-  .header-account :deep(.account-hub-avatar) {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    height: 2.75rem;
-    min-height: 2.75rem;
-  }
+.kr-header-radio :deep(> button) {
+  border: 0;
+  background: transparent;
 }
-/* Home and back are bare glyphs (Silas, 2026-12-07 PT: "Home button on top
- * left corner, back if needed, should be icons, no background"). */
 .kr-header-glyph {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
   border-radius: 0.75rem;
-  color: color-mix(in oklab, var(--color-base-content) 82%, transparent);
-  transition:
-    color 0.15s,
-    transform 0.15s;
+  color: var(--color-base-content);
 }
 .kr-header-glyph:hover,
 .kr-header-glyph.is-current {
-  color: var(--color-primary);
+  background: color-mix(in oklch, var(--color-primary) 15%, transparent);
 }
-.kr-header-glyph:hover {
-  transform: translateY(-1px);
+.kr-header-controls :deep(:is(a, button):focus-visible) {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: -3px;
 }
-.kr-header-glyph:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-.kr-header-glyph :deep(svg) {
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
-}
-@media (min-width: 1280px) {
-  .kr-header-glyph {
-    width: 3rem;
-    height: 3rem;
+@media (max-width: 639px) {
+  .kr-header-nav {
+    max-width: none;
   }
 }
 .kr-header-title-art :deep(button) {

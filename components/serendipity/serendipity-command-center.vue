@@ -382,6 +382,7 @@ const props = defineProps<{
   threadOpening: boolean
   threadError: string
   isAdmin: boolean
+  editThreadId?: number | null
 }>()
 const emit = defineEmits<{
   'open-thread': [id: number]
@@ -490,6 +491,17 @@ function editThread(thread: ChatFriendThreadSummary) {
   editError.value = ''
   void nextTick(() => editTitleInput.value?.focus())
 }
+
+let handledEditThread: number | null = null
+watch(
+  () => [props.editThreadId, props.threads] as const,
+  ([id, threads]) => {
+    if (!id || handledEditThread === id) return
+    const thread = threads.find((item) => item.id === id)
+    if (thread) { handledEditThread = id; editThread(thread) }
+  },
+  { immediate: true },
+)
 
 async function saveThread() {
   const target = editing.value

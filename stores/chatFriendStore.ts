@@ -15,6 +15,7 @@ import { sameCommandCenterVisit } from '@/utils/serendipityCommandCenter'
 import { performFetch } from '@/stores/utils'
 import {
   CHAT_FRIEND_MAX_TEXT,
+  withPendingChatMessages,
   type ChatPartnerCard,
   type PartnerActivity,
 } from '@/utils/chatFriend'
@@ -45,6 +46,7 @@ export type ChatFriendMessage = {
   /** Set when a screenshot was sent along; loadPicture fetches it. */
   picture?: { isMature: boolean } | null
   pending?: boolean
+  sendReceipt?: string | null
 }
 
 type ChatThreadProject = { slug: string; title: string }
@@ -175,10 +177,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       )
     }),
   )
-  const activeMessages = computed(() => [
-    ...(active.value?.messages ?? []),
-    ...pendingTexts.value,
-  ])
+  const activeMessages = computed(() =>
+    withPendingChatMessages(active.value?.messages ?? [], pendingTexts.value),
+  )
   const activeExpression = computed(() => {
     const art = active.value?.expressionArt ?? {}
     const last = [...(active.value?.messages ?? [])]
@@ -360,7 +361,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         return
       }
       const shelf =
-        source === 'bot'
+        source === 'bot' || source === 'companion'
           ? 'bots'
           : source === 'narrator'
             ? 'narrators'
@@ -670,6 +671,42 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     await openThread(response.data.threadId)
   }
 
+  async function openCompanionThread(mode: ChatCompanionMode) {
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    if (!account || !allowed.value || loading.value) return false
+    const current = () =>
+      sameCommandCenterVisit(
+        account,
+        user.user?.id,
+        visit,
+        threadSessionGeneration,
+        allowed.value,
+      )
+    const companion = mode === 'mature' ? 'sabrina' : 'serendipity'
+    error.value = ''
+    const response = await performFetch<PartnerShelves>(
+      '/api/chat-threads/partners?' +
+        new URLSearchParams({ source: 'companion', mode, page: '1' }),
+      { cache: 'no-store' },
+    )
+    if (!current()) return false
+    const card = response.success
+      ? response.data?.bots.find((row) => row.companion === companion)
+      : null
+    if (!card) {
+      error.value =
+        response.message || 'That companion is not available in this account.'
+      return false
+    }
+    const earlier = sortedThreads.value.find(
+      (row) => row.partner.key === card.key,
+    )
+    if (earlier) await openThread(earlier.id)
+    else await openPartner(card)
+    return current() && active.value?.partner.key === card.key
+  }
+
   function closeThread() {
     partnerOpenGeneration++
     openGeneration++
@@ -682,7 +719,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   async function send(text: string) {
     const thread = active.value
     const content = text.trim()
-    if (!thread || !content || sending.value || !enabled.value) return false
+    if (!thread || !content || sending.value) return false
+    if (!enabled.value) {
+      error.value = 'Texting is paused. Your message was not sent.'
+      return false
+    }
     if (content.length > CHAT_FRIEND_MAX_TEXT) {
       error.value = 'Texts must be under 1,200 characters.'
       return false
@@ -698,6 +739,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       status: 'SENDING',
       error: null,
       pending: true,
+      sendReceipt: requestId,
     }
     pendingTexts.value = [...pendingTexts.value, placeholder]
     sending.value = true
@@ -713,18 +755,22 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         { method: 'POST', body },
         2,
       )
-      pendingTexts.value = pendingTexts.value.filter(
-        (row) => row !== placeholder,
-      )
       if (!response.success || !response.data) {
         error.value = response.message || 'The text did not send.'
         return false
       }
-      if (response.data.issue === 'no-model')
-        notice.value = 'No local text model is ready, so no reply is coming.'
+      const receipt = response.data
+      const open = active.value
+      if (!open || open.thread.id !== thread.thread.id) return true
+      if (!open.messages.some((row) => row.id === receipt.message.id))
+        open.messages.push({ ...receipt.message, sendReceipt: requestId })
+      if (receipt.issue === 'no-model')
+        notice.value =
+          'Message saved. No local text model is ready to reply yet.'
       await refreshActive()
       return true
     } finally {
+      pendingTexts.value = pendingTexts.value.filter((row) => row.sendReceipt !== requestId)
       sending.value = false
     }
   }
@@ -984,6 +1030,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     openThread,
     openPartner,
     createNamedThread,
+    openCompanionThread,
     updateThreadMetadata,
     closeThread,
     refreshActive,

@@ -6,7 +6,7 @@
 // Casanova also shows mature ones), and the rules for a fresh partner the
 // viewer designs, including the art request that draws its avatar.
 
-export const CHAT_PARTNER_SOURCES = ['character', 'bot', 'narrator'] as const
+export const CHAT_PARTNER_SOURCES = ['character', 'bot', 'narrator', 'companion'] as const
 export type ChatPartnerSource = (typeof CHAT_PARTNER_SOURCES)[number]
 
 export type ChatCompanionMode = 'standard' | 'mature'

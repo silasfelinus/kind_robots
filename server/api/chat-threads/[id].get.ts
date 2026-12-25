@@ -127,7 +127,12 @@ export default defineEventHandler(async (event) => {
         walkedIn,
         voiceSubject: crossover ? null : await partnerVoiceSubject(thread),
         expressionArt: await expressionArt(ref.kind, ref.id),
-        messages: messages.reverse().map(publicChatMessage),
+        messages: messages.reverse().map((row) => ({
+          ...publicChatMessage(row),
+          ...(row.sender === 'USER' && /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(row.clientId ?? '')
+            ? { sendReceipt: row.clientId }
+            : {}),
+        })),
         activity,
         awayLine,
         previewText,

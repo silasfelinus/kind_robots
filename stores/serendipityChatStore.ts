@@ -22,6 +22,15 @@ import {
   type ChatWait,
 } from '@/utils/serendipityChatReceipt'
 
+type EarlierQuickTurn = {
+  id: number
+  mode: SerendipityChatMode
+  createdAt: string
+  status: string
+  message: string
+  reply: string | null
+}
+
 type Models = Partial<Record<SerendipityChatMode, string | null>>
 type ChatRequest = {
   mode: SerendipityChatMode
@@ -48,6 +57,12 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
   )
   const mode = ref<SerendipityChatMode>('standard')
   const models = ref<Models>({})
+  const quickHistory = ref<EarlierQuickTurn[]>([])
+  const quickHistoryBefore = ref<number | null>(null)
+  const quickHistoryLoading = ref(false)
+  const quickHistoryError = ref('')
+  let historyGeneration = 0
+
   const activeModel = computed(() => models.value[mode.value] ?? null)
   const loading = ref(false)
   const busy = ref(false)
@@ -448,9 +463,74 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       'Unconfirmed request discarded locally; check the queue before repeating.'
   }
 
-  watch(() => [user.user?.id, allowed.value, canUseMature.value], clear, {
-    flush: 'sync',
-  })
+  function resetQuickHistory() {
+    historyGeneration++
+    quickHistory.value = []
+    quickHistoryBefore.value = null
+    quickHistoryLoading.value = false
+    quickHistoryError.value = ''
+  }
+
+  async function loadQuickHistory(reset = true) {
+    if (reset) resetQuickHistory()
+    const account = user.user?.id
+    const before = quickHistoryBefore.value
+    if (
+      !account ||
+      !allowed.value ||
+      quickHistoryLoading.value ||
+      (!reset && !before)
+    )
+      return
+    const generation = ++historyGeneration
+    const currentHistory = () =>
+      generation === historyGeneration &&
+      account === user.user?.id &&
+      allowed.value
+    quickHistoryLoading.value = true
+    quickHistoryError.value = ''
+    try {
+      const response = await performFetch<{
+        turns: EarlierQuickTurn[]
+        nextBefore: number | null
+      }>(
+        '/api/serendipity/chat/history' + (before ? '?before=' + before : ''),
+        { cache: 'no-store', redirect: 'error' },
+      )
+      if (!currentHistory()) return
+      if (!response.success || !Array.isArray(response.data?.turns)) {
+        quickHistoryError.value = 'Could not load earlier quick messages.'
+        return
+      }
+      const seen = new Set(quickHistory.value.map((turn) => turn.id))
+      quickHistory.value = [
+        ...quickHistory.value,
+        ...response.data.turns.filter(
+          (turn) =>
+            !seen.has(turn.id) &&
+            (turn.mode === 'standard' ||
+              (turn.mode === 'mature' && canUseMature.value)),
+        ),
+      ]
+      quickHistoryBefore.value = response.data.nextBefore
+    } catch {
+      if (currentHistory())
+        quickHistoryError.value = 'Could not load earlier quick messages.'
+    } finally {
+      if (currentHistory()) quickHistoryLoading.value = false
+    }
+  }
+
+  watch(
+    () => [user.user?.id, allowed.value, canUseMature.value],
+    () => {
+      clear()
+      resetQuickHistory()
+    },
+    {
+      flush: 'sync',
+    },
+  )
 
   return {
     mode,
@@ -478,5 +558,10 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
     stopFollowing,
     cancelAccepted,
     discardPending,
+    quickHistory,
+    quickHistoryBefore,
+    quickHistoryLoading,
+    quickHistoryError,
+    loadQuickHistory,
   }
 })

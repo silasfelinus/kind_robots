@@ -9,6 +9,7 @@
     <div
       v-else-if="activePage?.body && !redirectTarget"
       class="content-host flex h-full min-h-0 w-full flex-col overflow-y-auto overscroll-contain rounded-2xl"
+      :class="{ 'memory-dungeon-host': contentPath === '/play/memory' }"
       :style="
         contentPath === '/artjob' ||
         contentPath === '/admin/daily-dream-studio' ||
@@ -358,5 +359,13 @@ onMounted(() => {
 .content-host > :deep(:first-child) {
   flex: 1 1 0%;
   min-height: 0;
+}
+.memory-dungeon-host {
+  overflow: hidden;
+}
+.memory-dungeon-host > :deep(:first-child) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 </style>

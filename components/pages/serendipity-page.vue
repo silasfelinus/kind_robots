@@ -4,9 +4,15 @@
     class="sr-portal kr-surface relative flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-2xl bg-base-100"
     data-animation-surface
   >
-    <header-page-bar inline-landscape>
-      <h1 class="sr-only">{{ companionName }}</h1>
-      <details ref="moreTools" class="relative ml-auto">
+    <h1 class="sr-only">{{ companionName }}</h1>
+    <header-page-bar
+      v-if="activePanel !== 'chat' && activePanel !== 'settings'"
+      inline-landscape
+    >
+      <div ref="workspaceDock" class="ml-auto" />
+    </header-page-bar>
+    <Teleport v-if="workspaceDock" :to="workspaceDock">
+      <details ref="moreTools" class="relative">
         <summary class="sr-workspace btn btn-ghost list-none">
           Workspace <span aria-hidden="true">▾</span>
         </summary>
@@ -46,7 +52,7 @@
           </button>
         </div>
       </details>
-    </header-page-bar>
+    </Teleport>
     <div
       v-if="walkthrough.following"
       class="flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border border-info/40 bg-info/10 px-3 py-2"
@@ -93,6 +99,7 @@
         data-testid="serendipity-private-chat"
         :style="stageArtStyle"
       >
+        <div ref="workspaceDock" class="sr-workspace-on-art" />
         <section
           :key="(user.user?.id || 0) + ':' + companionName"
           class="serendipity-stage relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
@@ -180,12 +187,13 @@
               <template #thread-heading
                 ><details
                   ref="threadMenu"
-                  class="sr-thread-menu relative min-w-0 flex-1"
+                  class="sr-thread-menu min-w-0 flex-1"
                 >
                   <summary
-                    class="btn btn-ghost min-h-11 w-full min-w-0 justify-start truncate text-base"
+                    class="btn btn-ghost min-h-11 w-full min-w-0 justify-start gap-1 px-2 text-sm"
                   >
-                    <span class="truncate">{{
+                    <span class="shrink-0 sm:hidden">Threads</span>
+                    <span class="hidden min-w-0 truncate sm:inline">{{
                       friend.active?.thread.title ||
                       friend.active?.partner.name ||
                       'Conversations'
@@ -246,7 +254,7 @@
                   </div>
                 </details>
                 <button
-                  class="btn btn-ghost min-h-11 shrink-0"
+                  class="btn btn-ghost min-h-11 shrink-0 px-2"
                   type="button"
                   title="Start a new thread"
                   @click="newSavedConversation"
@@ -254,7 +262,7 @@
                   New thread
                 </button>
                 <button
-                  class="btn btn-ghost min-h-11 shrink-0"
+                  class="btn btn-ghost min-h-11 shrink-0 px-2"
                   type="button"
                   :title="
                     user.isAdmin
@@ -309,18 +317,17 @@
           class="serendipity-conversation flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
           aria-label="Private conversation"
         >
-          <div
-            class="relative z-10 flex min-w-0 shrink-0 items-center px-2 py-1"
-          >
+          <div class="relative z-10 flex min-w-0 shrink-0 items-center px-1">
             <details
               v-if="friend.allowed"
               ref="threadMenu"
-              class="sr-thread-menu relative min-w-0 flex-1"
+              class="sr-thread-menu min-w-0 flex-1"
             >
               <summary
-                class="btn btn-ghost min-h-11 w-full min-w-0 justify-start truncate text-base"
+                class="btn btn-ghost min-h-11 w-full min-w-0 justify-start gap-1 px-2 text-sm"
               >
-                <span class="truncate">{{
+                <span class="shrink-0 sm:hidden">Threads</span>
+                <span class="hidden min-w-0 truncate sm:inline">{{
                   friend.active?.thread.title ||
                   friend.active?.partner.name ||
                   'Conversations'
@@ -382,7 +389,7 @@
             </details>
             <button
               v-if="friend.allowed"
-              class="btn btn-ghost min-h-11 shrink-0"
+              class="btn btn-ghost min-h-11 shrink-0 px-2"
               type="button"
               title="Start a new thread"
               @click="newSavedConversation"
@@ -2809,6 +2816,7 @@ const adminPanels: readonly string[] = ['operations', 'costumes', 'ami']
 const activePanel = ref<(typeof panels)[number]['key']>(
   route.query.panel === 'ami' && user.isAdmin ? 'ami' : 'chat',
 )
+const workspaceDock = ref<HTMLElement | null>(null)
 const moreTools = ref<HTMLDetailsElement | null>(null)
 const visiblePanels = computed(() =>
   panels.filter(
@@ -3550,11 +3558,28 @@ onBeforeUnmount(() => {
   outline: 3px solid var(--color-primary);
   outline-offset: -4px;
 }
+.sr-workspace-on-art {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  z-index: 30;
+}
+.sr-workspace-on-art .sr-workspace {
+  border-color: var(--color-base-300);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}
+.sr-workspace-on-art .serendipity-tool-menu {
+  position: absolute;
+  inset: calc(100% + 0.25rem) 0 auto auto;
+  width: min(18rem, calc(100vw - 3rem));
+}
 .sr-thread-items {
   position: absolute;
   top: 100%;
   inset-inline-start: 0;
-  width: min(20rem, 100%);
+  width: min(22rem, 100%);
   max-height: min(50dvh, 20rem);
   overflow-y: auto;
   padding: 0.35rem;
@@ -3564,6 +3589,9 @@ onBeforeUnmount(() => {
   box-shadow: 0 0.65rem 1.5rem rgb(0 0 0 / 0.45);
 }
 .sr-thread-items .btn {
+  height: auto;
+  padding-block: 0.4rem;
+  overflow-wrap: anywhere;
   white-space: normal;
   text-align: start;
 }

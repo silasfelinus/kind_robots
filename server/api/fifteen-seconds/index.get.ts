@@ -8,10 +8,8 @@ import {
   filmSettings,
   runFilms,
 } from '@/server/utils/fifteenSecondsRunner'
-import {
-  FIFTEEN_SECONDS_BOARD,
-  FILM_OPEN_STATUSES,
-} from '@/utils/fifteenSeconds'
+import { openFilmIdeas } from '@/server/utils/forumBotFilms'
+import { FILM_OPEN_STATUSES } from '@/utils/fifteenSeconds'
 
 // The admin's film desk: limits, the film in the works, finished and stopped
 // films, and recent forum ideas that no film was made from yet.
@@ -20,7 +18,7 @@ export default defineEventHandler(async (event) => {
     const { user } = await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     await runFilms()
-    const [settings, room, films, posts] = await Promise.all([
+    const [settings, room, films, ideas, directors] = await Promise.all([
       filmSettings(user.id),
       filmRoom(user.id),
       prisma.fifteenSecondsFilm.findMany({
@@ -28,23 +26,18 @@ export default defineEventHandler(async (event) => {
         orderBy: { id: 'desc' },
         take: 40,
       }),
-      prisma.chat.findMany({
+      openFilmIdeas(new Date()),
+      prisma.forumBot.findMany({
         where: {
-          type: 'ToForum',
-          channel: FIFTEEN_SECONDS_BOARD,
-          isPublic: true,
+          userId: user.id,
+          kind: 'DIRECTOR',
           isActive: true,
-          isMature: false,
-          title: { not: null },
+          approvedAt: { not: null },
         },
-        orderBy: { id: 'desc' },
-        take: 30,
-        select: { id: true, title: true, content: true, sender: true },
+        orderBy: { id: 'asc' },
+        select: { id: true, name: true },
       }),
     ])
-    const used = new Set(
-      films.flatMap((film) => [film.ideaChatId, film.chatId]),
-    )
     const open = films.filter((film) =>
       (FILM_OPEN_STATUSES as readonly string[]).includes(film.status),
     )
@@ -55,15 +48,8 @@ export default defineEventHandler(async (event) => {
         room,
         open: open.map(adminFilmDto),
         films: films.filter((film) => !open.includes(film)).map(adminFilmDto),
-        ideas: posts
-          .filter((post) => !used.has(post.id))
-          .slice(0, 12)
-          .map((post) => ({
-            id: post.id,
-            title: post.title,
-            author: post.sender,
-            content: (post.content ?? '').slice(0, 400),
-          })),
+        ideas,
+        directors,
       },
       statusCode: 200,
     }

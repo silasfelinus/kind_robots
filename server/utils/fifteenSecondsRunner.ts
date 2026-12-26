@@ -48,7 +48,9 @@ import {
   newFilmDoc,
   parseFilmDoc,
   readFilmScript,
+  pickedFilmIdea,
   type FilmDoc,
+  type FilmIdea,
   type FilmLook,
   type FilmSettings,
   type FilmShot,
@@ -152,29 +154,36 @@ async function enqueueScript(
 
 export type NewFilm = {
   userId: number
-  idea: string
-  ideaChatId?: number | null
-  authorName?: string | null
+  /** One idea to film, or a few for the director to choose from. */
+  ideas: readonly FilmIdea[]
   director: FilmDirector
+  /** The forum bot's turn this film belongs to. */
+  botRunId?: number | null
 }
 
 export async function startFilm(input: NewFilm): Promise<{ id: number }> {
-  const problem = filmTextProblem(input.idea)
-  if (problem) throw new Error(`This idea can't be filmed. ${problem}`)
-  const doc = newFilmDoc(input.idea, input.director.look)
+  const { ideas, director } = input
+  if (!ideas.length) throw new Error('There is no idea to film.')
+  for (const { text } of ideas) {
+    const problem = filmTextProblem(text)
+    if (problem) throw new Error(`This idea can't be filmed. ${problem}`)
+  }
+  const doc = newFilmDoc(ideas, director.look, director.bio)
+  const only = ideas.length === 1 ? ideas[0]! : null
   const film = await prisma.fifteenSecondsFilm.create({
     data: {
       userId: input.userId,
       doc: JSON.stringify(doc),
-      directorId: input.director.id,
-      directorName: input.director.name.slice(0, 256),
-      ideaChatId: input.ideaChatId ?? null,
-      authorName: input.authorName?.slice(0, 256) ?? null,
+      directorId: director.id,
+      directorName: director.name.slice(0, 256),
+      ideaChatId: only?.chatId ?? null,
+      authorName: only?.author?.slice(0, 256) ?? null,
+      botRunId: input.botRunId ?? null,
     },
     select: { id: true, userId: true },
   })
   try {
-    const textJobId = await enqueueScript(film, doc, input.director, null)
+    const textJobId = await enqueueScript(film, doc, director, null)
     await prisma.fifteenSecondsFilm.update({
       where: { id: film.id },
       data: { textJobId },
@@ -265,15 +274,22 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
     const textJobId = await enqueueScript(
       film,
       next,
-      { name: film.directorName, bio: null },
+      { name: film.directorName, bio: doc.bio ?? null },
       verdict.reason,
     )
     await saveStep(film, next, { textJobId })
     return
   }
   const { script } = verdict
+  const picked = pickedFilmIdea(doc, script)
   await saveStep(film, applyFilmScript(doc, script), {
     status: 'STILLS',
+    ...(picked
+      ? {
+          ideaChatId: picked.chatId,
+          authorName: picked.author?.slice(0, 256) ?? null,
+        }
+      : {}),
     title: script.title,
     logline: script.logline || null,
   })

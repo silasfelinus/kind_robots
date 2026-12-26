@@ -10,7 +10,9 @@
 //      and votes, or sent on to be drawn (DRAWING);
 //   3. startPoolPictures: the most wanted idea in each forum is drawn, as
 //      often as that forum's daily allotment allows;
-//   4. finishForumBotPictures: a finished picture is published.
+//   4. finishForumBotPictures: a finished picture is published;
+//   5. finishFilms: so is a film (a director's turn starts one straight away,
+//      and the film maker writes, draws and joins it on its own).
 //
 // A bot only ever sees the forum its turn is in: what it reads, what it
 // remembers of itself and what it writes all carry that forum's slug, so
@@ -31,8 +33,16 @@ import {
 } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
 import { enqueueForumBotPicture } from './forumBotArt'
+import { openFilmIdeas, startDirectorFilm } from './forumBotFilms'
+import { filmRoom } from './fifteenSecondsRunner'
 import { deliverRainbowNotification } from './rainbowNotificationDelivery'
 import { effectiveShowMature } from './contentAccess'
+import {
+  FIFTEEN_SECONDS_BOARD,
+  FILM_OPEN_STATUSES,
+  filmPageUrl,
+  type FilmIdea,
+} from '~/utils/fifteenSeconds'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DEFAULT_MODEL,
@@ -67,6 +77,7 @@ import {
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 type ScheduleRow = Prisma.ForumBotScheduleGetPayload<Record<string, never>>
 type RunRow = Prisma.ForumBotRunGetPayload<Record<string, never>>
+type FilmRow = Prisma.FifteenSecondsFilmGetPayload<Record<string, never>>
 
 const DAY_MS = 86_400_000
 /** Turns waiting on the home model at once, over all bots. */
@@ -273,7 +284,8 @@ async function planTurn(input: {
   }
   const ideas =
     action === 'IDEAS' ? await openIdeas(room.slug, bot.id, now) : []
-  const ask = { form, count: schedule.count, ideas }
+  const pitch = room.slug === FIFTEEN_SECONDS_BOARD
+  const ask = { form, count: schedule.count, ideas, pitch }
   const reading = packRoomReading({
     posts,
     botId: bot.id,
@@ -318,6 +330,53 @@ async function openIdeas(
   })
   const done = new Set(voted.map((vote) => vote.ideaId))
   return ideas.filter((idea) => !done.has(idea.id)).slice(0, OPEN_IDEAS_SHOWN)
+}
+
+/** Why no film can start now, or the ideas to choose from. */
+async function filmOffer(
+  bot: BotRow,
+  now: Date,
+): Promise<{ ideas: FilmIdea[] } | { reason: string }> {
+  const reason = await filmRoom(bot.userId, now)
+  if (reason) return { reason }
+  const ideas = await openFilmIdeas(now)
+  return ideas.length
+    ? { ideas }
+    : { reason: 'There is no new idea in We Gave AI 15 Seconds to film yet.' }
+}
+
+async function startFilmTurn(input: {
+  bot: BotRow
+  owner: Owner
+  schedule: ScheduleRow
+  trigger: 'SLOT' | 'NOW'
+  slotAt: Date
+  ideas: FilmIdea[]
+}): Promise<RunRow> {
+  const { bot, schedule, trigger } = input
+  const run = await prisma.forumBotRun.create({
+    data: {
+      botId: bot.id,
+      room: schedule.room,
+      action: 'FILM',
+      trigger,
+      scheduleId: trigger === 'SLOT' ? schedule.id : null,
+      slotAt: input.slotAt,
+      outcome: 'DRAWING',
+    },
+  })
+  try {
+    await startDirectorFilm({
+      bot,
+      ownerIsAdmin: input.owner.isAdmin,
+      ideas: input.ideas,
+      botRunId: run.id,
+    })
+    return run
+  } catch (error) {
+    await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
+    throw error
+  }
 }
 
 /** Ask the home model for one turn. */
@@ -452,6 +511,9 @@ async function startTurns(now: Date): Promise<number> {
       },
     })
     if (busy) continue
+    // A director's turn waits for an idea, and for its place among the films.
+    const offer = schedule.action === 'FILM' ? await filmOffer(bot, now) : null
+    if (offer && 'reason' in offer) continue
     const slotAt = schedule.nextRunAt!
     const won = await prisma.forumBotSchedule.updateMany({
       where: { id: schedule.id, nextRunAt: slotAt },
@@ -480,6 +542,19 @@ async function startTurns(now: Date): Promise<number> {
       continue
     }
     try {
+      if (offer) {
+        const { ideas } = offer
+        await startFilmTurn({
+          bot,
+          owner,
+          schedule,
+          trigger: 'SLOT',
+          slotAt,
+          ideas,
+        })
+        started += 1
+        continue
+      }
       await startTurn({
         bot,
         room,
@@ -536,7 +611,21 @@ export async function runForumBotNow(
   }
   const spent = await spentToday(bot, schedule.action, now)
   if (spent) return { ok: false, reason: spent }
+  const offer = schedule.action === 'FILM' ? await filmOffer(bot, now) : null
+  if (offer && 'reason' in offer) return { ok: false, reason: offer.reason }
   try {
+    if (offer) {
+      const { ideas } = offer
+      const run = await startFilmTurn({
+        bot,
+        owner,
+        schedule,
+        trigger: 'NOW',
+        slotAt: now,
+        ideas,
+      })
+      return { ok: true, runId: run.id }
+    }
     const run = await startTurn({
       bot,
       room,
@@ -834,6 +923,8 @@ async function publish(input: {
   body: string
   thread: Target | null
   artJobId: number | null
+  /** A film's poster, already stored. */
+  poster?: number | null
   votes?: number
 }): Promise<number> {
   const { bot, owner, room, thread } = input
@@ -872,10 +963,12 @@ async function publish(input: {
   if (input.artJobId && !art?.artImageId) {
     throw new Error('The finished picture is gone.')
   }
+  const picture = art?.artImageId ?? input.poster
   const footer = forumBotFooter({
     name: bot.name,
     owner: owner.username,
     picture: Boolean(input.artJobId),
+    film: input.poster !== undefined,
     votes: input.votes,
   })
   const post = await prisma.$transaction(async (tx) => {
@@ -892,9 +985,7 @@ async function publish(input: {
         originId: thread?.threadId ?? null,
         previousEntryId: thread?.parentId ?? null,
         User: { connect: { id: bot.userId } },
-        ...(art?.artImageId
-          ? { ArtImage: { connect: { id: art.artImageId } } }
-          : {}),
+        ...(picture ? { ArtImage: { connect: { id: picture } } } : {}),
       },
       select: { id: true, createdAt: true },
     })
@@ -1047,7 +1138,11 @@ export async function finishForumBotPictures(
   try {
     if (await forumBotsPaused()) return 0
     const runs = await prisma.forumBotRun.findMany({
-      where: { outcome: 'DRAWING', ...(artJobId ? { artJobId } : {}) },
+      where: {
+        outcome: 'DRAWING',
+        action: { not: 'FILM' },
+        ...(artJobId ? { artJobId } : {}),
+      },
       orderBy: { id: 'asc' },
       take: 40,
     })
@@ -1123,15 +1218,133 @@ async function finishPicture(run: RunRow, drawn: boolean): Promise<boolean> {
   }
 }
 
+/** Directors' turns that ended, and finished films nobody posted yet. */
+async function finishFilms(now: Date): Promise<number> {
+  const runs = await prisma.forumBotRun.findMany({
+    where: { action: 'FILM', outcome: 'DRAWING' },
+    orderBy: { id: 'asc' },
+    take: 20,
+  })
+  for (const run of runs) {
+    const film = await prisma.fifteenSecondsFilm.findFirst({
+      where: { botRunId: run.id },
+      select: { status: true, error: true, isPublic: true, title: true },
+    })
+    if (!film) {
+      if (now.getTime() - run.createdAt.getTime() > 10 * 60_000) {
+        await settle(run, { outcome: 'FAILED', detail: 'Its film is gone.' })
+      }
+    } else if (film.status === 'DONE' && !film.isPublic) {
+      await settle(run, {
+        outcome: 'SKIPPED',
+        title: film.title,
+        detail: 'The film is finished and kept off the site.',
+      })
+    } else if (film.status === 'CANCELLED') {
+      await settle(run, { outcome: 'SKIPPED', detail: 'It was stopped.' })
+    } else if (film.status === 'FAILED') {
+      await settle(run, { outcome: 'FAILED', detail: reasonOf(film.error) })
+    } else if (
+      (FILM_OPEN_STATUSES as readonly string[]).includes(film.status) &&
+      film.title &&
+      film.title !== run.title
+    ) {
+      await settle(run, { title: film.title })
+    }
+  }
+
+  const films = await prisma.fifteenSecondsFilm.findMany({
+    where: {
+      status: 'DONE',
+      isPublic: true,
+      directorId: { not: null },
+      chatId: null,
+      posterArtImageId: { not: null },
+    },
+    orderBy: { id: 'asc' },
+    take: 5,
+  })
+  let posted = 0
+  for (const film of films) {
+    // 0 marks it as tried, so a film is never posted twice.
+    const won = await prisma.fifteenSecondsFilm.updateMany({
+      where: { id: film.id, chatId: null },
+      data: { chatId: 0 },
+    })
+    if (won.count !== 1) continue
+    const run = { id: film.botRunId ?? 0, outcome: 'DRAWING' }
+    try {
+      const postId = await postFilm(film)
+      await settle(
+        run,
+        postId
+          ? {
+              outcome: 'POSTED',
+              title: film.title,
+              postId,
+              threadId: postId,
+            }
+          : {
+              outcome: 'SKIPPED',
+              detail: 'Its director was switched off before the film was done.',
+            },
+      )
+      if (postId) posted += 1
+    } catch (error) {
+      await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
+    }
+  }
+  return posted
+}
+
+/** Show a director's film in the forum, with who had the idea. */
+async function postFilm(film: FilmRow): Promise<number | null> {
+  const bot = await prisma.forumBot.findUnique({
+    where: { id: film.directorId! },
+  })
+  const owner = bot && (await runnableOwner(bot, false))
+  const room = owner ? await workingRoom(FIFTEEN_SECONDS_BOARD, owner) : null
+  if (!bot || !owner || !room) return null
+  // The poster is shown like any picture a bot posts. The film itself stays
+  // behind its own address, where it can be hidden again.
+  await prisma.artImage.update({
+    where: { id: film.posterArtImageId! },
+    data: { isPublic: true },
+    select: { id: true },
+  })
+  const postId = await publish({
+    bot,
+    owner,
+    room,
+    title: film.title,
+    body: [
+      film.logline,
+      `${film.authorName ? `Idea by ${film.authorName}. ` : ''}Directed by ${bot.name}.`,
+      `Watch it: ${filmPageUrl(film.id)}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+    thread: null,
+    artJobId: null,
+    poster: film.posterArtImageId,
+  })
+  await prisma.fifteenSecondsFilm.update({
+    where: { id: film.id },
+    data: { chatId: postId },
+  })
+  return postId
+}
+
 /** Every step, never throwing: called from the workers' poll paths. */
 export async function runForumBots(now: Date = new Date()) {
   try {
     if (await forumBotsPaused()) return null
     const pictures = await finishForumBotPictures()
+    const films = await finishFilms(now)
     const wrote = await finishWriting(now)
     const started = await startTurns(now)
     const drawing = await startPoolPictures(now)
-    return { pictures, wrote, started, drawing }
+    return { pictures, films, wrote, started, drawing }
   } catch (error) {
     console.warn('[forum-bots] run failed:', reasonOf(error))
     return null

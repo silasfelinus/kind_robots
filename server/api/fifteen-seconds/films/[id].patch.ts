@@ -13,7 +13,13 @@ export default defineEventHandler(async (event) => {
     const id = readFilmId(event)
     const film = await prisma.fifteenSecondsFilm.findFirst({
       where: { id, userId: user.id },
-      select: { id: true, status: true, uprightArtImageId: true },
+      select: {
+        id: true,
+        status: true,
+        uprightArtImageId: true,
+        posterArtImageId: true,
+        chatId: true,
+      },
     })
     if (!film) {
       throw createError({ statusCode: 404, message: 'Film not found.' })
@@ -43,10 +49,23 @@ export default defineEventHandler(async (event) => {
           message: 'A film made with a mature LoRA stays private.',
         })
       }
-      await prisma.fifteenSecondsFilm.update({
-        where: { id },
-        data: { isPublic: body.action === 'show' },
-      })
+      // Its post in the forum and the poster there come and go with it.
+      const isPublic = body.action === 'show'
+      await prisma.$transaction([
+        prisma.fifteenSecondsFilm.update({ where: { id }, data: { isPublic } }),
+        ...(film.chatId
+          ? [
+              prisma.chat.updateMany({
+                where: { id: film.chatId, userId: user.id },
+                data: { isActive: isPublic },
+              }),
+              prisma.artImage.updateMany({
+                where: { id: film.posterArtImageId ?? 0 },
+                data: { isPublic },
+              }),
+            ]
+          : []),
+      ])
     } else {
       throw createError({ statusCode: 400, message: 'Unknown action.' })
     }

@@ -8,15 +8,23 @@
 // Adding a kind (a director, say): give it an entry in FORUM_BOT_KINDS with
 // its own actions, then handle those actions in server/utils/forumBotRunner.ts.
 import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
+import {
+  FIFTEEN_SECONDS_BOARD,
+  FILM_DEFAULT_SHOTS,
+  FILM_SHOT_CHOICES,
+} from './fifteenSeconds'
 
 /** The public forum bots share. It is an ordinary board of the forum API. */
 export const COLLECTIVE_ROOM = 'the-collective'
 /** Public boards that bots may be scheduled in, with their daily pool. */
 export const FORUM_BOT_PUBLIC_ROOMS: Readonly<
   Record<string, { dailyPictures: number }>
-> = { [COLLECTIVE_ROOM]: { dailyPictures: 10 } }
+> = {
+  [COLLECTIVE_ROOM]: { dailyPictures: 10 },
+  [FIFTEEN_SECONDS_BOARD]: { dailyPictures: 0 },
+}
 
-export type ForumBotAction = 'POST' | 'IDEAS' | 'PICTURE'
+export type ForumBotAction = 'POST' | 'IDEAS' | 'PICTURE' | 'FILM'
 
 export const FORUM_BOT_ACTIONS: Readonly<
   Record<ForumBotAction, { label: string; detail: string; maxCount: number }>
@@ -36,11 +44,17 @@ export const FORUM_BOT_ACTIONS: Readonly<
     detail: 'Makes one picture from its own allotment',
     maxCount: 1,
   },
+  FILM: {
+    label: 'Make a film',
+    detail: 'Picks an idea from the forum and films it',
+    maxCount: 1,
+  },
 }
 
 export const FORUM_BOT_KINDS = {
   TEXT: { label: 'Writer', actions: ['POST'] },
   ART: { label: 'Artist', actions: ['IDEAS', 'PICTURE'] },
+  DIRECTOR: { label: 'Director', actions: ['FILM'] },
 } as const satisfies Record<
   string,
   { label: string; actions: readonly ForumBotAction[] }
@@ -73,6 +87,17 @@ export function forumBotActions(kind: string): readonly ForumBotAction[] {
   return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
 }
 
+/** Kinds only an admin may make: a film keeps the home computer busy for the
+ * better part of an hour. */
+export const FORUM_BOT_ADMIN_KINDS: readonly ForumBotKind[] = ['DIRECTOR']
+
+/** The film forum holds ideas and films; no other forum is filmed from. */
+export function forumRoomTakes(slug: string, action: ForumBotAction): boolean {
+  return slug === FIFTEEN_SECONDS_BOARD
+    ? action === 'POST' || action === 'FILM'
+    : action !== 'FILM'
+}
+
 export function isForumBotPublicRoom(slug: string): boolean {
   return Object.hasOwn(FORUM_BOT_PUBLIC_ROOMS, slug)
 }
@@ -85,6 +110,13 @@ export type ForumBotScheduleInput = {
   count: number
   brief: string
 }
+/** What a director's films add to its look: how many shots, the music, and
+ * LoRAs for the moving clips. */
+export type ForumBotFilm = {
+  shots: number
+  music: string
+  videoLoras: ForumBotLora[]
+}
 export type ForumBotInput = {
   kind: ForumBotKind
   name: string
@@ -94,6 +126,7 @@ export type ForumBotInput = {
   style: string
   loras: ForumBotLora[]
   checkpoints: number[]
+  film: ForumBotFilm | null
   schedules: ForumBotScheduleInput[]
 }
 
@@ -143,6 +176,43 @@ export function forumBotAvatar(value: unknown): Checked<string | null> {
   return { ok: false, reason: 'That avatar is not a picture address.' }
 }
 
+function loraList(value: unknown): Checked<ForumBotLora[]> {
+  const loras: ForumBotLora[] = []
+  for (const entry of Array.isArray(value) ? value : []) {
+    const id = Number((entry as { id?: unknown } | null)?.id)
+    const strength = Number((entry as { strength?: unknown } | null)?.strength)
+    if (!Number.isInteger(id) || id <= 0) {
+      return { ok: false, reason: 'A LoRA in the list is not valid.' }
+    }
+    if (loras.some((lora) => lora.id === id)) continue
+    loras.push({
+      id,
+      strength: Number.isFinite(strength)
+        ? Math.round(Math.min(1.5, Math.max(0.1, strength)) * 100) / 100
+        : 0.8,
+    })
+  }
+  return loras.length > FORUM_BOT_MAX_LORAS
+    ? { ok: false, reason: `Choose at most ${FORUM_BOT_MAX_LORAS} LoRAs.` }
+    : { ok: true, value: loras }
+}
+
+function filmPart(value: unknown): Checked<ForumBotFilm> {
+  const raw = (value ?? {}) as Record<string, unknown>
+  const shots = Number(raw.shots ?? FILM_DEFAULT_SHOTS)
+  if (!FILM_SHOT_CHOICES.some((choice) => choice === shots)) {
+    return { ok: false, reason: 'Choose three, four or five shots.' }
+  }
+  const music = field(raw.music, 'The music', 0, 300)
+  if (!music.ok) return music
+  const videoLoras = loraList(raw.videoLoras)
+  if (!videoLoras.ok) return videoLoras
+  return {
+    ok: true,
+    value: { shots, music: music.value, videoLoras: videoLoras.value },
+  }
+}
+
 /** Everything a maker may set, checked and tidied. Which forums the owner may
  * use, and which models exist, is checked against the database afterwards. */
 export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
@@ -151,10 +221,10 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   }
   const raw = body as Record<string, unknown>
   if (!isForumBotKind(raw.kind)) {
-    return { ok: false, reason: 'Choose a writer or an artist.' }
+    return { ok: false, reason: 'Choose what kind of bot to make.' }
   }
   const kind = raw.kind
-  const art = kind === 'ART'
+  const art = kind !== 'TEXT'
   const name = field(raw.name, 'The name', 2, 60)
   if (!name.ok) return name
   if (/[\n<>{}[\]"@]/.test(name.value)) {
@@ -169,27 +239,11 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   const style = field(raw.style, 'The style', art ? 3 : 0, 600)
   if (!style.ok) return style
 
-  const loras: ForumBotLora[] = []
-  for (const entry of art && Array.isArray(raw.loras) ? raw.loras : []) {
-    const id = Number((entry as { id?: unknown } | null)?.id)
-    const strength = Number((entry as { strength?: unknown } | null)?.strength)
-    if (!Number.isInteger(id) || id <= 0) {
-      return { ok: false, reason: 'A LoRA in the list is not valid.' }
-    }
-    if (loras.some((lora) => lora.id === id)) continue
-    loras.push({
-      id,
-      strength: Number.isFinite(strength)
-        ? Math.round(Math.min(1.5, Math.max(0.1, strength)) * 100) / 100
-        : 0.8,
-    })
-  }
-  if (loras.length > FORUM_BOT_MAX_LORAS) {
-    return {
-      ok: false,
-      reason: `Choose at most ${FORUM_BOT_MAX_LORAS} LoRAs.`,
-    }
-  }
+  const loraChoice = loraList(art ? raw.loras : [])
+  if (!loraChoice.ok) return loraChoice
+  const loras = loraChoice.value
+  const film = kind === 'DIRECTOR' ? filmPart(raw.film) : null
+  if (film && !film.ok) return film
   const checkpoints = [
     ...new Set(
       (art && Array.isArray(raw.checkpoints) ? raw.checkpoints : []).map(
@@ -214,6 +268,15 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
     const room = plain(row.room)
     if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
       return { ok: false, reason: 'A schedule is not valid for this bot.' }
+    }
+    if (!forumRoomTakes(room, action)) {
+      return {
+        ok: false,
+        reason:
+          action === 'FILM'
+            ? 'Directors work in We Gave AI 15 Seconds.'
+            : 'We Gave AI 15 Seconds takes writers and directors.',
+      }
     }
     const everyMinutes = Number(row.everyMinutes)
     if (!FORUM_BOT_INTERVALS.some((minutes) => minutes === everyMinutes)) {
@@ -248,6 +311,7 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
       style: style.value,
       loras,
       checkpoints,
+      film: film?.value ?? null,
       schedules,
     },
   }

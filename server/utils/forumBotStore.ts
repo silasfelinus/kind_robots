@@ -11,6 +11,7 @@ import type { AuthGuardResult } from './authGuard'
 import { userIsAdmin } from './authUser'
 import { effectiveShowMature } from './contentAccess'
 import { forumArtModels } from './forumBotArt'
+import { forumBotFilmLooks } from './forumBotFilms'
 import { refuse } from './forumBotRoute'
 import {
   ownForumRooms,
@@ -19,6 +20,7 @@ import {
 } from './forumRooms'
 import { resolveRainbowAvatar } from './rainbowDirectory'
 import {
+  FORUM_BOT_ADMIN_KINDS,
   FORUM_BOT_MAX_PICTURES,
   FORUM_BOTS_PER_ADMIN,
   FORUM_BOTS_PER_PERSON,
@@ -26,6 +28,7 @@ import {
   parseForumBotInput,
   storedForumBotCheckpoints,
   storedForumBotLoras,
+  type ForumBotFilm,
   type ForumBotInput,
 } from '~/utils/forumBots'
 
@@ -69,6 +72,8 @@ export type ForumBotDetail = ForumBotCard & {
   avatarImage: string | null
   loras: Array<{ id: number; strength: number }>
   checkpoints: number[]
+  /** Set for a director. */
+  film: ForumBotFilm | null
   dailyPictures: number
   /** Pictures a day its own schedules ask for. */
   picturesAsked: number
@@ -86,7 +91,8 @@ export async function forumBotDetails(
   bots: readonly BotRow[],
   auth: AuthGuardResult | null,
 ): Promise<ForumBotDetail[]> {
-  const [rooms, schedules, owners] = await Promise.all([
+  const [films, rooms, schedules, owners] = await Promise.all([
+    forumBotFilmLooks(bots.map((bot) => bot.id)),
     visibleRooms(auth),
     prisma.forumBotSchedule.findMany({
       where: { botId: { in: bots.map((bot) => bot.id) } },
@@ -116,6 +122,7 @@ export async function forumBotDetails(
       approved: bot.approvedAt !== null,
       loras: storedForumBotLoras(bot.loras),
       checkpoints: storedForumBotCheckpoints(bot.checkpoints),
+      film: films.get(bot.id) ?? null,
       dailyPictures: bot.dailyPictures,
       picturesAsked: Math.round(forumBotPictureDemand(own)),
       schedules: own.flatMap((schedule) => {
@@ -177,11 +184,17 @@ async function checkModels(
   auth: AuthGuardResult,
   input: ForumBotInput,
 ): Promise<void> {
-  if (!input.loras.length && !input.checkpoints.length) return
+  const videoLoras = input.film?.videoLoras ?? []
+  if (!input.loras.length && !input.checkpoints.length && !videoLoras.length) {
+    return
+  }
   const models = await forumArtModels(artAccess(auth))
   const known = (list: Array<{ id: number }>, id: number) =>
     list.some((model) => model.id === id)
-  if (input.loras.some(({ id }) => !known(models.loras, id))) {
+  if (
+    input.loras.some(({ id }) => !known(models.loras, id)) ||
+    videoLoras.some(({ id }) => !known(models.videoLoras, id))
+  ) {
     refuse(400, 'One of those LoRAs can’t be used.')
   }
   if (input.checkpoints.some((id) => !known(models.checkpoints, id))) {
@@ -224,6 +237,9 @@ export async function saveForumBot(
   const input = parsed.value
   if (existing && existing.kind !== input.kind) {
     refuse(400, 'A writer can’t become an artist. Make a new bot instead.')
+  }
+  if (!userIsAdmin(auth.user) && FORUM_BOT_ADMIN_KINDS.includes(input.kind)) {
+    refuse(403, 'Only an admin can make a director for now.')
   }
   await checkRooms(auth, input)
   await checkModels(auth, input)
@@ -268,6 +284,18 @@ export async function saveForumBot(
           },
         })
     await saveSchedules(tx, bot, input, now)
+    if (input.film) {
+      const look = {
+        shots: input.film.shots,
+        music: input.film.music,
+        videoLoras: JSON.stringify(input.film.videoLoras),
+      }
+      await tx.forumBotFilmLook.upsert({
+        where: { botId: bot.id },
+        create: { botId: bot.id, ...look },
+        update: look,
+      })
+    }
     return bot
   })
 }

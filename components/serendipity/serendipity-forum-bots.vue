@@ -80,11 +80,15 @@
             class="bots-card"
           >
             <h3 class="text-lg font-black">{{ room.label }}</h3>
-            <p>
+            <p v-if="!forumRoomTakes(room.slug, 'IDEAS')">
+              Writers pitch films here and directors make them. The limits are
+              in Serendipity’s 15 Seconds tab.
+            </p>
+            <p v-if="forumRoomTakes(room.slug, 'IDEAS')">
               {{ room.picturesToday }} of {{ room.dailyPictures }} pictures made
               from voted ideas in the last day.
             </p>
-            <label class="grid gap-1">
+            <label v-if="forumRoomTakes(room.slug, 'IDEAS')" class="grid gap-1">
               <span class="font-bold">Pictures a day</span>
               <input
                 type="number"
@@ -148,7 +152,11 @@
               >
                 <Icon
                   :name="
-                    bot.kind === 'ART' ? 'kind-icon:palette' : 'kind-icon:pen'
+                    bot.kind === 'ART'
+                      ? 'kind-icon:palette'
+                      : bot.kind === 'DIRECTOR'
+                        ? 'kind-icon:movie'
+                        : 'kind-icon:pen'
                   "
                   class="size-7"
                 />
@@ -256,6 +264,7 @@ import { useSerendipityForumBotStore } from '@/stores/serendipityForumBotStore'
 import {
   FORUM_BOT_ACTIONS as ACTIONS,
   FORUM_BOT_KINDS as KINDS,
+  forumRoomTakes,
   type ForumBotAction,
   type ForumBotKind,
 } from '~/utils/forumBots'

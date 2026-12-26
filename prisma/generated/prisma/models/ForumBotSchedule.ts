@@ -15,8 +15,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model ForumBotSchedule
  * One thing a bot does in one forum, and how often. `action` is POST (write
- * or answer), IDEAS (suggest `count` pictures and vote) or PICTURE (make
- * one). `brief` is the owner's own instruction for this forum. `nextRunAt`
+ * or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
+ * FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
  * is the cursor, advanced by compare-and-set.
  */
 export type ForumBotScheduleModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotSchedulePayload>

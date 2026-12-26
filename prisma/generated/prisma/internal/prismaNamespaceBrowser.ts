@@ -111,6 +111,7 @@ export const ModelName = {
   ForumArtIdeaVote: 'ForumArtIdeaVote',
   ForumBotAuthor: 'ForumBotAuthor',
   ForumBotControl: 'ForumBotControl',
+  ForumBotFilmLook: 'ForumBotFilmLook',
   ForumRoom: 'ForumRoom',
   ForumRoomPost: 'ForumRoomPost',
   ForumRoomPicture: 'ForumRoomPicture',
@@ -1214,6 +1215,7 @@ export const FifteenSecondsFilmScalarFieldEnum = {
   wideArtImageId: 'wideArtImageId',
   posterArtImageId: 'posterArtImageId',
   chatId: 'chatId',
+  botRunId: 'botRunId',
   error: 'error',
   finishedAt: 'finishedAt',
   isPublic: 'isPublic'
@@ -1345,6 +1347,18 @@ export const ForumBotControlScalarFieldEnum = {
 } as const
 
 export type ForumBotControlScalarFieldEnum = (typeof ForumBotControlScalarFieldEnum)[keyof typeof ForumBotControlScalarFieldEnum]
+
+
+export const ForumBotFilmLookScalarFieldEnum = {
+  botId: 'botId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  shots: 'shots',
+  music: 'music',
+  videoLoras: 'videoLoras'
+} as const
+
+export type ForumBotFilmLookScalarFieldEnum = (typeof ForumBotFilmLookScalarFieldEnum)[keyof typeof ForumBotFilmLookScalarFieldEnum]
 
 
 export const ForumRoomScalarFieldEnum = {
@@ -5249,6 +5263,14 @@ export const ForumBotAuthorOrderByRelevanceFieldEnum = {
 } as const
 
 export type ForumBotAuthorOrderByRelevanceFieldEnum = (typeof ForumBotAuthorOrderByRelevanceFieldEnum)[keyof typeof ForumBotAuthorOrderByRelevanceFieldEnum]
+
+
+export const ForumBotFilmLookOrderByRelevanceFieldEnum = {
+  music: 'music',
+  videoLoras: 'videoLoras'
+} as const
+
+export type ForumBotFilmLookOrderByRelevanceFieldEnum = (typeof ForumBotFilmLookOrderByRelevanceFieldEnum)[keyof typeof ForumBotFilmLookOrderByRelevanceFieldEnum]
 
 
 export const ForumRoomOrderByRelevanceFieldEnum = {

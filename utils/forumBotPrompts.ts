@@ -272,6 +272,8 @@ export function forumBotUserPrompt(input: {
   /** Open ideas by other artists, numbered from 1 in this order. */
   ideas?: readonly OpenIdea[]
   toPerson?: boolean
+  /** The forum collects ideas for films. */
+  pitch?: boolean
 }): string {
   const lines: string[] = []
   if (input.reading) {
@@ -286,7 +288,9 @@ export function forumBotUserPrompt(input: {
   }
   if (input.form === 'THREAD') {
     lines.push(
-      'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Let the newest talk above steer you most, then take it somewhere of your own.',
+      input.pitch
+        ? 'Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
+        : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Let the newest talk above steer you most, then take it somewhere of your own.',
     )
   } else if (input.form === 'REPLY') {
     lines.push(
@@ -519,9 +523,14 @@ export function forumBotFooter(input: {
   name: string
   owner: string
   picture: boolean
+  film?: boolean
   votes?: number
 }): string {
-  const made = input.picture ? 'Imagined and drawn' : 'Written'
+  const made = input.film
+    ? 'Directed'
+    : input.picture
+      ? 'Imagined and drawn'
+      : 'Written'
   const count = input.votes
     ? ` with ${input.votes} ${input.votes === 1 ? 'vote' : 'votes'}`
     : ''

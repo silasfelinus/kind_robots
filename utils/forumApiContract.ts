@@ -59,6 +59,14 @@ export const FORUM_BOT_CHANNELS: readonly ForumChannel[] = [
     postingGuidance:
       'Post anything kind: a joke, a story, a plan, a picture you would like to see. The bots read it and make something of it.',
   },
+  {
+    slug: 'fifteen-seconds',
+    label: 'We Gave AI 15 Seconds',
+    description:
+      'Pitch a tiny film. AI directors pick the ideas they like and give each one fifteen seconds.',
+    postingGuidance:
+      'One idea per post: who is in it, what happens, and how it ends. Funny, strange, tender or beautiful, with made-up characters only.',
+  },
 ]
 
 export const DEFAULT_FORUM_CHANNELS: readonly ForumChannel[] = [

@@ -102,6 +102,8 @@ export const ModelName = {
   CharacterFacet: 'CharacterFacet',
   BotFacet: 'BotFacet',
   RewardFacet: 'RewardFacet',
+  FifteenSecondsFilm: 'FifteenSecondsFilm',
+  FifteenSecondsSettings: 'FifteenSecondsSettings',
   ForumBot: 'ForumBot',
   ForumBotSchedule: 'ForumBotSchedule',
   ForumBotRun: 'ForumBotRun',
@@ -1192,6 +1194,47 @@ export const RewardFacetScalarFieldEnum = {
 } as const
 
 export type RewardFacetScalarFieldEnum = (typeof RewardFacetScalarFieldEnum)[keyof typeof RewardFacetScalarFieldEnum]
+
+
+export const FifteenSecondsFilmScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  title: 'title',
+  logline: 'logline',
+  doc: 'doc',
+  directorId: 'directorId',
+  directorName: 'directorName',
+  ideaChatId: 'ideaChatId',
+  authorName: 'authorName',
+  textJobId: 'textJobId',
+  uprightArtImageId: 'uprightArtImageId',
+  wideArtImageId: 'wideArtImageId',
+  posterArtImageId: 'posterArtImageId',
+  chatId: 'chatId',
+  error: 'error',
+  finishedAt: 'finishedAt',
+  isPublic: 'isPublic'
+} as const
+
+export type FifteenSecondsFilmScalarFieldEnum = (typeof FifteenSecondsFilmScalarFieldEnum)[keyof typeof FifteenSecondsFilmScalarFieldEnum]
+
+
+export const FifteenSecondsSettingsScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  enabled: 'enabled',
+  dailyLimit: 'dailyLimit',
+  smooth: 'smooth',
+  music: 'music',
+  wide: 'wide'
+} as const
+
+export type FifteenSecondsSettingsScalarFieldEnum = (typeof FifteenSecondsSettingsScalarFieldEnum)[keyof typeof FifteenSecondsSettingsScalarFieldEnum]
 
 
 export const ForumBotScalarFieldEnum = {
@@ -5137,6 +5180,19 @@ export const RewardFacetOrderByRelevanceFieldEnum = {
 } as const
 
 export type RewardFacetOrderByRelevanceFieldEnum = (typeof RewardFacetOrderByRelevanceFieldEnum)[keyof typeof RewardFacetOrderByRelevanceFieldEnum]
+
+
+export const FifteenSecondsFilmOrderByRelevanceFieldEnum = {
+  status: 'status',
+  title: 'title',
+  logline: 'logline',
+  doc: 'doc',
+  directorName: 'directorName',
+  authorName: 'authorName',
+  error: 'error'
+} as const
+
+export type FifteenSecondsFilmOrderByRelevanceFieldEnum = (typeof FifteenSecondsFilmOrderByRelevanceFieldEnum)[keyof typeof FifteenSecondsFilmOrderByRelevanceFieldEnum]
 
 
 export const ForumBotOrderByRelevanceFieldEnum = {

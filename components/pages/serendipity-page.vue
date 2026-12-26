@@ -1697,6 +1697,9 @@
       <serendipity-ami-posts
         v-else-if="activePanel === 'ami' && user.isAdmin"
       />
+      <serendipity-fifteen-seconds
+        v-else-if="activePanel === 'films' && user.isAdmin"
+      />
       <serendipity-forum-bots
         v-else-if="activePanel === 'bots' && user.isAdmin"
       />
@@ -2809,11 +2812,18 @@ const panels = [
   { key: 'operations', label: 'Operations' },
   { key: 'costumes', label: 'Costume catalogue' },
   { key: 'ami', label: 'AMI posts' },
+  { key: 'films', label: '15 Seconds' },
   { key: 'bots', label: 'Forum bots' },
 ] as const
-const adminPanels: readonly string[] = ['operations', 'costumes', 'ami', 'bots']
+const adminPanels: readonly string[] = [
+  'operations',
+  'costumes',
+  'ami',
+  'films',
+  'bots',
+]
 /** Panels a link can open with ?panel=. */
-const linkedPanels: readonly string[] = ['ami', 'bots']
+const linkedPanels: readonly string[] = ['ami', 'films', 'bots']
 function linkedPanel() {
   const panel = panels.find((entry) => entry.key === route.query.panel)?.key
   return user.isAdmin && panel && linkedPanels.includes(panel) ? panel : null

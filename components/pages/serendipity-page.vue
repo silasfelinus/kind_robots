@@ -186,79 +186,29 @@
               "
               @voice="openVoiceSettings"
             >
-              <template #thread-heading
-                ><details
-                  ref="threadMenu"
-                  class="sr-thread-menu min-w-0 flex-1"
-                >
-                  <summary
-                    class="btn btn-ghost min-h-11 w-full min-w-0 justify-start gap-1 px-2 text-sm"
+              <template #thread-heading>
+                <div class="flex min-w-0 flex-1 items-center gap-1">
+                  <button
+                    type="button"
+                    data-testid="serendipity-open-threads"
+                    class="btn btn-ghost min-h-11 shrink-0 px-2"
+                    @click="showCurrentHistory"
                   >
-                    <span class="shrink-0 sm:hidden">Threads</span>
-                    <span class="hidden min-w-0 truncate sm:inline">{{
-                      friend.active?.thread.title ||
-                      friend.active?.partner.name ||
-                      'Conversations'
-                    }}</span>
-                    <span aria-hidden="true">▾</span>
-                  </summary>
-                  <div
-                    class="sr-thread-items z-20"
-                    aria-label="Saved conversations"
+                    Threads
+                  </button>
+                  <span
+                    class="hidden min-w-0 truncate text-sm font-semibold sm:inline"
+                    :title="friend.active?.thread.title || 'New conversation'"
+                    >{{
+                      friend.active?.thread.title || 'New conversation'
+                    }}</span
                   >
-                    <p
-                      v-if="friend.threadListLoading"
-                      class="px-3 py-2 text-sm"
-                      role="status"
-                    >
-                      Loading conversations…
-                    </p>
-                    <p
-                      v-else-if="friend.threadListError"
-                      class="px-3 py-2 text-sm"
-                      role="alert"
-                    >
-                      {{ friend.threadListError }}
-                    </p>
-                    <button
-                      v-for="row in recentPartners"
-                      :key="row.id"
-                      :aria-current="
-                        friend.active?.thread.id === row.id ? 'true' : undefined
-                      "
-                      class="btn btn-ghost min-h-11 w-full justify-start"
-                      type="button"
-                      @click="openSavedConversation(row.id)"
-                    >
-                      {{ row.title || row.partner.name }}
-                    </button>
-                    <button
-                      class="btn btn-ghost min-h-11 w-full justify-start"
-                      type="button"
-                      @click="manageConversations()"
-                    >
-                      Manage threads and projects
-                    </button>
-                    <button
-                      class="btn btn-ghost min-h-11 w-full justify-start"
-                      type="button"
-                      @click="openEarlierQuickChats"
-                    >
-                      Earlier quick chats
-                    </button>
-                    <p
-                      v-if="centerThreadError"
-                      class="px-3 py-2 text-error"
-                      role="alert"
-                    >
-                      {{ centerThreadError }}
-                    </p>
-                  </div>
-                </details>
+                </div>
                 <button
                   class="btn btn-ghost min-h-11 shrink-0 px-2"
                   type="button"
-                  title="Start a new thread"
+                  title="Start a fresh conversation with this partner"
+                  :disabled="openingFromCenter"
                   @click="newSavedConversation"
                 >
                   New thread
@@ -278,6 +228,13 @@
               </template>
               <template #composer-status
                 ><p
+                  v-if="centerThreadError"
+                  class="px-2 text-xs text-error"
+                  role="alert"
+                >
+                  {{ centerThreadError }}
+                </p>
+                <p
                   v-if="voicePortalNote"
                   class="sr-voice-note px-2 text-xs"
                   role="status"
@@ -320,75 +277,15 @@
           aria-label="Private conversation"
         >
           <div class="relative z-10 flex min-w-0 shrink-0 items-center px-1">
-            <details
+            <button
               v-if="friend.allowed"
-              ref="threadMenu"
-              class="sr-thread-menu min-w-0 flex-1"
+              type="button"
+              class="btn btn-ghost min-h-11 px-2"
+              data-testid="serendipity-open-threads"
+              @click="showCurrentHistory"
             >
-              <summary
-                class="btn btn-ghost min-h-11 w-full min-w-0 justify-start gap-1 px-2 text-sm"
-              >
-                <span class="shrink-0 sm:hidden">Threads</span>
-                <span class="hidden min-w-0 truncate sm:inline">{{
-                  friend.active?.thread.title ||
-                  friend.active?.partner.name ||
-                  'Conversations'
-                }}</span>
-                <span aria-hidden="true">▾</span>
-              </summary>
-              <div
-                class="sr-thread-items z-20"
-                aria-label="Saved conversations"
-              >
-                <p
-                  v-if="friend.threadListLoading"
-                  class="px-3 py-2 text-sm"
-                  role="status"
-                >
-                  Loading conversations…
-                </p>
-                <p
-                  v-else-if="friend.threadListError"
-                  class="px-3 py-2 text-sm"
-                  role="alert"
-                >
-                  {{ friend.threadListError }}
-                </p>
-                <button
-                  v-for="row in recentPartners"
-                  :key="row.id"
-                  :aria-current="
-                    friend.active?.thread.id === row.id ? 'true' : undefined
-                  "
-                  class="btn btn-ghost min-h-11 w-full justify-start"
-                  type="button"
-                  @click="openSavedConversation(row.id)"
-                >
-                  {{ row.title || row.partner.name }}
-                </button>
-                <button
-                  class="btn btn-ghost min-h-11 w-full justify-start"
-                  type="button"
-                  @click="manageConversations()"
-                >
-                  Manage threads and projects
-                </button>
-                <button
-                  class="btn btn-ghost min-h-11 w-full justify-start"
-                  type="button"
-                  @click="openEarlierQuickChats"
-                >
-                  Earlier quick chats
-                </button>
-                <p
-                  v-if="centerThreadError"
-                  class="px-3 py-2 text-error"
-                  role="alert"
-                >
-                  {{ centerThreadError }}
-                </p>
-              </div>
-            </details>
+              Threads
+            </button>
             <button
               v-if="friend.allowed"
               class="btn btn-ghost min-h-11 shrink-0 px-2"
@@ -1791,6 +1688,7 @@
             <button
               v-if="
                 (popup === 'gallery' && !namedConversation) ||
+                popup === 'threads' ||
                 (popup === 'voices' && voicesFromPartners)
               "
               type="button"
@@ -1803,7 +1701,9 @@
               {{
                 popup === 'gallery' && namedConversation
                   ? 'New conversation'
-                  : popupTitles[popup]
+                  : popup === 'threads' && history.partner
+                    ? history.partner.name + ' · Threads'
+                    : popupTitles[popup]
               }}
             </h2>
           </div>
@@ -1838,33 +1738,23 @@
               <span>{{ choice.name }}</span>
             </button>
             <button
-              v-for="row in recentPartners"
+              v-for="row in recentConversationalists"
               :key="row.id"
               type="button"
               class="serendipity-preset"
-              :aria-pressed="friend.active?.thread.id === row.id"
+              :aria-pressed="
+                friend.active?.partner.kind === row.partner.kind &&
+                friend.active?.partner.id === row.partner.id
+              "
               :data-testid="'chat-friend-preset-' + row.id"
-              @click="pickRecent(row.id)"
+              @click="showPartnerHistory(row.partner)"
             >
               <chat-friend-avatar
                 :src="row.partner.imagePath"
                 :name="row.partner.name"
                 size="lg"
               />
-              <span>{{ row.title || row.partner.name }}</span>
-              <span v-if="row.unreadCount" class="badge badge-secondary"
-                >{{ row.unreadCount }} new</span
-              >
-            </button>
-            <button
-              v-if="friend.allowed"
-              type="button"
-              class="serendipity-preset serendipity-preset-add"
-              data-testid="serendipity-open-gallery"
-              @click="openPopup('gallery')"
-            >
-              <Icon name="kind-icon:add" class="size-9" aria-hidden="true" />
-              <span>Browse gallery</span>
+              <span>{{ row.partner.name }}</span>
             </button>
           </div>
           <div class="mt-3 flex flex-wrap gap-2">
@@ -1897,12 +1787,109 @@
           :mode="friendMode"
           :companion-name="companionName"
           :named-scope="namedConversation"
+          :inspect-partner="!namedConversation"
           show-sisters
           embedded
           @companion="pickCompanion"
+          @partner="showPartnerHistory"
           @close="closePopup"
           @opened="onGalleryThreadOpened"
         />
+        <section
+          v-else-if="popup === 'threads' && history.partner"
+          class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
+          data-testid="serendipity-partner-history"
+        >
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-primary min-h-11"
+              :disabled="openingFromCenter"
+              @click="startFreshWith(history.partner)"
+            >
+              New thread
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost min-h-11"
+              @click="openThreadManager"
+            >
+              All threads &amp; projects
+            </button>
+          </div>
+          <p v-if="history.loading && !history.threads.length" role="status">
+            Loading saved threads…
+          </p>
+          <p
+            v-else-if="
+              !history.loading && !history.error && !history.threads.length
+            "
+            role="status"
+          >
+            No saved threads with {{ history.partner.name }} yet.
+          </p>
+          <div
+            v-if="history.error"
+            role="alert"
+            class="rounded-xl bg-base-200 p-3 text-error"
+          >
+            {{ history.error }}
+            <button
+              type="button"
+              class="btn btn-ghost min-h-11"
+              @click="history.retry()"
+            >
+              Try again
+            </button>
+          </div>
+          <ul class="space-y-2">
+            <li v-for="thread in history.threads" :key="thread.id">
+              <button
+                type="button"
+                class="btn btn-ghost h-auto min-h-11 w-full justify-start gap-2 bg-base-200 text-left"
+                :disabled="openingFromCenter"
+                :aria-current="
+                  friend.active?.thread.id === thread.id ? 'true' : undefined
+                "
+                :data-thread-id="thread.id"
+                @click="openSavedConversation(thread.id)"
+              >
+                <span class="min-w-0 flex-1 break-words">{{
+                  thread.title || defaultThreadTitle(thread.id)
+                }}</span>
+                <span v-if="thread.unreadCount" class="badge badge-secondary"
+                  >{{ thread.unreadCount }} new</span
+                >
+                <small v-if="thread.lastMessageAt || thread.createdAt">{{
+                  historyDate(thread.lastMessageAt || thread.createdAt)
+                }}</small>
+              </button>
+            </li>
+          </ul>
+          <button
+            v-if="history.nextBefore && !history.error"
+            type="button"
+            class="btn btn-ghost min-h-11"
+            :disabled="history.loading"
+            @click="history.load(true)"
+          >
+            {{ history.loading ? 'Loading…' : 'Older threads' }}
+          </button>
+          <p
+            v-if="centerThreadError || friend.error"
+            role="alert"
+            class="text-error"
+          >
+            {{ centerThreadError || friend.error }}
+          </p>
+          <button
+            type="button"
+            class="btn btn-ghost min-h-11"
+            @click="openEarlierQuickChats"
+          >
+            Earlier quick chats
+          </button>
+        </section>
         <section
           v-else-if="popup === 'history'"
           class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
@@ -2016,6 +2003,8 @@
 </template>
 
 <script setup lang="ts">
+import type { ChatPartnerCard } from '@/utils/chatFriend'
+import { defaultThreadTitle } from '@/utils/chatPartnerThreadHistory'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
@@ -2203,6 +2192,13 @@ portable.onHeard((text) => {
   void talkFromDevice(text)
 })
 const friend = useChatFriendStore()
+const history = useChatPartnerHistoryStore()
+const historyDate = (value: string) =>
+  new Date(value).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 const friendDock = useChatFriendDockStore()
 const friendWake = useChatFriendWakeStore()
 const route = useRoute()
@@ -2210,6 +2206,7 @@ const popupTitles = {
   partners: 'Chat partners',
   gallery: 'Partner gallery',
   history: 'Earlier quick chats',
+  threads: 'Saved threads',
   voices: 'Voice settings',
   effects: 'Effects',
   research: 'Search news sources',
@@ -2236,6 +2233,16 @@ const recentPartners = computed(() =>
     : [],
 )
 
+const recentConversationalists = computed(() => {
+  const seen = new Set<string>()
+  return recentPartners.value.filter(({ partner }) => {
+    const key = partner.kind + ':' + partner.id
+    if (partner.companion || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+})
+
 async function openPopup(next: Popup) {
   if (!allowed.value || (next === 'gallery' && !friend.allowed)) return
   if (moreTools.value?.open) {
@@ -2256,6 +2263,7 @@ function resetPopup() {
   if (popupDialog.value?.open) return
   popup.value = null
   namedConversation.value = null
+  history.clear()
   if (!returnToPartnerPicker) return
   returnToPartnerPicker = false
   void nextTick(() => {
@@ -2305,16 +2313,49 @@ const mouthFrame = computed(() => {
   return mouthArt.frame(mouth.pose)
 })
 
-function pickCompanion(mode: SerendipityChatMode) {
-  if (startingFirstThread.value) return
+async function pickCompanion(mode: SerendipityChatMode) {
+  if (startingFirstThread.value || openingFromCenter.value) return
   if (chat.mode !== mode) {
     if (chat.busy || chat.loading || chat.pending || chat.accepted) return
     chooseChatMode(mode)
     if (chat.mode !== mode) return
+    if (friend.active && !partnerFitsMode(friend.active.partner, mode))
+      friend.closeThread()
   }
-  friend.closeThread()
-  selectPanel('chat')
-  closePopup()
+  if (!friend.allowed) {
+    friend.closeThread()
+    selectPanel('chat')
+    closePopup()
+    return
+  }
+  const account = user.user?.id
+  const intent = popup.value
+  openingFromCenter.value = true
+  try {
+    const card = await friend.resolveCompanionCard(mode)
+    if (
+      card &&
+      account === user.user?.id &&
+      popup.value === intent &&
+      allowed.value
+    )
+      showPartnerHistory(card)
+  } finally {
+    openingFromCenter.value = false
+  }
+}
+
+function showPartnerHistory(card: ChatPartnerCard) {
+  if (!friend.allowed || !partnerFitsMode(card, friendMode.value)) return
+  centerThreadError.value = ''
+  history.browse(card)
+  void openPopup('threads')
+}
+
+function showCurrentHistory() {
+  const card = friend.active?.partner
+  if (card) showPartnerHistory(card)
+  else void pickCompanion(chat.mode)
 }
 
 async function pickRecent(id: number) {
@@ -2846,31 +2887,85 @@ const visiblePanels = computed(() =>
       (panel.key !== 'art' || voice.artRequests.length > 0),
   ),
 )
-const threadMenu = ref<HTMLDetailsElement | null>(null)
 const settingsClose = ref<HTMLButtonElement | null>(null)
 function closePortalSettings() {
   selectPanel('chat')
   void nextTick(() => moreTools.value?.querySelector('summary')?.focus())
 }
 async function openSavedConversation(id: number) {
-  threadMenu.value?.querySelector('summary')?.focus()
-  if (threadMenu.value) threadMenu.value.open = false
-  await openFromCenter(id)
+  const account = user.user?.id,
+    card = history.partner
+  if (
+    !account ||
+    !card ||
+    !history.threads.some((row) => row.id === id) ||
+    openingFromCenter.value
+  )
+    return
+  openingFromCenter.value = true
+  centerThreadError.value = ''
+  try {
+    await friend.openThread(id)
+    if (account !== user.user?.id || history.partner !== card || !allowed.value)
+      return
+    if (friend.active?.thread.id !== id || friend.error) {
+      centerThreadError.value = 'Could not open that conversation.'
+      return
+    }
+    selectPanel('chat')
+    closePopup()
+  } finally {
+    openingFromCenter.value = false
+  }
 }
 function openEarlierQuickChats() {
-  if (threadMenu.value) threadMenu.value.open = false
   void openPopup('history')
   void chat.loadQuickHistory()
 }
+function openThreadManager() {
+  closePopup()
+  manageConversations()
+}
 function manageConversations(id?: number) {
-  if (threadMenu.value) threadMenu.value.open = false
   centerEditThreadId.value = id ?? null
   selectPanel('front')
 }
+async function startFreshWith(card: ChatPartnerCard | null | undefined) {
+  if (
+    !card ||
+    startingFirstThread.value ||
+    openingFromCenter.value ||
+    !friend.allowed
+  )
+    return
+  const prior = popup.value,
+    current = friend.active?.thread.id
+  const account = user.user?.id
+  const wanted = () =>
+    allowed.value &&
+    account === user.user?.id &&
+    prior === popup.value &&
+    current === friend.active?.thread.id
+  openingFromCenter.value = true
+  centerThreadError.value = ''
+  try {
+    if (await friend.openFreshThread(card, wanted)) {
+      if (allowed.value && account === user.user?.id && prior === popup.value) {
+        selectPanel('chat')
+        closePopup()
+      }
+      return
+    }
+    if (account === user.user?.id && allowed.value)
+      centerThreadError.value = friend.error || 'Could not start a new thread.'
+  } finally {
+    openingFromCenter.value = false
+  }
+}
 function newSavedConversation() {
-  if (startingFirstThread.value) return
-  if (threadMenu.value) threadMenu.value.open = false
-  newFromCenter(null)
+  if (startingFirstThread.value || openingFromCenter.value) return
+  if (friend.active?.partner) void startFreshWith(friend.active.partner)
+  else newFromCenter(null)
 }
 const voicePortalNote = computed(() => {
   const message = portableMode.value
@@ -3530,11 +3625,9 @@ onBeforeUnmount(() => {
 .sr-mic {
   min-width: 44px;
 }
-.sr-thread-menu summary,
 .sr-workspace {
   list-style: none;
 }
-.sr-thread-menu summary::-webkit-details-marker,
 .sr-workspace::-webkit-details-marker {
   display: none;
 }
@@ -3594,26 +3687,6 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: calc(100% + 0.25rem) 0 auto auto;
   width: min(18rem, calc(100vw - 3rem));
-}
-.sr-thread-items {
-  position: absolute;
-  top: 100%;
-  inset-inline-start: 0;
-  width: min(22rem, 100%);
-  max-height: min(50dvh, 20rem);
-  overflow-y: auto;
-  padding: 0.35rem;
-  border: 1px solid var(--color-base-300);
-  border-radius: 0.8rem;
-  background: var(--color-base-100);
-  box-shadow: 0 0.65rem 1.5rem rgb(0 0 0 / 0.45);
-}
-.sr-thread-items .btn {
-  height: auto;
-  padding-block: 0.4rem;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  text-align: start;
 }
 .sr-settings {
   position: absolute;

@@ -362,14 +362,11 @@
     </div>
     <div
       v-else-if="world.state.room === 'map'"
-      class="md-map-stage relative min-h-0 flex-1 overflow-hidden p-2"
+      class="md-map-stage relative min-h-0 flex-1 overflow-hidden"
       data-testid="memory-world-console-stage"
     >
       <div class="md-map-layout kr-panes">
-        <div
-          class="md-map-viewport kr-pane-scroll"
-          data-testid="memory-world-map-viewport"
-        >
+        <div class="md-map-viewport" data-testid="memory-world-map-viewport">
           <div
             class="md-overworld-map relative aspect-square overflow-hidden rounded-lg border-2 border-[#aa9266] bg-[#253c35] shadow-2xl"
             aria-label="Briar Camp eight by eight memory overworld"
@@ -578,7 +575,10 @@
               >Pairs {{ world.mapPairsMatched }}/{{ world.waveSize / 2 }}</span
             >
             <span v-else>Explore the map</span>
-            <span v-if="!world.mapMatching" class="ml-auto whitespace-nowrap">
+            <span
+              v-if="!world.mapMatching"
+              class="md-map-legend ml-auto whitespace-nowrap"
+            >
               <span class="text-sky-800">○ Unvisited</span>
               <span class="text-amber-800">! Unfinished</span>
               <span class="text-emerald-800">✓ Clear</span>
@@ -600,8 +600,9 @@
           <button
             v-if="!world.mapMatching && world.state.waveIndex < 3"
             type="button"
-            class="md-btn mb-2 w-full"
+            class="md-btn md-next-round mb-2 w-full"
             :disabled="world.loading"
+            data-testid="memory-next-round"
             @click="world.nextWave()"
           >
             Begin next memory round · {{ nextWaveCount }} cards
@@ -659,12 +660,9 @@
                 }}
               </span>
             </div>
-            <div
-              class="md-scene-copy kr-pane-scroll"
-              data-testid="memory-world-choice-column"
-            >
+            <div class="md-scene-copy" data-testid="memory-world-choice-column">
               <p
-                class="text-xs font-black uppercase tracking-widest text-[#795a32]"
+                class="md-scene-kicker text-xs font-black uppercase tracking-widest text-[#795a32]"
               >
                 {{
                   world.mapMatching
@@ -683,204 +681,213 @@
                       'The Crooked Trail')
                 }}
               </h3>
-              <details
-                class="shrink-0 rounded-md border border-[#927043]/50 p-2 text-xs"
-                data-testid="memory-map-tutorial"
-              >
-                <summary class="cursor-pointer font-bold">
-                  How to explore
-                </summary>
-                <p class="mt-1 leading-relaxed">
-                  Turn over two matching pictures to reveal paths. Select a
-                  revealed square to travel along connected paths, then read its
-                  encounter and choose a response. Circles mark unvisited
-                  places, exclamation marks mean unfinished, and checks mean
-                  clear. Use arrow keys to move focus along the map; Enter or
-                  Space selects a square. Tab moves between the map and other
-                  controls.
-                </p>
-              </details>
-              <p
-                class="md-scene-status text-sm leading-snug sm:text-base"
-                role="status"
-              >
-                {{
-                  world.mapMatching
-                    ? world.state.status
-                    : world.currentSceneText || world.state.status
-                }}
-              </p>
-              <p
-                v-if="
-                  !world.mapMatching &&
-                  world.currentSceneText &&
-                  world.currentSceneText !== world.state.status
-                "
-                class="text-xs font-semibold text-[#805023]"
-                role="status"
-              >
-                {{ world.state.status }}
-              </p>
-              <p
-                v-if="world.mapMatching && world.activeMapCard"
-                class="text-xs font-semibold text-[#775b3c]"
-              >
-                Find the matching picture to reveal two squares.
-              </p>
               <div
-                v-if="
-                  !world.mapMatching &&
-                  (world.selectedSite || world.activeScene)
-                "
-                class="md-encounter-actions mt-2 flex min-h-0 shrink-0 flex-wrap items-start gap-2"
+                class="md-scene-details kr-pane-scroll"
+                tabindex="0"
+                aria-label="Location story and actions"
               >
-                <span
-                  v-if="
-                    world.activeScene &&
-                    world.state.sceneChoices[world.activeSiteKey]
-                  "
-                  class="text-xs font-bold text-emerald-900"
-                  >✓ Story decision remembered</span
+                <details
+                  class="shrink-0 rounded-md border border-[#927043]/50 p-2 text-xs"
+                  data-testid="memory-map-tutorial"
                 >
-                <button
-                  v-if="world.selectedSite?.kind === 'merchant'"
-                  type="button"
-                  class="md-btn"
-                  :disabled="world.state.wildflowers < 1"
-                  @click="world.buyLantern()"
-                >
-                  Buy Lantern (1 <memory-dungeon-hud-icon name="wildflower" />)
-                </button>
-                <button
-                  v-if="
-                    world.selectedSite?.kind === 'chest' &&
-                    !world.state.chestClaims.includes(world.state.player)
-                  "
-                  type="button"
-                  class="md-btn"
-                  @click="world.claimChest()"
-                >
-                  Open chest
-                </button>
-                <span
-                  v-if="
-                    world.selectedSite?.kind === 'chest' &&
-                    world.state.chestClaims.includes(world.state.player)
-                  "
-                  class="text-xs font-bold"
-                  >✓ Chest claimed</span
-                >
-                <button
-                  v-if="world.selectedSite?.kind === 'dungeon'"
-                  type="button"
-                  class="md-btn"
-                  :disabled="world.loading"
-                  @click="world.startEncounter('dungeon')"
+                  <summary class="cursor-pointer font-bold">
+                    How to explore
+                  </summary>
+                  <p class="mt-1 leading-relaxed">
+                    Turn over two matching pictures to reveal paths. Select a
+                    revealed square to travel along connected paths, then read
+                    its encounter and choose a response. Circles mark unvisited
+                    places, exclamation marks mean unfinished, and checks mean
+                    clear. Use arrow keys to move focus along the map; Enter or
+                    Space selects a square. Tab moves between the map and other
+                    controls.
+                  </p>
+                </details>
+                <p
+                  class="md-scene-status text-sm leading-snug sm:text-base"
+                  role="status"
                 >
                   {{
-                    world.loading ? 'Loading gallery…' : 'Enter Rootbound Vault'
+                    world.mapMatching
+                      ? world.state.status
+                      : world.currentSceneText || world.state.status
                   }}
-                </button>
+                </p>
+                <p
+                  v-if="
+                    !world.mapMatching &&
+                    world.currentSceneText &&
+                    world.currentSceneText !== world.state.status
+                  "
+                  class="text-xs font-semibold text-[#805023]"
+                  role="status"
+                >
+                  {{ world.state.status }}
+                </p>
+                <p
+                  v-if="world.mapMatching && world.activeMapCard"
+                  class="text-xs font-semibold text-[#775b3c]"
+                >
+                  Find the matching picture to reveal two squares.
+                </p>
+                <div
+                  v-if="
+                    !world.mapMatching &&
+                    (world.selectedSite || world.activeScene)
+                  "
+                  class="md-encounter-actions mt-2 flex min-h-0 shrink-0 flex-wrap items-start gap-2"
+                >
+                  <span
+                    v-if="
+                      world.activeScene &&
+                      world.state.sceneChoices[world.activeSiteKey]
+                    "
+                    class="text-xs font-bold text-emerald-900"
+                    >✓ Story decision remembered</span
+                  >
+                  <button
+                    v-if="world.selectedSite?.kind === 'merchant'"
+                    type="button"
+                    class="md-btn"
+                    :disabled="world.state.wildflowers < 1"
+                    @click="world.buyLantern()"
+                  >
+                    Buy Lantern (1
+                    <memory-dungeon-hud-icon name="wildflower" />)
+                  </button>
+                  <button
+                    v-if="
+                      world.selectedSite?.kind === 'chest' &&
+                      !world.state.chestClaims.includes(world.state.player)
+                    "
+                    type="button"
+                    class="md-btn"
+                    @click="world.claimChest()"
+                  >
+                    Open chest
+                  </button>
+                  <span
+                    v-if="
+                      world.selectedSite?.kind === 'chest' &&
+                      world.state.chestClaims.includes(world.state.player)
+                    "
+                    class="text-xs font-bold"
+                    >✓ Chest claimed</span
+                  >
+                  <button
+                    v-if="world.selectedSite?.kind === 'dungeon'"
+                    type="button"
+                    class="md-btn"
+                    :disabled="world.loading"
+                    @click="world.startEncounter('dungeon')"
+                  >
+                    {{
+                      world.loading
+                        ? 'Loading gallery…'
+                        : 'Enter Rootbound Vault'
+                    }}
+                  </button>
+                  <button
+                    v-if="
+                      world.selectedSite?.kind === 'enemy' &&
+                      !world.state.completedEncounters.includes(
+                        world.state.player,
+                      )
+                    "
+                    type="button"
+                    class="md-btn"
+                    :disabled="world.loading"
+                    @click="
+                      world.startEncounter(
+                        world.state.player === '5,5' ? 'sprite' : 'patrol',
+                      )
+                    "
+                  >
+                    {{ world.loading ? 'Loading…' : 'Accept memory duel' }}
+                  </button>
+                  <button
+                    v-if="
+                      world.selectedSite?.kind === 'gate' &&
+                      world.hasChime &&
+                      !world.state.gateOpened
+                    "
+                    type="button"
+                    class="md-btn"
+                    @click="world.openGate()"
+                  >
+                    Ring Bramble Chime
+                  </button>
+                  <button
+                    v-if="
+                      world.selectedSite?.kind === 'gate' &&
+                      world.state.gateOpened
+                    "
+                    type="button"
+                    class="md-btn border-[#a26fb0] bg-[#64476f]"
+                    @click="world.enterDarkBriar()"
+                  >
+                    Enter the changed forest
+                  </button>
+                  <template
+                    v-if="
+                      world.selectedSite?.kind === 'puzzle' &&
+                      !world.state.puzzleSolved
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="md-btn"
+                      @click="world.enterRune('leaf')"
+                    >
+                      <memory-dungeon-hud-icon name="leaf" /> Leaf
+                    </button>
+                    <button
+                      type="button"
+                      class="md-btn"
+                      @click="world.enterRune('sun')"
+                    >
+                      <memory-dungeon-hud-icon name="sun" /> Sun
+                    </button>
+                    <span class="w-full text-xs"
+                      >{{ world.runeInput.length }}/3 runes</span
+                    >
+                  </template>
+                  <template
+                    v-if="
+                      world.selectedSite?.kind === 'puzzle' &&
+                      world.state.puzzleSolved
+                    "
+                  >
+                    <span class="w-full text-xs font-bold"
+                      >✓ Stones solved · Hidden archive unlocked</span
+                    >
+                    <button
+                      type="button"
+                      class="md-btn"
+                      @click="world.openMinefield(8)"
+                    >
+                      Enter the 8×8 Minefield Archive
+                    </button>
+                    <button
+                      v-if="world.state.waveIndex >= 2"
+                      type="button"
+                      class="md-btn"
+                      @click="world.openMinefield(10)"
+                    >
+                      Enter the 10×10 Deep Archive
+                    </button>
+                  </template>
+                </div>
                 <button
-                  v-if="
-                    world.selectedSite?.kind === 'enemy' &&
-                    !world.state.completedEncounters.includes(
-                      world.state.player,
-                    )
-                  "
+                  v-if="world.earthPhotos.length"
                   type="button"
-                  class="md-btn"
-                  :disabled="world.loading"
-                  @click="
-                    world.startEncounter(
-                      world.state.player === '5,5' ? 'sprite' : 'patrol',
-                    )
-                  "
+                  class="mt-2 rounded-lg border border-[#a68958]/80 bg-[#f8e8cb] px-3 py-2 text-xs font-bold text-[#4c3928] hover:bg-[#e6d0ad]"
+                  @click="chronicleOpen = true"
                 >
-                  {{ world.loading ? 'Loading…' : 'Accept memory duel' }}
+                  Open the Earth Chronicle ·
+                  {{ world.earthPhotos.length }} fragments
                 </button>
-                <button
-                  v-if="
-                    world.selectedSite?.kind === 'gate' &&
-                    world.hasChime &&
-                    !world.state.gateOpened
-                  "
-                  type="button"
-                  class="md-btn"
-                  @click="world.openGate()"
-                >
-                  Ring Bramble Chime
-                </button>
-                <button
-                  v-if="
-                    world.selectedSite?.kind === 'gate' &&
-                    world.state.gateOpened
-                  "
-                  type="button"
-                  class="md-btn border-[#a26fb0] bg-[#64476f]"
-                  @click="world.enterDarkBriar()"
-                >
-                  Enter the changed forest
-                </button>
-                <template
-                  v-if="
-                    world.selectedSite?.kind === 'puzzle' &&
-                    !world.state.puzzleSolved
-                  "
-                >
-                  <button
-                    type="button"
-                    class="md-btn"
-                    @click="world.enterRune('leaf')"
-                  >
-                    <memory-dungeon-hud-icon name="leaf" /> Leaf
-                  </button>
-                  <button
-                    type="button"
-                    class="md-btn"
-                    @click="world.enterRune('sun')"
-                  >
-                    <memory-dungeon-hud-icon name="sun" /> Sun
-                  </button>
-                  <span class="w-full text-xs"
-                    >{{ world.runeInput.length }}/3 runes</span
-                  >
-                </template>
-                <template
-                  v-if="
-                    world.selectedSite?.kind === 'puzzle' &&
-                    world.state.puzzleSolved
-                  "
-                >
-                  <span class="w-full text-xs font-bold"
-                    >✓ Stones solved · Hidden archive unlocked</span
-                  >
-                  <button
-                    type="button"
-                    class="md-btn"
-                    @click="world.openMinefield(8)"
-                  >
-                    Enter the 8×8 Minefield Archive
-                  </button>
-                  <button
-                    v-if="world.state.waveIndex >= 2"
-                    type="button"
-                    class="md-btn"
-                    @click="world.openMinefield(10)"
-                  >
-                    Enter the 10×10 Deep Archive
-                  </button>
-                </template>
               </div>
-              <button
-                v-if="world.earthPhotos.length"
-                type="button"
-                class="mt-2 rounded-lg border border-[#a68958]/80 bg-[#f8e8cb] px-3 py-2 text-xs font-bold text-[#4c3928] hover:bg-[#e6d0ad]"
-                @click="chronicleOpen = true"
-              >
-                Open the Earth Chronicle ·
-                {{ world.earthPhotos.length }} fragments
-              </button>
             </div>
             <memory-dungeon-choice-hand
               v-if="
@@ -1540,39 +1547,36 @@ onMounted(() => {
   gap: 0.75rem;
 }
 
-/* A named game-stage container, not the browser viewport, determines whether
-   map + encounter can share a full-height landscape console screen. */
+/* Size the active stage from the console, not from its artwork or narrative. */
 .md-map-stage {
   container: md-world / size;
 }
 .md-map-layout {
+  position: absolute;
+  inset: 0.5rem;
+  width: auto;
+  height: auto;
   display: grid;
-  width: 100%;
-  height: 100%;
   min-width: 0;
   min-height: 0;
-  gap: 0.6rem;
+  gap: 0.5rem;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 0.57fr) minmax(0, 0.43fr);
+  grid-template-rows: min(44%, 100cqw - 1rem, 28rem) minmax(0, 1fr);
   overflow: hidden;
 }
-/* The map stays square and fits its pane, but never shrinks a square below
-   a 44px touch target (380px / 8 squares, less the border). A short or narrow
-   pane pans the map inside this bounded viewport instead of shrinking or
-   hiding squares; the document itself never scrolls (Arcade t-164). */
 .md-map-viewport {
-  display: flex;
+  display: grid;
   min-height: 0;
   min-width: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  place-items: center;
+  overflow: hidden;
   container: md-map / size;
 }
 .md-overworld-map {
-  flex: none;
-  width: max(380px, min(100cqw, 100cqh));
-  height: max(380px, min(100cqw, 100cqh));
-  margin: auto;
+  width: 100%;
+  max-height: 100%;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
 }
 .md-fog-tile {
   position: relative;
@@ -1615,24 +1619,29 @@ onMounted(() => {
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     'art copy'
-    'art hand';
+    'hand hand';
   column-gap: clamp(0.5rem, 1vw, 1rem);
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
 }
-.md-scene-hand {
+.md-scene-overview > .md-scene-hand {
+  --hand-card-max: 7.25rem;
+  --hand-focus-scale: 1.18;
   grid-area: hand;
   min-width: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.3rem;
 }
 .md-scene-art {
   grid-area: art;
   position: relative;
   min-height: 0;
   min-width: 0;
-  height: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: auto;
+  max-height: min(100%, 18rem);
+  aspect-ratio: 4 / 5;
+  align-self: start;
   overflow: hidden;
   border: 2px solid #b69665;
   border-radius: 0.65rem;
@@ -1665,10 +1674,20 @@ onMounted(() => {
   justify-content: flex-start;
   min-height: 0;
   min-width: 0;
+}
+.md-scene-copy > :is(p, h3) {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+.md-scene-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
+}
+.md-scene-details > * {
+  flex-shrink: 0;
 }
 .md-scene-status {
   display: block;
@@ -1678,21 +1697,49 @@ onMounted(() => {
 .md-scene-alert {
   flex: 0 0 auto;
 }
-@container md-world (min-width: 760px) {
+@container md-world (min-width: 560px) and (min-aspect-ratio: 6 / 5) {
   .md-map-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
   .md-scene-overview {
-    grid-template-columns: minmax(0, 0.52fr) minmax(0, 0.48fr);
-    grid-template-areas:
-      'art copy'
-      'hand hand';
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
   }
 }
-@container md-world (max-height: 500px) {
+@container md-world (max-height: 680px) and (max-aspect-ratio: 6 / 5) {
+  .md-map-layout {
+    grid-template-rows: min(38%, 100cqw - 1rem, 26rem) minmax(0, 1fr);
+  }
+}
+@container md-world (max-height: 680px) {
+  .md-encounter-pane {
+    padding: 0.5rem;
+  }
+  .md-scene-overview > .md-scene-hand {
+    --hand-card-max: 5.75rem;
+    --hand-focus-scale: 1.14;
+  }
+  .md-map-legend,
+  .md-scene-kicker {
+    display: none;
+  }
+  .md-scene-copy h3 {
+    font-size: clamp(1rem, 2.8cqw, 1.25rem);
+  }
   .md-encounter-actions {
-    margin-top: 0.35rem;
+    margin-top: 0.25rem;
+  }
+  .md-next-round {
+    padding: 0.35rem 0.5rem;
+  }
+}
+@container md-world (max-height: 460px) {
+  .md-scene-overview > .md-scene-hand {
+    --hand-card-max: 5.5rem;
+  }
+  .md-encounter-inventory {
+    padding-top: 0.15rem;
+    font-size: 0.75rem;
   }
 }
 .md-btn {

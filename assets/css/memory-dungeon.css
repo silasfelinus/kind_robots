@@ -326,8 +326,8 @@
 
 .md-square-map {
   flex: none;
-  width: max(380px, min(100cqw, 100cqh));
-  height: max(380px, min(100cqw, 100cqh));
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
   margin: auto;
 }
 

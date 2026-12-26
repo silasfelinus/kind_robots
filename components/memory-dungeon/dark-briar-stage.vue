@@ -550,14 +550,13 @@ const sceneStyle = computed(() => {
 }
 /* Wide or short-landscape stages (a rotated phone, or a desktop window at
    200% zoom) put the board beside the story instead of halving its height. */
-@container dark-briar (min-width: 760px) or ((min-width: 560px) and (orientation: landscape)) {
+@container dark-briar (min-width: 560px) and (min-aspect-ratio: 6 / 5) {
   .md-dark-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 }
-/* The reveal round sizes to its own pane, independent of the 8x8 map's
-   44px-square pan viewport: always square, never squashed. */
+/* The reveal round and exploration map each fit their own square pane. */
 .md-dark-board {
   container-type: size;
 }

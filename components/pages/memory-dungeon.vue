@@ -2,7 +2,7 @@
 <!-- root div -->
 <template>
   <div
-    class="kr-surface relative min-h-0 select-none gap-0 bg-(--kr-surface)"
+    class="kr-surface relative h-full min-h-0 flex-1 select-none gap-0 bg-(--kr-surface)"
     :class="displaySettings.classes"
     @pointerdown.capture="sound.unlock()"
     @keydown.capture="sound.unlock()"

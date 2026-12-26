@@ -16,7 +16,8 @@ import {
 } from '@/server/utils/chatFriendService'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { chatResponders } from '@/server/utils/serendipityChatModels'
-import { parseResponder, pickedResponder } from '@/utils/chatResponder'
+import { pickedResponder } from '@/utils/chatResponder'
+import { parseChatReplyControls } from '@/utils/chatReplyControls'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -33,24 +34,28 @@ export default defineEventHandler(async (event) => {
     )
     if (!thread)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
-    const body = (await readBody(event)) as { responder?: unknown } | null
-    const responder = parseResponder(body?.responder)
+    const patch = parseChatReplyControls(await readBody(event))
+    if (!patch)
+      throw createError({
+        statusCode: 400,
+        message:
+          'Choose a model or enter a reply limit from 32 to 2048 tokens.',
+      })
     if (
-      responder === undefined ||
-      (responder !== null &&
-        !pickedResponder(
-          responder,
-          await chatResponders(viewerShowsMature(auth.user)),
-        ))
+      patch.responder &&
+      !pickedResponder(
+        patch.responder,
+        await chatResponders(viewerShowsMature(auth.user)),
+      )
     )
       throw createError({
         statusCode: 400,
-        message: 'That model cannot answer right now.',
+        message: 'That local model cannot answer right now.',
       })
     const saved = await prisma.chatThread.update({
-      where: { id: thread.id },
-      data: { responder },
-      select: { id: true, responder: true },
+      where: { id: thread.id, userId: auth.user.id },
+      data: patch,
+      select: { id: true, responder: true, replyTokens: true },
     })
     return { success: true, data: saved, statusCode: 200 }
   } catch (error) {

@@ -56,9 +56,10 @@ export async function chatResponders(eligible: boolean) {
   return responderChoices((await verifiedChatModels(eligible)) ?? [])
 }
 
-export async function serendipityChatModels(eligible: boolean) {
-  const models = await verifiedChatModels(eligible)
-  if (!models) return { standard: null, ...(eligible ? { mature: null } : {}) }
+function automaticChatModels(
+  models: NonNullable<Awaited<ReturnType<typeof verifiedChatModels>>>,
+  eligible: boolean,
+) {
   return chatModelChoices(
     models,
     eligible,
@@ -69,5 +70,20 @@ export async function serendipityChatModels(eligible: boolean) {
       'qwen3:4b',
     ],
     process.env.SERENDIPITY_MATURE_MODEL?.trim() || undefined,
+  )
+}
+
+export async function chatResponderSettings(eligible: boolean) {
+  const models = (await verifiedChatModels(eligible)) ?? []
+  return {
+    responders: responderChoices(models),
+    automatic: automaticChatModels(models, eligible),
+  }
+}
+
+export async function serendipityChatModels(eligible: boolean) {
+  return automaticChatModels(
+    (await verifiedChatModels(eligible)) ?? [],
+    eligible,
   )
 }

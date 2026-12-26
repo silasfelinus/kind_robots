@@ -13,7 +13,9 @@ import {
   stereoName,
   stereoPair,
   stereoSize,
+  stereoVideoBitrate,
   stereoVideoShape,
+  validStereoDuration,
 } from './stereoVideo'
 
 test('a folder can mix common video and image types, but not executables or archives', () => {
@@ -29,6 +31,16 @@ test('a folder can mix common video and image types, but not executables or arch
     height: 404,
     eyeWidth: 720,
   })
+})
+
+test('accepts ten minutes and budgets a long stereo export', () => {
+  for (const duration of [60, 60.1, 599.9, 600, 600.005])
+    assert.equal(validStereoDuration(duration), true)
+  for (const duration of [0, -1, NaN, Infinity, 600.1, 601])
+    assert.equal(validStereoDuration(duration), false)
+  const long = stereoVideoBitrate(600, 1440, 720)
+  assert((long * 600) / 8 <= 96 * 1024 * 1024)
+  assert(long < stereoVideoBitrate(60, 1440, 720))
 })
 
 test('estimated foreground moves in opposite directions and holes stay filled', () => {

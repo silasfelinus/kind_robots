@@ -2,7 +2,9 @@ import {
   stereoKind,
   stereoLimits,
   stereoSize,
+  stereoVideoBitrate,
   stereoVideoShape,
+  validStereoDuration,
 } from '../../utils/stereoVideo'
 
 type Progress = (stage: string, progress: number) => void
@@ -136,12 +138,11 @@ export async function exportStereo(
   const {
     ALL_FORMATS,
     BlobSource,
-    BufferTarget,
     Conversion,
     Input,
     Mp4OutputFormat,
     Output,
-    QUALITY_HIGH,
+    StreamTarget,
     canEncodeVideo,
   } = await import('mediabunny')
   const input = new Input({
@@ -150,12 +151,8 @@ export async function exportStereo(
   })
   try {
     const duration = await input.computeDuration()
-    if (
-      !Number.isFinite(duration) ||
-      duration <= 0 ||
-      duration > stereoLimits.seconds + 0.01
-    )
-      throw new Error('Use clips up to 60 seconds in this version.')
+    if (!validStereoDuration(duration))
+      throw new Error('Choose a clip up to 10 minutes long.')
     const track = await input.getPrimaryVideoTrack()
     if (!track) throw new Error('No video track could be opened.')
     const audio = await input.getPrimaryAudioTrack()
@@ -166,13 +163,34 @@ export async function exportStereo(
     )
     const source = canvas(width, height)
     const stereo = canvas(eyeWidth * 2, height)
-    const target = new BufferTarget()
-    const output = new Output({ format: new Mp4OutputFormat(), target })
+    const bitrate = stereoVideoBitrate(duration, eyeWidth * 2, height)
+    const chunks: Uint8Array<ArrayBuffer>[] = []
+    let bytes = 0
+    const target = new StreamTarget(
+      new WritableStream({
+        write({ data, position }) {
+          signal.throwIfAborted()
+          if (position !== bytes)
+            throw new Error('The stereo export could not be written in order.')
+          if (bytes + data.byteLength > stereoLimits.outputBytes)
+            throw new Error(
+              'The stereo export is too large. Try a shorter clip.',
+            )
+          chunks.push(data)
+          bytes += data.byteLength
+        },
+      }),
+      { chunked: true, chunkSize: 1024 * 1024 },
+    )
+    const output = new Output({
+      format: new Mp4OutputFormat({ fastStart: 'fragmented' }),
+      target,
+    })
     if (
       !(await canEncodeVideo('avc', {
         width: eyeWidth * 2,
         height,
-        bitrate: QUALITY_HIGH,
+        bitrate,
       }))
     )
       throw new Error('This browser cannot encode an H.264 MP4 at this size.')
@@ -187,7 +205,7 @@ export async function exportStereo(
         fit: 'contain',
         frameRate: stereoLimits.fps,
         codec: 'avc',
-        bitrate: QUALITY_HIGH,
+        bitrate,
         processedWidth: eyeWidth * 2,
         processedHeight: height,
         process: async (sample) => {
@@ -238,9 +256,8 @@ export async function exportStereo(
       signal.removeEventListener('abort', cancel)
     }
     signal.throwIfAborted()
-    if (!target.buffer || first)
-      throw new Error('No stereo video was exported.')
-    return new Blob([target.buffer], { type: 'video/mp4' })
+    if (!bytes || first) throw new Error('No stereo video was exported.')
+    return new Blob(chunks, { type: 'video/mp4' })
   } finally {
     input.dispose()
   }

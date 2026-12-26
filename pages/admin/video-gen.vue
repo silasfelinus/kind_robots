@@ -254,7 +254,8 @@
         </label>
         <p class="text-xs">
           Files stay here. The first run downloads a depth model. Up to 12
-          files, 100 MB each; clips up to 60 seconds.
+          files, 100 MB each; clips up to 10 minutes. Longer clips take more
+          time to convert.
         </p>
         <p v-if="store.notice" class="text-sm text-warning" role="status">
           {{ store.notice }}

@@ -1,9 +1,28 @@
 export const stereoLimits = {
   files: 12,
   bytes: 100 * 1024 * 1024,
-  seconds: 60,
+  seconds: 10 * 60,
+  outputBytes: 192 * 1024 * 1024,
   edge: 720,
   fps: 24,
+}
+
+export function validStereoDuration(seconds: number) {
+  return (
+    Number.isFinite(seconds) &&
+    seconds > 0 &&
+    seconds <= stereoLimits.seconds + 0.01
+  )
+}
+
+export function stereoVideoBitrate(
+  seconds: number,
+  width: number,
+  height: number,
+) {
+  const shortTarget = Math.round(width * height * 4)
+  const longTarget = Math.floor((96 * 1024 * 1024 * 8) / seconds)
+  return Math.min(3_000_000, longTarget, Math.max(200_000, shortTarget))
 }
 
 export function stereoKind(name: string) {

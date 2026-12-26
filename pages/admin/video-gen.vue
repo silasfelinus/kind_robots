@@ -336,6 +336,8 @@
 </template>
 
 <script setup lang="ts">
+import { offerHolodeckImport } from '../../utils/stereoVideoHandoff'
+import { stereoKind, stereoLimits } from '../../utils/stereoVideo'
 import type { StereoMediaEntry } from '../../stores/helpers/stereoMediaSource'
 const user = useUserStore()
 const store = useStereoVideoStore()
@@ -365,10 +367,34 @@ function choose(event: Event) {
   input.value = ''
 }
 
+let closeHandoff: (() => void) | undefined
+let mounted = true
 onMounted(async () => {
   await user.initialize()
   await store.initializeCollection()
   ready.value = true
+  const actor = Number(user.user?.id)
+  if (mounted)
+    closeHandoff = offerHolodeckImport(
+      actor,
+      stereoLimits.bytes,
+      () => mounted && user.isAdmin && Number(user.user?.id) === actor,
+      (file) => {
+        if (
+          store.busy ||
+          store.saving ||
+          store.rows.length >= stereoLimits.files ||
+          !stereoKind(file.name)
+        )
+          return false
+        store.choose([file])
+        return store.rows.some((row) => row.file === file)
+      },
+    )
 })
-onBeforeUnmount(() => store.exit())
+onBeforeUnmount(() => {
+  mounted = false
+  closeHandoff?.()
+  store.exit()
+})
 </script>

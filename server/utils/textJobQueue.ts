@@ -430,6 +430,16 @@ export async function cancelTextJob(id: number) {
   throw new TextJobContractError('TextJob changed during cancellation.', 409)
 }
 
+/** Closes failed jobs the owner no longer needs. Each keeps its error, so the
+ * reason it failed can still be read. */
+export async function closeFailedTextJobs(ids: number[]) {
+  const closed = await prisma.textJob.updateMany({
+    where: { id: { in: ids }, status: 'FAILED' },
+    data: { status: 'CANCELLED' },
+  })
+  return closed.count
+}
+
 /** Read-only snapshot of the work `filter` could claim right now, grouped by
  * provider/model for the shared GPU scheduler (t-017). Claims nothing. */
 export async function summarizeClaimableTextJobs(

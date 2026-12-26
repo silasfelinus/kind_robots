@@ -61,6 +61,8 @@ export function chatFailureLine(error: string | null | undefined): string {
     return 'The home computer didn’t get to this in time. Send it again.'
   if (/lease expired/i.test(reason))
     return 'The home computer stopped partway through this reply. Send it again.'
+  if (/home engine problem/i.test(reason))
+    return 'The chat model on the home computer got stuck and is clearing itself. Send it again in a minute.'
   if (/generation (attempt )?failed/i.test(reason))
     return 'The chat model on the home computer kept failing on this one. Send it again in a minute.'
   return 'This reply didn’t finish. Send it again.'

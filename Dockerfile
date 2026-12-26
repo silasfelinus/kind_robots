@@ -78,8 +78,9 @@ ENV NODE_ENV=production \
 # version and warns that it is "Defaulting to openssl-1.1.x" -- a guess, in the
 # image that now runs production migrations. Installing it lets Prisma pick the
 # right query engine rather than hoping.
+# ffmpeg joins the films of "We Gave AI 15 Seconds" (server/utils/filmJoin.ts).
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && apt-get install -y --no-install-recommends openssl ca-certificates ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 
 # Nitro bundles Sharp's native binding privately. Make the matching prebuilt

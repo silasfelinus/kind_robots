@@ -684,10 +684,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     await openThread(response.data.threadId)
   }
 
-  async function openCompanionThread(mode: ChatCompanionMode) {
+  async function resolveCompanionCard(mode: ChatCompanionMode) {
     const account = user.user?.id
     const visit = threadSessionGeneration
-    if (!account || !allowed.value || loading.value) return false
+    if (!account || !allowed.value || loading.value) return null
     const current = () =>
       sameCommandCenterVisit(
         account,
@@ -712,12 +712,50 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         response.message || 'That companion is not available in this account.'
       return false
     }
-    const earlier = sortedThreads.value.find(
-      (row) => row.partner.key === card.key,
+    return card
+  }
+
+  let freshAttempt: { key: string; requestId: string } | null = null
+  async function openFreshThread(
+    card: ChatPartnerCard,
+    stillWanted = () => true,
+  ) {
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    if (!account || !allowed.value || !stillWanted()) return false
+    const key = [account, visit, card.kind, card.id].join(':')
+    if (freshAttempt?.key !== key)
+      freshAttempt = {
+        key,
+        requestId: Array.from(
+          crypto.getRandomValues(new Uint8Array(12)),
+          (byte) => byte.toString(16).padStart(2, '0'),
+        ).join(''),
+      }
+    const attempt = freshAttempt
+    const id = await createNamedThread(card, {
+      title: null,
+      projectSlug: null,
+      requestId: attempt.requestId,
+    })
+    if (
+      !id ||
+      freshAttempt !== attempt ||
+      !stillWanted() ||
+      account !== user.user?.id ||
+      visit !== threadSessionGeneration ||
+      !allowed.value
     )
-    if (earlier) await openThread(earlier.id)
-    else await openPartner(card)
-    return current() && active.value?.partner.key === card.key
+      return false
+    await openThread(id)
+    const opened = active.value?.thread.id === id && !error.value
+    if (opened && freshAttempt === attempt) freshAttempt = null
+    return opened
+  }
+
+  async function openCompanionThread(mode: ChatCompanionMode) {
+    const card = await resolveCompanionCard(mode)
+    return card ? await openFreshThread(card) : false
   }
 
   function closeThread() {
@@ -1082,6 +1120,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     openPartner,
     createNamedThread,
     openCompanionThread,
+    openFreshThread,
+    resolveCompanionCard,
     updateThreadMetadata,
     closeThread,
     refreshActive,

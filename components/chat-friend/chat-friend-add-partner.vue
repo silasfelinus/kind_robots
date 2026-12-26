@@ -268,6 +268,7 @@ const props = defineProps<{
   companionName: string
   embedded?: boolean
   includePresets?: boolean
+  inspectPartner?: boolean
   showSisters?: boolean
   companions?: ChatCompanionCard[]
   namedScope?: { projectSlug: string | null; projectName: string | null } | null
@@ -277,6 +278,7 @@ const emit = defineEmits<{
   close: []
   opened: []
   companion: [mode: ChatCompanionMode]
+  partner: [card: ChatPartnerCard]
 }>()
 
 type Pane = ChatPartnerSource | 'fresh' | 'presets'
@@ -414,6 +416,10 @@ async function pick(card: ChatPartnerCard) {
     } finally {
       creatingNamed.value = false
     }
+    return
+  }
+  if (props.inspectPartner) {
+    emit('partner', card)
     return
   }
   await chat.openPartner(card)

@@ -1,3 +1,4 @@
+import { defaultThreadTitle } from '@/utils/chatPartnerThreadHistory'
 // server/utils/chatFriendService.ts
 //
 // Chat Friend texting (chat-friend phase 1). Texts are answered by local
@@ -661,7 +662,7 @@ export async function syncThreadReplies(threadId: number) {
           data: { status: 'DONE' },
         })
         const now = new Date()
-        if (generatedTitle.title && !onCall && shape?.origin === 'DIRECT') {
+        if (!onCall && shape?.origin === 'DIRECT') {
           const earlier = await tx.chatMessage.findFirst({
             where: { threadId, sender: 'PARTNER', replyToId: { not: null } },
             select: { id: true },
@@ -669,7 +670,9 @@ export async function syncThreadReplies(threadId: number) {
           if (!earlier)
             await tx.chatThread.updateMany({
               where: { id: threadId, title: null, origin: 'DIRECT' },
-              data: { title: generatedTitle.title },
+              data: {
+                title: generatedTitle.title ?? defaultThreadTitle(threadId),
+              },
             })
         }
         for (const [index, part] of parts.entries()) {

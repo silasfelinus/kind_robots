@@ -32,8 +32,9 @@ test('a lost reply says what happened, never the worker’s own words', () => {
     'TextJob lease expired on its final attempt.',
     'Local text generation failed',
     null,
+    'Home engine problem: Ollama release not verified',
   ].map(chatFailureLine)
-  assert.equal(new Set(lines).size, 4)
+  assert.equal(new Set(lines).size, 5)
   for (const line of lines) {
     assert.match(line, /Send it again/)
     assert.doesNotMatch(line, /TextJob|lease|attempt/i)

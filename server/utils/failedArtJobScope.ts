@@ -6,18 +6,19 @@ export type FailedArtJobScopeResult =
 export function normalizeFailedArtJobIds(
   value: unknown,
   action = 'requeue',
+  noun: 'ArtJob' | 'TextJob' = 'ArtJob',
 ): FailedArtJobScopeResult {
   if (!Array.isArray(value)) {
     return {
       ok: false,
-      message: `Provide jobIds with the explicit failed ArtJobs to ${action}. Global failed-job actions are disabled.`,
+      message: `Provide jobIds with the explicit failed ${noun}s to ${action}. Global failed-job actions are disabled.`,
     }
   }
 
   if (value.length === 0) {
     return {
       ok: false,
-      message: `Select at least one failed ArtJob to ${action}.`,
+      message: `Select at least one failed ${noun} to ${action}.`,
     }
   }
 
@@ -32,7 +33,7 @@ export function normalizeFailedArtJobIds(
     ) {
       return {
         ok: false,
-        message: 'Every jobIds entry must be a positive integer ArtJob ID.',
+        message: `Every jobIds entry must be a positive integer ${noun} ID.`,
       }
     }
 
@@ -45,7 +46,7 @@ export function normalizeFailedArtJobIds(
   if (ids.length > MAX_FAILED_ART_JOB_REQUEUE_IDS) {
     return {
       ok: false,
-      message: `Select no more than ${MAX_FAILED_ART_JOB_REQUEUE_IDS} failed ArtJobs at once.`,
+      message: `Select no more than ${MAX_FAILED_ART_JOB_REQUEUE_IDS} failed ${noun}s at once.`,
     }
   }
 

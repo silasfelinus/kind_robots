@@ -223,6 +223,7 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     loadingJobs: false,
     submitting: false,
     togglingPause: false,
+    closingFailed: false,
     error: null as string | null,
     composer: emptyTextComposerDraft(),
     selectedModelKey: '',
@@ -346,6 +347,27 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     )
     if (!res.success) state.error = res.message || 'Failed to cancel TextJob.'
     await refresh({ quiet: true })
+  }
+
+  async function closeFailed(jobIds: number[]): Promise<string | null> {
+    if (state.closingFailed || !jobIds.length) return null
+    state.closingFailed = true
+    state.error = null
+    try {
+      const res = await performFetch<{
+        cancelledCount: number
+        skippedCount: number
+      }>('/api/text-jobs/cancel-failed', {
+        method: 'POST',
+        body: JSON.stringify({ jobIds }),
+      })
+      await refresh({ quiet: true })
+      if (res.success) return res.message || 'Closed the failed text jobs.'
+      state.error = res.message || 'Failed to close failed text jobs.'
+      return null
+    } finally {
+      state.closingFailed = false
+    }
   }
 
   async function setLanePaused(paused: boolean, note?: string) {
@@ -487,6 +509,7 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     setStatusFilter,
     enqueue,
     cancel,
+    closeFailed,
     setLanePaused,
   }
 })

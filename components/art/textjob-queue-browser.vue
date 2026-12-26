@@ -257,6 +257,26 @@
         }}
       </div>
       <div
+        v-if="
+          textJobStore.statusFilter === 'FAILED' &&
+          (failedJobIds.length || closedMessage)
+        "
+        class="flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <span role="status">{{ closedMessage }}</span>
+        <button
+          v-if="failedJobIds.length"
+          type="button"
+          class="btn btn-outline btn-error btn-sm rounded-2xl"
+          data-testid="text-jobs-close-failed"
+          :disabled="textJobStore.closingFailed"
+          @click="closeFailed"
+        >
+          <span v-if="textJobStore.closingFailed" class="kr-spinner-xs" />
+          {{ closeFailedLabel }}
+        </button>
+      </div>
+      <div
         v-if="textJobStore.statusFilter === 'FAILED' && hiddenFailures.size"
         class="flex flex-wrap items-center justify-between gap-2 text-xs"
       >
@@ -300,7 +320,11 @@
           }}</span>
           <span class="font-mono">{{ job.provider }}/{{ job.model }}</span>
           <span class="text-base-content/55">priority {{ job.priority }}</span>
-          <span v-if="job.deadlineAt" :class="dueClass(job)">
+          <span
+            v-if="job.status === 'PENDING' && job.deadlineAt"
+            :class="dueClass(job)"
+            title="A cut-off, not an estimate: a job that hasn't been answered by then is marked failed."
+          >
             {{ dueLabel(job) }}
           </span>
           <span class="text-base-content/55">
@@ -435,6 +459,7 @@ const composer = ref<HTMLDetailsElement | null>(null)
 const restartSource = ref<number | null>(null)
 const cancelling = reactive(new Set<number>())
 const hiddenFailures = reactive(new Set<number>())
+const closedMessage = ref('')
 const copiedId = ref<number | null>(null)
 const draftModelKey = ref('')
 const draft = reactive({
@@ -450,6 +475,7 @@ watch(
   () => [userStore.user?.id, userStore.isAdmin] as const,
   () => {
     hiddenFailures.clear()
+    closedMessage.value = ''
     cancelling.clear()
     restartSource.value = null
     composerOpen.value = false
@@ -470,6 +496,18 @@ const listedJobs = computed(() => {
       !pinned.has(job.id) &&
       !(job.status === 'FAILED' && hiddenFailures.has(job.id)),
   )
+})
+const failedJobIds = computed(() =>
+  textJobStore.jobs
+    .filter((job) => job.status === 'FAILED')
+    .map((job) => job.id),
+)
+const closeFailedLabel = computed(() => {
+  const listed = failedJobIds.value.length
+  const total = textJobStore.status?.counts?.FAILED ?? listed
+  return total > listed
+    ? `Close the newest ${listed} of ${total} failed jobs`
+    : `Close all ${listed} failed jobs`
 })
 const displayedJobs = computed(() => [
   ...claimedJobs.value,
@@ -551,6 +589,19 @@ async function cancelJob(id: number) {
   }
 }
 
+async function closeFailed() {
+  const ids = failedJobIds.value
+  if (!ids.length || textJobStore.closingFailed) return
+  if (
+    !window.confirm(
+      `Close ${ids.length} failed text jobs? They move to CANCELLED and keep their details.`,
+    )
+  )
+    return
+  closedMessage.value = ''
+  closedMessage.value = (await textJobStore.closeFailed(ids)) ?? ''
+}
+
 function canRestart(job: TextJobView) {
   return (
     userStore.isAdmin &&
@@ -601,13 +652,11 @@ function formatAge(seconds: number) {
 function dueLabel(job: TextJobView) {
   if (!job.deadlineAt) return ''
   const seconds = Math.round((Date.parse(job.deadlineAt) - Date.now()) / 1000)
-  return seconds >= 0
-    ? `due in ${formatAge(seconds)}`
-    : `due ${formatAge(-seconds)} ago`
+  return seconds >= 0 ? `gives up in ${formatAge(seconds)}` : 'giving up'
 }
 
 function dueClass(job: TextJobView) {
-  if (!job.deadlineAt || job.status === 'DONE') return 'text-base-content/55'
+  if (!job.deadlineAt) return 'text-base-content/55'
   const seconds = (Date.parse(job.deadlineAt) - Date.now()) / 1000
   return seconds < 600 ? 'font-semibold text-warning' : 'text-base-content/55'
 }

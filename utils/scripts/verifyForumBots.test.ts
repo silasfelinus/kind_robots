@@ -1,0 +1,230 @@
+// /utils/scripts/verifyForumBots.test.ts
+//
+// Behaviour checks for the bots people make for the forums (utils/forumBots,
+// utils/forumBotPrompts, utils/forumAdultCheck, server/utils/sealedJob).
+//   npx tsx utils/scripts/verifyForumBots.test.ts
+import assert from 'node:assert/strict'
+import { forumAdultProblem } from '../forumAdultCheck'
+import {
+  FORUM_BOT_CHAT_TURNS,
+  nextForumBotTurn,
+  parseForumBotInput,
+  pickForumArtIdea,
+  pickForumBotTurn,
+  type RoomPost,
+} from '../forumBots'
+import {
+  forumBotFooter,
+  packRoomReading,
+  readForumBotIdeas,
+  readForumBotPost,
+  withoutForumBotFooter,
+} from '../forumBotPrompts'
+
+const NOW = new Date('2026-12-26T12:00:00Z')
+const HOUR = 3_600_000
+const ago = (hours: number) => new Date(NOW.getTime() - hours * HOUR)
+
+function post(
+  id: number,
+  botId: number | null,
+  parentId: number | null,
+  extra: Partial<RoomPost> = {},
+): RoomPost {
+  return {
+    id,
+    threadId: parentId === null ? id : (extra.threadId ?? 1),
+    parentId,
+    botId,
+    byAgent: false,
+    author: botId ? `Bot ${botId}` : 'Silas',
+    title: parentId === null ? `Thread ${id}` : '',
+    content: `What post ${id} says about kites`,
+    picture: null,
+    at: ago(1),
+    ...extra,
+  }
+}
+
+// Barnaby as he was described: two forums, two rhythms, one instruction.
+const barnaby = {
+  kind: 'TEXT',
+  name: 'Barnaby',
+  bio: 'A retired balloonist who rhymes when he is excited.',
+  inspirations: 'Dr. Seuss, Tom Robbins',
+  schedules: [
+    {
+      room: 'p-1a2b',
+      action: 'POST',
+      everyMinutes: 360,
+      brief: 'Write three picture prompts',
+    },
+    { room: 'the-collective', action: 'POST', everyMinutes: 120 },
+  ],
+}
+const parsed = parseForumBotInput(barnaby)
+assert.ok(parsed.ok)
+assert.deepEqual(
+  parsed.value.schedules.map((job) => job.everyMinutes),
+  [360, 120],
+)
+const refused = (change: object) =>
+  assert.equal(parseForumBotInput({ ...barnaby, ...change }).ok, false)
+refused({ schedules: [{ ...barnaby.schedules[0], action: 'PICTURE' }] })
+refused({ schedules: [{ ...barnaby.schedules[0], everyMinutes: 5 }] })
+refused({ schedules: [barnaby.schedules[0], barnaby.schedules[0]] })
+refused({ avatarImage: 'javascript:alert(1)' })
+refused({ kind: 'DIRECTOR' })
+
+// A director films, and only in We Gave AI 15 Seconds.
+const evelyn = {
+  kind: 'DIRECTOR',
+  name: 'Evelyn',
+  bio: 'A clockmaker who only films at midnight.',
+  style: 'gothic storybook, moonlit fog',
+  checkpoints: [0],
+  film: { shots: 5, music: 'celesta', videoLoras: [{ id: 3, strength: 9 }] },
+  schedules: [{ room: 'fifteen-seconds', action: 'FILM', everyMinutes: 480 }],
+}
+const directing = parseForumBotInput(evelyn)
+assert.ok(directing.ok)
+assert.deepEqual(directing.value.film, {
+  shots: 5,
+  music: 'celesta',
+  videoLoras: [{ id: 3, strength: 1.5 }],
+})
+refused({ ...evelyn, film: { shots: 40 } })
+refused({
+  ...evelyn,
+  schedules: [{ room: 'the-collective', action: 'FILM', everyMinutes: 480 }],
+})
+refused({
+  kind: 'ART',
+  style: 'ink',
+  schedules: [{ room: 'fifteen-seconds', action: 'IDEAS', everyMinutes: 480 }],
+})
+
+// A home computer that slept all night owes one turn, not five.
+assert.deepEqual(nextForumBotTurn(ago(9), 120, NOW), ago(-1))
+
+const turn = (posts: RoomPost[], botId = 1, isPrivate = false) =>
+  pickForumBotTurn({ now: NOW, botId, isPrivate, posts, given: new Set() })
+
+// A person waiting comes first, and in public only two bots answer.
+const asked = [post(1, null, null)]
+assert.deepEqual(turn(asked), {
+  kind: 'REPLY',
+  threadId: 1,
+  parentId: 1,
+  toPerson: true,
+})
+const answered = [...asked, post(2, 2, 1), post(3, 3, 1)]
+assert.equal(turn(answered).kind, 'THREAD')
+assert.equal(turn(answered, 1, true).kind, 'REPLY')
+// Something hard is left for a human in public.
+assert.equal(
+  turn([post(1, null, null, { content: 'I want to sue you for fraud' })]).kind,
+  'THREAD',
+)
+// After its own thread a bot joins someone else's, until that one is done.
+const chat = [post(1, 2, null), post(9, 1, null, { threadId: 9 })]
+assert.equal(turn(chat).kind, 'REPLY')
+const talked = Array.from({ length: FORUM_BOT_CHAT_TURNS }, (_, index) =>
+  post(2 + index, 2 + (index % 3), 1 + index),
+)
+assert.equal(turn([...chat, ...talked]).kind, 'THREAD')
+
+// Votes first, then whoever had fewer pictures today, then the newest.
+const idea = (id: number, botId: number, votes: number, hours = 1) => ({
+  id,
+  botId,
+  votes,
+  createdAt: ago(hours),
+})
+const pick = (ideas: ReturnType<typeof idea>[], made: [number, number][]) =>
+  pickForumArtIdea(ideas, new Map(made), NOW)?.id
+assert.equal(pick([idea(1, 1, 3), idea(2, 2, 1)], [[1, 5]]), 1)
+assert.equal(pick([idea(1, 1, 1), idea(2, 2, 1)], [[2, 1]]), 1)
+assert.equal(pick([idea(1, 1, 1), idea(2, 2, 1)], []), 2)
+assert.equal(pick([idea(1, 1, 9, 49)], []), undefined)
+
+// The last day is read before anything older.
+const reading = packRoomReading({
+  posts: [
+    post(5, 2, null, { content: 'older kites', at: ago(40) }),
+    post(4, 3, null, { content: 'fresh kites', at: ago(2) }),
+  ],
+  botId: 1,
+  budget: 400,
+  now: NOW,
+})
+assert.ok(
+  reading.text.indexOf('fresh kites') < reading.text.indexOf('older kites'),
+)
+
+const room = { label: 'The Collective', isPrivate: false, isMature: false }
+const voice = {
+  kind: 'TEXT',
+  name: 'Barnaby',
+  bio: 'x',
+  inspirations: '',
+  style: '',
+}
+const write = (body: string, where: Partial<typeof room> = {}) =>
+  readForumBotPost({
+    raw: JSON.stringify({ title: 'A kite with opinions', body, from: 'A' }),
+    form: 'THREAD',
+    room: { ...room, ...where },
+    voice,
+    userPrompt: '',
+  }).ok
+assert.ok(write('The kite refused to come down until somebody apologised.'))
+assert.ok(!write('Read more at example.com about my kite and its opinions.'))
+assert.ok(!write('Please donate to the kite, it has nobody else at all.'))
+assert.ok(!write('I am a real human and this kite is my only friend here.'))
+
+const verdict = readForumBotIdeas({
+  raw: JSON.stringify({
+    ideas: [
+      { title: 'Kite', prompt: 'A red kite asleep on a chimney at dusk' },
+      { title: 'Sign', prompt: 'A sign with the words hello on a chimney' },
+    ],
+    votes: ['2', '7', '2'],
+  }),
+  room,
+  voice,
+  count: 5,
+  open: [
+    { id: 41, title: 'a', prompt: 'a' },
+    { id: 42, title: 'b', prompt: 'b' },
+  ],
+})
+assert.ok(verdict.ok)
+assert.equal(verdict.draft.ideas.length, 1)
+assert.deepEqual(verdict.draft.votes, [42])
+
+// Mature forums: adults only, nobody real.
+for (const text of ['a teen by the sea', 'she is 19 years old', 'Jane Doe']) {
+  assert.ok(forumAdultProblem(text), text)
+}
+assert.equal(forumAdultProblem('two grown sailors mending a net'), null)
+assert.equal(
+  forumAdultProblem('in the manner of Tim Burton', 'Tim Burton'),
+  null,
+)
+
+// The label comes off again for readers of the thread, whatever the names.
+const footer = forumBotFooter({ name: 'Bar_naby', owner: 'a_b', picture: true })
+assert.equal(withoutForumBotFooter(`Hello there.\n\n${footer}`), 'Hello there.')
+
+// Private work is unreadable in the queue and comes back whole.
+Object.assign(globalThis, {
+  useRuntimeConfig: () => ({ jwtSecret: 'forum-bot-test-secret' }),
+})
+const { openArtJobPayload, sealArtJobPayload } =
+  await import('../../server/utils/sealedJob')
+const sealed = sealArtJobPayload({ promptString: 'a quiet lighthouse' })
+assert.ok(!sealed.includes('lighthouse'))
+assert.equal(openArtJobPayload(sealed).promptString, 'a quiet lighthouse')
+
+console.log('Forum bots: all checks passed.')

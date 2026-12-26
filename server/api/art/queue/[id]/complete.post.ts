@@ -62,6 +62,13 @@ import {
   derivativeCompletionAttemptMatches,
 } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import { asRecord } from '~/utils/artJobFields'
+import {
+  deliveredSealedPayload,
+  isSealedArtJob,
+  openArtJobPayload,
+} from '../../../../utils/sealedJob'
+import { keepPrivateForumPicture } from '../../../../utils/forumRoomPictures'
+import { finishForumBotPictures } from '../../../../utils/forumBotRunner'
 
 const MAX_ATTEMPTS = 3
 
@@ -224,6 +231,7 @@ const COMPLETION_TRANSACTION_OPTIONS = {
 } as const
 
 export default defineEventHandler(async (event) => {
+  let sealedUpload: Prisma.ArtImageWhereInput | null = null
   try {
     const auth = await requireMachineUser(event)
 
@@ -261,6 +269,12 @@ export default defineEventHandler(async (event) => {
         message: `Job ${id} is ${job.status}, not RUNNING — nothing to complete.`,
       })
     }
+
+    // A private forum's job is opened here and nowhere else in this route: its
+    // picture goes to that forum, and the row and the upload keep nothing.
+    const sealed = isSealedArtJob(job.payload)
+    if (sealed)
+      job.payload = serializeArtJobPayload(openArtJobPayload(job.payload))
 
     const derivative = isDreamDerivativeArtPayload(job.payload)
     const attemptFence = {
@@ -319,6 +333,14 @@ export default defineEventHandler(async (event) => {
           message:
             'A successful completion requires "artImageId" (upload via /api/art/save-generated first).',
         })
+      }
+
+      if (sealed) {
+        sealedUpload = {
+          id: uploadedArtImageId,
+          isPublic: false,
+          promptString: String(parsedJobPayload.promptString || '').trim(),
+        }
       }
 
       const validatedCompletionTrace: Record<string, unknown> =
@@ -514,6 +536,26 @@ export default defineEventHandler(async (event) => {
             uploaded.imageData,
           )
 
+          if (sealed) {
+            await keepPrivateForumPicture(tx, job, uploaded)
+            await tx.artImage.delete({ where: { id: uploadedArtImageId } })
+            return {
+              completed: await tx.artJob.update({
+                where: { id },
+                data: {
+                  status: 'DONE' as const,
+                  artImageId: null,
+                  error: null,
+                  payload: deliveredSealedPayload(),
+                },
+              }),
+              facetIds: [],
+              collectionIds: [],
+              entityArt: null,
+              forumArt: null,
+            }
+          }
+
           const persistedSeed = resolvePersistedArtImageSeed(
             uploaded.seed,
             workflowSeed,
@@ -599,7 +641,9 @@ export default defineEventHandler(async (event) => {
         completedForumArt = normalResult.forumArt
       }
     } else {
-      const message = String(body.error || 'Generation failed.').slice(0, 4000)
+      const message = sealed
+        ? 'A private forum picture did not render.'
+        : String(body.error || 'Generation failed.').slice(0, 4000)
       const exhausted = body.final === true || job.attempts >= MAX_ATTEMPTS
 
       const data = {
@@ -657,6 +701,7 @@ export default defineEventHandler(async (event) => {
 
     await notifyDailyDreamDelivery(updated)
     await settleHybridizerArtJob(updated)
+    await finishForumBotPictures(updated.id)
 
     return {
       success: true,
@@ -667,7 +712,7 @@ export default defineEventHandler(async (event) => {
         job: decodeArtJobPayload(updated),
         replacedArtImageId,
         archivedArtImageId,
-        completionTrace,
+        completionTrace: sealed ? null : completionTrace,
         completedFacetIds,
         completedCollectionIds,
         completedEntityArt,
@@ -677,6 +722,12 @@ export default defineEventHandler(async (event) => {
       statusCode: 200,
     }
   } catch (error: unknown) {
+    // A refused upload for a private forum must not stay behind in ArtImage.
+    if (sealedUpload) {
+      await prisma.artImage
+        .deleteMany({ where: sealedUpload })
+        .catch(() => undefined)
+    }
     const handled = errorHandler(error)
     const statusCode = handled.statusCode || 500
 

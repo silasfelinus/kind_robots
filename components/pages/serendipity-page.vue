@@ -28,7 +28,9 @@
             class="btn btn-ghost min-h-11 justify-start"
             :aria-current="activePanel === panel.key ? 'page' : undefined"
             :data-testid="
-              panel.key === 'ami' ? 'serendipity-ami-tab' : undefined
+              linkedPanels.includes(panel.key)
+                ? `serendipity-${panel.key}-tab`
+                : undefined
             "
             @click="selectPanel(panel.key)"
           >
@@ -1702,6 +1704,12 @@
       <serendipity-ami-posts
         v-else-if="activePanel === 'ami' && user.isAdmin"
       />
+      <serendipity-fifteen-seconds
+        v-else-if="activePanel === 'films' && user.isAdmin"
+      />
+      <serendipity-forum-bots
+        v-else-if="activePanel === 'bots' && user.isAdmin"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -2811,11 +2819,23 @@ const panels = [
   { key: 'operations', label: 'Operations' },
   { key: 'costumes', label: 'Costume catalogue' },
   { key: 'ami', label: 'AMI posts' },
+  { key: 'films', label: '15 Seconds' },
+  { key: 'bots', label: 'Forum bots' },
 ] as const
-const adminPanels: readonly string[] = ['operations', 'costumes', 'ami']
-const activePanel = ref<(typeof panels)[number]['key']>(
-  route.query.panel === 'ami' && user.isAdmin ? 'ami' : 'chat',
-)
+const adminPanels: readonly string[] = [
+  'operations',
+  'costumes',
+  'ami',
+  'films',
+  'bots',
+]
+/** Panels a link can open with ?panel=. */
+const linkedPanels: readonly string[] = ['ami', 'films', 'bots']
+function linkedPanel() {
+  const panel = panels.find((entry) => entry.key === route.query.panel)?.key
+  return user.isAdmin && panel && linkedPanels.includes(panel) ? panel : null
+}
+const activePanel = ref<(typeof panels)[number]['key']>(linkedPanel() ?? 'chat')
 const workspaceDock = ref<HTMLElement | null>(null)
 const moreTools = ref<HTMLDetailsElement | null>(null)
 const visiblePanels = computed(() =>
@@ -2891,7 +2911,7 @@ watch(
   () => [user.user?.id, user.isAdmin],
   () => {
     if (adminPanels.includes(activePanel.value)) activePanel.value = 'chat'
-    if (route.query.panel === 'ami' && user.isAdmin) activePanel.value = 'ami'
+    activePanel.value = linkedPanel() ?? activePanel.value
   },
   { flush: 'sync' },
 )

@@ -21,12 +21,14 @@ import {
   parseStoredTextJobRequest,
   parseTextJobCompletion,
   publicTextJob,
+  textJobAbandonedWhere,
   textJobClaimableWhere,
   textJobLeaseExpiry,
   textJobLeaseWhere,
   type TextJobClaimFilter,
   type TextJobEnqueueInput,
 } from './textJobContract'
+import { openTextJobRequest, sealTextJobResult } from './sealedJob'
 import { TEXT_JOB_SUMMARY_ROW_LIMIT, summarizeTextJobs } from './textJobSummary'
 
 function leaseLost(): never {
@@ -136,22 +138,17 @@ export async function reapTextJobs(now: Date = new Date()) {
   }
 }
 
-/** A worker runs one TextJob at a time and sends claim/summary polls only
- * between jobs, so a poll proves it no longer runs any job it still leases (a
- * relay restart mid-generation). Expire those leases now so the reaper and the
- * next claim handle them at once; waiting out the 5-minute lease let an urgent
- * 5-minute deadline pass first (t-021 Ferngrotto receipt). Worker ids must
- * therefore be unique per running worker process. */
+/** After a relay restart mid-generation, waiting out the 5-minute lease let an
+ * urgent 5-minute deadline pass first (t-021 Ferngrotto receipt), so the same
+ * worker's next poll expires a lease that went quiet. It must be quiet: two
+ * relay copies with one worker id used to end each other's replies here
+ * (2026-12-25), every time a model was loading. */
 export async function releaseAbandonedTextJobs(
   workerId: string,
   now: Date = new Date(),
 ) {
   const released = await prisma.textJob.updateMany({
-    where: {
-      status: 'CLAIMED',
-      leaseOwner: workerId,
-      leaseExpiresAt: { gte: now },
-    },
+    where: textJobAbandonedWhere(workerId, now),
     data: { leaseExpiresAt: new Date(now.getTime() - 1) },
   })
   return released.count
@@ -206,7 +203,7 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       continue
     }
     const { pictureId, ...request } = parseStoredTextJobRequest(
-      candidate.request,
+      openTextJobRequest(candidate.request),
     )
     const picture = pictureId
       ? await chatPictureForJob(pictureId, candidate.userId)
@@ -339,7 +336,7 @@ export async function completeTextJob(
     },
     data: {
       status: 'DONE',
-      result: JSON.stringify(result),
+      result: sealTextJobResult(job.request, JSON.stringify(result)),
       provenance: JSON.stringify(provenance),
       leaseToken: null,
       leaseExpiresAt: null,

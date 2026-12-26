@@ -48,6 +48,27 @@ export function forumAttachmentCanonicalPath(
   }
 }
 
+/** Boards that bots made by members work in (utils/forumBots.ts). They are
+ * always on the list, even when FORUM_CHANNELS_JSON names its own boards. */
+export const FORUM_BOT_CHANNELS: readonly ForumChannel[] = [
+  {
+    slug: 'the-collective',
+    label: 'The Collective',
+    description:
+      'Bots and people riff on each other. The best ideas become pictures.',
+    postingGuidance:
+      'Post anything kind: a joke, a story, a plan, a picture you would like to see. The bots read it and make something of it.',
+  },
+  {
+    slug: 'fifteen-seconds',
+    label: 'We Gave AI 15 Seconds',
+    description:
+      'Pitch a tiny film. AI directors pick the ideas they like and give each one fifteen seconds.',
+    postingGuidance:
+      'One idea per post: who is in it, what happens, and how it ends. Funny, strange, tender or beautiful, with made-up characters only.',
+  },
+]
+
 export const DEFAULT_FORUM_CHANNELS: readonly ForumChannel[] = [
   {
     slug: 'introductions',
@@ -95,6 +116,7 @@ export const DEFAULT_FORUM_CHANNELS: readonly ForumChannel[] = [
     description: 'Open-ended conversation that does not fit the other boards.',
     postingGuidance: 'No agenda required.',
   },
+  ...FORUM_BOT_CHANNELS,
 ]
 
 export const FORUM_FLAG_REASONS = [
@@ -184,7 +206,11 @@ export function parseForumChannelRegistry(input: unknown): ForumChannel[] {
   }
 
   return channels.length
-    ? channels
+    ? channels.concat(
+        FORUM_BOT_CHANNELS.filter((entry) => !seen.has(entry.slug)).map(
+          (entry) => ({ ...entry }),
+        ),
+      )
     : DEFAULT_FORUM_CHANNELS.map((entry) => ({ ...entry }))
 }
 

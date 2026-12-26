@@ -7,7 +7,7 @@
 // `claim` hands out nothing and `summary` reports `paused: true`. Every
 // claim or summary poll runs the reaper, so a job past its deadline is FAILED
 // even while the lane is paused (t-021), not left PENDING until a claim.
-// A poll also releases any lease its own worker abandoned (relay restart).
+// A poll also releases a lease its own worker left quiet (relay restart).
 import {
   createError,
   defineEventHandler,
@@ -62,8 +62,7 @@ export default defineEventHandler(async (event) => {
     }
     if (body.operation === 'claim' || body.operation === 'summary') {
       const filter = parseTextJobClaim(body)
-      // Polls come only between jobs: a lease this worker still holds was
-      // abandoned by a restart and is released before the reaper runs.
+      // Before the reaper runs, so a reply cut off by a restart is retried now.
       await releaseAbandonedTextJobs(filter.workerId)
       // Scheduled duties (t-019) become TextJobs when a worker could run them.
       await maybeMaterializeTextSchedules()

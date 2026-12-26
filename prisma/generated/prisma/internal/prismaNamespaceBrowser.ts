@@ -102,6 +102,19 @@ export const ModelName = {
   CharacterFacet: 'CharacterFacet',
   BotFacet: 'BotFacet',
   RewardFacet: 'RewardFacet',
+  FifteenSecondsFilm: 'FifteenSecondsFilm',
+  FifteenSecondsSettings: 'FifteenSecondsSettings',
+  ForumBot: 'ForumBot',
+  ForumBotSchedule: 'ForumBotSchedule',
+  ForumBotRun: 'ForumBotRun',
+  ForumArtIdea: 'ForumArtIdea',
+  ForumArtIdeaVote: 'ForumArtIdeaVote',
+  ForumBotAuthor: 'ForumBotAuthor',
+  ForumBotControl: 'ForumBotControl',
+  ForumBotFilmLook: 'ForumBotFilmLook',
+  ForumRoom: 'ForumRoom',
+  ForumRoomPost: 'ForumRoomPost',
+  ForumRoomPicture: 'ForumRoomPicture',
   Fundraiser: 'Fundraiser',
   FundraiserReport: 'FundraiserReport',
   GameAppearance: 'GameAppearance',
@@ -1182,6 +1195,221 @@ export const RewardFacetScalarFieldEnum = {
 } as const
 
 export type RewardFacetScalarFieldEnum = (typeof RewardFacetScalarFieldEnum)[keyof typeof RewardFacetScalarFieldEnum]
+
+
+export const FifteenSecondsFilmScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  title: 'title',
+  logline: 'logline',
+  doc: 'doc',
+  directorId: 'directorId',
+  directorName: 'directorName',
+  ideaChatId: 'ideaChatId',
+  authorName: 'authorName',
+  textJobId: 'textJobId',
+  uprightArtImageId: 'uprightArtImageId',
+  wideArtImageId: 'wideArtImageId',
+  posterArtImageId: 'posterArtImageId',
+  chatId: 'chatId',
+  botRunId: 'botRunId',
+  error: 'error',
+  finishedAt: 'finishedAt',
+  isPublic: 'isPublic'
+} as const
+
+export type FifteenSecondsFilmScalarFieldEnum = (typeof FifteenSecondsFilmScalarFieldEnum)[keyof typeof FifteenSecondsFilmScalarFieldEnum]
+
+
+export const FifteenSecondsSettingsScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  enabled: 'enabled',
+  dailyLimit: 'dailyLimit',
+  smooth: 'smooth',
+  music: 'music',
+  wide: 'wide'
+} as const
+
+export type FifteenSecondsSettingsScalarFieldEnum = (typeof FifteenSecondsSettingsScalarFieldEnum)[keyof typeof FifteenSecondsSettingsScalarFieldEnum]
+
+
+export const ForumBotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  kind: 'kind',
+  name: 'name',
+  avatarImage: 'avatarImage',
+  bio: 'bio',
+  inspirations: 'inspirations',
+  style: 'style',
+  loras: 'loras',
+  checkpoints: 'checkpoints',
+  dailyPictures: 'dailyPictures',
+  enabled: 'enabled',
+  approvedAt: 'approvedAt',
+  isActive: 'isActive'
+} as const
+
+export type ForumBotScalarFieldEnum = (typeof ForumBotScalarFieldEnum)[keyof typeof ForumBotScalarFieldEnum]
+
+
+export const ForumBotScheduleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  botId: 'botId',
+  room: 'room',
+  action: 'action',
+  everyMinutes: 'everyMinutes',
+  count: 'count',
+  brief: 'brief',
+  nextRunAt: 'nextRunAt'
+} as const
+
+export type ForumBotScheduleScalarFieldEnum = (typeof ForumBotScheduleScalarFieldEnum)[keyof typeof ForumBotScheduleScalarFieldEnum]
+
+
+export const ForumBotRunScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  botId: 'botId',
+  room: 'room',
+  action: 'action',
+  trigger: 'trigger',
+  scheduleId: 'scheduleId',
+  slotAt: 'slotAt',
+  outcome: 'outcome',
+  textJobId: 'textJobId',
+  artJobId: 'artJobId',
+  ideaId: 'ideaId',
+  threadId: 'threadId',
+  parentId: 'parentId',
+  postId: 'postId',
+  title: 'title',
+  body: 'body',
+  prompt: 'prompt',
+  sources: 'sources',
+  detail: 'detail'
+} as const
+
+export type ForumBotRunScalarFieldEnum = (typeof ForumBotRunScalarFieldEnum)[keyof typeof ForumBotRunScalarFieldEnum]
+
+
+export const ForumArtIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  room: 'room',
+  botId: 'botId',
+  title: 'title',
+  prompt: 'prompt',
+  inspiredBy: 'inspiredBy',
+  status: 'status'
+} as const
+
+export type ForumArtIdeaScalarFieldEnum = (typeof ForumArtIdeaScalarFieldEnum)[keyof typeof ForumArtIdeaScalarFieldEnum]
+
+
+export const ForumArtIdeaVoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  ideaId: 'ideaId',
+  botId: 'botId',
+  userId: 'userId'
+} as const
+
+export type ForumArtIdeaVoteScalarFieldEnum = (typeof ForumArtIdeaVoteScalarFieldEnum)[keyof typeof ForumArtIdeaVoteScalarFieldEnum]
+
+
+export const ForumBotAuthorScalarFieldEnum = {
+  chatId: 'chatId',
+  createdAt: 'createdAt',
+  botId: 'botId',
+  name: 'name'
+} as const
+
+export type ForumBotAuthorScalarFieldEnum = (typeof ForumBotAuthorScalarFieldEnum)[keyof typeof ForumBotAuthorScalarFieldEnum]
+
+
+export const ForumBotControlScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  paused: 'paused'
+} as const
+
+export type ForumBotControlScalarFieldEnum = (typeof ForumBotControlScalarFieldEnum)[keyof typeof ForumBotControlScalarFieldEnum]
+
+
+export const ForumBotFilmLookScalarFieldEnum = {
+  botId: 'botId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  shots: 'shots',
+  music: 'music',
+  videoLoras: 'videoLoras'
+} as const
+
+export type ForumBotFilmLookScalarFieldEnum = (typeof ForumBotFilmLookScalarFieldEnum)[keyof typeof ForumBotFilmLookScalarFieldEnum]
+
+
+export const ForumRoomScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  slug: 'slug',
+  label: 'label',
+  description: 'description',
+  userId: 'userId',
+  isPrivate: 'isPrivate',
+  isMature: 'isMature',
+  isActive: 'isActive',
+  dailyPictures: 'dailyPictures',
+  nextPictureAt: 'nextPictureAt'
+} as const
+
+export type ForumRoomScalarFieldEnum = (typeof ForumRoomScalarFieldEnum)[keyof typeof ForumRoomScalarFieldEnum]
+
+
+export const ForumRoomPostScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  roomId: 'roomId',
+  threadId: 'threadId',
+  parentId: 'parentId',
+  userId: 'userId',
+  botId: 'botId',
+  authorName: 'authorName',
+  title: 'title',
+  content: 'content',
+  pictureId: 'pictureId',
+  isActive: 'isActive'
+} as const
+
+export type ForumRoomPostScalarFieldEnum = (typeof ForumRoomPostScalarFieldEnum)[keyof typeof ForumRoomPostScalarFieldEnum]
+
+
+export const ForumRoomPictureScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  roomId: 'roomId',
+  botId: 'botId',
+  artJobId: 'artJobId',
+  prompt: 'prompt',
+  mimeType: 'mimeType',
+  data: 'data'
+} as const
+
+export type ForumRoomPictureScalarFieldEnum = (typeof ForumRoomPictureScalarFieldEnum)[keyof typeof ForumRoomPictureScalarFieldEnum]
 
 
 export const FundraiserScalarFieldEnum = {
@@ -4966,6 +5194,109 @@ export const RewardFacetOrderByRelevanceFieldEnum = {
 } as const
 
 export type RewardFacetOrderByRelevanceFieldEnum = (typeof RewardFacetOrderByRelevanceFieldEnum)[keyof typeof RewardFacetOrderByRelevanceFieldEnum]
+
+
+export const FifteenSecondsFilmOrderByRelevanceFieldEnum = {
+  status: 'status',
+  title: 'title',
+  logline: 'logline',
+  doc: 'doc',
+  directorName: 'directorName',
+  authorName: 'authorName',
+  error: 'error'
+} as const
+
+export type FifteenSecondsFilmOrderByRelevanceFieldEnum = (typeof FifteenSecondsFilmOrderByRelevanceFieldEnum)[keyof typeof FifteenSecondsFilmOrderByRelevanceFieldEnum]
+
+
+export const ForumBotOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  name: 'name',
+  avatarImage: 'avatarImage',
+  bio: 'bio',
+  inspirations: 'inspirations',
+  style: 'style',
+  loras: 'loras',
+  checkpoints: 'checkpoints'
+} as const
+
+export type ForumBotOrderByRelevanceFieldEnum = (typeof ForumBotOrderByRelevanceFieldEnum)[keyof typeof ForumBotOrderByRelevanceFieldEnum]
+
+
+export const ForumBotScheduleOrderByRelevanceFieldEnum = {
+  room: 'room',
+  action: 'action',
+  brief: 'brief'
+} as const
+
+export type ForumBotScheduleOrderByRelevanceFieldEnum = (typeof ForumBotScheduleOrderByRelevanceFieldEnum)[keyof typeof ForumBotScheduleOrderByRelevanceFieldEnum]
+
+
+export const ForumBotRunOrderByRelevanceFieldEnum = {
+  room: 'room',
+  action: 'action',
+  trigger: 'trigger',
+  outcome: 'outcome',
+  title: 'title',
+  body: 'body',
+  prompt: 'prompt',
+  sources: 'sources',
+  detail: 'detail'
+} as const
+
+export type ForumBotRunOrderByRelevanceFieldEnum = (typeof ForumBotRunOrderByRelevanceFieldEnum)[keyof typeof ForumBotRunOrderByRelevanceFieldEnum]
+
+
+export const ForumArtIdeaOrderByRelevanceFieldEnum = {
+  room: 'room',
+  title: 'title',
+  prompt: 'prompt',
+  inspiredBy: 'inspiredBy',
+  status: 'status'
+} as const
+
+export type ForumArtIdeaOrderByRelevanceFieldEnum = (typeof ForumArtIdeaOrderByRelevanceFieldEnum)[keyof typeof ForumArtIdeaOrderByRelevanceFieldEnum]
+
+
+export const ForumBotAuthorOrderByRelevanceFieldEnum = {
+  name: 'name'
+} as const
+
+export type ForumBotAuthorOrderByRelevanceFieldEnum = (typeof ForumBotAuthorOrderByRelevanceFieldEnum)[keyof typeof ForumBotAuthorOrderByRelevanceFieldEnum]
+
+
+export const ForumBotFilmLookOrderByRelevanceFieldEnum = {
+  music: 'music',
+  videoLoras: 'videoLoras'
+} as const
+
+export type ForumBotFilmLookOrderByRelevanceFieldEnum = (typeof ForumBotFilmLookOrderByRelevanceFieldEnum)[keyof typeof ForumBotFilmLookOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomOrderByRelevanceFieldEnum = {
+  slug: 'slug',
+  label: 'label',
+  description: 'description'
+} as const
+
+export type ForumRoomOrderByRelevanceFieldEnum = (typeof ForumRoomOrderByRelevanceFieldEnum)[keyof typeof ForumRoomOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomPostOrderByRelevanceFieldEnum = {
+  authorName: 'authorName',
+  title: 'title',
+  content: 'content'
+} as const
+
+export type ForumRoomPostOrderByRelevanceFieldEnum = (typeof ForumRoomPostOrderByRelevanceFieldEnum)[keyof typeof ForumRoomPostOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomPictureOrderByRelevanceFieldEnum = {
+  prompt: 'prompt',
+  mimeType: 'mimeType'
+} as const
+
+export type ForumRoomPictureOrderByRelevanceFieldEnum = (typeof ForumRoomPictureOrderByRelevanceFieldEnum)[keyof typeof ForumRoomPictureOrderByRelevanceFieldEnum]
 
 
 export const FundraiserOrderByRelevanceFieldEnum = {

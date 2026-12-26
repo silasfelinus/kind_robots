@@ -1,0 +1,52 @@
+/// "We Gave AI 15 Seconds" (rainbow-butterflies): one film a director makes
+/// from an idea in the forum. `doc` is the FilmDoc JSON of
+/// utils/fifteenSeconds.ts: the idea as it was read, the director's look and
+/// the shot list with its ArtJob ids. `status` walks WRITING, STILLS, CLIPS,
+/// CUTTING, DONE; FAILED and CANCELLED end it early. The finished files are
+/// private ArtImages streamed behind this row's own visibility, and nothing
+/// here posts outside the site. `botRunId` is the director's turn in the forum
+/// (ForumBotRun), and chatId the post that shows the film there; 0 means it was
+/// tried and could not be posted. userId, directorId (ForumBot), ideaChatId,
+/// chatId and botRunId are plain scalars, so the migrations only add.
+model FifteenSecondsFilm {
+  id                Int       @id @default(autoincrement())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now()) @updatedAt
+  userId            Int
+  status            String    @default("WRITING") @db.VarChar(12)
+  title             String    @default("") @db.VarChar(160)
+  logline           String?   @db.VarChar(400)
+  doc               String    @db.LongText
+  directorId        Int?
+  directorName      String    @db.VarChar(256)
+  ideaChatId        Int?
+  authorName        String?   @db.VarChar(256)
+  textJobId         Int?
+  uprightArtImageId Int?
+  wideArtImageId    Int?
+  posterArtImageId  Int?
+  chatId            Int?
+  botRunId          Int?
+  error             String?   @db.VarChar(400)
+  finishedAt        DateTime?
+  isPublic          Boolean   @default(true)
+
+  @@index([status, updatedAt])
+  @@index([isPublic, finishedAt])
+  @@index([createdAt])
+  @@index([botRunId])
+}
+
+/// The admin's limits on film making. No row means the defaults in
+/// utils/fifteenSeconds.ts.
+model FifteenSecondsSettings {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  userId     Int      @unique
+  enabled    Boolean  @default(true)
+  dailyLimit Int      @default(2)
+  smooth     Boolean  @default(false)
+  music      Boolean  @default(true)
+  wide       Boolean  @default(true)
+}

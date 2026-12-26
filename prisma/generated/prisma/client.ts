@@ -468,6 +468,24 @@ export type BotFacet = Prisma.BotFacetModel
  */
 export type RewardFacet = Prisma.RewardFacetModel
 /**
+ * Model FifteenSecondsFilm
+ * "We Gave AI 15 Seconds" (rainbow-butterflies): one film a director makes
+ * from an idea in the forum. `doc` is the FilmDoc JSON of
+ * utils/fifteenSeconds.ts: the idea as it was read, the director's look and
+ * the shot list with its ArtJob ids. `status` walks WRITING, STILLS, CLIPS,
+ * CUTTING, DONE; FAILED and CANCELLED end it early. The finished files are
+ * private ArtImages streamed behind this row's own visibility, and nothing
+ * here posts outside the site. userId, directorId (ForumBot), ideaChatId and
+ * chatId are plain scalars, so the migration only adds.
+ */
+export type FifteenSecondsFilm = Prisma.FifteenSecondsFilmModel
+/**
+ * Model FifteenSecondsSettings
+ * The admin's limits on film making. No row means the defaults in
+ * utils/fifteenSeconds.ts.
+ */
+export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
+/**
  * Model Fundraiser
  * Rainbow Butterflies community fundraisers. A fundraiser is a link to a
  * page on an established donation platform (see utils/fundraiserContract.ts);

@@ -5,8 +5,20 @@
     aria-label="Conversation"
     data-testid="chat-friend-conversation"
   >
-    <header class="flex items-center gap-2 rounded-xl bg-base-300/60 px-2 py-1">
-      <slot v-if="portalLayout" name="thread-heading" />
+    <header
+      class="rounded-xl bg-base-300/60"
+      :class="
+        portalLayout
+          ? 'relative z-10 grid shrink-0 gap-0.5 px-1'
+          : 'flex items-center gap-2 px-2 py-1'
+      "
+    >
+      <div
+        v-if="portalLayout"
+        class="relative z-20 flex min-w-0 items-center gap-1"
+      >
+        <slot name="thread-heading" />
+      </div>
       <template v-else>
         <button
           type="button"
@@ -52,135 +64,144 @@
           </p>
         </div>
       </template>
-      <component
-        :is="portalLayout ? 'details' : 'div'"
-        :class="portalLayout ? 'relative shrink-0' : 'contents'"
+      <div
+        :class="portalLayout ? 'flex min-w-0 items-center gap-2' : 'contents'"
       >
-        <summary v-if="portalLayout" class="btn btn-ghost min-h-11 list-none">
-          Options
-        </summary>
-        <div
-          :class="
-            portalLayout
-              ? 'absolute end-0 z-20 flex min-w-40 flex-wrap gap-1 rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl'
-              : 'contents'
-          "
+        <div v-if="portalLayout" ref="responderDock" class="min-w-0 flex-1" />
+        <component
+          :is="portalLayout ? 'details' : 'div'"
+          :class="portalLayout ? 'relative shrink-0' : 'contents'"
         >
-          <button
-            v-if="detail.canEditAwayLines"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            aria-label="Edit away lines"
-            title="Edit away lines"
-            :aria-pressed="editingAway"
-            data-testid="chat-friend-away-edit"
-            @click="toggleAwayEditor"
-          >
-            <icon name="kind-icon:pen" class="size-4" />
-          </button>
-          <button
-            v-if="detail.thread.canDrift"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            :aria-label="
-              detail.thread.drift
-                ? 'Stop letting someone new walk in'
-                : 'Let someone new walk in when the subject changes'
+          <summary v-if="portalLayout" class="btn btn-ghost min-h-11 list-none">
+            Options
+          </summary>
+          <div
+            :class="
+              portalLayout
+                ? 'absolute end-0 z-20 flex min-w-40 flex-wrap gap-1 rounded-xl border border-base-300 bg-base-100 p-2 shadow-xl'
+                : 'contents'
             "
-            :title="
-              detail.thread.drift
-                ? 'Drift is on: someone new may walk in when the subject changes'
-                : 'Drift is off'
-            "
-            :aria-pressed="!!detail.thread.drift"
-            data-testid="chat-friend-drift-toggle"
-            @click="chat.setDrift(!detail.thread.drift)"
           >
-            <icon
-              name="kind-icon:shuffle"
-              class="size-5"
-              :class="detail.thread.drift ? 'text-accent' : 'opacity-50'"
-            />
-          </button>
-          <button
-            v-if="detail.thread.canDrift"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            aria-label="Someone walks in now"
-            title="Someone walks in now"
-            :disabled="!detail.enabled || !!chat.dealing"
-            data-testid="chat-friend-walk-in"
-            @click="chat.walkIn()"
-          >
-            <icon name="kind-icon:door" class="size-5 opacity-70" />
-          </button>
-          <button
-            v-if="detail.calls?.available !== false"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            :aria-label="'Call ' + detail.partner.name"
-            :title="callBlocked || 'Call ' + detail.partner.name"
-            :disabled="!!callBlocked || call.live || call.phase === 'starting'"
-            data-testid="chat-friend-call-button"
-            @click="startCall"
-          >
-            <icon
-              name="kind-icon:phone"
-              class="size-5"
-              :class="onCall ? 'text-success' : ''"
-            />
-          </button>
-          <button
-            v-if="voiceButton && detail.voiceSubject"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            :aria-label="'Voice settings for ' + detail.partner.name"
-            title="Voice settings"
-            aria-haspopup="dialog"
-            data-testid="chat-friend-voice-button"
-            @click="emit('voice')"
-          >
-            <icon name="kind-icon:volume-high" class="size-5" />
-          </button>
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            :aria-label="
-              detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
-            "
-            :title="
-              detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
-            "
-            :aria-pressed="detail.thread.isFavorite"
-            @click="chat.toggleFavorite(detail.thread.id)"
-          >
-            <icon
-              name="kind-icon:star"
-              class="size-5"
-              :class="detail.thread.isFavorite ? 'text-warning' : 'opacity-50'"
-            />
-          </button>
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            :aria-label="
-              showMemory
-                ? 'Back to texts'
-                : 'What ' + detail.partner.name + ' remembers'
-            "
-            :title="showMemory ? 'Back to texts' : 'Conversation memory'"
-            :aria-pressed="showMemory"
-            data-testid="chat-friend-memory-toggle"
-            @click="memory.toggle(detail.thread.id)"
-          >
-            <icon
-              name="kind-icon:brain"
-              class="size-5"
-              :class="showMemory ? 'text-secondary' : 'opacity-50'"
-            />
-          </button>
-        </div>
-      </component>
+            <button
+              v-if="detail.canEditAwayLines"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              aria-label="Edit away lines"
+              title="Edit away lines"
+              :aria-pressed="editingAway"
+              data-testid="chat-friend-away-edit"
+              @click="toggleAwayEditor"
+            >
+              <icon name="kind-icon:pen" class="size-4" />
+            </button>
+            <button
+              v-if="detail.thread.canDrift"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="
+                detail.thread.drift
+                  ? 'Stop letting someone new walk in'
+                  : 'Let someone new walk in when the subject changes'
+              "
+              :title="
+                detail.thread.drift
+                  ? 'Drift is on: someone new may walk in when the subject changes'
+                  : 'Drift is off'
+              "
+              :aria-pressed="!!detail.thread.drift"
+              data-testid="chat-friend-drift-toggle"
+              @click="chat.setDrift(!detail.thread.drift)"
+            >
+              <icon
+                name="kind-icon:shuffle"
+                class="size-5"
+                :class="detail.thread.drift ? 'text-accent' : 'opacity-50'"
+              />
+            </button>
+            <button
+              v-if="detail.thread.canDrift"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              aria-label="Someone walks in now"
+              title="Someone walks in now"
+              :disabled="!detail.enabled || !!chat.dealing"
+              data-testid="chat-friend-walk-in"
+              @click="chat.walkIn()"
+            >
+              <icon name="kind-icon:door" class="size-5 opacity-70" />
+            </button>
+            <button
+              v-if="detail.calls?.available !== false"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="'Call ' + detail.partner.name"
+              :title="callBlocked || 'Call ' + detail.partner.name"
+              :disabled="
+                !!callBlocked || call.live || call.phase === 'starting'
+              "
+              data-testid="chat-friend-call-button"
+              @click="startCall"
+            >
+              <icon
+                name="kind-icon:phone"
+                class="size-5"
+                :class="onCall ? 'text-success' : ''"
+              />
+            </button>
+            <button
+              v-if="voiceButton && detail.voiceSubject"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="'Voice settings for ' + detail.partner.name"
+              title="Voice settings"
+              aria-haspopup="dialog"
+              data-testid="chat-friend-voice-button"
+              @click="emit('voice')"
+            >
+              <icon name="kind-icon:volume-high" class="size-5" />
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="
+                detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
+              "
+              :title="
+                detail.thread.isFavorite ? 'Unpin favorite' : 'Pin as favorite'
+              "
+              :aria-pressed="detail.thread.isFavorite"
+              @click="chat.toggleFavorite(detail.thread.id)"
+            >
+              <icon
+                name="kind-icon:star"
+                class="size-5"
+                :class="
+                  detail.thread.isFavorite ? 'text-warning' : 'opacity-50'
+                "
+              />
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="
+                showMemory
+                  ? 'Back to texts'
+                  : 'What ' + detail.partner.name + ' remembers'
+              "
+              :title="showMemory ? 'Back to texts' : 'Conversation memory'"
+              :aria-pressed="showMemory"
+              data-testid="chat-friend-memory-toggle"
+              @click="memory.toggle(detail.thread.id)"
+            >
+              <icon
+                name="kind-icon:brain"
+                class="size-5"
+                :class="showMemory ? 'text-secondary' : 'opacity-50'"
+              />
+            </button>
+          </div>
+        </component>
+      </div>
     </header>
 
     <div
@@ -228,7 +249,8 @@
     </div>
 
     <div
-      v-if="isVoiceNote || chat.responders.length"
+      v-if="isVoiceNote || (!portalLayout && chat.responders.length)"
+      ref="responderRow"
       class="flex flex-wrap items-center gap-2 rounded-2xl bg-base-300/40 px-3 py-1.5 text-xs"
     >
       <p
@@ -239,13 +261,17 @@
         <icon name="kind-icon:microphone" class="size-4 shrink-0" />
         Voice note from the Holodeck{{ spokenAt ? ' · ' + spokenAt : '' }}
       </p>
+    </div>
+
+    <Teleport v-if="responderTarget" :to="responderTarget">
       <label
         v-if="chat.responders.length"
-        class="ml-auto flex items-center gap-2"
+        class="ml-auto flex min-w-0 items-center justify-end gap-2 px-2 text-xs"
+        :class="{ 'min-h-11': portalLayout }"
       >
-        Answered by
+        <span class="shrink-0 whitespace-nowrap">Answered by</span>
         <select
-          class="select select-bordered select-xs max-w-48"
+          class="select select-bordered select-sm min-w-0 max-w-48 truncate"
           :value="detail.thread.responder ?? ''"
           data-testid="chat-friend-responder"
           @change="pickResponder"
@@ -261,7 +287,7 @@
           </option>
         </select>
       </label>
-    </div>
+    </Teleport>
 
     <form
       v-if="editingAway"
@@ -516,6 +542,11 @@ watch(
   { immediate: true },
 )
 const scroller = ref<HTMLElement | null>(null)
+const responderDock = ref<HTMLElement | null>(null)
+const responderRow = ref<HTMLElement | null>(null)
+const responderTarget = computed(() =>
+  props.portalLayout ? responderDock.value : responderRow.value,
+)
 const detail = computed(() => chat.active)
 const scene = computed(() => detail.value?.thread.scene ?? null)
 const dealt = computed(() => {

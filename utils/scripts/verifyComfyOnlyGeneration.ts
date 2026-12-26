@@ -292,7 +292,7 @@ assert.deepEqual(sampler(withoutLora).model, ['1', 0])
 // checkpoint -- exactly the "plausible image of the wrong thing" that section
 // exists to prevent. Assert the call site, not just the builder.
 
-const enqueue = code('server/api/art/enqueue.post.ts')
+const enqueue = code('server/utils/artEnqueuePayload.ts')
 const kreaEnqueueLane = enqueue.slice(
   enqueue.indexOf("if (engine === 'krea2')"),
   enqueue.indexOf("if (engine === 'flux2')"),

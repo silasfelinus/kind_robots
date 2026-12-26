@@ -27,6 +27,8 @@ import {
   parseTextJobCompletion,
   parseTextJobEnqueue,
   publicTextJob,
+  TEXT_JOB_ABANDONED_AFTER_MS,
+  textJobAbandonedWhere,
   textJobClaimableWhere,
   textJobDefaultsFromEnv,
   textJobLeaseExpiry,
@@ -319,6 +321,14 @@ assert.equal(
     ),
   false,
 )
+// A second copy of a relay polls with the same worker id while the first loads
+// a model. Only a lease that went quiet may be ended by a poll.
+assert.deepEqual(textJobAbandonedWhere('w', now), {
+  status: 'CLAIMED',
+  leaseOwner: 'w',
+  leaseExpiresAt: { gte: now },
+  heartbeatAt: { lt: new Date(now.getTime() - TEXT_JOB_ABANDONED_AFTER_MS) },
+})
 assert.deepEqual(textJobLeaseWhere(7, 'tok', now), {
   id: 7,
   status: 'CLAIMED',

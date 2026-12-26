@@ -14,7 +14,7 @@ the primary soundtrack; supported codecs depend on the browser. It does not
 silently discard an unsupported primary soundtrack.
 
 This version accepts 12 files per batch, 100 MB per file, 60 seconds per clip,
-and caps the long edge per eye at 720 pixels. Clips export at 24 frames per
+and caps the long edge per eye at 720 pixels. Narrow clips are pillarboxed per eye so Holodeck recognizes full-width stereo without stretching the picture. Clips export at 24 frames per
 second. Conversion estimates depth per frame rather than recovering hidden
 geometry; edges and scene cuts can show artifacts. Folder selection processes
 one item at a time and does not modify the source folder.

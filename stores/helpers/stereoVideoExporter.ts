@@ -1,4 +1,9 @@
-import { stereoKind, stereoLimits, stereoSize } from '../../utils/stereoVideo'
+import {
+  stereoKind,
+  stereoLimits,
+  stereoSize,
+  stereoVideoShape,
+} from '../../utils/stereoVideo'
 
 type Progress = (stage: string, progress: number) => void
 type Frame = (
@@ -155,17 +160,17 @@ export async function exportStereo(
     if (!track) throw new Error('No video track could be opened.')
     const audio = await input.getPrimaryAudioTrack()
     const videoId = track.id
-    const { width, height } = stereoSize(
+    const { width, height, eyeWidth } = stereoVideoShape(
       await track.getDisplayWidth(),
       await track.getDisplayHeight(),
     )
     const source = canvas(width, height)
-    const stereo = canvas(width * 2, height)
+    const stereo = canvas(eyeWidth * 2, height)
     const target = new BufferTarget()
     const output = new Output({ format: new Mp4OutputFormat(), target })
     if (
       !(await canEncodeVideo('avc', {
-        width: width * 2,
+        width: eyeWidth * 2,
         height,
         bitrate: QUALITY_HIGH,
       }))
@@ -183,7 +188,7 @@ export async function exportStereo(
         frameRate: stereoLimits.fps,
         codec: 'avc',
         bitrate: QUALITY_HIGH,
-        processedWidth: width * 2,
+        processedWidth: eyeWidth * 2,
         processedHeight: height,
         process: async (sample) => {
           signal.throwIfAborted()
@@ -196,10 +201,17 @@ export async function exportStereo(
           )
           first = false
           signal.throwIfAborted()
+          const pair = new ImageData(rgba, width * 2, height)
+          const margin = (eyeWidth - width) >> 1
+          stereo.context.putImageData(pair, margin, 0, 0, 0, width, height)
           stereo.context.putImageData(
-            new ImageData(rgba, width * 2, height),
+            pair,
+            eyeWidth + margin - width,
             0,
+            width,
             0,
+            width,
+            height,
           )
           return stereo.node
         },

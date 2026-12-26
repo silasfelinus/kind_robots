@@ -8,7 +8,13 @@ import {
 } from '../stores/helpers/stereoCollection'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { stereoKind, stereoName, stereoPair, stereoSize } from './stereoVideo'
+import {
+  stereoKind,
+  stereoName,
+  stereoPair,
+  stereoSize,
+  stereoVideoShape,
+} from './stereoVideo'
 
 test('a folder can mix common video and image types, but not executables or archives', () => {
   assert.deepEqual(
@@ -18,6 +24,11 @@ test('a folder can mix common video and image types, but not executables or arch
   assert.equal(stereoName('frame.JPG', 'image'), 'frame.Full-SBS.png')
   assert.deepEqual(stereoSize(1920, 1080), { width: 720, height: 404 })
   assert.deepEqual(stereoSize(1080, 1920), { width: 404, height: 720 })
+  assert.deepEqual(stereoVideoShape(1080, 1920), {
+    width: 226,
+    height: 404,
+    eyeWidth: 720,
+  })
 })
 
 test('estimated foreground moves in opposite directions and holes stay filled', () => {

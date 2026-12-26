@@ -20,6 +20,22 @@ export function stereoSize(width: number, height: number) {
   return { width: even(width), height: even(height) }
 }
 
+export function stereoVideoShape(width: number, height: number) {
+  const source = stereoSize(width, height)
+  if (source.width / source.height >= 1.3)
+    return { ...source, eyeWidth: source.width }
+  const eyeHeight = Math.min(404, source.height)
+  const eyeWidth = Math.min(
+    stereoLimits.edge,
+    Math.ceil((eyeHeight * 16) / 18) * 2,
+  )
+  const contentWidth = Math.max(
+    2,
+    Math.floor((source.width * eyeHeight) / source.height / 2) * 2,
+  )
+  return { width: contentWidth, height: eyeHeight, eyeWidth }
+}
+
 export function stereoName(name: string, kind: 'image' | 'video') {
   const stem = name.replace(/\.[^.]+$/, '').slice(0, 140) || 'Stereo'
   return stem + '.Full-SBS.' + (kind === 'image' ? 'png' : 'mp4')

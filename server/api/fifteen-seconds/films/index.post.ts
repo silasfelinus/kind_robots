@@ -3,6 +3,8 @@ import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { filmRoom, startFilm } from '@/server/utils/fifteenSecondsRunner'
+import { userIsAdmin } from '@/server/utils/authUser'
+import { startDirectorFilm } from '@/server/utils/forumBotFilms'
 import { FIFTEEN_SECONDS_BOARD, FILM_HOUSE_LOOK } from '@/utils/fifteenSeconds'
 
 // Start one film by hand, from a forum idea or from words typed at the desk.
@@ -38,20 +40,43 @@ export default defineEventHandler(async (event) => {
         message: 'Say a little more about the film.',
       })
     }
+    const directorId = Number(body.directorId) || null
+    const bot = directorId
+      ? await prisma.forumBot.findFirst({
+          where: {
+            id: directorId,
+            userId: user.id,
+            kind: 'DIRECTOR',
+            isActive: true,
+            approvedAt: { not: null },
+          },
+        })
+      : null
+    if (directorId && !bot) {
+      throw createError({ statusCode: 404, message: 'That director is gone.' })
+    }
+    const ideas = [
+      { text: idea, chatId: post?.id ?? null, author: post?.sender ?? null },
+    ]
     let film: { id: number }
     try {
-      film = await startFilm({
-        userId: user.id,
-        idea,
-        ideaChatId: post?.id ?? null,
-        authorName: post?.sender ?? null,
-        director: {
-          id: null,
-          name: 'The house director',
-          bio: null,
-          look: FILM_HOUSE_LOOK,
-        },
-      })
+      film = bot
+        ? await startDirectorFilm({
+            bot,
+            ownerIsAdmin: userIsAdmin(user),
+            ideas,
+            botRunId: null,
+          })
+        : await startFilm({
+            userId: user.id,
+            ideas,
+            director: {
+              id: null,
+              name: 'The house director',
+              bio: null,
+              look: FILM_HOUSE_LOOK,
+            },
+          })
     } catch (error) {
       throw createError({
         statusCode: 400,

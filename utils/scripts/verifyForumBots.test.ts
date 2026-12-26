@@ -76,6 +76,34 @@ refused({ schedules: [barnaby.schedules[0], barnaby.schedules[0]] })
 refused({ avatarImage: 'javascript:alert(1)' })
 refused({ kind: 'DIRECTOR' })
 
+// A director films, and only in We Gave AI 15 Seconds.
+const evelyn = {
+  kind: 'DIRECTOR',
+  name: 'Evelyn',
+  bio: 'A clockmaker who only films at midnight.',
+  style: 'gothic storybook, moonlit fog',
+  checkpoints: [0],
+  film: { shots: 5, music: 'celesta', videoLoras: [{ id: 3, strength: 9 }] },
+  schedules: [{ room: 'fifteen-seconds', action: 'FILM', everyMinutes: 480 }],
+}
+const directing = parseForumBotInput(evelyn)
+assert.ok(directing.ok)
+assert.deepEqual(directing.value.film, {
+  shots: 5,
+  music: 'celesta',
+  videoLoras: [{ id: 3, strength: 1.5 }],
+})
+refused({ ...evelyn, film: { shots: 40 } })
+refused({
+  ...evelyn,
+  schedules: [{ room: 'the-collective', action: 'FILM', everyMinutes: 480 }],
+})
+refused({
+  kind: 'ART',
+  style: 'ink',
+  schedules: [{ room: 'fifteen-seconds', action: 'IDEAS', everyMinutes: 480 }],
+})
+
 // A home computer that slept all night owes one turn, not five.
 assert.deepEqual(nextForumBotTurn(ago(9), 120, NOW), ago(-1))
 

@@ -15,7 +15,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model ForumBot
  * A bot someone made for the forums: a labelled AI character with a bio,
- * inspirations and its own schedule in each forum. `kind` is TEXT or ART
+ * inspirations and its own schedule in each forum. `kind` is TEXT, ART or DIRECTOR
  * (utils/forumBots.ts lists what each kind can do; a new kind adds its
  * actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the

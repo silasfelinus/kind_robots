@@ -135,12 +135,18 @@ export async function deleteUserWithOwnedData(
         const botId = { in: forumBots.map((bot) => bot.id) }
         await tx.forumBotSchedule.deleteMany({ where: { botId } })
         await tx.forumBotRun.deleteMany({ where: { botId } })
+        await tx.forumBotFilmLook.deleteMany({ where: { botId } })
         await tx.forumArtIdeaVote.deleteMany({ where: { botId } })
         await tx.forumArtIdea.deleteMany({ where: { botId } })
         await tx.forumBotAuthor.deleteMany({ where: { botId } })
         track('forumBots', await tx.forumBot.deleteMany({ where: { userId } }))
       }
       await tx.forumArtIdeaVote.deleteMany({ where: { userId } })
+      await tx.fifteenSecondsSettings.deleteMany({ where: { userId } })
+      track(
+        'films',
+        await tx.fifteenSecondsFilm.deleteMany({ where: { userId } }),
+      )
 
       // Delete dependent conversational rows before their bots.
       track('chats', await tx.chat.deleteMany({ where: { userId } }))

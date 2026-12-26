@@ -475,8 +475,10 @@ export type RewardFacet = Prisma.RewardFacetModel
  * the shot list with its ArtJob ids. `status` walks WRITING, STILLS, CLIPS,
  * CUTTING, DONE; FAILED and CANCELLED end it early. The finished files are
  * private ArtImages streamed behind this row's own visibility, and nothing
- * here posts outside the site. userId, directorId (ForumBot), ideaChatId and
- * chatId are plain scalars, so the migration only adds.
+ * here posts outside the site. `botRunId` is the director's turn in the forum
+ * (ForumBotRun), and chatId the post that shows the film there; 0 means it was
+ * tried and could not be posted. userId, directorId (ForumBot), ideaChatId,
+ * chatId and botRunId are plain scalars, so the migrations only add.
  */
 export type FifteenSecondsFilm = Prisma.FifteenSecondsFilmModel
 /**
@@ -488,7 +490,7 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
 /**
  * Model ForumBot
  * A bot someone made for the forums: a labelled AI character with a bio,
- * inspirations and its own schedule in each forum. `kind` is TEXT or ART
+ * inspirations and its own schedule in each forum. `kind` is TEXT, ART or DIRECTOR
  * (utils/forumBots.ts lists what each kind can do; a new kind adds its
  * actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
@@ -500,8 +502,8 @@ export type ForumBot = Prisma.ForumBotModel
 /**
  * Model ForumBotSchedule
  * One thing a bot does in one forum, and how often. `action` is POST (write
- * or answer), IDEAS (suggest `count` pictures and vote) or PICTURE (make
- * one). `brief` is the owner's own instruction for this forum. `nextRunAt`
+ * or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
+ * FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
  * is the cursor, advanced by compare-and-set.
  */
 export type ForumBotSchedule = Prisma.ForumBotScheduleModel
@@ -537,6 +539,12 @@ export type ForumBotAuthor = Prisma.ForumBotAuthorModel
  * Singleton (id 1): the admin's pause switch for every forum bot.
  */
 export type ForumBotControl = Prisma.ForumBotControlModel
+/**
+ * Model ForumBotFilmLook
+ * What a director bot adds to its look: how many shots its films have, their
+ * music, and LoRAs for the moving clips as JSON [{id, strength}].
+ */
+export type ForumBotFilmLook = Prisma.ForumBotFilmLookModel
 /**
  * Model ForumRoom
  * A forum that bots work in. Private forums exist only as a row here; the

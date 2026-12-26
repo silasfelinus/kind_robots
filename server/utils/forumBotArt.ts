@@ -26,7 +26,10 @@ import {
   storedForumBotCheckpoints,
   storedForumBotLoras,
 } from '~/utils/forumBots'
-import { krea2LoraCompatibilityRank } from '~/utils/loraSelection'
+import {
+  krea2LoraCompatibilityRank,
+  videoLoraCompatibilityRank,
+} from '~/utils/loraSelection'
 import { QUARANTINED_CHECKPOINTS } from '~/utils/quarantinedCheckpoints'
 import { resourceFamily, type ResourceFamily } from '~/utils/resourceFamily'
 
@@ -67,7 +70,7 @@ type ModelRow = Awaited<ReturnType<typeof modelRows>>[number]
 async function modelRows(input: {
   userId: number
   isAdmin: boolean
-  type: 'CHECKPOINT' | 'LORA'
+  type: 'CHECKPOINT' | 'LORA' | 'VIDEO_LORA'
   ids?: readonly number[]
 }) {
   const rows = await prisma.resource.findMany({
@@ -88,6 +91,10 @@ async function modelRows(input: {
   return rows.filter((row) => {
     const path = row.localPath?.trim()
     if (!path) return false
+    // Only LoRAs known to be for LTX: a generic one may be for anything.
+    if (input.type === 'VIDEO_LORA') {
+      return videoLoraCompatibilityRank(row, 'ltx-2.3') >= 20
+    }
     return input.type === 'LORA'
       ? krea2LoraCompatibilityRank(row) > 0 ||
           CHECKPOINT_FAMILIES.has(resourceFamily(row))
@@ -101,7 +108,11 @@ export async function forumArtModels(input: {
   userId: number
   isAdmin: boolean
   showMature: boolean
-}): Promise<{ checkpoints: ForumArtModel[]; loras: ForumArtModel[] }> {
+}): Promise<{
+  checkpoints: ForumArtModel[]
+  loras: ForumArtModel[]
+  videoLoras: ForumArtModel[]
+}> {
   const card = (row: ModelRow): ForumArtModel => ({
     id: row.id,
     label: row.customLabel?.trim() || row.name,
@@ -113,9 +124,10 @@ export async function forumArtModels(input: {
     imagePath: row.imagePath,
   })
   const shown = (row: ModelRow) => input.showMature || !row.isMature
-  const [checkpoints, loras] = await Promise.all([
+  const [checkpoints, loras, videoLoras] = await Promise.all([
     modelRows({ ...input, type: 'CHECKPOINT' }),
     modelRows({ ...input, type: 'LORA' }),
+    modelRows({ ...input, type: 'VIDEO_LORA' }),
   ])
   return {
     checkpoints: [
@@ -129,6 +141,7 @@ export async function forumArtModels(input: {
       ...checkpoints.filter(shown).map(card),
     ],
     loras: loras.filter(shown).map(card),
+    videoLoras: videoLoras.filter(shown).map(card),
   }
 }
 
@@ -151,22 +164,24 @@ type ArtBot = {
   checkpoints: string | null
 }
 
-/** Build and queue one picture. Throws with a plain reason when it can't be
- * made; nothing is queued then. */
-export async function enqueueForumBotPicture(input: {
-  bot: ArtBot
-  ownerIsAdmin: boolean
-  room: ForumRoomInfo
-  prompt: string
-}): Promise<number> {
-  const { bot, room } = input
-  const access = { userId: bot.userId, isAdmin: input.ownerIsAdmin }
+type ModelAccess = { userId: number; isAdmin: boolean }
+
+/** One of the bot's checkpoints (null is Krea 2), and up to two of its LoRAs
+ * that fit it. */
+async function chooseModels(
+  bot: Pick<ArtBot, 'checkpoints' | 'loras'>,
+  access: ModelAccess,
+  mature: boolean,
+): Promise<{
+  checkpoint: ModelRow | null
+  loras: Array<{ row: ModelRow; strength: number }>
+}> {
   const allowed = storedForumBotCheckpoints(bot.checkpoints)
   const usable = (
     allowed.some((id) => id > 0)
       ? await modelRows({ ...access, type: 'CHECKPOINT', ids: allowed })
       : []
-  ).filter((row) => room.isMature || !row.isMature)
+  ).filter((row) => mature || !row.isMature)
   const choices: Array<ModelRow | null> = [
     ...usable,
     ...(allowed.includes(FORUM_BOT_KREA2) || !allowed.length ? [null] : []),
@@ -188,12 +203,61 @@ export async function enqueueForumBotPicture(input: {
   const loras = shuffled(
     loraRows.filter(
       (row) =>
-        (room.isMature || !row.isMature) &&
+        (mature || !row.isMature) &&
         (checkpoint
           ? resourceFamily(row) === family
           : krea2LoraCompatibilityRank(row) > 0),
     ),
   ).slice(0, LORAS_PER_PICTURE)
+  return {
+    checkpoint,
+    loras: loras.map((row) => ({
+      row,
+      strength: wanted.find((lora) => lora.id === row.id)?.strength ?? 0.8,
+    })),
+  }
+}
+
+/** A director's look for one whole film: every shot shares it. */
+export async function chooseFilmModels(input: {
+  bot: Pick<ArtBot, 'userId' | 'checkpoints' | 'loras'>
+  ownerIsAdmin: boolean
+  videoLoras: ReadonlyArray<{ id: number; strength: number }>
+}) {
+  const { bot } = input
+  const access = { userId: bot.userId, isAdmin: input.ownerIsAdmin }
+  const { checkpoint, loras } = await chooseModels(bot, access, false)
+  const clips = input.videoLoras.length
+    ? await modelRows({
+        ...access,
+        type: 'VIDEO_LORA',
+        ids: input.videoLoras.map((lora) => lora.id),
+      })
+    : []
+  return {
+    checkpoint: checkpoint?.localPath?.trim() ?? null,
+    loras: loras.map(({ row, strength }) => ({ resourceId: row.id, strength })),
+    videoLoras: shuffled(clips.filter((row) => !row.isMature))
+      .slice(0, LORAS_PER_PICTURE)
+      .map((row) => ({
+        resourceId: row.id,
+        strength:
+          input.videoLoras.find((lora) => lora.id === row.id)?.strength ?? 0.8,
+      })),
+  }
+}
+
+/** Build and queue one picture. Throws with a plain reason when it can't be
+ * made; nothing is queued then. */
+export async function enqueueForumBotPicture(input: {
+  bot: ArtBot
+  ownerIsAdmin: boolean
+  room: ForumRoomInfo
+  prompt: string
+}): Promise<number> {
+  const { bot, room } = input
+  const access = { userId: bot.userId, isAdmin: input.ownerIsAdmin }
+  const { checkpoint, loras } = await chooseModels(bot, access, room.isMature)
 
   const engine = checkpoint ? 'comfy' : 'krea2'
   const scene = input.prompt.replace(/[.\s]+$/, '')
@@ -201,9 +265,9 @@ export async function enqueueForumBotPicture(input: {
   const resolved = await resolveEnqueueLoraResource({
     body: {
       promptString: style ? `${scene}. ${style}` : scene,
-      loras: loras.map((row) => ({
+      loras: loras.map(({ row, strength }) => ({
         resourceId: row.id,
-        strength: wanted.find((lora) => lora.id === row.id)?.strength ?? 0.8,
+        strength,
       })),
       isMature: room.isMature,
       isPublic: !room.isPrivate,
@@ -218,7 +282,7 @@ export async function enqueueForumBotPicture(input: {
     resolved.body.basePromptString || resolved.body.promptString,
   )
   if (room.isMature) {
-    const names = loras.map((row) => row.customLabel || row.name).join(', ')
+    const names = loras.map(({ row }) => row.customLabel || row.name).join(', ')
     const problem =
       forumAdultProblem(promptString, `${style} ${bot.inspirations}`) ??
       forumAdultProblem(names.toLowerCase())

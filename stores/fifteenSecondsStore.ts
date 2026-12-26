@@ -6,7 +6,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
-import type { FilmSettings, FilmStatus } from '~/utils/fifteenSeconds'
+import type { FilmIdea, FilmSettings, FilmStatus } from '~/utils/fifteenSeconds'
 
 export type DeskFilm = {
   id: number
@@ -30,20 +30,14 @@ export type DeskFilm = {
   progress: { label: string; done: number; total: number }
 }
 
-export type DeskIdea = {
-  id: number
-  title: string
-  author: string | null
-  content: string
-}
-
 type FilmDesk = {
   settings: FilmSettings
   /** Why a film cannot start now, or null when one can. */
   room: string | null
   open: DeskFilm[]
   films: DeskFilm[]
-  ideas: DeskIdea[]
+  ideas: FilmIdea[]
+  directors: Array<{ id: number; name: string }>
 }
 
 const POLL_MS = 15_000
@@ -105,11 +99,15 @@ export const useFifteenSecondsStore = defineStore('fifteenSeconds', () => {
     return send('/api/fifteen-seconds/settings', 'POST', change, 'Saved.')
   }
 
-  function make(from: { idea: string } | { ideaChatId: number }) {
+  /** Without a director the house one takes it. */
+  function make(
+    from: { idea: string } | { ideaChatId: number | null },
+    directorId: number | null,
+  ) {
     return send(
       '/api/fifteen-seconds/films',
       'POST',
-      from,
+      { ...from, directorId },
       'The director is writing the shots.',
     )
   }

@@ -139,6 +139,34 @@
               </div>
             </article>
 
+            <fieldset v-if="films.desk.directors.length" class="grid gap-2">
+              <legend class="mb-2 font-bold">Who directs it?</legend>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  v-for="bot in directors"
+                  :key="bot.id ?? 0"
+                  type="button"
+                  class="btn"
+                  :class="director === bot.id ? 'btn-primary' : 'btn-outline'"
+                  :aria-pressed="director === bot.id"
+                  @click="director = bot.id"
+                >
+                  {{ bot.name }}
+                </button>
+              </div>
+            </fieldset>
+            <p v-else>
+              <a
+                class="btn btn-outline"
+                href="https://rainbowbutterflies.org/bots/new"
+                target="_blank"
+                rel="noopener"
+              >
+                <Icon name="kind-icon:robot" class="size-5" />
+                Make a director bot
+              </a>
+            </p>
+
             <form class="grid gap-2" @submit.prevent="makeTyped">
               <label class="font-bold" for="film-idea">
                 What should the film be about?
@@ -169,14 +197,18 @@
               <div class="film-ideas">
                 <button
                   v-for="entry in films.desk.ideas"
-                  :key="entry.id"
+                  :key="entry.chatId ?? 0"
                   type="button"
                   class="film-idea"
                   :disabled="blocked"
-                  @click="films.make({ ideaChatId: entry.id })"
+                  @click="films.make({ ideaChatId: entry.chatId }, director)"
                 >
-                  <strong class="break-words">{{ entry.title }}</strong>
-                  <span class="line-clamp-3 text-sm">{{ entry.content }}</span>
+                  <strong class="break-words">{{
+                    entry.text.split('\n')[0]
+                  }}</strong>
+                  <span class="line-clamp-3 text-sm">{{
+                    entry.text.split('\n').slice(1).join(' ')
+                  }}</span>
                   <span class="text-sm text-base-content/70">{{
                     entry.author
                   }}</span>
@@ -326,6 +358,11 @@ const TOGGLES = [
 const films = useFifteenSecondsStore()
 const tab = ref<(typeof TABS)[number]['key']>('make')
 const idea = ref('')
+const director = ref<number | null>(null)
+const directors = computed(() => [
+  { id: null, name: 'House director' },
+  ...(films.desk?.directors ?? []),
+])
 const chosen = ref<number | null>(null)
 
 const watching = computed(
@@ -344,7 +381,7 @@ function credit(film: DeskFilm) {
 }
 
 async function makeTyped() {
-  if (await films.make({ idea: idea.value })) idea.value = ''
+  if (await films.make({ idea: idea.value }, director.value)) idea.value = ''
 }
 
 onMounted(() => films.start())

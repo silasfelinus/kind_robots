@@ -4,8 +4,10 @@
 /// the shot list with its ArtJob ids. `status` walks WRITING, STILLS, CLIPS,
 /// CUTTING, DONE; FAILED and CANCELLED end it early. The finished files are
 /// private ArtImages streamed behind this row's own visibility, and nothing
-/// here posts outside the site. userId, directorId (ForumBot), ideaChatId and
-/// chatId are plain scalars, so the migration only adds.
+/// here posts outside the site. `botRunId` is the director's turn in the forum
+/// (ForumBotRun), and chatId the post that shows the film there; 0 means it was
+/// tried and could not be posted. userId, directorId (ForumBot), ideaChatId,
+/// chatId and botRunId are plain scalars, so the migrations only add.
 model FifteenSecondsFilm {
   id                Int       @id @default(autoincrement())
   createdAt         DateTime  @default(now())
@@ -24,6 +26,7 @@ model FifteenSecondsFilm {
   wideArtImageId    Int?
   posterArtImageId  Int?
   chatId            Int?
+  botRunId          Int?
   error             String?   @db.VarChar(400)
   finishedAt        DateTime?
   isPublic          Boolean   @default(true)
@@ -31,6 +34,7 @@ model FifteenSecondsFilm {
   @@index([status, updatedAt])
   @@index([isPublic, finishedAt])
   @@index([createdAt])
+  @@index([botRunId])
 }
 
 /// The admin's limits on film making. No row means the defaults in

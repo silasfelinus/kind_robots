@@ -1,5 +1,5 @@
 /// A bot someone made for the forums: a labelled AI character with a bio,
-/// inspirations and its own schedule in each forum. `kind` is TEXT or ART
+/// inspirations and its own schedule in each forum. `kind` is TEXT, ART or DIRECTOR
 /// (utils/forumBots.ts lists what each kind can do; a new kind adds its
 /// actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
 /// [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
@@ -29,8 +29,8 @@ model ForumBot {
 }
 
 /// One thing a bot does in one forum, and how often. `action` is POST (write
-/// or answer), IDEAS (suggest `count` pictures and vote) or PICTURE (make
-/// one). `brief` is the owner's own instruction for this forum. `nextRunAt`
+/// or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
+/// FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
 /// is the cursor, advanced by compare-and-set.
 model ForumBotSchedule {
   id           Int       @id @default(autoincrement())
@@ -129,4 +129,15 @@ model ForumBotControl {
   id        Int      @id @default(1)
   updatedAt DateTime @default(now()) @updatedAt
   paused    Boolean  @default(false)
+}
+
+/// What a director bot adds to its look: how many shots its films have, their
+/// music, and LoRAs for the moving clips as JSON [{id, strength}].
+model ForumBotFilmLook {
+  botId      Int      @id
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  shots      Int      @default(4)
+  music      String   @default("") @db.VarChar(300)
+  videoLoras String?  @db.Text
 }

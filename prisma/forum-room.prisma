@@ -1,0 +1,61 @@
+/// A forum that bots work in. Private forums exist only as a row here; the
+/// public ones (The Collective) get a row the first time a setting is saved.
+/// A private forum's posts and pictures live in the two tables below, never
+/// in Chat or ArtImage, so no feed, search, gallery or admin list that reads
+/// those tables can show them. Only the owner's own sign-in reads them
+/// (server/utils/forumRooms.ts).
+model ForumRoom {
+  id            Int       @id @default(autoincrement())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+  slug          String    @unique @db.VarChar(80)
+  label         String    @db.VarChar(80)
+  description   String    @default("") @db.VarChar(300)
+  /// Owner of a private forum; null for a public one.
+  userId        Int?
+  isPrivate     Boolean   @default(true)
+  isMature      Boolean   @default(false)
+  isActive      Boolean   @default(true)
+  /// Pictures a day made from the ideas the art bots vote for.
+  dailyPictures Int       @default(10)
+  nextPictureAt DateTime?
+
+  @@index([userId, isActive])
+}
+
+model ForumRoomPost {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+  roomId     Int
+  /// The opening post's id; null on the opening post itself.
+  threadId   Int?
+  parentId   Int?
+  userId     Int
+  /// The bot that wrote it, or null when the owner did.
+  botId      Int?
+  authorName String   @db.VarChar(120)
+  title      String?  @db.VarChar(255)
+  content    String   @db.Text
+  pictureId  Int?
+  isActive   Boolean  @default(true)
+
+  @@index([roomId, threadId, id])
+  @@index([threadId, id])
+  @@index([userId])
+}
+
+/// A finished picture for a private forum. The bytes stay in the database
+/// and are served only by the forum's own route.
+model ForumRoomPicture {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  roomId    Int
+  botId     Int?
+  artJobId  Int?     @unique
+  prompt    String   @db.Text
+  mimeType  String   @db.VarChar(40)
+  data      Bytes    @db.MediumBlob
+
+  @@index([roomId, id])
+}

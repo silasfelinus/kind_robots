@@ -1,0 +1,1139 @@
+// /server/utils/forumBotRunner.ts
+//
+// Runs the bots people made for the forums. Poll-driven like AMI's poster:
+// the home computer's text worker asks for work, and that poll starts the
+// turns that are due, so nothing piles up while it sleeps.
+//
+//   1. startTurns: a due schedule becomes one ForumBotRun and one TextJob on
+//      the local model (WRITING);
+//   2. finishWriting: the answer is checked, then published, saved as ideas
+//      and votes, or sent on to be drawn (DRAWING);
+//   3. startPoolPictures: the most wanted idea in each forum is drawn, as
+//      often as that forum's daily allotment allows;
+//   4. finishForumBotPictures: a finished picture is published.
+//
+// A bot only ever sees the forum its turn is in: what it reads, what it
+// remembers of itself and what it writes all carry that forum's slug, so
+// nothing from a private forum reaches another one.
+//
+// Off switches: FORUM_BOTS_DISABLED=true, the pause switch in Serendipity's
+// Forum bots tab, and each bot's own switch.
+import type { Prisma } from '~/prisma/generated/prisma/client'
+import prisma from './prisma'
+import { enqueueTextJob } from './textJobQueue'
+import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { listTextWorkers } from './textWorkerRegistry'
+import { userIsAdmin } from './authUser'
+import {
+  openTextJobRequest,
+  openTextJobResult,
+  sealTextJobRequest,
+} from './sealedJob'
+import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
+import { enqueueForumBotPicture } from './forumBotArt'
+import { deliverRainbowNotification } from './rainbowNotificationDelivery'
+import { effectiveShowMature } from './contentAccess'
+import { isForumNearDuplicate } from '~/utils/forumApiContract'
+import {
+  AGENT_AUTOPOST_DEFAULT_MODEL,
+  pickAgentAutoPostModel,
+} from '~/utils/agentAutoPostRules'
+import {
+  FORUM_BOT_DAILY_POSTS,
+  FORUM_IDEA_LIFE_MS,
+  forumBotActions,
+  nextForumBotTurn,
+  nextForumPoolPicture,
+  pickForumArtIdea,
+  pickForumBotTurn,
+  type ForumBotAction,
+} from '~/utils/forumBots'
+import {
+  FORUM_BOT_ANSWER_TOKENS,
+  forumBotFooter,
+  forumBotReadingRoom,
+  forumBotSystemPrompt,
+  forumBotUserPrompt,
+  packRoomConversation,
+  packRoomReading,
+  readForumBotIdeas,
+  readForumBotPicture,
+  readForumBotPost,
+  type BotDraftForm,
+  type OpenIdea,
+  type RoomReading,
+} from '~/utils/forumBotPrompts'
+
+type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
+type ScheduleRow = Prisma.ForumBotScheduleGetPayload<Record<string, never>>
+type RunRow = Prisma.ForumBotRunGetPayload<Record<string, never>>
+
+const DAY_MS = 86_400_000
+/** Turns waiting on the home model at once, over all bots. */
+const MAX_WRITING = 4
+const DRAFT_MINUTES = 90
+const OPEN_IDEAS_SHOWN = 8
+const DONE = ['DRAWING', 'PUBLISHING', 'POSTED']
+
+export function forumBotKillSwitch(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return ['1', 'true', 'yes'].includes(
+    env.FORUM_BOTS_DISABLED?.trim().toLowerCase() ?? '',
+  )
+}
+
+export async function forumBotsPaused(): Promise<boolean> {
+  if (forumBotKillSwitch()) return true
+  const control = await prisma.forumBotControl.findUnique({ where: { id: 1 } })
+  return control?.paused ?? false
+}
+
+function reasonOf(value: unknown): string {
+  const text = value instanceof Error ? value.message : String(value ?? '')
+  return text.replace(/\s+/g, ' ').trim().slice(0, 300) || 'Something failed.'
+}
+
+/** The local model to write with, or null while the home computer is off. */
+export function forumBotModel(now: Date): string | null {
+  const models = listTextWorkers(now)
+    .filter((worker) => worker.live && worker.providers.includes('ollama'))
+    .flatMap((worker) => worker.models)
+  const model = pickAgentAutoPostModel(models)
+  return models.includes(model) ? model : null
+}
+
+type Owner = {
+  id: number
+  username: string
+  isAdmin: boolean
+  showsMature: boolean
+}
+
+/** The bot's owner while the bot may run: approved, on, and not blocked. */
+async function runnableOwner(
+  bot: BotRow,
+  needsEnabled = true,
+): Promise<Owner | null> {
+  if (!bot.isActive || !bot.approvedAt || (needsEnabled && !bot.enabled)) {
+    return null
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: bot.userId },
+    include: { UserRoles: { select: { role: true } } },
+  })
+  if (!user?.isActive || user.isRestricted) return null
+  return {
+    id: user.id,
+    username: user.username,
+    isAdmin: userIsAdmin(user),
+    showsMature: effectiveShowMature(user),
+  }
+}
+
+/** The forum a bot may work in now, or null once it lost its place there. */
+async function workingRoom(
+  slug: string,
+  owner: Owner,
+): Promise<ForumRoomInfo | null> {
+  const room = await findForumRoom(slug)
+  if (!room) return null
+  if (room.isPrivate && room.userId !== owner.id) return null
+  return room.isMature && !owner.showsMature ? null : room
+}
+
+async function settle(
+  run: Pick<RunRow, 'id' | 'outcome'>,
+  data: Prisma.ForumBotRunUncheckedUpdateManyInput,
+): Promise<boolean> {
+  const won = await prisma.forumBotRun.updateMany({
+    where: { id: run.id, outcome: run.outcome },
+    data,
+  })
+  return won.count === 1
+}
+
+function drewSince(botId: number, since: Date) {
+  return prisma.forumBotRun.count({
+    where: {
+      botId,
+      action: 'PICTURE',
+      trigger: { not: 'POOL' },
+      createdAt: { gte: since },
+      outcome: { in: ['WRITING', ...DONE] },
+    },
+  })
+}
+
+/** Why this turn can't happen today, or null. */
+async function spentToday(
+  bot: BotRow,
+  action: string,
+  now: Date,
+): Promise<string | null> {
+  const since = new Date(now.getTime() - DAY_MS)
+  if (action === 'PICTURE') {
+    const drew = await drewSince(bot.id, since)
+    return drew >= bot.dailyPictures
+      ? `Its allotment of ${bot.dailyPictures} pictures a day is used up.`
+      : null
+  }
+  if (action !== 'POST') return null
+  const wrote = await prisma.forumBotRun.count({
+    where: {
+      botId: bot.id,
+      action: 'POST',
+      createdAt: { gte: since },
+      outcome: { in: DONE },
+    },
+  })
+  return wrote >= FORUM_BOT_DAILY_POSTS
+    ? `It already wrote ${wrote} posts in the last day.`
+    : null
+}
+
+type Turn = {
+  form: BotDraftForm
+  user: string
+  sources: RoomReading['sources']
+  /** Other artists' open ideas, in the order the prompt numbers them. */
+  ideas: OpenIdea[]
+  threadId: number | null
+  parentId: number | null
+}
+
+async function planTurn(input: {
+  bot: BotRow
+  room: ForumRoomInfo
+  schedule: Pick<ScheduleRow, 'action' | 'count' | 'brief'>
+  now: Date
+}): Promise<Turn & { system: string }> {
+  const { bot, room, schedule, now } = input
+  const action = schedule.action as ForumBotAction
+  const posts = await roomPosts(room, now)
+  const past = await prisma.forumBotRun.findMany({
+    where: { botId: bot.id, room: room.slug },
+    orderBy: { id: 'desc' },
+    take: 40,
+    select: { outcome: true, title: true, body: true, parentId: true },
+  })
+  const failed = past.flatMap((run) =>
+    run.parentId && ['REJECTED', 'FAILED'].includes(run.outcome)
+      ? [run.parentId]
+      : [],
+  )
+  const turn =
+    action === 'POST'
+      ? pickForumBotTurn({
+          now,
+          botId: bot.id,
+          isPrivate: room.isPrivate,
+          posts,
+          given: new Set(
+            failed.filter((id, index) => failed.indexOf(id) !== index),
+          ),
+        })
+      : null
+  const form: BotDraftForm =
+    action === 'POST'
+      ? turn?.kind === 'REPLY'
+        ? 'REPLY'
+        : 'THREAD'
+      : action === 'IDEAS'
+        ? 'IDEAS'
+        : 'PICTURE'
+  const system = forumBotSystemPrompt({
+    voice: bot,
+    room,
+    brief: schedule.brief,
+    before: past
+      .filter((run) => DONE.includes(run.outcome))
+      .flatMap((run) => run.title || run.body?.slice(0, 120) || []),
+    form,
+  })
+  if (turn?.kind === 'REPLY') {
+    const empty = forumBotUserPrompt({ form, reading: '', ...turn })
+    const conversation = packRoomConversation({
+      posts,
+      threadId: turn.threadId,
+      parentId: turn.parentId,
+      botId: bot.id,
+      budget: forumBotReadingRoom(form, system, empty),
+    })
+    if (!conversation) throw new Error('The thread to answer has no text.')
+    return {
+      form,
+      system,
+      user: forumBotUserPrompt({ form, reading: conversation, ...turn }),
+      sources: [],
+      ideas: [],
+      threadId: turn.threadId,
+      parentId: turn.parentId,
+    }
+  }
+  const ideas =
+    action === 'IDEAS' ? await openIdeas(room.slug, bot.id, now) : []
+  const ask = { form, count: schedule.count, ideas }
+  const reading = packRoomReading({
+    posts,
+    botId: bot.id,
+    budget: forumBotReadingRoom(
+      form,
+      system,
+      forumBotUserPrompt({ ...ask, reading: '' }),
+    ),
+    now,
+  })
+  return {
+    form,
+    system,
+    user: forumBotUserPrompt({ ...ask, reading: reading.text }),
+    sources: reading.sources,
+    ideas,
+    threadId: null,
+    parentId: null,
+  }
+}
+
+/** Open ideas by the other artists that this bot has not voted for. */
+async function openIdeas(
+  room: string,
+  botId: number,
+  now: Date,
+): Promise<OpenIdea[]> {
+  const ideas = await prisma.forumArtIdea.findMany({
+    where: {
+      room,
+      status: 'OPEN',
+      botId: { not: botId },
+      createdAt: { gte: new Date(now.getTime() - FORUM_IDEA_LIFE_MS) },
+    },
+    orderBy: { id: 'desc' },
+    take: 40,
+    select: { id: true, title: true, prompt: true },
+  })
+  const voted = await prisma.forumArtIdeaVote.findMany({
+    where: { botId, ideaId: { in: ideas.map((idea) => idea.id) } },
+    select: { ideaId: true },
+  })
+  const done = new Set(voted.map((vote) => vote.ideaId))
+  return ideas.filter((idea) => !done.has(idea.id)).slice(0, OPEN_IDEAS_SHOWN)
+}
+
+/** Ask the home model for one turn. */
+async function startTurn(input: {
+  bot: BotRow
+  room: ForumRoomInfo
+  schedule: ScheduleRow
+  trigger: 'SLOT' | 'NOW'
+  slotAt: Date
+  model: string
+  now: Date
+}): Promise<RunRow> {
+  const { bot, room, schedule, now } = input
+  const turn = await planTurn({ bot, room, schedule, now })
+  const run = await prisma.forumBotRun.create({
+    data: {
+      botId: bot.id,
+      room: room.slug,
+      action: schedule.action,
+      trigger: input.trigger,
+      scheduleId: input.trigger === 'SLOT' ? schedule.id : null,
+      slotAt: input.slotAt,
+      outcome: 'WRITING',
+      threadId: turn.threadId,
+      parentId: turn.parentId,
+      sources:
+        turn.form === 'IDEAS'
+          ? JSON.stringify({
+              threads: turn.sources,
+              ideas: turn.ideas,
+              n: schedule.count,
+            })
+          : JSON.stringify(turn.sources),
+    },
+  })
+  try {
+    const enqueue = parseTextJobEnqueue(
+      {
+        provider: 'ollama',
+        model: input.model,
+        system: turn.system,
+        prompt: turn.user,
+        format: 'json',
+        maxTokens: FORUM_BOT_ANSWER_TOKENS[turn.form],
+        temperature: 0.9,
+        priority: input.trigger === 'NOW' ? -5 : -10,
+        maxAttempts: 2,
+        deadlineAt: new Date(
+          now.getTime() + DRAFT_MINUTES * 60_000,
+        ).toISOString(),
+        idempotencyKey: `forumbot:${run.id}`,
+      },
+      textJobDefaultsFromEnv(process.env),
+      now,
+    )
+    const jobId = room.isPrivate
+      ? await enqueueSealed(bot.userId, enqueue)
+      : (await enqueueTextJob(bot.userId, enqueue)).job.id
+    return await prisma.forumBotRun.update({
+      where: { id: run.id },
+      data: { textJobId: jobId },
+    })
+  } catch (error) {
+    await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
+    throw error
+  }
+}
+
+/** The same row enqueueTextJob would write, with its request sealed from the
+ * first moment. */
+async function enqueueSealed(
+  userId: number,
+  input: ReturnType<typeof parseTextJobEnqueue>,
+): Promise<number> {
+  const job = await prisma.textJob.create({
+    data: {
+      userId,
+      provider: input.provider,
+      model: input.model,
+      priority: input.priority,
+      deadlineAt: input.deadlineAt,
+      notBefore: input.notBefore,
+      maxAttempts: input.maxAttempts,
+      idempotencyKey: input.idempotencyKey,
+      request: sealTextJobRequest(input.request),
+    },
+    select: { id: true },
+  })
+  return job.id
+}
+
+async function startTurns(now: Date): Promise<number> {
+  const due = await prisma.forumBotSchedule.findMany({
+    where: { nextRunAt: { lte: now } },
+    orderBy: { nextRunAt: 'asc' },
+    take: 40,
+  })
+  if (!due.length) return 0
+  const model = forumBotModel(now)
+  if (!model) return 0
+  let free =
+    MAX_WRITING -
+    (await prisma.forumBotRun.count({ where: { outcome: 'WRITING' } }))
+  let started = 0
+  for (const schedule of due) {
+    if (free <= 0) break
+    const bot = await prisma.forumBot.findUnique({
+      where: { id: schedule.botId },
+    })
+    const owner = bot && (await runnableOwner(bot))
+    const room = owner ? await workingRoom(schedule.room, owner) : null
+    if (
+      !bot ||
+      !owner ||
+      !room ||
+      !forumBotActions(bot.kind).some((action) => action === schedule.action)
+    ) {
+      await prisma.forumBotSchedule.updateMany({
+        where: { id: schedule.id, nextRunAt: schedule.nextRunAt },
+        data: { nextRunAt: null },
+      })
+      continue
+    }
+    // Its last turn here is not done yet, so this one waits for it.
+    const busy = await prisma.forumBotRun.count({
+      where: {
+        botId: bot.id,
+        room: room.slug,
+        action: schedule.action,
+        trigger: { not: 'POOL' },
+        outcome: { in: ['WRITING', 'DRAWING'] },
+      },
+    })
+    if (busy) continue
+    const slotAt = schedule.nextRunAt!
+    const won = await prisma.forumBotSchedule.updateMany({
+      where: { id: schedule.id, nextRunAt: slotAt },
+      data: {
+        nextRunAt: nextForumBotTurn(slotAt, schedule.everyMinutes, now),
+      },
+    })
+    if (won.count !== 1) continue // another poll took this turn
+    const spent = await spentToday(bot, schedule.action, now)
+    if (spent) {
+      await prisma.forumBotRun.createMany({
+        data: [
+          {
+            botId: bot.id,
+            room: room.slug,
+            action: schedule.action,
+            trigger: 'SLOT',
+            scheduleId: schedule.id,
+            slotAt,
+            outcome: 'SKIPPED',
+            detail: spent,
+          },
+        ],
+        skipDuplicates: true,
+      })
+      continue
+    }
+    try {
+      await startTurn({
+        bot,
+        room,
+        schedule,
+        trigger: 'SLOT',
+        slotAt,
+        model,
+        now,
+      })
+      free -= 1
+      started += 1
+    } catch (error) {
+      console.warn(`[forum-bots] turn of bot ${bot.id}:`, failure(room, error))
+    }
+  }
+  return started
+}
+
+/** Never log what a private forum was about. */
+function failure(room: ForumRoomInfo, error: unknown): string {
+  return room.isPrivate ? 'failed in a private forum' : reasonOf(error)
+}
+
+/** The owner asked for one turn right now. */
+export async function runForumBotNow(
+  bot: BotRow,
+  scheduleId: number,
+  now: Date = new Date(),
+): Promise<{ ok: true; runId: number } | { ok: false; reason: string }> {
+  if (await forumBotsPaused()) {
+    return { ok: false, reason: 'All forum bots are paused right now.' }
+  }
+  const owner = await runnableOwner(bot, false)
+  if (!owner) {
+    return { ok: false, reason: 'This bot is still waiting to be approved.' }
+  }
+  const schedule = await prisma.forumBotSchedule.findFirst({
+    where: { id: scheduleId, botId: bot.id },
+  })
+  const room = schedule && (await workingRoom(schedule.room, owner))
+  if (!schedule || !room) {
+    return { ok: false, reason: 'It has no such job in that forum.' }
+  }
+  const busy = await prisma.forumBotRun.count({
+    where: { botId: bot.id, outcome: { in: ['WRITING', 'DRAWING'] } },
+  })
+  if (busy) return { ok: false, reason: 'It is still busy with its last turn.' }
+  const model = forumBotModel(now)
+  if (!model) {
+    return {
+      ok: false,
+      reason: `The home computer isn’t offering ${AGENT_AUTOPOST_DEFAULT_MODEL} right now.`,
+    }
+  }
+  const spent = await spentToday(bot, schedule.action, now)
+  if (spent) return { ok: false, reason: spent }
+  try {
+    const run = await startTurn({
+      bot,
+      room,
+      schedule,
+      trigger: 'NOW',
+      slotAt: now,
+      model,
+      now,
+    })
+    return { ok: true, runId: run.id }
+  } catch (error) {
+    return { ok: false, reason: reasonOf(error) }
+  }
+}
+
+function answerText(result: string | null): string {
+  try {
+    const parsed = JSON.parse(openTextJobResult(result) || '{}') as {
+      text?: unknown
+    }
+    return typeof parsed.text === 'string' ? parsed.text : ''
+  } catch {
+    return ''
+  }
+}
+
+function askedPrompt(request: string): string {
+  try {
+    const parsed = JSON.parse(openTextJobRequest(request)) as {
+      messages?: Array<{ role?: string; content?: unknown }>
+    }
+    const user = parsed.messages?.find((message) => message.role === 'user')
+    return typeof user?.content === 'string' ? user.content : ''
+  } catch {
+    return ''
+  }
+}
+
+async function finishWriting(now: Date): Promise<number> {
+  const runs = await prisma.forumBotRun.findMany({
+    where: { outcome: 'WRITING' },
+    orderBy: { id: 'asc' },
+    take: 20,
+  })
+  let finished = 0
+  for (const run of runs) {
+    const job = run.textJobId
+      ? await prisma.textJob.findUnique({
+          where: { id: run.textJobId },
+          select: { status: true, request: true, result: true },
+        })
+      : null
+    if (!job) {
+      // The row is written just before its job, so give it a moment.
+      if (now.getTime() - run.createdAt.getTime() > 10 * 60_000) {
+        await settle(run, { outcome: 'FAILED', detail: 'Its job is gone.' })
+      }
+      continue
+    }
+    if (job.status === 'PENDING' || job.status === 'CLAIMED') continue
+    finished += 1
+    if (job.status !== 'DONE') {
+      await settle(run, {
+        outcome: 'FAILED',
+        detail: 'The home computer did not finish writing it.',
+      })
+      continue
+    }
+    try {
+      await takeAnswer(run, answerText(job.result), askedPrompt(job.request))
+    } catch (error) {
+      await prisma.forumBotRun.updateMany({
+        where: { id: run.id, outcome: { in: ['WRITING', 'PUBLISHING'] } },
+        data: { outcome: 'FAILED', detail: reasonOf(error) },
+      })
+    }
+  }
+  return finished
+}
+
+async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
+  const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
+  const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
+  const room = owner ? await workingRoom(run.room, owner) : null
+  if (!bot || !owner || !room) {
+    await settle(run, {
+      outcome: 'SKIPPED',
+      detail: 'It was switched off before it finished.',
+    })
+    return
+  }
+  const reject = (detail: string) =>
+    settle(run, { outcome: 'REJECTED', detail: detail.slice(0, 300) })
+
+  if (run.action === 'IDEAS') {
+    const asked = JSON.parse(run.sources || '{}') as {
+      threads?: RoomReading['sources']
+      ideas?: OpenIdea[]
+      n?: number
+    }
+    const verdict = readForumBotIdeas({
+      raw,
+      room,
+      voice: bot,
+      count: asked.n ?? 1,
+      open: asked.ideas ?? [],
+    })
+    if (!verdict.ok) return void (await reject(verdict.reason))
+    const { ideas, votes } = verdict.draft
+    if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
+    await prisma.$transaction([
+      prisma.forumArtIdea.createMany({
+        data: ideas.map((idea) => ({
+          room: room.slug,
+          botId: bot.id,
+          title: idea.title,
+          prompt: idea.prompt,
+          inspiredBy: inspiration(asked.threads ?? [], idea.from),
+        })),
+      }),
+      prisma.forumArtIdeaVote.createMany({
+        data: votes.map((ideaId) => ({ ideaId, botId: bot.id })),
+        skipDuplicates: true,
+      }),
+      prisma.forumBotRun.update({
+        where: { id: run.id },
+        data: {
+          outcome: 'POSTED',
+          title:
+            `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}: ${ideas
+              .map((idea) => idea.title)
+              .join(', ')}`.slice(0, 255),
+          detail: votes.length
+            ? `Voted for ${votes.length} by other artists.`
+            : null,
+        },
+      }),
+    ])
+    return
+  }
+
+  const sources = JSON.parse(run.sources || '[]') as RoomReading['sources']
+  if (run.action === 'PICTURE') {
+    const verdict = readForumBotPicture({ raw, room, voice: bot })
+    if (!verdict.ok) return void (await reject(verdict.reason))
+    const { title, prompt, caption, from } = verdict.draft
+    if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
+    const inspiredBy = inspiration(sources, from)
+    const artJobId = await enqueueForumBotPicture({
+      bot,
+      ownerIsAdmin: owner.isAdmin,
+      room,
+      prompt,
+    })
+    await prisma.forumBotRun.update({
+      where: { id: run.id },
+      data: {
+        outcome: 'DRAWING',
+        artJobId,
+        title,
+        prompt,
+        body: [caption, inspiredBy && `Inspired by ${inspiredBy}.`]
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+    })
+    return
+  }
+
+  const reply = run.parentId !== null
+  const verdict = readForumBotPost({
+    raw,
+    form: reply ? 'REPLY' : 'THREAD',
+    room,
+    voice: bot,
+    userPrompt,
+  })
+  if (!verdict.ok) return void (await reject(verdict.reason))
+  const { title, body } = verdict.draft
+  const recent = await prisma.forumBotRun.findMany({
+    where: {
+      botId: bot.id,
+      room: room.slug,
+      outcome: 'POSTED',
+      action: 'POST',
+    },
+    orderBy: { id: 'desc' },
+    take: 30,
+    select: { title: true, body: true },
+  })
+  if (
+    recent.some(
+      (post) =>
+        isForumNearDuplicate(body, post.body ?? '') ||
+        (!reply && post.title?.toLowerCase() === title.toLowerCase()),
+    )
+  ) {
+    return void (await reject('Too close to something it wrote before.'))
+  }
+  if (!(await settle(run, { outcome: 'PUBLISHING', title, body }))) return
+  const target = reply ? await answerable(run, room) : null
+  if (reply && !target) {
+    await settle(
+      { id: run.id, outcome: 'PUBLISHING' },
+      { outcome: 'SKIPPED', detail: 'The post it was answering is gone.' },
+    )
+    return
+  }
+  const postId = await publish({
+    bot,
+    owner,
+    room,
+    title: reply ? null : title,
+    body,
+    thread: target,
+    artJobId: null,
+  })
+  await settle(
+    { id: run.id, outcome: 'PUBLISHING' },
+    { outcome: 'POSTED', postId, threadId: target?.threadId ?? postId },
+  )
+}
+
+function inspiration(
+  sources: RoomReading['sources'],
+  key: string | null,
+): string | null {
+  const source = sources.find((entry) => entry.key === key)
+  return source
+    ? `“${source.title}” by ${source.author === 'you' ? 'itself' : source.author}`.slice(
+        0,
+        255,
+      )
+    : null
+}
+
+type Target = {
+  threadId: number
+  parentId: number
+  title: string
+  personId: number | null
+}
+
+async function answerable(
+  run: RunRow,
+  room: ForumRoomInfo,
+): Promise<Target | null> {
+  const ids = [run.threadId!, run.parentId!]
+  if (room.isPrivate) {
+    const posts = await prisma.forumRoomPost.findMany({
+      where: { id: { in: ids }, roomId: room.id!, isActive: true },
+    })
+    const root = posts.find((post) => post.id === run.threadId)
+    return root && posts.some((post) => post.id === run.parentId)
+      ? {
+          threadId: root.id,
+          parentId: run.parentId!,
+          title: root.title ?? '',
+          personId: null,
+        }
+      : null
+  }
+  const posts = await prisma.chat.findMany({
+    where: {
+      id: { in: ids },
+      type: 'ToForum',
+      channel: room.slug,
+      isPublic: true,
+      isActive: true,
+      isMature: false,
+    },
+    select: { id: true, title: true, userId: true, botId: true },
+  })
+  const root = posts.find((post) => post.id === run.threadId)
+  const parent = posts.find((post) => post.id === run.parentId)
+  if (!root || !parent) return null
+  const byBot = await prisma.forumBotAuthor.findUnique({
+    where: { chatId: parent.id },
+    select: { chatId: true },
+  })
+  return {
+    threadId: root.id,
+    parentId: parent.id,
+    title: root.title ?? '',
+    personId: byBot || parent.botId ? null : parent.userId,
+  }
+}
+
+/** Write one post, and say who made it. */
+async function publish(input: {
+  bot: BotRow
+  owner: Owner
+  room: ForumRoomInfo
+  title: string | null
+  body: string
+  thread: Target | null
+  artJobId: number | null
+  votes?: number
+}): Promise<number> {
+  const { bot, owner, room, thread } = input
+  if (room.isPrivate) {
+    const picture = input.artJobId
+      ? await prisma.forumRoomPicture.findUnique({
+          where: { artJobId: input.artJobId },
+          select: { id: true, roomId: true },
+        })
+      : null
+    if (input.artJobId && picture?.roomId !== room.id) {
+      throw new Error('The finished picture could not be kept.')
+    }
+    const post = await prisma.forumRoomPost.create({
+      data: {
+        roomId: room.id!,
+        threadId: thread?.threadId ?? null,
+        parentId: thread?.parentId ?? null,
+        userId: bot.userId,
+        botId: bot.id,
+        authorName: bot.name,
+        title: input.title,
+        content: input.body,
+        pictureId: picture?.id ?? null,
+      },
+      select: { id: true },
+    })
+    return post.id
+  }
+  const art = input.artJobId
+    ? await prisma.artJob.findUnique({
+        where: { id: input.artJobId },
+        select: { artImageId: true },
+      })
+    : null
+  if (input.artJobId && !art?.artImageId) {
+    throw new Error('The finished picture is gone.')
+  }
+  const footer = forumBotFooter({
+    name: bot.name,
+    owner: owner.username,
+    picture: Boolean(input.artJobId),
+    votes: input.votes,
+  })
+  const post = await prisma.$transaction(async (tx) => {
+    const created = await tx.chat.create({
+      data: {
+        type: 'ToForum',
+        sender: bot.name,
+        content: [input.body, footer].filter(Boolean).join('\n\n'),
+        title: input.title,
+        channel: room.slug,
+        isPublic: true,
+        isActive: true,
+        isMature: false,
+        originId: thread?.threadId ?? null,
+        previousEntryId: thread?.parentId ?? null,
+        User: { connect: { id: bot.userId } },
+        ...(art?.artImageId
+          ? { ArtImage: { connect: { id: art.artImageId } } }
+          : {}),
+      },
+      select: { id: true, createdAt: true },
+    })
+    if (!thread) {
+      // A thread points at itself; updatedAt stays put so it isn't "edited".
+      await tx.chat.update({
+        where: { id: created.id },
+        data: { originId: created.id, updatedAt: created.createdAt },
+        select: { id: true },
+      })
+    }
+    await tx.forumBotAuthor.create({
+      data: { chatId: created.id, botId: bot.id, name: bot.name },
+    })
+    return created
+  })
+  if (thread?.personId && thread.personId !== bot.userId) {
+    await deliverRainbowNotification({
+      userId: thread.personId,
+      notificationClass: 'FORUM_REPLY_MENTION',
+      actorName: bot.name,
+      threadId: thread.threadId,
+      threadTitle: thread.title,
+      excerpt: input.body,
+    })
+  }
+  return post.id
+}
+
+/** Draw the idea each forum wants most, spread over the day. */
+async function startPoolPictures(now: Date): Promise<number> {
+  const waiting = await prisma.forumArtIdea.groupBy({
+    by: ['room'],
+    where: {
+      status: 'OPEN',
+      createdAt: { gte: new Date(now.getTime() - FORUM_IDEA_LIFE_MS) },
+    },
+  })
+  let started = 0
+  for (const { room: slug } of waiting) {
+    const room = await findForumRoom(slug)
+    if (!room || room.dailyPictures < 1) continue
+    if (room.nextPictureAt && room.nextPictureAt > now) continue
+    const row = await prisma.forumRoom.upsert({
+      where: { slug },
+      create: {
+        slug,
+        label: room.label,
+        description: room.description.slice(0, 300),
+        isPrivate: false,
+        dailyPictures: room.dailyPictures,
+      },
+      update: {},
+    })
+    const today = await prisma.forumBotRun.findMany({
+      where: {
+        room: slug,
+        trigger: 'POOL',
+        createdAt: { gte: new Date(now.getTime() - DAY_MS) },
+        outcome: { in: DONE },
+      },
+      select: { botId: true },
+    })
+    if (today.length >= room.dailyPictures) continue
+    const won = await prisma.forumRoom.updateMany({
+      where: { id: row.id, nextPictureAt: row.nextPictureAt },
+      data: { nextPictureAt: nextForumPoolPicture(room.dailyPictures, now) },
+    })
+    if (won.count !== 1) continue
+    if (await drawBestIdea(room, today, now)) started += 1
+  }
+  return started
+}
+
+async function drawBestIdea(
+  room: ForumRoomInfo,
+  today: ReadonlyArray<{ botId: number }>,
+  now: Date,
+): Promise<boolean> {
+  const ideas = await prisma.forumArtIdea.findMany({
+    where: {
+      room: room.slug,
+      status: 'OPEN',
+      createdAt: { gte: new Date(now.getTime() - FORUM_IDEA_LIFE_MS) },
+    },
+    orderBy: { id: 'desc' },
+    take: 200,
+  })
+  const votes = await prisma.forumArtIdeaVote.groupBy({
+    by: ['ideaId'],
+    where: { ideaId: { in: ideas.map((idea) => idea.id) } },
+    _count: { _all: true },
+  })
+  const count = new Map(votes.map((row) => [row.ideaId, row._count._all]))
+  const made = new Map<number, number>()
+  for (const { botId } of today) made.set(botId, (made.get(botId) ?? 0) + 1)
+  let left = ideas.map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
+  for (let tries = 0; tries < 3; tries += 1) {
+    const idea = pickForumArtIdea(left, made, now)
+    if (!idea) return false
+    left = left.filter((entry) => entry.id !== idea.id)
+    const bot = await prisma.forumBot.findUnique({ where: { id: idea.botId } })
+    const owner = bot && (await runnableOwner(bot))
+    if (!bot || !owner || !(await workingRoom(room.slug, owner))) continue
+    const picked = await prisma.forumArtIdea.updateMany({
+      where: { id: idea.id, status: 'OPEN' },
+      data: { status: 'PICKED' },
+    })
+    if (picked.count !== 1) continue
+    const run = await prisma.forumBotRun.create({
+      data: {
+        botId: bot.id,
+        room: room.slug,
+        action: 'PICTURE',
+        trigger: 'POOL',
+        slotAt: now,
+        outcome: 'PUBLISHING',
+        ideaId: idea.id,
+        title: idea.title,
+        prompt: idea.prompt,
+        body: idea.inspiredBy ? `Inspired by ${idea.inspiredBy}.` : '',
+      },
+    })
+    try {
+      const artJobId = await enqueueForumBotPicture({
+        bot,
+        ownerIsAdmin: owner.isAdmin,
+        room,
+        prompt: idea.prompt,
+      })
+      await settle(run, { outcome: 'DRAWING', artJobId })
+      return true
+    } catch (error) {
+      await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
+      await prisma.forumArtIdea.update({
+        where: { id: idea.id },
+        data: { status: 'FAILED' },
+      })
+    }
+  }
+  return false
+}
+
+/** Publish pictures whose render is done. Called after every completed
+ * ArtJob with its id, and on every poll without one. Never throws. */
+export async function finishForumBotPictures(
+  artJobId?: number,
+): Promise<number> {
+  let published = 0
+  try {
+    if (await forumBotsPaused()) return 0
+    const runs = await prisma.forumBotRun.findMany({
+      where: { outcome: 'DRAWING', ...(artJobId ? { artJobId } : {}) },
+      orderBy: { id: 'asc' },
+      take: 40,
+    })
+    for (const run of runs) {
+      const job = run.artJobId
+        ? await prisma.artJob.findUnique({
+            where: { id: run.artJobId },
+            select: { status: true },
+          })
+        : null
+      if (job?.status === 'PENDING' || job?.status === 'RUNNING') continue
+      if (await finishPicture(run, job?.status === 'DONE')) published += 1
+    }
+  } catch (error) {
+    console.warn('[forum-bots] pictures:', reasonOf(error))
+  }
+  return published
+}
+
+async function finishPicture(run: RunRow, drawn: boolean): Promise<boolean> {
+  const idea = (status: string) =>
+    run.ideaId
+      ? prisma.forumArtIdea.updateMany({
+          where: { id: run.ideaId },
+          data: { status },
+        })
+      : null
+  if (!drawn) {
+    await settle(run, {
+      outcome: 'FAILED',
+      detail: 'The home computer did not finish the picture.',
+    })
+    await idea('FAILED')
+    return false
+  }
+  const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
+  const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
+  const room = owner ? await workingRoom(run.room, owner) : null
+  if (!bot || !owner || !room) {
+    await settle(run, {
+      outcome: 'SKIPPED',
+      detail: 'It was switched off before the picture was done.',
+    })
+    return false
+  }
+  if (!(await settle(run, { outcome: 'PUBLISHING' }))) return false
+  try {
+    const postId = await publish({
+      bot,
+      owner,
+      room,
+      title: run.title,
+      body: run.body ?? '',
+      thread: null,
+      artJobId: run.artJobId,
+      votes: run.ideaId
+        ? await prisma.forumArtIdeaVote.count({ where: { ideaId: run.ideaId } })
+        : undefined,
+    })
+    await settle(
+      { id: run.id, outcome: 'PUBLISHING' },
+      { outcome: 'POSTED', postId, threadId: postId },
+    )
+    await idea('MADE')
+    return true
+  } catch (error) {
+    await settle(
+      { id: run.id, outcome: 'PUBLISHING' },
+      { outcome: 'FAILED', detail: reasonOf(error) },
+    )
+    await idea('FAILED')
+    return false
+  }
+}
+
+/** Every step, never throwing: called from the workers' poll paths. */
+export async function runForumBots(now: Date = new Date()) {
+  try {
+    if (await forumBotsPaused()) return null
+    const pictures = await finishForumBotPictures()
+    const wrote = await finishWriting(now)
+    const started = await startTurns(now)
+    const drawing = await startPoolPictures(now)
+    return { pictures, wrote, started, drawing }
+  } catch (error) {
+    console.warn('[forum-bots] run failed:', reasonOf(error))
+    return null
+  }
+}

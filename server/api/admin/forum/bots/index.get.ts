@@ -1,0 +1,36 @@
+import prisma from '@/server/utils/prisma'
+import { requireAdminApiUser } from '@/server/utils/authGuard'
+import { forumBotRoute } from '@/server/utils/forumBotRoute'
+import { isOwnSignIn, publicForumRooms } from '@/server/utils/forumRooms'
+import { forumBotDetails, forumBotRuns } from '@/server/utils/forumBotStore'
+import { forumRoomViews } from '@/server/utils/forumRoomStore'
+import {
+  forumBotKillSwitch,
+  forumBotModel,
+  forumBotsPaused,
+} from '@/server/utils/forumBotRunner'
+
+/** Every bot, for Serendipity's Forum bots tab. Private forums stay out: only
+ * the admin's own show, and the log covers the public forums. */
+export default forumBotRoute(async (event) => {
+  const auth = await requireAdminApiUser(event)
+  const rows = await prisma.forumBot.findMany({
+    where: { isActive: true },
+    orderBy: { id: 'desc' },
+    take: 500,
+  })
+  const rooms = await publicForumRooms()
+  const now = new Date()
+  return {
+    bots: await forumBotDetails(rows, isOwnSignIn(auth) ? auth : null),
+    rooms: await forumRoomViews(rooms),
+    runs: await forumBotRuns({
+      botIds: rows.map((row) => row.id),
+      rooms: rooms.map((room) => room.slug),
+      take: 60,
+    }),
+    paused: await forumBotsPaused(),
+    killSwitch: forumBotKillSwitch(),
+    model: forumBotModel(now),
+  }
+})

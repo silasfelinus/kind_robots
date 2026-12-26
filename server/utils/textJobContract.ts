@@ -44,6 +44,9 @@ export const TEXT_JOB_TERMINAL_STATUSES: readonly TextJobStatus[] = [
 ]
 
 export const TEXT_JOB_LEASE_MS = 5 * 60_000
+/** A live worker renews at least every 10 seconds while it writes, and is
+ * silent only while a model loads (33 seconds at most in Ferngrotto's log). */
+export const TEXT_JOB_ABANDONED_AFTER_MS = 60_000
 export const TEXT_JOB_DEFAULT_MAX_ATTEMPTS = 3
 export const TEXT_JOB_MAX_ATTEMPTS_LIMIT = 5
 export const TEXT_JOB_PRIORITY_MIN = -100
@@ -390,6 +393,17 @@ export function newTextJobLeaseToken(): string {
 
 export function textJobLeaseExpiry(now: Date): Date {
   return new Date(now.getTime() + TEXT_JOB_LEASE_MS)
+}
+
+/** Leases a polling worker has abandoned: its own, and quiet for a while. A
+ * poll alone is no proof, because two copies of one relay share a worker id. */
+export function textJobAbandonedWhere(workerId: string, now: Date) {
+  return {
+    status: 'CLAIMED',
+    leaseOwner: workerId,
+    leaseExpiresAt: { gte: now },
+    heartbeatAt: { lt: new Date(now.getTime() - TEXT_JOB_ABANDONED_AFTER_MS) },
+  }
 }
 
 /** Prisma `where` for jobs a worker may claim right now. Expired leases with

@@ -95,24 +95,6 @@
                   primaryArtServer?.label || primaryArtServer?.title || 'server'
                 }}</span>
                 <span
-                  v-if="
-                    primaryUptime?.uptimePct !== null &&
-                    primaryUptime?.uptimePct !== undefined
-                  "
-                  :class="uptimeClass(primaryUptime.uptimePct)"
-                >
-                  {{ primaryUptime.uptimePct }}%
-                </span>
-                <span
-                  v-if="
-                    primaryUptime?.avgLatencyMs !== null &&
-                    primaryUptime?.avgLatencyMs !== undefined
-                  "
-                  class="text-base-content/45"
-                >
-                  {{ primaryUptime.avgLatencyMs }}ms
-                </span>
-                <span
                   v-if="artJobStore.queuePaused"
                   class="font-bold text-warning"
                 >
@@ -130,7 +112,7 @@
                     <select
                       v-model.number="selectedWindow"
                       class="select select-bordered select-xs h-7 min-h-7 rounded-xl"
-                      aria-label="Uptime window"
+                      aria-label="Health history window"
                       @change="onWindowChange"
                     >
                       <option :value="6">6h</option>
@@ -209,8 +191,11 @@
                       <span class="truncate font-semibold">{{
                         server.title
                       }}</span>
-                      <span :class="uptimeClass(server.uptimePct)">
-                        {{ server.uptimePct }}%
+                      <span
+                        v-if="server.uptimePct !== null"
+                        :class="uptimeClass(server.uptimePct)"
+                      >
+                        {{ server.uptimePct }}% checks passed
                         <span
                           v-if="server.avgLatencyMs !== null"
                           class="text-base-content/45"
@@ -219,7 +204,26 @@
                         </span>
                       </span>
                     </div>
+                    <p class="mt-1 text-[11px] text-base-content/65">
+                      {{
+                        server.reportSource === 'relay'
+                          ? 'Relay checks'
+                          : 'All check sources'
+                      }}:
+                      {{
+                        server.sampleCount
+                          ? server.okCount +
+                            ' of ' +
+                            server.sampleCount +
+                            ' passed'
+                          : 'No checks in this window'
+                      }}
+                      <span v-if="server.samples.length < server.sampleCount">
+                        · Bars show the latest {{ server.samples.length }}
+                      </span>
+                    </p>
                     <div
+                      v-if="server.samples.length"
                       class="mt-1.5 flex h-4 items-stretch gap-px overflow-hidden rounded"
                     >
                       <span
@@ -794,22 +798,9 @@ const privateArtServers = computed<Server[]>(() =>
 const primaryArtServer = computed(() => privateArtServers.value[0] ?? null)
 const sampledUptime = computed(() =>
   uptime.value.filter(
-    (server) =>
-      server.samples.length > 0 ||
-      server.uptimePct !== null ||
-      server.avgLatencyMs !== null,
+    (server) => server.serverType === 'COMFY' || server.sampleCount > 0,
   ),
 )
-const primaryUptime = computed(() => {
-  const serverId = primaryArtServer.value?.id
-  if (serverId) {
-    const match = sampledUptime.value.find(
-      (server) => server.serverId === serverId,
-    )
-    if (match) return match
-  }
-  return sampledUptime.value[0] ?? null
-})
 const isLoading = computed(
   () =>
     artJobStore.loadingStats ||

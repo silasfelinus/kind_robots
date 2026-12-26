@@ -265,7 +265,7 @@
 
     <Teleport v-if="responderTarget && user.isAdmin" :to="responderTarget">
       <div
-        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_minmax(5.25rem,auto)] items-end gap-1.5 px-1 py-1"
+        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_5.25rem] items-end gap-1.5 px-1 py-1"
         data-testid="chat-friend-reply-controls"
       >
         <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
